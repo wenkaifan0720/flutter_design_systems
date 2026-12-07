@@ -53,13 +53,20 @@ class NeumorphicTextSelectionControls extends TextSelectionControls
   final bool _touch;
   static const double _side = 22;
 
+  // A drag that starts in the overlay's padding round a handle can go to the
+  // field: on iOS its drag wins the arena, and a Neumorphism field's reach
+  // takes the finger under its line on Android too. So a handle stands in a
+  // box of Material's 48 by 48 ([RawTapTargets.material]), its mark at the
+  // centre.
+  static final double _box = RawTapTargets.material.touch.width;
+
   @override
   Size getHandleSize(double textLineHeight) =>
-      _touch ? const Size(_side, _side) : Size.zero;
+      _touch ? Size.square(_box) : Size.zero;
 
   @override
   Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight) =>
-      _touch ? const Offset(_side / 2, 0) : Offset.zero;
+      _touch ? Offset(_box / 2, (_box - _side) / 2) : Offset.zero;
 
   @override
   Widget buildHandle(
@@ -71,10 +78,18 @@ class NeumorphicTextSelectionControls extends TextSelectionControls
     if (!_touch) return const SizedBox.shrink();
     final color = NeumorphicTheme.of(context).colors.text;
     // The overlay that stands it takes the drags and taps, as it does Material's.
-    return SizedBox.square(
+    final Widget mark = SizedBox.square(
       dimension: _side,
       child: CustomPaint(painter: _HandlePainter(color)),
     );
+    final Widget box = SizedBox.square(
+      dimension: _box,
+      child: Center(child: mark),
+    );
+    // The whole box of a selection's handle takes the finger; the caret's
+    // only its mark, leaving the text round the caret its taps.
+    if (type == TextSelectionHandleType.collapsed) return box;
+    return Listener(behavior: HitTestBehavior.opaque, child: box);
   }
 }
 

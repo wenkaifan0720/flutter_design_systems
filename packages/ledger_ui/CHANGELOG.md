@@ -33,6 +33,11 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   underlined, one line on a phone that pages what doesn't fit, a list on a desktop), selection handles
   (`LedgerTextSelectionControls`: a dot of the accent ink on a hairline stem) and lens (`LedgerTextMagnifier`), light
   and dark. The text, the caret and the rule are as before.
+- **A selection handle takes a drag anywhere in the 48 by 48 box round it, on iOS too.** On iOS a drag that started
+  beside a selection's handle, off the drawn handle but inside that box (Material's touch floor), went to the field and
+  left the selection as it was. The handle now stands in that box and the whole box takes the finger; it is drawn as
+  before, and the caret's handle still leaves the text round it its taps. On Android Flutter already gave a handle
+  that box.
 - **No Material under Ledger.** `LedgerTheme` no longer puts a Material `Theme` under its parts: the menu's words come
   from ui_core's `RawWidgetsLocalizations`. Ledger's own routes (`LedgerApp`, `LedgerPageRoute`) change pages as
   before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` `ledgerPageTransitions`.

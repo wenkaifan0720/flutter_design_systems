@@ -36,6 +36,11 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   ui_core's `RawTextFormField` and `RawTextField`, with Retro Desktop's own copy and paste menu, selection handles and
   lens as before. On a phone the menu is one line that pages what doesn't fit, turned by a chevron at either end, where
   it scrolled sideways. The text, the caret and the box are as before.
+- **A selection handle takes a drag anywhere in the 48 by 48 box round it, on iOS too.** On iOS a drag that started
+  beside a selection's handle, off the drawn handle but inside that box (Material's touch floor), went to the field and
+  left the selection as it was. The handle now stands in that box and the whole box takes the finger; it is drawn as
+  before, and the caret's handle still leaves the text round it its taps. On Android Flutter already gave a handle
+  that box.
 - **No Material under Retro Desktop.** `RetroDesktopTheme` no longer puts a Material `Theme` under its parts: a field's
   caret and selection take the look's colours from `DefaultSelectionStyle`, and the menu's words come from ui_core's
   `RawWidgetsLocalizations`. Retro Desktop's own routes (`RetroDesktopApp`, `RetroDesktopPageRoute`) change pages as

@@ -18,6 +18,11 @@ and `dart fix --apply` moves your code to the new one.
   them. The menu is Expressive's on every platform: on iOS and macOS it was Cupertino's, and the iOS system menu is no
   longer used. On a phone it is one line that pages what doesn't fit, turned by a chevron at either end, where
   Material's opened a list. The text, the caret and the box are as before.
+- **A selection handle takes a drag anywhere in the 48 by 48 box round it, on iOS too.** On iOS a drag that started
+  beside a selection's handle, off the drawn handle but inside that box (Material's touch floor), went to the field and
+  left the selection as it was. The handle now stands in that box and the whole box takes the finger; it is drawn as
+  before, and the caret's handle still leaves the text round it its taps. On Android Flutter already gave a handle
+  that box.
 - **No Material under Expressive.** `ExpressiveHost` and `ExpressiveMediaTheme` no longer put a Material `Theme` under
   the app: a field's caret and selection take the theme's colours from `DefaultSelectionStyle`, and the parts' words
   (back, close, search, dismiss, the drawer's and the sheet's names) come from ui_core's `RawWidgetsLocalizations`. An

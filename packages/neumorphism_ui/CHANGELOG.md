@@ -37,6 +37,11 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   raised panel on the wall, as before, one line on a phone that pages what doesn't fit, a list on a desktop),
   selection handles (`NeumorphicTextSelectionControls`: a drop on a stem, as before) and lens
   (`NeumorphicTextMagnifier`), light and dark. The text, the caret and the well are as before.
+- **A selection handle takes a drag anywhere in the 48 by 48 box round it.** A drag that started beside a
+  selection's handle, off the drawn drop but inside that box (Material's touch floor), went to the field and left the
+  selection as it was: on iOS the field's drag wins there, and on Android a Neumorphism field's reach takes the finger
+  under its line. The handle now stands in that box and the whole box takes the finger; it is drawn as before, and
+  the caret's handle still leaves the text round it its taps.
 - **No Material under Neumorphism.** `NeumorphicTheme` no longer puts a Material `Theme` under its parts: the menu's
   words come from ui_core's `RawWidgetsLocalizations`. Neumorphism's own routes (`NeumorphicApp`,
   `NeumorphicPageRoute`) change pages as before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives

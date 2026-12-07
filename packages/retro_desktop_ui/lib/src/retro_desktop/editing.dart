@@ -69,13 +69,20 @@ class RetroDesktopTextSelectionControls extends TextSelectionControls
   final bool _touch;
   static const double _side = 22;
 
+  // On iOS a drag that starts in the overlay's padding round a handle goes to
+  // the field, whose own drag wins the arena; there a handle stands in a box
+  // of Material's 48 by 48 ([RawTapTargets.material]), its mark at the centre.
+  static double get _box => defaultTargetPlatform == TargetPlatform.iOS
+      ? RawTapTargets.material.touch.width
+      : _side;
+
   @override
   Size getHandleSize(double textLineHeight) =>
-      _touch ? const Size(_side, _side) : Size.zero;
+      _touch ? Size.square(_box) : Size.zero;
 
   @override
   Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight) =>
-      _touch ? const Offset(_side / 2, 0) : Offset.zero;
+      _touch ? Offset(_box / 2, (_box - _side) / 2) : Offset.zero;
 
   @override
   Widget buildHandle(
@@ -87,7 +94,7 @@ class RetroDesktopTextSelectionControls extends TextSelectionControls
     if (!_touch) return const SizedBox.shrink();
     final color = RetroDesktopTheme.of(context).colors.control;
     // The overlay that stands it takes the drags and taps, as it does Material's.
-    return SizedBox.square(
+    final Widget mark = SizedBox.square(
       dimension: _side,
       child: CustomPaint(
         painter: _HandlePainter(
@@ -96,6 +103,15 @@ class RetroDesktopTextSelectionControls extends TextSelectionControls
         ),
       ),
     );
+    if (_box == _side) return mark;
+    final Widget box = SizedBox.square(
+      dimension: _box,
+      child: Center(child: mark),
+    );
+    // On iOS the whole box of a selection's handle takes the finger; the
+    // caret's only its mark, leaving the text round the caret its taps.
+    if (type == TextSelectionHandleType.collapsed) return box;
+    return Listener(behavior: HitTestBehavior.opaque, child: box);
   }
 }
 

@@ -19,6 +19,11 @@ moves your code to the new one.
   with Keycap's own copy and paste menu (`KeycapTextContextMenu`: menu rows on a keycap plastic panel, one line on a
   phone, a list on a desktop), selection handles (`KeycapTextSelectionControls`: a small accent key on a stem) and
   lens (`KeycapTextMagnifier`), light and dark. The text, the caret and the well are as before.
+- **A selection handle takes a drag anywhere in the 48 by 48 box round it, on iOS too.** On iOS a drag that started
+  beside a selection's handle, off the drawn handle but inside that box (Material's touch floor), went to the field and
+  left the selection as it was. The handle now stands in that box and the whole box takes the finger; it is drawn as
+  before, and the caret's handle still leaves the text round it its taps. On Android Flutter already gave a handle
+  that box.
 - **No Material under Keycap.** `KeycapTheme` no longer puts a Material `Theme` under its parts: the menu's words come
   from ui_core's `RawWidgetsLocalizations`. Keycap's own routes (`KeycapApp`, `KeycapPageRoute`) change pages as
   before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` `keycapPageTransitions`.

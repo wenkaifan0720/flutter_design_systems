@@ -3,6 +3,8 @@
 /// selection handles (accent blocks under the line) and the lens.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -268,7 +270,13 @@ class _Bar extends CustomPainter {
   bool shouldRepaint(_Bar old) => old.color != color;
 }
 
-// iOS's handles take a drag, not a tap.
+// iOS's handles take a drag, not a tap. There a drag that starts in the
+// overlay's padding round a handle goes to the field, whose own drag wins
+// the arena, so a selection's handle stands in a box at least Material's 48
+// by 48 ([RawTapTargets.material]), its mark drawn at the centre, and the
+// whole box takes the finger. The caret's handle keeps a
+// finger only on its mark: Flutter lets it win a drag anyway, and a wider
+// one would take the taps meant for the text round the caret.
 class _UntappedHandles extends RawTextSelectionControls {
   _UntappedHandles({
     required super.handleBuilder,
@@ -277,12 +285,41 @@ class _UntappedHandles extends RawTextSelectionControls {
   });
 
   @override
+  Size getHandleSize(double textLineHeight) {
+    final mark = handleSize(textLineHeight);
+    return Size(
+      math.max(mark.width, RawTapTargets.material.touch.width),
+      math.max(mark.height, RawTapTargets.material.touch.height),
+    );
+  }
+
+  @override
+  Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight) {
+    final mark = handleSize(textLineHeight);
+    final box = getHandleSize(textLineHeight);
+    return super.getHandleAnchor(type, textLineHeight) +
+        Offset((box.width - mark.width) / 2, (box.height - mark.height) / 2);
+  }
+
+  @override
   Widget buildHandle(
     BuildContext context,
     TextSelectionHandleType type,
     double textLineHeight, [
     VoidCallback? onTap,
-  ]) => super.buildHandle(context, type, textLineHeight);
+  ]) {
+    final Widget box = SizedBox.fromSize(
+      size: getHandleSize(textLineHeight),
+      child: Center(
+        child: SizedBox.fromSize(
+          size: handleSize(textLineHeight),
+          child: handleBuilder(context, type, textLineHeight),
+        ),
+      ),
+    );
+    if (type == TextSelectionHandleType.collapsed) return box;
+    return Listener(behavior: HitTestBehavior.opaque, child: box);
+  }
 }
 
 /// A Terminal field's lens on Android and iOS: square, outlined in the

@@ -21,6 +21,11 @@ your code to the new one.
   Terminal's own copy and paste menu (`TermTextContextMenu`: a pane of lower-case words, one line on a phone, a list
   on a desktop), selection handles (`TermTextSelectionControls`: blocks on Android, square-topped bars on iOS) and
   lens (`TermTextMagnifier`), light and dark. The text, the caret and the frame are as before.
+- **A selection handle takes a drag anywhere in the 48 by 48 box round it, on iOS too.** On iOS a drag that started
+  beside a selection's handle, off the drawn handle but inside that box (Material's touch floor), went to the field and
+  left the selection as it was. The handle now stands in that box and the whole box takes the finger; it is drawn as
+  before, and the caret's handle still leaves the text round it its taps. On Android Flutter already gave a handle
+  that box.
 - **No Material under Terminal.** `TermTheme` no longer puts a Material `Theme` under its parts: the menu's words come
   from ui_core's `RawWidgetsLocalizations`, in 30 languages. Terminal's own routes (`TermApp`, `TermPageRoute`) change
   screens as before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData`
