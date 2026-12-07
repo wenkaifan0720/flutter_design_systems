@@ -463,7 +463,7 @@ const Map<String, String> _frameless = {
   'MinimalIcon': 'a glyph',
   'MinimalGlyph': 'a glyph',
   'MinimalTheme': 'installs the theme',
-  'MinimalGroundScope': 'carries the ground',
+  'MinimalBackgroundScope': 'carries the background',
   'MinimalHost': 'the app host',
   'MinimalApp': 'the app: its pages draw their own frames',
   'MinimalPreview': 'a page preview host',
