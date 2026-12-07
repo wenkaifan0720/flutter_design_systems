@@ -14,7 +14,7 @@ import 'slot.dart';
 import 'corners.dart';
 
 /// The equal inset every row keeps from the panel's edges, all round: with
-/// a row's own inset, its words start where a field's do.
+/// a row's own inset, its text starts where a field's do.
 const double clayMenuInset = ClaySpacing.tight;
 
 /// The panel's corner radius in [theme] (its large step); a row's is this
@@ -36,22 +36,22 @@ class ClayMenuEntry<T> {
   /// What choosing the row gives.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? leading;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether it destroys something: its words in the danger ink.
+  /// Whether it destroys something: its text in the danger text colour.
   final bool isDestructiveAction;
 }
 
-/// A floating panel of rows. [chosen] marks the current value (its words in
-/// the accent's ink, a check at its end) and is in view when the list opens.
-/// One row is lit at a time: the pointer's while the pointer moves, the
+/// A floating panel of rows. [chosen] marks the current value (its text in
+/// the accent's text colour, a check at its end) and is in view when the list opens.
+/// One row is highlighted at a time: the pointer's while the pointer moves, the
 /// focused one once a key is pressed; a list a pointer opened lights none.
 class ClayMenuList<T> extends StatefulWidget {
   /// A panel of [entries].
@@ -75,7 +75,7 @@ class ClayMenuList<T> extends StatefulWidget {
   /// Each row's height.
   final double rowHeight;
 
-  /// The room the panel may take; it scrolls past it.
+  /// The space the panel may take; it scrolls past it.
   final double maxHeight;
 
   /// The value now chosen, with [hasChosen].
@@ -107,7 +107,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
 
   List<FocusNode> _make() => [
     for (final e in widget.entries)
-      FocusNode(debugLabel: 'ClayMenu ${clayWordsOf(e.label)}'),
+      FocusNode(debugLabel: 'ClayMenu ${clayTextOf(e.label)}'),
   ];
 
   @override
@@ -145,8 +145,10 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
     // tints it as a context menu's.
     final layered = RawStyleOf([widget.style, theme.menuStyle], const {});
     final fill = layered.backgroundColor;
-    final panel = clayStyledFace(
-      fill == null ? clayMenuFace(theme) : clayMenuFace(theme).tinted(c, fill),
+    final panel = clayStyledDecoration(
+      fill == null
+          ? clayMenuDecoration(theme)
+          : clayMenuDecoration(theme).tinted(c, fill),
       theme,
       layered,
       RawCorner.large,
@@ -156,7 +158,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
         const EdgeInsets.all(clayMenuInset);
     // A row's well keeps to the panel's corners less its inset (family rule
     // 8).
-    final row = clayNestedIn(ClayFace.well(c), panel, pad);
+    final row = clayNestedIn(ClaySurfaceDecoration.well(c), panel, pad);
     final rows = widget.entries.length;
     final fullHeight = rows * widget.rowHeight + pad.vertical;
     final cap = math.max(
@@ -174,7 +176,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
       },
       child: layered.constrain(
         ClaySurface(
-          face: panel,
+          decoration: panel,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: math.min(fullHeight, cap)),
             child: MouseRegion(
@@ -203,7 +205,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
     ClayColors c,
     int i,
     ClayMenuEntry<T> e,
-    ClayFace row,
+    ClaySurfaceDecoration row,
     RawStyleOf layered,
   ) {
     final isChosen = widget.hasChosen && e.value == widget.chosen;
@@ -216,8 +218,8 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
         autofocus: isChosen,
         selected: isChosen,
         semanticSelected: widget.hasChosen ? isChosen : null,
-        semanticLabel: clayWordsOf(e.label),
-        excludeSemantics: clayWordsOf(e.label) != null,
+        semanticLabel: clayTextOf(e.label),
+        excludeSemantics: clayTextOf(e.label) != null,
         builder: (context, states, _) {
           final focused = states.contains(WidgetState.focused);
           final lit =
@@ -229,17 +231,17 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
           // The chosen row's accent words, on the well that comes up under
           // the pointer or the keys ([ClayColors.wellAccentInk]).
           final words = !e.enabled
-              ? c.inkDisabled
+              ? c.textDisabled
               : e.isDestructiveAction
-              ? c.dangerInk
+              ? c.dangerText
               : isChosen
-              ? (show ? c.wellAccentInk : c.accentInk)
-              : c.ink;
+              ? (show ? c.wellAccentText : c.accentText)
+              : c.text;
           final weight = isChosen ? FontWeight.w600 : FontWeight.w400;
           return SizedBox(
             height: widget.rowHeight,
             child: AnimatedClaySurface(
-              face: well.copyWith(
+              decoration: well.copyWith(
                 color: show ? null : well.color.withValues(alpha: 0),
                 lightOpacity: show ? null : 0,
                 shadeOpacity: show
@@ -388,7 +390,7 @@ class ClayChevronPainter extends CustomPainter {
 
 /// One row of a menu driven by ui_core (a split key's, a menu button's, a
 /// context menu's, a menu bar's): words, an optional glyph and trailing
-/// words, pressed into the panel as a soft well while it is lit.
+/// words, pressed into the panel as a soft well while it is highlighted.
 class ClayMenuRow extends StatelessWidget {
   /// A row reading [label] in [states].
   const ClayMenuRow({
@@ -404,13 +406,13 @@ class ClayMenuRow extends StatelessWidget {
     this.well,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
-  /// The row's states (lit when focused or hovered, pressed, disabled).
+  /// The row's states (highlighted when focused or hovered, pressed, disabled).
   final Set<WidgetState> states;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? leading;
 
   /// Something at its end: a shortcut, a chevron.
@@ -419,20 +421,20 @@ class ClayMenuRow extends StatelessWidget {
   /// Whether it destroys something.
   final bool isDestructiveAction;
 
-  /// Whether it is the chosen one (words in the accent's ink, a check).
+  /// Whether it is the chosen one (words in the accent's text colour, a check).
   final bool chosen;
 
   /// Its height; the theme's row height when null.
   final double? height;
 
   /// The menu's style layers: the row keeps to the panel's corners less its
-  /// inset, its words take their `textStyle` and its glyphs their
+  /// inset, its text takes their `textStyle` and its glyphs their
   /// `iconSize`. Null: Clay's own.
   final RawStyleOf? style;
 
   /// The well it comes up on, where its panel is no menu's (a palette's);
   /// null, the menu's ([clayMenuRowWell]).
-  final ClayFace? well;
+  final ClaySurfaceDecoration? well;
 
   @override
   Widget build(BuildContext context) {
@@ -453,19 +455,19 @@ class ClayMenuRow extends StatelessWidget {
     // Chosen words on the well that comes up under the pointer or the keys
     // ([ClayColors.wellAccentInk]).
     final words = disabled
-        ? c.inkDisabled
+        ? c.textDisabled
         : isDestructiveAction
-        ? c.dangerInk
+        ? c.dangerText
         : chosen
-        ? (show ? c.wellAccentInk : c.accentInk)
-        : c.ink;
+        ? (show ? c.wellAccentText : c.accentText)
+        : c.text;
     final weight = chosen ? FontWeight.w600 : FontWeight.w400;
     return SizedBox(
       height:
           height ??
           theme.density.height(ClayMetrics.controlHeight - 4, least: 16),
       child: AnimatedClaySurface(
-        face: well.copyWith(
+        decoration: well.copyWith(
           color: show ? null : well.color.withValues(alpha: 0),
           lightOpacity: show ? null : 0,
           shadeOpacity: show ? well.shadeOpacity * (pressed ? 1.4 : 1) : 0,
@@ -513,7 +515,7 @@ class ClayMenuRow extends StatelessWidget {
                 DefaultTextStyle.merge(
                   style: theme.textTheme.secondary,
                   child: IconTheme.merge(
-                    data: IconThemeData(size: 18, color: c.inkSecondary),
+                    data: IconThemeData(size: 18, color: c.textSecondary),
                     child: trailing!,
                   ),
                 ),
@@ -533,37 +535,45 @@ class ClayMenuRow extends StatelessWidget {
   }
 }
 
-/// The clay a menu or a field's options float in: by night a shade
+/// The clay a menu or a field's options float in: in dark mode a shade
 /// lighter than the cards, so it stands off what it covers.
-ClayFace clayMenuFace(ClayThemeData theme) {
+ClaySurfaceDecoration clayMenuDecoration(ClayThemeData theme) {
   final c = theme.colors;
   final night = c.brightness == Brightness.dark;
-  return ClayFace.floating(
+  return ClaySurfaceDecoration.floating(
     c,
     color: night ? Color.lerp(c.clay, c.light, 0.06)! : c.clay,
     radius: clayMenuRadius(theme),
   );
 }
 
+/// The same as [clayMenuDecoration].
+@Deprecated('Use clayMenuDecoration. This was deprecated in clay_ui 4.1.0.')
+ClaySurfaceDecoration clayMenuFace(ClayThemeData theme) =>
+    clayMenuDecoration(theme);
+
 /// The well a menu's row comes up on: the panel's corners, in the outline
 /// [layered] gives it, less the panel's inset (family rule 8).
-ClayFace clayMenuRowWell(
+ClaySurfaceDecoration clayMenuRowWell(
   ClayThemeData theme,
   RawStyleOf? layered,
   TextDirection direction,
 ) {
   final c = theme.colors;
   if (layered == null) {
-    return ClayFace.well(c, radius: clayMenuRadius(theme) - clayMenuInset);
+    return ClaySurfaceDecoration.well(
+      c,
+      radius: clayMenuRadius(theme) - clayMenuInset,
+    );
   }
-  final panel = clayStyledFace(
-    clayMenuFace(theme),
+  final panel = clayStyledDecoration(
+    clayMenuDecoration(theme),
     theme,
     layered,
     RawCorner.large,
   );
   final pad = layered.padding(direction) ?? const EdgeInsets.all(clayMenuInset);
-  return clayNestedIn(ClayFace.well(c), panel, pad);
+  return clayNestedIn(ClaySurfaceDecoration.well(c), panel, pad);
 }
 
 /// The floating panel a menu's [rows] stand in, inset equally all round.
@@ -586,16 +596,16 @@ Widget clayMenuPanel(
   body = width == null
       ? IntrinsicWidth(stepWidth: 8, child: body)
       : SizedBox(width: width, child: body);
-  final own = clayMenuFace(theme);
+  final own = clayMenuDecoration(theme);
   final face = fill == null ? own : own.tinted(c, fill);
   final box = BoxConstraints(
     minWidth: 180,
     maxHeight: maxHeight ?? double.infinity,
   );
   return ClaySurface(
-    face: layered == null
+    decoration: layered == null
         ? face
-        : clayStyledFace(face, theme, layered, RawCorner.large),
+        : clayStyledDecoration(face, theme, layered, RawCorner.large),
     child: ConstrainedBox(
       constraints: layered == null ? box : layered.boxOf(box),
       child: SingleChildScrollView(

@@ -36,7 +36,7 @@ Future<void> _show(
 }
 
 // The faces under [of] as drawn, outermost first.
-List<ClayFace> _faces(Finder of) => [
+List<ClaySurfaceDecoration> _faces(Finder of) => [
   for (final e
       in find
           .descendant(
@@ -47,8 +47,8 @@ List<ClayFace> _faces(Finder of) => [
           )
           .evaluate())
     switch (e.widget) {
-      final ClaySurface s => s.face,
-      final AnimatedClaySurface s => s.face,
+      final ClaySurface s => s.decoration,
+      final AnimatedClaySurface s => s.decoration,
       _ => throw StateError('not a surface'),
     },
 ];

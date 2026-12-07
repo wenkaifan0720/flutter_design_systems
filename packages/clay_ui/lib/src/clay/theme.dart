@@ -1,4 +1,4 @@
-/// Clay's theme: its clay colours and inks, its type, its spacing, its
+/// Clay's theme: its clay colours and text colours, its type, its spacing, its
 /// corners and depths, its motion, its density, the part themes, and the
 /// [ClayTheme] every app installs once in its `builder:`.
 library;
@@ -23,9 +23,9 @@ import 'page_transitions.dart';
 /// part theme on [ClayThemeData], then from the look's own default.
 ///
 /// A part reads `fill` as its clay's colour (its light, shade and shadow are
-/// drawn from it), `foreground` as its words and glyphs, `shape` as its
+/// drawn from it), `foreground` as its text and glyphs, `shape` as its
 /// outline (any border, as given), `corners` as the step its corners take
-/// (one on every corner, as a face takes one radius; `shape` wins)
+/// (one on every corner, as a surface takes one radius; `shape` wins)
 /// where the part has an outline of its own, and `padding`, `minimumSize`, `textStyle` and `iconSize` as
 /// Material's buttons do. Clay has no strokes, so `side` and `edge` are not
 /// read.
@@ -38,7 +38,7 @@ typedef ClayStyle = RawStyle;
 /// How tight Clay's controls stand: [RawDensity.standard] (a 48 px
 /// control), [RawDensity.comfortable] (44) or [RawDensity.compact] (40).
 /// The default adapts: compact on a desktop, standard on touch. A control's
-/// tap target stays at the floor for the input whatever the density.
+/// tap target stays at the minimum for the input whatever the density.
 typedef ClayDensity = RawDensity;
 
 /// Clay's constants: its heights and breakpoints. They are not settings.
@@ -82,7 +82,7 @@ abstract final class ClaySpacing {
   static const double grid = 4;
 
   /// 2: half a step of the grid, for an optical nudge (a line's words set
-  /// under a figure, a hairline's room), never for a gap between parts.
+  /// under a figure, a hairline's space), never for a gap between parts.
   static const double hairline = 2;
 
   /// 4.
@@ -264,7 +264,7 @@ class ClayMotion with Diagnosticable {
     };
 
 /// A pastel a part can be moulded in (a habit's colour, a card's), each
-/// designed by day and by night.
+/// designed in light and dark mode.
 enum ClayTint {
   /// Warm apricot.
   peach,
@@ -305,30 +305,43 @@ const _nightTints = {
   ClayTint.rose: Color(0xFF833552),
 };
 
-/// Clay's colours: the pale ground, the neutral clay most parts are made of,
-/// the wells pressed into the ground, the inks, the one accent and its
+/// Clay's colours: the pale background, the neutral clay most parts are made of,
+/// the wells pressed into the background, the text colours, the one accent and its
 /// danger twin, and six pastels. Clay's own palettes are chosen so every
-/// word reads on what it sits on, by day and by night; an app's own colours
+/// word reads on what it sits on, in light and dark mode; an app's own colours
 /// are drawn as given.
 @immutable
 class ClayColors with Diagnosticable {
   /// Colours given one by one.
   const ClayColors({
     required this.brightness,
-    required this.ground,
-    required this.groundShade,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
+    Color? ground,
+    Color? backgroundShade,
+    @Deprecated('Use backgroundShade. This was deprecated in clay_ui 4.1.0.')
+    Color? groundShade,
     required this.clay,
     required this.clayShade,
     required this.well,
-    required this.ink,
-    required this.inkSecondary,
-    required this.inkDisabled,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in clay_ui 4.1.0.') Color? ink,
+    Color? textSecondary,
+    @Deprecated('Use textSecondary. This was deprecated in clay_ui 4.1.0.')
+    Color? inkSecondary,
+    Color? textDisabled,
+    @Deprecated('Use textDisabled. This was deprecated in clay_ui 4.1.0.')
+    Color? inkDisabled,
     required this.accent,
     required this.onAccent,
-    required this.accentInk,
+    Color? accentText,
+    @Deprecated('Use accentText. This was deprecated in clay_ui 4.1.0.')
+    Color? accentInk,
     required this.danger,
     required this.onDanger,
-    required this.dangerInk,
+    Color? dangerText,
+    @Deprecated('Use dangerText. This was deprecated in clay_ui 4.1.0.')
+    Color? dangerInk,
     required this.success,
     required this.focus,
     required this.inverse,
@@ -337,41 +350,82 @@ class ClayColors with Diagnosticable {
     required this.light,
     required this.tints,
     this.paletteTint = ClayTint.lilac,
+    Color? chosenTextSecondary,
+    @Deprecated(
+      'Use chosenTextSecondary. This was deprecated in clay_ui 4.1.0.',
+    )
     Color? chosenInkSecondary,
+    Color? risenTextSecondary,
+    @Deprecated('Use risenTextSecondary. This was deprecated in clay_ui 4.1.0.')
     Color? risenInkSecondary,
+    Color? textQuiet,
+    @Deprecated('Use textQuiet. This was deprecated in clay_ui 4.1.0.')
     Color? inkQuiet,
+    Color? wellAccentText,
+    @Deprecated('Use wellAccentText. This was deprecated in clay_ui 4.1.0.')
     Color? wellAccentInk,
+    Map<ClayTagTone, Color>? tagTextColors,
+    @Deprecated('Use tagTextColors. This was deprecated in clay_ui 4.1.0.')
     Map<ClayTagTone, Color>? tagInks,
-  }) : // The tones Clay's palettes set for what they sit on; null falls back
+  }) : assert(
+         (dangerText ?? dangerInk) != null,
+         'ClayColors needs dangerText.',
+       ),
+       dangerText = dangerText ?? dangerInk ?? const Color(0x00000000),
+       assert(
+         (accentText ?? accentInk) != null,
+         'ClayColors needs accentText.',
+       ),
+       accentText = accentText ?? accentInk ?? const Color(0x00000000),
+       assert(
+         (textDisabled ?? inkDisabled) != null,
+         'ClayColors needs textDisabled.',
+       ),
+       textDisabled = textDisabled ?? inkDisabled ?? const Color(0x00000000),
+       assert(
+         (textSecondary ?? inkSecondary) != null,
+         'ClayColors needs textSecondary.',
+       ),
+       textSecondary = textSecondary ?? inkSecondary ?? const Color(0x00000000),
+       assert((text ?? ink) != null, 'ClayColors needs text.'),
+       text = text ?? ink ?? const Color(0x00000000),
+       assert(
+         (backgroundShade ?? groundShade) != null,
+         'ClayColors needs backgroundShade.',
+       ),
+       backgroundShade =
+           backgroundShade ?? groundShade ?? const Color(0x00000000),
+       assert((background ?? ground) != null, 'ClayColors needs background.'),
+       background = background ?? ground ?? const Color(0x00000000), // The tones Clay's palettes set for what they sit on; null falls back
        // to the base colour (see each getter).
        // ignore: prefer_initializing_formals
-       _chosenInkSecondary = chosenInkSecondary,
+       _chosenInkSecondary = chosenTextSecondary ?? chosenInkSecondary,
        // ignore: prefer_initializing_formals
-       _risenInkSecondary = risenInkSecondary,
+       _risenInkSecondary = risenTextSecondary ?? risenInkSecondary,
        // ignore: prefer_initializing_formals
-       _inkQuiet = inkQuiet,
+       _inkQuiet = textQuiet ?? inkQuiet,
        // ignore: prefer_initializing_formals
-       _wellAccentInk = wellAccentInk,
+       _wellAccentInk = wellAccentText ?? wellAccentInk,
        // ignore: prefer_initializing_formals
-       _tagInks = tagInks;
+       _tagInks = tagTextColors ?? tagInks;
 
-  /// Clay by day: white clay on a pale lilac ground, a coral accent.
+  /// Clay in light mode: white clay on a pale lilac background, a coral accent.
   const ClayColors.light()
     : brightness = Brightness.light,
-      ground = const Color(0xFFECEAF6),
-      groundShade = const Color(0xFF6B5FA8),
+      background = const Color(0xFFECEAF6),
+      backgroundShade = const Color(0xFF6B5FA8),
       clay = const Color(0xFFFBFAFF),
       clayShade = const Color(0xFF7A6EB8),
       well = const Color(0xFFE1DEF0),
-      ink = const Color(0xFF2A2440),
-      inkSecondary = const Color(0xFF5E5878),
-      inkDisabled = const Color(0xFF89869C),
+      text = const Color(0xFF2A2440),
+      textSecondary = const Color(0xFF5E5878),
+      textDisabled = const Color(0xFF89869C),
       accent = const Color(0xFFFF7A5C),
       onAccent = const Color(0xFF2B1630),
-      accentInk = const Color(0xFFB53A1C),
+      accentText = const Color(0xFFB53A1C),
       danger = const Color(0xFFF0577F),
       onDanger = const Color(0xFF2B0E16),
-      dangerInk = const Color(0xFFB4213C),
+      dangerText = const Color(0xFFB4213C),
       success = const Color(0xFF2E7D5B),
       focus = const Color(0xFFB53A1C),
       inverse = const Color(0xFF2E2848),
@@ -390,24 +444,24 @@ class ClayColors with Diagnosticable {
         ClayTagTone.danger: Color(0xFF790020),
       };
 
-  /// Clay by night: the same clay in low light, deep and saturated, darker
+  /// Clay in dark mode: the same clay in low light, deep and saturated, darker
   /// shades and no glow.
   const ClayColors.dark()
     : brightness = Brightness.dark,
-      ground = const Color(0xFF17142A),
-      groundShade = const Color(0xFF05030D),
+      background = const Color(0xFF17142A),
+      backgroundShade = const Color(0xFF05030D),
       clay = const Color(0xFF29243F),
       clayShade = const Color(0xFF0B0818),
       well = const Color(0xFF100E1F),
-      ink = const Color(0xFFF3F0FF),
-      inkSecondary = const Color(0xFFB9B3D6),
-      inkDisabled = const Color(0xFF6E6889),
+      text = const Color(0xFFF3F0FF),
+      textSecondary = const Color(0xFFB9B3D6),
+      textDisabled = const Color(0xFF6E6889),
       accent = const Color(0xFFF2785A),
       onAccent = const Color(0xFF240F14),
-      accentInk = const Color(0xFFFF9C82),
+      accentText = const Color(0xFFFF9C82),
       danger = const Color(0xFFE85C76),
       onDanger = const Color(0xFF22080F),
-      dangerInk = const Color(0xFFFF8FA3),
+      dangerText = const Color(0xFFFF8FA3),
       success = const Color(0xFFB5E6A0),
       focus = const Color(0xFFFF9C82),
       inverse = const Color(0xFFEDEAFB),
@@ -425,11 +479,19 @@ class ClayColors with Diagnosticable {
   /// Day or night.
   final Brightness brightness;
 
-  /// The pale ground every part floats above, and the page's colour.
-  final Color ground;
+  /// The pale background every part floats above, and the page's colour.
+  final Color background;
 
-  /// The hue of a shadow cast on the ground by neutral clay: never grey.
-  final Color groundShade;
+  /// The same as [background].
+  @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
+  Color get ground => background;
+
+  /// The hue of a shadow cast on the background by neutral clay: never grey.
+  final Color backgroundShade;
+
+  /// The same as [backgroundShade].
+  @Deprecated('Use backgroundShade. This was deprecated in clay_ui 4.1.0.')
+  Color get groundShade => backgroundShade;
 
   /// The neutral clay most parts are made of (groups, keys, menus).
   final Color clay;
@@ -437,18 +499,30 @@ class ClayColors with Diagnosticable {
   /// The neutral clay's shade: its inner shade and its drop shadow.
   final Color clayShade;
 
-  /// A well pressed into the ground (fields, grooves, tracks).
+  /// A well pressed into the background (fields, grooves, tracks).
   final Color well;
 
   /// Words and glyphs.
-  final Color ink;
+  final Color text;
+
+  /// The same as [text].
+  @Deprecated('Use text. This was deprecated in clay_ui 4.1.0.')
+  Color get ink => text;
 
   /// Secondary words: subtitles, help, captions.
-  final Color inkSecondary;
+  final Color textSecondary;
+
+  /// The same as [textSecondary].
+  @Deprecated('Use textSecondary. This was deprecated in clay_ui 4.1.0.')
+  Color get inkSecondary => textSecondary;
 
   /// Words and glyphs of a part turned off: still there to be read on the
-  /// ground, the clay and the well, and clearly quieter than [inkSecondary].
-  final Color inkDisabled;
+  /// background, the clay and the well, and clearly quieter than [textSecondary].
+  final Color textDisabled;
+
+  /// The same as [textDisabled].
+  @Deprecated('Use textDisabled. This was deprecated in clay_ui 4.1.0.')
+  Color get inkDisabled => textDisabled;
 
   /// The one confident accent: the primary key, what is on or chosen.
   final Color accent;
@@ -456,8 +530,12 @@ class ClayColors with Diagnosticable {
   /// Words and glyphs on [accent].
   final Color onAccent;
 
-  /// The accent as words on the ground or on clay (a link, a text key).
-  final Color accentInk;
+  /// The accent as words on the background or on clay (a link, a text key).
+  final Color accentText;
+
+  /// The same as [accentText].
+  @Deprecated('Use accentText. This was deprecated in clay_ui 4.1.0.')
+  Color get accentInk => accentText;
 
   /// The clay of an action that destroys.
   final Color danger;
@@ -465,17 +543,21 @@ class ClayColors with Diagnosticable {
   /// Words and glyphs on [danger].
   final Color onDanger;
 
-  /// Danger as words on the ground or on clay.
-  final Color dangerInk;
+  /// Danger as words on the background or on clay.
+  final Color dangerText;
+
+  /// The same as [dangerText].
+  @Deprecated('Use dangerText. This was deprecated in clay_ui 4.1.0.')
+  Color get dangerInk => dangerText;
 
   /// A done or healthy state's words and glyphs.
   final Color success;
 
-  /// The rim a focused part takes, seen against the clay and the wells it
+  /// The border a focused part takes, seen against the clay and the wells it
   /// sits in.
   final Color focus;
 
-  /// A toast's clay: the ink's colour, for a message that floats over
+  /// A toast's clay: the text colour's colour, for a message that floats over
   /// everything.
   final Color inverse;
 
@@ -497,38 +579,58 @@ class ClayColors with Diagnosticable {
   /// key ([ClayThemeData.from]) the pastel nearest its hue.
   final ClayTint paletteTint;
 
-  /// Secondary words on a chosen row's warm plate; [inkSecondary] unless
+  /// Secondary words on a chosen row's warm plate; [textSecondary] unless
   /// given. Clay's night palette gives a lighter lilac so they read on the
-  /// plate; a palette of an app's own takes [inkSecondary] as it is.
-  Color get chosenInkSecondary => _chosenInkSecondary ?? inkSecondary;
+  /// plate; a palette of an app's own takes [textSecondary] as it is.
+  Color get chosenTextSecondary => _chosenInkSecondary ?? textSecondary;
+
+  /// The same as [chosenTextSecondary].
+  @Deprecated('Use chosenTextSecondary. This was deprecated in clay_ui 4.1.0.')
+  Color get chosenInkSecondary => chosenTextSecondary;
   final Color? _chosenInkSecondary;
 
   /// Secondary words on risen clay (a time picker's colon on its pill);
-  /// [inkSecondary] unless given. Clay's night palette gives a lighter lilac.
-  Color get risenInkSecondary => _risenInkSecondary ?? inkSecondary;
+  /// [textSecondary] unless given. Clay's night palette gives a lighter lilac.
+  Color get risenTextSecondary => _risenInkSecondary ?? textSecondary;
+
+  /// The same as [risenTextSecondary].
+  @Deprecated('Use risenTextSecondary. This was deprecated in clay_ui 4.1.0.')
+  Color get risenInkSecondary => risenTextSecondary;
   final Color? _risenInkSecondary;
 
-  /// Quiet words still there to be seen, below [inkSecondary]: a calendar's
-  /// days of the months beside; [inkDisabled] unless given.
-  Color get inkQuiet => _inkQuiet ?? inkDisabled;
+  /// Quiet words still there to be seen, below [textSecondary]: a calendar's
+  /// days of the months beside; [textDisabled] unless given.
+  Color get textQuiet => _inkQuiet ?? textDisabled;
+
+  /// The same as [textQuiet].
+  @Deprecated('Use textQuiet. This was deprecated in clay_ui 4.1.0.')
+  Color get inkQuiet => textQuiet;
   final Color? _inkQuiet;
 
   /// The accent's words on a well (a menu's chosen row under the pointer or
-  /// the keys); [accentInk] unless given.
-  Color get wellAccentInk => _wellAccentInk ?? accentInk;
+  /// the keys); [accentText] unless given.
+  Color get wellAccentText => _wellAccentInk ?? accentText;
+
+  /// The same as [wellAccentText].
+  @Deprecated('Use wellAccentText. This was deprecated in clay_ui 4.1.0.')
+  Color get wellAccentInk => wellAccentText;
   final Color? _wellAccentInk;
 
-  /// A tag's words by its tone, on the tag's fill: neutral [inkSecondary],
-  /// accent [accentInk], success [ink] and danger [dangerInk] unless given.
-  /// Clay's own palettes give deeper tones by day (and a paler danger by
-  /// night) so the words read on the tags' pastel fills.
-  Map<ClayTagTone, Color> get tagInks => {
-    ClayTagTone.neutral: inkSecondary,
-    ClayTagTone.accent: accentInk,
-    ClayTagTone.success: ink,
-    ClayTagTone.danger: dangerInk,
+  /// A tag's words by its tone, on the tag's fill: neutral [textSecondary],
+  /// accent [accentText], success [text] and danger [dangerText] unless given.
+  /// Clay's own palettes give deeper tones in light mode (and a paler danger in
+  /// dark mode) so the text reads on the tags' pastel fills.
+  Map<ClayTagTone, Color> get tagTextColors => {
+    ClayTagTone.neutral: textSecondary,
+    ClayTagTone.accent: accentText,
+    ClayTagTone.success: text,
+    ClayTagTone.danger: dangerText,
     ...?_tagInks,
   };
+
+  /// The same as [tagTextColors].
+  @Deprecated('Use tagTextColors. This was deprecated in clay_ui 4.1.0.')
+  Map<ClayTagTone, Color> get tagInks => tagTextColors;
   final Map<ClayTagTone, Color>? _tagInks;
 
   /// The pastel [tint].
@@ -536,37 +638,37 @@ class ClayColors with Diagnosticable {
 
   /// The clay a part rises in when it is chosen out of a groove or a list of
   /// places (a segment, a tab, a rail's or a sidebar's place): the clay
-  /// itself by day; by night lifted toward the light, so it reads beside the
-  /// clay and the ground.
+  /// itself in light mode; in dark mode lifted toward the light, so it reads beside the
+  /// clay and the background.
   Color get risen =>
-      brightness == Brightness.dark ? Color.lerp(clay, ink, 0.20)! : clay;
+      brightness == Brightness.dark ? Color.lerp(clay, text, 0.20)! : clay;
 
-  /// A ball rolled along a groove (a switch's, a slider's): white clay by
-  /// day; by night a pale lilac clay, so it stands apart from its groove,
+  /// A ball rolled along a groove (a switch's, a slider's): white clay in
+  /// light mode; in dark mode a pale lilac clay, so it stands apart from its groove,
   /// off or on, as the day's white ball does (dark clay on a dark groove
   /// all but vanished, and lay darker than an off track).
   Color get knob =>
-      brightness == Brightness.dark ? Color.lerp(clay, ink, 0.85)! : clay;
+      brightness == Brightness.dark ? Color.lerp(clay, text, 0.85)! : clay;
 
   /// A disabled [knob]: halfway back to the clay, still seen on its groove.
   Color get knobDisabled => Color.lerp(clay, knob, 0.5)!;
 
   /// The groove of a control that is off (a switch's track, an unchecked
-  /// box's rim, an empty cup's): a quiet grey of the ink, deep enough by day
-  /// and pale enough by night to stand apart from the clay around it, and
+  /// box's border, an empty cup's): a quiet grey of the text colour, deep enough in light mode
+  /// and pale enough in dark mode to stand apart from the clay around it, and
   /// without hue, so off never reads as a second colour of on.
   Color get track =>
-      Color.lerp(well, ink, brightness == Brightness.dark ? 0.45 : 0.44)!;
+      Color.lerp(well, text, brightness == Brightness.dark ? 0.45 : 0.44)!;
 
   /// The groove of a control turned off: a ghost of [track], still there
-  /// to be seen on the ground, by day and by night.
+  /// to be seen on the background, in light and dark mode.
   Color get trackOff => Color.lerp(well, track, 0.3)!;
 
-  /// Words and glyphs that read on [fill]: [ink] or the ground's opposite,
+  /// Words and glyphs that read on [fill]: [text] or the background's opposite,
   /// whichever stands further from it.
   Color onColor(Color fill) {
-    final dark = brightness == Brightness.dark ? onInverse : ink;
-    final pale = brightness == Brightness.dark ? ink : onInverse;
+    final dark = brightness == Brightness.dark ? onInverse : text;
+    final pale = brightness == Brightness.dark ? text : onInverse;
     return RawPalette.contrastRatio(dark, fill) >=
             RawPalette.contrastRatio(pale, fill)
         ? dark
@@ -577,7 +679,7 @@ class ClayColors with Diagnosticable {
   /// Neutral clay takes [clayShade]; the shade is never grey.
   Color shadeOf(Color fill) {
     if (fill == clay) return clayShade;
-    if (fill == well || fill == ground) return groundShade;
+    if (fill == well || fill == background) return backgroundShade;
     final hsl = HSLColor.fromColor(fill);
     if (hsl.saturation < 0.12) {
       return HSLColor.fromColor(clayShade)
@@ -603,19 +705,32 @@ class ClayColors with Diagnosticable {
   /// A copy with the given colours changed.
   ClayColors copyWith({
     Brightness? brightness,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
     Color? ground,
+    Color? backgroundShade,
+    @Deprecated('Use backgroundShade. This was deprecated in clay_ui 4.1.0.')
     Color? groundShade,
     Color? clay,
     Color? clayShade,
     Color? well,
-    Color? ink,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in clay_ui 4.1.0.') Color? ink,
+    Color? textSecondary,
+    @Deprecated('Use textSecondary. This was deprecated in clay_ui 4.1.0.')
     Color? inkSecondary,
+    Color? textDisabled,
+    @Deprecated('Use textDisabled. This was deprecated in clay_ui 4.1.0.')
     Color? inkDisabled,
     Color? accent,
     Color? onAccent,
+    Color? accentText,
+    @Deprecated('Use accentText. This was deprecated in clay_ui 4.1.0.')
     Color? accentInk,
     Color? danger,
     Color? onDanger,
+    Color? dangerText,
+    @Deprecated('Use dangerText. This was deprecated in clay_ui 4.1.0.')
     Color? dangerInk,
     Color? success,
     Color? focus,
@@ -625,27 +740,39 @@ class ClayColors with Diagnosticable {
     Color? light,
     Map<ClayTint, Color>? tints,
     ClayTint? paletteTint,
+    Color? chosenTextSecondary,
+    @Deprecated(
+      'Use chosenTextSecondary. This was deprecated in clay_ui 4.1.0.',
+    )
     Color? chosenInkSecondary,
+    Color? risenTextSecondary,
+    @Deprecated('Use risenTextSecondary. This was deprecated in clay_ui 4.1.0.')
     Color? risenInkSecondary,
+    Color? textQuiet,
+    @Deprecated('Use textQuiet. This was deprecated in clay_ui 4.1.0.')
     Color? inkQuiet,
+    Color? wellAccentText,
+    @Deprecated('Use wellAccentText. This was deprecated in clay_ui 4.1.0.')
     Color? wellAccentInk,
+    Map<ClayTagTone, Color>? tagTextColors,
+    @Deprecated('Use tagTextColors. This was deprecated in clay_ui 4.1.0.')
     Map<ClayTagTone, Color>? tagInks,
   }) => ClayColors(
     brightness: brightness ?? this.brightness,
-    ground: ground ?? this.ground,
-    groundShade: groundShade ?? this.groundShade,
+    background: background ?? ground ?? this.background,
+    backgroundShade: backgroundShade ?? groundShade ?? this.backgroundShade,
     clay: clay ?? this.clay,
     clayShade: clayShade ?? this.clayShade,
     well: well ?? this.well,
-    ink: ink ?? this.ink,
-    inkSecondary: inkSecondary ?? this.inkSecondary,
-    inkDisabled: inkDisabled ?? this.inkDisabled,
+    text: text ?? ink ?? this.text,
+    textSecondary: textSecondary ?? inkSecondary ?? this.textSecondary,
+    textDisabled: textDisabled ?? inkDisabled ?? this.textDisabled,
     accent: accent ?? this.accent,
     onAccent: onAccent ?? this.onAccent,
-    accentInk: accentInk ?? this.accentInk,
+    accentText: accentText ?? accentInk ?? this.accentText,
     danger: danger ?? this.danger,
     onDanger: onDanger ?? this.onDanger,
-    dangerInk: dangerInk ?? this.dangerInk,
+    dangerText: dangerText ?? dangerInk ?? this.dangerText,
     success: success ?? this.success,
     focus: focus ?? this.focus,
     inverse: inverse ?? this.inverse,
@@ -656,30 +783,35 @@ class ClayColors with Diagnosticable {
     paletteTint: paletteTint ?? this.paletteTint,
     // A tone Clay's palettes set for what it sits on goes with a change to
     // either: the new colours are then used as given.
-    chosenInkSecondary:
+    chosenTextSecondary:
+        chosenTextSecondary ??
         chosenInkSecondary ??
-        (_none([brightness, inkSecondary, clay, ink, accent])
+        (_none([brightness, textSecondary, clay, ink, accent])
             ? _chosenInkSecondary
             : null),
-    risenInkSecondary:
+    risenTextSecondary:
+        risenTextSecondary ??
         risenInkSecondary ??
-        (_none([brightness, inkSecondary, clay, ink])
+        (_none([brightness, textSecondary, clay, ink])
             ? _risenInkSecondary
             : null),
-    inkQuiet:
+    textQuiet:
+        textQuiet ??
         inkQuiet ??
-        (_none([brightness, inkDisabled, clay, ground]) ? _inkQuiet : null),
-    wellAccentInk:
+        (_none([brightness, textDisabled, clay, ground]) ? _inkQuiet : null),
+    wellAccentText:
+        wellAccentText ??
         wellAccentInk ??
-        (_none([brightness, accentInk, well]) ? _wellAccentInk : null),
-    tagInks:
+        (_none([brightness, accentText, well]) ? _wellAccentInk : null),
+    tagTextColors:
+        tagTextColors ??
         tagInks ??
         (_none([
               brightness,
               ink,
-              inkSecondary,
-              accentInk,
-              dangerInk,
+              textSecondary,
+              accentText,
+              dangerText,
               accent,
               success,
               danger,
@@ -692,20 +824,20 @@ class ClayColors with Diagnosticable {
   static bool _none(List<Object?> given) => given.every((v) => v == null);
 
   List<Color> get _all => [
-    ground,
-    groundShade,
+    background,
+    backgroundShade,
     clay,
     clayShade,
     well,
-    ink,
-    inkSecondary,
-    inkDisabled,
+    text,
+    textSecondary,
+    textDisabled,
     accent,
     onAccent,
-    accentInk,
+    accentText,
     danger,
     onDanger,
-    dangerInk,
+    dangerText,
     success,
     focus,
     inverse,
@@ -743,20 +875,20 @@ class ClayColors with Diagnosticable {
     Color l(Color x, Color y) => Color.lerp(x, y, t)!;
     return ClayColors(
       brightness: t < 0.5 ? a.brightness : b.brightness,
-      ground: l(a.ground, b.ground),
-      groundShade: l(a.groundShade, b.groundShade),
+      background: l(a.background, b.background),
+      backgroundShade: l(a.backgroundShade, b.backgroundShade),
       clay: l(a.clay, b.clay),
       clayShade: l(a.clayShade, b.clayShade),
       well: l(a.well, b.well),
-      ink: l(a.ink, b.ink),
-      inkSecondary: l(a.inkSecondary, b.inkSecondary),
-      inkDisabled: l(a.inkDisabled, b.inkDisabled),
+      text: l(a.text, b.text),
+      textSecondary: l(a.textSecondary, b.textSecondary),
+      textDisabled: l(a.textDisabled, b.textDisabled),
       accent: l(a.accent, b.accent),
       onAccent: l(a.onAccent, b.onAccent),
-      accentInk: l(a.accentInk, b.accentInk),
+      accentText: l(a.accentText, b.accentText),
       danger: l(a.danger, b.danger),
       onDanger: l(a.onDanger, b.onDanger),
-      dangerInk: l(a.dangerInk, b.dangerInk),
+      dangerText: l(a.dangerText, b.dangerText),
       success: l(a.success, b.success),
       focus: l(a.focus, b.focus),
       inverse: l(a.inverse, b.inverse),
@@ -768,13 +900,13 @@ class ClayColors with Diagnosticable {
           tint: l(a.tints[tint]!, b.tints[tint]!),
       },
       paletteTint: t < 0.5 ? a.paletteTint : b.paletteTint,
-      chosenInkSecondary: l(a.chosenInkSecondary, b.chosenInkSecondary),
-      risenInkSecondary: l(a.risenInkSecondary, b.risenInkSecondary),
-      inkQuiet: l(a.inkQuiet, b.inkQuiet),
-      wellAccentInk: l(a.wellAccentInk, b.wellAccentInk),
-      tagInks: {
+      chosenTextSecondary: l(a.chosenTextSecondary, b.chosenTextSecondary),
+      risenTextSecondary: l(a.risenTextSecondary, b.risenTextSecondary),
+      textQuiet: l(a.textQuiet, b.textQuiet),
+      wellAccentText: l(a.wellAccentText, b.wellAccentText),
+      tagTextColors: {
         for (final tone in ClayTagTone.values)
-          tone: l(a.tagInks[tone]!, b.tagInks[tone]!),
+          tone: l(a.tagTextColors[tone]!, b.tagTextColors[tone]!),
       },
     );
   }
@@ -790,11 +922,11 @@ class ClayColors with Diagnosticable {
 
   // The tones Clay's palettes set for what they sit on, as drawn.
   List<Color> get _tones => [
-    chosenInkSecondary,
-    risenInkSecondary,
-    inkQuiet,
-    wellAccentInk,
-    for (final tone in ClayTagTone.values) tagInks[tone]!,
+    chosenTextSecondary,
+    risenTextSecondary,
+    textQuiet,
+    wellAccentText,
+    for (final tone in ClayTagTone.values) tagTextColors[tone]!,
   ];
 
   @override
@@ -815,17 +947,19 @@ class ClayColors with Diagnosticable {
     }
     properties
       ..add(EnumProperty<ClayTint>('paletteTint', paletteTint))
-      ..add(ColorProperty('chosenInkSecondary', chosenInkSecondary))
-      ..add(ColorProperty('risenInkSecondary', risenInkSecondary))
-      ..add(ColorProperty('inkQuiet', inkQuiet))
-      ..add(ColorProperty('wellAccentInk', wellAccentInk));
+      ..add(ColorProperty('chosenInkSecondary', chosenTextSecondary))
+      ..add(ColorProperty('risenInkSecondary', risenTextSecondary))
+      ..add(ColorProperty('inkQuiet', textQuiet))
+      ..add(ColorProperty('wellAccentInk', wellAccentText));
     for (final tone in ClayTagTone.values) {
-      properties.add(ColorProperty('tagInks.${tone.name}', tagInks[tone]));
+      properties.add(
+        ColorProperty('tagInks.${tone.name}', tagTextColors[tone]),
+      );
     }
   }
 }
 
-/// Clay's type: one face (Rubik by default) in seven styles, with even
+/// Clay's type: one typeface (Rubik by default) in seven styles, with even
 /// leading so a one-line label centres in its box.
 @immutable
 class ClayTextTheme with Diagnosticable {
@@ -840,15 +974,25 @@ class ClayTextTheme with Diagnosticable {
     required this.caption,
   });
 
-  /// Clay's ramp in [typeface] (the bundled Rubik by default), inked [ink]
-  /// and [secondaryInk]. The face's `fallback` reaches every style, as
-  /// [ThemeData.fontFamilyFallback] does: the faces a script the face lacks
-  /// is drawn in (a Japanese face for Japanese words, say).
+  /// Clay's ramp in [typeface] (the bundled Rubik by default), coloured [color]
+  /// and [secondaryColor]. The surface's `fallback` reaches every style, as
+  /// [ThemeData.fontFamilyFallback] does: the typefaces a script the typeface lacks
+  /// is drawn in (a Japanese surface for Japanese words, say).
   factory ClayTextTheme.from({
-    required Color ink,
-    required Color secondaryInk,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in clay_ui 4.1.0.') Color? ink,
+    Color? secondaryColor,
+    @Deprecated('Use secondaryColor. This was deprecated in clay_ui 4.1.0.')
+    Color? secondaryInk,
     RawTypeface typeface = ClayThemeData.rubik,
   }) {
+    assert(color != null || ink != null, 'ClayTextTheme.from needs color.');
+    assert(
+      secondaryColor != null || secondaryInk != null,
+      'ClayTextTheme.from needs secondaryColor.',
+    );
+    color ??= ink!;
+    secondaryColor ??= secondaryInk!;
     TextStyle s(double size, double height, FontWeight weight, Color colour) =>
         TextStyle(
           // The package's name prefixes the face by hand
@@ -867,13 +1011,13 @@ class ClayTextTheme with Diagnosticable {
           decoration: TextDecoration.none,
         );
     return ClayTextTheme(
-      display: s(32, 40, FontWeight.w700, ink),
-      headline: s(24, 30, FontWeight.w600, ink),
-      title: s(18, 24, FontWeight.w600, ink),
-      body: s(16, 24, FontWeight.w400, ink),
-      label: s(16, 20, FontWeight.w500, ink),
-      secondary: s(14, 20, FontWeight.w400, secondaryInk),
-      caption: s(12, 16, FontWeight.w500, secondaryInk),
+      display: s(32, 40, FontWeight.w700, color),
+      headline: s(24, 30, FontWeight.w600, color),
+      title: s(18, 24, FontWeight.w600, color),
+      body: s(16, 24, FontWeight.w400, color),
+      label: s(16, 20, FontWeight.w500, color),
+      secondary: s(14, 20, FontWeight.w400, secondaryColor),
+      caption: s(12, 16, FontWeight.w500, secondaryColor),
     );
   }
 
@@ -920,7 +1064,7 @@ class ClayTextTheme with Diagnosticable {
   /// These styles in [typeface], their sizes, weights and colours kept; these
   /// styles as they are when they are in it already (its family and its
   /// fallbacks).
-  ClayTextTheme inFace(RawTypeface typeface) {
+  ClayTextTheme inTypeface(RawTypeface typeface) {
     TextStyle f(TextStyle s) => TextStyle(
       inherit: s.inherit,
       color: s.color,
@@ -952,6 +1096,10 @@ class ClayTextTheme with Diagnosticable {
       caption: f(caption),
     );
   }
+
+  /// The same as [inTypeface].
+  @Deprecated('Use inTypeface. This was deprecated in clay_ui 4.1.0.')
+  ClayTextTheme inFace(RawTypeface typeface) => inTypeface(typeface);
 
   List<TextStyle> get _all => [
     display,
@@ -1005,7 +1153,7 @@ class ClayTextTheme with Diagnosticable {
 
 /// How strong Clay's relief is, each a factor of Clay's own (1): the light
 /// inside a raised part's lit edge, the shade inside its far edge, its drop
-/// shadow, and how soft all three fall. How far a part stands from the ground
+/// shadow, and how soft all three fall. How far a part stands from the background
 /// is [RawShapeScheme.depth].
 ///
 /// ```dart
@@ -1027,10 +1175,10 @@ class ClayRelief with Diagnosticable {
   /// The light inside a raised part's lit edge (a well's lower lip).
   final double light;
 
-  /// The shade inside a raised part's far edge (a well's upper rim).
+  /// The shade inside a raised part's far edge (a well's upper border).
   final double shade;
 
-  /// The shadow a raised part casts on the ground.
+  /// The shadow a raised part casts on the background.
   final double shadow;
 
   /// How far the light, the shade and the shadow spread: below 1 crisper,
@@ -1088,13 +1236,13 @@ class ClayRelief with Diagnosticable {
 
 /// The finish of Clay's surface.
 enum ClaySheenKind {
-  /// Chalky: the light inside the lit edge spreads wide and dim.
+  /// Chalky: the light inside the highlighted edge spreads wide and dim.
   matte,
 
-  /// Clay's own: a soft light inside the lit edge.
+  /// Clay's own: a soft light inside the highlighted edge.
   satin,
 
-  /// Glazed: the satin light and a bright streak across the lit side.
+  /// Glazed: the satin light and a bright streak across the highlighted side.
   gloss,
 }
 
@@ -1221,14 +1369,14 @@ class ClayShadowTint with Diagnosticable {
 ///
 /// The light sets which edges of every part catch it and which take the
 /// shade, and where a glaze's streak lies. The drop shadow always falls
-/// below the part, as under a room's light.
+/// below the part, as under a space's light.
 ///
 /// ```dart
 /// ClayThemeData.clay(Brightness.light).copyWith(light: ClayLight.angle(-math.pi / 6))
 /// ```
 @immutable
 class ClayLight with Diagnosticable {
-  /// Light from [direction] on a part's box: the edges that face it catch
+  /// Light from [direction] on a part's box: the edges that surface it catch
   /// it. The centre is taken as the top.
   const ClayLight(this.direction);
 
@@ -1241,7 +1389,7 @@ class ClayLight with Diagnosticable {
   /// The top start corner: Clay's own.
   static const ClayLight topStart = ClayLight(AlignmentDirectional.topStart);
 
-  /// Straight down from the top: the lit band runs along the top edge.
+  /// Straight down from the top: the highlighted band runs along the top edge.
   static const ClayLight top = ClayLight(Alignment.topCenter);
 
   /// The top end corner.
@@ -1276,7 +1424,7 @@ class ClayLight with Diagnosticable {
 /// What a press does to a raised part: it sinks into the clay and dents
 /// (Clay's own), squashes a little where it stands, or stays put.
 enum ClayPress {
-  /// Sinks into the ground and dents, its shadow gone: Clay's own.
+  /// Sinks into the background and dents, its shadow gone: Clay's own.
   sink,
 
   /// Squashes a little where it stands, its shadow tightening.
@@ -1292,7 +1440,7 @@ enum ClayPress {
 /// part reads under its own `style:`.
 @immutable
 class ClayThemeData with Diagnosticable {
-  /// A theme of [colors] (Clay by day when null), its words in [textTheme]
+  /// A theme of [colors] (Clay in light mode when null), its text in [textTheme]
   /// (Clay's ramp in Rubik when null), at [density] (the platform's when
   /// null: compact on a desktop).
   ClayThemeData({
@@ -1403,21 +1551,21 @@ class ClayThemeData with Diagnosticable {
        textTheme =
            textTheme ??
            ClayTextTheme.from(
-             ink: (colors ?? const ClayColors.light()).ink,
-             secondaryInk: (colors ?? const ClayColors.light()).inkSecondary,
+             color: (colors ?? const ClayColors.light()).text,
+             secondaryColor: (colors ?? const ClayColors.light()).textSecondary,
              typeface: typeface,
            ),
        density = density ?? ClayDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
 
-  /// Clay by day, set in [typeface] (Rubik by default; its `fallback`
+  /// Clay in light mode, set in [typeface] (Rubik by default; its `fallback`
   /// reaches every text style, as [ThemeData.fontFamilyFallback] does).
   factory ClayThemeData.light({
     ClayDensity? density,
     RawTypeface typeface = rubik,
   }) => _of(const ClayColors.light(), density, typeface);
 
-  /// Clay by night, set in [typeface] (Rubik by default; its `fallback`
+  /// Clay in dark mode, set in [typeface] (Rubik by default; its `fallback`
   /// reaches every text style, as [ThemeData.fontFamilyFallback] does).
   factory ClayThemeData.dark({
     ClayDensity? density,
@@ -1442,11 +1590,11 @@ class ClayThemeData with Diagnosticable {
 
   /// Clay in a brand's own [accent], at [brightness], set in the brand's
   /// [typeface] when given (Clay's Rubik else). The accent is drawn as
-  /// given: the colour of the one key and of what is on or chosen, its words
-  /// Clay's ink or its light, whichever stands further from it. Its text ink
-  /// and the focus rim are the accent's own hue at the tone of Clay's own
-  /// accent ink, so its words sit on the ground as Clay's coral words do. A
-  /// face of the brand's own gives its `capHeight` so labels stay centred
+  /// given: the colour of the one key and of what is on or chosen, its text
+  /// Clay's text colour or its light, whichever stands further from it. Its text text colour
+  /// and the focus border are the accent's own hue at the tone of Clay's own
+  /// accent text colour, so its text sits on the background as Clay's coral words do. A
+  /// surface of the brand's own gives its `capHeight` so labels stay centred
   /// on their pills.
   ///
   /// ```dart
@@ -1465,12 +1613,12 @@ class ClayThemeData with Diagnosticable {
     // opposite, whichever stands further from it. Its text ink and the focus
     // rim: its hue at the tone of Clay's own accent ink.
     final ink = RawHct.fromColor(accent)
-        .withTone(RawHct.fromColor(base.accentInk).tone)
+        .withTone(RawHct.fromColor(base.accentText).tone)
         .toColor();
     final colors = base.copyWith(
       accent: accent,
       onAccent: base.onColor(accent),
-      accentInk: ink,
+      accentText: ink,
       focus: ink,
       paletteTint: _nearestTint(accent),
     );
@@ -1490,7 +1638,7 @@ class ClayThemeData with Diagnosticable {
   }
 
   /// Clay's own palette, the default, for an app's palette menu: its id
-  /// (`clay`), its name, and its key and ground by day and by night (what
+  /// (`clay`), its name, and its key and background in light and dark mode (what
   /// [ClayPaletteSwatch] draws). An app's own palettes go beside it as
   /// [RawNamedPalette]s; [ClayThemeData.fromPalette] turns any of them into a
   /// theme, and [ClayHost.palette] and [ClayApp.palette] take the stored
@@ -1557,9 +1705,9 @@ class ClayThemeData with Diagnosticable {
   /// ```
   final RawShapeScheme shapeScheme;
 
-  /// The face every word is set in, with its cap height: Clay's Rubik
+  /// The surface every word is set in, with its cap height: Clay's Rubik
   /// ([rubik]) unless given. Every label and title is centred by its
-  /// capitals on its pill (`RawCapCenter`); a face of the app's own gives
+  /// capitals on its pill (`RawCapCenter`); a surface of the app's own gives
   /// its `capHeight` (or `RawTypeface.fromAsset` reads it from the font),
   /// else Clay's 0.70 stands.
   ///
@@ -1568,7 +1716,7 @@ class ClayThemeData with Diagnosticable {
   /// ```
   final RawTypeface typeface;
 
-  /// Clay's face: Rubik, bundled, its capitals 0.70 of its size.
+  /// Clay's surface: Rubik, bundled, its capitals 0.70 of its size.
   static const RawTypeface rubik = RawTypeface(
     family: clayFontFamily,
     package: clayFontPackage,
@@ -2072,7 +2220,9 @@ class ClayThemeData with Diagnosticable {
     colors: colors ?? this.colors,
     textTheme:
         textTheme ??
-        (typeface == null ? this.textTheme : this.textTheme.inFace(typeface)),
+        (typeface == null
+            ? this.textTheme
+            : this.textTheme.inTypeface(typeface)),
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     typeface: typeface ?? this.typeface,
@@ -2494,8 +2644,8 @@ class ClayThemeData with Diagnosticable {
 }
 
 /// Clay's theme for [child] and everything below: its colours, type,
-/// density, tap floors, spacing grid, the Material theme its parts draw with
-/// inside (no ink, no splash, the look's own selection), and the words for
+/// density, minimum tap targets, spacing grid, the Material theme its parts draw with
+/// inside (no text colour, no splash, the look's own selection), and the text for
 /// everything below. Put it once in an app's `builder:`, above the
 /// navigator, with a `ClayToaster` inside it.
 ///
@@ -2514,7 +2664,7 @@ class ClayTheme extends StatelessWidget {
 
   static final ClayThemeData _fallback = ClayThemeData.light();
 
-  /// The theme above [context], or Clay by day when there is none.
+  /// The theme above [context], or Clay in light mode when there is none.
   static ClayThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
@@ -2541,7 +2691,7 @@ class ClayTheme extends StatelessWidget {
         // Clay's own thin bar on a desktop, never Material's or Flutter's grey
         // one, whatever app widget hosts it.
         child: ScrollConfiguration(
-          behavior: ClayScrollBehavior(colors.inkSecondary),
+          behavior: ClayScrollBehavior(colors.textSecondary),
           child: RawTypefaceScope(
             typefaces: [data.typeface],
             child: RawSpacingScope(
@@ -2550,10 +2700,10 @@ class ClayTheme extends StatelessWidget {
               child: RawTapTargetScope(
                 targets: data.tapTargets,
                 child: DefaultSelectionStyle(
-                  cursorColor: colors.accentInk,
+                  cursorColor: colors.accentText,
                   selectionColor: colors.accent.withValues(alpha: 0.32),
                   child: IconTheme(
-                    data: IconThemeData(color: colors.ink, size: 20),
+                    data: IconThemeData(color: colors.text, size: 20),
                     child: DefaultTextStyle(
                       style: data.textTheme.body,
                       child: child,
@@ -2613,24 +2763,24 @@ class ClayTheme extends StatelessWidget {
       splashColor: const Color(0x00000000),
       hoverColor: const Color(0x00000000),
       focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.ground,
-      canvasColor: colors.ground,
+      scaffoldBackgroundColor: colors.background,
+      canvasColor: colors.background,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: clayPageTransitions,
       ),
       colorScheme: ColorScheme.fromSeed(
         seedColor: colors.accent,
         brightness: colors.brightness,
-        primary: colors.accentInk,
+        primary: colors.accentText,
         onPrimary: colors.onAccent,
-        surface: colors.ground,
-        onSurface: colors.ink,
-        error: colors.dangerInk,
+        surface: colors.background,
+        onSurface: colors.text,
+        error: colors.dangerText,
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: colors.accentInk,
+        cursorColor: colors.accentText,
         selectionColor: colors.accent.withValues(alpha: 0.32),
-        selectionHandleColor: colors.accentInk,
+        selectionHandleColor: colors.accentText,
       ),
     );
   }
@@ -2743,7 +2893,7 @@ const Map<TargetPlatform, PageTransitionsBuilder> clayPageTransitions = {
 /// its own bar (`ClayScrollArea`) turns this one off for its scroll view.
 ///
 /// ```dart
-/// ScrollConfiguration(behavior: ClayScrollBehavior(ClayTheme.of(context).colors.inkSecondary), child: ListView(children: const [Text('Stoner')]))
+/// ScrollConfiguration(behavior: ClayScrollBehavior(ClayTheme.of(context).colors.textSecondary), child: ListView(children: const [Text('Stoner')]))
 /// ```
 @immutable
 class ClayScrollBehavior extends ScrollBehavior {

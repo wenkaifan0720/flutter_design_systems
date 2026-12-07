@@ -193,7 +193,7 @@ class _Popovers extends StatelessWidget {
                   Text(
                     'Twelve days running',
                     style: theme.textTheme.title.copyWith(
-                      color: theme.colors.ink,
+                      color: theme.colors.text,
                     ),
                   ),
                   Text(
@@ -214,7 +214,7 @@ class _Popovers extends StatelessWidget {
                     child: Text(
                       'Mia Okafor, a 41-day streak',
                       style: theme.textTheme.body.copyWith(
-                        color: theme.colors.ink,
+                        color: theme.colors.text,
                       ),
                     ),
                   ),

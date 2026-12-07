@@ -16,7 +16,7 @@ import 'corners.dart';
 /// The well a field is typed in, for its [states] (focused, disabled,
 /// error): the text field's own, coloured by [fill] and rimmed by [edge]
 /// when a style gives them.
-ClayFace clayEntryFace(
+ClaySurfaceDecoration clayEntryDecoration(
   ClayThemeData theme,
   Set<WidgetState> states, {
   Color? fill,
@@ -27,7 +27,7 @@ ClayFace clayEntryFace(
   final error = states.contains(WidgetState.error);
   final enabled = !states.contains(WidgetState.disabled);
   final focused = states.contains(WidgetState.focused);
-  final face = ClayFace.well(
+  final face = ClaySurfaceDecoration.well(
     c,
     color: fill,
     radius: radius ?? theme.shapeScheme.corners.medium,
@@ -39,6 +39,17 @@ ClayFace clayEntryFace(
     focus: focused || error ? 1 : 0,
   );
 }
+
+/// The same as [clayEntryDecoration].
+@Deprecated('Use clayEntryDecoration. This was deprecated in clay_ui 4.1.0.')
+ClaySurfaceDecoration clayEntryFace(
+  ClayThemeData theme,
+  Set<WidgetState> states, {
+  Color? fill,
+  Color? edge,
+  double? radius,
+}) =>
+    clayEntryDecoration(theme, states, fill: fill, edge: edge, radius: radius);
 
 /// Keeps [builder] rebuilt as [focusNode] gains and loses the focus.
 class ClayOnFocus extends StatelessWidget {
@@ -62,8 +73,8 @@ class ClayOnFocus extends StatelessWidget {
   );
 }
 
-/// A line of words typed into a Clay well: Clay's body face, the coral
-/// caret, the hint in second ink, centred on the line's capitals.
+/// A line of words typed into a Clay well: Clay's body style, the coral
+/// caret, the hint in second text colour, centred on the line's capitals.
 class ClayEntryText extends StatelessWidget {
   /// An input over [controller] and [focusNode].
   const ClayEntryText({
@@ -90,7 +101,7 @@ class ClayEntryText extends StatelessWidget {
     this.mergeSemantics = true,
   });
 
-  /// The words.
+  /// The text.
   final TextEditingController controller;
 
   /// The focus.
@@ -102,7 +113,7 @@ class ClayEntryText extends StatelessWidget {
   /// The hint in the empty field, as a widget. Used over [hintText].
   final Widget? hint;
 
-  /// Each change of the words.
+  /// Each change of the text.
   final ValueChanged<String>? onChanged;
 
   /// Enter, for a field that gives up the focus after it.
@@ -112,13 +123,13 @@ class ClayEntryText extends StatelessWidget {
   /// input, the palette's search): never given with [onSubmitted].
   final VoidCallback? onEditingComplete;
 
-  /// Whether the words are hidden (a password).
+  /// Whether the text is hidden (a password).
   final bool obscureText;
 
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether its words can be read and copied but not changed.
+  /// Whether its text can be read and copied but not changed.
   final bool readOnly;
 
   /// Whether it takes the focus when it first shows.
@@ -130,7 +141,7 @@ class ClayEntryText extends StatelessWidget {
   /// The keyboard's action key.
   final TextInputAction? textInputAction;
 
-  /// What the words may be.
+  /// What the text may be.
   final List<TextInputFormatter>? inputFormatters;
 
   /// What autofill may offer.
@@ -139,10 +150,10 @@ class ClayEntryText extends StatelessWidget {
   /// What a screen reader calls the field.
   final String? semanticLabel;
 
-  /// Over Clay's body face.
+  /// Over Clay's body style.
   final TextStyle? textStyle;
 
-  /// Where the words stand on the line.
+  /// Where the text stands on the line.
   final TextAlign textAlign;
 
   /// How tall the editable stands, its line centred in it; null: a
@@ -167,7 +178,7 @@ class ClayEntryText extends StatelessWidget {
     final c = theme.colors;
     final words = theme.textTheme.body
         .merge(textStyle)
-        .copyWith(color: enabled ? c.ink : c.inkDisabled);
+        .copyWith(color: enabled ? c.text : c.textDisabled);
     return RawCapCenter(
       capHeightFactor: ClayTheme.of(context).capHeightFactor,
       child: RawTextEntryBox(
@@ -176,7 +187,7 @@ class ClayEntryText extends StatelessWidget {
         hint: switch (hint ?? (hintText == null ? null : Text(hintText!))) {
           final shown? => claySlot(
             shown,
-            words.copyWith(color: enabled ? c.inkSecondary : c.inkDisabled),
+            words.copyWith(color: enabled ? c.textSecondary : c.textDisabled),
             (w, s) => Text(
               w,
               maxLines: 1,
@@ -195,7 +206,7 @@ class ClayEntryText extends StatelessWidget {
         child: _merged(
           Semantics(
             label: semanticLabel,
-            hint: hintText ?? clayWordsOf(hint),
+            hint: hintText ?? clayTextOf(hint),
             child: Material(
               type: MaterialType.transparency,
               child: TextField(
@@ -204,7 +215,7 @@ class ClayEntryText extends StatelessWidget {
                 decoration: null,
                 style: words,
                 textAlign: textAlign,
-                cursorColor: c.accentInk,
+                cursorColor: c.accentText,
                 cursorWidth: 2,
                 cursorRadius: const Radius.circular(1),
                 obscureText: obscureText,
@@ -230,14 +241,16 @@ class ClayEntryText extends StatelessWidget {
       mergeSemantics ? MergeSemantics(child: child) : child;
 }
 
-/// A one-line well: [leading], the words, [trailing], at a control's
+/// A one-line well: [leading], the text, [trailing], at a control's
 /// height, the text cursor over it and a tap anywhere on it putting the
 /// caret in.
 class ClayEntryWell extends StatelessWidget {
   /// A well around [child].
   const ClayEntryWell({
     super.key,
-    required this.face,
+    ClaySurfaceDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
+    ClaySurfaceDecoration? face,
     required this.child,
     this.focusNode,
     this.enabled = true,
@@ -245,12 +258,24 @@ class ClayEntryWell extends StatelessWidget {
     this.trailing,
     this.height,
     this.style,
-  });
+  }) : assert((decoration ?? face) != null, 'ClayEntryWell needs decoration.'),
+       decoration =
+           decoration ??
+           face ??
+           const ClaySurfaceDecoration(
+             color: Color(0x00000000),
+             shade: Color(0x00000000),
+             light: Color(0x00000000),
+           );
 
-  /// How the well is painted ([clayEntryFace]).
-  final ClayFace face;
+  /// How the well is painted ([clayEntryDecoration]).
+  final ClaySurfaceDecoration decoration;
 
-  /// The words ([ClayEntryText]).
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
+  ClaySurfaceDecoration get face => decoration;
+
+  /// The text ([ClayEntryText]).
   final Widget child;
 
   /// The focus a tap on the well asks for.
@@ -259,16 +284,16 @@ class ClayEntryWell extends StatelessWidget {
   /// Whether it takes input.
   final bool enabled;
 
-  /// Before the words: a glyph.
+  /// Before the text: a glyph.
   final Widget? leading;
 
-  /// After the words: a key, a unit.
+  /// After the text: a key, a unit.
   final Widget? trailing;
 
   /// Its height; null: a control's.
   final double? height;
 
-  /// The part's style: the well's sizes, the padding round its words and its
+  /// The part's style: the well's sizes, the padding round its text and its
   /// leading icon's size.
   final RawStyleOf? style;
 
@@ -287,7 +312,7 @@ class ClayEntryWell extends StatelessWidget {
         child: ConstrainedBox(
           constraints: layered?.boxOf(box) ?? box,
           child: AnimatedClaySurface(
-            face: face,
+            decoration: decoration,
             child: Row(
               children: [
                 if (leading != null)
@@ -298,7 +323,7 @@ class ClayEntryWell extends StatelessWidget {
                     child: IconTheme.merge(
                       data: IconThemeData(
                         size: layered?.iconSize ?? 20,
-                        color: enabled ? c.inkSecondary : c.inkDisabled,
+                        color: enabled ? c.textSecondary : c.textDisabled,
                       ),
                       child: leading!,
                     ),
@@ -334,7 +359,7 @@ class ClayEntryWell extends StatelessWidget {
   }
 }
 
-/// A groove across a well: the line where an add-on meets the words.
+/// A groove across a well: the line where an add-on meets the text.
 class ClayWellSeam extends StatelessWidget {
   /// A seam [height] tall.
   const ClayWellSeam({super.key, this.height = 24});
@@ -365,10 +390,10 @@ class ClayWellSeam extends StatelessWidget {
 /// selects, comboboxes, tag inputs and pickers stand in it.
 ///
 /// ```dart
-/// ClayFieldDecorator(labelText: 'Habit name', helperText: 'Shown on Today', child: ClayEntryWell(face: face, child: field))
+/// ClayFieldDecorator(labelText: 'Habit name', helperText: 'Shown on Today', child: ClayEntryWell(decoration: decoration, child: field))
 /// ```
 class ClayFieldDecorator extends StatelessWidget {
-  /// [child] with its words.
+  /// [child] with its text.
   const ClayFieldDecorator({
     super.key,
     required this.child,
@@ -399,11 +424,11 @@ class ClayFieldDecorator extends StatelessWidget {
   /// Help under the field, as a widget. Used over [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the field in the danger ink; it replaces
+  /// What is wrong, under the field in the danger text colour; it replaces
   /// [helperText].
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
   final Widget? error;
 
   /// Whether the field takes input.
@@ -415,9 +440,9 @@ class ClayFieldDecorator extends StatelessWidget {
   /// What stands at the end of the line under the field (a count).
   final Widget? end;
 
-  /// The words' own style under the field, over
+  /// The text's own style under the field, over
   /// [ClayThemeData.fieldMessageStyle]: `foreground` the help (an error keeps
-  /// the danger ink), `textStyle` their face.
+  /// the danger text colour), `textStyle` their surface.
   ///
   /// Reads only `foreground`, `padding` and `textStyle`.
   final ClayStyle? style;
@@ -426,21 +451,21 @@ class ClayFieldDecorator extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final labelWords = labelText ?? clayWordsOf(label);
+    final labelWords = labelText ?? clayTextOf(label);
     return RawInputDecorator(
       labelText: labelWords,
-      helperText: helperText ?? clayWordsOf(helper),
-      errorText: errorText ?? clayWordsOf(error),
+      helperText: helperText ?? clayTextOf(helper),
+      errorText: errorText ?? clayTextOf(error),
       isError: error != null,
       enabled: enabled,
       focusNode: focusNode,
       builder: (context, parts) {
         // Words given as a Text go through the decorator (a screen reader
         // hears them); any other widget is drawn as given.
-        final errorShown = clayFieldWords(error, parts.error);
+        final errorShown = clayFieldText(error, parts.error);
         final words =
             errorShown ??
-            (errorText == null ? clayFieldWords(helper, parts.helper) : null);
+            (errorText == null ? clayFieldText(helper, parts.helper) : null);
         Widget? message;
         if (words != null) {
           final error = errorShown != null;
@@ -459,7 +484,7 @@ class ClayFieldDecorator extends StatelessWidget {
                 ),
             child: DefaultTextStyle(
               style: error
-                  ? face.copyWith(color: c.dangerInk)
+                  ? face.copyWith(color: c.dangerText)
                   : layered.foregroundColor == null
                   ? face
                   : face.copyWith(color: layered.foregroundColor),

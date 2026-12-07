@@ -13,7 +13,7 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 
 /// A soft band of [color] inside [shape]'s top-leading edges ([start]) or
-/// its bottom-trailing edges: the ground round the shape moved [offset] away
+/// its bottom-trailing edges: the background round the shape moved [offset] away
 /// from that edge, blurred by [blur], kept inside the shape. [mirrored]
 /// flips leading for right to left.
 void clayPaintInset(
@@ -137,7 +137,7 @@ void clayPaintVolume(
   );
 }
 
-/// [shape] as a well pressed into the ground (`ClayFace.well`'s): the well's
+/// [shape] as a well pressed into the background (`ClaySurfaceDecoration.well`'s): the well's
 /// colour, the shade inside its top-leading edge, the light inside its
 /// bottom-trailing edge. [side] is its thickness.
 void clayPaintWell(
@@ -150,7 +150,7 @@ void clayPaintWell(
 }) {
   final c = colors;
   final night = c.brightness == Brightness.dark;
-  final shade = color == null ? c.groundShade : c.shadeOf(color);
+  final shade = color == null ? c.backgroundShade : c.shadeOf(color);
   canvas.drawPath(shape, Paint()..color = color ?? c.well);
   final inner = clayInnerFor(side);
   clayPaintInset(

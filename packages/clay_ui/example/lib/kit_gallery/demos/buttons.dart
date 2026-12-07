@@ -116,12 +116,12 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         const KitRow(
           children: [
-            ClayButtonFace(
+            ClayButtonSurface(
               states: {WidgetState.pressed},
               kind: ClayButtonKind.filled,
               child: Text('Pressed'),
             ),
-            ClayButtonFace(
+            ClayButtonSurface(
               states: {WidgetState.focused},
               child: Text('Focused'),
             ),

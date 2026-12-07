@@ -55,12 +55,16 @@ void main() {
             in <
               (String, Color Function(ClayColors), Color Function(ClayColors))
             >[
-              ('ink on ground', (p) => p.ink, (p) => p.ground),
-              ('secondary on clay', (p) => p.inkSecondary, (p) => p.clay),
-              ('secondary on well', (p) => p.inkSecondary, (p) => p.well),
-              ('disabled on ground', (p) => p.inkDisabled, (p) => p.ground),
-              ('clay on ground', (p) => p.clay, (p) => p.ground),
-              ('well on ground', (p) => p.well, (p) => p.ground),
+              ('ink on ground', (p) => p.text, (p) => p.background),
+              ('secondary on clay', (p) => p.textSecondary, (p) => p.clay),
+              ('secondary on well', (p) => p.textSecondary, (p) => p.well),
+              (
+                'disabled on ground',
+                (p) => p.textDisabled,
+                (p) => p.background,
+              ),
+              ('clay on ground', (p) => p.clay, (p) => p.background),
+              ('well on ground', (p) => p.well, (p) => p.background),
             ]) {
           final mine = gap(own, a, z);
           expect(gap(c, a, z), closeTo(mine, mine * 0.02), reason: pair);

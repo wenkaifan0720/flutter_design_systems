@@ -1,4 +1,4 @@
-/// Clay's choices: a checkbox and a radio pressed into the ground that puff
+/// Clay's choices: a checkbox and a radio pressed into the background that puff
 /// up in the accent when chosen, a switch's clay ball rolling in its groove,
 /// a segmented groove whose choice rises out of it, and chips.
 library;
@@ -20,9 +20,9 @@ import 'theme.dart';
 import 'shared/slot.dart';
 import 'shared/corners.dart';
 
-/// A Clay checkbox: a small square well pressed into the ground; checked, it
+/// A Clay checkbox: a small square well pressed into the background; checked, it
 /// puffs up into a coral volume with a dark check drawn across it. Mixed
-/// shows a dash. [isError] rims it in the danger colour.
+/// shows a dash. [isError] borders it in the danger colour.
 ///
 /// ```dart
 /// ClayCheckbox(value: true, onChanged: (value) {}, semanticLabel: 'Done')
@@ -50,7 +50,7 @@ class ClayCheckbox extends StatelessWidget {
   /// Whether a press steps through mixed as well.
   final bool tristate;
 
-  /// Whether its value is wrong: a danger rim.
+  /// Whether its value is wrong: a danger border.
   final bool isError;
 
   /// What a screen reader calls it, when no words beside it say.
@@ -119,14 +119,14 @@ class ClayCheckbox extends StatelessWidget {
   }
 }
 
-/// The checkbox's face alone, in [states] at [value], for a row or a cell
+/// The checkbox's surface alone, in [states] at [value], for a row or a cell
 /// that is itself the control.
 ///
 /// ```dart
 /// const ClayCheckMark(value: true, states: {})
 /// ```
 class ClayCheckMark extends StatelessWidget {
-  /// A check face at [value].
+  /// A check surface at [value].
   const ClayCheckMark({
     super.key,
     required this.value,
@@ -164,9 +164,9 @@ class ClayCheckMark extends StatelessWidget {
     );
     var face = on
         ? (disabled
-              ? ClayFace.flat(c, color: c.well, radius: radius)
-              : ClayFace.raised(c, color: fill, radius: radius))
-        : ClayFace.well(
+              ? ClaySurfaceDecoration.flat(c, color: c.well, radius: radius)
+              : ClaySurfaceDecoration.raised(c, color: fill, radius: radius))
+        : ClaySurfaceDecoration.well(
             c,
             color: disabled ? c.trackOff : c.track,
             radius: radius,
@@ -177,13 +177,20 @@ class ClayCheckMark extends StatelessWidget {
       focusColor: isError ? c.danger : null,
       shadeOpacity: !on && disabled ? face.shadeOpacity * 0.4 : null,
     );
-    face = clayStyledFace(face, theme, layered, RawCorner.small, own: radius);
+    face = clayStyledDecoration(
+      face,
+      theme,
+      layered,
+      RawCorner.small,
+      own: radius,
+    );
     final mark =
-        layered.foregroundColor ?? (disabled ? c.inkDisabled : c.onColor(fill));
+        layered.foregroundColor ??
+        (disabled ? c.textDisabled : c.onColor(fill));
     return SizedBox.square(
       dimension: side,
       child: AnimatedClaySurface(
-        face: face,
+        decoration: face,
         child: ClaySpring(
           target: on ? 1 : 0,
           damping: ClayTheme.of(context).motion.colorSpring.dampingRatio,
@@ -234,7 +241,7 @@ class _Cup extends StatelessWidget {
   // How far in from the mark's edge the cup sits, and the mark it sits in:
   // its corners are the mark's less the inset (family rule 8).
   final EdgeInsets inset;
-  final ClayFace outer;
+  final ClaySurfaceDecoration outer;
   final Widget child;
 
   @override
@@ -250,7 +257,11 @@ class _Cup extends StatelessWidget {
           child: Opacity(
             opacity: opacity,
             child: ClaySurface(
-              face: clayNestedIn(ClayFace.well(c), outer, inset),
+              decoration: clayNestedIn(
+                ClaySurfaceDecoration.well(c),
+                outer,
+                inset,
+              ),
             ),
           ),
         ),
@@ -281,7 +292,7 @@ class _DashPainter extends CustomPainter {
   bool shouldRepaint(_DashPainter old) => old.color != color;
 }
 
-/// A Clay radio: a round cup pressed into the ground; the chosen one holds a
+/// A Clay radio: a round cup pressed into the background; the chosen one holds a
 /// coral ball that swells into it.
 ///
 /// It is Flutter's [RawRadio]. Inside a [RadioGroup] (with ui_core's
@@ -467,8 +478,8 @@ class ClayRadioMark extends StatelessWidget {
     final fill = layered.backgroundColor ?? c.accent;
     final pad = layered.padding(Directionality.of(context));
     final well =
-        clayStyledFace(
-          ClayFace.well(
+        clayStyledDecoration(
+          ClaySurfaceDecoration.well(
             c,
             color: chosen
                 ? null
@@ -492,7 +503,7 @@ class ClayRadioMark extends StatelessWidget {
     return SizedBox.square(
       dimension: side,
       child: AnimatedClaySurface(
-        face: well,
+        decoration: well,
         child: ClaySpring(
           target: chosen ? 1 : 0,
           damping: ClayTheme.of(context).motion.colorSpring.dampingRatio,
@@ -510,8 +521,8 @@ class ClayRadioMark extends StatelessWidget {
             // Concentric with the well (family rule 8).
             final nested = clayNestedIn(
               disabled
-                  ? ClayFace.flat(c, color: c.inkDisabled)
-                  : ClayFace.raised(c, color: fill).copyWith(
+                  ? ClaySurfaceDecoration.flat(c, color: c.textDisabled)
+                  : ClaySurfaceDecoration.raised(c, color: fill).copyWith(
                       press: states.contains(WidgetState.pressed) ? 1 : 0,
                     ),
               well,
@@ -520,7 +531,7 @@ class ClayRadioMark extends StatelessWidget {
             return Center(
               child: SizedBox.square(
                 dimension: ball,
-                child: ClaySurface(face: nested),
+                child: ClaySurface(decoration: nested),
               ),
             );
           },
@@ -537,7 +548,7 @@ class ClayRadioMark extends StatelessWidget {
 }
 
 /// Radios and their words, one choice of [options]: each row a cup beside
-/// its words, the whole row one target. It is Flutter's [RadioGroup], each
+/// its text, the whole row one target. It is Flutter's [RadioGroup], each
 /// row a [RawRadio], with ui_core's [RawRadioGroupTraversal]: Tab reaches the
 /// group once, at its choice (or its first that can be chosen, also when the
 /// choice is turned off); the arrows choose as they move, round its ends and
@@ -545,7 +556,7 @@ class ClayRadioMark extends StatelessWidget {
 /// Space chooses. A screen reader hears each row as a radio, checked or not.
 /// A null [onChanged] disables it.
 ///
-/// A row can show a swatch or a glyph between its cup and its words
+/// A row can show a swatch or a glyph between its cup and its text
 /// ([leadingOf]): a palette picker is a group of these, each palette by its
 /// colour and its name, so a screen reader hears one choice of six.
 ///
@@ -573,10 +584,10 @@ class ClayRadioGroup<T> extends StatelessWidget {
   /// The one chosen; none when null.
   final T? groupValue;
 
-  /// The words beside a choice's cup, which a screen reader says too.
+  /// The text beside a choice's cup, which a screen reader says too.
   final String Function(T value) labelOf;
 
-  /// A swatch or a glyph between a choice's cup and its words, as a list
+  /// A swatch or a glyph between a choice's cup and its text, as a list
   /// row's leading part: decoration, which a screen reader does not hear;
   /// null for a choice (or the group) with none.
   ///
@@ -639,7 +650,7 @@ class ClayRadioGroup<T> extends StatelessWidget {
                       child: IconTheme.merge(
                         data: IconThemeData(
                           size: layered.iconSize ?? 20,
-                          color: off ? c.inkDisabled : c.inkSecondary,
+                          color: off ? c.textDisabled : c.textSecondary,
                         ),
                         child: leading,
                       ),
@@ -650,7 +661,7 @@ class ClayRadioGroup<T> extends StatelessWidget {
                     child: Text(
                       labelOf(option),
                       style: theme.textTheme.body
-                          .copyWith(color: off ? c.inkDisabled : c.ink)
+                          .copyWith(color: off ? c.textDisabled : c.text)
                           .merge(layered.textStyle),
                     ),
                   ),
@@ -692,7 +703,7 @@ class ClayRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// A Clay switch: a ball of white clay in a groove pressed into the ground.
+/// A Clay switch: a ball of white clay in a groove pressed into the background.
 /// On, the groove fills with the accent and the ball rolls to its end; it
 /// can be dragged. A press squashes the ball a little.
 ///
@@ -852,19 +863,19 @@ class _ClaySwitchState extends State<ClaySwitch>
                   animation: _position,
                   builder: (context, _) {
                     final t = _position.value.clamp(0.0, 1.0);
-                    final off = ClayFace.well(
+                    final off = ClaySurfaceDecoration.well(
                       c,
                       color: disabled ? c.trackOff : c.track,
                       radius: size.height / 2,
                     );
-                    final on = ClayFace.well(
+                    final on = ClaySurfaceDecoration.well(
                       c,
                       color: disabled ? c.well : onFill,
                       radius: size.height / 2,
                     );
                     final groove =
-                        clayStyledFace(
-                          ClayFace.lerp(off, on, t),
+                        clayStyledDecoration(
+                          ClaySurfaceDecoration.lerp(off, on, t),
                           theme,
                           layered,
                           RawCorner.full,
@@ -876,8 +887,12 @@ class _ClaySwitchState extends State<ClaySwitch>
                         );
                     final ballFill = layered.foregroundColor ?? c.knob;
                     final rolled = disabled
-                        ? ClayFace.flat(c, color: c.knobDisabled, radius: _ball)
-                        : ClayFace.raised(
+                        ? ClaySurfaceDecoration.flat(
+                            c,
+                            color: c.knobDisabled,
+                            radius: _ball,
+                          )
+                        : ClaySurfaceDecoration.raised(
                             c,
                             color: ballFill,
                             radius: _ball,
@@ -897,13 +912,13 @@ class _ClaySwitchState extends State<ClaySwitch>
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Positioned.fill(child: ClaySurface(face: groove)),
+                        Positioned.fill(child: ClaySurface(decoration: groove)),
                         Positioned(
                           left: x,
                           top: pad.top,
                           width: across,
                           height: across,
-                          child: AnimatedClaySurface(face: ball),
+                          child: AnimatedClaySurface(decoration: ball),
                         ),
                       ],
                     );
@@ -919,7 +934,7 @@ class _ClaySwitchState extends State<ClaySwitch>
 }
 
 /// Whether a glyph stands beside a part's words: not under large text
-/// (150% and up), where the words alone carry it and keep their room.
+/// (150% and up), where the text alone carry it and keep their space.
 bool _glyphsBesideWords(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(10) < 15;
 
@@ -932,14 +947,14 @@ class ClaySegment<T> {
   /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
-  /// A glyph before its words; under large text the words stand alone.
+  /// A glyph before its text; under large text the text stands alone.
   final Widget? icon;
 }
 
-/// A Clay segmented button: a groove pressed into the ground holding its
+/// A Clay segmented button: a groove pressed into the background holding its
 /// segments; the chosen one rises out of it as a white clay thumb that
 /// slides from segment to segment. Every segment is as wide as the widest.
 /// It fills its row below 600 px; above, it hugs its segments. One choice of
@@ -1005,7 +1020,7 @@ class ClaySegmentedButton<T> extends StatelessWidget {
     var widest = 0.0;
     for (final s in segments) {
       painter.text = TextSpan(
-        text: clayWordsOf(s.label) ?? '',
+        text: clayTextOf(s.label) ?? '',
         style: label
             .copyWith(
               fontWeight: FontWeight.w600,
@@ -1021,8 +1036,8 @@ class ClaySegmentedButton<T> extends StatelessWidget {
     final scale = MediaQuery.textScalerOf(context).scale(1);
     final slot = widest * scale + 2 * ClaySpacing.roomy;
     const inset = 4.0;
-    final groove = clayStyledFace(
-      ClayFace.well(
+    final groove = clayStyledDecoration(
+      ClaySurfaceDecoration.well(
         c,
         radius: theme.shapeScheme.corners.medium,
       ).copyWith(shadeOpacity: enabled ? null : 0.1),
@@ -1072,7 +1087,7 @@ class ClaySegmentedButton<T> extends StatelessWidget {
             height: stacked ? row * segments.length + inset * 2 : height,
             child: Stack(
               children: [
-                Positioned.fill(child: ClaySurface(face: groove)),
+                Positioned.fill(child: ClaySurface(decoration: groove)),
                 ClaySpring(
                   target: index.toDouble(),
                   builder: (context, t) {
@@ -1085,14 +1100,14 @@ class ClaySegmentedButton<T> extends StatelessWidget {
                       height: row,
                       // Concentric with the groove (family rule 8).
                       child: ClaySurface(
-                        face: clayNestedIn(
+                        decoration: clayNestedIn(
                           clayReliefOf(
                             enabled
-                                ? ClayFace.raised(
+                                ? ClaySurfaceDecoration.raised(
                                     c,
                                     color: layered.backgroundColor ?? c.risen,
                                   )
-                                : ClayFace.flat(c),
+                                : ClaySurfaceDecoration.flat(c),
                             layered,
                           ),
                           groove,
@@ -1124,7 +1139,7 @@ class ClaySegmentedButton<T> extends StatelessWidget {
                             Expanded(
                               child: ClayGroupRadio<T>(
                                 value: s.value,
-                                label: clayWordsOf(s.label) ?? '',
+                                label: clayTextOf(s.label) ?? '',
                                 enabled: enabled,
                                 builder: (context, states) => _Segment<T>(
                                   segment: s,
@@ -1156,7 +1171,7 @@ class ClaySegmentedButton<T> extends StatelessWidget {
       ..add(
         IterableProperty<String?>(
           'segments',
-          segments.map((s) => clayWordsOf(s.label)),
+          segments.map((s) => clayTextOf(s.label)),
         ),
       )
       ..add(DiagnosticsProperty<T>('selected', selected))
@@ -1184,7 +1199,7 @@ class _Segment<T> extends StatelessWidget {
 
   // The groove the segment sits in; its focus rim keeps to the thumb's
   // corners, the groove's less the inset.
-  final ClayFace groove;
+  final ClaySurfaceDecoration groove;
 
   @override
   Widget build(BuildContext context) {
@@ -1193,14 +1208,14 @@ class _Segment<T> extends StatelessWidget {
     final layered = RawStyleOf([style, theme.segmentedButtonStyle], states);
     final disabled = states.contains(WidgetState.disabled);
     final words = disabled
-        ? c.inkDisabled
+        ? c.textDisabled
         : chosen
-        ? (layered.foregroundColor ?? c.ink)
-        : c.inkSecondary;
+        ? (layered.foregroundColor ?? c.text)
+        : c.textSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final focused = states.contains(WidgetState.focused);
     final thumb = clayNestedIn(
-      ClayFace.well(c),
+      ClaySurfaceDecoration.well(c),
       groove,
       const EdgeInsets.all(4),
     );
@@ -1320,7 +1335,7 @@ class _SegmentRim extends CustomPainter {
 }
 
 /// A Clay chip: a small pill of white clay; on, it warms toward the accent
-/// and shows a check before its words. [onSelected] makes it a filter chip;
+/// and shows a check before its text. [onSelected] makes it a filter chip;
 /// with [onPressed] instead it is an action chip; with [onDeleted] it shows
 /// a remove key at its end.
 ///
@@ -1341,7 +1356,7 @@ class ClayChip extends StatelessWidget {
     this.focusNode,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Whether a filter chip is on.
@@ -1357,7 +1372,7 @@ class ClayChip extends StatelessWidget {
   /// Called by the remove key; null shows none.
   final VoidCallback? onDeleted;
 
-  /// A glyph before its words (an off filter chip's; on, the check stands
+  /// A glyph before its text (an off filter chip's; on, the check stands
   /// there).
   final Widget? icon;
 
@@ -1383,8 +1398,8 @@ class ClayChip extends StatelessWidget {
       focusNode: focusNode,
       selected: filter && selected,
       semanticSelected: filter ? selected : null,
-      semanticLabel: clayWordsOf(label),
-      excludeSemantics: clayWordsOf(label) != null,
+      semanticLabel: clayTextOf(label),
+      excludeSemantics: clayTextOf(label) != null,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.chipStyle], states);
         final disabled = states.contains(WidgetState.disabled);
@@ -1403,16 +1418,22 @@ class ClayChip extends StatelessWidget {
           own: round,
         );
         var face = disabled
-            ? ClayFace.flat(c, color: fill, radius: radius)
-            : ClayFace.raised(c, color: fill, radius: radius);
-        face = clayStyledFace(face, theme, layered, RawCorner.full, own: round)
-            .copyWith(
+            ? ClaySurfaceDecoration.flat(c, color: fill, radius: radius)
+            : ClaySurfaceDecoration.raised(c, color: fill, radius: radius);
+        face =
+            clayStyledDecoration(
+              face,
+              theme,
+              layered,
+              RawCorner.full,
+              own: round,
+            ).copyWith(
               press: states.contains(WidgetState.pressed) ? 1 : 0,
               lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
               focus: states.contains(WidgetState.focused) ? 1 : 0,
             );
         final words =
-            layered.foregroundColor ?? (disabled ? c.inkDisabled : c.ink);
+            layered.foregroundColor ?? (disabled ? c.textDisabled : c.text);
         final weight = on ? FontWeight.w600 : FontWeight.w500;
         final glyph = layered.iconSize ?? 16;
         final lead = on
@@ -1427,7 +1448,7 @@ class ClayChip extends StatelessWidget {
           child: ConstrainedBox(
             constraints: box,
             child: AnimatedClaySurface(
-              face: face,
+              decoration: face,
               child: Padding(
                 padding:
                     layered.padding(Directionality.of(context)) ??
@@ -1475,7 +1496,7 @@ class ClayChip extends StatelessWidget {
                     ),
                     if (onDeleted != null)
                       _ChipRemove(
-                        label: clayWordsOf(label) ?? '',
+                        label: clayTextOf(label) ?? '',
                         onPressed: disabled ? null : onDeleted,
                         color: words,
                       ),

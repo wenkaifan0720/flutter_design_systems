@@ -29,7 +29,7 @@ class SteadySettings extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: theme.textTheme.title.copyWith(color: c.ink)),
+          Text(value, style: theme.textTheme.title.copyWith(color: c.text)),
           Text(label, style: theme.textTheme.secondary),
         ],
       ),
@@ -46,7 +46,7 @@ class SteadySettings extends StatelessWidget {
           children: [
             Text(
               steadyOwner.name,
-              style: theme.textTheme.title.copyWith(color: c.ink),
+              style: theme.textTheme.title.copyWith(color: c.text),
             ),
             Text(steadyOwner.email, style: theme.textTheme.secondary),
           ],

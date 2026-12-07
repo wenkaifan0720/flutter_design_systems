@@ -46,7 +46,7 @@ ClayThemeData tide(Brightness brightness) {
     sheen: const ClaySheen(kind: ClaySheenKind.gloss, strength: 0.5),
     shadowTint: const ClayShadowTint.color(Color(0xFF004D44)),
     light: ClayLight.top,
-    edge: BorderSide(color: base.colors.groundShade.withValues(alpha: 0.3)),
+    edge: BorderSide(color: base.colors.backgroundShade.withValues(alpha: 0.3)),
     filledButtonStyle: ClayStyle(shape: square),
     buttonStyle: ClayStyle(shape: square),
   );

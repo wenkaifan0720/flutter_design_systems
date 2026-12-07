@@ -46,7 +46,7 @@ Widget _host(Brightness brightness, Widget child) => kitApp(
       return RepaintBoundary(
         key: _stage,
         child: ColoredBox(
-          color: context.clayTheme.colors.ground,
+          color: context.clayTheme.colors.background,
           child: Padding(
             padding: const EdgeInsets.all(ClaySpacing.large),
             child: Align(
@@ -81,7 +81,9 @@ Future<int> _strays(
 }) async {
   final stage = tester.getRect(find.byKey(_stage));
   final box = tester.getRect(part).inflate(slack);
-  final page = ClayTheme.of(tester.element(find.byKey(_stage))).colors.ground
+  final page = ClayTheme.of(tester.element(find.byKey(_stage)))
+      .colors
+      .background
       .toARGB32();
   final pr = (page >> 16) & 0xFF, pg = (page >> 8) & 0xFF, pb = page & 0xFF;
   final data = await _pixels(tester);
@@ -553,7 +555,7 @@ void main() {
           'way', (tester) async {
         Route<void> page() => MaterialPageRoute<void>(
           builder: (context) => ColoredBox(
-            color: context.clayTheme.colors.ground,
+            color: context.clayTheme.colors.background,
             child: const Center(child: Text('Drink water')),
           ),
         );

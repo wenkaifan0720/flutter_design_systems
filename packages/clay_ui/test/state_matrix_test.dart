@@ -379,13 +379,13 @@ void main() {
                 brightness: brightness,
                 home: Builder(
                   builder: (context) => ColoredBox(
-                    color: context.clayTheme.colors.ground,
+                    color: context.clayTheme.colors.background,
                     child: Align(
                       alignment: AlignmentDirectional.topStart,
                       child: RepaintBoundary(
                         key: _stage,
                         child: ColoredBox(
-                          color: context.clayTheme.colors.ground,
+                          color: context.clayTheme.colors.background,
                           child: Padding(
                             padding: const EdgeInsets.all(ClaySpacing.large),
                             child: SizedBox(

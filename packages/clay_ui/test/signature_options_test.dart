@@ -121,7 +121,7 @@ final _options = <_Option>[
     id: 'shadow_colour',
     shown: _Shown.rest,
     apply: (t) =>
-        t.copyWith(shadowTint: ClayShadowTint.color(t.colors.accentInk)),
+        t.copyWith(shadowTint: ClayShadowTint.color(t.colors.accentText)),
   ),
   for (final (name, light) in [
     ('top', ClayLight.top),
@@ -144,7 +144,7 @@ final _options = <_Option>[
     id: 'edge',
     shown: _Shown.rest,
     apply: (t) => t.copyWith(
-      edge: BorderSide(color: t.colors.groundShade.withValues(alpha: 0.4)),
+      edge: BorderSide(color: t.colors.backgroundShade.withValues(alpha: 0.4)),
     ),
   ),
   // Outlines one radius can't draw: corners that differ, a bevel, a line
@@ -182,7 +182,7 @@ final _options = <_Option>[
     apply: (t) => t.copyWith(
       buttonStyle: ClayStyle(
         side: WidgetStatePropertyAll(
-          BorderSide(color: t.colors.accentInk, width: 2),
+          BorderSide(color: t.colors.accentText, width: 2),
         ),
       ),
     ),
@@ -207,7 +207,7 @@ class _Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     return ColoredBox(
-      color: theme.colors.ground,
+      color: theme.colors.background,
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(

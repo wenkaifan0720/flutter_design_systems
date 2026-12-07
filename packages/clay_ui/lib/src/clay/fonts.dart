@@ -1,5 +1,5 @@
-/// Where Clay's face comes from. The `clay_ui` package bundles Rubik and sets
-/// [clayFontPackage] to its own name; a host app that bundles the face itself
+/// Where Clay's typeface comes from. The `clay_ui` package bundles Rubik and sets
+/// [clayFontPackage] to its own name; a host app that bundles the typeface itself
 /// leaves it null.
 library;
 
@@ -7,7 +7,7 @@ import 'dart:ui' show FontVariation, FontWeight;
 
 import 'package:flutter/services.dart';
 
-/// The package that bundles Clay's face, or null when the app does. Every
+/// The package that bundles Clay's typeface, or null when the app does. Every
 /// Clay text style passes it as `TextStyle.package`.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? clayFontPackage = 'clay_ui';
@@ -22,7 +22,7 @@ const double clayCapHeightFactor = 0.70;
 
 /// [family] under the name Flutter registers it by: `Rubik` when the app
 /// bundles it, `packages/clay_ui/Rubik` from the package. A test that loads
-/// the face itself loads it under this name.
+/// the typeface itself loads it under this name.
 ///
 /// ```dart
 /// final loader = FontLoader(clayRegisteredFamily(clayFontFamily));
@@ -41,7 +41,7 @@ List<FontVariation> clayWeight(FontWeight weight) => [
   FontVariation.weight(weight.value.toDouble().clamp(300, 900)),
 ];
 
-/// Loads the face Clay bundles and the Lucide icon font its parts draw their
+/// Loads the typeface Clay bundles and the Lucide icon font its parts draw their
 /// glyphs from into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and

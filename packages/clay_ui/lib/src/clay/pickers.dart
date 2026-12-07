@@ -63,9 +63,9 @@ String _twoDigits(RawWidgetsLocalizations words, int n) => n < 10
     ? '${words.formatDecimal(0)}${words.formatDecimal(n)}'
     : words.formatDecimal(n);
 
-/// A day's face: a coral ball for a chosen day (or a range's end), else
+/// A day's surface: a coral ball for a chosen day (or a range's end), else
 /// bare clay that dents under the pointer and presses in under a press.
-ClayFace _dayFace(
+ClaySurfaceDecoration _dayFace(
   ClayColors c,
   Set<WidgetState> states, {
   required bool end,
@@ -76,14 +76,18 @@ ClayFace _dayFace(
   final focus = states.contains(WidgetState.focused) ? 1.0 : 0.0;
   if (end) {
     final colour = fill ?? c.accent;
-    return ClayFace.raised(c, color: colour, radius: radius).copyWith(
+    return ClaySurfaceDecoration.raised(
+      c,
+      color: colour,
+      radius: radius,
+    ).copyWith(
       elevation: 0.7,
       press: pressed ? 1 : 0,
       focus: focus,
       focusColor: c.onColor(colour),
     );
   }
-  final well = ClayFace.well(c, radius: radius);
+  final well = ClaySurfaceDecoration.well(c, radius: radius);
   final show = pressed
       ? 1.0
       : (states.contains(WidgetState.hovered) ? 0.5 : 0.0);
@@ -284,7 +288,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
     final band = Color.lerp(c.well, c.accent, 0.22)!;
     // A neighbouring month's day: a quiet tone, well below the month's own
     // days ([ClayColors.inkQuiet]).
-    final outside = c.inkQuiet;
+    final outside = c.textQuiet;
     // A month is at most 420 wide (its days at 60).
     return ConstrainedBox(
       constraints: frame.boxOf(
@@ -310,7 +314,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
                   ),
                   child: Text(
                     header.label,
-                    style: theme.textTheme.label.copyWith(color: c.ink),
+                    style: theme.textTheme.label.copyWith(color: c.text),
                   ),
                 ),
               ),
@@ -336,7 +340,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
             child: Text(
               label,
               style: theme.textTheme.caption.copyWith(
-                color: c.inkSecondary,
+                color: c.textSecondary,
                 fontWeight: FontWeight.w600,
                 fontVariations: clayWeight(FontWeight.w600),
               ),
@@ -376,14 +380,14 @@ class _ClayCalendarState extends State<ClayCalendar> {
           final ink = end
               ? c.onColor(fill)
               : !day.enabled
-              ? c.inkDisabled
+              ? c.textDisabled
               // A neighbouring month's day takes a tap: its figure stands in
               // its own quiet tone, as Cupertino draws its secondary days.
               : !day.inMonth
               ? outside
               : day.isToday
-              ? c.accentInk
-              : c.ink;
+              ? c.accentText
+              : c.text;
           final weight = end || day.isToday ? FontWeight.w600 : FontWeight.w400;
           final ball = dayHeight - 4;
           return LayoutBuilder(
@@ -395,7 +399,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
                 dayScaler,
                 fontSize: dayFontSize,
                 widest: widestDay,
-                room: side - 16,
+                maxWidth: side - 16,
               );
               return SizedBox(
                 height: dayHeight,
@@ -422,7 +426,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
                           // Each day in the style's outline, line, depth and
                           // shadows.
                           child: AnimatedClaySurface(
-                            face: clayStyledFace(
+                            decoration: clayStyledDecoration(
                               _dayFace(
                                 c,
                                 states,
@@ -477,7 +481,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
                           child: DecoratedBox(
                             decoration: ShapeDecoration(
                               shape: const CircleBorder(),
-                              color: c.accentInk,
+                              color: c.accentText,
                             ),
                           ),
                         ),
@@ -564,8 +568,8 @@ class _PickerField extends StatelessWidget {
           ...states,
           if (error) WidgetState.error,
         });
-        final well = clayStyledFace(
-          clayEntryFace(
+        final well = clayStyledDecoration(
+          clayEntryDecoration(
             theme,
             {
               ...states,
@@ -586,7 +590,7 @@ class _PickerField extends StatelessWidget {
         return ConstrainedBox(
           constraints: box,
           child: AnimatedClaySurface(
-            face: well,
+            decoration: well,
             child: Row(
               children: [
                 Expanded(
@@ -617,10 +621,10 @@ class _PickerField extends StatelessWidget {
                               .merge(layered.textStyle)
                               .copyWith(
                                 color: !enabled
-                                    ? c.inkDisabled
+                                    ? c.textDisabled
                                     : text == null
-                                    ? c.inkSecondary
-                                    : layered.foregroundColor ?? c.ink,
+                                    ? c.textSecondary
+                                    : layered.foregroundColor ?? c.text,
                               ),
                         ),
                       ),
@@ -634,22 +638,25 @@ class _PickerField extends StatelessWidget {
                   child: SizedBox.square(
                     dimension: ball,
                     child: AnimatedClaySurface(
-                      face: enabled
-                          ? ClayFace.raised(c, radius: ball / 2).copyWith(
+                      decoration: enabled
+                          ? ClaySurfaceDecoration.raised(
+                              c,
+                              radius: ball / 2,
+                            ).copyWith(
                               elevation: 0.7,
                               press: pressed || open ? 1 : 0,
                             )
-                          : ClayFace.flat(c, radius: ball / 2),
+                          : ClaySurfaceDecoration.flat(c, radius: ball / 2),
                       child: Center(
                         child: clayGlyph(
                           context,
                           icon,
                           size: layered.iconSize ?? 18,
                           color: !enabled
-                              ? c.inkDisabled
+                              ? c.textDisabled
                               : open
-                              ? c.accentInk
-                              : c.inkSecondary,
+                              ? c.accentText
+                              : c.textSecondary,
                         ),
                       ),
                     ),
@@ -685,7 +692,7 @@ Widget _fieldColumn({
 );
 
 Widget _calendarPanel(BuildContext context, Widget calendar) => ClaySurface(
-  face: clayMenuFace(ClayTheme.of(context)),
+  decoration: clayMenuDecoration(ClayTheme.of(context)),
   child: SingleChildScrollView(
     primary: false,
     padding: const EdgeInsets.all(ClaySpacing.medium),
@@ -731,7 +738,7 @@ class ClayDatePicker extends StatelessWidget {
   /// The last day it offers.
   final DateTime lastDate;
 
-  /// The words above the well.
+  /// The text above the well.
   final String? labelText;
 
   /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
@@ -752,14 +759,14 @@ class ClayDatePicker extends StatelessWidget {
   /// What is wrong, under the well.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
   final Widget? error;
 
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
   /// This field's own style, over [ClayThemeData.datePickerStyle]: `fill`
-  /// the well, `edge` its focus rim, `foreground` the date, `shape` its
+  /// the well, `edge` its focus border, `foreground` the date, `shape` its
   /// corners.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -843,7 +850,7 @@ class ClayDatePicker extends StatelessWidget {
 
 /// A date-range field that opens a calendar: a first day and a last close
 /// it and give the span to [onChanged]. Two months side by side where
-/// there is room.
+/// there is space.
 ///
 /// ```dart
 /// ClayDateRangePicker(labelText: 'Break', value: null, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (range) {})
@@ -880,7 +887,7 @@ class ClayDateRangePicker extends StatelessWidget {
   /// The last day it offers.
   final DateTime lastDate;
 
-  /// The words above the well.
+  /// The text above the well.
   final String? labelText;
 
   /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
@@ -901,14 +908,14 @@ class ClayDateRangePicker extends StatelessWidget {
   /// What is wrong, under the well.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
   final Widget? error;
 
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
   /// This field's own style, over [ClayThemeData.dateRangePickerStyle]:
-  /// `fill` the well, `edge` its focus rim, `foreground` the span, `shape`
+  /// `fill` the well, `edge` its focus border, `foreground` the span, `shape`
   /// its corners.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1030,10 +1037,10 @@ Widget _drums(
             .merge(layered?.textStyle)
             .copyWith(
               color: !row.enabled
-                  ? c.inkDisabled
+                  ? c.textDisabled
                   : row.selected
-                  ? layered?.foregroundColor ?? c.ink
-                  : c.inkSecondary,
+                  ? layered?.foregroundColor ?? c.text
+                  : c.textSecondary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
       ),
@@ -1054,8 +1061,8 @@ Widget _drums(
                   horizontal: ClaySpacing.tight,
                 ),
                 child: AnimatedClaySurface(
-                  face: shared
-                      ? ClayFace.flat(c, radius: 14).copyWith(
+                  decoration: shared
+                      ? ClaySurfaceDecoration.flat(c, radius: 14).copyWith(
                           color: c.clay.withValues(alpha: 0),
                           shadowOpacity: 0,
                           lightOpacity: 0,
@@ -1082,13 +1089,20 @@ Widget _drums(
 }
 
 // The chosen row's pill in the style's outline, line, depth and shadows.
-ClayFace _styledPill(ClayThemeData theme, RawStyleOf? layered, ClayFace pill) =>
-    layered == null
+ClaySurfaceDecoration _styledPill(
+  ClayThemeData theme,
+  RawStyleOf? layered,
+  ClaySurfaceDecoration pill,
+) => layered == null
     ? pill
-    : clayStyledFace(pill, theme, layered, RawCorner.medium);
+    : clayStyledDecoration(pill, theme, layered, RawCorner.medium);
 
-ClayFace _pill(ClayColors c, Set<WidgetState> states, [Color? fill]) =>
-    ClayFace.raised(c, color: fill ?? c.risen, radius: 14).copyWith(
+ClaySurfaceDecoration _pill(
+  ClayColors c,
+  Set<WidgetState> states, [
+  Color? fill,
+]) => ClaySurfaceDecoration.raised(c, color: fill ?? c.risen, radius: 14)
+    .copyWith(
       elevation: 0.6,
       focus: states.contains(WidgetState.focused) ? 1 : 0,
       focusColor: c.focus,
@@ -1121,8 +1135,11 @@ Widget _drumWell(
 ) {
   // The well in the style's outline, line, depth and shadows; the drums cut
   // to its corners less its padding (family rule 8).
-  final well = clayStyledFace(
-    ClayFace.well(theme.colors, radius: theme.shapeScheme.corners.large),
+  final well = clayStyledDecoration(
+    ClaySurfaceDecoration.well(
+      theme.colors,
+      radius: theme.shapeScheme.corners.large,
+    ),
     theme,
     layered,
     RawCorner.large,
@@ -1133,7 +1150,7 @@ Widget _drumWell(
   final inner = clayNestedIn(well, well, pad);
   return layered.constrain(
     ClaySurface(
-      face: well,
+      decoration: well,
       child: Padding(
         padding: pad,
         child: ClayCornerClip(
@@ -1195,7 +1212,7 @@ class ClayWheelPicker<T> extends StatelessWidget {
   final double width;
 
   /// This wheel's own style, over [ClayThemeData.wheelPickerStyle]: `fill`
-  /// the pill the chosen row stands on, `foreground` its words.
+  /// the pill the chosen row stands on, `foreground` its text.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -1305,8 +1322,8 @@ class ClayTimePicker extends StatelessWidget {
           .merge(layered.textStyle)
           .copyWith(
             color: layered.backgroundColor == null
-                ? c.risenInkSecondary
-                : c.inkSecondary,
+                ? c.risenTextSecondary
+                : c.textSecondary,
           ),
     );
     final words = RawWidgetsLocalizations.of(context);
@@ -1370,7 +1387,7 @@ class ClayTimePicker extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                       horizontal: ClaySpacing.tight,
                     ),
-                    child: ClaySurface(face: pill),
+                    child: ClaySurface(decoration: pill),
                   ),
                 ),
               ),
@@ -1456,7 +1473,7 @@ class ClayTimeField extends StatelessWidget {
   /// A time typed; null turns the field off.
   final ValueChanged<ClayTime?>? onChanged;
 
-  /// The words above the well.
+  /// The text above the well.
   final String? labelText;
 
   /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
@@ -1471,7 +1488,7 @@ class ClayTimeField extends StatelessWidget {
   /// What is wrong, under the well.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
   final Widget? error;
 
   /// Whether it takes seconds too.
@@ -1529,7 +1546,7 @@ class ClayTimeField extends StatelessWidget {
         onChanged: onChanged,
         showSeconds: showSeconds,
         autofocus: autofocus,
-        semanticLabel: labelText ?? clayWordsOf(label),
+        semanticLabel: labelText ?? clayTextOf(label),
         frameBuilder: (context, states, segments) {
           final layered = RawStyleOf(
             [style, theme.timeFieldStyle],
@@ -1541,8 +1558,8 @@ class ClayTimeField extends StatelessWidget {
           return ConstrainedBox(
             constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
             child: AnimatedClaySurface(
-              face: clayStyledFace(
-                clayEntryFace(
+              decoration: clayStyledDecoration(
+                clayEntryDecoration(
                   theme,
                   {
                     ...states,
@@ -1572,7 +1589,7 @@ class ClayTimeField extends StatelessWidget {
                       context,
                       RawGlyph.clock,
                       size: layered.iconSize ?? 18,
-                      color: enabled ? c.inkSecondary : c.inkDisabled,
+                      color: enabled ? c.textSecondary : c.textDisabled,
                     ),
                     const SizedBox(width: ClaySpacing.small),
                   ],
@@ -1585,7 +1602,7 @@ class ClayTimeField extends StatelessWidget {
           literal,
           style: theme.textTheme.body
               .merge(words)
-              .copyWith(color: c.inkSecondary),
+              .copyWith(color: c.textSecondary),
         ),
         segmentBuilder: (context, segment) {
           final focused = segment.states.contains(WidgetState.focused);
@@ -1604,9 +1621,9 @@ class ClayTimeField extends StatelessWidget {
                   child: SizedBox(
                     height: pill,
                     child: AnimatedClaySurface(
-                      face: focused
+                      decoration: focused
                           ? _pill(c, const {}).copyWith(radius: 10)
-                          : ClayFace.flat(c, radius: 10).copyWith(
+                          : ClaySurfaceDecoration.flat(c, radius: 10).copyWith(
                               color: c.clay.withValues(alpha: 0),
                               shadowOpacity: 0,
                               lightOpacity: 0,
@@ -1624,10 +1641,10 @@ class ClayTimeField extends StatelessWidget {
                                 .merge(words)
                                 .copyWith(
                                   color: !enabled
-                                      ? c.inkDisabled
+                                      ? c.textDisabled
                                       : segment.isPlaceholder
-                                      ? c.inkSecondary
-                                      : c.ink,
+                                      ? c.textSecondary
+                                      : c.text,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
@@ -1738,11 +1755,12 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
     child: SizedBox.square(
       dimension: 26,
       child: AnimatedClaySurface(
-        face: ClayFace.raised(c, color: clay, radius: 13).copyWith(
-          press: states.contains(WidgetState.pressed) ? 1 : 0,
-          focus: states.contains(WidgetState.focused) ? 1 : 0,
-          focusColor: c.focus,
-        ),
+        decoration: ClaySurfaceDecoration.raised(c, color: clay, radius: 13)
+            .copyWith(
+              press: states.contains(WidgetState.pressed) ? 1 : 0,
+              focus: states.contains(WidgetState.focused) ? 1 : 0,
+              focusColor: c.focus,
+            ),
         child: Padding(
           padding: const EdgeInsets.all(ClaySpacing.tight),
           child: DecoratedBox(
@@ -1781,8 +1799,8 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
     );
     // The area's well in the style's outline, line, depth and shadows; the
     // colours cut to its corners less its padding (family rule 8).
-    final well = clayStyledFace(
-      ClayFace.well(c, radius: theme.shapeScheme.corners.medium),
+    final well = clayStyledDecoration(
+      ClaySurfaceDecoration.well(c, radius: theme.shapeScheme.corners.medium),
       theme,
       layered,
       RawCorner.medium,
@@ -1797,7 +1815,7 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
         showAlpha: widget.showAlpha,
         areaHeight: 180,
         areaBuilder: (context, area) => ClaySurface(
-          face: well,
+          decoration: well,
           child: Padding(
             padding: pad,
             child: ClayCornerClip(
@@ -1820,7 +1838,7 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
           child: SizedBox(
             height: 16,
             child: ClaySurface(
-              face: ClayFace.well(c, radius: 8),
+              decoration: ClaySurfaceDecoration.well(c, radius: 8),
               child: Padding(
                 padding: const EdgeInsets.all(ClaySpacing.hairline),
                 child: ClipRRect(
@@ -1856,7 +1874,7 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
                   SizedBox.square(
                     dimension: 36,
                     child: ClaySurface(
-                      face: ClayFace.raised(
+                      decoration: ClaySurfaceDecoration.raised(
                         c,
                         color: hsv.toColor(),
                         radius: 18,
@@ -1869,7 +1887,7 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
                     style: theme.textTheme.body
                         .merge(layered.textStyle)
                         .copyWith(
-                          color: layered.foregroundColor ?? c.ink,
+                          color: layered.foregroundColor ?? c.text,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                   ),

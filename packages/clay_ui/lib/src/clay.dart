@@ -1,11 +1,11 @@
 /// Clay: claymorphism for Flutter. Soft, inflated, matte clay parts that
-/// float a little above a pale ground. Install [ClayTheme] once in an app's
+/// float a little above a pale background. Install [ClayTheme] once in an app's
 /// `builder:` and build with the parts.
 library;
 
 export 'clay/actions.dart';
 export 'clay/app.dart';
-export 'clay/button.dart' hide ClayButtonFace, ClayPressDepth;
+export 'clay/button.dart' hide ClayButtonSurface, ClayPressDepth;
 export 'clay/charts.dart' hide claySeriesColor, claySliceColor;
 export 'clay/choices.dart' hide ClayCheckMark, ClayRadioMark;
 export 'clay/collections.dart';

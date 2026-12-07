@@ -426,7 +426,7 @@ class _PanesState extends State<_Panes> {
                     Text(
                       'Drink water',
                       style: theme.textTheme.title.copyWith(
-                        color: theme.colors.ink,
+                        color: theme.colors.text,
                       ),
                     ),
                     Text('12 days running', style: theme.textTheme.secondary),
@@ -497,7 +497,7 @@ class _Carousel extends StatelessWidget {
         // A slide is a tinted panel lying in the carousel's well, casting
         // nothing: no shadow fits whole inside a frame it fills.
         return ClaySurface(
-          face: ClayFace.flat(
+          decoration: ClaySurfaceDecoration.flat(
             theme.colors,
             radius: ClayTheme.of(context).shapeScheme.corners.large - 4,
           ).copyWith(color: theme.colors.tint(tint), shadowOpacity: 0),
@@ -510,12 +510,14 @@ class _Carousel extends StatelessWidget {
                 Text(
                   title,
                   style: theme.textTheme.headline.copyWith(
-                    color: theme.colors.ink,
+                    color: theme.colors.text,
                   ),
                 ),
                 Text(
                   body,
-                  style: theme.textTheme.body.copyWith(color: theme.colors.ink),
+                  style: theme.textTheme.body.copyWith(
+                    color: theme.colors.text,
+                  ),
                 ),
               ],
             ),

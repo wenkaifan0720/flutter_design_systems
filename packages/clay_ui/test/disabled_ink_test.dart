@@ -19,13 +19,13 @@ void main() {
     test('$name: turned-off words are quieter than the secondary', () {
       final c = theme.colors;
       for (final (ground, on) in [
-        ('ground', c.ground),
+        ('ground', c.background),
         ('clay', c.clay),
         ('well', c.well),
       ]) {
         expect(
-          RawPalette.contrastRatio(c.inkDisabled, on),
-          lessThan(RawPalette.contrastRatio(c.inkSecondary, on)),
+          RawPalette.contrastRatio(c.textDisabled, on),
+          lessThan(RawPalette.contrastRatio(c.textSecondary, on)),
           reason: ground,
         );
       }

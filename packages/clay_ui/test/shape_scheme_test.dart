@@ -176,7 +176,7 @@ void main() {
         ),
       );
       final surface = tester.widget<ClaySurface>(find.byType(ClaySurface));
-      return surface.face.radius;
+      return surface.decoration.radius;
     }
 
     expect(await wellRadius(null), 16);
@@ -193,8 +193,9 @@ void main() {
             data: ClayThemeData(shapeScheme: _scheme(depth: depth)),
             child: Center(
               child: ClaySurface(
-                face: ClayFace.raised(const ClayColors.light())
-                    .copyWith(press: 1),
+                decoration: ClaySurfaceDecoration.raised(
+                  const ClayColors.light(),
+                ).copyWith(press: 1),
                 child: const SizedBox(key: Key('face'), width: 120, height: 48),
               ),
             ),

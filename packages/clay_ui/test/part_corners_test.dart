@@ -331,7 +331,7 @@ Future<void> _pump(
 // the moment.
 final _surfaces = find.byType(ClaySurface);
 
-double _radiusOf(Widget w) => (w as ClaySurface).face.radius;
+double _radiusOf(Widget w) => (w as ClaySurface).decoration.radius;
 
 // The part's outline: the surface holding the words inside an overlay's
 // panel, else the part's largest surface.

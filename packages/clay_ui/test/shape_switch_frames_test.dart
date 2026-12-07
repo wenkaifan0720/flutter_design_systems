@@ -32,8 +32,9 @@ void main() {
               brightness: Brightness.light,
               child: Center(
                 child: ClaySurface(
-                  face: ClayFace.raised(const ClayColors.light())
-                      .copyWith(press: 1),
+                  decoration: ClaySurfaceDecoration.raised(
+                    const ClayColors.light(),
+                  ).copyWith(press: 1),
                   child: Builder(
                     builder: (context) => ClayWell(
                       key: const Key('well'),
@@ -59,7 +60,7 @@ void main() {
                 matching: find.byType(ClaySurface),
               ),
             )
-            .face
+            .decoration
             .radius;
         double depth() => double.parse(
           tester.widget<Text>(find.byKey(const Key('depth'))).data!,

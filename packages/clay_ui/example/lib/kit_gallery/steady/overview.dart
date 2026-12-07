@@ -31,7 +31,7 @@ class SteadyOverview extends StatelessWidget {
           style: theme.textTheme.display.copyWith(
             fontSize: wide ? 48 : 40,
             height: 1.1,
-            color: c.ink,
+            color: c.text,
           ),
         ),
         const SizedBox(height: ClaySpacing.small),
@@ -42,7 +42,7 @@ class SteadyOverview extends StatelessWidget {
           style: theme.textTheme.body.copyWith(
             fontSize: 18,
             height: 26 / 18,
-            color: c.inkSecondary,
+            color: c.textSecondary,
           ),
         ),
         const SizedBox(height: ClaySpacing.large),
@@ -85,7 +85,7 @@ class SteadyOverview extends StatelessWidget {
         const SizedBox(height: ClaySpacing.huge),
         Text(
           'Three moves',
-          style: theme.textTheme.headline.copyWith(color: c.ink),
+          style: theme.textTheme.headline.copyWith(color: c.text),
         ),
         const SizedBox(height: ClaySpacing.regular),
         _Moves(wide: width >= 760),
@@ -144,7 +144,7 @@ class _StillState extends State<_Still> {
                   semanticLabel: 'Done today',
                   child: Text(
                     '3/5',
-                    style: theme.textTheme.title.copyWith(color: c.ink),
+                    style: theme.textTheme.title.copyWith(color: c.text),
                   ),
                 ),
                 const SizedBox(width: ClaySpacing.regular),
@@ -242,7 +242,7 @@ class _Moves extends StatelessWidget {
           width: 96,
           height: 64,
           child: ClaySurface(
-            face: ClayFace.raised(
+            decoration: ClaySurfaceDecoration.raised(
               c,
               color: c.risen,
               radius: ClayTheme.of(context).shapeScheme.corners.large,
@@ -259,7 +259,7 @@ class _Moves extends StatelessWidget {
           width: 96,
           height: 64,
           child: ClaySurface(
-            face: ClayFace.raised(
+            decoration: ClaySurfaceDecoration.raised(
               c,
               color: c.accent,
               radius: ClayTheme.of(context).shapeScheme.corners.large,
@@ -276,7 +276,7 @@ class _Moves extends StatelessWidget {
           width: 96,
           height: 64,
           child: ClaySurface(
-            face: ClayFace.well(
+            decoration: ClaySurfaceDecoration.well(
               c,
               radius: ClayTheme.of(context).shapeScheme.corners.large,
             ),
@@ -331,7 +331,7 @@ class _Move extends StatelessWidget {
           const SizedBox(height: ClaySpacing.roomy),
           Text(
             title,
-            style: theme.textTheme.title.copyWith(color: theme.colors.ink),
+            style: theme.textTheme.title.copyWith(color: theme.colors.text),
           ),
           const SizedBox(height: ClaySpacing.tight),
           Text(body, style: theme.textTheme.secondary),
@@ -358,7 +358,7 @@ class _OwnCorners extends StatelessWidget {
         children: [
           Text(
             'Corners of its own',
-            style: theme.textTheme.title.copyWith(color: theme.colors.ink),
+            style: theme.textTheme.title.copyWith(color: theme.colors.text),
           ),
           const SizedBox(height: ClaySpacing.tight),
           Text(

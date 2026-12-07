@@ -18,15 +18,15 @@ void main() {
               brightness: brightness,
               child: Builder(
                 builder: (context) {
-                  ground = ClayTheme.of(context).colors.ground;
+                  ground = ClayTheme.of(context).colors.background;
                   return const SizedBox.expand();
                 },
               ),
             ),
           ),
         );
-        final day = ClayThemeData.clay(Brightness.light).colors.ground;
-        final night = ClayThemeData.clay(Brightness.dark).colors.ground;
+        final day = ClayThemeData.clay(Brightness.light).colors.background;
+        final night = ClayThemeData.clay(Brightness.dark).colors.background;
         await tester.pumpWidget(host(Brightness.light));
         expect(ground, day);
         await tester.pumpWidget(host(Brightness.dark));

@@ -137,7 +137,7 @@ class SteadyToday extends StatelessWidget {
           child: Text(
             'Thursday, 19 November',
             style: theme.textTheme.body.copyWith(
-              color: theme.colors.inkSecondary,
+              color: theme.colors.textSecondary,
             ),
           ),
         ),
@@ -201,7 +201,7 @@ class _DayCard extends StatelessWidget {
           semanticLabel: 'Habits done today',
           child: Text(
             '$done/$of',
-            style: theme.textTheme.title.copyWith(color: c.ink),
+            style: theme.textTheme.title.copyWith(color: c.text),
           ),
         ),
         words: Column(
@@ -209,7 +209,7 @@ class _DayCard extends StatelessWidget {
           children: [
             Text(
               left == 0 ? 'All done. Rest well.' : 'Keep it steady',
-              style: theme.textTheme.title.copyWith(color: c.ink),
+              style: theme.textTheme.title.copyWith(color: c.text),
             ),
             const SizedBox(height: ClaySpacing.tight),
             Text(
@@ -225,12 +225,12 @@ class _DayCard extends StatelessWidget {
             const SizedBox(height: ClaySpacing.medium),
             Row(
               children: [
-                Icon(LucideIcons.flame, size: 18, color: c.accentInk),
+                Icon(LucideIcons.flame, size: 18, color: c.accentText),
                 const SizedBox(width: ClaySpacing.tight),
                 Flexible(
                   child: Text(
                     '21-day best run',
-                    style: theme.textTheme.secondary.copyWith(color: c.ink),
+                    style: theme.textTheme.secondary.copyWith(color: c.text),
                   ),
                 ),
               ],
@@ -257,7 +257,7 @@ class _WeekCard extends StatelessWidget {
         children: [
           Text(
             'This week',
-            style: theme.textTheme.title.copyWith(color: c.ink),
+            style: theme.textTheme.title.copyWith(color: c.text),
           ),
           Text('74% of habits done', style: theme.textTheme.secondary),
           const SizedBox(height: ClaySpacing.regular),
@@ -281,7 +281,7 @@ class _WeekCard extends StatelessWidget {
                         Text(
                           d,
                           style: theme.textTheme.caption.copyWith(
-                            color: i == 3 ? c.ink : c.inkSecondary,
+                            color: i == 3 ? c.text : c.textSecondary,
                           ),
                         ),
                       ],

@@ -1,5 +1,5 @@
 /// The pieces of clay a Clay donut is moulded from, laid out honestly: a
-/// small gap of the ground between each, ends rounded with continuous
+/// small gap of the background between each, ends rounded with continuous
 /// corners, and each piece's area its share of the ring's clay, so neither
 /// the gaps nor the round ends change how big a share looks.
 library;
@@ -119,8 +119,8 @@ class ClaySliceShape {
 }
 
 /// The clay one end of a piece loses to its round corners: the outer corner
-/// of radius [outerCorner] on the rim of radius [outer], the inner one of
-/// [innerCorner] on the rim of radius [inner]. Exact, for corners that touch
+/// of radius [outerCorner] on the border of radius [outer], the inner one of
+/// [innerCorner] on the border of radius [inner]. Exact, for corners that touch
 /// a radial edge and a circle.
 double claySliceCornerLoss(
   double outer,
@@ -148,12 +148,12 @@ double claySliceCornerLoss(
   return loss;
 }
 
-/// The smallest piece whose ends round: one whose edge, on [rim], runs no
+/// The smallest piece whose ends round: one whose edge, on [ringRadius], runs no
 /// further than a corner's radius [corner] keeps square ends; its corners
 /// grow from there and are whole once the edge runs three radii.
-double claySliceCorner(double sweep, double rim, double corner) {
-  if (corner <= 0 || rim <= 0) return 0;
-  final run = sweep * rim;
+double claySliceCorner(double sweep, double ringRadius, double corner) {
+  if (corner <= 0 || ringRadius <= 0) return 0;
+  final run = sweep * ringRadius;
   return corner * ((run - corner) / (2 * corner)).clamp(0.0, 1.0);
 }
 
@@ -161,7 +161,7 @@ double claySliceCorner(double sweep, double rim, double corner) {
 /// o'clock (counter-clockwise when [mirrored], for right to left), between
 /// [outer] and [inner].
 ///
-/// A gap of the ground [gap] wide (at the ring's middle) parts each piece
+/// A gap of the background [gap] wide (at the ring's middle) parts each piece
 /// from the next, and each piece's corners round to [corner] (at most a
 /// third of the ring's width). Each piece's area is its value's share of
 /// all the clay, exactly: a piece's own gaps and round corners are paid for

@@ -526,7 +526,7 @@ class SteadyFrameState extends State<SteadyFrame> {
             )
           : ClayPlaceSwitch(
               place: _place,
-              child: ColoredBox(color: theme.colors.ground, child: page),
+              child: ColoredBox(color: theme.colors.background, child: page),
             ),
     );
   }
@@ -546,7 +546,7 @@ class SteadyMark extends StatelessWidget {
     final ball = SizedBox.square(
       dimension: 32,
       child: ClaySurface(
-        face: ClayFace.raised(
+        decoration: ClaySurfaceDecoration.raised(
           theme.colors,
           color: theme.colors.accent,
           radius: 16,
@@ -567,7 +567,7 @@ class SteadyMark extends StatelessWidget {
         const SizedBox(width: ClaySpacing.medium),
         Text(
           'Steady',
-          style: theme.textTheme.title.copyWith(color: theme.colors.ink),
+          style: theme.textTheme.title.copyWith(color: theme.colors.text),
         ),
       ],
     );
@@ -620,7 +620,7 @@ class SteadyPage extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     final theme = context.clayTheme;
     return ColoredBox(
-      color: theme.colors.ground,
+      color: theme.colors.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -772,7 +772,11 @@ class SteadyAvatar extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: ClaySurface(
-          face: ClayFace.raised(theme.colors, color: fill, radius: size / 2),
+          decoration: ClaySurfaceDecoration.raised(
+            theme.colors,
+            color: fill,
+            radius: size / 2,
+          ),
           child: Center(
             child: Text(
               steadyOwner.name.split(' ').map((w) => w[0]).join(),
@@ -841,7 +845,7 @@ class SteadyHabitRow extends StatelessWidget {
                       child: Icon(
                         habit.done ? LucideIcons.check : LucideIcons.plus,
                         size: 16,
-                        color: theme.colors.ink,
+                        color: theme.colors.text,
                       ),
                     ),
                   ),

@@ -1,5 +1,5 @@
 /// Clay's page change: the page under settles back and sinks into the
-/// ground, then the new page inflates into place; and its switch between
+/// background, then the new page inflates into place; and its switch between
 /// places.
 library;
 
@@ -12,7 +12,7 @@ import 'theme.dart';
 /// Clay's push and pop, for a `PageTransitionsTheme` (an app's own, through
 /// `clayPageTransitions`).
 ///
-/// The page under settles back to 97% and sinks into the ground (its words
+/// The page under settles back to 97% and sinks into the background (its text
 /// gone before the new page's come, so the two never read over each other);
 /// the pushed page then fades in, inflating from 95% of its size to its own
 /// on a calm spring with no overshoot. A pop runs it backwards. Under Reduce
@@ -146,7 +146,8 @@ class _ClayPageTransitionState extends State<ClayPageTransition> {
   Widget build(BuildContext context) {
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final ground =
-        ClayTheme.maybeOf(context)?.colors.ground ?? const Color(0xFFECEAF6);
+        ClayTheme.maybeOf(context)?.colors.background ??
+        const Color(0xFFECEAF6);
     return AnimatedBuilder(
       animation: Listenable.merge([_arrive, _under, _sink]),
       child: widget.child,

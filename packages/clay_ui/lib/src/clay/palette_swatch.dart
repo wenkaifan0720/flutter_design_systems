@@ -7,12 +7,12 @@ import 'theme.dart';
 
 /// [ClayThemeData.defaultPalette] or an app's own [RawNamedPalette], as a
 /// settings choice draws it beside the palette's name: a ball of clay in the
-/// palette's accent, as it shows by day or by night.
+/// palette's accent, as it shows in light or dark mode.
 ///
 /// It is raised clay, as a key is: lit on its top and leading side, shaded on
 /// its lower trailing side and casting its shadow, so it keeps its round on
-/// the page's clay by day and, by night, its lit edge stands apart from the
-/// dark ground in its own hue. It takes the size of an icon where it stands
+/// the page's clay in light mode and, in dark mode, its lit edge stands apart from the
+/// dark background in its own hue. It takes the size of an icon where it stands
 /// (the ambient [IconTheme], 24 when none is set), so it goes where an icon
 /// goes: a radio option's `leadingOf`, a menu row's or a list tile's
 /// `leading`, or a segment's `icon`. The name beside it says which palette
@@ -45,7 +45,7 @@ class ClayPaletteSwatch extends StatelessWidget {
   /// when none is set.
   final double? size;
 
-  /// Whether it shows the palette by day or by night; null follows the theme
+  /// Whether it shows the palette in light or dark mode; null follows the theme
   /// in scope.
   final Brightness? brightness;
 
@@ -61,7 +61,11 @@ class ClayPaletteSwatch extends StatelessWidget {
     final ball = SizedBox.square(
       dimension: side,
       child: ClaySurface(
-        face: ClayFace.raised(colors, color: accent, radius: side / 2),
+        decoration: ClaySurfaceDecoration.raised(
+          colors,
+          color: accent,
+          radius: side / 2,
+        ),
       ),
     );
     final label = semanticLabel;

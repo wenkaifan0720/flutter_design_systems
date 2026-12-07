@@ -8,7 +8,7 @@ void main() {
   test(
     'a pill switches at halfway in either direction while finite radii blend',
     () {
-      final face = ClayFace.raised(
+      final face = ClaySurfaceDecoration.raised(
         ClayThemeData.clay(Brightness.light).colors,
         radius: 8,
       );
@@ -16,11 +16,17 @@ void main() {
         radius: double.infinity,
         shape: const StadiumBorder(),
       );
-      expect(ClayFace.lerp(face, face.copyWith(radius: 16), .5).radius, 12);
+      expect(
+        ClaySurfaceDecoration.lerp(face, face.copyWith(radius: 16), .5).radius,
+        12,
+      );
       for (final (start, end) in [(face, pill), (pill, face)]) {
-        expect(ClayFace.lerp(start, end, .49).radius, start.radius);
-        expect(ClayFace.lerp(start, end, .5).radius, end.radius);
-        expect(ClayFace.lerp(start, end, .5).shape, end.shape);
+        expect(
+          ClaySurfaceDecoration.lerp(start, end, .49).radius,
+          start.radius,
+        );
+        expect(ClaySurfaceDecoration.lerp(start, end, .5).radius, end.radius);
+        expect(ClaySurfaceDecoration.lerp(start, end, .5).shape, end.shape);
       }
     },
   );

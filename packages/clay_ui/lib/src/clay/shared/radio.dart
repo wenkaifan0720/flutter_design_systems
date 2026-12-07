@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 /// One choice of a radio group: Flutter's [RawRadio] for [value] in the
 /// [RadioGroup] round it, with a focus node of its own. A screen reader hears
 /// it as one node, a radio saying [label], checked or not, one of a group.
-/// [builder] draws its face from the radio's states (disabled, hovered,
-/// focused, selected, and pressed while a press is down on it); the face
+/// [builder] draws its surface from the radio's states (disabled, hovered,
+/// focused, selected, and pressed while a press is down on it); the surface
 /// takes no press and no focus of its own. `ClayRadioGroup`, a
 /// `ClaySegmentedButton`'s segments and a one-choice `ClayToggleGroup` each
 /// draw their choices with it, inside ui_core's `RawRadioGroupTraversal`.
@@ -40,7 +40,7 @@ class ClayGroupRadio<T> extends StatefulWidget {
   /// `onChanged` hears null).
   final bool toggleable;
 
-  /// Draws its face from its states.
+  /// Draws its surface from its states.
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
   @override

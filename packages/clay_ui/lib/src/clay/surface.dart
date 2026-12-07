@@ -1,7 +1,7 @@
-/// Clay's material: a volume of matte clay ([ClayFace]) painted by
+/// Clay's material: a volume of matte clay ([ClaySurfaceDecoration]) painted by
 /// [ClaySurface], puffed by a soft light inside its top-leading edge and a
-/// soft shade inside its bottom-trailing edge, floating over the ground on a
-/// shadow in its own hue; or a well pressed into the ground. Every part of
+/// soft shade inside its bottom-trailing edge, floating over the background on a
+/// shadow in its own hue; or a well pressed into the background. Every part of
 /// the look is drawn with it.
 library;
 
@@ -18,20 +18,24 @@ import 'shared/sprites.dart';
 import 'theme.dart';
 
 /// One piece of clay: its [color], its corner [radius], how far it stands
-/// from the ground ([elevation]) and the moment's state ([press], [lift],
+/// from the background ([elevation]) and the moment's state ([press], [lift],
 /// [focus]). Its light, its shade and its shadow come from its colour.
 ///
 /// [elevation] is 1 for a raised part (a key, a group of rows, a card), 2
 /// for one floating over the page (a dialog, a menu), 0 for one resting
-/// flat on the ground (a part turned off), and -1 for a well pressed into
-/// the ground (a field, a groove).
+/// flat on the background (a part turned off), and -1 for a well pressed into
+/// the background (a field, a groove).
 ///
 /// ```dart
-/// ClayFace.raised(ClayTheme.of(context).colors, radius: ClayTheme.of(context).shapeScheme.corners.large)
+/// ClaySurfaceDecoration.raised(ClayTheme.of(context).colors, radius: ClayTheme.of(context).shapeScheme.corners.large)
 /// ```
+typedef ClaySurfaceDecoration = ClayFace;
+
+/// The same as [ClaySurfaceDecoration], under its old name.
+@Deprecated('Use ClaySurfaceDecoration. This was deprecated in clay_ui 4.1.0.')
 @immutable
 class ClayFace with Diagnosticable {
-  /// A face given value by value.
+  /// A surface given value by value.
   const ClayFace({
     required this.color,
     required this.shade,
@@ -59,7 +63,7 @@ class ClayFace with Diagnosticable {
   }) {
     final fill = color ?? colors.clay;
     final night = colors.brightness == Brightness.dark;
-    return ClayFace(
+    return ClaySurfaceDecoration(
       color: fill,
       shade: colors.shadeOf(fill),
       light: colors.light,
@@ -77,19 +81,19 @@ class ClayFace with Diagnosticable {
     ClayColors colors, {
     Color? color,
     double radius = 32,
-  }) => ClayFace.raised(
+  }) => ClaySurfaceDecoration.raised(
     colors,
     color: color,
     radius: radius,
   ).copyWith(elevation: 2);
 
-  /// A well pressed into the ground: a field, a groove, a track.
+  /// A well pressed into the background: a field, a groove, a track.
   factory ClayFace.well(ClayColors colors, {Color? color, double radius = 16}) {
     final night = colors.brightness == Brightness.dark;
     final fill = color ?? colors.well;
-    return ClayFace(
+    return ClaySurfaceDecoration(
       color: fill,
-      shade: color == null ? colors.groundShade : colors.shadeOf(fill),
+      shade: color == null ? colors.backgroundShade : colors.shadeOf(fill),
       light: colors.light,
       radius: radius,
       elevation: -1,
@@ -100,12 +104,12 @@ class ClayFace with Diagnosticable {
     );
   }
 
-  /// Clay resting flat on the ground: a raised part turned off.
+  /// Clay resting flat on the background: a raised part turned off.
   factory ClayFace.flat(
     ClayColors colors, {
     Color? color,
     double radius = 16,
-  }) => ClayFace.raised(
+  }) => ClaySurfaceDecoration.raised(
     colors,
     color: color,
     radius: radius,
@@ -125,26 +129,26 @@ class ClayFace with Diagnosticable {
   /// control step's own) by default.
   final double radius;
 
-  /// How far it stands from the ground: -1 a well, 0 flat, 1 raised, 2
+  /// How far it stands from the background: -1 a well, 0 flat, 1 raised, 2
   /// floating; any value between.
   final double elevation;
 
-  /// How far a press has squashed it into the ground, 0 to 1.
+  /// How far a press has squashed it into the background, 0 to 1.
   final double press;
 
   /// How far it has risen toward the pointer, 0 to 1.
   final double lift;
 
   /// How far keyboard focus has come on, 0 to 1: the part rises a little and
-  /// its rim takes [focusColor].
+  /// its border takes [focusColor].
   final double focus;
 
-  /// The rim a focused part takes.
+  /// The border a focused part takes.
   final Color focusColor;
 
-  /// How far inside its edge the rim runs, in logical pixels: 1, or 3 where
-  /// the rim is the fill's own ink, so a band of the fill stands round it
-  /// and it reads on any ground.
+  /// How far inside its edge the border runs, in logical pixels: 1, or 3 where
+  /// the border is the fill's own text colour, so a band of the fill stands round it
+  /// and it reads on any background.
   final double focusInset;
 
   /// How strong its inner light is, 0 to 1.
@@ -163,7 +167,7 @@ class ClayFace with Diagnosticable {
   /// own corner.
   ///
   /// ```dart
-  /// face.copyWith(shape: const RoundedSuperellipseBorder(borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(24), bottomEnd: Radius.circular(24))))
+  /// decoration.copyWith(shape: const RoundedSuperellipseBorder(borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(24), bottomEnd: Radius.circular(24))))
   /// ```
   final OutlinedBorder? shape;
 
@@ -176,17 +180,17 @@ class ClayFace with Diagnosticable {
   /// clay's own, in its shade.
   ///
   /// ```dart
-  /// face.copyWith(shadows: const [BoxShadow(color: Color(0x33000000), offset: Offset(0, 6), blurRadius: 12)])
+  /// decoration.copyWith(shadows: const [BoxShadow(color: Color(0x33000000), offset: Offset(0, 6), blurRadius: 12)])
   /// ```
   final List<BoxShadow>? shadows;
 
-  /// How far, in logical pixels, a press or a lift moves the face: a press
-  /// sinks it 1.5 into the ground, whatever lifted it first.
+  /// How far, in logical pixels, a press or a lift moves the surface: a press
+  /// sinks it 1.5 into the background, whatever lifted it first.
   double get travel =>
       elevation > 0 ? 1.5 * press - 1.0 * (lift + focus) * (1 - press) : 0;
 
   /// A copy with the given values changed.
-  ClayFace copyWith({
+  ClaySurfaceDecoration copyWith({
     Color? color,
     Color? shade,
     Color? light,
@@ -203,7 +207,7 @@ class ClayFace with Diagnosticable {
     OutlinedBorder? shape,
     BorderSide? side,
     List<BoxShadow>? shadows,
-  }) => ClayFace(
+  }) => ClaySurfaceDecoration(
     color: color ?? this.color,
     shade: shade ?? this.shade,
     light: light ?? this.light,
@@ -222,9 +226,9 @@ class ClayFace with Diagnosticable {
     shadows: shadows ?? this.shadows,
   );
 
-  /// This face moulded in [color] instead, its shade following ([colors]
+  /// This surface moulded in [color] instead, its shade following ([colors]
   /// derive it).
-  ClayFace tinted(ClayColors colors, Color color) => copyWith(
+  ClaySurfaceDecoration tinted(ClayColors colors, Color color) => copyWith(
     color: color,
     shade: colors.shadeOf(color),
     focusColor: _rimFor(colors, color),
@@ -232,13 +236,17 @@ class ClayFace with Diagnosticable {
   );
 
   /// Between [a] and [b].
-  static ClayFace lerp(ClayFace a, ClayFace b, double t) {
+  static ClaySurfaceDecoration lerp(
+    ClaySurfaceDecoration a,
+    ClaySurfaceDecoration b,
+    double t,
+  ) {
     if (identical(a, b)) return a;
     // A pill can have an unbounded radius until the painter knows its size.
     double l(double x, double y) =>
         x.isFinite && y.isFinite ? lerpDouble(x, y, t)! : (t < 0.5 ? x : y);
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
-    return ClayFace(
+    return ClaySurfaceDecoration(
       color: c(a.color, b.color),
       shade: c(a.shade, b.shade),
       light: c(a.light, b.light),
@@ -268,7 +276,11 @@ class ClayFace with Diagnosticable {
 
   // Between two outlines; Clay's own corner of a radius is a continuous
   // corner of it on the way.
-  static OutlinedBorder? _lerpShape(ClayFace a, ClayFace b, double t) {
+  static OutlinedBorder? _lerpShape(
+    ClaySurfaceDecoration a,
+    ClaySurfaceDecoration b,
+    double t,
+  ) {
     if (a.shape == null && b.shape == null) return null;
     // Keep the outline and its radius together when either is a pill.
     if (!a.radius.isFinite || !b.radius.isFinite) {
@@ -276,7 +288,7 @@ class ClayFace with Diagnosticable {
     }
     if (t == 0) return a.shape;
     if (t == 1) return b.shape;
-    OutlinedBorder own(ClayFace f) =>
+    OutlinedBorder own(ClaySurfaceDecoration f) =>
         f.shape ??
         RoundedSuperellipseBorder(
           borderRadius: BorderRadius.circular(f.radius),
@@ -287,7 +299,7 @@ class ClayFace with Diagnosticable {
 
   @override
   bool operator ==(Object other) =>
-      other is ClayFace &&
+      other is ClaySurfaceDecoration &&
       other.color == color &&
       other.shade == shade &&
       other.light == light &&
@@ -373,26 +385,26 @@ double clayRadiusOf(OutlinedBorder? shape, double fallback) {
 }
 
 /// The clay a chosen part is moulded in when it is not the screen's one
-/// action (a chip turned on, a toggle held on): by day the clay warmed toward
-/// the accent; by night the clay lifted toward the light, barely warm (a
+/// action (a chip turned on, a toggle held on): in light mode the clay warmed toward
+/// the accent; in dark mode the clay lifted toward the light, barely warm (a
 /// night accent mixed in turns maroon, which reads as an error), apart from
-/// the clay beside it, with the ink reading on it, by day and by night.
+/// the clay beside it, with the text colour reading on it, in light and dark mode.
 ///
 /// ```dart
 /// clayChosenFill(ClayTheme.of(context).colors)
 /// ```
 Color clayChosenFill(ClayColors colors) => colors.brightness == Brightness.dark
     ? Color.lerp(
-        Color.lerp(colors.clay, colors.ink, 0.22)!,
+        Color.lerp(colors.clay, colors.text, 0.22)!,
         colors.accent,
         0.05,
       )!
     : Color.lerp(colors.clay, colors.accent, 0.24)!;
 
 /// Whether [fill] is one of the palette's strong colours (the accent, the
-/// danger, the success, the inverse), or by night the pale ball a slider and
-/// a switch roll, on which the focus colour, itself strong and by night as
-/// pale, would sink: a part of such a fill takes its words' ink as its rim.
+/// danger, the success, the inverse), or in dark mode the pale ball a slider and
+/// a switch roll, on which the focus colour, itself strong and in dark mode as
+/// pale, would sink: a part of such a fill takes its text's text colour as its border.
 bool _strongFill(ClayColors colors, Color fill) =>
     fill == colors.accent ||
     fill == colors.danger ||
@@ -400,35 +412,49 @@ bool _strongFill(ClayColors colors, Color fill) =>
     fill == colors.inverse ||
     (colors.brightness == Brightness.dark && fill == colors.knob);
 
-/// The rim a focused part of [fill] takes: the look's focus colour, or on a
-/// strong fill the fill's own ink.
+/// The border a focused part of [fill] takes: the look's focus colour, or on a
+/// strong fill the fill's own text colour.
 Color _rimFor(ClayColors colors, Color fill) =>
     _strongFill(colors, fill) ? colors.onColor(fill) : colors.focus;
 
-/// How far inside the edge of a part of [fill] its rim runs: 3 px where the
-/// rim is the fill's ink (beside a dark night ground a dark rim at the edge
+/// How far inside the edge of a part of [fill] its border runs: 3 px where the
+/// border is the fill's text colour (beside a dark night background a dark border at the edge
 /// would read as the edge itself), else 1.
 double _rimInset(ClayColors colors, Color fill) =>
     _strongFill(colors, fill) ? 3 : 1;
 
-/// A volume of clay drawn as [face], holding [child] on its face. Its shadow
+/// A volume of clay drawn as [decoration], holding [child] on its surface. Its shadow
 /// and light are painted from cached masks, so a scroll or a press never
-/// blurs anything anew. The child moves with the face when it is pressed.
+/// blurs anything anew. The child moves with the surface when it is pressed.
 ///
 /// ```dart
-/// ClaySurface(face: ClayFace.raised(ClayTheme.of(context).colors), child: const SizedBox(width: 120, height: 48))
+/// ClaySurface(decoration: ClaySurfaceDecoration.raised(ClayTheme.of(context).colors), child: const SizedBox(width: 120, height: 48))
 /// ```
 class ClaySurface extends StatelessWidget {
-  /// [child] on a volume of [face].
+  /// [child] on a volume of [decoration].
   const ClaySurface({
     super.key,
-    required this.face,
+    ClaySurfaceDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
+    ClaySurfaceDecoration? face,
     this.child,
     this.clipBehavior = Clip.none,
-  });
+  }) : assert((decoration ?? face) != null, 'ClaySurface needs decoration.'),
+       decoration =
+           decoration ??
+           face ??
+           const ClaySurfaceDecoration(
+             color: Color(0x00000000),
+             shade: Color(0x00000000),
+             light: Color(0x00000000),
+           );
 
   /// The clay.
-  final ClayFace face;
+  final ClaySurfaceDecoration decoration;
+
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
+  ClaySurfaceDecoration get face => decoration;
 
   /// What sits on it.
   final Widget? child;
@@ -446,8 +472,8 @@ class ClaySurface extends StatelessWidget {
     if (content != null && clipBehavior != Clip.none) {
       content = ClipPath(
         clipper: _ShapeClip(
-          face.radius,
-          face.shape,
+          decoration.radius,
+          decoration.shape,
           Directionality.maybeOf(context),
           corners,
         ),
@@ -463,7 +489,8 @@ class ClaySurface extends StatelessWidget {
     final sinks = press == ClayPress.sink;
     // Only a sinking press moves the part down; a lift moves it up whatever.
     final travel =
-        (sinks ? face.travel : face.copyWith(press: 0).travel) * depth;
+        (sinks ? decoration.travel : decoration.copyWith(press: 0).travel) *
+        depth;
     if (content != null && travel != 0) {
       content = Transform.translate(offset: Offset(0, travel), child: content);
     }
@@ -474,7 +501,7 @@ class ClaySurface extends StatelessWidget {
     );
     Widget painted = _ClayPaint(
       painter: _ClayPainter(
-        face: face,
+        face: decoration,
         depth: depth,
         travel: travel,
         mirrored: lit.mirrored,
@@ -483,17 +510,21 @@ class ClaySurface extends StatelessWidget {
         press: press,
         relief: theme?.relief ?? ClayRelief.standard,
         sheen: theme?.sheen ?? ClaySheen.satin,
-        shadow: (theme?.shadowTint ?? ClayShadowTint.ofFill).of(face.shade),
+        shadow: (theme?.shadowTint ?? ClayShadowTint.ofFill).of(
+          decoration.shade,
+        ),
         edge: theme?.edge ?? BorderSide.none,
         corners: corners,
         pixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 2,
       ),
       child: content,
     );
-    if (press == ClayPress.squash && face.elevation > 0 && face.press > 0) {
+    if (press == ClayPress.squash &&
+        decoration.elevation > 0 &&
+        decoration.press > 0) {
       // A squash: the part shrinks a little where it stands.
       painted = Transform.scale(
-        scale: 1 - 0.04 * face.press.clamp(0.0, 1.0),
+        scale: 1 - 0.04 * decoration.press.clamp(0.0, 1.0),
         child: painted,
       );
     }
@@ -503,7 +534,9 @@ class ClaySurface extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<ClayFace>('face', face));
+    properties.add(
+      DiagnosticsProperty<ClaySurfaceDecoration>('decoration', decoration),
+    );
   }
 }
 
@@ -560,9 +593,9 @@ class _ShapeClip extends CustomClipper<Path> {
       old.corners != corners;
 }
 
-/// The outline the theme's corner [style] cuts a face with corners of
+/// The outline the theme's corner [style] cuts a surface with corners of
 /// [radius] to, on a box of [size]: null for Clay's own continuous corner,
-/// and for a face round end to end (its radius half its shorter side or
+/// and for a surface round end to end (its radius half its shorter side or
 /// more), which stays a stadium or a circle whatever the style.
 ///
 /// ```dart
@@ -581,8 +614,8 @@ OutlinedBorder? clayStyleOutline(
   );
 }
 
-/// [child] cut to the outline of a face with corners of [radius] (or to
-/// [shape], when a style gives the face one), in the theme's corner style
+/// [child] cut to the outline of a surface with corners of [radius] (or to
+/// [shape], when a style gives the surface one), in the theme's corner style
 /// as [ClaySurface] draws it: rows that stand to a slab's edge, or what
 /// sits in a well, keep to its corners however an app cuts them.
 ///
@@ -601,7 +634,7 @@ class ClayCornerClip extends StatelessWidget {
   /// The corner radius of the outline.
   final double radius;
 
-  /// The outline a style gives the face, when it isn't a corner of
+  /// The outline a style gives the surface, when it isn't a corner of
   /// [radius].
   final OutlinedBorder? shape;
 
@@ -693,7 +726,7 @@ class _ClayPainter extends CustomPainter {
     required this.pixelRatio,
   });
 
-  final ClayFace face;
+  final ClaySurfaceDecoration face;
 
   // The theme's relief, 1 by Clay's design.
   final double depth;
@@ -1037,25 +1070,42 @@ class _ClayPainter extends CustomPainter {
       old.pixelRatio != pixelRatio;
 }
 
-/// A [ClaySurface] that moves to each new [face] on Clay's press spring: a
-/// press squashes it in, a release lets it back, focus brings its rim up,
+/// A [ClaySurface] that moves to each new [decoration] on Clay's press spring: a
+/// press squashes it in, a release lets it back, focus brings its border up,
 /// a new colour flows in. Under Reduce Motion it changes in a short fade.
 ///
 /// ```dart
-/// AnimatedClaySurface(face: ClayFace.raised(ClayTheme.of(context).colors), child: const SizedBox(width: 48, height: 48))
+/// AnimatedClaySurface(decoration: ClaySurfaceDecoration.raised(ClayTheme.of(context).colors), child: const SizedBox(width: 48, height: 48))
 /// ```
 class AnimatedClaySurface extends StatefulWidget {
-  /// [child] on a volume moving to [face].
+  /// [child] on a volume moving to [decoration].
   const AnimatedClaySurface({
     super.key,
-    required this.face,
+    ClaySurfaceDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
+    ClaySurfaceDecoration? face,
     this.child,
     this.clipBehavior = Clip.none,
     this.stiffness,
-  });
+  }) : assert(
+         (decoration ?? face) != null,
+         'AnimatedClaySurface needs decoration.',
+       ),
+       decoration =
+           decoration ??
+           face ??
+           const ClaySurfaceDecoration(
+             color: Color(0x00000000),
+             shade: Color(0x00000000),
+             light: Color(0x00000000),
+           );
 
   /// The clay to arrive at.
-  final ClayFace face;
+  final ClaySurfaceDecoration decoration;
+
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
+  ClaySurfaceDecoration get face => decoration;
 
   /// What sits on it.
   final Widget? child;
@@ -1073,26 +1123,29 @@ class AnimatedClaySurface extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<ClayFace>('face', face));
+    properties.add(
+      DiagnosticsProperty<ClaySurfaceDecoration>('decoration', decoration),
+    );
   }
 }
 
 class _AnimatedClaySurfaceState extends State<AnimatedClaySurface>
     with SingleTickerProviderStateMixin {
-  late ClayFace _from = widget.face;
+  late ClaySurfaceDecoration _from = widget.decoration;
   late final AnimationController _t = AnimationController(
     vsync: this,
     value: 1,
   );
 
-  ClayFace get _now =>
-      _t.value >= 1 ? widget.face : ClayFace.lerp(_from, widget.face, _t.value);
+  ClaySurfaceDecoration get _now => _t.value >= 1
+      ? widget.decoration
+      : ClaySurfaceDecoration.lerp(_from, widget.decoration, _t.value);
 
   @override
   void didUpdateWidget(AnimatedClaySurface old) {
     super.didUpdateWidget(old);
-    if (old.face == widget.face) return;
-    _from = ClayFace.lerp(_from, old.face, _t.value);
+    if (old.decoration == widget.decoration) return;
+    _from = ClaySurfaceDecoration.lerp(_from, old.decoration, _t.value);
     _t.value = 0;
     final policy = RawMotionPolicy.of(context);
     final press = ClayTheme.of(context).motion.pressSpring;
@@ -1117,14 +1170,14 @@ class _AnimatedClaySurfaceState extends State<AnimatedClaySurface>
     animation: _t,
     child: widget.child,
     builder: (context, child) => ClaySurface(
-      face: _now,
+      decoration: _now,
       clipBehavior: widget.clipBehavior,
       child: child,
     ),
   );
 }
 
-/// A well pressed into the ground holding [child]: what a field, a search, a
+/// A well pressed into the background holding [child]: what a field, a search, a
 /// groove and a track are made of.
 ///
 /// ```dart
@@ -1143,7 +1196,7 @@ class ClayWell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClaySurface(
-    face: ClayFace.well(
+    decoration: ClaySurfaceDecoration.well(
       ClayTheme.of(context).colors,
       radius: radius ?? ClayTheme.of(context).shapeScheme.corners.medium,
     ),

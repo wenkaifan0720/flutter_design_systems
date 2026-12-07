@@ -21,7 +21,7 @@ double clayCornerBetween(ClayThemeData theme, double radius) =>
 /// [own], a radius between the steps): a style's `shape` as given, as
 /// Material's `ButtonStyle.shape` is; else a style's `borderRadius` when
 /// it is one radius all round; else a style's `corners` when they
-/// are one step on every corner (a face takes one radius, so corners that
+/// are one step on every corner (a surface takes one radius, so corners that
 /// differ leave the part its own); else its own. A step is the theme's, so
 /// it follows a rounder or a squarer scheme and its lerps.
 double clayCornerRadius(
@@ -132,8 +132,11 @@ BorderSide? claySideOf(RawStyleOf layered) {
 BorderSide? claySignalSide(
   RawStyleOf style,
   ClayThemeData theme, {
+  Color? background,
+  @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
   Color? ground,
 }) {
+  background ??= ground;
   final error = style.states.contains(WidgetState.error);
   final disabled = style.states.contains(WidgetState.disabled);
   if (!error && !disabled) return null;
@@ -154,10 +157,10 @@ BorderSide? claySignalSide(
   if (error) return stroke.copyWith(color: theme.colors.danger);
   // A saturated slab uses the page ground for the mix, so its fill cannot
   // make the disabled action stronger than an enabled neighbour.
-  final faint = ground == null
+  final faint = background == null
       ? ordinary.withValues(alpha: ordinary.a * .4)
       : Color.lerp(
-          ground,
+          background,
           ordinary.withValues(alpha: 1),
           .4,
         )!.withValues(alpha: ordinary.a);
@@ -165,35 +168,55 @@ BorderSide? claySignalSide(
 }
 
 /// The signal on a nested key follows the key's own outline.
-ClayFace claySignalFace(
-  ClayFace face,
+ClaySurfaceDecoration claySignalDecoration(
+  ClaySurfaceDecoration decoration,
   ClayThemeData theme,
   RawStyleOf style, {
+  Color? background,
+  @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
   Color? ground,
 }) {
-  final side = claySignalSide(style, theme, ground: ground);
-  return side == null ? face : face.copyWith(side: side);
+  background ??= ground;
+  final side = claySignalSide(style, theme, background: background);
+  return side == null ? decoration : decoration.copyWith(side: side);
 }
 
-/// [face] with the corners, the outline, the line, the depth and the
-/// shadows a part's style gives it ([clayCornerRadius] from the face's own
+/// The same as [claySignalDecoration].
+@Deprecated('Use claySignalDecoration. This was deprecated in clay_ui 4.1.0.')
+ClaySurfaceDecoration claySignalFace(
+  ClaySurfaceDecoration decoration,
+  ClayThemeData theme,
+  RawStyleOf style, {
+  Color? background,
+  @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
+  Color? ground,
+}) => claySignalDecoration(
+  decoration,
+  theme,
+  style,
+  background: background,
+  ground: ground,
+);
+
+/// [decoration] with the corners, the outline, the line, the depth and the
+/// shadows a part's style gives it ([clayCornerRadius] from the surface's own
 /// radius, or [own], [clayCornerShape], [claySideOf], [clayAtDepth], and
 /// its `shadows` in place of the clay's own).
-ClayFace clayStyledFace(
-  ClayFace face,
+ClaySurfaceDecoration clayStyledDecoration(
+  ClaySurfaceDecoration decoration,
   ClayThemeData theme,
   RawStyleOf layered,
   RawCorner base, {
   double? own,
 }) {
-  final mine = own ?? face.radius;
+  final mine = own ?? decoration.radius;
   final outlined =
       layered.shape != null ||
       layered.borderRadius != null ||
       layered.corners != null;
   final radius = outlined
       ? clayCornerRadius(theme, layered, base, own: mine)
-      : face.radius;
+      : decoration.radius;
   final shape = clayCornerShape(theme, layered, base, own: mine);
   final signal = claySignalSide(layered, theme);
   final side = signal ?? claySideOf(layered);
@@ -203,10 +226,10 @@ ClayFace clayStyledFace(
       side == null &&
       depth == null &&
       shadows == null &&
-      radius == face.radius) {
-    return face;
+      radius == decoration.radius) {
+    return decoration;
   }
-  final styled = face.copyWith(
+  final styled = decoration.copyWith(
     radius: radius,
     shape: shape,
     side: side,
@@ -218,21 +241,34 @@ ClayFace clayStyledFace(
   return depth == null ? styled : clayAtDepth(styled, depth);
 }
 
-/// [face] standing [depth] times as far from the ground as Clay draws it,
+/// The same as [clayStyledDecoration].
+@Deprecated('Use clayStyledDecoration. This was deprecated in clay_ui 4.1.0.')
+ClaySurfaceDecoration clayStyledFace(
+  ClaySurfaceDecoration decoration,
+  ClayThemeData theme,
+  RawStyleOf layered,
+  RawCorner base, {
+  double? own,
+}) => clayStyledDecoration(decoration, theme, layered, base, own: own);
+
+/// [decoration] standing [depth] times as far from the background as Clay draws it,
 /// its light, shade and shadow as much stronger or fainter: 0 lies flat on
-/// the ground with none, 1 is as drawn, 2 stands twice as high; below 0 it
-/// is pressed into the ground, a well.
+/// the background with none, 1 is as drawn, 2 stands twice as high; below 0 it
+/// is pressed into the background, a well.
 ///
 /// ```dart
-/// clayAtDepth(ClayFace.raised(ClayTheme.of(context).colors), 0.5)
+/// clayAtDepth(ClaySurfaceDecoration.raised(ClayTheme.of(context).colors), 0.5)
 /// ```
-ClayFace clayAtDepth(ClayFace face, double depth) {
+ClaySurfaceDecoration clayAtDepth(
+  ClaySurfaceDecoration decoration,
+  double depth,
+) {
   final k = depth.abs();
-  return face.copyWith(
-    elevation: face.elevation * depth,
-    lightOpacity: face.lightOpacity * k,
-    shadeOpacity: face.shadeOpacity * k,
-    shadowOpacity: face.shadowOpacity * k,
+  return decoration.copyWith(
+    elevation: decoration.elevation * depth,
+    lightOpacity: decoration.lightOpacity * k,
+    shadeOpacity: decoration.shadeOpacity * k,
+    shadowOpacity: decoration.shadowOpacity * k,
   );
 }
 
@@ -249,10 +285,10 @@ MouseCursor? clayCursor(List<RawStyle?> layers) {
   );
 }
 
-/// A part's box from its style: at least [minimum] (the part's own floor,
+/// A part's box from its style: at least [minimum] (the part's own minimum,
 /// or the style's `minimumSize`), at most the style's `maximumSize`, and
 /// its `fixedSize` on each axis that size gives, held within the style's own
-/// `minimumSize` and `maximumSize` (the part's floor gives way to it, so a
+/// `minimumSize` and `maximumSize` (the part's minimum gives way to it, so a
 /// key may draw under a finger's size while its target stays 40).
 BoxConstraints clayBox(RawStyleOf layered, Size minimum) {
   final most = layered.maximumSize ?? Size.infinite;
@@ -290,37 +326,46 @@ bool clayOutlines(RawStyleOf layered) =>
     layered.borderRadius != null ||
     layered.corners != null;
 
-/// [face] nested [inset] inside [outer] (family rule 8): its corners are
+/// [decoration] nested [inset] inside [outer] (family rule 8): its corners are
 /// the outer's less the inset, never below 0, and an outline a style gives
-/// [outer] is cut in by as much. An outline [face] has of its own stays.
-ClayFace clayNestedIn(ClayFace face, ClayFace outer, EdgeInsets inset) {
+/// [outer] is cut in by as much. An outline [decoration] has of its own stays.
+ClaySurfaceDecoration clayNestedIn(
+  ClaySurfaceDecoration decoration,
+  ClaySurfaceDecoration outer,
+  EdgeInsets inset,
+) {
   final least = math.min(
     math.min(inset.left, inset.right),
     math.min(inset.top, inset.bottom),
   );
   final shape = outer.shape;
-  return face.copyWith(
+  return decoration.copyWith(
     radius: math.max(0.0, outer.radius - least),
     shape:
-        face.shape ??
+        decoration.shape ??
         (shape == null
             ? null
             : RawCornerBorder.maybeFrom(shape)?.inset(inset) ?? shape),
   );
 }
 
-/// [face] at the depth and with the shadows a part's style gives it, its
+/// [decoration] at the depth and with the shadows a part's style gives it, its
 /// outline left as it is: a fill nested in a styled group (family rule 8).
-ClayFace clayReliefOf(ClayFace face, RawStyleOf layered) {
+ClaySurfaceDecoration clayReliefOf(
+  ClaySurfaceDecoration decoration,
+  RawStyleOf layered,
+) {
   final depth = layered.depth;
   final shadows = layered.shadows;
-  final shadowed = shadows == null ? face : face.copyWith(shadows: shadows);
+  final shadowed = shadows == null
+      ? decoration
+      : decoration.copyWith(shadows: shadows);
   return depth == null ? shadowed : clayAtDepth(shadowed, depth);
 }
 
-/// [child] in its tap target: the floor for what reaches it (40 for a
+/// [child] in its tap target: the base for what reaches it (40 for a
 /// finger, 24 for a pointer), raised to [layered]'s `tapTargetSize` where
-/// that is larger. A style never takes it under the floor.
+/// that is larger. A style never takes it under the base.
 Widget clayTapTarget(
   BuildContext context,
   RawStyleOf? layered, {

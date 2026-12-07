@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// ui_core's pressable decides it so for Clay's keys, boxes and switches,
 /// and a select's list shows it so; a list a press opened marks its chosen
-/// option alone (its words in the accent's ink and a check).
+/// option alone (its text in the accent's text colour and a check).
 abstract final class ClayKeysShown {
   static bool _shown = true;
   static FocusManager? _manager;

@@ -16,7 +16,7 @@ void main() {
       final colors = ClayThemeData.clay(brightness).colors;
       expect(palette.swatchesFor(brightness), [
         colors.accent,
-        colors.ground,
+        colors.background,
       ], reason: brightness.name);
     }
   });

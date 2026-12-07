@@ -1,0 +1,57 @@
+// The names clay_ui 4.1.0 says in plain words: ink is text, ground is the background, a face is a surface or its
+// decoration. plain_names_410.dart calls them as before `dart fix --apply`, plain_names_410.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:clay_ui/clay_parts.dart';
+
+void calls(
+  ClayColors a0,
+  ClayTextTheme a1,
+  ClayEntryWell a2,
+  ClaySurface a3,
+  AnimatedClaySurface a4,
+  Color a5,
+) {
+  print(a0.background);
+  print(a0.copyWith(background: a0.background));
+  print(ClayColors(background: a0.background));
+  print(a0.backgroundShade);
+  print(a0.copyWith(backgroundShade: a0.backgroundShade));
+  print(ClayColors(backgroundShade: a0.backgroundShade));
+  print(a0.text);
+  print(a0.copyWith(text: a0.text));
+  print(ClayColors(text: a0.text));
+  print(a0.textSecondary);
+  print(a0.copyWith(textSecondary: a0.textSecondary));
+  print(ClayColors(textSecondary: a0.textSecondary));
+  print(a0.textDisabled);
+  print(a0.copyWith(textDisabled: a0.textDisabled));
+  print(ClayColors(textDisabled: a0.textDisabled));
+  print(a0.accentText);
+  print(a0.copyWith(accentText: a0.accentText));
+  print(ClayColors(accentText: a0.accentText));
+  print(a0.dangerText);
+  print(a0.copyWith(dangerText: a0.dangerText));
+  print(ClayColors(dangerText: a0.dangerText));
+  print(a0.chosenTextSecondary);
+  print(a0.risenTextSecondary);
+  print(a0.textQuiet);
+  print(a0.wellAccentText);
+  print(a0.tagTextColors);
+  final m0 = a1.inTypeface;
+  print(a2.decoration);
+  print(ClayEntryWell(decoration: a2.decoration));
+  print(a3.decoration);
+  print(ClaySurface(decoration: a3.decoration));
+  print(a4.decoration);
+  print(AnimatedClaySurface(decoration: a4.decoration));
+  final f1 = claySignalDecoration;
+  final f2 = clayStyledDecoration;
+  final f3 = clayEntryDecoration;
+  final f4 = clayMenuDecoration;
+  final f5 = clayTextOf;
+  final f6 = clayFieldText;
+  print(clayWidgetsLocalizationsDelegate);
+  ClayButtonSurface? t7;
+  ClaySurfaceDecoration? t8;
+  print(ClayTextTheme.from(color: a5, secondaryColor: a5));
+}

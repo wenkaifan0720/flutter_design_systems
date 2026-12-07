@@ -1,3 +1,25 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated): `ClayColors.ground` is `background`, `ClayColors.groundShade` is
+  `backgroundShade`, `ClayColors.ink` is `text`, `ClayColors.inkSecondary` is `textSecondary`,
+  `ClayColors.inkDisabled` is `textDisabled`, `ClayColors.accentInk` is `accentText`, `ClayColors.dangerInk` is
+  `dangerText`, `ClayColors.chosenInkSecondary` is `chosenTextSecondary`, `ClayColors.risenInkSecondary` is
+  `risenTextSecondary`, `ClayColors.inkQuiet` is `textQuiet`, `ClayColors.wellAccentInk` is `wellAccentText`,
+  `ClayColors.tagInks` is `tagTextColors`, `ClayTextTheme.inFace` is `inTypeface`, `ClayEntryWell.face` is
+  `decoration`, `ClaySurface.face` is `decoration`, `AnimatedClaySurface.face` is `decoration`,
+  `claySignalSide(ground:)` is `background:`, `claySignalFace(ground:)` is `background:`, `clayScalerToFit(room:)` is
+  `maxWidth:`, `claySignalFace` is `claySignalDecoration`, `clayStyledFace` is `clayStyledDecoration`, `clayEntryFace`
+  is `clayEntryDecoration`, `clayMenuFace` is `clayMenuDecoration`, `clayWordsOf` is `clayTextOf`, `clayFieldWords` is
+  `clayFieldText`, `clayWidgetsWords` is `clayWidgetsLocalizationsDelegate`, `ClayButtonFace` is `ClayButtonSurface`,
+  `ClayFace` is `ClaySurfaceDecoration`, `ClayTextTheme.from(ink:)` is `color:` and
+  `ClayTextTheme.from(secondaryInk:)` is `secondaryColor:`.
+- **Deprecated, going in 5.0:** `clayMaterialWords` and `clayCupertinoWords`. `ClayApp` and `ClayTheme` install what
+  Clay's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- The API docs use plain Flutter words: background, text colour, surface, decoration, typeface.
+
 ## 4.0.0
 
 Clay on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

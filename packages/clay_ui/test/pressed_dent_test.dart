@@ -79,13 +79,13 @@ Future<(Rect, ClayColors)> _key(
         child: RepaintBoundary(
           key: _stage,
           child: ColoredBox(
-            color: theme.colors.ground,
+            color: theme.colors.background,
             child: Center(
               child: SizedBox(
                 key: _part,
                 width: 200,
                 height: 48,
-                child: ClayButtonFace(
+                child: ClayButtonSurface(
                   states: states,
                   kind: kind,
                   child: const Text('OK'),
@@ -143,7 +143,7 @@ void main() {
                   Offset(x, r.bottom + dy),
             ];
             final shadow = under
-                .map((p) => shot.off(p, c.ground))
+                .map((p) => shot.off(p, c.background))
                 .reduce((a, b) => a > b ? a : b);
             expect(shadow, lessThanOrEqualTo(2), reason: 'a shadow under it');
             // The face, sunk 1.5: its top band, its middle and its foot.
@@ -193,8 +193,8 @@ void main() {
               return _shoot(tester, ratio);
             })();
             final p = Offset(r.center.dx, r.bottom + 3.5);
-            final rest = atRest.off(p, c.ground);
-            final half = midway.off(p, c.ground);
+            final rest = atRest.off(p, c.background);
+            final half = midway.off(p, c.background);
             expect(rest, greaterThan(2), reason: 'a raised key casts a shadow');
             expect(half, lessThan(rest), reason: 'mid-press shadow');
           });
@@ -224,7 +224,7 @@ void main() {
           final shot = await _shoot(tester, 1);
           return [
             for (final dy in const [2.5, 3.5, 5.0])
-              shot.off(Offset(r.center.dx, r.bottom + dy), c.ground),
+              shot.off(Offset(r.center.dx, r.bottom + dy), c.background),
           ].reduce((a, b) => a > b ? a : b);
         }
 
@@ -233,7 +233,7 @@ void main() {
           final shot = await _shoot(tester, 1);
           return [
             for (final dy in const [2.5, 3.5, 5.0])
-              shot.off(Offset(r.center.dx, r.bottom + dy), c.ground),
+              shot.off(Offset(r.center.dx, r.bottom + dy), c.background),
           ].reduce((a, b) => a > b ? a : b);
         })();
         final frames = [rest];

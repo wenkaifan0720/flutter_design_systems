@@ -152,7 +152,7 @@ class _Sparks extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final labelStyle = theme.textTheme.secondary;
     final figureStyle = theme.textTheme.headline.copyWith(
-      color: theme.colors.ink,
+      color: theme.colors.text,
     );
     // The widest of the rows' words, as they are drawn.
     double widest() {

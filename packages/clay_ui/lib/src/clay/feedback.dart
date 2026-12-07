@@ -1,4 +1,4 @@
-/// Clay's progress: a groove pressed into the ground that fills with a
+/// Clay's progress: a groove pressed into the background that fills with a
 /// coral volume, as a bar or a ring, and a calm spinner for a wait of
 /// unknown length.
 library;
@@ -16,7 +16,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/corners.dart';
 
-/// A Clay progress bar: a groove pressed into the ground, filled from its
+/// A Clay progress bar: a groove pressed into the background, filled from its
 /// start by a coral volume as [value] grows (0 to 1). The fill slides to a
 /// new value on a calm spring.
 ///
@@ -63,8 +63,8 @@ class ClayProgressBar extends StatelessWidget {
     final size = layered.sizeOf(Size(double.infinity, height));
     // The groove halfway to an off control's: its length reads by day and
     // by night.
-    final groove = clayStyledFace(
-      ClayFace.well(
+    final groove = clayStyledDecoration(
+      ClaySurfaceDecoration.well(
         c,
         color: Color.lerp(c.well, c.track, 0.45),
         radius: size.height / 2,
@@ -81,7 +81,7 @@ class ClayProgressBar extends StatelessWidget {
         height: size.height,
         width: size.width,
         child: ClaySurface(
-          face: groove,
+          decoration: groove,
           child: ClaySpring(
             target: v,
             damping: ClayTheme.of(context).motion.liftSpring.dampingRatio,
@@ -93,8 +93,8 @@ class ClayProgressBar extends StatelessWidget {
                   ? const SizedBox.shrink()
                   // The fill keeps to the groove's corners (family rule 8).
                   : ClaySurface(
-                      face: clayNestedIn(
-                        ClayFace.raised(
+                      decoration: clayNestedIn(
+                        ClaySurfaceDecoration.raised(
                           c,
                           color: fill,
                         ).copyWith(shadowOpacity: 0),
@@ -116,9 +116,9 @@ class ClayProgressBar extends StatelessWidget {
   }
 }
 
-/// A Clay progress ring: a round groove pressed into the ground that fills
+/// A Clay progress ring: a round groove pressed into the background that fills
 /// with a coral band of clay as [value] grows, [child] (a count, a glyph) in
-/// its middle. The band is lit inside its top-leading edge and shaded inside
+/// its middle. The band is highlighted inside its top-leading edge and shaded inside
 /// its bottom-trailing one; its round ends stand exactly at 0 and at
 /// [value], so they never make it look further round than it is, and they
 /// close into a whole ring at 1.
@@ -271,8 +271,10 @@ class _RingPainter extends CustomPainter {
     canvas.drawCircle(
       center.translate(1.5, 1.5),
       r,
-      stroke(c.groundShade.withValues(alpha: night ? 0.5 : 0.12), thickness + 1)
-        ..maskFilter = null,
+      stroke(
+        c.backgroundShade.withValues(alpha: night ? 0.5 : 0.12),
+        thickness + 1,
+      )..maskFilter = null,
     );
     canvas.drawCircle(
       center.translate(-0.5, -0.5),
@@ -388,8 +390,12 @@ class _ClaySpinnerState extends State<ClaySpinner>
         child: SizedBox.square(
           dimension: s,
           child: ClaySurface(
-            face: clayStyledFace(
-              ClayFace.well(c, color: layered.sideColor, radius: s / 2),
+            decoration: clayStyledDecoration(
+              ClaySurfaceDecoration.well(
+                c,
+                color: layered.sideColor,
+                radius: s / 2,
+              ),
               theme,
               layered,
               RawCorner.full,
@@ -411,7 +417,7 @@ class _ClaySpinnerState extends State<ClaySpinner>
                       child: SizedBox.square(
                         dimension: ball,
                         child: ClaySurface(
-                          face: ClayFace.raised(
+                          decoration: ClaySurfaceDecoration.raised(
                             c,
                             color: layered.backgroundColor ?? c.accent,
                             radius: ball,

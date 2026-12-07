@@ -28,19 +28,19 @@ class ClayMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before the words: an [Icon] or any widget.
+  /// Its glyph, before the text: an [Icon] or any widget.
   final Widget? icon;
 
   /// Its keys, as the reader's keyboard writes them (⌘D).
   final String? shortcut;
 
-  /// Whether it destroys something: its words in the danger ink.
+  /// Whether it destroys something: its text in the danger text colour.
   final bool isDestructiveAction;
 
   @override
@@ -219,7 +219,7 @@ class ClayContextMenu extends StatelessWidget {
       menuChildren: [
         for (final item in items)
           RawMenuEntry(
-            label: clayWordsOf(item.label) ?? '',
+            label: clayTextOf(item.label) ?? '',
             onPressed: item.onPressed,
             shortcut: item.shortcut,
             isDestructiveAction: item.isDestructiveAction,
@@ -274,8 +274,8 @@ class _Card extends StatelessWidget {
     return ConstrainedBox(
       constraints: layered.boxOf(BoxConstraints.tightFor(width: width)),
       child: ClaySurface(
-        face: clayStyledFace(
-          clayMenuFace(theme).copyWith(
+        decoration: clayStyledDecoration(
+          clayMenuDecoration(theme).copyWith(
             color: layered.backgroundColor,
             radius: clayCornerRadius(theme, layered, RawCorner.large),
           ),
@@ -289,7 +289,7 @@ class _Card extends StatelessWidget {
               const EdgeInsets.all(ClaySpacing.regular),
           child: DefaultTextStyle.merge(
             style: theme.textTheme.body
-                .copyWith(color: layered.foregroundColor ?? c.ink)
+                .copyWith(color: layered.foregroundColor ?? c.text)
                 .merge(layered.textStyle),
             child: child,
           ),
@@ -620,7 +620,7 @@ class _TipPresenceState extends State<_TipPresence>
 /// The tip arriving as Clay's floating lists do ([ClayMenuReveal]): it grows
 /// from 96% of its size toward the control, on [presence], opaque from its
 /// first frame. A
-/// screen reader hears the words as the control's tooltip, so the tip itself
+/// screen reader hears the text as the control's tooltip, so the tip itself
 /// is left out.
 class _TipReveal extends StatelessWidget {
   const _TipReveal({
@@ -665,8 +665,8 @@ class _Tip extends StatelessWidget {
     return ConstrainedBox(
       constraints: layered.boxOf(const BoxConstraints(maxWidth: 260)),
       child: ClaySurface(
-        face: clayStyledFace(
-          ClayFace.raised(
+        decoration: clayStyledDecoration(
+          ClaySurfaceDecoration.raised(
             c,
             color: fill,
             radius: theme.shapeScheme.corners.small + 3,

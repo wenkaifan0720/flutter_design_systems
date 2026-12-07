@@ -66,7 +66,7 @@ void main() {
         for (final words in ['Open studio · Nov 20', '3 days']) {
           expect(
             _textColour(tester, words),
-            theme.colors.chosenInkSecondary,
+            theme.colors.chosenTextSecondary,
             reason: words,
           );
         }
@@ -95,7 +95,7 @@ void main() {
         final glyph = IconTheme.of(
           tester.element(find.byIcon(LucideIcons.sun)),
         );
-        expect(glyph.color, theme.colors.accentInk);
+        expect(glyph.color, theme.colors.accentText);
       });
     }
   }
@@ -105,8 +105,8 @@ void main() {
     () {
       const c = ClayColors.dark();
       expect(
-        c.chosenInkSecondary.computeLuminance(),
-        greaterThan(c.inkSecondary.computeLuminance()),
+        c.chosenTextSecondary.computeLuminance(),
+        greaterThan(c.textSecondary.computeLuminance()),
       );
     },
   );
@@ -123,6 +123,6 @@ void main() {
         subtitle: Text('Open studio'),
       ),
     );
-    expect(_textColour(tester, 'Open studio'), theme.colors.inkSecondary);
+    expect(_textColour(tester, 'Open studio'), theme.colors.textSecondary);
   });
 }

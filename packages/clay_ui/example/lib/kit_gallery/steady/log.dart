@@ -100,7 +100,7 @@ class _SteadyLogState extends State<SteadyLog> {
                   children: [
                     Text(
                       'How does today feel?',
-                      style: theme.textTheme.title.copyWith(color: c.ink),
+                      style: theme.textTheme.title.copyWith(color: c.text),
                     ),
                     Text(_mood.label, style: theme.textTheme.secondary),
                   ],
@@ -140,7 +140,7 @@ class _SteadyLogState extends State<SteadyLog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Water', style: theme.textTheme.title.copyWith(color: c.ink)),
+          Text('Water', style: theme.textTheme.title.copyWith(color: c.text)),
           Text(
             water == null
                 ? 'Glasses drunk today'
@@ -156,7 +156,7 @@ class _SteadyLogState extends State<SteadyLog> {
                   children: [
                     Text(
                       'Glasses today',
-                      style: theme.textTheme.label.copyWith(color: c.ink),
+                      style: theme.textTheme.label.copyWith(color: c.text),
                     ),
                     Text(
                       'One for each glass',

@@ -40,7 +40,7 @@ Future<Color> _fill(
             )
             .first,
       )
-      .face
+      .decoration
       .color;
 }
 

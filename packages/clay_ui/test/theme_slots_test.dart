@@ -19,7 +19,7 @@ Widget _app(ClayThemeData data, Widget child) => ClayApp(
 );
 
 /// The face of the first piece of clay under [of].
-ClayFace _faceUnder(WidgetTester tester, Finder of) {
+ClaySurfaceDecoration _faceUnder(WidgetTester tester, Finder of) {
   final w = tester.widget(
     find
         .descendant(
@@ -30,7 +30,9 @@ ClayFace _faceUnder(WidgetTester tester, Finder of) {
         )
         .first,
   );
-  return w is ClaySurface ? w.face : (w as AnimatedClaySurface).face;
+  return w is ClaySurface
+      ? w.decoration
+      : (w as AnimatedClaySurface).decoration;
 }
 
 class _Glow extends RawThemeExtension<_Glow> {
@@ -232,7 +234,7 @@ void main() {
         ),
       );
       final face = _faceUnder(tester, find.byType(ClayCard));
-      final plain = ClayFace.raised(own.colors);
+      final plain = ClaySurfaceDecoration.raised(own.colors);
       expect(face.elevation, plain.elevation * .5);
       expect(face.lightOpacity, plain.lightOpacity * .5);
       expect(face.shadows, soft);
@@ -331,7 +333,7 @@ void main() {
       await tester.pumpAndSettle();
       return tester
           .widgetList<ClaySurface>(find.byType(ClaySurface))
-          .map((s) => s.face.color);
+          .map((s) => s.decoration.color);
     }
 
     testWidgets("the theme's menu style tints the open panel", (tester) async {

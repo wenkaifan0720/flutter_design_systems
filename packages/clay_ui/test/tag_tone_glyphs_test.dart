@@ -51,7 +51,7 @@ Finder _in(ClayTagTone tone, Finder matching) => find.descendant(
 
 Color _fill(WidgetTester tester, ClayTagTone tone) => tester
     .widget<ClaySurface>(_in(tone, find.byType(ClaySurface)).first)
-    .face
+    .decoration
     .color;
 
 IconData? _glyph(WidgetTester tester, ClayTagTone tone) {

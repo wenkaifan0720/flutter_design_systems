@@ -253,7 +253,7 @@ void main() {
             matching: find.byType(AnimatedClaySurface),
           ),
         )
-        .face;
+        .decoration;
     expect(face.shadowOpacity, 0);
   });
 

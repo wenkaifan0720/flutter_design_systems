@@ -1,5 +1,5 @@
 /// Clay's surfaces over a page: a dialog, a sheet, a side sheet and an
-/// action sheet that float up as clay over a dimmed ground, and a toast.
+/// action sheet that float up as clay over a dimmed background, and a toast.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -24,7 +24,7 @@ class ClayDialogAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Called on a press.
@@ -39,7 +39,7 @@ class ClayDialogAction {
 }
 
 /// A Clay dialog: a floating slab of white clay at the extra-large step, its
-/// [title], its [content] in the secondary ink, and its keys at its foot
+/// [title], its [content] in the secondary text colour, and its keys at its foot
 /// (stacked full width when they do not fit side by side). The safe key takes
 /// the focus as it opens.
 ///
@@ -60,7 +60,7 @@ class ClayDialog extends StatelessWidget {
   /// What the dialog asks or says.
   final Widget title;
 
-  /// A glyph over the title (an [Icon] or any widget), in the accent's ink
+  /// A glyph over the title (an [Icon] or any widget), in the accent's text colour
   /// at 24, as Material's `AlertDialog.icon` stands; null, none.
   final Widget? icon;
 
@@ -88,20 +88,20 @@ class ClayDialog extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final routed = ModalRoute.of(context) is RawModalDialogRoute;
     final dialog = RawAlertDialog(
-      title: clayWordsOf(title) ?? '',
+      title: clayTextOf(title) ?? '',
       content: content == null
           ? null
           : Padding(
               padding: const EdgeInsets.only(top: ClaySpacing.small),
               child: DefaultTextStyle.merge(
-                style: theme.textTheme.body.copyWith(color: c.inkSecondary),
+                style: theme.textTheme.body.copyWith(color: c.textSecondary),
                 child: content!,
               ),
             ),
       actions: [
         for (final a in actions)
           RawDialogAction(
-            label: clayWordsOf(a.label) ?? '',
+            label: clayTextOf(a.label) ?? '',
             onPressed: a.onPressed,
             isDefaultAction: a.isDefaultAction,
             isDestructiveAction: a.isDestructiveAction,
@@ -119,7 +119,7 @@ class ClayDialog extends StatelessWidget {
         final words = claySlot(
           title,
           theme.textTheme.headline
-              .copyWith(fontSize: 22, height: 28 / 22, color: c.ink)
+              .copyWith(fontSize: 22, height: 28 / 22, color: c.text)
               .merge(layered.textStyle),
           (w, s) => Text(w, style: s),
         );
@@ -133,7 +133,7 @@ class ClayDialog extends StatelessWidget {
               child: ClayGlyphSlot(
                 glyph,
                 size: layered.iconSize ?? 24,
-                color: c.accentInk,
+                color: c.accentText,
               ),
             ),
             const SizedBox(height: ClaySpacing.medium),
@@ -146,8 +146,8 @@ class ClayDialog extends StatelessWidget {
         child: child,
       ),
       frameBuilder: (context, details, child) => ClaySurface(
-        face: clayStyledFace(
-          ClayFace.floating(
+        decoration: clayStyledDecoration(
+          ClaySurfaceDecoration.floating(
             c,
             color: layered.backgroundColor,
             radius: clayCornerRadius(theme, layered, RawCorner.extraLarge),
@@ -164,7 +164,7 @@ class ClayDialog extends StatelessWidget {
         ),
       ),
       actionBuilder: (context, action, details) {
-        final key = ClayButtonFace(
+        final key = ClayButtonSurface(
           states: details.states,
           kind: action.isDefaultAction
               ? ClayButtonKind.filled
@@ -199,7 +199,7 @@ class ClayDialog extends StatelessWidget {
   }
 }
 
-/// Clay's scrim: the ground dimmed in the ink's own hue as a surface arrives.
+/// Clay's scrim: the background dimmed in the text colour's own hue as a surface arrives.
 RawBarrierBuilder _scrim(Color color) =>
     (context, animation) => AnimatedBuilder(
       animation: animation,
@@ -256,7 +256,7 @@ class _Inflate extends StatelessWidget {
   }
 }
 
-/// Shows a [ClayDialog] (or any page [builder] paints) over a dimmed ground:
+/// Shows a [ClayDialog] (or any page [builder] paints) over a dimmed background:
 /// it floats up and inflates into place. [isAlert] makes a screen reader
 /// announce it as an alert; [barrierDismissible] lets a tap beside it close
 /// it (true unless it is an alert).
@@ -427,7 +427,9 @@ class _Sheet extends StatelessWidget {
             child: SizedBox(
               width: 44,
               height: 6,
-              child: ClaySurface(face: ClayFace.well(c, radius: 3)),
+              child: ClaySurface(
+                decoration: ClaySurfaceDecoration.well(c, radius: 3),
+              ),
             ),
           ),
         ),
@@ -446,7 +448,7 @@ class _Sheet extends StatelessWidget {
                         title ?? '',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.title.copyWith(color: c.ink),
+                        style: theme.textTheme.title.copyWith(color: c.text),
                       ),
                     ),
                   ),
@@ -480,7 +482,7 @@ class _Sheet extends StatelessWidget {
                   : ClaySpacing.large + (framed ? 0 : pad.bottom),
             ),
             child: DefaultTextStyle.merge(
-              style: theme.textTheme.body.copyWith(color: c.ink),
+              style: theme.textTheme.body.copyWith(color: c.text),
               child: Builder(builder: builder),
             ),
           ),
@@ -498,7 +500,7 @@ class _Sheet extends StatelessWidget {
       ],
     );
     final sheet = ClaySurface(
-      face: ClayFace.floating(
+      decoration: ClaySurfaceDecoration.floating(
         c,
         color: layered.backgroundColor,
         radius: radius,
@@ -599,7 +601,7 @@ class ClaySheetPage<T> extends Page<T> {
         transitionDuration: const Duration(milliseconds: 380),
         reverseTransitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (context, _, _) => scoped(
-          ColoredBox(color: theme.colors.ground, child: current(context)),
+          ColoredBox(color: theme.colors.background, child: current(context)),
         ),
         transitionsBuilder: (context, animation, _, child) =>
             SlideTransition(position: animation.drive(rise), child: child),
@@ -658,7 +660,9 @@ class _PageSheet extends StatelessWidget {
             child: SizedBox(
               width: 44,
               height: 6,
-              child: ClaySurface(face: ClayFace.well(c, radius: 3)),
+              child: ClaySurface(
+                decoration: ClaySurfaceDecoration.well(c, radius: 3),
+              ),
             ),
           ),
         ),
@@ -668,7 +672,7 @@ class _PageSheet extends StatelessWidget {
     // A phone's slab runs a corner's height past the screen's foot, so only
     // its top corners show.
     final sheet = ClaySurface(
-      face: ClayFace.floating(
+      decoration: ClaySurfaceDecoration.floating(
         c,
         color: RawStyleOf([theme.sheetStyle], const {}).backgroundColor,
         radius: radius,
@@ -806,7 +810,7 @@ class _SidePanel extends StatelessWidget {
         ClaySpacing.small + pad.bottom,
       ),
       child: ClaySurface(
-        face: ClayFace.floating(
+        decoration: ClaySurfaceDecoration.floating(
           c,
           color: layered.backgroundColor,
           radius: theme.shapeScheme.corners.extraLarge,
@@ -831,7 +835,9 @@ class _SidePanel extends StatelessWidget {
                             title ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.title.copyWith(color: c.ink),
+                            style: theme.textTheme.title.copyWith(
+                              color: c.text,
+                            ),
                           ),
                         ),
                       ),
@@ -862,7 +868,7 @@ class _SidePanel extends StatelessWidget {
                   ClaySpacing.large,
                 ),
                 child: DefaultTextStyle.merge(
-                  style: theme.textTheme.body.copyWith(color: c.ink),
+                  style: theme.textTheme.body.copyWith(color: c.text),
                   child: Builder(builder: builder),
                 ),
               ),
@@ -896,16 +902,16 @@ class ClaySheetAction<T> {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// What choosing it gives back.
   final T value;
 
-  /// Its glyph, before the words: an [Icon] or any widget.
+  /// Its glyph, before the text: an [Icon] or any widget.
   final Widget? icon;
 
-  /// Whether it destroys something: its words in the danger ink.
+  /// Whether it destroys something: its text in the danger text colour.
   final bool isDestructiveAction;
 
   /// Whether it can be chosen.
@@ -970,7 +976,7 @@ class _ActionSheet<T> extends StatelessWidget {
     final c = theme.colors;
     final pad = MediaQuery.paddingOf(context);
     final navigator = Navigator.of(context);
-    final face = ClayFace.floating(
+    final face = ClaySurfaceDecoration.floating(
       c,
       radius: theme.shapeScheme.corners.extraLarge,
     );
@@ -991,7 +997,7 @@ class _ActionSheet<T> extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ClaySurface(
-                face: face,
+                decoration: face,
                 child: Padding(
                   padding: const EdgeInsets.all(ClaySpacing.regular),
                   child: Column(
@@ -1005,7 +1011,7 @@ class _ActionSheet<T> extends StatelessWidget {
                             title!,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.label.copyWith(
-                              color: c.inkSecondary,
+                              color: c.textSecondary,
                             ),
                           ),
                         ),
@@ -1036,7 +1042,7 @@ class _ActionSheet<T> extends StatelessWidget {
               ),
               const SizedBox(height: ClaySpacing.small),
               ClaySurface(
-                face: face,
+                decoration: face,
                 child: Padding(
                   padding: const EdgeInsets.all(ClaySpacing.small),
                   child: ClayButton.text(
@@ -1113,8 +1119,8 @@ class _Toast extends StatelessWidget {
     final t = details.toast;
     final words = RawWidgetsLocalizations.of(context);
     final layered = RawStyleOf([style, theme.toastStyle], const {});
-    final face = clayStyledFace(
-      ClayFace.floating(
+    final face = clayStyledDecoration(
+      ClaySurfaceDecoration.floating(
         c,
         color: layered.backgroundColor,
         radius: theme.shapeScheme.corners.large,
@@ -1132,7 +1138,7 @@ class _Toast extends StatelessWidget {
         liveRegion: true,
         container: true,
         child: ClaySurface(
-          face: face,
+          decoration: face,
           child: ConstrainedBox(
             constraints: layered.boxOf(const BoxConstraints(minHeight: 56)),
             child: Padding(
@@ -1157,7 +1163,7 @@ class _Toast extends StatelessWidget {
                             Text(
                               t.title!,
                               style: theme.textTheme.label.copyWith(
-                                color: c.ink,
+                                color: c.text,
                               ),
                             ),
                           Text(
@@ -1166,7 +1172,7 @@ class _Toast extends StatelessWidget {
                                 .copyWith(
                                   fontSize: 15,
                                   height: 20 / 15,
-                                  color: c.ink,
+                                  color: c.text,
                                 )
                                 .merge(layered.textStyle),
                           ),

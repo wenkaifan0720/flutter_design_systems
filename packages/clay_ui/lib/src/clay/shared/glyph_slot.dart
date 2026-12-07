@@ -52,7 +52,7 @@ abstract final class ClayGlyph {
 
 /// [icon], an app's [Icon] or any widget, where a Clay part draws its glyph:
 /// at [size] in [color] through the ambient [IconTheme], centred in a [size]
-/// square, so an image or a glyph of the app's own takes the room an [Icon]
+/// square, so an image or a glyph of the app's own takes the space an [Icon]
 /// takes.
 ///
 /// ```dart

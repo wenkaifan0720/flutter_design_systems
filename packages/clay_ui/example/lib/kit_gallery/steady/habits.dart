@@ -118,7 +118,7 @@ class _SteadyHabitsState extends State<SteadyHabits> {
     final theme = context.clayTheme;
     final margin = ClaySpacing.pageMargin(width);
     return ColoredBox(
-      color: theme.colors.ground,
+      color: theme.colors.background,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -334,7 +334,7 @@ class _SteadyHabitPageState extends State<SteadyHabitPage> {
                   children: [
                     Text(
                       h.today,
-                      style: theme.textTheme.title.copyWith(color: c.ink),
+                      style: theme.textTheme.title.copyWith(color: c.text),
                     ),
                     Text(
                       '${steadyRepeats[h.repeat]} · ${h.time.label}'
@@ -397,7 +397,7 @@ class _SteadyHabitPageState extends State<SteadyHabitPage> {
                 padding: const EdgeInsets.all(ClaySpacing.roomy),
                 child: Text(
                   h.note,
-                  style: theme.textTheme.body.copyWith(color: c.ink),
+                  style: theme.textTheme.body.copyWith(color: c.text),
                 ),
               ),
             ],
@@ -469,14 +469,14 @@ class _Stat extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 18, color: c.accentInk),
+            Icon(icon, size: 18, color: c.accentText),
             const SizedBox(height: ClaySpacing.small),
             Text.rich(
               TextSpan(
                 children: [
                   TextSpan(
                     text: value,
-                    style: theme.textTheme.headline.copyWith(color: c.ink),
+                    style: theme.textTheme.headline.copyWith(color: c.text),
                   ),
                   TextSpan(text: ' $unit', style: theme.textTheme.secondary),
                 ],
@@ -488,7 +488,7 @@ class _Stat extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.caption.copyWith(color: c.inkSecondary),
+              style: theme.textTheme.caption.copyWith(color: c.textSecondary),
             ),
           ],
         ),
@@ -555,7 +555,7 @@ class _Calendar extends StatelessWidget {
                     child: Text(
                       n,
                       style: theme.textTheme.caption.copyWith(
-                        color: c.inkSecondary,
+                        color: c.textSecondary,
                       ),
                     ),
                   ),
@@ -603,15 +603,18 @@ class _Calendar extends StatelessWidget {
             runSpacing: ClaySpacing.small,
             children: [
               _KeyItem(
-                face: ClayFace.raised(c, color: tint, radius: 8),
+                face: ClaySurfaceDecoration.raised(c, color: tint, radius: 8),
                 label: 'Done',
               ),
-              _KeyItem(face: ClayFace.well(c, radius: 8), label: 'Missed'),
               _KeyItem(
-                face: ClayFace.well(
+                face: ClaySurfaceDecoration.well(c, radius: 8),
+                label: 'Missed',
+              ),
+              _KeyItem(
+                face: ClaySurfaceDecoration.well(
                   c,
                   radius: 8,
-                ).copyWith(focus: 1, focusColor: c.accentInk),
+                ).copyWith(focus: 1, focusColor: c.accentText),
                 label: 'Today',
               ),
             ],
@@ -625,7 +628,7 @@ class _Calendar extends StatelessWidget {
 class _KeyItem extends StatelessWidget {
   const _KeyItem({required this.face, required this.label});
 
-  final ClayFace face;
+  final ClaySurfaceDecoration face;
   final String label;
 
   @override
@@ -634,7 +637,7 @@ class _KeyItem extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox.square(dimension: 16, child: ClaySurface(face: face)),
+        SizedBox.square(dimension: 16, child: ClaySurface(decoration: face)),
         const SizedBox(width: ClaySpacing.small),
         Text(label, style: theme.textTheme.secondary),
       ],
@@ -702,8 +705,8 @@ class _Day extends StatelessWidget {
           maxLines: 1,
           style: numberStyle(theme, bold: today).copyWith(
             color: done == null
-                ? c.inkDisabled
-                : (done ? c.onColor(tint) : c.inkSecondary),
+                ? c.textDisabled
+                : (done ? c.onColor(tint) : c.textSecondary),
           ),
         ),
       ),
@@ -711,8 +714,8 @@ class _Day extends StatelessWidget {
     final face = done == null
         ? null
         : (done
-              ? ClayFace.raised(c, color: tint, radius: 16)
-              : ClayFace.well(c, radius: 16));
+              ? ClaySurfaceDecoration.raised(c, color: tint, radius: 16)
+              : ClaySurfaceDecoration.well(c, radius: 16));
     return Semantics(
       label:
           '${day.day} ${_months[day.month - 1]}${today ? ', today' : ''}, '
@@ -723,8 +726,8 @@ class _Day extends StatelessWidget {
         child: face == null
             ? Center(child: number)
             : ClaySurface(
-                face: today
-                    ? face.copyWith(focus: 1, focusColor: c.accentInk)
+                decoration: today
+                    ? face.copyWith(focus: 1, focusColor: c.accentText)
                     : face,
                 child: Center(child: number),
               ),
@@ -755,7 +758,7 @@ class SteadyBar extends StatelessWidget {
           width: 18,
           height: h,
           child: ClaySurface(
-            face: ClayFace.well(c, radius: 9),
+            decoration: ClaySurfaceDecoration.well(c, radius: 9),
             child: Align(
               alignment: Alignment.bottomCenter,
               child: share <= 0
@@ -764,7 +767,7 @@ class SteadyBar extends StatelessWidget {
                       width: 18,
                       height: (h * share).clamp(18.0, h),
                       child: ClaySurface(
-                        face: ClayFace.raised(
+                        decoration: ClaySurfaceDecoration.raised(
                           c,
                           color: today ? c.accent : c.tint(ClayTint.peach),
                           radius: 9,

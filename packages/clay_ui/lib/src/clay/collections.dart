@@ -26,10 +26,10 @@ import 'wayfinding.dart' show ClayPageDots, ClayPagination;
 import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
 
-/// A row's face in a clay list: bare clay; a pale coral dent when chosen;
-/// a faint dent under the pointer, a deeper one under a press; a rim under
+/// A row's surface in a clay list: bare clay; a pale coral dent when chosen;
+/// a faint dent under the pointer, a deeper one under a press; a border under
 /// focus.
-ClayFace _rowFace(
+ClaySurfaceDecoration _rowFace(
   ClayColors c,
   Set<WidgetState> states, {
   required bool chosen,
@@ -38,7 +38,7 @@ ClayFace _rowFace(
 }) {
   final pressed = states.contains(WidgetState.pressed);
   final hovered = states.contains(WidgetState.hovered);
-  final well = ClayFace.well(
+  final well = ClaySurfaceDecoration.well(
     c,
     color: chosen ? (fill ?? Color.lerp(c.well, c.accent, 0.2)) : null,
     radius: radius,
@@ -108,9 +108,9 @@ class ClayDataTable<R> extends StatelessWidget {
   final String Function(R row, String columnId) cell;
 
   /// A cell as a widget, over [cell]'s words: a tag, a glyph, a figure in a
-  /// face of its own. It sits in the cell's padding, in the row's words and
-  /// ink (a [Text] in it takes them), at the column's end when the column is
-  /// numeric. [cell] still gives the words a screen reader and the type-ahead
+  /// surface of its own. It sits in the cell's padding, in the row's words and
+  /// text colour (a [Text] in it takes them), at the column's end when the column is
+  /// numeric. [cell] still gives the text a screen reader and the type-ahead
   /// read.
   final Widget Function(BuildContext context, R row, String columnId)?
   cellBuilder;
@@ -151,8 +151,8 @@ class ClayDataTable<R> extends StatelessWidget {
           vertical: ClaySpacing.medium,
         );
     final arrow = frame.iconSize ?? 14;
-    final slab = clayStyledFace(
-      ClayFace.raised(
+    final slab = clayStyledDecoration(
+      ClaySurfaceDecoration.raised(
         c,
         color: frame.backgroundColor,
         radius: clayCornerRadius(theme, frame, RawCorner.large),
@@ -165,19 +165,19 @@ class ClayDataTable<R> extends StatelessWidget {
     // their inset (family rule 8); the look's rows keep their own.
     final rowCorner = clayOutlines(frame)
         ? clayNestedIn(
-            ClayFace.well(c),
+            ClaySurfaceDecoration.well(c),
             slab,
             const EdgeInsets.all(ClaySpacing.tight),
           )
         : null;
     TextStyle headStyle(bool sorted) => t.caption.copyWith(
-      color: sorted ? c.ink : c.inkSecondary,
+      color: sorted ? c.text : c.textSecondary,
       fontWeight: FontWeight.w600,
       fontVariations: clayWeight(FontWeight.w600),
     );
     TextStyle cellStyle(RawDataColumn<R> column) => t.body
         .copyWith(
-          color: c.ink,
+          color: c.text,
           fontFeatures: column.numeric
               ? const [FontFeature.tabularFigures()]
               : null,
@@ -194,7 +194,7 @@ class ClayDataTable<R> extends StatelessWidget {
       selectable: selectable,
       onActivate: onActivate,
       headerBuilder: (context, column, sort, states) => AnimatedClaySurface(
-        face: _rowFace(
+        decoration: _rowFace(
           c,
           states,
           chosen: false,
@@ -234,7 +234,7 @@ class ClayDataTable<R> extends StatelessWidget {
                       RawSortDirection.descending => RawGlyph.sortDescending,
                     },
                     size: arrow,
-                    color: c.accentInk,
+                    color: c.accentText,
                   ),
                 ],
               ],
@@ -258,7 +258,7 @@ class ClayDataTable<R> extends StatelessWidget {
                   role: RawButtonRole.checkbox,
                   checked: page == RawDataTableSelection.all,
                   builder: (context, states, _) => AnimatedClaySurface(
-                    face: _rowFace(
+                    decoration: _rowFace(
                       c,
                       states,
                       chosen: false,
@@ -327,7 +327,7 @@ class ClayDataTable<R> extends StatelessWidget {
                 vertical: 2,
               ),
               child: AnimatedClaySurface(
-                face: _rowFace(
+                decoration: _rowFace(
                   c,
                   row.states,
                   chosen: row.selected,
@@ -375,7 +375,7 @@ class ClayDataTable<R> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ClaySurface(
-              face: slab,
+              decoration: slab,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   vertical: ClaySpacing.small,
@@ -552,7 +552,7 @@ class ClayScrollArea extends StatelessWidget {
         child: Padding(
           padding: pad,
           child: ClaySurface(
-            face: ClayFace.well(
+            decoration: ClaySurfaceDecoration.well(
               c,
               color: Color.lerp(c.well, c.track, 0.25),
               radius: 4,
@@ -570,8 +570,8 @@ class ClayScrollArea extends StatelessWidget {
             padding: pad,
             // The thumb in the style's outline, line, depth and shadows.
             child: AnimatedClaySurface(
-              face: clayStyledFace(
-                ClayFace.raised(
+              decoration: clayStyledDecoration(
+                ClaySurfaceDecoration.raised(
                   c,
                   color: layered.backgroundColor,
                   radius: 4,
@@ -586,8 +586,8 @@ class ClayScrollArea extends StatelessWidget {
       },
       // The focus rim keeps to the style's corners.
       frameBuilder: (context, states, area) => AnimatedClaySurface(
-        face:
-            ClayFace.flat(
+        decoration:
+            ClaySurfaceDecoration.flat(
               c,
               radius: clayCornerRadius(
                 theme,
@@ -596,7 +596,7 @@ class ClayScrollArea extends StatelessWidget {
                 own: clayCornerBetween(theme, 12),
               ),
             ).copyWith(
-              color: c.ground.withValues(alpha: 0),
+              color: c.background.withValues(alpha: 0),
               shadowOpacity: 0,
               lightOpacity: 0,
               shadeOpacity: 0,
@@ -747,9 +747,9 @@ class ClaySplitView extends StatelessWidget {
                   height: grip.height,
                   // The grip in the style's outline, line, depth and shadows.
                   child: AnimatedClaySurface(
-                    face:
-                        clayStyledFace(
-                          ClayFace.raised(
+                    decoration:
+                        clayStyledDecoration(
+                          ClaySurfaceDecoration.raised(
                             c,
                             color: layered.backgroundColor,
                             radius: 6,
@@ -848,8 +848,12 @@ class ClayCarousel extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final layered = RawStyleOf([style, theme.carouselStyle], const {});
     final radius = clayCornerRadius(theme, layered, RawCorner.large);
-    final well = clayStyledFace(
-      ClayFace.well(c, color: layered.backgroundColor, radius: radius),
+    final well = clayStyledDecoration(
+      ClaySurfaceDecoration.well(
+        c,
+        color: layered.backgroundColor,
+        radius: radius,
+      ),
       theme,
       layered,
       RawCorner.large,
@@ -873,7 +877,7 @@ class ClayCarousel extends StatelessWidget {
             AspectRatio(
               aspectRatio: aspectRatio,
               child: AnimatedClaySurface(
-                face: well.copyWith(
+                decoration: well.copyWith(
                   focus: controls.focused ? 1 : 0,
                   focusColor: c.focus,
                 ),
@@ -969,7 +973,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
   final bool shrinkWrap;
 
   /// This list's own style, over [ClayThemeData.reorderableListStyle]:
-  /// `fill` the slab, `foreground` the words, `shape` its corners.
+  /// `fill` the slab, `foreground` the text, `shape` its corners.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
@@ -985,8 +989,12 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
     final radius = clayCornerRadius(theme, layered, RawCorner.large);
     return layered.constrain(
       ClaySurface(
-        face: clayStyledFace(
-          ClayFace.raised(c, color: layered.backgroundColor, radius: radius),
+        decoration: clayStyledDecoration(
+          ClaySurfaceDecoration.raised(
+            c,
+            color: layered.backgroundColor,
+            radius: radius,
+          ),
           theme,
           layered,
           RawCorner.large,
@@ -1005,7 +1013,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
               builder: (context, _) => Transform.scale(
                 scale: 1 + 0.02 * animation.value,
                 child: ClaySurface(
-                  face: ClayFace.floating(
+                  decoration: ClaySurfaceDecoration.floating(
                     c,
                     color: layered.backgroundColor,
                     radius: theme.shapeScheme.corners.medium,
@@ -1022,7 +1030,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
                 DefaultTextStyle.merge(
                   style: theme.textTheme.body
                       .merge(layered.textStyle)
-                      .copyWith(color: layered.foregroundColor ?? c.ink),
+                      .copyWith(color: layered.foregroundColor ?? c.text),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minHeight: rowHeight),
                     child: Row(
@@ -1037,7 +1045,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
                                 context,
                                 RawGlyph.dragHandle,
                                 size: layered.iconSize ?? 20,
-                                color: c.inkSecondary,
+                                color: c.textSecondary,
                               ),
                             ),
                           ),
@@ -1074,14 +1082,14 @@ class ClaySwipeAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// What it does.
   final VoidCallback onPressed;
 
-  /// Its glyph, over the words: an [Icon] or any widget, drawn at the
-  /// action's icon size in its ink.
+  /// Its glyph, over the text: an [Icon] or any widget, drawn at the
+  /// action's icon size in its text colour.
   final Widget? icon;
 
   /// Whether it destroys something: a danger slab.
@@ -1117,7 +1125,7 @@ class ClaySwipeRow extends StatelessWidget {
   final List<ClaySwipeAction> endActions;
 
   /// This row's own style, over [ClayThemeData.swipeRowStyle]: `fill` the
-  /// clay of an action that is not destructive, `foreground` its ink.
+  /// clay of an action that is not destructive, `foreground` its text colour.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `textStyle`, `iconSize`, `depth` and `shadows`.
@@ -1129,7 +1137,7 @@ class ClaySwipeRow extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.swipeRowStyle], const {});
     RawSwipeAction wrap(ClaySwipeAction a) => RawSwipeAction(
-      label: clayWordsOf(a.label) ?? '',
+      label: clayTextOf(a.label) ?? '',
       labelWidget: a.label,
       onPressed: a.onPressed,
       isDestructiveAction: a.isDestructiveAction,
@@ -1159,7 +1167,7 @@ class ClaySwipeRow extends StatelessWidget {
         final pad =
             layered.padding(Directionality.of(context)) ??
             const EdgeInsets.all(ClaySpacing.tight);
-        final plate = ClayFace.raised(
+        final plate = ClaySurfaceDecoration.raised(
           c,
           color: fill,
           radius: theme.shapeScheme.corners.medium,
@@ -1170,7 +1178,7 @@ class ClaySwipeRow extends StatelessWidget {
             ? plate
             : clayNestedIn(
                 plate,
-                ClayFace.raised(
+                ClaySurfaceDecoration.raised(
                   c,
                   radius: slab,
                 ).copyWith(shape: ClaySlabCorner.shapeOf(context)),
@@ -1179,8 +1187,13 @@ class ClaySwipeRow extends StatelessWidget {
         return Padding(
           padding: pad,
           child: AnimatedClaySurface(
-            face: clayStyledFace(nested, theme, layered, RawCorner.medium)
-                .copyWith(
+            decoration:
+                clayStyledDecoration(
+                  nested,
+                  theme,
+                  layered,
+                  RawCorner.medium,
+                ).copyWith(
                   press: pressed ? 1 : 0,
                   focus: details.states.contains(WidgetState.focused) ? 1 : 0,
                   focusColor: ink,
@@ -1271,7 +1284,7 @@ class ClayPullToRefresh extends StatelessWidget {
         final coral = armed || done;
         final ink = coral
             ? layered.foregroundColor ?? c.onColor(warm)
-            : c.inkSecondary;
+            : c.textSecondary;
         return SizedBox(
           height: details.extent,
           child: ClipRect(
@@ -1280,8 +1293,8 @@ class ClayPullToRefresh extends StatelessWidget {
                 dimension: side,
                 // The ball in the style's outline, line, depth and shadows.
                 child: AnimatedClaySurface(
-                  face: clayStyledFace(
-                    ClayFace.raised(
+                  decoration: clayStyledDecoration(
+                    ClaySurfaceDecoration.raised(
                       c,
                       color: coral ? warm : null,
                       radius: side / 2,
@@ -1354,13 +1367,13 @@ class ClayTree<T extends Object> extends StatelessWidget {
   final String Function(T node) labelOf;
 
   /// A node's row content as a widget, over [labelOf]'s words: a name with a
-  /// count, a tag after it. It stands in the row's words and ink (a [Text]
-  /// in it takes them); [labelOf] still gives the words a screen reader and
+  /// count, a tag after it. It stands in the row's words and text colour (a [Text]
+  /// in it takes them); [labelOf] still gives the text a screen reader and
   /// the type-ahead read.
   final Widget Function(BuildContext context, T node)? itemBuilder;
 
   /// A node's glyph: an [Icon] or any widget, drawn at the row's icon size
-  /// in its ink; null, none.
+  /// in its text colour; null, none.
   final Widget? Function(T node)? iconOf;
 
   /// A node opened (Enter, or a tap on a leaf).
@@ -1395,7 +1408,7 @@ class ClayTree<T extends Object> extends StatelessWidget {
           ...states,
           if (item.selected) WidgetState.selected,
         });
-        final ink = layered.foregroundColor ?? c.ink;
+        final ink = layered.foregroundColor ?? c.text;
         final icon = iconOf?.call(item.row.node);
         // Every row a top row's height (taller at a large text size), its
         // highlight the row's whole height at any depth: the indent moves
@@ -1424,7 +1437,7 @@ class ClayTree<T extends Object> extends StatelessWidget {
                 // The row in the style's outline, line, depth and shadows.
                 Expanded(
                   child: AnimatedClaySurface(
-                    face: clayStyledFace(
+                    decoration: clayStyledDecoration(
                       _rowFace(
                         c,
                         states,
@@ -1470,7 +1483,7 @@ class ClayTree<T extends Object> extends StatelessWidget {
                                             height: 20,
                                             child: CustomPaint(
                                               painter: ClayChevronPainter(
-                                                c.inkSecondary,
+                                                c.textSecondary,
                                                 0,
                                               ),
                                             ),

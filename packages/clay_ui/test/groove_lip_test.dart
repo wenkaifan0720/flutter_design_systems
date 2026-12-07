@@ -35,7 +35,7 @@ Future<({double mark, double lip})> _groove(
           child: RepaintBoundary(
             key: _frame,
             child: ColoredBox(
-              color: theme.colors.ground,
+              color: theme.colors.background,
               child: const SizedBox(
                 width: 40,
                 height: 9,

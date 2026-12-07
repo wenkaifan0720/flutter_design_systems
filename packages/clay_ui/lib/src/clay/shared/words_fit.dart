@@ -40,15 +40,19 @@ double clayWidestWord(
 }
 
 /// [scaler] lowered just enough that a word [widest] wide at [scaler] fits
-/// [room]; [scaler] itself where it fits.
+/// [maxWidth]; [scaler] itself where it fits.
 TextScaler clayScalerToFit(
   TextScaler scaler, {
   required double fontSize,
   required double widest,
-  required double room,
+  double? maxWidth,
+  @Deprecated('Use maxWidth. This was deprecated in clay_ui 4.1.0.')
+  double? room,
 }) {
-  if (widest <= room || widest <= 0 || room <= 1) return scaler;
+  assert(maxWidth != null || room != null);
+  maxWidth ??= room!;
+  if (widest <= maxWidth || widest <= 0 || maxWidth <= 1) return scaler;
   // A pixel spare: text widths round, and a word a hair too wide breaks.
-  final factor = scaler.scale(fontSize) / fontSize * (room - 1) / widest;
+  final factor = scaler.scale(fontSize) / fontSize * (maxWidth - 1) / widest;
   return TextScaler.linear(factor);
 }

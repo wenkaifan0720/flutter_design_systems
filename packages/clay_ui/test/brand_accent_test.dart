@@ -38,8 +38,8 @@ void main() {
 
       test("${brightness.name}, $name: the key's words are the ink that "
           'stands further from it', () {
-        expect([base.ink, base.onInverse], contains(c.onAccent));
-        final other = c.onAccent == base.ink ? base.onInverse : base.ink;
+        expect([base.text, base.onInverse], contains(c.onAccent));
+        final other = c.onAccent == base.text ? base.onInverse : base.text;
         expect(
           RawPalette.contrastRatio(c.onAccent, accent),
           greaterThanOrEqualTo(RawPalette.contrastRatio(other, accent)),
@@ -48,12 +48,12 @@ void main() {
 
       test('${brightness.name}, $name: its text ink and focus rim are its '
           "hue at Clay's ink tone", () {
-        expect(c.focus, c.accentInk);
+        expect(c.focus, c.accentText);
         expect(
-          RawHct.fromColor(c.accentInk).tone,
-          closeTo(RawHct.fromColor(base.accentInk).tone, 1),
+          RawHct.fromColor(c.accentText).tone,
+          closeTo(RawHct.fromColor(base.accentText).tone, 1),
         );
-        expect(_hueApart(c.accentInk, accent), lessThan(2.5));
+        expect(_hueApart(c.accentText, accent), lessThan(2.5));
       });
     }
   }
@@ -61,7 +61,7 @@ void main() {
   test("a light accent keeps dark words, as Clay's coral does", () {
     for (final name in ['gold', 'blush', 'coral']) {
       final c = ClayThemeData.from(accent: _briefs[name]!).colors;
-      expect(c.onAccent, c.ink, reason: name);
+      expect(c.onAccent, c.text, reason: name);
     }
   });
 

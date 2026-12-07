@@ -548,3 +548,546 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'onSubmit'
         newName: 'onSubmitted'
+  # 4.1.0: plain names (generated from the lane W4 rename table)
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'ground'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'backgroundShade'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'groundShade'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundShade'
+  - title: "Rename to 'backgroundShade'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'groundShade'
+        newName: 'backgroundShade'
+  - title: "Rename to 'backgroundShade'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'groundShade'
+        newName: 'backgroundShade'
+  - title: "Rename to 'text'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'ink'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'textSecondary'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'inkSecondary'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textSecondary'
+  - title: "Rename to 'textSecondary'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkSecondary'
+        newName: 'textSecondary'
+  - title: "Rename to 'textSecondary'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkSecondary'
+        newName: 'textSecondary'
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'inkDisabled'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textDisabled'
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkDisabled'
+        newName: 'textDisabled'
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkDisabled'
+        newName: 'textDisabled'
+  - title: "Rename to 'accentText'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'accentInk'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'accentText'
+  - title: "Rename to 'accentText'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'accentInk'
+        newName: 'accentText'
+  - title: "Rename to 'accentText'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'accentInk'
+        newName: 'accentText'
+  - title: "Rename to 'dangerText'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'dangerInk'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'dangerText'
+  - title: "Rename to 'dangerText'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'dangerInk'
+        newName: 'dangerText'
+  - title: "Rename to 'dangerText'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'dangerInk'
+        newName: 'dangerText'
+  - title: "Rename to 'chosenTextSecondary'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'chosenInkSecondary'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'chosenTextSecondary'
+  - title: "Rename to 'risenTextSecondary'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'risenInkSecondary'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'risenTextSecondary'
+  - title: "Rename to 'textQuiet'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'inkQuiet'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textQuiet'
+  - title: "Rename to 'wellAccentText'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'wellAccentInk'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'wellAccentText'
+  - title: "Rename to 'tagTextColors'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'tagInks'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'rename'
+        newName: 'tagTextColors'
+  - title: "Rename to 'inTypeface'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'inFace'
+      inClass: 'ClayTextTheme'
+    changes:
+      - kind: 'rename'
+        newName: 'inTypeface'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'face'
+      inClass: 'ClayEntryWell'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayEntryWell'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'face'
+      inClass: 'ClaySurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClaySurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      getter: 'face'
+      inClass: 'AnimatedClaySurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'AnimatedClaySurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      function: 'claySignalSide'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      function: 'claySignalFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'maxWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      function: 'clayScalerToFit'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'room'
+        newName: 'maxWidth'
+  - title: "Rename to 'claySignalDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      function: 'claySignalFace'
+    changes:
+      - kind: 'rename'
+        newName: 'claySignalDecoration'
+  - title: "Rename to 'clayStyledDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      function: 'clayStyledFace'
+    changes:
+      - kind: 'rename'
+        newName: 'clayStyledDecoration'
+  - title: "Rename to 'clayEntryDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      function: 'clayEntryFace'
+    changes:
+      - kind: 'rename'
+        newName: 'clayEntryDecoration'
+  - title: "Rename to 'clayMenuDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      function: 'clayMenuFace'
+    changes:
+      - kind: 'rename'
+        newName: 'clayMenuDecoration'
+  - title: "Rename to 'clayTextOf'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      function: 'clayWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'clayTextOf'
+  - title: "Rename to 'clayFieldText'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      function: 'clayFieldWords'
+    changes:
+      - kind: 'rename'
+        newName: 'clayFieldText'
+  - title: "Rename to 'clayWidgetsLocalizationsDelegate'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      variable: 'clayWidgetsWords'
+    changes:
+      - kind: 'rename'
+        newName: 'clayWidgetsLocalizationsDelegate'
+  - title: "Rename to 'ClayButtonSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      class: 'ClayButtonFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ClayButtonSurface'
+  - title: "Rename to 'ClaySurfaceDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      class: 'ClayFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ClaySurfaceDecoration'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: 'from'
+      inClass: 'ClayTextTheme'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'secondaryColor'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: 'from'
+      inClass: 'ClayTextTheme'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'secondaryInk'
+        newName: 'secondaryColor'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      function: 'claySignalDecoration'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'chosenTextSecondary'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'chosenInkSecondary'
+        newName: 'chosenTextSecondary'
+  - title: "Rename to 'chosenTextSecondary'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'chosenInkSecondary'
+        newName: 'chosenTextSecondary'
+  - title: "Rename to 'risenTextSecondary'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'risenInkSecondary'
+        newName: 'risenTextSecondary'
+  - title: "Rename to 'risenTextSecondary'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'risenInkSecondary'
+        newName: 'risenTextSecondary'
+  - title: "Rename to 'textQuiet'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkQuiet'
+        newName: 'textQuiet'
+  - title: "Rename to 'textQuiet'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkQuiet'
+        newName: 'textQuiet'
+  - title: "Rename to 'wellAccentText'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wellAccentInk'
+        newName: 'wellAccentText'
+  - title: "Rename to 'wellAccentText'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wellAccentInk'
+        newName: 'wellAccentText'
+  - title: "Rename to 'tagTextColors'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      constructor: ''
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'tagInks'
+        newName: 'tagTextColors'
+  - title: "Rename to 'tagTextColors'"
+    date: 2026-12-07
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      method: 'copyWith'
+      inClass: 'ClayColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'tagInks'
+        newName: 'tagTextColors'

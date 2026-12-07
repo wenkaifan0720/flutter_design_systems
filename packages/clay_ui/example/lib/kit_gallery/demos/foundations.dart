@@ -53,9 +53,9 @@ class _Depths extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ClayTheme.of(context).colors;
     final t = ClayTheme.of(context).textTheme;
-    Widget swatch(String name, ClayFace face) => Column(
+    Widget swatch(String name, ClaySurfaceDecoration face) => Column(
       children: [
-        SizedBox(width: 120, height: 88, child: ClaySurface(face: face)),
+        SizedBox(width: 120, height: 88, child: ClaySurface(decoration: face)),
         const SizedBox(height: ClaySpacing.small),
         Text(name, style: t.secondary),
       ],
@@ -64,35 +64,35 @@ class _Depths extends StatelessWidget {
       children: [
         swatch(
           'Well',
-          ClayFace.well(
+          ClaySurfaceDecoration.well(
             c,
             radius: ClayTheme.of(context).shapeScheme.corners.large,
           ),
         ),
         swatch(
           'Flat',
-          ClayFace.flat(
+          ClaySurfaceDecoration.flat(
             c,
             radius: ClayTheme.of(context).shapeScheme.corners.large,
           ),
         ),
         swatch(
           'Raised',
-          ClayFace.raised(
+          ClaySurfaceDecoration.raised(
             c,
             radius: ClayTheme.of(context).shapeScheme.corners.large,
           ),
         ),
         swatch(
           'Floating',
-          ClayFace.floating(
+          ClaySurfaceDecoration.floating(
             c,
             radius: ClayTheme.of(context).shapeScheme.corners.large,
           ),
         ),
         swatch(
           'Accent',
-          ClayFace.raised(
+          ClaySurfaceDecoration.raised(
             c,
             color: c.accent,
             radius: ClayTheme.of(context).shapeScheme.corners.large,
@@ -123,7 +123,7 @@ class _Palette extends StatelessWidget {
             SizedBox(
               height: 56,
               child: ClaySurface(
-                face: ClayFace.raised(
+                decoration: ClaySurfaceDecoration.raised(
                   c,
                   color: fill,
                   radius: ClayTheme.of(context).shapeScheme.corners.medium,
@@ -141,7 +141,7 @@ class _Palette extends StatelessWidget {
               ),
             ),
             const SizedBox(height: ClaySpacing.small),
-            Text(name, style: t.caption.copyWith(color: c.inkSecondary)),
+            Text(name, style: t.caption.copyWith(color: c.textSecondary)),
           ],
         ),
       );
@@ -161,13 +161,13 @@ class _Palette extends StatelessWidget {
 /// The light a palette swatch of [fill] catches by night, or null when it
 /// needs none. A deep night pastel, or the night clay, sinks into the dark
 /// ground; the light inside its top-leading edge (Clay's first law) is
-/// brought up to the tone of the night's quiet words ([ClayColors.inkQuiet]),
+/// brought up to the tone of the night's quiet words ([ClayColors.textQuiet]),
 /// so it reads as its colour and apart. A pastel's light is its own hue,
 /// lifted; the clay's, the clay lifted toward the ink, without a hue of its
 /// own. The accent and the danger colour stand apart on their own. By day
 /// each swatch's float, in its own hue, sets it apart.
 Color? paletteRim(ClayColors colors, Color fill) {
-  final lit = RawHct.fromColor(colors.inkQuiet).tone;
+  final lit = RawHct.fromColor(colors.textQuiet).tone;
   if (colors.brightness != Brightness.dark ||
       RawHct.fromColor(fill).tone >= lit) {
     return null;
@@ -180,7 +180,7 @@ Color? paletteRim(ClayColors colors, Color fill) {
     step = math.min(1.0, step + 0.02);
     rim = hued
         ? hsl.withLightness(math.min(1.0, hsl.lightness + step)).toColor()
-        : Color.lerp(fill, colors.ink, step)!;
+        : Color.lerp(fill, colors.text, step)!;
   }
   return rim;
 }
@@ -276,10 +276,10 @@ class _Type extends StatelessWidget {
                     children: [
                       Text(
                         name,
-                        style: t.caption.copyWith(color: c.inkSecondary),
+                        style: t.caption.copyWith(color: c.textSecondary),
                       ),
                       const SizedBox(height: ClaySpacing.tight),
-                      Text('Steady days', style: style.copyWith(color: c.ink)),
+                      Text('Steady days', style: style.copyWith(color: c.text)),
                     ],
                   )
                 : Row(
@@ -290,13 +290,13 @@ class _Type extends StatelessWidget {
                         width: 112,
                         child: Text(
                           name,
-                          style: t.caption.copyWith(color: c.inkSecondary),
+                          style: t.caption.copyWith(color: c.textSecondary),
                         ),
                       ),
                       Expanded(
                         child: Text(
                           'Steady days',
-                          style: style.copyWith(color: c.ink),
+                          style: style.copyWith(color: c.text),
                         ),
                       ),
                     ],
@@ -399,7 +399,7 @@ class _OwnColour extends StatelessWidget {
       Color? fill,
       required Color ink,
     }) => ClaySurface(
-      face: ClayFace.raised(
+      decoration: ClaySurfaceDecoration.raised(
         c,
         color: fill,
         radius: page.shapeScheme.corners.medium,
@@ -426,9 +426,9 @@ class _OwnColour extends StatelessWidget {
                       return SizedBox(
                         height: 64,
                         child: ClaySurface(
-                          face: ClayFace.flat(
+                          decoration: ClaySurfaceDecoration.flat(
                             c,
-                            color: c.ground,
+                            color: c.background,
                             radius: theme.shapeScheme.corners.large,
                           ),
                           child: Padding(
@@ -436,7 +436,7 @@ class _OwnColour extends StatelessWidget {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Expanded(child: puck(c, style, ink: c.ink)),
+                                Expanded(child: puck(c, style, ink: c.text)),
                                 const SizedBox(width: ClaySpacing.small),
                                 Expanded(
                                   child: puck(
@@ -458,7 +458,7 @@ class _OwnColour extends StatelessWidget {
                 Text(
                   name,
                   style: page.textTheme.caption.copyWith(
-                    color: page.colors.inkSecondary,
+                    color: page.colors.textSecondary,
                   ),
                 ),
               ],

@@ -38,7 +38,7 @@ ClayStyle _app(ClayColors c, {double? height}) => ClayStyle(
   shape: const WidgetStatePropertyAll(
     RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
   ),
-  side: WidgetStatePropertyAll(BorderSide(color: c.inkSecondary, width: 2)),
+  side: WidgetStatePropertyAll(BorderSide(color: c.textSecondary, width: 2)),
   fixedSize: height == null
       ? null
       : WidgetStatePropertyAll(Size.fromHeight(height)),

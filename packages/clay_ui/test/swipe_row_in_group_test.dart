@@ -32,7 +32,7 @@ Widget _app(Brightness brightness, TextDirection direction, {Widget? only}) =>
         key: _shot,
         child: Builder(
           builder: (context) => ColoredBox(
-            color: ClayTheme.of(context).colors.ground,
+            color: ClayTheme.of(context).colors.background,
             child: Align(
               alignment: Alignment.topCenter,
               child: Padding(
@@ -190,7 +190,7 @@ void main() {
               )
               .first,
         )
-        .face;
+        .decoration;
     expect(face.radius, theme.shapeScheme.corners.large - ClaySpacing.tight);
   });
 
@@ -223,7 +223,7 @@ void main() {
               )
               .first,
         )
-        .face;
+        .decoration;
     expect(face.radius, theme.shapeScheme.corners.medium);
   });
   testWidgets(

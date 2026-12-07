@@ -89,8 +89,8 @@ void calls(BuildContext context) {
   print(vPlain.isSelected);
   print(
     ClayTextTheme.from(
-      ink: const Color(0xFF000000),
-      secondaryInk: const Color(0xFF000000),
+      color: const Color(0xFF000000),
+      secondaryColor: const Color(0xFF000000),
     ),
   );
   final v201 = ClayFileDrop(onChoose: () {}, labelText: 'Text', hintText: 'Text');

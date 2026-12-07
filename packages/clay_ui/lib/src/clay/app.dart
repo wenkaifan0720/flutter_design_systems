@@ -17,7 +17,7 @@ import 'theme.dart';
 
 /// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
 /// Clay's theme for the brightness asked for, in the [palette] chosen, its
-/// toasts and its ground. A change of brightness or palette moves across,
+/// toasts and its background. A change of brightness or palette moves across,
 /// as a Material app's theme change does.
 ///
 /// ```dart
@@ -38,13 +38,13 @@ class ClayHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The theme by day.
+  /// The theme in light mode.
   final ClayThemeData? theme;
 
-  /// The theme by night.
+  /// The theme in dark mode.
   final ClayThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
   /// [ClayThemeData.defaultPalette] or one of the app's own (the app's stored
   /// choice); null, Clay's own.
   final RawNamedPalette? palette;
@@ -53,7 +53,7 @@ class ClayHost extends StatelessWidget {
   /// platform's.
   final Brightness? brightness;
 
-  /// How tight the controls stand, by day and by night; null keeps the
+  /// How tight the controls stand, in light and dark mode; null keeps the
   /// theme's own (a palette's follows the platform: compact on a desktop).
   final ClayDensity? density;
 
@@ -76,7 +76,7 @@ class ClayHost extends StatelessWidget {
       child: ClayToaster(
         child: Builder(
           builder: (context) => ColoredBox(
-            color: ClayTheme.of(context).colors.ground,
+            color: ClayTheme.of(context).colors.background,
             child: child,
           ),
         ),
@@ -124,7 +124,7 @@ class ClayHost extends StatelessWidget {
 
 /// A Clay app: Flutter's [WidgetsApp] with what Clay asks of it, as
 /// `CupertinoApp` is Cupertino's. It hosts the app in [ClayHost] (the theme
-/// for the brightness in force, the layer toasts show in, the ground), raises
+/// for the brightness in force, the layer toasts show in, the background), raises
 /// each route and named route in Clay's page change (the iOS swipe back
 /// included), gives Hero flights their controller, scrolls with Clay's bar
 /// ([ClayScrollBehavior]), and gives the parts their words: ui_core's
@@ -132,7 +132,7 @@ class ClayHost extends StatelessWidget {
 /// Cupertino words a text field's selection menu reads. An app needs no
 /// other app widget and no Material import.
 ///
-/// [theme] and [darkTheme] are the themes by day and by night; either left
+/// [theme] and [darkTheme] are the themes in light and dark mode; either left
 /// out is [palette] in that brightness (Clay's own palette when [palette] is
 /// null). [brightness] pins one; null follows the device. [density], when
 /// given, stands over both.
@@ -286,23 +286,23 @@ class ClayApp extends StatefulWidget {
   final GenerateAppTitle? onGenerateTitle;
 
   /// The app's colour in the operating system's task switcher; null, the
-  /// accent by day.
+  /// accent in light mode.
   final Color? color;
 
-  /// The theme by day; null, [palette] by day.
+  /// The theme in light mode; null, [palette] in light mode.
   final ClayThemeData? theme;
 
-  /// The theme by night; null, [palette] by night.
+  /// The theme in dark mode; null, [palette] in dark mode.
   final ClayThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
   /// the app's own (built with `RawNamedPalette`); null, Clay's own.
   final RawNamedPalette? palette;
 
   /// The brightness to draw in; null follows the device.
   final Brightness? brightness;
 
-  /// How tight the controls stand, by day and by night; null keeps the
+  /// How tight the controls stand, in light and dark mode; null keeps the
   /// theme's own.
   final ClayDensity? density;
 
@@ -408,7 +408,7 @@ class _ClayAppState extends State<ClayApp> {
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
-    clayWidgetsWords,
+    clayWidgetsLocalizationsDelegate,
     clayMaterialWords,
     clayCupertinoWords,
   ];
@@ -510,7 +510,7 @@ class _ClayAppState extends State<ClayApp> {
           ClayScrollBehavior(
             (widget.theme ?? ClayThemeData.clay(Brightness.light))
                 .colors
-                .inkSecondary,
+                .textSecondary,
           ),
       child: HeroControllerScope(controller: _heroes, child: app),
     );
@@ -518,12 +518,12 @@ class _ClayAppState extends State<ClayApp> {
 }
 
 /// A page: its [topBar] (a pushed page's way back stands in it), its [body]
-/// on the ground in the page's margins, no wider than 1080 px (or
+/// on the background in the page's margins, no wider than 1080 px (or
 /// [maxWidth], from the start of that column), and its [footer], the page's
 /// one coral key.
 ///
 /// On a phone (under 600 wide) the footer takes the page's width, fixed at
-/// its foot in the thumb's reach, the page fading into the ground above it.
+/// its foot in the thumb's reach, the page fading into the background above it.
 /// From 600 wide, beside a rail or a sidebar, its keys keep their own width
 /// at the start of the page's column and follow the body, as a form's submit
 /// follows its fields: right under the body's end while the body is shorter
@@ -535,7 +535,7 @@ class _ClayAppState extends State<ClayApp> {
 /// sheet's clay.
 ///
 /// Under a [topBar] the body starts a small step below the bar, which holds
-/// the room under its title itself; with no bar it starts below the status
+/// the space under its title itself; with no bar it starts below the status
 /// bar, a large step down.
 ///
 /// ```dart
@@ -595,7 +595,7 @@ class ClayScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
-    final ground = theme.colors.ground;
+    final ground = theme.colors.background;
     final own =
         fullBleed || maxWidth == null || maxWidth! >= ClayMetrics.pageWidth
         ? null
@@ -749,7 +749,7 @@ class ClayScreen extends StatelessWidget {
 }
 
 /// The router's page for a route pushed over a root: its screen on the
-/// ground, changed in Clay's way ([ClayPageTransitionsBuilder]). On iOS it
+/// background, changed in Clay's way ([ClayPageTransitionsBuilder]). On iOS it
 /// pops with iOS's swipe back from the leading edge too. A go_router
 /// route's `pageBuilder` returns it with the route's `state.pageKey`.
 ///
@@ -792,7 +792,7 @@ class ClayPage<T> extends Page<T> {
 }
 
 /// A Clay page pushed with `Navigator.push`, as `MaterialPageRoute` is a
-/// Material app's: an opaque page on Clay's ground, changed by
+/// Material app's: an opaque page on Clay's background, changed by
 /// [ClayPageTransitionsBuilder] (with iOS's swipe back from the leading edge
 /// on iOS) whatever the app's Material theme says. [ClayApp] raises its home
 /// and its named routes in it, and a [ClayPage] is its page in a router's
@@ -845,7 +845,7 @@ class ClayPageRoute<T> extends PageRoute<T> {
     scopesRoute: true,
     explicitChildNodes: true,
     child: ColoredBox(
-      color: ClayTheme.of(context).colors.ground,
+      color: ClayTheme.of(context).colors.background,
       child: builder(context),
     ),
   );

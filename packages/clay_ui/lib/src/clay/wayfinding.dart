@@ -38,7 +38,7 @@ class ClayCrumb {
 }
 
 /// Where a page sits: each place above it a link, a small chevron between,
-/// the page itself last in plain ink.
+/// the page itself last in plain text colour.
 ///
 /// ```dart
 /// ClayBreadcrumb(crumbs: [ClayCrumb(label: const Text('Habits'), onPressed: () {}), const ClayCrumb(label: Text('Drink water'))])
@@ -75,7 +75,7 @@ class ClayBreadcrumb extends StatelessWidget {
                   context,
                   RawGlyph.chevronEnd,
                   size: 16,
-                  color: c.inkSecondary,
+                  color: c.textSecondary,
                 ),
               ),
             if (i < crumbs.length - 1 && crumb.onPressed != null)
@@ -88,7 +88,7 @@ class ClayBreadcrumb extends StatelessWidget {
                   crumb.label,
                   theme.textTheme.body
                       .copyWith(
-                        color: layered.foregroundColor ?? c.ink,
+                        color: layered.foregroundColor ?? c.text,
                         fontWeight: FontWeight.w600,
                         fontVariations: clayWeight(FontWeight.w600),
                       )
@@ -193,8 +193,8 @@ class ClayPagination extends StatelessWidget {
     // The groove in the style's outline, line, depth and shadows; the keys
     // keep to its corners less their inset (family rule 8).
     final frame = RawStyleOf([style, theme.paginationStyle], const {});
-    final groove = clayStyledFace(
-      ClayFace.well(
+    final groove = clayStyledDecoration(
+      ClaySurfaceDecoration.well(
         c,
         color: Color.lerp(c.well, c.track, 0.25),
         radius: theme.controlHeight / 2,
@@ -216,7 +216,7 @@ class ClayPagination extends StatelessWidget {
               child: SizedBox(
                 height: theme.controlHeight,
                 child: ClaySurface(
-                  face: groove,
+                  decoration: groove,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: ClaySpacing.hairline,
@@ -240,7 +240,7 @@ class ClayPagination extends StatelessWidget {
                                         '…',
                                         style: theme.textTheme.body
                                             .merge(frame.textStyle)
-                                            .copyWith(color: c.inkSecondary),
+                                            .copyWith(color: c.textSecondary),
                                       ),
                                     ),
                                   )
@@ -299,7 +299,7 @@ class _PageKey extends StatelessWidget {
   });
 
   // The groove the key stands in, whose corners it keeps to.
-  final ClayFace groove;
+  final ClaySurfaceDecoration groove;
 
   final Widget label;
   final bool current;
@@ -327,12 +327,12 @@ class _PageKey extends StatelessWidget {
         final hovered = states.contains(WidgetState.hovered);
         final focus = states.contains(WidgetState.focused) ? 1.0 : 0.0;
         final face = current
-            ? ClayFace.raised(
+            ? ClaySurfaceDecoration.raised(
                 c,
                 color: layered.backgroundColor ?? c.risen,
                 radius: side / 2,
               ).copyWith(elevation: 0.7, focus: focus, focusColor: c.focus)
-            : ClayFace.well(c, radius: side / 2).copyWith(
+            : ClaySurfaceDecoration.well(c, radius: side / 2).copyWith(
                 color: c.well.withValues(alpha: pressed ? 1 : 0),
                 lightOpacity: pressed ? null : 0,
                 shadeOpacity: pressed ? null : (hovered ? 0.12 : 0),
@@ -357,7 +357,7 @@ class _PageKey extends StatelessWidget {
             child: ConstrainedBox(
               constraints: layered.boxOf(BoxConstraints(minWidth: side)),
               child: AnimatedClaySurface(
-                face: clayStyledFace(
+                decoration: clayStyledDecoration(
                   face,
                   theme,
                   layered,
@@ -374,7 +374,7 @@ class _PageKey extends StatelessWidget {
                       theme.textTheme.body
                           .merge(layered.textStyle)
                           .copyWith(
-                            color: layered.foregroundColor ?? c.ink,
+                            color: layered.foregroundColor ?? c.text,
                             fontWeight: weight,
                             fontVariations: clayWeight(weight),
                             fontFeatures: const [FontFeature.tabularFigures()],
@@ -430,8 +430,8 @@ class ClayStepProgress extends StatelessWidget {
     final done = layered.backgroundColor ?? c.accent;
     final ball = layered.squareOf(32);
     // Each ball in the style's outline, line, depth and shadows.
-    ClayFace styled(ClayFace face) =>
-        clayStyledFace(face, theme, layered, RawCorner.full);
+    ClaySurfaceDecoration styled(ClaySurfaceDecoration face) =>
+        clayStyledDecoration(face, theme, layered, RawCorner.full);
     return Semantics(
       container: true,
       label:
@@ -472,9 +472,9 @@ class ClayStepProgress extends StatelessWidget {
                               SizedBox.square(
                                 dimension: ball,
                                 child: AnimatedClaySurface(
-                                  face: i < currentStep
+                                  decoration: i < currentStep
                                       ? styled(
-                                          ClayFace.raised(
+                                          ClaySurfaceDecoration.raised(
                                             c,
                                             color: done,
                                             radius: ball / 2,
@@ -482,19 +482,22 @@ class ClayStepProgress extends StatelessWidget {
                                         )
                                       : i == currentStep
                                       ? styled(
-                                          ClayFace.raised(
+                                          ClaySurfaceDecoration.raised(
                                             c,
                                             radius: ball / 2,
                                           ).copyWith(elevation: 0.7),
                                         ).copyWith(
                                           focus: 1,
-                                          focusColor: c.accentInk,
+                                          focusColor: c.accentText,
                                         )
                                       // A step to come is pressed in, as a
                                       // field is: a well, not the off
                                       // groove (track), so its figure reads.
                                       : styled(
-                                          ClayFace.well(c, radius: ball / 2),
+                                          ClaySurfaceDecoration.well(
+                                            c,
+                                            radius: ball / 2,
+                                          ),
                                         ),
                                   child: Center(
                                     child: i < currentStep
@@ -519,8 +522,8 @@ class ClayStepProgress extends StatelessWidget {
                                                 style: theme.textTheme.secondary
                                                     .copyWith(
                                                       color: i == currentStep
-                                                          ? c.ink
-                                                          : c.inkSecondary,
+                                                          ? c.text
+                                                          : c.textSecondary,
                                                       fontWeight:
                                                           FontWeight.w600,
                                                       fontVariations:
@@ -551,7 +554,9 @@ class ClayStepProgress extends StatelessWidget {
                         style: theme.textTheme.caption
                             .merge(layered.textStyle)
                             .copyWith(
-                              color: i == currentStep ? c.ink : c.inkSecondary,
+                              color: i == currentStep
+                                  ? c.text
+                                  : c.textSecondary,
                               fontWeight: i == currentStep
                                   ? FontWeight.w600
                                   : FontWeight.w400,
@@ -595,7 +600,7 @@ class _StepName extends StatelessWidget {
         MediaQuery.textScalerOf(context),
         fontSize: style.fontSize ?? 14,
         widest: clayWidestWord(context, [name], style),
-        room: box.maxWidth,
+        maxWidth: box.maxWidth,
       ),
     ),
   );
@@ -611,13 +616,13 @@ class _Run extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ClayTheme.of(context).colors;
     return ClaySurface(
-      face: filled
-          ? ClayFace.raised(
+      decoration: filled
+          ? ClaySurfaceDecoration.raised(
               c,
               color: color,
               radius: 3,
             ).copyWith(shadowOpacity: 0)
-          : ClayFace.well(
+          : ClaySurfaceDecoration.well(
               c,
               color: Color.lerp(c.well, c.track, 0.5),
               radius: 3,
@@ -681,15 +686,15 @@ class ClayPageDots extends StatelessWidget {
         width: current ? 22 : 8,
         height: 8,
         child: AnimatedClaySurface(
-          face:
-              clayStyledFace(
+          decoration:
+              clayStyledDecoration(
                 current
-                    ? ClayFace.raised(
+                    ? ClaySurfaceDecoration.raised(
                         c,
                         color: fill,
                         radius: 4,
                       ).copyWith(elevation: 0.5)
-                    : ClayFace.well(c, color: c.track, radius: 4),
+                    : ClaySurfaceDecoration.well(c, color: c.track, radius: 4),
                 theme,
                 shown,
                 RawCorner.full,
@@ -788,8 +793,8 @@ class ClayMenuBar extends StatelessWidget {
     const inset = 4.0;
     // The bar in the style's outline, line, depth and shadows; its items'
     // wells keep to its corners less the inset (family rule 8).
-    final slab = clayStyledFace(
-      ClayFace.raised(
+    final slab = clayStyledDecoration(
+      ClaySurfaceDecoration.raised(
         c,
         color: bar.backgroundColor,
         radius: theme.shapeScheme.corners.medium,
@@ -799,7 +804,7 @@ class ClayMenuBar extends StatelessWidget {
       RawCorner.medium,
     );
     final nested = clayNestedIn(
-      ClayFace.well(c),
+      ClaySurfaceDecoration.well(c),
       slab,
       const EdgeInsets.all(inset),
     );
@@ -811,7 +816,7 @@ class ClayMenuBar extends StatelessWidget {
             children: [
               for (final item in menu.items)
                 RawMenuEntry(
-                  label: clayWordsOf(item.label) ?? '',
+                  label: clayTextOf(item.label) ?? '',
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
                   isDestructiveAction: item.isDestructiveAction,
@@ -830,7 +835,7 @@ class ClayMenuBar extends StatelessWidget {
           ),
         ),
         child: ClaySurface(
-          face: slab,
+          decoration: slab,
           child: Padding(
             padding: const EdgeInsets.all(inset),
             child: Row(
@@ -862,7 +867,7 @@ class ClayMenuBar extends StatelessWidget {
         final show = open || pressed ? 1.0 : (hovered ? 0.45 : 0.0);
         final well = nested;
         return AnimatedClaySurface(
-          face: well.copyWith(
+          decoration: well.copyWith(
             color: well.color.withValues(alpha: well.color.a * show),
             lightOpacity: well.lightOpacity * show,
             shadeOpacity: well.shadeOpacity * show,
@@ -881,7 +886,7 @@ class ClayMenuBar extends StatelessWidget {
                   _ => Text(entry.label),
                 },
                 theme.textTheme.label
-                    .copyWith(color: layered.foregroundColor ?? c.ink)
+                    .copyWith(color: layered.foregroundColor ?? c.text)
                     .merge(layered.textStyle),
                 (w, s) => RawCapCenter(
                   capHeightFactor: ClayTheme.of(context).capHeightFactor,
@@ -944,7 +949,7 @@ class ClayCommand {
 }
 
 /// A command palette: a search well over the commands it finds, grouped,
-/// on floating clay. Up and Down walk the list; Enter runs the lit one.
+/// on floating clay. Up and Down walk the list; Enter runs the highlighted one.
 /// [showClayCommandPalette] opens it over the page.
 ///
 /// ```dart
@@ -996,7 +1001,7 @@ class ClayCommandPalette extends StatelessWidget {
     // panel's padding; otherwise Clay's menu wells stay.
     final within = clayOutlines(layered)
         ? clayNestedIn(
-            ClayFace.well(c),
+            ClaySurfaceDecoration.well(c),
             _paletteFace(theme, layered),
             _palettePadding(context, layered),
           )
@@ -1024,7 +1029,7 @@ class ClayCommandPalette extends StatelessWidget {
           container: true,
           child: ClayEntryWell(
             focusNode: field.focusNode,
-            face: clayEntryFace(theme, {
+            decoration: clayEntryDecoration(theme, {
               if (field.focusNode.hasFocus) WidgetState.focused,
             }),
             leading: clayGlyph(context, RawGlyph.search),
@@ -1066,7 +1071,7 @@ class ClayCommandPalette extends StatelessWidget {
         child: Text(
           group,
           style: theme.textTheme.caption.copyWith(
-            color: c.inkSecondary,
+            color: c.textSecondary,
             fontWeight: FontWeight.w600,
             fontVariations: clayWeight(FontWeight.w600),
           ),
@@ -1111,9 +1116,9 @@ class ClayCommandPalette extends StatelessWidget {
 }
 
 // A palette's panel in [layered].
-ClayFace _paletteFace(ClayThemeData theme, RawStyleOf layered) =>
-    clayStyledFace(
-      clayMenuFace(theme).copyWith(
+ClaySurfaceDecoration _paletteFace(ClayThemeData theme, RawStyleOf layered) =>
+    clayStyledDecoration(
+      clayMenuDecoration(theme).copyWith(
         color: layered.backgroundColor,
         radius: clayCornerRadius(theme, layered, RawCorner.extraLarge),
       ),
@@ -1133,7 +1138,7 @@ Widget _palettePanel(BuildContext context, ClayStyle? style, Widget child) {
   return ConstrainedBox(
     constraints: layered.boxOf(const BoxConstraints(maxWidth: 560)),
     child: ClaySurface(
-      face: _paletteFace(theme, layered),
+      decoration: _paletteFace(theme, layered),
       child: Padding(padding: _palettePadding(context, layered), child: child),
     ),
   );

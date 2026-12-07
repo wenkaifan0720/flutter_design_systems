@@ -26,7 +26,7 @@ void main() {
     for (final b in [Brightness.light, Brightness.dark, Brightness.light]) {
       await tester.pumpWidget(ClayApp(brightness: b, home: const Text(_words)));
       await tester.pumpAndSettle();
-      expect(_ink(tester), ClayThemeData.clay(b).colors.ink, reason: b.name);
+      expect(_ink(tester), ClayThemeData.clay(b).colors.text, reason: b.name);
     }
     // An app's own colours, changed in place.
     final own = ClayThemeData.from(
@@ -41,6 +41,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(_ink(tester), own.colors.ink);
+    expect(_ink(tester), own.colors.text);
   });
 }

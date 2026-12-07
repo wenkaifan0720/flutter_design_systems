@@ -22,7 +22,7 @@ import 'theme.dart';
 /// The ball a slider rolls: 28 across, in a slot a finger's height.
 const double _ball = 28;
 
-/// How tall a slider stands: a finger's height (the touch floor, on every
+/// How tall a slider stands: a finger's height (the minimum touch target, on every
 /// input, so a slider keeps one height beside the fields round it).
 double _slot(BuildContext context) => RawTapTargets.of(context).touch.height;
 
@@ -55,8 +55,8 @@ class _Groove extends StatelessWidget {
     final c = theme.colors;
     // Halfway to an off control's groove, as the progress bar's: its length
     // reads by day and by night.
-    final groove = clayStyledFace(
-      ClayFace.well(
+    final groove = clayStyledDecoration(
+      ClaySurfaceDecoration.well(
         c,
         color: Color.lerp(c.well, c.track, enabled ? 0.45 : 0.2),
         radius: height / 2,
@@ -68,7 +68,7 @@ class _Groove extends StatelessWidget {
     return SizedBox(
       height: height,
       child: ClaySurface(
-        face: groove,
+        decoration: groove,
         child: LayoutBuilder(
           builder: (context, box) {
             final w = box.maxWidth;
@@ -84,10 +84,10 @@ class _Groove extends StatelessWidget {
                   bottom: 0,
                   // The fill keeps to the groove's corners (family rule 8).
                   child: ClaySurface(
-                    face: clayNestedIn(
-                      ClayFace.raised(
+                    decoration: clayNestedIn(
+                      ClaySurfaceDecoration.raised(
                         c,
-                        color: enabled ? fill : c.inkDisabled,
+                        color: enabled ? fill : c.textDisabled,
                       ).copyWith(shadowOpacity: 0),
                       groove,
                       EdgeInsets.zero,
@@ -105,7 +105,7 @@ class _Groove extends StatelessWidget {
 
 /// A slider's ball: [ClayColors.knob] raised over the groove, pressed while
 /// held, rimmed under focus.
-ClayFace _ballFace(
+ClaySurfaceDecoration _ballFace(
   ClayColors c,
   Set<WidgetState> states, {
   required bool dragging,
@@ -113,10 +113,18 @@ ClayFace _ballFace(
   Color? ball,
 }) {
   if (states.contains(WidgetState.disabled)) {
-    return ClayFace.flat(c, color: c.knobDisabled, radius: _ball / 2);
+    return ClaySurfaceDecoration.flat(
+      c,
+      color: c.knobDisabled,
+      radius: _ball / 2,
+    );
   }
   final colour = ball ?? c.knob;
-  return ClayFace.raised(c, color: colour, radius: _ball / 2).copyWith(
+  return ClaySurfaceDecoration.raised(
+    c,
+    color: colour,
+    radius: _ball / 2,
+  ).copyWith(
     press: dragging || states.contains(WidgetState.pressed) ? 1 : 0,
     lift: states.contains(WidgetState.hovered) && !dragging ? 1 : 0,
     focus: states.contains(WidgetState.focused) ? 1 : 0,
@@ -322,7 +330,7 @@ class _ClaySliderState extends State<ClaySlider> {
                       builder: (context, states) => SizedBox.square(
                         dimension: _ball,
                         child: AnimatedClaySurface(
-                          face: _ballFace(
+                          decoration: _ballFace(
                             c,
                             states,
                             dragging: _dragging,
@@ -400,7 +408,7 @@ class ClayRangeSlider extends StatelessWidget {
   /// `RangeSlider` says it.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// What a screen reader calls the lower ball; null: the words' own.
+  /// What a screen reader calls the lower ball; null: the text's own.
   final String? startLabel;
 
   /// What a screen reader calls the upper ball.
@@ -470,7 +478,7 @@ class ClayRangeSlider extends StatelessWidget {
           child: SizedBox.square(
             dimension: _ball,
             child: AnimatedClaySurface(
-              face: _ballFace(
+              decoration: _ballFace(
                 c,
                 states,
                 dragging: false,
@@ -588,14 +596,14 @@ class _ClayRatingState extends State<ClayRating> {
         // The focus rims the whole row, as one control.
         // The rim in the style's outline and line.
         builder: (context, focused) => AnimatedClaySurface(
-          face:
-              clayStyledFace(
-                ClayFace.flat(c, radius: slot / 2),
+          decoration:
+              clayStyledDecoration(
+                ClaySurfaceDecoration.flat(c, radius: slot / 2),
                 theme,
                 row,
                 RawCorner.full,
               ).copyWith(
-                color: c.ground.withValues(alpha: 0),
+                color: c.background.withValues(alpha: 0),
                 shadowOpacity: 0,
                 lightOpacity: 0,
                 shadeOpacity: 0,
@@ -612,7 +620,7 @@ class _ClayRatingState extends State<ClayRating> {
         ], item.states);
         final fill = enabled
             ? (layered.backgroundColor ?? c.accent)
-            : c.inkDisabled;
+            : c.textDisabled;
         return SizedBox(
           width: widget.readOnly ? size + 4 : slot,
           height: widget.readOnly ? size + 4 : slot,
@@ -815,7 +823,7 @@ class ClayFileDrop extends StatelessWidget {
   /// Takes a file out; null: files stay.
   final ValueChanged<ClayFile>? onRemove;
 
-  /// The words above the tray.
+  /// The text above the tray.
   final String? labelText;
 
   /// What the tray says: what it takes.
@@ -855,14 +863,14 @@ class ClayFileDrop extends StatelessWidget {
               style: theme.textTheme.label.copyWith(
                 fontSize: 14,
                 height: 20 / 14,
-                color: enabled ? c.ink : c.inkDisabled,
+                color: enabled ? c.text : c.textDisabled,
               ),
             ),
           ),
         layered.constrain(
           ClaySurface(
-            face: clayStyledFace(
-              ClayFace.well(
+            decoration: clayStyledDecoration(
+              ClaySurfaceDecoration.well(
                 c,
                 color: layered.backgroundColor,
                 radius: clayCornerRadius(theme, layered, RawCorner.large),
@@ -882,7 +890,7 @@ class ClayFileDrop extends StatelessWidget {
                     context,
                     RawGlyph.upload,
                     size: layered.iconSize ?? 28,
-                    color: enabled ? c.inkSecondary : c.inkDisabled,
+                    color: enabled ? c.textSecondary : c.textDisabled,
                   ),
                   if (hintText != null) ...[
                     const SizedBox(height: ClaySpacing.small),
@@ -917,7 +925,7 @@ class ClayFileDrop extends StatelessWidget {
                     context,
                     ClayGlyph.file,
                     size: 20,
-                    color: c.inkSecondary,
+                    color: c.textSecondary,
                   ),
                   const SizedBox(width: ClaySpacing.medium),
                   Expanded(

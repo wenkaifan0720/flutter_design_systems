@@ -1,8 +1,8 @@
-/// Clay's way round an app: a top bar on the ground, a floating dock of
+/// Clay's way round an app: a top bar on the background, a floating dock of
 /// places on a phone, a rail on a tablet, a sidebar on a desk, the scaffold
 /// that picks between them, and tabs.
 ///
-/// One rule for a chosen place: on the ground it rises as a white clay
+/// One rule for a chosen place: on the background it rises as a white clay
 /// volume (a rail's, a sidebar's, a tab's); on a slab of clay (the dock) it
 /// takes the clay warmed toward the accent.
 library;
@@ -22,7 +22,7 @@ import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
 import 'shared/corners.dart';
 
-/// A Clay top bar, on the ground: a back ball at its start, the place's
+/// A Clay top bar, on the background: a back ball at its start, the place's
 /// [title], its [actions] at the end. The title keeps to one line and ends
 /// in an ellipsis where it is too long, and grows with the text size to
 /// 150%. [large] sets the title big under the bar on a phone and a tablet,
@@ -107,7 +107,7 @@ class ClayTopBar extends StatelessWidget {
   final Widget? bottom;
 
   /// This bar's own style, over [ClayThemeData.topBarStyle]: `fill` its
-  /// ground, `foreground` its title.
+  /// background, `foreground` its title.
   ///
   /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -126,7 +126,7 @@ class ClayTopBar extends StatelessWidget {
     final margin = ClaySpacing.pageMargin(width);
     final own = ClayPageColumn.maxWidthOf(context);
     final large = this.large && width < ClayMetrics.sidebarBreakpoint;
-    final ink = layered.foregroundColor ?? c.ink;
+    final ink = layered.foregroundColor ?? c.text;
     final lead =
         leading ??
         (onBack == null
@@ -194,7 +194,7 @@ class ClayTopBar extends StatelessWidget {
       ),
     );
     return ColoredBox(
-      color: layered.backgroundColor ?? c.ground,
+      color: layered.backgroundColor ?? c.background,
       child: Padding(
         padding: EdgeInsets.only(top: top),
         // On a tablet and a desk the bar stands on the page's column
@@ -287,7 +287,7 @@ class ClayDestination {
   final Key? key;
 
   /// Its glyph: an [Icon] or any widget, drawn at the place's icon size in
-  /// its ink.
+  /// its text colour.
   final Widget icon;
 
   /// Its glyph while it is the current place; null, [icon].
@@ -318,7 +318,7 @@ class _Place extends StatelessWidget {
       onPressed: onPressed,
       selected: chosen,
       semanticSelected: chosen,
-      semanticLabel: clayWordsOf(destination.label),
+      semanticLabel: clayTextOf(destination.label),
       excludeSemantics: true,
       builder: (context, states, _) => face(states),
     ),
@@ -336,7 +336,7 @@ class _DockFace extends StatelessWidget {
 
   // The pill's corners under a bar whose style outlines it: the bar's less
   // the inset (family rule 8).
-  final ClayFace? within;
+  final ClaySurfaceDecoration? within;
 
   final ClayDestination destination;
   final Set<WidgetState> states;
@@ -348,7 +348,7 @@ class _DockFace extends StatelessWidget {
     final c = theme.colors;
     final chosen = states.contains(WidgetState.selected);
     final layered = RawStyleOf([style, theme.navigationBarStyle], states);
-    final ink = chosen ? (layered.foregroundColor ?? c.ink) : c.inkSecondary;
+    final ink = chosen ? (layered.foregroundColor ?? c.text) : c.textSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final pill = layered.backgroundColor ?? clayChosenFill(c);
     // The pill in the style's outline, line, depth and shadows.
@@ -356,11 +356,11 @@ class _DockFace extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(ClaySpacing.tight),
         child: AnimatedClaySurface(
-          face:
-              clayStyledFace(
+          decoration:
+              clayStyledDecoration(
                 chosen
-                    ? ClayFace.raised(c, color: pill, radius: 22)
-                    : ClayFace.raised(
+                    ? ClaySurfaceDecoration.raised(c, color: pill, radius: 22)
+                    : ClaySurfaceDecoration.raised(
                         c,
                         color: c.clay.withValues(alpha: 0),
                         radius: 22,
@@ -440,25 +440,25 @@ class _RailFace extends StatelessWidget {
     final c = theme.colors;
     final chosen = states.contains(WidgetState.selected);
     final layered = RawStyleOf([style, theme.navigationRailStyle], states);
-    final ink = chosen ? (layered.foregroundColor ?? c.ink) : c.inkSecondary;
+    final ink = chosen ? (layered.foregroundColor ?? c.text) : c.textSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final hovered = states.contains(WidgetState.hovered);
-    final rest = ClayFace.well(c, radius: 18).copyWith(
+    final rest = ClaySurfaceDecoration.well(c, radius: 18).copyWith(
       color: c.well.withValues(alpha: hovered ? 0.6 : 0),
       lightOpacity: 0,
       shadeOpacity: 0,
     );
     // The pill in the style's outline, line, depth and shadows.
     final face =
-        clayStyledFace(
+        clayStyledDecoration(
           chosen
-              ? ClayFace.raised(
+              ? ClaySurfaceDecoration.raised(
                   c,
                   color: layered.backgroundColor ?? c.risen,
                   radius: 18,
                 )
               : states.contains(WidgetState.pressed)
-              ? ClayFace.well(c, radius: 18)
+              ? ClaySurfaceDecoration.well(c, radius: 18)
               : rest,
           theme,
           layered,
@@ -476,7 +476,7 @@ class _RailFace extends StatelessWidget {
             width: pill.width,
             height: pill.height,
             child: AnimatedClaySurface(
-              face: face,
+              decoration: face,
               child: Center(
                 child: ClayGlyphSlot(
                   chosen
@@ -533,26 +533,32 @@ class _SideFace extends StatelessWidget {
     final c = theme.colors;
     final chosen = states.contains(WidgetState.selected);
     final layered = RawStyleOf([style, theme.sidebarStyle], states);
-    final ink = chosen ? (layered.foregroundColor ?? c.ink) : c.inkSecondary;
+    final ink = chosen ? (layered.foregroundColor ?? c.text) : c.textSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final hovered = states.contains(WidgetState.hovered);
-    final rest = ClayFace.well(c, radius: theme.shapeScheme.corners.medium)
-        .copyWith(
+    final rest =
+        ClaySurfaceDecoration.well(
+          c,
+          radius: theme.shapeScheme.corners.medium,
+        ).copyWith(
           color: c.well.withValues(alpha: hovered ? 0.6 : 0),
           lightOpacity: 0,
           shadeOpacity: 0,
         );
     // The row in the style's outline, line, depth and shadows.
     final face =
-        clayStyledFace(
+        clayStyledDecoration(
           chosen
-              ? ClayFace.raised(
+              ? ClaySurfaceDecoration.raised(
                   c,
                   color: layered.backgroundColor ?? c.risen,
                   radius: theme.shapeScheme.corners.medium,
                 )
               : states.contains(WidgetState.pressed)
-              ? ClayFace.well(c, radius: theme.shapeScheme.corners.medium)
+              ? ClaySurfaceDecoration.well(
+                  c,
+                  radius: theme.shapeScheme.corners.medium,
+                )
               : rest,
           theme,
           layered,
@@ -567,7 +573,7 @@ class _SideFace extends StatelessWidget {
           BoxConstraints.tightFor(height: theme.density.height(44, least: 16)),
         ),
         child: AnimatedClaySurface(
-          face: face,
+          decoration: face,
           child: Padding(
             padding:
                 layered.padding(Directionality.of(context)) ??
@@ -580,7 +586,7 @@ class _SideFace extends StatelessWidget {
                       : destination.icon,
                   size: layered.iconSize ?? 20,
                   // The chosen place's glyph in the accent's ink.
-                  color: chosen ? c.accentInk : ink,
+                  color: chosen ? c.accentText : ink,
                 ),
                 const SizedBox(width: ClaySpacing.medium),
                 Expanded(
@@ -667,7 +673,7 @@ class ClayNavigationBar extends StatelessWidget {
   final Widget? action;
 
   /// The dock's own style, over [ClayThemeData.navigationBarStyle]: `fill`
-  /// the current place's pill, `foreground` its words.
+  /// the current place's pill, `foreground` its text.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -688,8 +694,8 @@ class ClayNavigationBar extends StatelessWidget {
     // padding; under an outline of the style's the pills keep to its
     // corners less their inset (family rule 8).
     final frame = RawStyleOf([style, theme.navigationBarStyle], const {});
-    final dock = clayStyledFace(
-      ClayFace.raised(c, radius: 26),
+    final dock = clayStyledDecoration(
+      ClaySurfaceDecoration.raised(c, radius: 26),
       theme,
       frame,
       RawCorner.extraLarge,
@@ -699,7 +705,7 @@ class ClayNavigationBar extends StatelessWidget {
         const EdgeInsets.all(ClaySpacing.tight);
     final within = clayOutlines(frame)
         ? clayNestedIn(
-            ClayFace.raised(c),
+            ClaySurfaceDecoration.raised(c),
             dock,
             pad + const EdgeInsets.all(ClaySpacing.tight),
           )
@@ -726,7 +732,7 @@ class ClayNavigationBar extends StatelessWidget {
     );
     return _clamped(
       ColoredBox(
-        color: c.ground,
+        color: c.background,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             margin,
@@ -742,7 +748,7 @@ class ClayNavigationBar extends StatelessWidget {
                     const BoxConstraints.tightFor(height: height),
                   ),
                   child: ClaySurface(
-                    face: dock,
+                    decoration: dock,
                     child: Padding(
                       padding: pad,
                       child: _group?.call(row) ?? row,
@@ -768,14 +774,14 @@ class ClayNavigationBar extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => clayWordsOf(d.label) ?? ''),
+          destinations.map((d) => clayTextOf(d.label) ?? ''),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex));
   }
 }
 
-/// A tablet's places: a column on the ground at the start of the screen,
+/// A tablet's places: a column on the background at the start of the screen,
 /// glyph over name, the current glyph's pill risen as white clay.
 ///
 /// ```dart
@@ -850,7 +856,7 @@ class ClayNavigationRail extends StatelessWidget {
         ];
     return _clamped(
       ColoredBox(
-        color: c.ground,
+        color: c.background,
         child: SizedBox(
           width: width,
           child: Padding(
@@ -877,14 +883,14 @@ class ClayNavigationRail extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => clayWordsOf(d.label) ?? ''),
+          destinations.map((d) => clayTextOf(d.label) ?? ''),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex));
   }
 }
 
-/// A desk's places: a quiet column on the ground, a row per place, the
+/// A desk's places: a quiet column on the background, a row per place, the
 /// current row risen as white clay; a [header] (the app's mark, its one key)
 /// above and a [footer] under.
 ///
@@ -967,7 +973,7 @@ class ClaySidebar extends StatelessWidget {
             ),
         ];
     return ColoredBox(
-      color: c.ground,
+      color: c.background,
       child: SizedBox(
         width: _widthFor(context),
         child: Padding(
@@ -991,7 +997,7 @@ class ClaySidebar extends StatelessWidget {
                     bottom: ClaySpacing.large,
                   ),
                   child: DefaultTextStyle(
-                    style: theme.textTheme.title.copyWith(color: c.ink),
+                    style: theme.textTheme.title.copyWith(color: c.text),
                     child: header!,
                   ),
                 ),
@@ -1016,7 +1022,7 @@ class ClaySidebar extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => clayWordsOf(d.label) ?? ''),
+          destinations.map((d) => clayTextOf(d.label) ?? ''),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex));
@@ -1115,8 +1121,8 @@ class ClayScaffold extends StatelessWidget {
   ///
   /// It keeps its own size, at the start of a sidebar's head and in the
   /// middle of a rail's. A rail is 96 wide and a sidebar 264, so a mark that
-  /// shows the app's name beside it on a sidebar reads its room with a
-  /// [LayoutBuilder]: `brand: LayoutBuilder(builder: (context, room) => room.maxWidth < 160 ? mark : Row(mainAxisSize: MainAxisSize.min, spacing: 12, children: [mark, const Text('Shelf')]))`.
+  /// shows the app's name beside it on a sidebar reads its space with a
+  /// [LayoutBuilder]: `brand: LayoutBuilder(builder: (context, constraints) => constraints.maxWidth < 160 ? mark : Row(mainAxisSize: MainAxisSize.min, spacing: 12, children: [mark, const Text('Shelf')]))`.
   final Widget? brand;
 
   /// The screen's one key: at the dock's end on a phone, under the brand on
@@ -1131,11 +1137,11 @@ class ClayScaffold extends StatelessWidget {
   /// rail and the sidebar stay).
   final bool showNavigation;
 
-  /// Its own style, over [ClayThemeData.scaffoldStyle]: `fill` the ground
+  /// Its own style, over [ClayThemeData.scaffoldStyle]: `fill` the background
   /// the page and its navigation stand on. `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle`, `depth` and `shadows` don't apply: a scaffold is the
-  /// page's ground, and its places take the navigation parts' theme styles.
+  /// page's background, and its places take the navigation parts' theme styles.
   ///
   /// Reads only `fill`.
   final ClayStyle? style;
@@ -1152,7 +1158,7 @@ class ClayScaffold extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final ground =
         RawStyleOf([style, theme.scaffoldStyle], const {}).backgroundColor ??
-        theme.colors.ground;
+        theme.colors.background;
     final open = body;
     final places = destinations.isNotEmpty && onDestinationSelected != null;
     if (!places) {
@@ -1164,7 +1170,7 @@ class ClayScaffold extends StatelessWidget {
     final raw = [
       for (final d in destinations)
         RawNavigationDestination(
-          label: clayWordsOf(d.label) ?? '',
+          label: clayTextOf(d.label) ?? '',
           labelWidget: d.label,
           icon: d.icon,
           selectedIcon: d.selectedIcon,
@@ -1308,7 +1314,7 @@ class ClayScaffold extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => clayWordsOf(d.label) ?? ''),
+          destinations.map((d) => clayTextOf(d.label) ?? ''),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex))
@@ -1405,7 +1411,7 @@ class _Dock extends StatelessWidget {
   );
 }
 
-/// Clay's tabs: their names on the ground, the current one on a white clay
+/// Clay's tabs: their names on the background, the current one on a white clay
 /// pill risen out of it, sliding from tab to tab. They fill their row below
 /// 600 px; above, they hug their names. The arrows move between them.
 ///
@@ -1514,8 +1520,8 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     final height = layered
         .sizeOf(Size(double.infinity, theme.controlHeight - 4))
         .height;
-    final pill = clayStyledFace(
-      ClayFace.raised(
+    final pill = clayStyledDecoration(
+      ClaySurfaceDecoration.raised(
         c,
         color: layered.backgroundColor ?? c.risen,
         radius: height / 2,
@@ -1532,7 +1538,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     var widest = 0.0;
     for (final t in tabs) {
       painter
-        ..text = TextSpan(text: clayWordsOf(t) ?? '', style: label)
+        ..text = TextSpan(text: clayTextOf(t) ?? '', style: label)
         ..layout();
       widest = math.max(widest, painter.width);
     }
@@ -1559,9 +1565,10 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
               controller: _tabs,
               tabs: [
                 for (final t in tabs)
-                  RawTab(label: clayWordsOf(t) ?? '', data: t),
+                  RawTab(label: clayTextOf(t) ?? '', data: t),
               ],
-              indicatorBuilder: (context, details) => ClaySurface(face: pill),
+              indicatorBuilder: (context, details) =>
+                  ClaySurface(decoration: pill),
               tabBuilder: (context, tab, details) =>
                   _tab(context, tab, details, height, pill.radius),
             ),
@@ -1609,7 +1616,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
                       .copyWith(
                         color:
                             layered.foregroundColor ??
-                            (chosen ? c.ink : c.inkSecondary),
+                            (chosen ? c.text : c.textSecondary),
                         fontWeight: weight,
                         fontVariations: clayWeight(weight),
                       )

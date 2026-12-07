@@ -50,9 +50,9 @@ const _pastels = [
 /// The colour of the [i]th piece of a donut or the [i]th series of bars:
 /// the accent first, then Clay's pastels' hues, all at one weight, so no
 /// series says it matters more than another and each is told from its
-/// neighbours by its hue. By day the accent as it is, then each pastel's hue
+/// neighbours by its hue. In light mode the accent as it is, then each pastel's hue
 /// at the accent's lightness and chroma (as much of it as sRGB holds at that
-/// hue); legends, labels and values carry the data, not contrast. By night
+/// hue); legends, labels and values carry the data, not contrast. In dark mode
 /// the accent, then the pastels chalky.
 Color claySliceColor(ClayColors c, int i) {
   if (c.brightness != Brightness.dark) return _dayColor(c, i);
@@ -61,9 +61,9 @@ Color claySliceColor(ClayColors c, int i) {
   return hsl.withSaturation(0.5).withLightness(0.70).toColor();
 }
 
-/// The colour of the [i]th line. By day it is [claySliceColor]'s, so a line,
+/// The colour of the [i]th line. In light mode it is [claySliceColor]'s, so a line,
 /// its area and its legend's ball share one colour and every line weighs as
-/// the accent does. By night the accent first, then the pastel kept matte
+/// the accent does. In dark mode the accent first, then the pastel kept matte
 /// (never saturated).
 Color claySeriesColor(ClayColors c, int i) {
   if (c.brightness != Brightness.dark) return _dayColor(c, i);
@@ -75,7 +75,7 @@ Color claySeriesColor(ClayColors c, int i) {
 // The accent by night, as given.
 Color _nightAccent(ClayColors c) => c.accent;
 
-/// By day, the [i]th series: the accent itself first, then each pastel's hue
+/// In light mode, the [i]th series: the accent itself first, then each pastel's hue
 /// at the accent's OKLCH lightness and chroma, so every series weighs as the
 /// accent does.
 Color _dayColor(ClayColors c, int i) {
@@ -215,7 +215,7 @@ List<List<Offset>> _runs(RawChartDetails d, RawChartSeries s) {
 }
 
 /// A coil of clay along [path]: its shadow straight down in its own hue,
-/// its body, a lit ridge along its top and a shaded one along its foot.
+/// its body, a highlighted ridge along its top and a shaded one along its foot.
 void _coil(
   Canvas canvas,
   ClayColors c,
@@ -301,7 +301,7 @@ void _ball(Canvas canvas, ClayColors c, Offset at, Color ring, double r) {
     ..drawCircle(at, r * 0.55, Paint()..color = c.risen);
 }
 
-/// A focused chart's rim: the 2 px band of the focus colour every focused
+/// A focused chart's border: the 2 px band of the focus colour every focused
 /// Clay part takes, just inside its edge.
 void _focusRim(Canvas canvas, ClayColors c, Size size, double radius) {
   clayDrawShape(
@@ -433,7 +433,7 @@ class _LinePainter extends _AxesPainter {
         Offset(x, plot.top),
         Offset(x, plot.bottom),
         Paint()
-          ..color = c.ink.withValues(alpha: 0.14)
+          ..color = c.text.withValues(alpha: 0.14)
           ..strokeWidth = 2
           ..strokeCap = StrokeCap.round,
       );
@@ -561,7 +561,7 @@ List<({int series, int index, Rect rect})> _bars(
   return bars;
 }
 
-/// The bar chart's ground: the picked band's dent, the grid and the words.
+/// The bar chart's background: the picked band's dent, the grid and the text.
 class _BarPainter extends _AxesPainter {
   _BarPainter({
     required super.corner,
@@ -607,7 +607,7 @@ class _BarPainter extends _AxesPainter {
 }
 
 /// Places the readout above the point it reads (below when there is no
-/// room), clear of a finger, inside the chart.
+/// space), clear of a finger, inside the chart.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -653,7 +653,7 @@ class _Readout extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 220),
         child: ClaySurface(
-          face: ClayFace.raised(
+          decoration: ClaySurfaceDecoration.raised(
             c,
             color: c.inverse,
             radius: theme.shapeScheme.corners.small + 3,
@@ -733,7 +733,7 @@ class _Legend extends StatelessWidget {
                 SizedBox.square(
                   dimension: 12,
                   child: ClaySurface(
-                    face: ClayFace.raised(
+                    decoration: ClaySurfaceDecoration.raised(
                       c,
                       color: color,
                       radius: theme.shapeScheme.corners.extraSmall,
@@ -824,7 +824,7 @@ class _Cartesian extends StatelessWidget {
     final direction = Directionality.of(context);
     final labels = theme.textTheme.caption
         .copyWith(
-          color: labelColor ?? c.inkSecondary,
+          color: labelColor ?? c.textSecondary,
           fontFeatures: const [FontFeature.tabularFigures()],
         )
         .merge(layered.textStyle);
@@ -1029,7 +1029,7 @@ class ClayLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: a [ClayLineChart] with a wash of each series' colour
+/// An area chart: a [ClayLineChart] with a tint of each series' colour
 /// under its line, down to zero. Its theme slot is
 /// [ClayThemeData.areaChartStyle].
 ///
@@ -1147,8 +1147,8 @@ class ClayBarChart extends StatelessWidget {
               child: IgnorePointer(
                 // Each bar in the style's outline, line, depth and shadows.
                 child: AnimatedClaySurface(
-                  face: clayStyledFace(
-                    ClayFace.raised(
+                  decoration: clayStyledDecoration(
+                    ClaySurfaceDecoration.raised(
                       c,
                       color: palette[bar.series],
                       radius: math.min(
@@ -1181,9 +1181,9 @@ class ClayBarChart extends StatelessWidget {
 const double _donutPush = 5;
 
 /// A donut's pieces: each a piece of pastel clay ([claySliceShapes]: a gap
-/// of the ground between each, round ends, each piece's area its share),
+/// of the background between each, round ends, each piece's area its share),
 /// casting one soft shadow straight down in its own hue, round a hole
-/// pressed into the ground. The picked piece eases out and rises by [lift].
+/// pressed into the background. The picked piece eases out and rises by [lift].
 class _DonutPainter extends CustomPainter {
   _DonutPainter({
     required this.corner,
@@ -1214,17 +1214,17 @@ class _DonutPainter extends CustomPainter {
   final List<double> lift;
   final bool mirrored;
 
-  /// The ring's outer edge, inside the chart's radius: room for a piece to
+  /// The ring's outer edge, inside the chart's radius: space for a piece to
   /// ease out and for its shadow.
   static double outerOf(RawPieChartDetails d) => math.max(0, d.radius - 8);
 
   /// The ring's inner edge: the hole's, or for a pie a small hub of the
-  /// ground the pieces part round.
+  /// background the pieces part round.
   static double innerOf(RawPieChartDetails d) => d.holeRadius > 0
       ? math.min(d.holeRadius, outerOf(d) - 1)
       : math.min(6, outerOf(d) / 8);
 
-  /// The well pressed into the hole, a ring of the ground inside the
+  /// The well pressed into the hole, a ring of the background inside the
   /// pieces; null when the hole is too small for one.
   static double? wellOf(RawPieChartDetails d) {
     if (d.holeRadius <= 0) return null;
@@ -1404,9 +1404,9 @@ class _DonutState extends State<_Donut> with SingleTickerProviderStateMixin {
 }
 
 /// A donut of pastel clay: each slice its own piece, a small gap of the
-/// ground between each, its ends rounded, lit inside its top-leading edge
+/// background between each, its ends rounded, lit inside its top-leading edge
 /// and shaded inside its bottom-trailing one, casting one soft shadow
-/// straight down in its own hue, round a hole pressed into the ground that
+/// straight down in its own hue, round a hole pressed into the background that
 /// holds the total. The picked slice (hover, a finger, the arrow keys) eases
 /// out of the ring and rises, and its share is read in the hole. A legend
 /// of clay balls under it names each slice, its value and share.
@@ -1506,7 +1506,7 @@ class ClayPieChart extends StatelessWidget {
                 final well = _DonutPainter.wellOf(d);
                 final bigStyle = theme.textTheme.headline
                     .copyWith(
-                      color: c.ink,
+                      color: c.text,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     )
                     .merge(layered.textStyle);

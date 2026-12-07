@@ -21,14 +21,14 @@ Future<void> _show(
   await tester.pumpAndSettle();
 }
 
-ClayFace _face(WidgetTester tester) => tester
+ClaySurfaceDecoration _face(WidgetTester tester) => tester
     .widget<ClaySurface>(
       find.descendant(
         of: find.byType(ClayPaletteSwatch),
         matching: find.byType(ClaySurface),
       ),
     )
-    .face;
+    .decoration;
 
 void main() {
   final peach = fixtures.peach.named;
@@ -43,7 +43,7 @@ void main() {
       // The host's icons are 20 across.
       final side = IconTheme.of(at).size!;
       final face = _face(tester);
-      final raised = ClayFace.raised(
+      final raised = ClaySurfaceDecoration.raised(
         colors,
         color: peach.swatchesFor(brightness).first,
         radius: side / 2,

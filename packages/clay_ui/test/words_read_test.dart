@@ -25,7 +25,7 @@ Future<void> _show(
           ClayTheme(data: ClayThemeData.clay(brightness), child: app!),
       home: Builder(
         builder: (context) => ColoredBox(
-          color: ClayTheme.of(context).colors.ground,
+          color: ClayTheme.of(context).colors.background,
           child: Align(
             alignment: Alignment.topLeft,
             child: Padding(
@@ -69,7 +69,7 @@ void main() {
         brightness,
       );
       expect(find.text('31'), findsOneWidget);
-      expect(_ink(tester, '31'), c.inkQuiet);
+      expect(_ink(tester, '31'), c.textQuiet);
     });
 
     testWidgets("${brightness.name}: the month's own days read above the days "
@@ -105,8 +105,8 @@ void main() {
         ),
         brightness,
       );
-      expect(_ink(tester, '2'), c.inkSecondary);
-      expect(_ink(tester, '3'), c.inkSecondary);
+      expect(_ink(tester, '2'), c.textSecondary);
+      expect(_ink(tester, '3'), c.textSecondary);
     });
 
     testWidgets("${brightness.name}: every tag's word is in its tone's ink", (
@@ -125,7 +125,7 @@ void main() {
         brightness,
       );
       for (final tone in ClayTagTone.values) {
-        expect(_ink(tester, 'Draft ${tone.name}'), c.tagInks[tone]);
+        expect(_ink(tester, 'Draft ${tone.name}'), c.tagTextColors[tone]);
       }
     });
 
@@ -140,7 +140,7 @@ void main() {
         brightness,
       );
       expect(find.text(':'), findsWidgets);
-      expect(_ink(tester, ':'), c.risenInkSecondary);
+      expect(_ink(tester, ':'), c.risenTextSecondary);
     });
   }
 }

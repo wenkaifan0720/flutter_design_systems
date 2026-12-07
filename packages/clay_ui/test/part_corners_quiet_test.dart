@@ -11,7 +11,7 @@ double _radius(WidgetTester tester, Key key) => tester
           .descendant(of: find.byKey(key), matching: find.byType(ClaySurface))
           .first,
     )
-    .face
+    .decoration
     .radius;
 
 void main() {

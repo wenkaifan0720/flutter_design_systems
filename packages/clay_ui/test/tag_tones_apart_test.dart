@@ -43,7 +43,7 @@ Future<Map<ClayTagTone, Color>> _fills(
                 )
                 .first,
           )
-          .face
+          .decoration
           .color,
   };
 }
@@ -84,7 +84,7 @@ void main() {
           final words = tester.widget<Text>(find.text(tone.name)).style!.color!;
           expect(
             words,
-            theme.colors.tagInks[tone],
+            theme.colors.tagTextColors[tone],
             reason: '${palette.id} ${brightness.name} ${tone.name}',
           );
         }

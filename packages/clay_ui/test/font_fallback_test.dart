@@ -43,8 +43,8 @@ void main() {
 
   test("an app's own family keeps its name with the fallback", () {
     final t = ClayTextTheme.from(
-      ink: const Color(0xFF000000),
-      secondaryInk: const Color(0xFF444444),
+      color: const Color(0xFF000000),
+      secondaryColor: const Color(0xFF444444),
       typeface: const RawTypeface(family: 'Inter', fallback: fallback),
     );
     for (final style in _styles(t)) {

@@ -157,7 +157,7 @@ Widget _host(bool night, RawStyle? s, Widget child) {
         );
   return ClayTheme(
     data: theme,
-    child: ColoredBox(color: base.colors.ground, child: child),
+    child: ColoredBox(color: base.colors.background, child: child),
   );
 }
 

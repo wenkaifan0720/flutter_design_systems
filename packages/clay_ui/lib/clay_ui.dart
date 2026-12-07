@@ -1,5 +1,5 @@
 /// Clay: claymorphism for Flutter. Soft, inflated, matte clay parts that
-/// float a little above a pale ground. Install [ClayTheme] once in an app's
+/// float a little above a pale background. Install [ClayTheme] once in an app's
 /// `builder:` and build with the parts.
 library;
 

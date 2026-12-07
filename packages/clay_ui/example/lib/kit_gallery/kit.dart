@@ -82,7 +82,7 @@ class _KitPage extends StatelessWidget {
     const column = 720.0;
     return ClayScaffold(
       topBar: ColoredBox(
-        color: context.clayTheme.colors.ground,
+        color: context.clayTheme.colors.background,
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: column + 2 * margin),
@@ -163,7 +163,7 @@ class KitSection extends StatelessWidget {
             header: true,
             child: Text(
               title,
-              style: theme.textTheme.title.copyWith(color: theme.colors.ink),
+              style: theme.textTheme.title.copyWith(color: theme.colors.text),
             ),
           ),
         ),

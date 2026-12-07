@@ -16,7 +16,7 @@ import 'package:flutter/widgets.dart';
 
 /// The kinds of soft shading a volume is made of.
 enum ClaySpriteKind {
-  /// The shadow a volume casts on the ground below it.
+  /// The shadow a volume casts on the background below it.
   drop,
 
   /// A soft band inside the shape's top-leading edges (a raised part's light,

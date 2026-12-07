@@ -5,7 +5,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-/// The words Clay's parts speak that the platform does not carry.
+/// The strings Clay's parts speak that the platform does not carry.
 ///
 /// The class is English. An app in another language subclasses it and gives
 /// it to [Localizations] with a `LocalizationsDelegate<ClayLocalizations>`

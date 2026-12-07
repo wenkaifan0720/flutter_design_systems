@@ -87,7 +87,7 @@ void main() {
         );
         final shot = await _shoot(tester);
         final quiet = RawHct.fromColor(
-          ClayThemeData.clay(Brightness.dark).colors.inkQuiet,
+          ClayThemeData.clay(Brightness.dark).colors.textQuiet,
         ).tone;
         final swatches = find.ancestor(
           of: find.text('Aa'),

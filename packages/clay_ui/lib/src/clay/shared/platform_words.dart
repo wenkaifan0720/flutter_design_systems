@@ -10,6 +10,10 @@ import 'package:material_ui/material_ui.dart';
 /// Material's words for any locale: English.
 ///
 /// Typed as any delegate, so Clay's API names no Material type.
+@Deprecated(
+  'ClayApp and ClayTheme install the Material localizations Clay\'s parts need; an app\'s own Material widgets take '
+  'GlobalMaterialLocalizations.delegate. This was deprecated in clay_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<Object?> clayMaterialWords = _MaterialWords();
 
 class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
@@ -30,6 +34,10 @@ class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
 /// reads them.
 ///
 /// Typed as any delegate, so Clay's API names no Cupertino type.
+@Deprecated(
+  'ClayApp and ClayTheme install the Cupertino localizations Clay\'s parts need; an app\'s own Cupertino widgets take '
+  'GlobalCupertinoLocalizations.delegate. This was deprecated in clay_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<Object?> clayCupertinoWords = _CupertinoWords();
 
 class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
@@ -51,7 +59,15 @@ class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
 /// and the like), so a [ClayApp] in such a language lays out from the right
 /// without the app adding Flutter's own translations. An app's own
 /// `WidgetsLocalizations` delegate comes before it and wins.
-const LocalizationsDelegate<Object?> clayWidgetsWords = _WidgetsWords();
+const LocalizationsDelegate<Object?> clayWidgetsLocalizationsDelegate =
+    _WidgetsWords();
+
+/// The same as [clayWidgetsLocalizationsDelegate].
+@Deprecated(
+  'Use clayWidgetsLocalizationsDelegate. This was deprecated in clay_ui 4.1.0.',
+)
+const LocalizationsDelegate<Object?> clayWidgetsWords =
+    clayWidgetsLocalizationsDelegate;
 
 class _WidgetsWords extends LocalizationsDelegate<WidgetsLocalizations> {
   const _WidgetsWords();
