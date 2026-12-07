@@ -1,6 +1,6 @@
-// MinimalAppShell on ui_core 0.8.0 (lane U): the rail and the sidebar stay
-// in the semantics tree with a page pushed, both ways; the phone's bar steps
-// away while a page is pushed and comes back when it pops.
+// MinimalAppShell: the rail and the sidebar stay in the semantics tree with a
+// page pushed, both ways; the phone's bar steps away while a page is pushed
+// and comes back when it pops.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
