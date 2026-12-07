@@ -22,8 +22,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
 - **`ClayTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
   default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Clay's colours
   and `clayPageTransitions` if you want them.
-- **Deprecated, going in 5.0:** `clayMaterialWords` and `clayCupertinoWords`. `ClayApp` and `ClayTheme` install what
-  Clay's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- **Deprecated, going in 5.0:** `clayMaterialWords` and `clayCupertinoWords`. `ClayApp` and `ClayTheme` still install
+  Material's and Cupertino's words; 5.0 stops, and an app with Material or Cupertino widgets adds
+  flutter_localizations' delegates itself.
 - The API docs use plain Flutter words: background, text colour, surface, decoration, typeface.
 
 ## 4.0.0

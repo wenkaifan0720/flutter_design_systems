@@ -12,8 +12,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
 - **`GlossTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
   default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Gloss's colours
   and `glossPageTransitions` if you want them.
-- **Deprecated, going in 5.0:** `glossMaterialWords` and `glossCupertinoWords`. `GlossApp` and `GlossTheme` install
-  what Gloss's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- **Deprecated, going in 5.0:** `glossMaterialWords` and `glossCupertinoWords`. `GlossApp` and `GlossTheme` still
+  install Material's and Cupertino's words; 5.0 stops, and an app with Material or Cupertino widgets adds
+  flutter_localizations' delegates itself.
 - The API docs use plain Flutter words: border, surface, background, text colour, highlighted, light and dark mode.
 
 ## 4.0.0
