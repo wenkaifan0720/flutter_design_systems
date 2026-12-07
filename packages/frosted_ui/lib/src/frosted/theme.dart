@@ -5268,11 +5268,15 @@ class FrostedGlassColors with Diagnosticable {
   );
 
   /// A sheet's surface, top to foot.
-  LinearGradient get sheetFace => LinearGradient(
+  LinearGradient get sheetGradient => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [sheetTop, sheetBottom],
   );
+
+  /// The same as [sheetGradient].
+  @Deprecated('Use sheetGradient. This was deprecated in frosted_ui 4.1.0.')
+  LinearGradient get sheetFace => sheetGradient;
 
   /// This FrostedGlassColors with the named values replaced.
   FrostedGlassColors copyWith({

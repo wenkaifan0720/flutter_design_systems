@@ -266,7 +266,7 @@ class _OwnRoles extends StatelessWidget {
               child: _Face(
                 label: 'Sheet',
                 decoration: BoxDecoration(
-                  gradient: t.glass.sheetFace,
+                  gradient: t.glass.sheetGradient,
                   border: Border.all(color: t.glass.sheetEdge),
                   borderRadius: BorderRadius.circular(FrostedCorners.r18),
                 ),

@@ -182,6 +182,15 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'wash'
         newName: 'tint'
+  - title: "Rename to 'sheetGradient'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'sheetFace'
+      inClass: 'FrostedGlassColors'
+    changes:
+      - kind: 'rename'
+        newName: 'sheetGradient'
   - title: "Rename to 'frostTint'"
     date: 2026-12-07
     element:

@@ -40,6 +40,7 @@ void calls(
   print(a0.copyWith(inkNote: a0.foregroundNote));
   print(FrostedHue(inkNote: a0.foregroundNote));
   print(a1.wash);
+  print(a1.sheetFace);
   print(a1.copyWith(wash: a1.tint));
   print(FrostedGlassColors(wash: a1.tint));
   print(a2.frostWash);

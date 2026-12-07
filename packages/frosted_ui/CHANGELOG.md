@@ -15,9 +15,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `FrostedLightWash` is `FrostedLightGlow` and `FrostedFace.wash` is `overlayColor`.
 - **face is glass, surface, variant or font family:** `FrostedFace` is `FrostedGlass`; `FrostedPartFace`,
   `FrostedPressedFace`, `frostedPressableFace` and `frostedIconButtonFace` end in `Surface`; `FrostedCardFace` and
-  `FrostedFacedCard` are `FrostedCardVariant` and `FrostedVariantCard`; `FrostedThemeData.face` and `textFace` are
-  `displayFontFamily` and `textFontFamily`; the `FrostedStyled.face` flag is `isSurface`, and the
-  `FrostedStyled.face()` constructor is `FrostedStyled.surface()`.
+  `FrostedFacedCard` are `FrostedCardVariant` and `FrostedVariantCard`; `FrostedGlassColors.sheetFace` is
+  `sheetGradient`; `FrostedThemeData.face` and `textFace` are `displayFontFamily` and `textFontFamily`; the
+  `FrostedStyled.face` flag is `isSurface`, and the `FrostedStyled.face()` constructor is `FrostedStyled.surface()`.
 - **words is text, labels or localizations:** `FrostedFieldWords` is `FrostedFieldLabels`, `FrostedSharedWords` is
   `FrostedSharedLocalizations`, `FrostedErrorWords` is `FrostedErrorText`, `FrostedAxisWord` is `FrostedAxisLabel`,
   and `frostedWords` and `frostedPlainWords` are `frostedText` and `frostedPlainText`.
