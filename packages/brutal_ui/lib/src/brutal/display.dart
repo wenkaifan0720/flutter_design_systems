@@ -917,7 +917,7 @@ class BrutalAvatar extends StatelessWidget {
 }
 
 /// A pile of [avatars], each over the last by a quarter, past [max] the
-/// rest counted on an text colour square.
+/// rest counted on a text-coloured square.
 ///
 /// Its avatars read [BrutalThemeData.avatarStyle] as each does; the count
 /// square reads [style]'s `fill`, `edge` and `foreground`, then

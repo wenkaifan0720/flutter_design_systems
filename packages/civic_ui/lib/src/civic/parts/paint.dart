@@ -58,7 +58,7 @@ Color civicPointerFill(Color fill, Color ink, Set<WidgetState> states) {
 
 /// A surface that floats over the page (an open list, a menu, a popover, a
 /// dialog): the card's [color] in its [shape], a [hairline]
-/// round it and a soft shadow under it; never an text colour edge, which Civic keeps
+/// round it and a soft shadow under it; never a text-coloured edge, which Civic keeps
 /// for a field's well. The theme's `floatingEdge` is the hairline Civic's
 /// parts pass: in dark mode it is lighter than the rows' rule,
 /// so the edge carries the surface where the shadow is lost on the dark

@@ -557,7 +557,7 @@ class ClayColors with Diagnosticable {
   /// sits in.
   final Color focus;
 
-  /// A toast's clay: the text colour's colour, for a message that floats over
+  /// A toast's clay: the text colour, for a message that floats over
   /// everything.
   final Color inverse;
 
@@ -1591,7 +1591,7 @@ class ClayThemeData with Diagnosticable {
   /// Clay in a brand's own [accent], at [brightness], set in the brand's
   /// [typeface] when given (Clay's Rubik else). The accent is drawn as
   /// given: the colour of the one key and of what is on or chosen, its text
-  /// Clay's text colour or its light, whichever stands further from it. Its text text colour
+  /// Clay's text colour or its light, whichever stands further from it. Its text colour
   /// and the focus border are the accent's own hue at the tone of Clay's own
   /// accent text colour, so its text sits on the background as Clay's coral words do. A
   /// surface of the brand's own gives its `capHeight` so labels stay centred

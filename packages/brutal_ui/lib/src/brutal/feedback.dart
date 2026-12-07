@@ -20,7 +20,7 @@ import 'shared/glyph_slot.dart';
 
 /// What a [BrutalNotice] says about what happened.
 enum BrutalNoticeTone {
-  /// Plain news: an text colour cell.
+  /// Plain news: a text-coloured cell.
   info,
 
   /// It worked: a lime cell.

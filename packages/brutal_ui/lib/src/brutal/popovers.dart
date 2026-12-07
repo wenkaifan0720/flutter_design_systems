@@ -206,7 +206,7 @@ class BrutalHoverCard extends StatelessWidget {
   }
 }
 
-/// A short label on an text colour slab over [child] (below it where there is no
+/// A short label on a text-coloured slab over [child] (below it where there is no
 /// space above), on Flutter's [RawTooltip]: it shows after a pointer rests
 /// on [child] half a second, at once when the keys bring the focus there,
 /// or after a long press. The pointer may move onto it, Escape hides it,

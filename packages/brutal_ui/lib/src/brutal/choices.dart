@@ -271,7 +271,7 @@ class _CheckPainter extends CustomPainter {
 
 /// One of a set: a circle with a dot, round by meaning so it never reads as
 /// a checkbox (the look's one round control). Chosen when [value] is the
-/// set's chosen value. Held down, it turns over (an text colour surface, a paper dot),
+/// set's chosen value. Held down, it turns over (a text-coloured surface, a paper dot),
 /// as a cell does under a press.
 ///
 /// Reads [style]'s `fill` (the surface), `edge` (the ring and the dot; selected

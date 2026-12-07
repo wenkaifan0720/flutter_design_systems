@@ -308,7 +308,7 @@ class CivicChartLegend extends StatelessWidget {
   }
 }
 
-/// A chart's data as Civic's table: its names in bold over an text colour rule,
+/// A chart's data as Civic's table: its names in bold over a text-coloured rule,
 /// each row on a hairline, numbers at the end. A missing value says
 /// [missing]. Where the columns need more space than there is, each row
 /// stands as a block instead (its name, then each column's name and its
@@ -586,7 +586,7 @@ class _CivicChartFrameState extends State<CivicChartFrame> {
   }
 }
 
-/// The well's focus round a chart: an text colour edge and the yellow ring outside
+/// The well's focus round a chart: a text-coloured edge and the yellow ring outside
 /// it, coming up on the focus spring.
 class CivicChartFocus extends StatelessWidget {
   /// [child] with its focus while [focused].

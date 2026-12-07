@@ -180,7 +180,7 @@ class _CivicSearchFieldState extends State<CivicSearchField> {
 
 /// The search button: the action colour's square with a magnifier; a
 /// pointer over it deepens it halfway to the action's edge colour, a press
-/// sinks it the whole way, a keyboard focus floods it yellow with an text colour
+/// sinks it the whole way, a keyboard focus floods it yellow with a text-coloured
 /// glyph over the text colour bar.
 class _SearchButton extends StatelessWidget {
   const _SearchButton({

@@ -212,7 +212,7 @@ class CivicLink extends StatelessWidget {
 /// reader's language), in the text colour, underlined. The chevron points the way back
 /// in either reading direction.
 ///
-/// Reads [CivicStyle]'s foreground (the text's text colour at rest) and textStyle
+/// Reads [CivicStyle]'s foreground (the text colour at rest) and textStyle
 /// (the text): its `style:`, then [CivicThemeData.backLinkStyle]; the
 /// link's other slots are [CivicThemeData.linkStyle]'s.
 ///

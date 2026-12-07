@@ -21,7 +21,7 @@ import '../../theme.dart';
 /// anchor with that address); without one it is read as a button. A pointer
 /// over it greys the surface a little and thickens the title's line; a press
 /// deepens both; a keyboard focus lays the title on the yellow plate over
-/// the text colour bar, as a link's (a card with no title takes an text colour edge inside
+/// the text colour bar, as a link's (a card with no title takes a text-coloured edge inside
 /// and the yellow ring round it). A screen reader hears one link, worded by
 /// [title] (or [semanticLabel]), with the card's words after it. Keep
 /// other controls out of a card that is a link: one card, one place to go.

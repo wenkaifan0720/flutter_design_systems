@@ -20,7 +20,7 @@ import '../link/link.dart';
 /// grip and press Alt with Up or Down; or press its worded "Move up" or
 /// "Move down" (on a phone, under its text). A pointer over the grip
 /// darkens it, a keyboard focus lays it on the yellow plate over the text colour
-/// bar, and the row being dragged stands on an text colour edge. A screen reader
+/// bar, and the row being dragged stands on a text-coloured edge. A screen reader
 /// hears where it landed ("Proof of address, 2 of 4"). ui_core's
 /// [RawReorderableList], Civic's painting.
 ///

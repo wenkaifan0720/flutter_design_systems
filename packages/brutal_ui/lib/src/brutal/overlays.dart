@@ -2,7 +2,7 @@
 /// on the hard shadow whose actions are cells across its foot;
 /// [showBrutalSheet], a [BrutalSheet] from the bottom edge under a heavy
 /// rule, and [BrutalSheetPage], a router's page
-/// raised as one; and [BrutalToaster] with [showBrutalToast], an text colour block
+/// raised as one; and [BrutalToaster] with [showBrutalToast], a text-coloured block
 /// that says what just happened.
 library;
 
@@ -193,7 +193,7 @@ class BrutalDialog extends StatelessWidget {
     this.style,
   });
 
-  /// A glyph over the title, in the text's text colour unless it brings its own.
+  /// A glyph over the title, in the text colour unless it brings its own.
   final Widget? icon;
 
   /// What it asks or says, in the title type.
@@ -966,7 +966,7 @@ class _CloseCell extends StatelessWidget {
   }
 }
 
-/// Hosts toasts over [child], each an text colour block in the rule that reads in
+/// Hosts toasts over [child], each a text-coloured block in the rule that reads in
 /// paper, its action an underlined cell and its close a square cell, both
 /// on rules of paper. Put it above the app's navigator
 /// (`WidgetsApp.builder`) and show one with [showBrutalToast].

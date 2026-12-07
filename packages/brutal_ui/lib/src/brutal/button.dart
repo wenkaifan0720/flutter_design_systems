@@ -562,7 +562,7 @@ class BrutalIconButton extends StatelessWidget {
   /// What a screen reader calls it.
   final String tooltip;
 
-  /// Whether it is on: an text colour typeface with paper glyph. Null (the default)
+  /// Whether it is on: a text-coloured typeface with paper glyph. Null (the default)
   /// makes it a plain button; true or false, a toggle a screen reader
   /// reads as on or off.
   final bool? isSelected;

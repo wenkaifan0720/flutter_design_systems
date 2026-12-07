@@ -1,5 +1,5 @@
 /// Civic's material: the surface a button wears (a square fill on a solid edge
-/// a press sinks onto), the well a field is (a square fill inside an text colour
+/// a press sinks onto), the well a field is (a square fill inside a text-coloured
 /// edge), and the focus they share: the yellow plate over the text colour bar on a
 /// surface, the doubled edge in a yellow ring on a well. Every Civic part is
 /// drawn with them; they are public so an app's own part can wear the look.

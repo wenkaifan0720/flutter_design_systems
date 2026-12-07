@@ -23,7 +23,7 @@ export 'package:ui_core/ui_core.dart'
         RawDataTableController;
 
 /// Rows of facts in columns: a [caption] in a heading's weight, the
-/// columns' names in bold over an text colour rule, each row on a hairline rule,
+/// columns' names in bold over a text-coloured rule, each row on a hairline rule,
 /// numbers lined up at the end. A column with a sort key sorts on a press
 /// of its name, which is a link with an arrow that says the way it runs.
 ///

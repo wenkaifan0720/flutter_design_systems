@@ -59,7 +59,7 @@ class CivicOptionSurface extends StatelessWidget {
 ///   second answer;
 /// * the keyboard's: the yellow plate over the text colour bar, the look's focus.
 ///   On the plate the chosen option keeps its bold words and tick, and its
-///   inset rule gives way: an text colour rule at the plate's start read as a gap at
+///   inset rule gives way: a text-coloured rule at the plate's start read as a gap at
 ///   the list's edge in dark mode and a second, heavier edge in light mode.
 ///
 /// Plumbing; pages never place one.

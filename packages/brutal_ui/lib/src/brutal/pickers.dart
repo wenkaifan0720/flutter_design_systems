@@ -1633,7 +1633,7 @@ class BrutalTimePicker extends StatelessWidget {
 
 /// A colour: a ruled field of its brightness and saturation for the hue,
 /// a ruled hue track under it, and a cell of the colour beside its code.
-/// Each thumb is a small square in an text colour and a paper rule. The arrows move
+/// Each thumb is a small square in the text colour with a paper rule. The arrows move
 /// the thumbs.
 ///
 /// Reads [style]'s `edge` (every rule), `fill` (the background under the

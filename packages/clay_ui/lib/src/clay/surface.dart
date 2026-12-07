@@ -404,7 +404,7 @@ Color clayChosenFill(ClayColors colors) => colors.brightness == Brightness.dark
 /// Whether [fill] is one of the palette's strong colours (the accent, the
 /// danger, the success, the inverse), or in dark mode the pale ball a slider and
 /// a switch roll, on which the focus colour, itself strong and in dark mode as
-/// pale, would sink: a part of such a fill takes its text's text colour as its border.
+/// pale, would sink: a part of such a fill takes its text colour as its border.
 bool _strongFill(ClayColors colors, Color fill) =>
     fill == colors.accent ||
     fill == colors.danger ||

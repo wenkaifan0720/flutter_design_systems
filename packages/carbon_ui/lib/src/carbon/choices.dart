@@ -386,7 +386,7 @@ class CarbonCheckboxGroup extends StatelessWidget {
 }
 
 /// A group of radios, one per option, each a circle ruled in the text colour round
-/// an text colour dot beside its text, the row its target; one Tab stop,
+/// a text-coloured dot beside its text, the row its target; one Tab stop,
 /// the arrows choose (Flutter's `RadioGroup`). Each circle stands on the
 /// row's start edge, where a field's box and its label start in a column of
 /// fields. [secondaryOf] puts a widget after an option's words (a palette's

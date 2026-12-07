@@ -479,7 +479,7 @@ class _SwatchState extends State<_Swatch> {
 }
 
 /// The custom picker's thumb: a square of [color] (none on a track) in a
-/// white and an text colour ring, so it shows on every colour; the keyboard's
+/// white and a text-coloured ring, so it shows on every colour; the keyboard's
 /// focus rings it in yellow.
 class _Thumb extends StatelessWidget {
   const _Thumb({required this.states, this.color});

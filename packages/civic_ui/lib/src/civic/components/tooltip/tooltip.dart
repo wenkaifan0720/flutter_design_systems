@@ -9,7 +9,7 @@ import '../../parts/tip_hold.dart';
 import '../../theme.dart';
 
 /// A short [message] naming [child] (most often a [CivicIconButton]'s
-/// glyph): an text colour plate with the page's colour for its text (in dark mode the
+/// glyph): a text-coloured plate with the page's colour for its text (in dark mode the
 /// light plate with dark words), shown while a pointer rests on [child],
 /// at once when the keyboard reaches it, and after a long press: Flutter's
 /// [RawTooltip], Civic's painting.

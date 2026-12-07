@@ -451,7 +451,7 @@ class CarbonEditable extends StatelessWidget {
   /// A style merged over the body hand the text takes.
   final TextStyle? textStyle;
 
-  /// The text's text colour while it takes input; the text colour when null.
+  /// The text colour while it takes input; the text colour when null.
   final Color? color;
 
   @override

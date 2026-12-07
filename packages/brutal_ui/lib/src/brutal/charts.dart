@@ -595,7 +595,7 @@ class BrutalLineChart extends BrutalAxesChart {
   );
 }
 
-/// [series] as flat filled areas over [labels], each under an text colour line.
+/// [series] as flat filled areas over [labels], each under a text-coloured line.
 ///
 /// ```dart
 /// BrutalAreaChart(semanticLabel: 'Visits', labels: days, series: [BrutalSeries('Visits', visits)])

@@ -543,7 +543,7 @@ class CarbonLink extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.linkStyle], for its state: its text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the line under
-  /// them ([RawStyle.side], else [RawStyle.sideColor]; the text's text colour of its
+  /// them ([RawStyle.side], else [RawStyle.sideColor]; a text colour of its
   /// own), its overlay ([RawStyle.overlayColor]), its space ([RawStyle.padding]),
   /// its target ([RawStyle.tapTargetSize]) and its pointer
   /// ([RawStyle.mouseCursor]). `fill`, `shape`, `borderRadius`,

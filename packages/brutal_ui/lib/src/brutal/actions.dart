@@ -463,7 +463,7 @@ class BrutalToggleGroup<T> extends StatelessWidget {
 }
 
 /// Words that go somewhere: text colour, underlined on a 2 px rule. A press
-/// inverts them (paper words on an text colour bar); the keyboard's link gets the
+/// inverts them (paper words on a text-coloured bar); the keyboard's link gets the
 /// focus bar under it. A null [onPressed] greys it.
 ///
 /// Reads [style]'s `foreground` (the text and their rule, in its states)

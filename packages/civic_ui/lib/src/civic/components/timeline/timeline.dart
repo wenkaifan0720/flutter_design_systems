@@ -30,7 +30,7 @@ class CivicTimelineEntry {
 }
 
 /// A record's history, newest first: each event's title in bold, its date
-/// under it, then what it means, down an text colour rule at the start edge with a
+/// under it, then what it means, down a text-coloured rule at the start edge with a
 /// solid square mark at each event (each has happened); where things stand
 /// now is the first.
 ///
