@@ -162,7 +162,7 @@ class LedgerActionBar extends StatelessWidget {
                   ),
           );
     if (LedgerFooterBand.around(context)) return row;
-    final mq = MediaQuery.of(context);
+    final safePadding = MediaQuery.paddingOf(context);
     return LedgerBottomStand(
       child: floating
           ? DecoratedBox(
@@ -193,14 +193,14 @@ class LedgerActionBar extends StatelessWidget {
               child: Padding(
                 // A room the style gives still clears the home indicator.
                 padding:
-                    room?.add(EdgeInsets.only(bottom: mq.padding.bottom)) ??
+                    room?.add(EdgeInsets.only(bottom: safePadding.bottom)) ??
                     EdgeInsets.fromLTRB(
                       LedgerChromeMetrics.gutter,
                       LedgerChromeMetrics.footerTop,
                       LedgerChromeMetrics.gutter,
                       math.max(
                         LedgerChromeMetrics.footerFoot,
-                        mq.padding.bottom,
+                        safePadding.bottom,
                       ),
                     ),
                 child: row,

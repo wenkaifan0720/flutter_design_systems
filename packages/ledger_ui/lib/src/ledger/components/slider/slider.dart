@@ -150,6 +150,12 @@ class _LedgerSliderState extends State<LedgerSlider> {
   double? _held;
   bool _keyboard = false;
 
+  // Whether the focus shows, as ui_core's parts decide it: after a key, not
+  // after a pointer's press.
+  late final RawFocusShown _focusShown = RawFocusShown(
+    (shown) => setState(() => _keyboard = shown),
+  );
+
   bool get _live => widget.onChanged != null;
   double get _value =>
       (_held ?? widget.value).clamp(widget.min, widget.max).toDouble();
@@ -174,14 +180,11 @@ class _LedgerSliderState extends State<LedgerSlider> {
   void dispose() {
     _focus.removeListener(_onFocus);
     _ownFocus?.dispose();
+    _focusShown.dispose();
     super.dispose();
   }
 
-  void _onFocus() => setState(
-    () => _keyboard =
-        _focus.hasFocus &&
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional,
-  );
+  void _onFocus() => _focusShown.onFocusChange(_focus.hasFocus);
 
   double _snap(double v) {
     final n = widget.divisions;

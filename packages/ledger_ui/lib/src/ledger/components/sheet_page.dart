@@ -1,9 +1,8 @@
-import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show RawRoutePresentation, RawRoutePresentationScope;
 
-import '../theme.dart';
+import 'app.dart' show LedgerPageRoute;
 import 'sheet.dart';
 
 /// The go_router [Page] whose route is Ledger's page sheet, created on the
@@ -63,15 +62,12 @@ class LedgerSheetPage<T> extends Page<T> {
     }
 
     if (fullScreen) {
-      return MaterialPageRoute<T>(
+      return LedgerPageRoute<T>(
         settings: this,
         fullscreenDialog: true,
         builder: (sheetContext) => RawRoutePresentationScope(
           presentation: RawRoutePresentation.sheet,
-          child: ColoredBox(
-            color: sheetContext.ledgerTheme.background,
-            child: current(sheetContext),
-          ),
+          child: current(sheetContext),
         ),
       );
     }

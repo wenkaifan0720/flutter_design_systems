@@ -1,3 +1,35 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated):
+  - `LedgerThemeData`: `sealInk` and `hatchInk` are `sealColor` and `hatchColor`; `face`, `serifFace` and
+    `monoFace` are `fontFamily`, `serifFontFamily` and `monoFontFamily`; on `LedgerThemeData.from`, `ink:`,
+    `nightPaper:`, `nightInk:` and `nightAccent:` are `text:`, `darkPaper:`, `darkText:` and `darkAccent:`.
+  - `LedgerChromeMetrics`: `sideAct`, `sideActText`, `sideActRingGap`, `sideActRing`, `toastAct`, `toastActPad`,
+    `densityFloor` and `sealTurnInk` are `sideAction`, `sideActionText`, `sideActionRingGap`, `sideActionRing`,
+    `toastAction`, `toastActionPadding`, `minimumControlHeight` and `plainSealTurn`.
+  - `LedgerNavItem.act` and its `actLabel` are `LedgerNavItem.action` and `actionLabel`; `LedgerSheetAct` is
+    `LedgerSheetAction`, and `acts` is `actions` on `LedgerActionSheet` and `LedgerActionSheet.show`.
+  - `LedgerMediaGround` is `LedgerMediaBackground`; `LedgerStamp.ink` is `color`; `LedgerMoreLink.words` is `child`;
+    `LedgerDelta.words` is `details`; `wordsOf` is `textStyleOf` on `LedgerTextField` and `LedgerFilters`;
+    `ledgerWidgetsWords` is `ledgerWidgetsLocalizationsDelegate`.
+  - In `ledger_parts.dart`: `LedgerFace`, `LedgerFaceStyle`, `LedgerStateFace`, `LedgerShellFace` and
+    `LedgerOptionWords` are `LedgerSurface`, `LedgerSurfaceStyle`, `LedgerStateSurface`, `LedgerShellDestination`
+    and `LedgerOptionLabel`, with `ink`, `ground`, `wash` and `washes` as `foregroundColor`, `decoration`,
+    `borderRadius` and `showsOverlay`; `LedgerImpression.ink` is `color`; the `RawStyleOf` helpers `wordsOver`,
+    `words` and `inked` are `textStyleOver`, `textStyleIn` and `themeOver`; `ledgerWordsOf`, `ledgerInk` and
+    `ledgerInkedLine` are `ledgerTextOf`, `ledgerWithOpacity` and `ledgerStrokedLine`.
+- **Deprecated, going in 5.0:** `ledgerMaterialWords` and `ledgerCupertinoWords`. `LedgerApp` and `LedgerTheme`
+  install what Ledger's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- Dates, times and plain numbers come from ui_core's `RawWidgetsLocalizations`. `intl` stays for one thing: money
+  in the app's currency, with the currency's symbol, its place and its minor digits for the reader's locale.
+- The full-screen sheet page opens on a `LedgerPageRoute`, Ledger's own page route.
+- The slider shows its focus as every other part does (ui_core's `RawFocusShown`): after a key, not after a click.
+- The API docs use plain Flutter words: text colour, surface, typeface, background, overlay, border, action, light
+  and dark mode.
+
 ## 4.0.0
 
 Ledger on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing
