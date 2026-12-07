@@ -3,7 +3,18 @@
 Plain names and plain docs. Nothing breaks: every old name still works, marked deprecated, and `dart fix --apply`
 moves your code to the new one.
 
-- **Renamed** (the old names are deprecated): - `LacquerColors`: `ground` is `background`; `ink`, `inkMuted`, `inkDisabled` and `inkOutside` are `text`,   `textMuted`, `textDisabled` and `textOutsideMonth`; `wash` is `focusOverlay`. `ground:` is `background:` on   `LacquerColors.from` and `LacquerThemeData.from`. - `LacquerCheckFace`, `LacquerRadioFace` and `LacquerSwitchFace` are `LacquerCheckIndicator`,   `LacquerRadioIndicator` and `LacquerSwitchIndicator`; `LacquerGroupRadioFace` is `LacquerGroupRadioBuilder`. - `LacquerEntryText.words` is `style`; `LacquerMenuRow.lit` is `highlighted`. - `LacquerWashShape` and `lacquerPaintWash` are `LacquerOverlayShape` and `lacquerPaintOverlay`. - The helpers `lacquerMonogramFace`, `lacquerMonogramInk`, `lacquerWords` and `lacquerWordsOf` are   `lacquerMonogramBackground`, `lacquerMonogramForeground`, `lacquerText` and `lacquerTextOf`;   `lacquerPaintCheck(night:)` is `dark:`, `lacquerSelectionPlate(rim:)` is `bordered:` and `lacquerPlaque(ink:)`   is `foregroundColor:`.
+- **Renamed** (the old names are deprecated):
+  - `LacquerColors`: `ground` is `background`; `ink`, `inkMuted`, `inkDisabled` and `inkOutside` are `text`,
+    `textMuted`, `textDisabled` and `textOutsideMonth`; `wash` is `focusOverlay`. `ground:` is `background:` on
+    `LacquerColors.from` and `LacquerThemeData.from`.
+  - `LacquerCheckFace`, `LacquerRadioFace` and `LacquerSwitchFace` are `LacquerCheckIndicator`,
+    `LacquerRadioIndicator` and `LacquerSwitchIndicator`; `LacquerGroupRadioFace` is `LacquerGroupRadioBuilder`.
+  - `LacquerEntryText.words` is `style`; `LacquerMenuRow.lit` is `highlighted`.
+  - `LacquerWashShape` and `lacquerPaintWash` are `LacquerOverlayShape` and `lacquerPaintOverlay`.
+  - The helpers `lacquerMonogramFace`, `lacquerMonogramInk`, `lacquerWords` and `lacquerWordsOf` are
+    `lacquerMonogramBackground`, `lacquerMonogramForeground`, `lacquerText` and `lacquerTextOf`;
+    `lacquerPaintCheck(night:)` is `dark:`, `lacquerSelectionPlate(rim:)` is `bordered:` and `lacquerPlaque(ink:)`
+    is `foregroundColor:`.
 - The API docs use plain Flutter words: typeface, surface, indicator, overlay, text colour, light and dark mode.
 - **Text fields on ui_core.** `LacquerTextField` and every Lacquer part that takes typing are ui_core's
   `RawTextField`, with Lacquer's own copy and paste menu (`LacquerTextContextMenu`: menu rows on a raised lacquer

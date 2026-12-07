@@ -3,7 +3,24 @@
 Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
 `dart fix --apply` moves your code to the new one.
 
-- **Renamed** (the old names are deprecated): - `LedgerThemeData`: `sealInk` and `hatchInk` are `sealColor` and `hatchColor`; `face`, `serifFace` and   `monoFace` are `fontFamily`, `serifFontFamily` and `monoFontFamily`; on `LedgerThemeData.from`, `ink:`,   `nightPaper:`, `nightInk:` and `nightAccent:` are `text:`, `darkPaper:`, `darkText:` and `darkAccent:`. - `LedgerChromeMetrics`: `sideAct`, `sideActText`, `sideActRingGap`, `sideActRing`, `toastAct`, `toastActPad`,   `densityFloor` and `sealTurnInk` are `sideAction`, `sideActionText`, `sideActionRingGap`, `sideActionRing`,   `toastAction`, `toastActionPadding`, `minimumControlHeight` and `plainSealTurn`. - `LedgerNavItem.act` and its `actLabel` are `LedgerNavItem.action` and `actionLabel`; `LedgerSheetAct` is   `LedgerSheetAction`, and `acts` is `actions` on `LedgerActionSheet` and `LedgerActionSheet.show`. - `LedgerMediaGround` is `LedgerMediaBackground`; `LedgerStamp.ink` is `color`; `LedgerMoreLink.words` is `child`;   `LedgerDelta.words` is `details`; `wordsOf` is `textStyleOf` on `LedgerTextField` and `LedgerFilters`;   `ledgerWidgetsWords` is `ledgerWidgetsLocalizationsDelegate`. - In `ledger_parts.dart`: `LedgerFace`, `LedgerFaceStyle`, `LedgerStateFace`, `LedgerShellFace` and   `LedgerOptionWords` are `LedgerSurface`, `LedgerSurfaceStyle`, `LedgerStateSurface`, `LedgerShellDestination`   and `LedgerOptionLabel`, with `ink`, `ground`, `wash` and `washes` as `foregroundColor`, `decoration`,   `borderRadius` and `showsOverlay`; `LedgerImpression.ink` is `color`; the `RawStyleOf` helpers `wordsOver`,   `words` and `inked` are `textStyleOver`, `textStyleIn` and `themeOver`; `ledgerWordsOf`, `ledgerInk` and   `ledgerInkedLine` are `ledgerTextOf`, `ledgerWithOpacity` and `ledgerStrokedLine`.
+- **Renamed** (the old names are deprecated):
+  - `LedgerThemeData`: `sealInk` and `hatchInk` are `sealColor` and `hatchColor`; `face`, `serifFace` and
+    `monoFace` are `fontFamily`, `serifFontFamily` and `monoFontFamily`; on `LedgerThemeData.from`, `ink:`,
+    `nightPaper:`, `nightInk:` and `nightAccent:` are `text:`, `darkPaper:`, `darkText:` and `darkAccent:`.
+  - `LedgerChromeMetrics`: `sideAct`, `sideActText`, `sideActRingGap`, `sideActRing`, `toastAct`, `toastActPad`,
+    `densityFloor` and `sealTurnInk` are `sideAction`, `sideActionText`, `sideActionRingGap`, `sideActionRing`,
+    `toastAction`, `toastActionPadding`, `minimumControlHeight` and `plainSealTurn`.
+  - `LedgerNavItem.act` and its `actLabel` are `LedgerNavItem.action` and `actionLabel`; `LedgerSheetAct` is
+    `LedgerSheetAction`, and `acts` is `actions` on `LedgerActionSheet` and `LedgerActionSheet.show`.
+  - `LedgerMediaGround` is `LedgerMediaBackground`; `LedgerStamp.ink` is `color`; `LedgerMoreLink.words` is `child`;
+    `LedgerDelta.words` is `details`; `wordsOf` is `textStyleOf` on `LedgerTextField` and `LedgerFilters`;
+    `ledgerWidgetsWords` is `ledgerWidgetsLocalizationsDelegate`.
+  - In `ledger_parts.dart`: `LedgerFace`, `LedgerFaceStyle`, `LedgerStateFace`, `LedgerShellFace` and
+    `LedgerOptionWords` are `LedgerSurface`, `LedgerSurfaceStyle`, `LedgerStateSurface`, `LedgerShellDestination`
+    and `LedgerOptionLabel`, with `ink`, `ground`, `wash` and `washes` as `foregroundColor`, `decoration`,
+    `borderRadius` and `showsOverlay`; `LedgerImpression.ink` is `color`; the `RawStyleOf` helpers `wordsOver`,
+    `words` and `inked` are `textStyleOver`, `textStyleIn` and `themeOver`; `ledgerWordsOf`, `ledgerInk` and
+    `ledgerInkedLine` are `ledgerTextOf`, `ledgerWithOpacity` and `ledgerStrokedLine`.
 - **Deprecated, going in 5.0:** `ledgerMaterialWords` and `ledgerCupertinoWords`: the look's parts no longer read them.
   Until 5.0 the app and the theme still give them to your own Material or Cupertino widgets; from 5.0 those take
   flutter_localizations' delegates.

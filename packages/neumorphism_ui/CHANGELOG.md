@@ -3,7 +3,28 @@
 Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
 `dart fix --apply` moves your code to the new one.
 
-- **Renamed** (the old names are deprecated): - `NeumorphicColors`: `ground`, `faceStart`, `faceEnd`, `rim`, `ink`, `inkSecondary`, `inkTertiary` and   `accentInk` are `background`, `surfaceStart`, `surfaceEnd`, `innerHighlight`, `text`, `textSecondary`,   `textTertiary` and `accentText`, in `copyWith` too; the pigment's `pigmentInk` and `pigmentInkLit` are   `pigmentText` and `pigmentTextOnTint`. `NeumorphicThemeData.from(ground:)` is `from(background:)`. - `NeumorphicScaffold.railAct` is `railAction`; `faceAlignment` and `faceOutset` are `surfaceAlignment` and   `surfaceOutset` on `NeumorphicTap`; `fieldWords` is `textStart` on `NeumorphicMenu` and `showNeumorphicMenu`. - `NeumorphicLiveText`'s `words` and `lit` are `text` and `onTint`; `NeumorphicTrayFree.words` is `label`;   `NeumorphicBay.lit` is `windowLight`; `NeumorphicRelief.ground` is `notes`, a list of `NeumorphicReliefNote`   (was `NeumorphicGroundNote`), whose `words` is `text`. - `neumorphicWidgetsWords` is `neumorphicWidgetsLocalizationsDelegate`. - In `neumorphism_parts.dart`: `NeumorphicTapFace`, `NeumorphicCellFace`, `NeumorphicDayFace`,   `NeumorphicFacePlace`, `NeumorphicTooltipFace` and `NeumorphicLabelInk` are `NeumorphicTapSurface`,   `NeumorphicCellSurface`, `NeumorphicDaySurface`, `NeumorphicSurfacePlace`, `NeumorphicTooltipSurface` and   `NeumorphicFieldLabel` (its `lit` is `focused`); `minWords` and `leastWords` are `minTextWidth` on   `NeumorphicBeside` and `NeumorphicBesideOrUnder`; `NeumorphicPanelRowRaise.rim` is `shadingOnly`; the paint   helpers' `face`, `faceDeg` and `rim` are `surface`, `surfaceAngle` and `innerHighlight`; `neumorphicFormFace`,   `neumorphicIsColourFace`, `neumorphicInkOn`, `neumorphicWideRoom`, `neumorphicStateInk`, `neumorphicFaceStyle`,   `neumorphicFieldWords`, `neumorphicWordsOf`, `neumorphicWordsOr` and `neumorphicRim` are   `neumorphicFormSurface`, `neumorphicIsColourSurface`, `neumorphicForegroundOn`, `neumorphicWideButtonSpace`,   `neumorphicStateColors`, `neumorphicSurfaceStyle`, `neumorphicFieldTextStart`, `neumorphicStringOf`,   `neumorphicTextOr` and `neumorphicBorderSide`.
+- **Renamed** (the old names are deprecated):
+  - `NeumorphicColors`: `ground`, `faceStart`, `faceEnd`, `rim`, `ink`, `inkSecondary`, `inkTertiary` and
+    `accentInk` are `background`, `surfaceStart`, `surfaceEnd`, `innerHighlight`, `text`, `textSecondary`,
+    `textTertiary` and `accentText`, in `copyWith` too; the pigment's `pigmentInk` and `pigmentInkLit` are
+    `pigmentText` and `pigmentTextOnTint`. `NeumorphicThemeData.from(ground:)` is `from(background:)`.
+  - `NeumorphicScaffold.railAct` is `railAction`; `faceAlignment` and `faceOutset` are `surfaceAlignment` and
+    `surfaceOutset` on `NeumorphicTap`; `fieldWords` is `textStart` on `NeumorphicMenu` and `showNeumorphicMenu`.
+  - `NeumorphicLiveText`'s `words` and `lit` are `text` and `onTint`; `NeumorphicTrayFree.words` is `label`;
+    `NeumorphicBay.lit` is `windowLight`; `NeumorphicRelief.ground` is `notes`, a list of `NeumorphicReliefNote`
+    (was `NeumorphicGroundNote`), whose `words` is `text`.
+  - `neumorphicWidgetsWords` is `neumorphicWidgetsLocalizationsDelegate`.
+  - In `neumorphism_parts.dart`: `NeumorphicTapFace`, `NeumorphicCellFace`, `NeumorphicDayFace`,
+    `NeumorphicFacePlace`, `NeumorphicTooltipFace` and `NeumorphicLabelInk` are `NeumorphicTapSurface`,
+    `NeumorphicCellSurface`, `NeumorphicDaySurface`, `NeumorphicSurfacePlace`, `NeumorphicTooltipSurface` and
+    `NeumorphicFieldLabel` (its `lit` is `focused`); `minWords` and `leastWords` are `minTextWidth` on
+    `NeumorphicBeside` and `NeumorphicBesideOrUnder`; `NeumorphicPanelRowRaise.rim` is `shadingOnly`; the paint
+    helpers' `face`, `faceDeg` and `rim` are `surface`, `surfaceAngle` and `innerHighlight`; `neumorphicFormFace`,
+    `neumorphicIsColourFace`, `neumorphicInkOn`, `neumorphicWideRoom`, `neumorphicStateInk`, `neumorphicFaceStyle`,
+    `neumorphicFieldWords`, `neumorphicWordsOf`, `neumorphicWordsOr` and `neumorphicRim` are
+    `neumorphicFormSurface`, `neumorphicIsColourSurface`, `neumorphicForegroundOn`, `neumorphicWideButtonSpace`,
+    `neumorphicStateColors`, `neumorphicSurfaceStyle`, `neumorphicFieldTextStart`, `neumorphicStringOf`,
+    `neumorphicTextOr` and `neumorphicBorderSide`.
 - **Deprecated, going in 5.0:** `neumorphicMaterialWords` and `neumorphicCupertinoWords`: the look's parts no longer
   read them. Until 5.0 the app and the theme still give them to your own Material or Cupertino widgets; from 5.0 those
   take flutter_localizations' delegates.

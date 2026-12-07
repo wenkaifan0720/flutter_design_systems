@@ -3,7 +3,19 @@
 Plain names, plain docs. Nothing breaks: every old name still works, marked deprecated, and `dart fix --apply` moves
 your code to the new one.
 
-- **Renamed** (the old names are deprecated): - `SketchColors`: `ink`, `inkMuted`, `inkFaint` and `inkDisabled` are `text`, `textMuted`, `disabledLine` and   `disabledText`, in `copyWith` too; `hoverWash` and `pressWash` are `hoverOverlay` and `pressOverlay`. - `SketchMetrics.stateWash` is `stateLayerSize`. - `SketchInk` is `SketchDecoration` (a part's paper, hatching, line, shape and shadows, as a `BoxDecoration`   describes a box), its `wash` is `overlay`; `SketchInkPainter` is `SketchDecorationPainter`; `SketchFrame.ink`   is `decoration`. - In `sketch_parts.dart`: `SketchInkClipper`, `SketchHandWash`, `SketchStateWash`, `SketchRadioFace` and   `SketchSwitchFace` are `SketchDecorationClipper`, `SketchHandHighlight`, `SketchStateLayer` (its `wash` is   `color`), `SketchRadioIndicator` and `SketchSwitchIndicator`; `SketchWallFrame.ink` is `decoration`;   `SketchMenuRow.lit` is `highlighted`; `sketchChoiceWash`, `sketchFaceSize`, `sketchInk`, `sketchInkOutline`,   `sketchWords` and `sketchWordsOf` are `sketchChoiceOverlay`, `sketchControlSize`, `sketchDecoration`,   `sketchDecorationOutline`, `sketchSlotText` and `sketchStringOf`.
+- **Renamed** (the old names are deprecated):
+  - `SketchColors`: `ink`, `inkMuted`, `inkFaint` and `inkDisabled` are `text`, `textMuted`, `disabledLine` and
+    `disabledText`, in `copyWith` too; `hoverWash` and `pressWash` are `hoverOverlay` and `pressOverlay`.
+  - `SketchMetrics.stateWash` is `stateLayerSize`.
+  - `SketchInk` is `SketchDecoration` (a part's paper, hatching, line, shape and shadows, as a `BoxDecoration`
+    describes a box), its `wash` is `overlay`; `SketchInkPainter` is `SketchDecorationPainter`; `SketchFrame.ink`
+    is `decoration`.
+  - In `sketch_parts.dart`: `SketchInkClipper`, `SketchHandWash`, `SketchStateWash`, `SketchRadioFace` and
+    `SketchSwitchFace` are `SketchDecorationClipper`, `SketchHandHighlight`, `SketchStateLayer` (its `wash` is
+    `color`), `SketchRadioIndicator` and `SketchSwitchIndicator`; `SketchWallFrame.ink` is `decoration`;
+    `SketchMenuRow.lit` is `highlighted`; `sketchChoiceWash`, `sketchFaceSize`, `sketchInk`, `sketchInkOutline`,
+    `sketchWords` and `sketchWordsOf` are `sketchChoiceOverlay`, `sketchControlSize`, `sketchDecoration`,
+    `sketchDecorationOutline`, `sketchSlotText` and `sketchStringOf`.
 - A part that only sorts by the window's width (a dialog on the desk, a wide picker) reads the width alone, so a change of the window's height doesn't rebuild it.
 - The API docs use plain Flutter words: text, colour, overlay, surface, decoration, light and dark mode.
 - **Text fields on ui_core.** `SketchTextField` and every Sketch part that takes typing are ui_core's `RawTextField`,

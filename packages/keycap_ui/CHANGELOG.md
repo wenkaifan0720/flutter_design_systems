@@ -3,7 +3,17 @@
 Plain names and plain docs. Nothing breaks: every old name still works, marked deprecated, and `dart fix --apply`
 moves your code to the new one.
 
-- **Renamed** (the old names are deprecated): - `KeycapColors`: `ground` is `background`; `ink`, `inkMuted`, `inkDisabled`, `accentInk`, `dangerInk` and   `inkOutside` are `text`, `textMuted`, `textDisabled`, `accentText`, `dangerText` and `textOutsideMonth`.   `ground:` is `background:` on `KeycapColors.from`, `KeycapThemeData.from` and `keycapStateSide`. - `KeycapFace` is `KeycapCapDecoration`, and `face:` is `decoration:` on `KeycapCap` and `AnimatedKeycapCap`. - `KeycapWell`'s `floor`, `rim`, `rimWidth` and `rimStyle` are `backgroundColor`, `borderColor`, `borderWidth` and   `outlineStyle`. - `KeycapMenuRow.lit` is `highlighted`; `words` is `labelText` on `KeycapSelectItem` and `KeycapDestination`;   `KeycapTone.inkIn` is `colorIn`; `KeycapRadioFace` is `KeycapRadioBuilder`. - The helpers `keycapKeyFace`, `keycapFaceSize`, `keycapWordsOf` and `keycapWords` are `keycapKeyDecoration`,   `keycapControlSize`, `keycapTextOf` and `keycapText`.
+- **Renamed** (the old names are deprecated):
+  - `KeycapColors`: `ground` is `background`; `ink`, `inkMuted`, `inkDisabled`, `accentInk`, `dangerInk` and
+    `inkOutside` are `text`, `textMuted`, `textDisabled`, `accentText`, `dangerText` and `textOutsideMonth`.
+    `ground:` is `background:` on `KeycapColors.from`, `KeycapThemeData.from` and `keycapStateSide`.
+  - `KeycapFace` is `KeycapCapDecoration`, and `face:` is `decoration:` on `KeycapCap` and `AnimatedKeycapCap`.
+  - `KeycapWell`'s `floor`, `rim`, `rimWidth` and `rimStyle` are `backgroundColor`, `borderColor`, `borderWidth` and
+    `outlineStyle`.
+  - `KeycapMenuRow.lit` is `highlighted`; `words` is `labelText` on `KeycapSelectItem` and `KeycapDestination`;
+    `KeycapTone.inkIn` is `colorIn`; `KeycapRadioFace` is `KeycapRadioBuilder`.
+  - The helpers `keycapKeyFace`, `keycapFaceSize`, `keycapWordsOf` and `keycapWords` are `keycapKeyDecoration`,
+    `keycapControlSize`, `keycapTextOf` and `keycapText`.
 - The API docs use plain Flutter words: background, text colour, border, decoration, highlighted, light and dark mode.
 - **Text fields on ui_core.** `KeycapTextField` and every Keycap part that takes typing are ui_core's `RawTextField`,
   with Keycap's own copy and paste menu (`KeycapTextContextMenu`: menu rows on a keycap plastic panel, one line on a
