@@ -4,12 +4,12 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../editing.dart';
 import '../pencil.dart';
 import '../theme.dart';
 import 'styled.dart';
@@ -391,26 +391,30 @@ class SketchEditable extends StatelessWidget {
               textAlign: textAlign,
               style: words.copyWith(color: c.disabledText),
             ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          decoration: null,
-          style: words,
-          textAlign: textAlign,
-          cursorColor: c.accent,
-          cursorWidth: 2,
-          enabled: enabled,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          onEditingComplete: onEditingComplete,
-          onSubmitted: onSubmitted,
-          onChanged: onChanged,
-          obscureText: obscureText,
-          autofocus: autofocus,
-          textInputAction: textInputAction,
+      child: RawTextField(
+        controller: controller,
+        focusNode: focusNode,
+        // What Material's field laid under Sketch's words, the words
+        // winning.
+        style: _materialBody.merge(words),
+        textAlign: textAlign,
+        cursorColor: c.accent,
+        cursorWidth: 2,
+        keyboardAppearance: c.brightness,
+        contextMenuBuilder: SketchTextContextMenu.editable,
+        selectionControls: SketchTextSelectionControls.of(
+          defaultTargetPlatform,
         ),
+        magnifierConfiguration: SketchTextMagnifier.configuration,
+        enabled: enabled,
+        keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
+        onEditingComplete: onEditingComplete,
+        onSubmitted: onSubmitted,
+        onChanged: onChanged,
+        obscureText: obscureText,
+        autofocus: autofocus,
+        textInputAction: textInputAction,
       ),
     );
   }
@@ -488,3 +492,16 @@ class _SketchFocusShownState extends State<SketchFocusShown> {
   Widget build(BuildContext context) =>
       widget.builder(context, widget.node.hasFocus, _shown);
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

@@ -10,6 +10,7 @@ export 'sketch/charts.dart';
 export 'sketch/choices.dart';
 export 'sketch/collections.dart';
 export 'sketch/display.dart';
+export 'sketch/editing.dart';
 export 'sketch/effects.dart';
 export 'sketch/entry.dart';
 export 'sketch/feedback.dart';

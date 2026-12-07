@@ -31,29 +31,25 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.1.0
-  material_ui: ^1.9.0
-  cupertino_ui: ^1.0.0
+  ui_core: ^3.2.0-dev.3
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
+  cupertino_ui: ^1.0.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
+  material_ui: ^1.9.0
   ui_core_test: ^2.2.0
 
 flutter:
   fonts:
 
-
-
     - family: Caveat
       fonts:
         - asset: assets/fonts/Caveat-700.ttf
           weight: 700
-
-
 
     - family: Shantell Sans
       fonts:
@@ -61,7 +57,6 @@ flutter:
           weight: 400
         - asset: assets/fonts/ShantellSans-Calm-700.ttf
           weight: 700
-
 
     - family: Noto Sans Arabic
       fonts:

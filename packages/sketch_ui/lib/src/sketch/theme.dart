@@ -5,16 +5,13 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'effects.dart';
 import 'icons.dart' show SketchGlyph;
 import 'parts/fonts.dart';
-import 'page_transitions.dart';
 import 'paper.dart';
 import 'pen.dart';
 import 'shadow.dart';
@@ -2037,9 +2034,8 @@ class SketchThemeData with Diagnosticable {
 }
 
 /// Installs [data] for [child], as Material's `Theme` does, with ui_core's
-/// spacing and minimum tap targets, the default text and icons, and a Material
-/// theme under it (no splash, Sketch's page change) for any Material part
-/// an app keeps.
+/// spacing and minimum tap targets, the default text, icons and selection
+/// colours.
 ///
 /// ```dart
 /// SketchTheme(data: SketchThemeData.dark(), child: page)
@@ -2075,101 +2071,27 @@ class SketchTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    final bridge = _bridges[data] ??= _materialUnder(data);
-    final outer = Theme.of(context).pageTransitionsTheme;
-    final material =
-        outer == const PageTransitionsTheme() ||
-            outer == bridge.pageTransitionsTheme
-        ? bridge
-        : bridge.copyWith(pageTransitionsTheme: outer);
-    Widget under = _InheritedSketchTheme(
+    return _InheritedSketchTheme(
       theme: this,
-      child: Theme(
-        data: material,
-        child: RawSpacingScope(
-          spacing: RawSpacing.fallback,
-          child: RawTapTargetScope(
-            targets: tapTargets,
-            child: DefaultSelectionStyle(
-              cursorColor: colors.accent,
-              selectionColor: colors.accent.withValues(alpha: 0.26),
-              child: IconTheme(
-                data: IconThemeData(color: colors.text, size: 20),
-                child: DefaultTextStyle(
-                  style: data.textTheme.body,
-                  child: RawTypefaceScope.merge(
-                    typefaces: data.textTheme.typefaces,
-                    child: child,
-                  ),
+      child: RawSpacingScope(
+        spacing: RawSpacing.fallback,
+        child: RawTapTargetScope(
+          targets: tapTargets,
+          child: DefaultSelectionStyle(
+            cursorColor: colors.accent,
+            selectionColor: colors.accent.withValues(alpha: 0.26),
+            child: IconTheme(
+              data: IconThemeData(color: colors.text, size: 20),
+              child: DefaultTextStyle(
+                style: data.textTheme.body,
+                child: RawTypefaceScope.merge(
+                  typefaces: data.textTheme.typefaces,
+                  child: child,
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              const _MaterialWords(),
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              const _CupertinoWords(),
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
-    return under;
-  }
-
-  static final Expando<ThemeData> _bridges = Expando('SketchTheme bridges');
-
-  static ThemeData _materialUnder(SketchThemeData data) {
-    final colors = data.colors;
-    return ThemeData(
-      brightness: colors.brightness,
-      fontFamily: data.textTheme.body.fontFamily,
-      useMaterial3: true,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: sketchPageTransitions,
-      ),
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: const Color(0x00000000),
-      splashColor: const Color(0x00000000),
-      hoverColor: const Color(0x00000000),
-      focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.paper,
-      canvasColor: colors.surface,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: colors.accent,
-        brightness: colors.brightness,
-        primary: colors.accent,
-        onPrimary: colors.onAccent,
-        surface: colors.surface,
-        onSurface: colors.text,
-        error: colors.danger,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: colors.accent,
-        selectionColor: colors.accent.withValues(alpha: 0.26),
-        selectionHandleColor: colors.accent,
       ),
     );
   }
@@ -2285,32 +2207,4 @@ class _AnimatedSketchThemeState extends State<AnimatedSketchTheme>
 extension SketchThemeContext on BuildContext {
   /// [SketchTheme.of] this context.
   SketchThemeData get sketchTheme => SketchTheme.of(this);
-}
-
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
 }

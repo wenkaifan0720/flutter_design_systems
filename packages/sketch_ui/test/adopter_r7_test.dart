@@ -5,7 +5,8 @@
 // text_input_types_test.dart).
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart' show MaterialApp, Theme;
+import 'package:material_ui/material_ui.dart'
+    show MaterialApp, PageTransitionsTheme, Theme, ThemeData;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -133,19 +134,33 @@ void main() {
     },
   );
 
-  testWidgets('5. page motion needs nothing set: a MaterialApp with no theme '
-      "of its own pushes Sketch's pages, and the README says so once", (
-    tester,
-  ) async {
-    late Map<TargetPlatform, PageTransitionsBuilder> builders;
-    await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => SketchHost(child: child!),
-        home: Builder(
-          builder: (context) {
-            builders = Theme.of(context).pageTransitionsTheme.builders;
-            return const SizedBox();
-          },
+  testWidgets("5. page motion: SketchHost leaves a MaterialApp's theme as "
+      "the app gave it, and one that names sketchPageTransitions pushes Sketch's "
+      'pages; the README needs no Material for it', (tester) async {
+    Map<TargetPlatform, PageTransitionsBuilder>? builders;
+    Future<void> pump(ThemeData? theme) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          builder: (context, child) => SketchHost(child: child!),
+          home: Builder(
+            builder: (context) {
+              builders = Theme.of(context).pageTransitionsTheme.builders;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      // MaterialApp blends one theme into the next.
+      await tester.pumpAndSettle();
+    }
+
+    await pump(null);
+    expect(builders, isNot(sketchPageTransitions));
+    await pump(
+      ThemeData(
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: sketchPageTransitions,
         ),
       ),
     );

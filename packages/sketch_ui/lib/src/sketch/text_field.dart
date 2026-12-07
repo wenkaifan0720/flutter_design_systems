@@ -5,12 +5,11 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'editing.dart';
 import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/field_box.dart' show SketchOwnFocus;
@@ -565,29 +564,33 @@ class _SketchTextFieldState extends State<SketchTextField> {
               // Lighter than typed words: a placeholder.
               style: words.copyWith(color: c.disabledText),
             ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          decoration: null,
-          style: words,
-          cursorColor: c.accent,
-          cursorWidth: 2,
-          obscureText: widget.obscureText,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          autofillHints: widget.autofillHints,
-          inputFormatters: widget.inputFormatters,
-          onChanged: onChanged,
-          onSubmitted: widget.onSubmitted,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          maxLines: widget.maxLines,
-          minLines: widget.minLines,
+      child: RawTextField(
+        controller: _controller,
+        focusNode: _focus,
+        // What Material's field laid under Sketch's words, the words
+        // winning.
+        style: _materialBody.merge(words),
+        cursorColor: c.accent,
+        cursorWidth: 2,
+        keyboardAppearance: c.brightness,
+        contextMenuBuilder: SketchTextContextMenu.editable,
+        selectionControls: SketchTextSelectionControls.of(
+          defaultTargetPlatform,
         ),
+        magnifierConfiguration: SketchTextMagnifier.configuration,
+        obscureText: widget.obscureText,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        textCapitalization: widget.textCapitalization,
+        autofillHints: widget.autofillHints,
+        inputFormatters: widget.inputFormatters,
+        onChanged: onChanged,
+        onSubmitted: widget.onSubmitted,
+        enabled: widget.enabled,
+        readOnly: widget.readOnly,
+        autofocus: widget.autofocus,
+        maxLines: widget.maxLines,
+        minLines: widget.minLines,
       ),
     );
     final named = Semantics(
@@ -722,3 +725,16 @@ class _SketchTextFieldState extends State<SketchTextField> {
     );
   }
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);
