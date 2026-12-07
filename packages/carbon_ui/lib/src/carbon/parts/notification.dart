@@ -11,7 +11,7 @@ import '../theme.dart';
 
 /// A notification's colours: its plane, words, start rule, icon, close
 /// glyph and focus ring.
-typedef CarbonNotificationInk = ({
+typedef CarbonNotificationColors = ({
   Color fill,
   Color text,
   Color rule,
@@ -20,11 +20,17 @@ typedef CarbonNotificationInk = ({
   Color focus,
 });
 
+/// The same as [CarbonNotificationColors].
+@Deprecated(
+  'Use CarbonNotificationColors. This was deprecated in carbon_ui 0.2.1.',
+)
+typedef CarbonNotificationInk = CarbonNotificationColors;
+
 /// Carbon's colours for a [tone] notification: high contrast
 /// (`background-inverse`, `text-inverse`, the `support-*-inverse` rule and
 /// icon) or, with [lowContrast], `notification-background-*` with
 /// `text-primary` and the `support-*` rule and icon.
-CarbonNotificationInk carbonNotificationInk(
+CarbonNotificationColors carbonNotificationColors(
   CarbonColors c,
   CarbonTone tone, {
   required bool lowContrast,
@@ -59,6 +65,16 @@ CarbonNotificationInk carbonNotificationInk(
     focus: lowContrast ? c.focus : c.focusInverse,
   );
 }
+
+/// The same as [carbonNotificationColors].
+@Deprecated(
+  'Use carbonNotificationColors. This was deprecated in carbon_ui 0.2.1.',
+)
+CarbonNotificationColors carbonNotificationInk(
+  CarbonColors c,
+  CarbonTone tone, {
+  required bool lowContrast,
+}) => carbonNotificationColors(c, tone, lowContrast: lowContrast);
 
 /// Carbon's status icon for a notification's [tone] (`kind`): error,
 /// checkmark, warning, information; neutral is Carbon's `info-square`.

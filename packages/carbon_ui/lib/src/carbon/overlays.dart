@@ -42,7 +42,7 @@ enum CarbonModalSize {
 /// `label-01` over the [title] in `heading-03`, 16 in, Carbon's 48 close
 /// key at the top end, the [content] in `body-01` (words kept off the last
 /// fifth), scrolling, and the [actions] sharing a 64-high foot, each a
-/// 64-high button with its words at the top start, the main one last.
+/// 64-high button with its text at the top start, the main one last.
 /// Fields inside stand on `layer-01`.
 ///
 /// ```dart
@@ -173,7 +173,7 @@ class CarbonDialog extends StatelessWidget {
             Semantics(
               header: true,
               namesRoute: true,
-              child: carbonWords(
+              child: carbonText(
                 title!,
                 style: text.heading03
                     .merge(layered.textStyle)
@@ -236,10 +236,10 @@ class CarbonDialog extends StatelessWidget {
             layered,
             const {},
             CarbonFrame(
-              ink: carbonInk(
+              decoration: carbonStyledDecoration(
                 theme,
                 layered,
-                CarbonInk(fill: c.layer01, edge: c.borderSubtle01),
+                CarbonDecoration(fill: c.layer01, edge: c.borderSubtle01),
                 corners: const RawCorners.all(RawCorner.none),
                 size: Size(width, 240),
               ),
@@ -552,7 +552,7 @@ class CarbonSheet extends StatelessWidget {
   /// [CarbonThemeData.dialogStyle]): its fill ([RawStyle.backgroundColor]), its line
   /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners] over its own, the top two
-  /// large and the foot square), [RawStyle.shadows], the room round what it
+  /// large and the foot square), [RawStyle.shadows], the space round what it
   /// holds ([RawStyle.padding]), the title's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its size ([RawStyle.minimumSize],
   /// [RawStyle.maximumSize], [RawStyle.fixedSize]; [maxWidth] wide and nine
@@ -604,10 +604,10 @@ class CarbonSheet extends StatelessWidget {
             layered,
             const {},
             CarbonFrame(
-              ink: carbonInk(
+              decoration: carbonStyledDecoration(
                 theme,
                 layered,
-                CarbonInk(
+                CarbonDecoration(
                   fill: c.layer02,
                   shadows: c.dropShadow,
                   radii: theme.radiiFor(corners, box),
@@ -642,7 +642,7 @@ class CarbonSheet extends StatelessWidget {
                                       ? const SizedBox()
                                       : Semantics(
                                           header: true,
-                                          child: carbonWords(
+                                          child: carbonText(
                                             title!,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -849,7 +849,7 @@ Future<T?> showCarbonBottomSheet<T>({
   return _showSheet<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    semanticLabel: carbonWordsOf(title),
+    semanticLabel: carbonTextOf(title),
     builder: (context) => CarbonSheet(
       title: title,
       footer: footer,
@@ -898,7 +898,7 @@ Future<T?> showCarbonSideSheet<T>({
       width: width,
       barrierColor: theme.colors.overlay,
       barrierLabel: words.modalBarrierDismissLabel,
-      semanticLabel: carbonWordsOf(title),
+      semanticLabel: carbonTextOf(title),
       builder: (context, details) => CarbonTheme(
         data: theme,
         child: _SidePanel(
@@ -965,7 +965,7 @@ class _SidePanel extends StatelessWidget {
                             ? const SizedBox.shrink()
                             : Semantics(
                                 header: true,
-                                child: carbonWords(
+                                child: carbonText(
                                   title!,
                                   style: theme.textTheme.heading03
                                       .merge(layered.textStyle)
@@ -1042,16 +1042,16 @@ class CarbonSheetAction<T> {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What choosing it gives back.
   final T value;
 
-  /// Its glyph, before the words (an [Icon] is redrawn with square caps).
+  /// Its glyph, before the text (an [Icon] is redrawn with square caps).
   final Widget? icon;
 
-  /// Whether it destroys something: its key in the danger ink.
+  /// Whether it destroys something: its key in the danger text colour.
   final bool isDestructiveAction;
 
   /// Whether it can be chosen.
@@ -1086,7 +1086,7 @@ Future<T?> showCarbonActionSheet<T>({
   final words = RawWidgetsLocalizations.of(context);
   return _showSheet<T>(
     context: context,
-    semanticLabel: carbonWordsOf(title),
+    semanticLabel: carbonTextOf(title),
     builder: (context) => _ActionSheet<T>(
       title: title,
       message: message,
@@ -1128,7 +1128,7 @@ class _ActionSheet<T> extends StatelessWidget {
           if (title != null)
             Semantics(
               header: true,
-              child: carbonWords(
+              child: carbonText(
                 title!,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.heading03
@@ -1138,7 +1138,7 @@ class _ActionSheet<T> extends StatelessWidget {
             ),
           if (message != null) ...[
             const SizedBox(height: CarbonSpacing.spacing03),
-            carbonWords(
+            carbonText(
               message!,
               textAlign: TextAlign.center,
               style: theme.textTheme.helperText01.copyWith(
@@ -1191,14 +1191,14 @@ class CarbonToaster extends StatelessWidget {
   /// fill ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
   /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows], its words ([RawStyle.foregroundColor],
+  /// [RawStyle.shadows], its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its close glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the room inside ([RawStyle.padding]), its size
+  /// [RawStyle.iconSize]), the space inside ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize];
   /// Carbon's 288, 352 at `max`), the spring it comes and goes on
   /// ([RawStyle.motion]) and what stands under and over it
   /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
-  /// `overlay` doesn't apply: the note is not a key (its keys wash on
+  /// `overlay` doesn't apply: the note is not a key (its keys tint on
   /// their own).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -1258,7 +1258,7 @@ class _Toast extends StatelessWidget {
     final look = data is _ToastLook
         ? data
         : const _ToastLook(CarbonTone.info, null, false);
-    final ink = carbonNotificationInk(
+    final ink = carbonNotificationColors(
       c,
       look.tone,
       lowContrast: look.lowContrast,
@@ -1291,10 +1291,10 @@ class _Toast extends StatelessWidget {
                 layered,
                 const {},
                 CarbonFrame(
-                  ink: carbonInk(
+                  decoration: carbonStyledDecoration(
                     theme,
                     layered,
-                    CarbonInk(
+                    CarbonDecoration(
                       fill: ink.fill,
                       shadows: const [
                         BoxShadow(

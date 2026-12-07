@@ -28,19 +28,19 @@ class CarbonButtonGroupItem {
     this.icon,
   });
 
-  /// Its words; with [CarbonButtonGroup.iconsOnly], its name to a screen
+  /// Its text; with [CarbonButtonGroup.iconsOnly], its name to a screen
   /// reader.
   final String label;
 
   /// What a press does; null turns it off.
   final VoidCallback? onPressed;
 
-  /// A glyph before its words.
+  /// A glyph before its text.
   final Widget? icon;
 }
 
-/// Keys side by side on one tonal plane: a toolbar. Each key washes under
-/// a pointer and shows the focus rule under its words after a key on its
+/// Keys side by side on one tonal plane: a toolbar. Each key tints under
+/// a pointer and shows the focus rule under its text after a key on its
 /// own. Keys too wide for the row scroll along it.
 ///
 /// ```dart
@@ -68,9 +68,9 @@ class CarbonButtonGroup extends StatelessWidget {
   /// line and the rules between the keys ([RawStyle.side], else
   /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners]) and [RawStyle.shadows]; each key, for its state:
-  /// its wash ([RawStyle.overlayColor]), its words ([RawStyle.foregroundColor],
+  /// its overlay ([RawStyle.overlayColor]), its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its size
+  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
   /// its target ([RawStyle.tapTargetSize]) and its pointer
   /// ([RawStyle.mouseCursor]).
@@ -89,10 +89,10 @@ class CarbonButtonGroup extends StatelessWidget {
     final layered = RawStyleOf(layers, const {});
     final height = theme.controlHeight;
     final box = Size(160, height);
-    final ink = carbonInk(
+    final ink = carbonStyledDecoration(
       theme,
       layered,
-      CarbonInk(
+      CarbonDecoration(
         radii: theme.radiiFor(const RawCorners.all(RawCorner.small), box),
       ),
       corners: const RawCorners.all(RawCorner.small),
@@ -106,7 +106,7 @@ class CarbonButtonGroup extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: CarbonFrame(
-        ink: ink,
+        decoration: ink,
         child: Padding(
           padding: EdgeInsets.all(ink.stroke / 2 + 1),
           child: CarbonClip(
@@ -286,7 +286,7 @@ class CarbonSplitButton extends StatelessWidget {
     this.menuStyle,
   }) : _primary = false;
 
-  /// The screen's main action, filled with the ink.
+  /// The screen's main action, filled with the text colour.
   const CarbonSplitButton.primary({
     super.key,
     required this.label,
@@ -322,10 +322,10 @@ class CarbonSplitButton extends StatelessWidget {
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and [RawStyle.shadows];
-  /// each part, for its state (selected while its menu is open): its wash
-  /// ([RawStyle.overlayColor]), its words ([RawStyle.foregroundColor],
+  /// each part, for its state (selected while its menu is open): its overlay
+  /// ([RawStyle.overlayColor]), its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and the chevron ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the main part's room ([RawStyle.padding]), each
+  /// [RawStyle.iconSize]), the main part's space ([RawStyle.padding]), each
   /// part's size ([RawStyle.minimumSize], [RawStyle.maximumSize],
   /// [RawStyle.fixedSize]) and target ([RawStyle.tapTargetSize]).
   ///
@@ -348,7 +348,7 @@ class CarbonSplitButton extends StatelessWidget {
     final menu = [menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
     final height = theme.controlHeight;
-    final said = carbonWordsOf(label);
+    final said = carbonTextOf(label);
     return RawSplitButton(
       label: semanticLabel ?? said ?? '',
       onPressed: onPressed,
@@ -394,10 +394,10 @@ class CarbonSplitButton extends StatelessWidget {
         final least = main ? 160 - 1 - height : height;
         final size = Size(least, height);
         final face = CarbonFrame(
-          ink: carbonInk(
+          decoration: carbonStyledDecoration(
             theme,
             layered,
-            CarbonInk(
+            CarbonDecoration(
               fill: fill,
               edge: fill,
               stroke: theme.stroke,
@@ -435,7 +435,7 @@ class CarbonSplitButton extends StatelessWidget {
                           child: RawCapCenter(
                             capHeightFactor:
                                 theme.textTheme.textCapHeightFactor,
-                            child: carbonWords(
+                            child: carbonText(
                               label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -472,7 +472,7 @@ class CarbonSplitButton extends StatelessWidget {
         styles: menu,
         label: action.label,
         enabled: !states.contains(WidgetState.disabled),
-        lit:
+        highlighted:
             states.contains(WidgetState.focused) ||
             states.contains(WidgetState.hovered),
       ),
@@ -503,14 +503,14 @@ class CarbonSplitButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', carbonWordsOf(label)))
+      ..add(StringProperty('label', carbonTextOf(label)))
       ..add(FlagProperty('primary', value: _primary, ifTrue: 'primary'))
       ..add(IntProperty('actions', actions.length));
   }
 }
 
 /// A link: words in the accent with a line under them, for a way somewhere
-/// else in running words or under a form. A pointer washes them; after a
+/// else in running words or under a form. A pointer tints them; after a
 /// key the focus rule runs under them in place of the line.
 ///
 /// ```dart
@@ -529,7 +529,7 @@ class CarbonLink extends StatelessWidget {
     this.style,
   });
 
-  /// The words (a [Text] takes the body hand in the link's ink).
+  /// The text (a [Text] takes the body hand in the link's text colour).
   final Widget label;
 
   /// What a press does; null turns it off.
@@ -541,10 +541,10 @@ class CarbonLink extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CarbonThemeData.linkStyle], for its state: its words
+  /// Overrides, over [CarbonThemeData.linkStyle], for its state: its text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the line under
-  /// them ([RawStyle.side], else [RawStyle.sideColor]; the words' ink of its
-  /// own), its wash ([RawStyle.overlayColor]), its room ([RawStyle.padding]),
+  /// them ([RawStyle.side], else [RawStyle.sideColor]; the text's text colour of its
+  /// own), its overlay ([RawStyle.overlayColor]), its space ([RawStyle.padding]),
   /// its target ([RawStyle.tapTargetSize]) and its pointer
   /// ([RawStyle.mouseCursor]). `fill`, `shape`, `borderRadius`,
   /// `corners` and `shadows` don't apply: a link is words in running text.
@@ -599,7 +599,7 @@ class CarbonLink extends StatelessWidget {
                       width: pen?.width ?? 1,
                     )
                   : null,
-              child: carbonWords(
+              child: carbonText(
                 label,
                 style: theme.textTheme.bodyCompact01
                     .copyWith(color: ink)
@@ -619,7 +619,7 @@ class CarbonLink extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', carbonWordsOf(label)))
+      ..add(StringProperty('label', carbonTextOf(label)))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
       );
@@ -671,7 +671,7 @@ class CarbonKbd extends StatelessWidget {
   /// ([RawStyle.backgroundColor]), its line
   /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows], its
-  /// room ([RawStyle.padding]), its size (26 square at least of its own)
+  /// space ([RawStyle.padding]), its size (26 square at least of its own)
   /// and its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   /// `overlay` doesn't apply: a cap only names a key.
   ///
@@ -684,7 +684,7 @@ class CarbonKbd extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
-    final words = carbonWordsOf(label);
+    final words = carbonTextOf(label);
     final layered = RawStyleOf([style, theme.kbdStyle], const {});
     final side = layered.side;
     return Semantics(
@@ -698,10 +698,10 @@ class CarbonKbd extends StatelessWidget {
               : side?.color ?? layered.sideColor ?? c.borderStrong01,
           width: 2.2,
           child: CarbonFrame(
-            ink: carbonInk(
+            decoration: carbonStyledDecoration(
               theme,
               layered,
-              CarbonInk(
+              CarbonDecoration(
                 fill: CarbonLayer.nextOf(context),
                 edge: c.borderSubtle01,
                 radii: theme.radiiFor(
@@ -721,7 +721,7 @@ class CarbonKbd extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: carbonWords(
+                child: carbonText(
                   label,
                   style: theme.textTheme.helperText01
                       .copyWith(
@@ -743,6 +743,6 @@ class CarbonKbd extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', carbonWordsOf(label)));
+    properties.add(StringProperty('label', carbonTextOf(label)));
   }
 }

@@ -14,7 +14,7 @@ import 'button.dart' show CarbonIconButton;
 import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/field_box.dart'
-    show CarbonOwnFocus, carbonFieldFocus, carbonFieldInk;
+    show CarbonOwnFocus, carbonFieldFocus, carbonFieldDecoration;
 import 'layer.dart';
 import 'parts/styled.dart';
 import 'theme.dart';
@@ -94,12 +94,12 @@ class CarbonField extends StatelessWidget {
   // What is wrong in words: [errorText], else [error]'s ('' when it says
   // none).
   String? get _wrong =>
-      errorText ?? (error == null ? null : carbonWordsOf(error) ?? '');
+      errorText ?? (error == null ? null : carbonTextOf(error) ?? '');
 
   @override
   Widget build(BuildContext context) => RawInputDecorator(
-    labelText: labelText ?? carbonWordsOf(label),
-    helperText: helperText ?? carbonWordsOf(helper),
+    labelText: labelText ?? carbonTextOf(label),
+    helperText: helperText ?? carbonTextOf(helper),
     errorText: _wrong == '' ? null : _wrong,
     isError: _wrong == '',
     required: required,
@@ -135,7 +135,7 @@ class CarbonField extends StatelessWidget {
                         alignment: AlignmentDirectional.centerStart,
                         child: label == null && named == null
                             ? const SizedBox.shrink()
-                            : carbonWords(
+                            : carbonText(
                                 label == null
                                     ? Text(parts.required ? '$named *' : named!)
                                     : parts.required
@@ -150,7 +150,7 @@ class CarbonField extends StatelessWidget {
                     ),
                     if (counter != null) ...[
                       const SizedBox(width: CarbonSpacing.spacing03),
-                      carbonWords(counter!, maxLines: 1, style: labelStyle),
+                      carbonText(counter!, maxLines: 1, style: labelStyle),
                     ],
                   ],
                 ),
@@ -238,19 +238,19 @@ class CarbonTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The words; the field keeps its own when null.
+  /// The text; the field keeps its own when null.
   final TextEditingController? controller;
 
   /// The field's focus node.
   final FocusNode? focusNode;
 
-  /// The words over the field.
+  /// The text over the field.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// The words in an empty field.
+  /// The text in an empty field.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
@@ -279,17 +279,17 @@ class CarbonTextField extends StatefulWidget {
   /// [CarbonIconButton] stands flush at the end, as Carbon's password toggle.
   final Widget? trailing;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Called when the reader submits.
   final ValueChanged<String>? onSubmitted;
 
-  /// Checks the words in a `RawForm`; the error it returns shows under the
+  /// Checks the text in a `RawForm`; the error it returns shows under the
   /// field.
   final FormFieldValidator<String>? validator;
 
-  /// Called with the words when the form saves.
+  /// Called with the text when the form saves.
   final FormFieldSetter<String>? onSaved;
 
   /// When the [validator] runs by itself.
@@ -304,7 +304,7 @@ class CarbonTextField extends StatefulWidget {
   /// How the keyboard capitalises.
   final TextCapitalization textCapitalization;
 
-  /// Whether the words are hidden (a password).
+  /// Whether the text is hidden (a password).
   final bool obscureText;
 
   /// What autofill may offer.
@@ -316,7 +316,7 @@ class CarbonTextField extends StatefulWidget {
   /// Whether the field is on.
   final bool enabled;
 
-  /// Whether the words can be read and selected but not changed.
+  /// Whether the text can be read and selected but not changed.
   final bool readOnly;
 
   /// Whether the field takes focus when it first appears.
@@ -335,12 +335,12 @@ class CarbonTextField extends StatefulWidget {
 
   /// Overrides, over [CarbonThemeData.textFieldStyle], for its state
   /// (disabled, focused, hovered, error): the plane inside
-  /// ([RawStyle.backgroundColor]) and its wash ([RawStyle.overlayColor]), the line
+  /// ([RawStyle.backgroundColor]) and its overlay ([RawStyle.overlayColor]), the line
   /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius], or [RawStyle.corners], one step per corner),
-  /// [RawStyle.shadows], the words ([RawStyle.foregroundColor],
+  /// [RawStyle.shadows], the text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the glyphs at its ends ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the room round the words ([RawStyle.padding]),
+  /// [RawStyle.iconSize]), the space round the text ([RawStyle.padding]),
   /// its size ([RawStyle.minimumSize] its height), its cursor, the spring
   /// its line moves on and the layers under and over it.
   ///
@@ -466,7 +466,7 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
       controller: _controller,
       maxLines: widget.maxLines,
       hint: widget.hint != null
-          ? carbonWords(
+          ? carbonText(
               widget.hint!,
               maxLines: oneLine ? 1 : widget.maxLines,
               overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
@@ -508,7 +508,7 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
     );
     final named = Semantics(
       label: widget.semanticLabel ?? widget.labelText,
-      hint: widget.hintText ?? carbonWordsOf(widget.hint),
+      hint: widget.hintText ?? carbonTextOf(widget.hint),
       child: editable,
     );
     const pad = 16.0;
@@ -533,7 +533,7 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
               states,
               CarbonFrame(
                 spring: carbonSpring(layered),
-                ink: carbonFieldInk(
+                decoration: carbonFieldDecoration(
                   context,
                   layered,
                   states,

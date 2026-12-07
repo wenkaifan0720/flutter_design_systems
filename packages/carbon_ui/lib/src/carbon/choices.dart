@@ -3,7 +3,7 @@
 /// whose chosen one is filled with the accent, chips, and tabs whose chosen
 /// one stands on a 2 px accent rule. Focus after a key: the focus rule
 /// along a segment's or a chip's foot; a quiet square plate round a small
-/// control's face (a checkbox's, a radio's, a switch's) and on a tab.
+/// control's surface (a checkbox's, a radio's, a switch's) and on a tab.
 library;
 
 import 'dart:math' as math;
@@ -43,20 +43,20 @@ class CarbonSegment<T> {
   /// What choosing it chooses.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final String label;
 
-  /// A glyph before its words.
+  /// A glyph before its text.
   final Widget? icon;
 
-  /// Its name for a screen reader, when its words are not.
+  /// Its name for a screen reader, when its text is not.
   final String? semanticLabel;
 }
 
 /// Carbon's checkbox: a 16 px box with a 1 px `icon-primary` border, filled
 /// in `icon-primary` with an `icon-inverse` tick when ticked; [value] null
 /// is mixed (with [tristate]). [isError] draws Carbon's invalid state in
-/// `support-error`. With a [label] the words stand 11 after the box and the
+/// `support-error`. With a [label] the text stands 11 after the box and the
 /// row is the target; the box stands 3 in from the row's start, as Carbon's
 /// `margin-inline-start` sets it. Focus after a key draws Carbon's 2 px
 /// `focus` outline round the box.
@@ -92,7 +92,7 @@ class CarbonCheckbox extends StatelessWidget {
   /// Whether its value is wrong.
   final bool isError;
 
-  /// Its words, beside the box at its end; the row is the target and a
+  /// Its text, beside the box at its end; the row is the target and a
   /// screen reader reads them as its name.
   final Widget? label;
 
@@ -108,10 +108,10 @@ class CarbonCheckbox extends StatelessWidget {
   /// else [RawStyle.sideColor]), outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
   /// [RawStyle.shadows] and size ([RawStyle.fixedSize], at most
-  /// [RawStyle.maximumSize]); the wash round it ([RawStyle.overlayColor]); the
-  /// tick's ink and side ([RawStyle.iconColor], [RawStyle.iconSize]) and
-  /// the spring it is drawn on with ([RawStyle.motion]); the words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]); the row's room
+  /// [RawStyle.maximumSize]); the overlay round it ([RawStyle.overlayColor]); the
+  /// tick's text colour and side ([RawStyle.iconColor], [RawStyle.iconSize]) and
+  /// the spring it is drawn on with ([RawStyle.motion]); the text
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]); the row's space
   /// ([RawStyle.padding]) and least height ([RawStyle.minimumSize], 44 of
   /// its own); its target ([RawStyle.tapTargetSize]), its pointer
   /// ([RawStyle.mouseCursor]) and what stands under and over the box
@@ -152,14 +152,14 @@ class CarbonCheckbox extends StatelessWidget {
         final off = states.contains(WidgetState.disabled);
         final on = value != false;
         final own = Size.square(CarbonMetrics.of(context).checkSide);
-        final side = carbonFaceSize(layered, own, least: false);
+        final side = carbonIndicatorSize(layered, own, least: false);
         // Carbon: unchecked, a 1 px `icon-primary` frame; checked or mixed,
         // filled with `icon-primary` and the mark in `icon-inverse`; off,
         // `icon-disabled`; wrong, the frame in `support-error`.
-        final frame = carbonInk(
+        final frame = carbonStyledDecoration(
           theme,
           layered,
-          CarbonInk(
+          CarbonDecoration(
             fill: on ? (off ? c.iconDisabled : c.iconPrimary) : null,
             edge: on
                 ? null
@@ -168,7 +168,7 @@ class CarbonCheckbox extends StatelessWidget {
                 : isError
                 ? c.supportError
                 : c.iconPrimary,
-            wash: layered.overlayColor?.resolve(given),
+            overlayColor: layered.overlayColor?.resolve(given),
             radii: theme.radiiFor(
               const RawCorners.all(RawCorner.extraSmall),
               own,
@@ -191,7 +191,7 @@ class CarbonCheckbox extends StatelessWidget {
               layered,
               given,
               CarbonFrame(
-                ink: frame,
+                decoration: frame,
                 child: tickSide == null
                     ? tick
                     : Center(
@@ -356,7 +356,7 @@ class CarbonCheckboxGroup extends StatelessWidget {
   /// What is wrong, under it in `text-error`, in place of [helperText].
   final String? errorText;
 
-  /// Whether its words read as on; the checkboxes turn off on their own.
+  /// Whether its text reads as on; the checkboxes turn off on their own.
   final bool enabled;
 
   @override
@@ -385,8 +385,8 @@ class CarbonCheckboxGroup extends StatelessWidget {
   }
 }
 
-/// A group of radios, one per option, each a circle ruled in the ink round
-/// an ink dot beside its words, the row its target; one Tab stop,
+/// A group of radios, one per option, each a circle ruled in the text colour round
+/// an text colour dot beside its text, the row its target; one Tab stop,
 /// the arrows choose (Flutter's `RadioGroup`). Each circle stands on the
 /// row's start edge, where a field's box and its label start in a column of
 /// fields. [secondaryOf] puts a widget after an option's words (a palette's
@@ -436,7 +436,7 @@ class CarbonRadioGroup<T> extends StatelessWidget {
 
   /// What shows after an option's words, as `RadioListTile.secondary` does
   /// (a palette's [CarbonPaletteSwatch]); null, or a null return, shows nothing. It only
-  /// shows: a screen reader hears the words.
+  /// shows: a screen reader hears the text.
   final Widget? Function(T value)? secondaryOf;
 
   /// Called with a new choice; null turns the group off.
@@ -456,10 +456,10 @@ class CarbonRadioGroup<T> extends StatelessWidget {
   /// its circle's fill ([RawStyle.backgroundColor]), line ([RawStyle.side], else
   /// [RawStyle.sideColor]), outline ([RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners]), [RawStyle.shadows] and size
-  /// ([RawStyle.fixedSize]); the wash under it ([RawStyle.overlayColor]); the
-  /// dot's ink and side ([RawStyle.iconColor], [RawStyle.iconSize]) and its
-  /// spring ([RawStyle.motion]); the words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]); each row's room ([RawStyle.padding]) and least
+  /// ([RawStyle.fixedSize]); the overlay under it ([RawStyle.overlayColor]); the
+  /// dot's text colour and side ([RawStyle.iconColor], [RawStyle.iconSize]) and its
+  /// spring ([RawStyle.motion]); the text ([RawStyle.foregroundColor],
+  /// [RawStyle.textStyle]); each row's space ([RawStyle.padding]) and least
   /// height ([RawStyle.minimumSize], 44 of its own).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -499,7 +499,7 @@ class CarbonRadioGroup<T> extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(2, 1, 10, 2),
-                    child: CarbonRadioFace(states: states, style: layered),
+                    child: CarbonRadioIndicator(states: states, style: layered),
                   ),
                   Flexible(
                     child: Text(
@@ -595,10 +595,10 @@ class CarbonSwitch extends StatelessWidget {
   /// above, and its name to a screen reader.
   final String? labelText;
 
-  /// Carbon's `labelA`: the words beside it while off (`body-01`, 8 after).
+  /// Carbon's `labelA`: the text beside it while off (`body-01`, 8 after).
   final String? labelA;
 
-  /// Carbon's `labelB`: the words beside it while on.
+  /// Carbon's `labelB`: the text beside it while on.
   final String? labelB;
 
   /// Called with the next value; null turns it off.
@@ -612,7 +612,7 @@ class CarbonSwitch extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.switchStyle] (then
   /// [CarbonThemeData.toggleStyle]), for its state (selected while on), as
-  /// [CarbonSwitchFace.style] reads them; and its target
+  /// [CarbonSwitchIndicator.style] reads them; and its target
   /// ([RawStyle.tapTargetSize]) and pointer ([RawStyle.mouseCursor]).
   /// `foreground`, `textStyle` and `padding` don't apply: a switch has no
   /// words of its own.
@@ -638,7 +638,7 @@ class CarbonSwitch extends StatelessWidget {
       builder: (context, states, _) {
         final off = states.contains(WidgetState.disabled);
         final c = theme.colors;
-        final face = CarbonSwitchFace(
+        final face = CarbonSwitchIndicator(
           states: states,
           value: value,
           small: small,
@@ -870,10 +870,10 @@ class CarbonSegmentedButton<T> extends StatelessWidget {
   /// outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners], each corner's step; the cells' corners run with it)
   /// and [RawStyle.shadows]. Each segment, for its state: a chosen one's
-  /// tint ([RawStyle.backgroundColor], selected), the wash ([RawStyle.overlayColor]), the
+  /// tint ([RawStyle.backgroundColor], selected), the overlay ([RawStyle.overlayColor]), the
   /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the tick and glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]) and the tick's spring
-  /// ([RawStyle.motion]), its room ([RawStyle.padding]) and its size
+  /// ([RawStyle.motion]), its space ([RawStyle.padding]) and its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -893,10 +893,10 @@ class CarbonSegmentedButton<T> extends StatelessWidget {
       {if (off) WidgetState.disabled},
     );
     const box = Size(200, 40);
-    final ink = carbonInk(
+    final ink = carbonStyledDecoration(
       theme,
       row,
-      CarbonInk(
+      CarbonDecoration(
         edge: off ? c.borderDisabled : c.borderInverse,
         radii: const BorderRadius.all(Radius.circular(4)),
       ),
@@ -914,7 +914,7 @@ class CarbonSegmentedButton<T> extends StatelessWidget {
       final outer = ink.radii.resolve(Directionality.of(context));
       Radius less(Radius r) => Radius.circular(math.max(0, r.x - inset));
       return CarbonFrame(
-        ink: ink,
+        decoration: ink,
         child: CarbonClip(
           radii: BorderRadius.only(
             topLeft: less(outer.topLeft),
@@ -1200,8 +1200,8 @@ class _RenderSegments extends RenderBox
 /// Carbon's selectable tag (`SelectableTag`), for a filter: words in
 /// `label-01` on a 24-high pill of `layer`, framed 1 px in
 /// `border-inverse`, `layer-hover` under a pointer; chosen, it is
-/// `layer-selected-inverse` with its words in `text-inverse`. An [icon]
-/// or an [avatar] (16) stands 4 before the words. Focus: Carbon's 2 px
+/// `layer-selected-inverse` with its text in `text-inverse`. An [icon]
+/// or an [avatar] (16) stands 4 before the text. Focus: Carbon's 2 px
 /// `focus` ring 1 px out.
 ///
 /// ```dart
@@ -1222,7 +1222,7 @@ class CarbonChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its words, on one line (a [Text] takes the label style and fades at
+  /// Its text, on one line (a [Text] takes the label style and fades at
   /// the line's end).
   final Widget label;
 
@@ -1235,10 +1235,10 @@ class CarbonChip extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onSelected;
 
-  /// A 16 glyph before its words (Carbon's `renderIcon`).
+  /// A 16 glyph before its text (Carbon's `renderIcon`).
   final Widget? icon;
 
-  /// A small picture before its words (a palette's swatch), 16 across;
+  /// A small picture before its text (a palette's swatch), 16 across;
   /// it stands in for [icon].
   final Widget? avatar;
 
@@ -1246,10 +1246,10 @@ class CarbonChip extends StatelessWidget {
   /// while chosen): its plane ([RawStyle.backgroundColor]), a frame ([RawStyle.side],
   /// else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows], its wash ([RawStyle.overlayColor]), its words
+  /// [RawStyle.shadows], its overlay ([RawStyle.overlayColor]), its text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the tick and glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]) and the tick's spring
-  /// ([RawStyle.motion]), its room ([RawStyle.padding]), its size
+  /// ([RawStyle.motion]), its space ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
   /// its target ([RawStyle.tapTargetSize]), its pointer
   /// ([RawStyle.mouseCursor]) and what stands under and over it
@@ -1267,7 +1267,7 @@ class CarbonChip extends StatelessWidget {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
     final change = onSelected;
-    final said = carbonWordsOf(label);
+    final said = carbonTextOf(label);
     final level = CarbonLayer.levelOf(context);
     return RawButton(
       onPressed: change == null ? null : () => change(!selected),
@@ -1315,13 +1315,13 @@ class CarbonChip extends StatelessWidget {
               shown: states.contains(WidgetState.focused) && !off,
               radius: 12,
               child: CarbonFrame(
-                ink: carbonInk(
+                decoration: carbonStyledDecoration(
                   theme,
                   layered,
-                  CarbonInk(
+                  CarbonDecoration(
                     fill: fill,
                     edge: off ? c.borderDisabled : c.borderInverse,
-                    wash: layered.overlayColor?.resolve(states),
+                    overlayColor: layered.overlayColor?.resolve(states),
                     radii: const BorderRadius.all(Radius.circular(12)),
                   ),
                   size: const Size(64, height),
@@ -1359,7 +1359,7 @@ class CarbonChip extends StatelessWidget {
                         const SizedBox(width: CarbonSpacing.spacing02),
                       ],
                       Flexible(
-                        child: carbonWords(
+                        child: carbonText(
                           label,
                           maxLines: 1,
                           softWrap: false,
@@ -1387,7 +1387,7 @@ class CarbonChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', carbonWordsOf(label)))
+      ..add(StringProperty('label', carbonTextOf(label)))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
   }
 }
@@ -1411,7 +1411,7 @@ class _TabRulePainter extends CustomPainter {
 }
 
 /// Tabs: words in a row over a hairline; the chosen tab in the heavier
-/// weight over a 2 px rule in the accent. A pointer washes a tab; focus
+/// weight over a 2 px rule in the accent. A pointer tints a tab; focus
 /// after a key lays a quiet plate on it, apart from the chosen tab's rule.
 ///
 /// ```dart
@@ -1443,11 +1443,11 @@ class CarbonTabBar<T> extends StatefulWidget {
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.tabStyle], for each tab's state
-  /// (selected for the chosen one): its words ([RawStyle.foregroundColor],
+  /// (selected for the chosen one): its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the rule under the chosen one
   /// ([RawStyle.side], else [RawStyle.sideColor]; the side's width its weight),
-  /// its wash ([RawStyle.overlayColor]), its room ([RawStyle.padding]), its size
+  /// its overlay ([RawStyle.overlayColor]), its space ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize])
   /// and the spring the rule comes on with ([RawStyle.motion]). `fill`,
   /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: a
@@ -1578,7 +1578,7 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
             ),
             child: CarbonFocusBorder(
               shown: states.contains(WidgetState.focused) && !off,
-              child: CarbonWash(
+              child: CarbonBackground(
                 color: layered.overlayColor?.resolve(states),
                 child: Padding(
                   // Carbon's padding-inline; Carbon sets no block padding
@@ -1611,7 +1611,7 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
                             s.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            textDirection: carbonWordsDirection(
+                            textDirection: carbonTextDirection(
                               s.label,
                               Directionality.of(context),
                             ),
@@ -1643,9 +1643,9 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
 }
 
 /// A palette as a settings choice shows it: three small squares, its
-/// accent, its plane and its ground by day or by night, each edged in the
-/// theme's [CarbonColors.borderStrong01] so the ground's square shows on the
-/// ground too. Sized for a radio group's [CarbonRadioGroup.secondaryOf],
+/// accent, its plane and its background in light or dark mode, each edged in the
+/// theme's [CarbonColors.borderStrong01] so the background's square shows on the
+/// background too. Sized for a radio group's [CarbonRadioGroup.secondaryOf],
 /// a menu row or a segment ([size], 56 by 16). Silent to a screen reader:
 /// the row names the palette.
 ///
@@ -1655,7 +1655,7 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
 ///
 /// {@category Forms}
 class CarbonPaletteSwatch extends StatelessWidget {
-  /// A swatch of [palette]'s inks.
+  /// A swatch of [palette]'s text colours.
   const CarbonPaletteSwatch({
     super.key,
     required this.palette,
@@ -1666,7 +1666,7 @@ class CarbonPaletteSwatch extends StatelessWidget {
   /// The palette shown.
   final RawNamedPalette palette;
 
-  /// Which face of [palette] to show; null for the theme's (the one the app
+  /// Which surface of [palette] to show; null for the theme's (the one the app
   /// shows now).
   final Brightness? brightness;
 
@@ -1683,7 +1683,7 @@ class CarbonPaletteSwatch extends StatelessWidget {
   /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
   /// its side ([RawStyle.iconSize], [circle] of its own). `fill`
-  /// doesn't apply: the squares are the palette's inks. `minimumSize`,
+  /// doesn't apply: the squares are the palette's text colours. `minimumSize`,
   /// `maximumSize` and `fixedSize` don't apply: the swatch is three squares
   /// of [RawStyle.iconSize] across.
   ///
@@ -1708,10 +1708,10 @@ class CarbonPaletteSwatch extends StatelessWidget {
               SizedBox.square(
                 dimension: side,
                 child: CarbonFrame(
-                  ink: carbonInk(
+                  decoration: carbonStyledDecoration(
                     theme,
                     layered,
-                    CarbonInk(
+                    CarbonDecoration(
                       fill: ink,
                       edge: c.borderStrong01,
                       radii: theme.radiiFor(

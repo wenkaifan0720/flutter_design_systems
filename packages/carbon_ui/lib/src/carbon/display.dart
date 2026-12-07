@@ -44,17 +44,17 @@ class CarbonSpinner extends StatefulWidget {
   /// Its side; null: the style's size, else 28.
   final double? size;
 
-  /// Its ink; null: [RawStyle.foregroundColor], else the theme's accent.
+  /// Its text colour; null: [RawStyle.foregroundColor], else the theme's accent.
   final Color? color;
 
   /// What a screen reader hears; null: the app's "Loading".
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.spinnerStyle]: its ink
+  /// Overrides, over [CarbonThemeData.spinnerStyle]: its text colour
   /// ([RawStyle.foregroundColor]), its track ([RawStyle.side], else
   /// [RawStyle.sideColor]; the side's width the pen's) and its side (its size).
   /// `fill`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
-  /// don't apply: a spinner is a ring and no face.
+  /// don't apply: a spinner is a ring and no surface.
   ///
   /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
@@ -117,7 +117,7 @@ class _CarbonSpinnerState extends State<CarbonSpinner>
     final v = widget.value;
     // Carbon's `Loading`: 88 (5.5rem), or 16 `small`.
     final box = widget.size == null
-        ? carbonFaceSize(layered, const Size.square(88))
+        ? carbonIndicatorSize(layered, const Size.square(88))
         : Size.square(widget.size!);
     final small = box.shortestSide < 32;
     final track = layered.side;
@@ -224,7 +224,7 @@ class CarbonTimelineEntry {
 
 /// A timeline: entries down a hairline, a filled square by each one that
 /// has happened and a hollow square by each one to come; the time over the
-/// title in the muted ink.
+/// title in the muted text colour.
 ///
 /// ```dart
 /// CarbonTimeline(entries: const [CarbonTimelineEntry(title: 'Started Middlemarch', time: 'Nov 2, 2026')])
@@ -238,12 +238,12 @@ class CarbonTimeline extends StatelessWidget {
   /// Its entries.
   final List<CarbonTimelineEntry> entries;
 
-  /// Overrides, over [CarbonThemeData.timelineStyle]: the inked dots
+  /// Overrides, over [CarbonThemeData.timelineStyle]: the coloured dots
   /// ([RawStyle.backgroundColor]), the line and the rings of what is to come
   /// ([RawStyle.side], else [RawStyle.sideColor]; the side's width the pen's),
   /// each title's words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the
-  /// room round it and its size. `shape`, `borderRadius`, `corners`,
-  /// `depth` and `shadows` don't apply: a timeline has no face.
+  /// space round it and its size. `shape`, `borderRadius`, `corners`,
+  /// `depth` and `shadows` don't apply: a timeline has no surface.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -445,7 +445,7 @@ class CarbonAvatar extends StatelessWidget {
   /// its outline (square unless [RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners] give another; the picture is cut to it),
   /// [RawStyle.shadows], the initials' words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the room round the picture ([RawStyle.padding])
+  /// [RawStyle.textStyle]), the space round the picture ([RawStyle.padding])
   /// and its size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -460,12 +460,12 @@ class CarbonAvatar extends StatelessWidget {
     final layered = RawStyleOf([style, theme.avatarStyle], const {});
     final picture = image;
     final box = size == null
-        ? carbonFaceSize(layered, const Size.square(32))
+        ? carbonIndicatorSize(layered, const Size.square(32))
         : Size.square(size!);
-    final ink = carbonInk(
+    final ink = carbonStyledDecoration(
       theme,
       layered,
-      CarbonInk(
+      CarbonDecoration(
         fill: c.layerAccent01,
         radii: theme.radiiFor(const RawCorners.all(RawCorner.extraSmall), box),
       ),
@@ -480,12 +480,12 @@ class CarbonAvatar extends StatelessWidget {
       child: SizedBox.fromSize(
         size: box,
         child: CarbonFrame(
-          ink: ink,
+          decoration: ink,
           child: picture != null
               ? Padding(
                   padding: carbonPadding(layered, context, EdgeInsets.zero),
                   child: ClipPath(
-                    clipper: CarbonInkClipper(ink, direction),
+                    clipper: CarbonDecorationClipper(ink, direction),
                     child: Image(image: picture, fit: BoxFit.cover),
                   ),
                 )
@@ -540,8 +540,8 @@ class CarbonAvatarGroup extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.avatarStyle], for each avatar (one's
   /// own style wins) and the count at the end: their fill, line, outline,
-  /// shadows, words, room and size, as [CarbonAvatar.style] reads them; the
-  /// count's room round its figure ([RawStyle.padding]).
+  /// shadows, words, space and size, as [CarbonAvatar.style] reads them; the
+  /// count's space round its figure ([RawStyle.padding]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -556,7 +556,7 @@ class CarbonAvatarGroup extends StatelessWidget {
     final layered = RawStyleOf([style, theme.avatarStyle], const {});
     final size =
         this.size ??
-        carbonFaceSize(layered, const Size.square(32)).shortestSide;
+        carbonIndicatorSize(layered, const Size.square(32)).shortestSide;
     final shown = avatars.take(max).toList();
     final rest = avatars.length - shown.length;
     // Each face shows 85 in 100 of its width past its ring, so two initials
@@ -596,10 +596,10 @@ class CarbonAvatarGroup extends StatelessWidget {
                   SizedBox.square(
                     dimension: size,
                     child: CarbonFrame(
-                      ink: carbonInk(
+                      decoration: carbonStyledDecoration(
                         theme,
                         layered,
-                        CarbonInk(
+                        CarbonDecoration(
                           fill: c.layerAccentHover01,
                           radii: theme.radiiFor(
                             const RawCorners.all(RawCorner.extraSmall),
@@ -640,7 +640,7 @@ class CarbonAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A badge: a count on a small square of the danger ink at the top end of [child] (a
+/// A badge: a count on a small square of the danger text colour at the top end of [child] (a
 /// glyph, an avatar); past [maxCount] it reads "99+"; at 0 it hides.
 ///
 /// ```dart
@@ -675,7 +675,7 @@ class CarbonBadge extends StatelessWidget {
   /// ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline (square unless [RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners] give another), [RawStyle.shadows], the figure's
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the room round it
+  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the space round it
   /// and its size (at least 20 by 20 of its own).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -698,10 +698,10 @@ class CarbonBadge extends StatelessWidget {
       child: ConstrainedBox(
         constraints: carbonConstraints(layered, minWidth: 20, minHeight: 20),
         child: CarbonFrame(
-          ink: carbonInk(
+          decoration: carbonStyledDecoration(
             theme,
             layered,
-            CarbonInk(
+            CarbonDecoration(
               fill: c.supportError,
               radii: theme.radiiFor(
                 const RawCorners.all(RawCorner.extraSmall),
@@ -781,7 +781,7 @@ class CarbonMedia extends StatelessWidget {
   /// ([RawStyle.backgroundColor]), its frame's line ([RawStyle.side], else
   /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners]; the picture is cut to it, its corners less the
-  /// room between), [RawStyle.shadows], the room round the picture
+  /// space between), [RawStyle.shadows], the space round the picture
   /// ([RawStyle.padding]), the glyph shown with no picture
   /// ([RawStyle.iconColor], [RawStyle.iconSize]) and its size.
   ///
@@ -796,10 +796,10 @@ class CarbonMedia extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.mediaStyle], const {});
     final direction = Directionality.of(context);
-    final ink = carbonInk(
+    final ink = carbonStyledDecoration(
       theme,
       layered,
-      CarbonInk(fill: CarbonLayer.nextOf(context)),
+      CarbonDecoration(fill: CarbonLayer.nextOf(context)),
       corners: const RawCorners.all(RawCorner.none),
       size: const Size(320, 240),
     );
@@ -811,14 +811,14 @@ class CarbonMedia extends StatelessWidget {
       AspectRatio(
         aspectRatio: aspectRatio,
         child: CarbonFrame(
-          ink: ink,
+          decoration: ink,
           child: Padding(
             padding: room,
             child: ClipPath(
               clipBehavior: carbonShaped(layered)
                   ? Clip.antiAlias
                   : Clip.hardEdge,
-              clipper: CarbonInkClipper(
+              clipper: CarbonDecorationClipper(
                 carbonNested(
                   ink,
                   math.min(
@@ -926,7 +926,7 @@ class CarbonStatusView extends StatelessWidget {
   /// [RawStyle.sideColor], its outline [RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners], [RawStyle.shadows] and its size), the glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), the title's words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the room round it
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the space round it
   /// all ([RawStyle.padding]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -947,7 +947,7 @@ class CarbonStatusView extends StatelessWidget {
     };
     final glyph = layered.iconColor ?? ink;
     final glyphSize = layered.iconSize ?? 28;
-    final face = carbonFaceSize(layered, const Size.square(64));
+    final face = carbonIndicatorSize(layered, const Size.square(64));
     final role = switch (status) {
       CarbonStatus.empty => CarbonGlyph.empty,
       CarbonStatus.error => RawGlyph.error,
@@ -976,10 +976,10 @@ class CarbonStatusView extends StatelessWidget {
               child: status == CarbonStatus.loading
                   ? const Center(child: CarbonSpinner(size: 40))
                   : CarbonFrame(
-                      ink: carbonInk(
+                      decoration: carbonStyledDecoration(
                         theme,
                         layered,
-                        CarbonInk(
+                        CarbonDecoration(
                           round: true,
                           fill: CarbonColors.mix(ink, 0.1, c.layer01),
                           edge: ink,
@@ -1007,7 +1007,7 @@ class CarbonStatusView extends StatelessWidget {
             const SizedBox(height: CarbonSpacing.spacing05),
             Semantics(
               header: true,
-              child: carbonWords(
+              child: carbonText(
                 title,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.heading03
@@ -1019,7 +1019,7 @@ class CarbonStatusView extends StatelessWidget {
               const SizedBox(height: CarbonSpacing.spacing03),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 360),
-                child: carbonWords(
+                child: carbonText(
                   message!,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.body01.copyWith(
@@ -1048,7 +1048,7 @@ class CarbonStatusView extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<CarbonStatus>('status', status))
-      ..add(StringProperty('title', carbonWordsOf(title)));
+      ..add(StringProperty('title', carbonTextOf(title)));
   }
 }
 
@@ -1067,8 +1067,8 @@ class CarbonDescription {
   final String description;
 }
 
-/// A description list: each term in the muted ink and its value in
-/// the ink, side by side where there is room and stacked where there is
+/// A description list: each term in the muted text colour and its value in
+/// the text colour, side by side where there is space and stacked where there is
 /// not, a light rule between entries.
 ///
 /// ```dart
@@ -1085,10 +1085,10 @@ class CarbonDescriptionList extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.descriptionListStyle]: each value's
   /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the lines between
-  /// entries ([RawStyle.side], else [RawStyle.sideColor]), each entry's room
+  /// entries ([RawStyle.side], else [RawStyle.sideColor]), each entry's space
   /// ([RawStyle.padding]) and its size. `fill`, `shape`, `borderRadius`,
   /// `corners`, `depth` and `shadows` don't apply: a list of terms has no
-  /// face.
+  /// surface.
   ///
   /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -1244,16 +1244,16 @@ class _CarbonSkeletonState extends State<CarbonSkeleton>
     final layered = RawStyleOf([widget.style, theme.skeletonStyle], const {});
     final given = layered.fixedSize;
     final height =
-        widget.height ?? carbonFaceSize(layered, const Size(0, 16)).height;
+        widget.height ?? carbonIndicatorSize(layered, const Size(0, 16)).height;
     final width = widget.round
         ? height
         : widget.width ??
               (given != null && given.width.isFinite ? given.width : null);
     final outline = carbonShaped(layered)
-        ? carbonInk(
+        ? carbonStyledDecoration(
             theme,
             layered,
-            CarbonInk(round: widget.round),
+            CarbonDecoration(round: widget.round),
             corners: const RawCorners.all(RawCorner.small),
             size: Size(width ?? 160, height),
           )
@@ -1294,7 +1294,7 @@ class _SkeletonPainter extends CustomPainter {
   final Color element;
   final Animation<double>? sweep;
   final bool round;
-  final CarbonInk? outline;
+  final CarbonDecoration? outline;
   final TextDirection direction;
 
   // Carbon's `skeleton` keyframes: the element's width and opacity at each
@@ -1330,7 +1330,7 @@ class _SkeletonPainter extends CustomPainter {
     final drawn = outline;
     canvas.save();
     if (drawn != null) {
-      canvas.clipPath(carbonInkOutline(drawn, rect, direction));
+      canvas.clipPath(carbonDecorationOutline(drawn, rect, direction));
     } else if (round) {
       canvas.clipPath(Path()..addOval(rect));
     }
@@ -1404,12 +1404,12 @@ class CarbonMeter extends StatelessWidget {
   /// What a screen reader hears it named; null: [label]'s words.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.meterStyle]: the measure's ink below
+  /// Overrides, over [CarbonThemeData.meterStyle]: the measure's text colour below
   /// [high] ([RawStyle.foregroundColor]), the track it fills (its plane
   /// [RawStyle.backgroundColor], its line [RawStyle.side] or [RawStyle.sideColor], its
   /// outline [RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners], [RawStyle.shadows], its height and the room
-  /// round the ink, [RawStyle.padding]), the label's words
+  /// [RawStyle.corners], [RawStyle.shadows], its height and the space
+  /// round the text colour, [RawStyle.padding]), the label's words
   /// ([RawStyle.textStyle]) and the warning glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]).
   ///
@@ -1427,12 +1427,12 @@ class CarbonMeter extends StatelessWidget {
     final share = (value / max).clamp(0.0, 1.0);
     final over = high != null && value >= high!;
     final percent = words.formatPercent(share);
-    final said = carbonWordsOf(valueText) ?? percent;
-    final name = semanticLabel ?? carbonWordsOf(label);
+    final said = carbonTextOf(valueText) ?? percent;
+    final name = semanticLabel ?? carbonTextOf(label);
     final ink = over
         ? c.supportWarning
         : layered.foregroundColor ?? c.interactive;
-    final track = carbonFaceSize(layered, const Size(0, 8)).height;
+    final track = carbonIndicatorSize(layered, const Size(0, 8)).height;
     return Semantics(
       label: name,
       value: said,
@@ -1444,7 +1444,7 @@ class CarbonMeter extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: carbonWords(
+                child: carbonText(
                   label,
                   style: theme.textTheme.body01
                       .merge(layered.textStyle)
@@ -1460,7 +1460,7 @@ class CarbonMeter extends StatelessWidget {
                 ),
                 const SizedBox(width: CarbonSpacing.spacing02),
               ],
-              carbonWords(
+              carbonText(
                 valueText ?? Text(percent),
                 style: theme.textTheme.bodyCompact01.tabular.copyWith(
                   color: c.textSecondary,
@@ -1472,10 +1472,10 @@ class CarbonMeter extends StatelessWidget {
           SizedBox(
             height: track,
             child: CarbonFrame(
-              ink: carbonInk(
+              decoration: carbonStyledDecoration(
                 theme,
                 layered,
-                CarbonInk(fill: c.layerAccent01),
+                CarbonDecoration(fill: c.layerAccent01),
                 corners: const RawCorners.all(RawCorner.none),
                 size: Size(240, track),
               ),
@@ -1502,7 +1502,7 @@ class CarbonMeter extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value))
-      ..add(StringProperty('label', carbonWordsOf(label)));
+      ..add(StringProperty('label', carbonTextOf(label)));
   }
 }
 
@@ -1514,7 +1514,7 @@ class CarbonMeter extends StatelessWidget {
 /// at 40 %); a 3 px rule down its start and the 20 status icon in the
 /// tone's `support` colour, the title in `heading-compact-01` with the
 /// [message] beside it in `body-compact-01`, [actions] at its end (under
-/// the words below Carbon's `md`, as Carbon's) and, with
+/// the text below Carbon's `md`, as Carbon's) and, with
 /// [onClose], Carbon's 48 close key. With [live] a screen reader says it as
 /// it arrives.
 ///
@@ -1579,7 +1579,7 @@ class CarbonBanner extends StatelessWidget {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.bannerStyle], const {});
-    final look = carbonNotificationInk(c, tone, lowContrast: lowContrast);
+    final look = carbonNotificationColors(c, tone, lowContrast: lowContrast);
     final words = layered.foregroundColor ?? look.text;
     final glyphColor = layered.iconColor ?? look.icon;
     final glyphSize = layered.iconSize ?? 20;
@@ -1659,7 +1659,7 @@ class CarbonBanner extends StatelessWidget {
                           children: [
                             Padding(
                               padding: const EdgeInsetsDirectional.only(end: 4),
-                              child: carbonWords(
+                              child: carbonText(
                                 title,
                                 style: theme.textTheme.headingCompact01
                                     .merge(layered.textStyle)
@@ -1667,7 +1667,7 @@ class CarbonBanner extends StatelessWidget {
                               ),
                             ),
                             if (message != null)
-                              carbonWords(
+                              carbonText(
                                 message!,
                                 style: theme.textTheme.bodyCompact01.copyWith(
                                   color: words,
@@ -1726,10 +1726,10 @@ class CarbonBanner extends StatelessWidget {
                     )
                   : null,
               child: CarbonFrame(
-                ink: carbonInk(
+                decoration: carbonStyledDecoration(
                   theme,
                   layered,
-                  CarbonInk(
+                  CarbonDecoration(
                     fill: look.fill,
                     rules: [
                       CarbonLine(
@@ -1758,7 +1758,7 @@ class CarbonBanner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', carbonWordsOf(title)))
+      ..add(StringProperty('title', carbonTextOf(title)))
       ..add(EnumProperty<CarbonTone>('tone', tone));
   }
 }

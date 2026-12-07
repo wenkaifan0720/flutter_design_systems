@@ -1,5 +1,5 @@
 /// Carbon's lists and cards: a group of rows on a plane, hairlines between
-/// them, section heads under a rule in the ink, and cards on the next plane
+/// them, section heads under a rule in the text colour, and cards on the next plane
 /// up.
 library;
 
@@ -18,7 +18,7 @@ import 'layer.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
-/// A section's head: a 1 px rule in the ink over its name in the section
+/// A section's head: a 1 px rule in the text colour over its name in the section
 /// type, with an optional [trailing] key at its end. A screen reader hears a heading.
 ///
 /// ```dart
@@ -37,11 +37,11 @@ class CarbonSectionHeader extends StatelessWidget {
   final Widget? trailing;
 
   /// Overrides, over [CarbonThemeData.sectionHeaderStyle]: the name's words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the rule's ink and
-  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the room under it
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the rule's text colour and
+  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the space under it
   /// ([RawStyle.padding]), its box's size and where the name stands in it
   /// ([RawStyle.alignment]). `fill`, `shape`, `borderRadius`, `corners`,
-  /// `depth` and `shadows` don't apply: a heading has no face of its own.
+  /// `depth` and `shadows` don't apply: a heading has no surface of its own.
   ///
   /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize`, `alignment` and `textStyle`.
@@ -54,7 +54,7 @@ class CarbonSectionHeader extends StatelessWidget {
     final rule = layered.side;
     final words = Semantics(
       header: true,
-      child: carbonWords(
+      child: carbonText(
         title,
         style: theme.textTheme.headingCompact01
             .merge(layered.textStyle)
@@ -129,11 +129,11 @@ class CarbonDivider extends StatelessWidget {
   /// Its end's inset.
   final double endIndent;
 
-  /// Overrides, over [CarbonThemeData.dividerStyle]: the line's ink and
-  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the room at its ends
+  /// Overrides, over [CarbonThemeData.dividerStyle]: the line's text colour and
+  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the space at its ends
   /// ([RawStyle.padding], when no [indent] or [endIndent] is given) and its
   /// box's height. `fill`, `shape`, `borderRadius`, `corners`, `depth`
-  /// and `shadows` don't apply: a rule has no face.
+  /// and `shadows` don't apply: a rule has no surface.
   ///
   /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
@@ -199,7 +199,7 @@ class CarbonListGroup extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.listGroupStyle]: its fill
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], the room round its rows
+  /// [RawStyle.corners]), [RawStyle.shadows], the space round its rows
   /// ([RawStyle.padding]), its size, and its note's words
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   ///
@@ -222,10 +222,10 @@ class CarbonListGroup extends StatelessWidget {
           CarbonWallFrame(
             // Carbon's contained list: no plane of its own, rules between
             // its rows.
-            ink: carbonInk(
+            decoration: carbonStyledDecoration(
               theme,
               layered,
-              const CarbonInk(),
+              const CarbonDecoration(),
               corners: const RawCorners.all(RawCorner.medium),
               size: const Size(320, 120),
             ),
@@ -252,7 +252,7 @@ class CarbonListGroup extends StatelessWidget {
               start: CarbonSpacing.spacing05,
               top: CarbonSpacing.spacing03,
             ),
-            child: carbonWords(
+            child: carbonText(
               footer!,
               style: theme.textTheme.helperText01
                   .merge(layered.textStyle)
@@ -352,8 +352,8 @@ class _RenderPullUp extends RenderProxyBox {
 /// A row: an optional [leading] glyph, its [title] and [subtitle], and a
 /// [trailing] widget or [value] words at its end. With [onTap] the whole
 /// row is a key, a chevron at its end (unless [trailing] stands there);
-/// focus after a key lays the hover wash and the focus rule along its foot. [selected]
-/// lays the selected wash under it.
+/// focus after a key lays the hover overlay and the focus rule along its foot. [selected]
+/// lays the selected overlay under it.
 ///
 /// ```dart
 /// CarbonListTile(leading: const CarbonIcon(CarbonIcons.book), title: const Text('The Overstory'), subtitle: const Text('Richard Powers'), onTap: open)
@@ -409,10 +409,10 @@ class CarbonListTile extends StatelessWidget {
   final bool? showChevron;
 
   /// Overrides, over [CarbonThemeData.listTileStyle]: the row's fill
-  /// ([RawStyle.backgroundColor]) and its wash under a pointer, a press or a choice
+  /// ([RawStyle.backgroundColor]) and its overlay under a pointer, a press or a choice
   /// ([RawStyle.overlayColor]), the title's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the leading glyph and the chevron
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside it, its
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the space inside it, its
   /// size, its cursor and the layers under and over it. `side`, `shape`,
   /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a row
   /// has no line of its own (its group's wall draws it).
@@ -599,7 +599,7 @@ class CarbonListTile extends StatelessWidget {
 }
 
 /// A row with a switch at its end; the whole row is the switch. Focus
-/// after a key: the hover wash and the focus rule along its foot.
+/// after a key: the hover overlay and the focus rule along its foot.
 ///
 /// ```dart
 /// CarbonSwitchListTile(title: const Text('Reminders'), value: on, onChanged: (v) => setState(() => on = v))
@@ -635,10 +635,10 @@ class CarbonSwitchListTile extends StatelessWidget {
   final Widget? leading;
 
   /// Overrides, over [CarbonThemeData.listTileStyle]: the row's fill
-  /// ([RawStyle.backgroundColor]) and its wash under a pointer or a press
+  /// ([RawStyle.backgroundColor]) and its overlay under a pointer or a press
   /// ([RawStyle.overlayColor]), the title's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the leading glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the room inside it, its size, its cursor and the
+  /// [RawStyle.iconSize]), the space inside it, its size, its cursor and the
   /// layers under and over it. The switch at its end takes [switchStyle].
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
   /// don't apply: a row has no line of its own.
@@ -650,7 +650,7 @@ class CarbonSwitchListTile extends StatelessWidget {
   final CarbonStyle? style;
 
   /// Overrides for the switch at its end, over
-  /// [CarbonThemeData.switchStyle], as [CarbonSwitchFace.style] reads them.
+  /// [CarbonThemeData.switchStyle], as [CarbonSwitchIndicator.style] reads them.
   final CarbonStyle? switchStyle;
 
   @override
@@ -753,7 +753,7 @@ class CarbonSwitchListTile extends StatelessWidget {
                       // The row is the target: the face shows its state, the row
                       // its focus.
                       ExcludeSemantics(
-                        child: CarbonSwitchFace(
+                        child: CarbonSwitchIndicator(
                           states: states,
                           value: value,
                           showsFocus: false,
@@ -806,7 +806,7 @@ class CarbonCard extends StatelessWidget {
   /// What it holds.
   final Widget child;
 
-  /// The room inside its line; [RawStyle.padding], else 16 on each side,
+  /// The space inside its line; [RawStyle.padding], else 16 on each side,
   /// when null.
   final EdgeInsetsGeometry? padding;
 
@@ -820,12 +820,12 @@ class CarbonCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.cardStyle]: its plane
-  /// ([RawStyle.backgroundColor]) and its wash under a pointer or a press
+  /// ([RawStyle.backgroundColor]) and its overlay under a pointer or a press
   /// ([RawStyle.overlayColor]), its line ([RawStyle.side], else
   /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius],
   /// or [RawStyle.corners], each corner's step: the two top corners rounder
-  /// than the foot, say), [RawStyle.shadows], the words and glyphs in it,
-  /// the room inside its line, its size, its cursor, the spring its wash
+  /// than the foot, say), [RawStyle.shadows], the text and glyphs in it,
+  /// the space inside its line, its size, its cursor, the spring its overlay
   /// runs on and the layers under and over it.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -855,12 +855,12 @@ class CarbonCard extends StatelessWidget {
           states,
           CarbonFrame(
             spring: carbonSpring(layered),
-            ink: carbonInk(
+            decoration: carbonStyledDecoration(
               theme,
               layered,
               carbonSurface(
                 context,
-                wash: wash,
+                overlayColor: wash,
                 radii: theme.radiiFor(
                   const RawCorners.all(RawCorner.medium),
                   const Size(320, 160),
@@ -955,7 +955,7 @@ class CarbonStat extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.statStyle] (then
   /// [CarbonThemeData.cardStyle]): its card's plane, frame, outline,
-  /// shadows, room and size, as [CarbonCard.style] reads them, and the
+  /// shadows, space and size, as [CarbonCard.style] reads them, and the
   /// figure's words ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -977,7 +977,7 @@ class CarbonStat extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            carbonWords(
+            carbonText(
               label,
               style: theme.textTheme.helperText01.copyWith(
                 color: theme.colors.textSecondary,
@@ -986,7 +986,7 @@ class CarbonStat extends StatelessWidget {
             const SizedBox(height: CarbonSpacing.spacing03),
             RawCapCenter(
               capHeightFactor: theme.textTheme.textCapHeightFactor,
-              child: carbonWords(
+              child: carbonText(
                 value,
                 style: theme.textTheme.bodyCompact01.tabular
                     .copyWith(
@@ -1000,7 +1000,7 @@ class CarbonStat extends StatelessWidget {
             ),
             if (note != null) ...[
               const SizedBox(height: CarbonSpacing.spacing02),
-              carbonWords(note!, style: theme.textTheme.helperText01),
+              carbonText(note!, style: theme.textTheme.helperText01),
             ],
           ],
         ),

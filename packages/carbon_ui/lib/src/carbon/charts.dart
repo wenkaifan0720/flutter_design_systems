@@ -435,7 +435,9 @@ class _Readout extends StatelessWidget {
                   children: [
                     SizedBox.square(
                       dimension: 10,
-                      child: CarbonFrame(ink: CarbonInk(fill: color)),
+                      child: CarbonFrame(
+                        decoration: CarbonDecoration(fill: color),
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -707,10 +709,10 @@ class CarbonLineChart extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.chartStyle]: the plane behind it
   /// ([RawStyle.backgroundColor]), the axis line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), the words on the axes and in the legend
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' ink
-  /// ([RawStyle.iconColor]; the others the theme's tones), the wash behind
-  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the room
+  /// [RawStyle.sideColor]), the text on the axes and in the legend
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' text colour
+  /// ([RawStyle.iconColor]; the others the theme's tones), the overlay behind
+  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the space
   /// round the plot ([RawStyle.padding]), its size and the spring a pick
   /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
   /// [CarbonThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
@@ -780,7 +782,7 @@ class CarbonLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: a [CarbonLineChart] with the room under each line
+/// An area chart: a [CarbonLineChart] with the space under each line
 /// filled with a tint of its colour, from a zero base.
 ///
 /// ```dart
@@ -832,10 +834,10 @@ class CarbonBarChart extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.chartStyle]: the plane behind it
   /// ([RawStyle.backgroundColor]), the axis line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), the words on the axes and in the legend
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' ink
-  /// ([RawStyle.iconColor]; the others the theme's tones), the wash behind
-  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the room
+  /// [RawStyle.sideColor]), the text on the axes and in the legend
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' text colour
+  /// ([RawStyle.iconColor]; the others the theme's tones), the overlay behind
+  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the space
   /// round the plot ([RawStyle.padding]), its size and the spring a pick
   /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
   /// [CarbonThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
@@ -953,13 +955,13 @@ class CarbonPieChart extends StatelessWidget {
   final ValueChanged<int?>? onActiveSliceChanged;
 
   /// Overrides, over [CarbonThemeData.chartStyle]: the plane under each
-  /// slice and in its seams ([RawStyle.backgroundColor]), the first slice's ink
-  /// ([RawStyle.iconColor]; the others the theme's tones), the words in the
+  /// slice and in its seams ([RawStyle.backgroundColor]), the first slice's text colour
+  /// ([RawStyle.iconColor]; the others the theme's tones), the text in the
   /// middle and in the legend ([RawStyle.foregroundColor], [RawStyle.textStyle]),
-  /// the room round the pie ([RawStyle.padding]), its size and the spring a
+  /// the space round the pie ([RawStyle.padding]), its size and the spring a
   /// pick moves on ([RawStyle.motion]). `side`, `edge`, `overlay`,
   /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: each
-  /// slice is outlined in its own ink.
+  /// slice is outlined in its own text colour.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize`, `textStyle` and `motion`.
@@ -1015,7 +1017,7 @@ class CarbonPieChart extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (picked != null || centerLabel != null)
-                          carbonWords(
+                          carbonText(
                             picked != null
                                 ? Text(l.formatPercent(picked.share))
                                 : centerLabel!,
@@ -1029,7 +1031,7 @@ class CarbonPieChart extends StatelessWidget {
                                 ),
                           ),
                         if (picked != null || centerCaption != null)
-                          carbonWords(
+                          carbonText(
                             picked != null
                                 ? Text(picked.label)
                                 : centerCaption!,
@@ -1181,7 +1183,7 @@ class CarbonSparkline extends StatelessWidget {
   /// A value in words.
   final String Function(double value)? formatValue;
 
-  /// Overrides, over [CarbonThemeData.chartStyle]: its ink
+  /// Overrides, over [CarbonThemeData.chartStyle]: its text colour
   /// ([RawStyle.iconColor]), its weight ([RawStyle.side] width), the plane
   /// behind it ([RawStyle.backgroundColor]) and its size. `edge`, `overlay`,
   /// `shape`, `borderRadius`, `corners`, `shadows`, `padding`,

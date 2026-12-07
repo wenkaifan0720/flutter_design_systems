@@ -1,4 +1,4 @@
-/// The inks of a chart's series, for a chart built from Carbon's parts.
+/// The text colours of a chart's series, for a chart built from Carbon's parts.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -41,7 +41,7 @@ const _night = [
   Color(0xFFD4BBFF), // purple 30
 ];
 
-/// The ink of series [index]: Carbon's categorical palette in order, its
+/// The text colour of series [index]: Carbon's categorical palette in order, its
 /// day colours on a light theme and its night colours on a dark one.
 Color carbonSeriesColor(CarbonColors c, int index) {
   final tones = c.brightness == Brightness.light ? _day : _night;

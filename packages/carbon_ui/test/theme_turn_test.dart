@@ -32,18 +32,18 @@ CarbonThemeData _theme(WidgetTester tester) =>
     CarbonTheme.of(tester.element(find.text('Reading now')));
 
 // The ink the card's frame draws this frame.
-CarbonInk _card(WidgetTester tester) {
+CarbonDecoration _card(WidgetTester tester) {
   final paint = tester.widget<CustomPaint>(
     find
         .descendant(
           of: find.byType(CarbonCard),
           matching: find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter is CarbonInkPainter,
+            (w) => w is CustomPaint && w.painter is CarbonDecorationPainter,
           ),
         )
         .first,
   );
-  return (paint.painter! as CarbonInkPainter).ink;
+  return (paint.painter! as CarbonDecorationPainter).decoration;
 }
 
 void main() {
@@ -59,7 +59,7 @@ void main() {
       await tester.pumpWidget(_app(from, blue));
       await tester.pumpAndSettle();
       await tester.pumpWidget(_app(to, blue));
-      final frames = <(CarbonColors, CarbonInk)>[];
+      final frames = <(CarbonColors, CarbonDecoration)>[];
       for (var frame = 0; frame < 40; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
         frames.add((_theme(tester).colors, _card(tester)));

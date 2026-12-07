@@ -1,7 +1,7 @@
 /// Carbon's buttons (`Button`, `IconButton`): primary, secondary,
 /// tertiary and ghost, each with its danger kind, at Carbon's `lg` (48)
 /// or `sm` (32). Words sit at the start in `body-compact-01`; an icon
-/// stands 16 from the end; the end keeps Carbon's 64 of room on every kind
+/// stands 16 from the end; the end keeps Carbon's 64 of space on every kind
 /// but ghost.
 library;
 
@@ -144,7 +144,7 @@ _Face _faceOf(
   };
 }
 
-/// Carbon's button: [child] (its words) at the start, [icon] 16 from the
+/// Carbon's button: [child] (its text) at the start, [icon] 16 from the
 /// end. [CarbonButton.new] is Carbon's `secondary` kind (`button-secondary`,
 /// a dark grey), [CarbonButton.primary] the screen's main action
 /// (`button-primary`), [CarbonButton.tertiary] an outlined one and
@@ -229,11 +229,11 @@ class CarbonButton extends StatelessWidget {
   /// Called on a press; null turns the button off.
   final VoidCallback? onPressed;
 
-  /// Its words.
+  /// Its text.
   final Widget child;
 
   /// An icon 16 from its end (16 px; [CarbonIcon] draws Carbon's 16 px
-  /// drawing). On a ghost button it follows the words, 8 after them.
+  /// drawing). On a ghost button it follows the text, 8 after them.
   final Widget? icon;
 
   /// Whether it confirms a loss: Carbon's danger kind.
@@ -253,7 +253,7 @@ class CarbonButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its name for a screen reader, when its words are not.
+  /// Its name for a screen reader, when its text is not.
   final String? semanticLabel;
 
   /// Overrides, over the theme's style for its kind
@@ -263,11 +263,11 @@ class CarbonButton extends StatelessWidget {
   /// fill ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else
   /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows],
-  /// a wash ([RawStyle.overlayColor]), its words ([RawStyle.foregroundColor],
+  /// an overlay ([RawStyle.overlayColor]), its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and icon ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its size
+  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
-  /// where its face stands ([RawStyle.alignment]), its target
+  /// where its surface stands ([RawStyle.alignment]), its target
   /// ([RawStyle.tapTargetSize], never under a finger's), its pointer
   /// ([RawStyle.mouseCursor]), its motion ([RawStyle.motion]) and what
   /// stands under and over it ([RawStyle.backgroundBuilder],
@@ -382,14 +382,14 @@ class CarbonButton extends StatelessWidget {
           filled: true,
           child: CarbonFrame(
             spring: carbonSpring(layered),
-            ink: carbonInk(
+            decoration: carbonStyledDecoration(
               theme,
               layered,
-              CarbonInk(
+              CarbonDecoration(
                 fill: look.fill,
                 edge: look.edge,
                 stroke: theme.stroke,
-                wash: layered.overlayColor?.resolve(states),
+                overlayColor: layered.overlayColor?.resolve(states),
                 radii: theme.radiiFor(
                   const RawCorners.all(RawCorner.small),
                   box,
@@ -492,7 +492,7 @@ class CarbonIconButton extends StatelessWidget {
   /// (selected while held down): its fill ([RawStyle.backgroundColor]), a frame
   /// ([RawStyle.side], else [RawStyle.sideColor]), its outline (square unless
   /// [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners] give
-  /// another), [RawStyle.shadows], its wash ([RawStyle.overlayColor]), the
+  /// another), [RawStyle.shadows], its overlay ([RawStyle.overlayColor]), the
   /// icon's colour ([RawStyle.iconColor], else [RawStyle.foregroundColor]) and
   /// size ([RawStyle.iconSize]), its side ([RawStyle.minimumSize]'s
   /// shortest; [RawStyle.fixedSize], [RawStyle.maximumSize]), its target
@@ -531,7 +531,7 @@ class CarbonIconButton extends StatelessWidget {
         final side = layered.minimumSize?.shortestSide ?? theme.controlHeight;
         final face = layered.fixedSize == null && layered.maximumSize == null
             ? Size.square(side)
-            : carbonFaceSize(layered, Size.square(side));
+            : carbonIndicatorSize(layered, Size.square(side));
         final fg =
             layered.foregroundColor ?? (off ? c.iconDisabled : c.iconPrimary);
         final pressed = states.contains(WidgetState.pressed);
@@ -554,12 +554,12 @@ class CarbonIconButton extends StatelessWidget {
               shown: focused,
               child: CarbonFrame(
                 spring: carbonSpring(layered),
-                ink: carbonInk(
+                decoration: carbonStyledDecoration(
                   theme,
                   layered,
-                  CarbonInk(
+                  CarbonDecoration(
                     fill: fill,
-                    wash: layered.overlayColor?.resolve(states),
+                    overlayColor: layered.overlayColor?.resolve(states),
                     radii: theme.radiiFor(
                       const RawCorners.all(RawCorner.small),
                       face,

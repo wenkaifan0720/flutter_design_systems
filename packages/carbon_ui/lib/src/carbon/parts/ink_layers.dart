@@ -7,15 +7,26 @@ import 'package:flutter/widgets.dart';
 
 import '../layer.dart';
 
-/// A group's plane: [ink]'s fill and wash behind [child], [child] clipped to
+/// A group's plane: [decoration]'s fill and overlay behind [child], [child] clipped to
 /// its outline, and its frame and rules drawn over it, so a row that slides
-/// (a swipe) or takes a wash stays inside the group.
+/// (a swipe) or takes an overlay stays inside the group.
 class CarbonWallFrame extends StatelessWidget {
-  /// A plane of [ink] under [child].
-  const CarbonWallFrame({super.key, required this.ink, required this.child});
+  /// A plane of [decoration] under [child].
+  const CarbonWallFrame({
+    super.key,
+    CarbonDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in carbon_ui 0.2.1.')
+    CarbonDecoration? ink,
+    required this.child,
+  }) : assert((decoration ?? ink) != null, 'CarbonWallFrame needs decoration.'),
+       decoration = decoration ?? ink ?? const CarbonDecoration();
 
   /// What to paint.
-  final CarbonInk ink;
+  final CarbonDecoration decoration;
+
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in carbon_ui 0.2.1.')
+  CarbonDecoration get ink => decoration;
 
   /// The rows.
   final Widget child;
@@ -24,29 +35,29 @@ class CarbonWallFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final direction = Directionality.of(context);
     return CustomPaint(
-      painter: CarbonInkPainter(
-        ink: CarbonInk(
-          fill: ink.fill,
-          wash: ink.wash,
-          round: ink.round,
-          radii: ink.radii,
-          shape: ink.shape,
-          shadows: ink.shadows,
+      painter: CarbonDecorationPainter(
+        decoration: CarbonDecoration(
+          fill: decoration.fill,
+          overlayColor: decoration.overlayColor,
+          round: decoration.round,
+          radii: decoration.radii,
+          shape: decoration.shape,
+          shadows: decoration.shadows,
         ),
         textDirection: direction,
       ),
-      foregroundPainter: CarbonInkPainter(
-        ink: CarbonInk(
-          edge: ink.edge,
-          stroke: ink.stroke,
-          rules: ink.rules,
-          round: ink.round,
-          radii: ink.radii,
-          shape: ink.shape,
+      foregroundPainter: CarbonDecorationPainter(
+        decoration: CarbonDecoration(
+          edge: decoration.edge,
+          stroke: decoration.stroke,
+          rules: decoration.rules,
+          round: decoration.round,
+          radii: decoration.radii,
+          shape: decoration.shape,
         ),
         textDirection: direction,
       ),
-      child: ClipPath(clipper: _Outline(ink, direction), child: child),
+      child: ClipPath(clipper: _Outline(decoration, direction), child: child),
     );
   }
 }
@@ -54,22 +65,26 @@ class CarbonWallFrame extends StatelessWidget {
 class _Outline extends CustomClipper<Path> {
   const _Outline(this.ink, this.direction);
 
-  final CarbonInk ink;
+  final CarbonDecoration ink;
   final TextDirection direction;
 
   @override
   Path getClip(Size size) =>
-      carbonInkOutline(ink, Offset.zero & size, direction);
+      carbonDecorationOutline(ink, Offset.zero & size, direction);
 
   @override
   bool shouldReclip(_Outline old) =>
       old.ink != ink || old.direction != direction;
 }
 
-/// A wash of [color] behind [child], square unless [radius] rounds it; it
+/// An overlay of [color] behind [child], square unless [radius] rounds it; it
 /// reaches [bleed] past [child]'s box on each side.
+typedef CarbonBackground = CarbonWash;
+
+/// The same as [CarbonBackground], under its old name.
+@Deprecated('Use CarbonBackground. This was deprecated in carbon_ui 0.2.1.')
 class CarbonWash extends StatelessWidget {
-  /// A wash of [color] behind [child].
+  /// An overlay of [color] behind [child].
   const CarbonWash({
     super.key,
     required this.color,
@@ -78,7 +93,7 @@ class CarbonWash extends StatelessWidget {
     this.bleed = EdgeInsets.zero,
   });
 
-  /// The wash; null or clear: none.
+  /// The overlay; null or clear: none.
   final Color? color;
 
   /// What stands on it.
@@ -95,8 +110,8 @@ class CarbonWash extends StatelessWidget {
     final wash = color;
     final painter = wash == null || wash.a == 0
         ? null
-        : CarbonInkPainter(
-            ink: CarbonInk(
+        : CarbonDecorationPainter(
+            decoration: CarbonDecoration(
               fill: wash,
               radii: BorderRadiusDirectional.all(Radius.circular(radius)),
             ),

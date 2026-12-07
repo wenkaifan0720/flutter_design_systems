@@ -42,7 +42,7 @@ void main() {
                 )
                 .first,
           )
-          .ink
+          .decoration
           .fill;
       final c = CarbonTheme.of(tester.element(find.text('Save'))).colors;
       expect(fill(), c.interactive);

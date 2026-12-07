@@ -1,0 +1,321 @@
+# carbon_ui's data-driven fixes: `dart fix --apply` moves a caller to each name 0.2.1 renames. test_fixes/ holds
+# their before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  # 4.1.0: plain names (generated from the lane W4 rename table)
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'wash'
+      inClass: 'CarbonInk'
+    changes:
+      - kind: 'rename'
+        newName: 'overlayColor'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      constructor: ''
+      inClass: 'CarbonInk'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'overlayColor'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      method: 'copyWith'
+      inClass: 'CarbonInk'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'overlayColor'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'ink'
+      inClass: 'CarbonWallFrame'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      constructor: ''
+      inClass: 'CarbonWallFrame'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'ink'
+      inClass: 'CarbonFrame'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      constructor: ''
+      inClass: 'CarbonFrame'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'ink'
+      inClass: 'CarbonInkPainter'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      constructor: ''
+      inClass: 'CarbonInkPainter'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'ink'
+      inClass: 'CarbonInkClipper'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'wash'
+      inClass: 'CarbonStateWash'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      constructor: ''
+      inClass: 'CarbonStateWash'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'color'
+  - title: "Rename to 'stateLayerSize'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'stateWash'
+      inClass: 'CarbonMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'stateLayerSize'
+  - title: "Rename to 'stateLayerSize'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      constructor: ''
+      inClass: 'CarbonMetrics'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stateWash'
+        newName: 'stateLayerSize'
+  - title: "Rename to 'stateLayerSize'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      method: 'copyWith'
+      inClass: 'CarbonMetrics'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stateWash'
+        newName: 'stateLayerSize'
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'lit'
+      inClass: 'CarbonMenuRow'
+    changes:
+      - kind: 'rename'
+        newName: 'highlighted'
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      constructor: ''
+      inClass: 'CarbonMenuRow'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'highlighted'
+  - title: "Rename to 'backgroundShare'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      field: 'groundShare'
+      inClass: 'CarbonPageTransitionsBuilder'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundShare'
+  - title: "Rename to 'carbonChoiceOverlay'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      function: 'carbonChoiceWash'
+    changes:
+      - kind: 'rename'
+        newName: 'carbonChoiceOverlay'
+  - title: "Rename to 'carbonFieldDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      function: 'carbonFieldInk'
+    changes:
+      - kind: 'rename'
+        newName: 'carbonFieldDecoration'
+  - title: "Rename to 'carbonNotificationColors'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      function: 'carbonNotificationInk'
+    changes:
+      - kind: 'rename'
+        newName: 'carbonNotificationColors'
+  - title: "Rename to 'carbonIndicatorSize'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      function: 'carbonFaceSize'
+    changes:
+      - kind: 'rename'
+        newName: 'carbonIndicatorSize'
+  - title: "Rename to 'carbonStyledDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      function: 'carbonInk'
+    changes:
+      - kind: 'rename'
+        newName: 'carbonStyledDecoration'
+  - title: "Rename to 'carbonText'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      function: 'carbonWords'
+    changes:
+      - kind: 'rename'
+        newName: 'carbonText'
+  - title: "Rename to 'carbonTextOf'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      function: 'carbonWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'carbonTextOf'
+  - title: "Rename to 'carbonTextDirection'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      function: 'carbonWordsDirection'
+    changes:
+      - kind: 'rename'
+        newName: 'carbonTextDirection'
+  - title: "Rename to 'carbonDecorationOutline'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      function: 'carbonInkOutline'
+    changes:
+      - kind: 'rename'
+        newName: 'carbonDecorationOutline'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      function: 'carbonSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'overlayColor'
+  - title: "Rename to 'CarbonRadioIndicator'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      class: 'CarbonRadioFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CarbonRadioIndicator'
+  - title: "Rename to 'CarbonSwitchIndicator'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      class: 'CarbonSwitchFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CarbonSwitchIndicator'
+  - title: "Rename to 'CarbonBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      class: 'CarbonWash'
+    changes:
+      - kind: 'rename'
+        newName: 'CarbonBackground'
+  - title: "Rename to 'CarbonStateLayer'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      class: 'CarbonStateWash'
+    changes:
+      - kind: 'rename'
+        newName: 'CarbonStateLayer'
+  - title: "Rename to 'CarbonDecorationClipper'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      class: 'CarbonInkClipper'
+    changes:
+      - kind: 'rename'
+        newName: 'CarbonDecorationClipper'
+  - title: "Rename to 'CarbonDecorationPainter'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      class: 'CarbonInkPainter'
+    changes:
+      - kind: 'rename'
+        newName: 'CarbonDecorationPainter'
+  - title: "Rename to 'CarbonDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      class: 'CarbonInk'
+    changes:
+      - kind: 'rename'
+        newName: 'CarbonDecoration'
+  - title: "Rename to 'CarbonNotificationColors'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      typedef: 'CarbonNotificationInk'
+    changes:
+      - kind: 'rename'
+        newName: 'CarbonNotificationColors'

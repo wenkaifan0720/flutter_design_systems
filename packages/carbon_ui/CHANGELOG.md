@@ -1,3 +1,22 @@
+## 0.2.1
+
+Plain names, plain docs. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated): `CarbonInk.wash` is `overlayColor`, `CarbonWallFrame.ink` is
+  `decoration`, `CarbonFrame.ink` is `decoration`, `CarbonInkPainter.ink` is `decoration`, `CarbonInkClipper.ink` is
+  `decoration`, `CarbonStateWash.wash` is `color`, `CarbonMetrics.stateWash` is `stateLayerSize`, `CarbonMenuRow.lit`
+  is `highlighted`, `CarbonPageTransitionsBuilder.groundShare` is `backgroundShare`, `carbonChoiceWash` is
+  `carbonChoiceOverlay`, `carbonFieldInk` is `carbonFieldDecoration`, `carbonNotificationInk` is
+  `carbonNotificationColors`, `carbonFaceSize` is `carbonIndicatorSize`, `carbonInk` is `carbonStyledDecoration`,
+  `carbonWords` is `carbonText`, `carbonWordsOf` is `carbonTextOf`, `carbonWordsDirection` is `carbonTextDirection`,
+  `carbonInkOutline` is `carbonDecorationOutline`, `carbonSurface(wash:)` is `overlayColor:`, `CarbonRadioFace` is
+  `CarbonRadioIndicator`, `CarbonSwitchFace` is `CarbonSwitchIndicator`, `CarbonWash` is `CarbonBackground`,
+  `CarbonStateWash` is `CarbonStateLayer`, `CarbonInkClipper` is `CarbonDecorationClipper`, `CarbonInkPainter` is
+  `CarbonDecorationPainter`, `CarbonInk` is `CarbonDecoration` and `CarbonNotificationInk` is
+  `CarbonNotificationColors`.
+- The API docs use plain Flutter words: decoration, overlay, background, text, indicator.
+
 ## 0.2.0
 
 Carbon on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

@@ -124,7 +124,7 @@ class CarbonLine {
   int get hashCode => Object.hash(side, color, width, inset, offset);
 }
 
-/// What Carbon paints for a part: the plane ([fill]), a [wash] over it (a
+/// What Carbon paints for a part: the plane ([fill]), a [overlayColor] over it (a
 /// pointer's, a finger's, a choice's), a frame round it in [edge] (a
 /// checkbox's box, an outlined key, a ruled surface), and [rules] along its
 /// sides. A [round] part is a circle or a pill; [radii] round a box's
@@ -132,10 +132,14 @@ class CarbonLine {
 /// [shadows] are cast only by what floats: a menu, a toast.
 ///
 /// ```dart
-/// CarbonInk(fill: colors.layer01, rules: [CarbonLine(side: CarbonSide.bottom, color: colors.borderStrong01)])
+/// CarbonDecoration(fill: colors.layer01, rules: [CarbonLine(side: CarbonSide.bottom, color: colors.borderStrong01)])
 /// ```
 ///
 /// {@category Theme}
+typedef CarbonDecoration = CarbonInk;
+
+/// The same as [CarbonDecoration], under its old name.
+@Deprecated('Use CarbonDecoration. This was deprecated in carbon_ui 0.2.1.')
 @immutable
 class CarbonInk {
   /// A part's plane.
@@ -143,7 +147,7 @@ class CarbonInk {
     this.fill,
     this.edge,
     this.stroke = 1,
-    this.wash,
+    this.overlayColor,
     this.rules = const [],
     this.round = false,
     this.radii = BorderRadiusDirectional.zero,
@@ -161,9 +165,9 @@ class CarbonInk {
   final double stroke;
 
   /// A state layer over the fill: a pointer's, a finger's, a choice's.
-  final Color? wash;
+  final Color? overlayColor;
 
-  /// Rules along the sides, drawn over the plane and its wash, in order.
+  /// Rules along the sides, drawn over the plane and its overlay, in order.
   final List<CarbonLine> rules;
 
   /// Whether the shape is a circle or a pill.
@@ -179,22 +183,24 @@ class CarbonInk {
   /// Shadows under the plane, for what floats.
   final List<BoxShadow>? shadows;
 
-  /// This ink with the given values replaced.
-  CarbonInk copyWith({
+  /// This text colour with the given values replaced.
+  CarbonDecoration copyWith({
     Color? fill,
     Color? edge,
     double? stroke,
+    Color? overlayColor,
+    @Deprecated('Use overlayColor. This was deprecated in carbon_ui 0.2.1.')
     Color? wash,
     List<CarbonLine>? rules,
     bool? round,
     BorderRadiusGeometry? radii,
     ShapeBorder? shape,
     List<BoxShadow>? shadows,
-  }) => CarbonInk(
+  }) => CarbonDecoration(
     fill: fill ?? this.fill,
     edge: edge ?? this.edge,
     stroke: stroke ?? this.stroke,
-    wash: wash ?? this.wash,
+    overlayColor: overlayColor ?? wash ?? this.overlayColor,
     rules: rules ?? this.rules,
     round: round ?? this.round,
     radii: radii ?? this.radii,
@@ -204,7 +210,11 @@ class CarbonInk {
 
   /// Between [a] and [b] at [t]: a colour that one side lacks fades in or
   /// out; a rule present on both sides moves, others fade.
-  static CarbonInk lerp(CarbonInk a, CarbonInk b, double t) {
+  static CarbonDecoration lerp(
+    CarbonDecoration a,
+    CarbonDecoration b,
+    double t,
+  ) {
     if (identical(a, b) || t >= 1) return b;
     if (t <= 0) return a;
     Color? c(Color? x, Color? y) => x == null && y == null
@@ -241,11 +251,11 @@ class CarbonInk {
         ),
       );
     }
-    return CarbonInk(
+    return CarbonDecoration(
       fill: c(a.fill, b.fill),
       edge: c(a.edge, b.edge),
       stroke: lerpDouble(a.stroke, b.stroke, t)!,
-      wash: c(a.wash, b.wash),
+      overlayColor: c(a.overlayColor, b.overlayColor),
       rules: rules,
       round: t < 0.5 ? a.round : b.round,
       radii: BorderRadiusGeometry.lerp(a.radii, b.radii, t) ?? b.radii,
@@ -258,11 +268,11 @@ class CarbonInk {
 
   @override
   bool operator ==(Object other) =>
-      other is CarbonInk &&
+      other is CarbonDecoration &&
       other.fill == fill &&
       other.edge == edge &&
       other.stroke == stroke &&
-      other.wash == wash &&
+      other.overlayColor == overlayColor &&
       listEquals(other.rules, rules) &&
       other.round == round &&
       other.radii == radii &&
@@ -274,7 +284,7 @@ class CarbonInk {
     fill,
     edge,
     stroke,
-    wash,
+    overlayColor,
     Object.hashAll(rules),
     round,
     radii,
@@ -283,33 +293,66 @@ class CarbonInk {
   );
 }
 
-/// The outline [ink] fills in [rect]: its shape's, a circle or pill when
+/// The outline [decoration] fills in [rect]: its shape's, a circle or pill when
 /// round, else the box rounded by its radii read in [direction].
 ///
 /// {@category Theme}
-Path carbonInkOutline(CarbonInk ink, Rect rect, TextDirection direction) {
-  final shape = ink.shape;
+Path carbonDecorationOutline(
+  CarbonDecoration decoration,
+  Rect rect,
+  TextDirection direction,
+) {
+  final shape = decoration.shape;
   if (shape != null) return shape.getOuterPath(rect, textDirection: direction);
-  if (ink.round) {
+  if (decoration.round) {
     return Path()..addRRect(
       RRect.fromRectAndRadius(rect, Radius.circular(rect.shortestSide / 2)),
     );
   }
-  final radii = ink.radii.resolve(direction);
+  final radii = decoration.radii.resolve(direction);
   return radii == BorderRadius.zero
       ? (Path()..addRect(rect))
       : (Path()..addRRect(radii.toRRect(rect)));
 }
 
-/// Paints a [CarbonInk] in its box.
+/// The same as [carbonDecorationOutline].
+@Deprecated(
+  'Use carbonDecorationOutline. This was deprecated in carbon_ui 0.2.1.',
+)
+Path carbonInkOutline(
+  CarbonDecoration decoration,
+  Rect rect,
+  TextDirection direction,
+) => carbonDecorationOutline(decoration, rect, direction);
+
+/// Paints a [CarbonDecoration] in its box.
 ///
 /// {@category Theme}
+typedef CarbonDecorationPainter = CarbonInkPainter;
+
+/// The same as [CarbonDecorationPainter], under its old name.
+@Deprecated(
+  'Use CarbonDecorationPainter. This was deprecated in carbon_ui 0.2.1.',
+)
 class CarbonInkPainter extends CustomPainter {
-  /// A painter for [ink].
-  const CarbonInkPainter({required this.ink, required this.textDirection});
+  /// A painter for [decoration].
+  const CarbonInkPainter({
+    CarbonDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in carbon_ui 0.2.1.')
+    CarbonDecoration? ink,
+    required this.textDirection,
+  }) : assert(
+         (decoration ?? ink) != null,
+         'CarbonDecorationPainter needs decoration.',
+       ),
+       decoration = decoration ?? ink ?? const CarbonDecoration();
 
   /// What to paint.
-  final CarbonInk ink;
+  final CarbonDecoration decoration;
+
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in carbon_ui 0.2.1.')
+  CarbonDecoration get ink => decoration;
 
   /// Where the inline start is, for a rule at the start and directional
   /// radii.
@@ -319,22 +362,26 @@ class CarbonInkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final rect = Offset.zero & size;
-    final outline = carbonInkOutline(ink, rect, textDirection);
-    for (final s in ink.shadows ?? const <BoxShadow>[]) {
+    final outline = carbonDecorationOutline(decoration, rect, textDirection);
+    for (final s in decoration.shadows ?? const <BoxShadow>[]) {
       canvas.drawPath(outline.shift(s.offset), s.toPaint());
     }
-    final fill = ink.fill;
+    final fill = decoration.fill;
     if (fill != null && fill.a > 0) {
       canvas.drawPath(outline, Paint()..color = fill);
     }
-    final wash = ink.wash;
+    final wash = decoration.overlayColor;
     if (wash != null && wash.a > 0) {
       canvas.drawPath(outline, Paint()..color = wash);
     }
-    final edge = ink.edge;
-    if (edge != null && edge.a > 0 && ink.stroke > 0) {
-      final w = ink.stroke;
-      final inner = carbonInkOutline(ink, rect.deflate(w / 2), textDirection);
+    final edge = decoration.edge;
+    if (edge != null && edge.a > 0 && decoration.stroke > 0) {
+      final w = decoration.stroke;
+      final inner = carbonDecorationOutline(
+        decoration,
+        rect.deflate(w / 2),
+        textDirection,
+      );
       canvas.drawPath(
         inner,
         Paint()
@@ -343,10 +390,10 @@ class CarbonInkPainter extends CustomPainter {
           ..strokeWidth = w,
       );
     }
-    if (ink.rules.isEmpty) return;
+    if (decoration.rules.isEmpty) return;
     canvas.save();
     canvas.clipPath(outline);
-    for (final r in ink.rules) {
+    for (final r in decoration.rules) {
       if (r.color.a <= 0 || r.width <= 0) continue;
       canvas.drawRect(r.rectIn(rect, textDirection), Paint()..color = r.color);
     }
@@ -354,31 +401,43 @@ class CarbonInkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(CarbonInkPainter old) =>
-      old.ink != ink || old.textDirection != textDirection;
+  bool shouldRepaint(CarbonDecorationPainter old) =>
+      old.decoration != decoration || old.textDirection != textDirection;
 }
 
-/// A part's plane: [child] on the plane [ink] says. A new [ink] (a press,
+/// A part's plane: [child] on the plane [decoration] says. A new [decoration] (a press,
 /// a hover, a choice) moves on [spring] ([CarbonMotion.state] when null);
 /// at once under Reduce Motion, and at once when the theme moved with it (a
 /// new palette, day to night), so the part keeps the page's timing.
 ///
 /// ```dart
-/// CarbonFrame(ink: CarbonInk(fill: colors.layer01), child: Padding(padding: const EdgeInsets.all(16), child: content))
+/// CarbonFrame(decoration: CarbonDecoration(fill: colors.layer01), child: Padding(padding: const EdgeInsets.all(16), child: content))
 /// ```
 ///
 /// {@category Lists and data}
 class CarbonFrame extends StatefulWidget {
   /// A plane under [child].
-  const CarbonFrame({super.key, required this.ink, this.child, this.spring});
+  const CarbonFrame({
+    super.key,
+    CarbonDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in carbon_ui 0.2.1.')
+    CarbonDecoration? ink,
+    this.child,
+    this.spring,
+  }) : assert((decoration ?? ink) != null, 'CarbonFrame needs decoration.'),
+       decoration = decoration ?? ink ?? const CarbonDecoration();
 
   /// What to paint.
-  final CarbonInk ink;
+  final CarbonDecoration decoration;
+
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in carbon_ui 0.2.1.')
+  CarbonDecoration get ink => decoration;
 
   /// What stands on it.
   final Widget? child;
 
-  /// The spring a change of [ink] runs on; [CarbonMotion.state] when null.
+  /// The spring a change of [decoration] runs on; [CarbonMotion.state] when null.
   final ({double dampingRatio, double stiffness})? spring;
 
   @override
@@ -391,16 +450,16 @@ class _CarbonFrameState extends State<CarbonFrame>
     vsync: this,
     value: 1,
   );
-  late CarbonInk _from = widget.ink;
-  late CarbonInk _to = widget.ink;
+  late CarbonDecoration _from = widget.decoration;
+  late CarbonDecoration _to = widget.decoration;
   CarbonThemeData? _theme;
 
   @override
   void didUpdateWidget(CarbonFrame old) {
     super.didUpdateWidget(old);
-    if (widget.ink == _to) return;
-    _from = CarbonInk.lerp(_from, _to, _t.value);
-    _to = widget.ink;
+    if (widget.decoration == _to) return;
+    _from = CarbonDecoration.lerp(_from, _to, _t.value);
+    _to = widget.decoration;
     final theme = CarbonTheme.of(context);
     final themed =
         _theme != null && !identical(theme, _theme) && theme != _theme;
@@ -434,8 +493,10 @@ class _CarbonFrameState extends State<CarbonFrame>
       animation: _t,
       child: widget.child,
       builder: (context, child) => CustomPaint(
-        painter: CarbonInkPainter(
-          ink: _t.value >= 1 ? _to : CarbonInk.lerp(_from, _to, _t.value),
+        painter: CarbonDecorationPainter(
+          decoration: _t.value >= 1
+              ? _to
+              : CarbonDecoration.lerp(_from, _to, _t.value),
           textDirection: direction,
         ),
         child: child,
@@ -476,8 +537,8 @@ class CarbonRule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    foregroundPainter: CarbonInkPainter(
-      ink: CarbonInk(
+    foregroundPainter: CarbonDecorationPainter(
+      decoration: CarbonDecoration(
         rules: [CarbonLine(side: side, color: color, width: width)],
       ),
       textDirection: Directionality.of(context),
@@ -496,7 +557,7 @@ class CarbonRule extends StatelessWidget {
 /// box (negative: out past it, as a link's ring).
 ///
 /// ```dart
-/// CarbonFocusBorder(shown: focused, child: face)
+/// CarbonFocusBorder(shown: focused, child: box)
 /// ```
 ///
 /// {@category Theme}
@@ -603,17 +664,24 @@ class _FocusBorderPainter extends CustomPainter {
       old.inset != inset;
 }
 
-/// The ink of a surface laid on the layer at [context] (a tile, a side
-/// panel): the next layer up. [wash] lies over it; [radii] rounds it. Lay
+/// The text colour of a surface laid on the layer at [context] (a tile, a side
+/// panel): the next layer up. [overlayColor] lies over it; [radii] rounds it. Lay
 /// its content with [CarbonLayer.above].
 ///
 /// {@category Theme}
-CarbonInk carbonSurface(
+CarbonDecoration carbonSurface(
   BuildContext context, {
+  Color? overlayColor,
+  @Deprecated('Use overlayColor. This was deprecated in carbon_ui 0.2.1.')
   Color? wash,
   BorderRadiusGeometry radii = BorderRadiusDirectional.zero,
 }) {
-  return CarbonInk(fill: CarbonLayer.nextOf(context), wash: wash, radii: radii);
+  overlayColor ??= wash;
+  return CarbonDecoration(
+    fill: CarbonLayer.nextOf(context),
+    overlayColor: overlayColor,
+    radii: radii,
+  );
 }
 
 /// Carbon's layering model (its `Layer`): how many layers up from the

@@ -49,10 +49,10 @@ class CarbonFieldBox extends StatelessWidget {
   final bool focused;
 
   /// Whether the focus came from a key: the same rule (a field shows where
-  /// the words go whatever moved the focus).
+  /// the text goes whatever moved the focus).
   final bool focusShown;
 
-  /// Whether a pointer rests on it: a light wash.
+  /// Whether a pointer rests on it: a light overlay.
   final bool hovered;
 
   /// Whether its value is wrong: Carbon's 2 px `support-error` border.
@@ -68,11 +68,11 @@ class CarbonFieldBox extends StatelessWidget {
   /// An app's corners for it, over its own.
   final RawCorners? corners;
 
-  /// The room inside it; [RawStyle.padding] wins over it.
+  /// The space inside it; [RawStyle.padding] wins over it.
   final EdgeInsetsGeometry padding;
 
   /// The part's style, resolved for this box's state: its plane, rule
-  /// ([RawStyle.side]), outline, shadows, wash ([RawStyle.overlayColor]), room,
+  /// ([RawStyle.side]), outline, shadows, overlay ([RawStyle.overlayColor]), space,
   /// size and the layers under and over it.
   final RawStyleOf? style;
 
@@ -98,7 +98,7 @@ class CarbonFieldBox extends StatelessWidget {
           states,
           CarbonFrame(
             spring: carbonSpring(layered),
-            ink: carbonFieldInk(
+            decoration: carbonFieldDecoration(
               context,
               layered,
               states,
@@ -135,12 +135,12 @@ Widget carbonFieldFocus(
   );
 }
 
-/// A field's ink for [states] (disabled, hovered): the `field` of the layer
+/// A field's text colour for [states] (disabled, hovered): the `field` of the layer
 /// at [context] (`field-hover` under a pointer), a 1 px `border-strong`
 /// along its foot; clear with a `border-subtle` foot when [readOnly];
 /// through [style]'s overrides. Its focus and error borders are
 /// [carbonFieldFocus]'s.
-CarbonInk carbonFieldInk(
+CarbonDecoration carbonFieldDecoration(
   BuildContext context,
   RawStyleOf style,
   Set<WidgetState> states, {
@@ -161,10 +161,10 @@ CarbonInk carbonFieldInk(
     side: CarbonSide.bottom,
     color: readOnly ? c.borderSubtleAt(level + 1) : c.borderStrongAt(level + 1),
   );
-  return carbonInk(
+  return carbonStyledDecoration(
     theme,
     style,
-    CarbonInk(
+    CarbonDecoration(
       fill: readOnly
           ? null
           : enabled && hovered
@@ -173,7 +173,7 @@ CarbonInk carbonFieldInk(
       edge: wrong ? c.supportError : null,
       stroke: wrong ? 2 : 1,
       rules: [rule],
-      wash: style.overlayColor?.resolve(states),
+      overlayColor: style.overlayColor?.resolve(states),
       radii: theme.radiiFor(
         const RawCorners.all(RawCorner.small),
         Size(64, height),
@@ -185,7 +185,27 @@ CarbonInk carbonFieldInk(
   );
 }
 
-/// A field that opens a choice when pressed (a select, a date): its words
+/// The same as [carbonFieldDecoration].
+@Deprecated(
+  'Use carbonFieldDecoration. This was deprecated in carbon_ui 0.2.1.',
+)
+CarbonDecoration carbonFieldInk(
+  BuildContext context,
+  RawStyleOf style,
+  Set<WidgetState> states, {
+  required double height,
+  RawCorners? corners,
+  bool readOnly = false,
+}) => carbonFieldDecoration(
+  context,
+  style,
+  states,
+  height: height,
+  corners: corners,
+  readOnly: readOnly,
+);
+
+/// A field that opens a choice when pressed (a select, a date): its text
 /// or a lighter [hint], a glyph at its end, in a [CarbonFieldBox]. A
 /// screen reader hears a button named [semanticLabel] with [text] as its
 /// value ([spoken] when given).
@@ -233,7 +253,7 @@ class CarbonPickerBox extends StatelessWidget {
   /// Whether its value is wrong.
   final bool isError;
 
-  /// Whether its choice is open: the line in the ink.
+  /// Whether its choice is open: the line in the text colour.
   final bool open;
 
   /// Its name for a screen reader.
@@ -246,10 +266,10 @@ class CarbonPickerBox extends StatelessWidget {
   final RawCorners? corners;
 
   /// The part's style layers, first over last: the plane's fill, rule,
-  /// outline, shadows, wash, room and size, the words
+  /// outline, shadows, overlay, space and size, the text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the glyph at its end
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
-  /// target ([RawStyle.tapTargetSize], which raises the touch floor only).
+  /// target ([RawStyle.tapTargetSize], which raises the minimum touch target only).
   final List<RawStyle?> styles;
 
   @override
@@ -260,7 +280,7 @@ class CarbonPickerBox extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       semanticLabel: semanticLabel,
-      semanticValue: spoken ?? text ?? hint ?? carbonWordsOf(hintWidget),
+      semanticValue: spoken ?? text ?? hint ?? carbonTextOf(hintWidget),
       excludeSemantics: true,
       expanded: open,
       mouseCursor: carbonCursor(styles),
@@ -305,7 +325,7 @@ class CarbonPickerBox extends StatelessWidget {
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: text == null && hintWidget != null
-                        ? carbonWords(
+                        ? carbonText(
                             hintWidget!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -383,7 +403,7 @@ class CarbonEditable extends StatelessWidget {
     this.color,
   });
 
-  /// The words.
+  /// The text.
   final TextEditingController controller;
 
   /// Its focus node.
@@ -404,7 +424,7 @@ class CarbonEditable extends StatelessWidget {
   /// Rules for what may be entered.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// How the words align.
+  /// How the text aligns.
   final TextAlign textAlign;
 
   /// Called when the reader finishes.
@@ -413,10 +433,10 @@ class CarbonEditable extends StatelessWidget {
   /// Called when the reader submits.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Whether the words are hidden.
+  /// Whether the text is hidden.
   final bool obscureText;
 
   /// Whether it takes focus when it first appears.
@@ -428,10 +448,10 @@ class CarbonEditable extends StatelessWidget {
   /// Its least height.
   final double minHeight;
 
-  /// A style merged over the body hand the words take.
+  /// A style merged over the body hand the text takes.
   final TextStyle? textStyle;
 
-  /// The words' ink while it takes input; the ink when null.
+  /// The text's text colour while it takes input; the text colour when null.
   final Color? color;
 
   @override
@@ -448,7 +468,7 @@ class CarbonEditable extends StatelessWidget {
       minHeight: minHeight,
       controller: controller,
       hint: hint != null
-          ? carbonWords(
+          ? carbonText(
               hint!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

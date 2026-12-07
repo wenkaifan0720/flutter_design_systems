@@ -12,7 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'icons.dart';
 import 'parts/words.dart';
-import 'parts/choice_faces.dart' show carbonChoiceWash;
+import 'parts/choice_faces.dart' show carbonChoiceOverlay;
 import 'parts/field_box.dart';
 import 'parts/menu.dart';
 import 'parts/state_wash.dart';
@@ -65,9 +65,9 @@ DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 typedef CarbonTime = RawTimeOfDay;
 
 /// A month calendar on paper: the month and two keys that turn
-/// it, the weekdays, the days as figures. The chosen day is inked in a
-/// drawn circle; today's figure is in the ink, ringed; a range
-/// runs as a pale wash between its two inked ends. The arrows walk the
+/// it, the weekdays, the days as figures. The chosen day is coloured in a
+/// drawn circle; today's figure is in the text colour, ringed; a range
+/// runs as a pale tint between its two coloured ends. The arrows walk the
 /// days (the focus rule under the one the keys are on); Enter chooses.
 ///
 /// ```dart
@@ -140,13 +140,13 @@ class CarbonCalendar extends StatefulWidget {
 
   /// Overrides, over [CarbonThemeData.calendarStyle], for each day's state
   /// (selected for a chosen day or a span's end, hovered, pressed, focused,
-  /// disabled): its fill ([RawStyle.backgroundColor]; the ink on a chosen day of its
+  /// disabled): its fill ([RawStyle.backgroundColor]; the text colour on a chosen day of its
   /// own), its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]), its
   /// line ([RawStyle.side], else [RawStyle.sideColor]), its outline (a circle
   /// unless [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners]
-  /// give another), [RawStyle.shadows], its wash ([RawStyle.overlayColor]) and
+  /// give another), [RawStyle.shadows], its overlay ([RawStyle.overlayColor]) and
   /// its size; the month keys' glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]) and the room round it all ([RawStyle.padding]).
+  /// [RawStyle.iconSize]) and the space round it all ([RawStyle.padding]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -343,7 +343,7 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
                   states.contains(WidgetState.pressed));
           final dayStates = {...states, if (chosen) WidgetState.selected};
           final layered = RawStyleOf(layers, dayStates);
-          final face = carbonFaceSize(
+          final face = carbonIndicatorSize(
             layered,
             Size.square(math.min(dayHeight - 4, 40)),
           );
@@ -365,15 +365,15 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
                 Center(
                   child: SizedBox.fromSize(
                     size: face,
-                    child: CarbonStateWash(
-                      wash:
+                    child: CarbonStateLayer(
+                      color:
                           layered.overlayColor?.resolve(dayStates) ??
                           (hover ? c.backgroundHover : null),
                       child: CarbonFrame(
-                        ink: carbonInk(
+                        decoration: carbonStyledDecoration(
                           theme,
                           layered,
-                          CarbonInk(
+                          CarbonDecoration(
                             round: true,
                             fill: chosen && day.enabled ? c.interactive : null,
                             edge: chosen
@@ -598,7 +598,7 @@ class CarbonDatePicker extends StatelessWidget {
             open: anchor.isOpen,
             // The field's own label names it; the hint only when it has none.
             semanticLabel: labelText == null && label == null
-                ? hintText ?? carbonWordsOf(hint)
+                ? hintText ?? carbonTextOf(hint)
                 : null,
           ),
           overlayBuilder: (context, info) => _calendarPanel(
@@ -641,7 +641,7 @@ class CarbonDatePicker extends StatelessWidget {
 }
 
 /// A date-range field: its two ends as the app's locale writes them; it
-/// opens a range calendar (two months side by side where there is room),
+/// opens a range calendar (two months side by side where there is space),
 /// and a first day and a last close it and give the span to [onChanged].
 /// With [clearable] a span can be taken back: while one is chosen a Clear
 /// key stands under the calendar, at its end, and pressing it closes the
@@ -775,7 +775,7 @@ class CarbonDateRangePicker extends StatelessWidget {
             open: anchor.isOpen,
             // The field's own label names it; the hint only when it has none.
             semanticLabel: labelText == null && label == null
-                ? hintText ?? carbonWordsOf(hint)
+                ? hintText ?? carbonTextOf(hint)
                 : null,
           ),
           overlayBuilder: (context, info) => _calendarPanel(
@@ -818,7 +818,7 @@ class CarbonDateRangePicker extends StatelessWidget {
 /// A time typed in a field: the hour, the minute (and the half of the
 /// day where the locale's clock has one) as segments, written as the
 /// reader's clock writes them. The segment the keys are on is washed in
-/// the ink; Up and Down step it; typing fills it and moves on.
+/// the text colour; Up and Down step it; typing fills it and moves on.
 ///
 /// ```dart
 /// CarbonTimeField(labelText: 'Remind me at', value: const CarbonTime(hour: 20, minute: 30), onChanged: setTime)
@@ -848,7 +848,7 @@ class CarbonTimeField extends StatelessWidget {
   /// Called with the new time; null turns it off.
   final ValueChanged<CarbonTime?>? onChanged;
 
-  /// The words over it.
+  /// The text over it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
@@ -875,9 +875,9 @@ class CarbonTimeField extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.timeFieldStyle] (then
   /// [CarbonThemeData.textFieldStyle]), for its state: the box's fill,
-  /// wash, line, outline, shadows, room and size, as
+  /// overlay, line, outline, shadows, space and size, as
   /// [CarbonTextField.style] reads them; the figures ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and the wash on the segment the keys are on
+  /// [RawStyle.textStyle]) and the overlay on the segment the keys are on
   /// ([RawStyle.overlayColor], focused); the clock glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]).
   ///
@@ -989,7 +989,7 @@ class CarbonTimeField extends StatelessWidget {
 typedef CarbonWheelColumn = RawPickerColumn;
 
 /// A wheel: columns of words that turn under a fixed band, the chosen row
-/// between two lines in the ink. A drag or a fling turns a column;
+/// between two lines in the text colour. A drag or a fling turns a column;
 /// Up and Down step the one the keys are on.
 ///
 /// ```dart
@@ -1026,7 +1026,7 @@ class CarbonWheelPicker extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.wheelPickerStyle]: the chosen row's
   /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]; the others take
-  /// the style in the muted ink), each row's least height
+  /// the style in the muted text colour), each row's least height
   /// ([RawStyle.minimumSize], 40 of its own), the band's lines
   /// ([RawStyle.side], else [RawStyle.sideColor], for a column's state:
   /// focused), the spring a column settles on ([RawStyle.motion]) and the
@@ -1146,7 +1146,7 @@ class _BandPainter extends CustomPainter {
 /// is a slider to the keys and a screen reader.
 ///
 /// ```dart
-/// CarbonColorPicker(value: ink, onChanged: setInk)
+/// CarbonColorPicker(value: color, onChanged: setColor)
 /// ```
 ///
 /// {@category Forms}
@@ -1173,9 +1173,9 @@ class CarbonColorPicker extends StatefulWidget {
   /// round the field, the strips and the swatch ([RawStyle.side], else
   /// [RawStyle.sideColor]), the swatch's outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and
-  /// [RawStyle.shadows], the wash on a thumb for its state
+  /// [RawStyle.shadows], the overlay on a thumb for its state
   /// ([RawStyle.overlayColor]), the hex code ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the room round it all ([RawStyle.padding]) and
+  /// [RawStyle.textStyle]), the space round it all ([RawStyle.padding]) and
   /// its size (360 wide at most of its own). `fill` doesn't apply: the
   /// swatch is the colour.
   ///
@@ -1236,14 +1236,14 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
         : side?.color ?? rest.sideColor ?? own;
     final room = rest.padding(Directionality.of(context));
     Widget thumb(Set<WidgetState> states, Color fill) => Center(
-      child: CarbonStateWash(
-        wash:
+      child: CarbonStateLayer(
+        color:
             RawStyleOf(layers, states).overlayColor?.resolve(states) ??
-            carbonChoiceWash(c, states),
+            carbonChoiceOverlay(c, states),
         child: SizedBox.square(
           dimension: CarbonMetrics.of(context).sliderThumb + 2,
           child: CarbonFrame(
-            ink: CarbonInk(
+            decoration: CarbonDecoration(
               round: true,
               fill: fill,
               edge: c.background,
@@ -1260,7 +1260,7 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
         controller: _controller,
         showAlpha: widget.showAlpha,
         areaBuilder: (context, area) => CarbonFrame(
-          ink: CarbonInk(
+          decoration: CarbonDecoration(
             edge: line(c.borderStrong01),
             stroke: side?.width ?? theme.stroke,
           ),
@@ -1293,7 +1293,7 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
         trackBuilder: (context, channel, color) => SizedBox(
           height: 14,
           child: CarbonFrame(
-            ink: CarbonInk(
+            decoration: CarbonDecoration(
               edge: line(c.borderStrong01),
               stroke: side?.width ?? 1.2,
             ),
@@ -1335,10 +1335,10 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
                 SizedBox.square(
                   dimension: 28,
                   child: CarbonFrame(
-                    ink: carbonInk(
+                    decoration: carbonStyledDecoration(
                       theme,
                       rest,
-                      CarbonInk(
+                      CarbonDecoration(
                         fill: _controller.color,
                         edge: c.borderStrong01,
                         stroke: theme.stroke,
@@ -1365,7 +1365,7 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
   }
 }
 
-/// A rating: [itemCount] stars drawn as outlines, filled in the ink up to
+/// A rating: [itemCount] stars drawn as outlines, filled in the text colour up to
 /// [value] (halves with [allowHalf]). A press or the arrows set it; under a
 /// pointer it previews; after a key the star at the value carries a 2 px
 /// line in `focus` under it. With [onChanged] null it only shows the value.
@@ -1407,7 +1407,7 @@ class CarbonRating extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.ratingStyle], for each star's state
-  /// (selected while it is filled, hovered, focused, disabled): the ink it
+  /// (selected while it is filled, hovered, focused, disabled): the text colour it
   /// fills with ([RawStyle.iconColor]; a preview in a lighter one), its
   /// side ([RawStyle.iconSize], 24 of its own; [RawStyle.fixedSize], at
   /// least [RawStyle.minimumSize], at most [RawStyle.maximumSize]) and its
@@ -1428,7 +1428,8 @@ class CarbonRating extends StatelessWidget {
     final layers = [style, theme.ratingStyle];
     final still = RawStyleOf(layers, const {});
     final side =
-        size ?? carbonFaceSize(still, Size.square(still.iconSize ?? 24)).width;
+        size ??
+        carbonIndicatorSize(still, Size.square(still.iconSize ?? 24)).width;
     final at = value <= 0 ? 0 : (value.ceil() - 1).clamp(0, itemCount - 1);
     return RawRating(
       value: value,
@@ -1446,7 +1447,7 @@ class CarbonRating extends StatelessWidget {
         final pen = layered.side;
         final star =
             size ??
-            carbonFaceSize(
+            carbonIndicatorSize(
               layered,
               Size.square(layered.iconSize ?? side),
             ).width;

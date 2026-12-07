@@ -181,12 +181,12 @@ double _carbonTagHeight(CarbonTagSize size) => switch (size) {
 
 /// Carbon's tag (`Tag`, `DismissibleTag`): words in `label-01` on a
 /// 16-round pill in its [type]'s colours, 8 in from its ends (12 at `lg`),
-/// at most 208 wide, the words cut with an ellipsis. Words that are cut
+/// at most 208 wide, the text cut with an ellipsis. Words that are cut
 /// show whole as Carbon's definition tooltip does: the tag's words become
 /// a tab stop, and keyboard focus or a press shows them under the tag on
 /// the high-contrast plane until Escape, a press elsewhere or the focus
 /// leaving. An [icon] (16) stands
-/// 4 before the words. With [onClose] it is Carbon's dismissible tag: a
+/// 4 before the text. With [onClose] it is Carbon's dismissible tag: a
 /// round close key as high as the tag at its end, washed in the type's
 /// hover colour under a pointer, ringed 1 px in `focus` on the keyboard.
 ///
@@ -214,7 +214,7 @@ class CarbonTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its words, in `label-01` on one line (a [Text] takes it).
+  /// Its text, in `label-01` on one line (a [Text] takes it).
   final Widget label;
 
   /// Its name to a screen reader; null: [label]'s words.
@@ -229,7 +229,7 @@ class CarbonTag extends StatelessWidget {
   /// Carbon's size.
   final CarbonTagSize size;
 
-  /// A 16 glyph before the words (Carbon's `renderIcon`).
+  /// A 16 glyph before the text (Carbon's `renderIcon`).
   final IconData? icon;
 
   /// Called by the close key; null: no close key.
@@ -244,9 +244,9 @@ class CarbonTag extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.tagStyle]: its plane
   /// ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its words
+  /// [RawStyle.corners]), [RawStyle.shadows], its text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the space inside
   /// ([RawStyle.padding]), its size ([RawStyle.minimumSize],
   /// [RawStyle.maximumSize], [RawStyle.fixedSize]) and what stands under
   /// and over it ([RawStyle.backgroundBuilder],
@@ -282,7 +282,7 @@ class CarbonTag extends StatelessWidget {
     final height = _carbonTagHeight(size);
     final large = size == CarbonTagSize.lg;
     final close = onClose;
-    final said = carbonWordsOf(label);
+    final said = carbonTextOf(label);
     final start = icon != null
         ? (large ? CarbonSpacing.spacing03 : CarbonSpacing.spacing02)
         : (large ? CarbonSpacing.spacing04 : CarbonSpacing.spacing03);
@@ -291,10 +291,10 @@ class CarbonTag extends StatelessWidget {
         : (large ? CarbonSpacing.spacing04 : CarbonSpacing.spacing03);
     final box = Size(64, height);
     final pill = BorderRadius.circular(height / 2 < 16 ? height / 2 : 16);
-    final frame = carbonInk(
+    final frame = carbonStyledDecoration(
       theme,
       layered,
-      CarbonInk(
+      CarbonDecoration(
         fill: off ? c.layerAt(level + 1) : ink.fill,
         edge: off ? null : ink.line,
         radii: pill,
@@ -312,7 +312,7 @@ class CarbonTag extends StatelessWidget {
         layered,
         const {},
         CarbonFrame(
-          ink: frame,
+          decoration: frame,
           child: Padding(
             padding: carbonPadding(
               layered,
@@ -333,7 +333,7 @@ class CarbonTag extends StatelessWidget {
                 Flexible(
                   child: _TagWords(
                     said: close == null && !off ? said : null,
-                    words: carbonWords(
+                    words: carbonText(
                       label,
                       maxLines: 1,
                       softWrap: false,
@@ -374,7 +374,7 @@ class CarbonTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', carbonWordsOf(label)))
+      ..add(StringProperty('label', carbonTextOf(label)))
       ..add(EnumProperty<CarbonTone>('tone', tone))
       ..add(EnumProperty<CarbonTagType>('type', type, defaultValue: null))
       ..add(EnumProperty<CarbonTagSize>('size', size));
@@ -473,7 +473,7 @@ class CarbonProgressBar extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.progressStyle]: the track
   /// ([RawStyle.backgroundColor]), a frame ([RawStyle.side] colour, else
-  /// [RawStyle.sideColor]), the fill's ink ([RawStyle.foregroundColor]), the track's
+  /// [RawStyle.sideColor]), the fill's text colour ([RawStyle.foregroundColor]), the track's
   /// height and width ([RawStyle.fixedSize], [RawStyle.minimumSize],
   /// [RawStyle.maximumSize]) and the motion the fill grows on
   /// ([RawStyle.motion]).

@@ -111,15 +111,15 @@ class CarbonDisclosure extends StatefulWidget {
   /// Called as it opens (true) or closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Overrides, over [CarbonThemeData.disclosureStyle]: the heading's wash
-  /// under a pointer or a press ([RawStyle.overlayColor]), its words
+  /// Overrides, over [CarbonThemeData.disclosureStyle]: the heading's overlay
+  /// under a pointer or a press ([RawStyle.overlayColor]), its text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its chevron
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its room
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its space
   /// ([RawStyle.padding]) and size, its cursor and the layers under and over
   /// it; the line at its foot ([RawStyle.side], else [RawStyle.sideColor]) and
   /// the spring it opens on ([RawStyle.motion]). `fill`, `shape`,
   /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a
-  /// disclosure is a heading over a line, with no face.
+  /// disclosure is a heading over a line, with no surface.
   ///
   /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
@@ -133,7 +133,7 @@ class CarbonDisclosure extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', carbonWordsOf(title)));
+    properties.add(StringProperty('title', carbonTextOf(title)));
   }
 }
 
@@ -166,7 +166,7 @@ class _CarbonDisclosureState extends State<CarbonDisclosure> {
           RawButton(
             onPressed: _toggle,
             expanded: _open,
-            semanticLabel: widget.semanticLabel ?? carbonWordsOf(widget.title),
+            semanticLabel: widget.semanticLabel ?? carbonTextOf(widget.title),
             excludeSemantics: true,
             mouseCursor: carbonCursor(layers),
             builder: (context, states, _) {
@@ -179,7 +179,7 @@ class _CarbonDisclosureState extends State<CarbonDisclosure> {
               return carbonLayers(
                 layered,
                 states,
-                CarbonWash(
+                CarbonBackground(
                   color:
                       layered.overlayColor?.resolve(states) ??
                       (off || !states.contains(WidgetState.hovered)
@@ -207,7 +207,7 @@ class _CarbonDisclosureState extends State<CarbonDisclosure> {
                                 padding: const EdgeInsets.symmetric(
                                   vertical: CarbonSpacing.spacing03,
                                 ),
-                                child: carbonWords(
+                                child: carbonText(
                                   widget.title,
                                   style: theme.textTheme.body01
                                       .merge(layered.textStyle)
@@ -382,7 +382,7 @@ class CarbonTable extends StatelessWidget {
   final List<List<String>> rows;
 
   /// What the cell at a row and a column (their indexes) shows, in place of
-  /// its words.
+  /// its text.
   final Widget Function(BuildContext context, int row, int column)? cellBuilder;
 
   /// The least width it keeps before it scrolls sideways.
@@ -391,10 +391,10 @@ class CarbonTable extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.tableStyle]: the cells' words
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the lines (the ruled
   /// one under the headings and the light ones between rows:
-  /// [RawStyle.side], else [RawStyle.sideColor]), each cell's room
+  /// [RawStyle.side], else [RawStyle.sideColor]), each cell's space
   /// ([RawStyle.padding]) and its size. `fill`, `shape`, `borderRadius`,
   /// `corners`, `depth` and `shadows` don't apply: a plain table is ruled
-  /// lines on the page, with no face.
+  /// lines on the page, with no surface.
   ///
   /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -434,7 +434,7 @@ class CarbonTable extends StatelessWidget {
             child: Padding(
               padding: cell,
               child: row != null && cellBuilder != null
-                  ? carbonWords(
+                  ? carbonText(
                       cellBuilder!(context, row, i),
                       textAlign: col.numeric ? TextAlign.end : TextAlign.start,
                       style: words.copyWith(
@@ -601,7 +601,7 @@ class CarbonTableController<R> extends RawDataTableController<R> {
 
 /// A data table: headings that sort on a press (an arrow by the one the
 /// rows are sorted by), a rule under them, rows washed under the
-/// pointer and in the ink when chosen, a box at each row's start with
+/// pointer and in the text colour when chosen, a box at each row's start with
 /// [selectable], page keys under it when it pages.
 ///
 /// ```dart
@@ -642,14 +642,14 @@ class CarbonDataTable<R> extends StatelessWidget {
   /// What it says with no rows; null: the app's "No results".
   final String? emptyText;
 
-  /// Overrides, over [CarbonThemeData.dataTableStyle]: the wash on a
+  /// Overrides, over [CarbonThemeData.dataTableStyle]: the overlay on a
   /// heading or a row under a pointer, a press or a choice
   /// ([RawStyle.overlayColor]), the cells' words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the sort arrow ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the lines ([RawStyle.side], else
-  /// [RawStyle.sideColor]), each cell's room ([RawStyle.padding]) and its size.
+  /// [RawStyle.sideColor]), each cell's space ([RawStyle.padding]) and its size.
   /// `fill`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
-  /// don't apply: a data table is ruled rows on the page, with no face.
+  /// don't apply: a data table is ruled rows on the page, with no surface.
   ///
   /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
@@ -697,7 +697,7 @@ class CarbonDataTable<R> extends StatelessWidget {
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
-      headerBuilder: (context, column, sort, states) => CarbonWash(
+      headerBuilder: (context, column, sort, states) => CarbonBackground(
         color: wash(states),
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -797,7 +797,7 @@ class CarbonDataTable<R> extends StatelessWidget {
       cellBuilder: (context, row, column) => Padding(
         padding: pad,
         child: switch (cellBuilder) {
-          final build? => carbonWords(
+          final build? => carbonText(
             build(context, row, column.id),
             textAlign: column.numeric ? TextAlign.end : TextAlign.start,
             style: body.copyWith(
@@ -821,7 +821,7 @@ class CarbonDataTable<R> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (row.index > 0) _rule(c, style: rest),
-          CarbonWash(
+          CarbonBackground(
             color: wash(row.states, selected: row.selected),
             child: CarbonFocusBorder(
               shown: row.states.contains(WidgetState.focused),
@@ -956,12 +956,12 @@ class CarbonScrollArea extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.scrollAreaStyle]: the thumb's ink
+  /// Overrides, over [CarbonThemeData.scrollAreaStyle]: the thumb's text colour
   /// ([RawStyle.foregroundColor], for its state: dragged, hovered), the box's
   /// fill ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
   /// [RawStyle.sideColor], for its state: focused), its outline
   /// ([RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners]),
-  /// [RawStyle.shadows], the room inside its line ([RawStyle.padding]) and
+  /// [RawStyle.shadows], the space inside its line ([RawStyle.padding]) and
   /// its size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -988,7 +988,7 @@ class CarbonScrollArea extends StatelessWidget {
             padding: const EdgeInsets.all(2),
             // The thumb is a square bar, as every Carbon plane is.
             child: CarbonFrame(
-              ink: CarbonInk(
+              decoration: CarbonDecoration(
                 fill:
                     RawStyleOf(layers, thumb.states).foregroundColor ??
                     (thumb.states.contains(WidgetState.dragged) ||
@@ -1006,10 +1006,10 @@ class CarbonScrollArea extends StatelessWidget {
           return CarbonFocusBorder(
             shown: states.contains(WidgetState.focused),
             child: CarbonFrame(
-              ink: carbonInk(
+              decoration: carbonStyledDecoration(
                 theme,
                 layered,
-                CarbonInk(edge: c.borderSubtle01, stroke: theme.stroke),
+                CarbonDecoration(edge: c.borderSubtle01, stroke: theme.stroke),
                 corners: const RawCorners.all(RawCorner.none),
                 size: const Size(320, 240),
               ),
@@ -1082,7 +1082,7 @@ class CarbonSplitView extends StatelessWidget {
   /// What a screen reader calls the line; null: the app's words.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.splitViewStyle]: the line's ink and
+  /// Overrides, over [CarbonThemeData.splitViewStyle]: the line's text colour and
   /// weight ([RawStyle.side], else [RawStyle.sideColor], for its state: hovered,
   /// dragged, focused), its grip ([RawStyle.iconColor]), its cursor and the
   /// split view's size. `fill`, `shape`, `borderRadius`, `corners`,
@@ -1262,7 +1262,7 @@ class CarbonCarousel extends StatelessWidget {
   /// slides (its fill [RawStyle.backgroundColor], its line [RawStyle.side] or
   /// [RawStyle.sideColor], its outline [RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners], the slides cut to it, and [RawStyle.shadows]),
-  /// the room between the line and the slides ([RawStyle.padding]), the
+  /// the space between the line and the slides ([RawStyle.padding]), the
   /// keys' glyphs ([RawStyle.iconColor], [RawStyle.iconSize]) and its size.
   ///
   /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1297,10 +1297,10 @@ class CarbonCarousel extends StatelessWidget {
               aspectRatio: aspectRatio,
               child: Builder(
                 builder: (context) {
-                  final ink = carbonInk(
+                  final ink = carbonStyledDecoration(
                     theme,
                     layered,
-                    CarbonInk(
+                    CarbonDecoration(
                       edge: controls.focused ? c.interactive : c.borderStrong01,
                       stroke: theme.stroke,
                     ),
@@ -1308,14 +1308,14 @@ class CarbonCarousel extends StatelessWidget {
                     size: const Size(320, 180),
                   );
                   return CarbonFrame(
-                    ink: ink,
+                    decoration: ink,
                     child: Padding(
                       padding: room,
                       child: ClipPath(
                         clipBehavior: carbonShaped(layered)
                             ? Clip.antiAlias
                             : Clip.hardEdge,
-                        clipper: CarbonInkClipper(
+                        clipper: CarbonDecorationClipper(
                           carbonNested(
                             ink,
                             math.min(
@@ -1413,7 +1413,7 @@ class CarbonReorderableList<T extends Object> extends StatelessWidget {
   final bool shrinkWrap;
 
   /// Overrides, over [CarbonThemeData.reorderableListStyle]: the rows'
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), each row's room
+  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), each row's space
   /// ([RawStyle.padding]) and least size ([RawStyle.minimumSize]), the grip ([RawStyle.iconColor], [RawStyle.iconSize]) and
   /// its cursor ([RawStyle.mouseCursor]), the lines between rows
   /// ([RawStyle.side], else [RawStyle.sideColor]), and the row lifted in a drag
@@ -1448,10 +1448,10 @@ class CarbonReorderableList<T extends Object> extends StatelessWidget {
         // The row's own grip (a grab) never shows through while it is held.
         child: IgnorePointer(
           child: CarbonFrame(
-            ink: carbonInk(
+            decoration: carbonStyledDecoration(
               theme,
               layered,
-              CarbonInk(
+              CarbonDecoration(
                 fill: CarbonLayer.nextOf(context),
                 edge: c.borderStrong01,
               ),
@@ -1530,21 +1530,21 @@ class CarbonSwipeAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What it does.
   final VoidCallback onPressed;
 
-  /// Its glyph, over the words.
+  /// Its glyph, over the text.
   final Widget? icon;
 
-  /// Whether it destroys something: on the danger ink.
+  /// Whether it destroys something: on the danger text colour.
   final bool isDestructiveAction;
 }
 
 /// A row with actions behind it: a swipe from the end shows [endActions]
-/// (from the start, [startActions]) as inked panels; a full swipe runs the
+/// (from the start, [startActions]) as coloured panels; a full swipe runs the
 /// outermost. A screen reader and the keys reach them as the row's
 /// actions.
 ///
@@ -1573,11 +1573,11 @@ class CarbonSwipeRow extends StatelessWidget {
   final List<CarbonSwipeAction> endActions;
 
   /// Overrides, over [CarbonThemeData.swipeActionsStyle]: each action's
-  /// fill ([RawStyle.backgroundColor]; a destructive one keeps the danger ink) and its
-  /// wash when pressed ([RawStyle.overlayColor]), its words
+  /// fill ([RawStyle.backgroundColor]; a destructive one keeps the danger text colour) and its
+  /// overlay when pressed ([RawStyle.overlayColor]), its text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), its width
-  /// ([RawStyle.fixedSize]), the room inside it ([RawStyle.padding]), the
+  /// ([RawStyle.fixedSize]), the space inside it ([RawStyle.padding]), the
   /// spring the row slides on ([RawStyle.motion]) and the row's size.
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
   /// don't apply: the actions are panels cut by the row's edge.
@@ -1690,7 +1690,7 @@ class CarbonPullToRefresh extends StatelessWidget {
   final Widget child;
 
   /// Overrides, over [CarbonThemeData.refreshIndicatorStyle]: the circle
-  /// (its ink [RawStyle.foregroundColor], its track [RawStyle.side] or
+  /// (its text colour [RawStyle.foregroundColor], its track [RawStyle.side] or
   /// [RawStyle.sideColor], its size, as [CarbonSpinner.style] reads them) and the
   /// tick it leaves ([RawStyle.iconColor], [RawStyle.iconSize]). `fill`,
   /// `shape`, `borderRadius`, `corners`, `depth`, `shadows` and `padding`
@@ -1796,14 +1796,14 @@ class CarbonTree<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.treeStyle], for each row's state
-  /// (hovered, pressed, selected, focused): its wash ([RawStyle.overlayColor]),
-  /// its words ([RawStyle.foregroundColor], [RawStyle.textStyle]), its chevron
-  /// and glyph ([RawStyle.iconColor], [RawStyle.iconSize]), its room
+  /// (hovered, pressed, selected, focused): its overlay ([RawStyle.overlayColor]),
+  /// its text ([RawStyle.foregroundColor], [RawStyle.textStyle]), its chevron
+  /// and glyph ([RawStyle.iconColor], [RawStyle.iconSize]), its space
   /// ([RawStyle.padding]) and size ([RawStyle.minimumSize] over 32 of its
   /// own), the chosen node's rule ([RawStyle.sideColor]) and the caret's cursor.
   /// `fill`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
-  /// `shadows` don't apply: a tree's rows are washes on layer-01, with no
-  /// face.
+  /// `shadows` don't apply: a tree's rows are tints on layer-01, with no
+  /// surface.
   ///
   /// Reads only `foreground`, `iconColor`, `edge`, `overlay`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
@@ -1845,7 +1845,7 @@ class CarbonTree<T extends Object> extends StatelessWidget {
             child: ColoredBox(
               color: c.layer01,
               child: CarbonFrame(
-                ink: CarbonInk(
+                decoration: CarbonDecoration(
                   fill:
                       layered.overlayColor?.resolve(states) ??
                       _treeWash(c, item.states, selected: item.selected),

@@ -1,5 +1,5 @@
 /// [CarbonApp]: an app in Carbon on Flutter's widgets layer; [CarbonHost]:
-/// Carbon installed in one widget, by day or by night.
+/// Carbon installed in one widget, in light or dark mode.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,16 +14,16 @@ import 'theme.dart';
 /// in Cupertino: it installs everything an app needs from the look, so
 /// nothing else is set up.
 ///
-/// - **The look.** A [CarbonHost] under the navigator: [theme] by day and
-///   [darkTheme] by night (Carbon's own inks when null), picked by
+/// - **The look.** A [CarbonHost] under the navigator: [theme] in light mode and
+///   [darkTheme] in dark mode (Carbon's own text colours when null), picked by
 ///   [brightness] or the device, moving between them on a calm spring,
-///   the ground, the words' style and colour, and the toasts.
+///   the background, the text's style and colour, and the toasts.
 /// - **Pages.** [home], [routes] and named routes change in Carbon's way
 ///   ([CarbonPageRoute], iOS's edge swipe included).
 /// - **Scrolling.** [CarbonScrollBehavior], unless [scrollBehavior] is given.
 /// - **Words.** ui_core's words ([RawWidgetsLocalizations]) in the app's
 ///   [locale], its reading direction (right to left in Arabic, Hebrew,
-///   Persian, Urdu and the other languages written so), and the words a
+///   Persian, Urdu and the other languages written so), and the text a
 ///   text field's selection menu says. A delegate in
 ///   [localizationsDelegates] wins over these.
 ///
@@ -121,10 +121,10 @@ class CarbonApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The theme by day; Carbon's own ([CarbonThemeData.light]) when null.
+  /// The theme in light mode; Carbon's own ([CarbonThemeData.light]) when null.
   final CarbonThemeData? theme;
 
-  /// The theme by night; Carbon's own ([CarbonThemeData.dark]) when null.
+  /// The theme in dark mode; Carbon's own ([CarbonThemeData.dark]) when null.
   final CarbonThemeData? darkTheme;
 
   /// Day or night, whatever the device says; the device's when null.
@@ -460,9 +460,9 @@ class CarbonScrollBehavior extends ScrollBehavior {
   };
 }
 
-/// Carbon for [child] by the light it is read in: [theme] by day,
-/// [darkTheme] by night (the platform's, a preview frame's, or
-/// [brightness] when given), each Carbon's own inks when left out, moving
+/// Carbon for [child] by the light it is read in: [theme] in light mode,
+/// [darkTheme] in dark mode (the platform's, a preview frame's, or
+/// [brightness] when given), each Carbon's own text colours when left out, moving
 /// between them, with a [CarbonToaster] over it. [CarbonApp] puts it under
 /// its navigator; an app on `MaterialApp`, `CupertinoApp` or
 /// `WidgetsApp` puts it in their `builder:`.
@@ -485,10 +485,10 @@ class CarbonHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The theme by day; Carbon's own ([CarbonThemeData.light]) when null.
+  /// The theme in light mode; Carbon's own ([CarbonThemeData.light]) when null.
   final CarbonThemeData? theme;
 
-  /// The theme by night; Carbon's own ([CarbonThemeData.dark]) when null.
+  /// The theme in dark mode; Carbon's own ([CarbonThemeData.dark]) when null.
   final CarbonThemeData? darkTheme;
 
   /// Day or night, whatever the platform says; by the platform when null.

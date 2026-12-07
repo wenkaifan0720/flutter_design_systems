@@ -21,10 +21,13 @@ const double carbonMenuMinWidth = 160;
 /// The widest a menu stands: Carbon's Menu's most (18rem).
 const double carbonMenuMaxWidth = 288;
 
-/// The tallest an open list stands in [room]: [menu]'s
+/// The tallest an open list stands in [available]: [menu]'s
 /// [RawStyle.maximumSize] height ([own] of its own), never under 120.
-double carbonMenuHeight(RawStyleOf menu, double room, [double own = 360]) =>
-    math.max(120, math.min(room, menu.maximumSize?.height ?? own));
+double carbonMenuHeight(
+  RawStyleOf menu,
+  double available, [
+  double own = 360,
+]) => math.max(120, math.min(available, menu.maximumSize?.height ?? own));
 
 /// A plane floating over the page: the one kind of part that casts a
 /// shadow, its [child] scrolling past [maxHeight].
@@ -46,7 +49,7 @@ class CarbonPanel extends StatelessWidget {
   /// The tallest it stands before its [child] scrolls.
   final double? maxHeight;
 
-  /// The room inside its line.
+  /// The space inside its line.
   final EdgeInsetsGeometry padding;
 
   /// The part's style: the panel's fill ([RawStyle.backgroundColor]), its line
@@ -66,11 +69,15 @@ class CarbonPanel extends StatelessWidget {
     return carbonSized(
       layered,
       CarbonFrame(
-        ink: carbonInk(
+        decoration: carbonStyledDecoration(
           theme,
           layered,
           // Carbon's `$layer` under a floating menu, on its one shadow.
-          CarbonInk(fill: c.layer01, edge: c.layer01, shadows: c.dropShadow),
+          CarbonDecoration(
+            fill: c.layer01,
+            edge: c.layer01,
+            shadows: c.dropShadow,
+          ),
           corners: const RawCorners.all(RawCorner.none),
           size: const Size(240, 200),
         ),
@@ -122,17 +129,19 @@ class CarbonPanelReveal extends StatelessWidget {
   );
 }
 
-/// A menu's row: a glyph, its words in print, a shortcut or a mark at its
-/// end. The row the keys or the pointer are on ([lit]) is washed, with the
+/// A menu's row: a glyph, its text in print, a shortcut or a mark at its
+/// end. The row the keys or the pointer are on ([highlighted]) is washed, with the
 /// focus rule under it after a key ([focused]); a row that destroys reads
-/// in the danger ink.
+/// in the danger text colour.
 class CarbonMenuRow extends StatelessWidget {
   /// A row reading [label].
   const CarbonMenuRow({
     super.key,
     required this.label,
     this.enabled = true,
-    this.lit = false,
+    bool? highlighted,
+    @Deprecated('Use highlighted. This was deprecated in carbon_ui 0.2.1.')
+    bool? lit,
     this.hovered = false,
     this.focused = false,
     this.selected = false,
@@ -142,9 +151,9 @@ class CarbonMenuRow extends StatelessWidget {
     this.trailing,
     this.content,
     this.styles = const [],
-  });
+  }) : highlighted = highlighted ?? lit ?? false;
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What it shows in place of [label]'s words.
@@ -154,10 +163,14 @@ class CarbonMenuRow extends StatelessWidget {
   final bool enabled;
 
   /// Whether the keys or the pointer are on it.
-  final bool lit;
+  final bool highlighted;
+
+  /// The same as [highlighted].
+  @Deprecated('Use highlighted. This was deprecated in carbon_ui 0.2.1.')
+  bool get lit => highlighted;
 
   /// Whether the pointer alone is on it, where the keys may stand on another
-  /// row (a command palette's): a lighter wash than [lit]'s.
+  /// row (a command palette's): a lighter overlay than [highlighted]'s.
   final bool hovered;
 
   /// Whether the keyboard's focus is on it: the focus rule under it.
@@ -167,24 +180,24 @@ class CarbonMenuRow extends StatelessWidget {
   final bool selected;
 
   /// Whether it destroys something: under the pointer it fills with the
-  /// danger button's red, its words in text-on-color.
+  /// danger button's red, its text in text-on-color.
   final bool isDestructiveAction;
 
   /// Whether a 1 px `border-subtle` rule stands along its top, parting it
   /// from the rows above (Carbon's `hasDivider`).
   final bool divider;
 
-  /// A glyph before its words.
+  /// A glyph before its text.
   final Widget? leading;
 
-  /// A shortcut or a mark after its words.
+  /// A shortcut or a mark after its text.
   final Widget? trailing;
 
   /// The menu's style layers, first over last, for the row's state
-  /// (disabled, focused, hovered when [lit] or [hovered], selected): its
-  /// wash ([RawStyle.overlayColor]) and its corners ([RawStyle.borderRadius]),
-  /// its words ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyphs
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its room
+  /// (disabled, focused, hovered when [highlighted] or [hovered], selected): its
+  /// overlay ([RawStyle.overlayColor]) and its corners ([RawStyle.borderRadius]),
+  /// its text ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyphs
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its space
   /// ([RawStyle.padding]) and its height ([RawStyle.minimumSize]).
   final List<RawStyle?> styles;
 
@@ -195,14 +208,14 @@ class CarbonMenuRow extends StatelessWidget {
     final states = <WidgetState>{
       if (!enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,
-      if (lit || hovered) WidgetState.hovered,
+      if (highlighted || hovered) WidgetState.hovered,
       if (selected) WidgetState.selected,
     };
     final layered = RawStyleOf(styles, states);
     // Carbon's menu row: text-secondary, text-primary on layer-hover under
     // the pointer; a destructive row fills with the danger button's red and
     // turns text-on-color there; a chosen one stands on layer-selected.
-    final pointed = enabled && (lit || hovered);
+    final pointed = enabled && (highlighted || hovered);
     final danger = isDestructiveAction && pointed;
     final ink = !enabled
         ? c.textDisabled
@@ -226,7 +239,7 @@ class CarbonMenuRow extends StatelessWidget {
               : layered.overlayColor?.resolve(states) ??
                     (danger
                         ? c.buttonDangerPrimary
-                        : lit
+                        : highlighted
                         ? c.layerHover01
                         : hovered
                         // The pointer alone where the keys stand on another
@@ -275,9 +288,9 @@ class CarbonMenuRow extends StatelessWidget {
                       ),
                       final Text given => RawCapCenter(
                         capHeightFactor: theme.textTheme.textCapHeightFactor,
-                        child: carbonWords(given, style: words),
+                        child: carbonText(given, style: words),
                       ),
-                      final shown => carbonWords(shown, style: words),
+                      final shown => carbonText(shown, style: words),
                     },
                   ),
                 ),
@@ -326,7 +339,7 @@ class CarbonMenuRow extends StatelessWidget {
 }
 
 /// A menu entry's row, for ui_core's menus: [entry]'s words, its glyph
-/// (a [CarbonMenuItem]'s), its shortcut and its tick, lit for [states].
+/// (a [CarbonMenuItem]'s), its shortcut and its tick, highlighted for [states].
 Widget carbonMenuEntryRow(
   RawMenuEntry entry,
   Set<WidgetState> states, {
@@ -345,7 +358,7 @@ Widget carbonMenuEntryRow(
     styles: styles,
     focused: states.contains(WidgetState.focused),
     // Carbon's Menu: focus draws the rule alone; the pointer lights the row.
-    lit:
+    highlighted:
         states.contains(WidgetState.hovered) ||
         states.contains(WidgetState.pressed),
   );

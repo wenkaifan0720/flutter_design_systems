@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_parts.dart'
     show
         CarbonPickerBox,
-        CarbonRadioFace,
+        CarbonRadioIndicator,
         RawWidgetsLocalizations,
         carbonArabicFamily,
         carbonRegisteredFamily;
@@ -118,7 +118,7 @@ Future<(ByteData, Size)> _pixels(WidgetTester tester) async {
 /// The state plate round a small control's [face]: a square 40 across
 /// (Material's state layer), or the face itself and 4 round it when wider.
 Rect _plateRound(Rect face) {
-  final plate = CarbonThemeData.light().metrics.stateWash;
+  final plate = CarbonThemeData.light().metrics.stateLayerSize;
   return Rect.fromCenter(
     center: face.center,
     width: math.max(plate, face.width + 8),
@@ -305,7 +305,7 @@ void main() {
         await tester.pumpWidget(
           _part(
             CarbonThemeData.light(),
-            CarbonRadioFace(states: states),
+            CarbonRadioIndicator(states: states),
             pad: 8,
           ),
         );
@@ -379,7 +379,7 @@ void main() {
         final c = theme().colors;
         Future<(ByteData, Size)> shoot(Set<WidgetState> states) async {
           await tester.pumpWidget(
-            _part(theme(), CarbonRadioFace(states: states), pad: 8),
+            _part(theme(), CarbonRadioIndicator(states: states), pad: 8),
           );
           await tester.pumpAndSettle();
           return _pixels(tester);

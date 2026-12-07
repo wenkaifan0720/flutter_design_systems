@@ -1,4 +1,4 @@
-/// Carbon's theme: its ground and planes, its inks, its one face, its
+/// Carbon's theme: its background and planes, its text colours, its one surface, its
 /// measures, its motion, its shapes (square, the radius open), and the
 /// [CarbonTheme] every app installs once in its `builder:`.
 library;
@@ -21,7 +21,7 @@ part 'colors.dart';
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
 /// component theme on [CarbonThemeData], then from the look's own default.
 /// [RawStyle.backgroundColor] is the plane, [RawStyle.sideColor] a frame's or a rule's
-/// colour, [RawStyle.foregroundColor] the words.
+/// colour, [RawStyle.foregroundColor] the text.
 ///
 /// ```dart
 /// final wide = CarbonStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
@@ -33,7 +33,7 @@ typedef CarbonStyle = RawStyle;
 /// How tight Carbon's controls stand: ui_core's [RawDensity] under Carbon's
 /// name. [RawDensity.standard] (a 48 px key, as on a phone),
 /// [RawDensity.comfortable] (44) or [RawDensity.compact] (40, as at a desk
-/// with a pointer). A control's tap target stays at the floor whatever the
+/// with a pointer). A control's tap target stays at the minimum whatever the
 /// density. Left unset, [CarbonTheme] picks: standard on a touch platform
 /// or a window under 600 wide, compact otherwise.
 ///
@@ -201,7 +201,7 @@ extension CarbonFigures on TextStyle {
 /// its size, line height, weight and tracking from `@carbon/type`. Code is
 /// set in IBM Plex Mono.
 ///
-/// A phone sets the words you read and the keys' words at 16 ([touch]), so
+/// A phone sets the text you read and the keys' words at 16 ([touch]), so
 /// a field's words never trigger a browser's zoom and a thumb's keys read at
 /// arm's length; Carbon's web pages keep 14.
 ///
@@ -261,9 +261,9 @@ class CarbonTextTheme with Diagnosticable {
       : 'packages/$carbonFontPackage/$carbonArabicFamily';
 
   /// Carbon's productive tokens in [colors], set in [typeface] (IBM Plex
-  /// Sans by default; any face: the scale and the weights carry the look)
+  /// Sans by default; any typeface: the scale and the weights carry the look)
   /// and code in [monoTypeface]. [fontFamilyFallback] (as a `TextStyle`
-  /// names the faces) follows the face's own fallbacks, for the scripts it
+  /// names the surfaces) follows the surface's own fallbacks, for the scripts it
   /// does not draw (Chinese, Japanese...). [touch] sets the one-line and
   /// reading styles at 16, as [CarbonTextTheme.touch] does.
   ///
@@ -402,19 +402,19 @@ class CarbonTextTheme with Diagnosticable {
   /// The largest display line (54/64, light). (`heading-07`)
   final TextStyle heading07;
 
-  /// The face every style but code is set in: its family, fallbacks and cap
+  /// The surface every style but code is set in: its family, fallbacks and cap
   /// height.
   final RawTypeface typeface;
 
-  /// The face code is set in.
+  /// The surface code is set in.
   final RawTypeface monoTypeface;
 
-  /// The face's capitals over its size, for `RawCapCenter`: its cap
+  /// The surface's capitals over its size, for `RawCapCenter`: its cap
   /// height, else IBM Plex Sans's.
   double get textCapHeightFactor =>
       typeface.capHeight ?? carbonTextCapHeightFactor;
 
-  /// The faces [CarbonTheme] lists in its `RawTypefaceScope`, so a label
+  /// The surfaces [CarbonTheme] lists in its `RawTypefaceScope`, so a label
   /// centres by the capitals Carbon measured.
   List<RawTypeface> get typefaces => [typeface, monoTypeface];
 
@@ -487,7 +487,7 @@ class CarbonTextTheme with Diagnosticable {
     monoTypeface: monoTypeface ?? this.monoTypeface,
   );
 
-  /// Between [a] and [b] at [t]; a face does not blend.
+  /// Between [a] and [b] at [t]; a surface does not blend.
   static CarbonTextTheme lerp(CarbonTextTheme a, CarbonTextTheme b, double t) {
     if (identical(a, b)) return a;
     TextStyle l(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
@@ -639,8 +639,10 @@ class CarbonMetrics with Diagnosticable {
     this.labelInset = 6,
     this.chipHeight = 32,
     this.tabHeight = 48,
-    this.stateWash = 40,
-  });
+    double? stateLayerSize,
+    @Deprecated('Use stateLayerSize. This was deprecated in carbon_ui 0.2.1.')
+    double? stateWash,
+  }) : stateLayerSize = stateLayerSize ?? stateWash ?? 40;
 
   /// Carbon's own measures: a phone's.
   static const CarbonMetrics standard = CarbonMetrics();
@@ -648,7 +650,7 @@ class CarbonMetrics with Diagnosticable {
   /// Carbon's measures at a desk, where [CarbonTheme] reads a pointer: a
   /// small control's plate at 32. Fields, content switchers and line tabs
   /// come down to `md` through the density.
-  static const CarbonMetrics pointer = CarbonMetrics(stateWash: 32);
+  static const CarbonMetrics pointer = CarbonMetrics(stateLayerSize: 32);
 
   /// The measures of the theme above [context].
   static CarbonMetrics of(BuildContext context) =>
@@ -685,9 +687,9 @@ class CarbonMetrics with Diagnosticable {
   /// `md` (40) at a desk.
   final double segmentedHeight;
 
-  /// The least room above and below a key's words inside its plane, 6
+  /// The least space above and below a key's words inside its plane, 6
   /// (the cap-centred words keep 4 at least): at twice the text the plane
-  /// grows round the words instead of touching them.
+  /// grows round the text instead of touching them.
   final double labelInset;
 
   /// A selectable or dismissible tag's height when it acts as a chip:
@@ -700,7 +702,11 @@ class CarbonMetrics with Diagnosticable {
 
   /// The plate round a small control under a pointer or a finger (40
   /// across; 32 at a desk), as Material's state layer.
-  final double stateWash;
+  final double stateLayerSize;
+
+  /// The same as [stateLayerSize].
+  @Deprecated('Use stateLayerSize. This was deprecated in carbon_ui 0.2.1.')
+  double get stateWash => stateLayerSize;
 
   /// A copy with the given measures replaced.
   CarbonMetrics copyWith({
@@ -717,6 +723,8 @@ class CarbonMetrics with Diagnosticable {
     double? labelInset,
     double? chipHeight,
     double? tabHeight,
+    double? stateLayerSize,
+    @Deprecated('Use stateLayerSize. This was deprecated in carbon_ui 0.2.1.')
     double? stateWash,
   }) => CarbonMetrics(
     buttonHeight: buttonHeight ?? this.buttonHeight,
@@ -732,7 +740,7 @@ class CarbonMetrics with Diagnosticable {
     labelInset: labelInset ?? this.labelInset,
     chipHeight: chipHeight ?? this.chipHeight,
     tabHeight: tabHeight ?? this.tabHeight,
-    stateWash: stateWash ?? this.stateWash,
+    stateLayerSize: stateLayerSize ?? stateWash ?? this.stateLayerSize,
   );
 
   /// Between [a] and [b] at [t].
@@ -753,7 +761,7 @@ class CarbonMetrics with Diagnosticable {
       labelInset: l(a.labelInset, b.labelInset),
       chipHeight: l(a.chipHeight, b.chipHeight),
       tabHeight: l(a.tabHeight, b.tabHeight),
-      stateWash: l(a.stateWash, b.stateWash),
+      stateLayerSize: l(a.stateLayerSize, b.stateLayerSize),
     );
   }
 
@@ -771,7 +779,7 @@ class CarbonMetrics with Diagnosticable {
     labelInset,
     chipHeight,
     tabHeight,
-    stateWash,
+    stateLayerSize,
   ];
 
   @override
@@ -797,7 +805,13 @@ class CarbonMetrics with Diagnosticable {
         DoubleProperty('fieldHeight', fieldHeight, defaultValue: d.fieldHeight),
       )
       ..add(DoubleProperty('tabHeight', tabHeight, defaultValue: d.tabHeight))
-      ..add(DoubleProperty('stateWash', stateWash, defaultValue: d.stateWash));
+      ..add(
+        DoubleProperty(
+          'stateLayerSize',
+          stateLayerSize,
+          defaultValue: d.stateLayerSize,
+        ),
+      );
   }
 }
 
@@ -1102,11 +1116,11 @@ abstract final class CarbonShapes {
 /// Carbon's whole theme: its colour tokens, its type, the density, the
 /// shapes, the measures, the motion, and a style for each part.
 ///
-/// [CarbonThemeData.light] and [CarbonThemeData.dark] are Carbon's own inks
+/// [CarbonThemeData.light] and [CarbonThemeData.dark] are Carbon's own text colours
 /// (a blue one). An app's own palette is a [CarbonThemeData] on its own
 /// [CarbonColors] (from [CarbonColors.light] or [CarbonColors.dark] with
 /// `copyWith`); [CarbonThemeData.from] recolours the accent alone and sets
-/// an app's own faces.
+/// an app's own surfaces.
 ///
 /// ```dart
 /// CarbonTheme(data: CarbonThemeData.light(), child: child)
@@ -1207,7 +1221,7 @@ class CarbonThemeData with Diagnosticable {
        touchTextTheme =
            touchTextTheme ?? (textTheme ?? CarbonTextTheme.from(colors)).touch;
 
-  /// Carbon's White theme, the default by day.
+  /// Carbon's White theme, the default in light mode.
   factory CarbonThemeData.white({RawDensity? density}) =>
       CarbonThemeData(colors: CarbonColors.white, density: density);
 
@@ -1219,15 +1233,15 @@ class CarbonThemeData with Diagnosticable {
   factory CarbonThemeData.g90({RawDensity? density}) =>
       CarbonThemeData(colors: CarbonColors.g90, density: density);
 
-  /// Carbon's Gray 100 theme, the default by night.
+  /// Carbon's Gray 100 theme, the default in dark mode.
   factory CarbonThemeData.g100({RawDensity? density}) =>
       CarbonThemeData(colors: CarbonColors.g100, density: density);
 
-  /// The default by day: [CarbonThemeData.white].
+  /// The default in light mode: [CarbonThemeData.white].
   factory CarbonThemeData.light({RawDensity? density}) =>
       CarbonThemeData.white(density: density);
 
-  /// The default by night: [CarbonThemeData.g100].
+  /// The default in dark mode: [CarbonThemeData.g100].
   factory CarbonThemeData.dark({RawDensity? density}) =>
       CarbonThemeData.g100(density: density);
 
@@ -1237,7 +1251,7 @@ class CarbonThemeData with Diagnosticable {
       ? CarbonThemeData.white(density: density)
       : CarbonThemeData.g100(density: density);
 
-  /// Carbon's own palette, White by day and Gray 100 by night, as ui_core's
+  /// Carbon's own palette, White in light mode and Gray 100 in dark mode, as ui_core's
   /// [RawNamedPalette], for an app's palette picker beside its own: its
   /// swatches are the interactive colour, layer 1 and the background.
   /// [CarbonThemeData.fromPalette] gives its theme, as [CarbonThemeData.of]
@@ -1252,10 +1266,10 @@ class CarbonThemeData with Diagnosticable {
   /// [palette]'s theme for [brightness]. [defaultPalette] is Carbon's White
   /// and Gray 100. An app's own palette gives its first swatch the primary
   /// key's fill, with the interactive tokens drawn from it as
-  /// [CarbonColors.from] draws them, and its last the ground, which names
-  /// the Carbon theme under it: Gray 10 by day or Gray 90 by night where
-  /// the ground is theirs, else White or Gray 100. The layers, the borders
-  /// and the words stay that theme's.
+  /// [CarbonColors.from] draws them, and its last the background, which names
+  /// the Carbon theme under it: Gray 10 in light mode or Gray 90 in dark mode where
+  /// the background is theirs, else White or Gray 100. The layers, the borders
+  /// and the text stays that theme's.
   ///
   /// ```dart
   /// const purple = RawNamedPalette(
@@ -1295,9 +1309,9 @@ class CarbonThemeData with Diagnosticable {
   /// A brand's Carbon: Carbon's default theme for [brightness] (or [base])
   /// with [primary] as the primary key and the interactive tokens drawn from
   /// it ([CarbonColors.from]), set in the app's own [typeface] when given.
-  /// [fontFamilyFallback] follows the face, for the scripts it does not
+  /// [fontFamilyFallback] follows the surface, for the scripts it does not
   /// draw. The layers, the borders and the grid stay Carbon's whatever the
-  /// face.
+  /// surface.
   ///
   /// ```dart
   /// CarbonThemeData.from(brightness: Brightness.light, primary: const Color(0xFF8A3FFC), typeface: const RawTypeface(family: 'Inter', capHeight: 0.728))
@@ -1393,7 +1407,7 @@ class CarbonThemeData with Diagnosticable {
   /// [CarbonButton]: a square key on the tonal plane.
   final CarbonStyle? buttonStyle;
 
-  /// [CarbonButton.primary]: the main action, filled with the ink.
+  /// [CarbonButton.primary]: the main action, filled with the text colour.
   final CarbonStyle? primaryButtonStyle;
 
   /// [CarbonButton.text]: words alone.
@@ -1838,7 +1852,7 @@ class CarbonThemeData with Diagnosticable {
     chartStyle: chartStyle ?? this.chartStyle,
   );
 
-  /// Between [a] and [b] at [t]: the inks, the type, the density, the
+  /// Between [a] and [b] at [t]: the text colours, the type, the density, the
   /// shapes, the measures; the
   /// motion and each part's style are [a]'s to the middle, then [b]'s.
   static CarbonThemeData lerp(CarbonThemeData a, CarbonThemeData b, double t) {
@@ -1982,7 +1996,7 @@ class CarbonThemeData with Diagnosticable {
 }
 
 /// Installs [data] for [child], as Material's `Theme` does, with ui_core's
-/// spacing and tap floors, the default words and icons, and a Material
+/// spacing and minimum tap targets, the default words and icons, and a Material
 /// theme under it (no splash, Carbon's page change) for any Material part
 /// an app keeps.
 ///
@@ -2001,7 +2015,7 @@ class CarbonTheme extends StatelessWidget {
   /// What wears it.
   final Widget child;
 
-  /// Carbon's tap floors: none. Carbon's controls carry their own sizes (a
+  /// Carbon's minimum tap targets: none. Carbon's controls carry their own sizes (a
   /// small button 32, a field 40, a large one 48, a link its line), under a
   /// finger as under a pointer, laid out as Carbon lays them. An app that
   /// wants bigger targets raises them under its own [RawTapTargetScope]:
@@ -2019,7 +2033,7 @@ class CarbonTheme extends StatelessWidget {
 
   static final CarbonThemeData _fallback = CarbonThemeData.light();
 
-  /// The theme above [context], or the look by day when there is none.
+  /// The theme above [context], or the look in light mode when there is none.
   static CarbonThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
@@ -2192,8 +2206,8 @@ class _InheritedCarbonTheme extends InheritedTheme {
 /// [CarbonTheme] that moves to a new [data] (one palette to another, a new
 /// density) on a calm spring, the page and every part on it on
 /// the one timing; at once under Reduce Motion. Day to night, and night to
-/// day, change on one frame: ground and ink cross on the way, and no frame
-/// shows words on a ground of their own grey.
+/// day, change on one frame: background and text colour cross on the way, and no frame
+/// shows words on a background of their own grey.
 ///
 /// ```dart
 /// AnimatedCarbonTheme(data: night ? CarbonThemeData.dark() : CarbonThemeData.light(), child: page)

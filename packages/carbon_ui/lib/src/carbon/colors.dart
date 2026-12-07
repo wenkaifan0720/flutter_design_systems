@@ -7,8 +7,8 @@ part of 'theme.dart';
 /// Carbon's colour tokens for one theme, by Carbon's own names
 /// (`layer-01` is [layer01], `border-subtle-01` is [borderSubtle01]).
 ///
-/// The four themes are Carbon's: [white] (the default by day), [g10],
-/// [g90] and [g100] (the default by night). The component tokens for
+/// The four themes are Carbon's: [white] (the default in light mode), [g10],
+/// [g90] and [g100] (the default in dark mode). The component tokens for
 /// buttons, tags, notifications and the content switcher sit beside the
 /// core ones. An app's own colours start from a theme with [copyWith], or
 /// from [CarbonColors.from] for a brand's primary colour.
@@ -323,7 +323,7 @@ class CarbonColors with Diagnosticable {
   /// An icon that steps back. (`icon-secondary`)
   final Color iconSecondary;
 
-  /// The interactive colour (Blue 60 by day): a selected control, an interactive icon. (`interactive`)
+  /// The interactive colour (Blue 60 in light mode): a selected control, an interactive icon. (`interactive`)
   final Color interactive;
 
   /// A part on layer 1 up (a tile, a card, a side nav, a menu). (`layer-01`)
@@ -503,7 +503,7 @@ class CarbonColors with Diagnosticable {
   /// A field's placeholder. (`text-placeholder`)
   final Color textPlaceholder;
 
-  /// The words. (`text-primary`)
+  /// The text. (`text-primary`)
   final Color textPrimary;
 
   /// Words that step back: a label, a second line. (`text-secondary`)
@@ -2263,15 +2263,15 @@ class CarbonColors with Diagnosticable {
   /// Carbon's dark theme by default: [g100].
   static const CarbonColors dark = g100;
 
-  /// The default theme for [brightness]: [white] by day, [g100] by night.
+  /// The default theme for [brightness]: [white] in light mode, [g100] in dark mode.
   static CarbonColors of(Brightness brightness) =>
       brightness == Brightness.light ? white : g100;
 
   /// A brand's Carbon: [base] (one of Carbon's four themes, or an app's
   /// own) with [primary] as the primary key's fill and the interactive
   /// tokens drawn from it as Carbon draws them from Blue 60: the key's hover
-  /// and press, the interactive colour, the links, the focus by day, the
-  /// highlight and the tertiary key by day. [interactive] sets the
+  /// and press, the interactive colour, the links, the focus in light mode, the
+  /// highlight and the tertiary key in light mode. [interactive] sets the
   /// interactive colour itself when the derived one is not wanted (Carbon's
   /// dark themes take a lighter step than the key, Blue 50 for Blue 60).
   ///

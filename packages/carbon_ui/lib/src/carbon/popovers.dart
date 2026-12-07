@@ -32,19 +32,19 @@ class CarbonMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before the words.
+  /// Its glyph, before the text.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘D), after the words.
+  /// Its keys, as the reader's keyboard writes them (⌘D), after the text.
   final String? shortcut;
 
-  /// Whether it destroys something: its words in the danger ink.
+  /// Whether it destroys something: its text in the danger text colour.
   final bool isDestructiveAction;
 
   @override
@@ -91,10 +91,10 @@ class CarbonMenu extends StatelessWidget {
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
   /// 360 tall at most of its own) and the spring it opens on
   /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
+  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its height
+  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its height
   /// ([RawStyle.minimumSize]) and its pointer ([RawStyle.mouseCursor]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -193,7 +193,7 @@ class CarbonMenu extends StatelessWidget {
                         focused: states.contains(WidgetState.focused),
                         // Carbon's menu: focus draws the rule alone; the
                         // pointer lights the row.
-                        lit:
+                        highlighted:
                             states.contains(WidgetState.hovered) ||
                             states.contains(WidgetState.pressed),
                       ),
@@ -250,10 +250,10 @@ class CarbonContextMenu extends StatelessWidget {
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
   /// 420 tall at most of its own) and the spring it opens on
   /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
+  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its room ([RawStyle.padding]) and its height
+  /// [RawStyle.iconSize]), its space ([RawStyle.padding]) and its height
   /// ([RawStyle.minimumSize]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -342,10 +342,10 @@ class _Card extends StatelessWidget {
     final plane = style.backgroundColor ?? c.layer01;
     final fixed = width ?? style.fixedSize?.width;
     final body = CarbonFrame(
-      ink: carbonInk(
+      decoration: carbonStyledDecoration(
         theme,
         style,
-        CarbonInk(
+        CarbonDecoration(
           fill: plane,
           edge: plane,
           stroke: 0,
@@ -438,8 +438,8 @@ class CarbonPopover extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.popoverStyle]: the sheet's fill
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its room
-  /// ([RawStyle.padding]), its size, the words in it
+  /// [RawStyle.corners]), [RawStyle.shadows], its space
+  /// ([RawStyle.padding]), its size, the text in it
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
   /// opens on ([RawStyle.motion]). `overlay` doesn't apply: a floating plane
   /// takes no press.
@@ -536,8 +536,8 @@ class CarbonHoverCard extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.popoverStyle]: the sheet's fill
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its room
-  /// ([RawStyle.padding]), its size, the words in it
+  /// [RawStyle.corners]), [RawStyle.shadows], its space
+  /// ([RawStyle.padding]), its size, the text in it
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
   /// floats in on ([RawStyle.motion]). `overlay` doesn't apply: a floating plane
   /// takes no press.
@@ -628,9 +628,9 @@ class CarbonTooltip extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.tooltipStyle]: the note's fill
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its room
+  /// [RawStyle.corners]), [RawStyle.shadows], its space
   /// ([RawStyle.padding]), its size (288 wide at most of its own, as
-  /// Carbon's) and its words ([RawStyle.foregroundColor], [RawStyle.textStyle]).
+  /// Carbon's) and its text ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   /// The caret takes the note's fill. `overlay` and
   /// `motion` don't apply: the note takes no press, and fades.
   ///
@@ -848,11 +848,11 @@ class _Tip extends StatelessWidget {
     final note = ConstrainedBox(
       constraints: carbonConstraints(style, maxWidth: 288),
       child: CarbonFrame(
-        ink: carbonInk(
+        decoration: carbonStyledDecoration(
           theme,
           style,
           // Carbon's popover radius: 2.
-          CarbonInk(
+          CarbonDecoration(
             fill: plane,
             edge: plane,
             stroke: 0,
@@ -866,7 +866,7 @@ class _Tip extends StatelessWidget {
             context,
             const EdgeInsets.all(CarbonSpacing.spacing05),
           ),
-          child: carbonWords(
+          child: carbonText(
             content ?? Text(message),
             style: theme.textTheme.body01
                 .merge(style.textStyle)

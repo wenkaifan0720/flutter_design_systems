@@ -30,15 +30,15 @@ final _stated = RawStyle(
 );
 
 // The frames [part] draws.
-List<CarbonInk> _inks(WidgetTester tester, Finder part) => [
+List<CarbonDecoration> _inks(WidgetTester tester, Finder part) => [
   for (final frame in tester.widgetList<CarbonFrame>(
     find.descendant(of: part, matching: find.byType(CarbonFrame)),
   ))
-    frame.ink,
+    frame.decoration,
 ];
 
 // The frame [part] draws with a 2 px line.
-CarbonInk _wide(WidgetTester tester, Finder part) =>
+CarbonDecoration _wide(WidgetTester tester, Finder part) =>
     _inks(tester, part).singleWhere((ink) => ink.stroke == 2);
 
 CarbonColors _colors(WidgetTester tester, Finder part) =>

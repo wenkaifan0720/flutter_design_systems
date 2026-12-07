@@ -1,0 +1,53 @@
+// The names carbon_ui 0.2.1 says in plain words: ink is a decoration (or colours), a wash is an overlay or a background,
+// a face is an indicator. plain_names_021.dart calls them as before `dart fix --apply`, plain_names_021.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:carbon_ui/carbon_parts.dart';
+
+void calls(
+  CarbonDecoration a0,
+  CarbonWallFrame a1,
+  CarbonFrame a2,
+  CarbonDecorationPainter a3,
+  CarbonDecorationClipper a4,
+  CarbonStateLayer a5,
+  CarbonMetrics a6,
+  CarbonMenuRow a7,
+  BuildContext a8,
+) {
+  print(a0.overlayColor);
+  print(a0.copyWith(overlayColor: a0.overlayColor));
+  print(CarbonDecoration(overlayColor: a0.overlayColor));
+  print(a1.decoration);
+  print(CarbonWallFrame(decoration: a1.decoration));
+  print(a2.decoration);
+  print(CarbonFrame(decoration: a2.decoration));
+  print(a3.decoration);
+  print(CarbonDecorationPainter(decoration: a3.decoration));
+  print(a4.decoration);
+  print(a5.color);
+  print(CarbonStateLayer(color: a5.color));
+  print(a6.stateLayerSize);
+  print(a6.copyWith(stateLayerSize: a6.stateLayerSize));
+  print(CarbonMetrics(stateLayerSize: a6.stateLayerSize));
+  print(a7.highlighted);
+  print(CarbonMenuRow(highlighted: a7.highlighted));
+  print(CarbonPageTransitionsBuilder.backgroundShare);
+  final f0 = carbonChoiceOverlay;
+  final f1 = carbonFieldDecoration;
+  final f2 = carbonNotificationColors;
+  final f3 = carbonIndicatorSize;
+  final f4 = carbonStyledDecoration;
+  final f5 = carbonText;
+  final f6 = carbonTextOf;
+  final f7 = carbonTextDirection;
+  final f8 = carbonDecorationOutline;
+  print(carbonSurface(a8, overlayColor: null));
+  CarbonRadioIndicator? t9;
+  CarbonSwitchIndicator? t10;
+  CarbonBackground? t11;
+  CarbonStateLayer? t12;
+  CarbonDecorationClipper? t13;
+  CarbonDecorationPainter? t14;
+  CarbonDecoration? t15;
+  CarbonNotificationColors? t16;
+}

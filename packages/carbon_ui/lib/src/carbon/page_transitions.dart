@@ -1,7 +1,7 @@
-/// How Carbon changes pages: through the bare ground. A fresh ground is
-/// laid over the page, then its words come up as it settles a short way
-/// from the reading end; back fades the words to the bare ground, then
-/// lifts it. Two pages' words never show on one ground. A full-screen dialog
+/// How Carbon changes pages: through the bare background. A fresh background is
+/// laid over the page, then its text comes up as it settles a short way
+/// from the reading end; back fades the text to the bare background, then
+/// lifts it. Two pages' words never show on one background. A full-screen dialog
 /// rises from the foot.
 library;
 
@@ -14,10 +14,10 @@ import 'package:ui_core/ui_core.dart';
 import 'theme.dart';
 
 /// Carbon's page change, for a `PageTransitionsTheme`: through the bare
-/// ground. Over the first [groundShare] of the run the new page's ground
-/// (the theme's) covers the old one; then its words fade in as it comes
+/// background. Over the first [backgroundShare] of the run the new page's background
+/// (the theme's) covers the old one; then its text fades in as it comes
 /// [travel] pixels in from the reading end and settles without a bounce.
-/// Back runs it the other way: words to the bare ground, then the ground
+/// Back runs it the other way: words to the bare background, then the background
 /// away.
 /// The page beneath never moves. Under Reduce Motion the same fade with
 /// no travel.
@@ -34,8 +34,12 @@ class CarbonPageTransitionsBuilder extends PageTransitionsBuilder {
   /// How far the new page comes in.
   static const double travel = 24;
 
-  /// The share of the run the plain sheet takes before the words show.
-  static const double groundShare = 0.35;
+  /// The share of the run the plain sheet takes before the text shows.
+  static const double backgroundShare = 0.35;
+
+  /// The same as [backgroundShare].
+  @Deprecated('Use backgroundShare. This was deprecated in carbon_ui 0.2.1.')
+  static const double groundShare = backgroundShare;
 
   @override
   Duration get transitionDuration => const Duration(milliseconds: 300);
@@ -145,7 +149,7 @@ class _PageSettleState extends State<_PageSettle> {
         // Through the bare ground, on the run's own clock: the ground first,
         // then its words. One page's words never cross another's.
         final run = widget.animation.value.clamp(0.0, 1.0);
-        const share = CarbonPageTransitionsBuilder.groundShare;
+        const share = CarbonPageTransitionsBuilder.backgroundShare;
         final sheet = (run / share).clamp(0.0, 1.0);
         final words = ((run - share) / (1 - share)).clamp(0.0, 1.0);
         final travel = still ? 0.0 : CarbonPageTransitionsBuilder.travel;

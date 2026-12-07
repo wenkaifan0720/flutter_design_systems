@@ -1,4 +1,4 @@
-/// Carbon's faces: IBM Plex Sans for every word and number, IBM Plex Mono
+/// Carbon's typefaces: IBM Plex Sans for every word and number, IBM Plex Mono
 /// for code and IBM Plex Sans Arabic for Arabic, all bundled (OFL 1.1), and
 /// Carbon's icon font.
 library;
@@ -22,7 +22,7 @@ const Map<String, Map<int, String>> _faces = {
   },
 };
 
-/// Loads the faces Carbon bundles into a widget test.
+/// Loads the typefaces Carbon bundles into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and
 /// on the web before the first frame. `flutter_test` doesn't, and draws text in

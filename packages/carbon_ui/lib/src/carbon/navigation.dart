@@ -1,6 +1,6 @@
 /// Carbon's way round an app: the places, the current one under a 2 px
 /// rule in the strong weight (a phone's bar, a tablet's rail) or on the
-/// selected wash with a 3 px rule at its start (a desktop's side column).
+/// selected overlay with a 3 px rule at its start (a desktop's side column).
 /// A top bar holds the page's name over a hairline.
 library;
 
@@ -63,7 +63,7 @@ class CarbonAppBar extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.appBarStyle]: its plane
   /// ([RawStyle.backgroundColor]), the hairline along its foot ([RawStyle.side],
   /// else [RawStyle.sideColor]), the title's words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the bar's room ([RawStyle.padding]), its size
+  /// [RawStyle.textStyle]), the bar's space ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize];
   /// [height] high at least of its own) and what stands
   /// under and over it ([RawStyle.backgroundBuilder],
@@ -172,7 +172,7 @@ class CarbonAppBar extends StatelessWidget {
                                       child: RawCapCenter(
                                         capHeightFactor:
                                             theme.textTheme.textCapHeightFactor,
-                                        child: carbonWords(
+                                        child: carbonText(
                                           title!,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -211,7 +211,7 @@ class CarbonAppBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', carbonWordsOf(title), defaultValue: null))
+      ..add(StringProperty('title', carbonTextOf(title), defaultValue: null))
       ..add(FlagProperty('back', value: onBack != null, ifTrue: 'back'))
       ..add(IntProperty('actions', actions.length));
   }
@@ -307,11 +307,12 @@ Widget _stackedPlace(
     child: CarbonFocusBorder(
       shown: states.contains(WidgetState.focused),
       child: CarbonFrame(
-        ink: carbonOutline(
+        decoration: carbonOutline(
           theme,
           layered,
-          CarbonInk(
-            wash: layered.overlayColor?.resolve(given) ?? _placeWash(c, states),
+          CarbonDecoration(
+            overlayColor:
+                layered.overlayColor?.resolve(given) ?? _placeWash(c, states),
             rules: [
               ?under,
               if (mark != null)
@@ -388,12 +389,13 @@ Widget _rowPlace(
     child: CarbonFocusBorder(
       shown: states.contains(WidgetState.focused),
       child: CarbonFrame(
-        ink: carbonOutline(
+        decoration: carbonOutline(
           theme,
           layered,
-          CarbonInk(
+          CarbonDecoration(
             fill: current ? c.backgroundSelected : null,
-            wash: layered.overlayColor?.resolve(given) ?? _placeWash(c, states),
+            overlayColor:
+                layered.overlayColor?.resolve(given) ?? _placeWash(c, states),
             rules: [
               if (mark != null)
                 CarbonLine(
@@ -511,9 +513,9 @@ class CarbonNavigationBar extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.navigationStyle]: the bar's plane
   /// ([RawStyle.backgroundColor]), the hairline along it ([RawStyle.side], else
-  /// [RawStyle.sideColor]) and the room round its places ([RawStyle.padding],
+  /// [RawStyle.sideColor]) and the space round its places ([RawStyle.padding],
   /// over the safe area at its foot); each place, for its state (selected
-  /// for the current one, hovered, pressed, focused): its wash
+  /// for the current one, hovered, pressed, focused): its overlay
   /// ([RawStyle.overlayColor]), its glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its name ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its height ([RawStyle.minimumSize]), its
@@ -568,8 +570,8 @@ class CarbonNavigationBar extends StatelessWidget {
     final Widget strip = ColoredBox(
       color: layered.backgroundColor ?? theme.colors.background,
       child: CustomPaint(
-        painter: CarbonInkPainter(
-          ink: CarbonInk(rules: [hairline]),
+        painter: CarbonDecorationPainter(
+          decoration: CarbonDecoration(rules: [hairline]),
           textDirection: Directionality.of(context),
         ),
         child: Padding(
@@ -636,10 +638,10 @@ class CarbonNavigationRail extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.navigationStyle]: the rail's fill
   /// ([RawStyle.backgroundColor]), the rule along it ([RawStyle.side], else
   /// [RawStyle.sideColor]), its width ([RawStyle.fixedSize], at most
-  /// [RawStyle.maximumSize]; [width] of its own) and the room round
+  /// [RawStyle.maximumSize]; [width] of its own) and the space round
   /// its places ([RawStyle.padding], over the safe area); each place, for
   /// its state (selected for the current one, hovered, pressed, focused):
-  /// its wash ([RawStyle.overlayColor]), its glyph ([RawStyle.iconColor],
+  /// its overlay ([RawStyle.overlayColor]), its glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its name ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its height ([RawStyle.minimumSize]), its
   /// pointer ([RawStyle.mouseCursor]) and the mark round
@@ -668,7 +670,7 @@ class CarbonNavigationRail extends StatelessWidget {
     final media = MediaQuery.of(context);
     final layers = [style, theme.navigationStyle];
     final layered = RawStyleOf(layers, const {});
-    final wide = carbonFaceSize(
+    final wide = carbonIndicatorSize(
       layered,
       const Size(width, 0),
       least: false,
@@ -762,7 +764,7 @@ class CarbonSideNavigation extends StatelessWidget {
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands over the places: the app's name, one line. Its words stand
+  /// What stands over the places: the app's name, one line. Its text stands
   /// in [CarbonTextTheme.headingCompact01] unless they say otherwise, in a
   /// band as tall as a desk's [CarbonAppBar] with their capitals on its
   /// middle, so the name's baseline is the page title's beside it and
@@ -780,10 +782,10 @@ class CarbonSideNavigation extends StatelessWidget {
   /// [RawStyle.sideColor]), its width ([RawStyle.fixedSize], at most
   /// [RawStyle.maximumSize]; [width] of its own); each
   /// place, for its state (selected for the current one, hovered, pressed,
-  /// focused): its wash ([RawStyle.overlayColor]), its glyph
+  /// focused): its overlay ([RawStyle.overlayColor]), its glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), its name
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its height
-  /// ([RawStyle.minimumSize]), its room ([RawStyle.padding]; a side
+  /// ([RawStyle.minimumSize]), its space ([RawStyle.padding]; a side
   /// column's rows), its pointer ([RawStyle.mouseCursor]) and the mark round
   /// the current place: its line ([RawStyle.side], else [RawStyle.sideColor], for
   /// the selected state), its outline ([RawStyle.shape],
@@ -828,7 +830,7 @@ class CarbonSideNavigation extends StatelessWidget {
       child: ColoredBox(
         color: layered.backgroundColor ?? theme.colors.background,
         child: SizedBox(
-          width: carbonFaceSize(
+          width: carbonIndicatorSize(
             layered,
             const Size(width, 0),
             least: false,
@@ -1031,7 +1033,7 @@ class CarbonScaffold extends StatelessWidget {
   final bool hideBarOnPush;
 
   /// The side column's header (from 1024): the app's name, one line, such as
-  /// `const Text('Shelf')`. Its words stand in
+  /// `const Text('Shelf')`. Its text stands in
   /// [CarbonTextTheme.headingCompact01] unless they say otherwise, their
   /// baseline on the page's [CarbonAppBar] title beside it
   /// ([CarbonSideNavigation.header]).
@@ -1077,7 +1079,7 @@ class CarbonScaffold extends StatelessWidget {
     final current = details.index == selectedIndex;
     final theme = CarbonTheme.of(context);
     final layers = [style, theme.scaffoldStyle, theme.navigationStyle];
-    final rail = carbonFaceSize(
+    final rail = carbonIndicatorSize(
       RawStyleOf(layers, const {}),
       const Size(CarbonNavigationRail.width, 0),
       least: false,
@@ -1212,7 +1214,7 @@ class CarbonScaffold extends StatelessWidget {
   }
 }
 
-/// A page on the ground: its [topBar], its [body] inside the page margin
+/// A page on the background: its [topBar], its [body] inside the page margin
 /// (16 on a phone, 24 on a tablet, 32 on a desktop) and at most [maxWidth]
 /// wide on its start edge, scrolling, and a [footer] of keys under a
 /// hairline. A [CarbonAppBar] in [topBar] keeps its title and its keys to the
@@ -1293,11 +1295,11 @@ class CarbonScreen extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.screenStyle]: the page's fill and
   /// its footer's ([RawStyle.backgroundColor]), the rule over the footer
-  /// ([RawStyle.side], else [RawStyle.sideColor]), the room round the body
+  /// ([RawStyle.side], else [RawStyle.sideColor]), the space round the body
   /// ([RawStyle.padding]; the page margin and its own gaps of its own) and
   /// the widest the body stands ([RawStyle.maximumSize] width). `overlay`,
   /// `shape`, `borderRadius`, `corners`, `shadows`, `foreground` and
-  /// `textStyle` don't apply: a page is the ground the parts stand on.
+  /// `textStyle` don't apply: a page is the background the parts stand on.
   /// `minimumSize` and `fixedSize` don't apply: a page fills the window.
   ///
   /// Reads only `fill`, `edge`, `side`, `padding` and `maximumSize`.

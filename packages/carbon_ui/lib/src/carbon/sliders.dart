@@ -103,7 +103,7 @@ class CarbonSlider extends StatefulWidget {
   final bool autofocus;
 
   /// Overrides, over [CarbonThemeData.sliderStyle]: [RawStyle.backgroundColor] the
-  /// ink of the stretch chosen and the thumb, [RawStyle.sideColor] the line; for
+  /// text colour of the stretch chosen and the thumb, [RawStyle.sideColor] the line; for
   /// each thumb's state, its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]; round of its own),
   /// [RawStyle.shadows], its size ([RawStyle.fixedSize],
@@ -561,7 +561,7 @@ Widget _thumb(
   final focused = states.contains(WidgetState.focused);
   final hovered = states.contains(WidgetState.hovered);
   final own = CarbonMetrics.of(context).sliderThumb;
-  final face = carbonFaceSize(thumb, Size.square(own));
+  final face = carbonIndicatorSize(thumb, Size.square(own));
   final grown =
       enabled && thumb.fixedSize == null && (held || focused || hovered);
   final side = grown ? face.width * 20 / 14 : face.width;
@@ -574,8 +574,8 @@ Widget _thumb(
   final shape = thumb.shape ?? const CircleBorder();
   final reduce = rawReduceMotionOf(context);
   return Center(
-    child: CarbonStateWash(
-      wash: !enabled ? null : thumb.overlayColor?.resolve(states),
+    child: CarbonStateLayer(
+      color: !enabled ? null : thumb.overlayColor?.resolve(states),
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: side),
         duration: reduce ? Duration.zero : CarbonMotion.fast02,
@@ -705,11 +705,11 @@ class CarbonRangeSlider extends StatelessWidget {
   final String? labelText;
 
   /// Whether [min] and [max] stand in words either side of the track
-  /// (through [valueText]) where there is room, as Carbon's.
+  /// (through [valueText]) where there is space, as Carbon's.
   final bool showRange;
 
   /// Whether a number input stands at each end, the lower value's before
-  /// the track and the upper's after it, where there is room, as Carbon's.
+  /// the track and the upper's after it, where there is space, as Carbon's.
   final bool showInput;
 
   /// Called as a thumb moves; null turns it off.
@@ -724,7 +724,7 @@ class CarbonRangeSlider extends StatelessWidget {
   /// How many steps the line has; smooth when null.
   final int? divisions;
 
-  /// The least room kept between the two values.
+  /// The least space kept between the two values.
   final double minGap;
 
   /// The lower thumb's name for a screen reader.
@@ -743,7 +743,7 @@ class CarbonRangeSlider extends StatelessWidget {
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
   /// Overrides, over [CarbonThemeData.sliderStyle]: [RawStyle.backgroundColor] the
-  /// ink of the stretch and the thumbs, [RawStyle.sideColor] the line, and the
+  /// text colour of the stretch and the thumbs, [RawStyle.sideColor] the line, and the
   /// pointer over the slider ([RawStyle.mouseCursor], resolved per state by
   /// ui_core's `RawRangeSlider`: the click cursor over the track, a grab
   /// over a thumb, grabbing for a whole drag, the arrow when off, of its

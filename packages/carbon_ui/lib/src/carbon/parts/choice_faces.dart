@@ -1,5 +1,5 @@
-/// The faces of Carbon's small choices, for a part built from them: a
-/// radio's and a switch's face, the tick, the plate under a pointer and
+/// The surfaces of Carbon's small choices, for a part built from them: a
+/// radio's and a switch's surface, the tick, the plate under a pointer and
 /// the keyline a small control's box stands on.
 library;
 
@@ -17,11 +17,19 @@ import 'styled.dart';
 /// The plate under a small choice: none. Carbon's checkbox, radio button
 /// and toggle take no hover or press plate; their focus is Carbon's focus
 /// outline round the box. Kept for a style's [RawStyle.overlayColor].
-Color? carbonChoiceWash(
+Color? carbonChoiceOverlay(
   CarbonColors c,
   Set<WidgetState> states, {
   bool showsFocus = true,
 }) => null;
+
+/// The same as [carbonChoiceOverlay].
+@Deprecated('Use carbonChoiceOverlay. This was deprecated in carbon_ui 0.2.1.')
+Color? carbonChoiceWash(
+  CarbonColors c,
+  Set<WidgetState> states, {
+  bool showsFocus = true,
+}) => carbonChoiceOverlay(c, states, showsFocus: showsFocus);
 
 /// A straight tick (or a dash for mixed), drawn on as it appears.
 class CarbonChoiceTick extends StatelessWidget {
@@ -36,7 +44,7 @@ class CarbonChoiceTick extends StatelessWidget {
   /// Ticked, mixed (null) or not.
   final bool? value;
 
-  /// Its ink.
+  /// Its text colour.
   final Color color;
 
   /// The spring it is drawn on with; null: the theme's state motion.
@@ -115,7 +123,7 @@ class _TickPainter extends CustomPainter {
       old.t != t || old.mixed != mixed || old.color != color;
 }
 
-/// A small control's face beside its words, laid out as wide as its box,
+/// A small control's surface beside its text, laid out as wide as its box,
 /// so the box stands on the row's start edge (a column's keyline, where a
 /// field's plane and label start); the plate round it reaches past the
 /// edge outward and the row is the target.
@@ -123,7 +131,7 @@ class CarbonOnKeyline extends StatelessWidget {
   /// [child] on the keyline.
   const CarbonOnKeyline({super.key, required this.child});
 
-  /// The control's face.
+  /// The control's surface.
   final Widget child;
 
   @override
@@ -142,8 +150,12 @@ class CarbonOnKeyline extends StatelessWidget {
 /// ruled 1 px in `icon-primary`, an 8 dot in `icon-primary` when chosen;
 /// `icon-disabled` when off, the rule in `support-error` when wrong. Focus
 /// draws Carbon's 2 px `focus` ring 1 px out from the circle. No plate.
+typedef CarbonRadioIndicator = CarbonRadioFace;
+
+/// The same as [CarbonRadioIndicator], under its old name.
+@Deprecated('Use CarbonRadioIndicator. This was deprecated in carbon_ui 0.2.1.')
 class CarbonRadioFace extends StatelessWidget {
-  /// The face.
+  /// The surface.
   const CarbonRadioFace({
     super.key,
     required this.states,
@@ -154,15 +166,15 @@ class CarbonRadioFace extends StatelessWidget {
   /// The radio's states.
   final Set<WidgetState> states;
 
-  /// Whether the face shows the keyboard's focus; false where the row
+  /// Whether the surface shows the keyboard's focus; false where the row
   /// round it shows it.
   final bool showsFocus;
 
   /// The part's style, for [states]: the circle's fill ([RawStyle.backgroundColor]),
   /// line ([RawStyle.side], else [RawStyle.sideColor]), outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
-  /// size ([RawStyle.fixedSize], at most [RawStyle.maximumSize]); a wash
-  /// ([RawStyle.overlayColor]); the dot's ink and side ([RawStyle.iconColor],
+  /// size ([RawStyle.fixedSize], at most [RawStyle.maximumSize]); an overlay
+  /// ([RawStyle.overlayColor]); the dot's text colour and side ([RawStyle.iconColor],
   /// [RawStyle.iconSize]) and the motion it grows on ([RawStyle.motion]).
   final RawStyleOf? style;
 
@@ -175,7 +187,7 @@ class CarbonRadioFace extends StatelessWidget {
     final on = states.contains(WidgetState.selected);
     final wrong = states.contains(WidgetState.error) && !off;
     final focused = showsFocus && states.contains(WidgetState.focused) && !off;
-    final face = carbonFaceSize(
+    final face = carbonIndicatorSize(
       layered,
       Size.square(CarbonMetrics.of(context).radioSide),
       least: false,
@@ -187,13 +199,13 @@ class CarbonRadioFace extends StatelessWidget {
       child: CustomPaint(
         foregroundPainter: focused ? _RingPainter(c.focus, round: true) : null,
         child: CarbonFrame(
-          ink: carbonInk(
+          decoration: carbonStyledDecoration(
             theme,
             layered,
-            CarbonInk(
+            CarbonDecoration(
               round: true,
               fill: layered.backgroundColor,
-              wash: layered.overlayColor?.resolve(states),
+              overlayColor: layered.overlayColor?.resolve(states),
               edge: off
                   ? c.iconDisabled
                   : wrong
@@ -212,7 +224,9 @@ class CarbonRadioFace extends StatelessWidget {
                 dimension: side * t.clamp(0.0, 1.0),
                 child: t <= 0.01
                     ? null
-                    : CarbonFrame(ink: CarbonInk(round: true, fill: ink)),
+                    : CarbonFrame(
+                        decoration: CarbonDecoration(round: true, fill: ink),
+                      ),
               ),
             ),
           ),
@@ -298,8 +312,14 @@ class CarbonChoiceFocus extends StatelessWidget {
 /// [small] is Carbon's small toggle: 32 × 16, a 10 knob with Carbon's check
 /// in it when on. Focus draws Carbon's 2 px `focus` ring 1 px out from the
 /// pill. No plate.
+typedef CarbonSwitchIndicator = CarbonSwitchFace;
+
+/// The same as [CarbonSwitchIndicator], under its old name.
+@Deprecated(
+  'Use CarbonSwitchIndicator. This was deprecated in carbon_ui 0.2.1.',
+)
 class CarbonSwitchFace extends StatelessWidget {
-  /// The face.
+  /// The surface.
   const CarbonSwitchFace({
     super.key,
     required this.states,
@@ -321,10 +341,10 @@ class CarbonSwitchFace extends StatelessWidget {
   /// [RawStyle.sideColor]), outline (a pill unless [RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners] give another),
   /// [RawStyle.shadows] and size ([RawStyle.fixedSize],
-  /// [RawStyle.minimumSize], [RawStyle.maximumSize]); the knob's ink
-  /// ([RawStyle.iconColor]) and side ([RawStyle.iconSize]); a wash
+  /// [RawStyle.minimumSize], [RawStyle.maximumSize]); the knob's text colour
+  /// ([RawStyle.iconColor]) and side ([RawStyle.iconSize]); an overlay
   /// ([RawStyle.overlayColor]); the motion it slides on ([RawStyle.motion]); and
-  /// what stands under and over the face ([RawStyle.backgroundBuilder],
+  /// what stands under and over the surface ([RawStyle.backgroundBuilder],
   /// [RawStyle.foregroundBuilder]).
   ///
   /// Reads only `fill`, `iconColor`, `edge`, `overlay`, `side`, `shape`,
@@ -333,7 +353,7 @@ class CarbonSwitchFace extends StatelessWidget {
   /// `foregroundBuilder`.
   final CarbonStyle? style;
 
-  /// Whether the face shows the keyboard's focus; false where the row round
+  /// Whether the surface shows the keyboard's focus; false where the row round
   /// it shows it.
   final bool showsFocus;
 
@@ -352,23 +372,23 @@ class CarbonSwitchFace extends StatelessWidget {
     ], given);
     final off = states.contains(WidgetState.disabled);
     final focused = showsFocus && states.contains(WidgetState.focused) && !off;
-    final size = carbonFaceSize(
+    final size = carbonIndicatorSize(
       layered,
       small ? const Size(32, 16) : theme.metrics.switchSize,
     );
     final thumb = layered.iconSize ?? (small ? 10 : theme.metrics.switchThumb);
     final inset = (size.height - thumb) / 2;
     final radii = BorderRadius.circular(size.height / 2);
-    final track = carbonInk(
+    final track = carbonStyledDecoration(
       theme,
       layered,
-      CarbonInk(
+      CarbonDecoration(
         fill: off
             ? c.buttonDisabled
             : value
             ? c.supportSuccess
             : c.toggleOff,
-        wash: layered.overlayColor?.resolve(given),
+        overlayColor: layered.overlayColor?.resolve(given),
         radii: radii,
       ),
       corners: const RawCorners.all(RawCorner.full),
@@ -397,14 +417,14 @@ class CarbonSwitchFace extends StatelessWidget {
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Positioned.fill(child: CarbonFrame(ink: track)),
+                  Positioned.fill(child: CarbonFrame(decoration: track)),
                   PositionedDirectional(
                     start: inset + travel * t,
                     top: inset,
                     width: thumb,
                     height: thumb,
                     child: CarbonFrame(
-                      ink: CarbonInk(round: true, fill: knob),
+                      decoration: CarbonDecoration(round: true, fill: knob),
                       child: small && value && t > 0.99
                           ? CustomPaint(
                               painter: _SmallCheckPainter(

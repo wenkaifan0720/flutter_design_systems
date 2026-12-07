@@ -43,7 +43,7 @@ class CarbonCrumb {
 /// `link-primary` links in `body-compact-01`, a `/` 8 after each and 8
 /// before the next (after the last too, unless [trailingSlash] is false), a
 /// place with no [CarbonCrumb.onPressed] in `text-primary` and said as the
-/// current page. It wraps where it runs out of room.
+/// current page. It wraps where it runs out of space.
 ///
 /// ```dart
 /// CarbonBreadcrumb(crumbs: [CarbonCrumb(label: 'Library', onPressed: goLibrary), CarbonCrumb(label: 'Middlemarch')])
@@ -67,8 +67,8 @@ class CarbonBreadcrumb extends StatelessWidget {
   final bool trailingSlash;
 
   /// Overrides, over [CarbonThemeData.breadcrumbStyle]: the current place's
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the slashes' ink
-  /// ([RawStyle.sideColor]) and the trail's room ([RawStyle.padding]). The places
+  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the slashes' text colour
+  /// ([RawStyle.sideColor]) and the trail's space ([RawStyle.padding]). The places
   /// above are links, as [CarbonThemeData.linkStyle] draws them. `fill`,
   /// `overlay`, `shape`, `borderRadius`, `corners` and `shadows` don't
   /// apply: a trail is words on the page.
@@ -207,9 +207,9 @@ class CarbonPagination extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.paginationStyle], for each key's
   /// state (selected for the current page, hovered, pressed, focused,
-  /// disabled): its wash ([RawStyle.overlayColor]), its figure
+  /// disabled): its overlay ([RawStyle.overlayColor]), its figure
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its size (48 square of
-  /// its own) and its pointer ([RawStyle.mouseCursor]); the carets' ink
+  /// its own) and its pointer ([RawStyle.mouseCursor]); the carets' text colour
   /// ([RawStyle.iconColor]).
   ///
   /// Reads only `foreground`, `iconColor`, `overlay`, `minimumSize`,
@@ -388,7 +388,7 @@ class _PageKey extends StatelessWidget {
       builder: (context, given, _) {
         final states = {...given, if (current) WidgetState.selected};
         final layered = RawStyleOf(layers, states);
-        final face = carbonFaceSize(layered, const Size.square(_navKey));
+        final face = carbonIndicatorSize(layered, const Size.square(_navKey));
         final off = states.contains(WidgetState.disabled) && !current;
         final ink = off
             ? c.textDisabled
@@ -546,7 +546,7 @@ class CarbonStepProgress extends StatelessWidget {
                 : done || current
                 ? on
                 : c.iconPrimary;
-            final name = carbonWordsOf(steps[i]);
+            final name = carbonTextOf(steps[i]);
             final type = theme.textTheme.bodyCompact01
                 // Carbon's `.cds--progress-label`: line-height 1.45.
                 .copyWith(height: 1.45)
@@ -626,7 +626,7 @@ class CarbonStepProgress extends StatelessWidget {
             return Semantics(
               label: [
                 ?name,
-                ?carbonWordsOf(second),
+                ?carbonTextOf(second),
                 words.positionLabel(i + 1, steps.length),
               ].join(', '),
               selected: current,
@@ -655,7 +655,7 @@ class CarbonStepProgress extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String?>('steps', steps.map(carbonWordsOf)))
+      ..add(IterableProperty<String?>('steps', steps.map(carbonTextOf)))
       ..add(IntProperty('currentStep', currentStep))
       ..add(IterableProperty<int>('invalidSteps', invalidSteps))
       ..add(IterableProperty<int>('disabledSteps', disabledSteps))
@@ -694,7 +694,7 @@ class _StepName extends StatelessWidget {
   );
 }
 
-/// Page dots: one dot a page, the current one inked and larger.
+/// Page dots: one dot a page, the current one coloured and larger.
 /// With [onPageChanged] each dot is a key ("2 of 5"); without, the row is
 /// said once as where the reader is.
 ///
@@ -756,10 +756,10 @@ class CarbonPageDots extends StatelessWidget {
       builder: (context, t, _) {
         final off = RawStyleOf(layers, states);
         final on = RawStyleOf(layers, {...states, WidgetState.selected});
-        final small = carbonFaceSize(off, const Size.square(8)).width;
+        final small = carbonIndicatorSize(off, const Size.square(8)).width;
         final side =
             small +
-            (carbonFaceSize(on, const Size.square(12)).width - small) * t;
+            (carbonIndicatorSize(on, const Size.square(12)).width - small) * t;
         final shaped = t < 0.5 ? off : on;
         return SizedBox.square(
           dimension: math.max(20, side + 8),
@@ -769,11 +769,11 @@ class CarbonPageDots extends StatelessWidget {
               child: SizedBox.square(
                 dimension: side,
                 child: CarbonFrame(
-                  ink:
-                      carbonInk(
+                  decoration:
+                      carbonStyledDecoration(
                         theme,
                         shaped,
-                        CarbonInk(round: true, stroke: theme.stroke),
+                        CarbonDecoration(round: true, stroke: theme.stroke),
                         corners: const RawCorners.all(RawCorner.full),
                         size: Size.square(side),
                       ).copyWith(
@@ -877,9 +877,9 @@ class CarbonMenuBar extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.menuBarStyle]: the strip's fill
   /// ([RawStyle.backgroundColor]) and the rule under it ([RawStyle.side], else
   /// [RawStyle.sideColor]); each menu's name on it, for its state (selected while
-  /// its menu is open, hovered, pressed, focused): its wash
-  /// ([RawStyle.overlayColor]) and corners ([RawStyle.borderRadius]), its words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its room
+  /// its menu is open, hovered, pressed, focused): its overlay
+  /// ([RawStyle.overlayColor]) and corners ([RawStyle.borderRadius]), its text
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its space
   /// ([RawStyle.padding]), its height ([RawStyle.minimumSize]; never under
   /// a finger's) and its pointer ([RawStyle.mouseCursor]). `shape`,
   /// `corners` and `shadows` don't apply: the bar is a ruled strip of the
@@ -1074,7 +1074,7 @@ class CarbonCommand {
 
 /// A command palette: a search box over the commands it finds, grouped
 /// under hand-lettered headings, on a floating plane. Up and Down walk
-/// the list (the lit row washed); Enter runs it.
+/// the list (the highlighted row washed); Enter runs it.
 /// [showCarbonCommandPalette] opens it over the page.
 ///
 /// ```dart
@@ -1114,10 +1114,10 @@ class CarbonCommandPalette extends StatelessWidget {
   /// fill ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
   /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows],
-  /// its room ([RawStyle.padding]) and its size (560 wide at most of its
+  /// its space ([RawStyle.padding]) and its size (560 wide at most of its
   /// own); and each command's row, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
+  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its height ([RawStyle.minimumSize]) and its
   /// pointer ([RawStyle.mouseCursor]).
@@ -1129,7 +1129,7 @@ class CarbonCommandPalette extends StatelessWidget {
   final CarbonStyle? style;
 
   /// Overrides for the search box, over [CarbonThemeData.textFieldStyle]:
-  /// its fill, wash, line, outline, shadows, room and size, as a text
+  /// its fill, overlay, line, outline, shadows, space and size, as a text
   /// field reads them; the typed words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and the glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]).
@@ -1209,7 +1209,7 @@ class CarbonCommandPalette extends StatelessWidget {
             leading: given.icon == null ? null : carbonIconSlot(given.icon!),
             trailing: given.shortcut == null ? null : Text(given.shortcut!),
             focused: shown,
-            lit: highlighted || states.contains(WidgetState.pressed),
+            highlighted: highlighted || states.contains(WidgetState.pressed),
             hovered: states.contains(WidgetState.hovered),
           ),
         );

@@ -42,7 +42,7 @@ void main() {
           for (final f in t.widgetList<CarbonFrame>(
             find.descendant(of: swatch, matching: find.byType(CarbonFrame)),
           ))
-            f.ink,
+            f.decoration,
         ];
         expect(
           [for (final i in inks) i.fill],
@@ -79,7 +79,7 @@ void main() {
       await pumpCarbon(t, CarbonPaletteSwatch(palette: palette), brightness: b);
       final fills = [
         for (final f in t.widgetList<CarbonFrame>(find.byType(CarbonFrame)))
-          f.ink.fill,
+          f.decoration.fill,
       ];
       expect(fills, [...palette.swatchesFor(b).take(3)]);
     }

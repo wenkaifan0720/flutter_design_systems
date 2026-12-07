@@ -107,7 +107,7 @@ BoxConstraints carbonConstraints(
 /// least of its own, [child] itself.
 ///
 /// ```dart
-/// carbonSized(RawStyleOf([style], states), face, minHeight: 40)
+/// carbonSized(RawStyleOf([style], states), box, minHeight: 40)
 /// ```
 Widget carbonSized(
   RawStyleOf style,
@@ -136,16 +136,16 @@ Widget carbonSized(
         child: child,
       );
 
-/// A drawn face's size ([own]: a checkbox's box, a switch's track, a
+/// A drawn surface's size ([own]: a checkbox's box, a switch's track, a
 /// radio's circle, an avatar) as [style] gives it: its `fixedSize` in each
 /// direction it gives, else [own]; at least its `minimumSize` (unless
 /// [least] is false, where the part's row takes it) and at most its
 /// `maximumSize`.
 ///
 /// ```dart
-/// carbonFaceSize(RawStyleOf([style], states), const Size.square(22))
+/// carbonIndicatorSize(RawStyleOf([style], states), const Size.square(22))
 /// ```
-Size carbonFaceSize(RawStyleOf style, Size own, {bool least = true}) {
+Size carbonIndicatorSize(RawStyleOf style, Size own, {bool least = true}) {
   final fixed = style.fixedSize;
   final lowest = least ? style.minimumSize : null;
   final most = style.maximumSize;
@@ -161,15 +161,26 @@ Size carbonFaceSize(RawStyleOf style, Size own, {bool least = true}) {
   );
 }
 
-/// [ink] for what stands [inset] inside it: its radii each less [inset]
+/// The same as [carbonIndicatorSize].
+@Deprecated('Use carbonIndicatorSize. This was deprecated in carbon_ui 0.2.1.')
+Size carbonFaceSize(RawStyleOf style, Size own, {bool least = true}) =>
+    carbonIndicatorSize(style, own, least: least);
+
+/// [decoration] for what stands [inset] inside it: its radii each less [inset]
 /// (none under zero), so a picture's corners in a framed part run with
 /// the frame's.
-CarbonInk carbonNested(CarbonInk ink, double inset, TextDirection direction) {
-  if (ink.round || ink.shape != null || inset == 0) return ink;
-  final r = ink.radii.resolve(direction);
+CarbonDecoration carbonNested(
+  CarbonDecoration decoration,
+  double inset,
+  TextDirection direction,
+) {
+  if (decoration.round || decoration.shape != null || inset == 0) {
+    return decoration;
+  }
+  final r = decoration.radii.resolve(direction);
   Radius less(Radius c) =>
       Radius.elliptical(math.max(0, c.x - inset), math.max(0, c.y - inset));
-  return ink.copyWith(
+  return decoration.copyWith(
     radii: BorderRadius.only(
       topLeft: less(r.topLeft),
       topRight: less(r.topRight),
@@ -179,32 +190,42 @@ CarbonInk carbonNested(CarbonInk ink, double inset, TextDirection direction) {
   );
 }
 
-/// A clip of [ink]'s outline ([carbonInkOutline]).
-class CarbonInkClipper extends CustomClipper<Path> {
-  /// A clip of [ink]'s outline, read in [direction].
-  const CarbonInkClipper(this.ink, this.direction);
+/// A clip of [decoration]'s outline ([carbonDecorationOutline]).
+typedef CarbonDecorationClipper = CarbonInkClipper;
 
-  /// The ink whose outline is the clip.
-  final CarbonInk ink;
+/// The same as [CarbonDecorationClipper], under its old name.
+@Deprecated(
+  'Use CarbonDecorationClipper. This was deprecated in carbon_ui 0.2.1.',
+)
+class CarbonInkClipper extends CustomClipper<Path> {
+  /// A clip of [decoration]'s outline, read in [direction].
+  const CarbonInkClipper(this.decoration, this.direction);
+
+  /// The text colour whose outline is the clip.
+  final CarbonDecoration decoration;
+
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in carbon_ui 0.2.1.')
+  CarbonDecoration get ink => decoration;
 
   /// Which way the radii read.
   final TextDirection direction;
 
   @override
   Path getClip(Size size) =>
-      carbonInkOutline(ink, Offset.zero & size, direction);
+      carbonDecorationOutline(decoration, Offset.zero & size, direction);
 
   @override
-  bool shouldReclip(CarbonInkClipper old) =>
-      old.ink != ink || old.direction != direction;
+  bool shouldReclip(CarbonDecorationClipper old) =>
+      old.decoration != decoration || old.direction != direction;
 }
 
-/// [child], a control's face, in a target at least the touch floor, which
+/// [child], a control's surface, in a target at least the minimum touch target, which
 /// [RawStyle.tapTargetSize] may raise (never lower); with no target size
-/// given and a face [style] leaves unsized, [child] itself.
+/// given and a surface [style] leaves unsized, [child] itself.
 ///
 /// ```dart
-/// carbonTarget(RawStyleOf([style], states), face)
+/// carbonTarget(RawStyleOf([style], states), box)
 /// ```
 Widget carbonTarget(RawStyleOf style, Widget child, {bool always = false}) {
   final given = style.tapTargetSize;
@@ -248,7 +269,7 @@ const Set<WidgetState> _ownLineStates = {
 /// The colour of a part's line as [style] gives it over [own], the part's
 /// own for its states: [RawStyle.side]'s colour, else [RawStyle.sideColor], else
 /// [own]. Wrong ([WidgetState.error]) or off ([WidgetState.disabled]), the
-/// part keeps [own] (the danger ink, the faint line) on the side's width and
+/// part keeps [own] (the danger text colour, the faint line) on the side's width and
 /// shape, unless the style gives that state a colour of its own (a value
 /// that changes with it). A side of [BorderStyle.none] is the caller's.
 ///
@@ -266,7 +287,7 @@ Color? carbonLineColor(RawStyleOf style, Color? own) {
   return own;
 }
 
-/// [own], a part's ink, as [style] gives it: its fill
+/// [own], a part's text colour, as [style] gives it: its fill
 /// ([RawStyle.backgroundColor]), its line (the colour of [RawStyle.side], else
 /// [RawStyle.sideColor], as [carbonLineColor] reads them, so a wrong or an off
 /// part keeps its own colour; the side's width its weight, a side of
@@ -276,12 +297,12 @@ Color? carbonLineColor(RawStyleOf style, Color? own) {
 /// and its [RawStyle.shadows].
 ///
 /// ```dart
-/// carbonInk(theme, layered, CarbonInk(fill: c.layer02, edge: c.borderStrong01), corners: const RawCorners.all(RawCorner.medium))
+/// carbonStyledDecoration(theme, layered, CarbonDecoration(fill: c.layer02, edge: c.borderStrong01), corners: const RawCorners.all(RawCorner.medium))
 /// ```
-CarbonInk carbonInk(
+CarbonDecoration carbonStyledDecoration(
   CarbonThemeData theme,
   RawStyleOf style,
-  CarbonInk own, {
+  CarbonDecoration own, {
   RawCorners? corners,
   Size size = const Size(120, 48),
 }) {
@@ -290,11 +311,11 @@ CarbonInk carbonInk(
   final shape = style.shape;
   final radius = style.borderRadius;
   final steps = style.corners;
-  return CarbonInk(
+  return CarbonDecoration(
     fill: style.backgroundColor ?? own.fill,
     edge: none ? null : carbonLineColor(style, own.edge),
     stroke: none ? own.stroke : side?.width ?? own.stroke,
-    wash: own.wash,
+    overlayColor: own.overlayColor,
     rules: own.edge != null
         ? own.rules
         : [
@@ -319,26 +340,38 @@ CarbonInk carbonInk(
   );
 }
 
+/// The same as [carbonStyledDecoration].
+@Deprecated(
+  'Use carbonStyledDecoration. This was deprecated in carbon_ui 0.2.1.',
+)
+CarbonDecoration carbonInk(
+  CarbonThemeData theme,
+  RawStyleOf style,
+  CarbonDecoration own, {
+  RawCorners? corners,
+  Size size = const Size(120, 48),
+}) => carbonStyledDecoration(theme, style, own, corners: corners, size: size);
+
 /// [own] with only [style]'s outline and shadows: [RawStyle.shape], else
 /// [RawStyle.borderRadius], else [RawStyle.corners] over [corners] at
 /// [size]; and [RawStyle.shadows]. Its fill and its line stay [own]'s: for
 /// a mark inside a part whose fill and line the same style gives the part
 /// (the rule over a bar's current place).
-CarbonInk carbonOutline(
+CarbonDecoration carbonOutline(
   CarbonThemeData theme,
   RawStyleOf style,
-  CarbonInk own, {
+  CarbonDecoration own, {
   RawCorners? corners,
   Size size = const Size(120, 48),
 }) {
   final shape = style.shape;
   final radius = style.borderRadius;
   final steps = style.corners;
-  return CarbonInk(
+  return CarbonDecoration(
     fill: own.fill,
     edge: own.edge,
     stroke: own.stroke,
-    wash: own.wash,
+    overlayColor: own.overlayColor,
     rules: own.rules,
     round: shape == null && radius == null && steps == null && own.round,
     radii:
@@ -351,10 +384,10 @@ CarbonInk carbonOutline(
   );
 }
 
-/// [child] in the words and glyphs [style] gives over the part's own:
+/// [child] in the text and glyphs [style] gives over the part's own:
 /// [text] merged with [RawStyle.textStyle], coloured [RawStyle.foregroundColor]
 /// (else [foreground]); glyphs [RawStyle.iconSize] (else [iconSize]) in
-/// [RawStyle.iconColor] (else the words' colour, else [iconColor]).
+/// [RawStyle.iconColor] (else the text's colour, else [iconColor]).
 ///
 /// ```dart
 /// carbonContent(layered, text: theme.textTheme.body01, foreground: c.textPrimary, iconSize: 18, child: row)
@@ -394,20 +427,20 @@ Widget carbonContent(
   );
 }
 
-/// [face] with [style]'s layers: [RawStyle.backgroundBuilder] under it and
+/// [child] with [style]'s layers: [RawStyle.backgroundBuilder] under it and
 /// [RawStyle.foregroundBuilder] over it, for [states]; with neither,
-/// [face] itself.
+/// [child] itself.
 ///
 /// ```dart
-/// carbonLayers(layered, states, face)
+/// carbonLayers(layered, states, box)
 /// ```
-Widget carbonLayers(RawStyleOf style, Set<WidgetState> states, Widget face) {
+Widget carbonLayers(RawStyleOf style, Set<WidgetState> states, Widget child) {
   final under = style.backgroundBuilder;
   final over = style.foregroundBuilder;
-  if (under == null && over == null) return face;
+  if (under == null && over == null) return child;
   return Builder(
     builder: (context) {
-      var shown = face;
+      var shown = child;
       if (under != null) {
         shown = Stack(
           fit: StackFit.passthrough,
@@ -440,7 +473,7 @@ Widget carbonAligned(RawStyleOf style, Widget child) {
 /// for the theme's.
 ///
 /// ```dart
-/// CarbonFrame(ink: ink, spring: carbonSpring(layered), child: label)
+/// CarbonFrame(decoration: decoration, spring: carbonSpring(layered), child: label)
 /// ```
 ({double dampingRatio, double stiffness})? carbonSpring(RawStyleOf style) {
   final motion = style.motion;
