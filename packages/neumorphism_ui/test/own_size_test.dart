@@ -185,11 +185,11 @@ const _flows = <String, String>{
       'the grip is fixed, while the panel follows its viewport',
   'NeumorphicSurface': 'the one surface painter, painted to its size',
   'NeumorphicCellBank': 'a bank of equal cells the width of its column, as tall as a field, wrapping or scrolling when they need room',
-  'NeumorphicCellFace': 'the chosen cell pressed in, painted to its cell',
+  'NeumorphicCellSurface': 'the chosen cell pressed in, painted to its cell',
   'NeumorphicEngraved': 'a rule the width of its column',
   'NeumorphicRuled': 'a rule the width of its column',
   'NeumorphicChoiceBox': 'paints to its size',
-  'NeumorphicDayFace': 'its bump and well fill the day it is given',
+  'NeumorphicDaySurface': 'its bump and well fill the day it is given',
   'NeumorphicSlider': 'a groove the width of its column',
   // Missed while it was a State<NeumorphicWheelPicker<T>>: the scan reads a generic widget's state by its bare name.
   'NeumorphicWheelPicker':
@@ -222,7 +222,8 @@ const _flows = <String, String>{
   'NeumorphicRangeSlider': 'a groove the width of its column',
   'NeumorphicCarouselView':
       'a strip of slides the width of its column, its lift painted to it',
-  'NeumorphicTapFace': 'its hover and focus painters follow the supplied face',
+  'NeumorphicTapSurface':
+      'its hover and focus painters follow the supplied surface',
   'NeumorphicNavigationRail': 'its rail paints to the available height',
   'NeumorphicDataTable': 'rows the width of their table, pressed in when lit',
   'NeumorphicScrollArea': 'the area it is given, its lift painted to it',
