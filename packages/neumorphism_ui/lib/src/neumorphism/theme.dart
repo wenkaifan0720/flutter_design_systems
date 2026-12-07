@@ -19,6 +19,8 @@ import 'helpers/page_motion.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
+import 'helpers/platform_words.dart';
+
 /// The meaning of a notice, distinguished by a glyph and its text.
 enum NeumorphicTone {
   /// Neutral information or guidance.
@@ -2946,6 +2948,10 @@ class NeumorphicThemeData with Diagnosticable {
 /// `WidgetsApp`. A nested one restyles a subtree. Everything below reads [of]; what the look builds on from Flutter's
 /// widgets (a text field, a scroll bar) is dressed here and none of it shows.
 ///
+/// Until 5.0 it also gives an app's own Material or Cupertino widgets Material's and Cupertino's words (in the app's
+/// language where material_ui and cupertino_ui translate it) where the app gives none; 5.0 leaves them to the app's
+/// delegates.
+///
 /// ```dart
 /// NeumorphicTheme(data: NeumorphicThemeData.porcelain(), child: home)
 /// ```
@@ -2997,7 +3003,12 @@ class NeumorphicTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget under = _Dressing(data: data, child: child);
+    // Until 5.0, Material's and Cupertino's words for the app's own Material or Cupertino widgets where the app gives
+    // none, as 4.0.0 gave them.
+    Widget under = _Dressing(
+      data: data,
+      child: neumorphicPlatformWordsUnder(context, child),
+    );
     // The look stands on ui_core's floors (40 square under a finger, every control laid out at it on every platform)
     // and declares them, as it declares its light, so what reads the scope reads the look's. An app's own scope above
     // stands.

@@ -9,6 +9,7 @@ import 'fonts.dart';
 import 'parts/behaviour_platform.dart';
 import 'parts/narrow.dart';
 import 'style.dart';
+import 'parts/platform_words.dart';
 
 /// Design tokens and theme assembly: the only styling vocabulary a Ledger
 /// page may use.
@@ -2247,6 +2248,11 @@ class _LedgerScope extends InheritedTheme {
 /// one restyles a part of the tree. An `InheritedTheme`, so what a route or
 /// an overlay captures keeps the Ledger it was raised in.
 ///
+/// Until 5.0 it also gives an app's own Material or Cupertino widgets
+/// Material's and Cupertino's words (in the app's language where material_ui
+/// and cupertino_ui translate it) where the app gives none; 5.0 leaves them to
+/// the app's delegates.
+///
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) => LedgerTheme(
@@ -2305,7 +2311,9 @@ class LedgerTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget under = child;
+    // Until 5.0, Material's and Cupertino's words for the app's own Material
+    // or Cupertino widgets where the app gives none, as 4.0.0 gave them.
+    Widget under = ledgerPlatformWordsUnder(context, child);
     // ui_core's tap floors (40 by 40 for a finger), unless the app declares
     // its own above.
     if (RawTapTargets.maybeOf(context) == null) {

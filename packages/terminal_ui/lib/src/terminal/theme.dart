@@ -22,6 +22,7 @@ import 'glyphs.dart';
 import 'cursor.dart';
 import 'progress_glyphs.dart';
 import 'component_themes.dart';
+import 'platform_words.dart';
 
 /// One of the sixteen ANSI slots of a [TermPalette]: which one is the
 /// accent ([TermThemeData.from]'s `accentSlot`).
@@ -1044,6 +1045,9 @@ class _TermFontsState extends State<_TermFonts> {
 /// on the other's background. That background is a box: put such a [TermTheme]
 /// inside an `Expanded` or a `Positioned`, not around one.
 ///
+/// Until 5.0 it also gives an app's own Material widgets Material's English
+/// words where the app gives none; 5.0 leaves them to the app's delegates.
+///
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) =>
@@ -1074,6 +1078,9 @@ class TermTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Until 5.0, Material's English words for the app's own Material widgets
+    // where the app gives none, as 4.0.0 gave them.
+    final given = termPlatformWordsUnder(context, child);
     // The text scale alone: a resize or a keyboard rebuilds none of it.
     final scaler = MediaQuery.maybeTextScalerOf(context);
     final around = maybeOf(context);
@@ -1101,8 +1108,8 @@ class TermTheme extends StatelessWidget {
               // Words of one brightness on the other's ground would not
               // read: a theme that crosses over brings its own ground.
               child: around != null && around.brightness != data.brightness
-                  ? ColoredBox(color: data.background, child: child)
-                  : child,
+                  ? ColoredBox(color: data.background, child: given)
+                  : given,
             ),
           ),
         ),

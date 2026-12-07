@@ -3,35 +3,21 @@
 Plain names, plain docs. Nothing breaks: every old name still works, marked deprecated, and `dart fix --apply` moves
 your code to the new one.
 
-- **Renamed** (the old names are deprecated):
-  - `SketchColors`: `ink`, `inkMuted`, `inkFaint` and `inkDisabled` are `text`, `textMuted`, `disabledLine` and
-    `disabledText`, in `copyWith` too; `hoverWash` and `pressWash` are `hoverOverlay` and `pressOverlay`.
-  - `SketchMetrics.stateWash` is `stateLayerSize`.
-  - `SketchInk` is `SketchDecoration` (a part's paper, hatching, line, shape and shadows, as a `BoxDecoration`
-    describes a box), its `wash` is `overlay`; `SketchInkPainter` is `SketchDecorationPainter`; `SketchFrame.ink`
-    is `decoration`.
-  - In `sketch_parts.dart`: `SketchInkClipper`, `SketchHandWash`, `SketchStateWash`, `SketchRadioFace` and
-    `SketchSwitchFace` are `SketchDecorationClipper`, `SketchHandHighlight`, `SketchStateLayer` (its `wash` is
-    `color`), `SketchRadioIndicator` and `SketchSwitchIndicator`; `SketchWallFrame.ink` is `decoration`;
-    `SketchMenuRow.lit` is `highlighted`; `sketchChoiceWash`, `sketchFaceSize`, `sketchInk`, `sketchInkOutline`,
-    `sketchWords` and `sketchWordsOf` are `sketchChoiceOverlay`, `sketchControlSize`, `sketchDecoration`,
-    `sketchDecorationOutline`, `sketchSlotText` and `sketchStringOf`.
-- A part that only sorts by the window's width (a dialog on the desk, a wide picker) reads the width alone, so a change
-  of the window's height doesn't rebuild it.
+- **Renamed** (the old names are deprecated): - `SketchColors`: `ink`, `inkMuted`, `inkFaint` and `inkDisabled` are `text`, `textMuted`, `disabledLine` and   `disabledText`, in `copyWith` too; `hoverWash` and `pressWash` are `hoverOverlay` and `pressOverlay`. - `SketchMetrics.stateWash` is `stateLayerSize`. - `SketchInk` is `SketchDecoration` (a part's paper, hatching, line, shape and shadows, as a `BoxDecoration`   describes a box), its `wash` is `overlay`; `SketchInkPainter` is `SketchDecorationPainter`; `SketchFrame.ink`   is `decoration`. - In `sketch_parts.dart`: `SketchInkClipper`, `SketchHandWash`, `SketchStateWash`, `SketchRadioFace` and   `SketchSwitchFace` are `SketchDecorationClipper`, `SketchHandHighlight`, `SketchStateLayer` (its `wash` is   `color`), `SketchRadioIndicator` and `SketchSwitchIndicator`; `SketchWallFrame.ink` is `decoration`;   `SketchMenuRow.lit` is `highlighted`; `sketchChoiceWash`, `sketchFaceSize`, `sketchInk`, `sketchInkOutline`,   `sketchWords` and `sketchWordsOf` are `sketchChoiceOverlay`, `sketchControlSize`, `sketchDecoration`,   `sketchDecorationOutline`, `sketchSlotText` and `sketchStringOf`.
+- A part that only sorts by the window's width (a dialog on the desk, a wide picker) reads the width alone, so a change of the window's height doesn't rebuild it.
 - The API docs use plain Flutter words: text, colour, overlay, surface, decoration, light and dark mode.
 - **Text fields on ui_core.** `SketchTextField` and every Sketch part that takes typing are ui_core's `RawTextField`,
   with Sketch's own copy and paste menu (`SketchTextContextMenu`: menu rows on a sheet of paper, one line on a phone
   that pages what doesn't fit, a list on a desktop), selection handles (`SketchTextSelectionControls`: a pencilled dot
   on a stem) and lens (`SketchTextMagnifier`), light and dark. The text, the caret and the box are as before.
-- **No Material under Sketch.** `SketchTheme` no longer puts a Material `Theme` or Material's and Cupertino's
-  localizations under its parts: the menu's words come from ui_core's `RawWidgetsLocalizations`. Sketch's own routes
-  (`SketchApp`, `SketchPageRoute`) change pages as before; an app on `MaterialApp` whose `MaterialPageRoute`s should
-  too gives its `ThemeData` `sketchPageTransitions`.
-- **`SketchApp` keeps Material's and Cupertino's words until 5.0.** As in 4.0.0, `SketchApp` gives an app's own
-  Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops installing them: an app that uses
-  Material or Cupertino widgets adds their delegates itself.
+- **No Material under Sketch.** `SketchTheme` no longer puts a Material `Theme` under its parts: the menu's words come
+  from ui_core's `RawWidgetsLocalizations`. Sketch's own routes (`SketchApp`, `SketchPageRoute`) change pages as
+  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` `sketchPageTransitions`.
+- **`SketchApp` and `SketchTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the app gives
+  none, they give an app's own Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops giving
+  them: an app that uses Material or Cupertino widgets adds their delegates itself.
 - **material_ui and cupertino_ui until 5.0.** sketch_ui depends on ui_core ^3.2.0 and lucide_icons_flutter, and on
-  material_ui and cupertino_ui only for the words `SketchApp` gives.
+  material_ui and cupertino_ui only for the words `SketchApp` and `SketchTheme` give.
 
 ## 4.0.0
 

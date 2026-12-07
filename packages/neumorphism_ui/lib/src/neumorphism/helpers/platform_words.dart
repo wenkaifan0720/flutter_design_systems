@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart'
         LocalizationsDelegate,
         MaterialLocalizations,
         WidgetsLocalizations;
+import 'package:flutter/widgets.dart';
 
 /// Material's localized strings in the app's language where material_ui has it, English elsewhere.
 @Deprecated(
@@ -67,4 +68,37 @@ class _InLanguage<T> extends LocalizationsDelegate<T> {
 
   @override
   bool shouldReload(_InLanguage<T> old) => false;
+}
+
+/// [child] with [neumorphicMaterialWords] and [neumorphicCupertinoWords] where the app gives none of Material's or
+/// Cupertino's localizations, as NeumorphicTheme gave them in 4.0.0 to the app's own Material or Cupertino widgets
+/// (and gives them until 5.0). The app's reading direction stands under them.
+Widget neumorphicPlatformWordsUnder(BuildContext context, Widget child) {
+  if (Localizations.maybeLocaleOf(context) == null) return child;
+  final missing = <LocalizationsDelegate<Object?>>[
+    if (Localizations.of<MaterialLocalizations>(
+          context,
+          MaterialLocalizations,
+        ) ==
+        null)
+      // ignore: deprecated_member_use_from_same_package
+      neumorphicMaterialWords,
+    if (Localizations.of<CupertinoLocalizations>(
+          context,
+          CupertinoLocalizations,
+        ) ==
+        null)
+      // ignore: deprecated_member_use_from_same_package
+      neumorphicCupertinoWords,
+  ];
+  if (missing.isEmpty) return child;
+  final direction = Directionality.maybeOf(context);
+  final kept = direction == null
+      ? child
+      : Directionality(textDirection: direction, child: child);
+  return Localizations.override(
+    context: context,
+    delegates: missing,
+    child: kept,
+  );
 }

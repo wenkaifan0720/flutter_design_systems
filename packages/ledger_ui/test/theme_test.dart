@@ -428,10 +428,10 @@ void main() {
     expect(seen, TextDirection.rtl);
   });
 
-  // Ledger leaves Material's words to the app: its own stand under it, and
-  // where it gives none Ledger adds none (its parts read ui_core's).
-  testWidgets("keeps an app's own Material words; adds none where there are "
-      'none', (t) async {
+  // Ledger supplies English Material words only where the app has none: a
+  // translation the app gives stands under it.
+  testWidgets("keeps an app's own Material words; gives English ones where "
+      'there are none', (t) async {
     MaterialLocalizations? seen;
     Widget app(Key key, List<LocalizationsDelegate<dynamic>> delegates) =>
         Localizations(
@@ -464,7 +464,9 @@ void main() {
     await t.pumpWidget(
       app(const ValueKey('none'), const [DefaultWidgetsLocalizations.delegate]),
     );
-    expect(seen, isNull);
+    // English: Flutter's own in an app on flutter/material, material_ui's English in the package.
+    expect(seen?.copyButtonLabel, 'Copy');
+    expect(seen, isNot(isA<_OwnWords>()));
   });
 }
 

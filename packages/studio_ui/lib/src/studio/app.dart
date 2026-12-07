@@ -22,11 +22,7 @@ import 'theme.dart';
 import 'transitions.dart';
 import 'words.dart';
 import 'lettering.dart';
-
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialLocalizations;
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
+import 'platform_words.dart';
 
 /// An app in Studio on Flutter's widgets layer, as `CupertinoApp` is an app
 /// in Cupertino: it installs everything an app needs from the look, so
@@ -297,12 +293,8 @@ class _StudioAppState extends State<StudioApp> {
     RawWidgetsLocalizations.delegate,
     // Material's and Cupertino's English words, for the app's own Material
     // or Cupertino widgets: given until 5.0, which leaves them to the app.
-    const _EveryLocale<MaterialLocalizations>(
-      DefaultMaterialLocalizations.load,
-    ),
-    const _EveryLocale<CupertinoLocalizations>(
-      DefaultCupertinoLocalizations.load,
-    ),
+    studioMaterialEnglish,
+    studioCupertinoEnglish,
     StudioLocalizations.delegate,
     const _ReadingDirection(),
   ];
@@ -1390,20 +1382,4 @@ class StudioErrorState extends StatelessWidget {
         ),
       );
   }
-}
-
-// A delegate for every language, loading with [_load].
-class _EveryLocale<T> extends LocalizationsDelegate<T> {
-  const _EveryLocale(this._load);
-
-  final Future<T> Function(Locale locale) _load;
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<T> load(Locale locale) => _load(locale);
-
-  @override
-  bool shouldReload(_EveryLocale<T> old) => false;
 }

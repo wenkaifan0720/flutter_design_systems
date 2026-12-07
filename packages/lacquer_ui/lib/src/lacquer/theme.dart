@@ -14,6 +14,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
 import 'ornaments.dart';
+import 'platform_words.dart';
 
 /// How a [LacquerDecoBorder] cuts each corner: Lacquer's corners are cut,
 /// never rounded (a style's `shape` gives any other outline).
@@ -2589,6 +2590,10 @@ Widget lacquerGlyph(
 /// Puts a [LacquerThemeData] over [child]: the lacquer, the type, the
 /// spacing, the tap targets and the selection colours.
 ///
+/// Until 5.0 it also gives an app's own Material or Cupertino widgets
+/// Material's and Cupertino's English words where the app gives none; 5.0
+/// leaves them to the app's delegates.
+///
 /// ```dart
 /// LacquerTheme(data: LacquerThemeData.dark(), child: page)
 /// ```
@@ -2680,7 +2685,10 @@ class LacquerTheme extends StatelessWidget {
                     data.textTheme.typeface,
                     data.textTheme.displayTypeface,
                   ],
-                  child: child,
+                  // Until 5.0, Material's and Cupertino's English words for the app's
+                  // own Material or Cupertino widgets where the app gives none, as
+                  // 4.0.0 gave them.
+                  child: lacquerPlatformWordsUnder(context, child),
                 ),
               ),
             ),

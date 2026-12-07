@@ -3,33 +3,21 @@
 Plain names and plain docs. Nothing breaks: every old name still works, marked deprecated, and `dart fix --apply`
 moves your code to the new one.
 
-- **Renamed** (the old names are deprecated):
-  - `KeycapColors`: `ground` is `background`; `ink`, `inkMuted`, `inkDisabled`, `accentInk`, `dangerInk` and
-    `inkOutside` are `text`, `textMuted`, `textDisabled`, `accentText`, `dangerText` and `textOutsideMonth`.
-    `ground:` is `background:` on `KeycapColors.from`, `KeycapThemeData.from` and `keycapStateSide`.
-  - `KeycapFace` is `KeycapCapDecoration`, and `face:` is `decoration:` on `KeycapCap` and `AnimatedKeycapCap`.
-  - `KeycapWell`'s `floor`, `rim`, `rimWidth` and `rimStyle` are `backgroundColor`, `borderColor`, `borderWidth` and
-    `outlineStyle`.
-  - `KeycapMenuRow.lit` is `highlighted`; `words` is `labelText` on `KeycapSelectItem` and `KeycapDestination`;
-    `KeycapTone.inkIn` is `colorIn`; `KeycapRadioFace` is `KeycapRadioBuilder`.
-  - The helpers `keycapKeyFace`, `keycapFaceSize`, `keycapWordsOf` and `keycapWords` are `keycapKeyDecoration`,
-    `keycapControlSize`, `keycapTextOf` and `keycapText`.
-- The API docs use plain Flutter words: background, text colour, border, decoration, highlighted, light and dark
-  mode.
+- **Renamed** (the old names are deprecated): - `KeycapColors`: `ground` is `background`; `ink`, `inkMuted`, `inkDisabled`, `accentInk`, `dangerInk` and   `inkOutside` are `text`, `textMuted`, `textDisabled`, `accentText`, `dangerText` and `textOutsideMonth`.   `ground:` is `background:` on `KeycapColors.from`, `KeycapThemeData.from` and `keycapStateSide`. - `KeycapFace` is `KeycapCapDecoration`, and `face:` is `decoration:` on `KeycapCap` and `AnimatedKeycapCap`. - `KeycapWell`'s `floor`, `rim`, `rimWidth` and `rimStyle` are `backgroundColor`, `borderColor`, `borderWidth` and   `outlineStyle`. - `KeycapMenuRow.lit` is `highlighted`; `words` is `labelText` on `KeycapSelectItem` and `KeycapDestination`;   `KeycapTone.inkIn` is `colorIn`; `KeycapRadioFace` is `KeycapRadioBuilder`. - The helpers `keycapKeyFace`, `keycapFaceSize`, `keycapWordsOf` and `keycapWords` are `keycapKeyDecoration`,   `keycapControlSize`, `keycapTextOf` and `keycapText`.
+- The API docs use plain Flutter words: background, text colour, border, decoration, highlighted, light and dark mode.
 - **Text fields on ui_core.** `KeycapTextField` and every Keycap part that takes typing are ui_core's `RawTextField`,
   with Keycap's own copy and paste menu (`KeycapTextContextMenu`: menu rows on a keycap plastic panel, one line on a
   phone, a list on a desktop), selection handles (`KeycapTextSelectionControls`: a small accent key on a stem) and
   lens (`KeycapTextMagnifier`), light and dark. The text, the caret and the well are as before.
-- **No Material under Keycap.** `KeycapTheme` no longer puts a Material `Theme` or Material's and Cupertino's
-  localizations under its parts: the menu's words come from ui_core's `RawWidgetsLocalizations`. Keycap's own routes
-  (`KeycapApp`, `KeycapPageRoute`) change pages as before; an app on `MaterialApp` whose `MaterialPageRoute`s should
-  too gives its `ThemeData` `keycapPageTransitions`.
-- **`KeycapApp` keeps Material's and Cupertino's words until 5.0.** As in 4.0.0, `KeycapApp` gives an app's own
-  Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops installing them: an app that uses
-  Material or Cupertino widgets adds their delegates itself.
+- **No Material under Keycap.** `KeycapTheme` no longer puts a Material `Theme` under its parts: the menu's words come
+  from ui_core's `RawWidgetsLocalizations`. Keycap's own routes (`KeycapApp`, `KeycapPageRoute`) change pages as
+  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` `keycapPageTransitions`.
+- **`KeycapApp` and `KeycapTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the app gives
+  none, they give an app's own Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops giving
+  them: an app that uses Material or Cupertino widgets adds their delegates itself.
 - **material_ui and cupertino_ui until 5.0.** keycap_ui depends on ui_core ^3.2.0 and lucide_icons_flutter, and on
-  material_ui and cupertino_ui for the words `KeycapApp` gives; material_ui also for one word of a date range field in
-  languages other than English, until ui_core has it.
+  material_ui and cupertino_ui for the words `KeycapApp` and `KeycapTheme` give; material_ui also for one word of a
+  date range field in languages other than English, until ui_core has it.
 
 ## 4.0.0
 

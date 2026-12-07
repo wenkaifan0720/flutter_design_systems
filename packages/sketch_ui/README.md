@@ -143,8 +143,8 @@ Start from a preset below, or from Sketch's own theme, and change what you need.
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core and
-lucide_icons_flutter, and until 5.0 on material_ui and cupertino_ui for the words `SketchApp` gives an app's own
-Material or Cupertino widgets.
+lucide_icons_flutter, and until 5.0 on material_ui and cupertino_ui for the words `SketchApp` and `SketchTheme` give an
+app's own Material or Cupertino widgets.
 
 ## Licence and notices
 

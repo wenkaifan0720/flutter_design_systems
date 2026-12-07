@@ -10,11 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
-
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialLocalizations;
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
+import 'platform_words.dart';
 
 /// A Keycap app: a [WidgetsApp] with Keycap installed, as `CupertinoApp`
 /// is Cupertino's. One import draws an app, with no Material app around it.
@@ -455,12 +451,8 @@ class _KeycapAppState extends State<KeycapApp> {
     RawWidgetsLocalizations.delegate,
     // Material's and Cupertino's English words, for the app's own Material
     // or Cupertino widgets: given until 5.0, which leaves them to the app.
-    const _EveryLocale<MaterialLocalizations>(
-      DefaultMaterialLocalizations.load,
-    ),
-    const _EveryLocale<CupertinoLocalizations>(
-      DefaultCupertinoLocalizations.load,
-    ),
+    keycapMaterialEnglish,
+    keycapCupertinoEnglish,
     _ReadingDirection.delegate,
   ];
 
@@ -699,20 +691,4 @@ class KeycapHost extends StatelessWidget {
         ),
       );
   }
-}
-
-// A delegate for every language, loading with [_load].
-class _EveryLocale<T> extends LocalizationsDelegate<T> {
-  const _EveryLocale(this._load);
-
-  final Future<T> Function(Locale locale) _load;
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<T> load(Locale locale) => _load(locale);
-
-  @override
-  bool shouldReload(_EveryLocale<T> old) => false;
 }

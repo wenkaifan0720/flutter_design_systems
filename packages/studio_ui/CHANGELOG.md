@@ -3,34 +3,21 @@
 Plain names, plain docs. Nothing breaks: every old name still works, marked deprecated, and `dart fix --apply` moves
 your code to the new one.
 
-- **Renamed** (the old names are deprecated):
-  - `StudioFace` is `StudioDecoration` (a surface's fill, edge, depth, glow and corners at one moment, as a
-    `BoxDecoration` describes a box), its `rim` is `edge`; `StudioSurface.face` and `AnimatedStudioSurface.face`
-    are `decoration`; the `StudioFaces` getters on `StudioColors` (`keyFace`, `litKeyFace`, `litKeyDangerFace`,
-    `panelFace`, `displayFace`, `readoutFace`, `recessFace`) are `keyDecoration`, `litKeyDecoration`, and so on, in
-    `StudioDecorations`; a style's `rimLight` is `edgeLight`.
-  - `StudioColors.wordsOn` is `textOn`; `StudioDisplayTech.ink` and `unlitInk` are `color` and `unlitColor`.
-  - `StudioWords` is `StudioSlotText`; `studioWordsOr` is `studioTextOr`; `studioTapFloor` is
-    `studioMinTapTargetSize`.
-  - In `studio_parts.dart`: `StudioFacePainter` is `StudioDecorationPainter` (its `face` is `decoration`),
-    `paintStudioFace` is `paintStudioDecoration`, `StudioSegmentFigures.ink` is `color`.
-- The app frame reads only the window's width, padding and keyboard inset, and the parts that sort by width read the
-  width alone, so other changes to the window don't rebuild them.
-- The API docs use plain Flutter words: text, colour, surface, decoration, edge, light and dark mode. Studio's lamps,
-  legends and lit keys keep their names: they are the gear the look draws.
+- **Renamed** (the old names are deprecated): - `StudioFace` is `StudioDecoration` (a surface's fill, edge, depth, glow and corners at one moment, as a   `BoxDecoration` describes a box), its `rim` is `edge`; `StudioSurface.face` and `AnimatedStudioSurface.face`   are `decoration`; the `StudioFaces` getters on `StudioColors` (`keyFace`, `litKeyFace`, `litKeyDangerFace`,   `panelFace`, `displayFace`, `readoutFace`, `recessFace`) are `keyDecoration`, `litKeyDecoration`, and so on, in   `StudioDecorations`; a style's `rimLight` is `edgeLight`. - `StudioColors.wordsOn` is `textOn`; `StudioDisplayTech.ink` and `unlitInk` are `color` and `unlitColor`. - `StudioWords` is `StudioSlotText`; `studioWordsOr` is `studioTextOr`; `studioTapFloor` is   `studioMinTapTargetSize`. - In `studio_parts.dart`: `StudioFacePainter` is `StudioDecorationPainter` (its `face` is `decoration`),   `paintStudioFace` is `paintStudioDecoration`, `StudioSegmentFigures.ink` is `color`.
+- The app frame reads only the window's width, padding and keyboard inset, and the parts that sort by width read the width alone, so other changes to the window don't rebuild them.
+- The API docs use plain Flutter words: text, colour, surface, decoration, edge, light and dark mode. Studio's lamps, legends and lit keys keep their names: they are the gear the look draws.
 - **Text fields on ui_core.** `StudioTextField` and every Studio part that takes typing are ui_core's `RawTextField`,
   with Studio's own copy and paste menu (`StudioTextContextMenu`: rows on a glass list in its metal bezel, one line on
   a phone, a list on a desktop), selection handles (`StudioTextSelectionControls`: a lit lamp on a stem) and lens
   (`StudioTextMagnifier`), light and dark. The text, the caret and the window are as before.
-- **No Material under Studio.** `StudioTheme` no longer puts a Material `Theme` or Material's and Cupertino's
-  localizations under its parts: the menu's words come from ui_core's `RawWidgetsLocalizations`. Studio's own routes
-  (`StudioApp`, `StudioPageRoute`) change pages as before; an app on `MaterialApp` whose `MaterialPageRoute`s should
-  too gives its `ThemeData` `studioPageTransitions`.
-- **`StudioApp` keeps Material's and Cupertino's words until 5.0.** As in 4.0.0, `StudioApp` gives an app's own
-  Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops installing them: an app that uses
-  Material or Cupertino widgets adds their delegates itself.
+- **No Material under Studio.** `StudioTheme` no longer puts a Material `Theme` under its parts: the menu's words come
+  from ui_core's `RawWidgetsLocalizations`. Studio's own routes (`StudioApp`, `StudioPageRoute`) change pages as
+  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` `studioPageTransitions`.
+- **`StudioApp` and `StudioTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the app gives
+  none, they give an app's own Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops giving
+  them: an app that uses Material or Cupertino widgets adds their delegates itself.
 - **material_ui and cupertino_ui until 5.0.** studio_ui depends on ui_core ^3.2.0 and lucide_icons_flutter, and on
-  material_ui and cupertino_ui only for the words `StudioApp` gives.
+  material_ui and cupertino_ui only for the words `StudioApp` and `StudioTheme` give.
 
 ## 4.0.0
 

@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
+import 'platform_words.dart';
 
 /// How one part of Keycap looks, as Material's `ButtonStyle` is: every slot a
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
@@ -2636,6 +2637,10 @@ class KeycapThemeData with Diagnosticable {
 /// declares the look's 4 px grid ([RawSpacingScope]) and its minimum tap targets
 /// ([KeycapThemeData.tapTargets]).
 ///
+/// Until 5.0 it also gives an app's own Material or Cupertino widgets
+/// Material's and Cupertino's English words where the app gives none; 5.0
+/// leaves them to the app's delegates.
+///
 /// ```dart
 /// KeycapTheme(data: KeycapThemeData.dark(), child: const NotesHome())
 /// ```
@@ -2680,7 +2685,10 @@ class KeycapTheme extends StatelessWidget {
                 style: data.textTheme.body,
                 child: RawTypefaceScope.merge(
                   typefaces: [data.textTheme.typeface],
-                  child: child,
+                  // Until 5.0, Material's and Cupertino's English words for the app's
+                  // own Material or Cupertino widgets where the app gives none, as
+                  // 4.0.0 gave them.
+                  child: keycapPlatformWordsUnder(context, child),
                 ),
               ),
             ),

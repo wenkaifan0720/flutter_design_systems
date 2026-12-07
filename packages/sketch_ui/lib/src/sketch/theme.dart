@@ -15,6 +15,7 @@ import 'parts/fonts.dart';
 import 'paper.dart';
 import 'pen.dart';
 import 'shadow.dart';
+import 'parts/platform_words.dart';
 
 /// How one part of Sketch looks, as Material's `ButtonStyle` is: every slot a
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
@@ -2037,6 +2038,10 @@ class SketchThemeData with Diagnosticable {
 /// spacing and minimum tap targets, the default text, icons and selection
 /// colours.
 ///
+/// Until 5.0 it also gives an app's own Material or Cupertino widgets
+/// Material's and Cupertino's English words where the app gives none; 5.0
+/// leaves them to the app's delegates.
+///
 /// ```dart
 /// SketchTheme(data: SketchThemeData.dark(), child: page)
 /// ```
@@ -2086,7 +2091,10 @@ class SketchTheme extends StatelessWidget {
                 style: data.textTheme.body,
                 child: RawTypefaceScope.merge(
                   typefaces: data.textTheme.typefaces,
-                  child: child,
+                  // Until 5.0, Material's and Cupertino's English words for the app's
+                  // own Material or Cupertino widgets where the app gives none, as
+                  // 4.0.0 gave them.
+                  child: sketchPlatformWordsUnder(context, child),
                 ),
               ),
             ),

@@ -3,33 +3,22 @@
 Plain names and plain docs. Nothing breaks: every old name still works, marked deprecated, and `dart fix --apply`
 moves your code to the new one.
 
-- **Renamed** (the old names are deprecated):
-  - `LacquerColors`: `ground` is `background`; `ink`, `inkMuted`, `inkDisabled` and `inkOutside` are `text`,
-    `textMuted`, `textDisabled` and `textOutsideMonth`; `wash` is `focusOverlay`. `ground:` is `background:` on
-    `LacquerColors.from` and `LacquerThemeData.from`.
-  - `LacquerCheckFace`, `LacquerRadioFace` and `LacquerSwitchFace` are `LacquerCheckIndicator`,
-    `LacquerRadioIndicator` and `LacquerSwitchIndicator`; `LacquerGroupRadioFace` is `LacquerGroupRadioBuilder`.
-  - `LacquerEntryText.words` is `style`; `LacquerMenuRow.lit` is `highlighted`.
-  - `LacquerWashShape` and `lacquerPaintWash` are `LacquerOverlayShape` and `lacquerPaintOverlay`.
-  - The helpers `lacquerMonogramFace`, `lacquerMonogramInk`, `lacquerWords` and `lacquerWordsOf` are
-    `lacquerMonogramBackground`, `lacquerMonogramForeground`, `lacquerText` and `lacquerTextOf`;
-    `lacquerPaintCheck(night:)` is `dark:`, `lacquerSelectionPlate(rim:)` is `bordered:` and `lacquerPlaque(ink:)`
-    is `foregroundColor:`.
+- **Renamed** (the old names are deprecated): - `LacquerColors`: `ground` is `background`; `ink`, `inkMuted`, `inkDisabled` and `inkOutside` are `text`,   `textMuted`, `textDisabled` and `textOutsideMonth`; `wash` is `focusOverlay`. `ground:` is `background:` on   `LacquerColors.from` and `LacquerThemeData.from`. - `LacquerCheckFace`, `LacquerRadioFace` and `LacquerSwitchFace` are `LacquerCheckIndicator`,   `LacquerRadioIndicator` and `LacquerSwitchIndicator`; `LacquerGroupRadioFace` is `LacquerGroupRadioBuilder`. - `LacquerEntryText.words` is `style`; `LacquerMenuRow.lit` is `highlighted`. - `LacquerWashShape` and `lacquerPaintWash` are `LacquerOverlayShape` and `lacquerPaintOverlay`. - The helpers `lacquerMonogramFace`, `lacquerMonogramInk`, `lacquerWords` and `lacquerWordsOf` are   `lacquerMonogramBackground`, `lacquerMonogramForeground`, `lacquerText` and `lacquerTextOf`;   `lacquerPaintCheck(night:)` is `dark:`, `lacquerSelectionPlate(rim:)` is `bordered:` and `lacquerPlaque(ink:)`   is `foregroundColor:`.
 - The API docs use plain Flutter words: typeface, surface, indicator, overlay, text colour, light and dark mode.
 - **Text fields on ui_core.** `LacquerTextField` and every Lacquer part that takes typing are ui_core's
   `RawTextField`, with Lacquer's own copy and paste menu (`LacquerTextContextMenu`: menu rows on a raised lacquer
   panel with a brass hairline, one line on a phone that pages what doesn't fit, a list on a desktop), selection
   handles (`LacquerTextSelectionControls`: a brass lozenge on a stem) and lens (`LacquerTextMagnifier`), light and
   dark. The text, the caret and the well are as before.
-- **No Material under Lacquer.** `LacquerTheme` no longer puts a Material `Theme` or Material's and Cupertino's
-  localizations under its parts: the menu's words come from ui_core's `RawWidgetsLocalizations`. Lacquer's own routes
-  (`LacquerApp`, `LacquerPageRoute`) change pages as before; an app on `MaterialApp` whose `MaterialPageRoute`s should
-  too gives its `ThemeData` `lacquerPageTransitions`.
-- **`LacquerApp` keeps Material's and Cupertino's words until 5.0.** As in 4.0.0, `LacquerApp` gives an app's own
-  Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops installing them: an app that uses
-  Material or Cupertino widgets adds their delegates itself.
+- **No Material under Lacquer.** `LacquerTheme` no longer puts a Material `Theme` under its parts: the menu's words
+  come from ui_core's `RawWidgetsLocalizations`. Lacquer's own routes (`LacquerApp`, `LacquerPageRoute`) change pages
+  as before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData`
+  `lacquerPageTransitions`.
+- **`LacquerApp` and `LacquerTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the app gives
+  none, they give an app's own Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops giving
+  them: an app that uses Material or Cupertino widgets adds their delegates itself.
 - **material_ui and cupertino_ui until 5.0.** lacquer_ui depends on ui_core ^3.2.0 and lucide_icons_flutter, and on
-  material_ui and cupertino_ui only for the words `LacquerApp` gives.
+  material_ui and cupertino_ui only for the words `LacquerApp` and `LacquerTheme` give.
 
 ## 4.0.0
 

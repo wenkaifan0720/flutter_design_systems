@@ -122,7 +122,8 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the night screen wi
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core, and until
-5.0 on material_ui and cupertino_ui for the words `TermApp` gives an app's own Material or Cupertino widgets.
+5.0 on material_ui and cupertino_ui for the words `TermApp` and `TermTheme` give an app's own Material or Cupertino
+widgets.
 
 ## Licence and notices
 

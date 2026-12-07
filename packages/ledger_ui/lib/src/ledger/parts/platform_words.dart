@@ -59,3 +59,36 @@ class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
   @override
   bool shouldReload(_CupertinoWords old) => false;
 }
+
+/// [child] with [ledgerMaterialWords] and [ledgerCupertinoWords] where the app gives none of Material's or
+/// Cupertino's localizations, as LedgerTheme gave them in 4.0.0 to the app's own Material or Cupertino widgets
+/// (and gives them until 5.0). The app's reading direction stands under them.
+Widget ledgerPlatformWordsUnder(BuildContext context, Widget child) {
+  if (Localizations.maybeLocaleOf(context) == null) return child;
+  final missing = <LocalizationsDelegate<Object?>>[
+    if (Localizations.of<MaterialLocalizations>(
+          context,
+          MaterialLocalizations,
+        ) ==
+        null)
+      // ignore: deprecated_member_use_from_same_package
+      ledgerMaterialWords,
+    if (Localizations.of<CupertinoLocalizations>(
+          context,
+          CupertinoLocalizations,
+        ) ==
+        null)
+      // ignore: deprecated_member_use_from_same_package
+      ledgerCupertinoWords,
+  ];
+  if (missing.isEmpty) return child;
+  final direction = Directionality.maybeOf(context);
+  final kept = direction == null
+      ? child
+      : Directionality(textDirection: direction, child: child);
+  return Localizations.override(
+    context: context,
+    delegates: missing,
+    child: kept,
+  );
+}

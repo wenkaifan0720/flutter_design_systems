@@ -3,58 +3,33 @@
 Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
 `dart fix --apply` moves your code to the new one.
 
-- **Renamed** (the old names are deprecated):
-  - `NeumorphicColors`: `ground`, `faceStart`, `faceEnd`, `rim`, `ink`, `inkSecondary`, `inkTertiary` and
-    `accentInk` are `background`, `surfaceStart`, `surfaceEnd`, `innerHighlight`, `text`, `textSecondary`,
-    `textTertiary` and `accentText`, in `copyWith` too; the pigment's `pigmentInk` and `pigmentInkLit` are
-    `pigmentText` and `pigmentTextOnTint`. `NeumorphicThemeData.from(ground:)` is `from(background:)`.
-  - `NeumorphicScaffold.railAct` is `railAction`; `faceAlignment` and `faceOutset` are `surfaceAlignment` and
-    `surfaceOutset` on `NeumorphicTap`; `fieldWords` is `textStart` on `NeumorphicMenu` and `showNeumorphicMenu`.
-  - `NeumorphicLiveText`'s `words` and `lit` are `text` and `onTint`; `NeumorphicTrayFree.words` is `label`;
-    `NeumorphicBay.lit` is `windowLight`; `NeumorphicRelief.ground` is `notes`, a list of `NeumorphicReliefNote`
-    (was `NeumorphicGroundNote`), whose `words` is `text`.
-  - `neumorphicWidgetsWords` is `neumorphicWidgetsLocalizationsDelegate`.
-  - In `neumorphism_parts.dart`: `NeumorphicTapFace`, `NeumorphicCellFace`, `NeumorphicDayFace`,
-    `NeumorphicFacePlace`, `NeumorphicTooltipFace` and `NeumorphicLabelInk` are `NeumorphicTapSurface`,
-    `NeumorphicCellSurface`, `NeumorphicDaySurface`, `NeumorphicSurfacePlace`, `NeumorphicTooltipSurface` and
-    `NeumorphicFieldLabel` (its `lit` is `focused`); `minWords` and `leastWords` are `minTextWidth` on
-    `NeumorphicBeside` and `NeumorphicBesideOrUnder`; `NeumorphicPanelRowRaise.rim` is `shadingOnly`; the paint
-    helpers' `face`, `faceDeg` and `rim` are `surface`, `surfaceAngle` and `innerHighlight`; `neumorphicFormFace`,
-    `neumorphicIsColourFace`, `neumorphicInkOn`, `neumorphicWideRoom`, `neumorphicStateInk`, `neumorphicFaceStyle`,
-    `neumorphicFieldWords`, `neumorphicWordsOf`, `neumorphicWordsOr` and `neumorphicRim` are
-    `neumorphicFormSurface`, `neumorphicIsColourSurface`, `neumorphicForegroundOn`, `neumorphicWideButtonSpace`,
-    `neumorphicStateColors`, `neumorphicSurfaceStyle`, `neumorphicFieldTextStart`, `neumorphicStringOf`,
-    `neumorphicTextOr` and `neumorphicBorderSide`.
-- **Deprecated, going in 5.0:** `neumorphicMaterialWords` and `neumorphicCupertinoWords`. `NeumorphicApp` and
-  `NeumorphicTheme` install what Neumorphism's parts need; your own Material or Cupertino widgets take
-  flutter_localizations' delegates.
-- No `intl`: dates, times, numbers and percentages come from ui_core's `RawWidgetsLocalizations`, and the shipped
-  delegate loads at once, with no `initializeDateFormatting`.
-- The parts hear of a window resize when the window class changes, not at every pixel: `NeumorphicTheme` sets the
-  theme for the window once, where it stands.
-- Rows take their place from their list: in a `NeumorphicList` or a `NeumorphicRailSet` the first row draws no rule
-  above without `isFirst: true` (`NeumorphicListPosition` tells a list of your own). `isFirst: true` still wins.
-- The API docs use plain Flutter words: text colour, surface, typeface, background, tint, edge, action, light and dark
-  mode.
+- **Renamed** (the old names are deprecated): - `NeumorphicColors`: `ground`, `faceStart`, `faceEnd`, `rim`, `ink`, `inkSecondary`, `inkTertiary` and   `accentInk` are `background`, `surfaceStart`, `surfaceEnd`, `innerHighlight`, `text`, `textSecondary`,   `textTertiary` and `accentText`, in `copyWith` too; the pigment's `pigmentInk` and `pigmentInkLit` are   `pigmentText` and `pigmentTextOnTint`. `NeumorphicThemeData.from(ground:)` is `from(background:)`. - `NeumorphicScaffold.railAct` is `railAction`; `faceAlignment` and `faceOutset` are `surfaceAlignment` and   `surfaceOutset` on `NeumorphicTap`; `fieldWords` is `textStart` on `NeumorphicMenu` and `showNeumorphicMenu`. - `NeumorphicLiveText`'s `words` and `lit` are `text` and `onTint`; `NeumorphicTrayFree.words` is `label`;   `NeumorphicBay.lit` is `windowLight`; `NeumorphicRelief.ground` is `notes`, a list of `NeumorphicReliefNote`   (was `NeumorphicGroundNote`), whose `words` is `text`. - `neumorphicWidgetsWords` is `neumorphicWidgetsLocalizationsDelegate`. - In `neumorphism_parts.dart`: `NeumorphicTapFace`, `NeumorphicCellFace`, `NeumorphicDayFace`,   `NeumorphicFacePlace`, `NeumorphicTooltipFace` and `NeumorphicLabelInk` are `NeumorphicTapSurface`,   `NeumorphicCellSurface`, `NeumorphicDaySurface`, `NeumorphicSurfacePlace`, `NeumorphicTooltipSurface` and   `NeumorphicFieldLabel` (its `lit` is `focused`); `minWords` and `leastWords` are `minTextWidth` on   `NeumorphicBeside` and `NeumorphicBesideOrUnder`; `NeumorphicPanelRowRaise.rim` is `shadingOnly`; the paint   helpers' `face`, `faceDeg` and `rim` are `surface`, `surfaceAngle` and `innerHighlight`; `neumorphicFormFace`,   `neumorphicIsColourFace`, `neumorphicInkOn`, `neumorphicWideRoom`, `neumorphicStateInk`, `neumorphicFaceStyle`,   `neumorphicFieldWords`, `neumorphicWordsOf`, `neumorphicWordsOr` and `neumorphicRim` are   `neumorphicFormSurface`, `neumorphicIsColourSurface`, `neumorphicForegroundOn`, `neumorphicWideButtonSpace`,   `neumorphicStateColors`, `neumorphicSurfaceStyle`, `neumorphicFieldTextStart`, `neumorphicStringOf`,   `neumorphicTextOr` and `neumorphicBorderSide`.
+- **Deprecated, going in 5.0:** `neumorphicMaterialWords` and `neumorphicCupertinoWords`: the look's parts no longer
+  read them. Until 5.0 the app and the theme still give them to your own Material or Cupertino widgets; from 5.0 those
+  take flutter_localizations' delegates.
+- No `intl`: dates, times, numbers and percentages come from ui_core's `RawWidgetsLocalizations`, and the shipped delegate loads at once, with no `initializeDateFormatting`.
+- The parts hear of a window resize when the window class changes, not at every pixel: `NeumorphicTheme` sets the theme for the window once, where it stands.
+- Rows take their place from their list: in a `NeumorphicList` or a `NeumorphicRailSet` the first row draws no rule above without `isFirst: true` (`NeumorphicListPosition` tells a list of your own). `isFirst: true` still wins.
+- The API docs use plain Flutter words: text colour, surface, typeface, background, tint, edge, action, light and dark mode.
 - **Text fields on ui_core.** `NeumorphicTextField`, `NeumorphicTextFormField` and every Neumorphism part that takes
   typing are ui_core's `RawTextField`, with Neumorphism's own copy and paste menu (`NeumorphicTextContextMenu`: a
   raised panel on the wall, as before, one line on a phone that pages what doesn't fit, a list on a desktop),
   selection handles (`NeumorphicTextSelectionControls`: a drop on a stem, as before) and lens
   (`NeumorphicTextMagnifier`), light and dark. The text, the caret and the well are as before.
-- **No Material under Neumorphism.** `NeumorphicTheme` no longer puts a Material `Theme` or Material's and Cupertino's
-  localizations under its parts: the menu's words come from ui_core's `RawWidgetsLocalizations`. Neumorphism's own
-  routes (`NeumorphicApp`, `NeumorphicPageRoute`) change pages as before; an app on `MaterialApp` whose
-  `MaterialPageRoute`s should too gives its `ThemeData` `neumorphicPageTransitions`.
-- **`NeumorphicApp` keeps Material's and Cupertino's words until 5.0.** As in 4.0.0, `NeumorphicApp` gives an app's
-  own Material or Cupertino widgets Material's and Cupertino's words, in the app's language where material_ui and
-  cupertino_ui translate it. 5.0 stops installing them: an app that uses Material or Cupertino widgets adds their
-  delegates itself.
+- **No Material under Neumorphism.** `NeumorphicTheme` no longer puts a Material `Theme` under its parts: the menu's
+  words come from ui_core's `RawWidgetsLocalizations`. Neumorphism's own routes (`NeumorphicApp`,
+  `NeumorphicPageRoute`) change pages as before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives
+  its `ThemeData` `neumorphicPageTransitions`.
+- **`NeumorphicApp` and `NeumorphicTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the app
+  gives none, they give an app's own Material or Cupertino widgets Material's and Cupertino's words, in the app's
+  language where material_ui and cupertino_ui translate it. 5.0 stops giving them: an app that uses Material or
+  Cupertino widgets adds their delegates itself.
 - **Neumorphism's routes on their own.** `NeumorphicPageRoute` and the app's pages lay the page down in Neumorphism's
   motion whatever theme stands above them, and `NeumorphicHost` no longer puts a Material under the app's pages. A
   field's lens is new: `NeumorphicTextMagnifier`, a raised round-cornered lens on a phone and none on a desktop.
 - **material_ui and cupertino_ui until 5.0.** neumorphism_ui depends on ui_core ^3.2.0, material_ui (the page route's
   `MaterialRouteTransitionMixin` and the deprecated `neumorphicMaterialWords`) and cupertino_ui (the deprecated
-  `neumorphicCupertinoWords`), the two delegates `NeumorphicApp` gives.
+  `neumorphicCupertinoWords`), the two delegates `NeumorphicApp` and `NeumorphicTheme` give.
 
 ## 4.0.0
 
