@@ -12,7 +12,7 @@ Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs s
 
 ## Click-through check
 
-`site/tool/stint_click_test.mjs` opens every edition in the built site the way Stint launches, with semantics on. It clicks every control on every screen with a mouse at 1440 px and taps it at 390 px. Each control must change something: a control that shows a state must change its own state, and a menu, sheet or dialog that opens must respond to a control inside it. A checkbox row, its box and words one target, is pressed on its words. A Search button is pressed after a word is typed into its field. A group whose options reach the semantics tree as one control fails, because neither a pointer nor a screen reader can pick an option. Run it after building and before publishing the site.
+`site/tool/stint_click_test.mjs` opens every edition in the built site the way Stint launches, with semantics on. It clicks every control on every screen with a mouse at 1440 px and taps it at 390 px. Each control must change something: a control that shows a state must change its own state, and a menu, sheet or dialog that opens must respond to a control inside it. A checkbox row, whose box and label are one target, is pressed on its label. A Search button is pressed after a word is typed into its field. A group whose options reach the semantics tree as one control fails, because neither a pointer nor a screen reader can pick an option. Run it after building and before publishing the site.
 
 ```sh
 npm --prefix site/tool install

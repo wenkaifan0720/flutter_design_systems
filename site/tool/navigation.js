@@ -144,27 +144,27 @@ function appearanceOptions(option) {
 
 // Carbon's themes come in pairs, one by day and one by night (White with Gray 100, Gray 10 with
 // Gray 90). Choosing one shows it in its own brightness; the other brightness shows its pair.
-function pairedTheme(catalog, style, theme) {
-  return catalog.pairs?.[style]?.[0] || theme;
+function pairedTheme(appearance, style, theme) {
+  return appearance.pairs?.[style]?.[0] || theme;
 }
 
-function pairedStyle(catalog, style, theme) {
-  const pair = catalog.pairs?.[style];
+function pairedStyle(appearance, style, theme) {
+  const pair = appearance.pairs?.[style];
   return pair && pair[0] !== theme ? pair[1] : style;
 }
 
 // The palette chips for a look with presets: the chosen style's own colours first, then each
 // palette's colours by day or by night. Flutter's own libraries have none.
-function paletteChoices(catalog, theme, style) {
-  if (!catalog.styles.length) return [];
-  return [ownColours(catalog, theme, style),
-    ...catalog.colors.map(p => ({id: p.id, name: p.name, dots: p[theme] || p.day}))];
+function paletteChoices(appearance, theme, style) {
+  if (!appearance.styles.length) return [];
+  return [ownColours(appearance, theme, style),
+    ...appearance.colors.map(p => ({id: p.id, name: p.name, dots: p[theme] || p.day}))];
 }
 
 // The "Preset colours" chip: the style's own colours, read from its theme when the site was built
 // (an outline where the build named none).
-function ownColours(catalog, theme, style) {
-  const dots = catalog.styleColours?.[style]?.[theme];
+function ownColours(appearance, theme, style) {
+  const dots = appearance.styleColours?.[style]?.[theme];
   return dots ? {id: 'preset', name: 'Preset colours', dots} : {id: 'preset', name: 'Preset colours', own: true};
 }
 

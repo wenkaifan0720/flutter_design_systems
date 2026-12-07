@@ -1,7 +1,7 @@
 {
   "widget": "NavigationRail",
   "parameters": {
-    "destinations": "The places, as NavigationRailDestination icons with labels.",
+    "destinations": "The destinations, as NavigationRailDestination icons with labels.",
     "selectedIndex": "The index of the current place.",
     "onDestinationSelected": "Called with the index of the chosen place.",
     "labelType": "Shows every label, only the current one, or none.",

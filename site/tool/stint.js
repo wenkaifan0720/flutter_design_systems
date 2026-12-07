@@ -118,9 +118,9 @@ let shownPalettes = '';
 function showPalettes(palettes, theme = 'day', style) {
   const valid = (Array.isArray(palettes) ? palettes : []).filter(p =>
     p && typeof p.id === 'string' && typeof p.name === 'string' && /^#[0-9a-f]{6}$/i.test(p.swatch));
-  const catalog = appearanceOptions(selector.selectedOptions[0]);
-  const colors = new Map(catalog.colors.map(p => [p.id, p]));
-  const entries = valid.map(p => p.id === 'preset' ? ownColours(catalog, theme, style)
+  const appearance = appearanceOptions(selector.selectedOptions[0]);
+  const colors = new Map(appearance.colors.map(p => [p.id, p]));
+  const entries = valid.map(p => p.id === 'preset' ? ownColours(appearance, theme, style)
     : {id: p.id, name: p.name, dots: colors.get(p.id)?.[theme] || [p.swatch]});
   const key = JSON.stringify(entries);
   if (key === shownPalettes) return;
@@ -159,13 +159,13 @@ function send(changes) {
 
 function choose(key, value) {
   const changes = {[key]: value};
-  const catalog = appearanceOptions(selector.selectedOptions[0]);
+  const appearance = appearanceOptions(selector.selectedOptions[0]);
   const state = {...chosen, ...effective};
   if (key === 'preset') {
-    const theme = pairedTheme(catalog, value, state.theme);
+    const theme = pairedTheme(appearance, value, state.theme);
     if (theme && theme !== state.theme) changes.theme = theme;
   } else if (key === 'theme') {
-    const preset = pairedStyle(catalog, state.preset || 'default', value);
+    const preset = pairedStyle(appearance, state.preset || 'default', value);
     if (preset !== (state.preset || 'default')) changes.preset = preset;
   }
   remember(changes);
@@ -215,7 +215,7 @@ function showStudy() {
   document.querySelector('#swatch').style.background = option.dataset.swatch;
   document.querySelector('#look-details').href = '../looks/' + id + '/';
   const unavailable = document.querySelector('#unavailable');
-  unavailable.querySelector('p').textContent = available ? '' : 'Stint is not available in ' + name + ' yet. Open one of these editions.';
+  unavailable.querySelector('p').textContent = available ? '' : 'Stint is not available in ' + name + ' yet. Open it in one of these design systems.';
   for (const choice of selector.options) {
     choice.hidden = choice.dataset.study !== 'true' && choice !== option;
   }
@@ -235,11 +235,11 @@ function showStudy() {
   off.textContent = density ? '' : 'One density in ' + name;
   off.hidden = density;
   // Flutter's own libraries have no style presets of ours.
-  const catalog = appearanceOptions(option);
-  const styles = catalog.styles;
+  const appearance = appearanceOptions(option);
+  const styles = appearance.styles;
   if (!styles.length && 'preset' in chosen) forget('preset');
   if (chosen.theme) {
-    const preset = pairedStyle(catalog, chosen.preset || 'default', chosen.theme);
+    const preset = pairedStyle(appearance, chosen.preset || 'default', chosen.theme);
     if (preset !== (chosen.preset || 'default')) remember({preset});
   }
   const url = frameUrl(id);

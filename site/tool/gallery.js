@@ -1,26 +1,26 @@
 const directory = document.querySelector('#look-directory');
 const id = directory.value;
-const catalog = appearanceOptions(directory.selectedOptions[0]);
+const appearance = appearanceOptions(directory.selectedOptions[0]);
 const styleGroup = document.querySelector('#styles [data-set="preset"]');
 const paletteGroup = document.querySelector('#styles [data-set="palette"]');
 const modeGroup = document.querySelector('#styles [data-set="brightness"]');
 const pairs = [...document.querySelectorAll('.mini-app iframe')];
 const chosen = {
-  preset: fillChoices(styleGroup, catalog.styles.map(([id, name]) => ({id, name})),
-    params.get('preset') || catalog.styles[1]?.[0]),
+  preset: fillChoices(styleGroup, appearance.styles.map(([id, name]) => ({id, name})),
+    params.get('preset') || appearance.styles[1]?.[0]),
   palette: params.get('palette'),
   theme: (params.get('brightness') || params.get('theme')) === 'night' ? 'night' : 'day',
 };
-chosen.preset = pairedStyle(catalog, chosen.preset, chosen.theme);
+chosen.preset = pairedStyle(appearance, chosen.preset, chosen.theme);
 
 function showGallery() {
-  chosen.palette = fillChoices(paletteGroup, paletteChoices(catalog, chosen.theme, chosen.preset), chosen.palette);
+  chosen.palette = fillChoices(paletteGroup, paletteChoices(appearance, chosen.theme, chosen.preset), chosen.palette);
   showChoice(styleGroup, chosen.preset);
   showChoice(modeGroup, chosen.theme);
   const {preset, palette, theme} = chosen;
   const options = {look:id, preset, palette, theme, brightness:theme};
   setLook(id, options);
-  document.querySelector('#preset-name').textContent = catalog.styles.find(([id]) => id === preset)[1];
+  document.querySelector('#preset-name').textContent = appearance.styles.find(([id]) => id === preset)[1];
   const app = new URL('../../stint/', location.href);
   app.search = new URLSearchParams(options);
   document.querySelector('#gallery-stint').href = app;
@@ -40,7 +40,7 @@ function showGallery() {
   document.querySelector('#style-recipe').hidden = !recipe;
   document.querySelector('#selected-recipe').textContent = recipe?.content.textContent || '';
   const swatches = document.querySelector('#palette-swatches');
-  swatches.replaceChildren(...catalog.colors.map(color => {
+  swatches.replaceChildren(...appearance.colors.map(color => {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(color.id === palette));
@@ -73,8 +73,8 @@ addEventListener('message', event => {
 for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette'], [modeGroup, 'theme']]) {
   onChoice(group, value => {
     chosen[key] = value;
-    if (key === 'preset') chosen.theme = pairedTheme(catalog, value, chosen.theme);
-    if (key === 'theme') chosen.preset = pairedStyle(catalog, chosen.preset, value);
+    if (key === 'preset') chosen.theme = pairedTheme(appearance, value, chosen.theme);
+    if (key === 'theme') chosen.preset = pairedStyle(appearance, chosen.preset, value);
     showGallery();
   });
 }

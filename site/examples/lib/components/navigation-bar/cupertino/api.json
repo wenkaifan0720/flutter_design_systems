@@ -1,7 +1,7 @@
 {
   "widget": "CupertinoTabBar",
   "parameters": {
-    "items": "The places, as BottomNavigationBarItem icons with labels.",
+    "items": "The tabs, as BottomNavigationBarItem icons with labels.",
     "currentIndex": "The index of the current place.",
     "onTap": "Called with the index of the chosen place.",
     "activeColor": "The colour of the current place.",

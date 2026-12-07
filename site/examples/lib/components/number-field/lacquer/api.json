@@ -6,7 +6,7 @@
     "min": "The least it may be.",
     "max": "The most it may be.",
     "step": "How far a plate or an arrow moves it.",
-    "fractionDigits": "The places after the point it keeps.",
+    "fractionDigits": "How many digits it keeps after the decimal point.",
     "width": "The field's width between the buttons.",
     "controller": "Its text, when the caller reads or sets them.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
