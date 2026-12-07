@@ -1,7 +1,7 @@
 // Five ways to make Neumorphism an app's own, written with the look's public API only (README "Make it yours"). Each
 // preset is a style (its relief, corners, depth, density, motion and part shapes, with no colours) and its own colours
 // by day and by night: `preset.theme(brightness)` draws it in its own colours, and `preset.style(colors)` draws the
-// same style in any others, such as a brand's (`NeumorphicThemeData.from(ground: wall, pigment: brand).colors`).
+// same style in any others, such as a brand's (`NeumorphicThemeData.from(background: wall, pigment: brand).colors`).
 // Every one keeps the look's laws: round, symmetric corners, one soft extruded material, focus as a deeper shadow with
 // no stroke, and one light at the top start (the top right in a right-to-left app).
 // Copy the one nearest your brand and change what you like; none is part of the package's API.

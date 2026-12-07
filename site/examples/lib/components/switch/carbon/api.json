@@ -9,6 +9,6 @@
     "labelText": "Carbon's `labelText`: what it turns, over it in `label-01`, 16 above, and its name to a screen reader.",
     "labelA": "Carbon's `labelA`: the text beside it while off (`body-01`, 8 after).",
     "labelB": "Carbon's `labelB`: the text beside it while on.",
-    "style": "Overrides, over `CarbonThemeData.switchStyle` (then `CarbonThemeData.toggleStyle`), for its state (selected while on), as `CarbonSwitchFace.style` reads them; and its target (`RawStyle.tapTargetSize`) and pointer (`RawStyle.mouseCursor`)."
+    "style": "Overrides, over `CarbonThemeData.switchStyle` (then `CarbonThemeData.toggleStyle`), for its state (selected while on), as `CarbonSwitchIndicator.style` reads them; and its target (`RawStyle.tapTargetSize`) and pointer (`RawStyle.mouseCursor`)."
   }
 }

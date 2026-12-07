@@ -2,7 +2,7 @@
   "widget": "LedgerActionSheet.show",
   "parameters": {
     "title": "Names the item or set of actions.",
-    "acts": "Lists the choices in reading order.",
+    "actions": "Lists the choices in reading order.",
     "message": "Optional explanation above the choices.",
     "cancelLabel": "The label on the cancel action."
   }
