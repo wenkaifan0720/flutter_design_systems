@@ -16,7 +16,8 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `comicFieldListTextStart`, `comicFieldTextStart`, `comicFieldTextStartAt`, `comicOneLineHeight`,
   `comicDisabledTextColors` and `comicScaleLabelsMost`; `ComicButtonRoom` is `ComicButtonWidthLimit`; `ComicRowLit`,
   `RenderComicRowLit` and `ComicRowLights` are `ComicRowHighlight`, `RenderComicRowHighlight` and
-  `ComicRowHighlights` (`lit` is `highlighted`, `lights` is `highlights`); `ComicTrack.lit` is `selectedIndex`.
+  `ComicRowHighlights` (`lit` is `highlighted`, `lights` is `highlights`, also on `ComicRowFrame`, whose `lightsOf` is `highlightsOf`);
+  `ComicTrack.lit` is `selectedIndex`.
 - **Deprecated, going in 5.0:** `comicMaterialWordsDelegate`, `comicCupertinoWordsDelegate` and
   `comicMaterialWords`. `ComicApp` and `ComicTheme` install what Comic's parts need; your own Material or
   Cupertino widgets take flutter_localizations' delegates.

@@ -11,6 +11,7 @@ void calls(
   ComicTrack track,
   ComicRowLit row,
   ComicRowLights lights,
+  ComicRowFrame frame,
 ) {
   final style = comicWordsStyle(const TextStyle(), look);
   final text = comicWordsOf(const Text('Pow'));
@@ -40,4 +41,10 @@ void calls(
     lit: 0,
   );
   print(track.lit);
+  final newFrame = ComicRowFrame(
+    shape: const RoundedRectangleBorder(),
+    lights: lights,
+    child: const SizedBox(),
+  );
+  print([frame.lights, ComicRowFrame.lightsOf(context)]);
 }

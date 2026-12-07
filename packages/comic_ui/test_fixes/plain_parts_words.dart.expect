@@ -11,6 +11,7 @@ void calls(
   ComicTrack track,
   ComicRowHighlight row,
   ComicRowHighlights lights,
+  ComicRowFrame frame,
 ) {
   final style = comicTextStyle(const TextStyle(), look);
   final text = comicTextOf(const Text('Pow'));
@@ -40,4 +41,10 @@ void calls(
     selectedIndex: 0,
   );
   print(track.selectedIndex);
+  final newFrame = ComicRowFrame(
+    shape: const RoundedRectangleBorder(),
+    highlights: lights,
+    child: const SizedBox(),
+  );
+  print([frame.highlights, ComicRowFrame.highlightsOf(context)]);
 }

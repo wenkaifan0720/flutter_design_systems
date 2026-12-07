@@ -3986,3 +3986,31 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'lit'
         newName: 'highlighted'
+  - title: "Rename to 'highlights'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicRowFrame'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lights'
+        newName: 'highlights'
+  - title: "Rename to 'highlights'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      getter: 'lights'
+      inClass: 'ComicRowFrame'
+    changes:
+      - kind: 'rename'
+        newName: 'highlights'
+  - title: "Rename to 'highlightsOf'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      method: 'lightsOf'
+      inClass: 'ComicRowFrame'
+    changes:
+      - kind: 'rename'
+        newName: 'highlightsOf'

@@ -82,7 +82,7 @@ class ComicRuled extends StatelessWidget {
     return _Ruled(
       color: strong ? c.nightLine : side?.color ?? look.sideColor ?? c.divider,
       thickness: strong ? t.borderWidth(3) : side?.width ?? t.rule(2),
-      lights: ComicRowFrame.lightsOf(context),
+      lights: ComicRowFrame.highlightsOf(context),
       swiped: ComicSwipeRuleAnchor.on(context),
       child: child,
     );
@@ -926,7 +926,7 @@ class ComicListTile extends StatelessWidget {
     final reach = grouped == null
         ? EdgeInsets.zero
         : ComicRowFrame.reachOf(context) + ends;
-    final lights = grouped == null ? null : ComicRowFrame.lightsOf(context);
+    final lights = grouped == null ? null : ComicRowFrame.highlightsOf(context);
     if (grouped != null) {
       row = Padding(
         padding: EdgeInsets.only(left: reach.left, right: reach.right),
