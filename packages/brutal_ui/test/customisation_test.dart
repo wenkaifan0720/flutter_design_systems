@@ -214,9 +214,7 @@ void main() {
       expect(face.capHeight, 0.95);
     });
 
-    testWidgets('the face reaches the parts and the Material theme', (
-      tester,
-    ) async {
+    testWidgets('the face reaches the parts', (tester) async {
       const face = RawTypeface(family: 'TestFace', capHeight: 0.72);
       late BuildContext inside;
       await tester.pumpWidget(
@@ -233,7 +231,6 @@ void main() {
       final brutal = BrutalTheme.of(inside);
       expect(brutal.textTheme.body.fontFamily, 'TestFace');
       expect(brutal.capHeightFactor, 0.72);
-      expect(Theme.of(inside).textTheme.bodyMedium?.fontFamily, 'TestFace');
     });
 
     test('the same family with a fallback added takes the fallback', () {
@@ -270,8 +267,8 @@ void main() {
       expect(copied.typeface, face);
     });
 
-    testWidgets("an app's face behind the bundled one reaches the Material "
-        'theme as named', (tester) async {
+    testWidgets("an app's face behind the bundled one reaches a field's words "
+        'as named', (tester) async {
       const own = BrutalThemeData.spaceGrotesk;
       final face = RawTypeface(
         family: own.family,
@@ -279,24 +276,24 @@ void main() {
         capHeight: own.capHeight,
         fallback: const ['Noto Sans Arabic'],
       );
-      late BuildContext inside;
       await tester.pumpWidget(
         _app(
           BrutalThemeData.light().copyWith(typeface: face),
-          Builder(
-            builder: (context) {
-              inside = context;
-              return const SizedBox();
-            },
-          ),
+          const SizedBox(width: 300, child: BrutalTextField()),
         ),
       );
-      final words = Theme.of(inside).textTheme.bodyMedium!;
+      final words = tester
+          .widget<EditableText>(find.byType(EditableText))
+          .style;
       expect(words.fontFamily, _registered(own));
       expect(words.fontFamilyFallback, ['Noto Sans Arabic']);
-      expect(BrutalTheme.of(inside).textTheme.body.fontFamilyFallback, [
-        'Noto Sans Arabic',
-      ]);
+      expect(
+        BrutalTheme.of(tester.element(find.byType(EditableText)))
+            .textTheme
+            .body
+            .fontFamilyFallback,
+        ['Noto Sans Arabic'],
+      );
     });
   });
 }

@@ -6,8 +6,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -20,6 +18,8 @@ import 'theme.dart';
 import 'shared/slot.dart';
 
 import 'shared/glyph_slot.dart';
+import 'shared/field_text.dart';
+import 'text_selection.dart';
 
 /// A 0-to-1 value that springs to each new target from where it stands: a
 /// check drawing in, a thumb crossing its track.
@@ -1357,22 +1357,29 @@ class BrutalStepper extends StatelessWidget {
                       child: Center(
                         child: RawCapCenter(
                           capHeightFactor: theme.capHeightFactor,
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: TextField(
-                              controller: field.controller,
-                              focusNode: field.focusNode,
-                              keyboardType: field.keyboardType,
-                              inputFormatters: field.inputFormatters,
-                              onEditingComplete: field.onEditingComplete,
-                              readOnly: off,
-                              enableInteractiveSelection: !off,
-                              decoration: null,
-                              textAlign: TextAlign.center,
-                              cursorColor: c.foreground,
-                              cursorWidth: 2,
-                              style: numberStyle,
-                            ),
+                          child: RawTextField(
+                            controller: field.controller,
+                            focusNode: field.focusNode,
+                            keyboardType: field.keyboardType,
+                            inputFormatters: field.inputFormatters,
+                            onEditingComplete: field.onEditingComplete,
+                            readOnly: off,
+                            enableInteractiveSelection: !off,
+                            textAlign: TextAlign.center,
+                            cursorColor: c.foreground,
+                            cursorWidth: 2,
+                            style: brutalFieldBaseStyle(theme)
+                                .merge(numberStyle),
+                            selectionColor: c.signal.withValues(alpha: 0.4),
+                            keyboardAppearance: c.brightness,
+                            contextMenuBuilder:
+                                BrutalTextSelectionMenu.editable,
+                            selectionControls:
+                                BrutalTextSelectionControls.forPlatform(
+                                  defaultTargetPlatform,
+                                ),
+                            magnifierConfiguration:
+                                BrutalTextMagnifier.configuration,
                           ),
                         ),
                       ),

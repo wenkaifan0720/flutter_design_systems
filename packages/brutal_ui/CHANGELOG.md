@@ -10,8 +10,15 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `AnimatedBrutalSurface.face` is `decoration`, `brutalToSides(keepsRoom:)` is `keepsTextClear:`, `brutalWordsOf` is
   `brutalTextOf`, `brutalWidgetsWords` is `brutalWidgetsLocalizationsDelegate` and `BrutalFace` is
   `BrutalSurfaceDecoration`.
+- **Text fields on ui_core's `RawTextField`**, with Brutal's own selection menu (`BrutalTextSelectionMenu`),
+  handles (`BrutalTextSelectionControls`) and lens (`BrutalTextMagnifier`), where 4.0.0 showed Material's and
+  Cupertino's.
+- **`BrutalTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Brutal's colours
+  and `brutalPageTransitions` if you want them.
 - **Deprecated, going in 5.0:** `brutalMaterialWords` and `brutalCupertinoWords`. `BrutalApp` and `BrutalTheme`
-  install what Brutal's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+  still install Material's and Cupertino's words; 5.0 stops, and an app with Material or Cupertino widgets adds
+  flutter_localizations' delegates itself.
 - The 2.0.0 typeface fix completes again: `dart fix` moves `BrutalTypeface.spaceGrotesk` to
   `BrutalThemeData.spaceGrotesk` and `capHeightFactor` to `capHeight`, importing `brutal_parts.dart` for
   `RawTypeface`.

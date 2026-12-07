@@ -27,5 +27,6 @@ export 'brutal/select.dart';
 export 'brutal/selection.dart';
 export 'brutal/surface.dart' hide BrutalInsetFocusPainter;
 export 'brutal/text_field.dart';
+export 'brutal/text_selection.dart';
 export 'brutal/theme.dart';
 export 'brutal/wayfinding.dart';

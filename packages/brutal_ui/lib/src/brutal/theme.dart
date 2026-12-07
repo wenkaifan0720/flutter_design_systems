@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'app.dart' show brutalPageTransitions;
 import 'fonts.dart';
 import 'options.dart';
 import 'shared/glyph_slot.dart' show BrutalGlyph;
@@ -1037,9 +1036,8 @@ class BrutalThemeData with Diagnosticable {
   /// The type, set in [typeface].
   final BrutalTextTheme textTheme;
 
-  /// The surface every word is set in, and the Material theme Brutal installs
-  /// under its parts: Space Grotesk unless an app gives its own heavy
-  /// grotesk.
+  /// The typeface every word is set in: Space Grotesk unless an app gives its
+  /// own heavy grotesk.
   final RawTypeface typeface;
 
   /// How tight the controls stand. By default the platform's: compact under
@@ -2035,43 +2033,25 @@ class BrutalTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    // The Material parts Brutal draws with inside (an editable's selection,
-    // its handles) take the look's colours and stand at the look's own
-    // density, never the platform's.
-    final bridge = _bridges[data] ??= _materialUnder(colors, data.typeface);
-    // The Theme stands over the app's navigator when BrutalTheme is in the
-    // app's builder, so its routes change pages by this theme: Brutal's,
-    // unless the app's own theme chose another.
-    final outer = Theme.of(context).pageTransitionsTheme;
-    final material =
-        outer == const PageTransitionsTheme() ||
-            outer == bridge.pageTransitionsTheme
-        ? bridge
-        : bridge.copyWith(pageTransitionsTheme: outer);
     Widget under = _InheritedBrutalTheme(
       theme: this,
-      child: Theme(
-        data: material,
-        // Brutal's own bar on a desktop, never Material's or Flutter's grey
-        // one, whatever app widget hosts it.
-        child: ScrollConfiguration(
-          behavior: BrutalScrollBehavior(colors.textMuted),
-          child: RawTypefaceScope(
-            typefaces: [data.typeface],
-            child: RawSpacingScope(
-              // Brutal keeps ui_core's 4 px grid.
-              spacing: RawSpacing.fallback,
-              child: RawTapTargetScope(
-                targets: data.tapTargets,
-                child: DefaultSelectionStyle(
-                  cursorColor: colors.foreground,
-                  selectionColor: colors.signal.withValues(alpha: 0.4),
-                  child: IconTheme(
-                    data: IconThemeData(color: colors.foreground, size: 20),
-                    child: DefaultTextStyle(
-                      style: data.textTheme.body,
-                      child: child,
-                    ),
+      child: ScrollConfiguration(
+        behavior: BrutalScrollBehavior(colors.textMuted),
+        child: RawTypefaceScope(
+          typefaces: [data.typeface],
+          child: RawSpacingScope(
+            // Brutal keeps ui_core's 4 px grid.
+            spacing: RawSpacing.fallback,
+            child: RawTapTargetScope(
+              targets: data.tapTargets,
+              child: DefaultSelectionStyle(
+                cursorColor: colors.foreground,
+                selectionColor: colors.signal.withValues(alpha: 0.4),
+                child: IconTheme(
+                  data: IconThemeData(color: colors.foreground, size: 20),
+                  child: DefaultTextStyle(
+                    style: data.textTheme.body,
+                    child: child,
                   ),
                 ),
               ),
@@ -2080,9 +2060,8 @@ class BrutalTheme extends StatelessWidget {
         ),
       ),
     );
-    // Brutal's text field asks for the words of the Material library Brutal
-    // is built on, and its menu on iOS for Cupertino's. An app with none of
-    // either (a WidgetsApp, or an app whose words are another library's type,
+    // Material's and Cupertino's words, for an app's own Material and
+    // Cupertino widgets under it. An app with none of either (a WidgetsApp, or an app whose words are another library's type,
     // as flutter_localizations' are) gets Brutal's own, never a throw; an app
     // that has them keeps its own. A Localizations sets the direction from its
     // locale: the app's own direction is kept.
@@ -2114,44 +2093,6 @@ class BrutalTheme extends StatelessWidget {
     }
     return under;
   }
-
-  static final Expando<ThemeData> _bridges = Expando('BrutalTheme bridges');
-
-  static ThemeData _materialUnder(BrutalColors colors, RawTypeface typeface) =>
-      ThemeData(
-        brightness: colors.brightness,
-        fontFamily: typeface.fontFamily,
-        fontFamilyFallback: typeface.fallback.isEmpty
-            ? null
-            : typeface.fallback,
-        useMaterial3: true,
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: brutalPageTransitions,
-        ),
-        visualDensity: VisualDensity.standard,
-        materialTapTargetSize: MaterialTapTargetSize.padded,
-        splashFactory: NoSplash.splashFactory,
-        highlightColor: const Color(0x00000000),
-        splashColor: const Color(0x00000000),
-        hoverColor: const Color(0x00000000),
-        focusColor: const Color(0x00000000),
-        scaffoldBackgroundColor: colors.paper,
-        canvasColor: colors.paper,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: colors.signal,
-          brightness: colors.brightness,
-          primary: colors.foreground,
-          onPrimary: colors.paper,
-          surface: colors.paper,
-          onSurface: colors.foreground,
-          error: colors.danger,
-        ),
-        textSelectionTheme: TextSelectionThemeData(
-          cursorColor: colors.foreground,
-          selectionColor: colors.signal.withValues(alpha: 0.4),
-          selectionHandleColor: colors.foreground,
-        ),
-      );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

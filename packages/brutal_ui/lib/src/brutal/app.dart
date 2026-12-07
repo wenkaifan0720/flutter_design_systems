@@ -779,11 +779,11 @@ class BrutalPageTransitionsBuilder extends PageTransitionsBuilder {
 
 /// Brutal's page change on every platform, with iOS's swipe back from the
 /// screen's leading edge round it there (ui_core's
-/// [SwipeBackPageTransitionsBuilder]): the builders for a `PageTransitionsTheme`, Flutter's material library's or
-/// the one Brutal is built on (they are widgets-level builders, so one map
-/// fits both). [BrutalTheme] puts them in the Material theme it lays; an app
-/// on Flutter's own `MaterialApp`, whose `MaterialPageRoute` reads only the
-/// app's own theme, gives them to its `ThemeData`.
+/// [SwipeBackPageTransitionsBuilder]): the builders for a
+/// `PageTransitionsTheme` (widgets-level builders, so one map fits Flutter's
+/// material library's and material_ui's). Brutal's own routes play them; an
+/// app that pushes Material's `MaterialPageRoute` gives them to its
+/// `ThemeData`, which that route reads.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: brutalPageTransitions)), home: const Home())

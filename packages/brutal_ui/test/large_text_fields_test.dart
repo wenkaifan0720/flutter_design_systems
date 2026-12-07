@@ -3,7 +3,7 @@
 import 'dart:convert';
 
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, TextField;
+import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,9 +88,9 @@ void main() {
             brightness: brightness,
             direction: direction,
           );
-          final field = find.byType(TextField);
+          final field = find.byType(RawTextField);
           final cell = find.ancestor(of: field, matching: _widthOnly).first;
-          final style = t.widget<TextField>(field).style;
+          final style = t.widget<RawTextField>(field).style;
           final widest = TextPainter(
             text: TextSpan(text: '480', style: style),
             textDirection: TextDirection.ltr,

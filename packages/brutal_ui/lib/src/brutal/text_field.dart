@@ -13,6 +13,8 @@ import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
+import 'shared/field_text.dart';
+import 'text_selection.dart';
 
 /// A field's label: 14 px, semibold, 8 px above its box.
 ///
@@ -560,30 +562,33 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          decoration: null,
-          style: words,
-          cursorColor: c.foreground,
-          cursorWidth: 2,
-          obscureText: widget.obscureText,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          autofillHints: widget.autofillHints,
-          inputFormatters: widget.inputFormatters,
-          onChanged: onChanged,
-          onSubmitted: widget.onSubmitted,
-          onEditingComplete: widget.onEditingComplete,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          maxLines: widget.maxLines,
-          minLines: widget.minLines,
+      child: RawTextField(
+        controller: _controller,
+        focusNode: _focus,
+        style: brutalFieldBaseStyle(theme).merge(words),
+        cursorColor: c.foreground,
+        cursorWidth: 2,
+        obscureText: widget.obscureText,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        textCapitalization: widget.textCapitalization,
+        autofillHints: widget.autofillHints,
+        inputFormatters: widget.inputFormatters,
+        onChanged: onChanged,
+        onSubmitted: widget.onSubmitted,
+        onEditingComplete: widget.onEditingComplete,
+        enabled: widget.enabled,
+        readOnly: widget.readOnly,
+        autofocus: widget.autofocus,
+        maxLines: widget.maxLines,
+        minLines: widget.minLines,
+        selectionColor: c.signal.withValues(alpha: 0.4),
+        keyboardAppearance: c.brightness,
+        contextMenuBuilder: BrutalTextSelectionMenu.editable,
+        selectionControls: BrutalTextSelectionControls.forPlatform(
+          defaultTargetPlatform,
         ),
+        magnifierConfiguration: BrutalTextMagnifier.configuration,
       ),
     );
     final entry = _named(

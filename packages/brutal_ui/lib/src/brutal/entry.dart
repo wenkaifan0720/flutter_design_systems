@@ -27,6 +27,8 @@ import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
+import 'shared/field_text.dart';
+import 'text_selection.dart';
 
 // The controller BrutalCodeField takes, from the design kit, so an app (or a
 // kit) reaches it through Brutal.
@@ -604,21 +606,24 @@ class _Entry extends StatelessWidget {
           label: semanticLabel,
           hint: hint,
           expanded: expanded,
-          child: Material(
-            type: MaterialType.transparency,
-            child: TextField(
-              controller: controller,
-              focusNode: focusNode,
-              decoration: null,
-              style: words,
-              cursorColor: c.foreground,
-              cursorWidth: 2,
-              enabled: enabled,
-              keyboardType: keyboardType,
-              onChanged: onChanged,
-              onSubmitted: onSubmitted,
-              onEditingComplete: onEditingComplete,
+          child: RawTextField(
+            controller: controller,
+            focusNode: focusNode,
+            style: brutalFieldBaseStyle(theme).merge(words),
+            cursorColor: c.foreground,
+            cursorWidth: 2,
+            enabled: enabled,
+            keyboardType: keyboardType,
+            onChanged: onChanged,
+            onSubmitted: onSubmitted,
+            onEditingComplete: onEditingComplete,
+            selectionColor: c.signal.withValues(alpha: 0.4),
+            keyboardAppearance: c.brightness,
+            contextMenuBuilder: BrutalTextSelectionMenu.editable,
+            selectionControls: BrutalTextSelectionControls.forPlatform(
+              defaultTargetPlatform,
             ),
+            magnifierConfiguration: BrutalTextMagnifier.configuration,
           ),
         ),
       ),
