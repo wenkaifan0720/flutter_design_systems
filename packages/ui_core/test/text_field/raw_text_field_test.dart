@@ -452,6 +452,64 @@ void main() {
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
 
+    // A phone's width, iOS's and Android's, and a tablet's: the entries page
+    // to fit each, every entry once and in order, a row each page.
+    // EditableText's order on Android: Share before Select all.
+    const android = ['Cut', 'Copy', 'Paste', 'Share', 'Select all'];
+    for (final (platform, width) in const [
+      (TargetPlatform.iOS, 320.0),
+      (TargetPlatform.iOS, 375.0),
+      (TargetPlatform.iOS, 390.0),
+      (TargetPlatform.iOS, 430.0),
+      (TargetPlatform.iOS, 768.0),
+      (TargetPlatform.android, 360.0),
+      (TargetPlatform.android, 412.0),
+      (TargetPlatform.android, 768.0),
+    ]) {
+      testWidgets('pages to fit a ${width.round()} wide screen', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        tester.view.physicalSize = Size(width, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final field = await open(tester);
+        final words = platform == TargetPlatform.iOS ? labels : android;
+        final next = find.semantics.byLabel('Next page');
+        final pages = <List<String>>[];
+        while (true) {
+          // The page's entries as they stand, start to end.
+          final page =
+              [
+                for (final label in words)
+                  if (find.text(label).hitTestable().evaluate().isNotEmpty)
+                    label,
+              ]..sort(
+                (a, b) => tester
+                    .getTopLeft(find.text(a))
+                    .dx
+                    .compareTo(tester.getTopLeft(find.text(b)).dx),
+              );
+          expect(page, isNotEmpty);
+          pages.add(page);
+          final top = tester.getTopLeft(find.text(page.first)).dy;
+          for (final label in page) {
+            final rect = tester.getRect(find.text(label));
+            expect(rect.top, top, reason: label);
+            expect(rect.left, greaterThanOrEqualTo(0), reason: label);
+            expect(rect.right, lessThanOrEqualTo(width), reason: label);
+            expect(rect.bottom, lessThan(tester.getTopLeft(field).dy));
+          }
+          if (next.evaluate().isEmpty) break;
+          tester.semantics.tap(next);
+          await tester.pumpAndSettle();
+        }
+        expect([for (final page in pages) ...page], words);
+        if (width >= 768) expect(pages, hasLength(1));
+        semantics.dispose();
+      }, variant: TargetPlatformVariant.only(platform));
+    }
+
     testWidgets('shows every entry, and no page buttons, where they fit', (
       tester,
     ) async {
@@ -504,8 +562,15 @@ void main() {
       expect(find.text('Einsetzen'), findsOneWidget);
       // Cupertino's word on iOS, Material's on Android, as TextField says it.
       final ios = defaultTargetPlatform == TargetPlatform.iOS;
-      expect(find.text('Teilen…'), ios ? findsOneWidget : findsNothing);
-      expect(find.text('Teilen'), ios ? findsNothing : findsOneWidget);
+      // On any page of the bar.
+      expect(
+        find.text('Teilen…', skipOffstage: false),
+        ios ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text('Teilen', skipOffstage: false),
+        ios ? findsNothing : findsOneWidget,
+      );
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
       TargetPlatform.android,

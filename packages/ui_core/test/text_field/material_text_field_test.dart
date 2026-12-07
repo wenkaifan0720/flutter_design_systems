@@ -4731,14 +4731,13 @@ void main() {
       // Toolbar should fade in. Starting at 0% opacity.
       expect(find.text('Select all'), findsOneWidget);
       final Element target = tester.element(find.text('Select all'));
-      final FadeTransition opacity = target
-          .findAncestorWidgetOfExactType<FadeTransition>()!;
+      // Adapted: the menu's fade, outside the bar's own page fade.
+      final FadeTransition opacity = _menuFade(target);
       expect(opacity.opacity.value, equals(0.0));
 
       // Still fading in.
       await tester.pump(const Duration(milliseconds: 50));
-      final FadeTransition opacity2 = target
-          .findAncestorWidgetOfExactType<FadeTransition>()!;
+      final FadeTransition opacity2 = _menuFade(target);
       expect(opacity, same(opacity2));
       expect(opacity.opacity.value, greaterThan(0.0));
       expect(opacity.opacity.value, lessThan(1.0));
@@ -19157,4 +19156,24 @@ void _expectMaterialToolbarForFullSelection() {
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
   }
+}
+
+// The fade a menu entry's menu comes in with: the nearest FadeTransition
+// above the entry's RawTextSelectionMenuBar (whose own fade turns its pages),
+// or above the entry where no bar holds it.
+FadeTransition _menuFade(Element entry) {
+  FadeTransition? fade;
+  var inBar =
+      entry.findAncestorWidgetOfExactType<RawTextSelectionMenuBar>() != null;
+  entry.visitAncestorElements((element) {
+    final widget = element.widget;
+    if (widget is RawTextSelectionMenuBar) {
+      inBar = false;
+    } else if (!inBar && widget is FadeTransition) {
+      fade = widget;
+      return false;
+    }
+    return true;
+  });
+  return fade!;
 }

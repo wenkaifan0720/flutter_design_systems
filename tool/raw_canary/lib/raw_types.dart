@@ -323,6 +323,8 @@ const List<Type> rawTypes = [
   RawTextMagnifier,
   RawTextSelectionControls,
   RawTextSelectionMenu,
+  RawTextSelectionMenuBar,
+  RawTextSelectionMenuBarControlBuilder,
   RawTextSelectionMenuBuilder,
   RawTextSelectionMenuDetails,
   RawTextSelectionMenuItem,

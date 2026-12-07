@@ -75,6 +75,28 @@ final Map<String, DocExample> _examples = {
           ),
         ),
   ),
+  'RawTextSelectionMenuBar': (context) => RawTextSelectionMenuBar(
+    previousBuilder: (context, onPressed) => RawButton(
+      onPressed: onPressed,
+      semanticLabel: RawWidgetsLocalizations.of(context).previousPageTooltip,
+      builder: (context, states, child) => child!,
+      child: const Text('‹'),
+    ),
+    nextBuilder: (context, onPressed) => RawButton(
+      onPressed: onPressed,
+      semanticLabel: RawWidgetsLocalizations.of(context).nextPageTooltip,
+      builder: (context, states, child) => child!,
+      child: const Text('›'),
+    ),
+    children: [
+      for (final word in ['Cut', 'Copy', 'Paste', 'Select All'])
+        RawButton(
+          onPressed: () {},
+          builder: (context, states, child) => child!,
+          child: Text(word),
+        ),
+    ],
+  ),
   'RawTextMagnifier': (context) => TextMagnifierConfiguration(
     magnifierBuilder: (context, controller, magnifierInfo) =>
         RawTextMagnifier(magnifierInfo: magnifierInfo, controller: controller),

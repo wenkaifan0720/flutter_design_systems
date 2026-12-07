@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'localizations.dart';
+import 'motion.dart' show RawMotion, RawMotionMode, RawMotionScope;
 import 'pressable.dart';
 import 'tap_target.dart';
 
@@ -379,7 +380,9 @@ typedef RawTextSelectionMenuBuilder = Widget Function(
 /// The menu over a selection, placed as `TextField` places its own: on a
 /// phone or tablet a bar above the selection (below it where there is no
 /// room above, clear of the screen's padding), on a desktop a list at the
-/// pointer. The design system draws it in [builder].
+/// pointer. The design system draws it in [builder]; a bar with more
+/// entries than fit in a phone's width can page them with
+/// [RawTextSelectionMenuBar], as Cupertino's toolbar does.
 ///
 /// ```dart
 /// RawTextField(
@@ -619,7 +622,8 @@ class RawTextSelectionMenu extends StatelessWidget {
   /// A plain menu, so a field works before a design system draws its own:
   /// the entries in [DefaultTextStyle]'s font on a surface light or dark as
   /// the platform is ([MediaQuery.platformBrightnessOf]), each at least the
-  /// tap target ([RawTapTargets]), a disabled one dimmed.
+  /// tap target ([RawTapTargets]), a disabled one dimmed. Its bar pages
+  /// what doesn't fit ([RawTextSelectionMenuBar]).
   static Widget defaultBuilder(
     BuildContext context,
     RawTextSelectionMenuDetails menu,
@@ -921,7 +925,21 @@ class _PlainMenu extends StatelessWidget {
         // (Material's moves the rest behind a "more" button), so it stays a
         // row high and keeps its place above the selection.
         child: bar
-            ? _PagedBar(entries: entries, color: text, minSize: target)
+            ? RawTextSelectionMenuBar(
+                previousBuilder: (context, onPressed) => _PageButton(
+                  forward: false,
+                  color: text,
+                  minSize: target,
+                  onPressed: onPressed,
+                ),
+                nextBuilder: (context, onPressed) => _PageButton(
+                  forward: true,
+                  color: text,
+                  minSize: target,
+                  onPressed: onPressed,
+                ),
+                children: entries,
+              )
             : IntrinsicWidth(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -934,80 +952,349 @@ class _PlainMenu extends StatelessWidget {
   }
 }
 
-// A bar's entries in pages as wide as the screen allows, with a button to
-// the next page and one back, as Cupertino's toolbar pages its own.
-class _PagedBar extends StatefulWidget {
-  const _PagedBar({
-    required this.entries,
-    required this.color,
-    required this.minSize,
+/// Builds a [RawTextSelectionMenuBar]'s control to the previous or the next
+/// page; [onPressed] turns the page.
+///
+/// {@category Forms & fields}
+typedef RawTextSelectionMenuBarControlBuilder = Widget Function(
+  BuildContext context,
+  VoidCallback onPressed,
+);
+
+/// A text selection menu's bar that shows as many of its [children] as fit
+/// in its width and pages the rest, as Cupertino's toolbar does on iOS: a
+/// control to the next page ends each page that has more after it, and a
+/// control to the previous page starts each page after the first. A design
+/// system gives the items and the two controls and draws the bar's frame
+/// around it, as Cupertino's toolbar builder wraps its paged row.
+///
+/// Pages fill in order: a child joins the page while it fits beside the
+/// controls the page shows (the next page's when more children follow). A
+/// child too wide for a page of its own is given the page's room. Every
+/// child and control takes the height of the tallest, so the bar keeps its
+/// height from page to page. Only the page shown paints, takes taps and
+/// reaches the semantics tree (and a test's finders, as an offstage widget
+/// does not).
+///
+/// A page turns from the controls, from a horizontal fling (toward the
+/// line's start for the next page, as on iOS, mirrored right to left), and
+/// as the focus moves: Tab and Shift+Tab go through every child in order,
+/// and through each control where it shows, and the bar turns to the page
+/// of the child they reach. A control pressed by key that leaves with the
+/// page it turns from hands the focus to the other control. A turn fades
+/// the page out and the next in on [motion], the bar resizing on it too.
+/// Other children (another count, or one that is not an update of the one
+/// before it) start again at the first page.
+///
+/// ```dart
+/// RawTextSelectionMenuBar(
+///   previousBuilder: (context, onPressed) => RawButton(
+///     onPressed: onPressed,
+///     semanticLabel: RawWidgetsLocalizations.of(context).previousPageTooltip,
+///     builder: (context, states, child) => child!,
+///     child: const Text('‹'),
+///   ),
+///   nextBuilder: (context, onPressed) => RawButton(
+///     onPressed: onPressed,
+///     semanticLabel: RawWidgetsLocalizations.of(context).nextPageTooltip,
+///     builder: (context, states, child) => child!,
+///     child: const Text('›'),
+///   ),
+///   children: [
+///     for (final word in ['Cut', 'Copy', 'Paste', 'Select All'])
+///       RawButton(
+///         onPressed: () {},
+///         builder: (context, states, child) => child!,
+///         child: Text(word),
+///       ),
+///   ],
+/// )
+/// ```
+///
+/// {@category Forms & fields}
+class RawTextSelectionMenuBar extends StatefulWidget {
+  /// A bar of [children] in pages, turned by the controls [previousBuilder]
+  /// and [nextBuilder] build.
+  const RawTextSelectionMenuBar({
+    super.key,
+    required this.previousBuilder,
+    required this.nextBuilder,
+    this.motion,
+    required this.children,
   });
 
-  final List<Widget> entries;
-  final Color color;
-  final Size minSize;
+  /// The items, in order: often a button for each of the menu's
+  /// [RawTextSelectionMenuItem]s.
+  final List<Widget> children;
+
+  /// Builds the control to the previous page, shown on each page after the
+  /// first. [RawWidgetsLocalizations.previousPageTooltip] is its name.
+  final RawTextSelectionMenuBarControlBuilder previousBuilder;
+
+  /// Builds the control to the next page, shown on each page before the
+  /// last. [RawWidgetsLocalizations.nextPageTooltip] is its name.
+  final RawTextSelectionMenuBarControlBuilder nextBuilder;
+
+  /// How a page turns: the page fades out and the next fades in, and the
+  /// bar resizes. Null: Cupertino's toolbar's, 125 ms on [Curves.decelerate].
+  /// Reduced motion, and a [RawMotionScope], apply as to every part.
+  final RawMotion? motion;
+
+  static const RawMotion _cupertino = RawMotion.timed(
+    duration: Duration(milliseconds: 125),
+    curve: Curves.decelerate,
+  );
 
   @override
-  State<_PagedBar> createState() => _PagedBarState();
+  State<RawTextSelectionMenuBar> createState() =>
+      _RawTextSelectionMenuBarState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        ObjectFlagProperty<RawTextSelectionMenuBarControlBuilder>.has(
+          'previousBuilder',
+          previousBuilder,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RawTextSelectionMenuBarControlBuilder>.has(
+          'nextBuilder',
+          nextBuilder,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      );
+  }
 }
 
-class _PagedBarState extends State<_PagedBar> {
+class _RawTextSelectionMenuBarState extends State<RawTextSelectionMenuBar>
+    with SingleTickerProviderStateMixin {
+  // The page shown, and the one a turn under way goes to.
   int _page = 0;
+  int? _target;
 
-  // How many pages the last layout made.
-  int _pages = 1;
+  // The child each page starts with, as the last layout found them.
+  List<int> _starts = const [0];
+
+  // Around each control: whether it holds the focus, and where to put it.
+  final FocusNode _previous = FocusNode(
+    debugLabel: 'RawTextSelectionMenuBar previous',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+  final FocusNode _next = FocusNode(
+    debugLabel: 'RawTextSelectionMenuBar next',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  // The control the focus goes to once the turn under way has shown its
+  // page: the focused control that pressed it leaves.
+  FocusNode? _handOff;
+
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    value: 1,
+  )..addStatusListener(_faded);
+
+  RawMotionMode _mode = RawMotionMode.full;
+
+  RawMotion get _motion => widget.motion ?? RawTextSelectionMenuBar._cupertino;
+
+  int get _last => _starts.length - 1;
 
   @override
-  void didUpdateWidget(_PagedBar oldWidget) {
+  void didUpdateWidget(RawTextSelectionMenuBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Other entries (the selection changed): back to the first page.
-    if (oldWidget.entries.length != widget.entries.length) _page = 0;
+    if (!_same(oldWidget.children, widget.children)) {
+      _page = 0;
+      _target = null;
+      _handOff = null;
+      _fade.value = 1;
+    }
   }
 
-  void _turn(int by) =>
-      setState(() => _page = (_page + by).clamp(0, math.max(0, _pages - 1)));
+  static bool _same(List<Widget> a, List<Widget> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!Widget.canUpdate(a[i], b[i])) return false;
+    }
+    return true;
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    _previous.dispose();
+    _next.dispose();
+    super.dispose();
+  }
+
+  // From the layout: where the pages start. The controls' focus and order
+  // follow them, so the bar builds again after this frame when they move.
+  void _laidOut(List<int> starts) {
+    if (listEquals(starts, _starts)) return;
+    _starts = starts;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {
+        _page = math.min(_page, _last);
+        if (_target case final target? when target > _last) _target = _last;
+      });
+    });
+  }
+
+  void _turnTo(int page) {
+    final to = page.clamp(0, _last);
+    if (to == (_target ?? _page)) return;
+    _target = to;
+    if (!_fade.isDismissed) {
+      _motion.drive(_fade, 0, mode: _mode, effects: true);
+    }
+    // At rest out already, or out at once (no motion): a controller that
+    // lands there reports no status when it never reported coming in.
+    if (_fade.isDismissed && _target != null) _show();
+  }
+
+  void _press(int by) {
+    final to = ((_target ?? _page) + by).clamp(0, _last);
+    final leaves = by > 0 ? to == _last : to == 0;
+    if (leaves && (by > 0 ? _next : _previous).hasFocus) {
+      _handOff = by > 0 ? _previous : _next;
+    }
+    _turnTo(to);
+  }
+
+  // The bar turns to the page of the child the focus reaches.
+  void _follow(int index) {
+    var page = 0;
+    while (page < _last && _starts[page + 1] <= index) {
+      page++;
+    }
+    _turnTo(page);
+  }
+
+  void _faded(AnimationStatus status) {
+    if (status.isDismissed && _target != null) _show();
+  }
+
+  void _show() {
+    setState(() {
+      _page = _target!;
+      _target = null;
+    });
+    _motion.drive(_fade, 1, mode: _mode, effects: true);
+    final handOff = _handOff;
+    _handOff = null;
+    if (handOff == null) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) handOff.traversalDescendants.firstOrNull?.requestFocus();
+    });
+  }
+
+  Widget _control(
+    FocusNode node, {
+    required bool shown,
+    required double order,
+    required Widget child,
+  }) => FocusTraversalOrder(
+    order: NumericFocusOrder(order),
+    child: ExcludeFocus(
+      excluding: !shown,
+      child: Focus(focusNode: node, includeSemantics: false, child: child),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final words = RawWidgetsLocalizations.of(context);
-    return _PagedRow(
-      page: _page,
-      textDirection: Directionality.of(context),
-      onPages: (pages) {
-        _pages = pages;
-        _page = math.min(_page, pages - 1);
+    _mode = RawMotionScope.of(context);
+    final textDirection = Directionality.of(context);
+    final children = widget.children;
+    final page = math.min(_page, _last);
+    final end = page < _last ? _starts[page + 1] : children.length;
+    final duration = RawMotion.durationOf(_motion, mode: _mode);
+    final row = GestureDetector(
+      // A screen reader turns the page from the controls: a fling's
+      // scroll actions would reach it with no direction to turn.
+      excludeFromSemantics: true,
+      onHorizontalDragEnd: (details) {
+        final velocity = details.primaryVelocity ?? 0;
+        if (velocity == 0) return;
+        // Toward the line's end: back a page, as on iOS.
+        final towardEnd =
+            (velocity > 0) == (textDirection == TextDirection.ltr);
+        _turnTo((_target ?? _page) + (towardEnd ? -1 : 1));
       },
-      children: [
-        ...widget.entries,
-        _PageButton(
-          label: words.previousPageTooltip,
-          forward: false,
-          color: widget.color,
-          minSize: widget.minSize,
-          onPressed: () => _turn(-1),
+      // Tab runs along the row as if every page stood in it: the
+      // children in order, each control where its page puts it.
+      child: FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(),
+        child: _PagedRow(
+          page: page,
+          textDirection: textDirection,
+          onLayout: _laidOut,
+          children: [
+            _control(
+              _previous,
+              shown: page > 0,
+              order: _starts[page] - 0.5,
+              child: widget.previousBuilder(context, () => _press(-1)),
+            ),
+            for (var i = 0; i < children.length; i++)
+              FocusTraversalOrder(
+                key: switch (children[i].key) {
+                  final key? => ValueKey<Key>(key),
+                  null => null,
+                },
+                order: NumericFocusOrder(i.toDouble()),
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  includeSemantics: false,
+                  onFocusChange: (focused) {
+                    if (focused) _follow(i);
+                  },
+                  child: children[i],
+                ),
+              ),
+            _control(
+              _next,
+              shown: page < _last,
+              order: end - 0.5,
+              child: widget.nextBuilder(context, () => _press(1)),
+            ),
+          ],
         ),
-        _PageButton(
-          label: words.nextPageTooltip,
-          forward: true,
-          color: widget.color,
-          minSize: widget.minSize,
-          onPressed: () => _turn(1),
-        ),
-      ],
+      ),
+    );
+    return FadeTransition(
+      opacity: _fade,
+      // With no time to take (motion off), the bar takes its new size at
+      // once: an AnimatedSize of no duration may not lay out.
+      child: duration == Duration.zero
+          ? row
+          : AnimatedSize(
+              duration: duration,
+              curve: RawMotion.curveOf(_motion, mode: _mode),
+              child: row,
+            ),
     );
   }
 }
 
+// The plain menu's page control: a chevron to the line's end or its start.
 class _PageButton extends StatelessWidget {
   const _PageButton({
-    required this.label,
     required this.forward,
     required this.color,
     required this.minSize,
     required this.onPressed,
   });
 
-  final String label;
   final bool forward;
   final Color color;
   final Size minSize;
@@ -1015,11 +1302,14 @@ class _PageButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
     return RawButton(
       onPressed: onPressed,
       minimumSize: Size(math.min(minSize.width, 36), minSize.height),
       mouseCursor: SystemMouseCursors.basic,
-      semanticLabel: label,
+      semanticLabel: forward
+          ? words.nextPageTooltip
+          : words.previousPageTooltip,
       builder: (context, states, child) => ColoredBox(
         color: states.contains(WidgetState.pressed)
             ? color.withValues(alpha: 0.1)
@@ -1073,26 +1363,30 @@ class _ChevronPainter extends CustomPainter {
       color != oldDelegate.color || right != oldDelegate.right;
 }
 
-// Lays out a page of entries in a row: its children are the entries, then
-// the back and next buttons. Pages fill greedily: an entry starts a new page
-// when it, and the next button after it if more follow, would overflow.
+// Lays out a page of children in a row: its children are the previous
+// control, the items, then the next control. Pages fill greedily: an item
+// starts a new page when it, and the next control after it if more follow,
+// would overflow.
 class _PagedRow extends MultiChildRenderObjectWidget {
   const _PagedRow({
     required this.page,
     required this.textDirection,
-    required this.onPages,
+    required this.onLayout,
     required super.children,
   });
 
   final int page;
   final TextDirection textDirection;
-  final ValueChanged<int> onPages;
+  final ValueChanged<List<int>> onLayout;
+
+  @override
+  MultiChildRenderObjectElement createElement() => _PagedRowElement(this);
 
   @override
   _RenderPagedRow createRenderObject(BuildContext context) => _RenderPagedRow(
     page: page,
     textDirection: textDirection,
-    onPages: onPages,
+    onLayout: onLayout,
   );
 
   @override
@@ -1100,7 +1394,21 @@ class _PagedRow extends MultiChildRenderObjectWidget {
     renderObject
       ..page = page
       ..textDirection = textDirection
-      ..onPages = onPages;
+      ..onLayout = onLayout;
+  }
+}
+
+// Only the page shown is onstage, as Cupertino's toolbar keeps its other
+// pages from a test's finders.
+class _PagedRowElement extends MultiChildRenderObjectElement {
+  _PagedRowElement(_PagedRow super.widget);
+
+  @override
+  void debugVisitOnstageChildren(ElementVisitor visitor) {
+    visitChildren((child) {
+      final data = child.renderObject?.parentData;
+      if (data is _PagedRowParentData && data.shown) visitor(child);
+    });
   }
 }
 
@@ -1115,7 +1423,7 @@ class _RenderPagedRow extends RenderBox
   _RenderPagedRow({
     required this._page,
     required this._textDirection,
-    required this.onPages,
+    required this.onLayout,
   });
 
   int _page;
@@ -1132,7 +1440,7 @@ class _RenderPagedRow extends RenderBox
     markNeedsLayout();
   }
 
-  ValueChanged<int> onPages;
+  ValueChanged<List<int>> onLayout;
 
   @override
   void setupParentData(RenderBox child) {
@@ -1141,90 +1449,139 @@ class _RenderPagedRow extends RenderBox
     }
   }
 
-  // The page's children in order (back, entries, next), the row's size, and
-  // the page count, from each child's size under [constraints].
-  ({List<RenderBox> shown, Size size, int pages}) _plan(
-    BoxConstraints constraints,
-    ChildLayouter layoutChild,
-  ) {
-    final children = getChildrenAsList();
-    if (children.length < 3) {
-      return (shown: const [], size: constraints.smallest, pages: 1);
-    }
-    final next = children.removeLast();
-    final back = children.removeLast();
-    final loose = constraints.loosen().copyWith(minHeight: 0);
-    final sizes = <RenderBox, Size>{
-      for (final child in [...children, back, next])
-        child: layoutChild(child, loose),
-    };
+  // The pages under [constraints], from each child's size there: the item
+  // each starts with, each item's width, the controls' widths, the page
+  // shown and the bar's size.
+  ({
+    List<RenderBox> items,
+    List<double> widths,
+    List<int> starts,
+    double previous,
+    double next,
+    int page,
+    Size size,
+  })?
+  _plan(BoxConstraints constraints, ChildLayouter layoutChild) {
+    final items = getChildrenAsList();
+    if (items.length < 3) return null;
+    final previous = items.removeAt(0);
+    final next = items.removeLast();
+    final loose = BoxConstraints(
+      maxWidth: constraints.maxWidth,
+      maxHeight: constraints.maxHeight,
+    );
+    final back = layoutChild(previous, loose);
+    final forward = layoutChild(next, loose);
+    var height = math.max(back.height, forward.height);
+    final widths = <double>[];
     final starts = <int>[0];
     var x = 0.0;
-    for (var i = 0; i < children.length; i++) {
-      final lead = starts.length > 1 ? sizes[back]!.width : 0.0;
-      final trail = i < children.length - 1 ? sizes[next]!.width : 0.0;
-      final width = sizes[children[i]]!.width;
-      if (i != starts.last && lead + x + width + trail > constraints.maxWidth) {
+    for (var i = 0; i < items.length; i++) {
+      var size = layoutChild(items[i], loose);
+      final trail = i < items.length - 1 ? forward.width : 0.0;
+      double lead() => starts.length > 1 ? back.width : 0.0;
+      if (i != starts.last &&
+          lead() + x + size.width + trail > constraints.maxWidth) {
         starts.add(i);
         x = 0;
       }
-      x += width;
+      // A child too wide for a page of its own: the page's room.
+      final room = math.max(0.0, constraints.maxWidth - lead() - trail);
+      if (i == starts.last && size.width > room) {
+        size = layoutChild(items[i], loose.copyWith(maxWidth: room));
+      }
+      widths.add(size.width);
+      height = math.max(height, size.height);
+      x += size.width;
     }
-    final pages = starts.length;
-    final page = _page.clamp(0, pages - 1);
-    final end = page + 1 < pages ? starts[page + 1] : children.length;
-    final shown = [
-      if (page > 0) back,
-      ...children.sublist(starts[page], end),
-      if (page < pages - 1) next,
-    ];
-    var width = 0.0, height = 0.0;
-    for (final child in shown) {
-      width += sizes[child]!.width;
-      height = math.max(height, sizes[child]!.height);
+    final page = _page.clamp(0, starts.length - 1);
+    final end = page < starts.length - 1 ? starts[page + 1] : items.length;
+    var width = 0.0;
+    if (page > 0) width += back.width;
+    for (var i = starts[page]; i < end; i++) {
+      width += widths[i];
     }
+    if (page < starts.length - 1) width += forward.width;
     return (
-      shown: shown,
+      items: items,
+      widths: widths,
+      starts: starts,
+      previous: back.width,
+      next: forward.width,
+      page: page,
       size: constraints.constrain(Size(width, height)),
-      pages: pages,
     );
   }
 
   @override
   Size computeDryLayout(BoxConstraints constraints) =>
-      _plan(constraints, ChildLayoutHelper.dryLayoutChild).size;
+      _plan(constraints, ChildLayoutHelper.dryLayoutChild)?.size ??
+      constraints.smallest;
 
   @override
   void performLayout() {
     final plan = _plan(constraints, ChildLayoutHelper.layoutChild);
-    onPages(plan.pages);
-    size = plan.size;
     var child = firstChild;
     while (child != null) {
       final data = child.parentData! as _PagedRowParentData;
       data.shown = false;
       child = data.nextSibling;
     }
-    var x = 0.0;
-    for (final shown in plan.shown) {
-      final data = shown.parentData! as _PagedRowParentData;
-      final width = shown.size.width;
-      data
-        ..shown = true
-        ..offset = Offset(
-          _textDirection == TextDirection.rtl ? size.width - x - width : x,
-          (size.height - shown.size.height) / 2,
-        );
-      x += width;
+    if (plan == null) {
+      size = constraints.smallest;
+      return;
     }
+    onLayout(plan.starts);
+    size = plan.size;
+    final pages = plan.starts.length;
+    final rtl = _textDirection == TextDirection.rtl;
+    void place(RenderBox child, double x, double width, bool shown) {
+      child.layout(BoxConstraints.tightFor(width: width, height: size.height));
+      (child.parentData! as _PagedRowParentData)
+        ..shown = shown
+        ..offset = Offset(rtl ? size.width - x - width : x, 0);
+    }
+
+    // Each page as wide as its children and the controls it shows.
+    double widthOf(int page) {
+      final end = page < pages - 1 ? plan.starts[page + 1] : plan.items.length;
+      var width = page > 0 ? plan.previous : 0.0;
+      if (page < pages - 1) width += plan.next;
+      for (var i = plan.starts[page]; i < end; i++) {
+        width += plan.widths[i];
+      }
+      return width;
+    }
+
+    // The other pages stand beside the one shown, before it or after it, so
+    // the focus moves between their children as along one row.
+    final origins = List<double>.filled(pages, 0);
+    for (var page = plan.page + 1; page < pages; page++) {
+      origins[page] =
+          origins[page - 1] +
+          (page - 1 == plan.page ? size.width : widthOf(page - 1));
+    }
+    for (var page = plan.page - 1; page >= 0; page--) {
+      origins[page] = origins[page + 1] - widthOf(page);
+    }
+    for (var page = 0; page < pages; page++) {
+      final end = page < pages - 1 ? plan.starts[page + 1] : plan.items.length;
+      var x = origins[page] + (page > 0 ? plan.previous : 0.0);
+      for (var i = plan.starts[page]; i < end; i++) {
+        place(plan.items[i], x, plan.widths[i], page == plan.page);
+        x += plan.widths[i];
+      }
+    }
+    place(firstChild!, 0, plan.previous, plan.page > 0);
+    place(lastChild!, size.width - plan.next, plan.next, plan.page < pages - 1);
   }
 
-  // Without paging: every entry in one row.
-  double _entries(double Function(RenderBox child) measure, bool sum) {
+  // Without paging: every item in one row.
+  double _items(double Function(RenderBox child) measure, bool sum) {
     final children = getChildrenAsList();
     if (children.length < 3) return 0;
     var result = 0.0;
-    for (final child in children.sublist(0, children.length - 2)) {
+    for (final child in children.sublist(1, children.length - 1)) {
       result = sum ? result + measure(child) : math.max(result, measure(child));
     }
     return result;
@@ -1232,19 +1589,19 @@ class _RenderPagedRow extends RenderBox
 
   @override
   double computeMinIntrinsicWidth(double height) =>
-      _entries((child) => child.getMinIntrinsicWidth(height), false);
+      _items((child) => child.getMinIntrinsicWidth(height), false);
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
-      _entries((child) => child.getMaxIntrinsicWidth(height), true);
+      _items((child) => child.getMaxIntrinsicWidth(height), true);
 
   @override
   double computeMinIntrinsicHeight(double width) =>
-      _entries((child) => child.getMinIntrinsicHeight(double.infinity), false);
+      _items((child) => child.getMinIntrinsicHeight(double.infinity), false);
 
   @override
   double computeMaxIntrinsicHeight(double width) =>
-      _entries((child) => child.getMaxIntrinsicHeight(double.infinity), false);
+      _items((child) => child.getMaxIntrinsicHeight(double.infinity), false);
 
   @override
   void paint(PaintingContext context, Offset offset) {

@@ -1,3 +1,14 @@
+## 3.2.0-dev.4
+
+### Added
+
+- `RawTextSelectionMenuBar`: the default menu's paging bar, public, for a design system's own menu: it shows as
+  many of its children as fit and pages the rest as Cupertino's toolbar does, with the previous and next controls
+  the design system builds (`RawTextSelectionMenuBarControlBuilder`). Every child takes the tallest one's height; only
+  the page shown paints, takes taps and reaches semantics; a horizontal fling turns the page (mirrored right to left);
+  Tab goes through every child in order and the bar turns to the page of the one it reaches; a page turns on
+  `motion` (Cupertino's 125 ms by default). `RawTextSelectionMenu.defaultBuilder`'s bar is built on it.
+
 ## 3.2.0-dev.3
 
 ### Changed
