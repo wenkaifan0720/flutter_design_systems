@@ -113,8 +113,8 @@ Every value Ledger draws is open; an app that sets nothing draws Ledger's own bo
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core,
-lucide_icons_flutter and intl, and on material_ui and cupertino_ui for a page route's supertype and the deprecated word
-delegates until 5.0.
+lucide_icons_flutter and intl, and on material_ui and cupertino_ui for a page route's supertype and the word delegates
+`LedgerApp` gives until 5.0.
 
 ## Licence and notices
 

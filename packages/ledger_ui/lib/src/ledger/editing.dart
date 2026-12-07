@@ -8,10 +8,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'parts/corners.dart';
 import 'parts/option_paper.dart';
 import 'theme.dart';
+import 'parts/end_glyph.dart';
 
 /// The menu over a selection in a Ledger field: Cut, Copy, Paste, Select
 /// All and what else the platform offers, as a Ledger menu's words on its paper: a pointer's row underlined,
@@ -79,14 +81,16 @@ class LedgerTextContextMenu extends StatelessWidget {
         ),
     ];
     final Widget items = bar
-        // One line of words on a phone, each as wide as its words.
-        ? IntrinsicHeight(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final entry in entries) IntrinsicWidth(child: entry),
-              ],
-            ),
+        // One line of words on a phone, each as wide as its words; what doesn't
+        // fit goes to further pages, turned by a chevron at the bar's ends.
+        ? RawTextSelectionMenuBar(
+            previousBuilder: (context, onPressed) =>
+                _turn(context, onPressed, forward: false),
+            nextBuilder: (context, onPressed) =>
+                _turn(context, onPressed, forward: true),
+            children: [
+              for (final entry in entries) IntrinsicWidth(child: entry),
+            ],
           )
         : ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 168, maxWidth: 320),
@@ -109,6 +113,35 @@ class LedgerTextContextMenu extends StatelessWidget {
             ? const EdgeInsets.symmetric(horizontal: LedgerSpacing.s4)
             : const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
         child: items,
+      ),
+    );
+  }
+
+  // A turn of the bar's page, at its start or its end: a row as the menu's,
+  // reading a chevron toward the page it shows.
+  static Widget _turn(
+    BuildContext context,
+    VoidCallback onPressed, {
+    required bool forward,
+  }) {
+    final words = RawWidgetsLocalizations.of(context);
+    final name = forward ? words.nextPageTooltip : words.previousPageTooltip;
+    return IntrinsicWidth(
+      child: RawButton(
+        onPressed: onPressed,
+        mouseCursor: SystemMouseCursors.basic,
+        semanticLabel: name,
+        excludeSemantics: true,
+        builder: (context, states, child) => Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s12),
+          alignment: Alignment.center,
+          child: LedgerOptionLabel(
+            _chevron(forward),
+            states: states,
+            style: context.ledgerTheme.rowTitle,
+          ),
+        ),
       ),
     );
   }
@@ -286,3 +319,17 @@ abstract final class LedgerTextMagnifier {
         },
       );
 }
+
+// A bar's page turn: the chevron toward the page it shows, in the row's text
+// colour and a little over its text's size.
+Widget _chevron(bool forward) => Builder(
+  builder: (context) {
+    final text = DefaultTextStyle.of(context).style;
+    return LedgerRoleGlyph(
+      forward ? RawGlyph.chevronEnd : RawGlyph.chevronStart,
+      forward ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+      size: (text.fontSize ?? 14) + 4,
+      color: text.color,
+    );
+  },
+);

@@ -9,6 +9,7 @@ import '../page_motion.dart';
 import '../theme.dart';
 import 'host.dart';
 import '../parts/behaviour_platform.dart';
+import '../parts/platform_words.dart';
 
 /// A Ledger app, as `CupertinoApp` is Cupertino's: a [WidgetsApp] with
 /// Ledger mounted over its navigator, so an app depends on Ledger alone.
@@ -17,9 +18,10 @@ import '../parts/behaviour_platform.dart';
 /// background, the toasts, the status bar's colour, the app's [currency]) above the
 /// app's navigator or router, and through it Ledger's scroll behaviour
 /// ([LedgerScrollBehavior]: the margin rule for a bar on a desktop), its
-/// body style for text that sets none, and the text the platform's own
-/// parts say (a text field's copy and paste menu) wherever the app gives
-/// none. A page the navigator pushes for [routes], [onGenerateRoute] or
+/// body style for text that sets none, and, until 5.0, Material's and
+/// Cupertino's words for the app's own Material or Cupertino widgets, in the
+/// app's language where material_ui and cupertino_ui translate it (5.0 leaves
+/// them to the app's delegates). A page the navigator pushes for [routes], [onGenerateRoute] or
 /// [Navigator.push] is laid down in Ledger's page motion
 /// ([LedgerPageRoute]), and a [Hero] flies between pages. ui_core's text
 /// for Ledger's parts come in the language in force
@@ -463,6 +465,12 @@ class _LedgerAppState extends State<LedgerApp> {
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
     ledgerWidgetsLocalizationsDelegate,
+    // Material's and Cupertino's words, for the app's own Material or
+    // Cupertino widgets: given until 5.0, which leaves them to the app.
+    // ignore: deprecated_member_use_from_same_package
+    ledgerMaterialWords,
+    // ignore: deprecated_member_use_from_same_package
+    ledgerCupertinoWords,
   ];
 
   // Ledger over the app's navigator: the app's own builder under the host,
