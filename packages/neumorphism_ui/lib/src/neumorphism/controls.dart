@@ -4,10 +4,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:flutter/widgets.dart';
 
 import 'helpers/icon_slot.dart';
 
@@ -4198,54 +4198,64 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
           TextInputType.url,
         ].any((kind) => kind.index == widget.keyboardType?.index);
     // The editable is bare: the box is the look's, the tap reach and the spoken node are the seat's.
-    final editable = Material(
-      type: MaterialType.transparency,
-      child: TextField(
-        controller: _text,
-        focusNode: _focus,
-        autofocus: widget.autofocus,
-        enabled: widget.enabled,
-        readOnly: widget.readOnly,
-        obscureText: reveal?.obscured ?? false,
-        autocorrect: !widget.obscureText,
-        enableSuggestions: !widget.obscureText,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        style: text,
-        keyboardType: widget.keyboardType,
-        textDirection: leftToRight ? TextDirection.ltr : null,
-        textAlign: leftToRight ? TextAlign.right : TextAlign.start,
-        textInputAction: widget.textInputAction,
-        autofillHints: widget.autofillHints,
-        inputFormatters: [
-          ...?widget.inputFormatters,
-          if (widget.maxLength != null)
-            LengthLimitingTextInputFormatter(widget.maxLength),
-        ],
-        minLines: widget.maxLines,
-        maxLines: widget.maxLines,
-        cursorColor: t.colors.text,
-        cursorWidth: 1.5,
-        selectionControls: NeumorphicTextSelectionControls.of(
-          Theme.of(context).platform,
-        ),
-        contextMenuBuilder: NeumorphicTextContextMenu.editable,
-        decoration: _bareDecoration(
-          hint: own && widget.hint == null ? widget.hintText : null,
-          hintWidget: widget.hint != null
-              ? DefaultTextStyle.merge(style: hintStyle, child: widget.hint!)
-              : !own && widget.hintText != null
-              ? ExcludeSemantics(
-                  child: Text(widget.hintText!, style: hintStyle),
-                )
-              : null,
-          hintStyle: hintStyle,
-          // A box of several lines lets its hint take them: cut to one, the notes' hint ended in an ellipsis in an
-          // empty three-line box at large text.
-          hintLines: widget.maxLines,
-        ),
+    final editable = RawTextField(
+      controller: _text,
+      focusNode: _focus,
+      autofocus: widget.autofocus,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      obscureText: reveal?.obscured ?? false,
+      autocorrect: !widget.obscureText,
+      enableSuggestions: !widget.obscureText,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      // What Material's field laid under the look's words, the words winning.
+      style: _materialBody.merge(text),
+      keyboardType: widget.keyboardType,
+      textDirection: leftToRight ? TextDirection.ltr : null,
+      textAlign: leftToRight ? TextAlign.right : TextAlign.start,
+      textInputAction: widget.textInputAction,
+      autofillHints: widget.autofillHints,
+      inputFormatters: [
+        ...?widget.inputFormatters,
+        if (widget.maxLength != null)
+          LengthLimitingTextInputFormatter(widget.maxLength),
+      ],
+      minLines: widget.maxLines,
+      maxLines: widget.maxLines,
+      cursorColor: t.colors.text,
+      cursorWidth: 1.5,
+      hintText: own && widget.hint == null ? widget.hintText : null,
+      builder: (context, field) {
+        final hint = widget.hint != null
+            ? DefaultTextStyle.merge(style: hintStyle, child: widget.hint!)
+            : own && widget.hintText != null
+            ? Text(
+                widget.hintText!,
+                style: hintStyle,
+                textAlign: leftToRight ? TextAlign.right : TextAlign.start,
+                // A box of several lines lets its hint take them: cut to
+                // one, the notes' hint ended in an ellipsis in an empty
+                // three-line box at large text.
+                maxLines: widget.maxLines,
+                overflow: TextOverflow.ellipsis,
+              )
+            : widget.hintText != null
+            ? Text(widget.hintText!, style: hintStyle)
+            : null;
+        return hint == null
+            ? field.editableText
+            : RawTextFieldHint(field: field, hint: hint);
+      },
+      keyboardAppearance: NeumorphicTheme.of(context).colors.dark
+          ? Brightness.dark
+          : Brightness.light,
+      contextMenuBuilder: NeumorphicTextContextMenu.editable,
+      selectionControls: NeumorphicTextSelectionControls.of(
+        defaultTargetPlatform,
       ),
+      magnifierConfiguration: NeumorphicTextMagnifier.configuration,
     );
     final input = NeumorphicEntrySeat(
       height: control,
@@ -5429,7 +5439,7 @@ class _NumberFigureState extends State<_NumberFigure>
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final field = widget.field;
-    final platform = Theme.of(context).platform;
+    final platform = defaultTargetPlatform;
     final touch =
         platform == TargetPlatform.iOS || platform == TargetPlatform.android;
     final selection = DefaultSelectionStyle.of(context);
@@ -5490,6 +5500,8 @@ class _NumberFigureState extends State<_NumberFigure>
                           platform,
                         ),
                         contextMenuBuilder: NeumorphicTextContextMenu.editable,
+                        magnifierConfiguration:
+                            NeumorphicTextMagnifier.configuration,
                         showSelectionHandles: touch,
                         rendererIgnoresPointer: true,
                       ),
@@ -6865,30 +6877,15 @@ double _keyBox(BuildContext context, double face, double size) =>
       )
     : _targetSize(context, face);
 
-/// A collapsed decoration with every field that could size or draw it set here, so no theme default reaches it: no
-/// padding, no borders, no fill, standard density and no constraints (an unset one takes the theme's). It carries
-/// the hint only, [hint] or a [hintWidget]; icons, buttons, counters, help and error are the look's own widgets
-/// beside or under the box.
-InputDecoration _bareDecoration({
-  String? hint,
-  Widget? hintWidget,
-  TextStyle? hintStyle,
-  int hintLines = 1,
-}) => InputDecoration(
-  isCollapsed: true,
-  isDense: false,
-  contentPadding: EdgeInsets.zero,
-  hintText: hintWidget == null ? hint : null,
-  hint: hintWidget,
-  hintStyle: hintStyle,
-  hintMaxLines: hintLines,
-  filled: false,
-  border: InputBorder.none,
-  enabledBorder: InputBorder.none,
-  focusedBorder: InputBorder.none,
-  disabledBorder: InputBorder.none,
-  errorBorder: InputBorder.none,
-  focusedErrorBorder: InputBorder.none,
-  visualDensity: VisualDensity.standard,
-  constraints: const BoxConstraints(),
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
 );

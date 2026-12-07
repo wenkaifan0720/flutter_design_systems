@@ -39,6 +39,11 @@ Future<List<GlobalKey<NavigatorState>>> _pump(
   await t.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: neumorphicPageTransitions,
+        ),
+      ),
       builder: (context, page) => Directionality(
         textDirection: direction,
         child: NeumorphicHost(brightness: brightness, child: page!),

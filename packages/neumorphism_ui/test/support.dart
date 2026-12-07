@@ -100,7 +100,15 @@ Widget neumorphicApp(
         child: Directionality(textDirection: direction, child: child!),
       ),
     ),
-    home: Scaffold(body: home),
+    // The look's wall under the page: a Scaffold would paint the app's own
+    // Material theme's.
+    // Loose and at the top left, as a Scaffold's body is laid out.
+    home: Builder(
+      builder: (context) => ColoredBox(
+        color: NeumorphicTheme.of(context).colors.background,
+        child: Align(alignment: Alignment.topLeft, child: home),
+      ),
+    ),
   );
 }
 

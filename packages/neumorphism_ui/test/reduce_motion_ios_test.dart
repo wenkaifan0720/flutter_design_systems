@@ -75,7 +75,7 @@ void main() {
           ),
         );
         navigator.currentState!.push(
-          MaterialPageRoute<void>(
+          NeumorphicPageRoute<void>(
             builder: (context) => const SizedBox.expand(key: _second),
           ),
         );

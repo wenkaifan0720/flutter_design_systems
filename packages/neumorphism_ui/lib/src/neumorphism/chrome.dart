@@ -3,8 +3,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:flutter/widgets.dart';
 
 import 'chrome_items.dart';
 import 'helpers/icon_slot.dart';

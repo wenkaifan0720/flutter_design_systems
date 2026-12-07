@@ -4,15 +4,6 @@ import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart'
-    show
-        HSVColor,
-        InputBorder,
-        InputDecoration,
-        Material,
-        MaterialType,
-        TextField,
-        VisualDensity;
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -158,30 +149,40 @@ class _BareEditor extends StatelessWidget {
       expanded: expanded,
       // One line, on the seat's middle by its capitals, as the text field's.
       child: neumorphicLabel(
-        Material(
-          type: MaterialType.transparency,
-          child: TextField(
-            controller: controller,
-            focusNode: focusNode,
-            enabled: enabled,
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
-            onEditingComplete: onEditingComplete,
-            keyboardType: keyboardType,
-            style: text,
-            cursorColor: t.colors.text,
-            cursorWidth: 1.5,
-            selectionControls: NeumorphicTextSelectionControls.of(
-              defaultTargetPlatform,
-            ),
-            contextMenuBuilder: NeumorphicTextContextMenu.editable,
-            decoration: _bareDecoration(
-              hint: hint,
-              hintStyle: text.copyWith(
-                color: look.foregroundColor ?? t.colors.textTertiary,
-              ),
-            ),
+        RawTextField(
+          controller: controller,
+          focusNode: focusNode,
+          enabled: enabled,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          onEditingComplete: onEditingComplete,
+          keyboardType: keyboardType,
+          // What Material's field laid under the look's words, the words winning.
+          style: _materialBody.merge(text),
+          cursorColor: t.colors.text,
+          cursorWidth: 1.5,
+          hintText: hint,
+          builder: (context, field) => field.hintText == null
+              ? field.editableText
+              : RawTextFieldHint(
+                  field: field,
+                  hint: Text(
+                    field.hintText!,
+                    style: text.copyWith(
+                      color: look.foregroundColor ?? t.colors.textTertiary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+          keyboardAppearance: NeumorphicTheme.of(context).colors.dark
+              ? Brightness.dark
+              : Brightness.light,
+          contextMenuBuilder: NeumorphicTextContextMenu.editable,
+          selectionControls: NeumorphicTextSelectionControls.of(
+            defaultTargetPlatform,
           ),
+          magnifierConfiguration: NeumorphicTextMagnifier.configuration,
         ),
       ),
     );
@@ -2136,33 +2137,6 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
   }
 }
 
-/// A collapsed decoration with every field that could size or draw it set here, so no theme default reaches it: no
-/// padding, no borders, no fill, standard density and no constraints (an unset one takes the theme's). It carries
-/// the hint only, [hint] or a [hintWidget]; icons, buttons, counters, help and error are the look's own widgets
-/// beside or under the box.
-InputDecoration _bareDecoration({
-  String? hint,
-  Widget? hintWidget,
-  TextStyle? hintStyle,
-}) => InputDecoration(
-  isCollapsed: true,
-  isDense: false,
-  contentPadding: EdgeInsets.zero,
-  hintText: hintWidget == null ? hint : null,
-  hint: hintWidget,
-  hintStyle: hintStyle,
-  hintMaxLines: 1,
-  filled: false,
-  border: InputBorder.none,
-  enabledBorder: InputBorder.none,
-  focusedBorder: InputBorder.none,
-  disabledBorder: InputBorder.none,
-  errorBorder: InputBorder.none,
-  focusedErrorBorder: InputBorder.none,
-  visualDensity: VisualDensity.standard,
-  constraints: const BoxConstraints(),
-);
-
 /// A tag field's chips in lines, [spacing] apart along a line and [runSpacing] between lines, each line's parts on its
 /// middle, and its text lines (the last child) after the last chip, taking the rest of that line, or a line of its own
 /// when less than [fieldMin] is left. Laid out from the reader's start.
@@ -2333,3 +2307,16 @@ double _chipAir(BuildContext context) {
   final face = NeumorphicTheme.of(context).density.height(36);
   return math.max(0.0, NeumorphicChromeMetrics.lineOf(context) - face) / 2;
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

@@ -14,13 +14,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'component_themes.dart';
 import 'knobs.dart';
 import 'shapes.dart';
-import 'helpers/platform_words.dart';
 import 'helpers/page_motion.dart';
 
 import 'package:ui_core/ui_core.dart';
-
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// The meaning of a notice, distinguished by a glyph and its text.
 enum NeumorphicTone {
@@ -3112,123 +3109,25 @@ class _ThemeTween extends Tween<NeumorphicThemeData> {
       NeumorphicThemeData.lerp(begin!, end!, t);
 }
 
-/// What Neumorphism builds on from Flutter's widgets, dressed in its tokens: the text cursor and selection, no text colour, no
-/// splash. It is private; nothing of it is in the look's API.
+/// What Neumorphism builds on from Flutter's widgets, dressed in its tokens: the text cursor and selection colours, the
+/// default text and glyph style.
 class _Dressing extends StatelessWidget {
   const _Dressing({required this.data, required this.child});
   final NeumorphicThemeData data;
   final Widget child;
 
-  static (
-    NeumorphicColors,
-    TargetPlatform,
-    NeumorphicTypeface,
-    NeumorphicMotion,
-    ThemeData,
-  )?
-  _last;
-
-  static ThemeData _bridge(NeumorphicThemeData data) {
-    final c = data.colors;
-    final last = _last;
-    final platform = defaultTargetPlatform;
-    if (last != null &&
-        last.$1 == c &&
-        last.$2 == platform &&
-        last.$3 == data.typeface &&
-        last.$4 == data.motion) {
-      return last.$5;
-    }
-    final theme = ThemeData(
-      platform: platform,
-      useMaterial3: true,
-      brightness: c.dark ? Brightness.dark : Brightness.light,
-      // Pinned, as the look's own parts are: Flutter's defaults are compact and shrink-wrapped on desktops and the web
-      // opened there, which would move the Material pieces the look builds on (the editable, a scrollbar).
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      fontFamily: _family(data.typeface.text, data.typeface.textPackage),
-      fontFamilyFallback: data.typeface.fallback.isEmpty
-          ? null
-          : data.typeface.fallback,
-      scaffoldBackgroundColor: c.background,
-      canvasColor: c.background,
-      colorScheme: ColorScheme(
-        brightness: c.dark ? Brightness.dark : Brightness.light,
-        primary: c.pigment,
-        onPrimary: c.onPigment,
-        secondary: c.textSecondary,
-        onSecondary: c.background,
-        error: c.pigment,
-        onError: c.onPigment,
-        surface: c.surfaceStart,
-        onSurface: c.text,
-      ),
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: Colors.transparent,
-      hoverColor: Colors.transparent,
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: c.text,
-        selectionColor: c.quiet.withValues(alpha: .45),
-      ),
-      // A route pushed under the theme on the same Material (a MaterialPageRoute) changes page in the look's way on
-      // every platform, never the platform's own slide or zoom.
-      pageTransitionsTheme: PageTransitionsTheme(
-        builders: data.pageTransitionBuilders,
-      ),
-    );
-    _last = (c, platform, data.typeface, data.motion, theme);
-    return theme;
-  }
-
   @override
-  Widget build(BuildContext context) {
-    Widget under = child;
-    final material =
-        Localizations.of<MaterialLocalizations>(
-          context,
-          MaterialLocalizations,
-        ) ==
-        null;
-    final cupertino =
-        Localizations.of<CupertinoLocalizations>(
-          context,
-          CupertinoLocalizations,
-        ) ==
-        null;
-    if (Localizations.maybeLocaleOf(context) != null &&
-        (material || cupertino)) {
-      // The Material machinery under the look (the editable, a route) needs Material's words, and on iOS the
-      // editable reads Cupertino's (its menu, its magnifier). Where the app gives none, the look gives its own
-      // (platform_words.dart): under an app in Arabic or German that gave only Flutter's, a field threw for want of
-      // them.
-      // A Localizations sets the reading direction from its locale's words: the app's own direction (an RTL app, a
-      // gallery set right to left) is put back under it, or every page below reads left to right.
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: [
-          // ignore: deprecated_member_use_from_same_package
-          if (material) neumorphicMaterialWords,
-          // ignore: deprecated_member_use_from_same_package
-          if (cupertino) neumorphicCupertinoWords,
-        ],
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
-    return Theme(
-      data: _bridge(data),
-      child: DefaultTextStyle(
-        style: data.textTheme.body,
-        child: IconTheme(
-          data: IconThemeData(color: data.colors.text),
-          child: under,
-        ),
+  Widget build(BuildContext context) => DefaultSelectionStyle(
+    cursorColor: data.colors.text,
+    selectionColor: data.colors.quiet.withValues(alpha: .45),
+    child: DefaultTextStyle(
+      style: data.textTheme.body,
+      child: IconTheme(
+        data: IconThemeData(color: data.colors.text),
+        child: child,
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// The theme in scope, read from a build context: `context.neumorphicTheme`.

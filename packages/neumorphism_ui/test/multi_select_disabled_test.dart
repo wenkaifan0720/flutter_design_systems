@@ -1,8 +1,8 @@
 // A multi-select with no onChanged is out of use, as every Flutter control with a null callback is: its chips show
 // without a ✕, its field takes no focus and no typing, and no list opens.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
@@ -30,7 +30,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Remove Noir'), findsWidgets);
-    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+    expect(
+      tester.widget<RawTextField>(find.byType(RawTextField)).enabled,
+      isTrue,
+    );
     semantics.dispose();
   });
 
@@ -51,7 +54,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Noir'), findsOneWidget);
       expect(find.bySemanticsLabel('Remove Noir'), findsNothing);
-      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+      expect(
+        tester.widget<RawTextField>(find.byType(RawTextField)).enabled,
+        isFalse,
+      );
       expect(
         tester
             .widget<NeumorphicFieldBox>(find.byType(NeumorphicFieldBox))

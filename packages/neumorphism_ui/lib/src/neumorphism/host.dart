@@ -2,8 +2,8 @@
 // and sheets. The preview a gallery shows a page in and a generated app's tabs are the example's (preview.dart,
 // design.shell).
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:flutter/widgets.dart';
 
 import 'localizations.dart';
 import 'theme.dart';
@@ -208,10 +208,7 @@ class NeumorphicSheetPage<T> extends Page<T> {
                     ),
               child: ColoredBox(
                 color: t.colors.background,
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: current(sheetContext),
-                ),
+                child: current(sheetContext),
               ),
             ),
           ),

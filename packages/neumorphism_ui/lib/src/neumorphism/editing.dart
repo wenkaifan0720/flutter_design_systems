@@ -1,10 +1,11 @@
-// What an Neumorphism field shows while you edit in it, in place of Material's: the selection handles (a rounded drop on a stem in the
-// ink) and the menu over a selection (a soft strip on a phone, a card of rows by a desktop's pointer). The field
-// itself is Flutter's, and so are its gestures, autofill, IME and semantics.
+// What a Neumorphism field shows while you edit in it, in place of Material's: the selection handles (a rounded drop on a
+// stem in the ink), the menu over a selection (a soft strip on a phone, a card of rows by a desktop's pointer) and the
+// lens (a raised card of the page). The field itself is ui_core's RawTextField.
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'helpers/corners.dart';
 import 'helpers/geometry.dart';
@@ -30,7 +31,7 @@ bool _touchEditing(TargetPlatform platform) => switch (platform) {
 /// none, as a pointer selects by dragging.
 ///
 /// ```dart
-/// TextField(selectionControls: NeumorphicTextSelectionControls.of(Theme.of(context).platform))
+/// RawTextField(selectionControls: NeumorphicTextSelectionControls.of(defaultTargetPlatform))
 /// ```
 class NeumorphicTextSelectionControls extends TextSelectionControls
     with TextSelectionHandleControls {
@@ -114,7 +115,7 @@ class _SelectionLayout extends TextSelectionToolbarLayoutDelegate {
 /// phone and a card of rows by a desktop's pointer. Its text is `NeumorphicLocalizations`'.
 ///
 /// ```dart
-/// TextField(contextMenuBuilder: NeumorphicTextContextMenu.editable)
+/// RawTextField(contextMenuBuilder: NeumorphicTextContextMenu.editable)
 /// ```
 class NeumorphicTextContextMenu extends StatelessWidget {
   /// A menu of [buttonItems] at [anchors].
@@ -311,4 +312,48 @@ class NeumorphicTextContextMenu extends StatelessWidget {
         IterableProperty<ContextMenuButtonItem>('buttonItems', buttonItems),
       );
   }
+}
+
+/// A Neumorphism field's lens on Android and iOS: the page under the finger on
+/// a card raised from the wall, lit on the light's side and shaded on the
+/// other, placed and moved as the platform's own (ui_core's
+/// [RawTextMagnifier]). None on a desktop.
+///
+/// ```dart
+/// RawTextField(magnifierConfiguration: NeumorphicTextMagnifier.configuration)
+/// ```
+abstract final class NeumorphicTextMagnifier {
+  /// The lens for a field's `magnifierConfiguration`.
+  static final TextMagnifierConfiguration configuration =
+      TextMagnifierConfiguration(
+        magnifierBuilder: (context, controller, magnifierInfo) {
+          if (!_touchEditing(defaultTargetPlatform)) return null;
+          final c = NeumorphicTheme.of(context).colors;
+          return RawTextMagnifier(
+            magnifierInfo: magnifierInfo,
+            controller: controller,
+            decoration: MagnifierDecoration(
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              ),
+              // Outside the lens only: a shade inside would darken what it
+              // shows.
+              shadows: [
+                BoxShadow(
+                  color: c.highlight,
+                  offset: c.lit(const Offset(-3, -3)),
+                  blurRadius: 8,
+                  blurStyle: BlurStyle.outer,
+                ),
+                BoxShadow(
+                  color: c.shadow,
+                  offset: c.lit(const Offset(4, 4)),
+                  blurRadius: 10,
+                  blurStyle: BlurStyle.outer,
+                ),
+              ],
+            ),
+          );
+        },
+      );
 }

@@ -2,7 +2,6 @@
 // parts, as `ThemeData.fontFamilyFallback` does: on the web a face loaded at run time (a Noto Sans JP subset, say)
 // draws only where a style names it. The look's own faces keep their package's path; the fallback faces, the app's
 // own, keep theirs.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -31,25 +30,6 @@ void main() {
         reason: name,
       );
     }
-  });
-
-  testWidgets("the Material theme under the look's parts names it too", (
-    tester,
-  ) async {
-    late ThemeData material;
-    await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) =>
-            NeumorphicTheme(data: theme, child: child!),
-        home: Builder(
-          builder: (context) {
-            material = Theme.of(context);
-            return const SizedBox.shrink();
-          },
-        ),
-      ),
-    );
-    expect(material.textTheme.bodyMedium!.fontFamilyFallback, fallback);
   });
 
   test("an app's own faces take the fallback too", () {

@@ -19,6 +19,12 @@ Future<NavigatorState> _app(
   await tester.pumpWidget(
     MaterialApp(
       navigatorKey: navigator,
+      // The app's theme lists the look's page changes, as an app on MaterialApp does.
+      theme: ThemeData(
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: neumorphicPageTransitions,
+        ),
+      ),
       // The look above the app's navigator, as NeumorphicHost puts it: the routes the app pushes are under it.
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: still),

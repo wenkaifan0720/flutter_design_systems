@@ -1,6 +1,5 @@
-// The words of the platform machinery under the look, for an app that gives none: Material's (the editable, a route)
-// and, on iOS, Cupertino's (a field's menu, its magnifier). The look shows neither, but a part under it throws without
-// them. They follow the app's language where material_ui and cupertino_ui translate it, and are English elsewhere.
+// Material's and Cupertino's words for an app that lists them: the look's parts no longer read them. They follow the
+// app's language where material_ui and cupertino_ui translate it, and are English elsewhere.
 import 'package:cupertino_ui/cupertino_ui.dart'
     show
         CupertinoLocalizations,

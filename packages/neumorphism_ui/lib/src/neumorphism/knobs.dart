@@ -156,9 +156,8 @@ class NeumorphicTypeface with Diagnosticable {
   final String? textPackage;
 
   /// Typefaces to fall back on, in order, for a glyph the typefaces lack: the app's own families. Every text style the theme
-  /// builds names them (`TextStyle.fontFamilyFallback`), and so does the Material theme under the look's parts, as
-  /// Material's `ThemeData.fontFamilyFallback` does: on the web a typeface the app loads at run time (a Noto Sans JP
-  /// subset, say) draws only where a style names it.
+  /// builds names them (`TextStyle.fontFamilyFallback`): on the web a typeface the app loads at run time (a Noto Sans
+  /// JP subset, say) draws only where a style names it.
   final List<String> fallback;
 
   /// This with the named parts changed.

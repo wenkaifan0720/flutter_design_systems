@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/helpers/field_hooks.dart';
 
@@ -289,13 +290,13 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byType(TextField));
+    await tester.tap(find.byType(RawTextField));
     await tester.pump();
-    await tester.enterText(find.byType(TextField), 'Garage');
+    await tester.enterText(find.byType(RawTextField), 'Garage');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('No results'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'Bed');
+    await tester.enterText(find.byType(RawTextField), 'Bed');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('No results'), findsNothing);

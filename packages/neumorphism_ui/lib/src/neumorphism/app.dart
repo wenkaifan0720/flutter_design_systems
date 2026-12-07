@@ -519,8 +519,8 @@ class _NeumorphicAppState extends State<NeumorphicApp> {
               key: GlobalObjectKey(this),
               navigatorKey: widget.navigatorKey,
               navigatorObservers: widget.navigatorObservers!,
-              // A route plays the page change the host's theme installs: the
-              // look's on every platform, with iOS's swipe back.
+              // A route plays the look's page change on every platform, with
+              // iOS's swipe back.
               pageRouteBuilder: <T>(
                 RouteSettings settings,
                 WidgetBuilder builder,
@@ -553,8 +553,8 @@ class _NeumorphicAppState extends State<NeumorphicApp> {
 }
 
 /// A page pushed with the look's page change, as `MaterialPageRoute` is
-/// Material's: the change [NeumorphicHost]'s theme installs (the page rises
-/// from the wall, with iOS's swipe back from the leading edge), for
+/// Material's: the look's change (the page rises from the wall, with iOS's
+/// swipe back from the leading edge) whatever theme stands above, for
 /// [Navigator.push] in an app on [NeumorphicApp], which builds its named
 /// routes with it too. Under Reduce Motion the page changes still.
 ///
@@ -582,6 +582,41 @@ class NeumorphicPageRoute<T> extends PageRoute<T>
 
   @override
   Widget buildContent(BuildContext context) => builder(context);
+
+  // The look's page change, whatever Material theme stands above: the mixin
+  // would read it from the nearest one.
+  static PageTransitionsBuilder _motion(BuildContext context) =>
+      NeumorphicTheme.of(context)
+          .pageTransitionBuilders[defaultTargetPlatform]!;
+
+  @override
+  Duration get transitionDuration =>
+      _motion(navigator!.context).transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      _motion(navigator!.context).reverseTransitionDuration;
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition => _delegated;
+
+  static Widget? _delegated(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    bool allowSnapshotting,
+    Widget? child,
+  ) => _motion(context).delegatedTransition
+      ?.call(context, animation, secondaryAnimation, allowSnapshotting, child);
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => _motion(context)
+      .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 
   @override
   String get debugLabel => '${super.debugLabel}(${settings.name})';
