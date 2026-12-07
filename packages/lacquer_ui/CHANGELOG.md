@@ -1,3 +1,22 @@
+## 4.1.0
+
+Plain names and plain docs. Nothing breaks: every old name still works, marked deprecated, and `dart fix --apply`
+moves your code to the new one.
+
+- **Renamed** (the old names are deprecated):
+  - `LacquerColors`: `ground` is `background`; `ink`, `inkMuted`, `inkDisabled` and `inkOutside` are `text`,
+    `textMuted`, `textDisabled` and `textOutsideMonth`; `wash` is `focusOverlay`. `ground:` is `background:` on
+    `LacquerColors.from` and `LacquerThemeData.from`.
+  - `LacquerCheckFace`, `LacquerRadioFace` and `LacquerSwitchFace` are `LacquerCheckIndicator`,
+    `LacquerRadioIndicator` and `LacquerSwitchIndicator`; `LacquerGroupRadioFace` is `LacquerGroupRadioBuilder`.
+  - `LacquerEntryText.words` is `style`; `LacquerMenuRow.lit` is `highlighted`.
+  - `LacquerWashShape` and `lacquerPaintWash` are `LacquerOverlayShape` and `lacquerPaintOverlay`.
+  - The helpers `lacquerMonogramFace`, `lacquerMonogramInk`, `lacquerWords` and `lacquerWordsOf` are
+    `lacquerMonogramBackground`, `lacquerMonogramForeground`, `lacquerText` and `lacquerTextOf`;
+    `lacquerPaintCheck(night:)` is `dark:`, `lacquerSelectionPlate(rim:)` is `bordered:` and `lacquerPlaque(ink:)`
+    is `foregroundColor:`.
+- The API docs use plain Flutter words: typeface, surface, indicator, overlay, text colour, light and dark mode.
+
 ## 4.0.0
 
 Lacquer on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing
