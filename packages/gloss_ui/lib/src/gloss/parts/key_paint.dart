@@ -30,7 +30,7 @@ GlossStyle? glossKeyTheme(GlossThemeData theme, GlossKeyKind kind) =>
       GlossKeyKind.text => theme.textButtonStyle,
     };
 
-/// The face of a key of [kind] in [states]: gel (ruby when [destructive])
+/// The surface of a key of [kind] in [states]: gel (ruby when [destructive])
 /// or pearl, [style] over its part theme.
 ///
 /// [style] reads only `fill`, `foreground`, `edge` and `side`.

@@ -1768,3 +1768,57 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'face'
         newName: 'decoration'
+  # 4.1.0: plain names (generated from the lane W4 rename table)
+  - title: "Rename to 'borderPadding'"
+    date: 2026-12-07
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      field: 'rimRoom'
+      inClass: 'GlossMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'borderPadding'
+  - title: "Rename to 'frameBorderWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      field: 'frameRim'
+      inClass: 'GlossMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'frameBorderWidth'
+  - title: "Rename to 'glossSocketBorderColor'"
+    date: 2026-12-07
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      function: 'glossSocketRim'
+    changes:
+      - kind: 'rename'
+        newName: 'glossSocketBorderColor'
+  - title: "Rename to 'isTextOnly'"
+    date: 2026-12-07
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      getter: 'isWordsOnly'
+      inClass: 'GlossButton'
+    changes:
+      - kind: 'rename'
+        newName: 'isTextOnly'
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-07
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      function: 'glossRowPlate'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'highlighted'
+  - title: "Rename to 'highlight'"
+    date: 2026-12-07
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      function: 'glossRowGlaze'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'highlight'

@@ -45,7 +45,7 @@ class GlossButtonGroupItem {
   /// What the key does; null disables it.
   final VoidCallback? onPressed;
 
-  /// The key's glyph, before its words: an [Icon] (sized and inked by the
+  /// The key's glyph, before its text: an [Icon] (sized and coloured by the
   /// key), an SVG, a painted mark.
   final Widget? icon;
 }
@@ -280,7 +280,7 @@ class GlossToggle<T> {
   /// The name used for announcements and keyboard matching.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
-  /// Its glyph: an [Icon] (sized and inked by the toggle), an SVG, a
+  /// Its glyph: an [Icon] (sized and coloured by the toggle), an SVG, a
   /// painted mark.
   final Widget? icon;
 
@@ -642,8 +642,8 @@ class GlossSplitButton extends StatelessWidget {
           final child = main
               ? Padding(
                   padding: const EdgeInsetsDirectional.only(
-                    start: GlossSpacing.large - GlossMetrics.rimRoom,
-                    end: GlossSpacing.regular + GlossMetrics.rimRoom,
+                    start: GlossSpacing.large - GlossMetrics.borderPadding,
+                    end: GlossSpacing.regular + GlossMetrics.borderPadding,
                   ),
                   child: Center(
                     widthFactor: 1,
@@ -721,7 +721,7 @@ class GlossSplitButton extends StatelessWidget {
 }
 
 /// A link: jade words with a line under them, for a way somewhere else in
-/// running text or under a form. Under a press the words deepen and the
+/// running text or under a form. Under a press the text deepens and the
 /// line fills. Its glaze deepens under keyboard focus.
 ///
 /// ```dart
@@ -740,7 +740,7 @@ class GlossLink extends StatelessWidget {
     this.style,
   });
 
-  /// The words.
+  /// The text.
   final Widget label;
 
   /// What it does; null disables it.
@@ -811,7 +811,7 @@ class GlossLink extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: GlossMetrics.rimRoom,
+                  horizontal: GlossMetrics.borderPadding,
                   vertical: 5,
                 ),
                 child: glossContent(
@@ -920,7 +920,7 @@ class GlossKbd extends StatelessWidget {
               GlossSpacing.small,
               0,
               GlossSpacing.small,
-              GlossMetrics.rimRoom,
+              GlossMetrics.borderPadding,
             ),
             child: Center(
               widthFactor: 1,

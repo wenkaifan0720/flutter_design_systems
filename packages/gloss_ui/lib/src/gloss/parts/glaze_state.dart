@@ -27,7 +27,7 @@ Widget glossAnimatedGlazePaint(
   );
 }
 
-/// A glazed face whose child handles the actual pointer gestures. Observing
+/// A glazed surface whose child handles the actual pointer gestures. Observing
 /// the pointer here leaves editing, selection and dragging with the child.
 class GlossGlazePointerSurface extends StatelessWidget {
   /// Places [child] on the interactive [decoration].

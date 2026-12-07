@@ -46,7 +46,7 @@ class GlossRangeValues {
   String toString() => 'GlossRangeValues($start, $end)';
 }
 
-/// A range slider: two pearl beads in one groove, jade gel lit between
+/// A range slider: two pearl beads in one groove, jade gel filled between
 /// them. A drag moves the nearer bead; the keys move the focused one.
 ///
 /// ```dart
@@ -650,7 +650,7 @@ class GlossFileDrop extends StatelessWidget {
   /// Takes a file out; null: files stay.
   final ValueChanged<GlossFile>? onRemove;
 
-  /// The words above the tray.
+  /// The text above the tray.
   final String? labelText;
 
   /// What the tray says.

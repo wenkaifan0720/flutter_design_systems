@@ -10,16 +10,16 @@ import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// A palette (a [RawNamedPalette]: its gel and its page as swatches, by day
-/// and by night) as a settings choice draws it beside the palette's name: the
-/// gel as a glazed bead set in a dish of the page, as they show by day or by
-/// night.
+/// A palette (a [RawNamedPalette]: its gel and its page as swatches, in light
+/// and dark mode) as a settings choice draws it beside the palette's name: the
+/// gel as a glazed bead set in a dish of the page, as they show in light mode or in
+/// dark mode.
 ///
-/// The dish is ringed in the theme's quieter ink ([GlossColors.textSecondary],
-/// the ink of the words beside it), so the swatch keeps its edge on every
-/// ground it stands on (the page, a well, a pearl key, a menu's porcelain),
-/// by day and by night, whatever its own colours: a pale page on a pale
-/// ground, a dark one on a dark ground. It takes the size of an icon where it
+/// The dish is ringed in the theme's quieter text colour ([GlossColors.textSecondary],
+/// the text colour of the text beside it), so the swatch keeps its edge on every
+/// background it stands on (the page, a well, a pearl key, a menu's porcelain),
+/// in light and dark mode, whatever its own colours: a pale page on a pale
+/// background, a dark one on a dark background. It takes the size of an icon where it
 /// stands (the ambient [IconTheme], else 24), so it goes where an icon goes
 /// or after a radio's words (`GlossRadioGroup.trailingOf`). The name beside
 /// it says which palette it is: the swatch itself is left out of the

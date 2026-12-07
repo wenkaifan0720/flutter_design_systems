@@ -46,14 +46,14 @@ class GlossMenuItem {
   /// What it does; the menu closes first. Null disables it.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before its words: an [Icon] (sized and inked by the row),
+  /// Its glyph, before its text: an [Icon] (sized and coloured by the row),
   /// an SVG, a painted mark.
   final Widget? icon;
 
   /// The keys that do it too, written at the row's end (⌘D).
   final String? shortcut;
 
-  /// Whether it destroys something: its words take the danger ink.
+  /// Whether it destroys something: its text takes the danger text colour.
   final bool isDestructiveAction;
 }
 
@@ -83,14 +83,14 @@ class GlossMenuRow extends StatelessWidget {
   /// Its states: hovered or focused lights it, pressed sinks it.
   final Set<WidgetState> states;
 
-  /// Its glyph: an [Icon] (sized and inked by the row), an SVG, a painted
+  /// Its glyph: an [Icon] (sized and coloured by the row), an SVG, a painted
   /// mark.
   final Widget? icon;
 
   /// At its end: a shortcut's words, a chevron to a submenu.
   final Widget? trailing;
 
-  /// Whether its words take the danger ink.
+  /// Whether its text takes the danger text colour.
   final bool isDestructiveAction;
 
   /// Whether it is ticked (a menu of options).
@@ -137,7 +137,8 @@ class GlossMenuRow extends StatelessWidget {
     final focused = !disabled && states.contains(WidgetState.focused);
     var plate = glossRowPlate(
       c,
-      lit: focused || (!disabled && states.contains(WidgetState.hovered)),
+      highlighted:
+          focused || (!disabled && states.contains(WidgetState.hovered)),
       pressed: states.contains(WidgetState.pressed),
       radius:
           glossCorner(GlossTheme.of(context), RawCorner.medium) -
@@ -780,7 +781,7 @@ class _Card extends StatelessWidget {
 ///
 /// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (above [child],
-/// below where there is no room); the capsule arrives as Gloss's panels do.
+/// below where there is no space); the capsule arrives as Gloss's panels do.
 ///
 /// ```dart
 /// GlossTooltip(message: 'Add to week', child: Icon(LucideIcons.calendarPlus))
@@ -854,7 +855,7 @@ class GlossTooltip extends StatelessWidget {
   }
 }
 
-/// The tooltip's capsule: dark tinted gel by day and night, its words
+/// The tooltip's capsule: dark tinted gel in light mode and night, its text
 /// white, the top light's sheen across it.
 class _Smoke extends StatelessWidget {
   const _Smoke({required this.message, required this.style});
@@ -903,8 +904,8 @@ class _Smoke extends StatelessWidget {
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.symmetric(
-                horizontal: GlossSpacing.small + GlossMetrics.rimRoom,
-                vertical: GlossSpacing.tight + GlossMetrics.rimRoom,
+                horizontal: GlossSpacing.small + GlossMetrics.borderPadding,
+                vertical: GlossSpacing.tight + GlossMetrics.borderPadding,
               ),
           child: Text.rich(
             message,

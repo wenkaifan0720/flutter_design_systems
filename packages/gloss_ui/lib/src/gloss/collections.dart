@@ -71,7 +71,7 @@ Widget _tick(
         : GlossSurfaceDecoration.well(
             c,
             radius: corner,
-          ).copyWith(edge: glossSocketRim(c)),
+          ).copyWith(edge: glossSocketBorderColor(c)),
     child: on
         ? GlossRoleIcon(LucideIcons.check, size: 14, color: c.onJade)
         : some
@@ -312,7 +312,7 @@ class GlossDataTable<R> extends StatelessWidget {
             // lights its rim in the gel's colour and leaves its body be.
             : glossRowGlaze(
                 c,
-                lit: lit ? 1 : 0,
+                highlight: lit ? 1 : 0,
                 keyed: keyed ? 1 : 0,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               );
@@ -332,7 +332,7 @@ class GlossDataTable<R> extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: GlossSpacing.tight,
-                vertical: GlossMetrics.rimRoom,
+                vertical: GlossMetrics.borderPadding,
               ),
               child: AnimatedGlossSurface(
                 decoration: plate.copyWith(
@@ -518,7 +518,7 @@ class GlossScrollArea extends StatelessWidget {
         opacity: thumb.visible ? 1 : 0,
         duration: const Duration(milliseconds: 160),
         child: Padding(
-          padding: const EdgeInsets.all(GlossMetrics.rimRoom),
+          padding: const EdgeInsets.all(GlossMetrics.borderPadding),
           child: GlossSurface(
             decoration: GlossSurfaceDecoration.well(c).copyWith(lift: -0.6),
           ),
@@ -537,7 +537,7 @@ class GlossScrollArea extends StatelessWidget {
           opacity: thumb.visible ? 1 : 0,
           duration: const Duration(milliseconds: 160),
           child: Padding(
-            padding: const EdgeInsets.all(GlossMetrics.rimRoom),
+            padding: const EdgeInsets.all(GlossMetrics.borderPadding),
             child: AnimatedGlossSurface(decoration: bead),
           ),
         );
@@ -817,7 +817,7 @@ class GlossCarousel extends StatelessWidget {
                 radius: glossCorner(theme, RawCorner.large),
               ).copyWith(focus: glossFocusOf(c, focused: controls.focused)),
               child: Padding(
-                padding: const EdgeInsets.all(GlossMetrics.frameRim),
+                padding: const EdgeInsets.all(GlossMetrics.frameBorderWidth),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(
                     glossCorner(theme, RawCorner.large) - 3,
@@ -1026,7 +1026,7 @@ class GlossSwipeAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Spoken name for content that has no plain text.
@@ -1038,7 +1038,7 @@ class GlossSwipeAction {
   /// What it does.
   final VoidCallback onPressed;
 
-  /// Its glyph: an [Icon] (sized and inked by the action), an SVG, a
+  /// Its glyph: an [Icon] (sized and coloured by the action), an SVG, a
   /// painted mark.
   final Widget? icon;
 
@@ -1364,7 +1364,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
   /// A custom label for this node.
   final Widget Function(BuildContext, T)? itemBuilder;
 
-  /// A node's glyph: an [Icon] (sized and inked by the row), an SVG, a
+  /// A node's glyph: an [Icon] (sized and coloured by the row), an SVG, a
   /// painted mark.
   final Widget? Function(T node)? iconOf;
 
@@ -1426,7 +1426,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
             // lights its rim in the gel's colour and leaves its body be.
             : glossRowGlaze(
                 c,
-                lit: lit ? 1 : 0,
+                highlight: lit ? 1 : 0,
                 keyed: keyed ? 1 : 0,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               );

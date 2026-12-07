@@ -30,7 +30,7 @@ import 'parts/corners.dart';
 /// A Gloss top bar: the grained chrome along a page's top, its [title]
 /// letterpressed at the start, a pearl back bead before it when [onBack]
 /// is given, and [actions] at its end. With [large], the title stands under
-/// the bar in the headline face, on the page, and in a [GlossScreen] that
+/// the bar in the headline style, on the page, and in a [GlossScreen] that
 /// scrolls (or a [GlossSliverTopBar]) it collapses into the bar as the page
 /// scrolls.
 ///
@@ -619,7 +619,7 @@ class GlossDestination {
   /// The key for this destination's navigation cell.
   final Key? key;
 
-  /// Its glyph: an [Icon] (sized and inked by the bar, the rail or the
+  /// Its glyph: an [Icon] (sized and coloured by the bar, the rail or the
   /// sidebar), an SVG, a painted mark.
   final Widget icon;
 
@@ -636,10 +636,10 @@ class GlossDestination {
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 }
 
-/// A place's face in a bar or a rail, painted from its pressable [states]:
+/// A place's surface in a bar or a rail, painted from its pressable [states]:
 /// its glyph, its name under it, and, when it is the current place
 /// ([WidgetState.selected]), a pocket pressed into the bar round its glyph
-/// with the glyph and the name lit jade.
+/// with the glyph and the name in jade.
 class _PocketFace extends StatelessWidget {
   const _PocketFace({
     required this.destination,
@@ -1687,7 +1687,7 @@ class GlossBrand extends StatelessWidget {
 /// key, the screen's standing invitation; with [accent] off a pearl one. In
 /// a phone's bar and atop a rail it is a round bead wearing [icon], [label]
 /// its tooltip and its name to a screen reader; in a desktop's sidebar a key
-/// with its glyph and its words.
+/// with its glyph and its text.
 ///
 /// ```dart
 /// GlossActKey(icon: const Icon(LucideIcons.plus), label: 'Add book', onPressed: () {})
@@ -1714,11 +1714,11 @@ class GlossActKey extends StatelessWidget {
     this.accent = true,
   });
 
-  /// Its glyph: an [Icon] (sized and inked by the key), an SVG, a painted
+  /// Its glyph: an [Icon] (sized and coloured by the key), an SVG, a painted
   /// mark.
   final Widget icon;
 
-  /// Its words: on the sidebar's key, else its tooltip and name. Empty,
+  /// Its text: on the sidebar's key, else its tooltip and name. Empty,
   /// the bead wears its glyph alone at every width.
   final String label;
 

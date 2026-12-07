@@ -6,7 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import '../text_field.dart';
 import '../theme.dart';
 
-/// A field's label: 14 on 20 in ink, grey when off; a text field's and a
+/// A field's label: 14 on 20 in the text colour, grey when off; a text field's and a
 /// control's alike.
 TextStyle glossFieldLabelStyle(GlossThemeData theme, {required bool enabled}) =>
     theme.textTheme.label.copyWith(
@@ -15,8 +15,8 @@ TextStyle glossFieldLabelStyle(GlossThemeData theme, {required bool enabled}) =>
       color: enabled ? theme.colors.text : theme.colors.textDisabled,
     );
 
-/// The words beside a value (a unit, an add-on): the value's size in
-/// secondary ink, as Material's suffix text takes the input's style.
+/// The text beside a value (a unit, an add-on): the value's size in
+/// secondary text colour, as Material's suffix text takes the input's style.
 TextStyle glossAffixStyle(GlossThemeData theme, {required bool enabled}) =>
     theme.textTheme.body.copyWith(
       color: enabled ? theme.colors.textSecondary : theme.colors.textDisabled,
@@ -28,7 +28,7 @@ TextStyle glossAffixStyle(GlossThemeData theme, {required bool enabled}) =>
 /// semantics tree. An error is announced as it appears; where the platform
 /// takes no announcements its line is a live region.
 class GlossFieldFrame extends StatelessWidget {
-  /// [child] with its words.
+  /// [child] with its text.
   const GlossFieldFrame({
     super.key,
     required this.child,

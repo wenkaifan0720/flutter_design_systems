@@ -18,7 +18,7 @@ class GlossChevron extends StatelessWidget {
   /// Whether its list is open.
   final bool open;
 
-  /// Its ink.
+  /// Its text colour.
   final Color color;
 
   @override
@@ -69,12 +69,12 @@ class _ChevronPainter extends CustomPainter {
   bool shouldRepaint(_ChevronPainter old) => old.color != color;
 }
 
-/// The ink of a chevron on a pearl bead in [c]: supporting grey by day; by
-/// night the pearl's own ink, as the grey melts into the slate bead.
+/// The text colour of a chevron on a pearl bead in [c]: supporting grey in light mode; in
+/// dark mode the pearl's own text colour, as the grey melts into the slate bead.
 Color glossBeadColor(GlossColors c) =>
     c.brightness == Brightness.dark ? c.text : c.textSecondary;
 
-/// The choices on a porcelain panel rounded 16; a lit row is a plate
+/// The choices on a porcelain panel rounded 16; a highlighted row is a plate
 /// inset 4 px, its corners 12, concentric with the panel's.
 
 /// The pearl dial bead a field that opens a list ends in (a select, a

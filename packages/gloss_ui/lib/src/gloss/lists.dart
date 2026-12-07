@@ -20,7 +20,7 @@ import 'parts/content.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 
-/// A section's head: its words letterpressed into the page, in sentence
+/// A section's head: its text letterpressed into the page, in sentence
 /// case, 8 px above the well it heads, on the rows' keyline.
 ///
 /// ```dart
@@ -46,7 +46,7 @@ class GlossSectionHeader extends StatelessWidget {
     this.trailing,
   });
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   /// Something at the end of the head.
@@ -97,7 +97,7 @@ class GlossSectionHeader extends StatelessWidget {
 }
 
 /// A group of rows in a well pressed into the porcelain, rounded 16, an
-/// engraved line between rows from the words' keyline to the end. [header]
+/// engraved line between rows from the text's keyline to the end. [header]
 /// is letterpressed above it, [footer] under it.
 ///
 /// ```dart
@@ -235,11 +235,11 @@ class GlossWell extends StatelessWidget {
 
 /// A row: [title], a [subtitle] under it, a [leading] glyph, and at its end
 /// a [value], a [trailing] control or a chevron when it opens
-/// something. A press shades the well's floor under it; [selected] seats a
+/// something. A press shades the well's base under it; [selected] seats a
 /// pearl plate in the well under the row, inset 4 px with its corners
 /// concentric with the well's.
 ///
-/// A screen reader hears the row by its words, a tag at its end among them;
+/// A screen reader hears the row by its text, a tag at its end among them;
 /// a [GlossAvatar] at its start stays out, the title naming what it
 /// pictures. A row without [onTap] is one node with its control, the title
 /// naming the switch at its end, as Flutter's `SwitchListTile` is; a row
@@ -823,7 +823,7 @@ class _RowPainter extends CustomPainter {
         plate,
         glossRowGlaze(
           colors,
-          lit: lit,
+          highlight: lit,
           keyed: keyed,
           radius: plateCorners.topLeft.x,
           corners: plateCorners,
@@ -918,7 +918,7 @@ class GlossCard extends StatelessWidget {
   /// Called on a press; null for a tile that only shows.
   final VoidCallback? onTap;
 
-  /// The room inside its rim.
+  /// The space inside its border.
   final EdgeInsetsGeometry padding;
 
   /// What a screen reader says for a pressable card.

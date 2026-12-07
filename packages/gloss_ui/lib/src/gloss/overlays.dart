@@ -33,7 +33,7 @@ class GlossDialogAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Spoken name for content that has no plain text.
@@ -54,7 +54,7 @@ class GlossDialogAction {
 }
 
 /// A Gloss dialog: a raised porcelain panel rounded 24, its [title], its
-/// [content] and its keys at the foot's end, the confirm last. Its words
+/// [content] and its keys at the foot's end, the confirm last. Its text
 /// scroll under fixed keys when long; the keys stack, the confirm on top,
 /// when they do not fit side by side (a narrow phone, large text). As it
 /// opens, focus goes to the safe key (Keep, beside a Delete).
@@ -85,7 +85,7 @@ class GlossDialog extends StatelessWidget {
   final List<GlossDialogAction> actions;
 
   /// Its own style, over [GlossThemeData.dialogStyle]: a glaze on the
-  /// panel (`fill`), its rim (`edge`), its corners and its padding.
+  /// panel (`fill`), its border (`edge`), its corners and its padding.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1186,7 +1186,7 @@ class GlossSheetAction<T> {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Spoken name for content that has no plain text.
@@ -1198,11 +1198,11 @@ class GlossSheetAction<T> {
   /// What the sheet closes with when it is pressed.
   final T value;
 
-  /// Its glyph: an [Icon] (sized and inked by the key), an SVG, a painted
+  /// Its glyph: an [Icon] (sized and coloured by the key), an SVG, a painted
   /// mark.
   final Widget? icon;
 
-  /// Whether it destroys something: danger ink.
+  /// Whether it destroys something: danger text colour.
   final bool isDestructiveAction;
 
   /// Whether it can be pressed.

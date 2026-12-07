@@ -1,5 +1,5 @@
-/// Gloss's text field: a well pressed into the porcelain, the words on its
-/// floor, the label above it and help or an error under it.
+/// Gloss's text field: a well pressed into the porcelain, the text on its
+/// base, the label above it and help or an error under it.
 library;
 
 import 'parts/part_style.dart';
@@ -17,7 +17,7 @@ import 'parts/glaze_state.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 
-/// A field's label: [text] in the label face, 8 px above its field.
+/// A field's label: [text] in the label style, 8 px above its field.
 ///
 /// ```dart
 /// const GlossFieldLabel('Servings')
@@ -42,10 +42,10 @@ class GlossFieldLabel extends StatelessWidget {
     this.enabled = true,
   });
 
-  /// The words.
+  /// The text.
   final String text;
 
-  /// Whether its field is on; off greys the words.
+  /// Whether its field is on; off greys the text.
   final bool enabled;
 
   @override
@@ -153,8 +153,8 @@ class GlossFieldMessage extends StatelessWidget {
   }
 }
 
-/// A Gloss text field: a well pressed into the page, rounded 12, the words
-/// on its floor. Focus catches the light on its inner bevel. The [errorText]
+/// A Gloss text field: a well pressed into the page, rounded 12, the text
+/// on its base. Focus catches the light on its inner bevel. The [errorText]
 /// message appears in ruby below the well.
 ///
 /// The caller owns a [controller] or [focusNode] it passes; without one the
@@ -199,7 +199,7 @@ class GlossTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The words; the field makes its own when null.
+  /// The text; the field makes its own when null.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -223,7 +223,7 @@ class GlossTextField extends StatefulWidget {
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong with the words, under the field in ruby.
+  /// What is wrong with the text, under the field in ruby.
   final String? errorText;
 
   /// Custom error content.
@@ -235,7 +235,7 @@ class GlossTextField extends StatefulWidget {
   /// Something at the field's end: a unit, a key.
   final Widget? suffix;
 
-  /// Whether the words are hidden (a password).
+  /// Whether the text is hidden (a password).
   final bool obscureText;
 
   /// The keyboard to show.
@@ -244,7 +244,7 @@ class GlossTextField extends StatefulWidget {
   /// The keyboard's action key.
   final TextInputAction? textInputAction;
 
-  /// How the words are capitalised as they are typed.
+  /// How the text is capitalised as it is typed.
   final TextCapitalization textCapitalization;
 
   /// What autofill may put here.
@@ -253,7 +253,7 @@ class GlossTextField extends StatefulWidget {
   /// Rules on what may be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Called when the keyboard's action key is pressed.
@@ -262,7 +262,7 @@ class GlossTextField extends StatefulWidget {
   /// Whether the field takes words.
   final bool enabled;
 
-  /// Whether the words can be read and selected but not changed.
+  /// Whether the text can be read and selected but not changed.
   final bool readOnly;
 
   /// {@macro design.autofocus}
@@ -524,7 +524,7 @@ class _GlossTextFieldState extends State<GlossTextField> {
 /// A [GlossTextField] in a [Form] (a [GlossForm]), as Material's
 /// `TextFormField` is: its [validator] runs when the form validates (or as
 /// [autovalidateMode] says) and what it returns stands under the well as the
-/// field's error, its rim in ruby; [onSaved] hands the words over when the
+/// field's error, its border in ruby; [onSaved] hands the text over when the
 /// form saves, and resetting the form brings [initialValue] back. Keep the
 /// words in a [controller] or start them at [initialValue], not both.
 ///
@@ -616,11 +616,11 @@ class GlossTextFormField extends FormField<String> {
          },
        );
 
-  /// The words' controller, when the page keeps one; without it the field
+  /// The text's controller, when the page keeps one; without it the field
   /// keeps its own, started at the initial value.
   final TextEditingController? controller;
 
-  /// Called as the words change, and with the initial words when the form
+  /// Called as the text changes, and with the initial words when the form
   /// resets.
   final ValueChanged<String>? onChanged;
 

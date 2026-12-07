@@ -1,4 +1,4 @@
-/// Gloss's material: glazed faces moulded raised, level or sunken under one
+/// Gloss's material: glazed surfaces moulded raised, level or sunken under one
 /// light from the top, the grained chrome bar, letterpressed words and the
 /// engraved line. Every Gloss part is drawn with [GlossSurface]; a part that
 /// changes with its states draws [AnimatedGlossSurface], which moves from
@@ -24,16 +24,16 @@ import 'theme.dart';
 
 const Color _clear = Color(0x00000000);
 
-/// How a glazed face looks at one moment: what [GlossSurface] paints and
+/// How a glazed surface looks at one moment: what [GlossSurface] paints and
 /// what [AnimatedGlossSurface] moves between.
 ///
 /// Its [lift] says how it is moulded: 1 raised (a key, a bead: a drop shadow
 /// below, a specular [lens] on its upper part), 0 level (a panel), -1 sunken
-/// (a well, a slot: the rim's shade along its top, a light [lip] along its
-/// foot). [travel] is how far a raised face is pressed home.
+/// (a well, a slot: the border's shade along its top, a light [lip] along its
+/// foot). [travel] is how far a raised surface is pressed home.
 @immutable
 class GlossSurfaceDecoration with Diagnosticable {
-  /// A face glazed [top] to [bottom] through [middle].
+  /// A surface glazed [top] to [bottom] through [middle].
   const GlossSurfaceDecoration({
     required this.top,
     required this.middle,
@@ -57,7 +57,7 @@ class GlossSurfaceDecoration with Diagnosticable {
        assert(travel >= 0 && travel <= 1),
        assert(lens >= 0 && lens <= 1);
 
-  /// The jade gel key in [colors]: raised, glossy, lit from inside.
+  /// The jade gel key in [colors]: raised, glossy, glowing from inside.
   factory GlossSurfaceDecoration.gel(GlossColors colors, {double? radius}) =>
       GlossSurfaceDecoration(
         top: colors.jadeTop,
@@ -107,9 +107,9 @@ class GlossSurfaceDecoration with Diagnosticable {
         radius: radius,
       );
 
-  /// A pearl part that is off in [colors]: lower, its words clouded, no
-  /// band of light; by night sunk halfway to the page, so it never reads as
-  /// a grey twin of a lit pearl.
+  /// A pearl part that is off in [colors]: lower, its text clouded, no
+  /// band of light; in dark mode sunk halfway to the page, so it never reads as
+  /// a grey twin of a highlighted pearl.
   factory GlossSurfaceDecoration.pearlOff(
     GlossColors colors, {
     double? radius,
@@ -128,7 +128,7 @@ class GlossSurfaceDecoration with Diagnosticable {
   }
 
   /// A well pressed into the porcelain in [colors]: a field, a group's
-  /// floor, a slot, a socket.
+  /// base, a slot, a socket.
   factory GlossSurfaceDecoration.well(GlossColors colors, {double? radius}) =>
       GlossSurfaceDecoration(
         // A floor below the page: in the rim's shadow at the top, catching a
@@ -143,7 +143,7 @@ class GlossSurfaceDecoration with Diagnosticable {
         radius: radius,
       );
 
-  /// A level porcelain tile in [colors]: a card, a panel. A glazed rim and a
+  /// A level porcelain tile in [colors]: a card, a panel. A glazed border and a
   /// soft shadow under it, a light line along its top.
   factory GlossSurfaceDecoration.porcelain(
     GlossColors colors, {
@@ -173,30 +173,30 @@ class GlossSurfaceDecoration with Diagnosticable {
   /// The glaze at the foot.
   final Color bottom;
 
-  /// The words and glyphs on the face.
+  /// The text and glyphs on the surface.
   final Color foreground;
 
-  /// The rim round the glaze. Clear for a part with none.
+  /// The border round the glaze. Clear for a part with none.
   final Color edge;
 
   /// The light glowing up from the foot inside the glaze.
   final Color glow;
 
-  /// The colour of the shadow it casts (raised) or its rim casts on it
+  /// The colour of the shadow it casts (raised) or its border casts on it
   /// (sunken).
   final Color shade;
 
-  /// The light caught along a sunken face's lower rim, or along a level
-  /// face's top.
+  /// The light caught along a sunken surface's lower border, or along a level
+  /// surface's top.
   final Color lip;
 
-  /// The specular lens's strength on a raised face, 0 to 1.
+  /// The specular lens's strength on a raised surface, 0 to 1.
   final double lens;
 
   /// How it is moulded: 1 raised, 0 level, -1 sunken.
   final double lift;
 
-  /// How far a raised face is pressed home, 0 to 1.
+  /// How far a raised surface is pressed home, 0 to 1.
   final double travel;
 
   /// The reflected light on this glaze. Its alpha sets the strength.
@@ -206,7 +206,7 @@ class GlossSurfaceDecoration with Diagnosticable {
   /// The corner radius; null for a capsule or a circle (half the short side).
   final double? radius;
 
-  /// An explicit mould for the face.
+  /// An explicit mould for the surface.
   final OutlinedBorder? shape;
 
   /// The outline, including stroke width.
@@ -220,7 +220,7 @@ class GlossSurfaceDecoration with Diagnosticable {
 
   /// Each corner's own radius, over [radius]: a key moulded as one half of
   /// a pair (a split key), round on its outer side only, or the corners a
-  /// part's style gives it. Laid from the reading start, as the face's
+  /// part's style gives it. Laid from the reading start, as the surface's
   /// light is: right to left, its left corners are drawn on the right. A
   /// radius of [glossFullCorner] or more reaches half the shorter side.
   final BorderRadius? corners;
@@ -266,7 +266,7 @@ class GlossSurfaceDecoration with Diagnosticable {
     corners: corners ?? this.corners,
   );
 
-  /// This face glazed all over in [fill] (a part's `style.fill`), keeping
+  /// This surface glazed all over in [fill] (a part's `style.fill`), keeping
   /// its light: the top a little lighter, the foot a little darker.
   GlossSurfaceDecoration glazed(Color fill) {
     final hsl = HSLColor.fromColor(fill);
@@ -379,11 +379,11 @@ class GlossSurfaceDecoration with Diagnosticable {
   }
 }
 
-/// Paints [decoration] round [child]: its drop shadow (raised) or the rim's shade
-/// along its top (sunken), the rim, the glaze, the glow and the specular
-/// lens. A focused face catches a sharper reflection inside its glaze.
+/// Paints [decoration] round [child]: its drop shadow (raised) or the border's shade
+/// along its top (sunken), the border, the glaze, the glow and the specular
+/// lens. A focused surface catches a sharper reflection inside its glaze.
 ///
-/// Leave 4 px below a raised face for its cast shadow.
+/// Leave 4 px below a raised surface for its cast shadow.
 ///
 /// ```dart
 /// GlossSurface(decoration: GlossSurfaceDecoration.pearl(colors), child: const Padding(padding: EdgeInsets.all(12), child: Text('Pearl')))
@@ -435,7 +435,7 @@ class GlossSurface extends StatelessWidget {
   }
 }
 
-/// The outline of a face laid in [rect]: its rounded rectangle of [radius],
+/// The outline of a surface laid in [rect]: its rounded rectangle of [radius],
 /// or a capsule when [radius] is null.
 RRect glossOutline(Rect rect, double? radius) => RRect.fromRectAndRadius(
   rect,
@@ -632,7 +632,7 @@ void _paintMould(
   canvas.restore();
 }
 
-/// Applies the outline, rim, depth, shadows and pigment of a styled face.
+/// Applies the outline, border, depth, shadows and pigment of a styled surface.
 GlossSurfaceDecoration glossStyledDecoration(
   GlossSurfaceDecoration face,
   GlossThemeData theme,
@@ -653,12 +653,12 @@ GlossSurfaceDecoration glossStyledDecoration(
   );
 }
 
-/// Paints [face] in [rect] on [canvas]: what [GlossSurface] draws, for a
+/// Paints [decoration] in [rect] on [canvas]: what [GlossSurface] draws, for a
 /// painter of one's own (a slider's groove, a switch's slot).
 void paintGlossSurface(
   Canvas canvas,
   Rect rect,
-  GlossSurfaceDecoration face, {
+  GlossSurfaceDecoration decoration, {
   Brightness brightness = Brightness.light,
   bool highContrast = false,
   GlossGlaze glaze = GlossGlaze.glossy,
@@ -666,12 +666,12 @@ void paintGlossSurface(
   TextDirection textDirection = TextDirection.ltr,
 }) {
   if (rect.isEmpty) return;
-  final shape = face.shape;
+  final shape = decoration.shape;
   if (shape != null) {
     _paintMould(
       canvas,
       rect,
-      face,
+      decoration,
       shape,
       glaze,
       wellDepth,
@@ -681,61 +681,72 @@ void paintGlossSurface(
     );
     return;
   }
-  final raise = math.max(0.0, face.lift * (face.depth ?? 1));
-  final sink = math.max(0.0, -face.lift * wellDepth * (face.depth ?? 1));
-  final dy = raise > 0 ? face.travel * GlossMetrics.keyTravel : 0.0;
+  final raise = math.max(0.0, decoration.lift * (decoration.depth ?? 1));
+  final sink = math.max(
+    0.0,
+    -decoration.lift * wellDepth * (decoration.depth ?? 1),
+  );
+  final dy = raise > 0 ? decoration.travel * GlossMetrics.keyTravel : 0.0;
   final shifted = rect.shift(Offset(0, dy));
-  final outer = _outlineOf(shifted, face);
+  final outer = _outlineOf(shifted, decoration);
 
   // The shadow a raised face casts below it: a contact shadow and a soft
   // ambient one, both shrinking as it is pressed home.
-  final cast = raise * (1 - 0.7 * face.travel);
-  if (face.shadows != null) {
-    for (final shadow in face.shadows!) {
+  final cast = raise * (1 - 0.7 * decoration.travel);
+  if (decoration.shadows != null) {
+    for (final shadow in decoration.shadows!) {
       canvas.drawRRect(
         outer.shift(shadow.offset).inflate(shadow.spreadRadius),
         shadow.toPaint(),
       );
     }
-  } else if (cast > 0.01 && face.shade.a > 0) {
+  } else if (cast > 0.01 && decoration.shade.a > 0) {
     canvas
       ..drawRRect(
         outer.shift(Offset(0, 1 * cast)),
         Paint()
-          ..color = face.shade.withValues(alpha: (0.24 * cast).clamp(0, 1))
+          ..color = decoration.shade.withValues(
+            alpha: (0.24 * cast).clamp(0, 1),
+          )
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8),
       )
       ..drawRRect(
         outer.shift(Offset(0, 2.5 * cast)),
         Paint()
-          ..color = face.shade.withValues(alpha: (0.16 * cast).clamp(0, 1))
+          ..color = decoration.shade.withValues(
+            alpha: (0.16 * cast).clamp(0, 1),
+          )
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
       );
   }
 
   // The light caught along a sunken face's lower rim.
-  if (sink > 0 && face.lip.a > 0) {
+  if (sink > 0 && decoration.lip.a > 0) {
     canvas.drawRRect(
       outer.shift(const Offset(0, 1)),
       Paint()
-        ..color = face.lip.withValues(alpha: (face.lip.a * sink).clamp(0, 1)),
+        ..color = decoration.lip.withValues(
+          alpha: (decoration.lip.a * sink).clamp(0, 1),
+        ),
     );
   }
 
   // The rim.
-  final rimmed = face.side == null
-      ? face.edge.a > 0 || (highContrast && sink > 0)
-      : face.side!.style != BorderStyle.none;
-  final inner = rimmed ? outer.deflate(face.side?.width ?? 1) : outer;
+  final rimmed = decoration.side == null
+      ? decoration.edge.a > 0 || (highContrast && sink > 0)
+      : decoration.side!.style != BorderStyle.none;
+  final inner = rimmed ? outer.deflate(decoration.side?.width ?? 1) : outer;
   if (rimmed) {
     final rim = Paint()
       ..color = highContrast
-          ? face.foreground.withValues(alpha: 0.75)
-          : face.side?.color ?? face.edge;
+          ? decoration.foreground.withValues(alpha: 0.75)
+          : decoration.side?.color ?? decoration.edge;
     // Under a clear glaze (a lens) the rim is a ring, one even-odd path
     // (never a combined difference, which the web fills whole): a filled
     // rim would show through the glass as a slab over what it covers.
-    if (face.top.a < 1 || face.middle.a < 1 || face.bottom.a < 1) {
+    if (decoration.top.a < 1 ||
+        decoration.middle.a < 1 ||
+        decoration.bottom.a < 1) {
       canvas.drawPath(
         Path()
           ..fillType = PathFillType.evenOdd
@@ -748,14 +759,14 @@ void paintGlossSurface(
     }
   }
 
-  final light = face.focus.a;
+  final light = decoration.focus.a;
   final day = brightness == Brightness.light;
   // White porcelain and neutral plastic keep their body colour in daylight.
   // Only a coloured pigment deepens as its reflection comes into focus.
   final deepen = light == 0
       ? 0.0
       : day
-      ? (_hasPigment(face.middle) ? 0.075 : 0.0)
+      ? (_hasPigment(decoration.middle) ? 0.075 : 0.0)
       : (sink > 0 ? 0.095 : 0.135);
   Color glazedPigment(Color pigment) => deepen == 0
       ? pigment
@@ -773,16 +784,16 @@ void paintGlossSurface(
         inner.outerRect.topCenter,
         inner.outerRect.bottomCenter,
         [
-          glazedPigment(face.top),
-          glazedPigment(face.middle),
-          glazedPigment(face.bottom),
+          glazedPigment(decoration.top),
+          glazedPigment(decoration.middle),
+          glazedPigment(decoration.bottom),
         ],
         const [0, 0.55, 1],
       ),
   );
 
   // The light glowing up from inside the glaze's foot.
-  if (face.glow.a > 0 && !highContrast) {
+  if (decoration.glow.a > 0 && !highContrast) {
     canvas.drawRRect(
       inner,
       Paint()
@@ -790,9 +801,9 @@ void paintGlossSurface(
           inner.outerRect.topCenter,
           inner.outerRect.bottomCenter,
           [
-            face.glow.withValues(alpha: 0),
-            face.glow.withValues(alpha: 0),
-            face.glow,
+            decoration.glow.withValues(alpha: 0),
+            decoration.glow.withValues(alpha: 0),
+            decoration.glow,
           ],
           const [0, 0.58, 1],
         ),
@@ -801,13 +812,13 @@ void paintGlossSurface(
 
   // A sunken face: the rim's shade along its top, and a fine shade all
   // round its edge. A pressed raised face takes a little of it too.
-  final shaded = math.max(sink, raise * face.travel * 0.45);
-  if (shaded > 0.01 && face.shade.a > 0) {
+  final shaded = math.max(sink, raise * decoration.travel * 0.45);
+  if (shaded > 0.01 && decoration.shade.a > 0) {
     canvas
       ..save()
       ..clipRRect(inner);
-    final shade = face.shade.withValues(
-      alpha: (face.shade.a * shaded).clamp(0, 1),
+    final shade = decoration.shade.withValues(
+      alpha: (decoration.shade.a * shaded).clamp(0, 1),
     );
     canvas.drawPath(
       Path()
@@ -824,8 +835,8 @@ void paintGlossSurface(
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
-          ..color = face.shade.withValues(
-            alpha: (face.shade.a * 0.55 * sink).clamp(0, 1),
+          ..color = decoration.shade.withValues(
+            alpha: (decoration.shade.a * 0.55 * sink).clamp(0, 1),
           ),
       );
     }
@@ -835,9 +846,9 @@ void paintGlossSurface(
   // A sunken face is glazed: the top light mirrored in the glaze just under
   // the rim's shade, a crisp band ending well above a row's words, and the
   // light caught where the glaze curves up into the lower rim.
-  if (sink > 0.01 && face.lip.a > 0 && !highContrast) {
+  if (sink > 0.01 && decoration.lip.a > 0 && !highContrast) {
     final box = inner.outerRect;
-    final sheen = (0.03 + 0.4 * face.lip.a) * sink * glaze.strength;
+    final sheen = (0.03 + 0.4 * decoration.lip.a) * sink * glaze.strength;
     // The band follows the rim: clipped to the face 2 px in, its ends are
     // the corners' own curves, not a pill of its own floating in the well.
     final band = Rect.fromLTWH(
@@ -886,7 +897,7 @@ void paintGlossSurface(
   }
 
   // A level face's light along its top.
-  if (raise > 0 && raise <= 0.7 && face.lip.a > 0) {
+  if (raise > 0 && raise <= 0.7 && decoration.lip.a > 0) {
     canvas
       ..save()
       ..clipRRect(inner)
@@ -898,7 +909,7 @@ void paintGlossSurface(
           ..shader = ui.Gradient.linear(
             inner.outerRect.topCenter,
             inner.outerRect.topCenter + const Offset(0, 6),
-            [face.lip, face.lip.withValues(alpha: 0)],
+            [decoration.lip, decoration.lip.withValues(alpha: 0)],
           ),
       )
       ..restore();
@@ -909,9 +920,9 @@ void paintGlossSurface(
   final lens =
       math.min(
         1.0,
-        face.lens * glaze.lens * glaze.strength * (1 + 0.35 * light),
+        decoration.lens * glaze.lens * glaze.strength * (1 + 0.35 * light),
       ) *
-      (1 - 0.55 * face.travel) *
+      (1 - 0.55 * decoration.travel) *
       (highContrast ? 0 : 1);
   // A face too small for its rim (a part laid out at nothing, a dot) has no
   // room for a lens.
@@ -923,10 +934,10 @@ void paintGlossSurface(
         box.height *
         glaze.highlight *
         (1 - 0.34 * light) *
-        (1 - 0.18 * face.travel);
+        (1 - 0.18 * decoration.travel);
     final lensRect = Rect.fromLTWH(
       box.left + inset,
-      box.top + 1 + face.travel,
+      box.top + 1 + decoration.travel,
       box.width - inset * 2,
       height,
     );
@@ -965,8 +976,13 @@ void paintGlossSurface(
 
   if (light > 0) {
     // Clear slots have no pigment of their own to deepen.
-    if (!day && face.middle.a < 1) {
-      _shadeGlaze(canvas, inner, face.focus, (1 - face.middle.a) * light);
+    if (!day && decoration.middle.a < 1) {
+      _shadeGlaze(
+        canvas,
+        inner,
+        decoration.focus,
+        (1 - decoration.middle.a) * light,
+      );
     }
     _paintReflection(
       canvas,
@@ -974,7 +990,7 @@ void paintGlossSurface(
       light,
       pale: day && deepen == 0,
       inset: sink > 0.5,
-      pressure: face.travel,
+      pressure: decoration.travel,
     );
   }
 }
@@ -1258,13 +1274,13 @@ class _GlazePainter extends CustomPainter {
 /// [GlossSurface] that moves to each new [decoration] on a spring from wherever
 /// it is: a press, a release, a focus, a latch. A press sinks on Gloss's
 /// press spring and returns with a little give; a change of glaze runs
-/// without overshoot. Reduce Motion shows the new face immediately.
+/// without overshoot. Reduce Motion shows the new surface immediately.
 ///
 /// ```dart
 /// AnimatedGlossSurface(decoration: pressed ? resting.copyWith(travel: 1) : resting, child: const Text('Save'))
 /// ```
 class AnimatedGlossSurface extends StatefulWidget {
-  /// [child] on a face that moves to [decoration].
+  /// [child] on a surface that moves to [decoration].
   const AnimatedGlossSurface({
     super.key,
     required this.decoration,
@@ -1275,10 +1291,10 @@ class AnimatedGlossSurface extends StatefulWidget {
   /// Motion for this individual surface.
   final RawMotion? motion;
 
-  /// The face to arrive at.
+  /// The surface to arrive at.
   final GlossSurfaceDecoration decoration;
 
-  /// What stands on the face.
+  /// What stands on the surface.
   final Widget? child;
 
   @override
@@ -1346,8 +1362,8 @@ class _AnimatedGlossSurfaceState extends State<AnimatedGlossSurface>
   );
 }
 
-/// The words of [style] letterpressed into a chrome surface in [colors]: a
-/// one-pixel light line below them by day, a dark line above them by night.
+/// The text of [style] letterpressed into a chrome surface in [colors]: a
+/// one-pixel light line below them in light mode, a dark line above them in dark mode.
 ///
 /// ```dart
 /// Text('Simmer', style: glossLetterpress(theme.textTheme.title, colors))

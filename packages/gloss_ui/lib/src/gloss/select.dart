@@ -32,7 +32,7 @@ class GlossSelectItem<T> {
   /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Optional glyph beside this option.
@@ -50,7 +50,7 @@ class GlossSelectItem<T> {
 
 /// A Gloss select: a field well showing the choice, a pearl dial bead at
 /// its end; a press opens the choices on a porcelain panel under it (above
-/// it when the room is there), the chosen one checked in jade and in view.
+/// it when the space is there), the chosen one checked in jade and in view.
 ///
 /// One row is current at a time: the pointer's row takes the keyboard's
 /// place (`highlightFollowsPointer`), and a list opened by a pointer lights
@@ -422,7 +422,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
           final pressed = states.contains(WidgetState.pressed);
           final plate = glossRowPlate(
             c,
-            lit: lit,
+            highlighted: lit,
             pressed: pressed,
             radius: glossCorner(theme, RawCorner.medium) - _inset,
           );

@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-/// Strength of the specular light and the fraction of a face occupied by its lens.
+/// Strength of the specular light and the fraction of a surface occupied by its lens.
 @immutable
 class GlossGlaze {
   /// Mould a glaze with independently adjustable strength, height and lens.
@@ -12,7 +12,7 @@ class GlossGlaze {
   /// Reflected light relative to the published finish.
   final double strength;
 
-  /// Height of the highlight as a fraction of the face.
+  /// Height of the highlight as a fraction of the surface.
   final double highlight;
 
   /// Strength of the upper specular lens.

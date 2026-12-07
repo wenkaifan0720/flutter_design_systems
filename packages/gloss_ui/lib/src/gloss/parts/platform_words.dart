@@ -9,6 +9,10 @@ import 'package:material_ui/material_ui.dart';
 /// Material's words for any locale: English.
 ///
 /// Typed as any delegate, so Gloss's API names no Material type.
+@Deprecated(
+  'GlossApp and GlossTheme install the Material localizations Gloss\'s parts need; an app\'s own Material widgets take '
+  'GlobalMaterialLocalizations.delegate. This was deprecated in gloss_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<Object?> glossMaterialWords = _MaterialWords();
 
 class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
@@ -29,6 +33,10 @@ class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
 /// reads them.
 ///
 /// Typed as any delegate, so Gloss's API names no Cupertino type.
+@Deprecated(
+  'GlossApp and GlossTheme install the Cupertino localizations Gloss\'s parts need; an app\'s own Cupertino widgets take '
+  'GlobalCupertinoLocalizations.delegate. This was deprecated in gloss_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<Object?> glossCupertinoWords = _CupertinoWords();
 
 class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {

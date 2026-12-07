@@ -25,7 +25,7 @@ class GlossRoleIcon extends StatelessWidget {
   /// The requested icon size.
   final double? size;
 
-  /// The role ink.
+  /// The role text colour.
   final Color? color;
 
   /// Shadows for the role.

@@ -12,12 +12,12 @@ import 'parts/key_paint.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// A Gloss key with its words: pearl by default, a jade gel key with
+/// A Gloss key with its text: pearl by default, a jade gel key with
 /// [GlossButton.filled] for the one action a screen is for, and
 /// letterpressed words with [GlossButton.text] for the least. A press sinks
 /// the key 1.5 px and dims its shine; it comes back with a little give.
 ///
-/// A null [onPressed] turns it off: the key flattens and its words grey.
+/// A null [onPressed] turns it off: the key flattens and its text greys.
 ///
 /// ```dart
 /// GlossButton.filled(child: Text('Plan the week'), onPressed: () {})
@@ -54,7 +54,7 @@ class GlossButton extends StatelessWidget {
   }) : _kind = GlossKeyKind.gel;
 
   /// Letterpressed words with no key: the least action, a link-like one,
-  /// and a destructive one where it lives. Its words stand on the keyline;
+  /// and a destructive one where it lives. Its text stands on the keyline;
   /// its tap target reaches round them.
   const GlossButton.text({
     required this.child,
@@ -77,7 +77,7 @@ class GlossButton extends StatelessWidget {
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// Whether the action destroys something: ruby words, or a ruby gel key
@@ -100,10 +100,14 @@ class GlossButton extends StatelessWidget {
 
   final GlossKeyKind _kind;
 
-  /// Whether it is words alone ([GlossButton.text]): no face, its words
+  /// Whether it is words alone ([GlossButton.text]): no surface, its text
   /// standing in a slot a finger can reach, so a part that lays it under
   /// words sets it closer.
-  bool get isWordsOnly => _kind == GlossKeyKind.text;
+  bool get isTextOnly => _kind == GlossKeyKind.text;
+
+  /// The same as [isTextOnly].
+  @Deprecated('Use isTextOnly. This was deprecated in gloss_ui 4.1.0.')
+  bool get isWordsOnly => isTextOnly;
 
   @override
   Widget build(BuildContext context) {

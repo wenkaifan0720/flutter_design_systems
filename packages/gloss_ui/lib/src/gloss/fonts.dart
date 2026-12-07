@@ -1,11 +1,11 @@
-/// Where Gloss's face comes from. The `gloss_ui` package bundles Plus Jakarta
+/// Where Gloss's typeface comes from. The `gloss_ui` package bundles Plus Jakarta
 /// Sans and sets [glossFontPackage] to its own name; a host app that bundles
-/// the face itself leaves it null.
+/// the typeface itself leaves it null.
 library;
 
 import 'package:flutter/services.dart';
 
-/// The package that bundles Gloss's face, or null when the app does. Every
+/// The package that bundles Gloss's typeface, or null when the app does. Every
 /// Gloss text style passes it as `TextStyle.package`.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? glossFontPackage = 'gloss_ui';
@@ -21,7 +21,7 @@ const double glossCapHeightFactor = 0.745;
 
 /// [family] under the name Flutter registers it by: `PlusJakartaSans` when
 /// the app bundles it, `packages/gloss_ui/PlusJakartaSans` from the package.
-/// A test that loads the face itself loads it under this name.
+/// A test that loads the typeface itself loads it under this name.
 ///
 /// ```dart
 /// final loader = FontLoader(glossRegisteredFamily(glossFontFamily)) ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans.ttf')); await loader.load();
@@ -29,7 +29,7 @@ const double glossCapHeightFactor = 0.745;
 String glossRegisteredFamily(String family) =>
     glossFontPackage == null ? family : 'packages/$glossFontPackage/$family';
 
-/// Loads the face Gloss bundles and Lucide's glyphs, which its parts draw with
+/// Loads the typeface Gloss bundles and Lucide's glyphs, which its parts draw with
 /// into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and

@@ -74,7 +74,7 @@ mixin _OwnsEntry<W extends StatefulWidget> on State<W> {
 }
 
 /// A field for a few lines of words (a note, a recipe's method): the text
-/// field's well, growing from [minLines] as the words run on.
+/// field's well, growing from [minLines] as the text runs on.
 ///
 /// ```dart
 /// GlossTextArea(labelText: 'Notes', hintText: 'What to remember next time')
@@ -104,14 +104,14 @@ class GlossTextArea extends StatelessWidget {
     this.style,
   });
 
-  /// The words, when the caller reads or sets them; null: the field keeps
+  /// The text, when the caller reads or sets them; null: the field keeps
   /// its own.
   final TextEditingController? controller;
 
   /// The focus, when the caller moves it; null: the field keeps its own.
   final FocusNode? focusNode;
 
-  /// The words above the well.
+  /// The text above the well.
   final String? labelText;
 
   /// Custom label content.
@@ -129,19 +129,19 @@ class GlossTextArea extends StatelessWidget {
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under the well, in the danger ink.
+  /// What is wrong, under the well, in the danger text colour.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// Each change of the words.
+  /// Each change of the text.
   final ValueChanged<String>? onChanged;
 
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether its words can be read and copied but not changed.
+  /// Whether its text can be read and copied but not changed.
   final bool readOnly;
 
   /// The fewest lines it shows.
@@ -214,7 +214,7 @@ class GlossSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The words, when the caller reads or sets them; null: the field keeps
+  /// The text, when the caller reads or sets them; null: the field keeps
   /// its own.
   final TextEditingController? controller;
 
@@ -340,7 +340,7 @@ class _GlossSearchFieldState extends State<GlossSearchField>
 }
 
 /// A password field: the text field's well with a bead at its end that
-/// shows and hides the words, keeping the caret where it was.
+/// shows and hides the text, keeping the caret where it was.
 ///
 /// ```dart
 /// GlossPasswordField(labelText: 'Password', onChanged: (value) {})
@@ -369,14 +369,14 @@ class GlossPasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// The words, when the caller reads or sets them; null: the field keeps
+  /// The text, when the caller reads or sets them; null: the field keeps
   /// its own.
   final TextEditingController? controller;
 
   /// The focus, when the caller moves it; null: the field keeps its own.
   final FocusNode? focusNode;
 
-  /// The words above the well.
+  /// The text above the well.
   final String? labelText;
 
   /// Custom label content.
@@ -546,14 +546,14 @@ class GlossInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The words, when the caller reads or sets them; null: the field keeps
+  /// The text, when the caller reads or sets them; null: the field keeps
   /// its own.
   final TextEditingController? controller;
 
   /// The focus, when the caller moves it; null: the field keeps its own.
   final FocusNode? focusNode;
 
-  /// The words above the well.
+  /// The text above the well.
   final String? labelText;
 
   /// Custom label content.
@@ -592,7 +592,7 @@ class GlossInputGroup extends StatefulWidget {
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// What the words may be.
+  /// What the text may be.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Each change.
@@ -941,8 +941,8 @@ class GlossOtpField extends StatelessWidget {
   }
 }
 
-/// A row of a Gloss list of options: its words on the row's plate, the
-/// chosen one in jade ink with a tick.
+/// A row of a Gloss list of options: its text on the row's plate, the
+/// chosen one in jade text colour with a tick.
 class _OptionRow extends StatelessWidget {
   const _OptionRow({required this.label, required this.states});
 
@@ -968,7 +968,8 @@ class _OptionRow extends StatelessWidget {
         // alone, no streak of light across the row.
         decoration: glossRowPlate(
           c,
-          lit: focused || (!disabled && states.contains(WidgetState.hovered)),
+          highlighted:
+              focused || (!disabled && states.contains(WidgetState.hovered)),
           pressed: states.contains(WidgetState.pressed),
           radius:
               glossCorner(GlossTheme.of(context), RawCorner.medium) -
@@ -1094,7 +1095,7 @@ Widget _failed(BuildContext context, RawSearchError error) {
 /// options in a porcelain list under it, as wide as the field. The
 /// pointer's row and the keys' row are one row.
 ///
-/// Enter takes the lit option and keeps the focus in the field.
+/// Enter takes the highlighted option and keeps the focus in the field.
 ///
 /// ```dart
 /// GlossCombobox<String>(labelText: 'Cuisine', options: const ['Indian', 'Italian', 'Japanese'], onSelected: (cuisine) {})
@@ -1129,7 +1130,7 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The options, filtered by the words typed.
+  /// The options, filtered by the text typed.
   final Iterable<T> options;
 
   /// Finds the options for a query itself (a server's search), instead of
@@ -1156,14 +1157,14 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
   /// says that and offers Try again.
   final Duration? debounceDuration;
 
-  /// The words, when the caller reads or sets them; null: the field keeps
+  /// The text, when the caller reads or sets them; null: the field keeps
   /// its own.
   final TextEditingController? controller;
 
   /// The focus, when the caller moves it; null: the field keeps its own.
   final FocusNode? focusNode;
 
-  /// The words above the well.
+  /// The text above the well.
   final String? labelText;
 
   /// Custom label content.
@@ -1344,7 +1345,7 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
   /// The new tags; a disabled input ignores it.
   final ValueChanged<List<T>> onChanged;
 
-  /// Suggestions, filtered by the words typed.
+  /// Suggestions, filtered by the text typed.
   final Iterable<T> options;
 
   /// Finds the suggestions for a query itself.
@@ -1367,14 +1368,14 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
   /// says that and offers Try again.
   final Duration? debounceDuration;
 
-  /// The words, when the caller reads or sets them; null: the field keeps
+  /// The text, when the caller reads or sets them; null: the field keeps
   /// its own.
   final TextEditingController? controller;
 
   /// The focus, when the caller moves it; null: the field keeps its own.
   final FocusNode? focusNode;
 
-  /// The words above the well.
+  /// The text above the well.
   final String? labelText;
 
   /// Custom label content.
@@ -1594,19 +1595,19 @@ class _TagWellState extends State<_TagWell> {
 }
 
 /// The slot a tag or the tag input's line stands in: a finger's height (the
-/// touch floor, on every input, so the rows keep one rhythm), so the bead that
+/// minimum touch target, on every input, so the rows keep one rhythm), so the bead that
 /// removes a tag and the line itself each take a whole tap.
 double _tagSlot(BuildContext context) => RawTapTargets.of(context).touch.height;
 
-/// A tag's capsule: a control's height less the room round it in the well.
+/// A tag's capsule: a control's height less the space round it in the well.
 double _tagHeight(GlossThemeData theme) => theme.controlHeight - 12;
 
-/// How far a tag stands in from the well's rim: the same at its start as
+/// How far a tag stands in from the well's border: the same at its start as
 /// above and below it, so the capsule sits evenly in the field's corner.
 double _tagInset(BuildContext context, GlossThemeData theme) =>
     (math.max(theme.controlHeight, _tagSlot(context)) - _tagHeight(theme)) / 2;
 
-/// A tag: a small pearl capsule with its words and a bead that removes it.
+/// A tag: a small pearl capsule with its text and a bead that removes it.
 class _Tag extends StatelessWidget {
   const _Tag({required this.label, required this.tag, required this.enabled});
 
@@ -1744,7 +1745,7 @@ class GlossFormField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// The words above it.
+  /// The text above it.
   final String? labelText;
 
   /// Custom label content.

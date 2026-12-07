@@ -28,7 +28,7 @@ class GlossCrumb {
   /// A crumb reading [label] that goes back there on [onPressed].
   const GlossCrumb(this.label, {this.onPressed, this.semanticLabel});
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Spoken name for an app widget without its own text.
@@ -39,7 +39,7 @@ class GlossCrumb {
 }
 
 /// A breadcrumb: the way down to here, each step a jade link, the steps
-/// parted by small chevrons engraved into the page, here in plain ink.
+/// parted by small chevrons engraved into the page, here in plain text colour.
 ///
 /// ```dart
 /// GlossBreadcrumb(crumbs: [GlossCrumb(Text('Recipes'), onPressed: () {}), GlossCrumb(Text('Lemon risotto'))])
@@ -89,7 +89,7 @@ class GlossBreadcrumb extends StatelessWidget {
                 if (i > 0)
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: GlossMetrics.rimRoom,
+                      horizontal: GlossMetrics.borderPadding,
                     ),
                     child: ExcludeSemantics(
                       child: GlossRoleIcon(
@@ -141,7 +141,7 @@ class GlossBreadcrumb extends StatelessWidget {
           heightFactor: 1,
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: GlossMetrics.rimRoom,
+              horizontal: GlossMetrics.borderPadding,
             ),
             child: glossContent(
               crumb.label,
@@ -212,7 +212,7 @@ class _CrumbLink extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: GlossMetrics.rimRoom,
+                horizontal: GlossMetrics.borderPadding,
               ),
               child: glossContent(
                 crumb.label,
@@ -928,7 +928,7 @@ class GlossMenuBar extends StatelessWidget {
         child: GlossSurface(
           decoration: strip,
           child: Padding(
-            padding: const EdgeInsets.all(GlossMetrics.frameRim),
+            padding: const EdgeInsets.all(GlossMetrics.frameBorderWidth),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -952,7 +952,7 @@ class GlossMenuBar extends StatelessWidget {
         final open = states.contains(WidgetState.selected);
         final plate = glossRowPlate(
           c,
-          lit: open,
+          highlighted: open,
           pressed: states.contains(WidgetState.pressed),
           radius: glossCorner(theme, RawCorner.small, 11),
         );
@@ -1037,7 +1037,7 @@ class GlossCommand {
   /// The heading it lists under.
   final String? group;
 
-  /// Its glyph: an [Icon] (sized and inked by the row), an SVG, a painted
+  /// Its glyph: an [Icon] (sized and coloured by the row), an SVG, a painted
   /// mark.
   final Widget? icon;
 
@@ -1049,7 +1049,7 @@ class GlossCommand {
 }
 
 /// A command palette: a search well over a list of commands, the best
-/// matches first. Up and Down move the lit row and Enter runs it, the
+/// matches first. Up and Down move the highlighted row and Enter runs it, the
 /// focus staying in the well.
 ///
 /// ```dart

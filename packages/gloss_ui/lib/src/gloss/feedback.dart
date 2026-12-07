@@ -36,8 +36,8 @@ enum GlossBannerTone {
   danger,
 }
 
-/// The ink [tone]'s sign, rim and words take in [colors], by day and by
-/// night: info a smoke grey, success the look's own jade, warning amber,
+/// The colour [tone]'s sign, border and words take in [colors], in light and
+/// dark mode: info a smoke grey, success the look's own jade, warning amber,
 /// danger ruby. Success keeps jade in every palette, walked until it reads
 /// on the page, so a sapphire or an amber gel never makes a success read as
 /// news or a warning.
@@ -63,16 +63,20 @@ Color _toneInk(GlossColors c, GlossBannerTone tone) => switch (tone) {
 
 /// A sunken socket holding a status glyph: a sign is read, not pressed, so
 /// it sinks into the surface (nothing stands up glossy that a finger does
-/// not meet); its floor glows faintly in [ink], the glyph in it.
-GlossSurfaceDecoration _socket(GlossColors c, Color ink, {bool tinted = true}) {
+/// not meet); its base glows faintly in [color], the glyph in it.
+GlossSurfaceDecoration _socket(
+  GlossColors c,
+  Color color, {
+  bool tinted = true,
+}) {
   final well = GlossSurfaceDecoration.well(c);
-  if (!tinted) return well.copyWith(foreground: ink);
+  if (!tinted) return well.copyWith(foreground: color);
   final t = c.brightness == Brightness.light ? 0.10 : 0.16;
   return well.copyWith(
-    top: Color.lerp(well.top, ink, t),
-    middle: Color.lerp(well.middle, ink, t),
-    bottom: Color.lerp(well.bottom, ink, t * 0.7),
-    foreground: ink,
+    top: Color.lerp(well.top, color, t),
+    middle: Color.lerp(well.middle, color, t),
+    bottom: Color.lerp(well.bottom, color, t * 0.7),
+    foreground: color,
   );
 }
 
@@ -239,7 +243,7 @@ class GlossBanner extends StatelessWidget {
                       SizedBox(
                         height:
                             actions.every(
-                              (a) => a is GlossButton && a.isWordsOnly,
+                              (a) => a is GlossButton && a.isTextOnly,
                             )
                             ? 0
                             : GlossSpacing.medium,
@@ -657,7 +661,7 @@ class GlossProgressBar extends StatelessWidget {
       RawCorner.full,
       Directionality.of(context),
     );
-    final inner = glossCornersInset(groove, GlossMetrics.rimRoom);
+    final inner = glossCornersInset(groove, GlossMetrics.borderPadding);
     var gel = GlossSurfaceDecoration.gel(c)
         .copyWith(lift: 0, lens: 0.65, corners: inner);
     if (layered.backgroundColor != null) {
@@ -675,7 +679,7 @@ class GlossProgressBar extends StatelessWidget {
         child: GlossSurface(
           decoration: GlossSurfaceDecoration.well(c).copyWith(corners: groove),
           child: Padding(
-            padding: const EdgeInsets.all(GlossMetrics.rimRoom),
+            padding: const EdgeInsets.all(GlossMetrics.borderPadding),
             child: known != null
                 ? LayoutBuilder(
                     builder: (context, box) => Align(

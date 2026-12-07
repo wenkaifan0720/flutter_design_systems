@@ -21,15 +21,15 @@ import 'theme.dart';
 /// A Gloss app: a [WidgetsApp] with Gloss installed, as `CupertinoApp`
 /// is Cupertino's. One import draws an app, with no Material app around it.
 ///
-/// It mounts a [GlossHost] over its navigator (the theme by day and by
-/// night, the porcelain page, the toasts), pushes its [routes] and named
+/// It mounts a [GlossHost] over its navigator (the theme in light and
+/// dark mode, the porcelain page, the toasts), pushes its [routes] and named
 /// routes on a [GlossPageRoute] (Gloss's page motion), and gives every part
-/// its words: ui_core's [RawWidgetsLocalizations], and the words a text
+/// its text: ui_core's [RawWidgetsLocalizations], and the text a text
 /// field's copy and paste menu reads. An app adds its languages through
 /// [localizationsDelegates] and [supportedLocales]
 /// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
 ///
-/// [theme] and [darkTheme] are the themes by day and by night (Gloss's own,
+/// [theme] and [darkTheme] are the themes in light and dark mode (Gloss's own,
 /// jade, when null; an app's own from [GlossThemeData.from]); the platform's
 /// appearance picks one unless [brightness] pins it.
 ///
@@ -191,10 +191,10 @@ class GlossApp extends StatefulWidget {
   /// theme's brand colour.
   final Color? color;
 
-  /// The theme by day; null is Gloss's own, jade ([GlossThemeData.light]).
+  /// The theme in light mode; null is Gloss's own, jade ([GlossThemeData.light]).
   final GlossThemeData? theme;
 
-  /// The theme by night; null is jade's ([GlossThemeData.dark]). An app's
+  /// The theme in dark mode; null is jade's ([GlossThemeData.dark]). An app's
   /// own brand gives both: [GlossThemeData.from] with each brightness.
   final GlossThemeData? darkTheme;
 
@@ -574,7 +574,7 @@ class _ReadingDirectionDelegate
 
 /// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
 /// Gloss's theme for the brightness asked for, its toasts, its porcelain page
-/// and the ink an app's own text reads in. [GlossApp] mounts one; under a
+/// and the text colour an app's own text reads in. [GlossApp] mounts one; under a
 /// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, give it the app's
 /// `builder:`.
 ///
@@ -595,17 +595,17 @@ class GlossHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The theme by day; null is jade's ([GlossThemeData.light]).
+  /// The theme in light mode; null is jade's ([GlossThemeData.light]).
   final GlossThemeData? theme;
 
-  /// The theme by night; null is jade's ([GlossThemeData.dark]).
+  /// The theme in dark mode; null is jade's ([GlossThemeData.dark]).
   final GlossThemeData? darkTheme;
 
   /// The brightness to draw in; null follows the preview's or the
   /// platform's.
   final Brightness? brightness;
 
-  /// How tight the controls stand, by day and by night; null keeps the
+  /// How tight the controls stand, in light and dark mode; null keeps the
   /// theme's own (a palette's follows the platform: compact on a desktop).
   final GlossDensity? density;
 

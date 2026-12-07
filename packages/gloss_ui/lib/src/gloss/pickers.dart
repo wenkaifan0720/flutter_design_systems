@@ -795,7 +795,7 @@ class GlossDatePicker extends StatelessWidget {
   /// The last day it offers.
   final DateTime lastDate;
 
-  /// The words above the well.
+  /// The text above the well.
   final String? labelText;
 
   /// Custom label content.
@@ -960,7 +960,7 @@ class GlossDateRangePicker extends StatelessWidget {
   /// The last day it offers.
   final DateTime lastDate;
 
-  /// The words above the well.
+  /// The text above the well.
   final String? labelText;
 
   /// Custom label content.
@@ -1086,8 +1086,8 @@ class GlossDateRangePicker extends StatelessWidget {
 
 /// One drum of a wheel: rows on a cylinder turning in a well, the chosen
 /// row under a clear lens across its middle.
-/// The lens over a drum's chosen row: clear, its rim and the top light's
-/// sheen (by night a faint crown light, not a bar).
+/// The lens over a drum's chosen row: clear, its border and the top light's
+/// sheen (in dark mode a faint crown light, not a bar).
 GlossSurfaceDecoration _drumLens(
   GlossColors c, {
   required double radius,
@@ -1211,7 +1211,7 @@ Widget _drumWell(GlossThemeData theme, Widget child) => GlossSurface(
   ),
   child: Padding(
     padding: const EdgeInsets.symmetric(
-      horizontal: GlossSpacing.tight + GlossMetrics.rimRoom,
+      horizontal: GlossSpacing.tight + GlossMetrics.borderPadding,
       vertical: GlossSpacing.tight,
     ),
     child: ClipRRect(
@@ -1607,7 +1607,7 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
           radius: glossCorner(theme, RawCorner.medium, 14),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(GlossMetrics.frameRim),
+          padding: const EdgeInsets.all(GlossMetrics.frameBorderWidth),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(
               glossCorner(theme, RawCorner.medium, 11),
@@ -1627,7 +1627,7 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
           child: GlossSurface(
             decoration: GlossSurfaceDecoration.well(c),
             child: Padding(
-              padding: const EdgeInsets.all(GlossMetrics.rimRoom),
+              padding: const EdgeInsets.all(GlossMetrics.borderPadding),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(
                   glossCorner(theme, RawCorner.medium, 8),

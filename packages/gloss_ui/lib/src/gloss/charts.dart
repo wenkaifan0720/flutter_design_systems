@@ -46,7 +46,7 @@ class GlossSlice {
   final Color? color;
 }
 
-/// Gloss's set of gels for series, by day and by night.
+/// Gloss's set of gels for series, in light and dark mode.
 List<Color> _gels(GlossColors c) => c.brightness == Brightness.light
     ? const [
         Color(0xFF1FA77A),
@@ -64,7 +64,7 @@ List<Color> _gels(GlossColors c) => c.brightness == Brightness.light
 Color _gelAt(GlossColors c, Color? given, int i) =>
     given ?? _gels(c)[i % _gels(c).length];
 
-/// A gel face for [color]: lighter at the top, deeper at the foot, the
+/// A gel surface for [color]: lighter at the top, deeper at the foot, the
 /// lens's sheen on it.
 GlossSurfaceDecoration _gelOf(Color color, {double? radius}) {
   final hsl = HSLColor.fromColor(color);
@@ -177,8 +177,8 @@ class _Framed extends StatelessWidget {
                 // on a right-to-left page.
                 padding: const EdgeInsetsDirectional.fromSTEB(
                   GlossSpacing.small,
-                  GlossSpacing.regular - GlossMetrics.rimRoom,
-                  GlossSpacing.regular - GlossMetrics.rimRoom,
+                  GlossSpacing.regular - GlossMetrics.borderPadding,
+                  GlossSpacing.regular - GlossMetrics.borderPadding,
                   GlossSpacing.small,
                 ),
                 child: CustomPaint(painter: painter, size: Size.infinite),
@@ -294,7 +294,7 @@ abstract class _AxesPainter extends CustomPainter {
       size.height,
       math.max(
         0.0,
-        lineHeight / 2 - (GlossSpacing.regular - GlossMetrics.rimRoom),
+        lineHeight / 2 - (GlossSpacing.regular - GlossMetrics.borderPadding),
       ),
     );
     final rtl = direction == TextDirection.rtl;

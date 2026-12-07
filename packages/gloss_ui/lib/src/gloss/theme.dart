@@ -1,4 +1,4 @@
-/// Gloss's theme: its glazes and inks, its type, its spacing, its depths and
+/// Gloss's theme: its glazes and text colours, its type, its spacing, its depths and
 /// corners, its motion, its density, the part themes, and the [GlossTheme]
 /// every app installs once in its `builder:`.
 library;
@@ -24,7 +24,7 @@ export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 /// part theme on [GlossThemeData], then from the look's own default.
 ///
 /// A part reads `fill` as its glaze's middle colour, `foreground` as its
-/// words and glyphs, `edge` as the rim round its glaze, `shape` as its
+/// words and glyphs, `edge` as the border round its glaze, `shape` as its
 /// outline, `padding`, `minimumSize`, `textStyle` and `iconSize` as Material's
 /// buttons do.
 ///
@@ -84,7 +84,7 @@ GlossStyle glossStyleFrom({
 /// How tight Gloss's controls stand: [RawDensity.standard] (a 48 px
 /// control), [RawDensity.comfortable] (44) or [RawDensity.compact] (40).
 /// The default adapts: compact on a desktop, standard on touch. A control's
-/// tap target stays at the floor for the input whatever the density.
+/// tap target stays at the minimum for the input whatever the density.
 typedef GlossDensity = RawDensity;
 
 /// The look's constants: its sizes, its depths and its light. They are not
@@ -109,13 +109,21 @@ abstract final class GlossMetrics {
   /// The space needed outside a focused part.
   static const double focusReach = 0;
 
-  /// The room a bead, a fill, a picture or a ring keeps from the rim round
-  /// it: enough for the rim's light and shade to show between them.
-  static const double rimRoom = 2;
+  /// The space a bead, a fill, a picture or a ring keeps from the border round
+  /// it: enough for the border's light and shade to show between them.
+  static const double borderPadding = 2;
 
-  /// A sunken frame's rim (a carousel's, a picture's, a colour area's, the
+  /// The same as [borderPadding].
+  @Deprecated('Use borderPadding. This was deprecated in gloss_ui 4.1.0.')
+  static const double rimRoom = borderPadding;
+
+  /// A sunken frame's border (a carousel's, a picture's, a colour area's, the
   /// menu bar's strip): what the frame shows of itself round what it holds.
-  static const double frameRim = 3;
+  static const double frameBorderWidth = 3;
+
+  /// The same as [frameBorderWidth].
+  @Deprecated('Use frameBorderWidth. This was deprecated in gloss_ui 4.1.0.')
+  static const double frameRim = frameBorderWidth;
 
   /// The seam between two halves of one moulding (a split key's): a key's
   /// travel wide, so the halves read as one part with a cut in it.
@@ -125,7 +133,7 @@ abstract final class GlossMetrics {
   /// term and its value, a title and its message): a breath, not a gap.
   static const double lineGap = 2;
 
-  /// A rim's hairline: how far a fill stands in from the socket it fills.
+  /// A border's hairline: how far a fill stands in from the socket it fills.
   static const double hairline = 1;
 
   /// The widest a form, a dialog's words or a reading column stands.
@@ -143,13 +151,13 @@ abstract final class GlossSpacing {
   /// The grid every gap, inset and offset stands on.
   static const double grid = 4;
 
-  /// Inside a control: an icon and its words.
+  /// Inside a control: an icon and its text.
   static const double tight = 4;
 
   /// Between a label and its field, between lines of one item.
   static const double small = 8;
 
-  /// A short gap in a row; a key's room round its words, vertically.
+  /// A short gap in a row; a key's space round its text, vertically.
   static const double medium = 12;
 
   /// A row's inset in its well, and the page margin on a phone.
@@ -178,7 +186,7 @@ abstract final class GlossSpacing {
 
   /// How far in from its sides a page's words start in a space [extent]
   /// wide, in a window [width] wide: the page margin, or on a wide screen
-  /// the room either side of [pageMeasure], whichever is more. A bar or a
+  /// the space either side of [pageMeasure], whichever is more. A bar or a
   /// footer over a page keeps to it, so its title and its keys line up with
   /// the page's words.
   static double pageInset(double width, double extent) =>
@@ -270,12 +278,12 @@ class GlossMotion {
 }
 
 /// Gloss's colours, by role: the glazes its parts are moulded in, and the
-/// inks on them.
+/// text colours on them.
 ///
 /// The page is [page] porcelain; chrome bars run [barTop] to [barBottom];
 /// wells are [well]; neutral parts are pearl ([pearlTop] to [pearlBottom]);
 /// the one action and what is on are jade ([jadeTop], [jade], [jadeBottom]),
-/// with [onJade] words. [text] and [textSecondary] are the words.
+/// with [onJade] words. [text] and [textSecondary] are the text.
 @immutable
 class GlossColors with Diagnosticable {
   /// Colours given one by one; [GlossColors.light] and [GlossColors.dark] are
@@ -316,7 +324,7 @@ class GlossColors with Diagnosticable {
     required this.letterpress,
   });
 
-  /// The look by day: a cool porcelain page, white wells, pearl and jade.
+  /// The look in light mode: a cool porcelain page, white wells, pearl and jade.
   const GlossColors.light()
     : brightness = Brightness.light,
       page = const Color(0xFFE6E9ED),
@@ -400,7 +408,7 @@ class GlossColors with Diagnosticable {
   /// Light or dark.
   final Brightness brightness;
 
-  /// The porcelain page: level, smooth, the ground everything sits on.
+  /// The porcelain page: level, smooth, the background everything sits on.
   final Color page;
 
   /// A chrome bar's glaze at its top edge.
@@ -415,16 +423,16 @@ class GlossColors with Diagnosticable {
   /// The line under a chrome bar where it meets the page.
   final Color barEdge;
 
-  /// A well's floor: where rows, fields and readings sit.
+  /// A well's base: where rows, fields and readings sit.
   final Color well;
 
-  /// The shade a well's rim casts on its floor, from the light above.
+  /// The shade a well's border casts on its base, from the light above.
   final Color wellShade;
 
   /// The engraved line between a well's rows.
   final Color hairline;
 
-  /// The light caught along a sunken part's lower rim, and under an engraved
+  /// The light caught along a sunken part's lower border, and under an engraved
   /// line.
   final Color lip;
 
@@ -434,7 +442,7 @@ class GlossColors with Diagnosticable {
   /// A pearl part's glaze at its foot.
   final Color pearlBottom;
 
-  /// The rim round a pearl part.
+  /// The border round a pearl part.
   final Color pearlEdge;
 
   /// The jade gel at its top.
@@ -447,7 +455,7 @@ class GlossColors with Diagnosticable {
   /// The jade gel at its foot.
   final Color jadeBottom;
 
-  /// The rim round a jade part.
+  /// The border round a jade part.
   final Color jadeEdge;
 
   /// The light inside the jade gel, glowing up from its foot.
@@ -481,7 +489,7 @@ class GlossColors with Diagnosticable {
   /// The ruby gel at its foot.
   final Color dangerBottom;
 
-  /// The rim round the ruby gel.
+  /// The border round the ruby gel.
   final Color dangerEdge;
 
   /// Words on the ruby gel.
@@ -496,8 +504,8 @@ class GlossColors with Diagnosticable {
   /// The page behind a dialog or a sheet.
   final Color scrim;
 
-  /// The letterpress line: light under pressed words by day, dark over them
-  /// by night.
+  /// The letterpress line: light under pressed words in light mode, dark over them
+  /// in dark mode.
   final Color letterpress;
 
   /// Whether pressed words carry their line below (day) or above (night).
@@ -707,8 +715,8 @@ class GlossColors with Diagnosticable {
   }
 }
 
-/// The `wght` axis of Gloss's variable face set to [weight]: pass it with
-/// every `fontWeight` a style changes, so the face draws that weight.
+/// The `wght` axis of Gloss's variable typeface set to [weight]: pass it with
+/// every `fontWeight` a style changes, so the typeface draws that weight.
 ///
 /// ```dart
 /// style.copyWith(fontWeight: FontWeight.w700, fontVariations: glossWeightAxis(FontWeight.w700))
@@ -717,7 +725,7 @@ List<FontVariation> glossWeightAxis(FontWeight weight) => [
   FontVariation.weight(weight.value.toDouble()),
 ];
 
-/// Gloss's type: one face, Plus Jakarta Sans, in seven roles. A screen uses
+/// Gloss's type: one typeface, Plus Jakarta Sans, in seven roles. A screen uses
 /// four at most.
 @immutable
 class GlossTextTheme with Diagnosticable {
@@ -732,8 +740,8 @@ class GlossTextTheme with Diagnosticable {
     required this.caption,
   });
 
-  /// The look's type in [colors]' inks, set in [fontFamily] (from
-  /// [fontPackage]) when given: a brand's face, or one for a script Plus
+  /// The look's type in [colors]' text colours, set in [fontFamily] (from
+  /// [fontPackage]) when given: a brand's typeface, or one for a script Plus
   /// Jakarta Sans does not carry.
   factory GlossTextTheme.from(
     GlossColors colors, {
@@ -1005,11 +1013,11 @@ class GlossThemeData with Diagnosticable {
        density = density ?? GlossDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
 
-  /// Gloss's own, jade, by day.
+  /// Gloss's own, jade, in light mode.
   factory GlossThemeData.light({GlossDensity? density}) =>
       GlossThemeData(colors: const GlossColors.light(), density: density);
 
-  /// Gloss's own, jade, by night.
+  /// Gloss's own, jade, in dark mode.
   factory GlossThemeData.dark({GlossDensity? density}) =>
       GlossThemeData(colors: const GlossColors.dark(), density: density);
 
@@ -1097,7 +1105,7 @@ class GlossThemeData with Diagnosticable {
     );
   }
 
-  /// The glazes and inks.
+  /// The glazes and text colours.
   final GlossColors colors;
 
   /// The type.
@@ -1107,7 +1115,7 @@ class GlossThemeData with Diagnosticable {
   final GlossDensity density;
 
   /// The corners an app can change. Each part takes
-  /// the step that fits its size. A part style can set its own outline and rim.
+  /// the step that fits its size. A part style can set its own outline and border.
   ///
   /// ```dart
   /// GlossThemeData.jade(Brightness.light).copyWith(shapeScheme: GlossThemeData.defaultShapeScheme.copyWith(corners: GlossThemeData.defaultShapeScheme.corners.scaled(1.25)))
@@ -1134,13 +1142,13 @@ class GlossThemeData with Diagnosticable {
     extraLarge: RawBand(18, 32),
   );
 
-  /// The material highlight on moulded faces.
+  /// The material highlight on moulded surfaces.
   final GlossGlaze glaze;
 
-  /// Depth of recessed faces relative to the published wells.
+  /// Depth of recessed surfaces relative to the published wells.
   final double wellDepth;
 
-  /// The texture over the porcelain ground.
+  /// The texture over the porcelain background.
   final GlossPageTexture pageTexture;
 
   /// How keys, beads and panels move.
@@ -1268,11 +1276,11 @@ class GlossThemeData with Diagnosticable {
   final GlossStyle? navigationStyle;
 
   /// The dialog's and the sheet's part theme: a glaze on the panel
-  /// (`fill`) and its rim (`edge`); on a [GlossDialog], its corners and
+  /// (`fill`) and its border (`edge`); on a [GlossDialog], its corners and
   /// padding too.
   final GlossStyle? dialogStyle;
 
-  /// The toast's part theme: a glaze on the pearl (`fill`), its rim
+  /// The toast's part theme: a glaze on the pearl (`fill`), its border
   /// (`edge`) and its padding.
   final GlossStyle? toastStyle;
 
@@ -1360,7 +1368,7 @@ class GlossThemeData with Diagnosticable {
   /// The calendar's part theme (its days; fill: the chosen bead).
   final GlossStyle? calendarStyle;
 
-  /// The data table: fill glazes the card and a chosen row; foreground its words.
+  /// The data table: fill glazes the card and a chosen row; foreground its text.
   final GlossStyle? dataTableStyle;
 
   /// The scroll area: fill glazes the thumb bead.
@@ -1369,7 +1377,7 @@ class GlossThemeData with Diagnosticable {
   /// The split view: fill glazes the grip.
   final GlossStyle? splitViewStyle;
 
-  /// The tree: fill glazes a chosen row; foreground its words.
+  /// The tree: fill glazes a chosen row; foreground its text.
   final GlossStyle? treeStyle;
 
   /// Style for [GlossTopBar].
@@ -1491,7 +1499,7 @@ class GlossThemeData with Diagnosticable {
   double get rowHeight => density.height(GlossMetrics.rowHeight);
 
   /// A copy with the given fields replaced. New [colors] reset the text
-  /// theme's inks unless a [textTheme] is given too.
+  /// theme's text colours unless a [textTheme] is given too.
   GlossThemeData copyWith({
     GlossColors? colors,
     GlossTextTheme? textTheme,
@@ -2264,7 +2272,7 @@ class GlossThemeData with Diagnosticable {
   }
 }
 
-/// Gloss, installed: its theme, its tap floors, its spacing grid and its
+/// Gloss, installed: its theme, its minimum tap targets, its spacing grid and its
 /// words for everything below. Put it once in an app's `builder:`, above the
 /// navigator, with a `GlossToaster` inside it.
 ///
@@ -2283,7 +2291,7 @@ class GlossTheme extends StatelessWidget {
 
   static final GlossThemeData _fallback = GlossThemeData.light();
 
-  /// The theme above [context], or Gloss's own, jade, by day when there is none.
+  /// The theme above [context], or Gloss's own, jade, in light mode when there is none.
   static GlossThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 

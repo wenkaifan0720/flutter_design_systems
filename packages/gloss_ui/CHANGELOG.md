@@ -1,3 +1,15 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated): `GlossMetrics.rimRoom` is `borderPadding`, `GlossMetrics.frameRim` is
+  `frameBorderWidth`, `glossSocketRim` is `glossSocketBorderColor`, `GlossButton.isWordsOnly` is `isTextOnly`,
+  `glossRowPlate(lit:)` is `highlighted:` and `glossRowGlaze(lit:)` is `highlight:`.
+- **Deprecated, going in 5.0:** `glossMaterialWords` and `glossCupertinoWords`. `GlossApp` and `GlossTheme` install
+  what Gloss's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- The API docs use plain Flutter words: border, surface, background, text colour, highlighted, light and dark mode.
+
 ## 4.0.0
 
 Gloss on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

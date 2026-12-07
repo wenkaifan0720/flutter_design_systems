@@ -18,12 +18,12 @@ double glossCorner(GlossThemeData theme, RawCorner step, [double? at]) {
   return r * at / GlossThemeData.defaultShapeScheme.corners.radius(step);
 }
 
-/// A corner of a face's [GlossSurfaceDecoration.corners] that reaches half the face's
-/// shorter side, as the face is laid out: a [RawCorner.full] step.
+/// A corner of a surface's [GlossSurfaceDecoration.corners] that reaches half the surface's
+/// shorter side, as the surface is laid out: a [RawCorner.full] step.
 const double glossFullCorner = 1e6;
 
 /// The corners [layered] gives a part whose own corners are [own], in a
-/// face's own frame (start on the left: a face's painter turns right to
+/// surface's own frame (start on the left: a surface's painter turns right to
 /// left), or null when it gives none and the part keeps its own.
 ///
 /// Shape, explicit radius, then corner steps determine the round outline.
@@ -77,7 +77,7 @@ BorderRadius? glossCornersInset(BorderRadius? radii, double by) {
 }
 
 /// A key's corners in a row of keys whose outer corners are [outer] (a
-/// face's own frame): its start corners [outer]'s when it [starts] the row,
+/// surface's own frame): its start corners [outer]'s when it [starts] the row,
 /// its end corners when it [ends] it, the rest [own], so the joins between
 /// keys stay as Gloss draws them.
 BorderRadius glossEndCorners(
@@ -117,7 +117,7 @@ BorderRadius? _radiiOf(ShapeBorder shape, TextDirection direction) {
   return radii.resolve(TextDirection.ltr);
 }
 
-/// A fill's corners in a groove whose inside corners are [inner] (a face's
+/// A fill's corners in a groove whose inside corners are [inner] (a surface's
 /// own frame, start on the left), the fill [height] tall and [gap] short of
 /// the groove's end: its start corners the groove's; its tip round by its
 /// height while it stands short of the end, easing into the groove's end
@@ -138,7 +138,7 @@ BorderRadius? glossFillCorners(BorderRadius? inner, double height, double gap) {
 }
 
 /// [rect] with [corners], none past half the shorter side (a full corner
-/// reaches it), as a face is drawn with them.
+/// reaches it), as a surface is drawn with them.
 RRect glossCornersOutline(Rect rect, BorderRadius corners) {
   final most = rect.shortestSide / 2;
   Radius held(Radius r) => Radius.elliptical(
@@ -154,7 +154,7 @@ RRect glossCornersOutline(Rect rect, BorderRadius corners) {
   );
 }
 
-/// Clips to [radii] (a face's own frame, start on the left) as a face is
+/// Clips to [radii] (a surface's own frame, start on the left) as a surface is
 /// drawn with them: right to left turned, a full corner half the shorter
 /// side. What a part holds (a card's picture) stays inside its corners.
 class GlossCornerClipper extends CustomClipper<RRect> {
@@ -284,8 +284,8 @@ class GlossGroupMould extends InheritedWidget {
       oldWidget.corners != corners || oldWidget.shape != shape;
 }
 
-/// Resolves an invalid part's rim. An explicit error-state side supplies its
-/// own ink. A plain side keeps its geometry and uses the look's error ink.
+/// Resolves an invalid part's border. An explicit error-state side supplies its
+/// own text colour. A plain side keeps its geometry and uses the look's error text colour.
 BorderSide? glossStateSide(RawStyleOf styles, Color errorInk) {
   final side = styles.side;
   if (side == null || !styles.states.contains(WidgetState.error)) return side;

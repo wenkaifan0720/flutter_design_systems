@@ -116,7 +116,7 @@ class GlossCheckbox extends StatelessWidget {
   /// Whether a press steps through mixed as well.
   final bool tristate;
 
-  /// Whether its value is in error: the socket's rim turns ruby, and a
+  /// Whether its value is in error: the socket's border turns ruby, and a
   /// screen reader hears it.
   final bool isError;
 
@@ -376,7 +376,7 @@ class _RadioSocket extends StatelessWidget {
 }
 
 /// Radios and their words, one choice of [options]: each row a round socket
-/// that holds the jade bead when chosen, beside its words, the whole row
+/// that holds the jade bead when chosen, beside its text, the whole row
 /// one target. Tab reaches the group once, at its choice; the arrows choose
 /// the next or the previous (mirrored right to left in a row) and wrap,
 /// Home and End its ends, Space chooses, as Flutter's RadioGroup does; a
@@ -414,11 +414,11 @@ class GlossRadioGroup<T> extends StatelessWidget {
   /// The one chosen; none when null.
   final T? groupValue;
 
-  /// The words beside a choice's socket, which a screen reader says too.
+  /// The text beside a choice's socket, which a screen reader says too.
   final String Function(T value) labelOf;
 
   /// What stands after a choice's words (a palette's swatches); null for
-  /// none. A screen reader hears the words alone.
+  /// none. A screen reader hears the text alone.
   final Widget? Function(T value)? trailingOf;
 
   /// Called with the choice the reader makes; null disables the group.
@@ -784,7 +784,7 @@ class _SocketPainter extends CustomPainter {
       // In error the rim is ruby, as Material's box turns its error colour.
       edge: error && !disabled
           ? colors.danger
-          : glossSocketRim(colors, disabled: disabled),
+          : glossSocketBorderColor(colors, disabled: disabled),
       focus: t < 0.01 || round ? focus : null,
       travel: pressed ? 0.7 : 0,
     );
@@ -1272,7 +1272,7 @@ class GlossSegment<T> {
   /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Spoken name for content that has no plain text.
@@ -1281,14 +1281,14 @@ class GlossSegment<T> {
   /// The name used for announcements and keyboard matching.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
-  /// A glyph before its words: an [Icon] (sized and inked by the segment),
+  /// A glyph before its text: an [Icon] (sized and coloured by the segment),
   /// an SVG, a painted mark.
   final Widget? icon;
 }
 
 /// A Gloss segmented control: a capsule trough pressed into the surface,
 /// one equal slot per choice, and one raised pearl thumb that slides to the
-/// chosen slot, its words lit jade. A choice is a state, so it is pearl, as
+/// chosen slot, its text in jade. A choice is a state, so it is pearl, as
 /// a latched chip is: the jade gel stays the screen's one action. Labels
 /// never move.
 ///
@@ -1296,7 +1296,7 @@ class GlossSegment<T> {
 /// reaches the control once, at its choice; the arrows choose the next or
 /// the previous slot and wrap, as Flutter's RadioGroup does.
 ///
-/// Below 600 px of window it fills its row; wider, it hugs its words unless
+/// Below 600 px of window it fills its row; wider, it hugs its text unless
 /// [expanded] says otherwise.
 ///
 /// ```dart
@@ -1950,7 +1950,7 @@ class _RollingState extends State<_Rolling>
   );
 }
 
-/// A Gloss slider: a groove pressed into the surface, lit jade up to the
+/// A Gloss slider: a groove pressed into the surface, in jade up to the
 /// value, and a pearl bead the finger carries. Keys move it by [divisions]
 /// (or a hundredth), Page Up and Down by a tenth, Home and End to the ends.
 ///
@@ -2300,7 +2300,7 @@ class _GroovePainter extends CustomPainter {
 }
 
 /// A Gloss filter chip: a small pearl key that latches. Chosen, it stays
-/// pressed in, its words and check lit jade.
+/// pressed in, its text and check in jade.
 ///
 /// ```dart
 /// GlossChip(label: Text('Vegetarian'), selected: true, onSelected: (on) {})
@@ -2320,7 +2320,7 @@ class GlossChip extends StatelessWidget {
     this.focusNode,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Whether it is latched in.
@@ -2329,7 +2329,7 @@ class GlossChip extends StatelessWidget {
   /// Called with the next state; null turns it off.
   final ValueChanged<bool>? onSelected;
 
-  /// A glyph before the words, when it is not chosen.
+  /// A glyph before the text, when it is not chosen.
   final Widget? icon;
 
   /// This chip's own style, over [GlossThemeData.chipStyle].

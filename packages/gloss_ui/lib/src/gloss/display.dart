@@ -145,7 +145,7 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
                       ).copyWith(lift: -0.6, corners: corners)
                     : glossRowGlaze(
                         c,
-                        lit: states.contains(WidgetState.hovered) ? 1 : 0,
+                        highlight: states.contains(WidgetState.hovered) ? 1 : 0,
                         keyed: keyed ? 1 : 0,
                         radius: radius,
                         corners: corners,
@@ -334,10 +334,10 @@ class GlossDivider extends StatelessWidget {
     this.endIndent = 0,
   }) : _axis = Axis.vertical;
 
-  /// Room before the line.
+  /// Space before the line.
   final double indent;
 
-  /// Room after the line.
+  /// Space after the line.
   final double endIndent;
 
   final Axis _axis;
@@ -821,7 +821,7 @@ class GlossTimeline extends StatelessWidget {
                           children: [
                             GlossSurface(
                               decoration: GlossSurfaceDecoration.well(c)
-                                  .copyWith(edge: glossSocketRim(c)),
+                                  .copyWith(edge: glossSocketBorderColor(c)),
                             ),
                             if (e.done)
                               Padding(
@@ -1115,7 +1115,7 @@ class GlossAvatarGroup extends StatelessWidget {
     Widget ringed(Widget child) => Container(
       width: size + 4,
       height: size + 4,
-      padding: const EdgeInsets.all(GlossMetrics.rimRoom),
+      padding: const EdgeInsets.all(GlossMetrics.borderPadding),
       decoration: ShapeDecoration(shape: const CircleBorder(), color: c.page),
       child: child,
     );
@@ -1259,7 +1259,7 @@ class GlossBadge extends StatelessWidget {
             padding:
                 layered.padding(Directionality.of(context)) ??
                 const EdgeInsets.symmetric(
-                  horizontal: GlossSpacing.tight + GlossMetrics.rimRoom,
+                  horizontal: GlossSpacing.tight + GlossMetrics.borderPadding,
                 ),
             child: Center(
               widthFactor: 1,
@@ -1320,11 +1320,11 @@ class GlossBadge extends StatelessWidget {
 
 /// A tag's glaze.
 enum GlossTagTone {
-  /// Pearl, second ink: a plain fact.
+  /// Pearl, second text colour: a plain fact.
   neutral,
 
   /// The palette's gel, pale: something good or chosen. It follows the
-  /// palette, its words in the gel's ink.
+  /// palette, its text in the gel's text colour.
   accent,
 
   /// Pale ruby: something to watch.
@@ -1338,8 +1338,8 @@ enum GlossTagTone {
 }
 
 /// The pale glaze of [colors]' gel an accent tag stands on: the gel's hue at
-/// a page's tone by day (93) and a deep one by night (28), its colour held
-/// low, so the gel's ink reads on it in every palette. By day a cool gel that
+/// a page's tone in light mode (93) and a deep one in dark mode (28), its colour held
+/// low, so the gel's text colour reads on it in every palette. In light mode a cool gel that
 /// holds little colour that light (sapphire) would near a plain tag's
 /// porcelain, so it is laid a tone deeper, to 89 at most, until it stands
 /// apart.
@@ -1359,8 +1359,8 @@ Color glossAccentPlate(GlossColors colors) {
 }
 
 /// The pale plate a success tag stands on: jade's hue held low, at a page's
-/// tone by day and a deep one by night, as [glossAccentPlate] is the gel's;
-/// leaf's where the gel is near jade, a little fuller by day so it stands
+/// tone in light mode and a deep one in dark mode, as [glossAccentPlate] is the gel's;
+/// leaf's where the gel is near jade, a little fuller in light mode so it stands
 /// apart from the gel's.
 @visibleForTesting
 Color glossSuccessPlate(GlossColors colors) => _successIsLeaf(colors)
@@ -1451,13 +1451,13 @@ class GlossTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Its glaze.
   final GlossTagTone tone;
 
-  /// A glyph before the words: an [Icon] (sized and inked by the tag), an
+  /// A glyph before the text: an [Icon] (sized and coloured by the tag), an
   /// SVG, a painted mark.
   final Widget? icon;
 
@@ -1530,7 +1530,7 @@ class GlossTag extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             vertical: 2,
-            horizontal: GlossSpacing.small + GlossMetrics.rimRoom,
+            horizontal: GlossSpacing.small + GlossMetrics.borderPadding,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1576,7 +1576,7 @@ class GlossTag extends StatelessWidget {
 }
 
 /// A picture set in a sunken frame, the top light glazing it; with no
-/// picture yet, the frame's floor with a picture glyph pressed into it.
+/// picture yet, the frame's base with a picture glyph pressed into it.
 ///
 /// ```dart
 /// const GlossMedia(image: null, semanticLabel: 'Lemon risotto in a bowl')
@@ -1653,7 +1653,7 @@ class GlossMedia extends StatelessWidget {
         child: GlossSurface(
           decoration: GlossSurfaceDecoration.well(c, radius: corner),
           child: Padding(
-            padding: const EdgeInsets.all(GlossMetrics.frameRim),
+            padding: const EdgeInsets.all(GlossMetrics.frameBorderWidth),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(corner - 3),
               child: image == null
@@ -1721,7 +1721,7 @@ class GlossSkeleton extends StatefulWidget {
     this.radius,
   });
 
-  /// Its width; null: the room it has.
+  /// Its width; null: the space it has.
   final double? width;
 
   /// Its height.
@@ -1875,7 +1875,7 @@ class GlossMeter extends StatelessWidget {
       RawCorner.full,
       Directionality.of(context),
     );
-    final inner = glossCornersInset(groove, GlossMetrics.rimRoom);
+    final inner = glossCornersInset(groove, GlossMetrics.borderPadding);
     var gel =
         (over ? GlossSurfaceDecoration.ruby(c) : GlossSurfaceDecoration.gel(c))
             .copyWith(corners: inner);
@@ -1914,7 +1914,7 @@ class GlossMeter extends StatelessWidget {
               decoration: GlossSurfaceDecoration.well(c)
                   .copyWith(corners: groove),
               child: Padding(
-                padding: const EdgeInsets.all(GlossMetrics.rimRoom),
+                padding: const EdgeInsets.all(GlossMetrics.borderPadding),
                 child: LayoutBuilder(
                   builder: (context, box) => Align(
                     alignment: AlignmentDirectional.centerStart,

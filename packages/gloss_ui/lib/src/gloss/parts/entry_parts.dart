@@ -47,8 +47,8 @@ GlossSurfaceDecoration glossEntryDecoration(
   );
 }
 
-/// A line of words typed into a Gloss well: Gloss's body face, the jade
-/// caret, the hint in second ink, centred on the line's capitals.
+/// A line of words typed into a Gloss well: Gloss's body style, the jade
+/// caret, the hint in second text colour, centred on the line's capitals.
 class GlossEntryText extends StatelessWidget {
   /// An input over [controller] and [focusNode].
   const GlossEntryText({
@@ -74,7 +74,7 @@ class GlossEntryText extends StatelessWidget {
     this.expanded,
   });
 
-  /// The words.
+  /// The text.
   final TextEditingController controller;
 
   /// The focus.
@@ -86,7 +86,7 @@ class GlossEntryText extends StatelessWidget {
   /// Widget shown when the entry is empty.
   final Widget? hintWidget;
 
-  /// Each change of the words.
+  /// Each change of the text.
   final ValueChanged<String>? onChanged;
 
   /// Enter, for a field that gives up the focus after it.
@@ -96,13 +96,13 @@ class GlossEntryText extends StatelessWidget {
   /// input, the palette's search): never given with [onSubmitted].
   final VoidCallback? onEditingComplete;
 
-  /// Whether the words are hidden (a password).
+  /// Whether the text is hidden (a password).
   final bool obscureText;
 
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether its words can be read and copied but not changed.
+  /// Whether its text can be read and copied but not changed.
   final bool readOnly;
 
   /// Whether it takes the focus when it first shows.
@@ -114,7 +114,7 @@ class GlossEntryText extends StatelessWidget {
   /// The keyboard's action key.
   final TextInputAction? textInputAction;
 
-  /// What the words may be.
+  /// What the text may be.
   final List<TextInputFormatter>? inputFormatters;
 
   /// What autofill may offer.
@@ -123,7 +123,7 @@ class GlossEntryText extends StatelessWidget {
   /// What a screen reader calls the field.
   final String? semanticLabel;
 
-  /// Over Gloss's body face.
+  /// Over Gloss's body style.
   final TextStyle? textStyle;
 
   /// How tall the editable stands, its line centred in it; null: a
@@ -198,7 +198,7 @@ class GlossEntryText extends StatelessWidget {
   }
 }
 
-/// A one-line well: [leading], the words, [trailing], at a control's
+/// A one-line well: [leading], the text, [trailing], at a control's
 /// height, the text cursor over it and a tap anywhere on it putting the
 /// caret in.
 class GlossEntryWell extends StatelessWidget {
@@ -221,7 +221,7 @@ class GlossEntryWell extends StatelessWidget {
   /// Resolved field styles.
   final RawStyleOf styles;
 
-  /// The words ([GlossEntryText]).
+  /// The text ([GlossEntryText]).
   final Widget child;
 
   /// The focus a tap on the well asks for.
@@ -230,10 +230,10 @@ class GlossEntryWell extends StatelessWidget {
   /// Whether it takes input.
   final bool enabled;
 
-  /// Before the words: a glyph.
+  /// Before the text: a glyph.
   final Widget? leading;
 
-  /// After the words: a bead, a unit.
+  /// After the text: a bead, a unit.
   final Widget? trailing;
 
   /// Its height; null: a control's.
