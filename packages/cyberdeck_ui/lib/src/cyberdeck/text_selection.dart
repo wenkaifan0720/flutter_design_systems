@@ -61,8 +61,29 @@ class CyberdeckTextSelectionMenu extends StatelessWidget {
           },
         ),
     ];
+    // A control to the next or the previous page of a bar too wide for the
+    // screen: a row of the menu's own with a chevron for its words.
+    Widget page(bool forward, VoidCallback onPressed) => RawButton(
+      onPressed: onPressed,
+      semanticLabel: forward
+          ? RawWidgetsLocalizations.of(context).nextPageTooltip
+          : RawWidgetsLocalizations.of(context).previousPageTooltip,
+      excludeSemantics: true,
+      builder: (context, states, _) {
+        final row = _SelectionRow(
+          '',
+          states,
+          content: _PageChevron(forward: forward),
+        );
+        return IntrinsicWidth(child: row);
+      },
+    );
     final rows = bar
-        ? Wrap(children: entries)
+        ? RawTextSelectionMenuBar(
+            previousBuilder: (context, onPressed) => page(false, onPressed),
+            nextBuilder: (context, onPressed) => page(true, onPressed),
+            children: entries,
+          )
         : IntrinsicWidth(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -247,10 +268,13 @@ Widget _panel(BuildContext context, Widget rows) {
 }
 
 class _SelectionRow extends StatelessWidget {
-  const _SelectionRow(this.label, this.states);
+  const _SelectionRow(this.label, this.states, {this.content});
 
   final String label;
   final Set<WidgetState> states;
+
+  // What stands in place of [label]'s words: a page control's chevron.
+  final Widget? content;
 
   @override
   Widget build(BuildContext context) {
@@ -272,16 +296,79 @@ class _SelectionRow extends StatelessWidget {
                 horizontal: CyberdeckSpacing.regular,
                 vertical: CyberdeckSpacing.small,
               ),
-          child: cyberdeckText(
-            context,
-            Text(label),
-            style: cyberdeckTextOf(
-              theme.textTheme.body.copyWith(color: ink),
-              layered.textStyle,
-            ),
-          ),
+          child: content == null
+              ? cyberdeckText(
+                  context,
+                  Text(label),
+                  style: cyberdeckTextOf(
+                    theme.textTheme.body.copyWith(color: ink),
+                    layered.textStyle,
+                  ),
+                )
+              : DefaultTextStyle.merge(
+                  style: cyberdeckTextOf(
+                    theme.textTheme.body.copyWith(color: ink),
+                    layered.textStyle,
+                  ),
+                  child: content!,
+                ),
         ),
       ),
     );
   }
+}
+
+// A page control's arrow: a chevron toward the line's start for the previous
+// page and toward its end for the next, in the row's text colour, three
+// quarters as tall as its text.
+class _PageChevron extends StatelessWidget {
+  const _PageChevron({required this.forward});
+
+  final bool forward;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style;
+    final side = (style.fontSize ?? 14) * 0.75;
+    return SizedBox.square(
+      dimension: side,
+      child: CustomPaint(
+        painter: _ChevronPainter(
+          style.color ?? const Color(0xFF000000),
+          toRight: forward == (Directionality.of(context) == TextDirection.ltr),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChevronPainter extends CustomPainter {
+  const _ChevronPainter(this.color, {required this.toRight});
+
+  final Color color;
+  final bool toRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width / 2;
+    final x = (size.width - w) / 2;
+    final h = size.height;
+    final (from, to) = toRight ? (x, x + w) : (x + w, x);
+    canvas.drawPath(
+      Path()
+        ..moveTo(from, 0)
+        ..lineTo(to, h / 2)
+        ..lineTo(from, h),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (h / 6).clamp(1.5, 2.5)
+        ..strokeCap = StrokeCap.square
+        ..strokeJoin = StrokeJoin.miter,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChevronPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.toRight != toRight;
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -59,8 +60,28 @@ class ClayTextSelectionMenu extends StatelessWidget {
           },
         ),
     ];
+    // A control to the next or the previous page of a bar too wide for the
+    // screen: a row of the menu's own with a chevron for its words.
+    Widget page(bool forward, VoidCallback onPressed) => RawButton(
+      onPressed: onPressed,
+      semanticLabel: forward
+          ? RawWidgetsLocalizations.of(context).nextPageTooltip
+          : RawWidgetsLocalizations.of(context).previousPageTooltip,
+      excludeSemantics: true,
+      builder: (context, states, _) {
+        final row = ClayMenuRow(
+          label: _PageChevron(forward: forward),
+          states: states,
+        );
+        return IntrinsicWidth(child: row);
+      },
+    );
     final rows = bar
-        ? Wrap(children: entries)
+        ? RawTextSelectionMenuBar(
+            previousBuilder: (context, onPressed) => page(false, onPressed),
+            nextBuilder: (context, onPressed) => page(true, onPressed),
+            children: entries,
+          )
         : IntrinsicWidth(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -68,7 +89,19 @@ class ClayTextSelectionMenu extends StatelessWidget {
               children: entries,
             ),
           );
-    return clayMenuPanel(context, bar ? [rows] : entries);
+    // The panel sizes itself to its widest row; the bar to its page.
+    if (!bar) {
+      return clayMenuPanel(context, bar ? [rows] : entries);
+    }
+    return LayoutBuilder(
+      builder: (context, room) {
+        final paged = _PageWidth(
+          maxWidth: room.maxWidth - 2 * clayMenuInset,
+          child: rows,
+        );
+        return clayMenuPanel(context, bar ? [paged] : entries);
+      },
+    );
   }
 
   @override
@@ -241,5 +274,140 @@ class ClayTextMagnifier extends StatelessWidget {
           defaultValue: null,
         ),
       );
+  }
+}
+
+// A page control's arrow: a chevron toward the line's start for the previous
+// page and toward its end for the next, in the row's text colour, three
+// quarters as tall as its text.
+class _PageChevron extends StatelessWidget {
+  const _PageChevron({required this.forward});
+
+  final bool forward;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style;
+    final side = (style.fontSize ?? 14) * 0.75;
+    return SizedBox.square(
+      dimension: side,
+      child: CustomPaint(
+        painter: _ChevronPainter(
+          style.color ?? const Color(0xFF000000),
+          toRight: forward == (Directionality.of(context) == TextDirection.ltr),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChevronPainter extends CustomPainter {
+  const _ChevronPainter(this.color, {required this.toRight});
+
+  final Color color;
+  final bool toRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width / 2;
+    final x = (size.width - w) / 2;
+    final h = size.height;
+    final (from, to) = toRight ? (x, x + w) : (x + w, x);
+    canvas.drawPath(
+      Path()
+        ..moveTo(from, 0)
+        ..lineTo(to, h / 2)
+        ..lineTo(from, h),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (h / 6).clamp(1.5, 2.5)
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChevronPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.toRight != toRight;
+}
+
+// The bar as wide as the page it shows, for a panel that sizes itself to its
+// widest row: the bar's own intrinsic width is every entry in one row, and a
+// bar held to one width keeps it from page to page.
+class _PageWidth extends SingleChildRenderObjectWidget {
+  const _PageWidth({required this.maxWidth, required super.child});
+
+  // The room the bar has: where it pages.
+  final double maxWidth;
+
+  @override
+  _RenderPageWidth createRenderObject(BuildContext context) =>
+      _RenderPageWidth(maxWidth, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPageWidth renderObject) {
+    renderObject
+      ..maxWidth = maxWidth
+      ..textDirection = Directionality.of(context);
+  }
+}
+
+class _RenderPageWidth extends RenderShiftedBox {
+  _RenderPageWidth(this._maxWidth, this._textDirection) : super(null);
+
+  double _maxWidth;
+  set maxWidth(double value) {
+    if (value == _maxWidth) return;
+    _maxWidth = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  double _pageWidth(double height) =>
+      child
+          ?.getDryLayout(BoxConstraints(maxWidth: _maxWidth, maxHeight: height))
+          .width ??
+      0;
+
+  BoxConstraints _room(BoxConstraints constraints) => BoxConstraints(
+    maxWidth: _maxWidth.isFinite ? _maxWidth : constraints.maxWidth,
+    maxHeight: constraints.maxHeight,
+  );
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _pageWidth(height);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _pageWidth(height);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final bar = child;
+    if (bar == null) return constraints.smallest;
+    return constraints.constrain(bar.getDryLayout(_room(constraints)));
+  }
+
+  // The bar pages in the room it measured its page in, as wide as that
+  // page, at the start of the width it is given.
+  @override
+  void performLayout() {
+    final bar = child;
+    if (bar == null) {
+      size = constraints.smallest;
+      return;
+    }
+    bar.layout(_room(constraints), parentUsesSize: true);
+    size = constraints.constrain(bar.size);
+    (bar.parentData! as BoxParentData).offset = Offset(
+      _textDirection == TextDirection.rtl ? size.width - bar.size.width : 0,
+      0,
+    );
   }
 }

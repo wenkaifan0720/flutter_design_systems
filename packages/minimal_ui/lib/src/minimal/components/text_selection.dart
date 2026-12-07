@@ -54,7 +54,13 @@ class MinimalTextSelectionMenu extends StatelessWidget {
     return MinimalKitPanel(
       padding: const EdgeInsets.all(MinimalSpacing.s4),
       child: bar
-          ? Wrap(children: entries)
+          ? RawTextSelectionMenuBar(
+              previousBuilder: (context, onPressed) =>
+                  _PageControl(forward: false, onPressed: onPressed),
+              nextBuilder: (context, onPressed) =>
+                  _PageControl(forward: true, onPressed: onPressed),
+              children: entries,
+            )
           : ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 160),
               child: IntrinsicWidth(
@@ -122,6 +128,48 @@ class _Entry extends StatelessWidget {
               item.label,
               maxLines: 1,
               style: t.bodySmall.medium.c(off ? t.textTertiary : t.foreground),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A control to the next or the previous page of a bar too wide for the
+/// screen: a word of the bar's own with a chevron for its text.
+class _PageControl extends StatelessWidget {
+  const _PageControl({required this.forward, required this.onPressed});
+
+  final bool forward;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final shape = minimalKitRowShape(t);
+    final words = RawWidgetsLocalizations.of(context);
+    return MinimalPressable(
+      onPressed: onPressed,
+      shape: shape,
+      semanticLabel: forward
+          ? words.nextPageTooltip
+          : words.previousPageTooltip,
+      builder: (context, states) {
+        final active =
+            states.contains(WidgetState.focused) ||
+            states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed);
+        return Container(
+          constraints: const BoxConstraints(minHeight: 32, minWidth: 32),
+          padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s12),
+          decoration: minimalFrame(shape, fill: active ? t.muted : null),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: DefaultTextStyle(
+              style: t.bodySmall.medium.c(t.foreground),
+              child: _PageChevron(forward: forward),
             ),
           ),
         );
@@ -256,4 +304,59 @@ class MinimalTextMagnifier extends StatelessWidget {
         ),
       );
   }
+}
+
+// A page control's arrow: a chevron toward the line's start for the previous
+// page and toward its end for the next, in the row's text colour, three
+// quarters as tall as its text.
+class _PageChevron extends StatelessWidget {
+  const _PageChevron({required this.forward});
+
+  final bool forward;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style;
+    final side = (style.fontSize ?? 14) * 0.75;
+    return SizedBox.square(
+      dimension: side,
+      child: CustomPaint(
+        painter: _ChevronPainter(
+          style.color ?? const Color(0xFF000000),
+          toRight: forward == (Directionality.of(context) == TextDirection.ltr),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChevronPainter extends CustomPainter {
+  const _ChevronPainter(this.color, {required this.toRight});
+
+  final Color color;
+  final bool toRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width / 2;
+    final x = (size.width - w) / 2;
+    final h = size.height;
+    final (from, to) = toRight ? (x, x + w) : (x + w, x);
+    canvas.drawPath(
+      Path()
+        ..moveTo(from, 0)
+        ..lineTo(to, h / 2)
+        ..lineTo(from, h),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (h / 6).clamp(1.5, 2.5)
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChevronPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.toRight != toRight;
 }

@@ -26,8 +26,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
 - `FrostedChromeMetrics` sizes and a few style helpers say what they size or resolve: `buttonSmallWord` is
   `buttonSmallFontSize`, `emptyWordsWidth` is `emptyTextWidth`, `heroHeaderRoom` is `heroHeaderClearance`,
   `FrostedEase.words` is `textStyle`, `FrostedStyleLayers.roomOr` is `constraintsOr`, and so on.
-- **Text fields on ui_core's `RawTextField`**, with a lens of Frosted's own (`FrostedTextMagnifier`) where 4.0.0
-  showed the platform's. `FrostedTextContextMenu` takes ui_core's words, in the app's language.
+- **Text fields on ui_core's `RawTextField`**, with a lens of Frosted's own (`FrostedTextMagnifier`) where 4.0.0 showed
+  the platform's. `FrostedTextContextMenu` takes ui_core's words, in the app's language. A bar too wide for the screen
+  pages, where 4.0.0 wrapped it onto a second line.
 - A `FrostedPage` and a `FrostedPageRoute` move Frosted's way whatever the app's `ThemeData` names.
 - **`FrostedTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
   default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Frosted's colours

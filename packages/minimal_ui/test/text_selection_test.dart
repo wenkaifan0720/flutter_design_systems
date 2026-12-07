@@ -131,4 +131,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(MinimalTextMagnifier), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets(
+    'a bar too wide for a phone pages, by controls a screen reader names',
+    (tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(640, 640);
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      await _pump(tester);
+      final at = _onWords(tester);
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tapAt(at);
+      await tester.pumpAndSettle();
+      final cut = find.descendant(
+        of: find.byType(MinimalTextSelectionMenu),
+        matching: find.text('Cut'),
+      );
+      expect(cut, findsOneWidget);
+      expect(find.bySemanticsLabel('Previous page'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Next page'));
+      await tester.pumpAndSettle();
+      // The first page's items leave the bar; the way back comes in.
+      expect(cut, findsNothing);
+      expect(find.bySemanticsLabel('Previous page'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Previous page'));
+      await tester.pumpAndSettle();
+      expect(cut, findsOneWidget);
+      semantics.dispose();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 }
