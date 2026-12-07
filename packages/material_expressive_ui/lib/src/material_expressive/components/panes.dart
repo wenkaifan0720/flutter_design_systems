@@ -354,7 +354,7 @@ class ExpressiveResizable extends StatelessWidget {
   /// Side by side ([Axis.horizontal]) or stacked.
   final Axis axis;
 
-  /// The first pane's share of the room, when the parent holds it.
+  /// The first pane's share of the space, when the parent holds it.
   final double? fraction;
 
   /// The first pane's share to start with, when [fraction] is null.
@@ -526,7 +526,7 @@ class ExpressiveSheet extends StatelessWidget {
 
   /// Stateful visual overrides before the sheet theme: its background and foreground
   /// (backgroundColor, foregroundColor), its outline (shape, corners), the
-  /// title's words (textStyle) and the body's padding.
+  /// title's text (textStyle) and the body's padding.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `side`, `shape`,
   /// `corners`, `padding`, `textStyle`, `borderRadius`, `elevation` and
@@ -570,7 +570,7 @@ class ExpressiveSheet extends StatelessWidget {
     );
   }
 
-  /// What the sheet holds; it scrolls when taller than the room.
+  /// What the sheet holds; it scrolls when taller than the space.
   final Widget child;
 
   /// The headline.

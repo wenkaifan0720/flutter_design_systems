@@ -542,7 +542,7 @@ class ExpressiveChart extends StatelessWidget {
   /// A donut's figure in its hole (`1,240`); none when null.
   final String? centerValue;
 
-  /// A donut's words under [centerValue] (`Spent`); none when null.
+  /// A donut's text under [centerValue] (`Spent`); none when null.
   final String? centerLabel;
 
   /// Stateful frame, label and primary-colour overrides; data coordinates are unchanged.
@@ -583,7 +583,7 @@ class ExpressiveChart extends StatelessWidget {
   /// The candidate x labels; each point's label at the point when null.
   final List<ExpressiveChartTick>? ticks;
 
-  /// The words for the stretch before the first point, where the points
+  /// The text for the stretch before the first point, where the points
   /// start after the span does; nothing is said when null.
   final String? emptyLabel;
 
@@ -658,7 +658,7 @@ class ExpressiveChart extends StatelessWidget {
     ),
   );
 
-  /// No points: the plot's room, a hairline baseline and the words.
+  /// No points: the plot's space, a hairline baseline and the text.
   Widget _buildEmpty(BuildContext context) {
     final theme = context.expressiveTheme;
     final words = ExpressiveLocalizations.of(context).chartEmpty;

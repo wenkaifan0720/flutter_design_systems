@@ -1458,7 +1458,7 @@ typedef ExpressiveSearchResultsBuilder = Widget Function(
 ///
 /// Standing alone it fills the width it is given (up to 720dp); in a search
 /// app bar ([ExpressiveAppBar.search]) it is Compose's 360dp where there is
-/// room.
+/// space.
 ///
 /// ```dart
 /// ExpressiveSearchBar(hintText: 'Search recipes', avatar: const ExpressiveAvatar(name: 'Ana Ruiz'), filters: [ExpressiveChip(const Text('Vegetarian'), selected: veg, onPressed: toggleVeg)], results: (context, query) => recipeResults(query))

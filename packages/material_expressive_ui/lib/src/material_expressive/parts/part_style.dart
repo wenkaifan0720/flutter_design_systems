@@ -58,7 +58,7 @@ class ExpressivePartStyle {
   /// The least size, or null.
   Size? get minimumSize => layered.minimumSize?.resolve(states);
 
-  /// The words' style over the part's own, or null.
+  /// The text's style over the part's own, or null.
   TextStyle? get textStyle => layered.textStyle?.resolve(states);
 
   /// The glyphs' size, or null.

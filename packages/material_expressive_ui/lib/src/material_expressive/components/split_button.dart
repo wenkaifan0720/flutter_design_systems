@@ -1153,7 +1153,7 @@ class _RenderOpticalCenter extends RenderProxyBox {
 ///
 /// The keys walk the open menu as they walk every Expressive menu: opened
 /// from a key, its first row takes the focus; Down and Up move at once and
-/// wrap, from the row the pointer last lit when no row holds the focus yet;
+/// wrap, from the row the pointer last highlighted when no row holds the focus yet;
 /// Home and End go to the ends. Escape, or a row that closes it, gives the
 /// focus back to the chevron.
 class ExpressiveSplitButton extends StatefulWidget {

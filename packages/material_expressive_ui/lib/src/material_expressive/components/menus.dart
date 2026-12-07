@@ -183,9 +183,9 @@ class ExpressiveMenuRadioItem extends ExpressiveMenuEntry {
   final bool selected;
 
   /// Whether a chosen item with neither [icon] nor [selectedIcon] shows the
-  /// check before its words. A select's list (false) shows it after them
-  /// instead, so every option's words keep one edge, the field's; with the
-  /// row's fill it marks the choice, and it stays while another row is lit.
+  /// check before its text. A select's list (false) shows it after them
+  /// instead, so every option's text keeps one edge, the field's; with the
+  /// row's fill it marks the choice, and it stays while another row is highlighted.
   final bool check;
 
   /// Told when the item is tapped; disabled when null.
@@ -250,7 +250,7 @@ class ExpressiveMenuDivider extends ExpressiveMenuEntry {
 /// A line the menu says rather than offers: nothing presses or focuses it,
 /// and a screen reader hears it as it changes (a live region). It sits where
 /// an item would, in the item's supporting text style and colour, so [builder] gives
-/// only the words (a combobox's "No results").
+/// only the text (a combobox's "No results").
 class ExpressiveMenuNote extends ExpressiveMenuEntry {
   /// A line built by [builder].
   const ExpressiveMenuNote(this.builder, {super.style});
@@ -451,7 +451,7 @@ typedef _MenuRowGeometry = ({
   bool last,
 });
 
-/// A row's one shape, lit or chosen alike: the selected item's corners
+/// A row's one shape, highlighted or chosen alike: the selected item's corners
 /// (`md.comp.menus.item.selected.shape`) inside, and at a group's first and
 /// last row the group's corners less the row's 4dp inset, concentric with
 /// them. A hovered row and the chosen row read as one shape at one inset.
@@ -919,9 +919,9 @@ enum _Lead {
   keys,
 }
 
-/// How a menu's row is lit.
+/// How a menu's row is highlighted.
 enum _Light {
-  /// Not lit.
+  /// Not highlighted.
   off,
 
   /// The pointer's: the hover layer.
@@ -932,7 +932,7 @@ enum _Light {
 }
 
 /// One menu's highlight: the one row a person reads as current. The pointer
-/// moving over a row lights it on the hover layer (in a popup that holds the
+/// moving over a row highlights it on the hover layer (in a popup that holds the
 /// focus, the focus moves there too, so the keys go on from it); the keys
 /// light the focused row with the focus indicator. Either puts the other's
 /// light out, so no frame shows two current rows. A pointer resting where a
@@ -953,7 +953,7 @@ class _MenuLead extends ValueNotifier<_Lead> {
   /// The row the pointer last took the focus to.
   FocusNode? pointerFocus;
 
-  /// The row lit now, if one is: a chosen row lends it the light.
+  /// The row highlighted now, if one is: a chosen row lends it the highlight.
   final ValueNotifier<Object?> lit = ValueNotifier<Object?>(null);
 
   bool _disposed = false;
@@ -997,7 +997,7 @@ class _MenuLead extends ValueNotifier<_Lead> {
   }
 }
 
-/// The lit row's light where no menu says ([_LeadScope] absent): the
+/// The highlighted row's light where no menu says ([_LeadScope] absent): the
 /// pointer's under the pointer, else the keys'.
 _Light _lightAlone({required bool focused, required bool hovered}) => hovered
     ? _Light.plate
@@ -1365,7 +1365,7 @@ class _MenuItemTile extends StatelessWidget {
   final _MenuRowGeometry geometry;
   final _ItemColors colors;
 
-  /// Its colours unchosen: a chosen row's while another row is lit.
+  /// Its colours unchosen: a chosen row's while another row is highlighted.
   final _ItemColors restColors;
   final ExpressivePressRole role;
   final VoidCallback? onPressed;
@@ -1459,7 +1459,7 @@ class _MenuItemTile extends StatelessWidget {
     );
   }
 
-  /// The item's icon, words and trailing content in [colors], laid out as
+  /// The item's icon, text and trailing content in [colors], laid out as
   /// `MenuArrangement` does.
   Widget _itemContent(BuildContext context, _ItemColors colors) {
     final t = context.expressiveTheme;
@@ -1598,8 +1598,8 @@ class _MenuItemTile extends StatelessWidget {
   }
 }
 
-/// Holds a menu item's focus and states, and lights it as its menu's one
-/// lit row ([_MenuLead]): the pointer moving over it lights it, and in a
+/// Holds a menu item's focus and states, and highlights it as its menu's one
+/// highlighted row ([_MenuLead]): the pointer moving over it highlights it, and in a
 /// popup that holds the focus takes the focus there.
 class _LitItem extends StatefulWidget {
   const _LitItem({required this.enabled, required this.builder});
@@ -1607,7 +1607,7 @@ class _LitItem extends StatefulWidget {
   final bool enabled;
 
   /// The item for its focus, its states, its light, and whether another
-  /// row of its menu is lit ([yielded]: a chosen row lends it its fill).
+  /// row of its menu is highlighted ([yielded]: a chosen row lends it its fill).
   final Widget Function(
     FocusNode focus,
     WidgetStatesController states,
@@ -1648,7 +1648,7 @@ class _LitItemState extends State<_LitItem> {
   _MenuLead? _told;
   bool _toldOn = false;
 
-  /// Tells [lead] whether this row is lit, after the frame that lit it (a
+  /// Tells [lead] whether this row is highlighted, after the frame that highlighted it (a
   /// chosen row elsewhere in the menu rebuilds to lend it the light).
   void _tell(_MenuLead? lead, {required bool on}) {
     if (identical(lead, _told) && on == _toldOn) return;
@@ -2044,7 +2044,7 @@ class _MenuPopup extends StatefulWidget {
 
   /// Whether the popup keeps clear of its anchor (a popover, which
   /// explains or extends what opened it): below or above it whole, else on
-  /// the roomier side, held to that side's room.
+  /// the roomier side, held to that side's space.
   final bool clearOfAnchor;
 
   /// Whether the popup is a list from a field: as wide as the anchor
@@ -2772,16 +2772,16 @@ class ExpressiveMenu extends StatefulWidget {
   /// bound it too); null for no limit of its own.
   final double? maxHeight;
 
-  /// Where every item's words start, from the menu's start edge, and an
+  /// Where every item's text starts, from the menu's start edge, and an
   /// item's icon centred 28dp before them, as a text field draws its
-  /// leading icon: a select's or a combobox's list puts its options' words
+  /// leading icon: a select's or a combobox's list puts its options' text
   /// where its field's value starts (Flutter's `DropdownMenu` does). Null
   /// keeps the items' own padding.
   final double? textStart;
 
-  /// Where every item's words start, from the menu's start edge, and an
+  /// Where every item's text starts, from the menu's start edge, and an
   /// item's icon centred 28dp before them, as a text field draws its
-  /// leading icon: a select's or a combobox's list puts its options' words
+  /// leading icon: a select's or a combobox's list puts its options' text
   /// where its field's value starts (Flutter's `DropdownMenu` does). Null
   /// keeps the items' own padding.
   @Deprecated(
@@ -3645,7 +3645,7 @@ Set<WidgetState> _highlightStates(
 }
 
 /// One option on a menu's panel for ui_core's [states] (as they are when
-/// [resolved], the menu's one lit row already worked out): a standard menu
+/// [resolved], the menu's one highlighted row already worked out): a standard menu
 /// item (48dp, `labelLarge`, 4dp in from the panel's sides), the state layer
 /// in its own shape, the selected item rounded out on
 /// `secondaryContainer`, the keyboard's highlight ([WidgetState.focused])
@@ -3796,7 +3796,7 @@ Widget _entering(Animation<double> presence, Widget child) => AnimatedBuilder(
 /// it. The arrows (round past the ends, over a disabled option, which is
 /// offered dimmed), Enter and Escape work the suggestions; Backspace on an
 /// empty field, or Left at its start, steps onto the chips, and Backspace
-/// or Delete removes one. With [onCreate] the typed words make a value of
+/// or Delete removes one. With [onCreate] the typed text make a value of
 /// their own.
 ///
 /// With [search] the suggestions are found for what is typed (a server's,
@@ -3876,7 +3876,7 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
   /// At most this many values.
   final int? maxValues;
 
-  /// Makes a value of typed words; none can be made when null.
+  /// Makes a value of typed text; none can be made when null.
   final T? Function(String text)? onCreate;
 
   /// Whether the choice is wrong: the error outline.
@@ -4296,7 +4296,7 @@ class ExpressiveMenuBar extends StatelessWidget {
   final List<ExpressiveMenuBarEntry> menus;
 
   /// Stateful visual overrides before the menu bar theme: the bar's background
-  /// (backgroundColor at rest), outline and padding; the titles' words and
+  /// (backgroundColor at rest), outline and padding; the titles' text and
   /// colour (textStyle, foregroundColor) and an open title's background
   /// (backgroundColor in the selected state).
   ///
@@ -4466,7 +4466,7 @@ class ExpressiveMenuBar extends StatelessWidget {
 /// A multi-select's entry as [RawChipGroup] reads it: a container as tall as the
 /// tags' ([chipHeight]) on the entry's middle, so the line it shares with tags
 /// stands 8dp from the line above, container to container, as theirs do. It draws
-/// nothing, adds no node and takes no room of its own.
+/// nothing, adds no node and takes no space of its own.
 class _TagFieldChips extends SingleChildRenderObjectWidget {
   const _TagFieldChips({required this.chipHeight, required super.child});
 

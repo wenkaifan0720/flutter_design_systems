@@ -1143,7 +1143,7 @@ class _DragHandle extends StatelessWidget {
 
 // --- The routes --------------------------------------------------------------
 
-/// How long [spring] takes to settle from 0 to 1 at the kit's tolerance:
+/// How long [spring] takes to settle from 0 to 1 at Expressive's tolerance:
 /// a route's transition duration.
 Duration _settleTime(SpringDescription spring) {
   final simulation = rawSpringSimulation(spring, from: 0, to: 1);

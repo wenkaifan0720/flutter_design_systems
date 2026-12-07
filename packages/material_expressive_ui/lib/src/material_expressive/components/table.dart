@@ -1,4 +1,4 @@
-/// Tables that turn each record into a labelled list item when columns need more room.
+/// Tables that turn each record into a labelled list item when columns need more space.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -35,8 +35,8 @@ class ExpressiveTableColumn {
   final int flex;
 }
 
-/// [column]'s label as words, for a stacked row's lines and a screen reader:
-/// a [Text]'s words, or empty for a label with none.
+/// [column]'s label as text, for a stacked row's lines and a screen reader:
+/// a [Text]'s text, or empty for a label with none.
 String _words(ExpressiveTableColumn column) =>
     expressiveChildText(column.label) ?? '';
 

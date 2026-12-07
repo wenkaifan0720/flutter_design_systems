@@ -36,7 +36,7 @@ import '../parts/child_widgets.dart';
 // ---------------------------------------------------------------------------
 // The popup route.
 
-/// How long [spring] takes to carry a 0–1 progress to rest at the kit's
+/// How long [spring] takes to carry a 0–1 progress to rest at Expressive's
 /// [rawSpringTolerance]: a spring route's `transitionDuration`. The spring drives the route's controller; the navigator only reads
 /// the figure.
 Duration expressiveSettleTime(SpringDescription spring) {
@@ -177,7 +177,7 @@ void _closePopup(BuildContext context, [Object? result]) {
 /// the platform it handles back ([NavigationNotification]), so on the first
 /// route the back reaches the overlay instead of leaving the app.
 ///
-/// On the kit's own routes ([ExpressiveBackHandleRoute]: pages, sheets, the
+/// On Expressive's own routes ([ExpressiveBackHandleRoute]: pages, sheets, the
 /// full-screen dialog, popups, the search view) the entry comes before the
 /// page's `PopScope`s too; on another route Flutter asks a `PopScope` that
 /// refuses first, as it does for a drawer.
@@ -369,8 +369,8 @@ class ExpressiveBackHandle {
 /// while an [ExpressiveBackHandle] holds the back on it, the pop is the
 /// overlay's, even when a `PopScope` in the route refuses the route's own
 /// (Flutter's [ModalRoute] asks the `PopScope`s first, so a page guarding
-/// unsaved work would keep an open menu open and ask to be left). The
-/// kit's routes mix it in; a route's own pops (`Navigator.pop`) are
+/// unsaved work would keep an open menu open and ask to be left).
+/// Expressive's routes mix it in; a route's own pops (`Navigator.pop`) are
 /// unchanged.
 mixin ExpressiveBackHandleRoute<T> on ModalRoute<T> {
   @override
@@ -382,7 +382,7 @@ mixin ExpressiveBackHandleRoute<T> on ModalRoute<T> {
 // Dialogs.
 
 /// One action of an [ExpressiveDialog]: a text button, or with
-/// [filled] a filled one, its words in the `error` role when it is
+/// [filled] a filled one, its text in the `error` role when it is
 /// [isDestructiveAction]. A press closes the dialog (its route returns [value]) and
 /// then runs [onPressed]; [closesDialog] false keeps the dialog open.
 @immutable
@@ -417,7 +417,7 @@ class ExpressiveDialogAction {
   final bool closesDialog;
 
   /// Whether the action loses something (Discard, Delete): a text action's
-  /// words in the scheme's `error`, as a menu's destructive item sets them;
+  /// text in the scheme's `error`, as a menu's destructive item sets them;
   /// a [filled] one filled in `error` under `onError`.
   final bool isDestructiveAction;
 
@@ -703,7 +703,7 @@ class _TextAction extends StatelessWidget {
   /// The label.
   final Widget label;
 
-  /// Whether its words are set in `error`.
+  /// Whether its text is set in `error`.
   final bool destructive;
 
   /// What a press does; disabled when null.
@@ -849,7 +849,7 @@ class _Unit extends Animation<double> with AnimationWithParentMixin<double> {
 
 /// Which side of its anchor a tooltip prefers (Compose's
 /// `TooltipAnchorPosition.Above` / `.Below`): it takes the other when the
-/// preferred one has no room.
+/// preferred one has no space.
 enum ExpressiveTooltipPosition {
   /// Above the anchor, centred on it.
   above,
@@ -1367,7 +1367,7 @@ class ExpressiveTooltipController extends ChangeNotifier {
 }
 
 /// Compose's `TooltipBox`: [child], and a tooltip that a long press or a
-/// hovering mouse shows above it (below when there is no room above).
+/// hovering mouse shows above it (below when there is no space above).
 ///
 /// - [ExpressiveTooltip.plain]: [message] in a plain tooltip, gone after
 ///   1.5 s (Compose's `TooltipDuration`) or when the mouse leaves.

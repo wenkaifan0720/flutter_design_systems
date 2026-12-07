@@ -1151,7 +1151,7 @@ class _RoundedCorner {
   }
 
   /// If [allowedCut] (the amount we are able to cut) is greater than the
-  /// expected cut (without smoothing applied yet), then there is room to apply
+  /// expected cut (without smoothing applied yet), then there is space to apply
   /// smoothing and we calculate the actual smoothing value here.
   double _calculateActualSmoothingValue(double allowedCut) {
     if (allowedCut > expectedCut) {
@@ -1175,7 +1175,7 @@ class _RoundedCorner {
   /// circular segment (this is before smoothing, that will cut some more).
   ///
   /// [actualSmoothingValues] is how much we want to smooth (this is the smooth
-  /// parameter, adjusted down if there is not enough room).
+  /// parameter, adjusted down if there is not enough space).
   ///
   /// [corner] is the point at which the linear side ends.
   ///

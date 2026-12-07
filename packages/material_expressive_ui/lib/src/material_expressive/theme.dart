@@ -1082,13 +1082,13 @@ class ExpressiveThemeData with Diagnosticable {
   /// Theme overrides for the loadingIndicator family.
   final ExpressiveComponentThemeData loadingIndicatorTheme;
 
-  /// The section header's: its words (textStyle, foregroundColor), padding and background.
+  /// The section header's: its text (textStyle, foregroundColor), padding and background.
   final ExpressiveComponentThemeData sectionHeaderTheme;
 
   /// The divider's: its line (foregroundColor, side's width) and padding (its insets).
   final ExpressiveComponentThemeData dividerTheme;
 
-  /// The list section's: its segments' background (backgroundColor) and footer words (textStyle, foregroundColor).
+  /// The list section's: its segments' background (backgroundColor) and footer text (textStyle, foregroundColor).
   final ExpressiveComponentThemeData listSectionTheme;
 
   /// The stat's: its number (textStyle, foregroundColor), padding and background.
@@ -1106,19 +1106,19 @@ class ExpressiveThemeData with Diagnosticable {
   /// The toggle group's segments: background, foreground, side, outline and text style, state by state.
   final ExpressiveComponentThemeData toggleGroupTheme;
 
-  /// The breadcrumb's: its ancestors take it as their buttons' style; the current step its words in the selected state; the chevrons its outline.
+  /// The breadcrumb's: its ancestors take it as their buttons' style; the current step its text in the selected state; the chevrons its outline.
   final ExpressiveComponentThemeData breadcrumbTheme;
 
-  /// The pagination's: its page and arrow buttons take it as their style, the current page in the selected state; the page count its words.
+  /// The pagination's: its page and arrow buttons take it as their style, the current page in the selected state; the page count its text.
   final ExpressiveComponentThemeData paginationTheme;
 
   /// The scroll area's: the thumb (foregroundColor and shape, state by state: hovered, pressed), the track (backgroundColor) and its edge (side).
   final ExpressiveComponentThemeData scrollAreaTheme;
 
-  /// The side sheet's: its colours (backgroundColor, foregroundColor), outline, title words (textStyle) and body padding.
+  /// The side sheet's: its colours (backgroundColor, foregroundColor), outline, title text (textStyle) and body padding.
   final ExpressiveComponentThemeData sheetTheme;
 
-  /// The data table's: header words (textStyle, foregroundColor; a sorted column in the selected state) and rows (backgroundColor, foregroundColor, shape, state by state; a chosen row selected).
+  /// The data table's: header text (textStyle, foregroundColor; a sorted column in the selected state) and rows (backgroundColor, foregroundColor, shape, state by state; a chosen row selected).
   final ExpressiveComponentThemeData dataTableTheme;
 
   /// The file upload's area: background, foreground, side, outline and padding, state by state (dragged while a file is over it, error).
@@ -2157,7 +2157,7 @@ class ExpressiveSystemBarColor {
 
 /// [ExpressiveTheme]'s inherited half: what `maybeOf` finds, and what
 /// a route or overlay that captures themes carries over. [wrap] mounts the
-/// theme and the words the primitives read, and no render object of its
+/// theme and the strings the primitives read, and no render object of its
 /// own: the scope's text colour, selection colours and tap targets are themes
 /// captured on their own.
 class _ExpressiveThemeMount extends InheritedTheme {

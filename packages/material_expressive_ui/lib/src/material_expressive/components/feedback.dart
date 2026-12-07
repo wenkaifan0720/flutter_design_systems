@@ -31,7 +31,7 @@ import '../glyphs.dart';
 /// The tones a banner or a tag is drawn in: the container roles it wears,
 /// its content in the matching `on…` role.
 enum ExpressiveTone {
-  /// A status at rest, a kind, a note: `onSurfaceVariant` words; a tag is
+  /// A status at rest, a kind, a note: `onSurfaceVariant` text; a tag is
   /// outlined in `outlineVariant` (Material's outlined chip), a banner or a
   /// state on `surfaceContainerHighest`.
   neutral,
@@ -608,7 +608,7 @@ class _CentredState extends StatelessWidget {
 /// the narrowest width that keeps the line count the full width gives, so a
 /// wrapped title or message never leaves one word alone on its last line.
 ///
-/// A [Text] is balanced by its words; any other widget is centred as given.
+/// A [Text] is balanced by its text; any other widget is centred as given.
 class _BalancedText extends StatelessWidget {
   const _BalancedText(this.text, {required this.style});
 

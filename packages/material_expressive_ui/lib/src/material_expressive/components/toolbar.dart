@@ -963,7 +963,7 @@ class ExpressiveToolbarFab extends StatelessWidget {
   /// What a tap does; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says: the act.
+  /// What a screen reader says: the action.
   final String semanticLabel;
 
   /// The toolbar's kind, whose FAB colours this takes (match the

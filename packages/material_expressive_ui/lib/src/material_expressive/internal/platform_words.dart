@@ -1,4 +1,4 @@
-/// The Material and Cupertino words the theme supplies when an app gives
+/// The Material and Cupertino text the theme supplies when an app gives
 /// none of its primitives' own: a field's context menu reads Material's,
 /// or Cupertino's on iOS and macOS, and without them it threw.
 ///
@@ -20,12 +20,12 @@ import 'package:material_ui/material_ui.dart'
         GlobalMaterialLocalizations,
         MaterialLocalizations;
 
-/// Material's words for any locale: the app's language where material_ui
+/// Material's text for any locale: the app's language where material_ui
 /// speaks it, English elsewhere.
 const LocalizationsDelegate<MaterialLocalizations> expressiveMaterialWords =
     _MaterialWords();
 
-/// Cupertino's words for any locale: the app's language where cupertino_ui
+/// Cupertino's text for any locale: the app's language where cupertino_ui
 /// speaks it, English elsewhere.
 const LocalizationsDelegate<CupertinoLocalizations> expressiveCupertinoWords =
     _CupertinoWords();

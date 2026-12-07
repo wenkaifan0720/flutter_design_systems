@@ -636,7 +636,7 @@ class ExpressiveAvatar extends StatelessWidget {
   final ExpressiveMaterialShape? shape;
 
   /// The initials [name] prints: the first letter of each of its first two
-  /// words, upper-cased.
+  /// text, upper-cased.
   static String initialsOf(String name) => name
       .trim()
       .split(RegExp(r'\s+'))

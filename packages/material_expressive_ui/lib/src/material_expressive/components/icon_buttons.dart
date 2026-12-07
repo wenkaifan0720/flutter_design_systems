@@ -470,7 +470,7 @@ Color _ambient(BuildContext context, ExpressiveColorScheme colors) =>
 /// size's pressed shape while pressed.
 ///
 /// Disabled when [onPressed] and [onLongPress] are null. Give it a
-/// [semanticLabel]: an icon has no words of its own.
+/// [semanticLabel]: an icon has no text of its own.
 class ExpressiveIconButton extends StatelessWidget {
   /// A standard icon button (Compose `IconButton`): no container, the
   /// lowest emphasis.

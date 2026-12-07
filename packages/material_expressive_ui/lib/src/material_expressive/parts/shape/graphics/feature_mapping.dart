@@ -43,7 +43,7 @@ ExpressiveDoubleMapper _featureMapper(
 }
 
 /// For each feature of [f1], in order, the nearest feature of [f2] after the
-/// one last picked, leaving room for the rest (graphics-shapes 1.0.1).
+/// one last picked, leaving space for the rest (graphics-shapes 1.0.1).
 ExpressiveMeasuredFeatures _doMapping(
   ExpressiveMeasuredFeatures f1,
   ExpressiveMeasuredFeatures f2,

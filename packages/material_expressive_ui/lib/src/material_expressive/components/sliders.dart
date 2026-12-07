@@ -871,7 +871,7 @@ class _RenderInsideWindow extends RenderProxyBox {
   }
 
   /// How far the child moves along to stay inside the window: its start
-  /// edge wins when it is wider than the window's room.
+  /// edge wins when it is wider than the window's space.
   double get _shift {
     if (!attached || !hasSize || !_width.isFinite) return 0;
     const margin = ExpressiveSpacing.s8;

@@ -847,7 +847,7 @@ extension _ExpandedRailWidth on ExpressiveNavigationRail {
 
 /// Raises the expanded rail modally over a scrim, from the leading edge
 /// (Compose's `ModalWideNavigationRail`, expanded and hidden when
-/// collapsed): the navigation drawer of a phone, where a bar has no room
+/// collapsed): the navigation drawer of a phone, where a bar has no space
 /// for every destination. It slides in on the fast spatial spring, the
 /// modal container colour, its end corners large, its indicators spanning
 /// it as [ExpressiveNavigationDrawer]'s do; a tap on the scrim or the system

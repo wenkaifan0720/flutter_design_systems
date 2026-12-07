@@ -995,6 +995,6 @@ class _RenderSurface extends RenderProxyBox {
 
 /// A surface's [own] padding at [density]: density moves its top and
 /// bottom, never its sides, which are the keyline its content starts on
-/// (a card's words in line with the page's and its section header's).
+/// (a card's text in line with the page's and its section header's).
 EdgeInsets _keylinePadding(ExpressiveDensity density, EdgeInsets own) =>
     density.padding(own).copyWith(left: own.left, right: own.right);

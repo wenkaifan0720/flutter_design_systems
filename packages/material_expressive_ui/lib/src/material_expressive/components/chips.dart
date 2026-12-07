@@ -1018,7 +1018,7 @@ class _RenderSemanticsEndCut extends RenderProxyBox {
 /// Chips in a row: flowing onto more lines when they do not fit (Compose's
 /// `FlowRow` the chip samples use), or, [scrollable], one line that
 /// scrolls sideways. 8dp apart (`ExpressiveChipBehavior.horizontalSpacing`), line
-/// to line too: the touch targets take the room between the containers
+/// to line too: the touch targets take the space between the containers
 /// ([RawChipGroup]).
 ///
 /// A scrolling row belongs edge to edge, so the chips cut off at the

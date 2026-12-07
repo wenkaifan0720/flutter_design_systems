@@ -40,9 +40,9 @@ class ExpressiveStyledContent extends StatelessWidget {
   final bool center;
 
   /// Whether the side padding is a row's keyline (a labelled control's, a
-  /// choice tile's), which density leaves where it is so the row's words
-  /// stay in line with its list, section header and page; density then
-  /// moves the top and bottom only. A control's own room shrinks with it.
+  /// choice tile's), which density leaves where it is so the row's text
+  /// stays in line with its list, section header and page; density then
+  /// moves the top and bottom only. A control's own space shrinks with it.
   final bool keylineSides;
 
   @override

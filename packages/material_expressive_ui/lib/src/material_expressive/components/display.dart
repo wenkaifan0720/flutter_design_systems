@@ -295,7 +295,7 @@ class ExpressiveDescriptionList extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the description list theme: the
-  /// values' words (textStyle, foregroundColor) and each row's padding.
+  /// values' text (textStyle, foregroundColor) and each row's padding.
   ///
   /// Reads only `foregroundColor`, `padding` and `textStyle`. `minimumSize`,
   /// `maximumSize` and `fixedSize` don't apply: the list takes its parent's

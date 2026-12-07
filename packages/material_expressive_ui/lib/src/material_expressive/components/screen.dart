@@ -44,7 +44,7 @@ ScrollViewKeyboardDismissBehavior _keyboardDismiss(BuildContext context) =>
 /// the start of the page's column, as wide as they are, under the start of
 /// what the page holds; [floating] chrome (a
 /// FAB) stands 16dp in from the bottom end, over the body, which reserves
-/// room for it. A shell's branch root reserves the shell's allowance
+/// space for it. A shell's branch root reserves the shell's allowance
 /// (`RawShellInsets`) and never owns the bottom edge itself.
 ///
 /// ```dart

@@ -122,7 +122,7 @@ class ExpressiveAppShell extends StatelessWidget {
   /// rail stays).
   final bool showNavigation;
 
-  /// The app's main act, an [ExpressiveFloatingActionButton]: above the bar
+  /// The app's main action, an [ExpressiveFloatingActionButton]: above the bar
   /// at the end on each place's first page, at the head of the rail.
   final Widget? action;
 
@@ -278,7 +278,7 @@ class ExpressiveAppShell extends StatelessWidget {
 }
 
 /// [child] with the shell's [action] 16dp in from its end and 16dp above
-/// its foot (Compose `Scaffold`'s FAB placement). The action and the room
+/// its foot (Compose `Scaffold`'s FAB placement). The action and the space
 /// under it stand on the bar, so toasts keep above both, as Material's
 /// `Scaffold` lifts a floating snackbar over its FAB.
 class _ActionOver extends StatelessWidget {

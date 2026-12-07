@@ -69,7 +69,7 @@ class _Chevron extends StatelessWidget {
 /// `chevron_right` in `onSurfaceVariant` stands between steps, mirrored
 /// right to left. Past [maxShown] steps the middle folds into a
 /// `more_horiz` icon button that opens a menu of the folded steps; where
-/// the trail is wider than its room it folds further, down to the root,
+/// the trail is wider than its space it folds further, down to the root,
 /// the fold and the current page, and only then scrolls, the current page
 /// kept in view. Material 3
 /// has no breadcrumbs (web-first); this is drawn from its buttons.
@@ -98,7 +98,7 @@ class ExpressiveBreadcrumb extends StatelessWidget {
   final String? semanticLabel;
 
   /// Stateful visual overrides before the breadcrumb theme: the ancestors
-  /// take it as their buttons' style, the current step resolves its words
+  /// take it as their buttons' style, the current step resolves its text
   /// (textStyle, foregroundColor) in the selected state, and the chevrons
   /// draw in its outline.
   ///
@@ -347,7 +347,7 @@ class ExpressivePagination extends StatelessWidget {
 
   /// Stateful visual overrides before the pagination theme: the page and
   /// arrow buttons take it as their style, the current page as it
-  /// resolves in the selected state; the page count its words (textStyle,
+  /// resolves in the selected state; the page count its text (textStyle,
   /// foregroundColor).
   ///
   /// Reads every property.

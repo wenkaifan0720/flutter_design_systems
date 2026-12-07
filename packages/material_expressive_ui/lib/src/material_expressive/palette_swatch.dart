@@ -11,13 +11,13 @@ import 'component_themes.dart';
 import 'parts/part_style.dart';
 import 'theme.dart';
 
-/// A palette (a [RawNamedPalette]: its primary and its surface, by day and
-/// by night) as a settings choice draws it beside the palette's name: Material's round
+/// A palette (a [RawNamedPalette]: its primary and its surface, in light and
+/// dark mode) as a settings choice draws it beside the palette's name: Material's round
 /// colour option, the palette's primary as a disc inside a ring of its
-/// surface, as they show by day or by night.
+/// surface, as they show in light or dark mode.
 ///
 /// It is edged in the theme's `outline` role, so it keeps its edge on every
-/// background it stands on (a page, a menu, a selected row), by day and by night,
+/// background it stands on (a page, a menu, a selected row), in light and dark mode,
 /// whatever its own colours. It takes the size of an icon where it stands
 /// (the ambient [IconTheme]: 24 in a radio row or a list row), so it goes in
 /// a row's leading place: an `ExpressiveRadioOption`'s or an
@@ -64,7 +64,7 @@ class ExpressivePaletteSwatch extends StatelessWidget {
   /// when none is set.
   final double? size;
 
-  /// Whether it shows the palette by day or by night; null follows the
+  /// Whether it shows the palette in light or dark mode; null follows the
   /// theme in scope.
   final Brightness? brightness;
 

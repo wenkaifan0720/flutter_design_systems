@@ -380,7 +380,7 @@ class ExpressivePressable extends StatefulWidget {
   final bool focusInward;
 
   /// Whether keyboard focus draws the focus indicator. False where the part
-  /// shows where it stands another way: a menu's row the pointer lit keeps
+  /// shows where it stands another way: a menu's row the pointer highlighted keeps
   /// the focus (the keys go on from it) on the hover layer, with no ring.
   final bool focusRing;
 
@@ -959,7 +959,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         : null;
   }
 
-  /// The ripple layer over the content: Flutter's ink (the host's splash
+  /// The ripple layer over the content: Flutter's colour (the host's splash
   /// factory) on a transparent material, drawing the ripple and the hover
   /// and focus layers in the content colour.
   Widget _ink(
@@ -1653,7 +1653,7 @@ class ExpressiveShrinkTapTargets extends StatelessWidget {
     : shrink = true;
 
   /// Gives the touch targets below a shrinking ancestor their minimum size back: a
-  /// control a dense layout holds that still stands on its own (a kit's
+  /// control a dense layout holds that still stands on its own (a design system's
   /// composite at the end of a list item).
   const ExpressiveShrinkTapTargets.restore({required this.child, super.key})
     : shrink = false;

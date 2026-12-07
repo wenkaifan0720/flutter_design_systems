@@ -30,7 +30,7 @@ import 'page_transitions.dart' show expressivePageTransitions;
 /// `MaterialApp.router(builder: (context, child) => ExpressiveHost(child: child!))`.
 ///
 /// Which theme it wears: [brightness] (or the platform's, when null) picks
-/// day or night. By day it wears [theme], by night [darkTheme]; while the
+/// light or dark. In light mode it wears [theme], in dark mode [darkTheme]; while the
 /// platform asks for high contrast, [highContrastTheme] and
 /// [highContrastDarkTheme] come first. Where the theme for that brightness
 /// is null, it wears Baseline's ([ExpressiveThemeData.baseline]), at high
@@ -99,7 +99,7 @@ class ExpressiveHost extends StatefulWidget {
   /// ```
   final TargetPlatform? platform;
 
-  /// How tight the controls stand, by day and by night, in whichever theme
+  /// How tight the controls stand, in light and dark mode, in whichever theme
   /// the host wears ([ExpressiveDensity.standard], `comfortable` or
   /// `compact`); null leaves each theme's own, which adapts to the platform
   /// when the theme sets none. A reader's choice of density goes here, next

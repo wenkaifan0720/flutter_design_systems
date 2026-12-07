@@ -1,12 +1,12 @@
-/// The words Expressive's components say on their own: semantics labels,
+/// The strings Expressive's components say on their own: semantics labels,
 /// custom accessibility actions, default placeholders and the pickers'
 /// chrome. Compose keeps these in `Strings` (material3 `internal/Strings.kt`,
 /// resolved per locale); here they are [ExpressiveLocalizations].
 ///
-/// The words every look shares (Back, Close, Cancel, OK, Today, Next month,
+/// The strings every look shares (Back, Close, Cancel, OK, Today, Next month,
 /// "Slide 2 of 5", ...) come from ui_core's [RawWidgetsLocalizations], under
 /// `MaterialLocalizations`' names, so an app translates them once for every
-/// look by extending [DefaultRawWidgetsLocalizations]. The look's own words (the
+/// look by extending [DefaultRawWidgetsLocalizations]. The look's own strings (the
 /// pickers' titles and modes, a chat bubble's status, ...) are
 /// [ExpressiveLocalizations]' parameters: English defaults, loaded through
 /// [ExpressiveLocalizations.delegate] or a delegate of the app's own, and
@@ -29,9 +29,9 @@ export 'package:ui_core/ui_core.dart'
 
 /// Every word a component says without being told.
 ///
-/// Another language gives both kinds of words: the shared ones in a
+/// Another language gives both kinds of strings: the shared ones in a
 /// [DefaultRawWidgetsLocalizations] of its own, the look's in an
-/// [ExpressiveLocalizations] with its words given, each loaded by a
+/// [ExpressiveLocalizations] with its strings given, each loaded by a
 /// delegate:
 ///
 /// ```dart
@@ -70,7 +70,7 @@ export 'package:ui_core/ui_core.dart'
 /// ```
 @immutable
 class ExpressiveLocalizations {
-  /// The look's own words in English, unless given; the shared ones
+  /// The look's own strings in English, unless given; the shared ones
   /// English until [of] reads them in context.
   const ExpressiveLocalizations({
     this.cancelSearch = 'Cancel search',
@@ -148,9 +148,9 @@ class ExpressiveLocalizations {
        _time = null,
        _material = null;
 
-  /// [own]'s words, with [_shared] for the words every look shares and,
-  /// where [time] is given, its time picker words over [own]'s English ones;
-  /// where [material] is given, the pickers' words Material says too in its
+  /// [own]'s strings, with [_shared] for the strings every look shares and,
+  /// where [time] is given, its time picker strings over [own]'s English ones;
+  /// where [material] is given, the pickers' strings Material says too in its
   /// language over [own]'s English ones.
   ExpressiveLocalizations._bound(
     ExpressiveLocalizations own,
@@ -299,12 +299,12 @@ class ExpressiveLocalizations {
   static const ExpressiveLocalizations english = ExpressiveLocalizations();
 
   /// Loads [english] for every locale: add it to an app's
-  /// `localizationsDelegates`. A language with words of the app's own comes
+  /// `localizationsDelegates`. A language with strings of the app's own comes
   /// from a delegate of its own (see the class's example); with neither,
-  /// [of] reads English. Where the words are [english] in another language,
+  /// [of] reads English. Where the strings are [english] in another language,
   /// a time picker's ([hour], [minute], [period], [am], [pm]) are the app's
   /// `RawWidgetsLocalizations`' (ui_core's in the app's language with this
-  /// delegate and none of those installed), and the pickers' words that
+  /// delegate and none of those installed), and the pickers' strings that
   /// Material's pickers say too are the app's `MaterialLocalizations`', as
   /// Material's are: their titles ([selectDate], [selectDates],
   /// [enterDates], [selectTime], [enterTime]), their modes ([toDateInput],
@@ -316,12 +316,12 @@ class ExpressiveLocalizations {
   static const LocalizationsDelegate<ExpressiveLocalizations> delegate =
       _ExpressiveLocalizationsDelegate();
 
-  /// The words in force at [context]: the look's own from the nearest
+  /// The strings in force at [context]: the look's own from the nearest
   /// [ExpressiveLocalizationsScope], else the app's localizations for its
   /// locale (a delegate's), else [english]; the shared ones from
   /// [RawWidgetsLocalizations.of] (English with none registered). Over
-  /// [english], a time picker's words are the shared ones in the app's
-  /// language, and the pickers' words Material says too are the app's
+  /// [english], a time picker's strings are the shared ones in the app's
+  /// language, and the pickers' strings Material says too are the app's
   /// `MaterialLocalizations`' (see [delegate]).
   static ExpressiveLocalizations of(BuildContext context) {
     final installed = Localizations.of<RawWidgetsLocalizations>(
@@ -372,7 +372,7 @@ class ExpressiveLocalizations {
     );
   }
 
-  /// ui_core's words for [locale], one object a locale.
+  /// ui_core's strings for [locale], one object a locale.
   static RawWidgetsLocalizations _inLanguage(Locale locale) =>
       _languages.putIfAbsent(
         locale.toLanguageTag(),
@@ -393,19 +393,19 @@ class ExpressiveLocalizations {
     return said == word(const DefaultRawWidgetsLocalizations()) ? own : said;
   }
 
-  /// Each set of the look's own words, bound to the shared words last read
+  /// Each set of the look's own strings, bound to the shared strings last read
   /// with it, so a build reads one object.
   static final Expando<ExpressiveLocalizations> _bindings =
       Expando<ExpressiveLocalizations>('ExpressiveLocalizations');
 
-  /// The words every look shares: ui_core's.
+  /// The strings every look shares: ui_core's.
   final RawWidgetsLocalizations _shared;
 
-  /// The words a time picker says over [english]'s, where they are another
+  /// The strings a time picker says over [english]'s, where they are another
   /// language's.
   final RawWidgetsLocalizations? _time;
 
-  /// The app's Material words, which the pickers' say over [english]'s where
+  /// The app's Material strings, which the pickers' say over [english]'s where
   /// they are another language's.
   final _MaterialWords? _material;
 
@@ -819,7 +819,7 @@ class _ExpressiveLocalizationsDelegate
   bool shouldReload(_ExpressiveLocalizationsDelegate old) => false;
 }
 
-/// The app's Material words, read where the look's pickers say what
+/// The app's Material strings, read where the look's pickers say what
 /// Material's pickers say.
 class _MaterialWords {
   const _MaterialWords(this.words);

@@ -16,7 +16,7 @@ extension ExpressiveContrast on ExpressiveColorScheme {
   /// ([ExpressiveColorScheme.contentColorFor]) and `onSurfaceVariant` on
   /// `surfaceContainerHighest`, measured against [content]; `outline` on
   /// `surface`, a boundary, against [boundary]. An opt-in report for an app
-  /// that must meet a standard (WCAG's AA asks words and boundaries of its
+  /// that must meet a standard (WCAG's AA asks text and boundaries of its
   /// own levels): Expressive applies none to an app's colours.
   ///
   /// ```dart

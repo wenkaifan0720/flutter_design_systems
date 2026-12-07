@@ -67,7 +67,7 @@ class ExpressiveDataTable<R> extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the data table theme: the header's
-  /// words (textStyle, foregroundColor; a sorted column resolves in the
+  /// text (textStyle, foregroundColor; a sorted column resolves in the
   /// selected state) and the rows' background, foreground and outline (a chosen row
   /// resolves selected).
   ///

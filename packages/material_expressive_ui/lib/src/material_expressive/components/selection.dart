@@ -1705,7 +1705,7 @@ class _ControlRow extends StatelessWidget {
   final Widget? supportingText;
   final Widget control;
 
-  /// Between the control and the words ([ExpressiveRadioRow.leading]).
+  /// Between the control and the text ([ExpressiveRadioRow.leading]).
   final Widget? leading;
 
   /// What takes the focus over the row ([ExpressivePressable.focusTarget]).
@@ -1908,7 +1908,7 @@ class ExpressiveCheckboxRow extends StatelessWidget {
   /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// The row's start and end space around its control and words, as
+  /// The row's start and end space around its control and text, as
   /// `ListTile.contentPadding`: the list's own (16 and 24dp, the row a
   /// full-width list's) when null. Given, it measures to the control's mark,
   /// and the row's highlight and touch area keep to the row's own box:
@@ -2059,7 +2059,7 @@ class ExpressiveRadioRow extends StatelessWidget {
   /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// The row's start and end space around its control and words, as
+  /// The row's start and end space around its control and text, as
   /// `ListTile.contentPadding`: the list's own (16 and 24dp, the row a
   /// full-width list's) when null. Given, it measures to the control's mark,
   /// and the row's highlight and touch area keep to the row's own box:
@@ -2191,7 +2191,7 @@ class ExpressiveSwitchRow extends StatelessWidget {
   /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// The row's start and end space around its control and words, as
+  /// The row's start and end space around its control and text, as
   /// `ListTile.contentPadding`: the list's own (16 and 24dp, the row a
   /// full-width list's) when null. Given, it measures to the control's mark,
   /// and the row's highlight and touch area keep to the row's own box:

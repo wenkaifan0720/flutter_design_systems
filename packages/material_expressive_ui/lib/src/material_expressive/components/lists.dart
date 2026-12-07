@@ -1327,7 +1327,7 @@ class ExpressiveListSection extends StatelessWidget {
 
   /// Stateful visual overrides before the list section theme: the
   /// segments' background (backgroundColor, under [containerColor]) and the
-  /// footer's words (textStyle, foregroundColor).
+  /// footer's text (textStyle, foregroundColor).
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
   /// `padding`, `textStyle` and `borderRadius`. `minimumSize`, `maximumSize`
@@ -1455,7 +1455,7 @@ class ExpressiveListSection extends StatelessWidget {
     };
   }
 
-  /// [child] inside a style's [padding], the room round the section.
+  /// [child] inside a style's [padding], the space round the section.
   static Widget _padded(EdgeInsetsGeometry? padding, Widget child) =>
       padding == null ? child : Padding(padding: padding, child: child);
 

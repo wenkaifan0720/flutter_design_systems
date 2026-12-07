@@ -88,10 +88,10 @@ class ExpressiveMotion with Diagnosticable {
     double t,
   ) => t < .5 ? a : b;
 
-  /// The kit's policy this motion runs under: Reduce Motion cuts, as
+  /// Expressive's policy this motion runs under: Reduce Motion cuts, as
   /// Compose does (the platform's animator scale at 0 lands every animation
   /// at once), so [RawMotionMode.reduced] runs as [RawMotionMode.off]
-  /// rather than as the kit's critically damped springs.
+  /// rather than as Expressive's critically damped springs.
   RawMotionPolicy get policy => RawMotionPolicy(
     mode: mode == RawMotionMode.full ? RawMotionMode.full : RawMotionMode.off,
   );

@@ -219,11 +219,11 @@ _extendedGeometry(ExpressiveFabSize size) => switch (size) {
 // FAB
 // ---------------------------------------------------------------------------
 
-/// The floating action button: the screen's one primary act, an icon on a
+/// The floating action button: the screen's one primary action, an icon on a
 /// 56, 80 or 96dp rounded square (Compose's `FloatingActionButton`,
 /// `MediumFloatingActionButton`, `LargeFloatingActionButton`).
 ///
-/// One FAB per screen; in an `ExpressiveAppShell`, give the act to its
+/// One FAB per screen; in an `ExpressiveAppShell`, give the action to its
 /// `action` rather than placing a FAB yourself: it floats over a phone's
 /// pages, clear of the bar, and heads the rail.
 class ExpressiveFloatingActionButton extends StatelessWidget {
@@ -273,7 +273,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   /// (Compose's FAB has no disabled look of its own), at the same size.
   final VoidCallback? onPressed;
 
-  /// An extended FAB's act, printed beside the icon and always announced
+  /// An extended FAB's action, printed beside the icon and always announced
   /// (collapsed too); null for a plain FAB.
   final Widget? label;
 
@@ -284,7 +284,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   /// An app's own mark drawn in an extended FAB's icon place (a brand or a
   /// persona's mark, not a glyph): laid out in the icon's square, in the
   /// FAB's content colour through the ambient `IconTheme`. [icon] still
-  /// names the act's glyph for a system that cannot draw the mark.
+  /// names the action's glyph for a system that cannot draw the mark.
   final Widget? mark;
 
   /// Stateful visual overrides before the FAB theme.
@@ -298,7 +298,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// What a screen reader says: the act (`New message`).
+  /// What a screen reader says: the action (`New message`).
   final String? semanticLabel;
 
   /// The size: 56, 80 or 96dp.
@@ -480,7 +480,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
 /// Where a Compose transition's `animateFloat` stops: its spring's default
 /// visibility threshold for a `Float` (animation-core's
 /// `Spring.DefaultDisplacementThreshold`), in the 0–1 progress units both
-/// of the extended FAB's springs run in. The kit's finer default would run
+/// of the extended FAB's springs run in. Expressive's finer default would run
 /// the tail four frames past Compose's settle.
 final Tolerance _transitionTolerance = Tolerance(
   distance: 1 / 100,
@@ -759,7 +759,7 @@ class _ExpressiveFabScrollExpansionState
 // FAB menu
 // ---------------------------------------------------------------------------
 
-/// One act in an [ExpressiveFabMenu]: an icon and a label on a pill.
+/// One action in an [ExpressiveFabMenu]: an icon and a label on a pill.
 @immutable
 class ExpressiveFabMenuItem {
   /// A menu item showing [icon] and [label] that runs [onPressed].
@@ -783,7 +783,7 @@ class ExpressiveFabMenuItem {
   /// The glyph: one of [ExpressiveSymbols].
   final Widget icon;
 
-  /// The act (`Photo`, `Voice note`).
+  /// The action (`Photo`, `Voice note`).
   final Widget label;
 
   /// What a tap does, run with the menu's context; the menu then closes.
@@ -854,7 +854,7 @@ enum ExpressiveFabMenuColor {
   final ExpressiveColorRole onOpen;
 }
 
-/// The FAB menu: a FAB that opens into related acts stacked above it
+/// The FAB menu: a FAB that opens into related actions stacked above it
 /// (Compose's `FloatingActionButtonMenu` + `ToggleFloatingActionButton`).
 /// Opening morphs the FAB into the round close button (size, corner, colour
 /// and glyph on `ExpressiveFloatingActionButtonMenuBehavior.toggleMotion`) and the
@@ -918,7 +918,7 @@ class ExpressiveFabMenu extends StatefulWidget {
   /// The closed toggle's glyph (`add`, `edit`).
   final Widget icon;
 
-  /// The acts, top to bottom (Material's guidance: 2–5).
+  /// The actions, top to bottom (Material's guidance: 2–5).
   final List<ExpressiveFabMenuItem> items;
 
   /// What a screen reader says for the toggle (`Create`).
@@ -1085,8 +1085,8 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     debugLabel: 'ExpressiveFabMenu toggle',
   );
 
-  /// One lit item, as in every Expressive menu: the pointer moving over an
-  /// item lights it (and, with the keys among the items, moves their focus
+  /// One highlighted item, as in every Expressive menu: the pointer moving over an
+  /// item highlights it (and, with the keys among the items, moves their focus
   /// there, so they go on from it); a key lights the focused item alone,
   /// with the focus indicator. False until a key moves among the items, or
   /// the focus comes to an item other than by the pointer.
@@ -1159,7 +1159,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
 
   /// Closing with the focus on an item: the toggle takes it back, so the
   /// keys go on from what opened the menu (and Enter opens it again). Not
-  /// when an item's act covered the page with another route.
+  /// when an item's action covered the page with another route.
   void _giveBackFocus() {
     if (!_itemFocus.any((f) => f.hasFocus)) return;
     if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
@@ -1678,7 +1678,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     return true;
   }
 
-  /// The pointer moved over item [i]: it is the lit one, and the keys,
+  /// The pointer moved over item [i]: it is the highlighted one, and the keys,
   /// when they are among the items, go on from it.
   void _pointerOver(int i) {
     final focus = _itemFocus[i];

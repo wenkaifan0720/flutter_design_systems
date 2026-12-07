@@ -1,3 +1,16 @@
+## 4.1.0
+
+Plain names, plain docs, a tidier runtime. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old name is deprecated): `ExpressiveMenu.wordsStart` is `textStart`.
+- **Deprecated, going in 5.0:** `expressiveWithPlatformWords`. `ExpressiveTheme` installs what Expressive's parts
+  need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- Buttons, chips and the other pressables, the slider's handle, the scroll field and the tooltip show the keyboard's
+  focus as ui_core's parts do (`RawFocusShown`): after a key, not after a click, and a mouse that connects before
+  any input no longer keeps the ring away.
+- The API docs use plain Flutter words: text, space, action, highlighted, light and dark mode.
+
 ## 4.0.0
 
 Material Expressive on ui_core alone, in plain Flutter terms: pictures from an `ImageProvider`, themes built in

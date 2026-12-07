@@ -334,7 +334,7 @@ class ExpressiveSnackBar extends StatelessWidget {
 /// round shape, no press morph), `TextButtonContentPadding` (12dp at the
 /// sides, 8dp above and below), `ButtonDefaults.MinWidth` × `MinHeight`
 /// (58 × 40dp) in its 48dp touch target, the label in `labelLarge`.
-/// The snackbar uses 12dp horizontal padding to leave room for its message.
+/// The snackbar uses 12dp horizontal padding to leave space for its message.
 class _SnackbarAction extends StatelessWidget {
   const _SnackbarAction({
     required this.label,

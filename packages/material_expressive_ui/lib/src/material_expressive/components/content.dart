@@ -444,7 +444,7 @@ class ExpressiveStat extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the stat theme: the number's words
+  /// Stateful visual overrides before the stat theme: the number's text
   /// (textStyle, foregroundColor), padding and background.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,

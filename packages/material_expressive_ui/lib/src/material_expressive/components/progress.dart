@@ -1458,7 +1458,7 @@ class ExpressiveStepProgress extends StatelessWidget {
   final List<String>? labels;
 
   /// Builds step `step`'s label (from 0), drawn in the label's type and
-  /// colour; over [labels] when both are given. A [Text]'s words are read
+  /// colour; over [labels] when both are given. A [Text]'s text is read
   /// with the current step.
   final Widget Function(BuildContext context, int step)? labelBuilder;
 
@@ -1736,7 +1736,7 @@ class _RenderStepLabels extends RenderBox
         RenderBoxContainerDefaultsMixin<RenderBox, _StepLabelsParentData> {
   _RenderStepLabels(this._markerExtent, this._textDirection);
 
-  /// The least room between two names.
+  /// The least space between two names.
   static const double _gap = ExpressiveSpacing.s8;
 
   double _markerExtent;

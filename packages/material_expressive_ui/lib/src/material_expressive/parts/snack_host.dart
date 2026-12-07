@@ -11,7 +11,7 @@ import '../components/toast.dart';
 import '../motion.dart';
 import '../internal/tokens/behavior.g.dart';
 
-/// What a snackbar carries to the host beyond its words and its action.
+/// What a snackbar carries to the host beyond its text and its action.
 class ExpressiveSnackData {
   /// The parts [showExpressiveSnackBar] was given.
   const ExpressiveSnackData({

@@ -4,12 +4,12 @@ Material 3 Expressive for Flutter, after the AndroidX Compose implementation: bu
 fields, pickers, charts and adaptive navigation.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="72.7%" alt="Material Expressive on a desktop by day: a navigation rail, the book list and the open book's form.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_light.webp" width="25.2%" alt="Material Expressive on a phone by day: the book list above a navigation bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="72.7%" alt="Material Expressive on a desktop in light mode: a navigation rail, the book list and the open book's form.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_light.webp" width="25.2%" alt="Material Expressive on a phone in light mode: the book list above a navigation bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Material Expressive on a desktop by night: the same rail, list and form.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="25.2%" alt="Material Expressive on a phone by night: the book list and the navigation bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Material Expressive on a desktop in dark mode: the same rail, list and form.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="25.2%" alt="Material Expressive on a phone in dark mode: the book list and the navigation bar.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/) · [Try it in

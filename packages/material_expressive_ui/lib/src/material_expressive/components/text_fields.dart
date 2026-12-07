@@ -78,7 +78,7 @@ enum ExpressiveLabelPosition {
 /// an enclosing [Form]'s fields: the Form's `validate()` shows the
 /// validator's message, `save()` calls [onSaved] and `reset()` puts back
 /// the text the Form first saw. Without them, a [Form] passes it by and its
-/// text stays: check its words when the reader saves and give a problem to
+/// text stays: check its text when the reader saves and give a problem to
 /// [errorText]. To empty it after a save, clear its [controller]
 /// (`controller.clear()`).
 class ExpressiveTextField extends StatefulWidget {
@@ -209,7 +209,7 @@ class ExpressiveTextField extends StatefulWidget {
 
   /// The label as a widget, drawn in the label's type and colour as it
   /// springs between its places; over [labelText] when both are given. A
-  /// [Text]'s words name the field.
+  /// [Text]'s text names the field.
   final Widget? label;
 
   /// Where the label rests once minimized; null is the style's own —
@@ -248,7 +248,7 @@ class ExpressiveTextField extends StatefulWidget {
   final String? helperText;
 
   /// The helper line as a widget, in the supporting type and colour; over
-  /// [helperText] when both are given. A [Text]'s words are read with the
+  /// [helperText] when both are given. A [Text]'s text is read with the
   /// field.
   final Widget? helper;
 
@@ -259,7 +259,7 @@ class ExpressiveTextField extends StatefulWidget {
 
   /// The error as a widget, in the supporting type and the error colour,
   /// putting the field in its error state; [errorText] wins when both are
-  /// given. A [Text]'s words are read with the field.
+  /// given. A [Text]'s text is read with the field.
   final Widget? error;
 
   /// The most characters the field takes; shows the counter.
@@ -844,7 +844,7 @@ class ExpressiveFieldError extends StatelessWidget {
     super.key,
   });
 
-  /// Visual overrides: the words (textStyle, foregroundColor) and the inset (padding).
+  /// Visual overrides: the text (textStyle, foregroundColor) and the inset (padding).
   ///
   /// Reads only `foregroundColor`, `padding` and `textStyle`.
   final ExpressiveComponentThemeData? style;
@@ -906,7 +906,7 @@ class ExpressiveFieldError extends StatelessWidget {
 }
 
 /// Segmented entry for a short fixed-length code — a one-time code, a PIN
-/// (`code-input`, for the auth kit): one cell per character, each a text
+/// (`code-input`, for sign-in screens): one cell per character, each a text
 /// field container, painted on ui_core's `RawOtpField`. It is one input
 /// under the cells, so a paste or the platform's one-time-code autofill
 /// fills every cell, backspace steps back a cell, and a long press or a
@@ -946,7 +946,7 @@ class ExpressiveInputOtp extends StatefulWidget {
   /// How many characters the code has: one cell each.
   final int length;
 
-  /// The code, read and written here (a form's or the kit contract's
+  /// The code, read and written here (a form's or the form contract's
   /// controller); the input keeps its own when null. The caller disposes it.
   final TextEditingController? controller;
 
@@ -1696,7 +1696,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
   }
 
   /// Whether [text] needs more than one line of an entry [width] wide (its
-  /// caret's room kept): a read-only value then wraps.
+  /// caret's space kept): a read-only value then wraps.
   static bool _wraps(
     String text,
     double width, {
@@ -2311,7 +2311,7 @@ class _FieldParts extends InheritedWidget {
       parts.error != oldWidget.parts.error;
 }
 
-/// The supporting line's words: the decorator's error, else its help.
+/// The supporting line's text: the decorator's error, else its help.
 class _SupportingWords extends StatelessWidget {
   const _SupportingWords({required this.style});
 
@@ -3095,7 +3095,7 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
   late RawOtpController _code = _makeCode();
 
   /// ui_core's code over the caller's controller, when there is one (a
-  /// form's, the kit contract's), so the code is read and written there.
+  /// form's, the form contract's), so the code is read and written there.
   RawOtpController _makeCode() => RawOtpController(
     length: widget.length,
     allowed: widget.numeric ? RegExp(r'\d') : RegExp(r'\S'),
@@ -3624,7 +3624,7 @@ class ExpressivePasswordField extends StatelessWidget {
   }
 }
 
-/// The room an editable line keeps past its text for the caret: its 2dp
+/// The space an editable line keeps past its text for the caret: its 2dp
 /// width and the 1dp gap before it.
 const double _caretRoom = 3;
 
@@ -3651,7 +3651,7 @@ class _RenderValueLines extends RenderProxyBox
   }
 }
 
-/// A supporting line given as a widget, in the line's [style]: its words
+/// A supporting line given as a widget, in the line's [style]: its text
 /// left to the decorator to read when they are plain text.
 Widget _drawnLine(Widget line, TextStyle style) {
   final drawn = DefaultTextStyle.merge(style: style, child: line);

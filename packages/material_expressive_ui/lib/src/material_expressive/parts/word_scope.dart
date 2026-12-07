@@ -1,4 +1,4 @@
-/// Where the package's primitives find the Material and Cupertino words they
+/// Where the package's primitives find the Material and Cupertino strings they
 /// read when the app supplies none: under [expressiveWithPlatformWords], which the
 /// theme mounts, a theme carried into an overlay mounts again, and a field's
 /// context menu mounts for itself ([expressiveContextMenu]).
@@ -78,12 +78,12 @@ Widget expressiveWithPlatformWords(
 }
 
 /// A field's context menu: Material's default (the platform's own menu
-/// where the field supports it, else the adaptive toolbar), under the words
+/// where the field supports it, else the adaptive toolbar), under the strings
 /// it reads.
 ///
 /// The menu stands in the root overlay and captures its themes from there,
 /// so it never sees an `ExpressiveTheme` mounted under the app's `home`, nor
-/// the words that theme supplies: it supplies them itself.
+/// the strings that theme supplies: it supplies them itself.
 Widget expressiveContextMenu(
   BuildContext context,
   EditableTextState editableTextState,

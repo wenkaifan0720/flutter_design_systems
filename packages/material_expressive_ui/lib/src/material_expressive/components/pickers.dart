@@ -73,17 +73,17 @@ int _leadingCells(int year, int month, int firstDayOfWeek) =>
     DateTime.daysPerWeek;
 
 /// "March 2031": the year menu button's and the range list's month, in the
-/// app's words ([RawWidgetsLocalizations.formatMonthYear]).
+/// app's localizations ([RawWidgetsLocalizations.formatMonthYear]).
 String _monthYear(BuildContext context, DateTime month) =>
     RawWidgetsLocalizations.of(context).formatMonthYear(month);
 
 /// "Thursday, 12 March 2031": what a screen reader reads for a day, in the
-/// app's words ([RawWidgetsLocalizations.formatFullDate]).
+/// app's localizations ([RawWidgetsLocalizations.formatFullDate]).
 String _spokenDay(BuildContext context, DateTime d) =>
     RawWidgetsLocalizations.of(context).formatFullDate(d);
 
 /// "20 Nov 2026": a picker's headline, in the reader's digits and month
-/// words (Arabic's ٢٠ نوفمبر ٢٠٢٦), as its calendar's days and month are.
+/// text (Arabic's ٢٠ نوفمبر ٢٠٢٦), as its calendar's days and month are.
 String _headlineDay(BuildContext context, DateTime d) {
   final words = RawWidgetsLocalizations.of(context);
   return '${words.formatDecimal(d.day)} ${words.formatShortMonth(d)} '
@@ -710,7 +710,7 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
 
 /// `DateEntryContainer`: the header over the content, on the container
 /// colour, at least `ExpressiveDatePickerModalTokens.containerWidth` wide where the
-/// parent leaves room (Compose's `sizeIn(minWidth)`).
+/// parent leaves space (Compose's `sizeIn(minWidth)`).
 class _DateEntryContainer extends StatelessWidget {
   const _DateEntryContainer({
     required this.colors,
@@ -1593,7 +1593,7 @@ class _WeekDays extends StatelessWidget {
                             DateTime.daysPerWeek,
                   );
                   // The letter in the app's words; the name read aloud is
-                  // the kit's (the shared words name a weekday only short).
+                  // Expressive's (the shared strings name a weekday only short).
                   final name = ExpressiveDisplayFormat.weekday(
                     day,
                     short: false,
@@ -5164,7 +5164,7 @@ class ExpressiveScrollField extends StatefulWidget {
   /// as Compose's does.
   final bool _looping;
 
-  /// Whether the items are words, drawn in the title and headline type
+  /// Whether the items are text, drawn in the title and headline type
   /// rather than the display type of numbers: never, for numbers.
   final bool _words;
 
@@ -6277,7 +6277,7 @@ class _PickerLabel extends StatelessWidget {
   final TextAlign textAlign;
   final bool singleLine;
 
-  /// The room the words keep inside [shape] at either side, where they
+  /// The space the text keeps inside [shape] at either side, where they
   /// shrink to fit it.
   final double margin;
 

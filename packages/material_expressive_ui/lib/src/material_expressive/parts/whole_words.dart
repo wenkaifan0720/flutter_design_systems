@@ -1,4 +1,4 @@
-/// A label that breaks only between its words. Internal: the look wraps a
+/// A label that breaks only between its text. Internal: the look wraps a
 /// narrow item's label (a navigation bar item's, a tab's) once, here.
 library;
 
@@ -15,7 +15,7 @@ import 'package:flutter/widgets.dart';
 /// Under an [ExpressiveWholeWordsGroup], the labels print at one size: each
 /// takes the scale the group's widest word needs.
 class ExpressiveWholeWords extends SingleChildRenderObjectWidget {
-  /// Keeps [child]'s words whole.
+  /// Keeps [child]'s text whole.
   const ExpressiveWholeWords({required Widget super.child, super.key});
 
   @override
@@ -29,7 +29,7 @@ class ExpressiveWholeWords extends SingleChildRenderObjectWidget {
 
 /// The labels of a row of equal items (a fixed tab row's tabs, a bar's or a
 /// rail's items): one long word shrinks every label by the same scale, so
-/// the row's words stay one size.
+/// the row's text stays one size.
 class ExpressiveWholeWordsGroup extends StatefulWidget {
   /// Groups the [ExpressiveWholeWords] under [child].
   const ExpressiveWholeWordsGroup({required this.child, super.key});

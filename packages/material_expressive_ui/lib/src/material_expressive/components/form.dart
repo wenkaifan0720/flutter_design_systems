@@ -24,7 +24,7 @@ import 'select.dart' show ExpressiveSelect;
 /// inside has focus, `error` with [isError]. A press anywhere on the frame
 /// focuses the input (ui_core's `RawInputGroup`).
 ///
-/// [leading] and [trailing] hold the add-ons: words with
+/// [leading] and [trailing] hold the add-ons: text with
 /// [ExpressiveInputGroup.text], or a small icon button.
 ///
 /// ```dart
@@ -58,7 +58,7 @@ class ExpressiveInputGroup extends StatefulWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// Words as an add-on, in `bodyLarge` `onSurfaceVariant`: a scheme, a
+  /// Text as an add-on, in `bodyLarge` `onSurfaceVariant`: a scheme, a
   /// unit, a currency.
   static Widget text(String text) => _AddonText(text);
 
@@ -242,7 +242,7 @@ class _AddonText extends StatelessWidget {
 /// `bodySmall` `onSurfaceVariant` and the error in its place in `error`, as
 /// a text field's supporting text. A screen reader hears the label as the
 /// control's name and the error and help as its hint, once, a select whose
-/// `semanticLabel` is the label's words too. Wrap the fields in ui_core's
+/// `semanticLabel` is the label's text too. Wrap the fields in ui_core's
 /// `RawForm` to validate them together.
 ///
 /// ```dart

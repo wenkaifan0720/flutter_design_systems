@@ -49,7 +49,7 @@ class ExpressiveBadge extends StatelessWidget {
        label = null,
        countLabel = count > max ? '$max+' : '$count';
 
-  /// A count badge's words: the count, or `"$max+"` above its max. Null for
+  /// A count badge's text: the count, or `"$max+"` above its max. Null for
   /// a dot or a [label] badge.
   final String? countLabel;
 
@@ -219,13 +219,13 @@ class ExpressiveTag extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// The words.
+  /// The text.
   final Widget label;
 
   /// The roles it is drawn in.
   final ExpressiveTone tone;
 
-  /// A glyph before the words (one of `ExpressiveSymbols`); none when null.
+  /// A glyph before the text (one of `ExpressiveSymbols`); none when null.
   final Widget? icon;
 
   @override

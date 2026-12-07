@@ -109,7 +109,7 @@ RenderEditable? _entryIn(RenderObject node) {
 
 /// A choice's field's state (a select's, a combobox's): where its value
 /// starts from its start edge, read after each frame from the field keyed
-/// [valueField], for its list's words ([ExpressiveMenu.textStart]).
+/// [valueField], for its list's text ([ExpressiveMenu.textStart]).
 mixin ExpressiveValueStart<W extends StatefulWidget> on State<W> {
   /// The field's key.
   final GlobalKey valueField = GlobalKey();

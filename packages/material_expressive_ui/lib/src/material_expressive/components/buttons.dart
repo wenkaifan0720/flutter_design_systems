@@ -443,7 +443,7 @@ class ExpressiveFilledButton extends ExpressiveButton {
   /// A [style] that paints the button [backgroundColor] under
   /// [foregroundColor] while it is enabled, as `FilledButton.styleFrom`
   /// does; disabled, it keeps Material's disabled colours. A destructive
-  /// act's button, say, in the scheme's `error` and `onError`:
+  /// action's button, say, in the scheme's `error` and `onError`:
   ///
   /// ```dart
   /// final c = context.expressiveTheme.colors;
@@ -1478,7 +1478,7 @@ class _ConnectedSegments<T> extends StatelessWidget {
   }
 }
 
-/// A link: its words in `primary`, underlined, with
+/// A link: its text in `primary`, underlined, with
 /// the pressable's state layers and ripple. Standing alone it keeps the
 /// tap target every control does; in a paragraph ([span]) it takes none, as
 /// WCAG 2.5.8 exempts a target inside a sentence (a line box cannot grow).
@@ -1522,7 +1522,7 @@ class ExpressiveLink extends StatelessWidget {
     ),
   );
 
-  /// The link's words.
+  /// The link's text.
   final Widget text;
 
   /// What a tap does; the link is disabled when null.
@@ -2488,7 +2488,7 @@ class _RenderGroup extends RenderBox
   double computeMinIntrinsicWidth(double height) =>
       computeMaxIntrinsicWidth(height);
 
-  /// Its own widths, and room enough that each weighted child's share of
+  /// Its own widths, and space enough that each weighted child's share of
   /// what is left is its own width: an expanded group shares its width by
   /// weight, so its widest segment, not their sum, sets what it needs.
   @override
@@ -2546,7 +2546,7 @@ class _RenderGroup extends RenderBox
   double get _runSpacing => math.max(_spacing, 8);
 
   /// The rows the buttons stand in: one, or, when even their narrowest
-  /// (each label broken only between its words) is too wide, as many as
+  /// (each label broken only between its text) is too wide, as many as
   /// their own widths need, each from the start edge. A row is a list of
   /// child indices; [widths] are capped at the width on the way.
   List<List<int>> _rows(List<double> widths, BoxConstraints c) {

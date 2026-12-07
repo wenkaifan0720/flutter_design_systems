@@ -42,11 +42,11 @@ class ExpressiveSelectOption<T> {
   /// What choosing the option reports.
   final T value;
 
-  /// The option's words: the field's text once chosen, what typing matches,
+  /// The option's text: the field's text once chosen, what typing matches,
   /// and the menu's row unless [labelWidget] is given.
   final String label;
 
-  /// The menu's row in place of [label]'s words (Material's
+  /// The menu's row in place of [label]'s text (Material's
   /// `DropdownMenuEntry.labelWidget`); a [Text] is drawn in the menu's
   /// lettering, any other widget as given.
   final Widget? labelWidget;
@@ -472,7 +472,7 @@ typedef ExpressiveComboboxFilter<T> = bool Function(
 ///
 /// While the field holds an option's label (one chosen, or set by the app),
 /// the menu offers every option, that one marked by the row's fill as a
-/// select's choice is: the field holds a choice, not words to filter by, so
+/// select's choice is: the field holds a choice, not text to filter by, so
 /// opening it again shows what else there is and which is chosen. Typing
 /// filters again.
 class ExpressiveCombobox<T> extends StatefulWidget {
@@ -604,7 +604,7 @@ class ExpressiveCombobox<T> extends StatefulWidget {
   /// null).
   final String? semanticLabel;
 
-  /// What the menu says while the field holds words no option fits, in the
+  /// What the menu says while the field holds text no option fits, in the
   /// menu's supporting text style and colour. Null, the default, closes the menu on a
   /// miss, as Compose's `ExposedDropdownMenu` does
   /// (`if (filteredOptions.isNotEmpty())`), and brings it back with the
@@ -769,7 +769,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
   }
 
   /// What the menu offers: every option while the field holds a choice,
-  /// those [ExpressiveCombobox.filter] keeps for the words typed otherwise.
+  /// those [ExpressiveCombobox.filter] keeps for the text typed otherwise.
   List<ExpressiveSelectOption<T>> get _matches {
     if (_chosen != null) return widget.options;
     final filter = widget.filter ?? ExpressiveCombobox.labelContains<T>;
@@ -806,14 +806,14 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
     super.dispose();
   }
 
-  /// Whether the field holds words no option fits and the app asked the
+  /// Whether the field holds text no option fits and the app asked the
   /// menu to say so ([ExpressiveCombobox.emptyBuilder]).
   bool _saysNoMatch(List<ExpressiveSelectOption<T>> matches) =>
       widget.emptyBuilder != null &&
       matches.isEmpty &&
       _text.text.trim().isNotEmpty;
 
-  /// Whether the menu has anything to show: a match, or the words that
+  /// Whether the menu has anything to show: a match, or the text that
   /// nothing matches when the app gave them.
   bool get _hasMenu {
     final matches = _matches;
@@ -835,7 +835,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
 
   /// Shows the menu while the user wants it and it has something to show
   /// (Compose: `if (filteredOptions.isNotEmpty()) ExposedDropdownMenu(…)`;
-  /// with an [ExpressiveCombobox.emptyBuilder], typed words no option fits
+  /// with an [ExpressiveCombobox.emptyBuilder], typed text no option fits
   /// keep it, to say so), after the frame that rebuilt its entries.
   void _sync() {
     WidgetsBinding.instance.addPostFrameCallback((_) {

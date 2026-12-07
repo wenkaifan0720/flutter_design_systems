@@ -1,5 +1,5 @@
 /// A part's content widgets: an app's own widget where the part used to take
-/// words or a glyph. A [Text] is drawn in the part's lettering, an [Icon] or
+/// text or a glyph. A [Text] is drawn in the part's lettering, an [Icon] or
 /// [ExpressiveIcon] in its stroke and fill, and any other widget as given,
 /// under the part's text and icon defaults. Internal: in no library.
 library;
@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
 
-/// The words of [child]: a [Text]'s data or span, a [RichText]'s text, an
+/// The text of [child]: a [Text]'s data or span, a [RichText]'s text, an
 /// [ExpressiveIcon]'s or [Icon]'s semantic label; null for any other widget.
 /// What a part reads aloud, matches typed keys against and measures by.
 String? expressiveChildText(Widget? child) => switch (child) {
@@ -20,10 +20,10 @@ String? expressiveChildText(Widget? child) => switch (child) {
   _ => null,
 };
 
-/// [child] in a part's lettering. A [Text] keeps its words, key and every
+/// [child] in a part's lettering. A [Text] keeps its text, key and every
 /// setting it gives, and takes the part's [style] under its own and the
 /// part's lines, overflow and alignment where it sets none; so a `Text` of
-/// the words the part used to take draws exactly as those words did. Any
+/// the text the part used to take draws exactly as those text did. Any
 /// other widget is drawn as given, under a [DefaultTextStyle] of the same.
 Widget expressiveTextChild(
   Widget child, {

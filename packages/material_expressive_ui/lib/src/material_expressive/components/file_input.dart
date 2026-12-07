@@ -105,7 +105,7 @@ class ExpressiveFileUpload extends StatelessWidget {
   /// Opens the platform's picker; the button is disabled when null.
   final VoidCallback? onBrowse;
 
-  /// The button's words; `Choose files` when null.
+  /// The button's text; `Choose files` when null.
   final Widget? browseLabel;
 
   /// Whether a drag carrying files hovers over the area (the app's drop

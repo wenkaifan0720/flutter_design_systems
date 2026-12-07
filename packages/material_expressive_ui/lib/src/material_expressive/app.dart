@@ -18,18 +18,18 @@ import 'theme.dart';
 /// An Expressive app: a [WidgetsApp] with Material 3 Expressive installed,
 /// as `CupertinoApp` is Cupertino's. One import draws an app.
 ///
-/// It mounts an [ExpressiveHost] over its navigator (the theme by day and by
-/// night, the background, the snackbars), pushes its [routes] and named routes
+/// It mounts an [ExpressiveHost] over its navigator (the theme in light and dark
+/// mode, the background, the snackbars), pushes its [routes] and named routes
 /// on an [ExpressivePageRoute] (fade-forwards, and the slide with the edge
 /// swipe on iOS), scrolls as Material does (the stretch on Android, the bar
-/// on a desktop), and gives every part its words: ui_core's
+/// on a desktop), and gives every part its strings: ui_core's
 /// [RawWidgetsLocalizations], [ExpressiveLocalizations], and the pickers'
-/// and text fields' words in each of Material's languages. An app adds its
-/// own words through [localizationsDelegates], and its languages through
+/// and text fields' strings in each of Material's languages. An app adds its
+/// own strings through [localizationsDelegates], and its languages through
 /// [supportedLocales] (`RawWidgetsLocalizations.supportedLocales` holds
 /// ui_core's 30).
 ///
-/// [theme] and [darkTheme] are the themes by day and by night (Baseline's
+/// [theme] and [darkTheme] are the themes in light and dark mode (Baseline's
 /// when null; an app's own from [ExpressiveThemeData.from]); the platform's
 /// appearance picks one unless [brightness] pins it.
 ///
@@ -193,22 +193,22 @@ class ExpressiveApp extends StatefulWidget {
   /// Builds [title] in the app's language, as [WidgetsApp.onGenerateTitle].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour to the platform (its task switcher); null is the day
+  /// The app's colour to the platform (its task switcher); null is the light
   /// theme's primary.
   final Color? color;
 
-  /// The theme by day; null is Baseline's.
+  /// The theme in light mode; null is Baseline's.
   final ExpressiveThemeData? theme;
 
-  /// The theme by night; null is Baseline's. An app's own colour gives both:
+  /// The theme in dark mode; null is Baseline's. An app's own colour gives both:
   /// [ExpressiveThemeData.from] with each brightness.
   final ExpressiveThemeData? darkTheme;
 
-  /// The theme by day while the platform asks for high contrast, as
+  /// The theme in light mode while the platform asks for high contrast, as
   /// [ExpressiveHost.highContrastTheme].
   final ExpressiveThemeData? highContrastTheme;
 
-  /// The theme by night while the platform asks for high contrast, as
+  /// The theme in dark mode while the platform asks for high contrast, as
   /// [ExpressiveHost.highContrastDarkTheme].
   final ExpressiveThemeData? highContrastDarkTheme;
 
@@ -225,7 +225,7 @@ class ExpressiveApp extends StatefulWidget {
   /// The app's language, as [WidgetsApp.locale]; null follows the device.
   final Locale? locale;
 
-  /// The app's own words, before the ones the app adds itself (ui_core's,
+  /// The app's own strings, before the ones the app adds itself (ui_core's,
   /// Expressive's and Material's), as [WidgetsApp.localizationsDelegates].
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 

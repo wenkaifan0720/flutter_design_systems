@@ -259,7 +259,7 @@ class ExpressiveChoiceTile extends StatelessWidget {
 
 class _ChoiceParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// The narrow tile moves its glyphs above its words. Keep that layout in a
+/// The narrow tile moves its glyphs above its text. Keep that layout in a
 /// render object so intrinsic-height parents can measure either arrangement.
 class _ChoiceLayout extends MultiChildRenderObjectWidget {
   const _ChoiceLayout({
