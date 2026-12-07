@@ -420,7 +420,7 @@ class Fluent2FieldEditor extends StatelessWidget {
           Theme.of(context).platform,
         ),
         magnifierConfiguration: Fluent2TextMagnifier.configuration,
-        hintText: hintWidget == null ? hint : null,
+        hintText: hintWidget == null ? hint : fluent2PlainText(hintWidget),
         builder: hintWidget == null && hint == null
             ? null
             : (context, field) => RawTextFieldHint(
