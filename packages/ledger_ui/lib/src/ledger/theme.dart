@@ -2323,8 +2323,13 @@ class LedgerTheme extends StatelessWidget {
       child: IconTheme.merge(
         data: IconThemeData(color: data.textPrimary, size: 20),
         // Ledger's own text default: it replaces WidgetsApp's error style
-        // for any text outside a part that sets its own.
-        child: DefaultTextStyle(style: data.body, child: under),
+        // for any text outside a part that sets its own. A field's caret is
+        // the ink, its selection a wash of the accent.
+        child: DefaultSelectionStyle(
+          cursorColor: data.textPrimary,
+          selectionColor: data.accent.withValues(alpha: 0.24),
+          child: DefaultTextStyle(style: data.body, child: under),
+        ),
       ),
     );
   }
@@ -2362,7 +2367,7 @@ class LedgerScrollBehavior extends ScrollBehavior {
   /// The rule's colour.
   final Color thumb;
 
-  /// The platform the views behave as; null for the nearest `Theme`'s.
+  /// The platform the views behave as; null for the host's, else the device's.
   final TargetPlatform? platform;
 
   @override

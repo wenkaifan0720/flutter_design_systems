@@ -209,7 +209,7 @@ class LedgerHost extends StatelessWidget {
     final t = wanted == Brightness.dark
         ? night
         : dense(theme ?? _base(Brightness.light));
-    // Behaviour follows the device's platform unless the host is given one (a
+    // Behaviour follows the device's platform unless the host is given one.
     final platform = this.platform ?? defaultTargetPlatform;
     final scaled = MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
@@ -230,14 +230,20 @@ class LedgerHost extends StatelessWidget {
                   color: now.background,
                   child: DefaultTextStyle(
                     style: now.body,
-                    child: IconTheme(
-                      data: IconThemeData(color: now.textPrimary, size: 24),
-                      // Ledger's parts stand on a 2-pt grid (LedgerSpacing's
-                      // steps), declared for ui_core's spacing check.
-                      child: RawSpacingScope(
-                        spacing: _grid,
-                        // Toasts stand over the app, above its navigator.
-                        child: LedgerToaster(child: _HostMark(child: child)),
+                    // In an app, a field's caret is the accent and its
+                    // selection a deeper wash of it.
+                    child: DefaultSelectionStyle(
+                      cursorColor: now.accent,
+                      selectionColor: now.accent.withValues(alpha: 0.3),
+                      child: IconTheme(
+                        data: IconThemeData(color: now.textPrimary, size: 24),
+                        // Ledger's parts stand on a 2-pt grid (LedgerSpacing's
+                        // steps), declared for ui_core's spacing check.
+                        child: RawSpacingScope(
+                          spacing: _grid,
+                          // Toasts stand over the app, above its navigator.
+                          child: LedgerToaster(child: _HostMark(child: child)),
+                        ),
                       ),
                     ),
                   ),
