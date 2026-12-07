@@ -83,7 +83,7 @@ void main() {
       Container box() => tester.widget<Container>(
         find
             .ancestor(
-              of: find.byType(RawTextField),
+              of: find.byType(EditableText),
               matching: find.byType(Container),
             )
             .first,
@@ -127,7 +127,7 @@ void main() {
         ),
       );
       final boxes = find.ancestor(
-        of: find.byType(RawTextField),
+        of: find.byType(EditableText),
         matching: find.byWidgetPredicate(
           (w) => w is Container && w.decoration is BoxDecoration,
         ),
@@ -220,7 +220,7 @@ void main() {
         final box = tester.getRect(
           find
               .ancestor(
-                of: find.byType(RawTextField),
+                of: find.byType(EditableText),
                 matching: find.byWidgetPredicate(
                   (w) => w is Container && w.decoration is BoxDecoration,
                 ),
@@ -343,7 +343,7 @@ void main() {
       final box = tester.widget<Container>(
         find
             .ancestor(
-              of: find.byType(RawTextField),
+              of: find.byType(EditableText),
               matching: find.byWidgetPredicate(
                 (w) => w is Container && w.decoration is BoxDecoration,
               ),
@@ -366,7 +366,7 @@ void main() {
                           .widget<Container>(
                             find
                                 .ancestor(
-                                  of: find.byType(RawTextField),
+                                  of: find.byType(EditableText),
                                   matching: find.byWidgetPredicate(
                                     (w) =>
                                         w is Container &&

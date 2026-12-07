@@ -535,7 +535,12 @@ void main() {
 
   testWidgets('a disabled combobox never opens', (tester) async {
     await tester.pumpWidget(host((context) => combobox(enabled: false)));
-    await tester.tap(find.byType(ExpressiveSelectTrailingIcon));
+    // A disabled field takes no pointer anywhere in its decoration, its
+    // trailing icon included, as Material's TextField ignores pointers.
+    await tester.tap(
+      find.byType(ExpressiveSelectTrailingIcon),
+      warnIfMissed: false,
+    );
     await tester.pumpAndSettle();
     expect(menu, findsNothing);
   });

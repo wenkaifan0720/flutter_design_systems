@@ -96,7 +96,7 @@ void main() {
       final box = tester.getRect(
         find
             .ancestor(
-              of: find.byType(RawTextField),
+              of: find.byType(EditableText),
               matching: find.byWidgetPredicate(
                 (w) => w is Container && w.decoration is BoxDecoration,
               ),

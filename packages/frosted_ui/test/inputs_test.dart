@@ -904,7 +904,7 @@ void main() {
     expect(find.text('Checking ·· 4821'), findsOneWidget);
     // The field is named by its label, then the hint while it is empty.
     expect(
-      t.getSemantics(find.byType(RawTextField).first),
+      t.getSemantics(find.byType(EditableText).first),
       isSemantics(label: 'Note\nWhat it is for', isTextField: true),
     );
     final label = t.getRect(find.text('Note'));
@@ -941,7 +941,7 @@ void main() {
     expect(find.text('0'), findsAtLeastNWidgets(1));
     expect(find.text('1200'), findsOneWidget);
     expect(
-      t.getSemantics(find.byType(RawTextField).first),
+      t.getSemantics(find.byType(EditableText).first),
       // One node for the field: its label, the sign and the hint.
       isSemantics(label: 'Amount\n\$\n0', isTextField: true),
     );
