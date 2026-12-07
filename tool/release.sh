@@ -9,8 +9,10 @@
 #               commit; nothing is published, tagged or pushed.
 #   <package>   release only these (in the order above); by default, every published package of the workspace.
 #
-# A package whose version pub.dev lists already, or whose tag exists, is skipped; a package waits until pub.dev's listing
-# has each one published before it, and its cached listing is dropped once it is published. Publishing needs `dart pub` signed in to
+# A package whose version pub.dev lists already, or whose tag exists, is skipped. Before a package is staged, pub must
+# resolve each package of this repository it depends on at the version this run published (tool/pub_resolves.sh, tried
+# every 30 seconds for up to 15 minutes): pub.dev's listing names a version minutes before pub is always served it. A
+# package's cached listing is dropped once it is published. Publishing needs `dart pub` signed in to
 # an uploader of each package and `gh` signed in to this repository. With RELEASE_LOCK=<file> the run holds that lock
 # (lockf, or flock on Linux) for its whole length, so other release jobs on the machine wait for it.
 set -euo pipefail
@@ -134,17 +136,27 @@ done
 gh run watch "$run" --exit-status >/dev/null || fail "ci.yaml run $run did not pass"
 echo "ci.yaml run $run passed"
 
-# 5. Each in order: wait until pub.dev serves what it needs from this run, stage it, publish the stage, tag it.
+# The packages this run has published that packages/$1's pubspec.yaml, or its example's, names.
+published_deps_of() {
+  local spec dep
+  for spec in "$root/packages/$1/pubspec.yaml" "$root/packages/$1/example/pubspec.yaml"; do
+    [[ -f "$spec" ]] || continue
+    awk '/^[a-z_]+:/ { section = $1 } section ~ /^(dev_)?dependencies:$/ && /^  [a-z0-9_]+:/ { sub(/^  /, ""); sub(/:.*/, ""); print }' "$spec"
+  done | sort -u | while read -r dep; do
+    if grep -qxF "$dep" <<<"$(printf '%s\n' "${published[@]+"${published[@]}"}")"; then echo "$dep"; fi
+  done
+}
+
+# 5. Each in order: wait until pub resolves what it needs from this run, stage it, publish the stage, tag it.
 published=()
 for package in "${release[@]}"; do
-  for dep in "${published[@]+"${published[@]}"}"; do
-    dv="$(sed -n 's/^version: *//p' "$root/packages/$dep/pubspec.yaml")"
-    for _ in $(seq 1 60); do
-      on_pub_dev "$dep" "$dv" && break
-      sleep 15
-    done
-    on_pub_dev "$dep" "$dv" || fail "pub.dev does not serve $dep $dv yet"
+  needs=()
+  for dep in $(published_deps_of "$package"); do
+    needs+=("$dep" "$(sed -n 's/^version: *//p' "$root/packages/$dep/pubspec.yaml")")
   done
+  if [[ ${#needs[@]} -gt 0 ]]; then
+    bash "$root/tool/pub_resolves.sh" --wait 900 "${needs[@]}" || fail "pub does not resolve what $package depends on yet"
+  fi
   bash "$root/tool/stage.sh" --out "$out" "$package"
   version="$(sed -n 's/^version: *//p' "$root/packages/$package/pubspec.yaml")"
   echo "== publishing $package $version"

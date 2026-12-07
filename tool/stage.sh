@@ -20,9 +20,10 @@
 # override. <dir> defaults to $TMPDIR/fds-stage, outside the repository, so no analysis_options.yaml of the repository's
 # reaches a stage.
 #
-# pub.dev counts as having a version once the package's listing (/api/packages/<package>) has it, and the cached
-# listings of the repository's packages are dropped before each resolve, so a stage never resolves from a listing
-# older than an upload. With STAGE_PUB_CACHE=<dir> the stage's resolves use that pub cache instead of PUB_CACHE.
+# pub.dev counts as having a version once the package's listing (/api/packages/<package>) has it and pub resolves it
+# (tool/pub_resolves.sh: pub can be served a listing without a version minutes after pub.dev's listing names it), and
+# the cached listings of the repository's packages are dropped before each resolve, so a stage never resolves from a
+# listing older than an upload. With STAGE_PUB_CACHE=<dir> the stage's resolves use that pub cache instead of PUB_CACHE.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
@@ -71,6 +72,10 @@ on_pub_dev() {
   listing="$(curl -fsS -H 'Accept: application/vnd.pub.v2+json' "$hosted/api/packages/$1" 2>/dev/null)" || return 1
   grep -qF "\"version\":\"$2\"" <<<"$listing"
 }
+
+# Whether pub resolves version $2 of package $1 from pub.dev: a throwaway resolve on a fresh listing, tried again for up
+# to a minute (one failed fetch is not an answer).
+pub_resolves() { bash "$root/tool/pub_resolves.sh" --wait 60 "$1" "$2" >/dev/null 2>&1; }
 
 # pub keeps each package's version listing in its cache ($PUB_CACHE/hosted/<host>/.cache/<package>-versions.json) and
 # can answer from it after an upload has changed it, so a resolve misses a version published minutes before. A
@@ -174,8 +179,11 @@ stage() {
     [[ "$dep" != "$name" ]] && in_repo "$dep" || continue
     [[ "$local_only" != *" $dep "* ]] || continue
     v="$(version_of "$root/packages/$dep")"
-    on_pub_dev "$dep" "$v" && continue
-    [[ $coming == 1 ]] || fail "$name depends on $dep, whose version $v is not on pub.dev yet: publish $dep first, or stage with --coming"
+    if on_pub_dev "$dep" "$v"; then
+      pub_resolves "$dep" "$v" && continue
+      echo "stage: pub.dev lists $dep $v, but pub does not resolve it" >&2
+    fi
+    [[ $coming == 1 ]] || fail "$name depends on $dep, whose version $v pub does not resolve from pub.dev yet: publish $dep first, or stage with --coming"
     stage "$dep"
     overrides+="  $dep:"$'\n'"    path: $out/$dep"$'\n'
     note+=" $dep $v"
