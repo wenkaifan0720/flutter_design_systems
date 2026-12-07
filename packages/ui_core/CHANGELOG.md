@@ -1,3 +1,11 @@
+## 3.2.0-dev.3
+
+### Changed
+
+- The default menu's bar (`RawTextSelectionMenu.defaultBuilder` on phones) keeps one row: a bar wider than the
+  screen scrolls, as Material's and Cupertino's page theirs, so it stays above the selection instead of wrapping
+  over the text below.
+
 ## 3.2.0-dev.2
 
 ### Added
@@ -25,7 +33,7 @@ Material's or Cupertino's localizations for one. Nothing breaks.
 - `RawWidgetsLocalizations`: the menu's words (`cutButtonLabel`, `copyButtonLabel`, `pasteButtonLabel`,
   `selectAllButtonLabel`, `lookUpButtonLabel`, `searchWebButtonLabel`, `shareButtonLabel`, `scanTextButtonLabel`,
   `noSpellCheckReplacementsLabel`) and `remainingTextFieldCharacterCount`, in its 30 languages. Each has an English
-  body, so a class that implements `RawWidgetsLocalizations` keeps compiling.
+  body, so a class that extends `RawWidgetsLocalizations` keeps compiling.
 - `RawFormField.restorationId`.
 
 ## 3.1.0
