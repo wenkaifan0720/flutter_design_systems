@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -19,13 +18,16 @@ class _InspectBookingState extends State<InspectBooking> {
         children: [
           StudioDescriptionList(
             entries: [
-              StudioDescription('Room', second ? 'Loft' : 'Hall'),
-              StudioDescription('Day', second ? 'Friday' : 'Monday'),
+              StudioDescription(Text('Room'), Text(second ? 'Loft' : 'Hall')),
+              StudioDescription(
+                Text('Day'),
+                Text(second ? 'Friday' : 'Monday'),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           StudioButton(
-            second ? 'First booking' : 'Second booking',
+            Text(second ? 'First booking' : 'Second booking'),
             onPressed: () => setState(() => second = !second),
           ),
         ],

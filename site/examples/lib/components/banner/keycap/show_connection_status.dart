@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class ShowConnectionStatus extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ShowConnectionStatusState extends State<ShowConnectionStatus> {
       children: [
         if (offline) ...[
           const KeycapBanner(
-            title: 'Sync paused',
-            message: 'Edits will sync when you reconnect.',
+            title: Text('Sync paused'),
+            message: Text('Edits will sync when you reconnect.'),
           ),
           const SizedBox(height: 12),
         ],

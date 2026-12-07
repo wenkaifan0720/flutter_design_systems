@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -25,8 +24,8 @@ class _InspectBookingState extends State<InspectBooking> {
           ),
           const SizedBox(height: 12),
           Fluent2Button(
-            second ? 'First booking' : 'Second booking',
             onPressed: () => setState(() => second = !second),
+            child: Text(second ? 'First booking' : 'Second booking'),
           ),
         ],
       ),

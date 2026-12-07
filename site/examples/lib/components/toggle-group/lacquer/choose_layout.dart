@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class ChooseLayout extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChooseLayoutState extends State<ChooseLayout> {
       LacquerToggleGroup<String>(
         semanticLabel: 'Layout',
         toggles: const [
-          LacquerToggle(value: 'List', label: 'List'),
-          LacquerToggle(value: 'Grid', label: 'Grid'),
+          LacquerToggle(value: 'List', label: Text('List')),
+          LacquerToggle(value: 'Grid', label: Text('Grid')),
         ],
         multiSelectionEnabled: false,
         emptySelectionAllowed: false,

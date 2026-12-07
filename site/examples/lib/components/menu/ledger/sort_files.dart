@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -15,21 +14,19 @@ class _SortFilesState extends State<SortFiles> {
     mainAxisSize: MainAxisSize.min,
     children: [
       LedgerButton(
-        'Sort files',
+        Text('Sort files'),
         onPressed: () async {
           final sort = await LedgerSheet.show<String>(
             context,
             title: 'Sort files',
             builder: (sheet) => [
-              LedgerMenu(
+              LedgerMenu<String>(
+                value: order,
+                onChanged: (sort) => Navigator.pop(sheet, sort),
                 semanticLabel: 'Sort order',
                 items: [
                   for (final sort in ['Name', 'Date'])
-                    LedgerMenuItem(
-                      sort,
-                      selected: order == sort,
-                      onTap: () => Navigator.pop(sheet, sort),
-                    ),
+                    LedgerMenuItem(value: sort, label: sort),
                 ],
               ),
             ],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -15,7 +14,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: archived
         ? GlossButton(
-            'Restore note',
+            child: Text('Restore note'),
             onPressed: () => setState(() {
               archived = false;
               read = false;
@@ -24,13 +23,13 @@ class _ArchiveNoteState extends State<ArchiveNote> {
         : GlossSwipeRow(
             endActions: [
               GlossSwipeAction(
-                label: 'Archive',
+                label: Text('Archive'),
                 onPressed: () => setState(() => archived = true),
               ),
             ],
             child: GlossListTile(
-              title: 'Route note',
-              subtitle: read ? 'Read' : 'Unread',
+              title: Text('Route note'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
               onTap: () => setState(() => read = !read),
             ),
           ),

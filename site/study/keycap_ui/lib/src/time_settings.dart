@@ -82,27 +82,31 @@ extension _TimeAndSettings on _WorkspaceState {
       spacing: KeycapSpacing.large,
       children: [
         if (entries.isEmpty)
-          KeycapEmptyState(icon: LucideIcons.clock, title: w.noEntries),
+          KeycapEmptyState(
+            icon: Icon(LucideIcons.clock),
+            title: Text(w.noEntries),
+          ),
         for (final day in days.reversed)
           if (entries.any((e) => e.date == day))
             KeycapListGroup(
-              header: '${w.weekday(day)}${w.dot}${w.shortDate(day)}',
+              header: Text('${w.weekday(day)}${w.dot}${w.shortDate(day)}'),
               children: [
                 for (final e in entries.where((e) => e.date == day))
                   KeycapListTile(
                     leading: _Lead(child: _ProjectCap(project: e.project)),
-                    title: w.text(e.note),
-                    subtitle:
-                        '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    ),
                     maxSubtitleLines: 2,
-                    trailingText: w.duration(e.end - e.start),
+                    trailingText: Text(w.duration(e.end - e.start)),
                   ),
               ],
             ),
       ],
     );
     return KeycapScreen(
-      topBar: KeycapAppBar(title: w.time, actions: [command]),
+      topBar: KeycapAppBar(title: Text(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
         () => LayoutBuilder(
@@ -158,14 +162,14 @@ extension _TimeAndSettings on _WorkspaceState {
       title: w.addEntry,
       builder: (_) => _EntrySheet(c),
     );
-    if (saved == true && mounted) showKeycapToast(context, w.entrySaved);
+    if (saved == true && mounted) showKeycapToast(context, Text(w.entrySaved));
   }
 
   Future<void> signOut() async {
     final yes = await showKeycapDialog<bool>(
       context: context,
       builder: (ctx) => KeycapDialog(
-        title: w.signOutMessage,
+        title: Text(w.signOutMessage),
         actions: [
           KeycapButton.text(
             onPressed: () => Navigator.pop(ctx, false),
@@ -192,8 +196,8 @@ extension _TimeAndSettings on _WorkspaceState {
     required String Function(T) labelOf,
     required ValueChanged<T> onChanged,
   }) => KeycapListTile(
-    title: label,
-    value: labelOf(value),
+    title: Text(label),
+    value: Text(labelOf(value)),
     onTap: () async {
       final chosen = await _raise<T>(
         context: context,
@@ -214,22 +218,18 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget settings() {
     final p = c.settings;
     final account = KeycapListGroup(
-      header: w.account,
+      header: Text(w.account),
       children: [
         KeycapListTile(
           leading: ExcludeSemantics(
-            child: KeycapAvatar(
-              name: c.personName('maya'),
-              slotId: 'maya',
-              size: 36,
-            ),
+            child: KeycapAvatar(name: c.personName('maya'), size: 36),
           ),
-          title: c.personName('maya'),
-          subtitle: w.teamName,
+          title: Text(c.personName('maya')),
+          subtitle: Text(w.teamName),
         ),
         KeycapListTile(
           leading: const Icon(LucideIcons.logOutDir),
-          title: w.signOut,
+          title: Text(w.signOut),
           isDestructiveAction: true,
           // It asks first; it opens no page.
           showChevron: false,
@@ -238,7 +238,7 @@ extension _TimeAndSettings on _WorkspaceState {
       ],
     );
     final prefs = KeycapListGroup(
-      header: w.preferences,
+      header: Text(w.preferences),
       children: [
         _choice<Appearance>(
           label: w.appearance,
@@ -271,36 +271,36 @@ extension _TimeAndSettings on _WorkspaceState {
       ],
     );
     final shortcuts = KeycapListGroup(
-      header: w.commands,
+      header: Text(w.commands),
       children: [
         KeycapListTile(
-          title: w.findCommand,
+          title: Text(w.findCommand),
           trailing: KeycapShortcut(
-            keys: [modifier == '⌘' ? 'Cmd' : 'Ctrl', 'K'],
+            keys: [Text(modifier == '⌘' ? 'Cmd' : 'Ctrl'), Text('K')],
             semanticLabel: modifier == '⌘' ? 'Command K' : 'Control K',
           ),
         ),
         KeycapListTile(
-          title: w.save,
+          title: Text(w.save),
           trailing: KeycapShortcut(
-            keys: [modifier == '⌘' ? 'Cmd' : 'Ctrl', 'S'],
+            keys: [Text(modifier == '⌘' ? 'Cmd' : 'Ctrl'), Text('S')],
             semanticLabel: modifier == '⌘' ? 'Command S' : 'Control S',
           ),
         ),
       ],
     );
     final about = KeycapListGroup(
-      header: w.about,
+      header: Text(w.about),
       children: [
         KeycapListTile(
-          title: w.aboutDetail,
+          title: Text(w.aboutDetail),
           maxTitleLines: 3,
           leading: const Icon(LucideIcons.info),
         ),
       ],
     );
     return KeycapScreen(
-      topBar: KeycapAppBar(title: w.settings, actions: [command]),
+      topBar: KeycapAppBar(title: Text(w.settings), actions: [command]),
       maxWidth: _measure,
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 760
@@ -443,7 +443,7 @@ class _EntrySheetState extends State<_EntrySheet> {
             value: d.project,
             items: [
               for (final p in projects)
-                KeycapSelectItem(value: p.id, label: w.text(p.name)),
+                KeycapSelectItem(value: p.id, label: Text(w.text(p.name))),
             ],
             onChanged: (v) => d.update(() => d.project = v),
           ),

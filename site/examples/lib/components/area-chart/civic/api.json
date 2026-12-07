@@ -1,3 +1,12 @@
 {
-  "gap": "A public service gives its numbers in words and in a table (CivicTable), which every reader and every screen reader can read; a chart says less to fewer people"
+  "widget": "CivicAreaChart",
+  "parameters": {
+    "title": "Names the chart, as its heading and its table’s caption.",
+    "labels": "The point names along the foot, in order.",
+    "series": "Each line’s name and its values; a null value is a gap.",
+    "summary": "What the chart shows, in words, over it.",
+    "labelHeader": "Names the table’s first column.",
+    "missingLabel": "Says a missing value in the table and the card."
+  },
+  "keyboardNote": "Tab reaches the chart; the arrow keys step from point to point, and each is read with its day and value. The table under it gives every value."
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -21,16 +20,16 @@ class _StartListState extends State<StartList> {
                 const Text('A Field Guide'),
                 const SizedBox(height: 12),
                 ComicButton(
-                  'Remove book',
+                  child: Text('Remove book'),
                   onPressed: () => setState(() => added = false),
                 ),
               ],
             )
           : ComicEmptyState(
-              title: 'No books yet',
-              body: 'Books you save will appear here.',
+              title: Text('No books yet'),
+              body: Text('Books you save will appear here.'),
               action: ComicButton(
-                'Add book',
+                child: Text('Add book'),
                 onPressed: () => setState(() => added = true),
               ),
             ),

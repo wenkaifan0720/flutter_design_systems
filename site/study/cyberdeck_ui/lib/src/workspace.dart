@@ -17,7 +17,7 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
 
   @override
   void dispose() {
@@ -33,7 +33,7 @@ class _WorkspaceState extends State<_Workspace> {
       final choice = await showCyberdeckDialog<bool>(
         context: context,
         builder: (ctx) => CyberdeckDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
             CyberdeckButton.text(
@@ -82,7 +82,7 @@ class _WorkspaceState extends State<_Workspace> {
         c.draft?.dirty == true &&
         c.saveTask()) {
       releaseSaveFocus();
-      showCyberdeckToast(notices.forDetail(context), w.saved);
+      showCyberdeckToast(notices.forDetail(context), Text(w.saved));
     }
   }
 
@@ -122,8 +122,8 @@ class _WorkspaceState extends State<_Workspace> {
     DataState.ready => ready(),
     DataState.error => CyberdeckStatusView(
       kind: CyberdeckStatusKind.error,
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       action: CyberdeckButton(
         icon: const Icon(LucideIcons.refreshCw),
         onPressed: c.refresh,
@@ -153,7 +153,7 @@ class _WorkspaceState extends State<_Workspace> {
         return CyberdeckScreen(
           body: CyberdeckStatusView(
             kind: CyberdeckStatusKind.success,
-            title: w.signedOut,
+            title: Text(w.signedOut),
             action: CyberdeckButton.primary(
               onPressed: () => c.signIn(true),
               child: Text(w.returnToStudio),
@@ -164,7 +164,10 @@ class _WorkspaceState extends State<_Workspace> {
       return CyberdeckScaffold(
         destinations: [
           for (final p in Place.values)
-            CyberdeckDestination(icon: _places[p.index], label: w.place(p)),
+            CyberdeckDestination(
+              icon: Icon(_places[p.index]),
+              label: Text(w.place(p)),
+            ),
         ],
         selectedIndex: c.place.index,
         onDestinationSelected: (i) => go(Place.values[i]),

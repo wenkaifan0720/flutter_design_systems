@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class ChooseDelivery extends StatefulWidget {
@@ -19,7 +18,9 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // The group already announces its name.
-        const ExcludeSemantics(child: CyberdeckFieldLabel('Delivery method')),
+        const ExcludeSemantics(
+          child: CyberdeckFieldLabel(Text('Delivery method')),
+        ),
         CyberdeckRadioGroup<String>(
           semanticLabel: 'Delivery method',
           options: const ['Pickup', 'Courier'],

@@ -6,7 +6,7 @@
     "focusNode": "Its focus node.",
     "onChanged": "Called as the figures change.",
     "onCompleted": "Called once every box holds a figure.",
-    "isError": "Whether the code is wrong: every box in the danger ink.",
+    "error": "The error widget to display for an invalid code.",
     "obscureText": "Whether the figures show as dots.",
     "enabled": "Whether it takes input.",
     "autofocus": "Whether it takes focus when it first appears.",

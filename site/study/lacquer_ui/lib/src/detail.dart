@@ -46,11 +46,11 @@ class _EditorState extends State<_Editor> {
             },
             child: LacquerScreen(
               topBar: LacquerAppBar(
-                title: w.taskDetail,
+                title: Text(w.taskDetail),
                 onBack: close,
                 backLabel: RawWidgetsLocalizations.of(ctx).backButtonTooltip,
               ),
-              maxWidth: LacquerMetrics.readingWidth,
+              maxWidth: LacquerTheme.of(context).metrics.readingWidth,
               // Save is the page's primary key, at its foot.
               footer: LacquerTooltip(
                 message: '${widget.studio.modifier}S',
@@ -66,7 +66,7 @@ class _EditorState extends State<_Editor> {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: LacquerTag(t.id),
+                    child: LacquerTag(Text(t.id)),
                   ),
                   LacquerTextField(
                     labelText: w.title,
@@ -161,10 +161,13 @@ class _EditorState extends State<_Editor> {
                     w.priority,
                     LacquerSegmentedButton<Priority>(
                       semanticLabel: w.priority,
-                      selected: t.priority,
+                      value: t.priority,
                       segments: [
                         for (final p in Priority.values)
-                          LacquerSegment(value: p, label: w.priorityName(p)),
+                          LacquerSegment(
+                            value: p,
+                            label: Text(w.priorityName(p)),
+                          ),
                       ],
                       onChanged: (p) => d.edit(t.copyWith(priority: p)),
                     ),
@@ -179,7 +182,7 @@ class _EditorState extends State<_Editor> {
                         children: [
                           for (final l in Label.values)
                             LacquerChip(
-                              label: w.labelName(l),
+                              label: Text(w.labelName(l)),
                               selected: t.labels.contains(l),
                               onSelected: (_) => d.toggle(l),
                             ),
@@ -190,12 +193,12 @@ class _EditorState extends State<_Editor> {
                   LacquerListGroup(
                     children: [
                       LacquerCheckboxListTile(
-                        title: w.done,
+                        title: Text(w.done),
                         value: t.done,
                         onChanged: (v) => d.edit(t.copyWith(done: v)),
                       ),
                       LacquerSwitchListTile(
-                        title: w.reminder,
+                        title: Text(w.reminder),
                         value: t.reminder,
                         onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                       ),
@@ -246,8 +249,8 @@ class _ClockRow extends StatelessWidget {
       value: value,
       excludeSemantics: true,
       child: LacquerListTile(
-        title: label,
-        value: value,
+        title: Text(label),
+        value: Text(value),
         onTap: () async {
           var chosen = RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60);
           Widget picker(BuildContext ctx) => StatefulBuilder(
@@ -261,7 +264,7 @@ class _ClockRow extends StatelessWidget {
           if (MediaQuery.sizeOf(context).width < _tabletWidth) {
             result = await showLacquerBottomSheet<RawTimeOfDay>(
               context: context,
-              title: label,
+              title: Text(label),
               builder: picker,
               footer: [
                 Builder(
@@ -276,7 +279,7 @@ class _ClockRow extends StatelessWidget {
             result = await showLacquerDialog<RawTimeOfDay>(
               context: context,
               builder: (ctx) => LacquerDialog(
-                title: label,
+                title: Text(label),
                 content: picker(ctx),
                 actions: [
                   LacquerButton.text(

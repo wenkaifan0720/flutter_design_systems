@@ -1,3 +1,4 @@
+import 'package:stint_material_expressive/design/theme.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -91,7 +92,9 @@ void main() {
         );
         Finder button(String label) => find.descendant(
           of: find.byWidgetPredicate(
-            (widget) => widget is ExpressiveTooltip && widget.message == label,
+            (widget) =>
+                widget is ExpressiveTooltip &&
+                (widget.message as Text?)?.data == label,
           ),
           matching: find.byType(ExpressiveIconButton),
         );
@@ -113,9 +116,10 @@ void main() {
         );
         expect(rangeText.overflow, isNot(TextOverflow.ellipsis));
         final before = tester.getRect(previous), after = tester.getRect(next);
-        // Each key's target is the touch floor (40 x 40), as ui_core sets it.
-        expect(before.size, const Size(40, 40));
-        expect(after.size, const Size(40, 40));
+        // Each key's target is the touch floor, Compose's minimum (48 x 48),
+        // as the theme declares it.
+        expect(before.size, const Size(48, 48));
+        expect(after.size, const Size(48, 48));
         expect(before.center.dy, date.center.dy);
         expect(after.center.dy, date.center.dy);
         expect((arabic ? after : before).right, lessThanOrEqualTo(date.left));
@@ -443,7 +447,11 @@ void main() {
     final actions = tester
         .widget<ExpressiveDialog>(find.byType(ExpressiveDialog))
         .actions;
-    expect(actions.map((a) => a.label), [w.cancel, w.discard, w.save]);
+    expect(actions.map((a) => (a.label as Text).data), [
+      w.cancel,
+      w.discard,
+      w.save,
+    ]);
     await tester.tap(find.text(w.cancel).last);
     await tester.pumpAndSettle();
     expect(find.text(w.dirty), findsNothing);
@@ -459,7 +467,7 @@ void main() {
     'the running timer\'s well is a deep tint of the palette at night',
     (tester) async {
       window(tester, 390);
-      for (final accent in ExpressiveThemeData.presets) {
+      for (final accent in sitePalettes.map((p) => p.id)) {
         await launch(
           tester,
           StintLaunch(accent: accent, appearance: Appearance.night),
@@ -501,7 +509,7 @@ void main() {
     'the words of Time\'s week chart read 4.5:1 on its card in every palette',
     (tester) async {
       window(tester, 390);
-      for (final accent in ExpressiveThemeData.presets) {
+      for (final accent in sitePalettes.map((p) => p.id)) {
         for (final appearance in [Appearance.day, Appearance.night]) {
           await launch(
             tester,

@@ -9,7 +9,7 @@ extension _Queue on _ConsoleState {
     String label,
     VoidCallback clear, {
     TermTone tone = TermTone.neutral,
-  }) => TermTag(label: label, tone: tone, onDeleted: clear);
+  }) => TermTag(label: Text(label), tone: tone, onDeleted: clear);
   Widget queue() => NavigatorPopHandler<void>(
     onPopWithResult: (_) => navigator.currentState?.maybePop(),
     // The routes keep nodes of their own, as the app's navigator's do. Under
@@ -54,16 +54,16 @@ extension _Queue on _ConsoleState {
                       // line tall.
                       if (c.hasRowToOpen)
                         TermPane(
-                          title: w.taskDetail,
+                          title: Text(w.taskDetail),
                           child: TermEmptyState(
-                            glyph: '>',
-                            title: w.chooseTask,
-                            message: w.chooseTaskHelp,
+                            glyph: Text('>'),
+                            title: Text(w.chooseTask),
+                            message: Text(w.chooseTaskHelp),
                           ),
                         ),
                       if (c.state == DataState.ready && c.data.tasks.isNotEmpty)
                         TermPane(
-                          title: w.byProject,
+                          title: Text(w.byProject),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -108,7 +108,7 @@ extension _Queue on _ConsoleState {
           TermTextField(
             key: const ValueKey('search-tasks'),
             labelText: w.search,
-            prompt: '/',
+            prompt: Text('/'),
             controller: query,
             textInputAction: TextInputAction.search,
             onChanged: (v) => c.filter((f) => f.search = v),
@@ -119,16 +119,18 @@ extension _Queue on _ConsoleState {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               TermButton(
-                label: f.count == 0
-                    ? w.filters
-                    : '${w.filters} (${w.number(f.count)})',
+                label: Text(
+                  f.count == 0
+                      ? w.filters
+                      : '${w.filters} (${w.number(f.count)})',
+                ),
                 onPressed: filterQueue,
               ),
               TermButton(
-                label: c.selecting ? w.stopSelecting : w.select,
+                label: Text(c.selecting ? w.stopSelecting : w.select),
                 onPressed: () => c.toggleSelection(),
               ),
-              TermButton(label: w.refresh, onPressed: c.refresh),
+              TermButton(label: Text(w.refresh), onPressed: c.refresh),
             ],
           ),
           if (f.count > 0)
@@ -161,7 +163,7 @@ extension _Queue on _ConsoleState {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(w.selected(c.selected.length), style: ink.boldStyle),
-                TermLink(label: w.selectAll, onPressed: c.selectResults),
+                TermLink(label: Text(w.selectAll), onPressed: c.selectResults),
                 if (c.selected.isNotEmpty) menu(c.selected, w.actions),
               ],
             ),
@@ -169,17 +171,17 @@ extension _Queue on _ConsoleState {
             () => list.isEmpty
                 ? TermPane(
                     child: TermEmptyState(
-                      title: empty ? w.noMatches : w.noTasks,
-                      message: empty ? w.searchHelp : w.allClear,
+                      title: Text(empty ? w.noMatches : w.noTasks),
+                      message: Text(empty ? w.searchHelp : w.allClear),
                       action: empty
-                          ? TermButton(label: w.reset, onPressed: reset)
+                          ? TermButton(label: Text(w.reset), onPressed: reset)
                           : null,
                     ),
                   )
                 : TermPane(
                     key: const ValueKey('task-rows'),
-                    title: w.totalTasks(list.length),
-                    padding: TermInset.zero,
+                    title: Text(w.totalTasks(list.length)),
+                    padding: EdgeInsets.zero,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -232,22 +234,22 @@ extension _Queue on _ConsoleState {
       anchorBuilder: (ctx, a) => act('⋯', name, a.toggle),
       items: [
         TermMenuItem(
-          label: done ? w.reopen : w.complete,
+          label: Text(done ? w.reopen : w.complete),
           onPressed: () async {
             if (await mayChange() && mounted) c.changeTasks(ids, done: !done);
           },
         ),
         TermMenuItem(
-          label: w.move,
+          label: Text(w.move),
           onPressed: () async {
             if (!await mayChange() || !mounted) return;
             final project = await showTermActionSheet<String>(
               context: context,
-              title: w.move,
+              title: Text(w.move),
               cancelLabel: w.cancel,
               actions: [
                 for (final p in projects)
-                  TermSheetAction(value: p.id, label: w.text(p.name)),
+                  TermSheetAction(value: p.id, label: Text(w.text(p.name))),
               ],
             );
             if (mounted && project != null) {
@@ -256,12 +258,12 @@ extension _Queue on _ConsoleState {
           },
         ),
         TermMenuItem(
-          label: w.delete,
+          label: Text(w.delete),
           isDestructiveAction: true,
           onPressed: () async {
             if (!await mayChange() || !mounted) return;
             final deleted = c.deleteTasks(ids);
-            TermToaster.show(
+            showTermToast(
               notices.forList(context),
               message: w.deleted,
               actionLabel: w.undo,
@@ -289,11 +291,11 @@ extension _Queue on _ConsoleState {
           footer: 'Esc${w.dot}${w.cancel}',
           actions: [
             TermButton.filled(
-              label: w.apply,
+              label: Text(w.apply),
               onPressed: () => Navigator.pop(ctx, true),
             ),
             TermButton(
-              label: w.reset,
+              label: Text(w.reset),
               onPressed: () => Navigator.pop(ctx, false),
             ),
           ],

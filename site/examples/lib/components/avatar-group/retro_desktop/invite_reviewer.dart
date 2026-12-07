@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class InviteReviewer extends StatefulWidget {
@@ -27,7 +26,7 @@ class _InviteReviewerState extends State<InviteReviewer> {
         Text(invited ? 'Ana Lee, Jo Ray, Kim Yu' : 'Ana Lee, Jo Ray'),
         const SizedBox(height: 12),
         RetroDesktopButton(
-          invited ? 'Remove Kim' : 'Invite Kim',
+          Text(invited ? 'Remove Kim' : 'Invite Kim'),
           onPressed: () => setState(() => invited = !invited),
         ),
       ],

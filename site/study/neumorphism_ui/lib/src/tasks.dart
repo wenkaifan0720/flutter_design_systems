@@ -51,9 +51,9 @@ extension _TaskDesk on _WorkspaceState {
                         child: Visibility(
                           visible: c.hasRowToOpen,
                           child: NeumorphicEmptyState(
-                            title: w.chooseTask,
-                            body: w.chooseTaskHelp,
-                            icon: LucideIcons.clipboardList,
+                            title: Text(w.chooseTask),
+                            body: Text(w.chooseTaskHelp),
+                            icon: Icon(LucideIcons.clipboardList),
                           ),
                         ),
                       ),
@@ -77,10 +77,10 @@ extension _TaskDesk on _WorkspaceState {
     final rows = c.visible, selected = c.selected;
     final matches = c.filters.active && c.data.tasks.isNotEmpty;
     final topBar = NeumorphicAppBar(
-      title: w.tasks,
+      title: Text(w.tasks),
       actions: [
         NeumorphicIconButton(
-          LucideIcons.refreshCw,
+          Icon(LucideIcons.refreshCw),
           semanticLabel: w.refresh,
           onPressed: c.refresh,
         ),
@@ -99,22 +99,22 @@ extension _TaskDesk on _WorkspaceState {
           List<Widget> keys({required bool wide}) => [
             if (!c.selecting)
               NeumorphicButton(
-                '${w.filters} (${w.number(c.filters.count)})',
-                icon: LucideIcons.listFilter,
+                icon: Icon(LucideIcons.listFilter),
                 onPressed: filters,
                 wide: wide,
+                child: Text('${w.filters} (${w.number(c.filters.count)})'),
               ),
             NeumorphicButton(
-              c.selecting ? w.stopSelecting : w.select,
-              icon: LucideIcons.listChecks,
+              icon: Icon(LucideIcons.listChecks),
               onPressed: () => c.toggleSelection(),
               wide: wide,
+              child: Text(c.selecting ? w.stopSelecting : w.select),
             ),
             if (c.selecting)
               NeumorphicButton(
-                w.selectAll,
                 onPressed: c.selectResults,
                 wide: wide,
+                child: Text(w.selectAll),
               ),
           ];
           // Side by side while each key's words fit its half on one line,
@@ -156,13 +156,18 @@ extension _TaskDesk on _WorkspaceState {
       // The empty state is its own well: a raised card around it would
       // frame it twice.
       NeumorphicEmptyState(
-        title: matches ? w.noMatches : w.noTasks,
-        body: matches ? w.searchHelp : w.allClear,
-        icon: matches ? LucideIcons.searchX : LucideIcons.clipboardList,
+        title: Text(matches ? w.noMatches : w.noTasks),
+        body: Text(matches ? w.searchHelp : w.allClear),
+        icon: Icon(matches ? LucideIcons.searchX : LucideIcons.clipboardList),
       ),
       // Under the well's centred words, centred with them.
       if (matches)
-        Center(child: NeumorphicButton(w.reset, onPressed: resetFilters)),
+        Center(
+          child: NeumorphicButton(
+            onPressed: resetFilters,
+            child: Text(w.reset),
+          ),
+        ),
     ];
     // The rows build as they scroll into view. The page keeps the
     // scaffold's own layout: its bar and sections 28 apart inside its inset,
@@ -242,8 +247,10 @@ extension _TaskDesk on _WorkspaceState {
     padding: const EdgeInsets.symmetric(horizontal: 14),
     child: NeumorphicListTile(
       isFirst: true,
-      title: w.text(t.title),
-      subtitle: '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      title: Text(w.text(t.title)),
+      subtitle: Text(
+        '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      ),
       selected: c.selected.contains(t.id) || c.draft?.task.id == t.id,
       leading: Icon(
         c.selecting
@@ -262,7 +269,7 @@ extension _TaskDesk on _WorkspaceState {
     builder: (anchor) => NeumorphicTooltip(
       message: label,
       child: NeumorphicIconButton(
-        LucideIcons.ellipsis,
+        Icon(LucideIcons.ellipsis),
         semanticLabel: label,
         size: 38,
         onPressed: ids.isEmpty ? null : () => taskActions(anchor, Set.of(ids)),
@@ -282,14 +289,18 @@ extension _TaskDesk on _WorkspaceState {
       items: [
         NeumorphicMenuItem(
           _TaskAction.done,
-          done ? w.reopen : w.complete,
-          icon: LucideIcons.check,
+          label: Text(done ? w.reopen : w.complete),
+          icon: Icon(LucideIcons.check),
         ),
-        NeumorphicMenuItem(_TaskAction.move, w.move, icon: LucideIcons.folder),
+        NeumorphicMenuItem(
+          _TaskAction.move,
+          label: Text(w.move),
+          icon: Icon(LucideIcons.folder),
+        ),
         NeumorphicMenuItem(
           _TaskAction.delete,
-          w.delete,
-          icon: LucideIcons.trash2,
+          label: Text(w.delete),
+          icon: Icon(LucideIcons.trash2),
           danger: true,
         ),
       ],
@@ -314,7 +325,7 @@ extension _TaskDesk on _WorkspaceState {
           title: w.move,
           actions: [
             for (final p in projects)
-              NeumorphicActionSheetAction(p.id, w.text(p.name)),
+              NeumorphicActionSheetAction(p.id, label: Text(w.text(p.name))),
           ],
         );
         if (project != null && mounted) c.changeTasks(ids, project: project);
@@ -331,17 +342,17 @@ extension _TaskDesk on _WorkspaceState {
       context,
       builder: (sheet) => StatefulBuilder(
         builder: (ctx, change) => NeumorphicBottomSheet(
-          title: w.filters,
+          title: Text(w.filters),
           actions: [
             NeumorphicButton.text(
-              w.reset,
+              child: Text(w.reset),
               onPressed: () {
                 resetFilters();
                 Navigator.pop(sheet);
               },
             ),
             NeumorphicButton.filled(
-              w.apply,
+              child: Text(w.apply),
               onPressed: () {
                 c.filter((f) {
                   f.status = status;
@@ -378,7 +389,10 @@ extension _TaskDesk on _WorkspaceState {
                           value: status,
                           options: [
                             for (final s in TaskStatus.values)
-                              NeumorphicMenuItem(s, w.statusName(s)),
+                              NeumorphicMenuItem(
+                                s,
+                                label: Text(w.statusName(s)),
+                              ),
                           ],
                           onChanged: (v) => change(() => status = v),
                         ),
@@ -389,9 +403,12 @@ extension _TaskDesk on _WorkspaceState {
                           labelText: w.project,
                           value: project,
                           options: [
-                            NeumorphicMenuItem('', w.all),
+                            NeumorphicMenuItem('', label: Text(w.all)),
                             for (final p in projects)
-                              NeumorphicMenuItem(p.id, w.text(p.name)),
+                              NeumorphicMenuItem(
+                                p.id,
+                                label: Text(w.text(p.name)),
+                              ),
                           ],
                           onChanged: (v) => change(() => project = v),
                         ),
@@ -402,9 +419,12 @@ extension _TaskDesk on _WorkspaceState {
                           labelText: w.assignee,
                           value: assignee,
                           options: [
-                            NeumorphicMenuItem('', w.all),
+                            NeumorphicMenuItem('', label: Text(w.all)),
                             for (final p in team)
-                              NeumorphicMenuItem(p.id, w.text(p.name)),
+                              NeumorphicMenuItem(
+                                p.id,
+                                label: Text(w.text(p.name)),
+                              ),
                           ],
                           onChanged: (v) => change(() => assignee = v),
                         ),
@@ -416,7 +436,7 @@ extension _TaskDesk on _WorkspaceState {
                           value: sort,
                           options: [
                             for (final s in TaskSort.values)
-                              NeumorphicMenuItem(s, w.sortName(s)),
+                              NeumorphicMenuItem(s, label: Text(w.sortName(s))),
                           ],
                           onChanged: (v) => change(() => sort = v),
                         ),

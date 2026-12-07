@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
@@ -14,18 +13,18 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => FrostedAppShell(
     header: const FrostedWordmark('Workspace'),
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: FrostedGlyphs.house),
-      RawNavigationDestination(label: 'Search', icon: FrostedGlyphs.search),
+      FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+      FrostedNavItem(Icon(FrostedGlyphs.search), Text('Search')),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),
     branches: [
       (context) => const FrostedScaffold(
-        topBar: FrostedAppBar(title: 'Home'),
+        topBar: FrostedAppBar(title: Text('Home')),
         body: Center(child: Text('Home page')),
       ),
       (context) => const FrostedScaffold(
-        topBar: FrostedAppBar(title: 'Search'),
+        topBar: FrostedAppBar(title: Text('Search')),
         body: Center(child: Text('Search page')),
       ),
     ],

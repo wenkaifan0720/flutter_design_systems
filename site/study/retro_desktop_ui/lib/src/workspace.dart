@@ -25,8 +25,8 @@ class _WorkspaceState extends State<_Workspace> {
 
   String keys(LogicalKeyboardKey key) {
     final apple =
-        Theme.of(context).platform == TargetPlatform.macOS ||
-        Theme.of(context).platform == TargetPlatform.iOS;
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS;
     return rawShortcutLabel(
       context,
       SingleActivator(key, meta: apple, control: !apple),
@@ -43,13 +43,13 @@ class _WorkspaceState extends State<_Workspace> {
         context,
         builder: (ctx) => RetroDesktopDialog(
           tone: RetroDesktopTone.warning,
-          title: w.dirty,
-          message: w.leaveMessage,
+          title: Text(w.dirty),
+          message: Text(w.leaveMessage),
           actions: [
-            RetroDesktopDialogAction<bool>(w.cancel),
-            RetroDesktopDialogAction(w.discard, value: false),
+            RetroDesktopDialogAction<bool>(Text(w.cancel)),
+            RetroDesktopDialogAction(Text(w.discard), value: false),
             RetroDesktopDialogAction(
-              w.save,
+              Text(w.save),
               value: true,
               isDefaultAction: true,
             ),
@@ -89,7 +89,7 @@ class _WorkspaceState extends State<_Workspace> {
     final choice = await showRetroDesktopDialog<RawCommand>(
       context,
       builder: (ctx) => RetroDesktopDialog(
-        title: w.commands,
+        title: Text(w.commands),
         content: [
           RawCommandPalette(
             semanticLabel: w.commands,
@@ -166,8 +166,8 @@ class _WorkspaceState extends State<_Workspace> {
       child: RetroDesktopSkeleton(semanticLabel: w.loading, lines: 5),
     ),
     DataState.error => RetroDesktopErrorState(
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       onRetry: c.refresh,
     ),
   };
@@ -208,7 +208,7 @@ class _WorkspaceState extends State<_Workspace> {
     trailing: RetroDesktopTooltip(
       message: '${w.commands}${w.dot}${keys(LogicalKeyboardKey.keyK)}',
       child: RetroDesktopIconButton(
-        RetroDesktopGlyphs.search,
+        Icon(RetroDesktopGlyphs.search),
         semanticLabel: w.commands,
         onPressed: palette,
       ),
@@ -222,10 +222,10 @@ class _WorkspaceState extends State<_Workspace> {
       if (!c.signedIn) {
         return RetroDesktopScaffold(
           body: RetroDesktopWindow(
-            title: w.signedOut,
-            icon: RetroDesktopGlyphs.user,
+            title: Text(w.signedOut),
+            icon: Icon(RetroDesktopGlyphs.user),
             child: RetroDesktopButton(
-              w.returnToStudio,
+              Text(w.returnToStudio),
               isDefaultAction: true,
               onPressed: () => c.signIn(true),
             ),
@@ -249,7 +249,7 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               RawNavigationDestination(
                 label: w.place(p),
-                icon: _places[p.index],
+                icon: Icon(_places[p.index]),
               ),
           ],
           onDestinationSelected: (i) => go(Place.values[i]),
@@ -264,7 +264,10 @@ class _WorkspaceState extends State<_Workspace> {
               style: style.copyWith(color: ink),
               textAlign: bar ? TextAlign.center : TextAlign.start,
             );
-            final icon = Icon(d.icon, size: bar ? 17 : 20, color: ink);
+            final icon = IconTheme(
+              data: IconThemeData(size: bar ? 17 : 20, color: ink),
+              child: d.icon,
+            );
             final item = Container(
               key: ValueKey(Place.values[s.index]),
               constraints: const BoxConstraints(minHeight: 44),
@@ -414,7 +417,7 @@ class _ToolButton extends StatelessWidget {
   Widget build(BuildContext context) => RetroDesktopTooltip(
     message: label,
     child: RetroDesktopIconButton(
-      icon,
+      Icon(icon),
       semanticLabel: label,
       onPressed: onPressed,
     ),

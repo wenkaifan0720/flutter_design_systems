@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class SaveDraft extends StatefulWidget {
@@ -17,12 +16,12 @@ class _SaveDraftState extends State<SaveDraft> {
     runSpacing: 12,
     children: [
       RetroDesktopButton(
-        saved ? 'Draft saved' : 'Save draft',
+        Text(saved ? 'Draft saved' : 'Save draft'),
         isDefaultAction: true,
         onPressed: saved ? null : () => setState(() => saved = true),
       ),
       RetroDesktopButton(
-        'Reset',
+        Text('Reset'),
         onPressed: saved ? () => setState(() => saved = false) : null,
       ),
     ],

@@ -40,15 +40,15 @@ extension _Tasks on _WorkspaceState {
                   // The pane keeps its bar with no task open, so the bar runs the
                   // window's width.
                   emptyDetailBuilder: (_) => KeycapScreen(
-                    topBar: KeycapAppBar(title: w.taskDetail),
+                    topBar: KeycapAppBar(title: Text(w.taskDetail)),
                     scroll: false,
                     body: _centred(
                       Visibility(
                         visible: c.hasRowToOpen,
                         child: KeycapEmptyState(
-                          icon: LucideIcons.clipboardList,
-                          title: w.chooseTask,
-                          message: w.chooseTaskHelp,
+                          icon: Icon(LucideIcons.clipboardList),
+                          title: Text(w.chooseTask),
+                          message: Text(w.chooseTaskHelp),
                         ),
                       ),
                     ),
@@ -71,7 +71,7 @@ extension _Tasks on _WorkspaceState {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     final topBar = KeycapAppBar(
-      title: w.tasks,
+      title: Text(w.tasks),
       actions: [glyphKey(LucideIcons.refreshCw, w.refresh, c.refresh), command],
     );
     final controls = <Widget>[
@@ -115,19 +115,19 @@ extension _Tasks on _WorkspaceState {
           children: [
             if (f.status != TaskStatus.all)
               KeycapChip(
-                w.statusName(f.status),
+                Text(w.statusName(f.status)),
                 selected: true,
                 onSelected: (_) => c.filter((f) => f.status = TaskStatus.all),
               ),
             if (f.project.isNotEmpty)
               KeycapChip(
-                c.projectName(f.project),
+                Text(c.projectName(f.project)),
                 selected: true,
                 onSelected: (_) => c.filter((f) => f.project = ''),
               ),
             if (f.assignee.isNotEmpty)
               KeycapChip(
-                c.personName(f.assignee),
+                Text(c.personName(f.assignee)),
                 selected: true,
                 onSelected: (_) => c.filter((f) => f.assignee = ''),
               ),
@@ -139,7 +139,10 @@ extension _Tasks on _WorkspaceState {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            KeycapTag(w.selected(c.selected.length), tone: KeycapTone.info),
+            KeycapTag(
+              Text(w.selected(c.selected.length)),
+              tone: KeycapTone.info,
+            ),
             glyphKey(LucideIcons.listChecks, w.selectAll, c.selectResults),
             if (c.selected.isNotEmpty)
               actions(c.selected, w.selected(c.selected.length)),
@@ -148,9 +151,9 @@ extension _Tasks on _WorkspaceState {
     ];
     final empty = KeycapStatusView(
       status: KeycapStatus.empty,
-      icon: noMatches ? LucideIcons.searchX : LucideIcons.partyPopper,
-      title: noMatches ? w.noMatches : w.noTasks,
-      message: noMatches ? w.searchHelp : w.allClear,
+      icon: Icon(noMatches ? LucideIcons.searchX : LucideIcons.partyPopper),
+      title: Text(noMatches ? w.noMatches : w.noTasks),
+      message: Text(noMatches ? w.searchHelp : w.allClear),
       action: noMatches
           ? KeycapButton(onPressed: reset, child: Text(w.reset))
           : null,
@@ -211,7 +214,9 @@ extension _Tasks on _WorkspaceState {
                             if (result.isEmpty)
                               empty
                             else
-                              KeycapSectionHeader(w.totalTasks(result.length)),
+                              KeycapSectionHeader(
+                                Text(w.totalTasks(result.length)),
+                              ),
                           ],
                         ),
                       ),
@@ -255,16 +260,14 @@ extension _Tasks on _WorkspaceState {
                   ),
                 ),
               )
-            : KeycapAvatar(
-                name: c.personName(t.assignee),
-                slotId: t.assignee,
-                size: 36,
-              ),
+            : KeycapAvatar(name: c.personName(t.assignee), size: 36),
       ),
-      title: w.text(t.title),
+      title: Text(w.text(t.title)),
       // A task's name may take a second line rather than lose its end.
       maxTitleLines: 2,
-      subtitle: '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      subtitle: Text(
+        '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      ),
       selected: selected,
       showChevron: false,
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
@@ -295,7 +298,7 @@ extension _Tasks on _WorkspaceState {
                 ),
                 RawSwipeAction(
                   label: w.delete,
-                  destructive: true,
+                  isDestructiveAction: true,
                   onPressed: () => remove(ids),
                 ),
               ],
@@ -357,8 +360,8 @@ extension _Tasks on _WorkspaceState {
     final removed = c.deleteTasks(ids);
     showKeycapToast(
       notices.forList(context),
-      w.deleted,
-      actionLabel: w.undo,
+      Text(w.deleted),
+      actionLabel: Text(w.undo),
       onAction: () => c.undoDelete(removed),
     );
   });
@@ -373,7 +376,7 @@ extension _Tasks on _WorkspaceState {
           for (final p in projects)
             KeycapListTile(
               leading: _Lead(child: _ProjectCap(project: p.id)),
-              title: w.text(p.name),
+              title: Text(w.text(p.name)),
               onTap: () => Navigator.pop(ctx, p.id),
             ),
         ],
@@ -416,7 +419,10 @@ extension _Tasks on _WorkspaceState {
                         value: status,
                         items: [
                           for (final s in TaskStatus.values)
-                            KeycapSelectItem(value: s, label: w.statusName(s)),
+                            KeycapSelectItem(
+                              value: s,
+                              label: Text(w.statusName(s)),
+                            ),
                         ],
                         onChanged: (v) => change(() => status = v),
                       ),
@@ -427,11 +433,11 @@ extension _Tasks on _WorkspaceState {
                         labelText: w.project,
                         value: project,
                         items: [
-                          KeycapSelectItem(value: '', label: w.all),
+                          KeycapSelectItem(value: '', label: Text(w.all)),
                           for (final p in projects)
                             KeycapSelectItem(
                               value: p.id,
-                              label: w.text(p.name),
+                              label: Text(w.text(p.name)),
                             ),
                         ],
                         onChanged: (v) => change(() => project = v),
@@ -443,11 +449,11 @@ extension _Tasks on _WorkspaceState {
                         labelText: w.assignee,
                         value: assignee,
                         items: [
-                          KeycapSelectItem(value: '', label: w.all),
+                          KeycapSelectItem(value: '', label: Text(w.all)),
                           for (final p in team)
                             KeycapSelectItem(
                               value: p.id,
-                              label: w.text(p.name),
+                              label: Text(w.text(p.name)),
                             ),
                         ],
                         onChanged: (v) => change(() => assignee = v),
@@ -460,7 +466,10 @@ extension _Tasks on _WorkspaceState {
                         value: sort,
                         items: [
                           for (final s in TaskSort.values)
-                            KeycapSelectItem(value: s, label: w.sortName(s)),
+                            KeycapSelectItem(
+                              value: s,
+                              label: Text(w.sortName(s)),
+                            ),
                         ],
                         onChanged: (v) => change(() => sort = v),
                       ),
@@ -570,14 +579,14 @@ Future<T?> _raise<T>({
   if (MediaQuery.sizeOf(context).width < 600) {
     return showKeycapBottomSheet<T>(
       context: context,
-      title: title,
+      title: Text(title),
       builder: builder,
     );
   }
   return showKeycapDialog<T>(
     context: context,
     builder: (ctx) => KeycapDialog(
-      title: title,
+      title: Text(title),
       content: builder(ctx),
       actions: [
         KeycapButton.text(

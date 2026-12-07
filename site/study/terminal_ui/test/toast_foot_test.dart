@@ -1,7 +1,6 @@
 // The saved notice stands above the phone's Save foot, which stands on the
 // status line and the window list: ui_core 0.6.1 stacks the kept bands.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_terminal/stint_terminal.dart';

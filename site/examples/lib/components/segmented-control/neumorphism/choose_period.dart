@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
       children: [
         NeumorphicSegmentedButton<String>(
           segments: const [
-            NeumorphicButtonSegment('Week', 'Week'),
-            NeumorphicButtonSegment('Month', 'Month'),
+            NeumorphicButtonSegment('Week', label: Text('Week')),
+            NeumorphicButtonSegment('Month', label: Text('Month')),
           ],
           semanticLabel: 'Reporting period',
           value: period,

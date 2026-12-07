@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class NameProject extends StatefulWidget {
@@ -15,7 +14,7 @@ class _NameProjectState extends State<NameProject> {
     constraints: const BoxConstraints(maxWidth: 400),
     child: SingleChildScrollView(
       child: ComicFormField(
-        'Project name',
+        Text('Project name'),
         helperText: 'For example, Field notes.',
         errorText: tooShort ? 'Use at least two letters.' : null,
         child: ComicTextField(

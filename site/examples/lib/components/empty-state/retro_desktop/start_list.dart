@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -21,16 +20,16 @@ class _StartListState extends State<StartList> {
                 const Text('A Field Guide'),
                 const SizedBox(height: 12),
                 RetroDesktopButton(
-                  'Remove book',
+                  Text('Remove book'),
                   onPressed: () => setState(() => added = false),
                 ),
               ],
             )
           : RetroDesktopEmptyState(
-              title: 'No books yet',
-              message: 'Books you save will appear here.',
+              title: Text('No books yet'),
+              message: Text('Books you save will appear here.'),
               action: RetroDesktopButton(
-                'Add book',
+                Text('Add book'),
                 onPressed: () => setState(() => added = true),
               ),
             ),

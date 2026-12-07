@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class AddADay extends StatefulWidget {
@@ -16,7 +15,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       NeumorphicIconButton(
-        NeumorphicGlyphs.plus,
+        Icon(NeumorphicGlyphs.plus),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

@@ -9,6 +9,7 @@
     "looping": "Whether it runs past its ends.",
     "autoplay": "How long each slide stays, when it turns by itself.",
     "onChanged": "Told the slide it settles on.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.",
     "aspect": "The viewport's width over its height."
   }
 }

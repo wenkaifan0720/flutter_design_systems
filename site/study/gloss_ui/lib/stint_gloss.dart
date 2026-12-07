@@ -1,9 +1,14 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:gloss_ui/gloss_host.dart' show ShellInsets;
+import 'package:gloss_ui/gloss_parts.dart' show glossFocusOf;
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
+import 'fonts.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -14,7 +19,7 @@ part 'src/time_settings.dart';
 /// Opens the standalone app and the documentation site's embed with the same
 /// bundled face.
 Future<Widget> openStintGloss(StintLaunch launch) async {
-  await glossLoadFonts();
+  await loadGlossSiteFonts();
   return StintGloss(launch: launch);
 }
 
@@ -52,63 +57,54 @@ class _StintGlossState extends State<StintGloss> {
     builder: (context, _) {
       final settings = model.settings;
       Widget page(BuildContext _) => _Workspace(key: workspace, model: model);
-      return MaterialApp(
+      GlossThemeData themed(Brightness brightness) {
+        final theme = siteTheme(settings.preset, settings.accent, brightness);
+        if (settings.compact) {
+          return theme.copyWith(density: RawDensity.compact);
+        }
+        return theme;
+      }
+
+      return GlossApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (settings.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
         locale: settings.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: glossPageTransitions,
-          ),
-        ),
+
         onGenerateInitialRoutes: (_) => [_root(page)],
         onGenerateRoute: (_) => _root(page),
-        builder: (ctx, child) {
-          final media = MediaQuery.of(ctx);
-          final brightness = switch (settings.appearance) {
-            Appearance.system => media.platformBrightness,
-            Appearance.day => Brightness.light,
-            Appearance.night => Brightness.dark,
-          };
-          return MediaQuery(
-            data: media.copyWith(
+        builder: (ctx, child) => StintTapTargets(
+          settings: settings,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
               textScaler: settings.scale == null
-                  ? media.textScaler
+                  ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(settings.scale!),
             ),
-            child: GlossTheme(
-              data: GlossThemeData.preset(
-                settings.presetOf(_paletteIds),
-                brightness,
-                density: settings.compact
-                    ? GlossDensity.compact
-                    : GlossDensity.standard,
-              ),
-              child: GlossToaster(
-                child: RawCommandShortcut(
-                  onOpen: () => workspace.currentState?.palette(),
-                  child: CallbackShortcuts(
-                    bindings: {
-                      for (final meta in [false, true])
-                        SingleActivator(
-                          LogicalKeyboardKey.keyS,
-                          meta: meta,
-                          control: !meta,
-                        ): () =>
-                            workspace.currentState?.save(),
-                    },
-                    child: child!,
-                  ),
-                ),
+            child: RawCommandShortcut(
+              onOpen: () => workspace.currentState?.palette(),
+              child: CallbackShortcuts(
+                bindings: {
+                  for (final meta in [false, true])
+                    SingleActivator(
+                      LogicalKeyboardKey.keyS,
+                      meta: meta,
+                      control: !meta,
+                    ): () =>
+                        workspace.currentState?.save(),
+                },
+                child: child!,
               ),
             ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
@@ -127,15 +123,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-/// Gloss's six gels, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in GlossThemeData.palettes)
-    StintPalette(
-      palette.id,
-      GlossThemeData.preset(palette.id, Brightness.light).colors.jade,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

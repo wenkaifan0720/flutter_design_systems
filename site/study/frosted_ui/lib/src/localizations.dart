@@ -41,8 +41,6 @@ class _ArabicGlass extends FrostedLocalizationsEn {
   @override
   String get month => 'الشهر';
   @override
-  String get chooseMonth => 'اختيار الشهر';
-  @override
   String get selectAll => 'تحديد الكل';
   @override
   String get select => 'اختيار';
@@ -81,8 +79,6 @@ class _ArabicGlass extends FrostedLocalizationsEn {
   String get searchCommands => w.commands;
   @override
   String get noData => w.noEntries;
-  @override
-  String get move => w.move;
 }
 
 class _JapaneseGlass extends FrostedLocalizationsEn {
@@ -111,8 +107,6 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
   @override
   String get noData => words.noEntries;
   @override
-  String get move => words.move;
-  @override
   String get tryAgain => '再試行';
   @override
   String get sections => 'セクション';
@@ -122,8 +116,6 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
   String get notifications => 'お知らせ';
   @override
   String get month => '月';
-  @override
-  String get chooseMonth => '月を選択';
   @override
   String get selectAll => 'すべて選択';
   @override
@@ -172,8 +164,6 @@ class _GermanGlass extends FrostedLocalizationsEn {
   @override
   String get noData => words.noEntries;
   @override
-  String get move => words.move;
-  @override
   String get tryAgain => 'Erneut versuchen';
   @override
   String get sections => 'Bereiche';
@@ -183,8 +173,6 @@ class _GermanGlass extends FrostedLocalizationsEn {
   String get notifications => 'Benachrichtigungen';
   @override
   String get month => 'Monat';
-  @override
-  String get chooseMonth => 'Monat auswählen';
   @override
   String get selectAll => 'Alle auswählen';
   @override

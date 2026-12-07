@@ -6,7 +6,7 @@ extension _TimeAndSettings on _WorkspaceState {
     final range = w.weekRange(week);
     final days = entries.map((e) => e.date).toSet();
     return ExpressiveScaffold(
-      topBar: ExpressiveAppBar(title: w.time, actions: [commandKey]),
+      topBar: ExpressiveAppBar(title: Text(w.time), actions: [commandKey]),
       body: data(
         () => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,9 +96,9 @@ extension _TimeAndSettings on _WorkspaceState {
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: ExpressiveFilledButton(
-                        w.addEntry,
-                        icon: ExpressiveSymbols.add,
+                        icon: Icon(ExpressiveSymbols.add),
                         onPressed: addTime,
+                        child: Text(w.addEntry),
                       ),
                     ),
                   ],
@@ -111,12 +111,14 @@ extension _TimeAndSettings on _WorkspaceState {
                   _Heading(w.entries),
                   if (entries.isEmpty)
                     ExpressiveEmptyState(
-                      icon: ExpressiveSymbols.schedule,
-                      title: w.noEntries,
+                      icon: Icon(ExpressiveSymbols.schedule),
+                      title: Text(w.noEntries),
                     ),
                   for (final date in days)
                     ExpressiveListSection(
-                      header: '${w.weekday(date)}${w.dot}${w.shortDate(date)}',
+                      header: Text(
+                        '${w.weekday(date)}${w.dot}${w.shortDate(date)}',
+                      ),
                       children: [
                         for (final e in entries.where((e) => e.date == date))
                           ExpressiveListTile(
@@ -157,13 +159,11 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget settings() {
     final prefs = c.settings;
     return ExpressiveScaffold(
-      topBar: ExpressiveAppBar(title: w.settings, actions: [commandKey]),
+      topBar: ExpressiveAppBar(title: Text(w.settings), actions: [commandKey]),
       body: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 2 * _settingsColumn + 16,
-          ),
+          constraints: const BoxConstraints(maxWidth: 2 * _settingsColumn + 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 18,
@@ -244,19 +244,18 @@ extension _TimeAndSettings on _WorkspaceState {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: ExpressiveOutlinedButton(
-                  w.signOut,
-                  icon: ExpressiveSymbols.logout,
+                  icon: Icon(ExpressiveSymbols.logout),
                   onPressed: () async {
                     final yes = await showExpressiveDialog<bool>(
                       context: context,
                       builder: (_) => ExpressiveDialog(
-                        icon: ExpressiveSymbols.logout,
-                        title: w.signOut,
-                        text: w.signOutMessage,
+                        icon: Icon(ExpressiveSymbols.logout),
+                        title: Text(w.signOut),
+                        text: Text(w.signOutMessage),
                         actions: [
-                          ExpressiveDialogAction(w.cancel, value: false),
+                          ExpressiveDialogAction(Text(w.cancel), value: false),
                           ExpressiveDialogAction(
-                            w.signOut,
+                            Text(w.signOut),
                             value: true,
                             filled: true,
                           ),
@@ -265,6 +264,7 @@ extension _TimeAndSettings on _WorkspaceState {
                     );
                     if (yes == true && mounted) c.signIn(false);
                   },
+                  child: Text(w.signOut),
                 ),
               ),
             ],
@@ -361,11 +361,11 @@ class _EntryState extends State<_Entry> {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: ExpressiveFilledButton(
-              w.addEntry,
-              icon: ExpressiveSymbols.check,
+              icon: Icon(ExpressiveSymbols.check),
               onPressed: () {
                 if (widget.c.addEntry(d)) Navigator.pop(ctx, true);
               },
+              child: Text(w.addEntry),
             ),
           ),
         ],

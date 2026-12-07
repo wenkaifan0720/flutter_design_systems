@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class ReviewOrder extends StatefulWidget {
@@ -27,8 +26,8 @@ class _ReviewOrderState extends State<ReviewOrder> {
           Text('Step ${step + 1}: ${steps[step]}'),
           const SizedBox(height: 12),
           Fluent2Button(
-            step == steps.length - 1 ? 'Start again' : 'Continue',
             onPressed: () => setState(() => step = (step + 1) % steps.length),
+            child: Text(step == steps.length - 1 ? 'Start again' : 'Continue'),
           ),
         ],
       ),

@@ -17,7 +17,7 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
 
   @override
   void dispose() {
@@ -33,21 +33,21 @@ class _WorkspaceState extends State<_Workspace> {
       final choice = await showGlossDialog<bool>(
         context: context,
         builder: (ctx) => GlossDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
             GlossDialogAction(
-              label: w.cancel,
+              label: Text(w.cancel),
               onPressed: () => Navigator.pop(ctx),
             ),
             // Discard throws the edits away.
             GlossDialogAction(
-              label: w.discard,
+              label: Text(w.discard),
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(ctx, false),
             ),
             GlossDialogAction(
-              label: w.save,
+              label: Text(w.save),
               isDefaultAction: true,
               onPressed: () => Navigator.pop(ctx, true),
             ),
@@ -78,7 +78,7 @@ class _WorkspaceState extends State<_Workspace> {
   void save() {
     if (c.signedIn && c.draft?.dirty == true && c.saveTask()) {
       releaseSaveFocus();
-      showGlossToast(notices.forDetail(context), w.saved);
+      showGlossToast(notices.forDetail(context), Text(w.saved));
     }
   }
 
@@ -90,18 +90,18 @@ class _WorkspaceState extends State<_Workspace> {
       commands: [
         for (final p in Place.values)
           GlossCommand(
-            label: w.place(p),
-            icon: _places[p.index],
+            label: Text(w.place(p)),
+            icon: Icon(_places[p.index]),
             onPressed: () => go(p),
           ),
         GlossCommand(
-          label: w.addEntry,
-          icon: LucideIcons.plus,
+          label: Text(w.addEntry),
+          icon: Icon(LucideIcons.plus),
           onPressed: addTime,
         ),
         if (c.draft != null)
           GlossCommand(
-            label: w.save,
+            label: Text(w.save),
             shortcut: '${modifier}S',
             onPressed: save,
           ),
@@ -119,12 +119,12 @@ class _WorkspaceState extends State<_Workspace> {
     DataState.ready => ready(),
     DataState.error => GlossStateView(
       state: GlossState.error,
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       actions: [
         GlossButton(
-          RawWidgetsLocalizations.of(context).retryButtonLabel,
           onPressed: c.refresh,
+          child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
         ),
       ],
     ),
@@ -151,10 +151,10 @@ class _WorkspaceState extends State<_Workspace> {
         return GlossScreen(
           body: GlossStateView(
             state: GlossState.empty,
-            title: w.signedOut,
+            title: Text(w.signedOut),
             actions: [
               GlossButton.filled(
-                w.returnToStudio,
+                child: Text(w.returnToStudio),
                 onPressed: () => c.signIn(true),
               ),
             ],
@@ -171,7 +171,10 @@ class _WorkspaceState extends State<_Workspace> {
         showNavigation: c.draft == null,
         destinations: [
           for (final p in Place.values)
-            RawNavigationDestination(label: w.place(p), icon: _places[p.index]),
+            RawNavigationDestination(
+              label: w.place(p),
+              icon: Icon(_places[p.index]),
+            ),
         ],
         selectedIndex: c.place.index,
         onDestinationSelected: (i) => go(Place.values[i]),
@@ -186,7 +189,10 @@ class _WorkspaceState extends State<_Workspace> {
                     ? colors.ink
                     : colors.jadeInk
               : colors.inkSecondary;
-          final glyph = Icon(item.icon, size: 20, color: ink);
+          final glyph = IconTheme(
+            data: IconThemeData(size: 20, color: ink),
+            child: item.icon,
+          );
           // Words on the bar's chrome are letterpressed, as the package's
           // own bottom bar presses its labels.
           final label = Text(

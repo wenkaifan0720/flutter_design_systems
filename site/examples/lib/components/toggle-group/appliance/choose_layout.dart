@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class ChooseLayout extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChooseLayoutState extends State<ChooseLayout> {
       ApplianceToggleGroup<String>(
         semanticLabel: 'Layout',
         options: const [
-          ApplianceToggleOption(value: 'List', label: 'List'),
-          ApplianceToggleOption(value: 'Grid', label: 'Grid'),
+          ApplianceToggleOption(value: 'List', label: Text('List')),
+          ApplianceToggleOption(value: 'Grid', label: Text('Grid')),
         ],
         selected: layout,
         onSelectionChanged: (next) => setState(() => layout = next),

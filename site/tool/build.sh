@@ -9,7 +9,12 @@ flutter pub get
 mkdir -p "$root/build/site"
 stage=$(mktemp -d "$root/build/.component-docs.XXXXXX")
 trap 'rm -rf "${stage:?}"' EXIT
+# The colours the Style and Palette chips draw, read from each look's theme.
+(cd examples && flutter test --no-pub tool/site_swatches.dart \
+  --dart-define=out="$root/build/site-swatches.json")
 dart tool/generate.dart "$stage/docs"
+# Every design system and Flutter's Material and Cupertino, or no build.
+dart tool/check_site_looks.dart "$stage/docs"
 
 cd examples
 flutter build web --release --no-pub --no-wasm-dry-run --no-web-resources-cdn \

@@ -40,16 +40,16 @@ extension _Tasks on _WorkspaceState {
                   // The pane keeps its bar with no task open, so the bar runs
                   // the window's width.
                   emptyDetailBuilder: (_) => SketchScreen(
-                    topBar: SketchAppBar(title: w.taskDetail),
+                    topBar: SketchAppBar(title: Text(w.taskDetail)),
                     scroll: false,
                     body: _centred(
                       Visibility(
                         visible: c.hasRowToOpen,
                         child: SketchStatusView(
                           status: SketchStatus.empty,
-                          icon: LucideIcons.clipboardList,
-                          title: w.chooseTask,
-                          message: w.chooseTaskHelp,
+                          icon: Icon(LucideIcons.clipboardList),
+                          title: Text(w.chooseTask),
+                          message: Text(w.chooseTaskHelp),
                         ),
                       ),
                     ),
@@ -72,11 +72,14 @@ extension _Tasks on _WorkspaceState {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     final topBar = SketchAppBar(
-      title: w.tasks,
+      title: Text(w.tasks),
       actions: [glyphKey(LucideIcons.refreshCw, w.refresh, c.refresh), command],
     );
-    Widget chip(String label, VoidCallback clear) =>
-        SketchChip(label: label, selected: true, onSelected: (_) => clear());
+    Widget chip(String label, VoidCallback clear) => SketchChip(
+      label: Text(label),
+      selected: true,
+      onSelected: (_) => clear(),
+    );
     final controls = <Widget>[
       Semantics(
         label: w.search,
@@ -132,7 +135,7 @@ extension _Tasks on _WorkspaceState {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SketchTag(
-              label: w.selected(c.selected.length),
+              label: Text(w.selected(c.selected.length)),
               tone: SketchTone.info,
             ),
             glyphKey(LucideIcons.listChecks, w.selectAll, c.selectResults),
@@ -144,16 +147,16 @@ extension _Tasks on _WorkspaceState {
     final empty = noMatches
         ? SketchStatusView(
             status: SketchStatus.empty,
-            icon: LucideIcons.searchX,
-            title: w.noMatches,
-            message: w.searchHelp,
+            icon: Icon(LucideIcons.searchX),
+            title: Text(w.noMatches),
+            message: Text(w.searchHelp),
             actions: [SketchButton(onPressed: reset, child: Text(w.reset))],
           )
         : SketchStatusView(
             status: SketchStatus.empty,
-            icon: LucideIcons.partyPopper,
-            title: w.noTasks,
-            message: w.allClear,
+            icon: Icon(LucideIcons.partyPopper),
+            title: Text(w.noTasks),
+            message: Text(w.allClear),
           );
     if (c.state != DataState.ready) {
       return SketchPullToRefresh(
@@ -190,7 +193,7 @@ extension _Tasks on _WorkspaceState {
                   if (result.isEmpty)
                     empty
                   else
-                    SketchSectionHeader(w.totalTasks(result.length)),
+                    SketchSectionHeader(Text(w.totalTasks(result.length))),
                 ],
               ),
             ),
@@ -285,18 +288,18 @@ extension _Tasks on _WorkspaceState {
       items: [
         SketchMenuItem(
           label: done ? w.reopen : w.complete,
-          icon: done ? LucideIcons.rotateCcw : LucideIcons.check,
+          icon: Icon(done ? LucideIcons.rotateCcw : LucideIcons.check),
           onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
         ),
         SketchMenuItem(
           label: w.move,
-          icon: LucideIcons.folderInput,
+          icon: Icon(LucideIcons.folderInput),
           onPressed: () => move(ids),
         ),
         // Delete is the loss: its row is printed in the danger ink.
         SketchMenuItem(
           label: w.delete,
-          icon: LucideIcons.trash2,
+          icon: Icon(LucideIcons.trash2),
           isDestructiveAction: true,
           onPressed: () => remove(ids),
         ),
@@ -488,14 +491,14 @@ Future<T?> _raise<T>({
   if (MediaQuery.sizeOf(context).width < _tabletWidth) {
     return showSketchBottomSheet<T>(
       context: context,
-      title: title,
+      title: Text(title),
       builder: builder,
     );
   }
   return showSketchDialog<T>(
     context: context,
     builder: (ctx) => SketchDialog(
-      title: title,
+      title: Text(title),
       content: builder(ctx),
       actions: [
         SketchButton.text(

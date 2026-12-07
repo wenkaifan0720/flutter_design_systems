@@ -5,7 +5,7 @@
     "onChanged": "Called with the next value; null turns it off.",
     "tristate": "Whether null (mixed) is a value.",
     "semanticLabel": "Its name, for a screen reader.",
-    "focusNode": "{@macro design.focusNode}",
+    "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "style": "Overrides, over `LacquerThemeData.toggleStyle`."
   }
 }

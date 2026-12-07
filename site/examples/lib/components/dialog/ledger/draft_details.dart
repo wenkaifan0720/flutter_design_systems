@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -6,7 +5,7 @@ class DraftDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LedgerButton.filled(
-    'View draft details',
+    Text('View draft details'),
     onPressed: () => LedgerDialog.show(
       context,
       title: 'Draft details',

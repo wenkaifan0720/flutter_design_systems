@@ -1,7 +1,7 @@
 {
   "widget": "NeumorphicLink",
   "parameters": {
-    "label": "Destination name shown to the reader.",
+    "child": "The widget shown on the control.",
     "onPressed": "Opens the guide or returns to the library."
   }
 }

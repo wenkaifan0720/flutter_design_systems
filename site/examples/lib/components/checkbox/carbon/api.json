@@ -1,0 +1,13 @@
+{
+  "widget": "CarbonCheckbox",
+  "parameters": {
+    "value": "Ticked, not, or (with `tristate`) null for mixed.",
+    "onChanged": "Called with the next value; null turns it off.",
+    "tristate": "Whether null (mixed) is one of its values.",
+    "isError": "Whether its value is wrong.",
+    "label": "Its words, beside the box at its end; the row is the target and a screen reader reads them as its name.",
+    "semanticLabel": "What a screen reader calls it; `label`'s words when null.",
+    "focusNode": "Its focus node.",
+    "style": "Overrides, over `CarbonThemeData.checkboxStyle` (then `CarbonThemeData.toggleStyle`), for its state (selected while ticked or mixed): the box's fill (`RawStyle.fill`), line (`RawStyle.side`, else `RawStyle.edge`), outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, each corner's step), `RawStyle.shadows` and size (`RawStyle.fixedSize`, at most `RawStyle.maximumSize`); the wash round it (`RawStyle.overlay`); the tick's ink and side (`RawStyle.iconColor`, `RawStyle.iconSize`) and the spring it is drawn on with (`RawStyle.motion`); the words (`RawStyle.foreground`, `RawStyle.textStyle`); the row's room (`RawStyle.padding`) and least height (`RawStyle.minimumSize`, 44 of its own); its target (`RawStyle.tapTargetSize`), its pointer (`RawStyle.mouseCursor`) and what stands under and over the box (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`)."
+  }
+}

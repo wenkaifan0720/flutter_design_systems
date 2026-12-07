@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -19,17 +18,20 @@ class _InspectBookingState extends State<InspectBooking> {
         children: [
           FrostedDescriptionList(
             children: [
-              FrostedKeyValue(label: 'Room', value: second ? 'Loft' : 'Hall'),
               FrostedKeyValue(
-                label: 'Day',
-                value: second ? 'Friday' : 'Monday',
+                label: Text('Room'),
+                value: Text(second ? 'Loft' : 'Hall'),
+              ),
+              FrostedKeyValue(
+                label: Text('Day'),
+                value: Text(second ? 'Friday' : 'Monday'),
               ),
             ],
           ),
           const SizedBox(height: 12),
           FrostedButton(
-            second ? 'First booking' : 'Second booking',
             onPressed: () => setState(() => second = !second),
+            child: Text(second ? 'First booking' : 'Second booking'),
           ),
         ],
       ),

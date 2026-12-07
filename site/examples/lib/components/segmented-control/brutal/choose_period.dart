@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
       children: [
         BrutalSegmentedButton<String>(
           segments: const [
-            BrutalSegment(value: 'Week', label: 'Week'),
-            BrutalSegment(value: 'Month', label: 'Month'),
+            BrutalSegment(value: 'Week', label: Text('Week')),
+            BrutalSegment(value: 'Month', label: Text('Month')),
           ],
           semanticLabel: 'Reporting period',
           value: period,

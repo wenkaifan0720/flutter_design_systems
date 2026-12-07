@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class AddADay extends StatefulWidget {
@@ -16,7 +15,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       RetroDesktopIconButton(
-        RetroDesktopGlyphs.plus,
+        Icon(RetroDesktopGlyphs.plus),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

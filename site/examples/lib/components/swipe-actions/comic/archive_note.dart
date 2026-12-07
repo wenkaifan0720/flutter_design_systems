@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -15,7 +14,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: archived
         ? ComicButton(
-            'Restore note',
+            child: Text('Restore note'),
             onPressed: () => setState(() {
               archived = false;
               read = false;
@@ -29,8 +28,8 @@ class _ArchiveNoteState extends State<ArchiveNote> {
               ),
             ],
             child: ComicListTile(
-              title: 'Route note',
-              subtitle: read ? 'Read' : 'Unread',
+              title: Text('Route note'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
               semanticLabel: read ? 'Route note, read' : 'Route note, unread',
               onPressed: () => setState(() => read = !read),
             ),

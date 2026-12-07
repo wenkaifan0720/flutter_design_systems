@@ -48,10 +48,10 @@ class _TaskEditorState extends State<_TaskEditor> {
               footer: NeumorphicTooltip(
                 message: '${widget.studio.modifier}S',
                 child: NeumorphicButton.filled(
-                  w.save,
-                  icon: LucideIcons.check,
+                  icon: Icon(LucideIcons.check),
                   wide: true,
                   onPressed: draft.dirty ? widget.studio.save : null,
+                  child: Text(w.save),
                 ),
               ),
               body: NeumorphicSections(
@@ -117,7 +117,7 @@ class _TaskEditorState extends State<_TaskEditor> {
                     child: Semantics(
                       label: w.due,
                       child: NeumorphicSelectField(
-                        value: w.dueDate(t.due),
+                        value: Text(w.dueDate(t.due)),
                         onPressed: () async {
                           final day = await showNeumorphicDatePicker(
                             ctx,
@@ -160,7 +160,10 @@ class _TaskEditorState extends State<_TaskEditor> {
                       semanticLabel: w.priority,
                       segments: [
                         for (final p in Priority.values)
-                          NeumorphicButtonSegment(p, w.priorityName(p)),
+                          NeumorphicButtonSegment(
+                            p,
+                            label: Text(w.priorityName(p)),
+                          ),
                       ],
                       value: t.priority,
                       onChanged: (p) => draft.edit(t.copyWith(priority: p)),
@@ -176,7 +179,7 @@ class _TaskEditorState extends State<_TaskEditor> {
                       children: [
                         for (final l in Label.values)
                           NeumorphicChip(
-                            w.labelName(l),
+                            label: Text(w.labelName(l)),
                             selected: t.labels.contains(l),
                             onPressed: () => draft.toggle(l),
                           ),
@@ -186,13 +189,13 @@ class _TaskEditorState extends State<_TaskEditor> {
                   NeumorphicCard(
                     children: [
                       NeumorphicCheckRow(
-                        label: w.done,
+                        label: Text(w.done),
                         value: t.done,
                         onChanged: (v) =>
                             draft.edit(t.copyWith(done: v ?? false)),
                       ),
                       NeumorphicSwitchRow(
-                        label: w.reminder,
+                        label: Text(w.reminder),
                         value: t.reminder,
                         onChanged: (v) => draft.edit(t.copyWith(reminder: v)),
                       ),
@@ -233,8 +236,8 @@ class _ClockSetting extends StatelessWidget {
     child: Semantics(
       hint: words.clock(minute),
       child: NeumorphicListTile(
-        title: label,
-        note: words.clock(minute),
+        title: Text(label),
+        note: Text(words.clock(minute)),
         isFirst: true,
         leading: const Icon(LucideIcons.clock3),
         onPressed: () async {

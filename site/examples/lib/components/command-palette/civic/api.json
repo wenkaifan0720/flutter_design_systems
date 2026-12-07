@@ -1,3 +1,10 @@
 {
-  "gap": "A public service is found by its words, not commands: a search box (CivicSearchField) finds what a reader looks for"
+  "widget": "showCivicCommandPalette",
+  "parameters": {
+    "context": "Where the palette is raised from.",
+    "commands": "The pages and actions to find, each with its group and words to match.",
+    "labelText": "Names the search box.",
+    "hintText": "Shown in the empty search box."
+  },
+  "keyboardNote": "Type to narrow the list; the up and down arrows move through it, Enter runs the command and Escape closes the palette."
 }

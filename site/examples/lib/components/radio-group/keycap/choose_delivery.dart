@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class ChooseDelivery extends StatefulWidget {
@@ -19,7 +18,9 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // The group already announces its name.
-        const ExcludeSemantics(child: KeycapFieldLabel('Delivery method')),
+        const ExcludeSemantics(
+          child: KeycapFieldLabel(Text('Delivery method')),
+        ),
         KeycapRadioGroup<String>(
           semanticLabel: 'Delivery method',
           options: const ['Pickup', 'Courier'],

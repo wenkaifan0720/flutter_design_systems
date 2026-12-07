@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class ReadSharingDetails extends StatelessWidget {
@@ -7,7 +6,8 @@ class ReadSharingDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Fluent2Popover(
     semanticLabel: 'Sharing details',
-    trigger: (_, toggle) => Fluent2Button('Sharing details', onPressed: toggle),
+    trigger: (_, toggle) =>
+        Fluent2Button(onPressed: toggle, child: Text('Sharing details')),
     content: const Text('Only invited people can read this file.'),
   );
 }

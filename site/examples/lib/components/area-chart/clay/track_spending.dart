@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class TrackSpending extends StatefulWidget {
@@ -39,7 +38,7 @@ class _TrackSpendingState extends State<TrackSpending> {
           ),
           const SizedBox(height: 12),
           ClayButton(
-            alternate ? 'Show January' : 'Show February',
+            child: Text(alternate ? 'Show January' : 'Show February'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

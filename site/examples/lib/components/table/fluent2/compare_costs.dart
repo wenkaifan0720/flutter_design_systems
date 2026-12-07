@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -39,8 +38,8 @@ class _CompareCostsState extends State<CompareCosts> {
           ),
           const SizedBox(height: 12),
           Fluent2Button(
-            doubleOrder ? 'One order' : 'Two orders',
             onPressed: () => setState(() => doubleOrder = !doubleOrder),
+            child: Text(doubleOrder ? 'One order' : 'Two orders'),
           ),
         ],
       ),

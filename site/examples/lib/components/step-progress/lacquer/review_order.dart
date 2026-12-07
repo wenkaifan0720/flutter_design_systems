@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class ReviewOrder extends StatefulWidget {
@@ -18,7 +17,10 @@ class _ReviewOrderState extends State<ReviewOrder> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LacquerStepProgress(steps: steps, currentStep: step),
+          LacquerStepProgress(
+            steps: [for (final step in steps) Text(step)],
+            currentStep: step,
+          ),
           const SizedBox(height: 12),
           Text('Step ${step + 1}: ${steps[step]}'),
           const SizedBox(height: 12),

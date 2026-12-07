@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -17,12 +16,12 @@ class _LabelDraftState extends State<LabelDraft> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RetroDesktopTag(
-          published ? 'Published' : 'Draft',
-          icon: RetroDesktopGlyphs.tag,
+          Text(published ? 'Published' : 'Draft'),
+          icon: Icon(RetroDesktopGlyphs.tag),
         ),
         const SizedBox(height: 12),
         RetroDesktopButton(
-          published ? 'Return to draft' : 'Publish',
+          Text(published ? 'Return to draft' : 'Publish'),
           onPressed: () => setState(() => published = !published),
         ),
       ],

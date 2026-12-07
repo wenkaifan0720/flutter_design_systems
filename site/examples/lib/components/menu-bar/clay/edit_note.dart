@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class EditNote extends StatefulWidget {
@@ -22,11 +21,11 @@ class _EditNoteState extends State<EditNote> {
               label: 'Edit',
               items: [
                 ClayMenuItem(
-                  label: 'Mark reviewed',
+                  label: Text('Mark reviewed'),
                   onPressed: () => setState(() => reviewed = true),
                 ),
                 ClayMenuItem(
-                  label: 'Clear review',
+                  label: Text('Clear review'),
                   onPressed: () => setState(() => reviewed = false),
                 ),
               ],

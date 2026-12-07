@@ -1,8 +1,13 @@
-import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:fluent2_design_ui/fluent2_design_parts.dart'
+    show Fluent2MenuRowFace, fluent2Initials;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -62,7 +67,22 @@ class _AppState extends State<StintFluent2Design> {
       Route<void> route() => MaterialPageRoute<void>(
         builder: (_) => _Workspace(key: workspace, model: model),
       );
-      return MaterialApp(
+      Fluent2ThemeData themed(Brightness brightness) {
+        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        if (prefs.compact) {
+          return theme.copyWith(density: Fluent2Density.compact);
+        }
+        return theme;
+      }
+
+      return Fluent2App(
+        light: themed(Brightness.light),
+        dark: themed(Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         debugShowCheckedModeBanner: false,
         title: 'Stint',
         locale: prefs.language.locale,
@@ -70,62 +90,39 @@ class _AppState extends State<StintFluent2Design> {
         localizationsDelegates: const [
           _StintControls(),
           Fluent2Localizations.delegate,
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
         ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: fluent2PageTransitions,
-          ),
-        ),
+
         onGenerateInitialRoutes: (_) => [route()],
         onGenerateRoute: (_) => route(),
-        builder: (ctx, child) {
-          final media = MediaQuery.of(ctx);
-          final brightness = switch (prefs.appearance) {
-            Appearance.system => media.platformBrightness,
-            Appearance.day => Brightness.light,
-            Appearance.night => Brightness.dark,
-          };
-          return MediaQuery(
-            data: media.copyWith(
+        builder: (ctx, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
               textScaler: prefs.scale == null
-                  ? media.textScaler
+                  ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(prefs.scale!),
             ),
-            child: Fluent2Theme(
-              data:
-                  Fluent2ThemeData.preset(
-                    prefs.presetOf(_paletteIds),
-                    brightness,
-                  ).copyWith(
-                    solidAcrylic: true,
-                    density: prefs.compact
-                        ? Fluent2Density.compact
-                        : Fluent2Density.standard,
-                  ),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true]) ...{
-                    SingleActivator(
-                      LogicalKeyboardKey.keyK,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.palette(),
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
-                  },
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.palette(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
                 },
-                child: Fluent2Toaster(child: child!),
-              ),
+              },
+              child: child!,
             ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
@@ -138,15 +135,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-/// Fluent 2's six brand palettes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in Fluent2ThemeData.palettes)
-    StintPalette(
-      palette.id,
-      Fluent2ThemeData.preset(palette.id, Brightness.light).accent,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

@@ -6,6 +6,7 @@
     "height": "The items' height.",
     "initialPage": "Selects the page shown initially.",
     "onChanged": "Reports the item that settled in view.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "autofocus": "Whether the strip takes focus when it first shows."
   }

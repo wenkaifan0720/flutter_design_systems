@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -13,20 +12,20 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
 
   @override
   Widget build(BuildContext context) => LedgerAppShell.branches(
-    brand: 'Workspace',
+    brand: Text('Workspace'),
     destinations: const [
-      LedgerNavItem(Icons.home_outlined, 'Home'),
-      LedgerNavItem(Icons.search, 'Search'),
+      LedgerNavItem(Icon(Icons.home_outlined), 'Home'),
+      LedgerNavItem(Icon(Icons.search), 'Search'),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),
     branches: [
       (context) => const LedgerScreen(
-        topBar: LedgerTopBar(title: 'Home'),
+        topBar: LedgerTopBar(title: Text('Home')),
         body: Center(child: Text('Home page')),
       ),
       (context) => const LedgerScreen(
-        topBar: LedgerTopBar(title: 'Search'),
+        topBar: LedgerTopBar(title: Text('Search')),
         body: Center(child: Text('Search page')),
       ),
     ],

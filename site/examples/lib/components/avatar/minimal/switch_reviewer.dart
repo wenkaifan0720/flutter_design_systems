@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class SwitchReviewer extends StatefulWidget {
@@ -23,7 +22,7 @@ class _SwitchReviewerState extends State<SwitchReviewer> {
           Text(name),
           const SizedBox(height: 12),
           MinimalButton(
-            'Switch reviewer',
+            child: Text('Switch reviewer'),
             onPressed: () => setState(() => ana = !ana),
           ),
         ],

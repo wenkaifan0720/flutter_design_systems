@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class AddADay extends StatefulWidget {
@@ -16,7 +15,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       TermIconButton(
-        glyph: '+',
+        glyph: Text('+'),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

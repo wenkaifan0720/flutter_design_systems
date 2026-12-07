@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -18,12 +17,18 @@ class _InspectBookingState extends State<InspectBooking> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           NeumorphicDescriptionList([
-            NeumorphicDescription('Room', second ? 'Loft' : 'Hall'),
-            NeumorphicDescription('Day', second ? 'Friday' : 'Monday'),
+            NeumorphicDescription(
+              term: Text('Room'),
+              details: Text(second ? 'Loft' : 'Hall'),
+            ),
+            NeumorphicDescription(
+              term: Text('Day'),
+              details: Text(second ? 'Friday' : 'Monday'),
+            ),
           ]),
           const SizedBox(height: 12),
           NeumorphicButton(
-            second ? 'First booking' : 'Second booking',
+            child: Text(second ? 'First booking' : 'Second booking'),
             onPressed: () => setState(() => second = !second),
           ),
         ],

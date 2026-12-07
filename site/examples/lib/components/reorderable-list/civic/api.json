@@ -1,3 +1,12 @@
 {
-  "gap": "An order of preference is asked as a question per place (\"First choice\", CivicSelect): dragging rows is hard by the keys and by a screen reader"
+  "widget": "CivicReorderableList",
+  "parameters": {
+    "items": "The rows, in order.",
+    "onReorder": "Receives a row’s old and new places.",
+    "labelOf": "Says each row.",
+    "itemBuilder": "Builds a row of its own where its words are not enough.",
+    "moveUpLabel": "Words on each row’s Move up button.",
+    "moveDownLabel": "Words on each row’s Move down button."
+  },
+  "keyboardNote": "Each row has its own Move up and Move down buttons, so the order changes with Tab and Enter alone."
 }

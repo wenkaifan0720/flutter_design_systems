@@ -1,0 +1,20 @@
+{
+  "widget": "CarbonSlider",
+  "parameters": {
+    "value": "Where the thumb is.",
+    "onChanged": "Called as it moves; null turns the slider off.",
+    "min": "The least value.",
+    "max": "The most.",
+    "divisions": "How many steps the line has; smooth when null.",
+    "labelText": "What it sets, over it (Carbon's `labelText`).",
+    "showRange": "Whether the least and the most values stand at the track's ends, in `valueText`'s words (Carbon's range labels).",
+    "showInput": "Whether a text input after the track shows the value and takes one typed (Carbon's, unless `hideTextInput`).",
+    "semanticLabel": "Its name, for a screen reader; null: `labelText`.",
+    "valueText": "The value in words (\"20 minutes\"), for a screen reader and the range labels.",
+    "onChangeStart": "Called as a drag starts.",
+    "onChangeEnd": "Called as it ends.",
+    "focusNode": "The thumb's focus node.",
+    "autofocus": "Whether it takes focus when it first appears.",
+    "style": "Overrides, over `CarbonThemeData.sliderStyle`: `RawStyle.fill` the ink of the stretch chosen and the thumb, `RawStyle.edge` the line; for each thumb's state, its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`; round of its own), `RawStyle.shadows`, its size (`RawStyle.fixedSize`, `RawStyle.minimumSize`, `RawStyle.maximumSize`) and the plate round it (`RawStyle.overlay`); the pointer over it (`RawStyle.mouseCursor`, resolved for the disabled and dragged states)."
+  }
+}

@@ -1,5 +1,4 @@
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 
 class SwitchDestination extends StatefulWidget {
@@ -11,8 +10,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    LacquerDestination(icon: Icons.home_outlined, label: 'Home'),
-    LacquerDestination(icon: Icons.search, label: 'Search'),
+    LacquerDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
+    LacquerDestination(icon: Icon(Icons.search), label: Text('Search')),
   ];
 
   // Cyberdeck's places stand in its scaffold, which picks the sidebar for the

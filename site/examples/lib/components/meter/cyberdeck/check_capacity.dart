@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class CheckCapacity extends StatefulWidget {
@@ -16,7 +15,7 @@ class _CheckCapacityState extends State<CheckCapacity> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CyberdeckMeter(value: people / 8, label: 'Room capacity'),
+        CyberdeckMeter(value: people / 8, label: Text('Room capacity')),
         const SizedBox(height: 12),
         Text('Using $people of 8 places'),
         const SizedBox(height: 12),

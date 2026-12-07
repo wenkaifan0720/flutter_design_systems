@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class CompareBalances extends StatefulWidget {
@@ -31,13 +30,13 @@ class _CompareBalancesState extends State<CompareBalances> {
             low: 80,
             high: 120,
             grid: const [LedgerGridLine(90, '90'), LedgerGridLine(110, '110')],
-            month: period,
+            month: DateTime(2025, alternate ? 2 : 1),
             semanticLabel:
                 '$period daily balance: ${balances.map((v) => v.round()).join(', ')}',
           ),
           const SizedBox(height: 12),
           LedgerButton(
-            alternate ? 'Show January' : 'Show February',
+            Text(alternate ? 'Show January' : 'Show February'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

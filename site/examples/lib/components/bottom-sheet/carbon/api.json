@@ -1,0 +1,11 @@
+{
+  "widget": "showCarbonBottomSheet",
+  "parameters": {
+    "context": "The context the sheet opens over.",
+    "builder": "Builds the content inside the sheet.",
+    "title": "Heading at the top of the sheet.",
+    "footer": "Keys along the sheet’s foot, the main one last.",
+    "barrierDismissible": "Allows a press outside the sheet to dismiss it.",
+    "dialogOnDesk": "Whether it shows as Carbon’s dialog from 1024 px wide (`carbonDeskWidth`); false keeps it a sheet there too."
+  }
+}

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,7 +17,7 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CivicSummaryCard(
-            title: 'Delivery',
+            title: Text('Delivery'),
             child: CivicSummaryList(
               rows: [
                 for (final name in ['Email', 'Post'])

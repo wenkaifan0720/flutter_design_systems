@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class FindCommand extends StatefulWidget {
@@ -15,7 +14,7 @@ class _FindCommandState extends State<FindCommand> {
     mainAxisSize: MainAxisSize.min,
     children: [
       MinimalButton(
-        'Commands',
+        child: Text('Commands'),
         onPressed: () => MinimalCommand.show(
           context,
           actions: [

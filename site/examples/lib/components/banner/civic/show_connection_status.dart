@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 class ShowConnectionStatus extends StatefulWidget {
@@ -18,7 +17,7 @@ class _ShowConnectionStatusState extends State<ShowConnectionStatus> {
       children: [
         if (offline) ...[
           const CivicNotificationBanner(
-            title: 'Sync paused',
+            title: Text('Sync paused'),
             child: Text('Edits will sync when you reconnect.'),
           ),
           const SizedBox(height: 12),

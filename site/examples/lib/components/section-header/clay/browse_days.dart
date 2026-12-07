@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class BrowseDays extends StatefulWidget {
@@ -17,12 +16,12 @@ class _BrowseDaysState extends State<BrowseDays> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClaySectionHeader(tomorrow ? 'Tomorrow' : 'Today'),
+          ClaySectionHeader(Text(tomorrow ? 'Tomorrow' : 'Today')),
           const SizedBox(height: 12),
           Text(tomorrow ? '10 am · Walk' : '2 pm · Workshop'),
           const SizedBox(height: 12),
           ClayButton(
-            tomorrow ? 'Show today' : 'Show tomorrow',
+            child: Text(tomorrow ? 'Show today' : 'Show tomorrow'),
             onPressed: () => setState(() => tomorrow = !tomorrow),
           ),
         ],

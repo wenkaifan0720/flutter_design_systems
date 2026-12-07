@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,7 +5,7 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClayButton(
-    'Delivery note',
+    child: Text('Delivery note'),
     onPressed: () => showClayBottomSheet<void>(
       context: context,
       title: 'Delivery note',

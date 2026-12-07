@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class InviteReviewer extends StatefulWidget {
@@ -23,7 +22,7 @@ class _InviteReviewerState extends State<InviteReviewer> {
           Text(names.join(', ')),
           const SizedBox(height: 12),
           TermButton(
-            label: invited ? 'Remove Kim' : 'Invite Kim',
+            label: Text(invited ? 'Remove Kim' : 'Invite Kim'),
             onPressed: () => setState(() => invited = !invited),
           ),
         ],

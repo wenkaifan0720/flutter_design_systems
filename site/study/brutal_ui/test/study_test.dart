@@ -1,6 +1,5 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -430,7 +429,11 @@ void main() {
         .widget<BrutalDialog>(find.byType(BrutalDialog))
         .actions
         .cast<BrutalDialogAction>();
-    expect(actions.map((a) => a.label), [w.cancel, w.discard, w.save]);
+    expect(actions.map((a) => (a.label as Text).data), [
+      w.cancel,
+      w.discard,
+      w.save,
+    ]);
     expect(actions.elementAt(1).isDestructiveAction, isTrue);
     await tester.tap(find.text(w.cancel).last);
     await tester.pumpAndSettle();

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -19,13 +18,13 @@ class _InspectBookingState extends State<InspectBooking> {
         children: [
           GlossDescriptionList(
             entries: [
-              GlossDescription('Room', second ? 'Loft' : 'Hall'),
-              GlossDescription('Day', second ? 'Friday' : 'Monday'),
+              GlossDescription(Text('Room'), Text(second ? 'Loft' : 'Hall')),
+              GlossDescription(Text('Day'), Text(second ? 'Friday' : 'Monday')),
             ],
           ),
           const SizedBox(height: 12),
           GlossButton(
-            second ? 'First booking' : 'Second booking',
+            child: Text(second ? 'First booking' : 'Second booking'),
             onPressed: () => setState(() => second = !second),
           ),
         ],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
       children: [
         FrostedSegmentedButton<String>(
           segments: const [
-            FrostedButtonSegment('Week', 'Week'),
-            FrostedButtonSegment('Month', 'Month'),
+            FrostedButtonSegment('Week', Text('Week')),
+            FrostedButtonSegment('Month', Text('Month')),
           ],
           label: 'Reporting period',
           value: period,

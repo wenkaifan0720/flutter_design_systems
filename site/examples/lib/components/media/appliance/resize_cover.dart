@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class ResizeCover extends StatefulWidget {
@@ -22,14 +21,13 @@ class _ResizeCoverState extends State<ResizeCover> {
             SizedBox(
               width: 156,
               child: ApplianceMedia(
-                slotId: 'route-guide',
                 semanticLabel: 'Route guide cover',
                 aspectRatio: aspect,
               ),
             ),
             const SizedBox(height: 12),
             ApplianceButton(
-              square ? 'Wide cover' : 'Square cover',
+              child: Text(square ? 'Wide cover' : 'Square cover'),
               onPressed: () => setState(() => square = !square),
             ),
           ],

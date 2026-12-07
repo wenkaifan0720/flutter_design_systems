@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,10 +14,10 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ApplianceAppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
           ApplianceButton(
-            'Save',
+            child: Text('Save'),
             onPressed: () => setState(() => saved = true),
           ),
         ],

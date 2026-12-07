@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class TrackUploads extends StatefulWidget {
@@ -27,7 +26,7 @@ class _TrackUploadsState extends State<TrackUploads> {
         Text('Uploaded $completed of 4 files'),
         const SizedBox(height: 12),
         TermButton(
-          label: completed == 4 ? 'Start over' : 'Complete next file',
+          label: Text(completed == 4 ? 'Start over' : 'Complete next file'),
           onPressed: () =>
               setState(() => completed = completed == 4 ? 1 : completed + 1),
         ),

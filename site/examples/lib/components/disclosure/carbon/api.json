@@ -1,0 +1,11 @@
+{
+  "widget": "CarbonDisclosure",
+  "parameters": {
+    "title": "Its heading (a `Text` takes the label style).",
+    "child": "What it holds.",
+    "initiallyOpen": "Whether it starts open.",
+    "onOpenChanged": "Called as it opens (true) or closes.",
+    "semanticLabel": "Its heading's name to a screen reader; null: `title`'s words.",
+    "style": "Overrides, over `CarbonThemeData.disclosureStyle`: the heading's wash under a pointer or a press (`RawStyle.overlay`), its words (`RawStyle.foreground`, `RawStyle.textStyle`), its chevron (`RawStyle.iconColor`, `RawStyle.iconSize`), its room (`RawStyle.padding`) and size, its cursor and the layers under and over it; the line at its foot (`RawStyle.side`, else `RawStyle.edge`) and the spring it opens on (`RawStyle.motion`)."
+  }
+}

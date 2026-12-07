@@ -42,7 +42,7 @@ class _EditorState extends State<_Editor> {
               if (!didPop) close();
             },
             child: KeycapScreen(
-              topBar: KeycapAppBar(title: w.taskDetail, onBack: close),
+              topBar: KeycapAppBar(title: Text(w.taskDetail), onBack: close),
               maxWidth: KeycapMetrics.readingWidth,
               // Save is the page's accent key, at its foot.
               footer: KeycapTooltip(
@@ -59,7 +59,7 @@ class _EditorState extends State<_Editor> {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: KeycapTag(t.id, icon: LucideIcons.hash),
+                    child: KeycapTag(Text(t.id), icon: Icon(LucideIcons.hash)),
                   ),
                   KeycapTextField(
                     labelText: w.title,
@@ -133,7 +133,9 @@ class _EditorState extends State<_Editor> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ExcludeSemantics(child: KeycapFieldLabel(w.estimate)),
+                      ExcludeSemantics(
+                        child: KeycapFieldLabel(Text(w.estimate)),
+                      ),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: KeycapStepper(
@@ -156,14 +158,19 @@ class _EditorState extends State<_Editor> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ExcludeSemantics(child: KeycapFieldLabel(w.priority)),
+                      ExcludeSemantics(
+                        child: KeycapFieldLabel(Text(w.priority)),
+                      ),
                       KeycapSegmentedButton<Priority>(
                         semanticLabel: w.priority,
                         expand: true,
                         selected: {t.priority},
                         segments: [
                           for (final p in Priority.values)
-                            KeycapSegment(value: p, label: w.priorityName(p)),
+                            KeycapSegment(
+                              value: p,
+                              label: Text(w.priorityName(p)),
+                            ),
                         ],
                         onSelectionChanged: (p) =>
                             d.edit(t.copyWith(priority: p.first)),
@@ -173,14 +180,14 @@ class _EditorState extends State<_Editor> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ExcludeSemantics(child: KeycapFieldLabel(w.labels)),
+                      ExcludeSemantics(child: KeycapFieldLabel(Text(w.labels))),
                       RawChipGroup(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
                           for (final l in Label.values)
                             KeycapChip(
-                              w.labelName(l),
+                              Text(w.labelName(l)),
                               selected: t.labels.contains(l),
                               onSelected: (_) => d.toggle(l),
                             ),
@@ -196,7 +203,7 @@ class _EditorState extends State<_Editor> {
                         child: Semantics(
                           checked: t.done,
                           child: KeycapListTile(
-                            title: w.done,
+                            title: Text(w.done),
                             showChevron: false,
                             onTap: () => d.edit(t.copyWith(done: !t.done)),
                             trailing: ExcludeSemantics(
@@ -212,7 +219,7 @@ class _EditorState extends State<_Editor> {
                         ),
                       ),
                       KeycapSwitchListTile(
-                        title: w.reminder,
+                        title: Text(w.reminder),
                         value: t.reminder,
                         onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                       ),
@@ -253,8 +260,8 @@ class _ClockRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KeycapListTile(
-    title: label,
-    value: words.clock(minute),
+    title: Text(label),
+    value: Text(words.clock(minute)),
     onTap: () async {
       var chosen = RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60);
       Widget picker(BuildContext ctx) => StatefulBuilder(
@@ -269,7 +276,7 @@ class _ClockRow extends StatelessWidget {
       if (MediaQuery.sizeOf(context).width < 600) {
         result = await showKeycapBottomSheet<RawTimeOfDay>(
           context: context,
-          title: label,
+          title: Text(label),
           builder: picker,
           footer: [
             Builder(
@@ -284,7 +291,7 @@ class _ClockRow extends StatelessWidget {
         result = await showKeycapDialog<RawTimeOfDay>(
           context: context,
           builder: (ctx) => KeycapDialog(
-            title: label,
+            title: Text(label),
             content: picker(ctx),
             actions: [
               KeycapButton.text(

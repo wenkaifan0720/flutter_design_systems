@@ -1,7 +1,6 @@
 {
   "widget": "ExpressiveFilledButton",
   "parameters": {
-    "label": "Visible action name.",
     "onPressed": "Runs the action. Pass null to disable it.",
     "shape": "Selects the button shape.",
     "size": "Selects the button’s size class.",

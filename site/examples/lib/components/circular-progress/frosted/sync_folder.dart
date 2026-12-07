@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -19,8 +18,8 @@ class _SyncFolderState extends State<SyncFolder> {
         const FrostedCircularProgressIndicator(label: 'Syncing folder'),
       Text(running ? 'Syncing folder' : 'Folder ready'),
       FrostedButton(
-        running ? 'Finish sync' : 'Start sync',
         onPressed: () => setState(() => running = !running),
+        child: Text(running ? 'Finish sync' : 'Start sync'),
       ),
     ],
   );

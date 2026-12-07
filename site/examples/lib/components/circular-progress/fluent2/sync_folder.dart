@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -15,11 +14,11 @@ class _SyncFolderState extends State<SyncFolder> {
     mainAxisSize: MainAxisSize.min,
     spacing: 12,
     children: [
-      if (running) const Fluent2Spinner(label: 'Syncing folder'),
+      if (running) const Fluent2Spinner(label: Text('Syncing folder')),
       if (!running) const Text('Folder ready'),
       Fluent2Button(
-        running ? 'Finish sync' : 'Start sync',
         onPressed: () => setState(() => running = !running),
+        child: Text(running ? 'Finish sync' : 'Start sync'),
       ),
     ],
   );

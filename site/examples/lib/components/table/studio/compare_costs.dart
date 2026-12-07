@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -19,8 +18,8 @@ class _CompareCostsState extends State<CompareCosts> {
         children: [
           StudioTable(
             columns: const [
-              StudioTableColumn('Item'),
-              StudioTableColumn('Cost', numeric: true),
+              StudioTableColumn(Text('Item')),
+              StudioTableColumn(Text('Cost'), numeric: true),
             ],
             rows: [
               ['Paper', doubleOrder ? '£8' : '£4'],
@@ -29,7 +28,7 @@ class _CompareCostsState extends State<CompareCosts> {
           ),
           const SizedBox(height: 12),
           StudioButton(
-            doubleOrder ? 'One order' : 'Two orders',
+            Text(doubleOrder ? 'One order' : 'Two orders'),
             onPressed: () => setState(() => doubleOrder = !doubleOrder),
           ),
         ],

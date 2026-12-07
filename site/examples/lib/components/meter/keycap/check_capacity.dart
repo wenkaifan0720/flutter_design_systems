@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class CheckCapacity extends StatefulWidget {
@@ -16,7 +15,7 @@ class _CheckCapacityState extends State<CheckCapacity> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        KeycapMeter(value: people / 8, label: 'Room capacity'),
+        KeycapMeter(value: people / 8, label: Text('Room capacity')),
         const SizedBox(height: 12),
         Text('Using $people of 8 places'),
         const SizedBox(height: 12),

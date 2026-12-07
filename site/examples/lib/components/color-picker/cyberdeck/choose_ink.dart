@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class ChooseInk extends StatefulWidget {
@@ -25,7 +24,7 @@ class _ChooseInkState extends State<ChooseInk> {
           ListenableBuilder(
             listenable: ink,
             builder: (context, _) => CyberdeckColorPicker(
-              color: ink.color,
+              value: ink.color,
               onChanged: (next) => ink.color = next,
             ),
           ),

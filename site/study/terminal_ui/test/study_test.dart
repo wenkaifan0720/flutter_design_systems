@@ -1,7 +1,6 @@
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_terminal/stint_terminal.dart';
 import 'package:stint_core/stint_core.dart';
@@ -53,6 +52,27 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  for (final preset in ['mainframe', 'bbs']) {
+    testWidgets('$preset keeps the status line when all four names fit', (
+      t,
+    ) async {
+      window(t, 390);
+      await t.runAsync(termLoadFonts);
+      for (final scale in [1.0, 2.0]) {
+        await show(t, StintLaunch(preset: preset, scale: scale));
+        final scaffold = t.widget<TermScaffold>(find.byType(TermScaffold));
+        expect(
+          scaffold.destinations.length,
+          scale == 1 ? Place.values.length : 0,
+        );
+        expect(
+          find.byType(TermStatusLine),
+          scale == 1 ? findsOneWidget : findsNothing,
+        );
+      }
+    });
+  }
+
   for (final width in [390.0, 1440.0]) {
     for (final rtl in [false, true]) {
       testWidgets('Five console windows at $width and 200%, Arabic=$rtl', (
@@ -83,7 +103,9 @@ void main() {
           }
           if (page == 'tasks') {
             final refresh = find.byWidgetPredicate(
-              (widget) => widget is TermButton && widget.label == w.refresh,
+              (widget) =>
+                  widget is TermButton &&
+                  (widget.label as Text?)?.data == w.refresh,
             );
             expect(refresh.hitTestable(), findsOneWidget);
           }
@@ -91,7 +113,8 @@ void main() {
             final back = t.getRect(icon(w.previousWeek)),
                 forward = t.getRect(icon(w.nextWeek));
             expect(
-              t.widget<TermIconButton>(icon(w.previousWeek)).glyph,
+              (t.widget<TermIconButton>(icon(w.previousWeek)).glyph as Text)
+                  .data,
               rtl ? '→' : '←',
             );
             expect(back.size, forward.size);
@@ -249,7 +272,9 @@ void main() {
     }
     await tap(t, text('Apply'));
     expect(
-      find.byWidgetPredicate((v) => v is TermPane && v.title == '2 tasks'),
+      find.byWidgetPredicate(
+        (v) => v is TermPane && (v.title as Text?)?.data == '2 tasks',
+      ),
       findsOneWidget,
     );
     expect(text('Edit the walking route'), findsNothing);
@@ -298,15 +323,21 @@ void main() {
     const ar = StintWords(StintLanguage.ar);
     await tap(
       t,
-      find.byWidgetPredicate((v) => v is TermButton && v.label == ar.signOut),
+      find.byWidgetPredicate(
+        (v) => v is TermButton && (v.label as Text?)?.data == ar.signOut,
+      ),
     );
     await tap(
       t,
-      find.byWidgetPredicate((v) => v is TermButton && v.label == ar.cancel),
+      find.byWidgetPredicate(
+        (v) => v is TermButton && (v.label as Text?)?.data == ar.cancel,
+      ),
     );
     await tap(
       t,
-      find.byWidgetPredicate((v) => v is TermButton && v.label == ar.signOut),
+      find.byWidgetPredicate(
+        (v) => v is TermButton && (v.label as Text?)?.data == ar.signOut,
+      ),
     );
     expect(find.textContaining('proceed?'), findsNothing);
     await tap(
@@ -314,7 +345,7 @@ void main() {
       find.descendant(
         of: find.byType(TermDialog),
         matching: find.byWidgetPredicate(
-          (v) => v is TermButton && v.label == ar.signOut,
+          (v) => v is TermButton && (v.label as Text?)?.data == ar.signOut,
         ),
       ),
     );
@@ -351,7 +382,11 @@ void main() {
         matching: find.byType(TermButton),
       ),
     );
-    expect(actions.map((a) => a.label), [w.cancel, w.discard, w.save]);
+    expect(actions.map((a) => (a.label as Text).data), [
+      w.cancel,
+      w.discard,
+      w.save,
+    ]);
     expect(actions.elementAt(1).isDestructiveAction, isTrue);
     await tester.tap(find.text(w.cancel).last);
     await tester.pumpAndSettle();

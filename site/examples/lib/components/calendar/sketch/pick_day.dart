@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:sketch_ui/sketch_ui.dart';
 

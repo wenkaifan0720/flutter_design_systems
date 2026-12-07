@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -16,7 +15,6 @@ class _SortFilesState extends State<SortFiles> {
     children: [
       Builder(
         builder: (anchor) => Fluent2Button(
-          'Sort files',
           onPressed: () async {
             final sort = await Fluent2Menu.show<String>(
               anchor,
@@ -28,6 +26,7 @@ class _SortFilesState extends State<SortFiles> {
             );
             if (mounted && sort != null) setState(() => order = sort);
           },
+          child: Text('Sort files'),
         ),
       ),
       const SizedBox(height: 12),

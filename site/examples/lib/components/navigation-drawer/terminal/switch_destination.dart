@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class SwitchDestination extends StatefulWidget {
@@ -10,8 +9,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    TermNavigationDestination(label: 'Home', glyph: '#'),
-    TermNavigationDestination(label: 'Search', glyph: '?'),
+    TermNavigationDestination(label: Text('Home'), glyph: Text('#')),
+    TermNavigationDestination(label: Text('Search'), glyph: Text('?')),
   ];
 
   @override

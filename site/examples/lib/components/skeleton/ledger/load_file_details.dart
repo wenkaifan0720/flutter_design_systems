@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class LoadFileDetails extends StatefulWidget {
@@ -26,7 +25,7 @@ class _LoadFileDetailsState extends State<LoadFileDetails> {
           const Text('Owner: Mara Chen'),
         ],
         LedgerButton(
-          loading ? 'Show details' : 'Reload',
+          Text(loading ? 'Show details' : 'Reload'),
           onPressed: () => setState(() => loading = !loading),
         ),
       ],

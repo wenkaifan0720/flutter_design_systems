@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
       children: [
         ApplianceSegmentedButton<String>(
           segments: const [
-            ApplianceSegment(value: 'Week', label: 'Week'),
-            ApplianceSegment(value: 'Month', label: 'Month'),
+            ApplianceSegment(value: 'Week', label: Text('Week')),
+            ApplianceSegment(value: 'Month', label: Text('Month')),
           ],
           semanticLabel: 'Reporting period',
           value: period,

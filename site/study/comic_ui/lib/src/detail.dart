@@ -43,7 +43,7 @@ class _EditorState extends State<_Editor> {
             },
             child: ComicScaffold(
               topBar: ComicAppBar(
-                title: w.taskDetail,
+                title: Text(w.taskDetail),
                 leading: studio.icon(ComicGlyphs.back, w.back, close),
               ),
               body: Align(
@@ -53,7 +53,7 @@ class _EditorState extends State<_Editor> {
                   child: ComicSections(
                     children: [
                       ComicPanel(
-                        caption: t.id,
+                        caption: Text(t.id),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           spacing: 14,
@@ -113,7 +113,7 @@ class _EditorState extends State<_Editor> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           spacing: 12,
                           children: [
-                            ComicLabel(w.due),
+                            ComicLabel(Text(w.due)),
                             _DateLine(
                               w: w,
                               value: d.dueIncomplete ? null : t.due,
@@ -122,7 +122,7 @@ class _EditorState extends State<_Editor> {
                             ),
                             if (err['due'] case final error?)
                               Semantics(liveRegion: true, child: Text(error)),
-                            ComicLabel(w.estimate),
+                            ComicLabel(Text(w.estimate)),
                             Align(
                               alignment: AlignmentDirectional.centerStart,
                               child: ComicNumberField(
@@ -140,7 +140,7 @@ class _EditorState extends State<_Editor> {
                                     d.edit(t.copyWith(estimate: v)),
                               ),
                             ),
-                            ComicLabel(w.priority),
+                            ComicLabel(Text(w.priority)),
                             ComicSegmentedButton(
                               semanticLabel: w.priority,
                               segments: [
@@ -150,14 +150,14 @@ class _EditorState extends State<_Editor> {
                               value: t.priority,
                               onChanged: (v) => d.edit(t.copyWith(priority: v)),
                             ),
-                            ComicLabel(w.labels),
+                            ComicLabel(Text(w.labels)),
                             RawChipGroup(
                               spacing: 8,
                               runSpacing: 8,
                               children: [
                                 for (final l in Label.values)
                                   ComicChip.filter(
-                                    w.labelName(l),
+                                    Text(w.labelName(l)),
                                     selected: t.labels.contains(l),
                                     onSelected: (_) => d.toggle(l),
                                   ),
@@ -171,12 +171,12 @@ class _EditorState extends State<_Editor> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             ComicCheckRow(
-                              label: w.done,
+                              label: Text(w.done),
                               value: t.done,
                               onChanged: (v) => d.edit(t.copyWith(done: v)),
                             ),
                             ComicSwitchRow(
-                              label: w.reminder,
+                              label: Text(w.reminder),
                               value: t.reminder,
                               onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                             ),
@@ -196,13 +196,13 @@ class _EditorState extends State<_Editor> {
                         child: _tip(
                           '${w.save}  ${studio.modifier}S',
                           ComicButton.filled(
-                            w.save,
-                            icon: ComicGlyphs.check,
+                            icon: Icon(ComicGlyphs.check),
                             onPressed: () {
                               if (c.saveTask()) {
                                 showComicSnackBar(context, w.saved);
                               }
                             },
+                            child: Text(w.save),
                           ),
                         ),
                       ),
@@ -273,7 +273,7 @@ class _ClockLine extends StatelessWidget {
         ctx,
         builder: (dialog) => StatefulBuilder(
           builder: (dialog, set) => ComicDialog(
-            title: label,
+            title: Text(label),
             content: [
               MergeSemantics(
                 child: ComicSelect<int>(
@@ -299,9 +299,12 @@ class _ClockLine extends StatelessWidget {
               ),
             ],
             actions: [
-              ComicButton(w.cancel, onPressed: () => Navigator.pop(dialog)),
+              ComicButton(
+                child: Text(w.cancel),
+                onPressed: () => Navigator.pop(dialog),
+              ),
               ComicButton.filled(
-                ComicLocalizations.of(ctx).choose,
+                child: Text(ComicLocalizations.of(ctx).choose),
                 onPressed: () => Navigator.pop(dialog, hour * 60 + minute),
               ),
             ],

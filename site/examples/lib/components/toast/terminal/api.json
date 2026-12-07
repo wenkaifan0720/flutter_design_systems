@@ -1,8 +1,7 @@
 {
-  "widget": "TermToaster",
+  "widget": "showTermToast",
   "parameters": {
-    "child": "The area where the notices appear.",
-    "message": "Confirmation passed to show.",
+    "message": "The confirmation announced after a save.",
     "tone": "Selects the notice ink."
   }
 }

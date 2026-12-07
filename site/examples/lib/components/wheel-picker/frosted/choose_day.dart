@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ChooseDay extends StatefulWidget {
@@ -20,11 +19,11 @@ class _ChooseDayState extends State<ChooseDay> {
           FrostedWheelPicker<int>(
             semanticLabel: 'Day in November',
             options: const [
-              FrostedSelectOption(10, '10'),
-              FrostedSelectOption(11, '11'),
-              FrostedSelectOption(12, '12'),
-              FrostedSelectOption(13, '13'),
-              FrostedSelectOption(14, '14'),
+              FrostedSelectOption(10, Text('10')),
+              FrostedSelectOption(11, Text('11')),
+              FrostedSelectOption(12, Text('12')),
+              FrostedSelectOption(13, Text('13')),
+              FrostedSelectOption(14, Text('14')),
             ],
             value: day,
             onChanged: (next) => setState(() => day = next),

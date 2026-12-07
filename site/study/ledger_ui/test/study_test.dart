@@ -1,6 +1,5 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -453,7 +452,9 @@ void main() {
       );
       const w = StintWords();
       Rect head(String label) => tester.getRect(
-        find.byWidgetPredicate((v) => v is LedgerHead && v.label == label),
+        find.byWidgetPredicate(
+          (v) => v is LedgerHead && (v.label as Text?)?.data == label,
+        ),
       );
       final total = head(w.weekTotal), entries = head(w.entries);
       expect(entries.top, total.top);
@@ -597,8 +598,8 @@ void main() {
         (v) =>
             v is LedgerDialog &&
             v.type == LedgerDialogType.destructive &&
-            v.confirmLabel == w.discard &&
-            v.cancelLabel == w.keepEditing,
+            (v.confirmLabel as Text?)?.data == w.discard &&
+            (v.cancelLabel as Text?)?.data == w.keepEditing,
       ),
       findsOneWidget,
     );

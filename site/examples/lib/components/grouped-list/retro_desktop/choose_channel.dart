@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,11 +17,11 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           RetroDesktopListSection(
-            title: 'Delivery',
+            title: Text('Delivery'),
             children: [
               for (final name in ['Email', 'Post'])
                 RetroDesktopListTile(
-                  title: name,
+                  title: Text(name),
                   isFirst: name == 'Email',
                   onPressed: () => setState(() => channel = name),
                 ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,11 +5,11 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RetroDesktopButton(
-    'Delivery note',
+    Text('Delivery note'),
     onPressed: () => showRetroDesktopBottomSheet<void>(
       context,
       builder: (_) => const RetroDesktopBottomSheet(
-        title: 'Delivery note',
+        title: Text('Delivery note'),
         child: Text('Leave the parcel at the side door.'),
       ),
     ),

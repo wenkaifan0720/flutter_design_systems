@@ -53,7 +53,7 @@ class _EditorState extends State<_TaskEditor> {
               if (!didPop) close();
             },
             child: ApplianceScreen(
-              topBar: ApplianceAppBar(title: w.taskDetail, onBack: close),
+              topBar: ApplianceAppBar(title: Text(w.taskDetail), onBack: close),
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
@@ -124,7 +124,7 @@ class _EditorState extends State<_TaskEditor> {
                                 draft.edit(t.copyWith(estimate: v)),
                           ),
                         ),
-                        ApplianceFieldLabel(w.priority),
+                        ApplianceFieldLabel(Text(w.priority)),
                         ApplianceSegmentedButton(
                           semanticLabel: w.priority,
                           expand: true,
@@ -132,20 +132,20 @@ class _EditorState extends State<_TaskEditor> {
                             for (final p in Priority.values)
                               ApplianceSegment(
                                 value: p,
-                                label: w.priorityName(p),
+                                label: Text(w.priorityName(p)),
                               ),
                           ],
                           value: t.priority,
                           onChanged: (v) => draft.edit(t.copyWith(priority: v)),
                         ),
-                        ApplianceFieldLabel(w.labels),
+                        ApplianceFieldLabel(Text(w.labels)),
                         RawChipGroup(
                           spacing: 8,
                           runSpacing: 8,
                           children: [
                             for (final l in Label.values)
                               ApplianceChip(
-                                w.labelName(l),
+                                Text(w.labelName(l)),
                                 selected: t.labels.contains(l),
                                 onSelected: (_) => draft.toggle(l),
                               ),
@@ -157,7 +157,7 @@ class _EditorState extends State<_TaskEditor> {
                   ApplianceListGroup(
                     children: [
                       ApplianceListTile(
-                        title: w.done,
+                        title: Text(w.done),
                         trailing: ApplianceCheckbox(
                           value: t.done,
                           semanticLabel: w.done,
@@ -166,7 +166,7 @@ class _EditorState extends State<_TaskEditor> {
                         ),
                       ),
                       ApplianceListTile(
-                        title: w.reminder,
+                        title: Text(w.reminder),
                         trailing: ApplianceSwitch(
                           value: t.reminder,
                           semanticLabel: w.reminder,
@@ -196,8 +196,8 @@ class _EditorState extends State<_TaskEditor> {
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: ApplianceButton.filled(
-                          w.save,
                           onPressed: draft.dirty ? studio.saveShortcut : null,
+                          child: Text(w.save),
                         ),
                       ),
                       // Beside the list, Save scrolled to the end stands
@@ -229,7 +229,7 @@ class _TimeWell extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 5,
     children: [
-      ApplianceFieldLabel(label),
+      ApplianceFieldLabel(Text(label)),
       ApplianceTimePicker(
         semanticLabel: label,
         value: RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60),

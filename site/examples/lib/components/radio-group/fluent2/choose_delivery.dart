@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class ChooseDelivery extends StatefulWidget {
@@ -18,11 +17,11 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Fluent2RadioGroup<String>(
-          label: 'Delivery method',
+          label: Text('Delivery method'),
           value: delivery,
           options: const [
-            Fluent2Radio('Pickup', 'Pickup'),
-            Fluent2Radio('Courier', 'Courier'),
+            Fluent2Radio('Pickup', Text('Pickup')),
+            Fluent2Radio('Courier', Text('Courier')),
           ],
           onChanged: (value) => setState(() => delivery = value),
         ),

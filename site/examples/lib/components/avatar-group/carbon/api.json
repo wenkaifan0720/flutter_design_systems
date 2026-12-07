@@ -1,0 +1,9 @@
+{
+  "widget": "CarbonAvatarGroup",
+  "parameters": {
+    "avatars": "The avatars.",
+    "max": "How many show before the rest are counted.",
+    "size": "Each one's side; null: the style's size, else 36.",
+    "style": "Overrides, over `CarbonThemeData.avatarStyle`, for each avatar (one's own style wins) and the count at the end: their fill, line, outline, shadows, words, room and size, as `CarbonAvatar.style` reads them; the count's room round its figure (`RawStyle.padding`)."
+  }
+}

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,14 +17,14 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           BrutalListGroup(
-            header: 'Delivery',
+            header: Text('Delivery'),
             children: [
               BrutalListTile(
-                title: 'Email',
+                title: Text('Email'),
                 onTap: () => setState(() => channel = 'Email'),
               ),
               BrutalListTile(
-                title: 'Post',
+                title: Text('Post'),
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

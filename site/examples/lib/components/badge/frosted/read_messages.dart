@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ReadMessages extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ReadMessagesState extends State<ReadMessages> {
         FrostedBadge(unread, label: '$unread unread messages'),
         const SizedBox(height: 12),
         FrostedButton(
-          unread == 0 ? 'Reset inbox' : 'Mark one read',
           onPressed: () =>
               setState(() => unread = unread == 0 ? 3 : unread - 1),
+          child: Text(unread == 0 ? 'Reset inbox' : 'Mark one read'),
         ),
       ],
     ),

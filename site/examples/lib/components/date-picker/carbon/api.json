@@ -1,0 +1,22 @@
+{
+  "widget": "CarbonDatePicker",
+  "parameters": {
+    "value": "The chosen day; null shows `hintText`.",
+    "onChanged": "Called with the day chosen, or null when it is cleared (`clearable`); null turns the field off.",
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "labelText": "What it asks for, over it.",
+    "label": "What the field is, drawn over it in place of `labelText`.",
+    "hintText": "Words shown while no day is chosen.",
+    "hint": "Shown while it is empty, in place of `hintText`.",
+    "helperText": "Help under it.",
+    "helper": "Help under it, in place of `helperText`.",
+    "errorText": "What is wrong, under it.",
+    "error": "What is wrong, under it, in place of `errorText`; given, the field is wrong.",
+    "currentDate": "Today; null: the clock's.",
+    "selectableDayPredicate": "Whether a day may be chosen; null: every day between the bounds.",
+    "clearable": "Whether a Clear key stands under the calendar while a day is chosen, calling `onChanged` with null. False for a day the field must hold.",
+    "style": "Overrides for the field, over `CarbonThemeData.datePickerStyle` (then `CarbonThemeData.textFieldStyle`), as `CarbonSelect.style` reads them.",
+    "calendarStyle": "Overrides for the calendar it opens, over `CarbonThemeData.calendarStyle`, as `CarbonCalendar.style` reads them; the sheet it stands on takes `CarbonThemeData.popoverStyle`."
+  }
+}

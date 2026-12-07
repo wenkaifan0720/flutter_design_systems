@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class ChooseLayout extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChooseLayoutState extends State<ChooseLayout> {
       ExpressiveToggleGroup<String>(
         label: 'Layout',
         segments: const [
-          ExpressiveButtonSegment('List', 'List'),
-          ExpressiveButtonSegment('Grid', 'Grid'),
+          ExpressiveButtonSegment('List', Text('List')),
+          ExpressiveButtonSegment('Grid', Text('Grid')),
         ],
         value: layout,
         onChanged: (next) => setState(() => layout = next),

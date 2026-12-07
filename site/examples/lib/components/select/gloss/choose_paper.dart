@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class ChoosePaper extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ChoosePaperState extends State<ChoosePaper> {
           labelText: 'Paper size',
           value: paper,
           items: const [
-            GlossSelectItem(value: 'A4', label: 'A4'),
-            GlossSelectItem(value: 'A5', label: 'A5'),
-            GlossSelectItem(value: 'Letter', label: 'Letter'),
+            GlossSelectItem(value: 'A4', label: Text('A4')),
+            GlossSelectItem(value: 'A5', label: Text('A5')),
+            GlossSelectItem(value: 'Letter', label: Text('Letter')),
           ],
           onChanged: (value) => setState(() => paper = value),
         ),

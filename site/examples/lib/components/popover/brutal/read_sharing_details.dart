@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class ReadSharingDetails extends StatelessWidget {
@@ -8,7 +7,7 @@ class ReadSharingDetails extends StatelessWidget {
   Widget build(BuildContext context) => BrutalPopover(
     semanticLabel: 'Sharing details',
     builder: (_, toggle, open) =>
-        BrutalButton('Sharing details', onPressed: toggle),
+        BrutalButton(onPressed: toggle, child: Text('Sharing details')),
     content: (_, close) =>
         const Text('Only invited people can read this file.'),
   );

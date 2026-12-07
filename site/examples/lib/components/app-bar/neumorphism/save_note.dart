@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,10 +14,10 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       NeumorphicAppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
           NeumorphicButton(
-            'Save',
+            child: Text('Save'),
             onPressed: () => setState(() => saved = true),
           ),
         ],

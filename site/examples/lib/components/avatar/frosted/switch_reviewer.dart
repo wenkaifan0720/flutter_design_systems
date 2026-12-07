@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class SwitchReviewer extends StatefulWidget {
@@ -23,8 +22,8 @@ class _SwitchReviewerState extends State<SwitchReviewer> {
           Text(name),
           const SizedBox(height: 12),
           FrostedButton(
-            'Switch reviewer',
             onPressed: () => setState(() => ana = !ana),
+            child: Text('Switch reviewer'),
           ),
         ],
       ),

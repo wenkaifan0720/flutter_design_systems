@@ -1,3 +1,8 @@
 {
-  "gap": "A public service says where the reader is in words over the question (CivicPageBody's caption, \"Step 2 of 3\") and lists what is left as a task list (CivicListRow with CivicTag): a progress bar promises an end the answers can move"
+  "widget": "CivicStepIndicator",
+  "parameters": {
+    "steps": "The steps’ names, in order.",
+    "currentStep": "The step the reader is on, from 0.",
+    "countLabel": "Says where the reader is; null says “Step 2 of 3”."
+  }
 }

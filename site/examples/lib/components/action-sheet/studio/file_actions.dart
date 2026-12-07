@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,14 +14,14 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       StudioButton(
-        'File actions',
+        Text('File actions'),
         onPressed: () async {
           final choice = await showStudioActionSheet<bool>(
             context: context,
             title: 'File actions',
             actions: const [
-              StudioSheetAction(label: 'Pin', value: true),
-              StudioSheetAction(label: 'Unpin', value: false),
+              StudioSheetAction(label: Text('Pin'), value: true),
+              StudioSheetAction(label: Text('Unpin'), value: false),
             ],
           );
           if (mounted && choice != null) setState(() => pinned = choice);

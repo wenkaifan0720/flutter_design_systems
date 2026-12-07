@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class SetReminders extends StatefulWidget {
@@ -18,7 +17,7 @@ class _SetRemindersState extends State<SetReminders> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Fluent2Switch(
-          label: 'Reminders',
+          label: Text('Reminders'),
           value: reminders,
           onChanged: (next) => setState(() => reminders = next),
         ),

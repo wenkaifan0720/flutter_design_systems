@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -16,10 +15,10 @@ class _LabelDraftState extends State<LabelDraft> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GlossTag(published ? 'Published' : 'Draft'),
+        GlossTag(Text(published ? 'Published' : 'Draft')),
         const SizedBox(height: 12),
         GlossButton(
-          published ? 'Return to draft' : 'Publish',
+          child: Text(published ? 'Return to draft' : 'Publish'),
           onPressed: () => setState(() => published = !published),
         ),
       ],

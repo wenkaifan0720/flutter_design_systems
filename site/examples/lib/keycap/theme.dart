@@ -1,15 +1,23 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-
+import 'package:stint_keycap/design/theme.dart';
 export 'package:keycap_ui/keycap_ui.dart' show keycapLoadFonts;
 
-Widget wrapLook(Brightness brightness, Widget child) {
-  final theme = KeycapThemeData.of(brightness);
-  return KeycapTheme(
-    data: theme,
-    child: ColoredBox(
-      color: theme.colors.ground,
-      child: DefaultTextStyle.merge(style: theme.textTheme.body, child: child),
-    ),
+Widget wrapLook(
+  Brightness brightness,
+  String? preset,
+  String? palette,
+  GlobalKey<NavigatorState> navigator,
+  TransitionBuilder builder,
+  Widget home,
+) {
+  final theme = siteTheme(preset, palette, brightness);
+  return KeycapApp(
+    theme: theme,
+    darkTheme: theme,
+    brightness: brightness,
+    navigatorKey: navigator,
+    builder: builder,
+    home: home,
+    debugShowCheckedModeBanner: false,
   );
 }

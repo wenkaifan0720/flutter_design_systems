@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class CompareQuarters extends StatefulWidget {
@@ -34,7 +33,7 @@ class _CompareQuartersState extends State<CompareQuarters> {
           ),
           const SizedBox(height: 12),
           RetroDesktopButton(
-            alternate ? 'Show Q1' : 'Show Q2',
+            Text(alternate ? 'Show Q1' : 'Show Q2'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

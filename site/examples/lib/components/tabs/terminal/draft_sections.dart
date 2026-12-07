@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class DraftSections extends StatefulWidget {
@@ -15,7 +14,7 @@ class _DraftSectionsState extends State<DraftSections> {
     mainAxisSize: MainAxisSize.min,
     children: [
       TermTabBar(
-        tabs: const ['Overview', 'Activity'],
+        tabs: const [Text('Overview'), Text('Activity')],
         selectedIndex: selected,
         onTap: (index) => setState(() => selected = index),
       ),

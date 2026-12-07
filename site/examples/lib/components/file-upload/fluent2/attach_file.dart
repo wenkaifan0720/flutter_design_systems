@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -26,7 +25,7 @@ class _AttachFileState extends State<AttachFile> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Fluent2FileUpload(label: 'Attachment', onPressed: chooseFile),
+          Fluent2FileUpload(label: Text('Attachment'), onPressed: chooseFile),
           const SizedBox(height: 12),
           Text(attachment?.name ?? 'No file selected'),
         ],

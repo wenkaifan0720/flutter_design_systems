@@ -1,3 +1,13 @@
 {
-  "gap": "A number is typed in a box sized for it (CivicTextField with widthInCharacters and the number keyboard): a stepper's small buttons are slow and easy to miss"
+  "widget": "CivicNumberField",
+  "parameters": {
+    "value": "The number; null while the box is empty.",
+    "onChanged": "Receives the number typed or stepped.",
+    "min": "The least it can be.",
+    "max": "The most it can be.",
+    "step": "How far the buttons and the arrow keys move it.",
+    "labelText": "Asks for the number.",
+    "widthInCharacters": "Sizes the box for the number."
+  },
+  "keyboardNote": "Type the number, or use the up and down arrows while the box has the focus."
 }

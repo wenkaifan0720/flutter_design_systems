@@ -1,6 +1,8 @@
 /// The in-memory team workspace used by every Stint study.
 library;
 
+import 'package:flutter/widgets.dart';
+
 export 'src/controller.dart';
 export 'src/fit.dart';
 export 'src/focus.dart';
@@ -9,4 +11,8 @@ export 'src/forms.dart';
 export 'src/models.dart';
 export 'src/panes.dart';
 export 'src/repository.dart';
+export 'src/tap_targets.dart';
 export 'src/words.dart';
+
+/// A text slot that stays absent when there is nothing to show.
+Text? stintText(String? value) => value == null ? null : Text(value);

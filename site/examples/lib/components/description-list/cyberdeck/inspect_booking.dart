@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -20,12 +19,12 @@ class _InspectBookingState extends State<InspectBooking> {
           CyberdeckDescriptionList(
             entries: [
               CyberdeckDescriptionEntry(
-                term: 'Room',
-                value: second ? 'Loft' : 'Hall',
+                term: Text('Room'),
+                value: Text(second ? 'Loft' : 'Hall'),
               ),
               CyberdeckDescriptionEntry(
-                term: 'Day',
-                value: second ? 'Friday' : 'Monday',
+                term: Text('Day'),
+                value: Text(second ? 'Friday' : 'Monday'),
               ),
             ],
           ),

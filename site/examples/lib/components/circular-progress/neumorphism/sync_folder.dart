@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -16,10 +15,12 @@ class _SyncFolderState extends State<SyncFolder> {
     spacing: 12,
     children: [
       if (running)
-        const NeumorphicCircularProgressIndicator(semanticLabel: 'Syncing folder'),
+        const NeumorphicCircularProgressIndicator(
+          semanticLabel: 'Syncing folder',
+        ),
       Text(running ? 'Syncing folder' : 'Folder ready'),
       NeumorphicButton(
-        running ? 'Finish sync' : 'Start sync',
+        child: Text(running ? 'Finish sync' : 'Start sync'),
         onPressed: () => setState(() => running = !running),
       ),
     ],

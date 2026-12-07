@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class InviteReviewer extends StatefulWidget {
@@ -25,7 +24,10 @@ class _InviteReviewerState extends State<InviteReviewer> {
           const SizedBox(height: 12),
           Text(names.join(', ')),
           const SizedBox(height: 12),
-          SketchButton(onPressed: () => setState(() => invited = !invited), child: Text(invited ? 'Remove Kim' : 'Invite Kim'),),
+          SketchButton(
+            onPressed: () => setState(() => invited = !invited),
+            child: Text(invited ? 'Remove Kim' : 'Invite Kim'),
+          ),
         ],
       ),
     );

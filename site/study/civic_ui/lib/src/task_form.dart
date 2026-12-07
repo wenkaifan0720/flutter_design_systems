@@ -62,13 +62,13 @@ class _TaskFormState extends State<_TaskForm> {
               if (!popped) close();
             },
             child: CivicPageBody(
-              backLink: CivicBackLink(label: w.back, onPressed: close),
-              caption: t.id,
-              title: w.taskDetail,
+              backLink: CivicBackLink(label: Text(w.back), onPressed: close),
+              caption: Text(t.id),
+              title: Text(w.taskDetail),
               errorSummary: errors.isEmpty
                   ? null
                   : CivicErrorSummary(
-                      title: _problem(w),
+                      title: Text(_problem(w)),
                       errors: [
                         for (final e in errors.entries)
                           CivicErrorSummaryItem(

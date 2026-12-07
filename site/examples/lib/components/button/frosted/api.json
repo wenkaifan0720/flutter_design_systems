@@ -1,7 +1,7 @@
 {
   "widget": "FrostedButton",
   "parameters": {
-    "label": "Text shown on the action.",
+    "child": "The widget shown on the control.",
     "onPressed": "Runs the action. Pass null to disable it.",
     "expand": "Stretches the button across its available row.",
     "icon": "Adds a glyph beside the label.",

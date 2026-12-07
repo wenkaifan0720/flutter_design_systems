@@ -13,7 +13,7 @@ extension _Timesheet on _WorkspaceState {
           spacing: 8,
           children: [
             NeumorphicIconButton(
-              LucideIcons.chevronLeftDir,
+              Icon(LucideIcons.chevronLeftDir),
               semanticLabel: w.previousWeek,
               onPressed: () => c.shiftWeek(-1),
             ),
@@ -42,14 +42,17 @@ extension _Timesheet on _WorkspaceState {
               ),
             ),
             NeumorphicIconButton(
-              LucideIcons.chevronRightDir,
+              Icon(LucideIcons.chevronRightDir),
               semanticLabel: w.nextWeek,
               onPressed: () => c.shiftWeek(1),
             ),
           ],
         ),
         NeumorphicStats([
-          NeumorphicStat(w.weekTotal, w.duration(c.totalMinutes(week))),
+          NeumorphicStat(
+            label: Text(w.weekTotal),
+            value: Text(w.duration(c.totalMinutes(week))),
+          ),
         ]),
         // An empty week has nothing to chart (an axis from 0h to 0h): its
         // total says 0h and the log says so beside it.
@@ -81,9 +84,9 @@ extension _Timesheet on _WorkspaceState {
             ),
           ),
         NeumorphicButton.filled(
-          w.addEntry,
-          icon: LucideIcons.plus,
+          icon: Icon(LucideIcons.plus),
           onPressed: addTime,
+          child: Text(w.addEntry),
         ),
       ],
     );
@@ -92,22 +95,26 @@ extension _Timesheet on _WorkspaceState {
       spacing: 16,
       children: [
         if (entries.isEmpty)
-          NeumorphicEmptyState(title: w.noEntries, icon: LucideIcons.clock3)
+          NeumorphicEmptyState(
+            title: Text(w.noEntries),
+            icon: Icon(LucideIcons.clock3),
+          )
         else
           for (final day in days.reversed)
             if (entries.any((e) => e.date == day))
               NeumorphicCard(
-                title: '${w.weekday(day)}${w.dot}${w.shortDate(day)}',
+                title: Text('${w.weekday(day)}${w.dot}${w.shortDate(day)}'),
                 children: [
                   NeumorphicTimeline(
                     semanticLabel: w.entries,
                     stops: [
                       for (final e in entries.where((e) => e.date == day))
                         NeumorphicTimelineStop(
-                          title: w.text(e.note),
-                          time: '${w.clock(e.start)}–${w.clock(e.end)}',
-                          body:
-                              '${c.projectName(e.project)}${w.dot}${w.duration(e.end - e.start)}',
+                          title: Text(w.text(e.note)),
+                          time: Text('${w.clock(e.start)}–${w.clock(e.end)}'),
+                          body: Text(
+                            '${c.projectName(e.project)}${w.dot}${w.duration(e.end - e.start)}',
+                          ),
                           // A logged entry is done, today's too: the pigment
                           // stays on the chart's today and the one act.
                           state: NeumorphicStepStatus.past,
@@ -119,7 +126,7 @@ extension _Timesheet on _WorkspaceState {
       ],
     );
     return NeumorphicScaffold(
-      topBar: NeumorphicAppBar(title: w.time, actions: [command]),
+      topBar: NeumorphicAppBar(title: Text(w.time), actions: [command]),
       body: data(
         () => LayoutBuilder(
           builder: (_, b) => b.maxWidth >= 740
@@ -143,7 +150,7 @@ extension _Timesheet on _WorkspaceState {
       builder: (_) => _TimeEntry(c),
     );
     if (saved == true && mounted) {
-      showNeumorphicToast(context, message: w.entrySaved);
+      showNeumorphicSnackBar(context, message: w.entrySaved);
     }
   }
 
@@ -151,16 +158,16 @@ extension _Timesheet on _WorkspaceState {
     final confirmed = await showNeumorphicDialog<bool>(
       context,
       builder: (sheet) => NeumorphicDialog(
-        title: w.signOutMessage,
+        title: Text(w.signOutMessage),
         actions: [
           NeumorphicButton(
-            w.cancel,
+            child: Text(w.cancel),
             onPressed: () => Navigator.pop(sheet, false),
           ),
           NeumorphicButton.filled(
-            w.signOut,
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(sheet, true),
+            child: Text(w.signOut),
           ),
         ],
       ),
@@ -180,7 +187,7 @@ extension _Timesheet on _WorkspaceState {
       ),
     );
     final prefs = NeumorphicCard(
-      title: w.preferences,
+      title: Text(w.preferences),
       children: [
         measured(
           NeumorphicSelect(
@@ -188,7 +195,7 @@ extension _Timesheet on _WorkspaceState {
             value: s.appearance,
             options: [
               for (final a in Appearance.values)
-                NeumorphicMenuItem(a, w.appearanceName(a)),
+                NeumorphicMenuItem(a, label: Text(w.appearanceName(a))),
             ],
             onChanged: (a) => s.update(() => s.appearance = a),
           ),
@@ -198,9 +205,9 @@ extension _Timesheet on _WorkspaceState {
             labelText: w.textSize,
             value: s.scale ?? 0,
             options: [
-              NeumorphicMenuItem(0, w.system),
+              NeumorphicMenuItem(0, label: Text(w.system)),
               for (final v in [1.0, 1.5, 2.0])
-                NeumorphicMenuItem(v, w.percent(v)),
+                NeumorphicMenuItem(v, label: Text(w.percent(v))),
             ],
             onChanged: (v) => s.update(() => s.scale = v == 0 ? null : v),
           ),
@@ -211,7 +218,7 @@ extension _Timesheet on _WorkspaceState {
             value: s.language,
             options: [
               for (final l in StintLanguage.values)
-                NeumorphicMenuItem(l, l.nativeName),
+                NeumorphicMenuItem(l, label: Text(l.nativeName)),
             ],
             onChanged: (v) => s.update(() => s.language = v),
           ),
@@ -222,8 +229,8 @@ extension _Timesheet on _WorkspaceState {
             semanticLabel: w.density,
             value: s.compact,
             segments: [
-              NeumorphicButtonSegment(false, w.standard),
-              NeumorphicButtonSegment(true, w.compact),
+              NeumorphicButtonSegment(false, label: Text(w.standard)),
+              NeumorphicButtonSegment(true, label: Text(w.compact)),
             ],
             onChanged: (v) => s.update(() => s.compact = v),
           ),
@@ -231,27 +238,27 @@ extension _Timesheet on _WorkspaceState {
       ],
     );
     final profile = NeumorphicCard(
-      title: w.account,
+      title: Text(w.account),
       children: [
         NeumorphicListTile(
-          title: c.personName('maya'),
-          subtitle: w.teamName,
+          title: Text(c.personName('maya')),
+          subtitle: Text(w.teamName),
           leading: NeumorphicAvatar(w.mayaInitials, name: c.personName('maya')),
           isFirst: true,
         ),
         NeumorphicButton(
-          w.signOut,
-          icon: LucideIcons.logOutDir,
+          icon: Icon(LucideIcons.logOutDir),
           onPressed: signOut,
+          child: Text(w.signOut),
         ),
       ],
     );
     final about = NeumorphicCard(
-      title: w.about,
+      title: Text(w.about),
       children: [Text(w.aboutDetail, style: plaster.textTheme.body)],
     );
     return NeumorphicScaffold(
-      topBar: NeumorphicAppBar(title: w.settings, actions: [command]),
+      topBar: NeumorphicAppBar(title: Text(w.settings), actions: [command]),
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 700
             ? Row(
@@ -297,10 +304,10 @@ class _TimeEntryState extends State<_TimeEntry> {
           d = draft,
           errors = d.submitted ? d.errors(w) : const <String, String>{};
       return NeumorphicBottomSheet(
-        title: w.addEntry,
+        title: Text(w.addEntry),
         actions: [
           NeumorphicButton.filled(
-            w.addEntry,
+            child: Text(w.addEntry),
             onPressed: () {
               if (c.addEntry(d)) Navigator.pop(ctx, true);
             },
@@ -314,8 +321,8 @@ class _TimeEntryState extends State<_TimeEntry> {
               child: Semantics(
                 hint: w.shortDate(d.date),
                 child: NeumorphicListTile(
-                  title: w.date,
-                  note: w.shortDate(d.date),
+                  title: Text(w.date),
+                  note: Text(w.shortDate(d.date)),
                   leading: const Icon(LucideIcons.calendarDays),
                   isFirst: true,
                   onPressed: () async {
@@ -356,7 +363,7 @@ class _TimeEntryState extends State<_TimeEntry> {
               value: d.project,
               options: [
                 for (final p in projects)
-                  NeumorphicMenuItem(p.id, w.text(p.name)),
+                  NeumorphicMenuItem(p.id, label: Text(w.text(p.name))),
               ],
               onChanged: (p) => d.update(() => d.project = p),
             ),

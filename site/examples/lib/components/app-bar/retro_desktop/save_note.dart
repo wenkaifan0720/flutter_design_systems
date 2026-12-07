@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,10 +14,10 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       RetroDesktopAppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
           RetroDesktopButton(
-            'Save',
+            Text('Save'),
             onPressed: () => setState(() => saved = true),
           ),
         ],

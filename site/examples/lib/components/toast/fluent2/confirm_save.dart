@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -15,9 +14,9 @@ class _ConfirmSaveState extends State<ConfirmSave> {
     child: Center(
       child: Builder(
         builder: (context) => Fluent2Button(
-          'Save draft',
           onPressed: () =>
               showFluent2Toast(context, 'Revision ${++revision} saved'),
+          child: Text('Save draft'),
         ),
       ),
     ),

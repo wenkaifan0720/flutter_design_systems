@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class SwitchDestination extends StatefulWidget {
@@ -13,12 +12,12 @@ class _SwitchDestinationState extends State<SwitchDestination> {
     RetroDesktopNavItem(
       label: 'Home',
       short: 'Home',
-      icon: RetroDesktopGlyphs.folder,
+      icon: Icon(RetroDesktopGlyphs.folder),
     ),
     RetroDesktopNavItem(
       label: 'Search',
       short: 'Search',
-      icon: RetroDesktopGlyphs.search,
+      icon: Icon(RetroDesktopGlyphs.search),
     ),
   ];
 

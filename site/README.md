@@ -30,7 +30,7 @@ example `dependency_overrides: {minimal_ui: {path: ../packages/minimal_ui}}`, wi
 | `examples/` | The Flutter web app behind every preview. Each page's text, manifest and examples live in `lib/components/<component>/`; `lib/<look>/theme.dart` wraps an example in its look. |
 | `study/` | Stint: `stint_core`, its shared model, and one edition per look. See [Stint](study/README.md). |
 | `tool/` | The page generator and templates, the site's scripts and styles, the build and the local server. |
-| `looks.json` | The looks the site shows, in order, with Flutter's Material and Cupertino as references. |
+| `looks.json` | The looks the site shows, in order, with Flutter's Material and Cupertino as references: each design system's shipped styles, the site palettes and the links to its own parts. `tool/check_site_looks.dart` fails the gate and the build if a look or a reference is missing. |
 | `assets/` | The site's fonts, icon and images. |
 
 The home page, search directory and look pages are static. Each component page loads the selected look's highlighted
@@ -39,7 +39,7 @@ below a path prefix, as it does on GitHub Pages.
 
 ## Links
 
-A documentation link such as `/docs/dialog/?look=ledger` opens the component in that look. A standalone link such as
+Look, component and Stint links retain the selected look, preset, palette and brightness. A documentation link such as `/docs/dialog/?look=ledger` opens the component in that look. A standalone link such as
 `/docs/examples/#/ledger/dialog/draft-details?theme=night&dir=rtl&scale=2&width=390` also carries its preview settings.
 
 Open `/docs/looks/minimal/` to browse one design system. Open `/docs/stint/?look=minimal` for the framed team planner or

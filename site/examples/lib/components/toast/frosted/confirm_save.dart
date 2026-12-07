@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -12,8 +11,8 @@ class _ConfirmSaveState extends State<ConfirmSave> {
 
   @override
   Widget build(BuildContext context) => FrostedButton(
-    'Save draft',
     onPressed: () =>
-        showFrostedSnackBar(context, 'Revision ${++revision} saved'),
+        showFrostedSnackBar(context, Text('Revision ${++revision} saved')),
+    child: Text('Save draft'),
   );
 }

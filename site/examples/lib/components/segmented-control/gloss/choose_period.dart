@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
       children: [
         GlossSegmentedButton<String>(
           segments: const [
-            GlossSegment(value: 'Week', label: 'Week'),
-            GlossSegment(value: 'Month', label: 'Month'),
+            GlossSegment(value: 'Week', label: Text('Week')),
+            GlossSegment(value: 'Month', label: Text('Month')),
           ],
           semanticLabel: 'Reporting period',
           selected: period,

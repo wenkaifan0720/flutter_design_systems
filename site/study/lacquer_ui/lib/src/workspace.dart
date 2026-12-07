@@ -17,7 +17,7 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
 
   @override
   void dispose() {
@@ -33,7 +33,7 @@ class _WorkspaceState extends State<_Workspace> {
       final choice = await showLacquerDialog<bool>(
         context: context,
         builder: (ctx) => LacquerDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
             LacquerButton.text(
@@ -93,11 +93,11 @@ class _WorkspaceState extends State<_Workspace> {
       hintText: w.findCommand,
       commands: [
         for (final p in Place.values)
-          LacquerCommand(label: w.place(p), onPressed: () => go(p)),
-        LacquerCommand(label: w.addEntry, onPressed: addTime),
+          LacquerCommand(label: Text(w.place(p)), onPressed: () => go(p)),
+        LacquerCommand(label: Text(w.addEntry), onPressed: addTime),
         if (c.draft != null)
           LacquerCommand(
-            label: w.save,
+            label: Text(w.save),
             shortcut: '${modifier}S',
             onPressed: save,
           ),
@@ -126,8 +126,8 @@ class _WorkspaceState extends State<_Workspace> {
     DataState.ready => ready(),
     DataState.error => LacquerStatusView(
       status: LacquerStatus.error,
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       actions: [
         LacquerButton(
           icon: const Icon(LucideIcons.refreshCw),
@@ -158,7 +158,7 @@ class _WorkspaceState extends State<_Workspace> {
         return LacquerScreen(
           body: LacquerStatusView(
             status: LacquerStatus.success,
-            title: w.signedOut,
+            title: Text(w.signedOut),
             actions: [
               LacquerButton.primary(
                 onPressed: () => c.signIn(true),
@@ -171,7 +171,10 @@ class _WorkspaceState extends State<_Workspace> {
       return LacquerScaffold(
         destinations: [
           for (final p in Place.values)
-            LacquerDestination(icon: _places[p.index], label: w.place(p)),
+            LacquerDestination(
+              icon: Icon(_places[p.index]),
+              label: Text(w.place(p)),
+            ),
         ],
         selectedIndex: c.place.index,
         onDestinationSelected: (i) => go(Place.values[i]),
@@ -184,8 +187,8 @@ class _WorkspaceState extends State<_Workspace> {
           excludeSemantics: true,
           child: LacquerListTile(
             leading: _Avatar(id: 'maya', name: c.personName('maya')),
-            title: c.personName('maya'),
-            subtitle: w.teamName,
+            title: Text(c.personName('maya')),
+            subtitle: Text(w.teamName),
             onTap: () => go(Place.settings),
           ),
         ),

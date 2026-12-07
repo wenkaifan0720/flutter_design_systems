@@ -1,6 +1,5 @@
 import 'package:flutter/rendering.dart' show MatrixUtils, SemanticsNode;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -392,7 +391,7 @@ void main() {
       final rows = find.byType(StudioListTile);
       final titles = tester
           .widgetList<StudioListTile>(rows)
-          .map((row) => row.title)
+          .map((row) => (row.title as Text).data!)
           .toList();
       expect(titles, ['Label the display shelves', 'Proof the studio map']);
       await press(tester, find.widgetWithText(StudioButton, 'Select tasks'));
@@ -439,6 +438,8 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 400));
+      // The localized app mounts its first route on the following frame.
+      await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(StudioSkeleton), findsWidgets);
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
@@ -666,7 +667,9 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (v) =>
-            v is StudioButton && v.label == w.discard && v.isDestructiveAction,
+            v is StudioButton &&
+            (v.label as Text?)?.data == w.discard &&
+            v.isDestructiveAction,
       ),
       findsOneWidget,
     );

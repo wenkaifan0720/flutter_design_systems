@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class ReviewOrder extends StatefulWidget {
@@ -32,7 +31,7 @@ class _ReviewOrderState extends State<ReviewOrder> {
           Text('Step ${step + 1}: ${labels[step]}'),
           const SizedBox(height: 12),
           TermButton(
-            label: step == labels.length - 1 ? 'Start again' : 'Continue',
+            label: Text(step == labels.length - 1 ? 'Start again' : 'Continue'),
             onPressed: () => setState(() => step = (step + 1) % labels.length),
           ),
         ],

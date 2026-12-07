@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class OrderStops extends StatefulWidget {
@@ -27,8 +26,8 @@ class _OrderStopsState extends State<OrderStops> {
         onReorder: move,
         shrinkWrap: true,
         itemBuilder: (context, stop) => ComicListTile(
-          title: stop,
-          subtitle: 'Make first',
+          title: Text(stop),
+          subtitle: Text('Make first'),
           semanticLabel: '$stop, make first',
           onPressed: () => move(stops.indexOf(stop), 0),
         ),

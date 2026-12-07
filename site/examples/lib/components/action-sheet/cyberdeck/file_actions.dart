@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -17,14 +16,14 @@ class _FileActionsState extends State<FileActions> {
       CyberdeckButton(
         onPressed: () => showCyberdeckActionSheet(
           context: context,
-          title: 'File actions',
+          title: Text('File actions'),
           actions: [
             CyberdeckActionSheetItem(
-              label: 'Pin',
+              label: Text('Pin'),
               onPressed: () => setState(() => pinned = true),
             ),
             CyberdeckActionSheetItem(
-              label: 'Unpin',
+              label: Text('Unpin'),
               onPressed: () => setState(() => pinned = false),
             ),
           ],

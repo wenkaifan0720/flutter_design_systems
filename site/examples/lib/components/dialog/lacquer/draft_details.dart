@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -9,7 +8,7 @@ class DraftDetails extends StatelessWidget {
     onPressed: () => showLacquerDialog<void>(
       context: context,
       builder: (dialogContext) => LacquerDialog(
-        title: 'Draft details',
+        title: Text('Draft details'),
         content: const Text('Only visible to you until you publish'),
         actions: [
           LacquerButton.primary(

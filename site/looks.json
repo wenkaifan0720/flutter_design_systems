@@ -5,16 +5,100 @@
     "swatch": "#df6428",
     "fontLoader": "applianceLoadFonts",
     "theme": "ApplianceThemeData",
-    "palettes": [
-      "Warm",
-      "Mint",
-      "Butter",
-      "Powder",
-      "Blush",
-      "Slate"
+    "sheetOnBar": true,
+    "version": "2.1.1",
+    "styles": {
+      "default": "Default",
+      "lab": "Lab bench",
+      "toy": "Toy radio",
+      "desk": "Mixing desk",
+      "calculator": "Pocket calculator"
+    },
+    "paletteOptions": [
+      {
+        "id": "warm",
+        "name": "Warm",
+        "day": [
+          "#ee6a26",
+          "#f7f6f2"
+        ],
+        "night": [
+          "#ee6a26",
+          "#383733"
+        ]
+      },
+      {
+        "id": "mint",
+        "name": "Mint",
+        "day": [
+          "#0f7c8c",
+          "#e7fbf2"
+        ],
+        "night": [
+          "#0f7c8c",
+          "#323836"
+        ]
+      },
+      {
+        "id": "butter",
+        "name": "Butter",
+        "day": [
+          "#7a4fb0",
+          "#fff6dc"
+        ],
+        "night": [
+          "#7a4fb0",
+          "#3a372d"
+        ]
+      },
+      {
+        "id": "powder",
+        "name": "Powder",
+        "day": [
+          "#2f6bc2",
+          "#f0f7ff"
+        ],
+        "night": [
+          "#2f6bc2",
+          "#33373b"
+        ]
+      },
+      {
+        "id": "blush",
+        "name": "Blush",
+        "day": [
+          "#a63a8f",
+          "#fff3f4"
+        ],
+        "night": [
+          "#a63a8f",
+          "#3f3436"
+        ]
+      },
+      {
+        "id": "slate",
+        "name": "Slate",
+        "day": [
+          "#f0a81c",
+          "#f2f6fd"
+        ],
+        "night": [
+          "#f0a81c",
+          "#33383b"
+        ]
+      }
     ],
-    "corners": "The corners are the theme's `shapeScheme`, Appliance's moulded radii by default, held to bands that still read as moulded plastic (a key from 6 to 14, round only). A part takes its own corners from its style's `corners`, a step per corner, start and end as it reads.",
-    "sheetOnBar": true
+    "parts": {
+      "ApplianceHousing": "appliance_ui/ApplianceHousing-class.html",
+      "ApplianceKnob": "appliance_ui/ApplianceKnob-class.html",
+      "ApplianceControlLamp": "appliance_parts/ApplianceControlLamp-class.html"
+    },
+    "recipeSources": {
+      "lab": "appliance_presets.dart#labStyle",
+      "toy": "appliance_presets.dart#toyStyle",
+      "desk": "appliance_presets.dart#deskStyle",
+      "calculator": "appliance_presets.dart#calculatorStyle"
+    }
   },
   "brutal": {
     "name": "Brutal",
@@ -22,16 +106,241 @@
     "swatch": "#dc5145",
     "fontLoader": "brutalLoadFonts",
     "theme": "BrutalThemeData",
-    "palettes": [
-      "Raw",
-      "Poster",
-      "Zine",
-      "Riso",
-      "Blueprint",
-      "Acid"
+    "sheetOnBar": true,
+    "version": "2.2.0",
+    "styles": {
+      "default": "Default",
+      "ledger": "Ledger",
+      "billboard": "Billboard",
+      "newsprint": "Newsprint",
+      "sticker": "Pop sticker"
+    },
+    "paletteOptions": [
+      {
+        "id": "raw",
+        "name": "Raw",
+        "day": [
+          "#ff6a13",
+          "#b8f229",
+          "#ffffff"
+        ],
+        "night": [
+          "#ff7a2e",
+          "#b8f229",
+          "#121212"
+        ]
+      },
+      {
+        "id": "poster",
+        "name": "Poster",
+        "day": [
+          "#ffd000",
+          "#2ed573",
+          "#ffffff"
+        ],
+        "night": [
+          "#ffd60a",
+          "#3ddc7a",
+          "#121212"
+        ]
+      },
+      {
+        "id": "zine",
+        "name": "Zine",
+        "day": [
+          "#ff7a59",
+          "#ffc2a1",
+          "#f4efe3"
+        ],
+        "night": [
+          "#ff8c6e",
+          "#ffc7a8",
+          "#17140f"
+        ]
+      },
+      {
+        "id": "riso",
+        "name": "Riso",
+        "day": [
+          "#ff48b0",
+          "#ffe600",
+          "#ffffff"
+        ],
+        "night": [
+          "#ff5cb9",
+          "#ffe81f",
+          "#141312"
+        ]
+      },
+      {
+        "id": "blueprint",
+        "name": "Blueprint",
+        "day": [
+          "#4f7bff",
+          "#8aa4ff",
+          "#e9f0ff"
+        ],
+        "night": [
+          "#6b8fff",
+          "#93abff",
+          "#0e1424"
+        ]
+      },
+      {
+        "id": "acid",
+        "name": "Acid",
+        "day": [
+          "#b4ff2b",
+          "#3de7ff",
+          "#ffffff"
+        ],
+        "night": [
+          "#b4ff2b",
+          "#3de7ff",
+          "#0d0d0d"
+        ]
+      }
     ],
-    "corners": "Every box is square: no part reads a style's `shape` or `corners`.",
-    "sheetOnBar": true
+    "parts": {
+      "BrutalBlock": "brutal_ui/BrutalBlock-class.html",
+      "BrutalRule": "brutal_ui/BrutalRule-class.html"
+    },
+    "recipeSources": {
+      "ledger": "brutal_presets.dart#ledgerStyle",
+      "billboard": "brutal_presets.dart#billboardStyle",
+      "newsprint": "brutal_presets.dart#newsprintStyle",
+      "sticker": "brutal_presets.dart#stickerStyle"
+    }
+  },
+  "carbon": {
+    "name": "Carbon",
+    "package": "carbon_ui",
+    "swatch": "#0f62fe",
+    "fontLoader": "carbonLoadFonts",
+    "theme": "CarbonThemeData",
+    "sheetOnBar": true,
+    "sheetNote": "Carbon’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
+    "note": "An independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by IBM.",
+    "version": "0.1.2",
+    "styles": {
+      "default": "White",
+      "g10": "Gray 10",
+      "g90": "Gray 90",
+      "g100": "Gray 100"
+    },
+    "stylePairs": {
+      "default": [
+        "day",
+        "g100"
+      ],
+      "g10": [
+        "day",
+        "g90"
+      ],
+      "g90": [
+        "night",
+        "g10"
+      ],
+      "g100": [
+        "night",
+        "default"
+      ]
+    },
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#0f62fe",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#4589ff",
+          "#262626",
+          "#161616"
+        ]
+      },
+      {
+        "id": "purple",
+        "name": "Purple",
+        "day": [
+          "#8a3ffc",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#a76ffd",
+          "#262626",
+          "#161616"
+        ]
+      },
+      {
+        "id": "cyan",
+        "name": "Cyan",
+        "day": [
+          "#0072c3",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#4095d2",
+          "#262626",
+          "#161616"
+        ]
+      },
+      {
+        "id": "teal",
+        "name": "Teal",
+        "day": [
+          "#007d79",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#409e9b",
+          "#262626",
+          "#161616"
+        ]
+      },
+      {
+        "id": "magenta",
+        "name": "Magenta",
+        "day": [
+          "#d02670",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#dc5c94",
+          "#262626",
+          "#161616"
+        ]
+      },
+      {
+        "id": "cool_gray",
+        "name": "Cool gray",
+        "day": [
+          "#4d5358",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#7a7e82",
+          "#262626",
+          "#161616"
+        ]
+      }
+    ],
+    "parts": {
+      "CarbonLayer": "carbon_ui/CarbonLayer-class.html",
+      "CarbonFocusBorder": "carbon_ui/CarbonFocusBorder-class.html"
+    },
+    "recipeSources": {
+      "g10": "carbon_presets.dart#g10Palette",
+      "g90": "carbon_presets.dart#g10Palette",
+      "g100": "carbon_presets.dart#whitePalette"
+    }
   },
   "civic": {
     "name": "Civic",
@@ -40,16 +349,89 @@
     "fontLoader": "civicLoadFonts",
     "stintDensity": false,
     "theme": "CivicThemeData",
-    "palettes": [
-      "Civic",
-      "Harbour",
-      "Indigo",
-      "Heather",
-      "Plum",
-      "Slate"
+    "sheetOnBar": true,
+    "version": "2.2.0",
+    "styles": {
+      "default": "Default",
+      "quayside": "Quayside",
+      "archive": "Archive",
+      "transit": "Transit",
+      "portal": "Portal",
+      "kiosk": "Kiosk"
+    },
+    "paletteOptions": [
+      {
+        "id": "civic",
+        "name": "Civic",
+        "day": [
+          "#0f4c81"
+        ],
+        "night": [
+          "#7db8f2"
+        ]
+      },
+      {
+        "id": "harbour",
+        "name": "Harbour",
+        "day": [
+          "#00586a"
+        ],
+        "night": [
+          "#66c8da"
+        ]
+      },
+      {
+        "id": "indigo",
+        "name": "Indigo",
+        "day": [
+          "#343f9c"
+        ],
+        "night": [
+          "#b4bcf5"
+        ]
+      },
+      {
+        "id": "heather",
+        "name": "Heather",
+        "day": [
+          "#5a2d91"
+        ],
+        "night": [
+          "#c5aef2"
+        ]
+      },
+      {
+        "id": "plum",
+        "name": "Plum",
+        "day": [
+          "#7e1f5e"
+        ],
+        "night": [
+          "#f0a6d2"
+        ]
+      },
+      {
+        "id": "slate",
+        "name": "Slate",
+        "day": [
+          "#25313b"
+        ],
+        "night": [
+          "#d3dce3"
+        ]
+      }
     ],
-    "corners": "Civic's corner steps are 2, 4, 8, 12 and 16, round, each held to a band where Civic still reads as plain and public (`CivicThemeData.shapeLimits`); a field, a select, a row, a table's cell and a notice stay square. A part takes its own corners from its style's `corners`.",
-    "sheetOnBar": true
+    "parts": {
+      "CivicConfirmationPanel": "civic_ui/CivicConfirmationPanel-class.html",
+      "CivicWell": "civic_ui/CivicWell-class.html"
+    },
+    "recipeSources": {
+      "quayside": "quayside.dart",
+      "archive": "archive.dart",
+      "transit": "transit.dart",
+      "portal": "portal.dart",
+      "kiosk": "kiosk.dart"
+    }
   },
   "clay": {
     "name": "Clay",
@@ -57,16 +439,101 @@
     "swatch": "#ff7a5c",
     "fontLoader": "clayLoadFonts",
     "theme": "ClayThemeData",
-    "palettes": [
-      "Clay",
-      "Mint",
-      "Sky",
-      "Butter",
-      "Peach",
-      "Lavender"
+    "sheetOnBar": true,
+    "version": "2.2.1",
+    "styles": {
+      "default": "Default",
+      "stone": "Matte stone",
+      "toy": "Puffy toy",
+      "studio": "Studio lavender",
+      "candy": "Glossy candy",
+      "paper": "Paper cut"
+    },
+    "paletteOptions": [
+      {
+        "id": "clay",
+        "name": "Clay",
+        "day": [
+          "#ff7a5c",
+          "#eceaf6"
+        ],
+        "night": [
+          "#f2785a",
+          "#17142a"
+        ]
+      },
+      {
+        "id": "mint",
+        "name": "Mint",
+        "day": [
+          "#3cc594",
+          "#e4eee6"
+        ],
+        "night": [
+          "#3cc594",
+          "#0e1914"
+        ]
+      },
+      {
+        "id": "sky",
+        "name": "Sky",
+        "day": [
+          "#5b9df5",
+          "#e7ecf5"
+        ],
+        "night": [
+          "#5b9df5",
+          "#0b1826"
+        ]
+      },
+      {
+        "id": "butter",
+        "name": "Butter",
+        "day": [
+          "#ffc23d",
+          "#f4ebd7"
+        ],
+        "night": [
+          "#ffc23d",
+          "#191710"
+        ]
+      },
+      {
+        "id": "peach",
+        "name": "Peach",
+        "day": [
+          "#ff9a62",
+          "#fee7dc"
+        ],
+        "night": [
+          "#ff9a62",
+          "#1c1512"
+        ]
+      },
+      {
+        "id": "lavender",
+        "name": "Lavender",
+        "day": [
+          "#a391fa",
+          "#f3eae3"
+        ],
+        "night": [
+          "#a391fa",
+          "#191613"
+        ]
+      }
     ],
-    "corners": "`shapeScheme` is the one source of Clay's corners and relief: steps of 6, 9, 16, 24 and 32, each held to Clay's band, and a `depth` that scales how far a part stands. A part takes one step on every corner from its style's `corners`; balls, pills and the dock's places stay round.",
-    "sheetOnBar": true
+    "parts": {
+      "ClaySurface": "clay_ui/ClaySurface-class.html",
+      "ClayWell": "clay_ui/ClayWell-class.html"
+    },
+    "recipeSources": {
+      "stone": "clay_presets.dart#stoneStyle",
+      "toy": "clay_presets.dart#toyStyle",
+      "studio": "clay_presets.dart#studioStyle",
+      "candy": "clay_presets.dart#candyStyle",
+      "paper": "clay_presets.dart#paperStyle"
+    }
   },
   "comic": {
     "name": "Comic",
@@ -74,16 +541,125 @@
     "swatch": "#ce3d56",
     "fontLoader": "comicLoadFonts",
     "theme": "ComicThemeData",
-    "palettes": [
-      "Offset",
-      "Reprint",
-      "Newsstand",
-      "Pulp",
-      "Sunday",
-      "Cosmic"
+    "sheetOnBar": true,
+    "version": "2.2.1",
+    "styles": {
+      "default": "Default",
+      "daily_strip": "Daily strip",
+      "saturday_adventure": "Saturday adventure",
+      "studio_press": "Studio press",
+      "manga_screentone": "Manga screentone",
+      "noir_pulp": "Noir pulp"
+    },
+    "paletteOptions": [
+      {
+        "id": "offset",
+        "name": "Offset",
+        "day": [
+          "#ff3e92",
+          "#ffd83a",
+          "#1d63d1",
+          "#f3e8cf"
+        ],
+        "night": [
+          "#ff4fa0",
+          "#ffd83a",
+          "#5b8cff",
+          "#06081a"
+        ]
+      },
+      {
+        "id": "reprint",
+        "name": "Reprint",
+        "day": [
+          "#ff7a1f",
+          "#ffc48a",
+          "#007c8a",
+          "#c8e9e3"
+        ],
+        "night": [
+          "#ff8a33",
+          "#f5e34c",
+          "#38c2ce",
+          "#03141a"
+        ]
+      },
+      {
+        "id": "newsstand",
+        "name": "Newsstand",
+        "day": [
+          "#ff3b3f",
+          "#7fd8f2",
+          "#0b7f43",
+          "#d8e2e4"
+        ],
+        "night": [
+          "#ff4d52",
+          "#ffc400",
+          "#38cc7e",
+          "#09090c"
+        ]
+      },
+      {
+        "id": "pulp",
+        "name": "Pulp",
+        "day": [
+          "#be2f1a",
+          "#f0ae2e",
+          "#2b5a4c",
+          "#e6d3a8"
+        ],
+        "night": [
+          "#e8573b",
+          "#f0ae2e",
+          "#6db298",
+          "#120b06"
+        ]
+      },
+      {
+        "id": "sunday",
+        "name": "Sunday",
+        "day": [
+          "#5ccb8a",
+          "#ffe26a",
+          "#5f47c4",
+          "#cce2f7"
+        ],
+        "night": [
+          "#74dca0",
+          "#ffe26a",
+          "#a892f4",
+          "#110f1f"
+        ]
+      },
+      {
+        "id": "cosmic",
+        "name": "Cosmic",
+        "day": [
+          "#7b3ff2",
+          "#d9f25a",
+          "#00a3c4",
+          "#f0ebf7"
+        ],
+        "night": [
+          "#9c6bff",
+          "#d9f25a",
+          "#33c7e6",
+          "#0b0717"
+        ]
+      }
     ],
-    "corners": "Comic is square unless an app rounds it: `shapeScheme` sets the corners, the ink's weight and the print's depth, each held to Comic's band. Start from `comicShapeScheme`, Comic's own. A part takes its own corners from its style's `corners`, none to large at each.",
-    "sheetOnBar": true
+    "parts": {
+      "ComicStamp": "comic_ui/ComicStamp-class.html",
+      "ComicChapterPanel": "comic_ui/ComicChapterPanel-class.html"
+    },
+    "recipeSources": {
+      "daily_strip": "daily_strip.dart",
+      "saturday_adventure": "saturday_adventure.dart",
+      "studio_press": "studio_press.dart",
+      "manga_screentone": "manga_screentone.dart",
+      "noir_pulp": "noir_pulp.dart"
+    }
   },
   "cyberdeck": {
     "name": "Cyberdeck",
@@ -91,18 +667,110 @@
     "swatch": "#cdbd00",
     "fontLoader": "cyberdeckLoadFonts",
     "theme": "CyberdeckThemeData",
-    "palettes": [
-      "Acid",
-      "Ice",
-      "Magenta",
-      "Toxic",
-      "Amber",
-      "Flare"
-    ],
-    "corners": "Each part starts from its own symmetric 45° bevel step on `CyberdeckThemeData.shapeScheme`. A style's `corners` takes a step per corner through ui_core's `RawCorners` (`cornerFreedom: perCorner`, steps `none` to `extraLarge`; `full` clamps to `extraLarge`), start and end mirrored in RTL. Keep overrides vertically symmetric. An explicit corner border in `style.shape` takes precedence; the radio keeps its diamond.",
-    "effects": "Every decorative HUD layer (the grid, frame brackets, bus traces, hazard stripes, ruler ticks, section indices and boxed readouts) is set by `CyberdeckEffects` on `CyberdeckThemeData.effects`, or by `CyberdeckHost(effects:)`. Three presets turn the chrome down: `CyberdeckEffects.full` (the default), `.quiet` and `.plain`. None turns off the look's core (the 45° cuts, condensed capitals, inverted selection and keyboard focus pips) or breaks a contrast, touch-target or RTL rule; `copyWith` tunes one layer at a time.",
     "sheetOnBar": true,
-    "sheetNote": "Cyberdeck’s sheet stands on the bar on phones; from 600 px wide it opens as a dialog in the middle of the window."
+    "sheetNote": "Cyberdeck’s sheet stands on the bar on phones; from 600 px wide it opens as a dialog in the middle of the window.",
+    "version": "2.2.0",
+    "styles": {
+      "default": "Default",
+      "quiet_ops": "Quiet ops",
+      "neon_line": "Neon line",
+      "clean_room": "Clean room"
+    },
+    "paletteOptions": [
+      {
+        "id": "acid",
+        "name": "Acid",
+        "day": [
+          "#f3e600",
+          "#0a6e85",
+          "#b8127f"
+        ],
+        "night": [
+          "#f3e600",
+          "#2fe3ff",
+          "#ff3fc2"
+        ]
+      },
+      {
+        "id": "ice",
+        "name": "Ice",
+        "day": [
+          "#0a6a80",
+          "#284b7a",
+          "#8a6d00"
+        ],
+        "night": [
+          "#2fe3ff",
+          "#f4f2fb",
+          "#f3e600"
+        ]
+      },
+      {
+        "id": "magenta",
+        "name": "Magenta",
+        "day": [
+          "#b0127a",
+          "#0a6e85",
+          "#8a6d00"
+        ],
+        "night": [
+          "#ff3fc2",
+          "#2fe3ff",
+          "#f3e600"
+        ]
+      },
+      {
+        "id": "toxic",
+        "name": "Toxic",
+        "day": [
+          "#b4ff2e",
+          "#5b3fc4",
+          "#0a6e85"
+        ],
+        "night": [
+          "#b4ff2e",
+          "#b49bff",
+          "#2fe3ff"
+        ]
+      },
+      {
+        "id": "amber",
+        "name": "Amber",
+        "day": [
+          "#ffb000",
+          "#3d3a4a",
+          "#c03a1f"
+        ],
+        "night": [
+          "#ffb000",
+          "#e9e4d8",
+          "#ff5a3d"
+        ]
+      },
+      {
+        "id": "flare",
+        "name": "Flare",
+        "day": [
+          "#0b0912",
+          "#c24400",
+          "#0a6e85"
+        ],
+        "night": [
+          "#f4f2fb",
+          "#ff6a1a",
+          "#2fe3ff"
+        ]
+      }
+    ],
+    "parts": {
+      "CyberdeckDataFrame": "cyberdeck_ui/CyberdeckDataFrame-class.html",
+      "CyberdeckCutBorder": "cyberdeck_ui/CyberdeckCutBorder-class.html"
+    },
+    "recipeSources": {
+      "quiet_ops": "cyberdeck_presets.dart#quietOpsStyle",
+      "neon_line": "cyberdeck_presets.dart#neonLineStyle",
+      "clean_room": "cyberdeck_presets.dart#cleanRoomStyle"
+    }
   },
   "fluent2": {
     "name": "Fluent 2",
@@ -110,16 +778,102 @@
     "swatch": "#2468ad",
     "fontLoader": "fluent2LoadFonts",
     "theme": "Fluent2ThemeData",
-    "palettes": [
-      "Lapis",
-      "Iris",
-      "Juniper",
-      "Pumpkin",
-      "Berry",
-      "Flint"
+    "sheetOnBar": true,
+    "version": "2.2.0",
+    "styles": {
+      "default": "Default",
+      "desktop": "Desktop",
+      "portal": "Brand portal",
+      "desk": "Data desk",
+      "editorial": "Editorial",
+      "square": "Square"
+    },
+    "paletteOptions": [
+      {
+        "id": "lapis",
+        "name": "Lapis",
+        "day": [
+          "#0f6cbd",
+          "#f5f5f5"
+        ],
+        "night": [
+          "#115ea3",
+          "#1f1f1f"
+        ]
+      },
+      {
+        "id": "iris",
+        "name": "Iris",
+        "day": [
+          "#5b5fc7",
+          "#f5f5f5"
+        ],
+        "night": [
+          "#5053ae",
+          "#1f1f1f"
+        ]
+      },
+      {
+        "id": "juniper",
+        "name": "Juniper",
+        "day": [
+          "#0d7579",
+          "#f5f5f5"
+        ],
+        "night": [
+          "#0b666a",
+          "#1f1f1f"
+        ]
+      },
+      {
+        "id": "pumpkin",
+        "name": "Pumpkin",
+        "day": [
+          "#a74411",
+          "#f5f5f5"
+        ],
+        "night": [
+          "#923c0f",
+          "#1f1f1f"
+        ]
+      },
+      {
+        "id": "berry",
+        "name": "Berry",
+        "day": [
+          "#a53398",
+          "#f5f5f5"
+        ],
+        "night": [
+          "#902d85",
+          "#1f1f1f"
+        ]
+      },
+      {
+        "id": "flint",
+        "name": "Flint",
+        "day": [
+          "#5f656a",
+          "#f5f5f5"
+        ],
+        "night": [
+          "#53585d",
+          "#1f1f1f"
+        ]
+      }
     ],
-    "corners": "`shapeScheme` holds Fluent's radius tokens, 2, 4, 6, 8 and 12, which the parts take as a Fluent theme's components do; `Fluent2ThemeData.shapeLimits` holds each to a band where it still reads as Fluent. A part takes its own corners from its style's `corners`, a step per corner, start and end as the part reads, each drawn in the theme's radius and held to its band; a style's `shape` wins over its `corners`.",
-    "sheetOnBar": true
+    "parts": {
+      "Fluent2Plate": "fluent2_design_ui/Fluent2Plate-class.html",
+      "Fluent2WinSurface": "fluent2_design_parts/Fluent2WinSurface-class.html"
+    },
+    "recipeSources": {
+      "desktop": "fluent2_presets.dart#desktopTheme",
+      "portal": "fluent2_presets.dart#portalTheme",
+      "desk": "fluent2_presets.dart#deskTheme",
+      "editorial": "fluent2_presets.dart#editorialTheme",
+      "square": "fluent2_presets.dart#squareTheme"
+    },
+    "tapFloor": "Fluent’s own"
   },
   "frosted": {
     "name": "Frosted",
@@ -127,33 +881,204 @@
     "swatch": "#2a2935",
     "fontLoader": "frostedLoadFonts",
     "theme": "FrostedThemeData",
-    "palettes": [
-      "Opal",
-      "Quartz",
-      "Garnet",
-      "Glacier",
-      "Jade",
-      "Copper"
+    "sheetOnBar": true,
+    "version": "2.1.0",
+    "corners": "Frosted’s glass panes use four matching corners. Change their radius with the theme’s shape scheme.",
+    "styles": {
+      "default": "Default",
+      "studio": "Studio",
+      "wallpaper": "Wallpaper",
+      "porcelain": "Porcelain",
+      "thick": "Thick glass",
+      "clear": "Clear"
+    },
+    "paletteOptions": [
+      {
+        "id": "opal",
+        "name": "Opal",
+        "day": [
+          "#15151d",
+          "#f3f3f7"
+        ],
+        "night": [
+          "#f3f2fa",
+          "#0e0d15"
+        ]
+      },
+      {
+        "id": "quartz",
+        "name": "Quartz",
+        "day": [
+          "#5b50e6",
+          "#f4f4f6"
+        ],
+        "night": [
+          "#5b50e6",
+          "#0c0c0e"
+        ]
+      },
+      {
+        "id": "garnet",
+        "name": "Garnet",
+        "day": [
+          "#c42648",
+          "#f4f4f6"
+        ],
+        "night": [
+          "#c42648",
+          "#0c0c0e"
+        ]
+      },
+      {
+        "id": "glacier",
+        "name": "Glacier",
+        "day": [
+          "#0b7d8c",
+          "#f4f4f6"
+        ],
+        "night": [
+          "#0b7d8c",
+          "#0c0c0e"
+        ]
+      },
+      {
+        "id": "jade",
+        "name": "Jade",
+        "day": [
+          "#00834a",
+          "#f4f4f6"
+        ],
+        "night": [
+          "#00834a",
+          "#0c0c0e"
+        ]
+      },
+      {
+        "id": "copper",
+        "name": "Copper",
+        "day": [
+          "#c7470a",
+          "#f4f4f6"
+        ],
+        "night": [
+          "#c7470a",
+          "#0c0c0e"
+        ]
+      }
     ],
-    "corners": "`shapeScheme` is the corner scale, held to Frosted's bands. A round corner is drawn at its radius; a superellipse, a bevel or any other is cut to its outline, fill, edge, glass and focus alike. A style's `corners` names a step per corner (ui_core's `RawCorners`), start and end mirroring right to left; a corner left out keeps the part's own, a part of several pieces takes them on its outer corners, and a style's `shape` wins over them. The ink button keeps its pill and a bead stays round.",
-    "sheetOnBar": true
+    "parts": {
+      "FrostedBackdropView": "frosted_ui/FrostedBackdropView-class.html",
+      "FrostedPanel": "frosted_parts/FrostedPanel-class.html"
+    },
+    "recipeSources": {
+      "studio": "frosted_presets.dart#studioStyle",
+      "wallpaper": "frosted_presets.dart#wallpaperStyle",
+      "porcelain": "frosted_presets.dart#porcelainStyle",
+      "thick": "frosted_presets.dart#thickGlassStyle",
+      "clear": "frosted_presets.dart#clearStyle"
+    }
   },
   "gloss": {
     "name": "Gloss",
     "package": "gloss_ui",
     "swatch": "#0e7652",
-    "fontLoader": "glossLoadFonts",
+    "fontLoader": "loadGlossSiteFonts",
     "theme": "GlossThemeData",
-    "palettes": [
-      "Jade",
-      "Sapphire",
-      "Amethyst",
-      "Amber",
-      "Rose",
-      "Teal"
+    "sheetOnBar": true,
+    "version": "2.1.1",
+    "styles": {
+      "default": "Default",
+      "parlour": "Parlour",
+      "toybox": "Toybox",
+      "instrument": "Instrument",
+      "tidepool": "Tidepool",
+      "matte": "Matte"
+    },
+    "paletteOptions": [
+      {
+        "id": "jade",
+        "name": "Jade",
+        "day": [
+          "#0e7652",
+          "#e6e9ed"
+        ],
+        "night": [
+          "#0f7a55",
+          "#1b1e22"
+        ]
+      },
+      {
+        "id": "sapphire",
+        "name": "Sapphire",
+        "day": [
+          "#1e5bc6",
+          "#e6e9ed"
+        ],
+        "night": [
+          "#1e5bc6",
+          "#1b1e22"
+        ]
+      },
+      {
+        "id": "amethyst",
+        "name": "Amethyst",
+        "day": [
+          "#7b3fb5",
+          "#e6e9ed"
+        ],
+        "night": [
+          "#7b3fb5",
+          "#1b1e22"
+        ]
+      },
+      {
+        "id": "amber",
+        "name": "Amber",
+        "day": [
+          "#c25e00",
+          "#e6e9ed"
+        ],
+        "night": [
+          "#c25e00",
+          "#1b1e22"
+        ]
+      },
+      {
+        "id": "rose",
+        "name": "Rose",
+        "day": [
+          "#c0306e",
+          "#e6e9ed"
+        ],
+        "night": [
+          "#c0306e",
+          "#1b1e22"
+        ]
+      },
+      {
+        "id": "teal",
+        "name": "Teal",
+        "day": [
+          "#007c8a",
+          "#e6e9ed"
+        ],
+        "night": [
+          "#007c8a",
+          "#1b1e22"
+        ]
+      }
     ],
-    "corners": "`shapeScheme` holds Gloss's five corner steps, round fillets of 7, 12, 16, 18 and 24, which the parts take by size; `GlossThemeData.shapeLimits` holds each to a band where it still reads as moulded porcelain, round only. Keys, beads, switches and chips stay pills. A change of corners eases across with the theme.",
-    "sheetOnBar": true
+    "parts": {
+      "GlossDialBead": "gloss_parts/GlossDialBead-class.html",
+      "GlossWell": "gloss_ui/GlossWell-class.html"
+    },
+    "recipeSources": {
+      "parlour": "porcelain.dart#porcelainEdition",
+      "toybox": "porcelain.dart#porcelainEdition",
+      "instrument": "porcelain.dart#porcelainEdition",
+      "tidepool": "porcelain.dart#porcelainEdition",
+      "matte": "porcelain.dart#porcelainEdition"
+    }
   },
   "keycap": {
     "name": "Keycap",
@@ -161,16 +1086,113 @@
     "swatch": "#2f59cf",
     "fontLoader": "keycapLoadFonts",
     "theme": "KeycapThemeData",
-    "palettes": [
-      "Classic",
-      "Retro",
-      "Sage",
-      "Rose",
-      "Lilac",
-      "Ocean"
+    "sheetOnBar": true,
+    "version": "2.2.0",
+    "styles": {
+      "default": "Default",
+      "studio": "Studio",
+      "arcade": "Arcade",
+      "retro": "Retro",
+      "low_profile": "Low profile",
+      "typewriter": "Typewriter"
+    },
+    "paletteOptions": [
+      {
+        "id": "classic",
+        "name": "Classic",
+        "day": [
+          "#2f59cf",
+          "#a3abb7",
+          "#eef1f5"
+        ],
+        "night": [
+          "#3d63d6",
+          "#2e3137",
+          "#454a53"
+        ]
+      },
+      {
+        "id": "retro",
+        "name": "Retro",
+        "day": [
+          "#e8892b",
+          "#a3abb7",
+          "#f7f0df"
+        ],
+        "night": [
+          "#e8892b",
+          "#2e3137",
+          "#4d4a40"
+        ]
+      },
+      {
+        "id": "sage",
+        "name": "Sage",
+        "day": [
+          "#2f7d57",
+          "#a3abb7",
+          "#ebf3eb"
+        ],
+        "night": [
+          "#2f7d57",
+          "#2e3137",
+          "#454b47"
+        ]
+      },
+      {
+        "id": "rose",
+        "name": "Rose",
+        "day": [
+          "#c2477a",
+          "#a3abb7",
+          "#fcedf1"
+        ],
+        "night": [
+          "#c2477a",
+          "#2e3137",
+          "#51474b"
+        ]
+      },
+      {
+        "id": "lilac",
+        "name": "Lilac",
+        "day": [
+          "#6a4fc8",
+          "#a3abb7",
+          "#f3effd"
+        ],
+        "night": [
+          "#6a4fc8",
+          "#2e3137",
+          "#4a494f"
+        ]
+      },
+      {
+        "id": "ocean",
+        "name": "Ocean",
+        "day": [
+          "#0e7c86",
+          "#a3abb7",
+          "#e8f3f5"
+        ],
+        "night": [
+          "#0e7c86",
+          "#2e3137",
+          "#454b4c"
+        ]
+      }
     ],
-    "corners": "A part's corners are fixed (ui_core's `cornerFreedom: fixed`): a keycap's profile is the look, so a style's `corners` leaves them as they are.",
-    "sheetOnBar": true
+    "parts": {
+      "KeycapCap": "keycap_ui/KeycapCap-class.html",
+      "KeycapValueCap": "keycap_parts/KeycapValueCap-class.html"
+    },
+    "recipeSources": {
+      "studio": "keycap_presets.dart#studioStyle",
+      "arcade": "keycap_presets.dart#arcadeStyle",
+      "retro": "keycap_presets.dart#retroStyle",
+      "low_profile": "keycap_presets.dart#lowProfileStyle",
+      "typewriter": "keycap_presets.dart#typewriterStyle"
+    }
   },
   "lacquer": {
     "name": "Lacquer",
@@ -178,19 +1200,110 @@
     "swatch": "#c9a35b",
     "fontLoader": "lacquerLoadFonts",
     "theme": "LacquerThemeData",
-    "palettes": [
-      "Laque noire",
-      "Laque rouge",
-      "Coquille",
-      "Galuchat",
-      "Macassar",
-      "Lapis"
-    ],
-    "corners": "Lacquer keeps ui_core's `RawShapeScheme` on `LacquerThemeData.shapeScheme`, held to its bands (`LacquerThemeData.shapeLimits`). Small parts are square to the eye at 1 or 2 px; a card steps its corners twice at the medium step (12), and a dialog and a sheet at the large (16). A part's corners move together, one step on all four (`cornerFreedom: uniform`, none to medium), through its style's `corners`, and a card's stepped cut takes its size from it. `style.shape` stays the raw path and wins over all of this.",
-    "effects": "`LacquerOrnament` on `LacquerThemeData.ornament`, or `LacquerHost(ornament:)`, sets how much of the ornament an app wears, one knob per layer: `frame` (ribbed, chevron, pearl or plain), `trim`, `sectionRules`, `polish` and `grain`. Three presets: `LacquerOrnament.full` (the default), `.quiet` (the frame's two strings alone, half the polish, flat materials) and `.plain` (the identity alone); `copyWith` moves one knob. The brass line, the lacquer fill, the turned hardware and inlaid keyboard focus stay in every setting, as do the contrast, touch-floor and RTL laws.",
-    "effectsMatch": "ornament:",
     "sheetOnBar": true,
-    "sheetNote": "Lacquer’s sheet stands on the scaffold’s bar of places on a phone; from 1024 px wide it opens as the dialog."
+    "sheetNote": "Lacquer’s sheet stands on the scaffold’s bar of places on a phone; from 1024 px wide it opens as the dialog.",
+    "version": "2.1.1",
+    "styles": {
+      "default": "Default",
+      "salon": "Salon",
+      "brand_house": "Brand house",
+      "deco_office": "Deco office"
+    },
+    "paletteOptions": [
+      {
+        "id": "noire",
+        "name": "Laque noire",
+        "day": [
+          "#efe5d1",
+          "#866529",
+          "#982c1c"
+        ],
+        "night": [
+          "#0c0b0a",
+          "#c9a35b",
+          "#b23a24"
+        ]
+      },
+      {
+        "id": "rouge",
+        "name": "Laque rouge",
+        "day": [
+          "#efd3cb",
+          "#85562a",
+          "#9b1b30"
+        ],
+        "night": [
+          "#360e09",
+          "#d4b06a",
+          "#e0653f"
+        ]
+      },
+      {
+        "id": "coquille",
+        "name": "Coquille",
+        "day": [
+          "#f9f8f4",
+          "#7d6430",
+          "#a8331c"
+        ],
+        "night": [
+          "#2c2823",
+          "#cdae6e",
+          "#e0523e"
+        ]
+      },
+      {
+        "id": "galuchat",
+        "name": "Galuchat",
+        "day": [
+          "#d3e3d3",
+          "#7a6328",
+          "#9c2f22"
+        ],
+        "night": [
+          "#10231a",
+          "#c9a35b",
+          "#d9535f"
+        ]
+      },
+      {
+        "id": "macassar",
+        "name": "Macassar",
+        "day": [
+          "#dec7a5",
+          "#80602a",
+          "#862a19"
+        ],
+        "night": [
+          "#2e1c0e",
+          "#c9a35b",
+          "#d0603f"
+        ]
+      },
+      {
+        "id": "lapis",
+        "name": "Lapis",
+        "day": [
+          "#dde3ef",
+          "#7e6128",
+          "#a62b23"
+        ],
+        "night": [
+          "#0b1430",
+          "#c9a35b",
+          "#c04530"
+        ]
+      }
+    ],
+    "parts": {
+      "LacquerMonogram": "lacquer_ui/LacquerMonogram-class.html",
+      "LacquerSeal": "lacquer_ui/LacquerSeal-class.html"
+    },
+    "recipeSources": {
+      "salon": "lacquer_presets.dart#salon",
+      "brand_house": "lacquer_presets.dart#brandHouse",
+      "deco_office": "lacquer_presets.dart#decoOffice"
+    }
   },
   "ledger": {
     "name": "Ledger",
@@ -198,16 +1311,99 @@
     "swatch": "#945942",
     "fontLoader": "ledgerLoadFonts",
     "theme": "LedgerThemeData",
-    "palettes": [
-      "Quire",
-      "Terracotta",
-      "Indigo",
-      "Verdigris",
-      "Carbon",
-      "Prussian"
+    "sheetOnBar": true,
+    "version": "2.1.0",
+    "styles": {
+      "default": "Default",
+      "accountant": "Accountant's ledger",
+      "till": "Till roll",
+      "banknote": "Banknote",
+      "plain": "Plain finance"
+    },
+    "paletteOptions": [
+      {
+        "id": "quire",
+        "name": "Quire",
+        "day": [
+          "#1e5a44",
+          "#f2ede3"
+        ],
+        "night": [
+          "#6faa8c",
+          "#1a1815"
+        ]
+      },
+      {
+        "id": "terracotta",
+        "name": "Terracotta",
+        "day": [
+          "#a63f1f",
+          "#fbf7f0"
+        ],
+        "night": [
+          "#e08a57",
+          "#17120f"
+        ]
+      },
+      {
+        "id": "indigo",
+        "name": "Indigo",
+        "day": [
+          "#3a3fd8",
+          "#f4f6fa"
+        ],
+        "night": [
+          "#5380ff",
+          "#10141c"
+        ]
+      },
+      {
+        "id": "verdigris",
+        "name": "Verdigris",
+        "day": [
+          "#007685",
+          "#f3f7f9"
+        ],
+        "night": [
+          "#3fb6c6",
+          "#0f1a1f"
+        ]
+      },
+      {
+        "id": "carbon",
+        "name": "Carbon",
+        "day": [
+          "#111111",
+          "#ffffff"
+        ],
+        "night": [
+          "#ffffff",
+          "#141414"
+        ]
+      },
+      {
+        "id": "prussian",
+        "name": "Prussian",
+        "day": [
+          "#1f4e86",
+          "#ece2c8"
+        ],
+        "night": [
+          "#6791cd",
+          "#0f1e33"
+        ]
+      }
     ],
-    "corners": "Ledger's corner steps are 3, 6, 6, 6 and 12, and what the hand holds (a button, a chip, a field, a search) is round at any height. Each step moves within a band where Ledger still reads as paper (`LedgerThemeData.shapeLimits`). A part takes its own corners from its style's `corners`, a step at each, start and end as the text reads; a style's `shape` still wins over `corners`.",
-    "sheetOnBar": true
+    "parts": {
+      "LedgerSeal": "ledger_ui/LedgerSeal-class.html",
+      "LedgerMonthRule": "ledger_ui/LedgerMonthRule-class.html"
+    },
+    "recipeSources": {
+      "accountant": "ledger_presets.dart#accountantStyle",
+      "till": "ledger_presets.dart#tillRollStyle",
+      "banknote": "ledger_presets.dart#banknoteStyle",
+      "plain": "ledger_presets.dart#plainStyle"
+    }
   },
   "material_expressive": {
     "name": "Material Expressive",
@@ -215,16 +1411,102 @@
     "swatch": "#728044",
     "fontLoader": "expressiveLoadFonts",
     "theme": "ExpressiveThemeData",
-    "palettes": [
-      "Baseline",
-      "Slate",
-      "Bloom",
-      "Grove",
-      "Ember",
-      "Tide"
+    "sheetOnBar": false,
+    "version": "2.2.0",
+    "styles": {
+      "default": "Default",
+      "ledger": "Ledger",
+      "playground": "Playground",
+      "reader": "Reader",
+      "monochrome": "Monochrome",
+      "vivid": "Vivid"
+    },
+    "paletteOptions": [
+      {
+        "id": "baseline",
+        "name": "Baseline",
+        "day": [
+          "#6750a4",
+          "#fef7ff"
+        ],
+        "night": [
+          "#d0bcff",
+          "#141218"
+        ]
+      },
+      {
+        "id": "slate",
+        "name": "Slate",
+        "day": [
+          "#595f66",
+          "#fcf9f9"
+        ],
+        "night": [
+          "#c2c7cf",
+          "#0e0e0f"
+        ]
+      },
+      {
+        "id": "bloom",
+        "name": "Bloom",
+        "day": [
+          "#ab1c69",
+          "#fff4f7"
+        ],
+        "night": [
+          "#ff87ba",
+          "#20021a"
+        ]
+      },
+      {
+        "id": "grove",
+        "name": "Grove",
+        "day": [
+          "#2f6a4f",
+          "#f7faf5"
+        ],
+        "night": [
+          "#a3d1b7",
+          "#0b0f0d"
+        ]
+      },
+      {
+        "id": "ember",
+        "name": "Ember",
+        "day": [
+          "#9c3f00",
+          "#fff4ef"
+        ],
+        "night": [
+          "#ff9159",
+          "#1c0900"
+        ]
+      },
+      {
+        "id": "tide",
+        "name": "Tide",
+        "day": [
+          "#2e6581",
+          "#f7f9fd"
+        ],
+        "night": [
+          "#a5cce5",
+          "#0b0f11"
+        ]
+      }
     ],
-    "corners": "The theme's corners are M3's five steps, 4, 8, 12, 16 and 28, in `shapeScheme`; an app's own steps are each held to Expressive's band (`ExpressiveThemeData.shapeLimits`), so the scale keeps its order and extra large stays well above large. A part takes its own corners from its style's `corners`, start and end as the text reads, and a press still morphs it on its spring.",
-    "sheetOnBar": false
+    "parts": {
+      "ExpressiveMaterialShapeBorder": "material_expressive_ui/ExpressiveMaterialShapeBorder-class.html",
+      "ExpressiveShapes": "material_expressive_ui/ExpressiveShapes-class.html"
+    },
+    "recipeSources": {
+      "ledger": "expressive_presets.dart#ledgerStyle",
+      "playground": "expressive_presets.dart#playgroundStyle",
+      "reader": "expressive_presets.dart#readerStyle",
+      "monochrome": "expressive_presets.dart#monochromeStyle",
+      "vivid": "expressive_presets.dart#vividStyle"
+    },
+    "tapFloor": "Compose’s minimum"
   },
   "minimal": {
     "name": "Minimal",
@@ -232,16 +1514,101 @@
     "swatch": "#4f5c57",
     "fontLoader": "minimalLoadFonts",
     "theme": "MinimalThemeData",
-    "palettes": [
-      "Standard",
-      "Graphite",
-      "Ember",
-      "Iris",
-      "Lagoon",
-      "Berry"
+    "sheetOnBar": true,
+    "version": "2.1.0",
+    "styles": {
+      "default": "Default",
+      "console": "Console",
+      "paper": "Paper",
+      "studio": "Studio",
+      "print": "Print",
+      "folio": "Folio"
+    },
+    "paletteOptions": [
+      {
+        "id": "standard",
+        "name": "Standard",
+        "day": [
+          "#3e63dd",
+          "#ffffff"
+        ],
+        "night": [
+          "#4669e0",
+          "#0e0e11"
+        ]
+      },
+      {
+        "id": "graphite",
+        "name": "Graphite",
+        "day": [
+          "#17171a",
+          "#ffffff"
+        ],
+        "night": [
+          "#ededf0",
+          "#0e0e11"
+        ]
+      },
+      {
+        "id": "ember",
+        "name": "Ember",
+        "day": [
+          "#e5602f",
+          "#ffffff"
+        ],
+        "night": [
+          "#ff8a5c",
+          "#110f0e"
+        ]
+      },
+      {
+        "id": "iris",
+        "name": "Iris",
+        "day": [
+          "#9417cf",
+          "#ffffff"
+        ],
+        "night": [
+          "#c05eed",
+          "#0e0e13"
+        ]
+      },
+      {
+        "id": "lagoon",
+        "name": "Lagoon",
+        "day": [
+          "#0e7490",
+          "#ffffff"
+        ],
+        "night": [
+          "#22b8d6",
+          "#0c0e13"
+        ]
+      },
+      {
+        "id": "berry",
+        "name": "Berry",
+        "day": [
+          "#b0278f",
+          "#ffffff"
+        ],
+        "night": [
+          "#e86ab8",
+          "#0d0e13"
+        ]
+      }
     ],
-    "corners": "`shapeScheme` holds the corners every part reads (4, 8, 10, 14 and 18 by default), each step held to Minimal's band. `MinimalShapes(radius: r).scheme` sets every step from one radius. A part takes its own corners from its style's `corners`, a step per corner, start and end as the part reads.",
-    "sheetOnBar": true
+    "parts": {
+      "MinimalKitPanel": "minimal_parts/MinimalKitPanel-class.html",
+      "MinimalCodeBlock": "minimal_ui/MinimalCodeBlock-class.html"
+    },
+    "recipeSources": {
+      "console": "minimal_presets.dart#consoleStyle",
+      "paper": "minimal_presets.dart#paperStyle",
+      "studio": "minimal_presets.dart#studioStyle",
+      "print": "minimal_presets.dart#printStyle",
+      "folio": "minimal_presets.dart#folioStyle"
+    }
   },
   "neumorphism": {
     "name": "Neumorphism",
@@ -249,16 +1616,101 @@
     "swatch": "#2e46d0",
     "fontLoader": "neumorphicLoadFonts",
     "theme": "NeumorphicThemeData",
-    "palettes": [
-      "Porcelain",
-      "Pompeii",
-      "Verona",
-      "Siena",
-      "Tyrian",
-      "Capri"
+    "sheetOnBar": true,
+    "version": "2.2.0",
+    "styles": {
+      "default": "Default",
+      "pillow": "Pillow",
+      "console": "Console",
+      "pebble": "Pebble",
+      "linen": "Linen",
+      "moonstone": "Moonstone"
+    },
+    "paletteOptions": [
+      {
+        "id": "porcelain",
+        "name": "Porcelain",
+        "day": [
+          "#2e46d0",
+          "#e4e8ee"
+        ],
+        "night": [
+          "#7896ff",
+          "#1e2431"
+        ]
+      },
+      {
+        "id": "pompeii",
+        "name": "Pompeii",
+        "day": [
+          "#a82a1c",
+          "#ede7df"
+        ],
+        "night": [
+          "#f07f62",
+          "#2a2220"
+        ]
+      },
+      {
+        "id": "verona",
+        "name": "Verona",
+        "day": [
+          "#14694f",
+          "#e3e9e3"
+        ],
+        "night": [
+          "#62d2a9",
+          "#1c2723"
+        ]
+      },
+      {
+        "id": "siena",
+        "name": "Siena",
+        "day": [
+          "#8f4f06",
+          "#ebe4d3"
+        ],
+        "night": [
+          "#e6b04a",
+          "#27231a"
+        ]
+      },
+      {
+        "id": "tyrian",
+        "name": "Tyrian",
+        "day": [
+          "#7b1c72",
+          "#e9e3e8"
+        ],
+        "night": [
+          "#da8fd8",
+          "#271f2b"
+        ]
+      },
+      {
+        "id": "capri",
+        "name": "Capri",
+        "day": [
+          "#0b6278",
+          "#e1e9eb"
+        ],
+        "night": [
+          "#5ac6dc",
+          "#1a2529"
+        ]
+      }
     ],
-    "corners": "`shapeScheme` sets the corners and the depth. No corner is sharp: the smallest is 6, and a face inside another follows the outer corner. A style's `corners` takes one part's corners by step, start and end following the reading direction, each held to the look's bands (a square corner to the least, 6); a circle stays a circle, and a style's `shape` wins over its `corners`.",
-    "sheetOnBar": true
+    "parts": {
+      "NeumorphicSurface": "neumorphism_ui/NeumorphicSurface-class.html",
+      "NeumorphicKnob": "neumorphism_ui/NeumorphicKnob-class.html"
+    },
+    "recipeSources": {
+      "pillow": "neumorphic_presets.dart#pillowStyle",
+      "console": "neumorphic_presets.dart#consoleStyle",
+      "pebble": "neumorphic_presets.dart#pebbleStyle",
+      "linen": "neumorphic_presets.dart#linenStyle",
+      "moonstone": "neumorphic_presets.dart#moonstoneStyle"
+    }
   },
   "retro_desktop": {
     "name": "Retro Desktop",
@@ -266,16 +1718,113 @@
     "swatch": "#4b3fd6",
     "fontLoader": "retroDesktopLoadFonts",
     "theme": "RetroDesktopThemeData",
-    "palettes": [
-      "Classic",
-      "Lagoon",
-      "Berry",
-      "Marmalade",
-      "Slate",
-      "Lime"
+    "sheetOnBar": true,
+    "version": "2.1.1",
+    "styles": {
+      "default": "Default",
+      "teal-desk": "Teal desk",
+      "graphite": "Graphite",
+      "one-bit": "One-bit",
+      "workstation": "Workstation",
+      "paper": "Paper"
+    },
+    "paletteOptions": [
+      {
+        "id": "classic",
+        "name": "Classic",
+        "day": [
+          "#5e62a3",
+          "#4b3fd6",
+          "#dddddd"
+        ],
+        "night": [
+          "#2c2c5a",
+          "#a39dff",
+          "#2e2f36"
+        ]
+      },
+      {
+        "id": "lagoon",
+        "name": "Lagoon",
+        "day": [
+          "#2f7f86",
+          "#00626f",
+          "#dbdedf"
+        ],
+        "night": [
+          "#13353d",
+          "#5fd3e0",
+          "#2b3235"
+        ]
+      },
+      {
+        "id": "berry",
+        "name": "Berry",
+        "day": [
+          "#8c4a6e",
+          "#a81c57",
+          "#dfdadc"
+        ],
+        "night": [
+          "#4d223c",
+          "#ff8fbc",
+          "#33292f"
+        ]
+      },
+      {
+        "id": "marmalade",
+        "name": "Marmalade",
+        "day": [
+          "#a9683a",
+          "#9e3b06",
+          "#dfdbd3"
+        ],
+        "night": [
+          "#462a15",
+          "#ffb066",
+          "#33302b"
+        ]
+      },
+      {
+        "id": "slate",
+        "name": "Slate",
+        "day": [
+          "#5f6b76",
+          "#37475a",
+          "#dcddde"
+        ],
+        "night": [
+          "#2a323c",
+          "#b4c6dc",
+          "#2d2f33"
+        ]
+      },
+      {
+        "id": "lime",
+        "name": "Lime",
+        "day": [
+          "#5f8a1e",
+          "#3a6608",
+          "#dcded8"
+        ],
+        "night": [
+          "#203a14",
+          "#b2de76",
+          "#2d302a"
+        ]
+      }
     ],
-    "corners": "Corners, line widths and shadows belong to the appearance and are not settings: Retro Desktop opens none of ui_core's `RawShapeScheme`. One appearance rounds push buttons, popups and tabs by 4; the other is square everywhere.",
-    "sheetOnBar": true
+    "parts": {
+      "RetroDesktopWindow": "retro_desktop_ui/RetroDesktopWindow-class.html",
+      "RetroDesktopDesktop": "retro_desktop_ui/RetroDesktopDesktop-class.html"
+    },
+    "recipeSources": {
+      "teal-desk": "presets.dart#tealDesk",
+      "graphite": "presets.dart#graphite",
+      "one-bit": "presets.dart#oneBit",
+      "workstation": "presets.dart#workstation",
+      "paper": "presets.dart#paper"
+    }
   },
   "sketch": {
     "name": "Sketch",
@@ -283,20 +1832,114 @@
     "swatch": "#2453c0",
     "fontLoader": "sketchLoadFonts",
     "theme": "SketchThemeData",
-    "palettes": [
-      "Blue",
-      "Graphite",
-      "Indigo ink",
-      "Sepia",
-      "Forest",
-      "Plum"
-    ],
-    "corners": "Sketch's own corners are square: every step of `SketchShapes.scheme` is 0, and only `RawCorner.full` rounds, for a pill or a circle. `SketchShapes.limits` opens each step inside a band (0 to 6 for `extraSmall`, up to 0 to 16 for `large` and `extraLarge`) and lets a part take a step per corner (`cornerFreedom: perCorner`) through its style's `corners`. The pencil draws round them, start and end mirror right to left, and a shape stays symmetric about its upright middle.",
-    "shapeMatch": "RawShapeScheme(",
-    "shapeLines": 36,
-    "effects": "`SketchEffects` on `SketchThemeData.effects`, or `SketchHost(effects:)`, holds the decorative layers, each its own knob: `wobble`, `overshoot`, `secondPass`, `hatch`, `drawOn`, `pageTravel` and `tilt`. Three presets start you off: `SketchEffects.full` (the default), `.quiet` (a calmer hand with the loud layers off) and `.plain` (a steady line, square corners met exactly, flat tints, still motion); `copyWith` moves one knob. No knob reaches the fine steady line on a regular shape, the handwritten labels, or the contrast, touch-target, text-size and RTL laws.",
     "sheetOnBar": true,
-    "sheetNote": "Sketch’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog."
+    "sheetNote": "Sketch’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
+    "version": "2.1.1",
+    "styles": {
+      "default": "Default",
+      "marker": "Marker",
+      "draftsman": "Draftsman",
+      "print_hand": "Print hand",
+      "notebook": "Notebook",
+      "blueprint": "Blueprint"
+    },
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#2453c0",
+          "#625e56",
+          "#f6f4ee"
+        ],
+        "night": [
+          "#94b5ff",
+          "#b7b4ac",
+          "#1c1d20"
+        ]
+      },
+      {
+        "id": "graphite",
+        "name": "Graphite",
+        "day": [
+          "#2b2b2e",
+          "#625e56",
+          "#f6f4ee"
+        ],
+        "night": [
+          "#eeede8",
+          "#b7b4ac",
+          "#1c1d20"
+        ]
+      },
+      {
+        "id": "indigo",
+        "name": "Indigo ink",
+        "day": [
+          "#4136a8",
+          "#625e56",
+          "#f6f4ee"
+        ],
+        "night": [
+          "#b3adff",
+          "#b7b4ac",
+          "#1c1d20"
+        ]
+      },
+      {
+        "id": "sepia",
+        "name": "Sepia",
+        "day": [
+          "#8a4916",
+          "#625e56",
+          "#f6f4ee"
+        ],
+        "night": [
+          "#e9b07f",
+          "#b7b4ac",
+          "#1c1d20"
+        ]
+      },
+      {
+        "id": "forest",
+        "name": "Forest",
+        "day": [
+          "#2b6a3b",
+          "#625e56",
+          "#f6f4ee"
+        ],
+        "night": [
+          "#93d6a2",
+          "#b7b4ac",
+          "#1c1d20"
+        ]
+      },
+      {
+        "id": "plum",
+        "name": "Plum",
+        "day": [
+          "#8a2f73",
+          "#625e56",
+          "#f6f4ee"
+        ],
+        "night": [
+          "#eda2dd",
+          "#b7b4ac",
+          "#1c1d20"
+        ]
+      }
+    ],
+    "parts": {
+      "SketchInk": "sketch_ui/SketchInk-class.html",
+      "SketchFrame": "sketch_ui/SketchFrame-class.html"
+    },
+    "recipeSources": {
+      "marker": "sketch_presets.dart#markerStyle",
+      "draftsman": "sketch_presets.dart#draftsmanStyle",
+      "print_hand": "sketch_presets.dart#printHandStyle",
+      "notebook": "sketch_presets.dart#notebookStyle",
+      "blueprint": "sketch_presets.dart#blueprintStyle"
+    }
   },
   "studio": {
     "name": "Studio",
@@ -304,16 +1947,105 @@
     "swatch": "#aa650e",
     "fontLoader": "studioLoadFonts",
     "theme": "StudioThemeData",
-    "palettes": [
-      "Anodised",
-      "Cobalt",
-      "Teal",
-      "Moss",
-      "Violet",
-      "Graphite"
+    "sheetOnBar": true,
+    "version": "2.2.0",
+    "styles": {
+      "default": "Default",
+      "broadcast-desk": "Broadcast desk",
+      "valve-amp": "Valve amp",
+      "synth": "Synth",
+      "lab-bench": "Lab bench",
+      "hi-fi": "Hi-fi",
+      "field-recorder": "Field recorder"
+    },
+    "paletteOptions": [
+      {
+        "id": "anodised",
+        "name": "Anodised",
+        "day": [
+          "#ffae3a",
+          "#e3e5e8"
+        ],
+        "night": [
+          "#ffae3a",
+          "#292b2f"
+        ]
+      },
+      {
+        "id": "cobalt",
+        "name": "Cobalt",
+        "day": [
+          "#4da3ff",
+          "#e3e5ed"
+        ],
+        "night": [
+          "#4da3ff",
+          "#292b30"
+        ]
+      },
+      {
+        "id": "teal",
+        "name": "Teal",
+        "day": [
+          "#2cd4c0",
+          "#dfe6e7"
+        ],
+        "night": [
+          "#2cd4c0",
+          "#262c2d"
+        ]
+      },
+      {
+        "id": "moss",
+        "name": "Moss",
+        "day": [
+          "#7bd34f",
+          "#e4e6d8"
+        ],
+        "night": [
+          "#7bd34f",
+          "#2a2c24"
+        ]
+      },
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#b38cff",
+          "#ece2ec"
+        ],
+        "night": [
+          "#b38cff",
+          "#2e2a2f"
+        ]
+      },
+      {
+        "id": "graphite",
+        "name": "Graphite",
+        "day": [
+          "#dfe3e8",
+          "#e7e4e3"
+        ],
+        "night": [
+          "#dfe3e8",
+          "#2b2b2a"
+        ]
+      }
     ],
-    "corners": "The corners are the theme's `shapeScheme`, Studio's milled radii by default, held to bands that still read as milled hardware (a key from 4 to 10, round only). A part takes its own corners from its style's `corners`, a step per corner.",
-    "sheetOnBar": true
+    "parts": {
+      "StudioKnob": "studio_ui/StudioKnob-class.html",
+      "StudioTransportKey": "studio_ui/StudioTransportKey-class.html",
+      "StudioDisplay": "studio_ui/StudioDisplay-class.html",
+      "StudioControlLamp": "studio_parts/StudioControlLamp-class.html"
+    },
+    "recipeSources": {
+      "broadcast-desk": "presets.dart#broadcastDesk",
+      "valve-amp": "presets.dart#valveAmp",
+      "synth": "presets.dart#synth",
+      "lab-bench": "presets.dart#labBench",
+      "hi-fi": "presets.dart#hiFi",
+      "field-recorder": "presets.dart#fieldRecorder"
+    }
   },
   "terminal": {
     "name": "Terminal",
@@ -321,22 +2053,108 @@
     "swatch": "#0b6870",
     "fontLoader": "termLoadFonts",
     "theme": "TermThemeData",
-    "palettes": [
-      "standard",
-      "harbor",
-      "dusk",
-      "mono",
-      "phosphor",
-      "amber"
+    "sheetOnBar": true,
+    "version": "2.0.5",
+    "styles": {
+      "default": "Default",
+      "soft_shell": "Soft shell",
+      "mainframe": "Mainframe",
+      "operator": "Operator",
+      "bbs": "BBS",
+      "modern_tui": "Modern TUI"
+    },
+    "paletteOptions": [
+      {
+        "id": "standard",
+        "name": "standard",
+        "day": [
+          "#0b6870",
+          "#f6f3eb"
+        ],
+        "night": [
+          "#6ccfd8",
+          "#0e1013"
+        ]
+      },
+      {
+        "id": "harbor",
+        "name": "harbor",
+        "day": [
+          "#1f55b8",
+          "#f3f2f9"
+        ],
+        "night": [
+          "#7fa9f5",
+          "#151b29"
+        ]
+      },
+      {
+        "id": "dusk",
+        "name": "dusk",
+        "day": [
+          "#8a3399",
+          "#faf1f6"
+        ],
+        "night": [
+          "#d195e6",
+          "#221824"
+        ]
+      },
+      {
+        "id": "mono",
+        "name": "mono",
+        "day": [
+          "#1d1e21",
+          "#f6f3eb"
+        ],
+        "night": [
+          "#d9dce1",
+          "#0e1013"
+        ]
+      },
+      {
+        "id": "phosphor",
+        "name": "phosphor",
+        "day": [
+          "#0d4d20",
+          "#eff5ea"
+        ],
+        "night": [
+          "#abebaf",
+          "#0b110b"
+        ]
+      },
+      {
+        "id": "amber",
+        "name": "amber",
+        "day": [
+          "#653e00",
+          "#fff1e6"
+        ],
+        "night": [
+          "#ffb149",
+          "#160e06"
+        ]
+      }
     ],
-    "corners": "A part's corners are fixed (ui_core's `cornerFreedom: fixed`): a frame's corners are box-drawing cells, `┌ ┐ └ ┘`, so there is no radius to set.",
-    "sheetOnBar": true
+    "parts": {
+      "TermPane": "terminal_ui/TermPane-class.html",
+      "TermFramePainter": "terminal_parts/TermFramePainter-class.html"
+    },
+    "recipeSources": {
+      "soft_shell": "soft_shell.dart",
+      "mainframe": "mainframe.dart",
+      "operator": "operator.dart",
+      "bbs": "bbs.dart",
+      "modern_tui": "modern_tui.dart"
+    }
   },
   "material": {
     "name": "Material (Flutter)",
     "package": "material_ui",
     "swatch": "#6750a4",
     "fontLoader": "materialLoadFonts",
+    "version": "1.12.0",
     "reference": "Material"
   },
   "cupertino": {
@@ -344,6 +2162,7 @@
     "package": "cupertino_ui",
     "swatch": "#007aff",
     "fontLoader": "cupertinoLoadFonts",
+    "version": "1.1.7",
     "reference": "Cupertino"
   }
 }

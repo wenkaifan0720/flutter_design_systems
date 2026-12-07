@@ -11,7 +11,7 @@
     "maxTags": "The most tags it holds; null: any.",
     "debounceDuration": "How long the typing rests before `search` runs; null runs it at once.",
     "controller": "The line's words, when the caller reads or sets them.",
-    "focusNode": "{@macro design.focusNode}",
+    "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "labelText": "What it asks for, over it.",
     "hintText": "Words shown while it holds no tag.",
     "helperText": "Help under it.",

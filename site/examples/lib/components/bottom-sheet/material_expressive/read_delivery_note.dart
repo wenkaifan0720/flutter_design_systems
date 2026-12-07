@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,7 +5,7 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExpressiveFilledButton(
-    'Delivery note',
+    child: Text('Delivery note'),
     onPressed: () => showExpressiveBottomSheet<void>(
       context,
       builder: (sheetContext) => Padding(
@@ -19,7 +18,7 @@ class ReadDeliveryNote extends StatelessWidget {
             const Text('Leave the parcel at the side door.'),
             const SizedBox(height: 12),
             ExpressiveFilledButton(
-              'Done',
+              child: Text('Done'),
               onPressed: () => Navigator.pop(sheetContext),
             ),
           ],

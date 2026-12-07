@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class AdjustZoom extends StatefulWidget {
@@ -19,11 +18,11 @@ class _AdjustZoomState extends State<AdjustZoom> {
         semanticLabel: 'Zoom',
         items: [
           FrostedButtonGroupItem(
-            label: 'Out',
+            label: Text('Out'),
             onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
           ),
           FrostedButtonGroupItem(
-            label: 'In',
+            label: Text('In'),
             onPressed: () => setState(() => zoom += 10),
           ),
         ],

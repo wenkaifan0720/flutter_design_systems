@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ReadSharingDetails extends StatelessWidget {
@@ -8,7 +7,7 @@ class ReadSharingDetails extends StatelessWidget {
   Widget build(BuildContext context) => NeumorphicPopover(
     semanticLabel: 'Sharing details',
     trigger: (_, toggle) =>
-        NeumorphicButton('Sharing details', onPressed: toggle),
+        NeumorphicButton(onPressed: toggle, child: Text('Sharing details')),
     content: const Text('Only invited people can read this file.'),
   );
 }

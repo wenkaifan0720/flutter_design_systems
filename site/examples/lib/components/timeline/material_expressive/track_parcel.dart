@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -19,14 +18,20 @@ class _TrackParcelState extends State<TrackParcel> {
         children: [
           ExpressiveTimeline(
             entries: [
-              const ExpressiveTimelineEntry(title: 'Packed', time: '10 am'),
+              const ExpressiveTimelineEntry(
+                title: Text('Packed'),
+                time: Text('10 am'),
+              ),
               if (delivered)
-                const ExpressiveTimelineEntry(title: 'Delivered', time: '2 pm'),
+                const ExpressiveTimelineEntry(
+                  title: Text('Delivered'),
+                  time: Text('2 pm'),
+                ),
             ],
           ),
           const SizedBox(height: 12),
           ExpressiveOutlinedButton(
-            delivered ? 'Reset' : 'Record delivery',
+            child: Text(delivered ? 'Reset' : 'Record delivery'),
             onPressed: () => setState(() => delivered = !delivered),
           ),
         ],

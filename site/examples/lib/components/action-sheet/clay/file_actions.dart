@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,14 +14,14 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ClayButton(
-        'File actions',
+        child: Text('File actions'),
         onPressed: () async {
           final choice = await showClayActionSheet<bool>(
             context: context,
             title: 'File actions',
             actions: const [
-              ClaySheetAction(label: 'Pin', value: true),
-              ClaySheetAction(label: 'Unpin', value: false),
+              ClaySheetAction(label: Text('Pin'), value: true),
+              ClaySheetAction(label: Text('Unpin'), value: false),
             ],
           );
           if (mounted && choice != null) setState(() => pinned = choice);

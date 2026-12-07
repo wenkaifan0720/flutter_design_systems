@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,9 +14,12 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       LedgerTopBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
-          LedgerButton('Save', onPressed: () => setState(() => saved = true)),
+          LedgerButton(
+            Text('Save'),
+            onPressed: () => setState(() => saved = true),
+          ),
         ],
       ),
       const SizedBox(height: 12),

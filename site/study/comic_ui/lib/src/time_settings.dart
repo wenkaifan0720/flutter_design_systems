@@ -6,7 +6,7 @@ extension _TimeAndSettings on _WorkspaceState {
         entries = c.entriesFor(week),
         dates = entries.map((e) => e.date).toSet();
     return ComicScaffold(
-      topBar: ComicAppBar(title: w.time, actions: [commands]),
+      topBar: ComicAppBar(title: Text(w.time), actions: [commands]),
       body: data(
         () => ComicSections(
           children: [
@@ -60,7 +60,7 @@ extension _TimeAndSettings on _WorkspaceState {
             ),
             _Strip(
               first: ComicPanel(
-                caption: w.weekTotal,
+                caption: Text(w.weekTotal),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 10,
@@ -70,9 +70,9 @@ extension _TimeAndSettings on _WorkspaceState {
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: ComicButton.filled(
-                        w.addEntry,
-                        icon: ComicGlyphs.add,
+                        icon: Icon(ComicGlyphs.add),
                         onPressed: addTime,
+                        child: Text(w.addEntry),
                       ),
                     ),
                   ],
@@ -82,22 +82,27 @@ extension _TimeAndSettings on _WorkspaceState {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
                 children: [
-                  ComicSectionHeader(w.entries),
+                  ComicSectionHeader(Text(w.entries)),
                   if (entries.isEmpty)
-                    ComicPanel(child: ComicEmptyState(title: w.noEntries)),
+                    ComicPanel(
+                      child: ComicEmptyState(title: Text(w.noEntries)),
+                    ),
                   for (final day in dates)
                     ComicPanel(
-                      caption: '${w.weekday(day)}${w.dot}${w.shortDate(day)}',
+                      caption: Text(
+                        '${w.weekday(day)}${w.dot}${w.shortDate(day)}',
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for (final (i, e)
                               in entries.where((e) => e.date == day).indexed)
                             ComicListTile(
-                              title: w.text(e.note),
-                              subtitle:
-                                  '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                              note: w.duration(e.end - e.start),
+                              title: Text(w.text(e.note)),
+                              subtitle: Text(
+                                '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                              ),
+                              note: Text(w.duration(e.end - e.start)),
                               isFirst: i == 0,
                             ),
                         ],
@@ -120,11 +125,11 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget settings() {
     final prefs = c.settings;
     return ComicScaffold(
-      topBar: ComicAppBar(title: w.settings, actions: [commands]),
+      topBar: ComicAppBar(title: Text(w.settings), actions: [commands]),
       body: ComicSections(
         children: [
           ComicPanel(
-            caption: w.account,
+            caption: Text(w.account),
             child: Row(
               spacing: 12,
               children: [
@@ -134,14 +139,17 @@ extension _TimeAndSettings on _WorkspaceState {
                   size: 46,
                 ),
                 Expanded(
-                  child: ComicPanelHead(c.personName('maya'), sub: w.teamName),
+                  child: ComicPanelHead(
+                    Text(c.personName('maya')),
+                    sub: Text(w.teamName),
+                  ),
                 ),
               ],
             ),
           ),
           _Strip(
             first: ComicPanel(
-              caption: w.preferences,
+              caption: Text(w.preferences),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
@@ -197,28 +205,27 @@ extension _TimeAndSettings on _WorkspaceState {
               ),
             ),
             second: ComicPanel(
-              caption: w.about,
+              caption: Text(w.about),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 12,
                 children: [
                   Text(w.aboutDetail, style: t.type.body),
                   ComicButton(
-                    w.signOut,
-                    icon: ComicGlyphs.signOut,
+                    icon: Icon(ComicGlyphs.signOut),
                     onPressed: () async {
                       final yes = await showComicDialog<bool>(
                         context,
                         builder: (ctx) => ComicDialog(
-                          title: w.signOut,
-                          message: w.signOutMessage,
+                          title: Text(w.signOut),
+                          message: Text(w.signOutMessage),
                           actions: [
                             ComicButton(
-                              w.cancel,
+                              child: Text(w.cancel),
                               onPressed: () => Navigator.pop(ctx, false),
                             ),
                             ComicButton.filled(
-                              w.signOut,
+                              child: Text(w.signOut),
                               onPressed: () => Navigator.pop(ctx, true),
                             ),
                           ],
@@ -226,6 +233,7 @@ extension _TimeAndSettings on _WorkspaceState {
                       );
                       if (yes == true && mounted) c.signIn(false);
                     },
+                    child: Text(w.signOut),
                   ),
                 ],
               ),
@@ -266,11 +274,11 @@ class _EntryState extends State<_Entry> {
         cancel: w.cancel,
         actions: [
           ComicButton.filled(
-            w.addEntry,
-            icon: ComicGlyphs.check,
+            icon: Icon(ComicGlyphs.check),
             onPressed: () {
               if (widget.c.addEntry(d)) Navigator.pop(ctx, true);
             },
+            child: Text(w.addEntry),
           ),
         ],
         child: Column(

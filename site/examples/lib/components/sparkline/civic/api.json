@@ -1,3 +1,10 @@
 {
-  "gap": "A public service gives its numbers in words and in a table (CivicTable), which every reader and every screen reader can read; a chart says less to fewer people"
+  "widget": "CivicSparkline",
+  "parameters": {
+    "label": "Names the trend for a screen reader.",
+    "values": "The values, in order.",
+    "valueLabel": "Says a value in words.",
+    "width": "The line’s width.",
+    "height": "The line’s height."
+  }
 }

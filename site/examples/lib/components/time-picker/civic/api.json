@@ -1,3 +1,11 @@
 {
-  "gap": "A time is typed (CivicTextField, \"for example, 2:30pm\"), or chosen from the times free as radios (CivicRadioGroup)"
+  "widget": "CivicTimeInput",
+  "parameters": {
+    "value": "The time; null while it is not given.",
+    "onChanged": "Receives the time typed.",
+    "labelText": "Asks for the time.",
+    "helperText": "Gives an example (“For example, 9:30 AM”).",
+    "alwaysUse24HourFormat": "Asks for the hour from 0 to 23, with no AM or PM."
+  },
+  "keyboardNote": "Civic asks for the time in boxes, the hour and the minutes, typed as the reader knows it."
 }

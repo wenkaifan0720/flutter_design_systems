@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -17,11 +16,11 @@ class _SortFilesState extends State<SortFiles> {
       TermMenu(
         semanticLabel: 'Sort files',
         anchorBuilder: (_, a) =>
-            TermButton(label: 'Sort files', onPressed: a.toggle),
+            TermButton(label: Text('Sort files'), onPressed: a.toggle),
         items: [
           for (final sort in ['Name', 'Date'])
             TermMenuItem(
-              label: sort,
+              label: Text(sort),
               onPressed: () => setState(() => order = sort),
             ),
         ],

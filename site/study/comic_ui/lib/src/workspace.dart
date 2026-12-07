@@ -15,7 +15,7 @@ class _WorkspaceState extends State<_Workspace> {
       taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
   @override
   void dispose() {
     search.dispose();
@@ -30,18 +30,21 @@ class _WorkspaceState extends State<_Workspace> {
       final answer = await showComicDialog<bool>(
         context,
         builder: (ctx) => ComicDialog(
-          title: w.dirty,
-          message: w.leaveMessage,
+          title: Text(w.dirty),
+          message: Text(w.leaveMessage),
           actions: [
-            ComicButton(w.cancel, onPressed: () => Navigator.pop(ctx)),
+            ComicButton(
+              child: Text(w.cancel),
+              onPressed: () => Navigator.pop(ctx),
+            ),
             // Discard throws the edits away: the danger tone.
             ComicButton(
-              w.discard,
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(ctx, false),
+              child: Text(w.discard),
             ),
             ComicButton.filled(
-              w.save,
+              child: Text(w.save),
               onPressed: () => Navigator.pop(ctx, true),
             ),
           ],
@@ -79,7 +82,7 @@ class _WorkspaceState extends State<_Workspace> {
 
   Widget icon(IconData glyph, String label, VoidCallback press) => _tip(
     label,
-    ComicIconButton(glyph, semanticLabel: label, onPressed: press),
+    ComicIconButton(Icon(glyph), semanticLabel: label, onPressed: press),
   );
   Widget get commands =>
       icon(ComicGlyphs.search, '${w.commands}  ${modifier}K', palette);
@@ -117,8 +120,8 @@ class _WorkspaceState extends State<_Workspace> {
     // In a panel, as the loading state and the empty states stand.
     DataState.error => ComicPanel(
       child: ComicErrorState(
-        title: w.loadError,
-        message: w.retryHelp,
+        title: Text(w.loadError),
+        message: Text(w.retryHelp),
         onRetry: c.refresh,
       ),
     ),
@@ -142,11 +145,11 @@ class _WorkspaceState extends State<_Workspace> {
     builder: (ctx, _) {
       if (!c.signedIn) {
         return ComicScaffold(
-          topBar: const ComicAppBar(title: 'Stint'),
+          topBar: const ComicAppBar(title: Text('Stint')),
           body: ComicEmptyState(
-            title: w.signedOut,
+            title: Text(w.signedOut),
             action: ComicButton.filled(
-              w.returnToStudio,
+              child: Text(w.returnToStudio),
               onPressed: () => c.signIn(true),
             ),
           ),
@@ -163,7 +166,7 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               RawNavigationDestination(
                 label: w.place(p),
-                icon: _glyphs[p.index],
+                icon: Icon(_glyphs[p.index]),
               ),
           ],
           destinationBuilder: (ctx, item, d) {
@@ -176,7 +179,10 @@ class _WorkspaceState extends State<_Workspace> {
                 ? col.inset
                 : col.card;
             final ink = selected ? col.onCaption : col.text;
-            final glyph = Icon(item.icon, size: 22, color: ink);
+            final glyph = IconTheme(
+              data: IconThemeData(size: 22, color: ink),
+              child: item.icon,
+            );
             final letters = Text(
               item.label,
               style: (side ? t.type.title : t.type.label).copyWith(color: ink),
@@ -294,7 +300,7 @@ class _WorkspaceState extends State<_Workspace> {
                     if (side)
                       Padding(
                         padding: const EdgeInsets.all(14),
-                        child: ComicIndicia(w.teamName),
+                        child: ComicIndicia(Text(w.teamName)),
                       )
                     else
                       commands,
@@ -417,8 +423,8 @@ class _InkRow extends StatelessWidget {
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext ctx) => ComicListTile(
-    title: title,
-    subtitle: subtitle,
+    title: Text(title),
+    subtitle: Text(subtitle),
     leading: leading,
     isFirst: first,
     semanticLabel: '$title, $subtitle',

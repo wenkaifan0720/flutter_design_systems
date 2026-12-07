@@ -1,5 +1,4 @@
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// [words] as Sketch sets them, as written.

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -21,17 +20,17 @@ class _ChooseChannelState extends State<ChooseChannel> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ComicSectionHeader('Delivery'),
+              const ComicSectionHeader(Text('Delivery')),
               const SizedBox(height: 12),
               ComicListSection(
                 semanticLabel: 'Delivery',
                 children: [
                   ComicListTile(
-                    title: 'Email',
+                    title: Text('Email'),
                     onPressed: () => setState(() => channel = 'Email'),
                   ),
                   ComicListTile(
-                    title: 'Post',
+                    title: Text('Post'),
                     onPressed: () => setState(() => channel = 'Post'),
                   ),
                 ],

@@ -5,7 +5,7 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget _group(String header, List<Widget Function(bool rule)> rows) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      LacquerSectionHeader(header),
+      LacquerSectionHeader(Text(header)),
       LacquerListGroup(
         children: [
           for (final (i, row) in rows.indexed) row(i < rows.length - 1),
@@ -100,8 +100,8 @@ extension _TimeAndSettings on _WorkspaceState {
         if (entries.isEmpty)
           LacquerStatusView(
             status: LacquerStatus.empty,
-            icon: LucideIcons.clock,
-            title: w.noEntries,
+            icon: Icon(LucideIcons.clock),
+            title: Text(w.noEntries),
           ),
         for (final day in days.reversed)
           if (entries.where((e) => e.date == day).toList() case final list
@@ -110,9 +110,10 @@ extension _TimeAndSettings on _WorkspaceState {
               for (final e in list)
                 (rule) => LacquerListTile(
                   leading: _Lead(child: _ProjectMark(project: e.project)),
-                  title: w.text(e.note),
-                  subtitle:
-                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                  title: Text(w.text(e.note)),
+                  subtitle: Text(
+                    '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                  ),
                   // The duration in the reading face's figures: the look's
                   // figure face is its 38 display numerals.
                   trailing: Text(
@@ -127,7 +128,7 @@ extension _TimeAndSettings on _WorkspaceState {
       ],
     );
     return LacquerScreen(
-      topBar: LacquerAppBar(title: w.time, actions: [command]),
+      topBar: LacquerAppBar(title: Text(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
         () => LayoutBuilder(
@@ -195,7 +196,7 @@ extension _TimeAndSettings on _WorkspaceState {
     final yes = await showLacquerDialog<bool>(
       context: context,
       builder: (ctx) => LacquerDialog(
-        title: w.signOutMessage,
+        title: Text(w.signOutMessage),
         actions: [
           LacquerButton.text(
             onPressed: () => Navigator.pop(ctx, false),
@@ -227,8 +228,8 @@ extension _TimeAndSettings on _WorkspaceState {
         value: labelOf(value),
         excludeSemantics: true,
         child: LacquerListTile(
-          title: label,
-          value: labelOf(value),
+          title: Text(label),
+          value: Text(labelOf(value)),
           onTap: () async {
             final chosen = await _raise<T>(
               context: context,
@@ -253,8 +254,8 @@ extension _TimeAndSettings on _WorkspaceState {
     final account = _group(w.account, [
       (rule) => LacquerListTile(
         leading: _Avatar(id: 'maya', name: c.personName('maya')),
-        title: c.personName('maya'),
-        subtitle: w.teamName,
+        title: Text(c.personName('maya')),
+        subtitle: Text(w.teamName),
       ),
       // It asks first; it opens no page.
       (rule) => Semantics(
@@ -263,7 +264,7 @@ extension _TimeAndSettings on _WorkspaceState {
         excludeSemantics: true,
         child: LacquerListTile(
           leading: _Lead(child: Icon(LucideIcons.logOutDir, color: danger)),
-          title: w.signOut,
+          title: Text(w.signOut),
           onTap: signOut,
         ),
       ),
@@ -305,21 +306,25 @@ extension _TimeAndSettings on _WorkspaceState {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: LacquerSpacing.tight,
-        children: [LacquerKbd(mac ? 'Cmd' : 'Ctrl'), LacquerKbd(key)],
+        children: [
+          LacquerKbd(Text(mac ? 'Cmd' : 'Ctrl')),
+          LacquerKbd(Text(key)),
+        ],
       ),
     );
     final shortcuts = _group(w.commands, [
-      (rule) => LacquerListTile(title: w.findCommand, trailing: keys('K')),
-      (rule) => LacquerListTile(title: w.save, trailing: keys('S')),
+      (rule) =>
+          LacquerListTile(title: Text(w.findCommand), trailing: keys('K')),
+      (rule) => LacquerListTile(title: Text(w.save), trailing: keys('S')),
     ]);
     final about = _group(w.about, [
       (rule) => LacquerListTile(
-        title: w.aboutDetail,
+        title: Text(w.aboutDetail),
         leading: const _Lead(child: Icon(LucideIcons.info)),
       ),
     ]);
     return LacquerScreen(
-      topBar: LacquerAppBar(title: w.settings, actions: [command]),
+      topBar: LacquerAppBar(title: Text(w.settings), actions: [command]),
       maxWidth: _measure,
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 760
@@ -462,7 +467,7 @@ class _EntrySheetState extends State<_EntrySheet> {
             value: d.project,
             items: [
               for (final p in projects)
-                LacquerSelectItem(value: p.id, label: w.text(p.name)),
+                LacquerSelectItem(value: p.id, label: Text(w.text(p.name))),
             ],
             onChanged: (v) => d.update(() => d.project = v),
           ),

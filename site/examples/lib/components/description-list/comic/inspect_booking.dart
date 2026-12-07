@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -19,13 +18,19 @@ class _InspectBookingState extends State<InspectBooking> {
         children: [
           ComicDescriptionList(
             entries: [
-              ComicDescriptionItem('Room', second ? 'Loft' : 'Hall'),
-              ComicDescriptionItem('Day', second ? 'Friday' : 'Monday'),
+              ComicDescriptionItem(
+                Text('Room'),
+                Text(second ? 'Loft' : 'Hall'),
+              ),
+              ComicDescriptionItem(
+                Text('Day'),
+                Text(second ? 'Friday' : 'Monday'),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           ComicButton(
-            second ? 'First booking' : 'Second booking',
+            child: Text(second ? 'First booking' : 'Second booking'),
             onPressed: () => setState(() => second = !second),
           ),
         ],

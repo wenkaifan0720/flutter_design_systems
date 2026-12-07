@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -16,8 +15,8 @@ class _RetryFileListState extends State<RetryFileList> {
     child: failed
         ? KeycapStatusView(
             status: KeycapStatus.error,
-            title: 'Files unavailable',
-            message: 'The connection was interrupted.',
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
             action: KeycapButton(
               onPressed: () => setState(() => failed = false),
               child: const Text('Retry'),

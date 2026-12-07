@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class ReadSharingDetails extends StatelessWidget {
@@ -8,7 +7,7 @@ class ReadSharingDetails extends StatelessWidget {
   Widget build(BuildContext context) => GlossPopover(
     semanticLabel: 'Sharing details',
     builder: (_, toggle, open) =>
-        GlossButton('Sharing details', onPressed: toggle),
+        GlossButton(onPressed: toggle, child: Text('Sharing details')),
     content: (_, close) =>
         const Text('Only invited people can read this file.'),
   );

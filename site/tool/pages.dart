@@ -17,11 +17,19 @@ String lookOptions({String? selected}) {
   String option(MapEntry<String, Json> entry) {
     final look = entry.value;
     final name = escape(look['name']);
-    return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''} data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['stintDensity'] == false ? ' data-density="false"' : ''}>$name</option>';
+    final colours = swatches[entry.key] as Json?;
+    String drawn(String attribute, Object? value) =>
+        value == null ? '' : ' $attribute="${escape(jsonEncode(value))}"';
+    // Flutter's own libraries have no style presets; their palettes are their
+    // Stint edition's.
+    final appearance = isReference(entry.key)
+        ? drawn('data-palettes', colours?['palettes'])
+        : '${drawn('data-styles', look['styles'])}${drawn('data-palettes', look['paletteOptions'])}${drawn('data-style-colours', colours?['styles'])}${drawn('data-style-pairs', look['stylePairs'])}';
+    return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['stintDensity'] == false ? ' data-density="false"' : ''}${look['tapFloor'] == null ? '' : ' data-tap-floor="${escape(look['tapFloor'])}"'}>$name</option>';
   }
 
-  final ours = looks.entries.where((e) => !isReference(e.key)).map(option);
-  final flutter = looks.entries.where((e) => isReference(e.key)).map(option);
+  final ours = looksIn(reference: false).map(option);
+  final flutter = looksIn(reference: true).map(option);
   return '<optgroup label="Design systems">${ours.join()}</optgroup>'
       '<optgroup label="$referenceHeading">${flutter.join()}</optgroup>';
 }
@@ -40,12 +48,30 @@ String lookPicker(String id, {String? selected}) {
       '<span class="chevron" aria-hidden="true"></span></div>';
 }
 
-/// The Desktop and Phone frame widths, for an example and for Stint.
+/// The Desktop and Phone frame widths of a component example.
 String frameButtons(String label, {required bool desktopPressed}) =>
     '<div class="frame-options" role="group" aria-label="$label">'
     '<button type="button" data-width="1440" aria-pressed="$desktopPressed" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button>'
     '<button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button>'
     '</div>';
+
+/// A labelled row of one-choice chips, which a script fills: hidden until it does.
+String chipRow(String id, String label, String set, {String group = ''}) =>
+    '<div class="prow" hidden><span class="prow-label" id="$id">$label</span>'
+    '<div class="scroller"><div class="chips" role="radiogroup" aria-labelledby="${group.isEmpty ? id : '$group $id'}" data-set="$set"></div></div></div>';
+
+/// A segmented one-choice control. Each option is its value, its label and, optionally, an icon
+/// class and the language of its label.
+String segment(String set, String labelledBy, List<List<String>> options) {
+  final buttons = [
+    for (final (i, o) in options.indexed)
+      '<button type="button" class="opt" role="radio" data-value="${o[0]}" aria-checked="false" tabindex="${i == 0 ? 0 : -1}"'
+          '${o.length > 3 ? ' lang="${o[3]}"' : ''}>'
+          '${o.length > 2 && o[2].isNotEmpty ? '<i class="${o[2]}" aria-hidden="true"></i>' : ''}'
+          '<span class="lbl" data-t="${o[1]}">${o[1]}</span></button>',
+  ];
+  return '<div class="segc" role="radiogroup" aria-labelledby="$labelledBy" data-set="$set">${buttons.join()}</div>';
+}
 
 /// A row of page actions.
 String actions(List<String> links) =>
@@ -164,11 +190,11 @@ void renderDirectories() {
         '''
       <div class="home-intro"><div>
       <h1>Flutter Design Systems</h1>
-      <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, <code>ui_core</code>. Each works under a <code>MaterialApp</code>, <code>CupertinoApp</code> or <code>WidgetsApp</code>, on phones and desktops, by day and by night.</p>
+      <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, <code>ui_core</code>. Start with the look’s app widget and its default palette. Explore its style presets or bring your own colours, by day and by night.</p>
       <ol class="start" data-start="$start">
         <li><h2>Pick a look</h2><div class="look-chips" role="group" aria-label="Design system">$chips</div></li>
         <li><h2>Add its package</h2><div class="pub-add"><code>flutter pub add <span data-start-package>$startPackage</span></code><button type="button" class="copy">Copy</button></div></li>
-        <li><h2>Build with its widgets</h2><div><p data-start-note${setups[start] == null ? '' : ' hidden'}>Wrap your app in the look’s theme as its README shows, then use its components:</p>$setupBlocks<p><a data-start-readme href="https://pub.dev/packages/$startPackage">$startName on pub.dev</a> · <a data-start-page href="looks/$start/">$startName components</a></p></div></li>
+        <li><h2>Build with its widgets</h2><div><p data-start-note${setups[start] == null ? '' : ' hidden'}>Start with the look’s app widget as its README shows, then use its components:</p>$setupBlocks<p><a data-start-readme href="https://pub.dev/packages/$startPackage">$startName on pub.dev</a> · <a data-start-page href="looks/$start/">$startName components</a></p></div></li>
       </ol>
       ${actions(['<a class="primary-link" href="#components">Browse components <span aria-hidden="true">↓</span></a>', '<a data-follow-look href="stint/">Try Stint <span aria-hidden="true">→</span></a>', external(repository, 'GitHub'), external('https://pub.dev/packages/ui_core', 'ui_core on pub.dev')])}
       </div>
@@ -197,6 +223,7 @@ void renderDirectories() {
       root: '../../',
       slug: 'looks/$id',
       fixedLook: id,
+      script: reference == null ? 'gallery.js' : null,
       title: e.value['name'],
       description:
           'Explore Flutter components and examples in ${e.value['name']}.',
@@ -204,97 +231,123 @@ void renderDirectories() {
           '''
       <div class="breadcrumb"><a href="../">Design systems</a></div>
       <h1>$name</h1>
-      <p class="lead">$lead</p>
+      <p class="lead">$lead</p>${e.value['note'] == null ? '' : '\n      <p class="look-note">${escape(e.value['note'])}</p>'}
       <div class="look-bar">${lookPicker('look-directory', selected: id)}</div>
       ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint editions'} <span aria-hidden="true">→</span></a>', external('https://pub.dev/packages/$package', 'Package on pub.dev'), if (reference == null) external('$repository/tree/main/packages/$package', 'Source on GitHub')])}
-      ${lookFacts(id, e.value)}
+      ${reference == null ? lookFacts(id, e.value) : ''}
       <section class="directory-section"><h2>Components in $name</h2>${componentDirectory('../../', look: id)}</section>''',
     );
   }
 }
 
-/// A look's palettes, corners, effects and sheets, as its README gives them:
-/// the six palette names and the corner sentence from looks.json (a test
-/// holds the names to the package's), the README's first Dart block that sets
-/// a `shapeScheme` (or else the first under its Corners heading), the effects
-/// sentence and the README's first block that sets `effects:` where the look
-/// has effects to tune, and a line where the look's bottom sheet stands on the
-/// shell's bar. Empty for the reference libraries.
 String lookFacts(String id, Json look) {
-  final palettes = (look['palettes'] as List?)?.cast<String>();
-  if (palettes == null) return '';
+  final package = look['package'] as String;
   final name = escape(look['name']);
-  final theme = look['theme'] as String;
-  final code = shapeBlock(
-    look['package'] as String,
-    match: look['shapeMatch'] as String?,
-    lines: look['shapeLines'] as int? ?? 20,
+  final source = Directory.fromUri(
+    site.uri.resolve('study/$package/lib/design/'),
   );
-  final effects = look['effects'] as String?;
-  final effectsCode = effects == null
-      ? null
-      : readmeBlock(
-          look['package'] as String,
-          (b) => b.contains(look['effectsMatch'] as String? ?? 'effects:'),
-          30,
-        );
-  final sheetNote = look['sheetNote'] is String
-      ? ' ${escape(look['sheetNote'])}'
-      : '';
-  final sheet = look['sheetOnBar'] == true
-      ? '<h3>Sheets on the bar</h3><p>On ui_core 0.8.8 or later, a bottom sheet opened over the app shell’s places stands on the shell’s bar: the bar stays in view under the barrier, and a tap on it closes the sheet. A page’s footer stays under the sheet, and a full-screen sheet and a dialog still cover the whole screen.$sheetNote <a href="../../bottom-sheet/$id/">Bottom sheet in $name</a></p>'
-      : '';
+  final files =
+      source
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.uri.pathSegments.last != 'theme.dart')
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+  for (final file in files) {
+    final relative = file.path.substring(source.path.length);
+    write(
+      File.fromUri(output.uri.resolve('looks/$id/code/$relative')),
+      file.readAsStringSync(),
+    );
+  }
+  var fontDownloads = '';
+  if (id == 'gloss') {
+    final assets = Directory.fromUri(
+      site.uri.resolve('study/gloss_ui/assets/'),
+    );
+    final destination = Directory.fromUri(
+      output.uri.resolve('looks/gloss/code/assets/'),
+    );
+    destination.createSync(recursive: true);
+    for (final file in assets.listSync().whereType<File>()) {
+      file.copySync(
+        File.fromUri(destination.uri.resolve(file.uri.pathSegments.last)).path,
+      );
+    }
+    fontDownloads = '<p>For Instrument, download <a href="code/assets/IBMPlexSans.ttf" download>IBM Plex Sans</a> and its <a href="code/assets/IBMPlexSans-OFL.txt" download>font licence</a>. Declare <code>assets/IBMPlexSans.ttf</code> in your Flutter assets and call <code>await loadPorcelainFonts()</code> before starting the app.</p>';
+  }
+  final recipeLinks = files.where((file) => file.path.endsWith('.dart')).map((
+    file,
+  ) {
+    final relative = file.path.substring(source.path.length);
+    return '<li><a href="code/$relative" download>${escape(relative)}</a></li>';
+  }).join();
+  final parts = (look['parts'] as Map).entries
+      .map(
+        (entry) =>
+            '<li><a href="https://pub.dev/documentation/$package/${look['version']}/${entry.value}"><code>${escape(entry.key)}</code></a></li>',
+      )
+      .join();
+  final recipeCode = <String, String>{};
+  for (final item in (look['recipeSources'] as Map).entries) {
+    final parts = (item.value as String).split('#');
+    final file = File.fromUri(source.uri.resolve('presets/${parts.first}'));
+    final code = file.readAsStringSync();
+    if (parts.length == 1) {
+      recipeCode[item.key as String] = code;
+      continue;
+    }
+    final symbol = parts.last;
+    final unit = parseString(content: code).unit;
+    final declaration = unit.declarations.firstWhere(
+      (node) => switch (node) {
+        FunctionDeclaration() => node.name.lexeme == symbol,
+        TopLevelVariableDeclaration() => node.variables.variables.any(
+          (v) => v.name.lexeme == symbol,
+        ),
+        _ => false,
+      },
+    );
+    recipeCode[item.key as String] = code.substring(
+      declaration.offset,
+      declaration.end,
+    );
+  }
+  final recipeTemplates = recipeCode.entries
+      .map(
+        (e) =>
+            '<template data-recipe="${escape(e.key)}">${escape(e.value)}</template>',
+      )
+      .join();
+  final sampleTemplates = <String>[
+    for (final style in (look['styles'] as Map).keys.cast<String>())
+      for (final palette in [
+        'preset',
+        for (final p in look['paletteOptions'] as List) p['id'] as String,
+      ])
+        '<template data-sample="$style/$palette">${escape(presetSample(id, look, style, palette))}</template>',
+  ].join();
+  final paletteCode = File.fromUri(source.uri.resolve('palettes.dart'))
+      .readAsStringSync();
   return '''
-<section class="look-facts" id="theme"><h2>Theme</h2>
-  <h3>Palettes</h3>
-  <p>Six palettes, each by day and by night: <code>$theme.palettes</code>, each a <code>RawNamedPalette</code> with an id to store and a label to show. <code>$theme.preset(id, brightness)</code> builds a stored id’s theme again.</p>
-  <ul class="palette-names">${palettes.map((p) => '<li>${escape(p)}</li>').join()}</ul>
-  <h3>Corners</h3>
-  ${html(look['corners'] as String)}${code == null ? '' : '<pre tabindex="0" aria-label="$name corners"><code>${highlight.parse(code, language: 'dart').toHtml()}</code></pre>'}${effects == null ? '' : '\n  <h3>Effects</h3>\n  ${html(effects)}${effectsCode == null ? '' : '<pre tabindex="0" aria-label="$name effects"><code>${highlight.parse(effectsCode, language: 'dart').toHtml()}</code></pre>'}'}
-  $sheet
-</section>''';
-}
-
-/// The README's first Dart block that holds the look's [match] (looks.json's
-/// `shapeMatch`), at most [lines] lines; or else its first that sets a
-/// `shapeScheme`, or the first under its Corners heading, at most 20 lines.
-String? shapeBlock(String package, {String? match, int lines = 20}) =>
-    (match == null
-        ? null
-        : readmeBlock(package, (block) => block.contains(match), lines)) ??
-    readmeBlock(package, (block) => block.contains('shapeScheme:'), 20) ??
-    readmeBlock(package, (_) => true, 20, section: 'Corners');
-
-/// The first Dart block of [package]'s README that [matches], at most
-/// [lines] lines; within the `## [section]` heading when one is named.
-String? readmeBlock(
-  String package,
-  bool Function(String block) matches,
-  int lines, {
-  String? section,
-}) {
-  final root = packageRoots[package];
-  if (root == null) return null;
-  final readme = File.fromUri(root.resolve('README.md'));
-  if (!readme.existsSync()) return null;
-  var text = readme.readAsStringSync();
-  if (section != null) {
-    final start = RegExp('^## ${RegExp.escape(section)}\\b', multiLine: true)
-        .firstMatch(text);
-    if (start == null) return null;
-    text = text.substring(start.end);
-    final end = RegExp(r'^## ', multiLine: true).firstMatch(text);
-    if (end != null) text = text.substring(0, end.start);
-  }
-  for (final match in RegExp(
-    r'^```dart\n(.*?)^```',
-    multiLine: true,
-    dotAll: true,
-  ).allMatches(text)) {
-    final block = match.group(1)!.trimRight();
-    if (matches(block) && block.split('\n').length <= lines) return block;
-  }
-  return null;
+<section class="look-facts" id="styles"><h2>Style presets</h2>
+<p>Compare the same Stint workspace in $name’s default style and a preset. Choose a palette for both, or keep each preset’s own colours.</p>
+<div class="gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset')}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
+    ['day', 'Day'],
+    ['night', 'Night'],
+  ])}</div></div></div>
+<div class="preset-pair"><figure><figcaption>Default</figcaption><div class="mini-app" aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>
+<figure><figcaption id="preset-name"></figcaption><div class="mini-app" aria-busy="true"><iframe title="Selected preset in Stint"></iframe></div></figure></div>
+<p><a class="primary-link" id="gallery-stint" href="../../stint/?look=$id">Open this style in Stint →</a></p>
+<h3>Use this preset</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
+<details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates
+<details><summary>Download the Dart recipes</summary><ul>$recipeLinks</ul>$fontDownloads</details>
+${look['corners'] == null ? '' : '<p>${escape(look['corners'])}</p>'}
+</section>
+<section class="look-facts" id="palettes"><h2>Palettes</h2><p>$name ships its default palette. These five additional palettes use the package’s public API. Select a swatch to preview it above.</p>
+<div id="palette-swatches" class="swatch-grid"></div>
+<details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">${escape(paletteCode)}</code></pre></details></section>
+<section class="look-facts"><h2>More in $name</h2><ul>$parts</ul></section>''';
 }
 
 void renderStint() {
@@ -313,71 +366,81 @@ void renderStint() {
     script: 'stint.js',
     content:
         '''
-      <h1>Stint</h1>
-      <p class="lead">$intro</p>
-      <div class="look-bar">${lookPicker('look')}
-        <a class="look-details" id="look-details" href="../looks/$first/">About this look</a>
+      <div class="stint-app">
+        <div class="stint-head"><h1>Stint</h1><p class="lead">$intro</p></div>
+        <div class="ds-row">
+          <div class="look-bar" id="look-bar">${lookPicker('look')}<a class="look-details" id="look-details" href="../looks/$first/">About this look</a></div>
+          <button type="button" class="customise" id="customise" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h7M13 4h1M2 12h2M8 12h6"/><circle cx="11" cy="4" r="1.8"/><circle cx="6" cy="12" r="1.8"/></svg>Customise</button>
+        </div>
+        <noscript><p><a href="../examples/?stint=$first">Open the ${escape(looks[first]!['name'])} app</a>. Stint requires JavaScript.</p></noscript>
+        <div id="unavailable" hidden><p role="status"></p>
+          <ul class="editions">${studyPackages.keys.map((id) => '<li><a href="?look=$id">${escape(looks[id]!['name'])}</a></li>').join()}</ul>
+        </div>
+        <div class="workbench study" id="study" data-start="$first" hidden>
+          <div class="frame-bar"><span class="frame-size"></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a></div>
+          <div class="stage"><div class="viewport"><div class="frame"><iframe title="Stint app"></iframe></div></div></div>
+        </div>
       </div>
-      <noscript><p><a href="../examples/?stint=$first">Open the ${escape(looks[first]!['name'])} app</a>. Stint requires JavaScript.</p></noscript>
-      <div id="unavailable" hidden><p role="status"></p>
-        <ul class="editions">${studyPackages.keys.map((id) => '<li><a href="?look=$id">${escape(looks[id]!['name'])}</a></li>').join()}</ul>
-      </div>
-      <div class="workbench study" id="study" data-start="$first" hidden>
-        <div class="tools">${frameButtons('App frame width', desktopPressed: false)}<div class="study-display"><span class="frame-size"></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a></div></div>
-        ${quickControls()}
-        <div class="stage"><div class="viewport"><div class="frame"><iframe title="Stint app"></iframe></div></div></div>
-      </div>''',
+      ${studyPanel()}
+      <div class="scrim" id="scrim"></div>''',
   );
 }
 
-/// The Stint page's quick controls: each changes the running app in place.
-/// Theme, text size and language stay in view on a phone; the rest open
-/// under More.
-String quickControls() {
-  String choices(String key, String label, List<List<String>> options) =>
-      '<div class="seg" role="group" aria-labelledby="quick-$key" data-set="$key">'
-      '<span class="seg-label" id="quick-$key">$label</span>'
-      '${options.map((o) => '<button type="button" data-value="${o[0]}" aria-pressed="false"${o.length > 2 ? ' lang="${o[2]}"' : ''}>${o[1]}</button>').join()}'
-      '</div>';
+/// The Stint page's settings: the design system (when they sit beside the app), the style and
+/// palette, then View, Language and Accessibility, all in view. At 1200 px and wider they sit in a
+/// column beside the app; below, they open as a drawer from the Customise button. Each choice
+/// changes the running app in place; the palette row stays hidden until the edition names its
+/// palettes.
+String studyPanel() {
+  String chips(String id, String label, String set) =>
+      '<div class="sgroup" hidden><span class="sg-title" id="$id">$label</span>'
+      '<div class="chips" role="radiogroup" aria-labelledby="$id" data-set="$set"></div></div>';
+  String row(
+    String key,
+    String label,
+    List<List<String>> options, [
+    String extra = '',
+  ]) =>
+      '<div class="vrow"><span class="qcap" id="cap-$key">$label</span>'
+      '<div>${segment(key, 'group-view cap-$key', options)}$extra</div></div>';
   String toggle(String key, String label) =>
-      '<button type="button" data-toggle="$key" aria-pressed="false"><i class="check" aria-hidden="true"></i>$label</button>';
-  String toggles(String id, String label, List<String> buttons) =>
-      '<div class="seg" role="group" aria-labelledby="quick-$id">'
-      '<span class="seg-label" id="quick-$id">$label</span>${buttons.join()}</div>';
-  return '<div class="tools quick" role="group" aria-label="App settings">'
-      '${choices('theme', 'Theme', [
+      '<button type="button" class="toggle" data-toggle="$key" aria-pressed="false"><i class="box" aria-hidden="true"></i>$label</button>';
+  return '<section class="settings" id="settings" aria-labelledby="settings-title">'
+      '<div class="s-head"><h2 id="settings-title" tabindex="-1">Customise</h2>'
+      '<button type="button" class="drawer-close" aria-label="Close">×</button></div>'
+      '<div class="ds-slot"></div><div class="settings-body">'
+      '${chips('label-style', 'Style', 'preset')}'
+      '${chips('label-palette', 'Palette', 'accent')}'
+      '<div class="sgroup" role="group" aria-labelledby="group-view"><span class="sg-title" id="group-view">View</span>'
+      '${row('width', 'Device', [
+        ['1440', 'Desktop', 'monitor'],
+        ['390', 'Phone', 'phone'],
+      ])}'
+      '${row('theme', 'Theme', [
         ['day', 'Day'],
         ['night', 'Night'],
       ])}'
-      '${choices('scale', 'Text', [
+      '${row('scale', 'Text', [
         ['1', '100%'],
         ['1.5', '150%'],
         ['2', '200%'],
       ])}'
-      '${choices('lang', 'Language', [
-        ['en', 'English', 'en'],
-        ['ar', 'العربية', 'ar'],
-        ['ja', '日本語', 'ja'],
-        ['de', 'Deutsch', 'de'],
-      ])}'
-      '<button type="button" class="quick-more" aria-expanded="false" aria-controls="quick-extra">More</button>'
-      '<div class="quick-extra" id="quick-extra">'
-      '${accentChoices()}'
-      '${choices('density', 'Density', [
+      '${row('density', 'Density', [
         ['standard', 'Standard'],
         ['compact', 'Compact'],
-      ]).replaceFirst('</div>', '<span class="seg-off" hidden></span></div>')}'
-      '${toggles('access', 'Accessibility', [toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text')])}'
-      '${toggles('show', 'Show', [toggle('targets', 'Tap targets'), toggle('reader', 'Screen reader')])}'
-      '</div></div>'
-      '<p class="quick-note" id="quick-note" hidden></p>';
+      ], '<span class="seg-off" hidden></span>')}'
+      '</div>'
+      '<div class="sgroup"><span class="sg-title" id="group-lang">Language</span>${segment('lang', 'group-lang', [
+        ['en', 'English', '', 'en'],
+        ['ar', 'العربية', '', 'ar'],
+        ['ja', '日本語', '', 'ja'],
+        ['de', 'Deutsch', '', 'de'],
+      ])}</div>'
+      '<div class="sgroup" role="group" aria-labelledby="group-access"><span class="sg-title" id="group-access">Accessibility</span>'
+      '<div class="qrow">${[toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text'), toggle('targets', 'Tap targets'), toggle('reader', 'Screen reader')].join()}</div></div>'
+      '<p class="quick-note" id="quick-note" hidden></p>'
+      '</div></section>';
 }
-
-/// The accent control: empty and hidden until the running edition names its
-/// palettes (the look's own first), which stint.js lists here.
-String accentChoices() =>
-    '<div class="seg" role="group" aria-labelledby="quick-accent" data-set="accent" hidden>'
-    '<span class="seg-label" id="quick-accent">Accent</span></div>';
 
 void renderNotFound() {
   pageFile(

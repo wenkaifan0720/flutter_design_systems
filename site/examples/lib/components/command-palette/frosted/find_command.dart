@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class FindCommand extends StatefulWidget {
@@ -15,7 +14,6 @@ class _FindCommandState extends State<FindCommand> {
     mainAxisSize: MainAxisSize.min,
     children: [
       FrostedButton(
-        'Commands',
         onPressed: () => FrostedCommand.show(
           context,
           commands: [
@@ -29,6 +27,7 @@ class _FindCommandState extends State<FindCommand> {
             ),
           ],
         ),
+        child: Text('Commands'),
       ),
       const SizedBox(height: 12),
       Text(reviewed ? 'Reviewed' : 'Draft'),

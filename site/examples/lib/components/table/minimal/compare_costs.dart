@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -35,7 +34,7 @@ class _CompareCostsState extends State<CompareCosts> {
           ),
           const SizedBox(height: 12),
           MinimalButton(
-            doubleOrder ? 'One order' : 'Two orders',
+            child: Text(doubleOrder ? 'One order' : 'Two orders'),
             onPressed: () => setState(() => doubleOrder = !doubleOrder),
           ),
         ],

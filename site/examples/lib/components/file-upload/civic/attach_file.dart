@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 import 'package:civic_ui/civic_ui.dart';
 

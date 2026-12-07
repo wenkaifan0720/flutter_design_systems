@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ReadDailyTrend extends StatefulWidget {
@@ -36,8 +35,8 @@ class _ReadDailyTrendState extends State<ReadDailyTrend> {
           ),
           const SizedBox(height: 12),
           FrostedButton(
-            alternate ? 'Show Week 1' : 'Show Week 2',
             onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show Week 1' : 'Show Week 2'),
           ),
         ],
       ),

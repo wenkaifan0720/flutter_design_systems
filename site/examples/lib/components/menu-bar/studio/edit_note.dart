@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class EditNote extends StatefulWidget {
@@ -18,13 +17,13 @@ class _EditNoteState extends State<EditNote> {
       children: [
         StudioMenuBar(
           menus: [
-            StudioMenuBarMenu('Edit', [
+            StudioMenuBarMenu(Text('Edit'), [
               StudioMenuItem(
-                label: 'Mark reviewed',
+                label: Text('Mark reviewed'),
                 onPressed: () => setState(() => reviewed = true),
               ),
               StudioMenuItem(
-                label: 'Clear review',
+                label: Text('Clear review'),
                 onPressed: () => setState(() => reviewed = false),
               ),
             ]),

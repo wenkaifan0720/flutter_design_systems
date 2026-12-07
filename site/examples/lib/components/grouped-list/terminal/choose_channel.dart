@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,7 +17,7 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TermPane.list(
-            title: 'Delivery',
+            title: Text('Delivery'),
             children: [
               for (final name in ['Email', 'Post'])
                 TermListTile(

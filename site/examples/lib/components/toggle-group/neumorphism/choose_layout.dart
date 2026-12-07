@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ChooseLayout extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChooseLayoutState extends State<ChooseLayout> {
       NeumorphicToggleGroup<String>(
         semanticLabel: 'Layout',
         items: const [
-          NeumorphicButtonSegment('List', 'List'),
-          NeumorphicButtonSegment('Grid', 'Grid'),
+          NeumorphicButtonSegment('List', label: Text('List')),
+          NeumorphicButtonSegment('Grid', label: Text('Grid')),
         ],
         multiple: false,
         allowEmpty: false,

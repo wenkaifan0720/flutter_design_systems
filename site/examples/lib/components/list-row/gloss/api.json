@@ -5,7 +5,7 @@
     "subtitle": "A second line.",
     "leading": "A glyph at the row's start.",
     "trailing": "A control at the row's end (a switch, a stepper).",
-    "trailingText": "A value at the row's end.",
+    "value": "Shows the row’s value at its trailing edge.",
     "onTap": "Runs when the reader activates the component. Leave it unset for a read-only item.",
     "selected": "Indicates whether the item is selected.",
     "showChevron": "Controls the directional indicator at the end of the row.",

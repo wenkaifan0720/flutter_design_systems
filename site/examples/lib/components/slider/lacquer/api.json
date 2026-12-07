@@ -10,6 +10,6 @@
     "valueText": "The value in words, for a screen reader.",
     "onChangeStart": "Called as a drag starts.",
     "onChangeEnd": "Called as it ends.",
-    "focusNode": "{@macro design.focusNode}"
+    "focusNode": "Supplies a focus node owned and disposed by the caller."
   }
 }

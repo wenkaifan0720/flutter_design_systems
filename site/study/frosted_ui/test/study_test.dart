@@ -1,6 +1,5 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -340,7 +339,7 @@ void main() {
       final rows = find.byType(FrostedListTile);
       final titles = tester
           .widgetList<FrostedListTile>(rows)
-          .map((row) => row.title)
+          .map((row) => (row.title as Text).data!)
           .toList();
       expect(titles, ['Label the display shelves', 'Proof the studio map']);
       await press(tester, find.widgetWithText(FrostedButton, 'Select tasks'));
@@ -387,6 +386,8 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 400));
+      // The localized app mounts its first route on the following frame.
+      await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(FrostedSkeleton), findsWidgets);
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
@@ -652,7 +653,9 @@ void main() {
         .style
         ?.color;
     expect(
-      find.byWidgetPredicate((v) => v is FrostedButton && v.label == w.discard),
+      find.byWidgetPredicate(
+        (v) => v is FrostedButton && (v.child as Text).data == w.discard,
+      ),
       findsOneWidget,
     );
     expect(ink(w.discard), isNot(ink(w.cancel)));

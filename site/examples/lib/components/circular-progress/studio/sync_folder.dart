@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -18,7 +17,7 @@ class _SyncFolderState extends State<SyncFolder> {
       if (running) const StudioSpinner(semanticLabel: 'Syncing folder'),
       Text(running ? 'Syncing folder' : 'Folder ready'),
       StudioButton(
-        running ? 'Finish sync' : 'Start sync',
+        Text(running ? 'Finish sync' : 'Start sync'),
         onPressed: () => setState(() => running = !running),
       ),
     ],

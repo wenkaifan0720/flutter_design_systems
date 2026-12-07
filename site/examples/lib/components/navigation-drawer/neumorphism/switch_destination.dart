@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class SwitchDestination extends StatefulWidget {
@@ -11,14 +10,14 @@ class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
     NeumorphicNavItem(
-      label: 'Home',
-      short: 'Home',
-      icon: NeumorphicGlyphs.house,
+      label: Text('Home'),
+      short: Text('Home'),
+      icon: Icon(NeumorphicGlyphs.house),
     ),
     NeumorphicNavItem(
-      label: 'Search',
-      short: 'Search',
-      icon: NeumorphicGlyphs.search,
+      label: Text('Search'),
+      short: Text('Search'),
+      icon: Icon(NeumorphicGlyphs.search),
     ),
   ];
 

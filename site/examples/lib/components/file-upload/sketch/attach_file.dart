@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 import 'package:sketch_ui/sketch_ui.dart';
 
@@ -27,6 +26,7 @@ class _AttachFileState extends State<AttachFile> {
         mainAxisSize: MainAxisSize.min,
         children: [
           SketchFileUpload(
+            buttonLabel: const Text('Choose file'),
             labelText: 'Attachment',
             onPressed: chooseFile,
             files: [if (attachment case final file?) file.name],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class ChooseLayout extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChooseLayoutState extends State<ChooseLayout> {
       KeycapToggleGroup<String>(
         semanticLabel: 'Layout',
         options: const [
-          KeycapToggleOption(value: 'List', label: 'List'),
-          KeycapToggleOption(value: 'Grid', label: 'Grid'),
+          KeycapToggleOption(value: 'List', label: Text('List')),
+          KeycapToggleOption(value: 'Grid', label: Text('Grid')),
         ],
         selected: layout,
         onSelectionChanged: (next) => setState(() => layout = next),

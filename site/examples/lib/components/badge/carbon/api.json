@@ -1,0 +1,10 @@
+{
+  "widget": "CarbonBadge",
+  "parameters": {
+    "count": "The count.",
+    "child": "What it marks; null: the badge alone.",
+    "maxCount": "The most it writes before \"+\".",
+    "semanticLabel": "What a screen reader hears; null: the figure.",
+    "style": "Overrides, over `CarbonThemeData.badgeStyle`: its plane (`RawStyle.fill`), a frame (`RawStyle.side`, else `RawStyle.edge`), its outline (square unless `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners` give another), `RawStyle.shadows`, the figure's words (`RawStyle.foreground`, `RawStyle.textStyle`), the room round it and its size (at least 20 by 20 of its own)."
+  }
+}

@@ -21,22 +21,25 @@ void main() {
     );
     await tester.pumpAndSettle();
     final rows = (StintController(repo)..data = repo.snapshot).visible;
-    const w = StintWords();
     final list = find.byType(RawListDetail<String>);
-    Finder row(Task t) =>
-        find.descendant(of: list, matching: find.text(w.text(t.title)));
+    Finder row(Task task) => find.descendant(
+      of: list,
+      matching: find.byKey(ValueKey('task-frame-row-${task.id}')),
+    );
     final built = rows.where((t) => row(t).evaluate().isNotEmpty).length;
     expect(rows.length, 30);
     expect(built, inInclusiveRange(1, 12), reason: '$built rows built');
+    final scroll = tester.state<ScrollableState>(
+      find
+          .ancestor(of: row(rows.first), matching: find.byType(Scrollable))
+          .first,
+    );
     await tester.scrollUntilVisible(
       row(rows.last),
       400,
-      scrollable: find
-          .descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+      scrollable: find.byElementPredicate(
+        (element) => element == scroll.context,
+      ),
     );
     expect(row(rows.last), findsOneWidget);
     expect(tester.takeException(), isNull);

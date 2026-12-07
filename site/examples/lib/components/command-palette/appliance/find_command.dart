@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class FindCommand extends StatefulWidget {
@@ -15,7 +14,7 @@ class _FindCommandState extends State<FindCommand> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ApplianceButton(
-        'Commands',
+        child: Text('Commands'),
         onPressed: () => showApplianceCommandPalette(
           context: context,
           commands: [

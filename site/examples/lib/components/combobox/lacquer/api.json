@@ -10,7 +10,7 @@
     "requireSelection": "Whether the field must hold an option's words when it loses the focus.",
     "debounceDuration": "How long the typing rests before `search` runs; null runs it at once.",
     "controller": "Its words, when the caller reads or sets them.",
-    "focusNode": "{@macro design.focusNode}",
+    "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "labelText": "What it asks for, over it.",
     "hintText": "Words shown while it is empty.",
     "helperText": "Help under it.",

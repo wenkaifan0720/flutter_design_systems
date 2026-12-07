@@ -1,3 +1,12 @@
 {
-  "gap": "Several answers are checkboxes (CivicCheckbox in a CivicFieldset): each answer in sight and in words, where tags in a box hide what was not chosen"
+  "widget": "CivicMultiSelect",
+  "parameters": {
+    "values": "The answers chosen, in order.",
+    "onChanged": "Receives the answers after one is added or removed.",
+    "options": "The answers offered; typing narrows them.",
+    "labelText": "Asks the question.",
+    "helperText": "Says more under the question.",
+    "deleteLabel": "Says the button that removes an answer."
+  },
+  "keyboardNote": "Type to narrow the answers; the arrow keys move through them and Enter adds one. Each chosen answer has its own remove button."
 }

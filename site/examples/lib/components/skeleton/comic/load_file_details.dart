@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class LoadFileDetails extends StatefulWidget {
@@ -33,7 +32,7 @@ class _LoadFileDetailsState extends State<LoadFileDetails> {
           const Text('Owner: Mara Chen'),
         ],
         ComicButton(
-          loading ? 'Show details' : 'Reload',
+          child: Text(loading ? 'Show details' : 'Reload'),
           onPressed: () => setState(() => loading = !loading),
         ),
       ],

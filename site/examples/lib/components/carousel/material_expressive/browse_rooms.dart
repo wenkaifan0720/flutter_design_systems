@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class BrowseRooms extends StatefulWidget {
@@ -40,16 +39,16 @@ class _BrowseRoomsState extends State<BrowseRooms> {
             spacing: 8,
             children: [
               ExpressiveOutlinedButton(
-                'Previous',
                 onPressed: pages.currentItem > 0
                     ? () => pages.animateToItem(pages.currentItem - 1)
                     : null,
+                child: Text('Previous'),
               ),
               ExpressiveFilledButton(
-                'Next',
                 onPressed: pages.currentItem < rooms.length - 1
                     ? () => pages.animateToItem(pages.currentItem + 1)
                     : null,
+                child: Text('Next'),
               ),
             ],
           ),

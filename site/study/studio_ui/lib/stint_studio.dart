@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
-import 'package:studio_ui/studio_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show Colors, MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
+import 'package:studio_ui/studio_parts.dart';
+
+import 'design/theme.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -73,78 +76,56 @@ class _StintStudioState extends State<StintStudio> {
           });
         },
       );
-      return MaterialApp(
+      StudioThemeData themed(Brightness brightness) {
+        final theme = siteTheme(settings.preset, settings.accent, brightness);
+        if (settings.compact) {
+          return theme.copyWith(density: RawDensity.compact);
+        }
+        if (comfortable) return theme.copyWith(density: RawDensity.comfortable);
+        return theme;
+      }
+
+      return StudioApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (settings.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
         locale: settings.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          _StudioWordsDelegate(),
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: studioPageTransitions,
-          ),
-        ),
+        localizationsDelegates: const [_StudioWordsDelegate()],
+
         onGenerateInitialRoutes: (_) => [_root(page)],
         onGenerateRoute: (_) => _root(page),
-        builder: (ctx, child) {
-          final media = MediaQuery.of(ctx);
-          final brightness = switch (settings.appearance) {
-            Appearance.system => media.platformBrightness,
-            Appearance.day => Brightness.light,
-            Appearance.night => Brightness.dark,
-          };
-          return MediaQuery(
-            data: media.copyWith(
+        builder: (ctx, child) => StintTapTargets(
+          settings: settings,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
               textScaler: settings.scale == null
-                  ? media.textScaler
+                  ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(settings.scale!),
             ),
-            child: StudioHost(
-              brightness: brightness,
-              theme:
-                  StudioThemeData.preset(
-                    settings.presetOf(_paletteIds),
-                    Brightness.light,
-                  ).copyWith(
-                    density: settings.compact
-                        ? StudioDensity.compact
-                        : comfortable
-                        ? StudioDensity.comfortable
-                        : StudioDensity.standard,
-                  ),
-              darkTheme:
-                  StudioThemeData.preset(
-                    settings.presetOf(_paletteIds),
-                    Brightness.dark,
-                  ).copyWith(
-                    density: settings.compact
-                        ? StudioDensity.compact
-                        : comfortable
-                        ? StudioDensity.comfortable
-                        : StudioDensity.standard,
-                  ),
-              child: RawCommandShortcut(
-                onOpen: () => workspace.currentState?.palette(),
-                child: CallbackShortcuts(
-                  bindings: {
-                    for (final meta in [false, true])
-                      SingleActivator(
-                        LogicalKeyboardKey.keyS,
-                        meta: meta,
-                        control: !meta,
-                      ): () =>
-                          workspace.currentState?.save(),
-                  },
-                  child: child!,
-                ),
+            child: RawCommandShortcut(
+              onOpen: () => workspace.currentState?.palette(),
+              child: CallbackShortcuts(
+                bindings: {
+                  for (final meta in [false, true])
+                    SingleActivator(
+                      LogicalKeyboardKey.keyS,
+                      meta: meta,
+                      control: !meta,
+                    ): () =>
+                        workspace.currentState?.save(),
+                },
+                child: child!,
               ),
             ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
@@ -191,15 +172,7 @@ class _StintStudioWords extends DefaultStudioLocalizations {
   String rowCount(int n) => words.totalTasks(n);
 }
 
-/// Studio's six palettes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in StudioThemeData.palettes)
-    StintPalette(
-      palette.id,
-      StudioThemeData.preset(palette.id, Brightness.light).colors.indicator,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

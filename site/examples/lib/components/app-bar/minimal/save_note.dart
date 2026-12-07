@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -17,7 +16,10 @@ class _SaveNoteState extends State<SaveNote> {
       MinimalAppBar(
         title: 'Notes',
         actions: [
-          MinimalButton('Save', onPressed: () => setState(() => saved = true)),
+          MinimalButton(
+            child: Text('Save'),
+            onPressed: () => setState(() => saved = true),
+          ),
         ],
       ),
       const SizedBox(height: 12),

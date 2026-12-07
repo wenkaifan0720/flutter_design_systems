@@ -4,7 +4,7 @@ A wheel or stepped dial makes an ordered set of values easy to browse one at a t
 
 ## Choose a day with a wheel
 
-Choose a day in November. Ledger supplies a date wheel, Appliance a knob with stops, and the other examples a short list of days.
+Choose a day in November. Most looks show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.
 
 ## Shared behaviour
 

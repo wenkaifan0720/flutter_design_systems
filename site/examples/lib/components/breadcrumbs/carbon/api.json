@@ -1,0 +1,8 @@
+{
+  "widget": "CarbonBreadcrumb",
+  "parameters": {
+    "crumbs": "The places, outermost first.",
+    "trailingSlash": "Whether a slash follows the last place too (Carbon's, unless `noTrailingSlash`).",
+    "style": "Overrides, over `CarbonThemeData.breadcrumbStyle`: the current place's words (`RawStyle.foreground`, `RawStyle.textStyle`), the slashes' ink (`RawStyle.edge`) and the trail's room (`RawStyle.padding`). The places above are links, as `CarbonThemeData.linkStyle` draws them."
+  }
+}

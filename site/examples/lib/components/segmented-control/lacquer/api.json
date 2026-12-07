@@ -2,7 +2,7 @@
   "widget": "LacquerSegmentedButton",
   "parameters": {
     "segments": "The choices.",
-    "selected": "The chosen one.",
+    "value": "The current value.",
     "onChanged": "Called with a new choice; null turns it off.",
     "semanticLabel": "The group's name, for a screen reader.",
     "expand": "Whether the segments share the whole width."

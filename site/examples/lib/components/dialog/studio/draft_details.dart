@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -6,15 +5,15 @@ class DraftDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StudioButton.lit(
-    'View draft details',
+    Text('View draft details'),
     onPressed: () => showStudioDialog<void>(
       context: context,
       builder: (dialogContext) => StudioDialog(
-        title: 'Draft details',
+        title: Text('Draft details'),
         content: const Text('Only visible to you until you publish'),
         actions: [
           StudioButton.lit(
-            'Done',
+            Text('Done'),
             onPressed: () => Navigator.pop(dialogContext),
           ),
         ],

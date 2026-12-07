@@ -26,7 +26,7 @@ extension _Today on _WorkspaceState {
             header: w.todaysPlan,
             dividerIndent: 48,
             children: [
-              if (today.isEmpty) StudioListTile(title: w.noTasksToday),
+              if (today.isEmpty) StudioListTile(title: Text(w.noTasksToday)),
               for (final task in today) _planKey(task),
               StudioListTile(
                 key: const ValueKey('today-view-tasks'),
@@ -35,13 +35,15 @@ extension _Today on _WorkspaceState {
                   key: ValueKey('today-plan-lead-all'),
                   size: 24,
                 ),
-                title: w.viewTasks,
-                subtitle: today.isEmpty
-                    ? null
-                    : w.progress(
-                        today.where((t) => t.done).length,
-                        today.length,
-                      ),
+                title: Text(w.viewTasks),
+                subtitle: stintText(
+                  today.isEmpty
+                      ? null
+                      : w.progress(
+                          today.where((t) => t.done).length,
+                          today.length,
+                        ),
+                ),
                 onTap: () => go(Place.tasks),
               ),
             ],
@@ -52,7 +54,7 @@ extension _Today on _WorkspaceState {
             header: w.timeBlocks,
             dividerIndent: 48,
             children: [
-              if (entries.isEmpty) StudioListTile(title: w.noBlocks),
+              if (entries.isEmpty) StudioListTile(title: Text(w.noBlocks)),
               for (final (i, entry) in entries.indexed)
                 _logLine(
                   mark: 'today-blocks-lead-$i',
@@ -68,7 +70,7 @@ extension _Today on _WorkspaceState {
                   key: ValueKey('today-blocks-lead-all'),
                   size: 24,
                 ),
-                title: w.seeTime,
+                title: Text(w.seeTime),
                 onTap: () => go(Place.time),
               ),
             ],
@@ -79,7 +81,7 @@ extension _Today on _WorkspaceState {
             header: w.laterThisWeek,
             dividerIndent: 48,
             children: [
-              if (upcoming.isEmpty) StudioListTile(title: w.allClear),
+              if (upcoming.isEmpty) StudioListTile(title: Text(w.allClear)),
               for (final task in upcoming)
                 StudioListTile(
                   leading: Icon(
@@ -87,9 +89,10 @@ extension _Today on _WorkspaceState {
                     key: ValueKey('today-later-lead-${task.id}'),
                     size: 24,
                   ),
-                  title: w.text(task.title),
-                  subtitle:
-                      '${w.weekday(task.due)}$_metaSep${c.projectName(task.project)}',
+                  title: Text(w.text(task.title)),
+                  subtitle: Text(
+                    '${w.weekday(task.due)}$_metaSep${c.projectName(task.project)}',
+                  ),
                   onTap: () => open(task),
                 ),
             ],
@@ -117,11 +120,11 @@ extension _Today on _WorkspaceState {
                       ),
                     ),
                   ),
-                  title: w.text(p.name),
-                  subtitle: switch (c.currentTask(p.id)) {
+                  title: Text(w.text(p.name)),
+                  subtitle: Text(switch (c.currentTask(p.id)) {
                     final task? => w.text(task.title),
                     null => w.notTracking,
-                  },
+                  }),
                 ),
             ],
           );
@@ -134,7 +137,7 @@ extension _Today on _WorkspaceState {
               header: w.recentActivity,
               dividerIndent: 48,
               children: [
-                if (events.isEmpty) StudioListTile(title: w.noActivity),
+                if (events.isEmpty) StudioListTile(title: Text(w.noActivity)),
                 for (final (i, event) in events.indexed)
                   _logLine(
                     mark: 'today-feed-lead-$i',
@@ -160,7 +163,9 @@ extension _Today on _WorkspaceState {
               spacing: StudioSpacing.tight,
               children: [
                 StudioLegend(
-                  '${w.weekday(studyToday)}$_sep${w.shortDate(studyToday)}',
+                  Text(
+                    '${w.weekday(studyToday)}$_sep${w.shortDate(studyToday)}',
+                  ),
                   color: rack.colors.legendMuted,
                 ),
                 Semantics(
@@ -274,8 +279,8 @@ extension _Today on _WorkspaceState {
     return Navigator.of(context, rootNavigator: true).push<String>(
       RawModalDialogRoute<String>(
         barrierColor: equipment.colors.scrim,
-        dampingRatio: StudioMotion.dampingRatio,
-        stiffness: StudioMotion.overlayStiffness,
+        dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+        stiffness: StudioTheme.of(context).motion.overlay.stiffness,
         builder: (dialog, route) => StudioTheme(
           data: equipment,
           child: Padding(
@@ -317,9 +322,12 @@ extension _Today on _WorkspaceState {
       final rowHeight = 44.0 * scale.clamp(1, 1.6);
       final id = await _showTaskChooser(
         (dialog) => StudioDialog(
-          title: title,
+          title: Text(title),
           actions: [
-            StudioButton(w.cancel, onPressed: () => Navigator.pop(dialog)),
+            StudioButton(
+              Text(w.cancel),
+              onPressed: () => Navigator.pop(dialog),
+            ),
           ],
           content: RawCommandPalette(
             semanticLabel: title,
@@ -346,7 +354,7 @@ extension _Today on _WorkspaceState {
               child: Text(w.noMatches),
             ),
             itemBuilder: (_, item, states) => StudioMenuRow(
-              label: item.label,
+              label: Text(item.label),
               states: states,
               height: rowHeight,
               showLamp: true,
@@ -418,7 +426,7 @@ extension _Today on _WorkspaceState {
               ),
               Flexible(
                 child: StudioLegend(
-                  active ? w.runningTimer : w.stoppedTimer,
+                  Text(active ? w.runningTimer : w.stoppedTimer),
                   key: const ValueKey('today-timer-label'),
                   color: active ? colors.onReadout : colors.onDisplay,
                 ),
@@ -477,7 +485,7 @@ extension _Today on _WorkspaceState {
     final controls = LayoutBuilder(
       builder: (ctx, box) {
         final primary = StudioButton(
-          active ? w.stopTimer : w.startTimer,
+          Text(active ? w.stopTimer : w.startTimer),
           key: const ValueKey('today-action-first'),
           icon: Icon(
             active ? LucideIcons.square : LucideIcons.play,
@@ -490,7 +498,7 @@ extension _Today on _WorkspaceState {
               : pick,
         );
         final change = StudioButton(
-          w.switchTask,
+          Text(w.switchTask),
           key: const ValueKey('today-action-last'),
           onPressed: active && choices.isNotEmpty ? pick : null,
         );
@@ -626,10 +634,12 @@ extension _Today on _WorkspaceState {
             .backlitIf(colors, task.done);
         final light = states.contains(WidgetState.focused);
         return StudioListTile(
-          title: w.text(task.title),
-          subtitle: tracking
-              ? '${c.projectName(task.project)}$_metaSep${w.runningTimer}'
-              : c.projectName(task.project),
+          title: Text(w.text(task.title)),
+          subtitle: Text(
+            tracking
+                ? '${c.projectName(task.project)}$_metaSep${w.runningTimer}'
+                : c.projectName(task.project),
+          ),
           style: task.done
               ? StudioStyle(
                   textStyle: WidgetStatePropertyAll(

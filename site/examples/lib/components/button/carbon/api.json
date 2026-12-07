@@ -1,0 +1,15 @@
+{
+  "widget": "CarbonButton",
+  "parameters": {
+    "onPressed": "Called on a press; null turns the button off.",
+    "child": "Its words.",
+    "icon": "An icon 16 from its end (16 px; `CarbonIcon` draws Carbon's 16 px drawing). On a ghost button it follows the words, 8 after them.",
+    "isDestructiveAction": "Whether it confirms a loss: Carbon's danger kind.",
+    "small": "Carbon's `sm` button (32 high, a 40 target) for a row, a toolbar or a tile's foot.",
+    "expand": "Whether it takes the width it is given, as a button in a fluid button set.",
+    "focusNode": "Its focus node.",
+    "autofocus": "Whether it takes the focus when it first appears.",
+    "semanticLabel": "Its name for a screen reader, when its words are not.",
+    "style": "Overrides, over the theme's style for its kind (`CarbonThemeData.buttonStyle` for secondary and tertiary, `CarbonThemeData.primaryButtonStyle`, `CarbonThemeData.textButtonStyle` for ghost), for its state: its fill (`RawStyle.fill`), a frame (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, a wash (`RawStyle.overlay`), its words (`RawStyle.foreground`, `RawStyle.textStyle`) and icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its room (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`), where its face stands (`RawStyle.alignment`), its target (`RawStyle.tapTargetSize`, never under a finger's), its pointer (`RawStyle.mouseCursor`), its motion (`RawStyle.motion`) and what stands under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`)."
+  }
+}

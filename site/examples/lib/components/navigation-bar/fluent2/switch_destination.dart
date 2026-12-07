@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class SwitchDestination extends StatefulWidget {
@@ -10,8 +9,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    Fluent2NavItem(Fluent2Icons.home, 'Home'),
-    Fluent2NavItem(Fluent2Icons.search, 'Search'),
+    Fluent2NavItem(Icon(Fluent2Icons.home), 'Home'),
+    Fluent2NavItem(Icon(Fluent2Icons.search), 'Search'),
   ];
 
   @override

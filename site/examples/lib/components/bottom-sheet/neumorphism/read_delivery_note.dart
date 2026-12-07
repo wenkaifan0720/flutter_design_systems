@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,11 +5,11 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NeumorphicButton(
-    'Delivery note',
+    child: Text('Delivery note'),
     onPressed: () => showNeumorphicBottomSheet<void>(
       context,
       builder: (sheetContext) => NeumorphicBottomSheet(
-        title: 'Delivery note',
+        title: Text('Delivery note'),
         onClose: () => Navigator.pop(sheetContext),
         child: const Text('Leave the parcel at the side door.'),
       ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -6,12 +5,12 @@ class DraftDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FrostedButton(
-    'View draft details',
     onPressed: () => FrostedDialog.show(
       context,
       title: 'Draft details',
       message: 'Only visible to you until you publish',
       confirmLabel: 'Done',
     ),
+    child: Text('View draft details'),
   );
 }

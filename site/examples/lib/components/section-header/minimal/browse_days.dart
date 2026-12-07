@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class BrowseDays extends StatefulWidget {
@@ -22,7 +21,7 @@ class _BrowseDaysState extends State<BrowseDays> {
           Text(tomorrow ? '10 am · Walk' : '2 pm · Workshop'),
           const SizedBox(height: 12),
           MinimalButton(
-            tomorrow ? 'Show today' : 'Show tomorrow',
+            child: Text(tomorrow ? 'Show today' : 'Show tomorrow'),
             onPressed: () => setState(() => tomorrow = !tomorrow),
           ),
         ],

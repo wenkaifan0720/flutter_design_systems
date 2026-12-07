@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -21,15 +20,15 @@ class _StartListState extends State<StartList> {
                 const Text('A Field Guide'),
                 const SizedBox(height: 12),
                 LedgerButton(
-                  'Remove book',
+                  Text('Remove book'),
                   onPressed: () => setState(() => added = false),
                 ),
               ],
             )
           : LedgerEmptyState(
-              title: 'No books yet',
-              body: 'Books you save will appear here.',
-              actionLabel: 'Add book',
+              title: Text('No books yet'),
+              body: Text('Books you save will appear here.'),
+              actionLabel: Text('Add book'),
               onActionPressed: () => setState(() => added = true),
             ),
     ),

@@ -1,9 +1,10 @@
+import 'package:stint_frosted/design/theme.dart';
+
 // Frosted's timer keys at their real widths: the shipped faces are loaded, so
 // the words measure as they do on a screen.
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -36,7 +37,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final rows = <String, bool>{};
-      for (final accent in FrostedThemeData.palettes.map((p) => p.id)) {
+      for (final accent in sitePalettes.map((p) => p.id)) {
         await tester.pumpWidget(
           StintFrosted(
             key: UniqueKey(),

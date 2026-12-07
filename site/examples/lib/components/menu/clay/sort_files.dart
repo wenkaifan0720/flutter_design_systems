@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -19,12 +18,12 @@ class _SortFilesState extends State<SortFiles> {
         items: [
           for (final sort in ['Name', 'Date'])
             ClayMenuItem(
-              label: sort,
+              label: Text(sort),
               onPressed: () => setState(() => order = sort),
             ),
         ],
         builder: (_, toggle, open) =>
-            ClayButton('Sort files', onPressed: toggle),
+            ClayButton(onPressed: toggle, child: Text('Sort files')),
       ),
       const SizedBox(height: 12),
       Text('Sort order: $order'),

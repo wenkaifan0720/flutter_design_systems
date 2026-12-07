@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class UpdateBoard extends StatefulWidget {
@@ -34,13 +33,13 @@ class _UpdateBoardState extends State<UpdateBoard> {
             onRefresh: refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: [LedgerRow(title: 'Issue $issue')],
+              children: [LedgerRow(title: Text('Issue $issue'))],
             ),
           ),
         ),
         const SizedBox(height: 12),
         LedgerButton(
-          loading ? 'Updating' : 'Refresh',
+          Text(loading ? 'Updating' : 'Refresh'),
           onPressed: loading ? null : refresh,
         ),
       ],

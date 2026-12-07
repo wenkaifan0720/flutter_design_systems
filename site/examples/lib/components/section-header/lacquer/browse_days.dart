@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class BrowseDays extends StatefulWidget {
@@ -17,7 +16,7 @@ class _BrowseDaysState extends State<BrowseDays> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          LacquerSectionHeader(tomorrow ? 'Tomorrow' : 'Today'),
+          LacquerSectionHeader(Text(tomorrow ? 'Tomorrow' : 'Today')),
           const SizedBox(height: 12),
           Text(tomorrow ? '10 am · Walk' : '2 pm · Workshop'),
           const SizedBox(height: 12),

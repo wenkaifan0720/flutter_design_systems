@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 
@@ -28,7 +27,7 @@ class _CreateNoteState extends State<CreateNote> {
             child: BrutalFloatingButton(
               icon: const Icon(CupertinoIcons.plus),
               tooltip: 'Add note',
-              label: 'Add note',
+              label: Text('Add note'),
               onPressed: () => setState(() => notes++),
             ),
           ),

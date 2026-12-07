@@ -1,0 +1,20 @@
+{
+  "widget": "CarbonNumberField",
+  "parameters": {
+    "value": "The number; null is empty.",
+    "onChanged": "Called with the new number; null turns it off.",
+    "min": "The least it may be.",
+    "max": "The most it may be.",
+    "step": "How far a key steps it.",
+    "fractionDigits": "How many figures after the point it shows.",
+    "labelText": "The words over it.",
+    "label": "What the field is, drawn over it in place of `labelText`.",
+    "helperText": "Help under it.",
+    "helper": "Help under it, in place of `helperText`.",
+    "errorText": "What is wrong, under it.",
+    "error": "What is wrong, under it, in place of `errorText`; given, the field is wrong.",
+    "semanticLabel": "What a screen reader calls it when there is no `labelText`.",
+    "focusNode": "Its focus node.",
+    "style": "Overrides, over `CarbonThemeData.numberFieldStyle` (then `CarbonThemeData.textFieldStyle`), for its state: the box's fill, wash, line, outline, shadows, room and size, as `CarbonTextField.style` reads them; the figure's words (`RawStyle.foreground`, `RawStyle.textStyle`); the minus and plus keys' glyphs (`RawStyle.iconColor`, `RawStyle.iconSize`), their wash (`RawStyle.overlay`, for each key's state) and their size (40 by 40 of their own, `RawStyle.fixedSize`)."
+  }
+}

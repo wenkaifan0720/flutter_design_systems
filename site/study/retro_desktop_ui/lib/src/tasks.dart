@@ -49,15 +49,15 @@ extension _TaskDesk on _WorkspaceState {
                     // The window stands as tall as the list's, its placeholder in
                     // the middle of it.
                     window: RetroDesktopWindow(
-                      title: w.taskDetail,
-                      icon: RetroDesktopGlyphs.fileText,
+                      title: Text(w.taskDetail),
+                      icon: Icon(RetroDesktopGlyphs.fileText),
                       fills: true,
                       child: _centred(
                         Visibility(
                           visible: c.hasRowToOpen,
                           child: RetroDesktopEmptyState(
-                            title: w.chooseTask,
-                            message: w.chooseTaskHelp,
+                            title: Text(w.chooseTask),
+                            message: Text(w.chooseTaskHelp),
                           ),
                         ),
                       ),
@@ -84,8 +84,8 @@ extension _TaskDesk on _WorkspaceState {
     return _Pane(
       active: c.draft == null,
       window: RetroDesktopWindow(
-        title: w.tasks,
-        icon: RetroDesktopGlyphs.folder,
+        title: Text(w.tasks),
+        icon: Icon(RetroDesktopGlyphs.folder),
         child: data(
           () => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,18 +121,18 @@ extension _TaskDesk on _WorkspaceState {
                   final actions = [
                     if (!c.selecting)
                       RetroDesktopButton(
-                        filterName,
+                        Text(filterName),
                         wide: true,
                         onPressed: filters,
                       ),
                     RetroDesktopButton(
-                      c.selecting ? w.stopSelecting : w.select,
+                      Text(c.selecting ? w.stopSelecting : w.select),
                       wide: true,
                       onPressed: () => c.toggleSelection(),
                     ),
                     if (c.selecting)
                       RetroDesktopButton(
-                        w.selectAll,
+                        Text(w.selectAll),
                         wide: true,
                         onPressed: c.selectResults,
                       ),
@@ -172,10 +172,13 @@ extension _TaskDesk on _WorkspaceState {
               ),
               if (rows.isEmpty)
                 RetroDesktopEmptyState(
-                  title: matches ? w.noMatches : w.noTasks,
-                  message: matches ? w.searchHelp : w.allClear,
+                  title: Text(matches ? w.noMatches : w.noTasks),
+                  message: Text(matches ? w.searchHelp : w.allClear),
                   action: matches
-                      ? RetroDesktopButton(w.reset, onPressed: resetFilters)
+                      ? RetroDesktopButton(
+                          Text(w.reset),
+                          onPressed: resetFilters,
+                        )
                       : null,
                 )
               else
@@ -201,9 +204,10 @@ extension _TaskDesk on _WorkspaceState {
                               Expanded(
                                 child: RetroDesktopListTile(
                                   isFirst: true,
-                                  title: w.text(task.title),
-                                  subtitle:
-                                      '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due).replaceAll(' ', '\u00a0')}',
+                                  title: Text(w.text(task.title)),
+                                  subtitle: Text(
+                                    '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due).replaceAll(' ', '\u00a0')}',
+                                  ),
                                   selected:
                                       selected.contains(task.id) ||
                                       c.draft?.task.id == task.id,
@@ -282,12 +286,12 @@ extension _TaskDesk on _WorkspaceState {
         final project = await showRetroDesktopDialog<String>(
           context,
           builder: (ctx) => RetroDesktopDialog(
-            title: w.move,
+            title: Text(w.move),
             content: [
               for (final p in projects)
                 RetroDesktopListTile(
                   isFirst: p == projects.first,
-                  title: w.text(p.name),
+                  title: Text(w.text(p.name)),
                   leading: const Icon(RetroDesktopGlyphs.folder),
                   onPressed: () => Navigator.pop(ctx, p.id),
                 ),
@@ -315,17 +319,17 @@ extension _TaskDesk on _WorkspaceState {
           constraints: const BoxConstraints(maxWidth: 390),
           child: StatefulBuilder(
             builder: (_, change) => RetroDesktopBottomSheet(
-              title: w.filters,
+              title: Text(w.filters),
               actions: [
                 RetroDesktopButton(
-                  w.reset,
+                  Text(w.reset),
                   onPressed: () {
                     resetFilters();
                     Navigator.pop(sheet);
                   },
                 ),
                 RetroDesktopButton(
-                  w.apply,
+                  Text(w.apply),
                   isDefaultAction: true,
                   onPressed: () {
                     c.filter((f) {
@@ -433,8 +437,8 @@ class _Pane extends StatelessWidget {
   /// False: the window fills the pane (its content scrolls itself).
   final bool scroll;
   @override
-  Widget build(BuildContext context) => RoutePresentationScope(
-    presentation: RoutePresentation.root,
+  Widget build(BuildContext context) => RawRoutePresentationScope(
+    presentation: RawRoutePresentation.root,
     child: RetroDesktopScaffold(
       fullBleed: true,
       scroll: scroll,

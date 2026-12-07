@@ -51,14 +51,14 @@ extension _Jobs on _WorkspaceState {
         // The pane keeps its bar with no task open, so the parting line runs
         // the window's width.
         emptyDetailBuilder: (_) => ApplianceScreen(
-          topBar: ApplianceAppBar(title: w.taskDetail),
+          topBar: ApplianceAppBar(title: Text(w.taskDetail)),
           scroll: false,
           body: _centred(
             Visibility(
               visible: c.hasRowToOpen,
               child: ApplianceEmptyState(
-                title: w.chooseTask,
-                message: w.chooseTaskHelp,
+                title: Text(w.chooseTask),
+                message: Text(w.chooseTaskHelp),
               ),
             ),
           ),
@@ -67,7 +67,7 @@ extension _Jobs on _WorkspaceState {
     },
   );
   Widget _filterChip(String label, VoidCallback remove) => ApplianceChip(
-    label,
+    Text(label),
     selected: true,
     onDeleted: remove,
     deleteLabel: w.clear,
@@ -79,7 +79,7 @@ extension _Jobs on _WorkspaceState {
       onRefresh: c.refresh,
       child: ApplianceScreen(
         topBar: ApplianceAppBar(
-          title: w.tasks,
+          title: Text(w.tasks),
           actions: [
             keyButton(LucideIcons.refreshCw, w.refresh, c.refresh),
             commandKey,
@@ -101,14 +101,16 @@ extension _Jobs on _WorkspaceState {
               runSpacing: 4,
               children: [
                 ApplianceButton(
-                  f.count == 0
-                      ? w.filters
-                      : '${w.filters} (${w.number(f.count)})',
                   icon: const Icon(LucideIcons.slidersHorizontal, size: 16),
                   onPressed: filterSheet,
+                  child: Text(
+                    f.count == 0
+                        ? w.filters
+                        : '${w.filters} (${w.number(f.count)})',
+                  ),
                 ),
                 ApplianceButton(
-                  c.selecting ? w.stopSelecting : w.select,
+                  child: Text(c.selecting ? w.stopSelecting : w.select),
                   onPressed: () => c.toggleSelection(),
                 ),
               ],
@@ -141,7 +143,7 @@ extension _Jobs on _WorkspaceState {
                 spacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  ApplianceTag(w.selected(c.selected.length)),
+                  ApplianceTag(Text(w.selected(c.selected.length))),
                   keyButton(
                     LucideIcons.listChecks,
                     w.selectAll,
@@ -153,14 +155,17 @@ extension _Jobs on _WorkspaceState {
             dataBody(
               () => result.isEmpty
                   ? ApplianceEmptyState(
-                      title: filtered ? w.noMatches : w.noTasks,
-                      message: filtered ? w.searchHelp : w.allClear,
+                      title: Text(filtered ? w.noMatches : w.noTasks),
+                      message: Text(filtered ? w.searchHelp : w.allClear),
                       action: filtered
-                          ? ApplianceButton(w.reset, onPressed: _reset)
+                          ? ApplianceButton(
+                              onPressed: _reset,
+                              child: Text(w.reset),
+                            )
                           : null,
                     )
                   : ApplianceListGroup(
-                      header: w.totalTasks(result.length),
+                      header: Text(w.totalTasks(result.length)),
                       children: [for (final task in result) _row(task)],
                     ),
             ),
@@ -176,8 +181,10 @@ extension _Jobs on _WorkspaceState {
       entries: _items(ids),
       semanticLabel: w.actions,
       child: ApplianceListTile(
-        title: w.text(t.title),
-        subtitle: '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+        title: Text(w.text(t.title)),
+        subtitle: Text(
+          '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+        ),
         selected: c.selecting
             ? c.selected.contains(t.id)
             : c.draft?.task.id == t.id,
@@ -259,7 +266,7 @@ extension _Jobs on _WorkspaceState {
         children: [
           for (final p in projects)
             ApplianceListTile(
-              title: w.text(p.name),
+              title: Text(w.text(p.name)),
               onTap: () => Navigator.pop(ctx, p.id),
             ),
         ],
@@ -308,7 +315,7 @@ extension _Jobs on _WorkspaceState {
                           for (final s in TaskStatus.values)
                             ApplianceSelectItem(
                               value: s,
-                              label: w.statusName(s),
+                              label: Text(w.statusName(s)),
                             ),
                         ],
                         onChanged: (v) => change(() => status = v),
@@ -320,11 +327,11 @@ extension _Jobs on _WorkspaceState {
                         labelText: w.project,
                         value: project,
                         items: [
-                          ApplianceSelectItem(value: '', label: w.all),
+                          ApplianceSelectItem(value: '', label: Text(w.all)),
                           for (final p in projects)
                             ApplianceSelectItem(
                               value: p.id,
-                              label: w.text(p.name),
+                              label: Text(w.text(p.name)),
                             ),
                         ],
                         onChanged: (v) => change(() => project = v),
@@ -336,11 +343,11 @@ extension _Jobs on _WorkspaceState {
                         labelText: w.assignee,
                         value: person,
                         items: [
-                          ApplianceSelectItem(value: '', label: w.all),
+                          ApplianceSelectItem(value: '', label: Text(w.all)),
                           for (final p in team)
                             ApplianceSelectItem(
                               value: p.id,
-                              label: w.text(p.name),
+                              label: Text(w.text(p.name)),
                             ),
                         ],
                         onChanged: (v) => change(() => person = v),
@@ -353,7 +360,10 @@ extension _Jobs on _WorkspaceState {
                         value: sort,
                         items: [
                           for (final s in TaskSort.values)
-                            ApplianceSelectItem(value: s, label: w.sortName(s)),
+                            ApplianceSelectItem(
+                              value: s,
+                              label: Text(w.sortName(s)),
+                            ),
                         ],
                         onChanged: (v) => change(() => sort = v),
                       ),
@@ -366,7 +376,7 @@ extension _Jobs on _WorkspaceState {
               spacing: 8,
               children: [
                 ApplianceButton.filled(
-                  w.apply,
+                  child: Text(w.apply),
                   onPressed: () {
                     c.filter((f) {
                       f.status = status;
@@ -378,7 +388,7 @@ extension _Jobs on _WorkspaceState {
                   },
                 ),
                 ApplianceButton.text(
-                  w.reset,
+                  child: Text(w.reset),
                   onPressed: () {
                     _reset();
                     Navigator.pop(ctx);
@@ -417,17 +427,22 @@ Future<T?> _raise<T>({
   if (MediaQuery.sizeOf(context).width < 600) {
     return showApplianceBottomSheet<T>(
       context: context,
-      title: title,
+      title: Text(title),
       builder: builder,
     );
   }
   return showApplianceDialog<T>(
     context: context,
     builder: (ctx) => ApplianceDialog(
-      title: title,
+      title: Text(title),
       // The phone sheet's close: a lid with no key but its form's own
       // left only the scrim and Esc to leave it by.
-      actions: [ApplianceButton(cancel, onPressed: () => Navigator.pop(ctx))],
+      actions: [
+        ApplianceButton(
+          child: Text(cancel),
+          onPressed: () => Navigator.pop(ctx),
+        ),
+      ],
       content: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(ctx).height * 0.7,

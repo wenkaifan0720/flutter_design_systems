@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
       children: [
         ExpressiveSegmentedButton<String>(
           segments: const [
-            ExpressiveButtonSegment('Week', 'Week'),
-            ExpressiveButtonSegment('Month', 'Month'),
+            ExpressiveButtonSegment('Week', Text('Week')),
+            ExpressiveButtonSegment('Month', Text('Month')),
           ],
           value: period,
           onChanged: (next) => setState(() => period = next),

@@ -6,6 +6,11 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 
+class SiteServer(ThreadingHTTPServer):
+    # Concurrent Flutter views request several font and code assets at startup.
+    request_queue_size = 128
+
+
 class SiteHandler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -27,6 +32,6 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--directory", type=Path, default=Path(__file__).resolve().parents[2] / "build/site")
     args = parser.parse_args()
-    with ThreadingHTTPServer(("127.0.0.1", args.port), partial(SiteHandler, directory=args.directory)) as server:
+    with SiteServer(("127.0.0.1", args.port), partial(SiteHandler, directory=args.directory)) as server:
         print(f"http://127.0.0.1:{server.server_port}/docs/", flush=True)
         server.serve_forever()

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -15,10 +14,10 @@ class _RetryFileListState extends State<RetryFileList> {
     constraints: const BoxConstraints(maxWidth: 380),
     child: failed
         ? MinimalStatusView.error(
-            title: 'Files unavailable',
-            message: 'The connection was interrupted.',
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
             onAction: () => setState(() => failed = false),
-            actionLabel: 'Retry',
+            actionLabel: Text('Retry'),
           )
         : Column(
             mainAxisSize: MainAxisSize.min,
@@ -26,7 +25,7 @@ class _RetryFileListState extends State<RetryFileList> {
               const Text('Planning notes'),
               const SizedBox(height: 12),
               MinimalButton(
-                'Reset example',
+                child: Text('Reset example'),
                 onPressed: () => setState(() => failed = true),
               ),
             ],

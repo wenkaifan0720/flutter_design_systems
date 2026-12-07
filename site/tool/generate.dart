@@ -1,10 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:analyzer/dart/analysis/utilities.dart' show parseString;
+import 'package:analyzer/dart/ast/ast.dart'
+    show FunctionDeclaration, TopLevelVariableDeclaration;
 import 'package:highlight/highlight.dart' show highlight;
 import 'package:markdown/markdown.dart' as markdown;
 
 part 'pages.dart';
+part 'preset_samples.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -12,6 +16,15 @@ final site = File.fromUri(Platform.script).parent.parent;
 late final Directory output;
 final libraries = Directory.fromUri(site.uri.resolve('examples/lib/'));
 final looks = readJson(site.uri.resolve('looks.json')).cast<String, Json>();
+
+/// The colours the Style and Palette chips draw, which build.sh reads from
+/// each look's theme data (examples/tool/site_swatches.dart) before it
+/// generates the pages. Without a build, the chips fall back to each
+/// palette's swatches and an outline for a style's own colours.
+final swatches = () {
+  final file = File.fromUri(site.uri.resolve('../build/site-swatches.json'));
+  return file.existsSync() ? readJson(file.uri) : <String, dynamic>{};
+}();
 final studyPackages = discoverStudies();
 final components = discoverComponents();
 final template = File.fromUri(site.uri.resolve('tool/page.html'))
@@ -21,8 +34,9 @@ const docsUrl = 'https://wenkaifan0720.github.io/flutter_design_systems/docs/';
 const referenceHeading = 'Flutter’s own libraries';
 
 /// Flutter's Material and Cupertino libraries, shown beside the design systems
-/// for comparison: they are not packages of this collection, and a row they
-/// don't cover says so in a sentence of its own.
+/// for comparison: they are not packages of this collection and have no style
+/// presets or palettes of ours, and a row they don't cover says so in a
+/// sentence of its own.
 bool isReference(String id) => looks[id]!['reference'] != null;
 
 /// Where each package the site builds against lives (the site workspace's
@@ -44,7 +58,7 @@ final packageRoots = () {
 
 /// A look's minimal setup for the home page's third step: the first Dart block
 /// of its README when that block imports the package, calls runApp and is at
-/// most 12 lines; else null, and the step keeps its sentence.
+/// most 22 lines. Otherwise the step keeps its introduction.
 String? setupBlock(String readme, String package) {
   final block = RegExp(
     r'^```dart\n(.*?)^```',
@@ -54,7 +68,7 @@ String? setupBlock(String readme, String package) {
   if (block == null) return null;
   final lines = block.split('\n');
   final imports = block.contains("import 'package:$package/");
-  return imports && block.contains('runApp(') && lines.length <= 12
+  return imports && block.contains('runApp(') && lines.length <= 22
       ? block
       : null;
 }
@@ -69,6 +83,9 @@ String? lookSetup(String package) {
 }
 
 String escape(String value) => const HtmlEscape().convert(value);
+String inlineCode(String value) => escape(
+  value,
+).replaceAllMapped(RegExp(r'`([^`]+)`'), (match) => '<code>${match[1]}</code>');
 String html(String source) => markdown.markdownToHtml(
   source,
   inlineSyntaxes: [],
@@ -327,12 +344,37 @@ String bodyFor(
       in component.examples.entries) {
     final path = sourcePath(id, slug, example);
     final source = File.fromUri(libraries.uri.resolve(path)).readAsStringSync();
-    final code = highlight.parse(source, language: 'dart').toHtml();
+    final home = 'Center(child: ${titleCase(example)}())';
+    final exampleSource = [
+      source.trimRight(),
+      '',
+      'void main() => runApp(',
+      ...switch (look['reference']) {
+        // Flutter's own libraries: the app and page a Flutter developer
+        // starts from.
+        'Material' => [
+          '  const MaterialApp(',
+          '    home: Scaffold(body: $home),',
+        ],
+        'Cupertino' => [
+          '  const CupertinoApp(',
+          '    home: CupertinoPageScaffold(child: $home),',
+        ],
+        _ => [
+          "  const ${(look['theme'] as String).replaceAll('ThemeData', 'App')}(",
+          if (id == 'ledger') "    currency: 'USD',",
+          '    home: $home,',
+        ],
+      },
+      '  ),',
+      ');',
+    ].join('\n');
+    final code = highlight.parse(exampleSource, language: 'dart').toHtml();
     result.write('''
 <section class="example" id="$example" data-example="$example">
   <div class="section-title"><h2>${escape(heading)}</h2><a class="permalink" href="#$example" aria-label="Link to ${escape(heading)}">#</a></div>
   ${html(prose[heading]!)}
-  <p class="keyboard-note"${keyboardNote == null ? ' hidden' : ''}>${escape(keyboardNote ?? '')}</p>
+  <p class="keyboard-note"${keyboardNote == null ? ' hidden' : ''}>${inlineCode(keyboardNote ?? '')}</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="${escape(heading)} example">
       <button type="button" role="tab" id="$example-preview-tab" aria-selected="true" aria-controls="$example-preview">Preview</button>
@@ -364,11 +406,11 @@ String bodyFor(
   final library = entry['library'] as String? ?? pkg;
   final suffix = widget.startsWith(RegExp('[A-Z]')) ? '-class.html' : '.html';
   final reference =
-      'https://pub.dev/documentation/$pkg/latest/$library/$widget$suffix';
+      'https://pub.dev/documentation/$pkg/${look['version'] ?? 'latest'}/${entry['apiPath'] ?? '$library/${widget.contains('.') ? '${widget.replaceAll('.', '/')}.html' : '$widget$suffix'}'}';
   result.write('''
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="${escape(reference)}">$widget API ↗</a></div>
-  <dl>${params.entries.map((p) => '<div><dt><code>${escape(p.key)}</code></dt><dd>${escape(p.value)}</dd></div>').join()}</dl>
+  <dl>${params.entries.map((p) => '<div><dt><code>${escape(p.key)}</code></dt><dd>${inlineCode(p.value)}</dd></div>').join()}</dl>
 </section>''');
   return result.toString();
 }
@@ -395,7 +437,7 @@ void renderComponent(String slug, String root, String relativeFile) {
   final bodies = {
     for (final id in looks.keys) id: bodyFor(id, slug, component, prose),
   };
-  for (final entry in bodies.entries.where((e) => e.key != defaultLook)) {
+  for (final entry in bodies.entries) {
     write(
       File.fromUri(output.uri.resolve('$slug/parts/${entry.key}.html')),
       entry.value,
@@ -416,6 +458,9 @@ void renderComponent(String slug, String root, String relativeFile) {
       'group': escape(component.group),
       'lead': html(lead),
       'lookPicker': lookPicker('look', selected: own ? id : null),
+      'styleRows':
+          chipRow('label-style', 'Style', 'preset') +
+          chipRow('label-palette', 'Palette', 'palette'),
       'firstLook': id,
       'firstLookName': escape(looks[id]!['name']),
       'firstLookPackage': looks[id]!['package'],
@@ -464,6 +509,7 @@ void main(List<String> args) {
     'navigation.js',
     'stint.js',
     'home.js',
+    'gallery.js',
   ]) {
     write(
       File.fromUri(output.uri.resolve(asset)),

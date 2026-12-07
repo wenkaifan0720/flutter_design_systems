@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class ChoosePriceRange extends StatefulWidget {
@@ -23,7 +22,7 @@ class _ChoosePriceRangeState extends State<ChoosePriceRange> {
           startLabel: 'Minimum price',
           endLabel: 'Maximum price',
           onChanged: (next) => setState(() => prices = next),
-          semanticFormatterCallback: (price) => '\$${price.round()}',
+          valueText: (price) => '\$${price.round()}',
         ),
         const SizedBox(height: 12),
         Text('From \$${prices.start.round()} to \$${prices.end.round()}'),

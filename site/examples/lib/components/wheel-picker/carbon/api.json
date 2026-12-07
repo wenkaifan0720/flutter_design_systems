@@ -1,0 +1,11 @@
+{
+  "widget": "CarbonWheelPicker",
+  "parameters": {
+    "columns": "Its columns, for the current `selection`.",
+    "selection": "The chosen row of each column.",
+    "onChanged": "Called with the new rows; null turns it off.",
+    "semanticLabel": "What a screen reader calls it.",
+    "visibleItemCount": "How many rows show.",
+    "style": "Overrides, over `CarbonThemeData.wheelPickerStyle`: the chosen row's words (`RawStyle.foreground`, `RawStyle.textStyle`; the others take the style in the muted ink), each row's least height (`RawStyle.minimumSize`, 40 of its own), the band's lines (`RawStyle.side`, else `RawStyle.edge`, for a column's state: focused), the spring a column settles on (`RawStyle.motion`) and the wheel's size."
+  }
+}

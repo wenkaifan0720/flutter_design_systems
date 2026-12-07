@@ -8,7 +8,7 @@ extension _HoursAndSettings on _ServiceState {
       (days[entry.date] ??= []).add(entry);
     }
     return CivicPageBody(
-      title: w.time,
+      title: Text(w.time),
       children: [
         load(
           () => Column(
@@ -51,7 +51,7 @@ extension _HoursAndSettings on _ServiceState {
               ),
               const SizedBox(height: 16),
               CivicSummaryCard(
-                title: w.weekTotal,
+                title: Text(w.weekTotal),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -68,14 +68,14 @@ extension _HoursAndSettings on _ServiceState {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: CivicButton(
-                  icon: LucideIcons.plus,
+                  icon: Icon(LucideIcons.plus),
                   onPressed: newEntry,
                   child: Text(w.addEntry),
                 ),
               ),
               const SizedBox(height: 32),
-              CivicSectionHeader(title: w.entries),
-              if (entries.isEmpty) CivicEmptyState(title: w.noEntries),
+              CivicSectionHeader(title: Text(w.entries)),
+              if (entries.isEmpty) CivicEmptyState(title: Text(w.noEntries)),
               for (final day in days.entries) ...[
                 Text(
                   '${w.weekday(day.key)}${w.dot}${w.shortDate(day.key)}',
@@ -116,9 +116,9 @@ extension _HoursAndSettings on _ServiceState {
   Widget settingsPage() {
     final p = c.settings;
     return CivicPageBody(
-      title: w.settings,
+      title: Text(w.settings),
       children: [
-        CivicSectionHeader(title: w.preferences),
+        CivicSectionHeader(title: Text(w.preferences)),
         CivicRadioGroup<Appearance>(
           labelText: w.appearance,
           groupValue: p.appearance,
@@ -155,7 +155,7 @@ extension _HoursAndSettings on _ServiceState {
         ),
         const SizedBox(height: 32),
         CivicSummaryCard(
-          title: w.about,
+          title: Text(w.about),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -184,7 +184,7 @@ extension _HoursAndSettings on _ServiceState {
     final yes = await showCivicDialog<bool>(
       context: context,
       builder: (ctx) => CivicDialog(
-        title: w.signOut,
+        title: Text(w.signOut),
         content: Text(w.signOutMessage),
         actions: [
           CivicButton(
@@ -242,19 +242,19 @@ class _EntryPageState extends State<_EntryPage> {
         // the question (a back arrow beside the service's name read as
         // "Back to Stint"), as the task form has it.
         topBar: const CivicTopBar(
-          title: 'Stint',
+          title: Text('Stint'),
           emblem: Icon(LucideIcons.clipboardList),
         ),
         body: CivicPageBody(
           backLink: CivicBackLink(
-            label: w.back,
+            label: Text(w.back),
             onPressed: () => Navigator.pop(ctx),
           ),
-          title: w.addEntry,
+          title: Text(w.addEntry),
           errorSummary: errors.isEmpty
               ? null
               : CivicErrorSummary(
-                  title: _problem(w),
+                  title: Text(_problem(w)),
                   errors: [
                     for (final e in errors.entries)
                       CivicErrorSummaryItem(

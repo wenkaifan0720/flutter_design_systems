@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class TrackUploads extends StatefulWidget {
@@ -16,12 +15,12 @@ class _TrackUploadsState extends State<TrackUploads> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        LedgerProgressBar(value: completed / 4, label: 'Uploading files'),
+        LedgerProgressBar(value: completed / 4, label: Text('Uploading files')),
         const SizedBox(height: 12),
         Text('Uploaded $completed of 4 files'),
         const SizedBox(height: 12),
         LedgerButton(
-          completed == 4 ? 'Start over' : 'Complete next file',
+          Text(completed == 4 ? 'Start over' : 'Complete next file'),
           onPressed: () =>
               setState(() => completed = completed == 4 ? 1 : completed + 1),
         ),

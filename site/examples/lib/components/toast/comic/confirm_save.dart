@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -12,7 +11,7 @@ class _ConfirmSaveState extends State<ConfirmSave> {
 
   @override
   Widget build(BuildContext context) => ComicButton(
-    'Save draft',
+    child: Text('Save draft'),
     onPressed: () => showComicSnackBar(context, 'Revision ${++revision} saved'),
   );
 }

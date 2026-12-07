@@ -25,7 +25,7 @@ class _AppState extends State<StintMaterial> {
   late final model = StintController(
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
-    palettes: _palettes,
+    palettes: stintMaterialPalettes,
   )..refresh();
   @override
   void dispose() {
@@ -38,16 +38,8 @@ class _AppState extends State<StintMaterial> {
     listenable: model.settings,
     builder: (context, _) {
       final s = model.settings;
-      ThemeData theme(Brightness brightness) => ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor:
-              StintAccent.values.asNameMap()[s.accent]?.color ?? _own.swatch,
-          brightness: brightness,
-        ),
-        visualDensity: s.compact
-            ? VisualDensity.compact
-            : VisualDensity.standard,
-      );
+      ThemeData theme(Brightness brightness) =>
+          stintMaterialTheme(s.accent, brightness, compact: s.compact);
       return MaterialApp(
         title: 'Stint · Material',
         debugShowCheckedModeBanner: false,
@@ -61,13 +53,16 @@ class _AppState extends State<StintMaterial> {
           Appearance.night => ThemeMode.dark,
           Appearance.day => ThemeMode.light,
         },
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: s.scale == null
-                ? MediaQuery.textScalerOf(context)
-                : TextScaler.linear(s.scale!),
+        builder: (context, child) => StintTapTargets(
+          settings: s,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: s.scale == null
+                  ? MediaQuery.textScalerOf(context)
+                  : TextScaler.linear(s.scale!),
+            ),
+            child: child!,
           ),
-          child: child!,
         ),
         home: _Workspace(model),
       );
@@ -536,4 +531,25 @@ Future<T?> _raise<T>(BuildContext context, WidgetBuilder body) {
 /// Material's own seed (the Material 3 baseline's blue in this app), then
 /// Stint's five seeds, for a host's palette menu.
 const _own = StintPalette('look', Color(0xff415f91), label: 'Look’s own');
-final _palettes = StintAccent.palettesAfter(_own);
+final stintMaterialPalettes = StintAccent.palettesAfter(_own);
+
+/// The theme for palette [accent], one of [stintMaterialPalettes] (the
+/// look's own seed for any other id).
+ThemeData stintMaterialTheme(
+  String? accent,
+  Brightness brightness, {
+  bool compact = false,
+}) => ThemeData(
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: StintAccent.values.asNameMap()[accent]?.color ?? _own.swatch,
+    brightness: brightness,
+  ),
+  visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
+);
+
+/// The colours a host's palette menu draws for palette [accent]: the
+/// theme's primary, its container and the surface under them.
+List<Color> stintMaterialSwatches(String accent, Brightness brightness) {
+  final scheme = stintMaterialTheme(accent, brightness).colorScheme;
+  return [scheme.primary, scheme.primaryContainer, scheme.surface];
+}

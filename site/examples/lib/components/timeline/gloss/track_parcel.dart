@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -20,21 +19,21 @@ class _TrackParcelState extends State<TrackParcel> {
           GlossTimeline(
             entries: [
               const GlossTimelineEntry(
-                title: 'Packed',
-                time: '10 am',
+                title: Text('Packed'),
+                time: Text('10 am'),
                 done: true,
               ),
               if (delivered)
                 const GlossTimelineEntry(
-                  title: 'Delivered',
-                  time: '2 pm',
+                  title: Text('Delivered'),
+                  time: Text('2 pm'),
                   done: true,
                 ),
             ],
           ),
           const SizedBox(height: 12),
           GlossButton(
-            delivered ? 'Reset' : 'Record delivery',
+            child: Text(delivered ? 'Reset' : 'Record delivery'),
             onPressed: () => setState(() => delivered = !delivered),
           ),
         ],

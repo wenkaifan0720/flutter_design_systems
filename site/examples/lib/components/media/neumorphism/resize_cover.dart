@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ResizeCover extends StatefulWidget {
@@ -24,12 +23,12 @@ class _ResizeCoverState extends State<ResizeCover> {
               child: NeumorphicMedia(
                 aspect: aspect,
                 semanticLabel: 'Route guide cover',
-                glyph: NeumorphicGlyphs.bookOpen,
+                glyph: Icon(NeumorphicGlyphs.bookOpen),
               ),
             ),
             const SizedBox(height: 12),
             NeumorphicButton(
-              square ? 'Wide cover' : 'Square cover',
+              child: Text(square ? 'Wide cover' : 'Square cover'),
               onPressed: () => setState(() => square = !square),
             ),
           ],

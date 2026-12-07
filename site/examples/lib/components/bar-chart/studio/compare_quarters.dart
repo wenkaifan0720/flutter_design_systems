@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class CompareQuarters extends StatefulWidget {
@@ -34,7 +33,7 @@ class _CompareQuartersState extends State<CompareQuarters> {
           ),
           const SizedBox(height: 12),
           StudioButton(
-            alternate ? 'Show Q1' : 'Show Q2',
+            Text(alternate ? 'Show Q1' : 'Show Q2'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

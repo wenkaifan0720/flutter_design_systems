@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class ChoosePaper extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ChoosePaperState extends State<ChoosePaper> {
           labelText: 'Paper size',
           value: paper,
           items: const [
-            BrutalSelectItem(value: 'A4', label: 'A4'),
-            BrutalSelectItem(value: 'A5', label: 'A5'),
-            BrutalSelectItem(value: 'Letter', label: 'Letter'),
+            BrutalSelectItem(value: 'A4', label: Text('A4')),
+            BrutalSelectItem(value: 'A5', label: Text('A5')),
+            BrutalSelectItem(value: 'Letter', label: Text('Letter')),
           ],
           onChanged: (value) => setState(() => paper = value),
         ),

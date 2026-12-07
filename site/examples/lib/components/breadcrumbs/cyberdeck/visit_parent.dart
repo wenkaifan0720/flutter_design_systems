@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -19,12 +18,12 @@ class _VisitParentState extends State<VisitParent> {
         CyberdeckBreadcrumb(
           items: [
             CyberdeckBreadcrumbItem(
-              label: 'Files',
+              label: Text('Files'),
               onPressed: inDrafts
                   ? () => setState(() => inDrafts = false)
                   : null,
             ),
-            if (inDrafts) const CyberdeckBreadcrumbItem(label: 'Drafts'),
+            if (inDrafts) const CyberdeckBreadcrumbItem(label: Text('Drafts')),
           ],
         ),
         const SizedBox(height: 12),

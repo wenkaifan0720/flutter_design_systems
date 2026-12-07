@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class FindTitle extends StatefulWidget {
@@ -24,7 +23,7 @@ class _FindTitleState extends State<FindTitle> {
       mainAxisSize: MainAxisSize.min,
       children: [
         TermTextField(
-          prompt: '/',
+          prompt: Text('/'),
           labelText: 'Find a title',
           hintText: 'Search titles',
           onChanged: filter,

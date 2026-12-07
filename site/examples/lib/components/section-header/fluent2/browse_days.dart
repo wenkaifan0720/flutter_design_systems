@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class BrowseDays extends StatefulWidget {
@@ -17,13 +16,13 @@ class _BrowseDaysState extends State<BrowseDays> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Fluent2SectionHeader(tomorrow ? 'Tomorrow' : 'Today'),
+          Fluent2SectionHeader(Text(tomorrow ? 'Tomorrow' : 'Today')),
           const SizedBox(height: 12),
           Text(tomorrow ? '10 am · Walk' : '2 pm · Workshop'),
           const SizedBox(height: 12),
           Fluent2Button(
-            tomorrow ? 'Show today' : 'Show tomorrow',
             onPressed: () => setState(() => tomorrow = !tomorrow),
+            child: Text(tomorrow ? 'Show today' : 'Show tomorrow'),
           ),
         ],
       ),

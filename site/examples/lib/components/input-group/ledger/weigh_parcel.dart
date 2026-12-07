@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class WeighParcel extends StatefulWidget {
@@ -19,7 +18,7 @@ class _WeighParcelState extends State<WeighParcel> {
       children: [
         LedgerInputGroup(
           labelText: 'Parcel weight in kilograms',
-          after: 'kg',
+          after: Text('kg'),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: (value) => setState(() => weight = value.trim()),
         ),

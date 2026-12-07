@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -28,7 +27,7 @@ class _VisitParentState extends State<VisitParent> {
           const Text('Drafts folder')
         else
           ComicButton(
-            'Open Drafts',
+            child: Text('Open Drafts'),
             onPressed: () => setState(() => inDrafts = true),
           ),
       ],

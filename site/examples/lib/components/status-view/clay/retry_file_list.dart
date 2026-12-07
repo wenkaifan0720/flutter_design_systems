@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -16,11 +15,11 @@ class _RetryFileListState extends State<RetryFileList> {
     child: failed
         ? ClayStateView(
             state: ClayState.error,
-            title: 'Files unavailable',
-            message: 'The connection was interrupted.',
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
             actions: [
               ClayButton(
-                'Retry',
+                child: Text('Retry'),
                 onPressed: () => setState(() => failed = false),
               ),
             ],
@@ -31,7 +30,7 @@ class _RetryFileListState extends State<RetryFileList> {
               const Text('Planning notes'),
               const SizedBox(height: 12),
               ClayButton(
-                'Reset example',
+                child: Text('Reset example'),
                 onPressed: () => setState(() => failed = true),
               ),
             ],

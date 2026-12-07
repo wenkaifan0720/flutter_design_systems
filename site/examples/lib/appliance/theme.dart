@@ -1,15 +1,23 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
-
+import 'package:stint_appliance/design/theme.dart';
 export 'package:appliance_ui/appliance_ui.dart' show applianceLoadFonts;
 
-Widget wrapLook(Brightness brightness, Widget child) {
-  final theme = ApplianceThemeData.from(brightness: brightness);
-  return ApplianceTheme(
-    data: theme,
-    child: ColoredBox(
-      color: theme.colors.housingTop,
-      child: DefaultTextStyle.merge(style: theme.textTheme.body, child: child),
-    ),
+Widget wrapLook(
+  Brightness brightness,
+  String? preset,
+  String? palette,
+  GlobalKey<NavigatorState> navigator,
+  TransitionBuilder builder,
+  Widget home,
+) {
+  final theme = siteTheme(preset, palette, brightness);
+  return ApplianceApp(
+    theme: theme,
+    darkTheme: theme,
+    brightness: brightness,
+    navigatorKey: navigator,
+    builder: builder,
+    home: home,
+    debugShowCheckedModeBanner: false,
   );
 }

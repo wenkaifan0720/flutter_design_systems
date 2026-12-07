@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -29,7 +28,7 @@ class _BookDatesState extends State<BookDates> {
         mainAxisSize: MainAxisSize.min,
         children: [
           ExpressiveDateRangePicker(
-            title: 'Stay dates',
+            title: Text('Stay dates'),
             firstDate: DateTime(2026, 11),
             lastDate: DateTime(2026, 12, 31),
             currentDate: DateTime(2026, 11, 12),

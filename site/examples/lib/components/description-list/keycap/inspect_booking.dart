@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -19,8 +18,8 @@ class _InspectBookingState extends State<InspectBooking> {
         children: [
           KeycapDescriptionList(
             items: [
-              (term: 'Room', value: second ? 'Loft' : 'Hall'),
-              (term: 'Day', value: second ? 'Friday' : 'Monday'),
+              (term: Text('Room'), value: Text(second ? 'Loft' : 'Hall')),
+              (term: Text('Day'), value: Text(second ? 'Friday' : 'Monday')),
             ],
           ),
           const SizedBox(height: 12),

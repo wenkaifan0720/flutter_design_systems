@@ -23,7 +23,7 @@ class _ConsoleState extends State<_Console> {
   }
 
   String get mod =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
   Future<bool> leave() async {
     if (c.draft?.dirty != true) return true;
     if (asking) return false;
@@ -33,18 +33,21 @@ class _ConsoleState extends State<_Console> {
         context: context,
         semanticLabel: w.dirty,
         builder: (ctx) => TermDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
-            TermButton(label: w.cancel, onPressed: () => Navigator.pop(ctx)),
+            TermButton(
+              label: Text(w.cancel),
+              onPressed: () => Navigator.pop(ctx),
+            ),
             // Discard throws the edits away: the danger ink.
             TermButton(
-              label: w.discard,
+              label: Text(w.discard),
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(ctx, false),
             ),
             TermButton.filled(
-              label: w.save,
+              label: Text(w.save),
               onPressed: () => Navigator.pop(ctx, true),
             ),
           ],
@@ -74,7 +77,7 @@ class _ConsoleState extends State<_Console> {
   void save() {
     if (c.signedIn && !asking && c.draft?.dirty == true && c.saveTask()) {
       releaseSaveFocus();
-      TermToaster.show(
+      showTermToast(
         notices.forDetail(context),
         message: w.saved,
         tone: TermTone.success,
@@ -105,15 +108,19 @@ class _ConsoleState extends State<_Console> {
 
   Widget act(String glyph, String name, VoidCallback? press) => TermTooltip(
     message: name,
-    child: TermIconButton(glyph: glyph, semanticLabel: name, onPressed: press),
+    child: TermIconButton(
+      glyph: Text(glyph),
+      semanticLabel: name,
+      onPressed: press,
+    ),
   );
   Widget content(Widget Function() ready) => switch (c.state) {
     DataState.error => TermStatusView(
       status: TermStatus.error,
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       action: TermButton(
-        label: RawWidgetsLocalizations.of(context).retryButtonLabel,
+        label: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
         onPressed: c.refresh,
       ),
     ),
@@ -129,13 +136,16 @@ class _ConsoleState extends State<_Console> {
       final enlarged = MediaQuery.textScalerOf(ctx).scale(1) > 1.45;
       const glyphs = ['~', '#', '◷', '='];
       final grid = ctx.termGrid;
-      // Each native window occupies two inset cells, its number, colon, name
-      // and mark. The name is measured as it is set: a name in a fallback
-      // face (Arabic) is not as wide as its count of cells.
+      // The native bar drops the number and colon before shortening a name.
+      // A fully named cell then needs only its mark and two inset cells.
       final namedWindows = Place.values.fold(
-        0.0,
+        grid.cols(2),
         (sum, p) =>
-            sum + textWidth(ctx, w.place(p), ink.textStyle) + grid.cols(5),
+            sum +
+            math.max(
+              RawTapTargets.of(ctx).floorOn().width,
+              textWidth(ctx, w.place(p), ink.textStyle) + grid.cols(3),
+            ),
       );
       final reflow = phone && c.signedIn && namedWindows > width;
       final body = Semantics(
@@ -145,9 +155,9 @@ class _ConsoleState extends State<_Console> {
             ? _Page(
                 children: [
                   TermEmptyState(
-                    title: w.signedOut,
+                    title: Text(w.signedOut),
                     action: TermButton.filled(
-                      label: w.returnToStudio,
+                      label: Text(w.returnToStudio),
                       onPressed: () => c.signIn(true),
                     ),
                   ),
@@ -161,23 +171,23 @@ class _ConsoleState extends State<_Console> {
               },
       );
       return TermScaffold(
-        title: w.workspace,
+        title: Text(w.workspace),
         selectedIndex: c.place.index,
         onDestinationSelected: (i) => go(Place.values[i]),
         destinations: [
           if (c.signedIn && !reflow)
             for (final p in Place.values)
               TermNavigationDestination(
-                label: w.place(p),
-                glyph: glyphs[p.index],
+                label: Text(w.place(p)),
+                glyph: Text(glyphs[p.index]),
                 shortcut: _windowKeys[p.index],
               ),
         ],
         topBar: TermTopBar(
-          title: 'stint',
-          subtitle: c.signedIn && !(enlarged && phone)
-              ? w.place(c.place)
-              : null,
+          title: Text('stint'),
+          subtitle: stintText(
+            c.signedIn && !(enlarged && phone) ? w.place(c.place) : null,
+          ),
           actions: [
             if (c.signedIn) act('>', '${w.commands} ${mod}K', commands),
           ],
@@ -185,7 +195,7 @@ class _ConsoleState extends State<_Console> {
         statusLine: !c.signedIn || reflow
             ? null
             : TermStatusLine(
-                mode: w.place(c.place).toUpperCase(),
+                mode: Text(w.place(c.place).toUpperCase()),
                 segments: [TermStatusSegment(c.draft?.task.id ?? w.teamName)],
                 keys: [if (!phone) (keys: '${mod}K', label: w.commands)],
               ),
@@ -198,7 +208,7 @@ class _ConsoleState extends State<_Console> {
                   for (final p in Place.values)
                     RawNavigationDestination(
                       label: w.place(p),
-                      icon: const IconData(0x20),
+                      icon: Icon(const IconData(0x20)),
                     ),
                 ],
                 navigationBuilder: (ctx, nav) => ColoredBox(

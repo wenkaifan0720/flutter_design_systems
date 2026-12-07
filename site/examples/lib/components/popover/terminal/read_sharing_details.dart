@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class ReadSharingDetails extends StatelessWidget {
@@ -6,9 +5,9 @@ class ReadSharingDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TermPopover(
-    title: 'Sharing details',
+    title: Text('Sharing details'),
     anchorBuilder: (_, anchor) =>
-        TermButton(label: 'Sharing details', onPressed: anchor.toggle),
+        TermButton(label: Text('Sharing details'), onPressed: anchor.toggle),
     builder: (_) => const Text('Only invited people can read this file.'),
   );
 }

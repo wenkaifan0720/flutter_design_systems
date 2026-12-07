@@ -1,3 +1,10 @@
 {
-  "gap": "A public service shows no faces, so no pile of them: people are named in a list (CivicSummaryList)"
+  "widget": "CivicAvatarGroup",
+  "parameters": {
+    "names": "The people, in order; a screen reader reads every name.",
+    "images": "Pictures by name, where there are any.",
+    "max": "How many faces show before the rest are counted.",
+    "total": "How many there are in all, where the list is a part.",
+    "othersLabel": "Says the people not shown."
+  }
 }

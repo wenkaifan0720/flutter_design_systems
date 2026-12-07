@@ -6,6 +6,7 @@
     "viewportFraction": "Sets the share of the viewport used by one slide.",
     "loop": "Allows the sequence to wrap around.",
     "onPageChanged": "Receives the index of the new slide.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.",
     "semanticLabel": "The label exposed to a screen reader."
   }
 }

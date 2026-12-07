@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class CreateNote extends StatefulWidget {
@@ -25,8 +24,8 @@ class _CreateNoteState extends State<CreateNote> {
           Align(
             alignment: AlignmentDirectional.bottomEnd,
             child: Fluent2FloatingActionButton(
-              icon: Fluent2Icons.add,
-              label: 'Add note',
+              icon: Icon(Fluent2Icons.add),
+              label: Text('Add note'),
               onPressed: () => setState(() => notes++),
             ),
           ),

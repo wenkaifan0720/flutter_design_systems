@@ -30,7 +30,7 @@ class _StudioState extends State<_Studio> {
   final search = TextEditingController();
   bool prompting = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
 
   @override
   void dispose() {
@@ -47,15 +47,15 @@ class _StudioState extends State<_Studio> {
   }) => showBrutalDialog<bool>(
     context: context,
     builder: (ctx) => BrutalDialog(
-      title: question,
+      title: Text(question),
       content: message == null ? null : Text(message),
       actions: [
         BrutalDialogAction(
-          label: decline,
+          label: Text(decline),
           onPressed: () => Navigator.pop(ctx, false),
         ),
         BrutalDialogAction(
-          label: accept,
+          label: Text(accept),
           isDefaultAction: true,
           isDestructiveAction: destructive,
           onPressed: () => Navigator.pop(ctx, true),
@@ -74,20 +74,20 @@ class _StudioState extends State<_Studio> {
       final choice = await showBrutalDialog<bool>(
         context: context,
         builder: (ctx) => BrutalDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
             BrutalDialogAction(
-              label: w.cancel,
+              label: Text(w.cancel),
               onPressed: () => Navigator.pop(ctx),
             ),
             BrutalDialogAction(
-              label: w.discard,
+              label: Text(w.discard),
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(ctx, false),
             ),
             BrutalDialogAction(
-              label: w.save,
+              label: Text(w.save),
               isDefaultAction: true,
               onPressed: () => Navigator.pop(ctx, true),
             ),
@@ -142,12 +142,12 @@ class _StudioState extends State<_Studio> {
               for (final p in Place.values)
                 BrutalCommand(
                   label: w.place(p),
-                  icon: _places[p.index],
+                  icon: Icon(_places[p.index]),
                   onPressed: () => go(p),
                 ),
               BrutalCommand(
                 label: w.addEntry,
-                icon: LucideIcons.timer,
+                icon: Icon(LucideIcons.timer),
                 onPressed: addEntry,
               ),
               if (c.draft != null)
@@ -165,7 +165,7 @@ class _StudioState extends State<_Studio> {
   }
 
   Widget bar(String title, {bool refresh = false}) => BrutalAppBar(
-    title: title,
+    title: Text(title),
     actions: [
       if (refresh)
         BrutalAppBarAction(
@@ -180,7 +180,7 @@ class _StudioState extends State<_Studio> {
       if (_roomForWords)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: BrutalButton.text(w.commands, onPressed: palette),
+          child: BrutalButton.text(onPressed: palette, child: Text(w.commands)),
         )
       else
         BrutalAppBarAction(
@@ -204,10 +204,10 @@ class _StudioState extends State<_Studio> {
         return BrutalScreen(
           body: BrutalStateView(
             state: BrutalState.success,
-            title: w.signedOut,
+            title: Text(w.signedOut),
             actions: [
               BrutalButton.filled(
-                w.returnToStudio,
+                child: Text(w.returnToStudio),
                 onPressed: () => c.signIn(true),
               ),
             ],
@@ -236,7 +236,10 @@ class _StudioState extends State<_Studio> {
         ),
         destinations: [
           for (final p in Place.values)
-            BrutalDestination(icon: _places[p.index], label: w.place(p)),
+            BrutalDestination(
+              icon: Icon(_places[p.index]),
+              label: Text(w.place(p)),
+            ),
         ],
         showNavigation: c.draft == null,
         selectedIndex: c.place.index,
@@ -269,12 +272,12 @@ class _StudioState extends State<_Studio> {
     ),
     DataState.error => BrutalStateView(
       state: BrutalState.error,
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       actions: [
         BrutalButton.filled(
-          RawWidgetsLocalizations.of(context).retryButtonLabel,
           onPressed: c.refresh,
+          child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
         ),
       ],
     ),

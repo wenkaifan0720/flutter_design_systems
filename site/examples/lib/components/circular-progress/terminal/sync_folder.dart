@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -18,7 +17,7 @@ class _SyncFolderState extends State<SyncFolder> {
       if (running) const TermSpinner(semanticLabel: 'Syncing folder'),
       Text(running ? 'Syncing folder' : 'Folder ready'),
       TermButton(
-        label: running ? 'Finish sync' : 'Start sync',
+        label: Text(running ? 'Finish sync' : 'Start sync'),
         onPressed: () => setState(() => running = !running),
       ),
     ],

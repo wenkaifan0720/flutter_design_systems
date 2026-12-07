@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class CompareQuarters extends StatefulWidget {
@@ -35,7 +34,7 @@ class _CompareQuartersState extends State<CompareQuarters> {
           ),
           const SizedBox(height: 12),
           ExpressiveFilledButton(
-            alternate ? 'Show Q1' : 'Show Q2',
+            child: Text(alternate ? 'Show Q1' : 'Show Q2'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

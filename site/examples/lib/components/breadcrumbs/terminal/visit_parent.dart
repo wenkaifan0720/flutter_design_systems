@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -32,7 +31,7 @@ class _VisitParentState extends State<VisitParent> {
           const Text('Drafts folder')
         else
           TermButton(
-            label: 'Open Drafts',
+            label: Text('Open Drafts'),
             onPressed: () => setState(() => inDrafts = true),
           ),
       ],

@@ -1,0 +1,10 @@
+{
+  "widget": "CarbonPagination",
+  "parameters": {
+    "page": "The current page, from 1.",
+    "pageCount": "How many pages there are.",
+    "onPageChanged": "A page chosen; null turns the keys off.",
+    "itemsShown": "The most page keys between the carets, overflow keys among them.",
+    "style": "Overrides, over `CarbonThemeData.paginationStyle`, for each key's state (selected for the current page, hovered, pressed, focused, disabled): its wash (`RawStyle.overlay`), its figure (`RawStyle.foreground`, `RawStyle.textStyle`), its size (48 square of its own) and its pointer (`RawStyle.mouseCursor`); the carets' ink (`RawStyle.iconColor`)."
+  }
+}

@@ -17,7 +17,7 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   bool deciding = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
   @override
   void dispose() {
     search.dispose();
@@ -35,18 +35,21 @@ class _WorkspaceState extends State<_Workspace> {
         // the look does when they don't fit: a Wrap in the content broke
         // them over two rows of different heights on a phone.
         builder: (ctx) => ApplianceDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
-            ApplianceButton.text(w.cancel, onPressed: () => Navigator.pop(ctx)),
+            ApplianceButton.text(
+              child: Text(w.cancel),
+              onPressed: () => Navigator.pop(ctx),
+            ),
             // Discard throws the edits away: the danger colour.
             ApplianceButton(
-              w.discard,
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(ctx, false),
+              child: Text(w.discard),
             ),
             ApplianceButton.filled(
-              w.save,
+              child: Text(w.save),
               onPressed: () => Navigator.pop(ctx, true),
             ),
           ],
@@ -117,10 +120,11 @@ class _WorkspaceState extends State<_Workspace> {
       : keyButton(LucideIcons.command, '${w.commands}  ${modifier}K', palette);
   Widget dataBody(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
-    DataState.error => ApplianceErrorState(
-      title: w.loadError,
-      message: w.retryHelp,
-      onRetry: c.refresh,
+    DataState.error => ApplianceStatusView(
+      status: ApplianceStatus.error,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
+      actions: [ApplianceButton(onPressed: c.refresh, child: Text(w.retry))],
     ),
     DataState.loading => Semantics(
       label: w.loading,
@@ -144,9 +148,9 @@ class _WorkspaceState extends State<_Workspace> {
       if (!c.signedIn) {
         return ApplianceScreen(
           body: ApplianceEmptyState(
-            title: w.signedOut,
+            title: Text(w.signedOut),
             action: ApplianceButton.filled(
-              w.returnToStudio,
+              child: Text(w.returnToStudio),
               onPressed: () => c.signIn(true),
             ),
           ),
@@ -168,7 +172,10 @@ class _WorkspaceState extends State<_Workspace> {
     showNavigation: c.draft == null,
     destinations: [
       for (final p in Place.values)
-        RawNavigationDestination(label: w.place(p), icon: _icons[p.index]),
+        RawNavigationDestination(
+          label: w.place(p),
+          icon: Icon(_icons[p.index]),
+        ),
     ],
     selectedIndex: c.place.index,
     onDestinationSelected: (i) => go(Place.values[i]),
@@ -184,7 +191,10 @@ class _WorkspaceState extends State<_Workspace> {
                     ? colors.focus
                     : null,
               );
-      final glyph = Icon(item.icon, size: 17, color: colors.print);
+      final glyph = IconTheme(
+        data: IconThemeData(size: 17, color: colors.print),
+        child: item.icon,
+      );
       final lamp = ApplianceLamp(lit: active, size: 6);
       final label = Text(
         item.label,
@@ -295,7 +305,7 @@ class _WorkspaceState extends State<_Workspace> {
                           : const Icon(LucideIcons.timer),
                     ),
                   ),
-                  if (side) ApplianceSectionHeader(w.teamName),
+                  if (side) ApplianceSectionHeader(Text(w.teamName)),
                   ...nav.destinations,
                 ],
               ),

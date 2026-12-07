@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,11 +5,11 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ComicButton(
-    'Delivery note',
+    child: Text('Delivery note'),
     onPressed: () => showComicBottomSheet<void>(
       context,
       builder: (_) => const ComicBottomSheet(
-        title: 'Delivery note',
+        title: Text('Delivery note'),
         child: Text('Leave the parcel at the side door.'),
       ),
     ),

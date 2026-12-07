@@ -3,13 +3,13 @@
   "parameters": {
     "length": "How many characters.",
     "controller": "The code, for a caller that reads or sets it.",
-    "focusNode": "{@macro design.focusNode}",
+    "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "onChanged": "Called as the code changes.",
     "onCompleted": "Called with the whole code once every well is filled.",
     "enabled": "Whether it takes input.",
-    "isError": "Whether the code was wrong: the seal stands after the last well.",
+    "error": "Marks the entered code as invalid.",
     "obscureText": "Whether the characters are hidden.",
-    "autofocus": "{@macro design.autofocus}",
+    "autofocus": "Requests focus when the control first appears.",
     "semanticLabel": "Its name to a screen reader; null: \"One-time code\".",
     "style": "Overrides, over `LacquerThemeData.textFieldStyle`: `fill` the wells, `textStyle` the characters."
   }

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 
@@ -17,7 +16,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       MinimalIconButton(
-        CupertinoIcons.plus,
+        Icon(CupertinoIcons.plus),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class DraftSections extends StatefulWidget {
@@ -12,7 +11,7 @@ class _DraftSectionsState extends State<DraftSections> {
 
   @override
   Widget build(BuildContext context) => RetroDesktopTabBar(
-    tabs: const ['Overview', 'Activity'],
+    tabs: const [Text('Overview'), Text('Activity')],
     selectedIndex: selected,
     onChanged: (index) => setState(() => selected = index),
     child: Text(selected == 0 ? 'Private draft' : 'Created today'),

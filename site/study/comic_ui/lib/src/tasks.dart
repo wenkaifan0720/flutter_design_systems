@@ -29,7 +29,7 @@ extension _Tasks on _WorkspaceState {
               // runs the window's width; its panel stands only beside a row
               // to open.
               emptyDetailBuilder: (_) => ComicScaffold(
-                topBar: ComicAppBar(title: w.taskDetail),
+                topBar: ComicAppBar(title: Text(w.taskDetail)),
                 scroll: false,
                 body: _centred(
                   Visibility(
@@ -38,8 +38,8 @@ extension _Tasks on _WorkspaceState {
                       width: double.infinity,
                       child: ComicPanel(
                         child: ComicEmptyState(
-                          title: w.chooseTask,
-                          body: w.chooseTaskHelp,
+                          title: Text(w.chooseTask),
+                          body: Text(w.chooseTaskHelp),
                         ),
                       ),
                     ),
@@ -61,7 +61,7 @@ extension _Tasks on _WorkspaceState {
     final rows = c.visible;
     return ComicScaffold(
       topBar: ComicAppBar(
-        title: w.tasks,
+        title: Text(w.tasks),
         actions: [icon(ComicGlyphs.refresh, w.refresh, c.refresh), commands],
       ),
       body: ComicSections(
@@ -83,15 +83,17 @@ extension _Tasks on _WorkspaceState {
                   runSpacing: 5,
                   children: [
                     ComicButton(
-                      c.filters.count == 0
-                          ? w.filters
-                          : '${w.filters} (${w.number(c.filters.count)})',
                       onPressed: filters,
+                      child: Text(
+                        c.filters.count == 0
+                            ? w.filters
+                            : '${w.filters} (${w.number(c.filters.count)})',
+                      ),
                     ),
                     ComicButton(
-                      c.selecting ? w.stopSelecting : w.select,
-                      icon: ComicGlyphs.check,
+                      icon: Icon(ComicGlyphs.check),
                       onPressed: () => c.toggleSelection(),
+                      child: Text(c.selecting ? w.stopSelecting : w.select),
                     ),
                   ],
                 ),
@@ -112,15 +114,22 @@ extension _Tasks on _WorkspaceState {
             () => rows.isEmpty
                 ? ComicPanel(
                     child: ComicEmptyState(
-                      title: c.data.tasks.isEmpty ? w.noTasks : w.noMatches,
-                      body: c.data.tasks.isEmpty ? w.allClear : w.searchHelp,
+                      title: Text(
+                        c.data.tasks.isEmpty ? w.noTasks : w.noMatches,
+                      ),
+                      body: Text(
+                        c.data.tasks.isEmpty ? w.allClear : w.searchHelp,
+                      ),
                       action: c.data.tasks.isEmpty
                           ? null
-                          : ComicButton(w.reset, onPressed: resetFilters),
+                          : ComicButton(
+                              onPressed: resetFilters,
+                              child: Text(w.reset),
+                            ),
                     ),
                   )
                 : ComicPanel(
-                    caption: w.totalTasks(rows.length),
+                    caption: Text(w.totalTasks(rows.length)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -192,10 +201,10 @@ extension _Tasks on _WorkspaceState {
         ComicMenuItem(
           'done',
           done ? w.reopen : w.complete,
-          icon: ComicGlyphs.check,
+          icon: Icon(ComicGlyphs.check),
         ),
-        ComicMenuItem('move', w.move, icon: ComicGlyphs.forward),
-        ComicMenuItem('delete', w.delete, icon: ComicGlyphs.delete),
+        ComicMenuItem('move', w.move, icon: Icon(ComicGlyphs.forward)),
+        ComicMenuItem('delete', w.delete, icon: Icon(ComicGlyphs.delete)),
       ],
       builder: (ctx, show) => icon(ComicGlyphs.more, name, show),
       onSelected: (op) async {
@@ -207,7 +216,7 @@ extension _Tasks on _WorkspaceState {
           case 'move':
             final dest = await showComicActionSheet<String>(
               context,
-              title: w.move,
+              title: Text(w.move),
               cancelLabel: w.cancel,
               actions: [
                 for (final p in projects)
@@ -243,14 +252,14 @@ extension _Tasks on _WorkspaceState {
           cancel: w.cancel,
           actions: [
             ComicButton(
-              w.reset,
+              child: Text(w.reset),
               onPressed: () {
                 resetFilters();
                 Navigator.pop(ctx);
               },
             ),
             ComicButton.filled(
-              w.apply,
+              child: Text(w.apply),
               onPressed: () {
                 c.filter((f) {
                   f.status = status;
@@ -389,16 +398,16 @@ class _Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MediaQuery.sizeOf(context).width < 600
       ? ComicBottomSheet(
-          title: title,
+          title: Text(title),
           onClose: onClose,
           actions: actions,
           child: child,
         )
       : ComicDialog(
-          title: title,
+          title: Text(title),
           content: [child],
           actions: [
-            ComicButton(cancel, onPressed: onClose),
+            ComicButton(onPressed: onClose, child: Text(cancel)),
             ...actions,
           ],
         );
@@ -430,11 +439,11 @@ Future<DateTime?> _pickDay(
     context,
     builder: (sheet) => StatefulBuilder(
       builder: (sheet, set) => ComicBottomSheet(
-        title: title,
+        title: Text(title),
         onClose: () => Navigator.pop(sheet),
         actions: [
           ComicButton.filled(
-            ComicLocalizations.of(sheet).choose,
+            child: Text(ComicLocalizations.of(sheet).choose),
             onPressed: () => Navigator.pop(sheet, picked),
           ),
         ],

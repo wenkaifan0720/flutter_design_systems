@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:brutal_ui/brutal_ui.dart';
 
@@ -13,10 +12,10 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
 
   @override
   Widget build(BuildContext context) => BrutalAppShell.branches(
-    brand: 'Workspace',
-    tabs: const [
-      BrutalTab(Icons.home_outlined, 'Home'),
-      BrutalTab(Icons.search, 'Search'),
+    brand: Text('Workspace'),
+    destinations: const [
+      BrutalDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
+      BrutalDestination(icon: Icon(Icons.search), label: Text('Search')),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

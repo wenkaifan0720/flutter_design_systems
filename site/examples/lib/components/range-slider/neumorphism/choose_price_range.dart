@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ChoosePriceRange extends StatefulWidget {
@@ -20,7 +19,7 @@ class _ChoosePriceRangeState extends State<ChoosePriceRange> {
           values: prices,
           max: 100,
           divisions: 20,
-          label: 'Price',
+          label: Text('Price'),
           onChanged: (next) => setState(() => prices = next),
           valueLabel: (price) => '\$${price.round()}',
         ),

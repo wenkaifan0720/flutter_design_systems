@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class ReadDailyTrend extends StatefulWidget {
@@ -35,8 +34,8 @@ class _ReadDailyTrendState extends State<ReadDailyTrend> {
           ),
           const SizedBox(height: 12),
           Fluent2Button(
-            alternate ? 'Show Week 1' : 'Show Week 2',
             onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show Week 1' : 'Show Week 2'),
           ),
         ],
       ),

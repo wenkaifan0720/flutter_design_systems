@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ShowConnectionStatus extends StatefulWidget {
@@ -18,13 +17,13 @@ class _ShowConnectionStatusState extends State<ShowConnectionStatus> {
       children: [
         if (offline) ...[
           const NeumorphicBanner(
-            'Edits will sync when you reconnect.',
-            title: 'Sync paused',
+            message: Text('Edits will sync when you reconnect.'),
+            title: Text('Sync paused'),
           ),
           const SizedBox(height: 12),
         ],
         NeumorphicButton(
-          offline ? 'Reconnect' : 'Go offline',
+          child: Text(offline ? 'Reconnect' : 'Go offline'),
           onPressed: () => setState(() => offline = !offline),
         ),
       ],

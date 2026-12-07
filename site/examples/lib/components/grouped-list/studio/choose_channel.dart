@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,14 +17,14 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           StudioListGroup(
-            header: 'Delivery',
+            header: Text('Delivery'),
             children: [
               StudioListTile(
-                title: 'Email',
+                title: Text('Email'),
                 onTap: () => setState(() => channel = 'Email'),
               ),
               StudioListTile(
-                title: 'Post',
+                title: Text('Post'),
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

@@ -1,0 +1,8 @@
+{
+  "widget": "CarbonKbd",
+  "parameters": {
+    "label": "What is printed on the cap (a `Text` takes the small reading hand with tabular figures).",
+    "semanticLabel": "What a screen reader says for it; null, `label`.",
+    "style": "Overrides, over `CarbonThemeData.kbdStyle`: the cap's fill (`RawStyle.fill`), its line (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its room (`RawStyle.padding`), its size (26 square at least of its own) and its figure (`RawStyle.foreground`, `RawStyle.textStyle`)."
+  }
+}

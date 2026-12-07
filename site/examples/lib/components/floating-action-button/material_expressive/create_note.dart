@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class CreateNote extends StatefulWidget {
@@ -25,8 +24,8 @@ class _CreateNoteState extends State<CreateNote> {
           Align(
             alignment: AlignmentDirectional.bottomEnd,
             child: ExpressiveFloatingActionButton.extended(
-              icon: ExpressiveSymbols.add,
-              label: 'Add note',
+              icon: Icon(ExpressiveSymbols.add),
+              label: Text('Add note'),
               onPressed: () => setState(() => notes++),
             ),
           ),

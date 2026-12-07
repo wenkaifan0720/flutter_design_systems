@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class FindCommand extends StatefulWidget {
@@ -15,8 +14,8 @@ class _FindCommandState extends State<FindCommand> {
     mainAxisSize: MainAxisSize.min,
     children: [
       LedgerButton(
-        'Commands',
-        onPressed: () => showLedgerCommandPalette(
+        Text('Commands'),
+        onPressed: () => LedgerCommandPalette.show(
           context,
           commands: [
             LedgerCommand(

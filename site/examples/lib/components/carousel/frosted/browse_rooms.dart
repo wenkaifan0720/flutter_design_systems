@@ -1,18 +1,42 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
-class BrowseRooms extends StatelessWidget {
+class BrowseRooms extends StatefulWidget {
   const BrowseRooms({super.key});
+  @override
+  State<BrowseRooms> createState() => _BrowseRoomsState();
+}
+
+class _BrowseRoomsState extends State<BrowseRooms> {
+  static const rooms = ['Hall', 'Studio', 'Loft'];
+  // The app's own pager: it turns the carousel, and its page follows a swipe.
+  final pages = RawCarouselController();
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: const FrostedCarouselView(
-      semanticLabel: 'Rooms',
-      height: 112,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
       children: [
-        Center(child: Text('Hall')),
-        Center(child: Text('Studio')),
-        Center(child: Text('Loft')),
+        FrostedCarouselView(
+          controller: pages,
+          semanticLabel: 'Rooms',
+          height: 112,
+          children: [for (final room in rooms) Center(child: Text(room))],
+        ),
+        ListenableBuilder(
+          listenable: pages,
+          builder: (context, _) => FrostedButton.glass(
+            onPressed: pages.page == 0 ? null : () => pages.animateToPage(0),
+            child: Text('Back to the ${rooms.first}'),
+          ),
+        ),
       ],
     ),
   );

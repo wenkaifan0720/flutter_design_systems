@@ -1,16 +1,23 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-
+import 'package:stint_frosted/design/theme.dart';
 export 'package:frosted_ui/frosted_ui.dart' show frostedLoadFonts;
 
-Widget wrapLook(Brightness brightness, Widget child) {
-  return FrostedHost(
+Widget wrapLook(
+  Brightness brightness,
+  String? preset,
+  String? palette,
+  GlobalKey<NavigatorState> navigator,
+  TransitionBuilder builder,
+  Widget home,
+) {
+  final theme = siteTheme(preset, palette, brightness);
+  return FrostedApp(
+    theme: theme,
+    darkTheme: theme,
     brightness: brightness,
-    theme: FrostedThemeData.opal(Brightness.light),
-    darkTheme: FrostedThemeData.opal(Brightness.dark),
-    child: Stack(
-      fit: StackFit.expand,
-      children: [const FrostedBackdropView(), child],
-    ),
+    navigatorKey: navigator,
+    builder: builder,
+    home: home,
+    debugShowCheckedModeBanner: false,
   );
 }

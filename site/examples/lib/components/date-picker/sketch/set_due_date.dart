@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:sketch_ui/sketch_ui.dart';
 
@@ -23,7 +22,7 @@ class _SetDueDateState extends State<SetDueDate> {
             lastDate: DateTime(2026, 12, 31),
             labelText: 'Due date',
             value: due,
-            onChanged: (next) => setState(() => due = next),
+            onChanged: (next) => setState(() => due = next ?? due),
             currentDate: DateTime(2026, 11, 12),
           ),
           const SizedBox(height: 12),

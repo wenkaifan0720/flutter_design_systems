@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -17,12 +16,12 @@ class _LabelDraftState extends State<LabelDraft> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         MinimalTag(
-          published ? 'Published' : 'Draft',
+          Text(published ? 'Published' : 'Draft'),
           dot: published ? MinimalTone.success : MinimalTone.neutral,
         ),
         const SizedBox(height: 12),
         MinimalButton(
-          published ? 'Return to draft' : 'Publish',
+          child: Text(published ? 'Return to draft' : 'Publish'),
           onPressed: () => setState(() => published = !published),
         ),
       ],

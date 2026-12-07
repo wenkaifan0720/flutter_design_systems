@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class TrackSpending extends StatefulWidget {
@@ -31,7 +30,7 @@ class _TrackSpendingState extends State<TrackSpending> {
           ),
           const SizedBox(height: 12),
           RetroDesktopButton(
-            alternate ? 'Show January' : 'Show February',
+            Text(alternate ? 'Show January' : 'Show February'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

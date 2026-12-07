@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class CheckCapacity extends StatefulWidget {
@@ -16,12 +15,12 @@ class _CheckCapacityState extends State<CheckCapacity> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ApplianceMeter(value: people / 8, label: 'Room capacity'),
+        ApplianceMeter(value: people / 8, label: Text('Room capacity')),
         const SizedBox(height: 12),
         Text('Using $people of 8 places'),
         const SizedBox(height: 12),
         ApplianceButton(
-          people == 8 ? 'Reset room' : 'Add two people',
+          child: Text(people == 8 ? 'Reset room' : 'Add two people'),
           onPressed: () =>
               setState(() => people = people == 8 ? 2 : people + 2),
         ),

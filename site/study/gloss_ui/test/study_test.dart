@@ -1,5 +1,5 @@
+import 'package:stint_gloss/design/theme.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -297,7 +297,7 @@ void main() {
           .widgetList<GlossListTile>(
             find.descendant(of: rows, matching: find.byType(GlossListTile)),
           )
-          .map((row) => row.title)
+          .map((row) => (row.title as Text).data!)
           .toList();
       expect(titles, ['Label the display shelves', 'Proof the studio map']);
       await press(tester, find.widgetWithText(GlossButton, 'Select tasks'));
@@ -506,7 +506,7 @@ void main() {
     final dialog = tester.widget<GlossDialog>(find.byType(GlossDialog));
     expect(
       dialog.actions.where(
-        (a) => a.label == w.discard && a.isDestructiveAction,
+        (a) => (a.label as Text?)?.data == w.discard && a.isDestructiveAction,
       ),
       hasLength(1),
     );
@@ -532,7 +532,7 @@ void main() {
     tester,
   ) async {
     window(tester, 390);
-    for (final accent in GlossThemeData.palettes.map((p) => p.id)) {
+    for (final accent in sitePalettes.map((p) => p.id)) {
       for (final appearance in [Appearance.day, Appearance.night]) {
         await launch(
           tester,

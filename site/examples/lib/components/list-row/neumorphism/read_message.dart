@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ReadMessage extends StatefulWidget {
@@ -13,8 +12,8 @@ class _ReadMessageState extends State<ReadMessage> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
     child: NeumorphicListTile(
-      title: read ? 'Route change, read' : 'Route change, unread',
-      subtitle: 'Service notice',
+      title: Text(read ? 'Route change, read' : 'Route change, unread'),
+      subtitle: Text('Service notice'),
       onPressed: () => setState(() => read = !read),
     ),
   );

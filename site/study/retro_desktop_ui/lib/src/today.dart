@@ -9,11 +9,11 @@ extension _Today on _WorkspaceState {
     final week = mondayOf(studyToday);
     final hero = RetroDesktopWindow(
       key: const ValueKey('today-hero'),
-      title: w.today,
-      icon: _places[0],
+      title: Text(w.today),
+      icon: Icon(_places[0]),
       // Arabic parts the day from the date with its own comma: a dot reads
       // as its zero.
-      info: '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
+      info: Text('${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}'),
       child: data(() => _hero(week)),
     );
     final tasks = c.todayTasks;
@@ -28,14 +28,14 @@ extension _Today on _WorkspaceState {
     );
     final plan = RetroDesktopWindow(
       key: const ValueKey('today-plan-window'),
-      title: w.todaysPlan,
-      icon: RetroDesktopGlyphs.listChecks,
+      title: Text(w.todaysPlan),
+      icon: Icon(RetroDesktopGlyphs.listChecks),
       status: [
         if (tasks.isNotEmpty)
-          w.progress(tasks.where((t) => t.done).length, tasks.length),
+          Text(w.progress(tasks.where((t) => t.done).length, tasks.length)),
       ],
       statusAction: RetroDesktopButton(
-        w.viewTasks,
+        Text(w.viewTasks),
         key: const ValueKey('today-view-tasks'),
         onPressed: () => go(Place.tasks),
       ),
@@ -47,15 +47,15 @@ extension _Today on _WorkspaceState {
     );
     final blocks = RetroDesktopWindow(
       key: const ValueKey('today-blocks'),
-      title: w.timeBlocks,
-      icon: RetroDesktopGlyphs.clock,
+      title: Text(w.timeBlocks),
+      icon: Icon(RetroDesktopGlyphs.clock),
       child: data(
         () => list(const ValueKey('today-block-list'), [
           for (final (i, e) in c.todayBlocks.indexed)
             RetroDesktopListTile(
               key: ValueKey('block-${e.id}'),
-              title: w.text(e.note),
-              subtitle: c.projectName(e.project),
+              title: Text(w.text(e.note)),
+              subtitle: Text(c.projectName(e.project)),
               trailing: Text(w.timeRange(e), style: desk.textTheme.meta),
               semanticLabel:
                   '${w.text(e.note)}, ${c.projectName(e.project)}, ${w.timeRange(e)}',
@@ -70,15 +70,15 @@ extension _Today on _WorkspaceState {
     );
     final later = RetroDesktopWindow(
       key: const ValueKey('today-later'),
-      title: w.laterThisWeek,
-      icon: RetroDesktopGlyphs.calendarDays,
+      title: Text(w.laterThisWeek),
+      icon: Icon(RetroDesktopGlyphs.calendarDays),
       child: data(
         () => list(const ValueKey('today-later-list'), [
           for (final (i, task) in c.laterThisWeek.indexed)
             RetroDesktopListTile(
               key: ValueKey('later-${task.id}'),
-              title: w.text(task.title),
-              subtitle: c.projectName(task.project),
+              title: Text(w.text(task.title)),
+              subtitle: Text(c.projectName(task.project)),
               trailing: Text(w.weekday(task.due), style: desk.textTheme.meta),
               semanticLabel:
                   '${w.text(task.title)}, ${c.projectName(task.project)}, ${w.weekday(task.due)}',
@@ -94,8 +94,8 @@ extension _Today on _WorkspaceState {
     );
     final people = RetroDesktopWindow(
       key: const ValueKey('today-team'),
-      title: w.teamActivity,
-      icon: RetroDesktopGlyphs.contacts,
+      title: Text(w.teamActivity),
+      icon: Icon(RetroDesktopGlyphs.contacts),
       child: data(
         () => list(const ValueKey('today-team-list'), [
           for (final (i, person) in team.indexed)
@@ -105,16 +105,16 @@ extension _Today on _WorkspaceState {
     );
     final feed = RetroDesktopWindow(
       key: const ValueKey('today-feed'),
-      title: w.recentActivity,
-      icon: RetroDesktopGlyphs.notifications,
+      title: Text(w.recentActivity),
+      icon: Icon(RetroDesktopGlyphs.notifications),
       // The well is the window's own child, so it stands flush like the
       // others; each age ticks by itself.
       child: data(
         () => list(const ValueKey('today-feed-list'), [
           for (final (i, e) in c.data.activity.indexed)
             RetroDesktopListTile(
-              title: w.eventAction(e, c.personName(e.person)),
-              subtitle: w.text(e.subject),
+              title: Text(w.eventAction(e, c.personName(e.person))),
+              subtitle: Text(w.text(e.subject)),
               trailing: StreamBuilder<DateTime>(
                 stream: c.ticks(const Duration(minutes: 1)),
                 initialData: c.repository.now(),
@@ -282,7 +282,7 @@ extension _Today on _WorkspaceState {
       final choice = await showRetroDesktopDialog<String>(
         context,
         builder: (ctx) => RetroDesktopDialog(
-          title: active ? w.switchTask : w.startTimer,
+          title: Text(active ? w.switchTask : w.startTimer),
           content: [
             RawCommandPalette(
               semanticLabel: active ? w.switchTask : w.startTimer,
@@ -332,7 +332,10 @@ extension _Today on _WorkspaceState {
             ),
           ],
           actions: [
-            RetroDesktopButton(w.cancel, onPressed: () => Navigator.pop(ctx)),
+            RetroDesktopButton(
+              Text(w.cancel),
+              onPressed: () => Navigator.pop(ctx),
+            ),
           ],
         ),
       );
@@ -447,7 +450,7 @@ extension _Today on _WorkspaceState {
     final buttons = [
       if (active) ...[
         RetroDesktopButton(
-          w.stopTimer,
+          Text(w.stopTimer),
           key: const ValueKey('today-action-first'),
           wide: true,
           size: RetroDesktopButtonSize.large,
@@ -455,7 +458,7 @@ extension _Today on _WorkspaceState {
           onPressed: c.stopTimer,
         ),
         RetroDesktopButton(
-          w.switchTask,
+          Text(w.switchTask),
           key: const ValueKey('today-action-last'),
           wide: true,
           size: RetroDesktopButtonSize.large,
@@ -463,7 +466,7 @@ extension _Today on _WorkspaceState {
         ),
       ] else ...[
         RetroDesktopButton(
-          w.startTimer,
+          Text(w.startTimer),
           key: const ValueKey('today-action-first'),
           wide: true,
           size: RetroDesktopButtonSize.large,
@@ -473,7 +476,7 @@ extension _Today on _WorkspaceState {
         // Stopped, time can still be logged by hand: the second key keeps
         // the row two keys wide, as the look holds one key at its words.
         RetroDesktopButton(
-          w.addEntry,
+          Text(w.addEntry),
           key: const ValueKey('today-action-last'),
           wide: true,
           size: RetroDesktopButtonSize.large,
@@ -723,8 +726,8 @@ extension _Today on _WorkspaceState {
     final name = w.text(person.name), task = c.currentTask(person.id);
     return RetroDesktopListTile(
       key: ValueKey('person-${person.id}'),
-      title: name,
-      subtitle: task == null ? w.notTracking : w.text(task.title),
+      title: Text(name),
+      subtitle: Text(task == null ? w.notTracking : w.text(task.title)),
       isFirst: first,
       leading: ExcludeSemantics(
         child: RetroDesktopAvatar(
@@ -748,8 +751,8 @@ extension _Today on _WorkspaceState {
         checked: done,
         child: RetroDesktopListTile(
           key: ValueKey('plan-${task.id}'),
-          title: title,
-          subtitle: c.projectName(task.project),
+          title: Text(title),
+          subtitle: Text(c.projectName(task.project)),
           semanticLabel: [
             title,
             c.projectName(task.project),
@@ -769,8 +772,8 @@ extension _Today on _WorkspaceState {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: RetroDesktopTag(
-                      w.runningTimer,
-                      icon: RetroDesktopGlyphs.time,
+                      Text(w.runningTimer),
+                      icon: Icon(RetroDesktopGlyphs.time),
                     ),
                   ),
                 )

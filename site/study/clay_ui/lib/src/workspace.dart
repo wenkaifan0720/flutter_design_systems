@@ -17,7 +17,7 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
 
   @override
   void dispose() {
@@ -33,21 +33,21 @@ class _WorkspaceState extends State<_Workspace> {
       final choice = await showClayDialog<bool>(
         context: context,
         builder: (ctx) => ClayDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
             ClayDialogAction(
-              label: w.cancel,
+              label: Text(w.cancel),
               onPressed: () => Navigator.pop(ctx),
             ),
             // Discard throws the edits away, in the danger colour.
             ClayDialogAction(
-              label: w.discard,
+              label: Text(w.discard),
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(ctx, false),
             ),
             ClayDialogAction(
-              label: w.save,
+              label: Text(w.save),
               isDefaultAction: true,
               onPressed: () => Navigator.pop(ctx, true),
             ),
@@ -95,18 +95,18 @@ class _WorkspaceState extends State<_Workspace> {
         for (final p in Place.values)
           ClayCommand(
             label: w.place(p),
-            icon: _places[p.index],
+            icon: Icon(_places[p.index]),
             onPressed: () => go(p),
           ),
         ClayCommand(
           label: w.addEntry,
-          icon: LucideIcons.plus,
+          icon: Icon(LucideIcons.plus),
           onPressed: addTime,
         ),
         if (c.draft != null)
           ClayCommand(
             label: w.save,
-            icon: LucideIcons.check,
+            icon: Icon(LucideIcons.check),
             shortcut: '${modifier}S',
             onPressed: save,
           ),
@@ -125,14 +125,14 @@ class _WorkspaceState extends State<_Workspace> {
     DataState.error => ClayCard(
       child: ClayStateView(
         state: ClayState.error,
-        icon: LucideIcons.cloudOff,
-        title: w.loadError,
-        message: w.retryHelp,
+        icon: Icon(LucideIcons.cloudOff),
+        title: Text(w.loadError),
+        message: Text(w.retryHelp),
         actions: [
           ClayButton(
-            RawWidgetsLocalizations.of(context).retryButtonLabel,
             icon: const Icon(LucideIcons.refreshCw),
             onPressed: c.refresh,
+            child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
           ),
         ],
       ),
@@ -164,11 +164,11 @@ class _WorkspaceState extends State<_Workspace> {
           body: ClayCard(
             child: ClayStateView(
               state: ClayState.success,
-              icon: LucideIcons.doorOpen,
-              title: w.signedOut,
+              icon: Icon(LucideIcons.doorOpen),
+              title: Text(w.signedOut),
               actions: [
                 ClayButton.filled(
-                  w.returnToStudio,
+                  child: Text(w.returnToStudio),
                   onPressed: () => c.signIn(true),
                 ),
               ],
@@ -181,7 +181,10 @@ class _WorkspaceState extends State<_Workspace> {
       return ClayScaffold(
         destinations: [
           for (final p in Place.values)
-            ClayDestination(icon: _places[p.index], label: w.place(p)),
+            ClayDestination(
+              icon: Icon(_places[p.index]),
+              label: Text(w.place(p)),
+            ),
         ],
         selectedIndex: c.place.index,
         onDestinationSelected: (i) => go(Place.values[i]),
@@ -214,11 +217,11 @@ class _WorkspaceState extends State<_Workspace> {
                     ),
                   );
                   return ClayButton.filled(
-                    w.addEntry,
                     icon: words + 20 + ClaySpacing.small <= room
                         ? const Icon(LucideIcons.plus)
                         : null,
                     onPressed: addTime,
+                    child: Text(w.addEntry),
                   );
                 },
               )
@@ -231,8 +234,8 @@ class _WorkspaceState extends State<_Workspace> {
           children: [
             ClayListTile(
               leading: ClayAvatar(name: c.personName('maya'), size: 36),
-              title: c.personName('maya'),
-              subtitle: w.teamName,
+              title: Text(c.personName('maya')),
+              subtitle: Text(w.teamName),
               showChevron: false,
               semanticLabel: '${w.account}, ${c.personName('maya')}',
               onTap: () => go(Place.settings),

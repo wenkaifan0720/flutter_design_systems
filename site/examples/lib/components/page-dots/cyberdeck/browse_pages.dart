@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class BrowsePages extends StatefulWidget {
@@ -19,8 +18,8 @@ class _BrowsePagesState extends State<BrowsePages> {
       const SizedBox(height: 12),
       CyberdeckPageDots(
         count: titles.length,
-        current: page,
-        onSelected: (next) => setState(() => page = next),
+        selectedIndex: page,
+        onChanged: (next) => setState(() => page = next),
       ),
     ],
   );

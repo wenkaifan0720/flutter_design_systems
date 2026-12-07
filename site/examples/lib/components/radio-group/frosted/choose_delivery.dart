@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ChooseDelivery extends StatefulWidget {
@@ -21,8 +20,8 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
           labelText: 'Delivery method',
           value: delivery,
           options: const [
-            FrostedRadio('Pickup', 'Pickup'),
-            FrostedRadio('Courier', 'Courier'),
+            FrostedRadio('Pickup', Text('Pickup')),
+            FrostedRadio('Courier', Text('Courier')),
           ],
           onChanged: (value) => setState(() => delivery = value),
         ),

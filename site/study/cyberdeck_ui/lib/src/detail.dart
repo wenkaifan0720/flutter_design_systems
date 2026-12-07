@@ -42,7 +42,10 @@ class _EditorState extends State<_Editor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ExcludeSemantics(
-                    child: CyberdeckFieldLabel(label, isError: error != null),
+                    child: CyberdeckFieldLabel(
+                      Text(label),
+                      isError: error != null,
+                    ),
                   ),
                   control,
                   if (error != null) CyberdeckFieldMessage(errorText: error),
@@ -55,7 +58,7 @@ class _EditorState extends State<_Editor> {
             },
             child: CyberdeckScreen(
               topBar: CyberdeckAppBar(
-                title: w.taskDetail,
+                title: Text(w.taskDetail),
                 onBack: close,
                 backLabel: RawWidgetsLocalizations.of(ctx).backButtonTooltip,
               ),
@@ -75,7 +78,7 @@ class _EditorState extends State<_Editor> {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: CyberdeckTag(label: t.id),
+                    child: CyberdeckTag(label: Text(t.id)),
                   ),
                   CyberdeckTextField(
                     labelText: w.title,
@@ -183,13 +186,15 @@ class _EditorState extends State<_Editor> {
                     w.priority,
                     CyberdeckSegmentedButton<Priority>(
                       semanticLabel: w.priority,
-                      selected: t.priority,
+                      value: t.priority,
                       segments: [
                         for (final p in Priority.values)
-                          CyberdeckSegment(value: p, label: w.priorityName(p)),
+                          CyberdeckSegment(
+                            value: p,
+                            label: Text(w.priorityName(p)),
+                          ),
                       ],
-                      onSelectionChanged: (p) =>
-                          d.edit(t.copyWith(priority: p)),
+                      onChanged: (p) => d.edit(t.copyWith(priority: p)),
                     ),
                   ),
                   labelled(
@@ -213,12 +218,12 @@ class _EditorState extends State<_Editor> {
                   CyberdeckDataFrame(
                     children: [
                       CyberdeckCheckboxListTile(
-                        title: w.done,
+                        title: Text(w.done),
                         value: t.done,
                         onChanged: (v) => d.edit(t.copyWith(done: v ?? false)),
                       ),
                       CyberdeckSwitchListTile(
-                        title: w.reminder,
+                        title: Text(w.reminder),
                         value: t.reminder,
                         onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                       ),
@@ -291,7 +296,7 @@ class _ClockRow extends StatelessWidget {
           if (MediaQuery.sizeOf(context).width < CyberdeckMetrics.tabletWidth) {
             result = await showCyberdeckBottomSheet<RawTimeOfDay>(
               context: context,
-              title: label,
+              title: Text(label),
               builder: picker,
               footer: [
                 Builder(
@@ -306,7 +311,7 @@ class _ClockRow extends StatelessWidget {
             result = await showCyberdeckDialog<RawTimeOfDay>(
               context: context,
               builder: (ctx) => CyberdeckDialog(
-                title: label,
+                title: Text(label),
                 content: picker(ctx),
                 actions: [
                   CyberdeckButton.text(

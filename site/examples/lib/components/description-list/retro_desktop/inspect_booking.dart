@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -23,7 +22,7 @@ class _InspectBookingState extends State<InspectBooking> {
           ]),
           const SizedBox(height: 12),
           RetroDesktopButton(
-            second ? 'First booking' : 'Second booking',
+            Text(second ? 'First booking' : 'Second booking'),
             onPressed: () => setState(() => second = !second),
           ),
         ],

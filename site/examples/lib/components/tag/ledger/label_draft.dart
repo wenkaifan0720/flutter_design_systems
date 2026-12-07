@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -16,10 +15,10 @@ class _LabelDraftState extends State<LabelDraft> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LedgerTag(published ? 'Published' : 'Draft'),
+        LedgerTag(Text(published ? 'Published' : 'Draft')),
         const SizedBox(height: 12),
         LedgerButton(
-          published ? 'Return to draft' : 'Publish',
+          Text(published ? 'Return to draft' : 'Publish'),
           onPressed: () => setState(() => published = !published),
         ),
       ],

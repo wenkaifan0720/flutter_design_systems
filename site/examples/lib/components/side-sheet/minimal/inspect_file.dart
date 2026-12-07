@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class InspectFile extends StatelessWidget {
@@ -6,10 +5,10 @@ class InspectFile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MinimalButton(
-    'File details',
+    child: Text('File details'),
     onPressed: () => showMinimalSheet<void>(
       context,
-      title: 'File details',
+      title: Text('File details'),
       builder: (_) => const Text('Owner: Mara Chen\nLast edited: 14 June'),
     ),
   );

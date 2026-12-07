@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -15,7 +14,7 @@ class _ConfirmSaveState extends State<ConfirmSave> {
     child: Center(
       child: Builder(
         builder: (context) => ApplianceButton(
-          'Save draft',
+          child: Text('Save draft'),
           onPressed: () =>
               showApplianceToast(context, 'Revision ${++revision} saved'),
         ),

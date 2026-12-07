@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class FindCommand extends StatefulWidget {
@@ -15,16 +14,16 @@ class _FindCommandState extends State<FindCommand> {
     mainAxisSize: MainAxisSize.min,
     children: [
       GlossButton(
-        'Commands',
+        child: Text('Commands'),
         onPressed: () => showGlossCommandPalette(
           context,
           commands: [
             GlossCommand(
-              label: 'Review note',
+              label: Text('Review note'),
               onPressed: () => setState(() => reviewed = true),
             ),
             GlossCommand(
-              label: 'Reset note',
+              label: Text('Reset note'),
               onPressed: () => setState(() => reviewed = false),
             ),
           ],

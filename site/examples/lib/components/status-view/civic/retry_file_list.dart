@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -15,7 +14,7 @@ class _RetryFileListState extends State<RetryFileList> {
     constraints: const BoxConstraints(maxWidth: 380),
     child: failed
         ? CivicEmptyState(
-            title: 'Files unavailable',
+            title: Text('Files unavailable'),
             actions: [
               CivicButton(
                 onPressed: () => setState(() => failed = false),

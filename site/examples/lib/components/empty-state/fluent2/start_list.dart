@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -21,15 +20,15 @@ class _StartListState extends State<StartList> {
                 const Text('A Field Guide'),
                 const SizedBox(height: 12),
                 Fluent2Button(
-                  'Remove book',
                   onPressed: () => setState(() => added = false),
+                  child: Text('Remove book'),
                 ),
               ],
             )
           : Fluent2EmptyState(
-              title: 'No books yet',
-              body: 'Books you save will appear here.',
-              actionLabel: 'Add book',
+              title: Text('No books yet'),
+              body: Text('Books you save will appear here.'),
+              actionLabel: Text('Add book'),
               onAction: () => setState(() => added = true),
             ),
     ),

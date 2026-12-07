@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class PinNote extends StatefulWidget {
@@ -16,12 +15,12 @@ class _PinNoteState extends State<PinNote> {
       child: Fluent2Card(
         children: [
           const Fluent2CardHeader(
-            header: 'Route note',
-            description: 'Meet at the west entrance.',
+            header: Text('Route note'),
+            description: Text('Meet at the west entrance.'),
           ),
           Fluent2Button(
-            pinned ? 'Unpin' : 'Pin',
             onPressed: () => setState(() => pinned = !pinned),
+            child: Text(pinned ? 'Unpin' : 'Pin'),
           ),
         ],
       ),

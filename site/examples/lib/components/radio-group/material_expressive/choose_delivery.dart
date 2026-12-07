@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class ChooseDelivery extends StatefulWidget {
@@ -21,8 +20,8 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
           semanticLabel: 'Delivery method',
           value: delivery,
           options: const [
-            ExpressiveRadioOption(value: 'Pickup', label: 'Pickup'),
-            ExpressiveRadioOption(value: 'Courier', label: 'Courier'),
+            ExpressiveRadioOption(value: 'Pickup', label: Text('Pickup')),
+            ExpressiveRadioOption(value: 'Courier', label: Text('Courier')),
           ],
           onChanged: (value) => setState(() => delivery = value),
         ),

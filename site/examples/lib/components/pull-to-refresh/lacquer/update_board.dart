@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class UpdateBoard extends StatefulWidget {
@@ -34,7 +33,7 @@ class _UpdateBoardState extends State<UpdateBoard> {
             onRefresh: refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: [LacquerListTile(title: 'Issue $issue')],
+              children: [LacquerListTile(title: Text('Issue $issue'))],
             ),
           ),
         ),

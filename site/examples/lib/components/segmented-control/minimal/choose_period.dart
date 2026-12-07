@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
       children: [
         MinimalSegmentedButton<String>(
           segments: const [
-            MinimalButtonSegment('Week', 'Week'),
-            MinimalButtonSegment('Month', 'Month'),
+            MinimalButtonSegment('Week', Text('Week')),
+            MinimalButtonSegment('Month', Text('Month')),
           ],
           semanticLabel: 'Reporting period',
           value: period,

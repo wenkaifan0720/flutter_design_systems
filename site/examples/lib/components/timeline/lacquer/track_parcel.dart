@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -19,9 +18,15 @@ class _TrackParcelState extends State<TrackParcel> {
         children: [
           LacquerTimeline(
             entries: [
-              const LacquerTimelineEntry(title: 'Packed', time: '10 am'),
+              const LacquerTimelineEntry(
+                title: Text('Packed'),
+                time: Text('10 am'),
+              ),
               if (delivered)
-                const LacquerTimelineEntry(title: 'Delivered', time: '2 pm'),
+                const LacquerTimelineEntry(
+                  title: Text('Delivered'),
+                  time: Text('2 pm'),
+                ),
             ],
           ),
           const SizedBox(height: 12),

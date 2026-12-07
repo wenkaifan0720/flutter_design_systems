@@ -1,7 +1,7 @@
 {
   "widget": "ComicButton",
   "parameters": {
-    "label": "Words on the button face.",
+    "child": "The widget shown on the control.",
     "onPressed": "Runs the action. Pass null to disable it.",
     "size": "Selects a small, medium or large button.",
     "wide": "Stretches the face to the available width.",

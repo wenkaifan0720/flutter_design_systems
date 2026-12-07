@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class LoadFileDetails extends StatefulWidget {
@@ -26,8 +25,8 @@ class _LoadFileDetailsState extends State<LoadFileDetails> {
           const Text('Owner: Mara Chen'),
         ],
         FrostedButton(
-          loading ? 'Show details' : 'Reload',
           onPressed: () => setState(() => loading = !loading),
+          child: Text(loading ? 'Show details' : 'Reload'),
         ),
       ],
     ),

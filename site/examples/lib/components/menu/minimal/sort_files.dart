@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -16,8 +15,8 @@ class _SortFilesState extends State<SortFiles> {
     mainAxisSize: MainAxisSize.min,
     children: [
       MinimalMenu.button(
-        Icons.sort,
-        text: order,
+        Icon(Icons.sort),
+        text: Text(order),
         semanticLabel: 'Sort files',
         items: [
           for (final sort in ['Name', 'Date'])

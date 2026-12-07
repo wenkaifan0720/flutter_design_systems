@@ -9,7 +9,7 @@
     "minGap": "How near the two ends may come.",
     "onChangeStart": "Called as a drag starts.",
     "onChangeEnd": "Called as it ends.",
-    "semanticFormatterCallback": "How a screen reader says each end; by default a whole percentage of the range.",
+    "valueText": "How a screen reader says each end; by default a whole percentage of the range.",
     "startLabel": "The lower thumb's name to a screen reader; null: the words' own.",
     "endLabel": "The upper thumb's name to a screen reader."
   }

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 

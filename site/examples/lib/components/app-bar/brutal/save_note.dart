@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,9 +14,12 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       BrutalAppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
-          BrutalButton('Save', onPressed: () => setState(() => saved = true)),
+          BrutalButton(
+            child: Text('Save'),
+            onPressed: () => setState(() => saved = true),
+          ),
         ],
       ),
       const SizedBox(height: 12),

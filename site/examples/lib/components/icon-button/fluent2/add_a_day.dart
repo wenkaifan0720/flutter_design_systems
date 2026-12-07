@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class AddADay extends StatefulWidget {
@@ -16,7 +15,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       Fluent2IconButton(
-        Fluent2Icons.add,
+        Icon(Fluent2Icons.add),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

@@ -9,7 +9,7 @@
     "hintText": "The words shown while nothing is chosen.",
     "helperText": "Help under it.",
     "errorText": "What is wrong, under it.",
-    "focusNode": "{@macro design.focusNode}",
+    "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "style": "Overrides, over `LacquerThemeData.selectStyle`."
   }
 }

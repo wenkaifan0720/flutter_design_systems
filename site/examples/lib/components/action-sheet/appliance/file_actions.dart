@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,17 +14,17 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ApplianceButton(
-        'File actions',
+        child: Text('File actions'),
         onPressed: () => showApplianceActionSheet(
           context: context,
-          title: 'File actions',
+          title: Text('File actions'),
           actions: [
             ApplianceSheetAction(
-              'Pin',
+              Text('Pin'),
               onPressed: () => setState(() => pinned = true),
             ),
             ApplianceSheetAction(
-              'Unpin',
+              Text('Unpin'),
               onPressed: () => setState(() => pinned = false),
             ),
           ],

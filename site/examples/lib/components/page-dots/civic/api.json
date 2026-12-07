@@ -1,3 +1,9 @@
 {
-  "gap": "Civic has no carousel, so nothing to count: every page of a service is a page"
+  "widget": "CivicPageDots",
+  "parameters": {
+    "pageCount": "How many pages there are.",
+    "selectedIndex": "The page shown, from 0.",
+    "onPageChanged": "Receives the page chosen.",
+    "pageLabel": "Says a page for a screen reader; null says “Page 2 of 3”."
+  }
 }

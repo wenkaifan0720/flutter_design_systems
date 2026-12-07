@@ -12,7 +12,7 @@ extension _Today on _WorkspaceState {
       MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? '\n' : _sep;
 
   Widget today() => ClayScreen(
-    topBar: ClayTopBar(title: w.today, actions: [command]),
+    topBar: ClayTopBar(title: Text(w.today), actions: [command]),
     fullBleed: _desk,
     body: _underBar(
       dataBody(
@@ -36,20 +36,22 @@ extension _Today on _WorkspaceState {
               key: const ValueKey('today-plan'),
               header: w.todaysPlan,
               rows: [
-                if (tasks.isEmpty) ClayListTile(title: w.noTasksToday),
+                if (tasks.isEmpty) ClayListTile(title: Text(w.noTasksToday)),
                 for (final task in tasks) _planRow(task),
                 ClayListTile(
                   leading: const Icon(
                     LucideIcons.listChecks,
                     key: ValueKey('today-plan-lead-all'),
                   ),
-                  title: w.viewTasks,
-                  subtitle: tasks.isEmpty
-                      ? null
-                      : w.progress(
-                          tasks.where((t) => t.done).length,
-                          tasks.length,
-                        ),
+                  title: Text(w.viewTasks),
+                  subtitle: stintText(
+                    tasks.isEmpty
+                        ? null
+                        : w.progress(
+                            tasks.where((t) => t.done).length,
+                            tasks.length,
+                          ),
+                  ),
                   onTap: () => go(Place.tasks),
                 ),
               ],
@@ -59,11 +61,11 @@ extension _Today on _WorkspaceState {
               key: const ValueKey('today-blocks'),
               header: w.timeBlocks,
               rows: [
-                if (entries.isEmpty) ClayListTile(title: w.noBlocks),
+                if (entries.isEmpty) ClayListTile(title: Text(w.noBlocks)),
                 for (final (i, entry) in entries.indexed) _block(entry, i),
                 ClayListTile(
                   leading: const Icon(LucideIcons.clock3),
-                  title: w.seeTime,
+                  title: Text(w.seeTime),
                   onTap: () => go(Place.time),
                 ),
               ],
@@ -73,16 +75,17 @@ extension _Today on _WorkspaceState {
               key: const ValueKey('today-later'),
               header: w.laterThisWeek,
               rows: [
-                if (upcoming.isEmpty) ClayListTile(title: w.allClear),
+                if (upcoming.isEmpty) ClayListTile(title: Text(w.allClear)),
                 for (final t in upcoming)
                   ClayListTile(
                     leading: Icon(
                       LucideIcons.calendarDays,
                       key: ValueKey('today-later-lead-${t.id}'),
                     ),
-                    title: w.text(t.title),
-                    subtitle:
-                        '${w.weekday(t.due)}$_metaSep${c.projectName(t.project)}',
+                    title: Text(w.text(t.title)),
+                    subtitle: Text(
+                      '${w.weekday(t.due)}$_metaSep${c.projectName(t.project)}',
+                    ),
                     onTap: () => open(t),
                   ),
               ],
@@ -101,11 +104,11 @@ extension _Today on _WorkspaceState {
                         tint: _tints[i % _tints.length],
                       ),
                     ),
-                    title: w.text(p.name),
-                    subtitle: switch (c.currentTask(p.id)) {
+                    title: Text(w.text(p.name)),
+                    subtitle: Text(switch (c.currentTask(p.id)) {
                       final task? => w.text(task.title),
                       null => w.notTracking,
-                    },
+                    }),
                   ),
               ],
             );
@@ -117,7 +120,7 @@ extension _Today on _WorkspaceState {
                 header: w.recentActivity,
                 rows: [
                   if (c.data.activity.isEmpty)
-                    ClayListTile(title: w.noActivity),
+                    ClayListTile(title: Text(w.noActivity)),
                   for (final (i, event) in c.data.activity.indexed)
                     ClayListTile(
                       leading: Icon(switch (event.kind) {
@@ -126,9 +129,12 @@ extension _Today on _WorkspaceState {
                         ActivityKind.commented => LucideIcons.messageCircle,
                         ActivityKind.logged => LucideIcons.clock3,
                       }, key: ValueKey('today-feed-lead-$i')),
-                      title: w.eventAction(event, c.personName(event.person)),
-                      subtitle:
-                          '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', ' ')}',
+                      title: Text(
+                        w.eventAction(event, c.personName(event.person)),
+                      ),
+                      subtitle: Text(
+                        '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', ' ')}',
+                      ),
                     ),
                 ],
               ),
@@ -245,7 +251,10 @@ extension _Today on _WorkspaceState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        row(ClaySectionHeader(first.header), ClaySectionHeader(second.header)),
+        row(
+          ClaySectionHeader(Text(first.header)),
+          ClaySectionHeader(Text(second.header)),
+        ),
         row(
           FocusTraversalGroup(child: first.slab(context)),
           second.slab(context),
@@ -270,10 +279,10 @@ extension _Today on _WorkspaceState {
       final rowHeight = 48.0 * scale.clamp(1, 1.6);
       final id = await _showTaskChooser(
         (dialog) => ClayDialog(
-          title: title,
+          title: Text(title),
           actions: [
             ClayDialogAction(
-              label: w.cancel,
+              label: Text(w.cancel),
               onPressed: () => Navigator.pop(dialog),
             ),
           ],
@@ -476,16 +485,16 @@ extension _Today on _WorkspaceState {
       key: const ValueKey('today-timer-card'),
       builder: (ctx, box) {
         final stop = ClayButton.filled(
-          w.stopTimer,
           key: const ValueKey('today-action-first'),
           icon: const Icon(LucideIcons.square),
           onPressed: c.stopTimer,
+          child: Text(w.stopTimer),
         );
         final change = ClayButton(
-          w.switchTask,
           key: const ValueKey('today-action-last'),
           icon: const Icon(LucideIcons.arrowLeftRight),
           onPressed: choices.isEmpty ? null : pick,
+          child: Text(w.switchTask),
         );
         final buttons = active
             ? StintPair(
@@ -495,9 +504,9 @@ extension _Today on _WorkspaceState {
                 runSpacing: ClaySpacing.small,
               )
             : ClayButton.filled(
-                w.startTimer,
                 icon: const Icon(LucideIcons.play),
                 onPressed: choices.isEmpty ? null : pick,
+                child: Text(w.startTimer),
               );
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -571,7 +580,9 @@ extension _Today on _WorkspaceState {
           words: w,
           daily: daily,
           narrow: width < 260,
-          pastel: _pastelOf(c.settings.presetOf(ClayThemeData.presets)),
+          pastel: _pastelOf(
+            c.settings.presetOf(sitePalettes.map((p) => p.id).toList()),
+          ),
         );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -612,8 +623,8 @@ extension _Today on _WorkspaceState {
     final colors = theme.colors;
     return ClayListTile(
       key: ValueKey('plan-${task.id}'),
-      title: w.text(task.title),
-      subtitle: detail,
+      title: Text(w.text(task.title)),
+      subtitle: Text(detail),
       checked: task.done,
       semanticLabel: '${w.text(task.title)}, $detail',
       showChevron: false,
@@ -652,8 +663,10 @@ extension _Today on _WorkspaceState {
         ),
       ),
     ),
-    title: w.text(entry.note),
-    subtitle: '${w.timeRange(entry)}$_metaSep${c.projectName(entry.project)}',
+    title: Text(w.text(entry.note)),
+    subtitle: Text(
+      '${w.timeRange(entry)}$_metaSep${c.projectName(entry.project)}',
+    ),
   );
 }
 
@@ -701,7 +714,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      ClayGroup(header: header, children: rows);
+      ClayGroup(header: Text(header), children: rows);
 }
 
 /// The week's hours as clay: each day a well with its hours raised in it,

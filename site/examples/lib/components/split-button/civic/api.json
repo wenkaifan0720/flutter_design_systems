@@ -1,3 +1,10 @@
 {
-  "gap": "A public service keeps every action in sight as a button or a link (CivicButton, CivicLink): an action behind a hover, a long press or a gesture is one some readers never find"
+  "widget": "CivicSplitButton",
+  "parameters": {
+    "label": "Says the main action.",
+    "onPressed": "Runs the main action.",
+    "actions": "The other actions, in the menu beside it.",
+    "menuLabel": "Names the button that opens the menu.",
+    "expand": "Controls whether it fills its row."
+  }
 }

@@ -18,7 +18,7 @@ extension _Today on _WorkspaceState {
   String index(int n) => n < 10 ? '${w.number(0)}${w.number(n)}' : w.number(n);
 
   Widget today() => SketchScreen(
-    topBar: SketchAppBar(title: w.today, actions: [command]),
+    topBar: SketchAppBar(title: Text(w.today), actions: [command]),
     maxWidth: _measure,
     body: dataBody(
       () => LayoutBuilder(
@@ -249,7 +249,7 @@ extension _Today on _WorkspaceState {
       final id = await showSketchDialog<String>(
         context: context,
         builder: (dialog) => SketchDialog(
-          title: title,
+          title: Text(title),
           actions: [
             SketchButton.text(
               onPressed: () => Navigator.pop(dialog),
@@ -664,7 +664,7 @@ class _Section extends StatelessWidget {
   final String header, index;
   final List<_Row> rows;
 
-  Widget heading() => SketchSectionHeader(header);
+  Widget heading() => SketchSectionHeader(Text(header));
 
   /// The frame alone, keyed as the section when [keyed], for a pair under
   /// its own headings; in a pair's row it takes the row's height.

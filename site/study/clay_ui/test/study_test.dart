@@ -1,5 +1,5 @@
+import 'package:stint_clay/design/theme.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -299,7 +299,7 @@ void main() {
           .widgetList<ClayListTile>(
             find.descendant(of: rows, matching: find.byType(ClayListTile)),
           )
-          .map((row) => row.title)
+          .map((row) => (row.title as Text).data!)
           .toList();
       expect(titles, ['Label the display shelves', 'Proof the studio map']);
       await press(tester, find.widgetWithText(ClayButton, 'Select tasks'));
@@ -513,7 +513,7 @@ void main() {
     final dialog = tester.widget<ClayDialog>(find.byType(ClayDialog));
     expect(
       dialog.actions.where(
-        (a) => a.label == w.discard && a.isDestructiveAction,
+        (a) => (a.label as Text?)?.data == w.discard && a.isDestructiveAction,
       ),
       hasLength(1),
     );
@@ -524,7 +524,7 @@ void main() {
   ) async {
     window(tester, 390);
     final pastels = <Color>{};
-    for (final accent in ClayThemeData.presets) {
+    for (final accent in sitePalettes.map((p) => p.id)) {
       await launch(tester, StintLaunch(accent: accent));
       final slot = find.byKey(const ValueKey('today-day-slot-0'));
       final monday = tester
@@ -542,6 +542,6 @@ void main() {
       pastels.add(monday);
     }
     // Clay's own clay and peach are both moulded from peach.
-    expect(pastels, hasLength(ClayThemeData.presets.length - 1));
+    expect(pastels, hasLength(sitePalettes.map((p) => p.id).length - 1));
   });
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ChoosePaper extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ChoosePaperState extends State<ChoosePaper> {
           labelText: 'Paper size',
           value: paper,
           options: const [
-            NeumorphicMenuItem('A4', 'A4'),
-            NeumorphicMenuItem('A5', 'A5'),
-            NeumorphicMenuItem('Letter', 'Letter'),
+            NeumorphicMenuItem('A4', label: Text('A4')),
+            NeumorphicMenuItem('A5', label: Text('A5')),
+            NeumorphicMenuItem('Letter', label: Text('Letter')),
           ],
           onChanged: (value) => setState(() => paper = value),
         ),

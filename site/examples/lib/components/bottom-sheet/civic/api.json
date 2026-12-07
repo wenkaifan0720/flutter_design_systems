@@ -1,3 +1,11 @@
 {
-  "gap": "A public service asks one thing per page: what another look lays over the page, Civic puts on a page of its own, or folds under its title in place (CivicDetails); the one interruption it keeps is the dialog (CivicDialog)"
+  "widget": "showCivicBottomSheet",
+  "parameters": {
+    "context": "Where the sheet is raised from.",
+    "builder": "Builds what the sheet holds.",
+    "title": "Names the sheet, as its heading.",
+    "actions": "Buttons at the sheet’s foot.",
+    "snapSizes": "The heights the sheet rests at, as shares of the screen.",
+    "isDismissible": "Whether a tap on the scrim closes it."
+  }
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,15 +17,15 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClayGroup(
-            header: 'Delivery',
+            header: Text('Delivery'),
             children: [
               ClayListTile(
-                title: 'Email',
+                title: Text('Email'),
                 checked: channel == 'Email',
                 onTap: () => setState(() => channel = 'Email'),
               ),
               ClayListTile(
-                title: 'Post',
+                title: Text('Post'),
                 checked: channel == 'Post',
                 onTap: () => setState(() => channel = 'Post'),
               ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class FindCommand extends StatefulWidget {
@@ -15,7 +14,7 @@ class _FindCommandState extends State<FindCommand> {
     mainAxisSize: MainAxisSize.min,
     children: [
       NeumorphicButton(
-        'Commands',
+        child: Text('Commands'),
         onPressed: () => showNeumorphicCommand(
           context,
           commands: [

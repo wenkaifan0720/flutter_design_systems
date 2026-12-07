@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:appliance_ui/appliance_ui.dart';
 
@@ -15,18 +14,21 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => ApplianceScaffold.branches(
     header: const Text('Workspace'),
     destinations: const [
-      ApplianceDestination(icon: Icons.home_outlined, label: 'Home'),
-      ApplianceDestination(icon: Icons.search, label: 'Search'),
+      ApplianceDestination(
+        icon: Icon(Icons.home_outlined),
+        label: Text('Home'),
+      ),
+      ApplianceDestination(icon: Icon(Icons.search), label: Text('Search')),
     ],
     selectedIndex: selected,
     onSelected: (next) => setState(() => selected = next),
     branches: [
       (context) => const ApplianceScreen(
-        topBar: ApplianceAppBar(title: 'Home'),
+        topBar: ApplianceAppBar(title: Text('Home')),
         body: Center(child: Text('Home page')),
       ),
       (context) => const ApplianceScreen(
-        topBar: ApplianceAppBar(title: 'Search'),
+        topBar: ApplianceAppBar(title: Text('Search')),
         body: Center(child: Text('Search page')),
       ),
     ],

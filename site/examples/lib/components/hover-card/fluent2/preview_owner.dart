@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class PreviewOwner extends StatefulWidget {
@@ -18,7 +17,7 @@ class _PreviewOwnerState extends State<PreviewOwner> {
         semanticLabel: 'Mara Chen',
         openOnHover: true,
         trigger: (_, toggle) => Fluent2Link(
-          'Mara Chen',
+          Text('Mara Chen'),
           onPressed: () => setState(() => showProfile = !showProfile),
         ),
         content: const Text('Design lead in Toronto.'),

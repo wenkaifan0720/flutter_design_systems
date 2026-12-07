@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class DraftSections extends StatefulWidget {
@@ -16,8 +15,8 @@ class _DraftSectionsState extends State<DraftSections> {
     children: [
       ApplianceTabBar<int>(
         tabs: const [
-          ApplianceSegment(value: 0, label: 'Overview'),
-          ApplianceSegment(value: 1, label: 'Activity'),
+          ApplianceSegment(value: 0, label: Text('Overview')),
+          ApplianceSegment(value: 1, label: Text('Activity')),
         ],
         value: selected,
         onChanged: (index) => setState(() => selected = index),

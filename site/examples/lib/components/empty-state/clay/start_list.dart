@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -21,18 +20,18 @@ class _StartListState extends State<StartList> {
                 const Text('A Field Guide'),
                 const SizedBox(height: 12),
                 ClayButton(
-                  'Remove book',
+                  child: Text('Remove book'),
                   onPressed: () => setState(() => added = false),
                 ),
               ],
             )
           : ClayStateView(
               state: ClayState.empty,
-              title: 'No books yet',
-              message: 'Books you save will appear here.',
+              title: Text('No books yet'),
+              message: Text('Books you save will appear here.'),
               actions: [
                 ClayButton(
-                  'Add book',
+                  child: Text('Add book'),
                   onPressed: () => setState(() => added = true),
                 ),
               ],

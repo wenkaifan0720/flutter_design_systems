@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class LoadFileDetails extends StatefulWidget {
@@ -33,7 +32,7 @@ class _LoadFileDetailsState extends State<LoadFileDetails> {
           const Text('Owner: Mara Chen'),
         ],
         StudioButton(
-          loading ? 'Show details' : 'Reload',
+          Text(loading ? 'Show details' : 'Reload'),
           onPressed: () => setState(() => loading = !loading),
         ),
       ],

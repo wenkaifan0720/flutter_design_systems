@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class CheckCapacity extends StatefulWidget {
@@ -17,7 +16,7 @@ class _CheckCapacityState extends State<CheckCapacity> {
       mainAxisSize: MainAxisSize.min,
       children: [
         NeumorphicMeter(
-          label: 'Room capacity',
+          label: Text('Room capacity'),
           value: people.toDouble(),
           max: 8,
         ),
@@ -25,7 +24,7 @@ class _CheckCapacityState extends State<CheckCapacity> {
         Text('Using $people of 8 places'),
         const SizedBox(height: 12),
         NeumorphicButton(
-          people == 8 ? 'Reset room' : 'Add two people',
+          child: Text(people == 8 ? 'Reset room' : 'Add two people'),
           onPressed: () =>
               setState(() => people = people == 8 ? 2 : people + 2),
         ),

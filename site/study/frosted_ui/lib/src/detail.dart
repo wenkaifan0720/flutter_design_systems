@@ -41,12 +41,12 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: RoutePresentationScope(
-              presentation: RoutePresentation.pushed,
+            child: RawRoutePresentationScope(
+              presentation: RawRoutePresentation.pushed,
               child: FrostedScaffold(
                 lights: true,
                 topBar: FrostedAppBar(
-                  title: w.taskDetail,
+                  title: Text(w.taskDetail),
                   leading: _IconAct(
                     icon: LucideIcons.chevronLeftDir,
                     label: w.back,
@@ -142,8 +142,8 @@ class _EditorState extends State<_Editor> {
                             },
                           ),
                           FrostedPickerRow(
-                            label: w.due,
-                            title: w.dueDate(task.due),
+                            label: Text(w.due),
+                            title: Text(w.dueDate(task.due)),
                             trailing: const Icon(
                               LucideIcons.calendarDays,
                               size: 18,
@@ -182,7 +182,10 @@ class _EditorState extends State<_Editor> {
                               fill: true,
                               segments: [
                                 for (final p in Priority.values)
-                                  FrostedButtonSegment(p, w.priorityName(p)),
+                                  FrostedButtonSegment(
+                                    p,
+                                    Text(w.priorityName(p)),
+                                  ),
                               ],
                               onChanged: (v) =>
                                   d.edit(task.copyWith(priority: v)),
@@ -198,7 +201,7 @@ class _EditorState extends State<_Editor> {
                               children: [
                                 for (final l in Label.values)
                                   FrostedChip(
-                                    w.labelName(l),
+                                    Text(w.labelName(l)),
                                     selected: task.labels.contains(l),
                                     onPressed: () => d.toggle(l),
                                   ),
@@ -227,7 +230,7 @@ class _EditorState extends State<_Editor> {
                           ],
                         ),
                         FrostedSwitchRow(
-                          label: w.reminder,
+                          label: Text(w.reminder),
                           value: task.reminder,
                           onChanged: (v) => d.edit(task.copyWith(reminder: v)),
                         ),
@@ -246,10 +249,10 @@ class _EditorState extends State<_Editor> {
                 footer: FrostedTooltip(
                   message: widget.host.shortcut(LogicalKeyboardKey.keyS),
                   child: FrostedButton(
-                    w.save,
-                    icon: LucideIcons.check,
+                    icon: Icon(LucideIcons.check),
                     expand: true,
                     onPressed: d.dirty ? widget.host.save : null,
+                    child: Text(w.save),
                   ),
                 ),
               ),
@@ -287,8 +290,8 @@ class _TimeRow extends StatelessWidget {
   final ValueChanged<int> changed;
   @override
   Widget build(BuildContext context) => FrostedValueRow(
-    title: label,
-    value: words.clock(minute),
+    title: Text(label),
+    value: Text(words.clock(minute)),
     onPressed: () async {
       final chosen = await showFrostedTimePicker(
         context,

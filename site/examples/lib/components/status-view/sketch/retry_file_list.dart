@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -16,8 +15,8 @@ class _RetryFileListState extends State<RetryFileList> {
     child: failed
         ? SketchStatusView(
             status: SketchStatus.error,
-            title: 'Files unavailable',
-            message: 'The connection was interrupted.',
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
             actions: [
               SketchButton(
                 onPressed: () => setState(() => failed = false),

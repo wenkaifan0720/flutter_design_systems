@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -9,7 +8,7 @@ class DraftDetails extends StatelessWidget {
     onPressed: () => showSketchDialog<void>(
       context: context,
       builder: (dialogContext) => SketchDialog(
-        title: 'Draft details',
+        title: Text('Draft details'),
         content: const Text('Only visible to you until you publish'),
         actions: [
           SketchButton.primary(

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
@@ -12,16 +11,18 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
 
   @override
   Widget build(BuildContext context) => TermScaffold.branches(
-    title: 'workspace',
+    title: Text('workspace'),
     destinations: const [
-      TermNavigationDestination(label: 'home', glyph: '~'),
-      TermNavigationDestination(label: 'search', glyph: '/'),
+      TermNavigationDestination(label: Text('home'), glyph: Text('~')),
+      TermNavigationDestination(label: Text('search'), glyph: Text('/')),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),
     branches: [
-      (context) => const TermScreen(title: 'home', body: Text('home page')),
-      (context) => const TermScreen(title: 'search', body: Text('search page')),
+      (context) =>
+          const TermScreen(title: Text('home'), body: Text('home page')),
+      (context) =>
+          const TermScreen(title: Text('search'), body: Text('search page')),
     ],
   );
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class CompareBudgets extends StatefulWidget {
@@ -35,7 +34,7 @@ class _CompareBudgetsState extends State<CompareBudgets> {
           ),
           const SizedBox(height: 12),
           ComicButton(
-            alternate ? 'Show Plan A' : 'Show Plan B',
+            child: Text(alternate ? 'Show Plan A' : 'Show Plan B'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

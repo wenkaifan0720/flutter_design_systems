@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -19,12 +18,12 @@ class _VisitParentState extends State<VisitParent> {
         ExpressiveBreadcrumb(
           items: [
             ExpressiveBreadcrumbItem(
-              'Files',
+              Text('Files'),
               onPressed: inDrafts
                   ? () => setState(() => inDrafts = false)
                   : null,
             ),
-            if (inDrafts) const ExpressiveBreadcrumbItem('Drafts'),
+            if (inDrafts) const ExpressiveBreadcrumbItem(Text('Drafts')),
           ],
         ),
         const SizedBox(height: 12),
@@ -32,7 +31,7 @@ class _VisitParentState extends State<VisitParent> {
           const Text('Drafts folder')
         else
           ExpressiveOutlinedButton(
-            'Open Drafts',
+            child: Text('Open Drafts'),
             onPressed: () => setState(() => inDrafts = true),
           ),
       ],

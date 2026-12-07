@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:clay_ui/clay_ui.dart';
 
@@ -14,18 +13,18 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   @override
   Widget build(BuildContext context) => ClayScaffold.branches(
     destinations: const [
-      ClayDestination(icon: Icons.home_outlined, label: 'Home'),
-      ClayDestination(icon: Icons.search, label: 'Search'),
+      ClayDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
+      ClayDestination(icon: Icon(Icons.search), label: Text('Search')),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),
     branches: [
       (context) => const ClayScreen(
-        topBar: ClayTopBar(title: 'Home'),
+        topBar: ClayTopBar(title: Text('Home')),
         body: Center(child: Text('Home page')),
       ),
       (context) => const ClayScreen(
-        topBar: ClayTopBar(title: 'Search'),
+        topBar: ClayTopBar(title: Text('Search')),
         body: Center(child: Text('Search page')),
       ),
     ],

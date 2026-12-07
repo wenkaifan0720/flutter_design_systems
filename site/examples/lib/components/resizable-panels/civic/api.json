@@ -1,3 +1,12 @@
 {
-  "gap": "A public service is one reading column: there are no panes to size"
+  "widget": "CivicSplitView",
+  "parameters": {
+    "first": "The pane at the start.",
+    "second": "The pane at the end.",
+    "initialFraction": "The share of the width the first pane starts with.",
+    "minFirst": "The first pane’s least width.",
+    "minSecond": "The second pane’s least width.",
+    "semanticLabel": "Names the divider for a screen reader."
+  },
+  "keyboardNote": "Tab reaches the divider; the left and right arrows move it. On a phone the panes stand one at a time, with a back link to the first."
 }

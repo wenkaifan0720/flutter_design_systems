@@ -1,5 +1,4 @@
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// [words] as Cyberdeck sets them: a label in capitals (a screen reader

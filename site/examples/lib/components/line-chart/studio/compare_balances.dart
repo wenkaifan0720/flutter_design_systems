@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class CompareBalances extends StatefulWidget {
@@ -31,7 +30,7 @@ class _CompareBalancesState extends State<CompareBalances> {
           ),
           const SizedBox(height: 12),
           StudioButton(
-            alternate ? 'Show January' : 'Show February',
+            Text(alternate ? 'Show January' : 'Show February'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

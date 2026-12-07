@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class TrackSpending extends StatefulWidget {
@@ -27,17 +26,17 @@ class _TrackSpendingState extends State<TrackSpending> {
           LedgerCumulativeChart(
             cumulative: totals,
             budget: 120,
-            budgetLabel: 'Budget 120',
+            budgetLabel: Text('Budget 120'),
             days: alternate ? 28 : 31,
             high: 150,
             grid: const [LedgerGridLine(60, '60'), LedgerGridLine(120, '120')],
-            month: period,
+            month: DateTime(2025, alternate ? 2 : 1),
             semanticLabel:
                 '$period cumulative spending: ${totals.map((v) => v.round()).join(', ')}',
           ),
           const SizedBox(height: 12),
           LedgerButton(
-            alternate ? 'Show January' : 'Show February',
+            Text(alternate ? 'Show January' : 'Show February'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

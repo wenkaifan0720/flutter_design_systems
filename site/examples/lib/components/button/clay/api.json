@@ -1,7 +1,7 @@
 {
   "widget": "ClayButton",
   "parameters": {
-    "label": "The words on the key.",
+    "child": "The widget shown on the control.",
     "onPressed": "Called on a press; null turns the key off.",
     "icon": "A glyph before the words.",
     "onLongPress": "Called on a long press.",

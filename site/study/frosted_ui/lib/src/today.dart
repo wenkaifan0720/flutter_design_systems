@@ -240,7 +240,7 @@ extension _Today on _WorkspaceState {
               spacing: _slotGap,
               children: [
                 const FrostedIconMark(
-                  LucideIcons.timer,
+                  Icon(LucideIcons.timer),
                   size: FrostedMarkSize.small,
                   quiet: true,
                 ),
@@ -264,21 +264,21 @@ extension _Today on _WorkspaceState {
     final acts = <Widget>[
       if (active) ...[
         FrostedButton(
-          w.stopTimer,
           key: const ValueKey('today-action-first'),
-          icon: LucideIcons.square,
+          icon: Icon(LucideIcons.square),
           expand: true,
           onPressed: c.stopTimer,
+          child: Text(w.stopTimer),
         ),
         FrostedButton.glass(
-          w.switchTask,
           key: const ValueKey('today-action-last'),
-          icon: LucideIcons.arrowLeftRight,
+          icon: Icon(LucideIcons.arrowLeftRight),
           expand: true,
           // A pane of light glass beside the ink act: its lit hairline
           // draws the whole capsule, so the two keys read one width.
           style: FrostedStyle(edge: WidgetStatePropertyAll(t.glass.wellEdge)),
           onPressed: choices.isEmpty ? null : pick,
+          child: Text(w.switchTask),
         ),
       ] else ...[
         // Choosing is glass: the picker is a field's well beside the ink act.
@@ -293,11 +293,11 @@ extension _Today on _WorkspaceState {
             onSelected: queue,
           ),
         FrostedButton(
-          w.startTimer,
           key: const ValueKey('today-action-last'),
-          icon: LucideIcons.play,
+          icon: Icon(LucideIcons.play),
           expand: true,
           onPressed: next == null ? null : () => c.track(next.id),
+          child: Text(w.startTimer),
         ),
       ],
     ];
@@ -456,7 +456,7 @@ extension _Today on _WorkspaceState {
           children: [
             Row(
               children: [
-                Expanded(child: FrostedCardHeader(title)),
+                Expanded(child: FrostedCardHeader(Text(title))),
                 ?end,
               ],
             ),
@@ -477,7 +477,7 @@ extension _Today on _WorkspaceState {
           if (tasks.isEmpty)
             _Line(
               lead: FrostedIconMark(
-                LucideIcons.calendarCheck,
+                Icon(LucideIcons.calendarCheck),
                 size: FrostedMarkSize.small,
                 quiet: true,
               ),
@@ -509,7 +509,7 @@ extension _Today on _WorkspaceState {
           _Line(
             key: const ValueKey('today-plan-all'),
             lead: FrostedIconMark(
-              LucideIcons.listChecks,
+              Icon(LucideIcons.listChecks),
               key: const ValueKey('today-plan-lead-all'),
               size: FrostedMarkSize.small,
               quiet: true,
@@ -620,7 +620,7 @@ extension _Today on _WorkspaceState {
           if (later.isEmpty)
             _Line(
               lead: FrostedIconMark(
-                LucideIcons.calendarCheck,
+                Icon(LucideIcons.calendarCheck),
                 size: FrostedMarkSize.small,
                 quiet: true,
               ),

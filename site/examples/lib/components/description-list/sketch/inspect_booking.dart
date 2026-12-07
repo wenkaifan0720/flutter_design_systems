@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -24,7 +23,10 @@ class _InspectBookingState extends State<InspectBooking> {
             ],
           ),
           const SizedBox(height: 12),
-          SketchButton(onPressed: () => setState(() => second = !second), child: Text(second ? 'First booking' : 'Second booking'),),
+          SketchButton(
+            onPressed: () => setState(() => second = !second),
+            child: Text(second ? 'First booking' : 'Second booking'),
+          ),
         ],
       ),
     ),

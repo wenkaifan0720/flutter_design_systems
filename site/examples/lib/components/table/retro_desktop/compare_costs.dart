@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -29,7 +28,7 @@ class _CompareCostsState extends State<CompareCosts> {
           ),
           const SizedBox(height: 12),
           RetroDesktopButton(
-            doubleOrder ? 'One order' : 'Two orders',
+            Text(doubleOrder ? 'One order' : 'Two orders'),
             onPressed: () => setState(() => doubleOrder = !doubleOrder),
           ),
         ],

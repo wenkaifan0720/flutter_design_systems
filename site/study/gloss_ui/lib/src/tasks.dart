@@ -40,7 +40,7 @@ extension _Tasks on _WorkspaceState {
                   // The pane keeps its bar with no task open, so the title strip
                   // runs the window's width.
                   emptyDetailBuilder: (_) => GlossScreen(
-                    topBar: GlossTopBar(title: w.taskDetail),
+                    topBar: GlossTopBar(title: Text(w.taskDetail)),
                     scroll: false,
                     body: _centred(
                       Visibility(
@@ -48,8 +48,8 @@ extension _Tasks on _WorkspaceState {
                         child: GlossStateView(
                           state: GlossState.empty,
                           icon: const Icon(LucideIcons.clipboardList),
-                          title: w.chooseTask,
-                          message: w.chooseTaskHelp,
+                          title: Text(w.chooseTask),
+                          message: Text(w.chooseTaskHelp),
                         ),
                       ),
                     ),
@@ -72,7 +72,7 @@ extension _Tasks on _WorkspaceState {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     final topBar = GlossTopBar(
-      title: w.tasks,
+      title: Text(w.tasks),
       actions: [
         GlossIconButton.plain(
           tooltip: w.refresh,
@@ -93,12 +93,16 @@ extension _Tasks on _WorkspaceState {
         builder: (_) {
           final keys = [
             GlossButton(
-              f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
               icon: const Icon(LucideIcons.listFilter, size: 16),
               onPressed: filterSheet,
+              child: Text(
+                f.count == 0
+                    ? w.filters
+                    : '${w.filters} (${w.number(f.count)})',
+              ),
             ),
             GlossButton(
-              c.selecting ? w.stopSelecting : w.select,
+              child: Text(c.selecting ? w.stopSelecting : w.select),
               onPressed: () => c.toggleSelection(),
             ),
           ];
@@ -113,19 +117,19 @@ extension _Tasks on _WorkspaceState {
           children: [
             if (f.status != TaskStatus.all)
               GlossChip(
-                label: w.statusName(f.status),
+                label: Text(w.statusName(f.status)),
                 selected: true,
                 onSelected: (_) => c.filter((f) => f.status = TaskStatus.all),
               ),
             if (f.project.isNotEmpty)
               GlossChip(
-                label: c.projectName(f.project),
+                label: Text(c.projectName(f.project)),
                 selected: true,
                 onSelected: (_) => c.filter((f) => f.project = ''),
               ),
             if (f.assignee.isNotEmpty)
               GlossChip(
-                label: c.personName(f.assignee),
+                label: Text(c.personName(f.assignee)),
                 selected: true,
                 onSelected: (_) => c.filter((f) => f.assignee = ''),
               ),
@@ -137,7 +141,7 @@ extension _Tasks on _WorkspaceState {
           spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            GlossTag(w.selected(c.selected.length)),
+            GlossTag(Text(w.selected(c.selected.length))),
             GlossIconButton(
               tooltip: w.selectAll,
               icon: const Icon(LucideIcons.listChecks),
@@ -150,9 +154,11 @@ extension _Tasks on _WorkspaceState {
     ];
     final empty = GlossStateView(
       state: GlossState.empty,
-      title: noMatches ? w.noMatches : w.noTasks,
-      message: noMatches ? w.searchHelp : w.allClear,
-      actions: [if (noMatches) GlossButton(w.reset, onPressed: reset)],
+      title: Text(noMatches ? w.noMatches : w.noTasks),
+      message: Text(noMatches ? w.searchHelp : w.allClear),
+      actions: [
+        if (noMatches) GlossButton(onPressed: reset, child: Text(w.reset)),
+      ],
     );
     if (c.state != DataState.ready) {
       return GlossPullToRefresh(
@@ -217,7 +223,9 @@ extension _Tasks on _WorkspaceState {
                             if (result.isEmpty)
                               empty
                             else
-                              GlossSectionHeader(w.totalTasks(result.length)),
+                              GlossSectionHeader(
+                                child: Text(w.totalTasks(result.length)),
+                              ),
                           ],
                         ),
                       ),
@@ -283,8 +291,10 @@ extension _Tasks on _WorkspaceState {
               // 32, so the initials read (at 24 they were 7 px, grey on grey).
               child: GlossAvatar(name: c.personName(t.assignee), size: 32),
             ),
-      title: w.text(t.title),
-      subtitle: '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      title: Text(w.text(t.title)),
+      subtitle: Text(
+        '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      ),
       selected: selected,
       showChevron: false,
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
@@ -297,14 +307,14 @@ extension _Tasks on _WorkspaceState {
           child: GlossSwipeRow(
             endActions: [
               GlossSwipeAction(
-                label: t.done ? w.reopen : w.complete,
-                icon: LucideIcons.check,
+                label: Text(t.done ? w.reopen : w.complete),
+                icon: Icon(LucideIcons.check),
                 onPressed: () =>
                     act(ids, () => c.changeTasks(ids, done: !t.done)),
               ),
               GlossSwipeAction(
-                label: w.delete,
-                icon: LucideIcons.trash2,
+                label: Text(w.delete),
+                icon: Icon(LucideIcons.trash2),
                 isDestructiveAction: true,
                 onPressed: () => remove(ids),
               ),
@@ -333,18 +343,18 @@ extension _Tasks on _WorkspaceState {
       semanticLabel: w.actions,
       items: [
         GlossMenuItem(
-          label: done ? w.reopen : w.complete,
-          icon: LucideIcons.check,
+          label: Text(done ? w.reopen : w.complete),
+          icon: Icon(LucideIcons.check),
           onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
         ),
         GlossMenuItem(
-          label: w.move,
-          icon: LucideIcons.folder,
+          label: Text(w.move),
+          icon: Icon(LucideIcons.folder),
           onPressed: () => move(ids),
         ),
         GlossMenuItem(
-          label: w.delete,
-          icon: LucideIcons.trash2,
+          label: Text(w.delete),
+          icon: Icon(LucideIcons.trash2),
           isDestructiveAction: true,
           onPressed: () => remove(ids),
         ),
@@ -366,8 +376,8 @@ extension _Tasks on _WorkspaceState {
     final removed = c.deleteTasks(ids);
     showGlossToast(
       notices.forList(context),
-      w.deleted,
-      actionLabel: w.undo,
+      Text(w.deleted),
+      actionLabel: Text(w.undo),
       onAction: () => c.undoDelete(removed),
     );
   });
@@ -381,7 +391,7 @@ extension _Tasks on _WorkspaceState {
         children: [
           for (final p in projects)
             GlossListTile(
-              title: w.text(p.name),
+              title: Text(w.text(p.name)),
               onTap: () => Navigator.pop(ctx, p.id),
             ),
         ],
@@ -423,7 +433,10 @@ extension _Tasks on _WorkspaceState {
                         value: status,
                         items: [
                           for (final s in TaskStatus.values)
-                            GlossSelectItem(value: s, label: w.statusName(s)),
+                            GlossSelectItem(
+                              value: s,
+                              label: Text(w.statusName(s)),
+                            ),
                         ],
                         onChanged: (v) => change(() => status = v),
                       ),
@@ -434,9 +447,12 @@ extension _Tasks on _WorkspaceState {
                         labelText: w.project,
                         value: project,
                         items: [
-                          GlossSelectItem(value: '', label: w.all),
+                          GlossSelectItem(value: '', label: Text(w.all)),
                           for (final p in projects)
-                            GlossSelectItem(value: p.id, label: w.text(p.name)),
+                            GlossSelectItem(
+                              value: p.id,
+                              label: Text(w.text(p.name)),
+                            ),
                         ],
                         onChanged: (v) => change(() => project = v),
                       ),
@@ -447,9 +463,12 @@ extension _Tasks on _WorkspaceState {
                         labelText: w.assignee,
                         value: assignee,
                         items: [
-                          GlossSelectItem(value: '', label: w.all),
+                          GlossSelectItem(value: '', label: Text(w.all)),
                           for (final p in team)
-                            GlossSelectItem(value: p.id, label: w.text(p.name)),
+                            GlossSelectItem(
+                              value: p.id,
+                              label: Text(w.text(p.name)),
+                            ),
                         ],
                         onChanged: (v) => change(() => assignee = v),
                       ),
@@ -461,7 +480,10 @@ extension _Tasks on _WorkspaceState {
                         value: sort,
                         items: [
                           for (final s in TaskSort.values)
-                            GlossSelectItem(value: s, label: w.sortName(s)),
+                            GlossSelectItem(
+                              value: s,
+                              label: Text(w.sortName(s)),
+                            ),
                         ],
                         onChanged: (v) => change(() => sort = v),
                       ),
@@ -475,7 +497,7 @@ extension _Tasks on _WorkspaceState {
               runSpacing: 6,
               children: [
                 GlossButton.filled(
-                  w.apply,
+                  child: Text(w.apply),
                   onPressed: () {
                     c.filter((f) {
                       f.status = status;
@@ -487,7 +509,7 @@ extension _Tasks on _WorkspaceState {
                   },
                 ),
                 GlossButton.text(
-                  w.reset,
+                  child: Text(w.reset),
                   onPressed: () {
                     reset();
                     Navigator.pop(ctx);
@@ -562,15 +584,22 @@ Future<T?> _raise<T>({
   required WidgetBuilder builder,
 }) {
   if (MediaQuery.sizeOf(context).width < 600) {
-    return showGlossSheet<T>(context: context, title: title, builder: builder);
+    return showGlossSheet<T>(
+      context: context,
+      title: Text(title),
+      builder: builder,
+    );
   }
   return showGlossDialog<T>(
     context: context,
     builder: (ctx) => GlossDialog(
-      title: title,
+      title: Text(title),
       content: builder(ctx),
       actions: [
-        GlossDialogAction(label: cancel, onPressed: () => Navigator.pop(ctx)),
+        GlossDialogAction(
+          label: Text(cancel),
+          onPressed: () => Navigator.pop(ctx),
+        ),
       ],
     ),
   );

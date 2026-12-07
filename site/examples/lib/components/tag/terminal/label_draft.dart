@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -16,10 +15,10 @@ class _LabelDraftState extends State<LabelDraft> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TermTag(label: published ? 'Published' : 'Draft'),
+        TermTag(label: Text(published ? 'Published' : 'Draft')),
         const SizedBox(height: 12),
         TermButton(
-          label: published ? 'Return to draft' : 'Publish',
+          label: Text(published ? 'Return to draft' : 'Publish'),
           onPressed: () => setState(() => published = !published),
         ),
       ],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,14 +17,14 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           KeycapListGroup(
-            header: 'Delivery',
+            header: Text('Delivery'),
             children: [
               KeycapListTile(
-                title: 'Email',
+                title: Text('Email'),
                 onTap: () => setState(() => channel = 'Email'),
               ),
               KeycapListTile(
-                title: 'Post',
+                title: Text('Post'),
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

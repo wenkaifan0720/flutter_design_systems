@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
@@ -27,9 +26,9 @@ class _AttachFileState extends State<AttachFile> {
         mainAxisSize: MainAxisSize.min,
         children: [
           CyberdeckFileUpload(
-            title: 'Attachment',
-            buttonLabel: 'Choose file',
-            files: [?attachment?.name],
+            title: Text('Attachment'),
+            buttonLabel: Text('Choose file'),
+            files: [if (attachment case final file?) Text(file.name)],
             onPick: chooseFile,
           ),
           const SizedBox(height: 12),

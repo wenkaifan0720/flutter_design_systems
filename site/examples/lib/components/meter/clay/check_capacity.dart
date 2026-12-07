@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class CheckCapacity extends StatefulWidget {
@@ -16,12 +15,16 @@ class _CheckCapacityState extends State<CheckCapacity> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ClayMeter(label: 'Room capacity', value: people.toDouble(), max: 8),
+        ClayMeter(
+          label: Text('Room capacity'),
+          value: people.toDouble(),
+          max: 8,
+        ),
         const SizedBox(height: 12),
         Text('Using $people of 8 places'),
         const SizedBox(height: 12),
         ClayButton(
-          people == 8 ? 'Reset room' : 'Add two people',
+          child: Text(people == 8 ? 'Reset room' : 'Add two people'),
           onPressed: () =>
               setState(() => people = people == 8 ? 2 : people + 2),
         ),

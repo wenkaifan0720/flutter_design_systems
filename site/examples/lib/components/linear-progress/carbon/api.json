@@ -1,0 +1,12 @@
+{
+  "widget": "CarbonProgressBar",
+  "parameters": {
+    "value": "How far, 0 to 1.",
+    "label": "Carbon's `label`, over the track.",
+    "helperText": "Carbon's `helperText`, under it.",
+    "small": "Carbon's `small` size: a 4-high track.",
+    "semanticLabel": "What it measures, for a screen reader; null: `label`.",
+    "color": "The fill's colour; the style's `RawStyle.foreground`, else `interactive`, when null.",
+    "style": "Overrides, over `CarbonThemeData.progressStyle`: the track (`RawStyle.fill`), a frame (`RawStyle.side` colour, else `RawStyle.edge`), the fill's ink (`RawStyle.foreground`), the track's height and width (`RawStyle.fixedSize`, `RawStyle.minimumSize`, `RawStyle.maximumSize`) and the motion the fill grows on (`RawStyle.motion`)."
+  }
+}

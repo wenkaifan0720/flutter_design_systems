@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -28,8 +27,8 @@ class _StartListState extends State<StartList> {
             )
           : SketchStatusView(
               status: SketchStatus.empty,
-              title: 'No books yet',
-              message: 'Books you save will appear here.',
+              title: Text('No books yet'),
+              message: Text('Books you save will appear here.'),
               actions: [
                 SketchButton(
                   onPressed: () => setState(() => added = true),

@@ -43,7 +43,7 @@ class _EditorState extends State<_Editor> {
             },
             child: Fluent2Scaffold(
               topBar: Fluent2AppBar(
-                title: w.taskDetail,
+                title: Text(w.taskDetail),
                 leading: studio.icon(Fluent2Icons.arrowLeft, w.back, close),
               ),
               body: Align(
@@ -58,7 +58,7 @@ class _EditorState extends State<_Editor> {
                         spacing: 8,
                         children: [
                           Fluent2IconTile(
-                            Fluent2Icons.documentTextFilled,
+                            Icon(Fluent2Icons.documentTextFilled),
                             hue: _hue(t.project),
                             size: 28,
                           ),
@@ -187,12 +187,12 @@ class _EditorState extends State<_Editor> {
                             ),
                           ),
                           Fluent2Checkbox(
-                            label: w.done,
+                            label: Text(w.done),
                             value: t.done,
                             onChanged: (v) => d.edit(t.copyWith(done: v)),
                           ),
                           Fluent2Switch(
-                            label: w.reminder,
+                            label: Text(w.reminder),
                             value: t.reminder,
                             onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                           ),
@@ -213,14 +213,14 @@ class _EditorState extends State<_Editor> {
                         child: Fluent2Tooltip(
                           message: '${w.save}  ${studio.modifier}S',
                           child: Fluent2Button(
-                            w.save,
                             appearance: Fluent2ButtonAppearance.primary,
-                            icon: Fluent2Icons.checkmark,
+                            icon: Icon(Fluent2Icons.checkmark),
                             onPressed: () {
                               if (c.saveTask()) {
                                 showFluent2Toast(context, w.saved);
                               }
                             },
+                            child: Text(w.save),
                           ),
                         ),
                       ),
@@ -253,8 +253,7 @@ class _ClockField extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Fluent2Button(
-        words.clock(value),
-        icon: Fluent2Icons.clock,
+        icon: Icon(Fluent2Icons.clock),
         semanticLabel: words.clock(value),
         onPressed: () async {
           var hour = value ~/ 60, minute = value % 60;
@@ -263,7 +262,7 @@ class _ClockField extends StatelessWidget {
             ctx,
             builder: (dialog) => StatefulBuilder(
               builder: (dialog, set) => Fluent2Dialog(
-                title: label,
+                title: Text(label),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -301,13 +300,15 @@ class _ClockField extends StatelessWidget {
                 ),
                 actions: [
                   Fluent2Button(
-                    words.cancel,
                     onPressed: () => Navigator.pop(dialog),
+                    child: Text(words.cancel),
                   ),
                   Fluent2Button(
-                    RawWidgetsLocalizations.of(dialog).okButtonLabel,
                     appearance: Fluent2ButtonAppearance.primary,
                     onPressed: () => Navigator.pop(dialog, hour * 60 + minute),
+                    child: Text(
+                      RawWidgetsLocalizations.of(dialog).okButtonLabel,
+                    ),
                   ),
                 ],
               ),
@@ -315,6 +316,7 @@ class _ClockField extends StatelessWidget {
           );
           if (ctx.mounted && result != null) onChanged(result);
         },
+        child: Text(words.clock(value)),
       ),
     );
   }

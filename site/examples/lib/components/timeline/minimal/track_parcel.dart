@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -34,7 +33,7 @@ class _TrackParcelState extends State<TrackParcel> {
           ),
           const SizedBox(height: 12),
           MinimalButton(
-            delivered ? 'Reset' : 'Record delivery',
+            child: Text(delivered ? 'Reset' : 'Record delivery'),
             onPressed: () => setState(() => delivered = !delivered),
           ),
         ],

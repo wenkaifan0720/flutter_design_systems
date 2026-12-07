@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,9 +14,9 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       LedgerButton(
-        'File actions',
+        Text('File actions'),
         onPressed: () async {
-          final choice = await showLedgerActionSheet<bool>(
+          final choice = await LedgerActionSheet.show<bool>(
             context,
             title: 'File actions',
             acts: const [

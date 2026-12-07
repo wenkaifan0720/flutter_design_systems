@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -21,7 +20,7 @@ class _StartListState extends State<StartList> {
                 const Text('A Field Guide'),
                 const SizedBox(height: 12),
                 NeumorphicButton(
-                  'Remove book',
+                  child: Text('Remove book'),
                   onPressed: () => setState(() => added = false),
                 ),
               ],
@@ -31,12 +30,12 @@ class _StartListState extends State<StartList> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const NeumorphicEmptyState(
-                  title: 'No books yet',
-                  body: 'Books you save will appear here.',
+                  title: Text('No books yet'),
+                  body: Text('Books you save will appear here.'),
                 ),
                 const SizedBox(height: 12),
                 NeumorphicButton(
-                  'Add book',
+                  child: Text('Add book'),
                   onPressed: () => setState(() => added = true),
                 ),
               ],

@@ -43,7 +43,7 @@ class _TaskEditorState extends State<_TaskEditor> {
             child: StudioScreen(
               topBar: StudioAppBar(
                 automaticallyImplyLeading: false,
-                title: w.taskDetail,
+                title: Text(w.taskDetail),
                 leading: StudioIconButton(
                   icon: const Icon(LucideIcons.chevronLeftDir),
                   tooltip: w.back,
@@ -53,7 +53,7 @@ class _TaskEditorState extends State<_TaskEditor> {
               footer: StudioTooltip(
                 message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
                 child: StudioButton.lit(
-                  w.save,
+                  Text(w.save),
                   icon: const Icon(LucideIcons.check),
                   onPressed: d.dirty ? widget.studio.save : null,
                 ),
@@ -143,7 +143,7 @@ class _TaskEditorState extends State<_TaskEditor> {
                       children: [
                         for (final l in Label.values)
                           StudioChip(
-                            label: w.labelName(l),
+                            label: Text(w.labelName(l)),
                             selected: t.labels.contains(l),
                             onSelected: (_) => d.toggle(l),
                           ),
@@ -157,13 +157,13 @@ class _TaskEditorState extends State<_TaskEditor> {
                       spacing: 5,
                       children: [
                         StudioCheckRow(
-                          label: w.done,
+                          label: Text(w.done),
                           value: t.done,
                           onChanged: (v) => d.edit(t.copyWith(done: v)),
                         ),
                         const StudioGroove(),
                         StudioListTile.toggle(
-                          title: w.reminder,
+                          title: Text(w.reminder),
                           value: t.reminder,
                           onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                         ),
@@ -201,8 +201,8 @@ class _ClockSetting extends StatelessWidget {
   final ValueChanged<int> onChanged;
   @override
   Widget build(BuildContext context) => StudioListTile(
-    title: label,
-    subtitle: words.clock(minute),
+    title: Text(label),
+    subtitle: Text(words.clock(minute)),
     leading: const Icon(LucideIcons.clock3),
     semanticLabel: '$label, ${words.clock(minute)}',
     onTap: () async {
@@ -211,7 +211,7 @@ class _ClockSetting extends StatelessWidget {
         context: context,
         builder: (sheet) => StatefulBuilder(
           builder: (_, change) => StudioDialog(
-            title: label,
+            title: Text(label),
             content: Center(
               child: StudioTimePicker(
                 value: time,
@@ -222,11 +222,11 @@ class _ClockSetting extends StatelessWidget {
             ),
             actions: [
               StudioButton.text(
-                words.cancel,
+                Text(words.cancel),
                 onPressed: () => Navigator.pop(sheet),
               ),
               StudioButton.lit(
-                words.apply,
+                Text(words.apply),
                 onPressed: () =>
                     Navigator.pop(sheet, time.hour * 60 + time.minute),
               ),
@@ -247,7 +247,7 @@ Future<DateTime?> _pickDay(
   context: context,
   builder: (sheet) => SingleChildScrollView(
     child: StudioDialog(
-      title: label,
+      title: Text(label),
       content: StudioCalendar(
         firstDate: DateTime(2020),
         lastDate: DateTime(2040, 12, 31),
@@ -276,7 +276,7 @@ class _PriorityBank extends StatelessWidget {
     expand: true,
     segments: [
       for (final p in Priority.values)
-        StudioSegment(value: p, label: words.priorityName(p)),
+        StudioSegment(value: p, label: Text(words.priorityName(p))),
     ],
     onChanged: change,
   );

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class SaveOptions extends StatefulWidget {
@@ -16,12 +15,12 @@ class _SaveOptionsState extends State<SaveOptions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       StudioSplitKey(
-        label: 'Save',
+        label: Text('Save'),
         onPressed: () => setState(() => result = 'Draft saved'),
         menuLabel: 'Save options',
         actions: [
           StudioMenuItem(
-            label: 'Save a copy',
+            label: Text('Save a copy'),
             onPressed: () => setState(() => result = 'Copy saved'),
           ),
         ],

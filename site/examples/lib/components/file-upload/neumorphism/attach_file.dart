@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -24,7 +23,7 @@ class _AttachFileState extends State<AttachFile> {
     constraints: const BoxConstraints(maxWidth: 400),
     child: SingleChildScrollView(
       child: NeumorphicFileUpload(
-        title: 'Attachment',
+        title: Text('Attachment'),
         onPressed: chooseFile,
         files: [if (attachment case final file?) file.name],
         onRemove: (_) => setState(() => attachment = null),

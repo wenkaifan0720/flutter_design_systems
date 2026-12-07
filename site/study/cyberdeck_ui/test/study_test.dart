@@ -1,5 +1,5 @@
+import 'package:stint_cyberdeck/design/theme.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -525,7 +525,7 @@ void main() {
     tester,
   ) async {
     window(tester, 390);
-    for (final accent in CyberdeckThemeData.presets) {
+    for (final accent in sitePalettes.map((p) => p.id)) {
       for (final appearance in [Appearance.day, Appearance.night]) {
         await launch(
           tester,

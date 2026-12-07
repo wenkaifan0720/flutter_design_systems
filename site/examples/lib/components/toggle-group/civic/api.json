@@ -1,3 +1,10 @@
 {
-  "gap": "A public service asks for one answer of several with radios (CivicRadioGroup), whose every answer is labelled in words, and for several with checkboxes (CivicCheckbox)"
+  "widget": "CivicToggleGroup",
+  "parameters": {
+    "segments": "The options, each with its value and words.",
+    "selected": "The options turned on.",
+    "onSelectionChanged": "Receives the options turned on after a press.",
+    "emptySelectionAllowed": "Whether every option can be turned off.",
+    "labelText": "Asks the question."
+  }
 }

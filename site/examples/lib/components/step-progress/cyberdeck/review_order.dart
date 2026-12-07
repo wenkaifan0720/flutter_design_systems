@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class ReviewOrder extends StatefulWidget {
@@ -11,9 +10,9 @@ class _ReviewOrderState extends State<ReviewOrder> {
   int step = 0;
   static const steps = ['Cart', 'Address', 'Review'];
   static const stages = [
-    CyberdeckStep(label: 'Cart'),
-    CyberdeckStep(label: 'Address'),
-    CyberdeckStep(label: 'Review'),
+    CyberdeckStep(label: Text('Cart')),
+    CyberdeckStep(label: Text('Address')),
+    CyberdeckStep(label: Text('Review')),
   ];
 
   @override

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -6,15 +5,15 @@ class DraftDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NeumorphicButton.filled(
-    'View draft details',
+    child: Text('View draft details'),
     onPressed: () => showNeumorphicDialog(
       context,
       builder: (context) => NeumorphicDialog(
-        title: 'Draft details',
-        message: 'Only visible to you until you publish',
+        title: Text('Draft details'),
+        message: Text('Only visible to you until you publish'),
         actions: [
           NeumorphicButton.filled(
-            'Done',
+            child: Text('Done'),
             onPressed: () => Navigator.pop(context),
           ),
         ],

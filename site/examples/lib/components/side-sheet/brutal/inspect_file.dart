@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class InspectFile extends StatelessWidget {
@@ -6,7 +5,7 @@ class InspectFile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BrutalButton(
-    'File details',
+    child: Text('File details'),
     onPressed: () => showBrutalSideSheet<void>(
       context: context,
       title: 'File details',

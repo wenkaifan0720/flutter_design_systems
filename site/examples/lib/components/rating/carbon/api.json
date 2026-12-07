@@ -1,0 +1,12 @@
+{
+  "widget": "CarbonRating",
+  "parameters": {
+    "value": "The rating, 0 to `itemCount`.",
+    "onChanged": "Called with the new rating; null shows it read-only.",
+    "itemCount": "How many stars.",
+    "allowHalf": "Whether it takes halves.",
+    "size": "A star's side; null: the style's `RawStyle.iconSize`, else 24.",
+    "semanticLabel": "What a screen reader calls it.",
+    "style": "Overrides, over `CarbonThemeData.ratingStyle`, for each star's state (selected while it is filled, hovered, focused, disabled): the ink it fills with (`RawStyle.iconColor`; a preview in a lighter one), its side (`RawStyle.iconSize`, 24 of its own; `RawStyle.fixedSize`, at least `RawStyle.minimumSize`, at most `RawStyle.maximumSize`) and its rule (`RawStyle.side`, else `RawStyle.edge`)."
+  }
+}

@@ -1,3 +1,11 @@
 {
-  "gap": "A public service is shallow: a place below another is a page with breadcrumbs (CivicBreadcrumbs), not a branch to open"
+  "widget": "CivicTree",
+  "parameters": {
+    "controller": "Holds the branches, which are open and which is chosen.",
+    "labelOf": "Says each branch.",
+    "iconOf": "A glyph before each branch’s words.",
+    "onActivate": "Receives the branch opened with Enter or a press.",
+    "semanticLabel": "Names the tree for a screen reader."
+  },
+  "keyboardNote": "The up and down arrows move between branches; right opens a branch and left closes it or goes to its parent."
 }

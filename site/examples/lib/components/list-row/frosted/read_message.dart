@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ReadMessage extends StatefulWidget {
@@ -13,8 +12,8 @@ class _ReadMessageState extends State<ReadMessage> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
     child: FrostedListTile(
-      title: 'Route change',
-      meta: read ? 'Read' : 'Unread',
+      title: Text('Route change'),
+      meta: Text(read ? 'Read' : 'Unread'),
       onPressed: () => setState(() => read = !read),
     ),
   );

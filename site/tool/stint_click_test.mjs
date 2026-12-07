@@ -24,10 +24,11 @@
 //                                       [--widths 1440,390] [--jobs 4] [--out report.json]
 //                                       [--browser path/to/chrome] [--shots dir] [--page 0]
 //
-// First it checks the Stint page around the app (--page 0 skips it): its accent menu stays hidden
+// First it checks the Stint page around the app (--page 0 skips it): its palette row stays hidden
 // until the running edition names its palettes, lists six with the look's own chosen, keeps a
 // choice across a reload and is rebuilt for another look; its tap-target note names the floor of
-// what reaches the app (a pointer's on a desktop, a finger's on a phone).
+// what reaches the app (a pointer's on a desktop, a finger's on a phone). Each row of choices is
+// one radiogroup: one tab stop, at the chosen option, and arrow keys, Home and End choose.
 //
 // With --shots, the screen as each failing control left it is saved there.
 //
@@ -56,7 +57,8 @@ const {values: args} = parseArgs({
 });
 
 // Every Stint edition: one per look in site/looks.json, Flutter's own Material and Cupertino included.
-const looks = Object.keys(JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url))));
+const lookData = JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url)));
+const looks = Object.keys(lookData);
 const editions = args.editions ? args.editions.split(',') : looks;
 const screens = args.screens.split(',');
 const widths = args.widths.split(',').map(Number);
@@ -202,7 +204,13 @@ async function run(browser, edition, width) {
       const labels = [...document.querySelectorAll('flt-semantics')].map(e => e.getAttribute('aria-label') || '');
       return labels.length > 10 && !labels.some(l => /^Loading/.test(l));
     }, null, {timeout: 60000});
-    // A phone opens a record over the list once the list stands: hold out for a second of calm.
+    // The task list can settle before its editor opens. Every English edition
+    // exposes the editor's Title field once the requested record is present.
+    if (screen === 'detail') {
+      await page.getByRole('textbox', {name: 'Title', exact: true}).first()
+        .waitFor({state: 'attached', timeout: 15000});
+    }
+    // Wait for the route and any controls beneath it to finish moving.
     return settle(6);
   }
 
@@ -487,7 +495,19 @@ async function run(browser, edition, width) {
   return results;
 }
 
-// The Stint page: its accent menu and tap-target note, on a desktop and on a phone.
+// The Stint page: its palette and style rows, their keys and the tap-target note, on a desktop and
+// on a phone.
+// With the overlay on, the note names the floor the look declares: its pointer's on a desktop, a finger's on a
+// phone. A look whose floor under a finger is below 40 has it raised to 40 by 40 there, as an app would; the rest
+// say 40 by 40 under a finger and 24 by 24 for a pointer. [desktop, phone].
+const tapNotes = {
+  fluent2: ['Larger tap targets: 40 by 40 under a finger, raised from Fluent’s own 24 × 24. A pointer reaches the controls here: green meets the 24 × 24 pointer floor',
+    'Larger tap targets: 40 by 40 under a finger, raised from Fluent’s own 24 × 24. Green meets it'],
+  carbon: ['Larger tap targets: 40 by 40 under a finger; Carbon sets no floor of its own. A pointer reaches the controls here, at Carbon’s own sizes.',
+    'Larger tap targets: 40 by 40 under a finger; Carbon sets no floor of its own. Green meets it'],
+  material_expressive: ['the 48 × 48 pointer floor (48 × 48 on touch, Compose’s minimum)', 'the 48 × 48 touch floor (Compose’s minimum)'],
+};
+
 async function checkPage(browser) {
   const results = [];
   const record = (width, control, problem) => results.push({edition: '(page)', width, screen: 'stint page',
@@ -495,12 +515,13 @@ async function checkPage(browser) {
   const address = look => new URL('../stint/?look=' + look, args.base).href;
   const menu = page => page.evaluate(() => {
     const group = document.querySelector('[data-set="accent"]');
-    return {hidden: group.hidden, options: [...group.querySelectorAll('button')].map(b =>
-      ({id: b.dataset.value, name: b.textContent.trim(), pressed: b.getAttribute('aria-pressed') === 'true'}))};
+    return {hidden: group.closest('.prow, .sgroup').hidden, options: [...group.querySelectorAll('[role="radio"]')].map(b =>
+      ({id: b.dataset.value, name: b.textContent.trim(), pressed: b.getAttribute('aria-checked') === 'true',
+        tabbable: b.tabIndex === 0}))};
   });
   const listed = page => page.waitForFunction(() => {
     const group = document.querySelector('[data-set="accent"]');
-    return !group.hidden && group.querySelector('button');
+    return !group.closest('.prow, .sgroup').hidden && group.querySelector('[role="radio"]');
   }, null, {timeout: 90000});
   const [first, second] = editions.length > 1 ? editions : [editions[0], looks.find(l => l !== editions[0])];
 
@@ -532,22 +553,76 @@ async function checkPage(browser) {
         own.options.length !== 6 ? 'lists ' + own.options.length + ': ' + names.join(', ')
           : new Set(names).size !== 6 || names.some(n => !n) ? 'names repeat or are empty: ' + names.join(', ')
           : !own.options[0].pressed || own.options.slice(1).some(o => o.pressed) ? 'the look\'s own is not the one chosen'
+          : own.options.filter(o => o.tabbable).length !== 1 || !own.options[0].tabbable ? 'not one tab stop at the chosen palette'
           : null);
+      // Beside a wide window the settings sit in a column and the whole app shows; on a phone they
+      // open from Customise.
+      if (!phone) {
+        const fit = await page.evaluate(() => {
+          const settings = document.querySelector('#settings').getBoundingClientRect();
+          const app = document.querySelector('#study .viewport').getBoundingClientRect();
+          return {beside: !document.querySelector('#settings').hasAttribute('role') && settings.left >= app.right,
+            fits: app.bottom <= innerHeight + 1, across: document.documentElement.scrollWidth <= innerWidth};
+        });
+        record(width, 'Settings beside the app; the whole app in the window',
+          fit.beside && fit.fits && fit.across ? null : JSON.stringify(fit));
+      } else {
+        await page.click('#customise');
+      }
       // The note names the floor of what reaches the app here.
-      if (phone) await page.click('.quick-more');
       await page.click('[data-toggle="targets"]');
       // The note follows the app's answer.
-      await page.waitForFunction(() => document.querySelector('#quick-note').textContent.includes('Tap targets'),
+      await page.waitForFunction(() => /tap targets/i.test(document.querySelector('#quick-note').textContent),
         null, {timeout: 15000}).catch(() => {});
       const note = await page.textContent('#quick-note');
-      const want = phone ? 'the 40 × 40 touch floor' : 'the 24 × 24 pointer floor (40 × 40 on touch)';
+      const want = (tapNotes[first] ?? ['the 24 × 24 pointer floor (40 × 40 on touch)', 'the 40 × 40 touch floor'])[phone ? 1 : 0];
       record(width, 'Tap targets note', note.includes(want) ? null : 'says "' + note + '", not "' + want + '"');
-      if (phone) continue;
+      if (phone) {
+        // The drawer keeps Tab inside; Esc, the scrim and Close shut it and give focus back.
+        const drawer = () => page.evaluate(() => ({open: document.querySelector('#settings').classList.contains('open'),
+          inside: document.querySelector('#settings').contains(document.activeElement),
+          focus: document.activeElement?.id, expanded: document.querySelector('#customise').getAttribute('aria-expanded')}));
+        for (let i = 0; i < 16; i++) await page.keyboard.press('Tab');
+        const tabbed = await drawer();
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+        const shut = [await drawer()];
+        await page.click('#customise');
+        await page.mouse.click(10, 400);
+        await page.waitForTimeout(300);
+        shut.push(await drawer());
+        await page.click('#customise');
+        await page.click('#settings .drawer-close');
+        await page.waitForTimeout(300);
+        shut.push(await drawer());
+        record(width, 'Customise drawer: Tab stays inside; Esc, scrim and Close return focus',
+          !tabbed.open || !tabbed.inside ? 'Tab left the drawer' :
+          shut.every(s => !s.open && s.focus === 'customise' && s.expanded === 'false') ? null : JSON.stringify(shut));
+        continue;
+      }
 
       // A choice is kept across a reload, as every other setting is.
+      // Keys: from the chosen palette, ArrowRight twice chooses the third, End the last, Home the
+      // first; then a click chooses the third again.
       const pick = own.options[2];
-      await page.click('[data-set="accent"] button[data-value="' + pick.id + '"]');
-      await page.waitForFunction(id => new URL(location.href).searchParams.get('accent') === id, pick.id);
+      const keys = [];
+      await page.focus('[data-set="accent"] [aria-checked="true"]');
+      for (const key of ['ArrowRight', 'ArrowRight', 'End', 'Home', 'ArrowLeft']) {
+        await page.keyboard.press(key);
+        // The row shows what the app has in effect: wait for its answer.
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-checked') === 'true',
+          null, {timeout: 10000}).catch(() => {});
+        keys.push(await page.evaluate(() => {
+          const a = document.activeElement;
+          return a.getAttribute('aria-checked') === 'true' && a.tabIndex === 0 ? a.dataset.value : 'off:' + a.dataset.value;
+        }));
+      }
+      const ids = own.options.map(o => o.id);
+      const order = [ids[1], ids[2], ids.at(-1), ids[0], ids.at(-1)];
+      record(width, 'Palette row keys (arrows, Home, End, wrap)',
+        keys.join() === order.join() ? null : 'went ' + keys.join(' ') + ', not ' + order.join(' '));
+      await page.click('[data-set="accent"] [data-value="' + pick.id + '"]');
+      await page.waitForFunction(id => new URL(location.href).searchParams.get('palette') === id, pick.id);
       await page.reload({waitUntil: 'domcontentloaded'});
       await listed(page);
       const kept = await menu(page);
@@ -555,10 +630,31 @@ async function checkPage(browser) {
         kept.options.find(o => o.pressed)?.id === pick.id ? null : 'chose ' + pick.id + ', reloaded to ' +
           (kept.options.find(o => o.pressed)?.id ?? 'none'));
 
+      // Flutter's own libraries have no style presets of ours: no Style menu.
+      const reference = Boolean(lookData[first]?.reference);
+      const styleHidden = await page.locator('.sgroup:has([data-set="preset"])').isHidden();
+      if (reference || styleHidden) {
+        record(width, 'Style row only for a look with presets', reference && styleHidden ? null
+          : reference ? 'shows a Style row for Flutter\'s own library' : 'hides the Style row');
+      } else {
+      const style = page.locator('[data-set="preset"] [role="radio"]').nth(1);
+      const preset = await style.getAttribute('data-value');
+      await style.click();
+      await page.waitForFunction(id => document.querySelector('[data-set="preset"] [aria-checked="true"]')?.dataset.value === id, preset);
+      await page.reload({waitUntil: 'domcontentloaded'});
+      await listed(page);
+      const saved = new URL(page.url()).searchParams;
+      const activeStyle = await page.locator('[data-set="preset"] [aria-checked="true"]').getAttribute('data-value');
+      record(width, 'Style and palette kept together across a reload',
+        saved.get('preset') === preset && activeStyle === preset && saved.get('palette') === pick.id &&
+        saved.has('brightness') && (await menu(page)).options.find(o => o.pressed)?.id === pick.id
+          ? null : 'the reloaded address and active controls disagree');
+      }
+
       // Another look opens in its own palettes: the old list goes at once, the new one comes with it.
       await page.selectOption('#look', second);
       const between = await menu(page);
-      const dropped = !new URL(page.url()).searchParams.has('accent');
+      const dropped = !new URL(page.url()).searchParams.has('palette');
       record(width, 'Accent emptied while another look loads',
         between.hidden && between.options.length === 0 && dropped ? null
           : 'still lists ' + between.options.map(o => o.id).join(', ') + (dropped ? '' : ', and the address keeps accent'));

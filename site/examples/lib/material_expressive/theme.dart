@@ -1,19 +1,24 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-
+import 'package:stint_material_expressive/design/theme.dart';
 export 'package:material_expressive_ui/material_expressive_ui.dart'
     show expressiveLoadFonts;
 
-// The host wears the theme and shows snackbars above the preview's navigator.
-Widget wrapLook(Brightness brightness, Widget child) {
-  final theme = ExpressiveThemeData.grove(brightness);
-  return ExpressiveHost(
-    theme: ExpressiveThemeData.grove(Brightness.light),
-    darkTheme: ExpressiveThemeData.grove(Brightness.dark),
+Widget wrapLook(
+  Brightness brightness,
+  String? preset,
+  String? palette,
+  GlobalKey<NavigatorState> navigator,
+  TransitionBuilder builder,
+  Widget home,
+) {
+  final theme = siteTheme(preset, palette, brightness);
+  return ExpressiveApp(
+    theme: theme,
+    darkTheme: theme,
     brightness: brightness,
-    child: ColoredBox(
-      color: theme.colors.surface,
-      child: DefaultTextStyle.merge(style: theme.type.bodyMedium, child: child),
-    ),
+    navigatorKey: navigator,
+    builder: builder,
+    home: home,
+    debugShowCheckedModeBanner: false,
   );
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class ChoosePaper extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ChoosePaperState extends State<ChoosePaper> {
           labelText: 'Paper size',
           value: paper,
           items: const [
-            CyberdeckSelectItem(value: 'A4', label: 'A4'),
-            CyberdeckSelectItem(value: 'A5', label: 'A5'),
-            CyberdeckSelectItem(value: 'Letter', label: 'Letter'),
+            CyberdeckSelectItem(value: 'A4', label: Text('A4')),
+            CyberdeckSelectItem(value: 'A5', label: Text('A5')),
+            CyberdeckSelectItem(value: 'Letter', label: Text('Letter')),
           ],
           onChanged: (value) => setState(() => paper = value),
         ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class ChooseLayout extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChooseLayoutState extends State<ChooseLayout> {
       GlossToggleGroup<String>(
         semanticLabel: 'Layout',
         toggles: const [
-          GlossToggle(value: 'List', label: 'List'),
-          GlossToggle(value: 'Grid', label: 'Grid'),
+          GlossToggle(value: 'List', label: Text('List')),
+          GlossToggle(value: 'Grid', label: Text('Grid')),
         ],
         multiSelectionEnabled: false,
         emptySelectionAllowed: false,

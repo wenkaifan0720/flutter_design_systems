@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class InspectFile extends StatelessWidget {
@@ -6,7 +5,7 @@ class InspectFile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RetroDesktopButton(
-    'File details',
+    Text('File details'),
     onPressed: () => showRetroDesktopSheet<void>(
       context,
       title: 'File details',

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class SortStock extends StatefulWidget {
@@ -34,7 +33,8 @@ class _SortStockState extends State<SortStock> {
     child: SingleChildScrollView(
       child: LacquerDataTable<(String, int)>(
         controller: stock,
-        cell: (item, column) => column == 'item' ? item.$1 : '${item.$2}',
+        cellBuilder: (_, item, column) =>
+            Text(column == 'item' ? item.$1 : '${item.$2}'),
       ),
     ),
   );

@@ -6,11 +6,11 @@ extension _TimesheetAndSettings on _WorkspaceState {
     final days = List.generate(7, (i) => addDays(week, i));
     Widget weekButton(IconData glyph, String label, int delta) =>
         SizedBox.fromSize(
-          size: ApplianceTheme.tapTargets.touch,
+          size: RawTapTargets.fallback.touch,
           child: keyButton(glyph, label, () => c.shiftWeek(delta)),
         );
     return ApplianceScreen(
-      topBar: ApplianceAppBar(title: w.time, actions: [commandKey]),
+      topBar: ApplianceAppBar(title: Text(w.time), actions: [commandKey]),
       body: dataBody(
         () => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -32,9 +32,9 @@ extension _TimesheetAndSettings on _WorkspaceState {
                         value: w.duration(c.totalMinutes(week)),
                       ),
                       ApplianceButton.filled(
-                        w.addEntry,
                         icon: const Icon(LucideIcons.plus, size: 16),
                         onPressed: addTime,
+                        child: Text(w.addEntry),
                       ),
                     ],
                   ),
@@ -84,14 +84,15 @@ extension _TimesheetAndSettings on _WorkspaceState {
             for (final day in days.reversed)
               if (entries.any((e) => e.date == day))
                 ApplianceListGroup(
-                  header: '${w.weekday(day)}${w.dot}${w.shortDate(day)}',
+                  header: Text('${w.weekday(day)}${w.dot}${w.shortDate(day)}'),
                   children: [
                     for (final e in entries.where((e) => e.date == day))
                       ApplianceListTile(
-                        title: w.text(e.note),
-                        subtitle:
-                            '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                        trailingText: w.duration(e.end - e.start),
+                        title: Text(w.text(e.note)),
+                        subtitle: Text(
+                          '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                        ),
+                        trailing: Text(w.duration(e.end - e.start)),
                       ),
                   ],
                 ),
@@ -114,7 +115,7 @@ extension _TimesheetAndSettings on _WorkspaceState {
   Widget settings() {
     final p = c.settings;
     return ApplianceScreen(
-      topBar: ApplianceAppBar(title: w.settings, actions: [commandKey]),
+      topBar: ApplianceAppBar(title: Text(w.settings), actions: [commandKey]),
       // The settings' measure on the page's start line, under the title, as
       // Today's, Tasks' and Time's content (centred, it began at 500).
       body: Align(
@@ -127,17 +128,17 @@ extension _TimesheetAndSettings on _WorkspaceState {
             spacing: 15,
             children: [
               ApplianceListGroup(
-                header: w.account,
+                header: Text(w.account),
                 children: [
                   ApplianceListTile(
                     leading: ApplianceAvatar(name: c.personName('maya')),
-                    title: c.personName('maya'),
-                    subtitle: w.teamName,
+                    title: Text(c.personName('maya')),
+                    subtitle: Text(w.teamName),
                   ),
                   // Signing out is the account's act, so it stands with the
                   // account, not under About.
                   ApplianceListTile(
-                    title: w.signOut,
+                    title: Text(w.signOut),
                     leading: const Icon(LucideIcons.logOutDir),
                     isDestructiveAction: true,
                     // It asks first; it opens no page.
@@ -146,17 +147,17 @@ extension _TimesheetAndSettings on _WorkspaceState {
                       final yes = await showApplianceDialog<bool>(
                         context: context,
                         builder: (ctx) => ApplianceDialog(
-                          title: w.signOut,
+                          title: Text(w.signOut),
                           content: Text(w.signOutMessage),
                           actions: [
                             ApplianceButton(
-                              w.cancel,
+                              child: Text(w.cancel),
                               onPressed: () => Navigator.pop(ctx, false),
                             ),
                             ApplianceButton(
-                              w.signOut,
                               isDestructiveAction: true,
                               onPressed: () => Navigator.pop(ctx, true),
+                              child: Text(w.signOut),
                             ),
                           ],
                         ),
@@ -180,13 +181,13 @@ extension _TimesheetAndSettings on _WorkspaceState {
                           for (final a in Appearance.values)
                             ApplianceSelectItem(
                               value: a,
-                              label: w.appearanceName(a),
+                              label: Text(w.appearanceName(a)),
                             ),
                         ],
                         onChanged: (v) => p.update(() => p.appearance = v),
                       )
                     else ...[
-                      ApplianceFieldLabel(w.appearance),
+                      ApplianceFieldLabel(Text(w.appearance)),
                       ApplianceSegmentedButton(
                         value: p.appearance,
                         semanticLabel: w.appearance,
@@ -194,7 +195,7 @@ extension _TimesheetAndSettings on _WorkspaceState {
                           for (final a in Appearance.values)
                             ApplianceSegment(
                               value: a,
-                              label: w.appearanceName(a),
+                              label: Text(w.appearanceName(a)),
                             ),
                         ],
                         onChanged: (v) => p.update(() => p.appearance = v),
@@ -204,9 +205,12 @@ extension _TimesheetAndSettings on _WorkspaceState {
                       labelText: w.textSize,
                       value: p.scale ?? 0,
                       items: [
-                        ApplianceSelectItem(value: 0, label: w.system),
+                        ApplianceSelectItem(value: 0, label: Text(w.system)),
                         for (final n in [1.0, 1.5, 2.0])
-                          ApplianceSelectItem(value: n, label: w.percent(n)),
+                          ApplianceSelectItem(
+                            value: n,
+                            label: Text(w.percent(n)),
+                          ),
                       ],
                       onChanged: (v) =>
                           p.update(() => p.scale = v == 0 ? null : v),
@@ -216,17 +220,20 @@ extension _TimesheetAndSettings on _WorkspaceState {
                       value: p.language,
                       items: [
                         for (final l in StintLanguage.values)
-                          ApplianceSelectItem(value: l, label: l.nativeName),
+                          ApplianceSelectItem(
+                            value: l,
+                            label: Text(l.nativeName),
+                          ),
                       ],
                       onChanged: (v) => p.update(() => p.language = v),
                     ),
-                    ApplianceFieldLabel(w.density),
+                    ApplianceFieldLabel(Text(w.density)),
                     ApplianceSegmentedButton(
                       semanticLabel: w.density,
                       value: p.compact,
                       segments: [
-                        ApplianceSegment(value: false, label: w.standard),
-                        ApplianceSegment(value: true, label: w.compact),
+                        ApplianceSegment(value: false, label: Text(w.standard)),
+                        ApplianceSegment(value: true, label: Text(w.compact)),
                       ],
                       onChanged: (v) => p.update(() => p.compact = v),
                     ),
@@ -234,8 +241,8 @@ extension _TimesheetAndSettings on _WorkspaceState {
                 ),
               ),
               ApplianceListGroup(
-                header: w.about,
-                children: [ApplianceListTile(title: w.aboutDetail)],
+                header: Text(w.about),
+                children: [ApplianceListTile(title: Text(w.aboutDetail))],
               ),
             ],
           ),
@@ -307,7 +314,7 @@ class _EntryState extends State<_EntryForm> {
               for (final project in projects)
                 ApplianceSelectItem(
                   value: project.id,
-                  label: w.text(project.name),
+                  label: Text(w.text(project.name)),
                 ),
             ],
             onChanged: (v) => d.update(() => d.project = v),
@@ -321,7 +328,7 @@ class _EntryState extends State<_EntryForm> {
             onChanged: (v) => d.update(() => d.note = v),
           ),
           ApplianceButton.filled(
-            w.addEntry,
+            child: Text(w.addEntry),
             onPressed: () {
               if (c.addEntry(d)) Navigator.pop(context, true);
             },

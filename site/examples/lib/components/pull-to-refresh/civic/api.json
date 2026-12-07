@@ -1,3 +1,10 @@
 {
-  "gap": "A service's page says when it was true and offers Try again (CivicEmptyState with a CivicButton): a pull is a gesture some readers cannot make and none can see"
+  "widget": "CivicPullToRefresh",
+  "parameters": {
+    "onRefresh": "Fetches anew; the indicator stays until it completes.",
+    "child": "The list a pull from its top refreshes.",
+    "refreshLabel": "Says the refresh, as the words once letting go refreshes and as a screen reader’s action.",
+    "refreshingMessage": "Said while it refreshes.",
+    "doneMessage": "Said when it is done."
+  }
 }

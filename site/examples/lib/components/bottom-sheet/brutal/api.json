@@ -1,8 +1,7 @@
 {
-  "widget": "showBrutalBottomSheet",
+  "widget": "showBrutalSheet",
   "parameters": {
-    "title": "Heading at the top of the panel.",
-    "builder": "Builds the content inside the sheet.",
-    "barrierDismissible": "Allows a press outside the sheet to dismiss it."
+    "builder": "Builds the contents of the sheet.",
+    "barrierDismissible": "Allows a press outside the sheet to close it."
   }
 }

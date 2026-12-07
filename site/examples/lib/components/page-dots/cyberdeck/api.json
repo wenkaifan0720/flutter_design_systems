@@ -2,7 +2,7 @@
   "widget": "CyberdeckPageDots",
   "parameters": {
     "count": "Total page count.",
-    "current": "Active zero-based index.",
-    "onSelected": "Optional tap callback to jump directly to a page."
+    "selectedIndex": "Active zero-based index.",
+    "onChanged": "Optional tap callback to jump directly to a page."
   }
 }

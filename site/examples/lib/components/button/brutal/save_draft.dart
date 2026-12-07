@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class SaveDraft extends StatefulWidget {
@@ -17,12 +16,12 @@ class _SaveDraftState extends State<SaveDraft> {
     runSpacing: 12,
     children: [
       BrutalButton.filled(
-        saved ? 'Draft saved' : 'Save draft',
         onPressed: saved ? null : () => setState(() => saved = true),
+        child: Text(saved ? 'Draft saved' : 'Save draft'),
       ),
       BrutalButton(
-        'Reset',
         onPressed: saved ? () => setState(() => saved = false) : null,
+        child: Text('Reset'),
       ),
     ],
   );

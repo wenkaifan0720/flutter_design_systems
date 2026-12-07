@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,10 +5,10 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MinimalButton(
-    'Delivery note',
+    child: Text('Delivery note'),
     onPressed: () => showMinimalBottomSheet<void>(
       context,
-      title: 'Delivery note',
+      title: Text('Delivery note'),
       builder: (_) => const Text('Leave the parcel at the side door.'),
     ),
   );

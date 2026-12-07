@@ -1,7 +1,7 @@
 {
   "widget": "ApplianceButton",
   "parameters": {
-    "label": "Legend printed on the key.",
+    "child": "The widget shown on the control.",
     "onPressed": "Runs the action. Pass null to disable it.",
     "icon": "Adds a glyph beside the legend.",
     "style": "Overrides the key face.",

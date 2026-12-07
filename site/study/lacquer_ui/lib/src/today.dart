@@ -18,7 +18,7 @@ extension _Today on _WorkspaceState {
   String index(int n) => n < 10 ? '${w.number(0)}${w.number(n)}' : w.number(n);
 
   Widget today() => LacquerScreen(
-    topBar: LacquerAppBar(title: w.today, actions: [command]),
+    topBar: LacquerAppBar(title: Text(w.today), actions: [command]),
     maxWidth: _measure,
     body: dataBody(
       () => LayoutBuilder(
@@ -47,13 +47,15 @@ extension _Today on _WorkspaceState {
                   key: ValueKey('today-plan-lead-all'),
                   child: Icon(LucideIcons.listChecks),
                 ),
-                title: w.viewTasks,
-                subtitle: tasks.isEmpty
-                    ? null
-                    : w.progress(
-                        tasks.where((t) => t.done).length,
-                        tasks.length,
-                      ),
+                title: Text(w.viewTasks),
+                subtitle: stintText(
+                  tasks.isEmpty
+                      ? null
+                      : w.progress(
+                          tasks.where((t) => t.done).length,
+                          tasks.length,
+                        ),
+                ),
                 onTap: () => go(Place.tasks),
               ),
             ],
@@ -69,7 +71,7 @@ extension _Today on _WorkspaceState {
                 (rule) => _block(entry, i, rule),
               (rule) => LacquerListTile(
                 leading: const _Lead(child: Icon(LucideIcons.clock3)),
-                title: w.seeTime,
+                title: Text(w.seeTime),
                 onTap: () => go(Place.time),
               ),
             ],
@@ -87,9 +89,10 @@ extension _Today on _WorkspaceState {
                     key: ValueKey('today-later-lead-${t.id}'),
                     child: const Icon(LucideIcons.calendarDays),
                   ),
-                  title: w.text(t.title),
-                  subtitle:
-                      '${w.weekday(t.due)}$_metaSep${c.projectName(t.project)}',
+                  title: Text(w.text(t.title)),
+                  subtitle: Text(
+                    '${w.weekday(t.due)}$_metaSep${c.projectName(t.project)}',
+                  ),
                   onTap: () => open(t),
                 ),
             ],
@@ -106,11 +109,11 @@ extension _Today on _WorkspaceState {
                     id: p.id,
                     name: w.text(p.name),
                   ),
-                  title: w.text(p.name),
-                  subtitle: switch (c.currentTask(p.id)) {
+                  title: Text(w.text(p.name)),
+                  subtitle: Text(switch (c.currentTask(p.id)) {
                     final task? => w.text(task.title),
                     null => w.notTracking,
-                  },
+                  }),
                 ),
             ],
           );
@@ -135,9 +138,12 @@ extension _Today on _WorkspaceState {
                         ActivityKind.logged => LucideIcons.clock3,
                       }),
                     ),
-                    title: w.eventAction(event, c.personName(event.person)),
-                    subtitle:
-                        '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', ' ')}',
+                    title: Text(
+                      w.eventAction(event, c.personName(event.person)),
+                    ),
+                    subtitle: Text(
+                      '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', ' ')}',
+                    ),
                   ),
               ],
             ),
@@ -200,7 +206,7 @@ extension _Today on _WorkspaceState {
     ),
   );
 
-  Widget _plain(String text, bool rule) => LacquerListTile(title: text);
+  Widget _plain(String text, bool rule) => LacquerListTile(title: Text(text));
 
   /// Two sections side by side: their headings on one line, their frames at
   /// one height when [together]. A day with nothing due keeps its plan to its
@@ -244,7 +250,7 @@ extension _Today on _WorkspaceState {
       final id = await showLacquerDialog<String>(
         context: context,
         builder: (dialog) => LacquerDialog(
-          title: title,
+          title: Text(title),
           actions: [
             LacquerButton.text(
               onPressed: () => Navigator.pop(dialog),
@@ -263,7 +269,7 @@ extension _Today on _WorkspaceState {
                 commands: [
                   for (final item in choices)
                     LacquerCommand(
-                      label: w.text(item.title),
+                      label: Text(w.text(item.title)),
                       keywords: [c.projectName(item.project)],
                       onPressed: () => Navigator.pop(dialog, item.id),
                     ),
@@ -483,8 +489,8 @@ extension _Today on _WorkspaceState {
       child: Semantics(
         checked: task.done,
         child: LacquerListTile(
-          title: title,
-          subtitle: project,
+          title: Text(title),
+          subtitle: Text(project),
           onTap: () => c.changeTasks([task.id], done: !task.done),
           leading: ExcludeSemantics(
             child: _Lead(
@@ -516,8 +522,10 @@ extension _Today on _WorkspaceState {
       key: ValueKey('today-blocks-lead-$index'),
       child: _ProjectMark(project: entry.project),
     ),
-    title: w.text(entry.note),
-    subtitle: '${w.timeRange(entry)}$_metaSep${c.projectName(entry.project)}',
+    title: Text(w.text(entry.note)),
+    subtitle: Text(
+      '${w.timeRange(entry)}$_metaSep${c.projectName(entry.project)}',
+    ),
   );
 }
 
@@ -641,7 +649,7 @@ class _Section extends StatelessWidget {
   final String header, index;
   final List<_Row> rows;
 
-  Widget heading() => LacquerSectionHeader(header);
+  Widget heading() => LacquerSectionHeader(Text(header));
 
   /// The frame alone, keyed as the section when [keyed], for a pair under
   /// its own headings; in a pair's row it takes the row's height.

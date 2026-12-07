@@ -1,3 +1,10 @@
 {
-  "gap": "A public service keeps every action in sight as a button or a link (CivicButton, CivicLink): an action behind a hover, a long press or a gesture is one some readers never find"
+  "widget": "showCivicActionSheet",
+  "parameters": {
+    "context": "Where the sheet is raised from.",
+    "actions": "The choices, each with the value it returns and its words.",
+    "title": "Names the sheet over its choices.",
+    "message": "Says more under the title.",
+    "cancelLabel": "Words on the cancel button; null says Cancel in the reader’s language."
+  }
 }

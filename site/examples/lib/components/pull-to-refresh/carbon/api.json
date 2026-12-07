@@ -1,0 +1,8 @@
+{
+  "widget": "CarbonPullToRefresh",
+  "parameters": {
+    "onRefresh": "What a pull does; the circle turns until it completes.",
+    "child": "A scroll view.",
+    "style": "Overrides, over `CarbonThemeData.refreshIndicatorStyle`: the circle (its ink `RawStyle.foreground`, its track `RawStyle.side` or `RawStyle.edge`, its size, as `CarbonSpinner.style` reads them) and the tick it leaves (`RawStyle.iconColor`, `RawStyle.iconSize`)."
+  }
+}

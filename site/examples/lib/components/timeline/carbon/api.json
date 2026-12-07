@@ -1,0 +1,7 @@
+{
+  "widget": "CarbonTimeline",
+  "parameters": {
+    "entries": "Its entries.",
+    "style": "Overrides, over `CarbonThemeData.timelineStyle`: the inked dots (`RawStyle.fill`), the line and the rings of what is to come (`RawStyle.side`, else `RawStyle.edge`; the side's width the pen's), each title's words (`RawStyle.foreground`, `RawStyle.textStyle`), the room round it and its size."
+  }
+}

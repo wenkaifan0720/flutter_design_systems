@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 class PinNote extends StatefulWidget {
@@ -14,7 +13,7 @@ class _PinNoteState extends State<PinNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: SingleChildScrollView(
       child: CivicSummaryCard(
-        title: 'Route note',
+        title: Text('Route note'),
         actions: [
           CivicButton(
             onPressed: () => setState(() => pinned = !pinned),

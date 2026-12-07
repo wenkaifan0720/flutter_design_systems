@@ -30,9 +30,14 @@ extension _Today on _WorkspaceState {
             final plan = MinimalSection(
               key: const ValueKey('today-plan'),
               title: w.todaysPlan,
-              count: tasks.isEmpty
-                  ? null
-                  : w.progress(tasks.where((t) => t.done).length, tasks.length),
+              count: stintText(
+                tasks.isEmpty
+                    ? null
+                    : w.progress(
+                        tasks.where((t) => t.done).length,
+                        tasks.length,
+                      ),
+              ),
               child: tasks.isEmpty
                   ? Text(w.noTasksToday, style: t.body)
                   : MinimalListSection(
@@ -49,7 +54,7 @@ extension _Today on _WorkspaceState {
             );
             final later = MinimalSection(
               title: w.laterThisWeek,
-              actionLabel: narrowType ? null : w.viewTasks,
+              actionLabel: stintText(narrowType ? null : w.viewTasks),
               onAction: () => go(Place.tasks),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,9 +77,9 @@ extension _Today on _WorkspaceState {
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: MinimalButton(
-                        w.viewTasks,
                         variant: MinimalButtonVariant.secondary,
                         onPressed: () => go(Place.tasks),
+                        child: Text(w.viewTasks),
                       ),
                     ),
                 ],
@@ -171,7 +176,7 @@ extension _Today on _WorkspaceState {
           behavior: _TaskPickerScroll(t.textTertiary),
           child: MinimalCommand(
             hintText: w.search,
-            emptyTitle: w.noMatches,
+            emptyTitle: Text(w.noMatches),
             actions: [
               for (final item in choices)
                 MinimalCommandItem(
@@ -198,7 +203,7 @@ extension _Today on _WorkspaceState {
             AnimatedContainer(
               duration: context.minimalStill
                   ? Duration.zero
-                  : MinimalMotion.base,
+                  : MinimalMotion.of(context).base,
               width: 8,
               height: 8,
               decoration: BoxDecoration(
@@ -219,8 +224,10 @@ extension _Today on _WorkspaceState {
         ),
         const SizedBox(height: 3),
         AnimatedSwitcher(
-          duration: context.minimalStill ? Duration.zero : MinimalMotion.base,
-          switchInCurve: MinimalMotion.out,
+          duration: context.minimalStill
+              ? Duration.zero
+              : MinimalMotion.of(context).base,
+          switchInCurve: MinimalMotion.of(context).curve,
           child: Text(
             active ? w.text(task.title) : w.chooseTask,
             key: ValueKey(task?.id),
@@ -290,22 +297,22 @@ extension _Today on _WorkspaceState {
       runSpacing: 4,
       children: [
         MinimalButton(
-          active ? w.stopTimer : w.startTimer,
           key: const ValueKey('today-action-first'),
-          icon: active ? LucideIcons.square : LucideIcons.play,
+          icon: Icon(active ? LucideIcons.square : LucideIcons.play),
           onPressed: active
               ? c.stopTimer
               : choices.isEmpty
               ? null
               : pick,
+          child: Text(active ? w.stopTimer : w.startTimer),
         ),
         if (active)
           MinimalButton(
-            w.switchTask,
             key: const ValueKey('today-action-last'),
-            icon: LucideIcons.arrowLeftRight,
+            icon: Icon(LucideIcons.arrowLeftRight),
             variant: MinimalButtonVariant.secondary,
             onPressed: choices.isEmpty ? null : pick,
+            child: Text(w.switchTask),
           ),
       ],
     );
@@ -440,9 +447,9 @@ extension _Today on _WorkspaceState {
         due = w.weekday(task.due);
     if (!stacked) {
       return MinimalListTile(
-        title: title,
-        subtitle: project,
-        meta: due,
+        title: Text(title),
+        subtitle: Text(project),
+        meta: Text(due),
         leading: mark,
         onTap: () => open(task),
       );
@@ -507,7 +514,7 @@ extension _Today on _WorkspaceState {
                     AnimatedDefaultTextStyle(
                       duration: context.minimalStill
                           ? Duration.zero
-                          : MinimalMotion.fast,
+                          : MinimalMotion.of(context).fast,
                       style: t.body.copyWith(
                         fontWeight: FontWeight.w500,
                         color: task.done ? t.mutedForeground : t.foreground,

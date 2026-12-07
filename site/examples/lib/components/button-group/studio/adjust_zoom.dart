@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class AdjustZoom extends StatefulWidget {
@@ -19,11 +18,11 @@ class _AdjustZoomState extends State<AdjustZoom> {
         semanticLabel: 'Zoom',
         items: [
           StudioKeyRowItem(
-            label: 'Out',
+            label: Text('Out'),
             onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
           ),
           StudioKeyRowItem(
-            label: 'In',
+            label: Text('In'),
             onPressed: () => setState(() => zoom += 10),
           ),
         ],

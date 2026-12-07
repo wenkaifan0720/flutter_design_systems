@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -27,8 +26,8 @@ class _StartListState extends State<StartList> {
               ],
             )
           : KeycapEmptyState(
-              title: 'No books yet',
-              message: 'Books you save will appear here.',
+              title: Text('No books yet'),
+              message: Text('Books you save will appear here.'),
               action: KeycapButton(
                 onPressed: () => setState(() => added = true),
                 child: const Text('Add book'),

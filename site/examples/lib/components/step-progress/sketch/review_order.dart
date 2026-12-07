@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class ReviewOrder extends StatefulWidget {
@@ -18,7 +17,10 @@ class _ReviewOrderState extends State<ReviewOrder> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SketchStepProgress(steps: steps, currentStep: step),
+          SketchStepProgress(
+            steps: [for (final step in steps) Text(step)],
+            currentStep: step,
+          ),
           const SizedBox(height: 12),
           Text('Step ${step + 1}: ${steps[step]}'),
           const SizedBox(height: 12),

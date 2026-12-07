@@ -1,3 +1,12 @@
 {
-  "gap": "A public service keeps every action in sight as a button or a link (CivicButton, CivicLink): an action behind a hover, a long press or a gesture is one some readers never find"
+  "widget": "CivicSwipeActions",
+  "parameters": {
+    "child": "The row the actions belong to.",
+    "menuLabel": "Names the button that holds the actions, for those who do not swipe.",
+    "startActions": "Actions revealed from the start side.",
+    "endActions": "Actions revealed from the end side.",
+    "inSight": "Keeps a button on the row holding the actions.",
+    "fullSwipe": "Runs the outermost action on a long swipe."
+  },
+  "keyboardNote": "The actions also stand behind a button on the row, so Tab and Enter reach Archive without a swipe."
 }

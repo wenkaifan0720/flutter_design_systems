@@ -9,11 +9,10 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  civic_ui: ^0.9.1
+  civic_ui: 2.2.0
   stint_core:
     path: ../stint_core
   lucide_icons_flutter: '>=3.1.25 <5.0.0'
-  material_ui: ^1.11.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

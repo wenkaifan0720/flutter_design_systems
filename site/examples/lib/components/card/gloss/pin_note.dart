@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class PinNote extends StatefulWidget {
@@ -23,7 +22,7 @@ class _PinNoteState extends State<PinNote> {
             const Text('Meet at the west entrance.'),
             const SizedBox(height: 12),
             GlossButton(
-              pinned ? 'Unpin' : 'Pin',
+              child: Text(pinned ? 'Unpin' : 'Pin'),
               onPressed: () => setState(() => pinned = !pinned),
             ),
           ],

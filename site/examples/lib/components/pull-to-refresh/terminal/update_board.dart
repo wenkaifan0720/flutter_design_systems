@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class UpdateBoard extends StatefulWidget {
@@ -40,7 +39,7 @@ class _UpdateBoardState extends State<UpdateBoard> {
         ),
         const SizedBox(height: 12),
         TermButton(
-          label: loading ? 'Updating' : 'Refresh',
+          label: Text(loading ? 'Updating' : 'Refresh'),
           onPressed: loading ? null : refresh,
         ),
       ],

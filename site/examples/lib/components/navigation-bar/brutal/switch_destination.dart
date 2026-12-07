@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:brutal_ui/brutal_ui.dart';
 
@@ -11,8 +10,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    BrutalDestination(icon: Icons.home_outlined, label: 'Home'),
-    BrutalDestination(icon: Icons.search, label: 'Search'),
+    BrutalDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
+    BrutalDestination(icon: Icon(Icons.search), label: Text('Search')),
   ];
 
   @override

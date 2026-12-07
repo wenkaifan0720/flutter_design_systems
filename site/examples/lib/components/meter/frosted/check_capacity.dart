@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class CheckCapacity extends StatefulWidget {
@@ -25,9 +24,9 @@ class _CheckCapacityState extends State<CheckCapacity> {
         Text('$people of 8 places'),
         const SizedBox(height: 12),
         FrostedButton(
-          people == 8 ? 'Reset room' : 'Add two people',
           onPressed: () =>
               setState(() => people = people == 8 ? 2 : people + 2),
+          child: Text(people == 8 ? 'Reset room' : 'Add two people'),
         ),
       ],
     ),

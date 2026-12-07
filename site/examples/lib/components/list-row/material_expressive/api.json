@@ -12,8 +12,6 @@
     "enabled": "Controls whether the row accepts input.",
     "dragged": "Applies the visual treatment for a dragged item.",
     "expanded": "Reports the current expanded state.",
-    "tileColor": "Overrides the row’s background colour.",
-    "contentPadding": "Overrides the space around the row’s contents.",
     "semanticLabel": "What a screen reader says, over the content's own text.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "autofocus": "Whether to take focus when first built.",

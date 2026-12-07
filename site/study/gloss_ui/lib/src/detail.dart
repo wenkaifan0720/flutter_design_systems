@@ -42,13 +42,13 @@ class _EditorState extends State<_Editor> {
               if (!didPop) close();
             },
             child: GlossScreen(
-              topBar: GlossTopBar(title: w.taskDetail, onBack: close),
+              topBar: GlossTopBar(title: Text(w.taskDetail), onBack: close),
               footer: GlossTooltip(
                 message: '${widget.studio.modifier}S',
                 child: GlossButton.filled(
-                  w.save,
                   icon: const Icon(LucideIcons.check, size: 16),
                   onPressed: d.dirty ? widget.studio.save : null,
+                  child: Text(w.save),
                 ),
               ),
               body: Column(
@@ -57,7 +57,7 @@ class _EditorState extends State<_Editor> {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: GlossTag(t.id),
+                    child: GlossTag(Text(t.id)),
                   ),
                   GlossTextField(
                     labelText: w.title,
@@ -165,7 +165,10 @@ class _EditorState extends State<_Editor> {
                         selected: t.priority,
                         segments: [
                           for (final p in Priority.values)
-                            GlossSegment(value: p, label: w.priorityName(p)),
+                            GlossSegment(
+                              value: p,
+                              label: Text(w.priorityName(p)),
+                            ),
                         ],
                         onChanged: (p) => d.edit(t.copyWith(priority: p)),
                       ),
@@ -182,7 +185,7 @@ class _EditorState extends State<_Editor> {
                         children: [
                           for (final l in Label.values)
                             GlossChip(
-                              label: w.labelName(l),
+                              label: Text(w.labelName(l)),
                               selected: t.labels.contains(l),
                               onSelected: (_) => d.toggle(l),
                             ),
@@ -194,7 +197,7 @@ class _EditorState extends State<_Editor> {
                     dividerIndent: 0,
                     children: [
                       GlossListTile(
-                        title: w.done,
+                        title: Text(w.done),
                         trailing: GlossCheckbox(
                           semanticLabel: w.done,
                           value: t.done,
@@ -203,7 +206,7 @@ class _EditorState extends State<_Editor> {
                         ),
                       ),
                       GlossListTile(
-                        title: w.reminder,
+                        title: Text(w.reminder),
                         trailing: GlossSwitch(
                           semanticLabel: w.reminder,
                           value: t.reminder,
@@ -244,13 +247,12 @@ class _ClockRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlossListTile(
-    title: label,
-    trailingText: words.clock(minute),
+    title: Text(label),
     onTap: () async {
       var chosen = GlossTime(hour: minute ~/ 60, minute: minute % 60);
       final result = await showGlossSheet<GlossTime>(
         context: context,
-        title: label,
+        title: Text(label),
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, change) => Column(
             mainAxisSize: MainAxisSize.min,
@@ -263,7 +265,7 @@ class _ClockRow extends StatelessWidget {
                 semanticLabel: label,
               ),
               GlossButton.filled(
-                words.apply,
+                child: Text(words.apply),
                 onPressed: () => Navigator.pop(ctx, chosen),
               ),
             ],
@@ -274,5 +276,6 @@ class _ClockRow extends StatelessWidget {
         onChanged(result.hour * 60 + result.minute);
       }
     },
+    value: Text(words.clock(minute)),
   );
 }

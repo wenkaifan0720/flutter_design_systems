@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
       children: [
         KeycapSegmentedButton<String>(
           segments: const [
-            KeycapSegment(value: 'Week', label: 'Week'),
-            KeycapSegment(value: 'Month', label: 'Month'),
+            KeycapSegment(value: 'Week', label: Text('Week')),
+            KeycapSegment(value: 'Month', label: Text('Month')),
           ],
           semanticLabel: 'Reporting period',
           selected: {period},

@@ -1,0 +1,44 @@
+import 'package:carbon_ui/carbon_ui.dart';
+
+class BrowseRooms extends StatefulWidget {
+  const BrowseRooms({super.key});
+  @override
+  State<BrowseRooms> createState() => _BrowseRoomsState();
+}
+
+class _BrowseRoomsState extends State<BrowseRooms> {
+  static const rooms = ['Hall', 'Studio', 'Loft'];
+  // The app's own pager: it turns the carousel, and its page follows a swipe.
+  final pages = RawCarouselController();
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        CarbonCarousel(
+          controller: pages,
+          semanticLabel: 'Rooms',
+          aspectRatio: 3.4,
+          itemCount: rooms.length,
+          itemBuilder: (context, i) => Center(child: Text(rooms[i])),
+        ),
+        ListenableBuilder(
+          listenable: pages,
+          builder: (context, _) => CarbonButton(
+            onPressed: pages.page == 0 ? null : () => pages.animateToPage(0),
+            child: Text('Back to the ${rooms.first}'),
+          ),
+        ),
+      ],
+    ),
+  );
+}

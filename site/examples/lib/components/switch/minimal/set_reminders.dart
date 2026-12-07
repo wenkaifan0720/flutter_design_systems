@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class SetReminders extends StatefulWidget {
@@ -18,7 +17,7 @@ class _SetRemindersState extends State<SetReminders> {
       mainAxisSize: MainAxisSize.min,
       children: [
         MinimalSwitch(
-          label: 'Reminders',
+          label: Text('Reminders'),
           showLabel: true,
           value: reminders,
           onChanged: (next) => setState(() => reminders = next),

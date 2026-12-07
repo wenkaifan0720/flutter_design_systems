@@ -1,10 +1,14 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:terminal_ui/terminal_parts.dart'
+    show termKeyLabel, termKeysShown, termStrokeWidth;
 import 'package:terminal_ui/terminal_ui.dart';
+
+import 'design/theme.dart';
 
 part 'src/console.dart';
 part 'src/today.dart';
@@ -48,66 +52,58 @@ class _StintTerminalState extends State<StintTerminal> {
     listenable: state.settings,
     builder: (ctx, _) {
       final prefs = state.settings;
-      return MaterialApp(
+      TermThemeData themed(Brightness brightness) {
+        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        if (prefs.compact) {
+          return theme.copyWith(grid: const TermGrid(lineHeight: 20));
+        }
+        return theme;
+      }
+
+      return TermApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: termPageTransitions,
-          ),
-        ),
+
         home: _Console(key: console, state: state),
-        builder: (ctx, child) {
-          final dark = switch (prefs.appearance) {
-            Appearance.day => false,
-            Appearance.night => true,
-            Appearance.system =>
-              MediaQuery.platformBrightnessOf(ctx) == Brightness.dark,
-          };
-          final grid = TermGrid(lineHeight: prefs.compact ? 20 : 24);
-          return MediaQuery(
+        builder: (ctx, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
             data: MediaQuery.of(ctx).copyWith(
               textScaler: prefs.scale == null
                   ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(prefs.scale!),
             ),
-            child: TermTheme(
-              data: TermThemeData.preset(
-                prefs.presetOf(_paletteIds),
-                dark ? Brightness.dark : Brightness.light,
-                grid: grid,
-              ),
-              child: TermToaster(
-                child: RawCommandShortcut(
-                  onOpen: () => console.currentState?.commands(),
-                  child: CallbackShortcuts(
-                    bindings: {
-                      for (final meta in [false, true])
-                        SingleActivator(
-                          LogicalKeyboardKey.keyS,
-                          meta: meta,
-                          control: !meta,
-                        ): () =>
-                            console.currentState?.save(),
-                      for (final place in Place.values)
-                        _windowKeys[place.index]: () =>
-                            console.currentState?.go(place),
-                      _timerKey: () => console.currentState?.timerKey(),
-                      _switchKey: () => console.currentState?.switchKey(),
-                    },
-                    child: child!,
-                  ),
-                ),
+            child: RawCommandShortcut(
+              onOpen: () => console.currentState?.commands(),
+              child: CallbackShortcuts(
+                bindings: {
+                  for (final meta in [false, true])
+                    SingleActivator(
+                      LogicalKeyboardKey.keyS,
+                      meta: meta,
+                      control: !meta,
+                    ): () =>
+                        console.currentState?.save(),
+                  for (final place in Place.values)
+                    _windowKeys[place.index]: () =>
+                        console.currentState?.go(place),
+                  _timerKey: () => console.currentState?.timerKey(),
+                  _switchKey: () => console.currentState?.switchKey(),
+                },
+                child: child!,
               ),
             ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
@@ -151,24 +147,21 @@ class _Panel extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => MediaQuery.sizeOf(context).width < 600
-      ? TermSheet(title: title, footer: footer, actions: actions, child: child)
+      ? TermSheet(
+          title: Text(title),
+          footer: Text(footer),
+          actions: actions,
+          child: child,
+        )
       : TermDialog(
-          title: title,
-          footer: footer,
+          title: Text(title),
+          footer: Text(footer),
           actions: actions,
           content: child,
         );
 }
 
-/// Terminal's six palettes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in TermThemeData.palettes)
-    StintPalette(
-      palette.id,
-      TermThemeData.preset(palette.id, Brightness.light).accent,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

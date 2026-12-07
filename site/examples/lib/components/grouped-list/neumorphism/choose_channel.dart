@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -19,11 +18,11 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           NeumorphicListSection(
-            label: 'Delivery',
+            label: Text('Delivery'),
             children: [
               for (final name in ['Email', 'Post'])
                 NeumorphicListTile(
-                  title: name,
+                  title: Text(name),
                   isFirst: name == 'Email',
                   onPressed: () => setState(() => channel = name),
                 ),

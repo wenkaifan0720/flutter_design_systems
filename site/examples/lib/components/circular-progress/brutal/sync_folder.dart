@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -18,7 +17,7 @@ class _SyncFolderState extends State<SyncFolder> {
       if (running) const BrutalSpinner(semanticLabel: 'Syncing folder'),
       Text(running ? 'Syncing folder' : 'Folder ready'),
       BrutalButton(
-        running ? 'Finish sync' : 'Start sync',
+        child: Text(running ? 'Finish sync' : 'Start sync'),
         onPressed: () => setState(() => running = !running),
       ),
     ],

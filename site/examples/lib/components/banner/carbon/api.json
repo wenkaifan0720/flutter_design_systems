@@ -1,0 +1,14 @@
+{
+  "widget": "CarbonBanner",
+  "parameters": {
+    "title": "What it says first, in `heading-compact-01` (a `Text` takes it).",
+    "message": "Carbon's subtitle, beside the title in `body-compact-01`.",
+    "tone": "Its kind: info, success, warning or danger (Carbon's error); neutral is Carbon's `info-square`.",
+    "icon": "Its glyph; null: Carbon's status icon for `tone`.",
+    "actions": "Keys at its end (Carbon's actionable notification).",
+    "lowContrast": "Carbon's `lowContrast`.",
+    "onClose": "Called by the close key; null: no close key (`hideCloseButton`).",
+    "live": "Whether a screen reader says it as it arrives.",
+    "style": "Overrides, over `CarbonThemeData.bannerStyle`: its plane (`RawStyle.fill`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its words (`RawStyle.foreground`, `RawStyle.textStyle`), its glyph (`RawStyle.iconColor`, `RawStyle.iconSize`) and its size."
+  }
+}

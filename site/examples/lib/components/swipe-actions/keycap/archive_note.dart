@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -29,8 +28,8 @@ class _ArchiveNoteState extends State<ArchiveNote> {
               ),
             ],
             child: KeycapListTile(
-              title: 'Route note',
-              subtitle: read ? 'Read' : 'Unread',
+              title: Text('Route note'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
               onTap: () => setState(() => read = !read),
             ),
           ),

@@ -21,7 +21,7 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   bool deciding = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
   @override
   void dispose() {
     search.dispose();
@@ -38,19 +38,22 @@ class _WorkspaceState extends State<_Workspace> {
       final save = await Fluent2Dialog.show<bool>(
         context,
         (ctx) => Fluent2Dialog(
-          title: w.dirty,
-          message: w.leaveMessage,
+          title: Text(w.dirty),
+          message: Text(w.leaveMessage),
           actions: [
-            Fluent2Button(w.cancel, onPressed: () => Navigator.pop(ctx)),
             Fluent2Button(
-              w.discard,
-              danger: true,
-              onPressed: () => Navigator.pop(ctx, false),
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(w.cancel),
             ),
             Fluent2Button(
-              w.save,
+              danger: true,
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(w.discard),
+            ),
+            Fluent2Button(
               appearance: Fluent2ButtonAppearance.primary,
               onPressed: () => Navigator.pop(ctx, true),
+              child: Text(w.save),
             ),
           ],
         ),
@@ -88,7 +91,7 @@ class _WorkspaceState extends State<_Workspace> {
 
   Widget icon(IconData glyph, String label, VoidCallback pressed) => _tip(
     label,
-    Fluent2IconButton(glyph, semanticLabel: label, onPressed: pressed),
+    Fluent2IconButton(Icon(glyph), semanticLabel: label, onPressed: pressed),
   );
   Widget get commands =>
       icon(Fluent2Icons.search, '${w.commands}  ${modifier}K', palette);
@@ -228,7 +231,7 @@ class _WorkspaceState extends State<_Workspace> {
           final face = Fluent2MenuRowFace(
             label: cmd.label,
             secondary: cmd.shortcut,
-            icon: cmd.data! as IconData,
+            icon: Icon(cmd.data! as IconData),
             states: {...state, if (picking && focused) WidgetState.hovered},
             emphasis: focused,
           );
@@ -246,8 +249,8 @@ class _WorkspaceState extends State<_Workspace> {
   Widget data(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
     DataState.error => Fluent2ErrorState(
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       onRetry: c.refresh,
     ),
     DataState.loading => Semantics(
@@ -271,11 +274,11 @@ class _WorkspaceState extends State<_Workspace> {
     builder: (ctx, _) {
       if (!c.signedIn) {
         return Fluent2Scaffold(
-          topBar: const Fluent2AppBar(title: 'Stint'),
+          topBar: const Fluent2AppBar(title: Text('Stint')),
           body: Fluent2EmptyState(
-            icon: Fluent2Icons.arrowExit,
-            title: w.signedOut,
-            actionLabel: w.returnToStudio,
+            icon: Icon(Fluent2Icons.arrowExit),
+            title: Text(w.signedOut),
+            actionLabel: Text(w.returnToStudio),
             onAction: () => c.signIn(true),
           ),
         );
@@ -290,7 +293,7 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               RawNavigationDestination(
                 label: w.place(p),
-                icon: _places[p.index],
+                icon: Icon(_places[p.index]),
               ),
           ],
           destinationBuilder: (ctx, item, d) {
@@ -298,7 +301,9 @@ class _WorkspaceState extends State<_Workspace> {
             final phone = d.mode == RawNavigationMode.bar;
             final active = d.states.contains(WidgetState.selected);
             final glyph = Icon(
-              active ? _activePlaces[_places.indexOf(item.icon)] : item.icon,
+              active
+                  ? _activePlaces[_places.indexOf((item.icon as Icon).icon!)]
+                  : (item.icon as Icon).icon,
               size: 21,
               color: active ? theme.accentText : theme.textSecondary,
             );
@@ -426,7 +431,7 @@ class _WorkspaceState extends State<_Workspace> {
                         spacing: 10,
                         children: [
                           Fluent2IconTile(
-                            Fluent2Icons.taskListLtrFilled,
+                            Icon(Fluent2Icons.taskListLtrFilled),
                             size: 32,
                           ),
                           if (side)
@@ -442,8 +447,8 @@ class _WorkspaceState extends State<_Workspace> {
                       Padding(
                         padding: const EdgeInsets.all(10),
                         child: Fluent2ListItem(
-                          title: c.personName('maya'),
-                          subtitle: w.teamName,
+                          title: Text(c.personName('maya')),
+                          subtitle: Text(w.teamName),
                           leading: _personAvatar(
                             team.firstWhere((p) => p.id == 'maya'),
                           ),

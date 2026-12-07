@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class RateGuide extends StatefulWidget {
@@ -17,7 +16,7 @@ class _RateGuideState extends State<RateGuide> {
       ApplianceRating(
         semanticLabel: 'Rate the guide',
         value: score.toDouble(),
-        onChanged: (next) => setState(() => score = next),
+        onChanged: (next) => setState(() => score = next.round()),
       ),
       const SizedBox(height: 12),
       Text('Rated $score out of 5'),

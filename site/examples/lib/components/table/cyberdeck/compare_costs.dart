@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -18,10 +17,10 @@ class _CompareCostsState extends State<CompareCosts> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CyberdeckTable(
-            columns: const ['Item', 'Cost'],
+            columns: const [Text('Item'), Text('Cost')],
             rows: [
-              ['Paper', doubleOrder ? '£8' : '£4'],
-              ['Ink', doubleOrder ? '£14' : '£7'],
+              [Text('Paper'), Text(doubleOrder ? '£8' : '£4')],
+              [Text('Ink'), Text(doubleOrder ? '£14' : '£7')],
             ],
           ),
           const SizedBox(height: 12),

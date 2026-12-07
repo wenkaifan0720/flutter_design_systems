@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -16,7 +15,7 @@ class _ConfirmSaveState extends State<ConfirmSave> {
       child: Builder(
         builder: (context) => CyberdeckButton(
           onPressed: () =>
-              showCyberdeckToast(context, 'Revision ${++revision} saved'),
+              showCyberdeckToast(context, Text('Revision ${++revision} saved')),
           child: const Text('Save draft'),
         ),
       ),

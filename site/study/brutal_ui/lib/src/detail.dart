@@ -46,7 +46,7 @@ class _EditorState extends State<_Editor> {
             },
             child: BrutalScreen(
               topBar: BrutalAppBar(
-                title: w.taskDetail,
+                title: Text(w.taskDetail),
                 leading: BrutalAppBarAction(
                   icon: Icon(
                     w.arabic ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
@@ -56,8 +56,8 @@ class _EditorState extends State<_Editor> {
                 ),
               ),
               footer: BrutalButton.filled(
-                w.save,
                 onPressed: d.dirty ? widget.studio.save : null,
+                child: Text(w.save),
               ),
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -65,7 +65,7 @@ class _EditorState extends State<_Editor> {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: BrutalTag(t.id),
+                    child: BrutalTag(Text(t.id)),
                   ),
                   BrutalTextField(
                     labelText: w.title,
@@ -150,7 +150,10 @@ class _EditorState extends State<_Editor> {
                       value: t.priority,
                       segments: [
                         for (final p in Priority.values)
-                          BrutalSegment(value: p, label: w.priorityName(p)),
+                          BrutalSegment(
+                            value: p,
+                            label: Text(w.priorityName(p)),
+                          ),
                       ],
                       onChanged: (v) => d.edit(t.copyWith(priority: v)),
                     ),
@@ -163,7 +166,7 @@ class _EditorState extends State<_Editor> {
                       children: [
                         for (final l in Label.values)
                           BrutalChip(
-                            label: w.labelName(l),
+                            label: Text(w.labelName(l)),
                             selected: t.labels.contains(l),
                             onSelected: (_) => d.toggle(l),
                           ),
@@ -173,7 +176,7 @@ class _EditorState extends State<_Editor> {
                   BrutalListGroup(
                     children: [
                       BrutalListTile(
-                        title: w.done,
+                        title: Text(w.done),
                         trailing: BrutalCheckbox(
                           semanticLabel: w.done,
                           value: t.done,
@@ -181,7 +184,7 @@ class _EditorState extends State<_Editor> {
                         ),
                       ),
                       BrutalListTile(
-                        title: w.reminder,
+                        title: Text(w.reminder),
                         trailing: BrutalSwitch(
                           semanticLabel: w.reminder,
                           value: t.reminder,
@@ -239,59 +242,61 @@ class _TimeCell extends StatelessWidget {
   final ValueChanged<int> onChanged;
   @override
   Widget build(BuildContext context) => BrutalListTile(
-    title: label,
+    title: Text(label),
     trailingText: words.clock(minute),
     onTap: () async {
       var current = BrutalTime(hour: minute ~/ 60, minute: minute % 60);
-      final time = await showBrutalBottomSheet<BrutalTime>(
+      final time = await showBrutalSheet<BrutalTime>(
         context: context,
-        title: label,
-        builder: (ctx) => StatefulBuilder(
-          builder: (ctx, set) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
-            children: [
-              Wrap(
-                spacing: 16,
-                runSpacing: 8,
-                children: [
-                  for (final hour in [true, false])
-                    Builder(
-                      builder: (ctx) {
-                        final controls = RawWidgetsLocalizations.of(ctx);
-                        final label = hour
-                            ? controls.timePickerHourLabel
-                            : controls.timePickerMinuteLabel;
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            BrutalFieldLabel(label),
-                            BrutalWheelPicker<int>(
-                              semanticLabel: label,
-                              width: 100,
-                              items: List.generate(hour ? 24 : 60, (i) => i),
-                              value: hour ? current.hour : current.minute,
-                              labelOf: (n) =>
-                                  words.number(n).padLeft(2, words.number(0)),
-                              onChanged: (n) => set(
-                                () => current = BrutalTime(
-                                  hour: hour ? n : current.hour,
-                                  minute: hour ? current.minute : n,
+        builder: (ctx) => BrutalSheet(
+          title: Text(label),
+          child: StatefulBuilder(
+            builder: (ctx, set) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 16,
+              children: [
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 8,
+                  children: [
+                    for (final hour in [true, false])
+                      Builder(
+                        builder: (ctx) {
+                          final controls = RawWidgetsLocalizations.of(ctx);
+                          final label = hour
+                              ? controls.timePickerHourLabel
+                              : controls.timePickerMinuteLabel;
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              BrutalFieldLabel(Text(label)),
+                              BrutalWheelPicker<int>(
+                                semanticLabel: label,
+                                width: 100,
+                                items: List.generate(hour ? 24 : 60, (i) => i),
+                                value: hour ? current.hour : current.minute,
+                                labelOf: (n) =>
+                                    words.number(n).padLeft(2, words.number(0)),
+                                onChanged: (n) => set(
+                                  () => current = BrutalTime(
+                                    hour: hour ? n : current.hour,
+                                    minute: hour ? current.minute : n,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                ],
-              ),
-              BrutalButton.filled(
-                RawWidgetsLocalizations.of(ctx).doneButtonLabel,
-                onPressed: () => Navigator.pop(ctx, current),
-              ),
-            ],
+                            ],
+                          );
+                        },
+                      ),
+                  ],
+                ),
+                BrutalButton.filled(
+                  child: Text(RawWidgetsLocalizations.of(ctx).doneButtonLabel),
+                  onPressed: () => Navigator.pop(ctx, current),
+                ),
+              ],
+            ),
           ),
         ),
       );

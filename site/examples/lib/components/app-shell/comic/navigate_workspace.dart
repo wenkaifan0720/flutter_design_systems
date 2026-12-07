@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
@@ -14,8 +13,12 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => ComicAppShell.branches(
     brand: 'Workspace',
     destinations: const [
-      ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
-      ComicNavItem(label: 'Search', short: 'Search', icon: ComicGlyphs.search),
+      ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house)),
+      ComicNavItem(
+        label: 'Search',
+        short: 'Search',
+        icon: Icon(ComicGlyphs.search),
+      ),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

@@ -5,6 +5,7 @@
     "itemBuilder": "Builds slide i.",
     "aspectRatio": "The window's shape.",
     "semanticLabel": "What a screen reader calls it.",
-    "onPageChanged": "Called as a slide comes round."
+    "onPageChanged": "Called as a slide comes round.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView."
   }
 }

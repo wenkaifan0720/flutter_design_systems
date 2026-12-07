@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
@@ -20,7 +19,7 @@ class _ResetCounterState extends State<ResetCounter> {
       mainAxisSize: MainAxisSize.min,
       children: [
         TermButton(
-          label: 'Count one',
+          label: Text('Count one'),
           onPressed: () => setState(() => count++),
         ),
         const SizedBox(height: 12),

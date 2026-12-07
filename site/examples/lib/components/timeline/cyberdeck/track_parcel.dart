@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -20,14 +19,14 @@ class _TrackParcelState extends State<TrackParcel> {
           CyberdeckTimeline(
             items: [
               CyberdeckTimelineItem(
-                title: 'Packed',
-                time: '10 am',
+                title: Text('Packed'),
+                time: Text('10 am'),
                 active: !delivered,
               ),
               if (delivered)
                 const CyberdeckTimelineItem(
-                  title: 'Delivered',
-                  time: '2 pm',
+                  title: Text('Delivered'),
+                  time: Text('2 pm'),
                   active: true,
                 ),
             ],

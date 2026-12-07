@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class EditNote extends StatefulWidget {
@@ -18,13 +17,13 @@ class _EditNoteState extends State<EditNote> {
       children: [
         GlossMenuBar(
           menus: [
-            GlossMenuBarMenu('Edit', [
+            GlossMenuBarMenu(Text('Edit'), [
               GlossMenuItem(
-                label: 'Mark reviewed',
+                label: Text('Mark reviewed'),
                 onPressed: () => setState(() => reviewed = true),
               ),
               GlossMenuItem(
-                label: 'Clear review',
+                label: Text('Clear review'),
                 onPressed: () => setState(() => reviewed = false),
               ),
             ]),

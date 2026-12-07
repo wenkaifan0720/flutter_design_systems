@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 
@@ -27,7 +26,7 @@ class _CreateNoteState extends State<CreateNote> {
             alignment: AlignmentDirectional.bottomEnd,
             child: StudioFloatingKey.extended(
               icon: const Icon(CupertinoIcons.plus),
-              label: 'Add note',
+              label: Text('Add note'),
               onPressed: () => setState(() => notes++),
             ),
           ),

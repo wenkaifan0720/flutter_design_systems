@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -21,15 +20,15 @@ class _StartListState extends State<StartList> {
                 const Text('A Field Guide'),
                 const SizedBox(height: 12),
                 FrostedButton(
-                  'Remove book',
                   onPressed: () => setState(() => added = false),
+                  child: Text('Remove book'),
                 ),
               ],
             )
           : FrostedEmptyState(
-              title: 'No books yet',
-              body: 'Books you save will appear here.',
-              actionLabel: 'Add book',
+              title: Text('No books yet'),
+              body: Text('Books you save will appear here.'),
+              actionLabel: Text('Add book'),
               onAction: () => setState(() => added = true),
             ),
     ),

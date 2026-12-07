@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -12,7 +11,7 @@ class _ConfirmSaveState extends State<ConfirmSave> {
 
   @override
   Widget build(BuildContext context) => RetroDesktopButton(
-    'Save draft',
+    Text('Save draft'),
     onPressed: () =>
         showRetroDesktopSnackBar(context, 'Revision ${++revision} saved'),
   );

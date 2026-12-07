@@ -1,11 +1,14 @@
 import 'dart:math' as math;
 
+import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:comic_ui/comic_ui.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -52,7 +55,20 @@ class _AppState extends State<StintComic> {
       Route<void> route() => MaterialPageRoute<void>(
         builder: (_) => _Workspace(key: workspace, model: model),
       );
-      return MaterialApp(
+      ComicThemeData themed(Brightness brightness) {
+        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        if (prefs.compact) return theme.copyWith(density: ComicDensity.compact);
+        return theme;
+      }
+
+      return ComicApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         debugShowCheckedModeBanner: false,
         title: 'Stint',
         locale: prefs.language.locale,
@@ -60,64 +76,39 @@ class _AppState extends State<StintComic> {
         localizationsDelegates: const [
           _StintControls(),
           ComicLocalizations.delegate,
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
         ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: comicPageTransitions,
-          ),
-        ),
+
         onGenerateInitialRoutes: (_) => [route()],
         onGenerateRoute: (_) => route(),
-        builder: (ctx, child) {
-          final media = MediaQuery.of(ctx);
-          final brightness = switch (prefs.appearance) {
-            Appearance.system => media.platformBrightness,
-            Appearance.day => Brightness.light,
-            Appearance.night => Brightness.dark,
-          };
-          ComicThemeData themeFor(Brightness b) =>
-              ComicThemeData.preset(prefs.presetOf(_paletteIds), b).copyWith(
-                density: prefs.compact
-                    ? ComicDensity.compact
-                    : ComicDensity.standard,
-              );
-          return MediaQuery(
-            data: media.copyWith(
+        builder: (ctx, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
               textScaler: prefs.scale == null
-                  ? media.textScaler
+                  ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(prefs.scale!),
             ),
-            // Comic's host is the app's one mount above the navigator: its
-            // theme and its toaster, which the shell's tab bar keeps clear of,
-            // so a sheet stands on the bar rather than over it.
-            child: ComicHost(
-              brightness: brightness,
-              light: themeFor(Brightness.light),
-              dark: themeFor(Brightness.dark),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true]) ...{
-                    SingleActivator(
-                      LogicalKeyboardKey.keyK,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.palette(),
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
-                  },
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.palette(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
                 },
-                child: child!,
-              ),
+              },
+              child: child!,
             ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
@@ -130,15 +121,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-/// Comic's six print runs, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in ComicThemeData.palettes)
-    StintPalette(
-      palette.id,
-      ComicThemeData.preset(palette.id, Brightness.light).colors.primary,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

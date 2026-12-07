@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class ChooseLayout extends StatefulWidget {
@@ -18,8 +17,16 @@ class _ChooseLayoutState extends State<ChooseLayout> {
       Fluent2ToolbarToggleGroup<String>(
         semanticLabel: 'Layout',
         toggles: const [
-          Fluent2ToolbarToggle('List', icon: Fluent2Icons.list, label: 'List'),
-          Fluent2ToolbarToggle('Grid', icon: Fluent2Icons.grid, label: 'Grid'),
+          Fluent2ToolbarToggle(
+            'List',
+            icon: Icon(Fluent2Icons.list),
+            label: 'List',
+          ),
+          Fluent2ToolbarToggle(
+            'Grid',
+            icon: Icon(Fluent2Icons.grid),
+            label: 'Grid',
+          ),
         ],
         selected: layout,
         onSelectionChanged: (next) => setState(() => layout = next),

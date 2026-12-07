@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class EditNote extends StatefulWidget {
@@ -20,11 +19,11 @@ class _EditNoteState extends State<EditNote> {
           menus: [
             BrutalMenuBarMenu('Edit', [
               BrutalMenuItem(
-                label: 'Mark reviewed',
+                label: Text('Mark reviewed'),
                 onPressed: () => setState(() => reviewed = true),
               ),
               BrutalMenuItem(
-                label: 'Clear review',
+                label: Text('Clear review'),
                 onPressed: () => setState(() => reviewed = false),
               ),
             ]),

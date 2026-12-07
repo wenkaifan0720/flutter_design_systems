@@ -81,23 +81,27 @@ extension _Timesheet on _StudioState {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: BrutalButton.filled(
-                  w.addEntry,
                   icon: const Icon(LucideIcons.plus),
                   onPressed: addEntry,
+                  child: Text(w.addEntry),
                 ),
               ),
             ],
           ),
           second: entries.isEmpty
-              ? BrutalStateView(state: BrutalState.empty, title: w.noEntries)
+              ? BrutalStateView(
+                  state: BrutalState.empty,
+                  title: Text(w.noEntries),
+                )
               : BrutalListGroup(
-                  header: w.entries,
+                  header: Text(w.entries),
                   children: [
                     for (final e in entries)
                       BrutalListTile(
-                        title: w.text(e.note),
-                        subtitle:
-                            '${w.shortDate(e.date)}${w.dot}${w.clock(e.start)}–${w.clock(e.end)}\n${c.projectName(e.project)}${w.dot}${w.duration(e.end - e.start)}',
+                        title: Text(w.text(e.note)),
+                        subtitle: Text(
+                          '${w.shortDate(e.date)}${w.dot}${w.clock(e.start)}–${w.clock(e.end)}\n${c.projectName(e.project)}${w.dot}${w.duration(e.end - e.start)}',
+                        ),
                       ),
                   ],
                 ),
@@ -110,7 +114,7 @@ extension _Timesheet on _StudioState {
     final saved = await _raise<bool>(
       context,
       (ctx) => BrutalSheet(
-        title: w.addEntry,
+        title: Text(w.addEntry),
         closeLabel: w.cancel,
         onClose: () => Navigator.pop(ctx),
         child: _Entry(c),
@@ -161,15 +165,17 @@ extension _Timesheet on _StudioState {
               ),
             ),
             BrutalListGroup(
-              header: w.about,
+              header: Text(w.about),
               children: [
-                BrutalListTile(title: 'Stint', subtitle: w.aboutDetail),
+                BrutalListTile(
+                  title: Text('Stint'),
+                  subtitle: Text(w.aboutDetail),
+                ),
               ],
             ),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: BrutalButton(
-                w.signOut,
                 isDestructiveAction: true,
                 icon: const Icon(LucideIcons.logOutDir),
                 onPressed: () async {
@@ -181,6 +187,7 @@ extension _Timesheet on _StudioState {
                   );
                   if (yes == true && mounted) c.signIn(false);
                 },
+                child: Text(w.signOut),
               ),
             ),
           ],
@@ -189,7 +196,7 @@ extension _Timesheet on _StudioState {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            BrutalSectionHeader(w.preferences),
+            BrutalSectionHeader(Text(w.preferences)),
             BrutalFormField(
               labelText: w.appearance,
               child: BrutalSegmentedButton(
@@ -197,7 +204,7 @@ extension _Timesheet on _StudioState {
                 value: p.appearance,
                 segments: [
                   for (final v in Appearance.values)
-                    BrutalSegment(value: v, label: w.appearanceName(v)),
+                    BrutalSegment(value: v, label: Text(w.appearanceName(v))),
                 ],
                 onChanged: (v) => p.update(() => p.appearance = v),
               ),
@@ -206,9 +213,9 @@ extension _Timesheet on _StudioState {
               labelText: w.textSize,
               value: p.scale ?? 0.0,
               items: [
-                BrutalSelectItem(value: 0.0, label: w.system),
+                BrutalSelectItem(value: 0.0, label: Text(w.system)),
                 for (final n in {1.0, 1.5, 2.0, ?p.scale}.toList()..sort())
-                  BrutalSelectItem(value: n, label: w.percent(n)),
+                  BrutalSelectItem(value: n, label: Text(w.percent(n))),
               ],
               onChanged: (v) => p.update(() => p.scale = v == 0 ? null : v),
             ),
@@ -218,7 +225,7 @@ extension _Timesheet on _StudioState {
               value: p.language,
               items: [
                 for (final l in StintLanguage.values)
-                  BrutalSelectItem(value: l, label: l.nativeName),
+                  BrutalSelectItem(value: l, label: Text(l.nativeName)),
               ],
               onChanged: (v) => p.update(() => p.language = v),
             ),
@@ -228,15 +235,15 @@ extension _Timesheet on _StudioState {
               items: [
                 BrutalSelectItem(
                   value: BrutalDensity.standard,
-                  label: w.standard,
+                  label: Text(w.standard),
                 ),
                 BrutalSelectItem(
                   value: BrutalDensity.comfortable,
-                  label: w.comfortable,
+                  label: Text(w.comfortable),
                 ),
                 BrutalSelectItem(
                   value: BrutalDensity.compact,
-                  label: w.compact,
+                  label: Text(w.compact),
                 ),
               ],
               onChanged: widget.onDensity,
@@ -306,7 +313,7 @@ class _EntryState extends State<_Entry> {
             value: d.project,
             items: [
               for (final p in projects)
-                BrutalSelectItem(value: p.id, label: w.text(p.name)),
+                BrutalSelectItem(value: p.id, label: Text(w.text(p.name))),
             ],
             onChanged: (v) => d.update(() => d.project = v),
             errorText: errors['project'],
@@ -320,7 +327,7 @@ class _EntryState extends State<_Entry> {
             onChanged: (v) => d.update(() => d.note = v),
           ),
           BrutalButton.filled(
-            w.addEntry,
+            child: Text(w.addEntry),
             onPressed: () {
               if (c.addEntry(d)) Navigator.pop(ctx, true);
             },

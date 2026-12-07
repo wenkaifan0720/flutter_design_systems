@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class SaveDraft extends StatefulWidget {
@@ -17,13 +16,13 @@ class _SaveDraftState extends State<SaveDraft> {
     runSpacing: 12,
     children: [
       Fluent2Button(
-        saved ? 'Draft saved' : 'Save draft',
         appearance: Fluent2ButtonAppearance.primary,
         onPressed: saved ? null : () => setState(() => saved = true),
+        child: Text(saved ? 'Draft saved' : 'Save draft'),
       ),
       Fluent2Button(
-        'Reset',
         onPressed: saved ? () => setState(() => saved = false) : null,
+        child: Text('Reset'),
       ),
     ],
   );

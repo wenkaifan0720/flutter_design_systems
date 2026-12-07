@@ -12,7 +12,7 @@ extension _Today on _WorkspaceState {
       MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? '\n' : _sep;
 
   Widget today() => GlossScreen(
-    topBar: GlossTopBar(title: w.today, actions: [command]),
+    topBar: GlossTopBar(title: Text(w.today), actions: [command]),
     fullBleed: _desk,
     body: _underStrip(
       dataBody(
@@ -41,20 +41,22 @@ extension _Today on _WorkspaceState {
               header: w.todaysPlan,
               dividerIndent: GlossListTile.leadingExtent,
               children: [
-                if (tasks.isEmpty) GlossListTile(title: w.noTasksToday),
+                if (tasks.isEmpty) GlossListTile(title: Text(w.noTasksToday)),
                 for (final task in tasks) _planRow(task),
                 GlossListTile(
                   leading: const Icon(
                     LucideIcons.listChecks,
                     key: ValueKey('today-plan-lead-all'),
                   ),
-                  title: w.viewTasks,
-                  subtitle: tasks.isEmpty
-                      ? null
-                      : w.progress(
-                          tasks.where((t) => t.done).length,
-                          tasks.length,
-                        ),
+                  title: Text(w.viewTasks),
+                  subtitle: stintText(
+                    tasks.isEmpty
+                        ? null
+                        : w.progress(
+                            tasks.where((t) => t.done).length,
+                            tasks.length,
+                          ),
+                  ),
                   onTap: () => go(Place.tasks),
                 ),
               ],
@@ -65,7 +67,7 @@ extension _Today on _WorkspaceState {
               header: w.timeBlocks,
               dividerIndent: GlossListTile.leadingExtent,
               children: [
-                if (entries.isEmpty) GlossListTile(title: w.noBlocks),
+                if (entries.isEmpty) GlossListTile(title: Text(w.noBlocks)),
                 for (final (i, entry) in entries.indexed)
                   _block(entry, i, entries.length),
                 GlossListTile(
@@ -73,7 +75,7 @@ extension _Today on _WorkspaceState {
                     LucideIcons.clock3,
                     key: ValueKey('today-blocks-lead-all'),
                   ),
-                  title: w.seeTime,
+                  title: Text(w.seeTime),
                   onTap: () => go(Place.time),
                 ),
               ],
@@ -84,16 +86,17 @@ extension _Today on _WorkspaceState {
               header: w.laterThisWeek,
               dividerIndent: GlossListTile.leadingExtent,
               children: [
-                if (upcoming.isEmpty) GlossListTile(title: w.allClear),
+                if (upcoming.isEmpty) GlossListTile(title: Text(w.allClear)),
                 for (final t in upcoming)
                   GlossListTile(
                     leading: Icon(
                       LucideIcons.calendarDays,
                       key: ValueKey('today-later-lead-${t.id}'),
                     ),
-                    title: w.text(t.title),
-                    subtitle:
-                        '${w.weekday(t.due)}$_metaSep${c.projectName(t.project)}',
+                    title: Text(w.text(t.title)),
+                    subtitle: Text(
+                      '${w.weekday(t.due)}$_metaSep${c.projectName(t.project)}',
+                    ),
                     onTap: () => open(t),
                   ),
               ],
@@ -126,11 +129,11 @@ extension _Today on _WorkspaceState {
                         ),
                       ),
                     ),
-                    title: w.text(p.name),
-                    subtitle: switch (c.currentTask(p.id)) {
+                    title: Text(w.text(p.name)),
+                    subtitle: Text(switch (c.currentTask(p.id)) {
                       final task? => w.text(task.title),
                       null => w.notTracking,
-                    },
+                    }),
                   ),
               ],
             );
@@ -143,7 +146,7 @@ extension _Today on _WorkspaceState {
                 dividerIndent: GlossListTile.leadingExtent,
                 children: [
                   if (c.data.activity.isEmpty)
-                    GlossListTile(title: w.noActivity),
+                    GlossListTile(title: Text(w.noActivity)),
                   for (final (i, event) in c.data.activity.indexed)
                     GlossListTile(
                       leading: Icon(
@@ -156,9 +159,12 @@ extension _Today on _WorkspaceState {
                         key: ValueKey('today-feed-lead-$i'),
                         size: 18,
                       ),
-                      title: w.eventAction(event, c.personName(event.person)),
-                      subtitle:
-                          '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', '\u00a0')}',
+                      title: Text(
+                        w.eventAction(event, c.personName(event.person)),
+                      ),
+                      subtitle: Text(
+                        '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', '\u00a0')}',
+                      ),
                     ),
                 ],
               ),
@@ -304,8 +310,8 @@ extension _Today on _WorkspaceState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         row(
-          GlossSectionHeader(first.header!),
-          GlossSectionHeader(second.header!),
+          GlossSectionHeader(child: Text(first.header!)),
+          GlossSectionHeader(child: Text(second.header!)),
         ),
         row(
           FocusTraversalGroup(child: floor(first)),
@@ -321,8 +327,8 @@ extension _Today on _WorkspaceState {
     return Navigator.of(context, rootNavigator: true).push<String>(
       RawModalDialogRoute<String>(
         barrierColor: porcelain.colors.scrim,
-        dampingRatio: GlossMotion.panelDamping,
-        stiffness: GlossMotion.panelStiffness,
+        dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
         builder: (dialog, route) => GlossTheme(
           data: porcelain,
           child: ScaleTransition(
@@ -346,10 +352,10 @@ extension _Today on _WorkspaceState {
       final rowHeight = 48.0 * scale.clamp(1, 1.6);
       final id = await _showTaskChooser(
         (dialog) => GlossDialog(
-          title: title,
+          title: Text(title),
           actions: [
             GlossDialogAction(
-              label: w.cancel,
+              label: Text(w.cancel),
               onPressed: () => Navigator.pop(dialog),
             ),
           ],
@@ -378,7 +384,7 @@ extension _Today on _WorkspaceState {
               child: Text(w.noMatches),
             ),
             itemBuilder: (_, item, states) => GlossMenuRow(
-              label: item.label,
+              label: Text(item.label),
               trailing: states.contains(WidgetState.focused)
                   ? Icon(
                       w.arabic
@@ -540,22 +546,22 @@ extension _Today on _WorkspaceState {
       key: const ValueKey('today-timer-card'),
       builder: (ctx, box) {
         final stop = GlossButton.filled(
-          w.stopTimer,
           key: const ValueKey('today-action-first'),
           icon: Icon(LucideIcons.square, size: 14 * scale.clamp(1, 1.4)),
           onPressed: c.stopTimer,
+          child: Text(w.stopTimer),
         );
         final change = GlossButton(
-          w.switchTask,
           key: const ValueKey('today-action-last'),
           onPressed: choices.isEmpty ? null : pick,
+          child: Text(w.switchTask),
         );
         final buttons = active
             ? StintPair(first: stop, second: change)
             : GlossButton.filled(
-                w.startTimer,
                 icon: const Icon(LucideIcons.play, size: 16),
                 onPressed: choices.isEmpty ? null : pick,
+                child: Text(w.startTimer),
               );
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -670,8 +676,8 @@ extension _Today on _WorkspaceState {
           ),
         );
         return GlossListTile(
-          title: w.text(task.title),
-          subtitle: detail,
+          title: Text(w.text(task.title)),
+          subtitle: Text(detail),
           style: task.done
               ? GlossStyle(
                   textStyle: WidgetStatePropertyAll(
@@ -746,9 +752,10 @@ extension _Today on _WorkspaceState {
               face: GlossFace.pearl(colors).copyWith(lift: 0, lens: .12),
             ),
           ),
-          title: w.text(entry.note),
-          subtitle:
-              '${w.timeRange(entry)}$_metaSep${c.projectName(entry.project)}',
+          title: Text(w.text(entry.note)),
+          subtitle: Text(
+            '${w.timeRange(entry)}$_metaSep${c.projectName(entry.project)}',
+          ),
         ),
       ],
     );

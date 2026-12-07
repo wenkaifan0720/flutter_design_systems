@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,7 +17,7 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ExpressiveListSection(
-            header: 'Delivery',
+            header: Text('Delivery'),
             children: [
               ExpressiveListTile(
                 title: Text('Email'),

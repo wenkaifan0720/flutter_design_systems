@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,15 +17,15 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           LedgerSection(
-            head: const LedgerHead('Delivery'),
+            head: const LedgerHead(Text('Delivery')),
             child: LedgerRows(
               children: [
                 LedgerRow(
-                  title: 'Email',
+                  title: Text('Email'),
                   onTap: () => setState(() => channel = 'Email'),
                 ),
                 LedgerRow(
-                  title: 'Post',
+                  title: Text('Post'),
                   onTap: () => setState(() => channel = 'Post'),
                 ),
               ],

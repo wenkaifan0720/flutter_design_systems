@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -16,7 +15,7 @@ class _ConfirmSaveState extends State<ConfirmSave> {
       child: Builder(
         builder: (context) => KeycapButton(
           onPressed: () =>
-              showKeycapToast(context, 'Revision ${++revision} saved'),
+              showKeycapToast(context, Text('Revision ${++revision} saved')),
           child: const Text('Save draft'),
         ),
       ),

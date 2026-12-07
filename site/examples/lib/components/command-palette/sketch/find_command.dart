@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class FindCommand extends StatefulWidget {
@@ -14,7 +13,8 @@ class _FindCommandState extends State<FindCommand> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      SketchButton(onPressed: () => showSketchCommandPalette(
+      SketchButton(
+        onPressed: () => showSketchCommandPalette(
           context,
           commands: [
             SketchCommand(
@@ -26,7 +26,9 @@ class _FindCommandState extends State<FindCommand> {
               onPressed: () => setState(() => reviewed = false),
             ),
           ],
-        ), child: const Text('Commands'),),
+        ),
+        child: const Text('Commands'),
+      ),
       const SizedBox(height: 12),
       Text(reviewed ? 'Reviewed' : 'Draft'),
     ],

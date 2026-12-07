@@ -1,9 +1,11 @@
 import 'package:civic_ui/civic_ui.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
 
 part 'src/service.dart';
 part 'src/today.dart';
@@ -48,51 +50,43 @@ class _StintCivicState extends State<StintCivic> {
     listenable: service.settings,
     builder: (_, _) {
       final p = service.settings;
-      return MaterialApp(
+      CivicThemeData themed(Brightness brightness) =>
+          siteTheme(p.preset, p.accent, brightness);
+      return CivicApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (p.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
         locale: p.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: civicPageTransitions,
-          ),
-        ),
+
         home: _Service(key: home, controller: service),
-        builder: (ctx, child) => MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(
-            textScaler: p.scale == null
-                ? MediaQuery.textScalerOf(ctx)
-                : TextScaler.linear(p.scale!),
-          ),
-          child: CivicTheme(
-            data: CivicThemeData.preset(
-              p.presetOf(_paletteIds),
-              switch (p.appearance) {
-                Appearance.day => Brightness.light,
-                Appearance.night => Brightness.dark,
-                Appearance.system => MediaQuery.platformBrightnessOf(ctx),
-              },
+        builder: (ctx, child) => StintTapTargets(
+          settings: p,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
+              textScaler: p.scale == null
+                  ? MediaQuery.textScalerOf(ctx)
+                  : TextScaler.linear(p.scale!),
             ),
-            child: CivicToaster(
-              child: RawCommandShortcut(
-                onOpen: () => home.currentState?.commands(),
-                child: CallbackShortcuts(
-                  bindings: {
-                    for (final mac in [false, true])
-                      SingleActivator(
-                        LogicalKeyboardKey.keyS,
-                        meta: mac,
-                        control: !mac,
-                      ): () =>
-                          home.currentState?.save(),
-                  },
-                  child: child!,
-                ),
+            child: RawCommandShortcut(
+              onOpen: () => home.currentState?.commands(),
+              child: CallbackShortcuts(
+                bindings: {
+                  for (final mac in [false, true])
+                    SingleActivator(
+                      LogicalKeyboardKey.keyS,
+                      meta: mac,
+                      control: !mac,
+                    ): () =>
+                        home.currentState?.save(),
+                },
+                child: child!,
               ),
             ),
           ),
@@ -102,15 +96,7 @@ class _StintCivicState extends State<StintCivic> {
   );
 }
 
-/// Civic's six palettes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in CivicThemeData.palettes)
-    StintPalette(
-      palette.id,
-      CivicThemeData.preset(palette.id, Brightness.light).action,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

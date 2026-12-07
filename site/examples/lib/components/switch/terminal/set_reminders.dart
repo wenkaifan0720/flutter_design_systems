@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class SetReminders extends StatefulWidget {
@@ -18,7 +17,7 @@ class _SetRemindersState extends State<SetReminders> {
       mainAxisSize: MainAxisSize.min,
       children: [
         TermSwitch(
-          label: 'Reminders',
+          label: Text('Reminders'),
           value: reminders,
           onChanged: (next) => setState(() => reminders = next),
         ),

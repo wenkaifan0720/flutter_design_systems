@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -19,8 +18,8 @@ class _CompareCostsState extends State<CompareCosts> {
         children: [
           FrostedTable(
             columns: const [
-              FrostedTableColumn('Item'),
-              FrostedTableColumn('Cost', numeric: true),
+              FrostedTableColumn(Text('Item')),
+              FrostedTableColumn(Text('Cost'), numeric: true),
             ],
             rows: [
               ['Paper', doubleOrder ? '£8' : '£4'],
@@ -29,8 +28,8 @@ class _CompareCostsState extends State<CompareCosts> {
           ),
           const SizedBox(height: 12),
           FrostedButton(
-            doubleOrder ? 'One order' : 'Two orders',
             onPressed: () => setState(() => doubleOrder = !doubleOrder),
+            child: Text(doubleOrder ? 'One order' : 'Two orders'),
           ),
         ],
       ),

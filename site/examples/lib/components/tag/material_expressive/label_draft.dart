@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -17,12 +16,12 @@ class _LabelDraftState extends State<LabelDraft> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ExpressiveTag(
-          published ? 'Published' : 'Draft',
+          Text(published ? 'Published' : 'Draft'),
           tone: published ? ExpressiveTone.success : ExpressiveTone.neutral,
         ),
         const SizedBox(height: 12),
         ExpressiveOutlinedButton(
-          published ? 'Return to draft' : 'Publish',
+          child: Text(published ? 'Return to draft' : 'Publish'),
           onPressed: () => setState(() => published = !published),
         ),
       ],

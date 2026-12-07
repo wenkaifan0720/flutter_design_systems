@@ -1,3 +1,13 @@
 {
-  "gap": "A range is two boxes, from and to (CivicTextField): two thumbs on one track are harder still to set exactly"
+  "widget": "CivicRangeSlider",
+  "parameters": {
+    "values": "The range, from its start to its end.",
+    "onChanged": "Receives the range as either end moves.",
+    "min": "The track’s start.",
+    "max": "The track’s end.",
+    "divisions": "How many steps the track has.",
+    "labelText": "Asks for the range.",
+    "valueLabel": "Says a value in words, at each end and to a screen reader."
+  },
+  "keyboardNote": "Tab reaches each end in turn; the arrow keys move it a step."
 }

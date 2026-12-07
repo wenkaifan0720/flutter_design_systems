@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -19,12 +18,18 @@ class _InspectBookingState extends State<InspectBooking> {
         children: [
           LacquerDescriptionList(
             entries: [
-              LacquerDescription('Room', second ? 'Loft' : 'Hall'),
-              LacquerDescription('Day', second ? 'Friday' : 'Monday'),
+              LacquerDescription(Text('Room'), Text(second ? 'Loft' : 'Hall')),
+              LacquerDescription(
+                Text('Day'),
+                Text(second ? 'Friday' : 'Monday'),
+              ),
             ],
           ),
           const SizedBox(height: 12),
-          LacquerButton(onPressed: () => setState(() => second = !second), child: Text(second ? 'First booking' : 'Second booking'),),
+          LacquerButton(
+            onPressed: () => setState(() => second = !second),
+            child: Text(second ? 'First booking' : 'Second booking'),
+          ),
         ],
       ),
     ),

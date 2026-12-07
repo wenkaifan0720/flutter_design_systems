@@ -17,6 +17,9 @@ flutter pub get
 
 echo '== Strict analysis'
 flutter analyze --fatal-infos --no-pub study examples
+dart run tool/check_material_imports.dart
+echo '== Every look: the design systems and Flutter'"'"'s Material and Cupertino'
+dart tool/check_site_looks.dart
 
 if [[ $# -gt 0 ]]; then
   editions=("$@")

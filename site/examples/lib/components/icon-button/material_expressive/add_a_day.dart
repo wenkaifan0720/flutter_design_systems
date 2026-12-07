@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class AddADay extends StatefulWidget {
@@ -16,7 +15,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ExpressiveIconButton(
-        ExpressiveSymbols.add,
+        Icon(ExpressiveSymbols.add),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

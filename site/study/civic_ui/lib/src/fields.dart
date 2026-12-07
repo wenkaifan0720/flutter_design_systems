@@ -104,13 +104,13 @@ class _DateAnswerState extends State<_DateAnswer> {
           message: w.calendar,
           excludeFromSemantics: true,
           child: CivicIconButton(
-            icon: LucideIcons.calendarDays,
+            icon: Icon(LucideIcons.calendarDays),
             semanticLabel: w.calendar,
             onPressed: () async {
               final value = await showCivicDialog<DateTime>(
                 context: context,
                 builder: (ctx) => CivicDialog(
-                  title: widget.label,
+                  title: Text(widget.label),
                   content: _ServiceCalendar(widget.date),
                   // A way out besides a day: the dialog's own Cancel, as
                   // Filters has.

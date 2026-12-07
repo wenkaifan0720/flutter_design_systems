@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,7 +14,7 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       SketchAppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
           SketchButton(
             onPressed: () => setState(() => saved = true),

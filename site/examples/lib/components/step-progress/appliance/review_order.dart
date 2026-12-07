@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class ReviewOrder extends StatefulWidget {
@@ -18,12 +17,15 @@ class _ReviewOrderState extends State<ReviewOrder> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ApplianceStepProgress(steps: steps, current: step),
+          ApplianceStepProgress(
+            steps: [for (final step in steps) Text(step)],
+            current: step,
+          ),
           const SizedBox(height: 12),
           Text('Step ${step + 1}: ${steps[step]}'),
           const SizedBox(height: 12),
           ApplianceButton(
-            step == steps.length - 1 ? 'Start again' : 'Continue',
+            child: Text(step == steps.length - 1 ? 'Start again' : 'Continue'),
             onPressed: () => setState(() => step = (step + 1) % steps.length),
           ),
         ],

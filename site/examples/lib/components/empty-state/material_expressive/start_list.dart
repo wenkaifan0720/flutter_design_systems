@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -21,16 +20,16 @@ class _StartListState extends State<StartList> {
                 const Text('A Field Guide'),
                 const SizedBox(height: 12),
                 ExpressiveOutlinedButton(
-                  'Remove book',
+                  child: Text('Remove book'),
                   onPressed: () => setState(() => added = false),
                 ),
               ],
             )
           : ExpressiveEmptyState(
-              icon: ExpressiveSymbols.inbox,
-              title: 'No books yet',
-              body: 'Books you save will appear here.',
-              actionLabel: 'Add book',
+              icon: Icon(ExpressiveSymbols.inbox),
+              title: Text('No books yet'),
+              body: Text('Books you save will appear here.'),
+              actionLabel: Text('Add book'),
               onAction: () => setState(() => added = true),
             ),
     ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
@@ -17,23 +16,23 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
       RetroDesktopNavItem(
         label: 'Home',
         short: 'Home',
-        icon: RetroDesktopGlyphs.folder,
+        icon: Icon(RetroDesktopGlyphs.folder),
       ),
       RetroDesktopNavItem(
         label: 'Search',
         short: 'Search',
-        icon: RetroDesktopGlyphs.search,
+        icon: Icon(RetroDesktopGlyphs.search),
       ),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),
     branches: [
       (context) => const RetroDesktopScaffold(
-        appBar: RetroDesktopAppBar(title: 'Home'),
+        appBar: RetroDesktopAppBar(title: Text('Home')),
         body: Center(child: Text('Home page')),
       ),
       (context) => const RetroDesktopScaffold(
-        appBar: RetroDesktopAppBar(title: 'Search'),
+        appBar: RetroDesktopAppBar(title: Text('Search')),
         body: Center(child: Text('Search page')),
       ),
     ],

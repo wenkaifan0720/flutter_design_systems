@@ -1,3 +1,8 @@
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+
+import 'design/theme.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
@@ -14,7 +19,6 @@ import 'package:ledger_ui/ledger_parts.dart'
         LedgerBarSlotScope;
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:stint_core/stint_core.dart';
 
 part 'src/book.dart';
@@ -65,15 +69,26 @@ class _LedgerAppState extends State<StintLedger> {
           : comfortable
           ? LedgerDensity.comfortable
           : LedgerDensity.standard;
-      return MaterialApp(
+      LedgerThemeData themed(Brightness brightness) {
+        final theme = siteTheme(p.preset, p.accent, brightness);
+        if (p.compact) return theme.copyWith(density: RawDensity.compact);
+        if (comfortable) return theme.copyWith(density: RawDensity.comfortable);
+        return theme;
+      }
+
+      return LedgerApp(
+        currency: 'USD',
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (p.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
         locale: p.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
         home: _Book(
           key: book,
           controller: c,
@@ -83,64 +98,41 @@ class _LedgerAppState extends State<StintLedger> {
             comfortable = d == LedgerDensity.comfortable;
           }),
         ),
-        builder: (ctx, child) {
-          final mq = MediaQuery.of(ctx);
-          return MediaQuery(
-            data: mq.copyWith(
+        builder: (ctx, child) => StintTapTargets(
+          settings: p,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
               textScaler: p.scale == null
-                  ? mq.textScaler
+                  ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(p.scale!),
             ),
-            child: LedgerHost(
-              theme: LedgerThemeData.preset(
-                p.presetOf(_paletteIds),
-                Brightness.light,
-              ).copyWith(density: density),
-              darkTheme: LedgerThemeData.preset(
-                p.presetOf(_paletteIds),
-                Brightness.dark,
-              ).copyWith(density: density),
-              brightness: switch (p.appearance) {
-                Appearance.system => null,
-                Appearance.day => Brightness.light,
-                Appearance.night => Brightness.dark,
-              },
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true]) ...{
-                    SingleActivator(
-                      LogicalKeyboardKey.keyK,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        book.currentState?.palette(),
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        book.currentState?.save(),
-                  },
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      book.currentState?.palette(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      book.currentState?.save(),
                 },
-                child: child!,
-              ),
+              },
+              child: child!,
             ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
 }
 
-/// Ledger's six palettes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in LedgerThemeData.palettes)
-    StintPalette(
-      palette.id,
-      LedgerThemeData.preset(palette.id, Brightness.light).accent,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class ReadSharingDetails extends StatelessWidget {
@@ -8,7 +7,7 @@ class ReadSharingDetails extends StatelessWidget {
   Widget build(BuildContext context) => LedgerPopover(
     semanticLabel: 'Sharing details',
     anchor: (_, anchor) =>
-        LedgerButton('Sharing details', onPressed: anchor.toggle),
+        LedgerButton(Text('Sharing details'), onPressed: anchor.toggle),
     child: const Text('Only invited people can read this file.'),
   );
 }

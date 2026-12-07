@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class SaveOptions extends StatefulWidget {
@@ -16,7 +15,6 @@ class _SaveOptionsState extends State<SaveOptions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       Fluent2SplitButton(
-        'Save',
         onPressed: () => setState(() => result = 'Draft saved'),
         menuLabel: 'Save options',
         actions: [
@@ -25,6 +23,7 @@ class _SaveOptionsState extends State<SaveOptions> {
             onPressed: () => setState(() => result = 'Copy saved'),
           ),
         ],
+        child: Text('Save'),
       ),
       const SizedBox(height: 12),
       Text(result),

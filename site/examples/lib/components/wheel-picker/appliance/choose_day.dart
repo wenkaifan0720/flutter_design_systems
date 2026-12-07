@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class ChooseDay extends StatefulWidget {
@@ -20,11 +19,11 @@ class _ChooseDayState extends State<ChooseDay> {
           ApplianceKnob<int>(
             semanticLabel: 'Day in November',
             options: const [
-              ApplianceKnobOption(value: 10, label: '10'),
-              ApplianceKnobOption(value: 11, label: '11'),
-              ApplianceKnobOption(value: 12, label: '12'),
-              ApplianceKnobOption(value: 13, label: '13'),
-              ApplianceKnobOption(value: 14, label: '14'),
+              ApplianceKnobOption(value: 10, label: Text('10')),
+              ApplianceKnobOption(value: 11, label: Text('11')),
+              ApplianceKnobOption(value: 12, label: Text('12')),
+              ApplianceKnobOption(value: 13, label: Text('13')),
+              ApplianceKnobOption(value: 14, label: Text('14')),
             ],
             value: day,
             onChanged: (next) => setState(() => day = next),

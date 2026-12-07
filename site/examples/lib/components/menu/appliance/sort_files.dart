@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -23,8 +22,10 @@ class _SortFilesState extends State<SortFiles> {
               onPressed: () => setState(() => order = sort),
             ),
         ],
-        builder: (_, anchor) =>
-            ApplianceButton('Sort files', onPressed: anchor.toggle),
+        builder: (_, anchor) => ApplianceButton(
+          onPressed: anchor.toggle,
+          child: Text('Sort files'),
+        ),
       ),
       const SizedBox(height: 12),
       Text('Sort order: $order'),
