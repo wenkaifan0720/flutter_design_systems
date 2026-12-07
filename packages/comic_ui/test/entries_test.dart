@@ -7,6 +7,16 @@ import 'package:comic_ui/src/comic/parts/reach.dart' show ComicOutward;
 
 import 'support.dart';
 
+const _weekdays = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
 void main() {
   setUpAll(loadComicFonts);
   testWidgets('field owns its labels and editing UI', (tester) async {
@@ -618,7 +628,9 @@ void main() {
         Finder day(int number) => find.byWidgetPredicate(
           (widget) =>
               widget is ComicPressable &&
-              widget.semanticLabel == 'November $number, 2026',
+              widget.semanticLabel ==
+                  '${_weekdays[DateTime(2026, 11, number).weekday - 1]}, '
+                      'November $number, 2026',
         );
         tester.widget<ComicPressable>(day(2)).focusNode!.requestFocus();
         await tester.pump();

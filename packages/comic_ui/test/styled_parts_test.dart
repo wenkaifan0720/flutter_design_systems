@@ -229,7 +229,9 @@ final _cases = <String, _Case>{
     () => find
         .descendant(
           of: find.byWidgetPredicate(
-            (w) => w is ComicPressable && w.semanticLabel == 'November 1, 2026',
+            (w) =>
+                w is ComicPressable &&
+                w.semanticLabel == 'Sunday, November 1, 2026',
           ),
           matching: find.byType(Container),
         )

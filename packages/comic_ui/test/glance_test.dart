@@ -162,7 +162,7 @@ void main() {
           await tester.tap(find.byType(ComicButton).first);
           await tester.pumpAndSettle();
           // November 2026's first is a Sunday: the grid's last column.
-          final sunday = tester.getRect(_day('November 1, 2026'));
+          final sunday = tester.getRect(_day('Sunday, November 1, 2026'));
           final choose = tester.getRect(find.byType(ComicButton).last);
           if (rtl) {
             expect(choose.left, closeTo(sunday.left, 1));
@@ -347,9 +347,9 @@ void main() {
           },
         );
     // The chosen day and the keys' day draw their own; a resting day's edges are the month's shared rules.
-    expect(edged('November 20, 2026'), isTrue);
-    expect(edged('November 21, 2026'), isTrue);
-    expect(edged('November 22, 2026'), isFalse);
+    expect(edged('Friday, November 20, 2026'), isTrue);
+    expect(edged('Saturday, November 21, 2026'), isTrue);
+    expect(edged('Sunday, November 22, 2026'), isFalse);
     semantics.dispose();
   });
 
@@ -521,8 +521,8 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       // The week of the 2nd to the 8th, a row's height under its top rule: across it, every rule it meets.
-      final monday = tester.getRect(_day('November 2, 2026'));
-      final sunday = tester.getRect(_day('November 8, 2026'));
+      final monday = tester.getRect(_day('Monday, November 2, 2026'));
+      final sunday = tester.getRect(_day('Sunday, November 8, 2026'));
       final (b, w) = await _shot(tester);
       final y = monday.top + 6;
       final ground = _at(b, w, monday.center.dx, y);
