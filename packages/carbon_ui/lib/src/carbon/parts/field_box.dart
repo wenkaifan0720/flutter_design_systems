@@ -2,10 +2,10 @@
 /// shows a choice in a field: a select, a combobox, a date, a number.
 library;
 
+import 'package:flutter/foundation.dart';
+
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -15,6 +15,8 @@ import '../layer.dart';
 import '../theme.dart';
 import 'styled.dart';
 import 'words.dart';
+import 'field_text.dart';
+import '../text_selection.dart';
 
 /// Carbon's field box (`.cds--text-input`, `.cds--select-input`): the
 /// layer's `field` with a 1 px `border-strong` along its foot, `field-hover`
@@ -484,26 +486,29 @@ class CarbonEditable extends StatelessWidget {
               textAlign: textAlign,
               style: placeholder,
             ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          decoration: null,
-          style: words,
-          textAlign: textAlign,
-          cursorColor: c.textPrimary,
-          cursorWidth: 1,
-          enabled: enabled,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          onEditingComplete: onEditingComplete,
-          onSubmitted: onSubmitted,
-          onChanged: onChanged,
-          obscureText: obscureText,
-          autofocus: autofocus,
-          textInputAction: textInputAction,
+      child: RawTextField(
+        controller: controller,
+        focusNode: focusNode,
+        style: carbonFieldBaseStyle(theme).merge(words),
+        textAlign: textAlign,
+        cursorColor: c.textPrimary,
+        cursorWidth: 1,
+        enabled: enabled,
+        keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
+        onEditingComplete: onEditingComplete,
+        onSubmitted: onSubmitted,
+        onChanged: onChanged,
+        obscureText: obscureText,
+        autofocus: autofocus,
+        textInputAction: textInputAction,
+        selectionColor: c.interactive.withValues(alpha: 0.26),
+        keyboardAppearance: c.brightness,
+        contextMenuBuilder: CarbonTextSelectionMenu.editable,
+        selectionControls: CarbonTextSelectionControls.forPlatform(
+          defaultTargetPlatform,
         ),
+        magnifierConfiguration: CarbonTextMagnifier.configuration,
       ),
     );
   }

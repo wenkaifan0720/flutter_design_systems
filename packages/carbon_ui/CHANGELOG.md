@@ -1,6 +1,6 @@
 ## 0.2.1
 
-Plain names, plain docs. Nothing breaks: every old name still works, marked deprecated, and
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
 `dart fix --apply` moves your code to the new one.
 
 - **Renamed** (the old names are deprecated): `CarbonInk.wash` is `overlayColor`, `CarbonWallFrame.ink` is
@@ -15,6 +15,14 @@ Plain names, plain docs. Nothing breaks: every old name still works, marked depr
   `CarbonStateWash` is `CarbonStateLayer`, `CarbonInkClipper` is `CarbonDecorationClipper`, `CarbonInkPainter` is
   `CarbonDecorationPainter`, `CarbonInk` is `CarbonDecoration` and `CarbonNotificationInk` is
   `CarbonNotificationColors`.
+- **Text fields on ui_core's `RawTextField`**, with Carbon's own selection menu (`CarbonTextSelectionMenu`),
+  handles (`CarbonTextSelectionControls`) and lens (`CarbonTextMagnifier`), where 0.2.0 showed Material's and
+  Cupertino's.
+- **`CarbonTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Carbon's colours
+  and `carbonPageTransitions` if you want them.
+- `CarbonApp` and `CarbonTheme` still install Material's and Cupertino's words for your own Material and Cupertino
+  widgets; 0.3.0 stops, and an app with them adds flutter_localizations' delegates itself.
 - The API docs use plain Flutter words: decoration, overlay, background, text, indicator.
 
 ## 0.2.0

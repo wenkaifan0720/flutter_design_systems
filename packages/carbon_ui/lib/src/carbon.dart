@@ -24,5 +24,6 @@ export 'carbon/pickers.dart';
 export 'carbon/popovers.dart';
 export 'carbon/sliders.dart';
 export 'carbon/text_field.dart';
+export 'carbon/text_selection.dart';
 export 'carbon/theme.dart';
 export 'carbon/wayfinding.dart';

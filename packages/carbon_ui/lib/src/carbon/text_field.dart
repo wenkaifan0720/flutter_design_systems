@@ -4,8 +4,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -18,6 +16,8 @@ import 'parts/field_box.dart'
 import 'layer.dart';
 import 'parts/styled.dart';
 import 'theme.dart';
+import 'parts/field_text.dart';
+import 'text_selection.dart';
 
 /// Carbon's form item round any control, as [CarbonTextField] stands: the
 /// label over it (`label-01` in `text-secondary`, 8 above), help under it
@@ -480,30 +480,33 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
               overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
               style: words.copyWith(color: placeholder),
             ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          decoration: null,
-          style: words,
-          cursorColor: c.textPrimary,
-          cursorWidth: 1,
-          obscureText: widget.obscureText,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          autofillHints: widget.autofillHints,
-          inputFormatters: widget.inputFormatters,
-          onChanged: onChanged,
-          onSubmitted: widget.onSubmitted,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          maxLines: widget.maxLines,
-          minLines: widget.minLines,
-          maxLength: widget.maxLength,
+      child: RawTextField(
+        controller: _controller,
+        focusNode: _focus,
+        style: carbonFieldBaseStyle(theme).merge(words),
+        cursorColor: c.textPrimary,
+        cursorWidth: 1,
+        obscureText: widget.obscureText,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        textCapitalization: widget.textCapitalization,
+        autofillHints: widget.autofillHints,
+        inputFormatters: widget.inputFormatters,
+        onChanged: onChanged,
+        onSubmitted: widget.onSubmitted,
+        enabled: widget.enabled,
+        readOnly: widget.readOnly,
+        autofocus: widget.autofocus,
+        maxLines: widget.maxLines,
+        minLines: widget.minLines,
+        maxLength: widget.maxLength,
+        selectionColor: c.interactive.withValues(alpha: 0.26),
+        keyboardAppearance: c.brightness,
+        contextMenuBuilder: CarbonTextSelectionMenu.editable,
+        selectionControls: CarbonTextSelectionControls.forPlatform(
+          defaultTargetPlatform,
         ),
+        magnifierConfiguration: CarbonTextMagnifier.configuration,
       ),
     );
     final named = Semantics(

@@ -13,7 +13,6 @@ import 'package:ui_core/ui_core.dart';
 
 import 'icons.dart' show CarbonGlyph;
 import 'parts/fonts.dart';
-import 'page_transitions.dart';
 
 part 'colors.dart';
 
@@ -1996,9 +1995,9 @@ class CarbonThemeData with Diagnosticable {
 }
 
 /// Installs [data] for [child], as Material's `Theme` does, with ui_core's
-/// spacing and minimum tap targets, the default words and icons, and a Material
-/// theme under it (no splash, Carbon's page change) for any Material part
-/// an app keeps.
+/// spacing and minimum tap targets, the default words and icons. It installs
+/// no Material theme: Material widgets of an app's own under it wear
+/// Material's defaults.
 ///
 /// ```dart
 /// CarbonTheme(data: CarbonThemeData.dark(), child: page)
@@ -2076,33 +2075,23 @@ class CarbonTheme extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved = resolve(data, context);
     final colors = resolved.colors;
-    final bridge = _bridges[resolved] ??= _materialUnder(resolved);
-    final outer = Theme.of(context).pageTransitionsTheme;
-    final material =
-        outer == const PageTransitionsTheme() ||
-            outer == bridge.pageTransitionsTheme
-        ? bridge
-        : bridge.copyWith(pageTransitionsTheme: outer);
     Widget under = _InheritedCarbonTheme(
       theme: this,
       data: resolved,
-      child: Theme(
-        data: material,
-        child: RawSpacingScope(
-          spacing: RawSpacing.fallback,
-          child: RawTapTargetScope(
-            targets: tapTargets,
-            child: DefaultSelectionStyle(
-              cursorColor: colors.interactive,
-              selectionColor: colors.interactive.withValues(alpha: 0.26),
-              child: IconTheme(
-                data: IconThemeData(color: colors.textPrimary, size: 20),
-                child: DefaultTextStyle(
-                  style: resolved.textTheme.body01,
-                  child: RawTypefaceScope.merge(
-                    typefaces: resolved.textTheme.typefaces,
-                    child: child,
-                  ),
+      child: RawSpacingScope(
+        spacing: RawSpacing.fallback,
+        child: RawTapTargetScope(
+          targets: tapTargets,
+          child: DefaultSelectionStyle(
+            cursorColor: colors.interactive,
+            selectionColor: colors.interactive.withValues(alpha: 0.26),
+            child: IconTheme(
+              data: IconThemeData(color: colors.textPrimary, size: 20),
+              child: DefaultTextStyle(
+                style: resolved.textTheme.body01,
+                child: RawTypefaceScope.merge(
+                  typefaces: resolved.textTheme.typefaces,
+                  child: child,
                 ),
               ),
             ),
@@ -2137,43 +2126,6 @@ class CarbonTheme extends StatelessWidget {
       );
     }
     return under;
-  }
-
-  static final Expando<ThemeData> _bridges = Expando('CarbonTheme bridges');
-
-  static ThemeData _materialUnder(CarbonThemeData data) {
-    final colors = data.colors;
-    return ThemeData(
-      brightness: colors.brightness,
-      fontFamily: data.textTheme.body01.fontFamily,
-      useMaterial3: true,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: carbonPageTransitions,
-      ),
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: const Color(0x00000000),
-      splashColor: const Color(0x00000000),
-      hoverColor: const Color(0x00000000),
-      focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.background,
-      canvasColor: colors.layer01,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: colors.interactive,
-        brightness: colors.brightness,
-        primary: colors.interactive,
-        onPrimary: colors.textOnColor,
-        surface: colors.background,
-        onSurface: colors.textPrimary,
-        error: colors.supportError,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: colors.interactive,
-        selectionColor: colors.interactive.withValues(alpha: 0.26),
-        selectionHandleColor: colors.interactive,
-      ),
-    );
   }
 
   @override

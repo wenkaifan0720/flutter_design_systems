@@ -5,7 +5,8 @@
 // text_input_types_test.dart).
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart' show MaterialApp, Theme;
+import 'package:material_ui/material_ui.dart'
+    show MaterialApp, PageTransitionsTheme, Theme, ThemeData;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
@@ -129,13 +130,18 @@ void main() {
     },
   );
 
-  testWidgets('5. page motion needs nothing set: a MaterialApp with no theme '
-      "of its own pushes Carbon's pages, and the README says so once", (
+  testWidgets("5. page motion: a MaterialApp whose theme names Carbon's "
+      "page change pushes Carbon's pages, and the README says so once", (
     tester,
   ) async {
     late Map<TargetPlatform, PageTransitionsBuilder> builders;
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: carbonPageTransitions,
+          ),
+        ),
         builder: (context, child) => CarbonHost(child: child!),
         home: Builder(
           builder: (context) {
@@ -146,10 +152,7 @@ void main() {
       ),
     );
     expect(builders, carbonPageTransitions);
-    expect(
-      _readme,
-      isNot(contains('pageTransitionsTheme: PageTransitionsTheme(')),
-    );
+    expect('carbonPageTransitions'.allMatches(_readme).length, 1);
   });
 
   for (final scale in [1.0, 1.5]) {
