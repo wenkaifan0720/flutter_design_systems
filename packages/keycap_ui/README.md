@@ -141,8 +141,9 @@ Every value Keycap draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core, material_ui (for one
-word of a date range field, until ui_core has it) and lucide_icons_flutter; no cupertino_ui.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core and
+lucide_icons_flutter, and until 5.0 on material_ui and cupertino_ui for the words `KeycapApp` gives an app's own
+Material or Cupertino widgets (material_ui also for one word of a date range field, until ui_core has it).
 
 ## Licence and notices
 

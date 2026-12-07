@@ -31,12 +31,12 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.2.0-dev.3
+  ui_core: ^3.2.0-dev.4
+  cupertino_ui: ^1.0.0
   material_ui: ^1.9.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
-  cupertino_ui: ^1.0.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
