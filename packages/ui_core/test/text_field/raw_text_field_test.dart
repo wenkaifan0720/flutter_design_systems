@@ -498,6 +498,28 @@ void main() {
       },
     );
 
+    testWidgets('keeps the text its own height at the top of a taller box', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          RawTextField(
+            hintText: 'Hi',
+            style: const TextStyle(fontSize: 20, height: 1),
+            builder: (context, field) => ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 100),
+              child: RawTextFieldHint(field: field, hint: const Text('Hi')),
+            ),
+          ),
+        ),
+      );
+      final box = tester.getRect(find.byType(RawTextFieldHint));
+      final text = tester.getRect(find.byType(EditableText));
+      expect(box.height, 100);
+      expect(text.height, 20);
+      expect(text.top, box.top);
+    });
+
     testWidgets('shows the hint while empty, fading it as the text comes', (
       tester,
     ) async {

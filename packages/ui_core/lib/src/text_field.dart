@@ -196,10 +196,13 @@ class _RenderHintLayout extends RenderBox
     ChildLayouter layoutChild,
     double? Function(RenderBox, BoxConstraints) baselineOf,
   ) {
-    final textSize = layoutChild(_text, constraints);
+    // Loose, as InputDecorator lays its input: a box held taller keeps the
+    // text at its top, the text no taller than its lines.
+    final loose = constraints.loosen();
+    final textSize = layoutChild(_text, loose);
     final hintConstraints = BoxConstraints(maxWidth: textSize.width);
     final hintSize = layoutChild(_hint, hintConstraints);
-    final textBaseline = baselineOf(_text, constraints) ?? textSize.height;
+    final textBaseline = baselineOf(_text, loose) ?? textSize.height;
     final hintBaseline = baselineOf(_hint, hintConstraints) ?? hintSize.height;
     final baseline = textBaseline > hintBaseline ? textBaseline : hintBaseline;
     final textTop = baseline - textBaseline;
