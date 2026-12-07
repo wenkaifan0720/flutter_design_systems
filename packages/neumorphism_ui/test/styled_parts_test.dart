@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/controls.dart'
+    show NeumorphicTapSurface;
 import 'package:neumorphism_ui/src/neumorphism/frames.dart'
     show neumorphicTones;
 import 'package:neumorphism_ui/src/neumorphism/styled.dart'

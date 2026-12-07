@@ -2,6 +2,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/controls.dart'
+    show NeumorphicTapSurface;
 
 import 'support.dart';
 

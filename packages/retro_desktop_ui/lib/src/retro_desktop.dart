@@ -7,7 +7,10 @@ export 'retro_desktop/chrome.dart';
 export 'retro_desktop/places.dart';
 export 'retro_desktop/host.dart';
 export 'retro_desktop/controls.dart'
-    hide retroDesktopFillHeight, retroDesktopCheckFace;
+    hide
+        retroDesktopCheckFace,
+        retroDesktopCheckSurface,
+        retroDesktopFillHeight;
 export 'retro_desktop/frames.dart'
     hide
         retroDesktopCompactHere,

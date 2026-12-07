@@ -9,21 +9,23 @@ export 'neumorphism/chrome_items.dart';
 export 'neumorphism/host.dart';
 export 'neumorphism/app_host.dart';
 export 'neumorphism/app.dart';
-export 'neumorphism/controls.dart' hide NeumorphicTapFace;
+export 'neumorphism/controls.dart' hide NeumorphicTapFace, NeumorphicTapSurface;
 export 'neumorphism/frames.dart'
     hide
-        neumorphicPaintRaised,
-        neumorphicPaintPressed,
-        neumorphicPaintHollowFocus,
-        neumorphicPaintCast,
-        NeumorphicThrow,
-        neumorphicHolder,
         NeumorphicDraw,
-        NeumorphicSeat,
-        neumorphicTones,
-        neumorphicIsColourFace,
+        neumorphicForegroundOn,
+        neumorphicHolder,
         neumorphicInkOn,
-        neumorphicPaintFocusLift;
+        neumorphicIsColourFace,
+        neumorphicIsColourSurface,
+        neumorphicPaintCast,
+        neumorphicPaintFocusLift,
+        neumorphicPaintHollowFocus,
+        neumorphicPaintPressed,
+        neumorphicPaintRaised,
+        NeumorphicSeat,
+        NeumorphicThrow,
+        neumorphicTones;
 export 'neumorphism/heads.dart';
 export 'neumorphism/layout.dart';
 // The look's layout helpers its pages and kit parts write; the package carries them on its parts library.
@@ -104,6 +106,7 @@ export 'neumorphism/chrome_metrics.dart';
 export 'neumorphism/component_themes.dart';
 export 'neumorphism/knobs.dart';
 export 'neumorphism/shapes.dart';
-export 'neumorphism/styled.dart' hide NeumorphicStatesScope, neumorphicRim;
+export 'neumorphism/styled.dart'
+    hide neumorphicBorderSide, neumorphicRim, NeumorphicStatesScope;
 
 export 'neumorphism/fonts.dart';

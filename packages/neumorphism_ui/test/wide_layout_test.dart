@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart'
     show RawCalendarDatePicker, RawCalendarController;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/controls.dart'
+    show NeumorphicTapSurface;
 import 'package:neumorphism_ui/src/neumorphism/helpers/reach.dart'
     show NeumorphicTallTarget;
 

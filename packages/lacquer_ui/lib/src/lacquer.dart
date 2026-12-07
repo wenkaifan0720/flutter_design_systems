@@ -9,15 +9,23 @@ export 'lacquer/charts.dart' hide lacquerSeriesColor;
 export 'lacquer/choices.dart'
     hide
         LacquerCheckFace,
+        LacquerCheckIndicator,
         LacquerRadioFace,
+        LacquerRadioIndicator,
+        lacquerSelectionPlate,
         LacquerSwitchFace,
-        lacquerSelectionPlate;
+        LacquerSwitchIndicator;
 export 'lacquer/collections.dart';
 export 'lacquer/display.dart';
 export 'lacquer/entry.dart';
 export 'lacquer/feedback.dart';
 export 'lacquer/fonts.dart' hide lacquerFontPackage, lacquerRegisteredFamily;
-export 'lacquer/lists.dart' hide lacquerMonogramFace, lacquerMonogramInk;
+export 'lacquer/lists.dart'
+    hide
+        lacquerMonogramBackground,
+        lacquerMonogramFace,
+        lacquerMonogramForeground,
+        lacquerMonogramInk;
 export 'lacquer/navigation.dart';
 export 'lacquer/ornaments.dart';
 export 'lacquer/overlays.dart';
