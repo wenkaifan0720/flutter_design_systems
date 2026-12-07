@@ -7,7 +7,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 // Material's words where ui_core has none: a popup menu's name, which an app
 // without Material's localizations goes without.
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -2282,12 +2281,7 @@ class _MenuPopupState extends State<_MenuPopup>
     scopesRoute: widget.closing == null,
     namesRoute: widget.closing == null,
     explicitChildNodes: true,
-    label:
-        widget.label ??
-        Localizations.of<MaterialLocalizations>(
-          context,
-          MaterialLocalizations,
-        )?.popupMenuLabel,
+    label: widget.label ?? RawWidgetsLocalizations.of(context).popupMenuLabel,
     child: Shortcuts(
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(

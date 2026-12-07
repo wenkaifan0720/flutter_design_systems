@@ -8,7 +8,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -856,9 +855,9 @@ class KeycapDateRangePicker extends StatelessWidget {
             ? hintText ??
                   (_english(context)
                       ? 'Choose the days'
-                      : Localizations.of<MaterialLocalizations>(
+                      : Localizations.of<RawWidgetsLocalizations>(
                               context,
-                              MaterialLocalizations,
+                              RawWidgetsLocalizations,
                             )?.dateRangePickerHelpText ??
                             'Choose the days')
             : rangeText(range),

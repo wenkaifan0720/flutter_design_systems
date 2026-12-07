@@ -1,26 +1,28 @@
 /// The pickers' words in the app's language. [ExpressiveLocalizations.delegate]
-/// loads English for every locale and ui_core says no picker titles, so an
-/// Arabic app's date picker said "Select date" over its Arabic days. Where
-/// the look's words are its English ones, the words Material's pickers say
-/// too are the app's `MaterialLocalizations`' (an app in another language
-/// lists `GlobalMaterialLocalizations.delegates`), as Material's own pickers
-/// read them (an app that gives none has the theme's: material_ui's in its
-/// language); an app's own words still win, and over Material's English the
-/// look keeps its own.
+/// loads English for every locale, so an Arabic app's date picker said
+/// "Select date" over its Arabic days. Where the look's words are its English
+/// ones, the words Material's pickers say too are the app's
+/// `RawWidgetsLocalizations`' (ui_core's translations of Material's words,
+/// under Material's names: `RawWidgetsLocalizations.delegate`, which
+/// ExpressiveApp installs), as Material's own pickers read Material's; an
+/// app's own words still win, and over ui_core's English the look keeps its
+/// own. The look no longer reads `MaterialLocalizations`: the theme's, given
+/// until 5.0 for an app's own Material widgets, leave its words as they are.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPickerWords;
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
-/// An app's Material words in Arabic, as its localizations give them.
-class _ArabicMaterial extends DefaultMaterialLocalizations {
-  const _ArabicMaterial();
+/// An app's words in Arabic, as its localizations give them.
+class _ArabicWords extends DefaultRawWidgetsLocalizations {
+  const _ArabicWords();
 
   @override
   String get datePickerHelpText => 'اختيار التاريخ';
@@ -71,13 +73,13 @@ class _Gives<T> extends LocalizationsDelegate<T> {
   bool shouldReload(_Gives<T> old) => false;
 }
 
-/// Each word of the look's that Material's pickers say too, with Material's.
+/// Each word of the look's that Material's pickers say too, with ui_core's.
 final _pairs =
     <
       (
         String,
         String Function(ExpressiveLocalizations words),
-        String Function(MaterialLocalizations words),
+        String Function(RawWidgetsLocalizations words),
       )
     >[
       ('selectDate', (w) => w.selectDate, (m) => m.datePickerHelpText),
@@ -151,15 +153,15 @@ Future<ExpressiveLocalizations> _words(
 void main() {
   setUpAll(expressiveLoadFonts);
 
-  testWidgets("an Arabic app's pickers say its Material words, and its date "
-      "picker's title is Arabic", (tester) async {
-    const arabic = _ArabicMaterial();
+  testWidgets("an Arabic app's pickers say its words for what Material's "
+      "pickers say, and its date picker's title is Arabic", (tester) async {
+    const arabic = _ArabicWords();
     final words = await _words(
       tester,
       const Locale('ar'),
       const [
         ExpressiveLocalizations.delegate,
-        _Gives<MaterialLocalizations>(arabic),
+        _Gives<RawWidgetsLocalizations>(arabic),
       ],
       body: (context) => Center(
         child: ExpressiveFilledButton(
@@ -182,12 +184,12 @@ void main() {
     expect(find.text(ExpressiveLocalizations.english.selectDate), findsNothing);
   });
 
-  testWidgets("over Material's English the look keeps its own words", (
+  testWidgets("over ui_core's English the look keeps its own words", (
     tester,
   ) async {
     final words = await _words(tester, const Locale('en'), const [
       ExpressiveLocalizations.delegate,
-      DefaultMaterialLocalizations.delegate,
+      RawWidgetsLocalizations.delegate,
     ]);
     for (final (name, look, _) in _pairs) {
       expect(look(words), look(ExpressiveLocalizations.english), reason: name);
@@ -197,20 +199,48 @@ void main() {
     expect(words.toDateInput, 'Type a date');
   });
 
-  testWidgets("an app's own words win over its Material words", (tester) async {
+  testWidgets("an app's own words win over ui_core's", (tester) async {
     final words = await _words(tester, const Locale('ar'), const [
       _Gives<ExpressiveLocalizations>(
         ExpressiveLocalizations(selectDate: 'اختر يوماً'),
       ),
-      _Gives<MaterialLocalizations>(_ArabicMaterial()),
+      _Gives<RawWidgetsLocalizations>(_ArabicWords()),
     ]);
     expect(words.selectDate, 'اختر يوماً');
     // The rest of an app's own set is its own, English where it gives none.
     expect(words.selectDates, ExpressiveLocalizations.english.selectDates);
   });
 
-  testWidgets("an app that gives no Material words has the theme's: the "
-      'look says them where they are not English', (tester) async {
+  testWidgets("an Arabic app on ui_core's delegate has its Arabic: the look "
+      'says them where they are not English', (tester) async {
+    late RawWidgetsLocalizations shared;
+    final words = await _words(
+      tester,
+      const Locale('ar'),
+      const [
+        ExpressiveLocalizations.delegate,
+        RawWidgetsLocalizations.delegate,
+      ],
+      body: (context) {
+        shared = RawWidgetsLocalizations.of(context);
+        return const SizedBox();
+      },
+    );
+    const english = DefaultRawWidgetsLocalizations();
+    expect(shared.datePickerHelpText, isNot(english.datePickerHelpText));
+    for (final (name, look, word) in _pairs) {
+      expect(
+        look(words),
+        word(shared) == word(english)
+            ? look(ExpressiveLocalizations.english)
+            : word(shared),
+        reason: name,
+      );
+    }
+  });
+
+  testWidgets("the theme's Material words, given until 5.0, leave the look's "
+      'as they are', (tester) async {
     late MaterialLocalizations material;
     final words = await _words(
       tester,
@@ -221,15 +251,13 @@ void main() {
         return const SizedBox();
       },
     );
-    const english = DefaultMaterialLocalizations();
-    for (final (name, look, word) in _pairs) {
-      expect(
-        look(words),
-        word(material) == word(english)
-            ? look(ExpressiveLocalizations.english)
-            : word(material),
-        reason: name,
-      );
+    // The theme gives an app's own Material widgets Material's Arabic.
+    expect(
+      material.datePickerHelpText,
+      isNot(const DefaultMaterialLocalizations().datePickerHelpText),
+    );
+    for (final (name, look, _) in _pairs) {
+      expect(look(words), look(ExpressiveLocalizations.english), reason: name);
     }
   });
 }

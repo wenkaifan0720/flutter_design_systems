@@ -24,15 +24,14 @@ moves your code to the new one.
   left the selection as it was. The handle now stands in that box and the whole box takes the finger; it is drawn as
   before, and the caret's handle still leaves the text round it its taps. On Android Flutter already gave a handle
   that box.
-- **No Material under Keycap.** `KeycapTheme` no longer puts a Material `Theme` under its parts: the menu's words come
-  from ui_core's `RawWidgetsLocalizations`. Keycap's own routes (`KeycapApp`, `KeycapPageRoute`) change pages as
+- **No Material under Keycap.** `KeycapTheme` no longer puts a Material `Theme` under its parts: the menu's words, and a
+  date range field's placeholder in a language other than English, come from ui_core's `RawWidgetsLocalizations`. Keycap's own routes (`KeycapApp`, `KeycapPageRoute`) change pages as
   before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` `keycapPageTransitions`.
 - **`KeycapApp` and `KeycapTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the app gives
   none, they give an app's own Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops giving
   them: an app that uses Material or Cupertino widgets adds their delegates itself.
 - **material_ui and cupertino_ui until 5.0.** keycap_ui depends on ui_core ^3.2.0 and lucide_icons_flutter, and on
-  material_ui and cupertino_ui for the words `KeycapApp` and `KeycapTheme` give; material_ui also for one word of a
-  date range field in languages other than English, until ui_core has it.
+  material_ui and cupertino_ui only for the words `KeycapApp` and `KeycapTheme` give.
 
 ## 4.0.0
 

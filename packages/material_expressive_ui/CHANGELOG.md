@@ -25,7 +25,8 @@ and `dart fix --apply` moves your code to the new one.
   that box.
 - **No Material under Expressive.** `ExpressiveHost` and `ExpressiveMediaTheme` no longer put a Material `Theme` under
   the app: a field's caret and selection take the theme's colours from `DefaultSelectionStyle`, and the parts' words
-  (back, close, search, dismiss, the drawer's and the sheet's names) come from ui_core's `RawWidgetsLocalizations`. An
+  (back, close, search, dismiss, the drawer's, the sheet's and a pop-up menu's names, and the pickers' titles,
+  modes and fields that Material's pickers say too) come from ui_core's `RawWidgetsLocalizations`. An
   app's own Material widgets under the host draw in Material's default colours, no longer the Expressive scheme; an app
   on `MaterialApp` whose `MaterialPageRoute`s should move as Expressive's pages do gives its `ThemeData` a
   `PageTransitionsTheme(builders: expressivePageTransitions)`.
@@ -40,8 +41,7 @@ and `dart fix --apply` moves your code to the new one.
   Cupertino widgets adds their delegates itself.
 - **Dependencies.** material_expressive_ui depends on ui_core ^3.2.0, material_color_utilities, material_ui and
   cupertino_ui. material_ui stays for `ExpressiveThemeData.from`'s seed scheme (Material's `ColorScheme.fromSeed`),
-  `expressivePageTransitions` (a map of Material `PageTransitionsBuilder`s), the ripple, the pickers' words and a menu's
-  name Material says too, and the words the app and the theme give until 5.0; cupertino_ui for the iOS page transition
+  `expressivePageTransitions` (a map of Material `PageTransitionsBuilder`s), the ripple, and the words the app and the theme give until 5.0; cupertino_ui for the iOS page transition
   and back swipe and those words.
 
 ## 4.0.0

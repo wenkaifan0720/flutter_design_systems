@@ -2,13 +2,11 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../editing.dart';
-import '../../parts/platform_words.dart';
 import '../../parts/face.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/styled.dart';
@@ -240,17 +238,13 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
                 style: LedgerSurfaceStyle(
                   foregroundColor: left <= 0 ? t.danger : t.textTertiary,
                 ),
-                builder: (context, s, _) => _CountedWords(
-                  child: Builder(
-                    builder: (context) => Text(
-                      '$left',
-                      style: t.meta.colored(s.foregroundColor),
-                      // Material's counted words ("1 character remaining"),
-                      // in the app's language with its plural forms.
-                      semanticsLabel: MaterialLocalizations.of(context)
-                          .remainingTextFieldCharacterCount(left),
-                    ),
-                  ),
+                builder: (context, s, _) => Text(
+                  '$left',
+                  style: t.meta.colored(s.foregroundColor),
+                  // Material's counted words ("1 character remaining"), in
+                  // the app's language with its plural forms.
+                  semanticsLabel: RawWidgetsLocalizations.of(context)
+                      .remainingTextFieldCharacterCount(left),
                 ),
               );
             },
@@ -396,33 +390,3 @@ const TextStyle _materialBody = TextStyle(
   leadingDistribution: TextLeadingDistribution.even,
   decoration: TextDecoration.none,
 );
-
-// Material's words for [child] where the app gives none: material_ui's
-// translation of the app's language, else English.
-class _CountedWords extends StatelessWidget {
-  const _CountedWords({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (Localizations.of<MaterialLocalizations>(
-          context,
-          MaterialLocalizations,
-        ) !=
-        null) {
-      return child;
-    }
-    return Localizations.override(
-      context: context,
-      // ignore: deprecated_member_use_from_same_package
-      delegates: const [ledgerMaterialWords],
-      // A Localizations sets the direction from its locale: the app's own is
-      // kept.
-      child: Directionality(
-        textDirection: Directionality.of(context),
-        child: child,
-      ),
-    );
-  }
-}

@@ -19,8 +19,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -305,14 +303,14 @@ class ExpressiveLocalizations {
   /// a time picker's ([hour], [minute], [period], [am], [pm]) are the app's
   /// `RawWidgetsLocalizations`' (ui_core's in the app's language with this
   /// delegate and none of those installed), and the pickers' strings that
-  /// Material's pickers say too are the app's `MaterialLocalizations`', as
-  /// Material's are: their titles ([selectDate], [selectDates],
+  /// Material's pickers say too are the app's `RawWidgetsLocalizations`'
+  /// (Material's words, under Material's names), as Material's are: their titles ([selectDate], [selectDates],
   /// [enterDates], [selectTime], [enterTime]), their modes ([toDateInput],
   /// [toCalendar], [toYears], [toKeyboard], [toDial], [selectHour],
   /// [selectMinute]), their fields ([date], [startDate], [endDate]) and two
   /// of their errors ([dateNotAllowed], [endBeforeStart]). An app that lists
-  /// `GlobalMaterialLocalizations.delegates` has them in each of Material's
-  /// languages.
+  /// ui_core's `RawWidgetsLocalizations.delegate` (ExpressiveApp's) has them in
+  /// each of its languages.
   static const LocalizationsDelegate<ExpressiveLocalizations> delegate =
       _ExpressiveLocalizationsDelegate();
 
@@ -322,7 +320,7 @@ class ExpressiveLocalizations {
   /// [RawWidgetsLocalizations.of] (English with none registered). Over
   /// [english], a time picker's strings are the shared ones in the app's
   /// language, and the pickers' strings Material says too are the app's
-  /// `MaterialLocalizations`' (see [delegate]).
+  /// `RawWidgetsLocalizations`' (see [delegate]).
   static ExpressiveLocalizations of(BuildContext context) {
     final installed = Localizations.of<RawWidgetsLocalizations>(
       context,
@@ -346,14 +344,9 @@ class ExpressiveLocalizations {
                   ? null
                   : _inLanguage(Localizations.localeOf(context)));
     // Over [english], the pickers' words Material says too, in the app's
-    // language as its MaterialLocalizations say them (an app's
-    // GlobalMaterialLocalizations), as Material's own pickers read them.
-    final material = !identical(own, english)
-        ? null
-        : Localizations.of<MaterialLocalizations>(
-            context,
-            MaterialLocalizations,
-          );
+    // language as its RawWidgetsLocalizations say them under Material's
+    // names, as Material's own pickers read them.
+    final material = !identical(own, english) ? null : installed;
     if (identical(own._shared, shared) && time == null && material == null) {
       return own;
     }
@@ -405,8 +398,8 @@ class ExpressiveLocalizations {
   /// language's.
   final RawWidgetsLocalizations? _time;
 
-  /// The app's Material strings, which the pickers' say over [english]'s where
-  /// they are another language's.
+  /// The app's words for what Material's pickers say, which the pickers say
+  /// over [english]'s where they are another language's.
   final _MaterialWords? _material;
 
   // Chrome.
@@ -817,23 +810,23 @@ class _ExpressiveLocalizationsDelegate
   bool shouldReload(_ExpressiveLocalizationsDelegate old) => false;
 }
 
-/// The app's Material strings, read where the look's pickers say what
-/// Material's pickers say.
+/// The app's words for what Material's pickers say (ui_core's, under
+/// Material's names), read where the look's pickers say the same.
 class _MaterialWords {
   const _MaterialWords(this.words);
 
-  final MaterialLocalizations words;
+  final RawWidgetsLocalizations words;
 
-  /// [material]'s [word] where it says other than Material's English, else
+  /// [material]'s [word] where it says other than ui_core's English, else
   /// [own]: the look's word in the app's language, where Material's pickers
   /// say the same thing.
   static String say(
     _MaterialWords? material,
-    String Function(MaterialLocalizations words) word,
+    String Function(RawWidgetsLocalizations words) word,
     String own,
   ) {
     if (material == null) return own;
     final said = word(material.words);
-    return said == word(const DefaultMaterialLocalizations()) ? own : said;
+    return said == word(const DefaultRawWidgetsLocalizations()) ? own : said;
   }
 }
