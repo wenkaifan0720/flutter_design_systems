@@ -14,6 +14,11 @@ import 'page_transitions.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
+import 'package:material_ui/material_ui.dart'
+    show DefaultMaterialLocalizations, MaterialLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoLocalizations, DefaultCupertinoLocalizations;
+
 /// An app in Sketch on Flutter's widgets layer, as `CupertinoApp` is an app
 /// in Cupertino: it installs everything an app needs from the look, so
 /// nothing else is set up.
@@ -29,7 +34,9 @@ import 'theme.dart';
 /// - **Labels.** ui_core's localizations ([RawWidgetsLocalizations]) in the app's
 ///   [locale], its reading direction (right to left in Arabic, Hebrew,
 ///   Persian, Urdu and the other languages written so), and the text a
-///   text field's selection menu says. A delegate in
+///   text field's selection menu says; until 5.0, Material's and
+///   Cupertino's English words for the app's own Material or Cupertino
+///   widgets (5.0 leaves them to the app's delegates). A delegate in
 ///   [localizationsDelegates] wins over these.
 ///
 /// [SketchApp.router] takes a [RouterConfig] (go_router's, say), or a
@@ -281,6 +288,14 @@ class _SketchAppState extends State<SketchApp> {
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
+    // Material's and Cupertino's English words, for the app's own Material
+    // or Cupertino widgets: given until 5.0, which leaves them to the app.
+    const _EveryLocale<MaterialLocalizations>(
+      DefaultMaterialLocalizations.load,
+    ),
+    const _EveryLocale<CupertinoLocalizations>(
+      DefaultCupertinoLocalizations.load,
+    ),
     const _ReadingDirection(),
   ];
 
@@ -615,4 +630,20 @@ class SketchHost extends StatelessWidget {
         ),
       );
   }
+}
+
+// A delegate for every language, loading with [_load].
+class _EveryLocale<T> extends LocalizationsDelegate<T> {
+  const _EveryLocale(this._load);
+
+  final Future<T> Function(Locale locale) _load;
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<T> load(Locale locale) => _load(locale);
+
+  @override
+  bool shouldReload(_EveryLocale<T> old) => false;
 }

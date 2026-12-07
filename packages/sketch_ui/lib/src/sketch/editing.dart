@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/menu.dart';
 import 'parts/styled.dart';
 import 'theme.dart';
+import 'icons.dart';
 
 /// The menu over a selection in a Sketch field: Cut, Copy, Paste, Select
 /// All and what else the platform offers, as menu rows on a floating sheet
@@ -89,14 +90,19 @@ class SketchTextContextMenu extends StatelessWidget {
     return SketchPanel(
       style: panel,
       child: bar
-          // One line of words on a phone, each as wide as its words.
-          ? IntrinsicHeight(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final entry in entries) IntrinsicWidth(child: entry),
-                ],
-              ),
+          // One line of words on a phone, each as wide as its words; what doesn't
+          // fit goes to further pages, turned by a chevron at the bar's ends.
+          ? RawTextSelectionMenuBar(
+              previousBuilder: (context, onPressed) =>
+                  _turn(context, onPressed, styles, forward: false),
+              nextBuilder: (context, onPressed) =>
+                  _turn(context, onPressed, styles, forward: true),
+              // A row stands as high as its words: given the screen's height
+              // it would fill it.
+              children: [
+                for (final entry in entries)
+                  IntrinsicHeight(child: IntrinsicWidth(child: entry)),
+              ],
             )
           : ConstrainedBox(
               constraints: const BoxConstraints(
@@ -111,6 +117,38 @@ class SketchTextContextMenu extends StatelessWidget {
                 ),
               ),
             ),
+    );
+  }
+
+  // A turn of the bar's page, at its start or its end: a row as the menu's,
+  // reading a chevron toward the page it shows.
+  static Widget _turn(
+    BuildContext context,
+    VoidCallback onPressed,
+    List<RawStyle?> styles, {
+    required bool forward,
+  }) {
+    final words = RawWidgetsLocalizations.of(context);
+    final name = forward ? words.nextPageTooltip : words.previousPageTooltip;
+    return IntrinsicHeight(
+      child: IntrinsicWidth(
+        child: RawButton(
+          onPressed: onPressed,
+          mouseCursor: sketchCursor(styles) ?? SystemMouseCursors.basic,
+          semanticLabel: name,
+          excludeSemantics: true,
+          builder: (context, states, child) => SketchMenuRow(
+            styles: styles,
+            label: name,
+            content: _chevron(forward),
+            focused: states.contains(WidgetState.focused),
+            highlighted:
+                states.contains(WidgetState.focused) ||
+                states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.pressed),
+          ),
+        ),
+      ),
     );
   }
 
@@ -307,3 +345,17 @@ abstract final class SketchTextMagnifier {
         },
       );
 }
+
+// A bar's page turn: the chevron toward the page it shows, in the row's text
+// colour and a little over its text's size.
+Widget _chevron(bool forward) => Builder(
+  builder: (context) {
+    final text = DefaultTextStyle.of(context).style;
+    return sketchGlyph(
+      context,
+      forward ? RawGlyph.chevronEnd : RawGlyph.chevronStart,
+      size: (text.fontSize ?? 14) + 4,
+      color: text.color,
+    );
+  },
+);
