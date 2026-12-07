@@ -373,144 +373,147 @@ class _FrostedTextFieldState extends State<FrostedTextField>
         ? ((room.minHeight - line) / 2).clamp(0.0, double.infinity)
         : 0.0;
     final maxLength = widget.maxLength;
-    // The label, help and error are read on the field's one node; what is
-    // drawn of them stays out of the tree.
-    return RawInputDecorator(
-      labelText: fw.labelPlainText,
-      helperText: fw.helperPlainText,
-      errorText: fw.errorPlainText,
-      isError: fw.hasError,
-      enabled: widget.enabled,
+    // The label, the well and the help or error are drawn in the text field's
+    // builder: a tap or a long press anywhere on the field reaches it, as on
+    // Flutter's text field's decoration.
+    return RawTextField(
+      contextMenuBuilder: FrostedTextContextMenu.editable,
+      selectionControls: FrostedTextSelectionControls.of(
+        Theme.of(context).platform,
+      ),
+      controller: fieldController,
       focusNode: fieldFocus,
-      builder: fw.builder(frostedFieldColumn),
-      child: ConstrainedBox(
-        constraints: room,
-        child: FrostedWell(
-          layers: layers,
-          focused: fieldFocus.hasFocus,
-          error: fw.hasError,
+      textDirection: widget.textDirection,
+      autofocus: widget.autofocus,
+      readOnly: readOnly,
+      enabled: widget.enabled,
+      obscureText: widget.obscureText,
+      autofillHints:
+          widget.autofillHints, // The length is held by a formatter: the field
+      // draws no counter.
+      inputFormatters: [
+        ...?widget.inputFormatters,
+        if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+      ],
+      minLines: widget.minLines,
+      maxLines: widget.maxLines,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      keyboardType:
+          widget.keyboardType ?? (multi ? TextInputType.multiline : null),
+      textInputAction:
+          widget.textInputAction ?? (multi ? TextInputAction.newline : null),
+      style: frostedFieldBaseStyle(t).merge(style),
+      cursorColor: t.colorScheme.textPrimary,
+      selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
+      keyboardAppearance: t.brightness,
+      magnifierConfiguration: FrostedTextMagnifier.configuration,
+      hintText: widget.hint == null
+          ? widget.hintText
+          : frostedPlainText(widget.hint),
+      builder: (context, field) {
+        // The label, help and error are read on the field's one node; what is
+        // drawn of them stays out of the tree.
+        return RawInputDecorator(
+          labelText: fw.labelPlainText,
+          helperText: fw.helperPlainText,
+          errorText: fw.errorPlainText,
+          isError: fw.hasError,
           enabled: widget.enabled,
-          padding: EdgeInsets.symmetric(
-            horizontal: FrostedChromeMetrics.fieldInset,
-            vertical: over,
-          ),
-          // The line answers taps from the well's top to its bottom.
-          child: FrostedFieldLineBox(
-            child: Row(
-              crossAxisAlignment: multi
-                  ? CrossAxisAlignment.start
-                  : CrossAxisAlignment.center,
-              children: [
-                if (widget.leading case final leading?) ...[
-                  DefaultTextStyle.merge(
-                    style: style.c(t.colorScheme.textTertiary),
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        size: layers.iconSize ?? FrostedIconSize.i18,
-                        color: t.colorScheme.textTertiary,
+          focusNode: fieldFocus,
+          builder: fw.builder(frostedFieldColumn),
+          child: ConstrainedBox(
+            constraints: room,
+            child: FrostedWell(
+              layers: layers,
+              focused: fieldFocus.hasFocus,
+              error: fw.hasError,
+              enabled: widget.enabled,
+              padding: EdgeInsets.symmetric(
+                horizontal: FrostedChromeMetrics.fieldInset,
+                vertical: over,
+              ),
+              // The line answers taps from the well's top to its bottom.
+              child: FrostedFieldLineBox(
+                child: Row(
+                  crossAxisAlignment: multi
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
+                  children: [
+                    if (widget.leading case final leading?) ...[
+                      DefaultTextStyle.merge(
+                        style: style.c(t.colorScheme.textTertiary),
+                        child: IconTheme.merge(
+                          data: IconThemeData(
+                            size: layers.iconSize ?? FrostedIconSize.i18,
+                            color: t.colorScheme.textTertiary,
+                          ),
+                          child: leading,
+                        ),
                       ),
-                      child: leading,
-                    ),
-                  ),
-                  const SizedBox(width: FrostedSpacing.s8),
-                ],
-                Expanded(
-                  child: FrostedFieldTarget(
-                    label: fw.labelPlainText,
-                    // The field round it names the node.
-                    ownNode: false,
-                    child: frostedOpenEntry(
-                      context,
-                      DefaultTextStyle(
-                        style: frostedMaterialBodyStyle(t),
-                        child: frostedCapCentredEntry(
-                          style,
-                          one: !multi,
-                          RawTextField(
-                            contextMenuBuilder: FrostedTextContextMenu.editable,
-                            selectionControls: FrostedTextSelectionControls.of(
-                              Theme.of(context).platform,
-                            ),
-                            controller: fieldController,
-                            focusNode: fieldFocus,
-                            textDirection: widget.textDirection,
-                            autofocus: widget.autofocus,
-                            readOnly: readOnly,
-                            enabled: widget.enabled,
-                            obscureText: widget.obscureText,
-                            autofillHints: widget.autofillHints, // The length is held by a formatter: the field
-                            // draws no counter.
-                            inputFormatters: [
-                              ...?widget.inputFormatters,
-                              if (maxLength != null)
-                                LengthLimitingTextInputFormatter(maxLength),
-                            ],
-                            minLines: widget.minLines,
-                            maxLines: widget.maxLines,
-                            onChanged: widget.onChanged,
-                            onSubmitted: widget.onSubmitted,
-                            onEditingComplete: widget.onEditingComplete,
-                            keyboardType:
-                                widget.keyboardType ??
-                                (multi ? TextInputType.multiline : null),
-                            textInputAction:
-                                widget.textInputAction ??
-                                (multi ? TextInputAction.newline : null),
-                            style: frostedFieldBaseStyle(t).merge(style),
-                            cursorColor: t.colorScheme.textPrimary,
-                            selectionColor: t.colorScheme.accent.withValues(
-                              alpha: 0.3,
-                            ),
-                            keyboardAppearance: t.brightness,
-                            magnifierConfiguration:
-                                FrostedTextMagnifier.configuration,
-                            hintText: widget.hint == null
-                                ? widget.hintText
-                                : frostedPlainText(widget.hint),
-                            builder: frostedFieldHint(
-                              t,
-                              hintText: widget.hintText,
-                              hint: widget.hint,
-                              style: style,
-                              hintStyle: style.c(t.colorScheme.textTertiary),
+                      const SizedBox(width: FrostedSpacing.s8),
+                    ],
+                    Expanded(
+                      child: FrostedFieldTarget(
+                        label: fw.labelPlainText,
+                        // The field round it names the node.
+                        ownNode: false,
+                        child: frostedOpenEntry(
+                          context,
+                          DefaultTextStyle(
+                            style: frostedMaterialBodyStyle(t),
+                            child: frostedCapCentredEntry(
+                              style,
+                              one: !multi,
+                              frostedFieldHint(
+                                    t,
+                                    hintText: widget.hintText,
+                                    hint: widget.hint,
+                                    style: style,
+                                    hintStyle: style.c(
+                                      t.colorScheme.textTertiary,
+                                    ),
+                                  )?.call(context, field) ??
+                                  field.editableText,
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                    // A trailing key keeps to the field's end keyline.
+                    // A key beside the entry (a password's reveal) keeps a node
+                    // of its own, so the entry's node stays the field's.
+                    if (widget.trailing case final trailing?) ...[
+                      const SizedBox(width: FrostedSpacing.s8),
+                      FrostedTargetSide(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Semantics(
+                          container: true,
+                          child: layers.iconSize == null
+                              ? trailing
+                              : IconTheme.merge(
+                                  data: IconThemeData(size: layers.iconSize),
+                                  child: trailing,
+                                ),
+                        ),
+                      ),
+                    ]
+                    // Wrong, the field shows the danger's mark at its end; the
+                    // message under it says what is wrong.
+                    else
+                      _ErrorMarkSlot(
+                        shown: fw.hasError,
+                        gap: FrostedSpacing.s8,
+                        mark: _errorMark(t),
+                      ),
+                  ],
                 ),
-                // A trailing key keeps to the field's end keyline.
-                // A key beside the entry (a password's reveal) keeps a node
-                // of its own, so the entry's node stays the field's.
-                if (widget.trailing case final trailing?) ...[
-                  const SizedBox(width: FrostedSpacing.s8),
-                  FrostedTargetSide(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Semantics(
-                      container: true,
-                      child: layers.iconSize == null
-                          ? trailing
-                          : IconTheme.merge(
-                              data: IconThemeData(size: layers.iconSize),
-                              child: trailing,
-                            ),
-                    ),
-                  ),
-                ]
-                // Wrong, the field shows the danger's mark at its end; the
-                // message under it says what is wrong.
-                else
-                  _ErrorMarkSlot(
-                    shown: fw.hasError,
-                    gap: FrostedSpacing.s8,
-                    mark: _errorMark(t),
-                  ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

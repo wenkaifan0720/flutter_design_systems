@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import '../components/text_selection.dart';
 import '../theme.dart';
 import 'field.dart';
+import 'text_field_frame.dart';
 
 /// The one way Minimal edits text, on ui_core's [RawTextField]: the look
 /// draws the box (its border, fill, ring, side space and a minimum height
@@ -115,46 +116,54 @@ class MinimalBareTextField extends StatelessWidget {
   final VoidCallback? onEditingComplete;
 
   @override
-  Widget build(BuildContext context) => RawTextField(
-    controller: controller,
-    contextMenuBuilder: MinimalTextSelectionMenu.editable,
-    selectionControls: minimalSelectionControls(context),
-    magnifierConfiguration: MinimalTextMagnifier.configuration,
-    focusNode: focusNode,
-    enabled: enabled,
-    readOnly: readOnly,
-    autofocus: autofocus,
-    keyboardType: keyboardType,
-    textInputAction: textInputAction,
-    textCapitalization: textCapitalization,
-    autocorrect: autocorrect,
-    enableSuggestions: enableSuggestions,
-    obscureText: obscureText,
-    maxLines: maxLines,
-    minLines: minLines,
-    inputFormatters: inputFormatters,
-    autofillHints: autofillHints,
-    onChanged: onChanged,
-    onSubmitted: onSubmitted,
-    onEditingComplete: onEditingComplete,
-    cursorColor: context.minimalTheme.primary,
-    selectionColor: minimalSelectionColor(context.minimalTheme),
-    cursorWidth: MinimalFieldMetrics.cursor,
-    keyboardAppearance: _brightness(context),
-    style: _materialBase.merge(style),
-    hintText: hint,
-    builder: (context, field) => hint == null
-        ? field.editableText
-        : RawTextFieldHint(
-            field: field,
-            hint: Text(
-              hint!,
-              style: _materialBase.merge(hintStyle),
-              maxLines: hintMaxLines,
-              overflow: hintMaxLines == null ? null : TextOverflow.ellipsis,
-            ),
-          ),
-  );
+  Widget build(BuildContext context) {
+    final frame = MinimalTextFieldFrame.of(context, focusNode);
+    return RawTextField(
+      controller: controller,
+      contextMenuBuilder: MinimalTextSelectionMenu.editable,
+      selectionControls: minimalSelectionControls(context),
+      magnifierConfiguration: MinimalTextMagnifier.configuration,
+      focusNode: focusNode,
+      enabled: enabled,
+      readOnly: readOnly,
+      autofocus: autofocus,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      textCapitalization: textCapitalization,
+      autocorrect: autocorrect,
+      enableSuggestions: enableSuggestions,
+      obscureText: obscureText,
+      maxLines: maxLines,
+      minLines: minLines,
+      inputFormatters: inputFormatters,
+      autofillHints: autofillHints,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      onEditingComplete: onEditingComplete,
+      cursorColor: context.minimalTheme.primary,
+      selectionColor: minimalSelectionColor(context.minimalTheme),
+      cursorWidth: MinimalFieldMetrics.cursor,
+      keyboardAppearance: _brightness(context),
+      style: _materialBase.merge(style),
+      hintText: hint,
+      builder: (context, field) {
+        final entry = hint == null
+            ? field.editableText
+            : RawTextFieldHint(
+                field: field,
+                hint: Text(
+                  hint!,
+                  style: _materialBase.merge(hintStyle),
+                  maxLines: hintMaxLines,
+                  overflow: hintMaxLines == null ? null : TextOverflow.ellipsis,
+                ),
+              );
+        // A field round this entry (a text field's label, box and help) is
+        // drawn here, so all of it is the text field's.
+        return frame?.call(entry) ?? entry;
+      },
+    );
+  }
 }
 
 // What Material's TextField laid under the look's style (its theme's bodyLarge): every value Minimal's own style sets

@@ -9,6 +9,7 @@ import 'editing.dart';
 import 'corners.dart';
 import 'fonts.dart';
 import 'text_field.dart';
+import 'text_field_frame.dart';
 import 'plate.dart';
 import 'theme.dart';
 import 'spring_value.dart';
@@ -124,56 +125,61 @@ class LacquerEntryText extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = LacquerTheme.of(context).colors;
     final oneLine = maxLines == 1;
-    final Widget editable = RawTextEntryBox(
-      minHeight: minHeight,
+    final frame = LacquerTextFieldFrame.of(context, focusNode);
+    return RawTextField(
       controller: controller,
+      focusNode: focusNode,
+      // What Material's field laid under the look's words, the words winning.
+      style: _materialBody.merge(style),
+      textAlign: textAlign,
+      cursorColor: c.metal,
+      cursorWidth: 1.5,
+      obscureText: obscureText,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      textCapitalization: textCapitalization,
+      autofillHints: autofillHints,
+      inputFormatters: inputFormatters,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      onEditingComplete: onEditingComplete,
+      enabled: enabled,
+      readOnly: readOnly,
+      autofocus: autofocus,
       maxLines: maxLines,
-      hint: hint == null && hintText == null
-          ? null
-          : lacquerText(
-              hint ?? Text(hintText!),
-              maxLines: oneLine ? 1 : maxLines,
-              overflow: maxLines == null ? null : TextOverflow.ellipsis,
-              textAlign: textAlign,
-              style: style.copyWith(
-                color: enabled ? c.textMuted : c.textDisabled,
-              ),
-            ),
-      child: RawTextField(
-        controller: controller,
-        focusNode: focusNode,
-        // What Material's field laid under the look's words, the words winning.
-        style: _materialBody.merge(style),
-        textAlign: textAlign,
-        cursorColor: c.metal,
-        cursorWidth: 1.5,
-        obscureText: obscureText,
-        keyboardType: keyboardType,
-        textInputAction: textInputAction,
-        textCapitalization: textCapitalization,
-        autofillHints: autofillHints,
-        inputFormatters: inputFormatters,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-        onEditingComplete: onEditingComplete,
-        enabled: enabled,
-        readOnly: readOnly,
-        autofocus: autofocus,
-        maxLines: maxLines,
-        minLines: minLines,
-        keyboardAppearance: c.brightness,
-        contextMenuBuilder: LacquerTextContextMenu.editable,
-        selectionControls: LacquerTextSelectionControls.of(
-          defaultTargetPlatform,
-        ),
-        magnifierConfiguration: LacquerTextMagnifier.configuration,
-      ),
-    );
-    return Semantics(
-      label: semanticLabel,
-      hint: hintText ?? lacquerTextOf(hint),
-      expanded: expanded,
-      child: editable,
+      minLines: minLines,
+      keyboardAppearance: c.brightness,
+      contextMenuBuilder: LacquerTextContextMenu.editable,
+      selectionControls: LacquerTextSelectionControls.of(defaultTargetPlatform),
+      magnifierConfiguration: LacquerTextMagnifier.configuration,
+      builder: (context, field) {
+        final Widget editable = RawTextEntryBox(
+          minHeight: minHeight,
+          controller: controller,
+          maxLines: maxLines,
+          hint: hint == null && hintText == null
+              ? null
+              : lacquerText(
+                  hint ?? Text(hintText!),
+                  maxLines: oneLine ? 1 : maxLines,
+                  overflow: maxLines == null ? null : TextOverflow.ellipsis,
+                  textAlign: textAlign,
+                  style: style.copyWith(
+                    color: enabled ? c.textMuted : c.textDisabled,
+                  ),
+                ),
+          child: field.editableText,
+        );
+        final named = Semantics(
+          label: semanticLabel,
+          hint: hintText ?? lacquerTextOf(hint),
+          expanded: expanded,
+          child: editable,
+        );
+        // A field round this entry (a text field's label, well and help) is
+        // drawn here, so all of it is the text field's.
+        return frame?.call(named) ?? named;
+      },
     );
   }
 }
@@ -380,14 +386,15 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
       textAlign: widget.textAlign,
     );
     final pad = 14 + theme.density.paddingDelta / 2;
-    return MouseRegion(
-      cursor: enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: enabled ? widget.focusNode.requestFocus : null,
+    // The well is drawn in the entry's text field (its builder), round what a
+    // field round it draws: a tap or a long press anywhere in it reaches the
+    // text field, as on Flutter's text field's decoration.
+    final outer = LacquerTextFieldFrame.of(context, widget.focusNode);
+    Widget frame(Widget named) {
+      final Widget well = MouseRegion(
+        cursor: enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
         child: LacquerSpringValue(
           value: focused && enabled ? 1 : 0,
           spring: LacquerMotion.of(context).focusSpring,
@@ -461,7 +468,14 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
             ),
           ),
         ),
-      ),
+      );
+      return outer?.call(well) ?? well;
+    }
+
+    return LacquerTextFieldFrame(
+      focusNode: widget.focusNode,
+      frame: frame,
+      child: named,
     );
   }
 }

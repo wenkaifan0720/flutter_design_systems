@@ -778,7 +778,10 @@ class _TextFieldState extends State<RetroDesktopTextField> {
             overflow: TextOverflow.ellipsis,
           )
         : null;
-    Widget input = RawTextFormField(
+    // The label, the box and the help or error are drawn in the text field's
+    // builder: a tap or a long press anywhere on the field reaches it, as on
+    // Flutter's text field's decoration.
+    return RawTextFormField(
       selectionControls: RetroDesktopTextSelectionControls.of(
         defaultTargetPlatform,
       ),
@@ -810,175 +813,180 @@ class _TextFieldState extends State<RetroDesktopTextField> {
       cursorRadius: Radius.zero,
       cursorOpacityAnimates: false,
       hintText: heard,
-      builder: (context, field) => ConstrainedBox(
-        // RenderEditable rounds line metrics; keep the whole editor's target
-        // minimum even when smaller type rounds a fraction down.
-        constraints: BoxConstraints(minHeight: tall),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: pad),
-          child: shownHint == null
-              ? field.editableText
-              : RawTextFieldHint(field: field, hint: shownHint),
-        ),
-      ),
-    );
-    // One line: its capitals on the box's middle, typed or hinted, the caret
-    // and taps with them (ui_core's cap centring), as a button's beside it.
-    if (lines == 1) input = RetroDesktopCaps(input);
-    // A focused field keeps its paper: focus is the caret and the appearance's
-    // own mark (Platinum's ring outside, Chisel's dotted rectangle inside).
-    if (decorate != null) {
-      input = decorate(input);
-    } else if (label != null && !nameOnly) {
-      input = Semantics(
-        label: label,
-        hint: error ?? helper ?? hint,
-        child: input,
-      );
-    }
-    // Its node, named, is the unmoved box's: the face clips its content, and
-    // a node moved a fraction of a pixel would lose that fraction of its reach.
-    if (lines == 1) input = MergeSemantics(child: input);
-    Widget? message;
-    if (errorWords != null || helperWords != null) {
-      final drawn = retroDesktopFieldNote(
-        t,
-        errorWords ?? helperWords!,
-        error: failing,
-      );
-      message = failing
-          ? failureLine?.call(drawn) ??
-                Semantics(liveRegion: true, child: drawn)
-          : ExcludeSemantics(child: drawn);
-    }
-    final edge = EdgeInsets.only(
-      top: lines > 1 ? RetroDesktopSpacing.s8 + RetroDesktopSpacing.px : 0,
-    );
-    Widget editorRow({bool showTrailing = true}) => Row(
-      crossAxisAlignment: lines > 1
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
-      children: [
-        if (leading != null) ...[
-          Padding(
-            padding: edge,
-            child: IconTheme.merge(
-              data: IconThemeData(
-                size: slot((s) => s.iconSize) ?? 15,
-                color: ink,
-              ),
-              child: leading,
-            ),
+      builder: (context, details) {
+        Widget input = ConstrainedBox(
+          // RenderEditable rounds line metrics; keep the whole editor's target
+          // minimum even when smaller type rounds a fraction down.
+          constraints: BoxConstraints(minHeight: tall),
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: pad),
+            child: shownHint == null
+                ? details.editableText
+                : RawTextFieldHint(field: details, hint: shownHint),
           ),
-          const SizedBox(width: RetroDesktopSpacing.s8),
-        ],
-        Expanded(child: input),
-        if (showTrailing && trailing != null) ...[
-          const SizedBox(width: RetroDesktopSpacing.s8),
-          Padding(padding: edge, child: trailing),
-        ],
-      ],
-    );
-    final Widget face = retroDesktopSurface(
-      states: states,
-      component: t.textFieldTheme.over(
-        RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
-      ),
-      style: widget.style,
-      sunken: true,
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        RetroDesktopSpacing.s8,
-        0,
-        RetroDesktopSpacing.s6,
-        0,
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: tall),
-        child: LayoutBuilder(
-          builder: (context, room) => trailing != null && room.maxWidth < 180
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    editorRow(showTrailing: false),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: RetroDesktopSpacing.s4,
-                        ),
-                        child: trailing,
-                      ),
-                    ),
-                  ],
-                )
-              : editorRow(),
-        ),
-      ),
-    );
-    final field = retroDesktopErrorEdge(
-      t,
-      t.shapes.styled(
-        slot((s) => s.shape),
-        t.shapes.small,
-        radius: slot((s) => s.borderRadius),
-        corners: slot((s) => s.corners),
-        textDirection: Directionality.of(context),
-      ),
-      on: failing,
-      child: face,
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (labelWords != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
-            child: ExcludeSemantics(
-              excluding: label != null,
-              child: RetroDesktopSlotText(labelWords, style: t.textTheme.body),
-            ),
-          ),
-        MouseRegion(
-          // The hovered state reaches the component theme; by default it draws
-          // nothing. The pointer is the text cursor over the whole box.
-          cursor: enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
-          child: Focus(
-            onFocusChange: (_) => setState(() {}),
-            canRequestFocus: false,
-            skipTraversal: true,
-            includeSemantics: false,
-            child: Builder(
-              builder: (context) {
-                final focused = Focus.of(context).hasFocus;
-                // The ring stands outside the field's own outline, concentric.
-                final ringed = RetroDesktopHighlight(
-                  shape: t.shapes.styled(
-                    slot((s) => s.shape),
-                    t.shapes.small,
-                    radius: slot((s) => s.borderRadius),
-                    corners: slot((s) => s.corners),
-                    textDirection: Directionality.of(context),
+        );
+        // One line: its capitals on the box's middle, typed or hinted, the caret
+        // and taps with them (ui_core's cap centring), as a button's beside it.
+        if (lines == 1) input = RetroDesktopCaps(input);
+        // A focused field keeps its paper: focus is the caret and the appearance's
+        // own mark (Platinum's ring outside, Chisel's dotted rectangle inside).
+        if (decorate != null) {
+          input = decorate(input);
+        } else if (label != null && !nameOnly) {
+          input = Semantics(
+            label: label,
+            hint: error ?? helper ?? hint,
+            child: input,
+          );
+        }
+        Widget? message;
+        if (errorWords != null || helperWords != null) {
+          final drawn = retroDesktopFieldNote(
+            t,
+            errorWords ?? helperWords!,
+            error: failing,
+          );
+          message = failing
+              ? failureLine?.call(drawn) ??
+                    Semantics(container: true, liveRegion: true, child: drawn)
+              : ExcludeSemantics(child: drawn);
+        }
+        final edge = EdgeInsets.only(
+          top: lines > 1 ? RetroDesktopSpacing.s8 + RetroDesktopSpacing.px : 0,
+        );
+        Widget editorRow({bool showTrailing = true}) => Row(
+          crossAxisAlignment: lines > 1
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          children: [
+            if (leading != null) ...[
+              Padding(
+                padding: edge,
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    size: slot((s) => s.iconSize) ?? 15,
+                    color: ink,
                   ),
-                  focused: focused,
-                  child: Opacity(opacity: enabled ? 1 : .5, child: field),
-                );
-                return reaches
-                    ? RetroDesktopReach(keepsPoint: true, child: ringed)
-                    : ringed;
-              },
+                  child: leading,
+                ),
+              ),
+              const SizedBox(width: RetroDesktopSpacing.s8),
+            ],
+            Expanded(child: input),
+            if (showTrailing && trailing != null) ...[
+              const SizedBox(width: RetroDesktopSpacing.s8),
+              Padding(padding: edge, child: trailing),
+            ],
+          ],
+        );
+        final Widget face = retroDesktopSurface(
+          states: states,
+          component: t.textFieldTheme.over(
+            RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
+          ),
+          style: widget.style,
+          sunken: true,
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            RetroDesktopSpacing.s8,
+            0,
+            RetroDesktopSpacing.s6,
+            0,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: tall),
+            child: LayoutBuilder(
+              builder: (context, room) =>
+                  trailing != null && room.maxWidth < 180
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        editorRow(showTrailing: false),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: RetroDesktopSpacing.s4,
+                            ),
+                            child: trailing,
+                          ),
+                        ),
+                      ],
+                    )
+                  : editorRow(),
             ),
           ),
-        ),
-        if (message != null)
-          Padding(
-            padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
-            child: message,
+        );
+        final field = retroDesktopErrorEdge(
+          t,
+          t.shapes.styled(
+            slot((s) => s.shape),
+            t.shapes.small,
+            radius: slot((s) => s.borderRadius),
+            corners: slot((s) => s.corners),
+            textDirection: Directionality.of(context),
           ),
-      ],
+          on: failing,
+          child: face,
+        );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (labelWords != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
+                child: ExcludeSemantics(
+                  excluding: label != null,
+                  child: RetroDesktopSlotText(
+                    labelWords,
+                    style: t.textTheme.body,
+                  ),
+                ),
+              ),
+            MouseRegion(
+              // The hovered state reaches the component theme; by default it draws
+              // nothing. The pointer is the text cursor over the whole box.
+              cursor: enabled
+                  ? SystemMouseCursors.text
+                  : SystemMouseCursors.basic,
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: Focus(
+                onFocusChange: (_) => setState(() {}),
+                canRequestFocus: false,
+                skipTraversal: true,
+                includeSemantics: false,
+                child: Builder(
+                  builder: (context) {
+                    final focused = Focus.of(context).hasFocus;
+                    // The ring stands outside the field's own outline, concentric.
+                    final ringed = RetroDesktopHighlight(
+                      shape: t.shapes.styled(
+                        slot((s) => s.shape),
+                        t.shapes.small,
+                        radius: slot((s) => s.borderRadius),
+                        corners: slot((s) => s.corners),
+                        textDirection: Directionality.of(context),
+                      ),
+                      focused: focused,
+                      child: Opacity(opacity: enabled ? 1 : .5, child: field),
+                    );
+                    return reaches
+                        ? RetroDesktopReach(keepsPoint: true, child: ringed)
+                        : ringed;
+                  },
+                ),
+              ),
+            ),
+            if (message != null)
+              Padding(
+                padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+                child: message,
+              ),
+          ],
+        );
+      },
     );
   }
 }

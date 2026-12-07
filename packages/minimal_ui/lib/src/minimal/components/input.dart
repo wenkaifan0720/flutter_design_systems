@@ -19,6 +19,7 @@ import '../helpers/field.dart';
 import '../helpers/styled.dart';
 import '../helpers/tap_band.dart';
 import '../helpers/text_entry.dart';
+import '../helpers/text_field_frame.dart';
 import '../localizations.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
@@ -467,7 +468,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
           );
     final ink = widget.enabled ? t.foreground : t.mutedForeground;
 
-    Widget field = MinimalBareTextField(
+    final entry = MinimalBareTextField(
       controller: controller,
       focusNode: focusNode,
       enabled: widget.enabled,
@@ -494,297 +495,300 @@ class _MinimalTextFieldState extends State<MinimalTextField>
         widget.hint == null ? t.mutedForeground : const Color(0x00000000),
       ),
     );
-    if (widget.hint case final hint?) {
-      field = Stack(
-        alignment: multiline
-            ? AlignmentDirectional.topStart
-            : AlignmentDirectional.centerStart,
-        children: [
-          field,
-          ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) => controller.text.isNotEmpty
-                ? const SizedBox.shrink()
-                : IgnorePointer(
-                    child: ExcludeSemantics(
-                      child: DefaultTextStyle.merge(
-                        style: valueStyle.c(t.mutedForeground),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        child: hint,
-                      ),
-                    ),
-                  ),
-          ),
-        ],
-      );
-    }
-    // A one-line field's line by its capitals, as every label beside it:
-    // caret, hint and taps move with it. A text area keeps its lines.
-    if (widget.maxLines == 1) field = minimalCapLabel(field);
-    // In a combobox, the input says whether the field's list is showing.
-    final open = MinimalFieldOpenScope.maybeOf(context);
-    if (open != null) field = Semantics(expanded: open, child: field);
-    final fieldBuilder = widget.fieldBuilder;
-    if (fieldBuilder != null) field = fieldBuilder(field);
-    // At a finger the bare line stands in a band as tall as the floor, so a
-    // title and the note under it each keep a finger's height.
-    if (bare) return MinimalTapBand(child: field);
-
-    final showClear =
-        widget.clearable &&
-        controller.text.isNotEmpty &&
-        widget.enabled &&
-        !widget.readOnly;
-    final trailing = widget.trailing;
-    final inError =
-        error != null || widget.invalid || MinimalFieldErrorScope.of(context);
-    final ruleColor = inError
-        ? t.destructive
-        : focused
-        ? t.ring
-        : t.border;
-
-    final so = RawStyleOf(
-      [widget.style, t.components.textField],
-      minimalStates(enabled: widget.enabled, focused: focused, error: inError),
-    );
-    final shape = so.outline(t, RawCorner.small);
-    final least = so.minimumSize;
-    // A style's `fixedSize`, `minimumSize` and `maximumSize` hold the box.
-    final height = so
-        .boxSize(
-          Size(
-            0,
-            least?.height ??
-                minimalGrownHeight(
-                  context,
-                  t.density.height(MinimalChromeMetrics.control),
-                ),
-          ),
-        )
-        .height;
-    // Several lines start where one line stands, centred in [height].
-    final air = multiline
-        ? minimalLinePadding(
-            height: height,
-            borderWidth: t.borderWidth,
-            line: minimalLineHeight(context, valueStyle),
-          )
-        : 0.0;
-    final inset = t.density.padding(
-      EdgeInsets.only(
-        left: MinimalFieldMetrics.inset,
-        right: showClear || trailing != null
-            ? MinimalSpacing.s2
-            : MinimalFieldMetrics.inset,
-      ),
-    );
-    // The rim and the focus ring lerp to each state: focus, error, rest.
-    final box = MinimalAnimatedBox(
-      constraints: so.boxConstraints(BoxConstraints(minHeight: height)),
-      padding:
-          so.paddingIn(context) ??
-          EdgeInsetsDirectional.only(
-            start: inset.left,
-            end: inset.right,
-            top: air,
-            bottom: air,
-          ),
-      decoration: minimalFrame(
-        shape,
-        fill: so.backgroundColor ?? (muted ? t.sunken : t.card),
-        side: so.borderSide(ruleColor, t.borderWidth),
-        shadows: so.lift(t, null),
-      ),
-      foregroundDecoration: minimalFocusEdge(
-        t,
-        shown: focused,
-        invalid: inError,
-        shape: shape,
-      ),
-      builder: (context, _) => Row(
-        crossAxisAlignment: multiline
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
-        children: [
-          if (icon != null) ...[
-            Padding(
-              padding: EdgeInsets.only(top: multiline ? MinimalSpacing.s2 : 0),
-              child: minimalGlyph(
-                icon,
-                size: so.iconSize ?? MinimalIconSize.i16,
-                // Beside a label or a hint the glyph only decorates; alone,
-                // it is what names the field, so it reads at 3:1.
-                color: named ? t.textTertiary : t.mutedForeground,
-              ),
-            ),
-            const SizedBox.square(dimension: MinimalSpacing.s8),
-          ],
-          // The decorator gives the input its node, beside a clear glyph or
-          // an eye too, so the field's words are read with the input.
-          Expanded(child: MinimalFieldTarget(node: false, child: field)),
-          if (suffix != null) ...[
-            const SizedBox.square(dimension: MinimalSpacing.s8),
-            DefaultTextStyle.merge(
-              style: t.body.copyWith(
-                fontSize: t.monoValue.fontSize,
-                color: t.mutedForeground,
-              ),
-              child: suffix,
-            ),
-          ],
-          if (showClear) ...[
-            const SizedBox.square(dimension: MinimalSpacing.s4),
-            // The glyph keeps a finger's width laid out, inside the box,
-            // and the box's height inside its rim (a grown box's too); the
-            // band round the box gives it the rest.
-            minimalInlineTargets(
-              context,
-              height: height - 2 * t.borderWidth,
-              MinimalPressable(
-                onPressed: _clear,
-                tapAlignment: AlignmentDirectional.centerEnd,
-                semanticLabel: MinimalLocalizations.of(context)
-                    .clear(label ?? hintWords),
-                shape: t.shapes.mark,
-                // As tall as the box inside its rim at most: a compact
-                // field (28) keeps its height with the glyph in it.
-                child: SizedBox.square(
-                  dimension: math.min(
-                    MinimalChromeMetrics.controlSm,
-                    height - 2 * t.borderWidth,
-                  ),
-                  child: MinimalGlyph(
-                    RawGlyph.clear,
-                    size: MinimalIconSize.i16,
-                    // The clear button's only mark: 3:1 at least.
-                    color: t.mutedForeground,
-                  ),
-                ),
-              ),
-            ),
-          ],
-          if (trailing != null) ...[
-            const SizedBox.square(dimension: MinimalSpacing.s4),
-            minimalInlineTargets(
-              context,
-              height: height - 2 * t.borderWidth,
-              MinimalTapAlignment(
-                alignment: AlignmentDirectional.centerEnd,
-                child: trailing,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-
-    // ui_core's decorator names the value by the label and gives it the
-    // error and the help as its hint, marked invalid while in error, as
-    // Material's TextField reads; Minimal draws the words.
-    final column = RawInputDecorator(
-      labelText: label,
-      helperText: helper,
-      errorText: error,
-      isError: widget.invalid,
-      required: widget.required,
-      requiredHint: MinimalLocalizations.of(context).required,
-      enabled: widget.enabled,
-      focusNode: focusNode,
-      // A tap anywhere on the box focuses the field (the field's own tap,
-      // placing the caret, and the clear glyph's win the arena where they
-      // land).
-      // At a finger the box stands in a band as tall as the floor, laid
-      // out: a tap in it lands on the box's nearest edge.
-      child: MinimalTapBand(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          // A pointer's convenience: the field's own node is the screen
-          // reader's.
-          excludeFromSemantics: true,
-          onTap: widget.enabled ? focusNode.requestFocus : null,
-          child: box,
-        ),
-      ),
-      builder: (context, parts) {
-        // A widget the app gave stands in the words' place: the label's a tap
-        // that focuses the field, the error's announced as it appears.
-        final name = switch (widget.label) {
-          final label? => GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: widget.enabled ? focusNode.requestFocus : null,
-            child: ExcludeSemantics(child: label),
-          ),
-          null => parts.label,
-        };
-        final message = parts.error == null
-            ? (widget.helper == null
-                  ? parts.helper
-                  : ExcludeSemantics(child: widget.helper))
-            : switch (widget.error) {
-                final error? => Semantics(
-                  container: true,
-                  liveRegion: true,
-                  label: parts.errorText,
-                  child: ExcludeSemantics(child: error),
-                ),
-                null => parts.error,
-              };
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    Widget frame(Widget editable) {
+      Widget field = editable;
+      if (widget.hint case final hint?) {
+        field = Stack(
+          alignment: multiline
+              ? AlignmentDirectional.topStart
+              : AlignmentDirectional.centerStart,
           children: [
-            if (name != null) ...[
-              DefaultTextStyle.merge(
-                style: t.caption.medium.c(t.foreground),
-                child: parts.required
-                    ? Row(
-                        children: [
-                          Flexible(child: name),
-                          ExcludeSemantics(
-                            child: Text(
-                              ' *',
-                              style: t.caption.medium.c(t.textTertiary),
-                            ),
-                          ),
-                        ],
-                      )
-                    : name,
-              ),
-              const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
-            ],
-            parts.control,
-            // The line grows open and fades in (and out), never jumps.
-            MinimalMessageReveal(
-              id: parts.errorText,
-              child: !(message != null)
-                  ? const SizedBox(width: double.infinity)
-                  : Padding(
-                      padding: const EdgeInsets.only(
-                        top: MinimalChromeMetrics.iconGap,
-                      ),
-                      child: DefaultTextStyle.merge(
-                        style: t.caption.c(
-                          parts.errorText != null
-                              ? t.destructiveText
-                              : t.mutedForeground,
+            field,
+            ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) => controller.text.isNotEmpty
+                  ? const SizedBox.shrink()
+                  : IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: DefaultTextStyle.merge(
+                          style: valueStyle.c(t.mutedForeground),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          child: hint,
                         ),
-                        child: message,
                       ),
                     ),
             ),
           ],
         );
-      },
-    );
-    // Disabled, the field says so round its glyphs and words alike.
-    return widget.enabled
-        ? column
-        : Semantics(
-            enabled: false,
-            child: Opacity(opacity: t.disabledOpacity, child: column),
+      }
+      // A one-line field's line by its capitals, as every label beside it:
+      // caret, hint and taps move with it. A text area keeps its lines.
+      if (widget.maxLines == 1) field = minimalCapLabel(field);
+      // In a combobox, the input says whether the field's list is showing.
+      final open = MinimalFieldOpenScope.maybeOf(context);
+      if (open != null) field = Semantics(expanded: open, child: field);
+      final fieldBuilder = widget.fieldBuilder;
+      if (fieldBuilder != null) field = fieldBuilder(field);
+      // At a finger the bare line stands in a band as tall as the floor, so a
+      // title and the note under it each keep a finger's height.
+      if (bare) return MinimalTapBand(child: field);
+
+      final showClear =
+          widget.clearable &&
+          controller.text.isNotEmpty &&
+          widget.enabled &&
+          !widget.readOnly;
+      final trailing = widget.trailing;
+      final inError =
+          error != null || widget.invalid || MinimalFieldErrorScope.of(context);
+      final ruleColor = inError
+          ? t.destructive
+          : focused
+          ? t.ring
+          : t.border;
+
+      final so = RawStyleOf(
+        [widget.style, t.components.textField],
+        minimalStates(
+          enabled: widget.enabled,
+          focused: focused,
+          error: inError,
+        ),
+      );
+      final shape = so.outline(t, RawCorner.small);
+      final least = so.minimumSize;
+      // A style's `fixedSize`, `minimumSize` and `maximumSize` hold the box.
+      final height = so
+          .boxSize(
+            Size(
+              0,
+              least?.height ??
+                  minimalGrownHeight(
+                    context,
+                    t.density.height(MinimalChromeMetrics.control),
+                  ),
+            ),
+          )
+          .height;
+      // Several lines start where one line stands, centred in [height].
+      final air = multiline
+          ? minimalLinePadding(
+              height: height,
+              borderWidth: t.borderWidth,
+              line: minimalLineHeight(context, valueStyle),
+            )
+          : 0.0;
+      final inset = t.density.padding(
+        EdgeInsets.only(
+          left: MinimalFieldMetrics.inset,
+          right: showClear || trailing != null
+              ? MinimalSpacing.s2
+              : MinimalFieldMetrics.inset,
+        ),
+      );
+      // The rim and the focus ring lerp to each state: focus, error, rest.
+      final box = MinimalAnimatedBox(
+        constraints: so.boxConstraints(BoxConstraints(minHeight: height)),
+        padding:
+            so.paddingIn(context) ??
+            EdgeInsetsDirectional.only(
+              start: inset.left,
+              end: inset.right,
+              top: air,
+              bottom: air,
+            ),
+        decoration: minimalFrame(
+          shape,
+          fill: so.backgroundColor ?? (muted ? t.sunken : t.card),
+          side: so.borderSide(ruleColor, t.borderWidth),
+          shadows: so.lift(t, null),
+        ),
+        foregroundDecoration: minimalFocusEdge(
+          t,
+          shown: focused,
+          invalid: inError,
+          shape: shape,
+        ),
+        builder: (context, _) => Row(
+          crossAxisAlignment: multiline
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Padding(
+                padding: EdgeInsets.only(
+                  top: multiline ? MinimalSpacing.s2 : 0,
+                ),
+                child: minimalGlyph(
+                  icon,
+                  size: so.iconSize ?? MinimalIconSize.i16,
+                  // Beside a label or a hint the glyph only decorates; alone,
+                  // it is what names the field, so it reads at 3:1.
+                  color: named ? t.textTertiary : t.mutedForeground,
+                ),
+              ),
+              const SizedBox.square(dimension: MinimalSpacing.s8),
+            ],
+            // The decorator gives the input its node, beside a clear glyph or
+            // an eye too, so the field's words are read with the input.
+            Expanded(child: MinimalFieldTarget(node: false, child: field)),
+            if (suffix != null) ...[
+              const SizedBox.square(dimension: MinimalSpacing.s8),
+              DefaultTextStyle.merge(
+                style: t.body.copyWith(
+                  fontSize: t.monoValue.fontSize,
+                  color: t.mutedForeground,
+                ),
+                child: suffix,
+              ),
+            ],
+            if (showClear) ...[
+              const SizedBox.square(dimension: MinimalSpacing.s4),
+              // The glyph keeps a finger's width laid out, inside the box,
+              // and the box's height inside its rim (a grown box's too); the
+              // band round the box gives it the rest.
+              minimalInlineTargets(
+                context,
+                height: height - 2 * t.borderWidth,
+                MinimalPressable(
+                  onPressed: _clear,
+                  tapAlignment: AlignmentDirectional.centerEnd,
+                  semanticLabel: MinimalLocalizations.of(context)
+                      .clear(label ?? hintWords),
+                  shape: t.shapes.mark,
+                  // As tall as the box inside its rim at most: a compact
+                  // field (28) keeps its height with the glyph in it.
+                  child: SizedBox.square(
+                    dimension: math.min(
+                      MinimalChromeMetrics.controlSm,
+                      height - 2 * t.borderWidth,
+                    ),
+                    child: MinimalGlyph(
+                      RawGlyph.clear,
+                      size: MinimalIconSize.i16,
+                      // The clear button's only mark: 3:1 at least.
+                      color: t.mutedForeground,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            if (trailing != null) ...[
+              const SizedBox.square(dimension: MinimalSpacing.s4),
+              minimalInlineTargets(
+                context,
+                height: height - 2 * t.borderWidth,
+                MinimalTapAlignment(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: trailing,
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+
+      // ui_core's decorator names the value by the label and gives it the
+      // error and the help as its hint, marked invalid while in error, as
+      // Material's TextField reads; Minimal draws the words.
+      final column = RawInputDecorator(
+        labelText: label,
+        helperText: helper,
+        errorText: error,
+        isError: widget.invalid,
+        required: widget.required,
+        requiredHint: MinimalLocalizations.of(context).required,
+        enabled: widget.enabled,
+        focusNode: focusNode,
+        // A tap anywhere on the box focuses the field (the field's own tap,
+        // placing the caret, and the clear glyph's win the arena where they
+        // land).
+        // At a finger the box stands in a band as tall as the floor, laid
+        // out: a tap in it lands on the box's nearest edge.
+        child: MinimalTapBand(child: box),
+        builder: (context, parts) {
+          // A widget the app gave stands in the words' place: the label's a tap
+          // that focuses the field, the error's announced as it appears.
+          final name = switch (widget.label) {
+            final label? => ExcludeSemantics(child: label),
+            null => parts.label,
+          };
+          final message = parts.error == null
+              ? (widget.helper == null
+                    ? parts.helper
+                    : ExcludeSemantics(child: widget.helper))
+              : switch (widget.error) {
+                  final error? => Semantics(
+                    container: true,
+                    liveRegion: true,
+                    label: parts.errorText,
+                    child: ExcludeSemantics(child: error),
+                  ),
+                  null => parts.error,
+                };
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (name != null) ...[
+                DefaultTextStyle.merge(
+                  style: t.caption.medium.c(t.foreground),
+                  child: parts.required
+                      ? Row(
+                          children: [
+                            Flexible(child: name),
+                            ExcludeSemantics(
+                              child: Text(
+                                ' *',
+                                style: t.caption.medium.c(t.textTertiary),
+                              ),
+                            ),
+                          ],
+                        )
+                      : name,
+                ),
+                const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
+              ],
+              parts.control,
+              // The line grows open and fades in (and out), never jumps.
+              MinimalMessageReveal(
+                id: parts.errorText,
+                child: !(message != null)
+                    ? const SizedBox(width: double.infinity)
+                    : Padding(
+                        padding: const EdgeInsets.only(
+                          top: MinimalChromeMetrics.iconGap,
+                        ),
+                        child: DefaultTextStyle.merge(
+                          style: t.caption.c(
+                            parts.errorText != null
+                                ? t.destructiveText
+                                : t.mutedForeground,
+                          ),
+                          child: message,
+                        ),
+                      ),
+              ),
+            ],
           );
+        },
+      );
+      // Disabled, the field says so round its glyphs and words alike.
+      return widget.enabled
+          ? column
+          : Semantics(
+              enabled: false,
+              child: Opacity(opacity: t.disabledOpacity, child: column),
+            );
+    }
+
+    // The field round the entry is drawn in the entry's text field: a tap or a
+    // long press anywhere on it reaches the text field, as on Flutter's.
+    return MinimalTextFieldFrame(
+      focusNode: focusNode,
+      frame: frame,
+      child: entry,
+    );
   }
 }

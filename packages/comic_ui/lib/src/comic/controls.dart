@@ -1202,7 +1202,9 @@ class ComicTextField extends StatelessWidget {
               ),
             ),
           );
-    final editor = RawTextFormField(
+    // The editor fills the target: the room above and below its words takes taps too, and so does all the field draws
+    // round it.
+    return RawTextFormField(
       controller: controller,
       enabled: enabled,
       focusNode: effectiveFocus,
@@ -1229,183 +1231,189 @@ class ComicTextField extends StatelessWidget {
       cursorWidth: _caretWidth,
       selectionColor: c.shade.withValues(alpha: .35),
       keyboardAppearance: c.brightness,
-      // The editor fills the target: the room above and below its words takes taps too.
-      builder: (context, field) => Padding(
-        padding: EdgeInsets.symmetric(vertical: reach),
-        child: hintLine == null
-            ? field.editableText
-            : RawTextFieldHint(field: field, hint: hintLine),
-      ),
-    );
-    // A one-line entry draws its capitals on the field's middle, as every face's label: the
-    // caret, the hint and taps move with it.
-    final line = maxLines > 1
-        ? editor
-        : ComicCapLabel(display: false, child: editor);
-    final input =
-        decorate?.call(line) ??
-        Semantics(
-          // A required field carries the flag, which only the web says aloud in Flutter 3.47 (on its text entry);
-          // elsewhere its name ends with the words, as ui_core's field says them.
-          label: labelText == null || !required || kIsWeb
-              ? labelText ?? hintText
-              : '${labelText!}, ${RawWidgetsLocalizations.of(context).requiredHint}',
-          isRequired: required ? true : null,
-          hint:
-              errorText ?? helperText ?? (labelText == null ? null : hintText),
-          // A combobox's input reads whether its list shows.
-          expanded: ComicListOpen.maybeOf(context),
-          child: line,
+      builder: (context, details) {
+        final editor = Padding(
+          padding: EdgeInsets.symmetric(vertical: reach),
+          child: hintLine == null
+              ? details.editableText
+              : RawTextFieldHint(field: details, hint: hintLine),
         );
-    final trailing = password
-        ? ComicIconButton(
-            ComicGlyph(hidden ? RawGlyph.reveal : RawGlyph.conceal),
-            style: comicInFieldIcon,
-            targetAlignment: AlignmentDirectional.centerEnd,
-            semanticLabel: hidden
-                ? (revealLabels?.$1 ??
-                      RawWidgetsLocalizations.of(context).showPasswordLabel)
-                : (revealLabels?.$2 ??
-                      RawWidgetsLocalizations.of(context).hidePasswordLabel),
-            onPressed: enabled ? toggle : null,
-          )
-        : this.trailing;
-    final frame = AnimatedComicShape(
-      shape: comicPartShape(
-        t,
-        look,
-        maxLines > 1 ? RawCorner.medium : RawCorner.small,
-      ),
-      // The keyboard's field pops as every part does: the frame lifts off a hard print of itself (the frame recoloured
-      // to the focus ink was the same ink as its rim in light).
-      builder: (context, shape) => ComicHighlight(
-        states: {if (effectiveFocus.hasFocus) WidgetState.focused},
-        shape: shape ?? const RoundedRectangleBorder(),
-        tint: false,
-        child: ComicStateDecoration(
-          decoration: ShapeDecoration(
-            color:
-                look.backgroundColor ??
-                (c.dark
-                    ? c.card
-                    : onPaper
-                    ? c.paper
-                    : c.control),
-            shape: (shape ?? const RoundedRectangleBorder()).copyWith(
-              side: rim,
-            ),
+        // A one-line entry draws its capitals on the field's middle, as every face's label: the
+        // caret, the hint and taps move with it.
+        final line = maxLines > 1
+            ? editor
+            : ComicCapLabel(display: false, child: editor);
+        final input =
+            decorate?.call(line) ??
+            Semantics(
+              // A required field carries the flag, which only the web says aloud in Flutter 3.47 (on its text entry);
+              // elsewhere its name ends with the words, as ui_core's field says them.
+              label: labelText == null || !required || kIsWeb
+                  ? labelText ?? hintText
+                  : '${labelText!}, ${RawWidgetsLocalizations.of(context).requiredHint}',
+              isRequired: required ? true : null,
+              hint:
+                  errorText ??
+                  helperText ??
+                  (labelText == null ? null : hintText),
+              // A combobox's input reads whether its list shows.
+              expanded: ComicListOpen.maybeOf(context),
+              child: line,
+            );
+        final trailing = password
+            ? ComicIconButton(
+                ComicGlyph(hidden ? RawGlyph.reveal : RawGlyph.conceal),
+                style: comicInFieldIcon,
+                targetAlignment: AlignmentDirectional.centerEnd,
+                semanticLabel: hidden
+                    ? (revealLabels?.$1 ??
+                          RawWidgetsLocalizations.of(context).showPasswordLabel)
+                    : (revealLabels?.$2 ??
+                          RawWidgetsLocalizations.of(context)
+                              .hidePasswordLabel),
+                onPressed: enabled ? toggle : null,
+              )
+            : this.trailing;
+        final frame = AnimatedComicShape(
+          shape: comicPartShape(
+            t,
+            look,
+            maxLines > 1 ? RawCorner.medium : RawCorner.small,
           ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: comicWidthsOf(look).min,
-              maxWidth: comicWidthsOf(look).max,
-              minHeight: maxLines > 1
-                  ? math.max(
-                      comicTargetOf(context),
-                      comicSideOf(look, t.density.height(92), vertical: true),
-                    )
-                  : tall,
-            ),
-            child: Padding(
-              padding:
-                  (look.padding(Directionality.of(context)) ??
-                          t.density.padding(
-                            EdgeInsets.fromLTRB(
-                              comicFieldTextStart,
-                              maxLines > 1 ? 12 : 0,
-                              comicFieldTextStart,
-                              maxLines > 1 ? 12 : 0,
-                            ),
-                          ))
-                      .add(shape?.dimensions ?? EdgeInsets.zero),
-              child: IconTheme.merge(
-                data: IconThemeData(
-                  color: look.foregroundColor ?? inputInk,
-                  size: look.iconSize ?? 18,
-                ),
-                child: maxLines > 1
-                    ? input
-                    : Row(
-                        children: [
-                          if (leading != null) ...[
-                            leading!,
-                            const SizedBox(width: ComicSpace.close),
-                          ],
-                          if (prefixText != null) ...[
-                            Text(
-                              prefixText!,
-                              style: textStyle.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(width: ComicSpace.close),
-                          ],
-                          Expanded(child: input),
-                          if (trailing != null) ...[
-                            const SizedBox(width: ComicSpace.close),
-                            trailing,
-                          ],
-                        ],
-                      ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    // The frame is the box a screen reader outlines (the label and the line under it are read with it, not outlined).
-    final framed = Semantics(
-      validationResult: errorText == null
-          ? SemanticsValidationResult.none
-          : SemanticsValidationResult.invalid,
-      child: ComicScreened(on: !enabled, child: frame),
-    );
-    // A tap anywhere on the field reaches it: in the frame beside the words, and on the label and the line under the
-    // frame, as a web form's label takes one. A form field round this one (a validator's, or an app's own FormField)
-    // is outlined whole for a screen reader, so all of it takes a tap.
-    return MouseRegion(
-      cursor: enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: enabled ? effectiveFocus.requestFocus : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (labelText != null && showLabel) ...[
-              ExcludeSemantics(
-                child: Text.rich(
-                  TextSpan(
-                    text: labelText,
-                    children: [
-                      if (required)
-                        TextSpan(
-                          text: ' *',
-                          style: TextStyle(color: c.tones.danger),
-                        ),
-                    ],
-                  ),
-                  style: t.type.title,
+          // The keyboard's field pops as every part does: the frame lifts off a hard print of itself (the frame recoloured
+          // to the focus ink was the same ink as its rim in light).
+          builder: (context, shape) => ComicHighlight(
+            states: {if (effectiveFocus.hasFocus) WidgetState.focused},
+            shape: shape ?? const RoundedRectangleBorder(),
+            tint: false,
+            child: ComicStateDecoration(
+              decoration: ShapeDecoration(
+                color:
+                    look.backgroundColor ??
+                    (c.dark
+                        ? c.card
+                        : onPaper
+                        ? c.paper
+                        : c.control),
+                shape: (shape ?? const RoundedRectangleBorder()).copyWith(
+                  side: rim,
                 ),
               ),
-              const SizedBox(height: ComicSpace.close),
-            ],
-            framed,
-            if (errorText != null || helperText != null) ...[
-              const SizedBox(height: ComicSpace.close),
-              _fieldLine(
-                Text(
-                  errorText ?? helperText!,
-                  style: t.type.small.copyWith(
-                    color: errorText == null ? c.textSecondary : c.tones.danger,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: comicWidthsOf(look).min,
+                  maxWidth: comicWidthsOf(look).max,
+                  minHeight: maxLines > 1
+                      ? math.max(
+                          comicTargetOf(context),
+                          comicSideOf(
+                            look,
+                            t.density.height(92),
+                            vertical: true,
+                          ),
+                        )
+                      : tall,
+                ),
+                child: Padding(
+                  padding:
+                      (look.padding(Directionality.of(context)) ??
+                              t.density.padding(
+                                EdgeInsets.fromLTRB(
+                                  comicFieldTextStart,
+                                  maxLines > 1 ? 12 : 0,
+                                  comicFieldTextStart,
+                                  maxLines > 1 ? 12 : 0,
+                                ),
+                              ))
+                          .add(shape?.dimensions ?? EdgeInsets.zero),
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: look.foregroundColor ?? inputInk,
+                      size: look.iconSize ?? 18,
+                    ),
+                    child: maxLines > 1
+                        ? input
+                        : Row(
+                            children: [
+                              if (leading != null) ...[
+                                leading!,
+                                const SizedBox(width: ComicSpace.close),
+                              ],
+                              if (prefixText != null) ...[
+                                Text(
+                                  prefixText!,
+                                  style: textStyle.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(width: ComicSpace.close),
+                              ],
+                              Expanded(child: input),
+                              if (trailing != null) ...[
+                                const SizedBox(width: ComicSpace.close),
+                                trailing,
+                              ],
+                            ],
+                          ),
                   ),
                 ),
               ),
+            ),
+          ),
+        );
+        // The frame is the box a screen reader outlines (the label and the line under it are read with it, not outlined).
+        final framed = Semantics(
+          validationResult: errorText == null
+              ? SemanticsValidationResult.none
+              : SemanticsValidationResult.invalid,
+          child: ComicScreened(on: !enabled, child: frame),
+        );
+        // A tap or a long press anywhere on the field reaches it, as on Flutter's text field's decoration: in the frame
+        // beside the words, and on the label and the line under the frame, as a web form's label takes one (all of it is
+        // the text field's builder). A form field round this one (a validator's, or an app's own FormField) is outlined
+        // whole for a screen reader, so all of it takes a tap.
+        return MouseRegion(
+          cursor: enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (labelText != null && showLabel) ...[
+                ExcludeSemantics(
+                  child: Text.rich(
+                    TextSpan(
+                      text: labelText,
+                      children: [
+                        if (required)
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: c.tones.danger),
+                          ),
+                      ],
+                    ),
+                    style: t.type.title,
+                  ),
+                ),
+                const SizedBox(height: ComicSpace.close),
+              ],
+              framed,
+              if (errorText != null || helperText != null) ...[
+                const SizedBox(height: ComicSpace.close),
+                _fieldLine(
+                  Text(
+                    errorText ?? helperText!,
+                    style: t.type.small.copyWith(
+                      color: errorText == null
+                          ? c.textSecondary
+                          : c.tones.danger,
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 

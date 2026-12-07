@@ -30,6 +30,7 @@ import '../../theme.dart';
 import '../icon/icon.dart';
 import '../pressable/pressable.dart';
 import 'context_menu.dart';
+import 'editor_reach.dart';
 import 'text_selection.dart';
 
 /// The least height of a one-line field's words under a finger at
@@ -1076,7 +1077,11 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
         ),
       );
       final takesTaps = enabled && (widget.textNode || widget.editable);
-      final tappable = takesTaps ? Fluent2EditorTaps(child: frame) : frame;
+      // A press on the frame of a focused field keeps its focus: the frame is
+      // the text field's, as Flutter's decoration is.
+      final tappable = takesTaps
+          ? TextFieldTapRegion(child: Fluent2EditorTaps(child: frame))
+          : frame;
       // A text field's words, flags and actions gather in one node the
       // frame's size (Material's field is its decorator's), not the line's;
       // under a Fluent2FormField the field's own node is already the frame.
@@ -2118,8 +2123,8 @@ class Fluent2ListboxColumn extends StatelessWidget {
   }
 }
 
-/// Takes a tap anywhere over [child] for the text editor inside it: the
-/// editor takes focus and the caret goes where the tap is nearest the
+/// Takes a tap or a long press anywhere over [child] for the text editor
+/// inside it: the editor takes focus and the caret goes where the tap is nearest the
 /// words, as Flutter's TextField takes one anywhere on its decorator. A
 /// field's frame (its padding, its strokes, the space a touch target adds)
 /// and a tag picker's input beside its tags stand round one. A tap on the
@@ -2132,36 +2137,14 @@ class Fluent2EditorTaps extends StatelessWidget {
   /// What holds the editor.
   final Widget child;
 
-  void _tap(BuildContext context, TapUpDetails details) {
-    EditableTextState? editor;
-    void visit(Element e) {
-      if (editor != null) return;
-      if (e is StatefulElement && e.state is EditableTextState) {
-        editor = e.state as EditableTextState;
-        return;
-      }
-      e.visitChildElements(visit);
-    }
-
-    (context as Element).visitChildElements(visit);
-    final found = editor;
-    if (found == null ||
-        !found.mounted ||
-        !found.widget.focusNode.canRequestFocus) {
-      return;
-    }
-    found.requestKeyboard();
-    found.renderEditable.selectPositionAt(
-      from: details.globalPosition,
-      cause: SelectionChangedCause.tap,
-    );
-  }
-
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
     excludeFromSemantics: true,
-    onTapUp: (details) => _tap(context, details),
+    onTapUp: (details) => fluent2ReachEditor(context, details.globalPosition),
+    // A long press too focuses the field, as on Flutter's text field.
+    onLongPressStart: (details) =>
+        fluent2ReachEditor(context, details.globalPosition),
     child: child,
   );
 }

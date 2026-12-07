@@ -4197,8 +4197,10 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
           TextInputType.emailAddress,
           TextInputType.url,
         ].any((kind) => kind.index == widget.keyboardType?.index);
-    // The editable is bare: the box is the look's, the tap reach and the spoken node are the seat's.
-    final editable = RawTextField(
+    // The editable is bare: the box is the look's, the spoken node the seat's;
+    // the label, the box and the help are drawn in its builder, so a tap or a
+    // long press anywhere on the field reaches it, as on Flutter's text field.
+    return RawTextField(
       controller: _text,
       focusNode: _focus,
       autofocus: widget.autofocus,
@@ -4227,7 +4229,15 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
       cursorColor: t.colors.text,
       cursorWidth: 1.5,
       hintText: own && widget.hint == null ? widget.hintText : null,
-      builder: (context, field) {
+      keyboardAppearance: NeumorphicTheme.of(context).colors.dark
+          ? Brightness.dark
+          : Brightness.light,
+      contextMenuBuilder: NeumorphicTextContextMenu.editable,
+      selectionControls: NeumorphicTextSelectionControls.of(
+        defaultTargetPlatform,
+      ),
+      magnifierConfiguration: NeumorphicTextMagnifier.configuration,
+      builder: (context, details) {
         final hint = widget.hint != null
             ? DefaultTextStyle.merge(style: hintStyle, child: widget.hint!)
             : own && widget.hintText != null
@@ -4244,254 +4254,253 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
             : widget.hintText != null
             ? Text(widget.hintText!, style: hintStyle)
             : null;
-        return hint == null
-            ? field.editableText
-            : RawTextFieldHint(field: field, hint: hint);
-      },
-      keyboardAppearance: NeumorphicTheme.of(context).colors.dark
-          ? Brightness.dark
-          : Brightness.light,
-      contextMenuBuilder: NeumorphicTextContextMenu.editable,
-      selectionControls: NeumorphicTextSelectionControls.of(
-        defaultTargetPlatform,
-      ),
-      magnifierConfiguration: NeumorphicTextMagnifier.configuration,
-    );
-    final input = NeumorphicEntrySeat(
-      height: control,
-      line: neumorphicLineHeight(context, text),
-      lines: widget.maxLines,
-      focusNode: _focus,
-      enabled: widget.enabled,
-      maxLength: widget.maxLength,
-      // One line's node is its reach round the whole box (below).
-      node: multi,
-      expanded: expanded,
-      // One line stands on the seat's middle by its capitals (ui_core's RawCapCenter): caret, hint and taps move
-      // with it. Several lines start at the top, where they are laid out.
-      child: multi
-          ? (decorate?.call(editable) ?? editable)
-          : neumorphicLabel(decorate?.call(editable) ?? editable),
-    );
-    // Beside several lines, a glyph or a key stands on the first line's band. Beside one, a key's own target
-    // overhangs a groove the density draws smaller instead of growing it; the field's reach takes a press there to it.
-    Widget band(Widget part) => multi
-        ? SizedBox(
-            height: control,
-            child: Center(widthFactor: 1, child: part),
-          )
-        : SizedBox(
-            height: control,
-            child: OverflowBox(
-              fit: OverflowBoxFit.deferToChild,
-              minHeight: 0,
-              maxHeight: double.infinity,
-              child: part,
-            ),
-          );
-    // The eye key stands in the groove's end with as much floor round it as above and below it: a 32 key in a 40
-    // groove sat 4 from its top and bottom and jammed into the end, and at 8 round it in a 48 groove its light still
-    // ran into the groove's curved end. At 12 its relief stays on the groove's floor.
-    final keySize = (control - 24).clamp(24.0, 28.0);
-    final keyFloor = (control - keySize) / 2;
-    // The key stands at its target (RawTapTargetPadding), its face centred: the target's own air round the face stands in
-    // for as much of the box's end padding and the gap before the key, so the face keeps its place.
-    final keyAir = reveal != null
-        ? (_targetSize(context, keySize) - keySize) / 2
-        : widget.trailing is NeumorphicSendButton
-        ? (_targetSize(context, t.density.height(34)) - t.density.height(34)) /
-              2
-        : 0.0;
-    final trailing = reveal != null
-        ? NeumorphicRoundButton(
-            neumorphicGlyph(
-              context,
-              reveal.obscured ? RawGlyph.reveal : RawGlyph.conceal,
-            ),
-            semanticLabel: reveal.toggleLabel,
-            size: keySize,
-            onPressed: widget.enabled ? reveal.toggle : null,
-          )
-        : widget.trailing;
-    // A field that fails carries the look's error mark at its end, raised on its warmed bead, as the line under it
-    // does: the field itself reads as failed, with no colour of its own (the look's one pigment is for what is live,
-    // and only warms the bead). A key of its own there (the eye, a send key) keeps its place, and the line under the
-    // field still says why.
-    final end = trailing;
-    final field = NeumorphicFieldBox(
-      style: widget.style,
-      states: states,
-      multiline: multi,
-      shape: shape,
-      minHeight: widget.minHeight ?? (multi ? 92 : 48),
-      // The key's end floor is the floor above and below it after the density's step, which the box takes off its
-      // padding: given as is, a compact groove would set the key 5 from its end against 8 above it, jammed into the
-      // end. A send key at the end of one line stands as the eye key does, as far from the end as from the top and
-      // bottom: at 14 it would stand 10 from the end against 6 above and below.
-      padding: EdgeInsetsDirectional.only(
-        start: 14,
-        end: reveal != null && !multi
-            ? math.max(
-                0,
-                math.max(keyFloor, 8) -
-                    math.min(0.0, t.density.paddingDelta) -
-                    keyAir,
+        final editable = hint == null
+            ? details.editableText
+            : RawTextFieldHint(field: details, hint: hint);
+
+        final input = NeumorphicEntrySeat(
+          height: control,
+          line: neumorphicLineHeight(context, text),
+          lines: widget.maxLines,
+          focusNode: _focus,
+          // The seat is in the text field's builder: the field takes a press off
+          // the text as one on it, placing the caret.
+          enabled: false,
+          maxLength: widget.maxLength,
+          // One line's node is its reach round the whole box (below).
+          node: multi,
+          expanded: expanded,
+          // One line stands on the seat's middle by its capitals (ui_core's RawCapCenter): caret, hint and taps move
+          // with it. Several lines start at the top, where they are laid out.
+          child: multi
+              ? (decorate?.call(editable) ?? editable)
+              : neumorphicLabel(decorate?.call(editable) ?? editable),
+        );
+        // Beside several lines, a glyph or a key stands on the first line's band. Beside one, a key's own target
+        // overhangs a groove the density draws smaller instead of growing it; the field's reach takes a press there to it.
+        Widget band(Widget part) => multi
+            ? SizedBox(
+                height: control,
+                child: Center(widthFactor: 1, child: part),
               )
-            : widget.trailing is NeumorphicSendButton && !multi
-            ? math.max(
-                0,
-                (control - t.density.height(34)) / 2 -
-                    math.min(0.0, t.density.paddingDelta) -
-                    keyAir,
+            : SizedBox(
+                height: control,
+                child: OverflowBox(
+                  fit: OverflowBoxFit.deferToChild,
+                  minHeight: 0,
+                  maxHeight: double.infinity,
+                  child: part,
+                ),
+              );
+        // The eye key stands in the groove's end with as much floor round it as above and below it: a 32 key in a 40
+        // groove sat 4 from its top and bottom and jammed into the end, and at 8 round it in a 48 groove its light still
+        // ran into the groove's curved end. At 12 its relief stays on the groove's floor.
+        final keySize = (control - 24).clamp(24.0, 28.0);
+        final keyFloor = (control - keySize) / 2;
+        // The key stands at its target (RawTapTargetPadding), its face centred: the target's own air round the face stands in
+        // for as much of the box's end padding and the gap before the key, so the face keeps its place.
+        final keyAir = reveal != null
+            ? (_targetSize(context, keySize) - keySize) / 2
+            : widget.trailing is NeumorphicSendButton
+            ? (_targetSize(context, t.density.height(34)) -
+                      t.density.height(34)) /
+                  2
+            : 0.0;
+        final trailing = reveal != null
+            ? NeumorphicRoundButton(
+                neumorphicGlyph(
+                  context,
+                  reveal.obscured ? RawGlyph.reveal : RawGlyph.conceal,
+                ),
+                semanticLabel: reveal.toggleLabel,
+                size: keySize,
+                onPressed: widget.enabled ? reveal.toggle : null,
               )
-            : 14,
-      ),
-      child: Row(
-        crossAxisAlignment: multi
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
-        children: [
-          if (widget.leading != null) ...[
-            band(widget.leading!),
-            const SizedBox(width: _keyGap),
-          ],
-          Expanded(child: input),
-          if (end != null) ...[
-            SizedBox(width: math.max(0, _keyGap - keyAir)),
-            // Centred in its target, inside the box: the box's end padding is cut for the target's air.
-            band(
-              NeumorphicSurfacePlace(
-                alignment: AlignmentDirectional.center,
-                child: end,
-              ),
-            ),
-          ] else
-            // The mark fades in where a key would stand, the entry giving it its room as it comes.
-            NeumorphicMarkSlot(
-              shown: widget.errorText != null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(width: math.max(0, _keyGap - keyAir)),
-                  band(
-                    const NeumorphicSurfacePlace(
-                      alignment: AlignmentDirectional.center,
-                      child: NeumorphicErrorMark(),
+            : widget.trailing;
+        // A field that fails carries the look's error mark at its end, raised on its warmed bead, as the line under it
+        // does: the field itself reads as failed, with no colour of its own (the look's one pigment is for what is live,
+        // and only warms the bead). A key of its own there (the eye, a send key) keeps its place, and the line under the
+        // field still says why.
+        final end = trailing;
+        final field = NeumorphicFieldBox(
+          style: widget.style,
+          states: states,
+          multiline: multi,
+          shape: shape,
+          minHeight: widget.minHeight ?? (multi ? 92 : 48),
+          // The key's end floor is the floor above and below it after the density's step, which the box takes off its
+          // padding: given as is, a compact groove would set the key 5 from its end against 8 above it, jammed into the
+          // end. A send key at the end of one line stands as the eye key does, as far from the end as from the top and
+          // bottom: at 14 it would stand 10 from the end against 6 above and below.
+          padding: EdgeInsetsDirectional.only(
+            start: 14,
+            end: reveal != null && !multi
+                ? math.max(
+                    0,
+                    math.max(keyFloor, 8) -
+                        math.min(0.0, t.density.paddingDelta) -
+                        keyAir,
+                  )
+                : widget.trailing is NeumorphicSendButton && !multi
+                ? math.max(
+                    0,
+                    (control - t.density.height(34)) / 2 -
+                        math.min(0.0, t.density.paddingDelta) -
+                        keyAir,
+                  )
+                : 14,
+          ),
+          child: Row(
+            crossAxisAlignment: multi
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
+            children: [
+              if (widget.leading != null) ...[
+                band(widget.leading!),
+                const SizedBox(width: _keyGap),
+              ],
+              Expanded(child: input),
+              if (end != null) ...[
+                SizedBox(width: math.max(0, _keyGap - keyAir)),
+                // Centred in its target, inside the box: the box's end padding is cut for the target's air.
+                band(
+                  NeumorphicSurfacePlace(
+                    alignment: AlignmentDirectional.center,
+                    child: end,
+                  ),
+                ),
+              ] else
+                // The mark fades in where a key would stand, the entry giving it its room as it comes.
+                NeumorphicMarkSlot(
+                  shown: widget.errorText != null,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(width: math.max(0, _keyGap - keyAir)),
+                      band(
+                        const NeumorphicSurfacePlace(
+                          alignment: AlignmentDirectional.center,
+                          child: NeumorphicErrorMark(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+        final drawn = NeumorphicOutOfUse(off: !widget.enabled, child: field);
+        // The words a screen reader reads; a widget slot draws in their place.
+        final label =
+            widget.labelText ??
+            neumorphicStringOf(widget.label) ??
+            (widget.label == null ? null : '');
+        final helper =
+            widget.helperText ??
+            neumorphicStringOf(widget.helper) ??
+            (widget.helper == null ? null : '');
+        final error =
+            widget.errorText ??
+            neumorphicStringOf(widget.error) ??
+            (widget.error == null ? null : '');
+        final box = MouseRegion(
+          // The text cursor over the whole field, its padding included; the face itself doesn't change.
+          cursor: widget.enabled
+              ? SystemMouseCursors.text
+              : SystemMouseCursors.basic,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onFocusChange: (v) => setState(() => _focused = v),
+            // One line keeps a control's touch-floor target round its face, as a button does: the groove takes the density's
+            // height in it, so a field and a button share a box in any row, and a press in it off the groove reaches the
+            // line. Its flags go on the field's node, which is the text entry's: beside an eye or a send key too, the
+            // entry reads the field's name, help and error.
+            child: multi
+                ? drawn
+                : Semantics(
+                    expanded: expanded,
+                    maxValueLength: widget.maxLength,
+                    child: NeumorphicReach(
+                      height: NeumorphicChromeMetrics.targetOf(context).height,
+                      child: drawn,
                     ),
                   ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-    final drawn = NeumorphicOutOfUse(off: !widget.enabled, child: field);
-    // The words a screen reader reads; a widget slot draws in their place.
-    final label =
-        widget.labelText ??
-        neumorphicStringOf(widget.label) ??
-        (widget.label == null ? null : '');
-    final helper =
-        widget.helperText ??
-        neumorphicStringOf(widget.helper) ??
-        (widget.helper == null ? null : '');
-    final error =
-        widget.errorText ??
-        neumorphicStringOf(widget.error) ??
-        (widget.error == null ? null : '');
-    final box = MouseRegion(
-      // The text cursor over the whole field, its padding included; the face itself doesn't change.
-      cursor: widget.enabled
-          ? SystemMouseCursors.text
-          : SystemMouseCursors.basic,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        includeSemantics: false,
-        onFocusChange: (v) => setState(() => _focused = v),
-        // One line keeps a control's touch-floor target round its face, as a button does: the groove takes the density's
-        // height in it, so a field and a button share a box in any row, and a press in it off the groove reaches the
-        // line. Its flags go on the field's node, which is the text entry's: beside an eye or a send key too, the
-        // entry reads the field's name, help and error.
-        child: multi
-            ? drawn
-            : Semantics(
-                expanded: expanded,
-                maxValueLength: widget.maxLength,
-                child: NeumorphicReach(
-                  height: NeumorphicChromeMetrics.targetOf(context).height,
-                  child: drawn,
-                ),
-              ),
-      ),
-    );
-    return RawInputDecorator(
-      labelText: own ? label : null,
-      helperText: own ? helper : null,
-      errorText: own ? error : null,
-      isError: error != null,
-      enabled: widget.enabled,
-      focusNode: _focus,
-      child: box,
-      builder: (context, parts) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (label != null && !nameOnly) ...[
-            // A field being typed in names itself in the pigment's ink: its deeper well alone is barely deeper
-            // by night, and the caret blinks, so focus would have no steady mark but the edge.
-            NeumorphicFieldLabel(
-              focused: _focused,
-              style: t.textTheme.caption.copyWith(fontWeight: FontWeight.w700),
-              child: widget.label != null
-                  ? ExcludeSemantics(child: widget.label!)
-                  : parts.label ?? ExcludeSemantics(child: Text(label)),
-            ),
-            const SizedBox(height: 8),
-          ],
-          parts.control,
-          // The help or the failure eases in under the field.
-          NeumorphicHintSlot(
-            child: !lines
-                ? null
-                : error != null
-                ? KeyedSubtree(
-                    key: const ValueKey<bool>(true),
-                    child: (failureLine ?? (child) => child)(
-                      // The decorator's error line is the field's announcement; a form's own is the form's.
-                      NeumorphicErrorLine(
-                        live: !own && failureLine == null,
-                        // The field carries the mark at its end unless a key stands there.
-                        mark: end != null,
-                        child: widget.error ?? parts.error ?? Text(error),
-                      ),
-                    ),
-                  )
-                : helper != null
-                ? DefaultTextStyle.merge(
-                    key: const ValueKey<bool>(false),
-                    style: t.textTheme.caption,
-                    child: widget.helper != null
-                        ? ExcludeSemantics(child: widget.helper!)
-                        : parts.helper ?? ExcludeSemantics(child: Text(helper)),
-                  )
-                : null,
           ),
-          if (widget.counter ?? neumorphicTextOf(widget.counterText)
-              case final counter?) ...[
-            const SizedBox(height: 6),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: DefaultTextStyle.merge(
-                style: t.textTheme.micro,
-                child: counter,
+        );
+        return RawInputDecorator(
+          labelText: own ? label : null,
+          helperText: own ? helper : null,
+          errorText: own ? error : null,
+          isError: error != null,
+          enabled: widget.enabled,
+          focusNode: _focus,
+          child: box,
+          builder: (context, parts) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (label != null && !nameOnly) ...[
+                // A field being typed in names itself in the pigment's ink: its deeper well alone is barely deeper
+                // by night, and the caret blinks, so focus would have no steady mark but the edge.
+                NeumorphicFieldLabel(
+                  focused: _focused,
+                  style: t.textTheme.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  child: widget.label != null
+                      ? ExcludeSemantics(child: widget.label!)
+                      : parts.label ?? ExcludeSemantics(child: Text(label)),
+                ),
+                const SizedBox(height: 8),
+              ],
+              parts.control,
+              // The help or the failure eases in under the field.
+              NeumorphicHintSlot(
+                child: !lines
+                    ? null
+                    : error != null
+                    ? KeyedSubtree(
+                        key: const ValueKey<bool>(true),
+                        child: (failureLine ?? (child) => child)(
+                          // The decorator's error line is the field's announcement; a form's own is the form's.
+                          NeumorphicErrorLine(
+                            live: !own && failureLine == null,
+                            // The field carries the mark at its end unless a key stands there.
+                            mark: end != null,
+                            child: widget.error ?? parts.error ?? Text(error),
+                          ),
+                        ),
+                      )
+                    : helper != null
+                    ? DefaultTextStyle.merge(
+                        key: const ValueKey<bool>(false),
+                        style: t.textTheme.caption,
+                        child: widget.helper != null
+                            ? ExcludeSemantics(child: widget.helper!)
+                            : parts.helper ??
+                                  ExcludeSemantics(child: Text(helper)),
+                      )
+                    : null,
               ),
-            ),
-          ],
-        ],
-      ),
+              if (widget.counter ?? neumorphicTextOf(widget.counterText)
+                  case final counter?) ...[
+                const SizedBox(height: 6),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: DefaultTextStyle.merge(
+                    style: t.textTheme.micro,
+                    child: counter,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

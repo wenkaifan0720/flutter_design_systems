@@ -8,6 +8,7 @@ import '../../parts/measure.dart';
 import '../../theme.dart';
 import '../date/date_picker.dart' show Fluent2DatePicker;
 import '../dropdown/dropdown.dart' show Fluent2Select;
+import '../input/editor_reach.dart';
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
 
@@ -627,6 +628,21 @@ class Fluent2FormField extends StatelessWidget {
     required Widget control,
     required List<Widget> under,
   }) {
+    // The label and the lines under the control are the field's: a tap or a
+    // long press on them reaches a text editor in the control (its caret where
+    // the press is nearest its words), as on Flutter's text field's
+    // decoration, and a press there keeps a focused editor's focus.
+    Widget reach(Widget child) => TextFieldTapRegion(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTapUp: (details) =>
+            fluent2ReachEditor(context, details.globalPosition),
+        onLongPressStart: (details) =>
+            fluent2ReachEditor(context, details.globalPosition),
+        child: child,
+      ),
+    );
     // From where a select keeps its own width, the control stands at its
     // own width at the start, so the node a screen reader outlines (the
     // field's, which the control joins) is the box a tap reaches, not the
@@ -639,32 +655,36 @@ class Fluent2FormField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (head != null)
-          Padding(
-            // Fluent: 2 over and under the label and 2 after it (large: 1
-            // and 4).
-            padding: size == Fluent2InputSize.large
-                ? const EdgeInsets.only(
-                    top: Fluent2Stroke.thin,
-                    bottom: Fluent2Stroke.thin + Fluent2Spacing.xs,
-                  )
-                : const EdgeInsets.only(
-                    top: Fluent2Spacing.xxs,
-                    bottom: Fluent2Spacing.xxs * 2,
-                  ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: head,
+          reach(
+            Padding(
+              // Fluent: 2 over and under the label and 2 after it (large: 1
+              // and 4).
+              padding: size == Fluent2InputSize.large
+                  ? const EdgeInsets.only(
+                      top: Fluent2Stroke.thin,
+                      bottom: Fluent2Stroke.thin + Fluent2Spacing.xs,
+                    )
+                  : const EdgeInsets.only(
+                      top: Fluent2Spacing.xxs,
+                      bottom: Fluent2Spacing.xxs * 2,
+                    ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: head,
+              ),
             ),
           ),
         placed,
         // The lines under grow open and fade in (and out) as the field's
         // message comes and goes: the fields below move, never jump.
-        Fluent2MessageReveal(
-          id: _validationWords ?? validation,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: under,
+        reach(
+          Fluent2MessageReveal(
+            id: _validationWords ?? validation,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: under,
+            ),
           ),
         ),
       ],
@@ -685,14 +705,16 @@ class Fluent2FormField extends StatelessWidget {
           children: [
             SizedBox(
               width: box.maxWidth / 3,
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  top: top,
-                  end: Fluent2Spacing.m,
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: head ?? const SizedBox.shrink(),
+              child: reach(
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    top: top,
+                    end: Fluent2Spacing.m,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: head ?? const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ),
@@ -702,12 +724,14 @@ class Fluent2FormField extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   placed,
-                  Fluent2MessageReveal(
-                    id: _validationWords ?? validation,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: under,
+                  reach(
+                    Fluent2MessageReveal(
+                      id: _validationWords ?? validation,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: under,
+                      ),
                     ),
                   ),
                 ],

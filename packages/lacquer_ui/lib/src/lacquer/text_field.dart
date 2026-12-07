@@ -15,6 +15,7 @@ import 'fonts.dart';
 import 'border.dart';
 import 'corners.dart';
 import 'entry_well.dart';
+import 'text_field_frame.dart';
 import 'keep_in_view.dart';
 import 'paint.dart';
 import 'spring_value.dart';
@@ -699,15 +700,22 @@ class _LacquerTextFieldState extends State<LacquerTextField> {
     String? errorText,
     ValueChanged<String>? onChanged,
   ) {
-    return LacquerField(
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: errorText,
-      label: widget.label,
-      helper: widget.helper,
-      error: errorText == null ? widget.error : null,
-      enabled: widget.enabled,
+    // The label and the help are drawn in the entry's text field, round its
+    // well: a tap or a long press anywhere on the field reaches the text
+    // field, as on Flutter's text field's decoration.
+    return LacquerTextFieldFrame(
       focusNode: _focus,
+      frame: (well) => LacquerField(
+        labelText: widget.labelText,
+        helperText: widget.helperText,
+        errorText: errorText,
+        label: widget.label,
+        helper: widget.helper,
+        error: errorText == null ? widget.error : null,
+        enabled: widget.enabled,
+        focusNode: _focus,
+        child: well,
+      ),
       child: LacquerEntryWell(
         controller: _controller,
         focusNode: _focus,
