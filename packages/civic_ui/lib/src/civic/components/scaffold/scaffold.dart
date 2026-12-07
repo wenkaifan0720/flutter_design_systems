@@ -12,7 +12,7 @@ import '../../parts/frame_scope.dart';
 import '../../theme.dart';
 import '../../parts/underline.dart';
 
-/// A page of a service, on the theme's ground: the [topBar] across the top,
+/// A page of a service, on the theme's background: the [topBar] across the top,
 /// the places ([navigationBar] along the bottom on a phone and down the
 /// start as a rail from [CivicLayout.medium] wide, [sideNavigation] down
 /// the start from [CivicLayout.expanded] wide), the [body] in between. A service's flow (the question pages) gives neither:
@@ -180,7 +180,7 @@ class _CivicScaffoldState extends State<CivicScaffold> {
       ),
     );
     return ColoredBox(
-      color: t.ground,
+      color: t.scaffoldBackground,
       child: DefaultTextStyle(
         style: context.civicText.body,
         child: skip == null
@@ -256,7 +256,7 @@ class _SkipLinkState extends State<_SkipLink> {
               opacity: focus.clamp(0.0, 1.0),
               alwaysIncludeSemantics: true,
               child: CustomPaint(
-                painter: CivicFacePainter(
+                painter: CivicSurfacePainter(
                   fill: t.focus,
                   edgeColor: t.onFocus,
                   edgeHeight: 0,
@@ -336,7 +336,7 @@ class _RenderPassPointer extends RenderProxyBox {
 ///
 /// The page's one [action] (Continue, Start now) stays in reach: in an
 /// app-sized window ([CivicLayout.isApp]) it stands at the page's foot, on
-/// the card's face over a hairline, while the page scrolls under it (and
+/// the card's surface over a hairline, while the page scrolls under it (and
 /// over the keyboard while it is up); on the site it follows the
 /// [children]. In an app the way back is the top bar's
 /// ([CivicTopBar.leading]); give [backLink] on the site.

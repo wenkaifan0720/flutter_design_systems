@@ -11,8 +11,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// The solid edge a Civic button stands on: a seat its press sinks onto.
 ///
-/// Civic's is 4 deep in a darker shade of the button's face
-/// ([CivicThemeData.buttonEdge]); [flat] has none, a button's face standing
+/// Civic's is 4 deep in a darker shade of the button's surface
+/// ([CivicThemeData.buttonEdge]); [flat] has none, a button's surface standing
 /// on the page as a card does.
 ///
 /// ```dart
@@ -23,10 +23,10 @@ class CivicEdge with Diagnosticable {
   /// An edge [depth] deep in [color], which a press sinks onto when [sinks].
   const CivicEdge({this.depth = 4, this.color, this.sinks = true});
 
-  /// No edge: a face with no seat under it.
+  /// No edge: a surface with no seat under it.
   static const CivicEdge flat = CivicEdge(depth: 0);
 
-  /// How deep the edge stands under the face; 0 draws none. A part's
+  /// How deep the edge stands under the surface; 0 draws none. A part's
   /// style's `depth` wins over it.
   final double depth;
 
@@ -35,7 +35,7 @@ class CivicEdge with Diagnosticable {
   /// [CivicThemeData.destructiveEdge]).
   final Color? color;
 
-  /// Whether a press sinks the face onto its edge (Civic's); false: the face
+  /// Whether a press sinks the surface onto its edge (Civic's); false: the surface
   /// stays where it stands and only its colour answers.
   final bool sinks;
 
@@ -102,7 +102,7 @@ enum CivicTagForm {
   /// Civic's own: the tone's words on the tone's tint.
   tinted,
 
-  /// Solid: the tint's colour on the tone's ink, the same pair the other way
+  /// Solid: the tint's colour on the tone's text colour, the same pair the other way
   /// round.
   solid,
 }
@@ -126,7 +126,7 @@ class CivicUnderline with Diagnosticable {
   });
 
   /// The line at rest, as a [TextStyle.decorationThickness] (a multiple of
-  /// the face's own line): Civic's 1.2.
+  /// the surface's own line): Civic's 1.2.
   final double thickness;
 
   /// The line under a pointer and held: Civic's 3.

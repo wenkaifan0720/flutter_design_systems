@@ -80,7 +80,7 @@ class CivicFileUpload extends StatelessWidget {
   final String? errorText;
 
   /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its words.
+  /// label's words are, and a screen reader hears its text.
   final Widget? label;
 
   /// The help as a widget, in place of [helperText].
@@ -98,7 +98,7 @@ class CivicFileUpload extends StatelessWidget {
   /// The choose button's focus; an error summary's link focuses it.
   final FocusNode? focusNode;
 
-  /// Overrides for this upload's look: [CivicStyle]'s foreground (the words
+  /// Overrides for this upload's look: [CivicStyle]'s foreground (the text
   /// beside the button: the file's name, or that none is chosen), textStyle
   /// (those words), iconColor (the chosen file's mark) and edge (the error
   /// edge); then [CivicThemeData.fileUploadStyle]. The button takes its own.
@@ -121,7 +121,7 @@ class CivicFileUpload extends StatelessWidget {
     );
     final name = fileName;
     final remove = onRemoved;
-    final said = civicFieldWords(
+    final said = civicFieldText(
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,

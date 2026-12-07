@@ -16,7 +16,7 @@ abstract final class CivicMetrics {
   /// The yellow ring a focused well wears outside its edge.
   static const double focusRing = 4;
 
-  /// The ink bar under a focused face, and the solid edge under a button.
+  /// The text colour bar under a focused surface, and the solid edge under a button.
   static const double bar = 4;
 
   /// A control's height: a field's, a button's (its edge included), a
@@ -42,7 +42,7 @@ double civicFieldEdge(CivicThemeData t) =>
 /// else the border's.
 Color civicFieldEdgeColor(CivicThemeData t) => t.fieldSide?.color ?? t.border;
 
-/// Tints a control with its own ink on hover and while the pointer is held.
+/// Tints a control with its own text colour on hover and while the pointer is held.
 Color civicPointerFill(Color fill, Color ink, Set<WidgetState> states) {
   if (states.contains(WidgetState.disabled)) return fill;
   final double opacity;
@@ -57,34 +57,39 @@ Color civicPointerFill(Color fill, Color ink, Set<WidgetState> states) {
 }
 
 /// A surface that floats over the page (an open list, a menu, a popover, a
-/// dialog): the card's [face] in its [shape], a [hairline]
-/// round it and a soft shadow under it; never an ink edge, which Civic keeps
+/// dialog): the card's [color] in its [shape], a [hairline]
+/// round it and a soft shadow under it; never an text colour edge, which Civic keeps
 /// for a field's well. The theme's `floatingEdge` is the hairline Civic's
-/// parts pass: by night it is lighter than the rows' rule,
+/// parts pass: in dark mode it is lighter than the rows' rule,
 /// so the edge carries the surface where the shadow is lost on the dark
-/// ground.
+/// background.
 ShapeDecoration civicFloating({
-  required Color face,
+  Color? color,
+  @Deprecated('Use color. This was deprecated in civic_ui 4.1.0.') Color? face,
   required Color hairline,
   required bool dark,
   required OutlinedBorder shape,
   List<BoxShadow>? shadows,
   BorderSide? side,
-}) => ShapeDecoration(
-  color: face,
-  shape: shape.copyWith(
-    side: side ?? BorderSide(color: hairline, width: CivicMetrics.hairline),
-  ),
-  shadows:
-      shadows ??
-      [
-        BoxShadow(
-          color: Color(dark ? 0x99000000 : 0x2E0C1116),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-      ],
-);
+}) {
+  assert(color != null || face != null);
+  color ??= face!;
+  return ShapeDecoration(
+    color: color,
+    shape: shape.copyWith(
+      side: side ?? BorderSide(color: hairline, width: CivicMetrics.hairline),
+    ),
+    shadows:
+        shadows ??
+        [
+          BoxShadow(
+            color: Color(dark ? 0x99000000 : 0x2E0C1116),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+  );
+}
 
 /// [child] over the [shadows] a part's style casts, in [shape]'s outline;
 /// [child] alone when there are none.
@@ -101,12 +106,16 @@ Widget civicCast(List<BoxShadow>? shadows, ShapeBorder shape, Widget child) =>
         child: child,
       );
 
-/// Paints a face: its fill and, under it, a solid edge [edgeHeight] tall
+/// Paints a surface: its fill and, under it, a solid edge [edgeHeight] tall
 /// that a press sinks onto ([press] 0 to 1); with [focus] (0 to 1) the fill
 /// floods to [focusColor] and the edge turns to the focus bar in [barColor],
 /// at least [CivicMetrics.bar] tall.
+typedef CivicSurfacePainter = CivicFacePainter;
+
+/// The same as [CivicSurfacePainter], under its old name.
+@Deprecated('Use CivicSurfacePainter. This was deprecated in civic_ui 4.1.0.')
 class CivicFacePainter extends CustomPainter {
-  /// A face.
+  /// A surface.
   CivicFacePainter({
     required this.fill,
     required this.edgeColor,
@@ -121,13 +130,13 @@ class CivicFacePainter extends CustomPainter {
     this.textDirection,
   });
 
-  /// The face's fill at rest.
+  /// The surface's fill at rest.
   final Color fill;
 
   /// The solid edge's colour at rest.
   final Color edgeColor;
 
-  /// The solid edge's height at rest; 0 for a face with none.
+  /// The solid edge's height at rest; 0 for a surface with none.
   final double edgeHeight;
 
   /// How far a press has sunk, 0 to 1.
@@ -142,14 +151,14 @@ class CivicFacePainter extends CustomPainter {
   /// The focus bar.
   final Color barColor;
 
-  /// An edge drawn round the face, inside its box.
+  /// An edge drawn round the surface, inside its box.
   final BorderSide? side;
 
-  /// How far the face and its bar reach past the box at each side: room
+  /// How far the surface and its bar reach past the box at each side: space
   /// round words that stand flush with the text beside them (a link).
   final double outset;
 
-  /// The outline the face and the edge under it share, as one piece (a
+  /// The outline the surface and the edge under it share, as one piece (a
   /// button's small corners); null, square.
   final OutlinedBorder? shape;
 
@@ -230,7 +239,7 @@ class CivicFacePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(CivicFacePainter old) =>
+  bool shouldRepaint(CivicSurfacePainter old) =>
       old.fill != fill ||
       old.edgeColor != edgeColor ||
       old.edgeHeight != edgeHeight ||

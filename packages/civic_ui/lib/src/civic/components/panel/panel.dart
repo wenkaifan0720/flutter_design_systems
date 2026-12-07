@@ -15,7 +15,7 @@ import '../../theme.dart';
 /// keeps (a reference number, in large bold figures). Once per service, at
 /// its end.
 ///
-/// Reads [CivicStyle]'s fill (the block), foreground (its words), padding,
+/// Reads [CivicStyle]'s fill (the block), foreground (its text), padding,
 /// textStyle (the heading) and shadows: its `style:`, then
 /// [CivicThemeData.panelStyle].
 ///
@@ -128,14 +128,14 @@ class CivicConfirmationPanel extends StatelessWidget {
 
 /// A message across the top of a page the reader should see before
 /// anything else: an outage, a deadline, a change made. A band with the
-/// [title] over a white well holding the words, the band in [tone]'s
+/// [title] over a white well holding the text, the band in [tone]'s
 /// colour: info the action colour, success the success colour, warning a
 /// deep amber (never the focus's yellow), error the error colour. The
 /// [title] says the tone in words (Important, Success, Warning, There is a
 /// problem), so it never rests on the colour. A success or an error is
 /// announced as it appears, unless [announce] says otherwise.
 ///
-/// Reads [CivicStyle]'s fill (the band), foreground (its words), textStyle
+/// Reads [CivicStyle]'s fill (the band), foreground (its text), textStyle
 /// (the message) and shadows: its `style:`, then
 /// [CivicThemeData.bannerStyle].
 ///

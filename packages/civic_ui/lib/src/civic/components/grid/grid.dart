@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../theme.dart';
 
-/// [children] in columns that follow the room: one below 600 wide, two to
+/// [children] in columns that follow the space: one below 600 wide, two to
 /// 1024, three from there ([maxColumns] at most), each row's cells as tall
 /// as its tallest, so cards side by side line up. Reading order stays the
 /// children's order, row by row (mirrored right to left).

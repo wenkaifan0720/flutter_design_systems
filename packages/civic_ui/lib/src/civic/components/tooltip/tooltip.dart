@@ -9,7 +9,7 @@ import '../../parts/tip_hold.dart';
 import '../../theme.dart';
 
 /// A short [message] naming [child] (most often a [CivicIconButton]'s
-/// glyph): an ink plate with the page's colour for its words (by night the
+/// glyph): an text colour plate with the page's colour for its text (in dark mode the
 /// light plate with dark words), shown while a pointer rests on [child],
 /// at once when the keyboard reaches it, and after a long press: Flutter's
 /// [RawTooltip], Civic's painting.
@@ -23,7 +23,7 @@ import '../../theme.dart';
 /// stays.
 ///
 /// Reads [CivicStyle]'s fill (the plate), foreground, padding, textStyle
-/// (the words) and corners (or shape): its `style:`, then [CivicThemeData.tooltipStyle].
+/// (the text) and corners (or shape): its `style:`, then [CivicThemeData.tooltipStyle].
 ///
 /// ```dart
 /// CivicTooltip(
@@ -50,7 +50,7 @@ class CivicTooltip extends StatelessWidget {
   final Widget child;
 
   /// The side of [child] it prefers: above by default, below where there is
-  /// no room.
+  /// no space.
   final RawPopoverSide side;
 
   /// What a finger does to show it: a long press by default.
@@ -67,7 +67,7 @@ class CivicTooltip extends StatelessWidget {
   /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
-  /// The widest a tip stands before its words wrap.
+  /// The widest a tip stands before its text wraps.
   static const double maxWidth = 280;
 
   @override

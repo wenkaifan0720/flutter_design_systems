@@ -62,7 +62,7 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
   /// The answers typing narrows, when there is no [search].
   final Iterable<T> options;
 
-  /// Finds the answers for the words typed, in place of narrowing
+  /// Finds the answers for the text typed, in place of narrowing
   /// [options]: a register looked up as the reader types.
   final RawOptionSearch<T>? search;
 
@@ -87,7 +87,7 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
   /// Shown in the box while it is empty.
   final String? hintText;
 
-  /// The words typed; the combobox's own when null, and never disposed
+  /// The text typed; the combobox's own when null, and never disposed
   /// when given.
   final TextEditingController? controller;
 

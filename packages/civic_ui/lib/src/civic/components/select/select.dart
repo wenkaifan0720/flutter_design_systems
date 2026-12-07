@@ -29,7 +29,7 @@ class CivicSelectItem<T> {
   /// What choosing it gives the select.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What stands in place of [label]'s words (a label with a count, words in
@@ -43,8 +43,8 @@ class CivicSelectItem<T> {
 
 /// One answer from a list too long for radios: the field's box with the
 /// answer in it and a chevron, opening the list under it at its width,
-/// floating as a menu does (the field's face on a hairline and the soft
-/// shadow; by night on the raised band). The chosen row stands on the inset
+/// floating as a menu does (the field's surface on a hairline and the soft
+/// shadow; in dark mode on the raised band). The chosen row stands on the inset
 /// rule in the
 /// action colour, bold and ticked; a pointer greys a row; the focused row
 /// stands on the yellow plate. It takes its column's width, as a text
@@ -117,7 +117,7 @@ class CivicSelect<T> extends StatefulWidget {
   final String? errorText;
 
   /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its words.
+  /// label's words are, and a screen reader hears its text.
   final Widget? label;
 
   /// The help as a widget, in place of [helperText].
@@ -202,7 +202,7 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
     final text = context.civicText;
     final enabled = widget.onChanged != null;
     final chosen = _chosen;
-    final said = civicFieldWords(
+    final said = civicFieldText(
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,

@@ -7,11 +7,15 @@ import 'spring.dart';
 import 'underline.dart';
 
 /// A link's words in [states]: underlined in the action colour (in the
-/// words' own ink when [quiet]); a pointer over them thickens the line and
-/// deepens the colour, a press takes them the rest of the way to the ink,
-/// and a keyboard focus lays them on the yellow plate over the ink bar. A
-/// link's painting without its pressable, for a part whose whole face is
+/// words' own text colour when [quiet]); a pointer over them thickens the line and
+/// deepens the colour, a press takes them the rest of the way to the text colour,
+/// and a keyboard focus lays them on the yellow plate over the text colour bar. A
+/// link's painting without its pressable, for a part whose whole surface is
 /// the target (a card's title). Plumbing; pages never place one.
+typedef CivicLinkText = CivicLinkFace;
+
+/// The same as [CivicLinkText], under its old name.
+@Deprecated('Use CivicLinkText. This was deprecated in civic_ui 4.1.0.')
 class CivicLinkFace extends StatelessWidget {
   /// [child]'s words drawn as a link in [states].
   const CivicLinkFace({
@@ -26,14 +30,14 @@ class CivicLinkFace extends StatelessWidget {
   /// The pressable's states.
   final Set<WidgetState> states;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
-  /// Whether the words keep their own ink rather than the action colour.
+  /// Whether the text keeps their own text colour rather than the action colour.
   final bool quiet;
 
-  /// The words' style, over the body's; its colour, when it has one, is
-  /// the ink at rest.
+  /// The text's style, over the body's; its colour, when it has one, is
+  /// the text colour at rest.
   final TextStyle? textStyle;
 
   /// Overrides over [CivicThemeData.linkStyle].
@@ -70,7 +74,7 @@ class CivicLinkFace extends StatelessWidget {
         role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) => CustomPaint(
-          painter: CivicFacePainter(
+          painter: CivicSurfacePainter(
             fill: t.focus.withValues(alpha: 0),
             edgeColor: t.onFocus,
             edgeHeight: 0,

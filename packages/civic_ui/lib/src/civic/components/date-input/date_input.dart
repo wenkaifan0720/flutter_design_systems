@@ -86,7 +86,7 @@ class CivicDateInput extends StatelessWidget {
   final String? errorText;
 
   /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its words.
+  /// label's words are, and a screen reader hears its text.
   final Widget? label;
 
   /// The help as a widget, in place of [helperText].
@@ -121,7 +121,7 @@ class CivicDateInput extends StatelessWidget {
   /// The year box's focus.
   final FocusNode? yearFocusNode;
 
-  /// Called with the box and its words as they are typed.
+  /// Called with the box and its text as they are typed.
   final void Function(CivicDatePart part, String value)? onChanged;
 
   /// Whether the boxes take input.

@@ -15,7 +15,7 @@ import '../text-field/text_field.dart';
 
 /// Several answers chosen from a long list: the answers chosen so far
 /// stand over the field, each solid in the action colour with a cross
-/// after its words, and the field below them suggests more as someone
+/// after its text, and the field below them suggests more as someone
 /// types, in the combobox's list. Where the answers are few, checkboxes
 /// show them all at once and are quicker.
 ///
@@ -207,8 +207,8 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A chosen answer: a chip's face, solid in the action colour, with a
-/// cross after its words; a press removes it.
+/// A chosen answer: a chip's surface, solid in the action colour, with a
+/// cross after its text; a press removes it.
 class _Chosen extends StatefulWidget {
   const _Chosen({
     required this.label,
@@ -262,7 +262,7 @@ class _ChosenState extends State<_Chosen> {
             label: widget.label,
             hint: RawWidgetsLocalizations.of(context).tagInputDeleteLabel,
             excludeSemantics: true,
-            child: CivicChoiceFace(
+            child: CivicChoiceSurface(
               states: states,
               styles: widget.styles,
               edge: false,

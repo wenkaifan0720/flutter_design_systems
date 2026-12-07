@@ -14,7 +14,7 @@ import '../text-field/text_field.dart';
 /// A box to search with: a [CivicTextField] under its label with the search
 /// button joined at its end, square, in the action colour, a magnifier on
 /// it. The button and the keyboard's search key both search: [onSubmitted]
-/// is called with the words.
+/// is called with the text.
 ///
 /// The label says what is searched ("Search permits"); null says "Search"
 /// in the reader's language.
@@ -50,7 +50,7 @@ class CivicSearchField extends StatefulWidget {
     this.buttonStyle,
   });
 
-  /// The words; the field's own when null, and never disposed when given.
+  /// The text; the field's own when null, and never disposed when given.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
@@ -74,10 +74,10 @@ class CivicSearchField extends StatefulWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the words when the button or the keyboard's search key
+  /// Called with the text when the button or the keyboard's search key
   /// searches; null leaves the button off.
   final ValueChanged<String>? onSubmitted;
 
@@ -180,8 +180,8 @@ class _CivicSearchFieldState extends State<CivicSearchField> {
 
 /// The search button: the action colour's square with a magnifier; a
 /// pointer over it deepens it halfway to the action's edge colour, a press
-/// sinks it the whole way, a keyboard focus floods it yellow with an ink
-/// glyph over the ink bar.
+/// sinks it the whole way, a keyboard focus floods it yellow with an text colour
+/// glyph over the text colour bar.
 class _SearchButton extends StatelessWidget {
   const _SearchButton({
     required this.label,
@@ -233,7 +233,7 @@ class _SearchButton extends StatelessWidget {
             role: CivicMotionRole.focus,
             effects: true,
             builder: (context, focus, _) => CustomPaint(
-              painter: CivicFacePainter(
+              painter: CivicSurfacePainter(
                 fill:
                     so.backgroundColor ??
                     (disabled

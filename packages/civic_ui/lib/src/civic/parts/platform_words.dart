@@ -22,6 +22,10 @@ import 'package:material_ui/material_ui.dart'
 /// one, else English.
 ///
 /// Typed as any delegate, so Civic's API names no Material type.
+@Deprecated(
+  'CivicApp and CivicTheme install the Material localizations Civic\'s parts need; an app\'s own Material widgets take '
+  'GlobalMaterialLocalizations.delegate. This was deprecated in civic_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<Object?> civicMaterialWords = _MaterialWords();
 
 class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
@@ -44,6 +48,10 @@ class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
 /// one, else English. A text field's menu on iOS reads them.
 ///
 /// Typed as any delegate, so Civic's API names no Cupertino type.
+@Deprecated(
+  'CivicApp and CivicTheme install the Cupertino localizations Civic\'s parts need; an app\'s own Cupertino widgets take '
+  'GlobalCupertinoLocalizations.delegate. This was deprecated in civic_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<Object?> civicCupertinoWords = _CupertinoWords();
 
 class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
@@ -67,7 +75,15 @@ class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
 /// and the like), so a [CivicApp] in such a language lays out from the right
 /// without the app adding Flutter's own translations. An app's own
 /// `WidgetsLocalizations` delegate comes before it and wins.
-const LocalizationsDelegate<Object?> civicWidgetsWords = _WidgetsWords();
+const LocalizationsDelegate<Object?> civicWidgetsLocalizationsDelegate =
+    _WidgetsWords();
+
+/// The same as [civicWidgetsLocalizationsDelegate].
+@Deprecated(
+  'Use civicWidgetsLocalizationsDelegate. This was deprecated in civic_ui 4.1.0.',
+)
+const LocalizationsDelegate<Object?> civicWidgetsWords =
+    civicWidgetsLocalizationsDelegate;
 
 class _WidgetsWords extends LocalizationsDelegate<WidgetsLocalizations> {
   const _WidgetsWords();

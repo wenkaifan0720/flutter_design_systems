@@ -42,7 +42,7 @@ class CivicAccordionSection {
 ///
 /// A pointer over a heading thickens the line under its "Show" and deepens
 /// its colour; a keyboard focus lays the whole heading on the yellow plate
-/// over the ink bar. A screen reader hears each heading as a heading and a
+/// over the text colour bar. A screen reader hears each heading as a heading and a
 /// button with its state, shut or open. A shut section's content is gone
 /// to the keys and to a screen reader.
 ///
@@ -98,12 +98,12 @@ class CivicAccordion extends StatefulWidget {
   /// The sections open at first when [expanded] is null.
   final Set<int> initiallyExpanded;
 
-  /// The words over the sections while any is shut.
+  /// The text over the sections while any is shut.
   ///
   /// Null says [CivicLocalizations.showAllSectionsLabel] ("Show all sections").
   final String? showAllLabel;
 
-  /// The words over the sections while all are open.
+  /// The text over the sections while all are open.
   ///
   /// Null says [CivicLocalizations.hideAllSectionsLabel] ("Hide all sections").
   final String? hideAllLabel;
@@ -126,7 +126,7 @@ class CivicAccordion extends StatefulWidget {
   /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `tapTargetSize`: the size slots size the
   /// show-all line and each section's heading, whose targets stay at least
-  /// the floor.
+  /// the base.
   final CivicStyle? style;
 
   @override
@@ -214,14 +214,14 @@ class _CivicAccordionState extends State<CivicAccordion> {
               onToggle: () => _toggle(i),
               showLabel:
                   widget.showLabel ??
-                  civicWord(
+                  civicLocalizedText(
                     context,
                     'Show',
                     RawWidgetsLocalizations.of(context).collapsedIconTapHint,
                   ),
               hideLabel:
                   widget.hideLabel ??
-                  civicWord(
+                  civicLocalizedText(
                     context,
                     'Hide',
                     RawWidgetsLocalizations.of(context).expandedIconTapHint,
@@ -407,7 +407,7 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// The yellow plate over the ink bar behind a focused heading, on its
+/// The yellow plate over the text colour bar behind a focused heading, on its
 /// spring.
 class _Focusable extends StatelessWidget {
   const _Focusable({required this.states, required this.child});
@@ -423,7 +423,7 @@ class _Focusable extends StatelessWidget {
       role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) => CustomPaint(
-        painter: CivicFacePainter(
+        painter: CivicSurfacePainter(
           fill: t.focus.withValues(alpha: 0),
           edgeColor: t.onFocus,
           edgeHeight: 0,
@@ -443,8 +443,8 @@ class _Focusable extends StatelessWidget {
   }
 }
 
-/// Words in [rest]'s colour that turn to the focus's ink on a focus: on
-/// the yellow plate words are always ink, by day and by night.
+/// Words in [rest]'s colour that turn to the focus's text colour on a focus: on
+/// the yellow plate words are always text colour, in light and dark mode.
 class _Ink extends StatelessWidget {
   const _Ink({required this.states, required this.rest, required this.builder});
 

@@ -14,7 +14,7 @@ import '../scaffold/scaffold.dart';
 /// scrolled when it is long, its foot clear of the device's edge and of
 /// whatever stands over it (a phone's bar of places).
 ///
-/// [scroll] false hands the body the room to scroll itself; [fullBleed]
+/// [scroll] false hands the body the space to scroll itself; [fullBleed]
 /// drops the column and its margins, for a body that draws to the page's
 /// edges (a map, a picture). With [skipLinkLabel] the first thing a
 /// keyboard reaches is a link past the bar to the body ([CivicScaffold]).

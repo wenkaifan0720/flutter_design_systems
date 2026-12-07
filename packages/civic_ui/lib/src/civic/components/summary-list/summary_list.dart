@@ -55,7 +55,7 @@ class CivicSummaryRow {
 /// signature of a Civic check-your-answers page, and of any record of
 /// facts (an application's details, an account's).
 ///
-/// Reads [CivicStyle]'s edge (the rules), foreground (the words), padding
+/// Reads [CivicStyle]'s edge (the rules), foreground (the text), padding
 /// (a row's) and corners (or shape, the card's): its `style:`, then [CivicThemeData.summaryListStyle].
 ///
 /// ```dart

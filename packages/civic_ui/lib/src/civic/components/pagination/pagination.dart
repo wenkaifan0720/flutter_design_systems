@@ -209,7 +209,7 @@ class CivicPagination extends StatelessWidget {
 }
 
 /// One page's number: a square link in the action colour, underlined; the
-/// page shown is the ink square, its number in the page's colour, and no
+/// page shown is the text colour square, its number in the page's colour, and no
 /// link.
 class _PageNumber extends StatelessWidget {
   const _PageNumber({
@@ -309,7 +309,7 @@ class _PageNumber extends StatelessWidget {
                             focus,
                           )!;
                     return CustomPaint(
-                      painter: CivicFacePainter(
+                      painter: CivicSurfacePainter(
                         fill: t.focus.withValues(alpha: 0),
                         edgeColor: t.onFocus,
                         edgeHeight: 0,

@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import 'parts/bidi.dart';
 
-/// The words Civic's parts speak that the platform does not carry.
+/// The strings Civic's parts speak that the platform does not carry.
 ///
 /// The class is English. An app in another language subclasses it and gives
 /// it to [Localizations] with a `LocalizationsDelegate<CivicLocalizations>`

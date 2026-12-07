@@ -11,7 +11,7 @@ import 'spring.dart';
 import 'glyph_slot.dart';
 import 'style_slots.dart';
 
-/// Which of Civic's buttons a [CivicButtonFace] paints.
+/// Which of Civic's buttons a [CivicButtonSurface] paints.
 enum CivicButtonKind {
   /// The page's one action, solid in the action colour.
   primary,
@@ -23,13 +23,17 @@ enum CivicButtonKind {
   start,
 }
 
-/// A Civic button's face in [states]: its fill on the solid edge a press
-/// sinks onto, deeper under a pointer, the yellow flood over the ink bar
+/// A Civic button's surface in [states]: its fill on the solid edge a press
+/// sinks onto, deeper under a pointer, the yellow flood over the text colour bar
 /// for the keyboard, every change on Civic's springs. [CivicButton] and
 /// each half of [CivicSplitButton] paint with it. Plumbing; pages never
 /// place one.
+typedef CivicButtonSurface = CivicButtonFace;
+
+/// The same as [CivicButtonSurface], under its old name.
+@Deprecated('Use CivicButtonSurface. This was deprecated in civic_ui 4.1.0.')
 class CivicButtonFace extends StatelessWidget {
-  /// A face of [kind] round [child].
+  /// A surface of [kind] round [child].
   const CivicButtonFace({
     super.key,
     required this.states,
@@ -51,13 +55,13 @@ class CivicButtonFace extends StatelessWidget {
   /// Which button it is.
   final CivicButtonKind kind;
 
-  /// The words (or a glyph, which takes their colour).
+  /// The text (or a glyph, which takes their colour).
   final Widget child;
 
   /// Whether it confirms a loss: the error colour.
   final bool destructive;
 
-  /// A glyph after the words.
+  /// A glyph after the text.
   final Widget? icon;
 
   /// The part's own style, over its kind's theme.
@@ -67,24 +71,24 @@ class CivicButtonFace extends StatelessWidget {
   /// `fixedSize`, `alignment`, `textStyle`, `iconSize` and `depth`.
   final CivicStyle? style;
 
-  /// The room round [child] where the style gives none; null: the kind's.
+  /// The space round [child] where the style gives none; null: the kind's.
   final EdgeInsets? contentPadding;
 
-  /// Whether its press is being sent: the words cross to a turning arc and
+  /// Whether its press is being sent: the text cross to a turning arc and
   /// [busyLabel], said to a screen reader, and a pointer neither deepens
   /// nor sinks it.
   final bool busy;
 
-  /// The words while [busy]; null: "Loading". Given, the face holds the
+  /// The text while [busy]; null: "Loading". Given, the surface holds the
   /// width of the wider of its two words, busy or not.
   final String? busyLabel;
 
-  /// Whether an app's corners reach the face's start corners: false where
-  /// it joins another face there (a split button's chevron).
+  /// Whether an app's corners reach the surface's start corners: false where
+  /// it joins another surface there (a split button's chevron).
   final bool outerStart;
 
-  /// Whether an app's corners reach the face's end corners: false where it
-  /// joins another face there (a split button's action).
+  /// Whether an app's corners reach the surface's end corners: false where it
+  /// joins another surface there (a split button's action).
   final bool outerEnd;
 
   @override
@@ -286,7 +290,7 @@ class CivicButtonFace extends StatelessWidget {
                   )
                 : label;
             return CustomPaint(
-              painter: CivicFacePainter(
+              painter: CivicSurfacePainter(
                 fill: face,
                 edgeColor: under,
                 edgeHeight: depth,
@@ -351,7 +355,7 @@ CivicStyle? civicButtonKindStyle(
         CivicButtonKind.start => t.startButtonStyle,
       };
 
-/// The box a face takes: at least [least], at most the style's
+/// The box a surface takes: at least [least], at most the style's
 /// `maximumSize`, and its `fixedSize` on each finite side, within those.
 BoxConstraints civicSizeBox(RawStyleOf so, Size least) {
   final most = so.maximumSize ?? Size.infinite;

@@ -169,7 +169,7 @@ class _Material extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    Widget face({required bool focused}) => CivicFace(
+    Widget face({required bool focused}) => CivicSurface(
       fill: t.action,
       edgeColor: t.actionEdge,
       edgeHeight: CivicMetrics.bar,

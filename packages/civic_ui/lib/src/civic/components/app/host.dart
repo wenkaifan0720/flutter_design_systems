@@ -9,7 +9,7 @@ import '../toast/toast.dart';
 import 'routes.dart';
 
 /// Civic over a whole app: the theme for the brightness in force ([theme]
-/// by day, [darkTheme] by night), the page's ground, words and glyphs, the
+/// in light mode, [darkTheme] in dark mode), the page's background, words and glyphs, the
 /// status bar's polarity, Civic's page change on every platform
 /// ([CivicPageTransitions]) and a [CivicToaster] for `CivicToast.show`. A
 /// change of theme (day to night, another palette) blends over 200 ms, as
@@ -17,7 +17,7 @@ import 'routes.dart';
 /// reader at 200% gets 200%, and Civic's parts grow to hold it.
 ///
 /// How its settings combine: [brightness], else the platform, picks day or
-/// night. That side's theme is [theme] by day or [darkTheme] by night when
+/// night. That side's theme is [theme] in light mode or [darkTheme] in dark mode when
 /// given, else [palette]'s theme for that side, else Civic's blue. Civic has
 /// no density setting: its controls keep one size at every width, as a
 /// public service's do. The window's width changes none of these.
@@ -49,13 +49,13 @@ class CivicHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The theme by day; null is Civic's own.
+  /// The theme in light mode; null is Civic's own.
   final CivicThemeData? theme;
 
-  /// The theme by night; null is Civic's own.
+  /// The theme in dark mode; null is Civic's own.
   final CivicThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
   /// [CivicThemeData.defaultPalette] or one of the app's own (the app's
   /// stored choice); null is Civic's blue.
   final RawNamedPalette? palette;

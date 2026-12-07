@@ -457,7 +457,7 @@ class _Cartesian extends StatelessWidget {
     final low = values.isEmpty ? 0.0 : values.reduce(math.min);
     var widest = 0.0;
     for (final v in {top * 1.25, low, 0.0}) {
-      final p = civicChartWords(say(v), small, scaler, direction);
+      final p = civicChartTextPainter(say(v), small, scaler, direction);
       widest = math.max(widest, p.width);
       p.dispose();
     }
@@ -465,7 +465,7 @@ class _Cartesian extends StatelessWidget {
     final data = _data;
     Widget chart(VoidCallback showTable) => RawChart(
       series: data,
-      semanticLabel: civicWordsOf(title) ?? '',
+      semanticLabel: civicTextOf(title) ?? '',
       xAxis: RawChartXAxis.band,
       categories: labels,
       formatY: say,
@@ -524,7 +524,7 @@ class _Cartesian extends StatelessWidget {
           child: civicPadded(context, so, chart(showTable)),
         ),
         table: CivicChartTableView(
-          label: civicWordsOf(title) ?? '',
+          label: civicTextOf(title) ?? '',
           headers: [labelHeader ?? '', for (final s in series) s.label],
           rows: [
             for (final (i, x) in labels.indexed)
@@ -647,7 +647,7 @@ class _CartesianPainter extends CustomPainter {
     final ticks = chart.yTicks.toList();
     final numbers = [
       for (final tick in ticks)
-        civicChartWords(tick.label, small, scaler, direction),
+        civicChartTextPainter(tick.label, small, scaler, direction),
     ];
     var apart = double.infinity;
     var nearest = 0;
@@ -708,7 +708,7 @@ class _CartesianPainter extends CustomPainter {
     if (labels.isEmpty) return;
     final painters = [
       for (final words in labels)
-        civicChartWords(words, small, scaler, direction),
+        civicChartTextPainter(words, small, scaler, direction),
     ];
     Rect place(int i) {
       final p = painters[i];
@@ -878,7 +878,7 @@ class _CartesianPainter extends CustomPainter {
           look.hatch,
           t.background,
         );
-        final w = civicChartWords(
+        final w = civicChartTextPainter(
           say(y),
           small.copyWith(color: t.textPrimary),
           scaler,
@@ -920,7 +920,7 @@ class _CartesianPainter extends CustomPainter {
     if (words.minIntrinsicWidth > room ||
         words.height > zero - chart.plotArea.top - CivicSpacing.s4) {
       words.dispose();
-      words = civicChartWords('–', style, scaler, direction);
+      words = civicChartTextPainter('–', style, scaler, direction);
     }
     words.paint(
       canvas,

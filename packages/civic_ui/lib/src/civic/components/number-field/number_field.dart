@@ -140,7 +140,7 @@ class CivicNumberField extends StatelessWidget {
         ),
         child: SizedBox(
           width: t.controlHeight,
-          child: CivicChoiceFace(
+          child: CivicChoiceSurface(
             states: button.states,
             styles: [t.secondaryButtonStyle],
             padding: EdgeInsets.zero,

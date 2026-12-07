@@ -14,14 +14,14 @@ import '../icon-button/icon_button.dart';
 import '../../knobs.dart' show civicSpringOf;
 import '../../parts/glyph_slot.dart';
 
-/// The scrim under a sheet: ink by day, a deeper black by night, as the
+/// The scrim under a sheet: text colour in light mode, a deeper black in dark mode, as the
 /// dialog's.
 Color _scrim(CivicThemeData t) => t.isDark
     ? const Color(0xFF000000).withValues(alpha: 0.85)
     : const Color(0xFF0C1116).withValues(alpha: 0.6);
 
 /// Raises [builder]'s content from the foot of the screen on a sheet: the
-/// page's face on a hairline and the soft shadow, its top corners rounded
+/// page's surface on a hairline and the soft shadow, its top corners rounded
 /// as a card's, a grabber over its [title] and a Close button at the
 /// title's end, the content under them scrolling, [actions] at its foot
 /// over a hairline. From 600 wide it stands on the reading measure,
@@ -82,7 +82,7 @@ Future<T?> showCivicBottomSheet<T>({
       useSafeArea: true,
       barrierDismissible: isDismissible,
       barrierColor: _scrim(t),
-      semanticLabel: semanticLabel ?? civicWordsOf(title),
+      semanticLabel: semanticLabel ?? civicTextOf(title),
       builder: (sheetContext, details) => CivicTheme(
         data: t,
         child: PopScope<T>(
@@ -104,11 +104,11 @@ Future<T?> showCivicBottomSheet<T>({
 }
 
 /// Slides [builder]'s content in from the page's end (its start with
-/// [edge] start) on a sheet the screen's height: the page's face over a
+/// [edge] start) on a sheet the screen's height: the page's surface over a
 /// hairline and the soft shadow, its [title] at the top with a Close button
 /// at its end, the content scrolling under it, [actions] at its foot over a
 /// hairline. [width] wide from 600 (at most the screen less 56); below 600
-/// it takes the screen's width, so its words keep their length at any text
+/// it takes the screen's width, so its text keeps their length at any text
 /// size.
 /// ui_core's [RawSideSheetRoute], Civic's painting.
 ///
@@ -160,7 +160,7 @@ Future<T?> showCivicSideSheet<T>({
       minGap: phone ? 0 : 56,
       barrierDismissible: isDismissible,
       barrierColor: _scrim(t),
-      semanticLabel: semanticLabel ?? civicWordsOf(title),
+      semanticLabel: semanticLabel ?? civicTextOf(title),
       builder: (sheetContext, info) => CivicTheme(
         data: t,
         child: PopScope<T>(
@@ -212,7 +212,7 @@ class CivicActionSheetAction<T> {
   /// A glyph before [label].
   final Widget? icon;
 
-  /// Whether it destroys something: its words in the error colour.
+  /// Whether it destroys something: its text in the error colour.
   final bool isDestructiveAction;
 
   /// Whether it can be chosen.
@@ -224,7 +224,7 @@ class CivicActionSheetAction<T> {
 /// Cancel apart at the foot ([cancelLabel]; the localized Cancel by
 /// default); completes with the value chosen, or null on Cancel, Escape,
 /// Android's back or the scrim. The actions are rows: a pointer greys one,
-/// the keys move the yellow plate over the ink bar, one that destroys
+/// the keys move the yellow plate over the text colour bar, one that destroys
 /// something says so in the error colour.
 ///
 /// Each action is also reachable on the thing's own page: an action sheet
@@ -256,7 +256,7 @@ Future<T?> showCivicActionSheet<T>({
   title: title,
   showClose: false,
   useRootNavigator: useRootNavigator,
-  semanticLabel: civicWordsOf(title),
+  semanticLabel: civicTextOf(title),
   style: style,
   actions: [
     Builder(
@@ -489,7 +489,7 @@ class _BottomPanel extends StatelessWidget {
     final face = so.backgroundColor ?? t.background;
     final sheet = DecoratedBox(
       decoration: civicFloating(
-        face: face,
+        color: face,
         hairline: so.sideColor ?? t.floatingEdge,
         dark: t.isDark,
         shape: shape,

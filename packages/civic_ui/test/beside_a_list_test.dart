@@ -10,7 +10,7 @@
 // stands its status under the title alike.
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:civic_ui/src/civic/parts/fit_words.dart' show CivicFitWords;
+import 'package:civic_ui/src/civic/parts/fit_words.dart' show CivicFitText;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,7 +113,7 @@ void main() {
       expect(_lineCount(words), 1);
       expect(words.didExceedMaxLines, isFalse);
       expect(_scale(words), lessThan(1));
-      expect(_scale(words), greaterThanOrEqualTo(CivicFitWords.least));
+      expect(_scale(words), greaterThanOrEqualTo(CivicFitText.least));
       expect(words.size.width, lessThanOrEqualTo(room));
       expect(brokenWords(tester), isEmpty);
     });
@@ -149,7 +149,7 @@ void main() {
       final words = _words(tester, 'Middlemarch');
       expect(words.maxLines, 1);
       expect(words.overflow, TextOverflow.ellipsis);
-      expect(_scale(words), CivicFitWords.least);
+      expect(_scale(words), CivicFitText.least);
       expect(words.size.width, lessThanOrEqualTo(120));
     });
   });

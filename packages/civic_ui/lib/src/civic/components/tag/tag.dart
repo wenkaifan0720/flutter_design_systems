@@ -8,14 +8,14 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A status in words on its tone's tint: Not started, In progress,
-/// Approved, Refused. Square, bold, its words in the tone's ink, plain to
-/// read, so the words carry the status and the tint only sorts it. A theme
+/// Approved, Refused. Square, bold, its text in the tone's text colour, plain to
+/// read, so the text carries the status and the tint only sorts it. A theme
 /// whose [CivicThemeData.tagForm] is [CivicTagForm.solid] turns the pair
-/// round: the tint's colour on the tone's ink.
+/// round: the tint's colour on the tone's text colour.
 ///
-/// Reads [CivicStyle]'s fill (the tint), foreground (the words), padding,
+/// Reads [CivicStyle]'s fill (the tint), foreground (the text), padding,
 /// textStyle and corners (or shape): its `style:`, then [CivicThemeData.tagStyle], over its
-/// tone's. Keep the words plain to read on the tint: they carry the status.
+/// tone's. Keep the text plain to read on the tint: they carry the status.
 ///
 /// ```dart
 /// CivicTag(label: Text('In progress'), tone: CivicTone.info)
@@ -29,7 +29,7 @@ class CivicTag extends StatelessWidget {
     this.style,
   });
 
-  /// The words.
+  /// The text.
   final Widget label;
 
   /// The tone.

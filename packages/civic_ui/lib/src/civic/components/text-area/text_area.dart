@@ -17,7 +17,7 @@ import '../text-field/text_field.dart';
 /// fix when it is sent.
 ///
 /// A screen reader hears the count when typing pauses, not at every key.
-/// The words are the page's to give ([countMessage]); the default is
+/// The text is the page's to give ([countMessage]); the default is
 /// [CivicLocalizations.characterCount], English unless the app gives its
 /// own.
 ///
@@ -61,7 +61,7 @@ class CivicTextArea extends StatefulWidget {
   }) : assert(maxLength == null || maxLength > 0),
        assert(minLines > 0 && maxLines >= minLines);
 
-  /// The words; null keeps its own.
+  /// The text; null keeps its own.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
@@ -77,7 +77,7 @@ class CivicTextArea extends StatefulWidget {
   final String? errorText;
 
   /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its words.
+  /// label's words are, and a screen reader hears its text.
   final Widget? label;
 
   /// The help as a widget, in place of [helperText].
@@ -115,19 +115,19 @@ class CivicTextArea extends StatefulWidget {
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether its words can be read and copied but not changed.
+  /// Whether its text can be read and copied but not changed.
   final bool readOnly;
 
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Called with the words as they change.
+  /// Called with the text as they change.
   final ValueChanged<String>? onChanged;
 
   /// How words are capitalised as they are typed.
   final TextCapitalization textCapitalization;
 
-  /// Formatters run on the words as they are typed.
+  /// Formatters run on the text as they are typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Overrides for the well's look.

@@ -13,7 +13,7 @@ import '../../theme.dart';
 export 'package:ui_core/ui_core.dart' show RawOtpController;
 
 /// A code sent to someone (by text message, by email) typed back: one well,
-/// as wide as the code, its figures in the mono face spread one to a
+/// as wide as the code, its figures in the mono typeface spread one to a
 /// place, a short rule under each place still to fill. One box, not one
 /// per figure: it takes a paste and a phone's offer of the code from a
 /// message, and a screen reader hears one field.
@@ -169,7 +169,7 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
             inputFormatters: widget.inputFormatters,
             semanticLabel:
                 widget.labelText ??
-                civicWord(
+                civicLocalizedText(
                   context,
                   'Code',
                   RawWidgetsLocalizations.of(context).oneTimeCodeLabel,

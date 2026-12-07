@@ -147,19 +147,16 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
   FocusNode get _node =>
       widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'CivicErrorSummary'));
   bool _focused = false;
-  // Whether the keyboard is in use: only then does the focus ring show.
-  bool _keys =
-      FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-
-  void _onHighlight(FocusHighlightMode mode) {
-    final keys = mode == FocusHighlightMode.traditional;
-    if (keys != _keys) setState(() => _keys = keys);
-  }
+  // Whether the focus ring shows: focused, and the last input a key
+  // (ui_core's RawFocusShown); a tap that focuses the summary shows none.
+  bool _ring = false;
+  late final RawFocusShown _shown = RawFocusShown((on) {
+    if (mounted && on != _ring) setState(() => _ring = on);
+  });
 
   @override
   void initState() {
     super.initState();
-    FocusManager.instance.addHighlightModeListener(_onHighlight);
     if (widget.autofocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -224,7 +221,7 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
     civicAnnounce(
       context,
       [
-        ?civicWordsOf(widget.title),
+        ?civicTextOf(widget.title),
         for (final e in widget.errors) e.text,
       ].join('. '),
     );
@@ -232,7 +229,7 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
 
   @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_onHighlight);
+    _shown.dispose();
     _own?.dispose();
     super.dispose();
   }
@@ -293,12 +290,15 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
 
     return Focus(
       focusNode: _node,
-      onFocusChange: (v) => setState(() => _focused = v),
+      onFocusChange: (v) {
+        setState(() => _focused = v);
+        _shown.onFocusChange(v);
+      },
       child: CivicSpringValue(
         // The box keeps its error edge with the focus; the yellow ring
         // stands outside it while the keyboard is in use (a pointer or a
         // finger that sent the page sees the box itself).
-        value: _focused && _keys ? 1 : 0,
+        value: _ring ? 1 : 0,
         role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, child) => CustomPaint(
@@ -379,9 +379,9 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
   }
 }
 
-/// A link that keeps [room] round its words whatever its height: a one-line
+/// A link that keeps [room] round its text whatever its height: a one-line
 /// link's tap target already leaves it, a link that wraps fills its target,
-/// so it takes the room outside it.
+/// so it takes the space outside it.
 class _EvenRoom extends SingleChildRenderObjectWidget {
   const _EvenRoom({
     required this.room,
@@ -487,7 +487,7 @@ class _RenderEvenRoom extends RenderProxyBox {
 }
 
 /// The focus on the summary: the yellow ring stands outside its error edge,
-/// a 2 pt gap of the page between them, so by night the light error edge
+/// a 2 pt gap of the page between them, so in dark mode the light error edge
 /// and the yellow never run together into one band.
 class _Ring extends CustomPainter {
   _Ring({

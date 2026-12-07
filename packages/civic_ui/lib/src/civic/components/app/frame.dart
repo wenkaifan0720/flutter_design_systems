@@ -43,11 +43,11 @@ class CivicShellAction {
   /// What it does, run with a context under the app's navigator.
   final void Function(BuildContext context) onPressed;
 
-  /// Its words: what a screen reader says, and from 1024 wide what the
+  /// Its text: what a screen reader says, and from 1024 wide what the
   /// button says.
   final String? label;
 
-  /// Whether it stands in the action colour; otherwise in ink.
+  /// Whether it stands in the action colour; otherwise in the text colour.
   final bool accent;
 
   /// The key its control carries, for a test to find it by.
@@ -353,7 +353,7 @@ class CivicAppShell extends StatelessWidget {
   }
 }
 
-/// The act: a square of its glyph in an app; from 1024 wide its words
+/// The act: a square of its glyph in an app; from 1024 wide its text
 /// beside the glyph when it has them.
 class _Act extends StatelessWidget {
   const _Act(this.action, {required this.wide});

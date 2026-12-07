@@ -15,8 +15,8 @@ import '../menu/menu.dart';
 // A row's caller may open and shut it from outside.
 export 'package:ui_core/ui_core.dart' show RawSwipeActionsController;
 
-/// An action a [CivicSwipeActions] row holds: its words, what it runs, a
-/// glyph beside the words, and whether it destroys something.
+/// An action a [CivicSwipeActions] row holds: its text, what it runs, a
+/// glyph beside the text, and whether it destroys something.
 @immutable
 class CivicSwipeAction {
   /// An action worded [label] that [onPressed] runs.
@@ -33,20 +33,20 @@ class CivicSwipeAction {
   /// Runs it.
   final VoidCallback onPressed;
 
-  /// A glyph over the words on its ground; the words always say it.
+  /// A glyph over the text on its background; the text always say it.
   final Widget? icon;
 
-  /// Whether it destroys something: a red ground, and a full swipe slides
+  /// Whether it destroys something: a red background, and a full swipe slides
   /// the row away first.
   final bool isDestructiveAction;
 }
 
 /// A row with actions behind it, a swipe away: [endActions] behind its end
 /// edge (a swipe toward the start shows them) and [startActions] behind
-/// its start. Each stands on a worded ground (the action colour, slate,
-/// or red for one that destroys something), its glyph over its words. A
-/// pointer over one deepens its ground; a keyboard focus lays it on the
-/// yellow plate over the ink bar.
+/// its start. Each stands on a worded background (the action colour, slate,
+/// or red for one that destroys something), its glyph over its text. A
+/// pointer over one deepens its background; a keyboard focus lays it on the
+/// yellow plate over the text colour bar.
 ///
 /// Swiping is a shortcut, never the only way: with [inSight] (the
 /// default) the row carries a "More actions" button at its end whose menu
@@ -56,8 +56,8 @@ class CivicSwipeAction {
 /// side and Escape shuts it; a screen reader has them as the row's own
 /// actions. ui_core's [RawSwipeActions], Civic's painting.
 ///
-/// Reads [CivicStyle]'s fill (an ordinary action's ground, by state) and
-/// foreground (its words): its `style:`, then
+/// Reads [CivicStyle]'s fill (an ordinary action's background, by state) and
+/// foreground (its text): its `style:`, then
 /// [CivicThemeData.swipeActionsStyle].
 ///
 /// ```dart
@@ -206,7 +206,7 @@ class CivicSwipeActions extends StatelessWidget {
 }
 
 /// [row] and the button at its [end] as one row: a pointer over either
-/// greys both, the ground reaching under the button.
+/// greys both, the background reaching under the button.
 class _OneRow extends StatefulWidget {
   const _OneRow({required this.row, required this.end});
 

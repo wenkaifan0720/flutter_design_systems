@@ -22,7 +22,7 @@ import '../page-dots/page_dots.dart';
 /// What a slide says must be on the page another way too (a list, a
 /// link): a reader may never turn to it.
 ///
-/// Reads [CivicStyle]'s fill (the frame's ground) and corners (or shape):
+/// Reads [CivicStyle]'s fill (the frame's background) and corners (or shape):
 /// its `style:`, then
 /// [CivicThemeData.carouselStyle]; the buttons and marks are the look's.
 ///
@@ -201,7 +201,7 @@ class CivicCarousel extends StatelessWidget {
                   onPressed: controls.previous,
                   child: Text(
                     previousLabel ??
-                        civicWord(
+                        civicLocalizedText(
                           context,
                           'Previous',
                           RawWidgetsLocalizations.of(context)
@@ -214,7 +214,7 @@ class CivicCarousel extends StatelessWidget {
                   onPressed: controls.next,
                   child: Text(
                     nextLabel ??
-                        civicWord(
+                        civicLocalizedText(
                           context,
                           'Next',
                           RawWidgetsLocalizations.of(context).nextPageTooltip,

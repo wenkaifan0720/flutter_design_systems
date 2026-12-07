@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../../parts/option.dart';
 import '../../theme.dart';
 
-/// A square box to tick, 40 points, inside a 2-point ink edge, its
+/// A square box to tick, 40 points, inside a 2-point text colour edge, its
 /// [labelText] beside it and a [helperText] under that; the whole row takes
 /// the press. A keyboard focus rings the box in yellow. Stand several in a
 /// `CivicFieldset` that asks the question.
@@ -12,7 +12,7 @@ import '../../theme.dart';
 /// With [tristate], a null [value] shows a bar: some of a group ticked.
 ///
 /// Reads [CivicStyle]'s fill (the box), foreground (the tick and the
-/// words), edge (the box's edge) and textStyle (the words): its `style:`,
+/// words), edge (the box's edge) and textStyle (the text): its `style:`,
 /// then [CivicThemeData.checkboxStyle]. The box's size, its square and the
 /// focus ring are the look's.
 ///
@@ -44,11 +44,11 @@ class CivicCheckbox extends StatelessWidget {
   /// Called with the new value on a press; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// The words beside the box; null stands the box alone (name it with a
+  /// The text beside the box; null stands the box alone (name it with a
   /// `Semantics` label).
   final String? labelText;
 
-  /// A hint under the words.
+  /// A hint under the text.
   final String? helperText;
 
   /// Whether a press steps through ticked, unticked and the bar.

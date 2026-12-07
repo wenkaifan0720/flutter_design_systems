@@ -49,7 +49,7 @@ void main() {
 
   test("a preset's style leaves the palette's colours as they are", () {
     Map<String, Color> colours(CivicThemeData t) => {
-      'ground': t.ground,
+      'ground': t.scaffoldBackground,
       'background': t.background,
       'surface': t.surface,
       'textPrimary': t.textPrimary,
@@ -498,7 +498,7 @@ class _Chosen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: context.civicTheme.ground,
+    color: context.civicTheme.scaffoldBackground,
     child: Padding(
       padding: const EdgeInsets.all(CivicSpacing.s16),
       child: Column(

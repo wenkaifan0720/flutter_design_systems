@@ -15,14 +15,14 @@ import '../icon-button/icon_button.dart';
 export 'package:ui_core/ui_core.dart' show RawCalendarController, RawDateRange;
 
 /// A month of days to choose from: the month's name between the ways to
-/// the month before and after, the weekdays, and the days on square faces.
+/// the month before and after, the weekdays, and the days on square surfaces.
 /// A month stands at most [monthWidth] wide from the start of its column, as
 /// Material's calendar does, wider only as far as larger text needs; its
 /// words grow at most [textScaleMost] times with the reader's text.
 /// The day chosen is solid in the action colour; a range's days between
 /// its ends stand on the action's tint; today's number is bold over a short
 /// rule; a pointer greys a day; the keyboard's day stands on the yellow
-/// plate over the ink bar. Days that can't be chosen are faded.
+/// plate over the text colour bar. Days that can't be chosen are faded.
 ///
 /// The [controller] holds the month shown, the selection (one day, a range
 /// or several, by its mode) and the days offered; the calendar draws it.
@@ -303,7 +303,7 @@ class _Day extends StatelessWidget {
         role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) => CustomPaint(
-          painter: CivicFacePainter(
+          painter: CivicSurfacePainter(
             fill: Color.lerp(fill, touched, touch)!,
             edgeColor: t.onFocus,
             edgeHeight: 0,

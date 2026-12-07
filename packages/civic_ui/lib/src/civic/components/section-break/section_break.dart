@@ -7,18 +7,18 @@ import '../../theme.dart';
 
 /// How far a [CivicSectionBreak] stands from what is round it.
 enum CivicSectionBreakSize {
-  /// No room: a rule between rows.
+  /// No space: a rule between rows.
   none,
 
-  /// A little room: between parts of a section.
+  /// A little space: between parts of a section.
   medium,
 
-  /// A section's room: between sections of a page.
+  /// A section's space: between sections of a page.
   large,
 }
 
 /// A hairline rule across the column that parts what is above from what is
-/// below, with [size]'s room on either side. A heading parts sections
+/// below, with [size]'s space on either side. A heading parts sections
 /// better; a rule is for the page whose parts have none.
 ///
 /// Reads [CivicStyle]'s edge (the rule's colour): its `style:`, then
@@ -35,7 +35,7 @@ class CivicSectionBreak extends StatelessWidget {
     this.style,
   });
 
-  /// The room on either side.
+  /// The space on either side.
   final CivicSectionBreakSize size;
 
   /// Overrides for this rule's look.
@@ -62,7 +62,7 @@ class CivicSectionBreak extends StatelessWidget {
             ? civicAskedSize(so, const Size(0, _hairline)).height
             : _hairline,
         width: so.fixedSize?.width ?? double.infinity,
-        child: ColoredBox(color: civicRuleInk(context, style)),
+        child: ColoredBox(color: civicDividerColor(context, style)),
       ),
     );
   }
@@ -90,7 +90,12 @@ class CivicSectionBreak extends StatelessWidget {
 /// [CivicThemeData.dividerStyle]'s, then the theme's rule.
 ///
 /// [style] reads only `edge`.
-Color civicRuleInk(BuildContext context, CivicStyle? style) {
+Color civicDividerColor(BuildContext context, CivicStyle? style) {
   final t = context.civicTheme;
   return RawStyleOf([style, t.dividerStyle], const {}).sideColor ?? t.rule;
 }
+
+/// The same as [civicDividerColor].
+@Deprecated('Use civicDividerColor. This was deprecated in civic_ui 4.1.0.')
+Color civicRuleInk(BuildContext context, CivicStyle? style) =>
+    civicDividerColor(context, style);

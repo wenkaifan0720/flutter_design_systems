@@ -23,7 +23,7 @@ export 'package:ui_core/ui_core.dart'
         RawDataTableController;
 
 /// Rows of facts in columns: a [caption] in a heading's weight, the
-/// columns' names in bold over an ink rule, each row on a hairline rule,
+/// columns' names in bold over an text colour rule, each row on a hairline rule,
 /// numbers lined up at the end. A column with a sort key sorts on a press
 /// of its name, which is a link with an arrow that says the way it runs.
 ///
@@ -34,7 +34,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// A column is at least as wide as its longest word: its name's, and each
 /// shown row's where the cell is words (a [Text]), so no word breaks
-/// inside. Where the columns need more room than there is, each row
+/// inside. Where the columns need more space than there is, each row
 /// stands as a block instead: its first cell in bold, then each column's
 /// name and its cell, with the sortable columns' names over the rows, so
 /// no cell is cut and nothing scrolls.
@@ -45,7 +45,7 @@ export 'package:ui_core/ui_core.dart'
 /// Reads [CivicStyle]'s fill (a row, by state: hovered, selected),
 /// foreground (a row's words), edge (the rows' rules), shadows (a row's) and
 /// textStyle (the columns' names): its `style:`, then [CivicThemeData.tableStyle]. The
-/// ink rule under the names and the focus plate are the look's.
+/// text colour rule under the names and the focus plate are the look's.
 ///
 /// ```dart
 /// CivicTable<Map<String, String>>(
@@ -69,7 +69,7 @@ class CivicTable<R> extends StatelessWidget {
   /// The rows, the columns and the table's view of them.
   final RawDataTableController<R> controller;
 
-  /// A cell's content; the table sets its words' style.
+  /// A cell's content; the table sets its text's style.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
 
@@ -265,7 +265,7 @@ class CivicTable<R> extends StatelessWidget {
                     ? AlignmentDirectional.centerEnd
                     : AlignmentDirectional.centerStart,
                 child: CustomPaint(
-                  painter: CivicFacePainter(
+                  painter: CivicSurfacePainter(
                     fill: t.focus.withValues(alpha: 0),
                     edgeColor: t.onFocus,
                     edgeHeight: 0,
@@ -349,7 +349,7 @@ class CivicTable<R> extends StatelessWidget {
                   // The plate grows past the row's ends as it comes up, so its
                   // words stand inset on it; the focus bar comes up under it
                   // as the hairline goes.
-                  painter: CivicFacePainter(
+                  painter: CivicSurfacePainter(
                     fill: rest,
                     edgeColor: t.onFocus,
                     edgeHeight: 0,
@@ -476,7 +476,7 @@ class CivicTable<R> extends StatelessWidget {
     return word;
   }
 
-  /// A row's tick box, and the room a header keeps for it.
+  /// A row's tick box, and the space a header keeps for it.
   static const double _tick = 24;
 
   /// The tick's and a sort arrow's glyph.

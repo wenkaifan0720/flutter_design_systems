@@ -7,8 +7,8 @@ import '../../theme.dart';
 
 /// Where content is on its way, held in its shape so the page does not
 /// jump when it comes: [child] laid out as the content will be, of
-/// [CivicSkeletonBlock]s and [CivicSkeletonText], plain grey (a wash of
-/// the ink, so they show on the ground and on a card alike), fading
+/// [CivicSkeletonBlock]s and [CivicSkeletonText], plain grey (a tint of
+/// the text colour, so they show on the background and on a card alike), fading
 /// slowly together (still under Reduce Motion). A screen reader hears one
 /// "Loading" (or [semanticLabel]), not the blocks.
 ///
@@ -131,7 +131,7 @@ Color _fillOf(BuildContext context) =>
     _wash(context.civicTheme);
 
 /// A grey block in a [CivicSkeleton]: [width] by [height] (null: as wide
-/// as its room), with a control's corners, or round ([circle]: a picture
+/// as its space), with a control's corners, or round ([circle]: a picture
 /// of a person).
 ///
 /// ```dart
@@ -146,7 +146,7 @@ class CivicSkeletonBlock extends StatelessWidget {
     this.circle = false,
   });
 
-  /// Its width; null: its room's.
+  /// Its width; null: its space's.
   final double? width;
 
   /// Its height.

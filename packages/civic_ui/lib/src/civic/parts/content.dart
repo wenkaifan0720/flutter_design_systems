@@ -3,13 +3,17 @@
 // same text style.
 import 'package:flutter/widgets.dart';
 
-/// The words [slot] spells: a Text's own, a rich Text's plain text, or null
+/// The text [slot] spells: a Text's own, a rich Text's plain text, or null
 /// for any other widget.
-String? civicWordsOf(Widget? slot) => switch (slot) {
+String? civicTextOf(Widget? slot) => switch (slot) {
   Text(data: final data?) => data,
   Text(textSpan: final span?) => span.toPlainText(),
   _ => null,
 };
+
+/// The same as [civicTextOf].
+@Deprecated('Use civicTextOf. This was deprecated in civic_ui 4.1.0.')
+String? civicWordsOf(Widget? slot) => civicTextOf(slot);
 
 /// [slot] set in [style]: a Text keeps the part's line rules under its own
 /// style; any other widget is laid out as given under [style] and the same

@@ -141,7 +141,7 @@ void main() {
     final face = tester.getRect(
       find.ancestor(
         of: find.text('Week'),
-        matching: find.byType(CivicChoiceFace),
+        matching: find.byType(CivicChoiceSurface),
       ),
     );
     expect(
@@ -176,7 +176,7 @@ void main() {
     final main = tester.getRect(
       find.ancestor(
         of: find.text('Send'),
-        matching: find.byType(CivicButtonFace),
+        matching: find.byType(CivicButtonSurface),
       ),
     );
     // The action's face reaches its seam's corner; its outer corner stays
@@ -224,7 +224,7 @@ void main() {
     final button = tester.getRect(
       find
           .byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter is CivicFacePainter,
+            (w) => w is CustomPaint && w.painter is CivicSurfacePainter,
           )
           .last,
     );
@@ -258,7 +258,7 @@ void main() {
     final main = tester.getRect(
       find.ancestor(
         of: find.text('Send'),
-        matching: find.byType(CivicButtonFace),
+        matching: find.byType(CivicButtonSurface),
       ),
     );
     final fill = theme.action.toARGB32();

@@ -23,8 +23,8 @@ class CivicDateSegment extends StatelessWidget {
   /// What the field gives the segment.
   final RawDateSegmentDetails details;
 
-  /// The room either side of a segment's figures in [style]: what brings one
-  /// figure up to the tap floor's width, and never less than 4.
+  /// The space either side of a segment's figures in [style]: what brings one
+  /// figure up to the minimum tap target's width, and never less than 4.
   static double gapFor(BuildContext context, TextStyle style) {
     final floor = RawTapTargets.of(context).sizeOn().width;
     final zero = RawWidgetsLocalizations.of(context).formatDecimal(0);

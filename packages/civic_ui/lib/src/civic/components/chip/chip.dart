@@ -8,15 +8,15 @@ import '../../parts/glyph_slot.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A small face that filters or chooses (Zone B, Open now, Under review):
-/// the action's tint with its words in the action colour, and, once on,
-/// solid in the action colour with a tick before its words, so the state
+/// A small surface that filters or chooses (Zone B, Open now, Under review):
+/// the action's tint with its text in the action colour, and, once on,
+/// solid in the action colour with a tick before its text, so the state
 /// reads without colour. Smaller than a button and with no solid edge, so
 /// it never reads as the page's action. Stand several in a `Wrap`.
 ///
 /// [CivicChip.removable] is a filter already applied, said as what a press
-/// does ("Remove filter: Zone B"), with a cross after its words: the whole
-/// face is the one target.
+/// does ("Remove filter: Zone B"), with a cross after its text: the whole
+/// surface is the one target.
 ///
 /// Reads [CivicStyle]'s fill, foreground and edge by state (selected among
 /// them), padding, textStyle and corners (or shape): its `style:`, then
@@ -58,7 +58,7 @@ class CivicChip extends StatelessWidget {
   }) : selected = false,
        onSelected = null;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Whether it is on.
@@ -74,7 +74,7 @@ class CivicChip extends StatelessWidget {
   /// [label] and the word for removing it.
   final String? deleteLabel;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// {@macro civic.focusNode}
@@ -83,7 +83,7 @@ class CivicChip extends StatelessWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for the face's look.
+  /// Overrides for the surface's look.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -115,8 +115,8 @@ class CivicChip extends StatelessWidget {
         // A filter chip is a toggle button: a button that is selected.
         semanticSelected: removable ? null : selected,
         semanticLabel: removable
-            ? (deleteLabel ?? civicWordsOf(label))
-            : civicWordsOf(label),
+            ? (deleteLabel ?? civicTextOf(label))
+            : civicTextOf(label),
         semanticHint: removable && deleteLabel == null
             ? RawWidgetsLocalizations.of(context).tagInputDeleteLabel
             : null,
@@ -124,7 +124,7 @@ class CivicChip extends StatelessWidget {
         mouseCursor: press == null
             ? SystemMouseCursors.basic
             : SystemMouseCursors.click,
-        builder: (context, states, _) => CivicChoiceFace(
+        builder: (context, states, _) => CivicChoiceSurface(
           states: states,
           styles: [style, t.chipStyle],
           edge: false,

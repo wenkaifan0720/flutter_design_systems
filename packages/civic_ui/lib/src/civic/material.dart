@@ -1,7 +1,7 @@
-/// Civic's material: the face a button wears (a square fill on a solid edge
-/// a press sinks onto), the well a field is (a square fill inside an ink
-/// edge), and the focus they share: the yellow plate over the ink bar on a
-/// face, the doubled edge in a yellow ring on a well. Every Civic part is
+/// Civic's material: the surface a button wears (a square fill on a solid edge
+/// a press sinks onto), the well a field is (a square fill inside an text colour
+/// edge), and the focus they share: the yellow plate over the text colour bar on a
+/// surface, the doubled edge in a yellow ring on a well. Every Civic part is
 /// drawn with them; they are public so an app's own part can wear the look.
 ///
 /// The colours are the caller's; the edges' widths, the focus and the
@@ -17,17 +17,17 @@ import 'theme.dart';
 
 export 'parts/paint.dart' show CivicMetrics;
 
-/// A button's face round [child], for a part of your own: [fill] on a
+/// A button's surface round [child], for a part of your own: [fill] on a
 /// solid edge [edgeHeight] tall in
 /// [edgeColor], which a press sinks onto. [focused] floods it to the theme's
-/// yellow plate over a [CivicMetrics.bar]-thick ink bar; [pressed] sinks
+/// yellow plate over a [CivicMetrics.bar]-thick text colour bar; [pressed] sinks
 /// it. Both move on Civic's press spring.
 ///
-/// The face's size is its child's, the edge included: leave [edgeHeight]
-/// of room under the child for it.
+/// The surface's size is its child's, the edge included: leave [edgeHeight]
+/// of space under the child for it.
 ///
 /// ```dart
-/// CivicFace(
+/// CivicSurface(
 ///   fill: context.civicTheme.action,
 ///   edgeColor: context.civicTheme.actionEdge,
 ///   edgeHeight: CivicMetrics.bar,
@@ -39,8 +39,12 @@ export 'parts/paint.dart' show CivicMetrics;
 ///   ),
 /// )
 /// ```
+typedef CivicSurface = CivicFace;
+
+/// The same as [CivicSurface], under its old name.
+@Deprecated('Use CivicSurface. This was deprecated in civic_ui 4.1.0.')
 class CivicFace extends StatelessWidget {
-  /// A face.
+  /// A surface.
   const CivicFace({
     super.key,
     required this.fill,
@@ -52,25 +56,25 @@ class CivicFace extends StatelessWidget {
     this.child,
   });
 
-  /// The face's fill at rest.
+  /// The surface's fill at rest.
   final Color fill;
 
-  /// The solid edge under it; null is the ink.
+  /// The solid edge under it; null is the text colour.
   final Color? edgeColor;
 
-  /// The solid edge's height at rest; 0 for a face with none.
+  /// The solid edge's height at rest; 0 for a surface with none.
   final double edgeHeight;
 
-  /// An edge round the face, inside its box: a secondary button's.
+  /// An edge round the surface, inside its box: a secondary button's.
   final BorderSide? side;
 
-  /// Whether it is pressed: the face sinks onto its edge.
+  /// Whether it is pressed: the surface sinks onto its edge.
   final bool pressed;
 
   /// Whether it holds the keyboard's focus: the yellow plate and the bar.
   final bool focused;
 
-  /// What stands on the face.
+  /// What stands on the surface.
   final Widget? child;
 
   @override
@@ -84,7 +88,7 @@ class CivicFace extends StatelessWidget {
         role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) => CustomPaint(
-          painter: CivicFacePainter(
+          painter: CivicSurfacePainter(
             fill: fill,
             edgeColor: edgeColor ?? t.onFocus,
             edgeHeight: edgeHeight,
@@ -115,9 +119,9 @@ class CivicFace extends StatelessWidget {
 /// A field's box round [child], for a part of your own: [fill] inside a
 /// [CivicMetrics.edge] edge in
 /// [edgeColor], square, or round with [circle]. [focused] doubles the edge
-/// in the ink and rings it in the theme's yellow, on Civic's press spring.
+/// in the text colour and rings it in the theme's yellow, on Civic's press spring.
 ///
-/// Leave [CivicMetrics.edge] of room inside it for the edge, and the ring's
+/// Leave [CivicMetrics.edge] of space inside it for the edge, and the ring's
 /// [CivicMetrics.focusRing] outside it where a clip could cut it.
 ///
 /// ```dart
@@ -149,7 +153,7 @@ class CivicWell extends StatelessWidget {
   /// The resolved error or disabled outline, retained while the focus ring animates.
   final BorderSide? stateSide;
 
-  /// Its edge at rest; null is the ink.
+  /// Its edge at rest; null is the text colour.
   final Color? edgeColor;
 
   /// Whether it holds the keyboard's focus: the doubled edge and the ring.

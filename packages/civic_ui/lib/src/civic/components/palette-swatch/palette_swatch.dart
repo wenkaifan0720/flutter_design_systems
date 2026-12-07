@@ -8,12 +8,12 @@ import '../../theme.dart';
 
 /// A palette ([CivicThemeData.defaultPalette] or an app's own [RawNamedPalette]) as a
 /// settings choice draws it beside the palette's name: a disc of its action
-/// colour, as it shows by day or by night, ringed in the theme's border
+/// colour, as it shows in light or dark mode, ringed in the theme's border
 /// colour. A palette of several colours shares the disc between them, the
 /// first from the top.
 ///
 /// The ring is the field edge's colour, so a disc close to the page's colour
-/// still shows its round, by day and by night. It takes the size of an icon
+/// still shows its round, in light and dark mode. It takes the size of an icon
 /// where it stands (the ambient [IconTheme], 24 when none is set), so it
 /// goes where an icon goes: a [CivicRadio]'s `leading`, a menu row's
 /// `leading` or a segment's `icon`. The name beside it says which palette
@@ -52,7 +52,7 @@ class CivicPaletteSwatch extends StatelessWidget {
   /// when none is set.
   final double? size;
 
-  /// Whether it shows the palette by day or by night; null follows the theme
+  /// Whether it shows the palette in light or dark mode; null follows the theme
   /// in scope.
   final Brightness? brightness;
 

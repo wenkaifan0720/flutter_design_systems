@@ -38,7 +38,7 @@ class CivicFieldFrame extends StatelessWidget {
   /// [RawInputDecorator] a focus node): the label then shows the click cursor.
   final bool labelFocuses;
 
-  /// What stands under the words; null takes [RawInputDecoratorDetails.control].
+  /// What stands under the text; null takes [RawInputDecoratorDetails.control].
   final Widget? control;
 
   @override
@@ -60,7 +60,7 @@ class CivicFieldFrame extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
-              textScaler: CivicFitWords.scalerFor(
+              textScaler: CivicFitText.scalerFor(
                 context,
                 labelText,
                 text.headingXL,
@@ -195,10 +195,10 @@ class CivicRulePainter extends CustomPainter {
       old.width != width || old.color != color || old.direction != direction;
 }
 
-/// The words a field's [labelText], [helperText] and [errorText] say, or,
-/// where one is null, the words its [label], [helper] or [error] widget
+/// The text a field's [labelText], [helperText] and [errorText] say, or,
+/// where one is null, the text its [label], [helper] or [error] widget
 /// spells (a [Text]'s): what the field gives its [RawInputDecorator].
-({String? label, String? helper, String? error}) civicFieldWords({
+({String? label, String? helper, String? error}) civicFieldText({
   String? labelText,
   String? helperText,
   String? errorText,
@@ -206,14 +206,32 @@ class CivicRulePainter extends CustomPainter {
   Widget? helper,
   Widget? error,
 }) => (
-  label: labelText ?? civicWordsOf(label),
-  helper: helperText ?? civicWordsOf(helper),
-  error: errorText ?? civicWordsOf(error),
+  label: labelText ?? civicTextOf(label),
+  helper: helperText ?? civicTextOf(helper),
+  error: errorText ?? civicTextOf(error),
+);
+
+/// The same as [civicFieldText].
+@Deprecated('Use civicFieldText. This was deprecated in civic_ui 4.1.0.')
+({String? label, String? helper, String? error}) civicFieldWords({
+  String? labelText,
+  String? helperText,
+  String? errorText,
+  Widget? label,
+  Widget? helper,
+  Widget? error,
+}) => civicFieldText(
+  labelText: labelText,
+  helperText: helperText,
+  errorText: errorText,
+  label: label,
+  helper: helper,
+  error: error,
 );
 
 /// [parts] with a field's own [label], [helper] and [error] widgets drawn in
 /// place of the decorator's words. They stay out of the semantics tree as
-/// the decorator's do: the control says the words each spells. A tap on the
+/// the decorator's do: the control says the text each spells. A tap on the
 /// label focuses [focusNode]. An error that is no [Text] says nothing to a
 /// screen reader: give the field its errorText too.
 RawInputDecoratorDetails civicFieldSlots(

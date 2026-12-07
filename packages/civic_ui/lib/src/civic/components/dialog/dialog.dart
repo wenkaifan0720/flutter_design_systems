@@ -10,7 +10,7 @@ import '../../parts/paint.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// Opens [builder]'s [CivicDialog] over the page, on a scrim of ink, and
+/// Opens [builder]'s [CivicDialog] over the page, on a scrim of text colour, and
 /// returns what it closes with: ui_core's [RawModalDialogRoute], Civic's
 /// painting. The scrim comes up on a spring under a dialog that stands whole
 /// from its first frame (under Reduce Motion, whichever platform asks for
@@ -66,12 +66,12 @@ Future<T?> showCivicDialog<T>({
   );
 }
 
-/// A question the page stops for: a card on the page's white (by night the
+/// A question the page stops for: a card on the page's white (in dark mode the
 /// raised surface), its corners rounded, floating on a hairline and a soft
 /// shadow over the scrim, its [title] as a heading,
 /// its [content] under it, its [actions] at the foot (the one that does
 /// what the title asks first; full width below 600). What it holds takes
-/// its face for its page: by night a calendar's days and a field's well sit
+/// its surface for its page: in dark mode a calendar's days and a field's well sit
 /// on the raised surface, not on the darker page under the scrim.
 ///
 /// Reads [CivicStyle]'s fill, edge, foreground, padding, textStyle (the
@@ -136,14 +136,14 @@ class CivicDialog extends StatelessWidget {
             child: Semantics(
               namesRoute: true,
               explicitChildNodes: true,
-              label: civicWordsOf(title),
+              label: civicTextOf(title),
               child: civicSized(
                 so,
                 DecoratedBox(
                   // A card over the scrim, its corners a card's; by night it
                   // stands on the raised band, apart from the page under it.
                   decoration: civicFloating(
-                    face: face,
+                    color: face,
                     hairline: so.sideColor ?? t.floatingEdge,
                     dark: t.isDark,
                     shape: civicShape(t, so, RawCorner.medium),

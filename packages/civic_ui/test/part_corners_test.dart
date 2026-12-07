@@ -5,7 +5,7 @@
 // outer corners alone.
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:civic_ui/src/civic/parts/paint.dart' show CivicFacePainter;
+import 'package:civic_ui/src/civic/parts/paint.dart' show CivicSurfacePainter;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -305,7 +305,7 @@ Future<void> _pump(
 // The outline a widget draws: a face's, a shaped decoration's or a shaped
 // clip's; null for any other.
 OutlinedBorder? _shapeOf(Widget w) => switch (w) {
-  CustomPaint(:final CivicFacePainter painter) => painter.shape,
+  CustomPaint(:final CivicSurfacePainter painter) => painter.shape,
   CustomPaint(:final Object painter) when _bar(painter) != null => _bar(
     painter,
   ),
@@ -417,9 +417,9 @@ void main() {
               matching: find.byType(CustomPaint),
             ),
           )) {
-            if (w.painter case CivicFacePainter(:final shape?)) {
+            if (w.painter case CivicSurfacePainter(:final shape?)) {
               expect(
-                (w.painter! as CivicFacePainter).textDirection,
+                (w.painter! as CivicSurfacePainter).textDirection,
                 direction,
                 reason: '$shape',
               );
@@ -525,13 +525,13 @@ void main() {
             .descendant(
               of: find.byKey(_part),
               matching: find.byWidgetPredicate(
-                (w) => w is CustomPaint && w.painter is CivicFacePainter,
+                (w) => w is CustomPaint && w.painter is CivicSurfacePainter,
               ),
             )
             .evaluate()
             .toList();
         BorderRadius drawnAt(Element e) => _drawn(
-          ((e.widget as CustomPaint).painter! as CivicFacePainter).shape!,
+          ((e.widget as CustomPaint).painter! as CivicSurfacePainter).shape!,
           direction,
         );
         final action = faces.firstWhere(

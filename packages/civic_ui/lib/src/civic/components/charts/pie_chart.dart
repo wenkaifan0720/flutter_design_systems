@@ -37,7 +37,7 @@ class CivicPieSlice {
 /// colour and hatch (the first solid, the second striped, …), parted from
 /// the next by a gap of the page, and in the key its name, its value and
 /// its share in words ("Resident permits, 1,240, 62%"), so nothing rests on
-/// a colour. Below 480 of room the key stands under the pie.
+/// a colour. Below 480 of space the key stands under the pie.
 ///
 /// A pointer, a finger or the arrow keys (one tab stop, ringed in the focus
 /// yellow) pick a slice: it stands out from the rest and its row of the
@@ -185,7 +185,7 @@ class _CivicPieChartState extends State<CivicPieChart> {
       dimension: across,
       child: RawPieChart(
         slices: data,
-        semanticLabel: civicWordsOf(title) ?? '',
+        semanticLabel: civicTextOf(title) ?? '',
         formatValue: say,
         focusNode: focusNode,
         onShowTable: showTable,
@@ -274,7 +274,7 @@ class _CivicPieChartState extends State<CivicPieChart> {
               ),
       ),
       table: CivicChartTableView(
-        label: civicWordsOf(title) ?? '',
+        label: civicTextOf(title) ?? '',
         headers: [labelHeader ?? '', valueHeader ?? '', shareHeader ?? ''],
         rows: [
           for (final s in slices) [s.label, say(s.value), share(s.value)],

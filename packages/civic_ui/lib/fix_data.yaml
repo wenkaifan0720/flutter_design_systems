@@ -257,3 +257,185 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'maxCount'
+  # 4.1.0: plain names (generated from the lane W4 rename table)
+  - title: "Rename to 'scaffoldBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      getter: 'ground'
+      inClass: 'CivicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'scaffoldBackground'
+  - title: "Rename to 'scaffoldBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      constructor: ''
+      inClass: 'CivicThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'scaffoldBackground'
+  - title: "Rename to 'scaffoldBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      method: 'copyWith'
+      inClass: 'CivicThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'scaffoldBackground'
+  - title: "Rename to 'reserveTickSpace'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      getter: 'tickRoom'
+      inClass: 'CivicChoiceFace'
+    changes:
+      - kind: 'rename'
+        newName: 'reserveTickSpace'
+  - title: "Rename to 'reserveTickSpace'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      constructor: ''
+      inClass: 'CivicChoiceFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'tickRoom'
+        newName: 'reserveTickSpace'
+  - title: "Rename to 'localizations'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      method: 'show'
+      inClass: 'CivicAmount'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'words'
+        newName: 'localizations'
+  - title: "Rename to 'civicChartTextPainter'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      function: 'civicChartWords'
+    changes:
+      - kind: 'rename'
+        newName: 'civicChartTextPainter'
+  - title: "Rename to 'civicTextOf'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      function: 'civicWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'civicTextOf'
+  - title: "Rename to 'civicFieldText'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      function: 'civicFieldWords'
+    changes:
+      - kind: 'rename'
+        newName: 'civicFieldText'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      function: 'civicFloating'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'color'
+  - title: "Rename to 'civicLocalizedText'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      function: 'civicWord'
+    changes:
+      - kind: 'rename'
+        newName: 'civicLocalizedText'
+  - title: "Rename to 'civicDividerColor'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      function: 'civicRuleInk'
+    changes:
+      - kind: 'rename'
+        newName: 'civicDividerColor'
+  - title: "Rename to 'civicWidgetsLocalizationsDelegate'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      variable: 'civicWidgetsWords'
+    changes:
+      - kind: 'rename'
+        newName: 'civicWidgetsLocalizationsDelegate'
+  - title: "Rename to 'CivicSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      class: 'CivicFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CivicSurface'
+  - title: "Rename to 'CivicButtonSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      class: 'CivicButtonFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CivicButtonSurface'
+  - title: "Rename to 'CivicChoiceSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      class: 'CivicChoiceFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CivicChoiceSurface'
+  - title: "Rename to 'CivicOptionContent'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      class: 'CivicOptionFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CivicOptionContent'
+  - title: "Rename to 'CivicLinkText'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      class: 'CivicLinkFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CivicLinkText'
+  - title: "Rename to 'CivicSurfacePainter'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      class: 'CivicFacePainter'
+    changes:
+      - kind: 'rename'
+        newName: 'CivicSurfacePainter'
+  - title: "Rename to 'CivicFitText'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      class: 'CivicFitWords'
+    changes:
+      - kind: 'rename'
+        newName: 'CivicFitText'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      constructor: 'standard'
+      inClass: 'CivicTextTheme'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'

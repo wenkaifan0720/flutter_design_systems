@@ -20,7 +20,7 @@ const double _glyph = 24;
 ///
 /// * a pointer over it: the row greys between the panel's edges (a press a
 ///   step deeper);
-/// * the keyboard's: the yellow plate over the ink bar, the look's focus;
+/// * the keyboard's: the yellow plate over the text colour bar, the look's focus;
 /// * one that destroys something says so in the error colour;
 /// * one that cannot be chosen, in the disabled words.
 ///
@@ -48,7 +48,7 @@ class CivicMenuRow extends StatelessWidget {
   /// Its pressable's states.
   final Set<WidgetState> states;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// Whether its list has glyphs: one without [icon] keeps the glyph's
@@ -58,7 +58,7 @@ class CivicMenuRow extends StatelessWidget {
   /// Words at its end in the quieter colour (a shortcut, a count).
   final String? trailing;
 
-  /// Whether it destroys something: its words in the error colour.
+  /// Whether it destroys something: its text in the error colour.
   final bool destructive;
 
   /// The menu's style ([CivicThemeData.menuStyle] under it): foreground,
@@ -103,7 +103,7 @@ class CivicMenuRow extends StatelessWidget {
           )!;
           final ink = Color.lerp(rest, t.onFocus, focus)!;
           return CustomPaint(
-            painter: CivicFacePainter(
+            painter: CivicSurfacePainter(
               fill: fill,
               edgeColor: t.onFocus,
               edgeHeight: 0,
@@ -163,7 +163,7 @@ class CivicMenuRow extends StatelessWidget {
   }
 }
 
-/// The panel a menu's rows stand on: the page's face (by night the raised
+/// The panel a menu's rows stand on: the page's surface (in dark mode the raised
 /// band) floating on a hairline and the soft shadow, as an open list does,
 /// [minWidth] to [maxWidth] wide. Its rows reach the panel's edges.
 class CivicMenuPanel extends StatelessWidget {
@@ -214,7 +214,7 @@ class CivicMenuPanel extends StatelessWidget {
         so,
         DecoratedBox(
           decoration: civicFloating(
-            face: face,
+            color: face,
             hairline: so.sideColor ?? t.floatingEdge,
             dark: t.isDark,
             shape: shape,

@@ -64,7 +64,7 @@ class CivicCurrency {
 
   /// [minorUnits] as a screen reader should hear it, its counts in the
   /// reader's digits: "62 euros 50 cents", "minus 5 euros" (a minus sign
-  /// before the words in another language).
+  /// before the text in another language).
   String read(BuildContext context, int minorUnits) {
     final whole = minorUnits.abs() ~/ 100;
     final part = minorUnits.abs() % 100;
@@ -95,7 +95,7 @@ class CivicCurrency {
 /// reader's digits and separators (Arabic's "€٦٢٫٥٠"), kept in their order
 /// inside right-to-left words.
 ///
-/// Its style is the words' around it; [CivicStyle]'s foreground and
+/// Its style is the text's around it; [CivicStyle]'s foreground and
 /// textStyle over that (its `style:`, then [CivicThemeData.amountStyle]),
 /// then [textStyle].
 ///
@@ -122,7 +122,7 @@ class CivicAmount extends StatelessWidget {
   /// Whether a whole amount still shows its cents: "€60.00".
   final bool cents;
 
-  /// The figures' style, over the words' around it and [style]'s.
+  /// The figures' style, over the text's around it and [style]'s.
   final TextStyle? textStyle;
 
   /// Overrides for this amount's look.
@@ -131,16 +131,23 @@ class CivicAmount extends StatelessWidget {
   final CivicStyle? style;
 
   /// [minorUnits] as the page shows it, in the reader's digits and
-  /// separators ([words]): "€62.50", "−€5".
+  /// separators ([localizations]): "€62.50", "−€5".
   static String show(
     int minorUnits, {
-    required RawWidgetsLocalizations words,
+    RawWidgetsLocalizations? localizations,
+    @Deprecated('Use localizations. This was deprecated in civic_ui 4.1.0.')
+    RawWidgetsLocalizations? words,
     CivicCurrency currency = CivicCurrency.euro,
     bool cents = false,
   }) {
+    assert(localizations != null || words != null);
+    localizations ??= words!;
     final magnitude = minorUnits.abs();
     final places = cents || magnitude % 100 != 0 ? 2 : 0;
-    final figure = words.formatDecimal(magnitude / 100, fractionDigits: places);
+    final figure = localizations.formatDecimal(
+      magnitude / 100,
+      fractionDigits: places,
+    );
     final shown = '${currency.symbol}$figure';
     return minorUnits < 0 ? '−$shown' : shown;
   }
@@ -151,7 +158,7 @@ class CivicAmount extends StatelessWidget {
       minorUnits,
       currency: currency,
       cents: cents,
-      words: RawWidgetsLocalizations.of(context),
+      localizations: RawWidgetsLocalizations.of(context),
     );
     final so = RawStyleOf([style, context.civicTheme.amountStyle], const {});
     return Semantics(

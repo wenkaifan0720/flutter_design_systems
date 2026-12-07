@@ -12,7 +12,7 @@ import 'routes.dart';
 
 /// A Civic app: Flutter's [WidgetsApp] with what Civic asks of it, as
 /// `CupertinoApp` is Cupertino's. It hosts the app in [CivicHost] (the theme
-/// for the brightness in force, the page's ground, the layer toasts show in),
+/// for the brightness in force, the page's background, the layer toasts show in),
 /// raises each route and named route in Civic's page change ([CivicPageRoute],
 /// the iOS swipe back included), gives Hero flights their controller, scrolls
 /// with Civic's square bar ([CivicScrollBehavior]), and gives the parts their
@@ -20,7 +20,7 @@ import 'routes.dart';
 /// the Material and Cupertino words a text field's selection menu reads. An
 /// app needs no other app widget and no Material import.
 ///
-/// [theme] and [darkTheme] are the themes by day and by night; either left
+/// [theme] and [darkTheme] are the themes in light and dark mode; either left
 /// out is [palette] in that brightness (Civic's blue when [palette] is null).
 /// [brightness] pins one; null follows the device.
 ///
@@ -173,16 +173,16 @@ class CivicApp extends StatefulWidget {
   final GenerateAppTitle? onGenerateTitle;
 
   /// The app's colour in the operating system's task switcher; null, the
-  /// accent by day.
+  /// accent in light mode.
   final Color? color;
 
-  /// The theme by day; null, [palette] by day.
+  /// The theme in light mode; null, [palette] in light mode.
   final CivicThemeData? theme;
 
-  /// The theme by night; null, [palette] by night.
+  /// The theme in dark mode; null, [palette] in dark mode.
   final CivicThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
   /// the app's own (built with `RawNamedPalette`); null, Civic's own.
   final RawNamedPalette? palette;
 
@@ -291,7 +291,7 @@ class _CivicAppState extends State<CivicApp> {
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
-    civicWidgetsWords,
+    civicWidgetsLocalizationsDelegate,
     civicMaterialWords,
     civicCupertinoWords,
   ];

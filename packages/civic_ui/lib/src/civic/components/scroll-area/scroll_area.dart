@@ -9,7 +9,7 @@ import '../../theme.dart';
 
 /// A region that scrolls inside the page (terms, a long list of
 /// addresses), with a scrollbar a reader can always see and grab: a wide
-/// square thumb in ink on a pale track along its end edge, shown whenever
+/// square thumb in the text colour on a pale track along its end edge, shown whenever
 /// there is more to scroll, never fading away. A pointer over the thumb
 /// darkens it and a drag deepens it further; a drag along the track moves
 /// the region.
@@ -17,7 +17,7 @@ import '../../theme.dart';
 /// With [focusable] (for a region with nothing focusable in it) the region
 /// is a tab stop the arrow keys and Page Up and Page Down scroll, standing
 /// in the yellow ring while the keyboard is on it. Its content then stands
-/// 8 in from the region's edge, so the focus never touches the words. ui_core's
+/// 8 in from the region's edge, so the focus never touches the text. ui_core's
 /// [RawScrollArea], Civic's painting.
 ///
 /// Reads [CivicStyle]'s fill (the thumb, by state) and edge (the track):
@@ -67,7 +67,7 @@ class CivicScrollArea extends StatelessWidget {
   /// focus's, the same on every part.
   ///
   /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the area takes
-  /// the room its parent gives, and its thumb's least length is Civic's
+  /// the space its parent gives, and its thumb's least length is Civic's
   /// control height.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and

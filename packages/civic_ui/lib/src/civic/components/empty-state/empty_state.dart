@@ -10,8 +10,8 @@ import '../../theme.dart';
 /// it: a [title] in a heading's weight that says so plainly ("No
 /// applications yet", "No results for 'Harbour'", "Sorry, the service is
 /// unavailable"), then [children]: what it means and what to try, then
-/// [actions], what the reader can do, as far under the words as a page's
-/// Continue stands. No picture: the words do the work.
+/// [actions], what the reader can do, as far under the text as a page's
+/// Continue stands. No picture: the text does the work.
 ///
 /// [announce] says the title to a screen reader as it appears, for a
 /// state that replaces a list the reader was in (a search that found

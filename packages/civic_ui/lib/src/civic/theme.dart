@@ -1,5 +1,5 @@
 /// Civic's theme: its colours, its two type ramps, its spacing, motion and
-/// tap floors, and the widget that puts them in scope.
+/// minimum tap targets, and the widget that puts them in scope.
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
@@ -55,7 +55,7 @@ enum CivicTone {
 abstract final class CivicSpacing {
   /// 2 pt: a hairline's clearance inside a part: a count clear of its
   /// disc, a scroll thumb clear of its track, the seam between two joined
-  /// faces.
+  /// surfaces.
   static const double s2 = 2;
 
   /// 4 pt: between a label's two lines of words, inside a tag.
@@ -116,7 +116,7 @@ abstract final class CivicLayout {
   static const double sideNavigationWidth = 240;
 
   /// How far the side navigation's places stand from its start; a top bar
-  /// over it starts its words there too.
+  /// over it starts its text there too.
   static const double sideNavigationInset = CivicSpacing.s20;
 
   /// The frame a page with no side navigation stands in, centred in a
@@ -153,7 +153,7 @@ abstract final class CivicLayout {
       : CivicSpacing.s20;
 }
 
-/// Civic's type: the steps every part and page takes its words from.
+/// Civic's type: the steps every part and page takes its text from.
 ///
 /// Civic has two ramps, as public-service pages set type: a phone's
 /// ([CivicThemeData.compactText]) and the wider window's
@@ -175,27 +175,33 @@ final class CivicTextTheme with Diagnosticable {
     this.capHeight = atkinsonCapHeight,
   });
 
-  /// Civic's ramp in [ink] with [secondary] for the quiet steps; [wide] for
+  /// Civic's ramp in [color] with [secondary] for the quiet steps; [wide] for
   /// windows from [CivicLayout.medium] up.
   ///
-  /// [typeface] sets the face and its cap height: [atkinson], Atkinson
-  /// Hyperlegible Next, by default. Any face that tells its letters apart
-  /// keeps the look (a hyperlegible-class face, or one for a script Atkinson
+  /// [typeface] sets the typeface and its cap height: [atkinson], Atkinson
+  /// Hyperlegible Next, by default. Any surface that tells its letters apart
+  /// keeps the look (a hyperlegible-class typeface, or one for a script Atkinson
   /// lacks); give its `capHeight` (or read it with `RawTypeface.fromAsset`)
   /// so words sit in the middle of a box. Codes keep Atkinson Hyperlegible
   /// Mono.
   ///
-  /// Every step falls back on the face's own fallbacks, Civic's Noto Sans
-  /// Arabic, then the families in [fontFamilyFallback] (a face the app loads
+  /// Every step falls back on the typeface's own fallbacks, Civic's Noto Sans
+  /// Arabic, then the families in [fontFamilyFallback] (a surface the app loads
   /// for a script the others lack, as Material's
   /// `ThemeData.fontFamilyFallback`).
   factory CivicTextTheme.standard({
-    required Color ink,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in civic_ui 4.1.0.') Color? ink,
     required Color secondary,
     bool wide = false,
     RawTypeface typeface = atkinson,
     List<String> fontFamilyFallback = const [],
   }) {
+    assert(
+      color != null || ink != null,
+      'CivicTextTheme.standard needs color.',
+    );
+    color ??= ink!;
     // Each face by the name Flutter registers it by (a package's own under
     // its prefix), so the app's fallback families keep their own names.
     final family = typeface.fontFamily;
@@ -221,15 +227,15 @@ final class CivicTextTheme with Diagnosticable {
     const bold = FontWeight.w700;
     const regular = FontWeight.w400;
     return CivicTextTheme(
-      headingXL: face(wide ? 44 : 32, wide ? 1.12 : 1.16, bold, ink),
-      headingL: face(wide ? 34 : 27, 1.18, bold, ink),
-      headingM: face(wide ? 24 : 21, 1.25, bold, ink),
-      headingS: face(wide ? 19 : 18, 1.32, bold, ink),
-      body: face(wide ? 19 : 18, 1.45, regular, ink),
+      headingXL: face(wide ? 44 : 32, wide ? 1.12 : 1.16, bold, color),
+      headingL: face(wide ? 34 : 27, 1.18, bold, color),
+      headingM: face(wide ? 24 : 21, 1.25, bold, color),
+      headingS: face(wide ? 19 : 18, 1.32, bold, color),
+      body: face(wide ? 19 : 18, 1.45, regular, color),
       bodySmall: face(16, 1.4, regular, secondary),
-      label: face(wide ? 19 : 18, 1.32, bold, ink),
+      label: face(wide ? 19 : 18, 1.32, bold, color),
       caption: face(wide ? 19 : 17, 1.3, regular, secondary),
-      button: face(wide ? 19 : 18, 1.2, bold, ink),
+      button: face(wide ? 19 : 18, 1.2, bold, color),
       capHeight: capHeight,
       code: TextStyle(
         inherit: false,
@@ -240,7 +246,7 @@ final class CivicTextTheme with Diagnosticable {
         fontSize: wide ? 22 : 20,
         height: 1.3,
         fontWeight: bold,
-        color: ink,
+        color: color,
         letterSpacing: 1,
         leadingDistribution: TextLeadingDistribution.even,
         textBaseline: TextBaseline.alphabetic,
@@ -281,14 +287,14 @@ final class CivicTextTheme with Diagnosticable {
   /// A reference number or a code: every character told apart.
   final TextStyle code;
 
-  /// The face's capitals as a share of its size, which centres words in a
+  /// The surface's capitals as a share of its size, which centres words in a
   /// box (`RawCapCenter`).
   final double capHeight;
 
   /// Atkinson Hyperlegible Next's [capHeight].
   static const double atkinsonCapHeight = 0.668;
 
-  /// Atkinson Hyperlegible Next, Civic's face, with its cap height: the
+  /// Atkinson Hyperlegible Next, Civic's surface, with its cap height: the
   /// default of [CivicTextTheme.standard] and [CivicThemeData.typeface].
   static const RawTypeface atkinson = RawTypeface(
     family: 'AtkinsonNext',
@@ -336,7 +342,7 @@ final class CivicTextTheme with Diagnosticable {
   /// type scale, as Material's `TextTheme.apply`.
   ///
   /// ```dart
-  /// final big = CivicTextTheme.standard(ink: ink, secondary: grey).apply(fontSizeFactor: 1.2);
+  /// final big = CivicTextTheme.standard(color: text, secondary: grey).apply(fontSizeFactor: 1.2);
   /// ```
   CivicTextTheme apply({double fontSizeFactor = 1, double? letterSpacing}) {
     TextStyle s(TextStyle x) => x.copyWith(
@@ -358,22 +364,22 @@ final class CivicTextTheme with Diagnosticable {
     );
   }
 
-  /// This ramp with its four headings set in [face] at [weight], their
+  /// This ramp with its four headings set in [typeface] at [weight], their
   /// letters [letterSpacing] apart and their lines [height] high (each as
-  /// it was when not given); the words under them stay as they are.
+  /// it was when not given); the text under them stay as they are.
   ///
   /// ```dart
   /// final serif = text.withHeadings(CivicTextTheme.fraunces, weight: FontWeight.w600);
   /// ```
   CivicTextTheme withHeadings(
-    RawTypeface face, {
+    RawTypeface typeface, {
     FontWeight? weight,
     double? letterSpacing,
     double? height,
   }) {
     TextStyle s(TextStyle x) => x.copyWith(
-      fontFamily: face.fontFamily,
-      fontFamilyFallback: [...face.fallback, ...?x.fontFamilyFallback],
+      fontFamily: typeface.fontFamily,
+      fontFamilyFallback: [...typeface.fallback, ...?x.fontFamilyFallback],
       fontWeight: weight,
       letterSpacing: letterSpacing,
       height: height,
@@ -472,7 +478,11 @@ final class CivicThemeData with Diagnosticable {
   /// [CivicThemeData.dark] or [CivicThemeData.from].
   CivicThemeData({
     required this.brightness,
-    required this.ground,
+    Color? scaffoldBackground,
+    @Deprecated(
+      'Use scaffoldBackground. This was deprecated in civic_ui 4.1.0.',
+    )
+    Color? ground,
     required this.background,
     required this.surface,
     required this.textPrimary,
@@ -593,7 +603,13 @@ final class CivicThemeData with Diagnosticable {
     this.fileUploadStyle,
     this.fieldsetStyle,
     this.dividerStyle,
-  }) : shapeScheme = shapeScheme ?? defaultShapeScheme,
+  }) : assert(
+         (scaffoldBackground ?? ground) != null,
+         'CivicThemeData needs scaffoldBackground.',
+       ),
+       scaffoldBackground =
+           scaffoldBackground ?? ground ?? const Color(0x00000000),
+       shapeScheme = shapeScheme ?? defaultShapeScheme,
        buttonFill = buttonFill ?? action,
        onButtonFill = onButtonFill ?? onAction,
        buttonEdge = buttonEdge ?? actionEdge,
@@ -603,13 +619,13 @@ final class CivicThemeData with Diagnosticable {
        floatingEdge = floatingEdge ?? rule,
        _ownControlHeight = controlHeight;
 
-  /// Civic by day: white cards on a cool blue-grey ground, ink words, one
+  /// Civic in light mode: white cards on a cool blue-grey background, text colour words, one
   /// blue for action. An app's own action colour is [CivicThemeData.from]'s
   /// or [CivicThemeData.fromPalette]'s.
   factory CivicThemeData.light() =>
       CivicThemeData.from(brightness: Brightness.light);
 
-  /// Civic by night, designed: slate cards on a deeper ground, light words,
+  /// Civic in dark mode, designed: slate cards on a deeper background, light words,
   /// a light-blue action for links and marks; a solid button takes the
   /// action's hue deep enough to carry white words.
   factory CivicThemeData.dark() =>
@@ -618,8 +634,8 @@ final class CivicThemeData with Diagnosticable {
   /// Civic in [palette] by [brightness]: [defaultPalette] is Civic's blue.
   /// An app's own palette names, for that brightness
   /// ([RawNamedPalette.swatchesFor]), its action colour, then as many as it
-  /// gives of the ground pages stand on, the page (cards, fields and lists)
-  /// and the words, each drawn as given. Civic's errors, successes and focus
+  /// gives of the background pages stand on, the page (cards, fields and lists)
+  /// and the text, each drawn as given. Civic's errors, successes and focus
   /// plate stay its own.
   ///
   /// ```dart
@@ -645,7 +661,7 @@ final class CivicThemeData with Diagnosticable {
     );
     if (swatches.length == 1) return made;
     return made.copyWith(
-      ground: swatches[1],
+      scaffoldBackground: swatches[1],
       background: swatches.length > 2 ? swatches[2] : null,
       textPrimary: swatches.length > 3 ? swatches[3] : null,
     );
@@ -663,14 +679,14 @@ final class CivicThemeData with Diagnosticable {
 
   /// Civic from an app's own colours: [action] for buttons and links,
   /// [danger] for errors, [success] for what went well, [focus] for the
-  /// focus plate; and its own face ([typeface], see
+  /// focus plate; and its own typeface ([typeface], see
   /// [CivicTextTheme.standard]).
   ///
-  /// Each colour is drawn as given: on the page and its ground as words, on a
-  /// solid button's face, with white or Civic's deep ink on it, whichever
+  /// Each colour is drawn as given: on the page and its background as words, on a
+  /// solid button's surface, with white or Civic's deep text colour on it, whichever
   /// reads better ([RawPalette.mostReadable]). Civic's own read plainly on the
-  /// page; an app picks its own to read as well. By night Civic's
-  /// own blue and red deepen on a button's face to carry white words, an
+  /// page; an app picks its own to read as well. In dark mode Civic's
+  /// own blue and red deepen on a button's surface to carry white words, an
   /// app's stand as given ([buttonFill], [destructiveFill]).
   ///
   /// [fontFamilyFallback] names the families every step of both ramps falls
@@ -693,7 +709,9 @@ final class CivicThemeData with Diagnosticable {
     final page = dark ? const Color(0xFF151B20) : const Color(0xFFFFFFFF);
     // The ground pages stand on: a cool blue-grey by day, the deepest slate
     // by night; cards, fields and lists stand on it in the page's colour.
-    final ground = dark ? const Color(0xFF0B0F12) : const Color(0xFFECF0F4);
+    final scaffoldBackground = dark
+        ? const Color(0xFF0B0F12)
+        : const Color(0xFFECF0F4);
     // Civic's own tones: deep by day and light by night, plain to read on the
     // page and its ground.
     final act =
@@ -733,7 +751,7 @@ final class CivicThemeData with Diagnosticable {
     );
     return CivicThemeData(
       brightness: brightness,
-      ground: ground,
+      scaffoldBackground: scaffoldBackground,
       background: page,
       surface: dark ? const Color(0xFF1E262C) : const Color(0xFFF0F2F4),
       textPrimary: ink,
@@ -773,14 +791,14 @@ final class CivicThemeData with Diagnosticable {
       disabledFill: dark ? const Color(0xFF222A30) : const Color(0xFFE3E5E7),
       tones: dark ? _darkTones : _lightTones,
       text: CivicTextTheme.standard(
-        ink: ink,
+        color: ink,
         secondary: secondary,
         wide: true,
         typeface: typeface,
         fontFamilyFallback: fontFamilyFallback,
       ),
       compactText: CivicTextTheme.standard(
-        ink: ink,
+        color: ink,
         secondary: secondary,
         typeface: typeface,
         fontFamilyFallback: fontFamilyFallback,
@@ -806,14 +824,14 @@ final class CivicThemeData with Diagnosticable {
     CivicTone.error: (Color(0xFF4A1612), Color(0xFFFFC7C0)),
   };
 
-  /// The words on a face of [c]: white or the deep ink, whichever reads
+  /// The text on a surface of [c]: white or the deep text colour, whichever reads
   /// better.
   static Color _onColor(Color c) => RawPalette.mostReadable(
     const [Color(0xFFFFFFFF), Color(0xFF0A1A2B)],
     on: [c],
   );
 
-  /// The solid edge under a button of [c]: darker by day, deeper by night.
+  /// The solid edge under a button of [c]: darker in light mode, deeper in dark mode.
   static Color _edgeOf(Color c, bool dark) {
     final hsl = HSLColor.fromColor(c);
     // By night a light face stands on a deep, quieter edge: darker than the
@@ -828,21 +846,25 @@ final class CivicThemeData with Diagnosticable {
   /// Light or dark.
   final Brightness brightness;
 
-  /// The ground pages stand on, behind their cards: a cool blue-grey by
-  /// day, the deepest slate by night.
-  final Color ground;
+  /// The background pages stand on, behind their cards: a cool blue-grey in
+  /// light mode, the deepest slate in dark mode.
+  final Color scaffoldBackground;
+
+  /// The same as [scaffoldBackground].
+  @Deprecated('Use scaffoldBackground. This was deprecated in civic_ui 4.1.0.')
+  Color get ground => scaffoldBackground;
 
   /// The hairline between the rows of a card: the [rule], halfway to the
-  /// card's face, so rows read as one card and never as boxes.
+  /// card's surface, so rows read as one card and never as boxes.
   Color get hairline => Color.lerp(rule, background, 0.5)!;
 
-  /// A card's, a field's, a list's and a dialog's face, on the [ground].
+  /// A card's, a field's, a list's and a dialog's surface, on the [scaffoldBackground].
   final Color background;
 
   /// The band a part sinks into: a pressed row, a hint's well, the inset.
   final Color surface;
 
-  /// Words people read, and every field's and box's ink.
+  /// Words people read, and every field's and box's text colour.
   final Color textPrimary;
 
   /// Hints, captions and second lines: quieter than [textPrimary], still
@@ -852,18 +874,18 @@ final class CivicThemeData with Diagnosticable {
   /// Words of a part that cannot be used now.
   final Color textDisabled;
 
-  /// The one colour for action: buttons and links. By night a solid
-  /// button's face is this hue deepened to carry white words.
+  /// The one colour for action: buttons and links. In dark mode a solid
+  /// button's surface is this hue deepened to carry white words.
   final Color action;
 
   /// Words on [action].
   final Color onAction;
 
-  /// The solid edge under an action button by day, which a press sinks
+  /// The solid edge under an action button in light mode, which a press sinks
   /// onto.
   final Color actionEdge;
 
-  /// A secondary button's face.
+  /// A secondary button's surface.
   final Color secondaryFill;
 
   /// Words on [secondaryFill].
@@ -872,7 +894,7 @@ final class CivicThemeData with Diagnosticable {
   /// The solid edge under a secondary button.
   final Color secondaryEdge;
 
-  /// A solid button's face: [action] by day; by night Civic's own is its blue
+  /// A solid button's surface: [action] in light mode; in dark mode Civic's own is its blue
   /// deepened to carry white words. An app's colour is drawn as given.
   final Color buttonFill;
 
@@ -882,7 +904,7 @@ final class CivicThemeData with Diagnosticable {
   /// The solid edge under a solid button, which a press sinks onto.
   final Color buttonEdge;
 
-  /// A destructive button's face: [danger] by day; by night Civic's own is
+  /// A destructive button's surface: [danger] in light mode; in dark mode Civic's own is
   /// its red deepened to carry white words.
   final Color destructiveFill;
 
@@ -893,11 +915,11 @@ final class CivicThemeData with Diagnosticable {
   final Color destructiveEdge;
 
   /// The hairline round a surface that floats over the page (an open list, a
-  /// menu, a popover, a dialog, a sheet): the [rule] by day; by night
-  /// Civic's is lighter, so the edge carries the surface on the dark ground.
+  /// menu, a popover, a dialog, a sheet): the [rule] in light mode; in dark mode
+  /// Civic's is lighter, so the edge carries the surface on the dark background.
   final Color floatingEdge;
 
-  /// Errors: their words, their rule, a destructive button's face.
+  /// Errors: their words, their rule, a destructive button's surface.
   final Color danger;
 
   /// Words on [danger].
@@ -921,16 +943,16 @@ final class CivicThemeData with Diagnosticable {
   /// The focus plate: what floods a focused part.
   final Color focus;
 
-  /// The dark ink used for words on the focus plate.
+  /// The dark text colour used for words on the focus plate.
   final Color onFocus;
 
-  /// The bar beneath the focus plate uses the same ink in both themes.
+  /// The bar beneath the focus plate uses the same text colour in both themes.
   Color get focusBar => onFocus;
 
-  /// A part's face when it cannot be used.
+  /// A part's surface when it cannot be used.
   final Color disabledFill;
 
-  /// Each tone's ground and words, for tags and statuses.
+  /// Each tone's background and words, for tags and statuses.
   final Map<CivicTone, (Color, Color)> tones;
 
   /// The type ramp from [CivicLayout.medium] up.
@@ -948,7 +970,7 @@ final class CivicThemeData with Diagnosticable {
   /// `context.civicText.body` follows the window.
   TextStyle get body => compactText.body;
 
-  /// The floors a tap reaches: ui_core's 40 for a finger, 24 for a pointer
+  /// The minimums a tap reaches: ui_core's 40 for a finger, 24 for a pointer
   /// by default. An app's own are drawn as given, smaller ones too (as
   /// Material's `MaterialTapTargetSize.shrinkWrap`).
   final RawTapTargets tapTargets;
@@ -982,14 +1004,14 @@ final class CivicThemeData with Diagnosticable {
   final CivicTabForm tabForm;
 
   /// How a tag shows its tone: Civic's tint with the tone's words on it, or
-  /// solid in the tone's ink ([CivicTagForm]).
+  /// solid in the tone's text colour ([CivicTagForm]).
   final CivicTagForm tagForm;
 
   /// A control's height: a field's, a button's (its edge included), a
   /// select's, a row's least. An app's height is drawn as given (a part's
   /// style's `minimumSize` or `fixedSize` wins over it); null takes Civic's
-  /// 48 at [density], a step at a time. A target under the floor keeps the
-  /// floor's room to a tap ([tapTargets]).
+  /// 48 at [density], a step at a time. A target under the base keeps the
+  /// minimum's space to a tap ([tapTargets]).
   double get controlHeight =>
       _ownControlHeight ?? density.height(CivicMetrics.controlHeight);
 
@@ -1020,7 +1042,7 @@ final class CivicThemeData with Diagnosticable {
   /// (`theme.extensions.get<BrandTokens>()`), lerped with it.
   final RawThemeExtensions extensions;
 
-  /// The face the ramps set words in, with its cap height: Atkinson
+  /// The surface the ramps set words in, with its cap height: Atkinson
   /// Hyperlegible Next. [CivicTheme] installs it in a [RawTypefaceScope], so a
   /// part centres words on its capitals.
   final RawTypeface typeface;
@@ -1272,10 +1294,10 @@ final class CivicThemeData with Diagnosticable {
   /// Whether this is the night theme.
   bool get isDark => brightness == Brightness.dark;
 
-  /// [tone]'s ground and words.
+  /// [tone]'s background and words.
   (Color, Color) toneOf(CivicTone tone) => tones[tone]!;
 
-  /// This theme with [change] made to its words, on a phone's ramp
+  /// This theme with [change] made to its text, on a phone's ramp
   /// ([compactText]) and a wider window's ([text]) alike.
   ///
   /// ```dart
@@ -1287,6 +1309,10 @@ final class CivicThemeData with Diagnosticable {
   /// This theme with the given tokens changed.
   CivicThemeData copyWith({
     Brightness? brightness,
+    Color? scaffoldBackground,
+    @Deprecated(
+      'Use scaffoldBackground. This was deprecated in civic_ui 4.1.0.',
+    )
     Color? ground,
     Color? background,
     Color? surface,
@@ -1411,7 +1437,8 @@ final class CivicThemeData with Diagnosticable {
   }) {
     return CivicThemeData(
       brightness: brightness ?? this.brightness,
-      ground: ground ?? this.ground,
+      scaffoldBackground:
+          scaffoldBackground ?? ground ?? this.scaffoldBackground,
       background: background ?? this.background,
       surface: surface ?? this.surface,
       textPrimary: textPrimary ?? this.textPrimary,
@@ -1550,7 +1577,7 @@ final class CivicThemeData with Diagnosticable {
     };
     return CivicThemeData(
       brightness: t < 0.5 ? a.brightness : b.brightness,
-      ground: c(a.ground, b.ground),
+      scaffoldBackground: c(a.scaffoldBackground, b.scaffoldBackground),
       background: c(a.background, b.background),
       surface: c(a.surface, b.surface),
       textPrimary: c(a.textPrimary, b.textPrimary),
@@ -1754,7 +1781,7 @@ final class CivicThemeData with Diagnosticable {
   bool operator ==(Object other) =>
       other is CivicThemeData &&
       other.brightness == brightness &&
-      other.ground == ground &&
+      other.scaffoldBackground == scaffoldBackground &&
       other.background == background &&
       other.surface == surface &&
       other.textPrimary == textPrimary &&
@@ -1879,7 +1906,7 @@ final class CivicThemeData with Diagnosticable {
   @override
   int get hashCode => Object.hashAll([
     brightness,
-    ground,
+    scaffoldBackground,
     background,
     surface,
     textPrimary,
@@ -2007,7 +2034,7 @@ final class CivicThemeData with Diagnosticable {
     super.debugFillProperties(properties);
     properties.add(EnumProperty<Brightness>('brightness', brightness));
     for (final (name, color) in [
-      ('ground', ground),
+      ('scaffoldBackground', scaffoldBackground),
       ('background', background),
       ('surface', surface),
       ('textPrimary', textPrimary),
@@ -2236,10 +2263,10 @@ class _CivicScope extends InheritedTheme {
 /// Puts Civic in scope for everything under it, as Material's `Theme` does.
 /// An app mounts `CivicHost`, which puts one over it with the theme for the
 /// brightness in force; put one yourself over a part of a tree (a section
-/// by night, a test) or in the `builder:` of an app that mounts no host,
+/// in dark mode, a test) or in the `builder:` of an app that mounts no host,
 /// under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` alike. Under it, every
 /// text has Civic's body style to fall back on, Flutter's own text field
-/// wears Civic's caret and selection with no ink, taps reach 40 by 40 for a
+/// wears Civic's caret and selection with no text colour, taps reach 40 by 40 for a
 /// finger and 24 by 24 for a pointer, and spacing stands on a 4 pt grid.
 ///
 /// ```dart
@@ -2361,7 +2388,7 @@ class CivicTheme extends StatelessWidget {
   static final Expando<ThemeData> _bridges = Expando<ThemeData>('civic');
 
   /// What Flutter's own widgets under Civic read (a text field's caret and
-  /// selection, a route's ground), in Civic's colours, with no ink, splash or
+  /// selection, a route's background), in Civic's colours, with no text colour, splash or
   /// highlight, and Material's density pinned to standard (a route's page
   /// change is the app's own, put in by [build]). Private: no Material type
   /// is in Civic's API, and no Civic part reads a token from it.
@@ -2370,7 +2397,7 @@ class CivicTheme extends StatelessWidget {
     brightness: t.brightness,
     fontFamily: t.text.body.fontFamily,
     fontFamilyFallback: t.text.body.fontFamilyFallback,
-    scaffoldBackgroundColor: t.ground,
+    scaffoldBackgroundColor: t.scaffoldBackground,
     canvasColor: t.background,
     splashFactory: NoSplash.splashFactory,
     highlightColor: const Color(0x00000000),

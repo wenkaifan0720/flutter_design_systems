@@ -11,5 +11,13 @@ bool civicEnglish(BuildContext context) =>
 
 /// [house] in English, else [platform]: the platform's word for the same
 /// thing in the app's language.
+String civicLocalizedText(
+  BuildContext context,
+  String house,
+  String platform,
+) => civicEnglish(context) ? house : platform;
+
+/// The same as [civicLocalizedText].
+@Deprecated('Use civicLocalizedText. This was deprecated in civic_ui 4.1.0.')
 String civicWord(BuildContext context, String house, String platform) =>
-    civicEnglish(context) ? house : platform;
+    civicLocalizedText(context, house, platform);

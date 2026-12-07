@@ -10,8 +10,8 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// Words that go somewhere: underlined, in the action colour. A press
-/// thickens the underline; a keyboard focus lays the words on the yellow
-/// plate over the ink bar, in ink.
+/// thickens the underline; a keyboard focus lays the text on the yellow
+/// plate over the text colour bar, in the text colour.
 ///
 /// A link that goes somewhere names where, its [url]: a screen reader
 /// hears a link, and on the web it is an anchor with that address, which
@@ -19,11 +19,11 @@ import '../../theme.dart';
 /// (opens a fold, clears the filters) is heard as a button, keeping a
 /// link's look.
 ///
-/// [semanticLabel] says the whole of it to a screen reader where the words
+/// [semanticLabel] says the whole of it to a screen reader where the text
 /// lean on what is beside them: a summary row's "Change" is "Change your
 /// name".
 ///
-/// Reads [CivicStyle]'s foreground (the ink at rest, by state) and
+/// Reads [CivicStyle]'s foreground (the text colour at rest, by state) and
 /// textStyle: its `style:`, then [CivicThemeData.linkStyle]. The underline,
 /// the press that thickens it and the focus plate are the look's.
 ///
@@ -49,7 +49,7 @@ class CivicLink extends StatelessWidget {
     this.style,
   }) : _ink = false;
 
-  /// A link in the words' own ink rather than the action colour: a back
+  /// A link in the text's own text colour rather than the action colour: a back
   /// link, a link in a footer.
   const CivicLink.quiet({
     super.key,
@@ -67,7 +67,7 @@ class CivicLink extends StatelessWidget {
   final bool _ink;
 
   /// Called on a press. Null with a [url]: a press follows the url;
-  /// null without one: the words are plain words.
+  /// null without one: the text is plain words.
   final VoidCallback? onPressed;
 
   /// Where it goes: a web address (`https://…`), or a route as the app's
@@ -84,14 +84,14 @@ class CivicLink extends StatelessWidget {
   /// is and opens the address in a new tab, as any link's does.
   final Uri? url;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   /// What a screen reader says for it; null says [child]'s words.
   final String? semanticLabel;
 
-  /// The words' style, over the body's; its colour, when it has one, is
-  /// the link's ink at rest.
+  /// The text's style, over the body's; its colour, when it has one, is
+  /// the link's text colour at rest.
   final TextStyle? textStyle;
 
   /// {@macro civic.focusNode}
@@ -161,7 +161,7 @@ class CivicLink extends StatelessWidget {
         mouseCursor: onPressed == null
             ? SystemMouseCursors.basic
             : SystemMouseCursors.click,
-        builder: (context, states, _) => CivicLinkFace(
+        builder: (context, states, _) => CivicLinkText(
           states: states,
           quiet: _ink,
           textStyle: textStyle,
@@ -209,11 +209,11 @@ class CivicLink extends StatelessWidget {
 }
 
 /// The way back, above a page's heading: a chevron and "Back" (in the
-/// reader's language), in ink, underlined. The chevron points the way back
+/// reader's language), in the text colour, underlined. The chevron points the way back
 /// in either reading direction.
 ///
-/// Reads [CivicStyle]'s foreground (the words' ink at rest) and textStyle
-/// (the words): its `style:`, then [CivicThemeData.backLinkStyle]; the
+/// Reads [CivicStyle]'s foreground (the text's text colour at rest) and textStyle
+/// (the text): its `style:`, then [CivicThemeData.backLinkStyle]; the
 /// link's other slots are [CivicThemeData.linkStyle]'s.
 ///
 /// ```dart
@@ -232,7 +232,7 @@ class CivicBackLink extends StatelessWidget {
   /// Called on a press.
   final VoidCallback? onPressed;
 
-  /// The words, most often a [Text]; null says "Back" in the reader's
+  /// The text, most often a [Text]; null says "Back" in the reader's
   /// language.
   final Widget? label;
 
@@ -256,7 +256,7 @@ class CivicBackLink extends StatelessWidget {
       textStyle: context.civicText.bodySmall
           .copyWith(color: so.foregroundColor ?? t.textPrimary)
           .merge(so.textStyle),
-      semanticLabel: civicWordsOf(words),
+      semanticLabel: civicTextOf(words),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: CivicSpacing.s4,

@@ -7,7 +7,7 @@ import '../../parts/menu_row.dart';
 import '../../parts/style_slots.dart';
 import '../../parts/tip_hold.dart';
 import '../../theme.dart';
-import '../section-break/section_break.dart' show civicRuleInk;
+import '../section-break/section_break.dart' show civicDividerColor;
 
 /// One choice of a [CivicMenu]: its [label] in words, a glyph before it
 /// ([icon]), quieter words at its end ([trailing]: a shortcut, a count),
@@ -43,13 +43,13 @@ class CivicMenuItem<T> {
   /// reader.
   final Widget? labelWidget;
 
-  /// A glyph before [label]; the words always say it.
+  /// A glyph before [label]; the text always say it.
   final Widget? icon;
 
   /// Quieter words at its end: a shortcut ("Ctrl P"), a count.
   final String? trailing;
 
-  /// Whether it destroys something (Delete, Withdraw): its words in the
+  /// Whether it destroys something (Delete, Withdraw): its text in the
   /// error colour.
   final bool isDestructiveAction;
 
@@ -62,12 +62,12 @@ class CivicMenuItem<T> {
 
 /// A menu of worded [items] that opens from the control [builder] paints
 /// (a [CivicButton.secondary] saying what the menu holds: "Actions",
-/// "Download"), on the page's face (by night the raised band) floating on a
+/// "Download"), on the page's surface (in dark mode the raised band) floating on a
 /// hairline and the soft shadow, as an open list does: ui_core's [RawPopover] as a
 /// menu, Civic's painting.
 ///
 /// A press on the control, Enter or Space opens it. A pointer greys the
-/// row it is over; the keys move the yellow plate over the ink bar with Up
+/// row it is over; the keys move the yellow plate over the text colour bar with Up
 /// and Down (Home and End to the ends), so the pointer's row and the keys'
 /// never read as one. A choice closes the menu, puts the focus back on the
 /// control, then calls [onSelected]. Escape, a press outside it and
@@ -249,7 +249,7 @@ class CivicMenuDivider extends StatelessWidget {
         height: civicAsksSize(so)
             ? civicAskedSize(so, const Size(0, 1)).height
             : 1,
-        child: ColoredBox(color: civicRuleInk(context, style)),
+        child: ColoredBox(color: civicDividerColor(context, style)),
       ),
     );
   }

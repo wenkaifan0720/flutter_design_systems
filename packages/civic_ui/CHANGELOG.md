@@ -1,3 +1,22 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated): `CivicThemeData.ground` is `scaffoldBackground`,
+  `CivicChoiceFace.tickRoom` is `reserveTickSpace`, `CivicAmount.show(words:)` is `localizations:`, `civicChartWords`
+  is `civicChartTextPainter`, `civicWordsOf` is `civicTextOf`, `civicFieldWords` is `civicFieldText`,
+  `civicFloating(face:)` is `color:`, `civicWord` is `civicLocalizedText`, `civicRuleInk` is `civicDividerColor`,
+  `civicWidgetsWords` is `civicWidgetsLocalizationsDelegate`, `CivicFace` is `CivicSurface`, `CivicButtonFace` is
+  `CivicButtonSurface`, `CivicChoiceFace` is `CivicChoiceSurface`, `CivicOptionFace` is `CivicOptionContent`,
+  `CivicLinkFace` is `CivicLinkText`, `CivicFacePainter` is `CivicSurfacePainter`, `CivicFitWords` is `CivicFitText`
+  and `CivicTextTheme.standard(ink:)` is `color:`.
+- **Deprecated, going in 5.0:** `civicMaterialWords` and `civicCupertinoWords`. `CivicApp` and `CivicTheme` install
+  what Civic's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- The error summary and the keyboard-focus builder show their focus as the last input decides (ui_core's
+  `RawFocusShown`) instead of reading `FocusManager.highlightMode` themselves.
+- The API docs use plain Flutter words: surface, scaffold background, text, colour.
+
 ## 4.0.0
 
 Civic on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

@@ -89,10 +89,10 @@ class CivicSectionHeader extends StatelessWidget {
 /// first. One to a page, under the top bar, which names the page's place
 /// ("Add"); the heading says what the page is for ("Add a book"). With a
 /// [caption], a quieter line over it names the section or the step the page
-/// belongs to ("Your reading list"). It takes no room of its own round it:
+/// belongs to ("Your reading list"). It takes no space of its own round it:
 /// the page's column sets the gap under it.
 ///
-/// Its words grow with the reader's text size, up to the cap Civic's large
+/// Its text grows with the reader's text size, up to the cap Civic's large
 /// headings keep, and wrap; a word too long for the width shrinks to fit.
 ///
 /// ```dart

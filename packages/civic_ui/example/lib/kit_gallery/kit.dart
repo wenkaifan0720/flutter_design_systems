@@ -106,7 +106,7 @@ class _KitStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: context.civicTheme.ground,
+    color: context.civicTheme.scaffoldBackground,
     child: switch (frame._place) {
       _KitPlace.bottom => Stack(
         fit: StackFit.expand,

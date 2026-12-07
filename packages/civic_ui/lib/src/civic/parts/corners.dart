@@ -10,7 +10,7 @@ import '../theme.dart';
 /// `shape` when it gives one (drawn as given), else its `borderRadius`,
 /// else its `corners`
 /// over [step] on every corner, on [t]'s scale. [side] strokes it. An app's corners reach its start corners
-/// only with [start], its end ones only with [end]: a face joined to another
+/// only with [start], its end ones only with [end]: a surface joined to another
 /// at one side (a split button's halves) keeps its joined corners its own.
 OutlinedBorder civicShape(
   CivicThemeData t,

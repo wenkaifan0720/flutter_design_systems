@@ -95,7 +95,7 @@ class CivicDatePicker extends StatefulWidget {
   /// What to fix; null while the day is fine.
   final String? errorText;
 
-  /// The words on the button that opens the calendar.
+  /// The text on the button that opens the calendar.
   ///
   /// Null says Civic's words in English ("Choose date", "Choose dates"), the
   /// platform's date picker title in another language.
@@ -232,7 +232,7 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
     return _CalendarButton(
       label:
           widget.chooseLabel ??
-          civicWord(
+          civicLocalizedText(
             context,
             'Choose date',
             RawWidgetsLocalizations.of(context).datePickerHelpText,
@@ -271,12 +271,12 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
   }
 }
 
-/// [around] with a secondary button, a calendar's glyph after its words,
+/// [around] with a secondary button, a calendar's glyph after its text,
 /// that opens [builder]'s calendar of
 /// [months] under [around] (the whole field: its label, the typed date and
 /// the button, its help), or above it, clear of the label, where below
 /// can't hold the months; from its start edge and as wide as the months, floating on the hairline and a soft
-/// shadow (by night on the raised band); Escape or a press outside closes
+/// shadow (in dark mode on the raised band); Escape or a press outside closes
 /// it and the focus goes back to the button.
 class _CalendarButton extends StatelessWidget {
   const _CalendarButton({
@@ -330,7 +330,7 @@ class _CalendarButton extends StatelessWidget {
           width: math.min(_widthOf(context), info.maxSize.width),
           child: DecoratedBox(
             decoration: civicFloating(
-              face: face,
+              color: face,
               hairline: t.floatingEdge,
               dark: t.isDark,
               shape: t.shapeScheme.corners.border(RawCorner.small),
@@ -421,7 +421,7 @@ class CivicDateRangePicker extends StatefulWidget {
   /// Null says "To" in English, Material's `dateRangeEndLabel` in another language.
   final String? endLabel;
 
-  /// The words on the button that opens the calendar.
+  /// The text on the button that opens the calendar.
   ///
   /// Null says Civic's words in English ("Choose date", "Choose dates"), the
   /// platform's date picker title in another language.
@@ -558,7 +558,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
     return _CalendarButton(
       label:
           widget.chooseLabel ??
-          civicWord(
+          civicLocalizedText(
             context,
             'Choose dates',
             _material(context).dateRangePickerHelpText,
@@ -580,7 +580,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
             _field(
               context,
               widget.startLabel ??
-                  civicWord(
+                  civicLocalizedText(
                     context,
                     'From',
                     _material(context).dateRangeStartLabel,
@@ -594,7 +594,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
             _field(
               context,
               widget.endLabel ??
-                  civicWord(
+                  civicLocalizedText(
                     context,
                     'To',
                     _material(context).dateRangeEndLabel,
@@ -631,7 +631,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
 /// From and To). The controls on one line stand one height, the tallest's,
 /// as controls in a row do, under their labels, which stand
 /// [CivicSpacing.s4] over them. With [fillFirst], the first control takes
-/// the room its line leaves.
+/// the space its line leaves.
 class _LevelWrap extends MultiChildRenderObjectWidget {
   _LevelWrap({
     required List<(Widget?, Widget)> slots,

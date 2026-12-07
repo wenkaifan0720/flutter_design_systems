@@ -20,7 +20,7 @@ import '../../theme.dart';
 /// A press or a drag sets it; a pointer over a mark previews that score,
 /// the marks up to it in a deeper tint. The arrow keys step it, Home and
 /// End go to its ends; the keyboard's mark, the one the arrows move, floods
-/// yellow over the ink bar. [readOnly] shows a score with no input (an
+/// yellow over the text colour bar. [readOnly] shows a score with no input (an
 /// average, which may fill part of a mark).
 ///
 /// For a question on a form with a word for each answer (Very satisfied …
@@ -96,7 +96,7 @@ class CivicRating extends StatefulWidget {
   /// Overrides for the marks' look.
   ///
   /// `padding` doesn't apply: a mark is a figure in its square, and the row
-  /// keeps room only for the focus bar.
+  /// keeps space only for the focus bar.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
@@ -230,7 +230,7 @@ class _CivicRatingState extends State<CivicRating> {
 /// One numbered mark: its number on the action colour up to the score, on
 /// the action's tint past it. A pointer's preview fills up to the mark under
 /// it in a deeper tint; a press darkens the mark pressed; the keyboard's
-/// mark floods yellow over the ink bar.
+/// mark floods yellow over the text colour bar.
 class _Mark extends StatelessWidget {
   const _Mark({
     required this.item,
@@ -346,7 +346,7 @@ class _Mark extends StatelessWidget {
                     ),
                   if (focus > 0) ...[
                     CustomPaint(
-                      painter: CivicFacePainter(
+                      painter: CivicSurfacePainter(
                         fill: const Color(0x00000000),
                         edgeColor: t.onFocus,
                         edgeHeight: 0,

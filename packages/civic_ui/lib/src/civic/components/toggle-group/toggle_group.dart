@@ -11,7 +11,7 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// One choice of a [CivicToggleGroup] or a [CivicSegmentedControl]: its
-/// [value], the [label] it says and an optional [icon] before the words.
+/// [value], the [label] it says and an optional [icon] before the text.
 @immutable
 class CivicSegment<T> {
   /// A choice saying [label].
@@ -27,7 +27,7 @@ class CivicSegment<T> {
   /// What choosing it gives the group.
   final T value;
 
-  /// Its words. Always shown: a glyph alone says nothing to many readers.
+  /// Its text. Always shown: a glyph alone says nothing to many readers.
   final String label;
 
   /// What stands in place of [label]'s words (a label with a count, words in
@@ -35,18 +35,18 @@ class CivicSegment<T> {
   /// reader.
   final Widget? labelWidget;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// What a screen reader says for it where its words say less ("Small"
+  /// What a screen reader says for it where its text says less ("Small"
   /// for "S"); null says [label].
   final String? semanticLabel;
 }
 
-/// Several choices that each turn on or off: a row of faces in the
+/// Several choices that each turn on or off: a row of surfaces in the
 /// button's material, each saying what it does, those turned on solid in
 /// the action colour with a tick before their words. Use it for settings
 /// that act at once and combine (Show closed, Show drafts); for one answer
@@ -54,7 +54,7 @@ class CivicSegment<T> {
 /// form use checkboxes.
 ///
 /// Tab reaches the group once; the arrow keys move along it, Space and
-/// Enter turn the face on or off. Where the faces do not fit one row (a
+/// Enter turn the surface on or off. Where the surfaces do not fit one row (a
 /// phone, large text) they wrap into the fewest rows that hold them,
 /// balanced (four as two and two, never three and one), each row the whole
 /// width; where no two fit side by side they stack, one to a row. No word is
@@ -62,7 +62,7 @@ class CivicSegment<T> {
 ///
 /// Reads [CivicStyle]'s fill, foreground and edge by state (selected among
 /// them), padding, textStyle and corners (or shape): its `style:`, then
-/// [CivicThemeData.toggleStyle]. The faces' solid edge, the tick and the
+/// [CivicThemeData.toggleStyle]. The surfaces' solid edge, the tick and the
 /// focus are the look's.
 ///
 /// ```dart
@@ -114,10 +114,10 @@ class CivicToggleGroup<T> extends StatelessWidget {
   /// question's does; else in the body's weight, as every field's label.
   final bool isQuestion;
 
-  /// Whether every face may be turned off.
+  /// Whether every surface may be turned off.
   final bool emptySelectionAllowed;
 
-  /// Overrides for the faces' look.
+  /// Overrides for the surfaces' look.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -158,7 +158,7 @@ class CivicToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// The toggle group and the segmented control, as one: the faces, their
+/// The toggle group and the segmented control, as one: the surfaces, their
 /// layout and their frame. Plumbing.
 class _CivicChoiceGroup<T> extends StatelessWidget {
   const _CivicChoiceGroup({
@@ -231,13 +231,13 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
     Widget face(BuildContext context, T value, Set<WidgetState> states) {
       final segment = byValue[value];
       final icon = segment?.icon;
-      final face = CivicChoiceFace(
+      final face = CivicChoiceSurface(
         states: {...states, if (errorText != null) WidgetState.error},
         styles: [style, t.toggleStyle],
         corner: joined ? null : RawCorner.small,
         nested: joined,
         // The faces stand the same whatever is chosen.
-        tickRoom: true,
+        reserveTickSpace: true,
         leading: switch (icon) {
           final glyph? => IconTheme.merge(
             data: const IconThemeData(applyTextScaling: true),
@@ -466,16 +466,16 @@ class _CivicSegmentRadiosState<T> extends State<_CivicSegmentRadios<T>> {
 }
 
 /// One answer of a few (two to five, said in a word or two each), all shown
-/// at once as one band of faces: the chosen face solid in the action colour
-/// with a tick before its words, the others the action's tint. Use it to
+/// at once as one band of surfaces: the chosen surface solid in the action colour
+/// with a tick before its text, the others the action's tint. Use it to
 /// switch what a page shows (Week, Month, Year); for a question on a form
 /// use radios, which hold a hint for each answer.
 ///
 /// Tab reaches the band once, at the answer chosen; the arrow keys choose
-/// as they move, as a platform's segmented control does. The faces share
+/// as they move, as a platform's segmented control does. The surfaces share
 /// the band equally where that fits; where it does not but every answer's
-/// words do, the band stays one row and each face takes its words and a
-/// share of the room left, so three one-word answers (System, Light, Dark)
+/// words do, the band stays one row and each surface takes its text and a
+/// share of the space left, so three one-word answers (System, Light, Dark)
 /// stay one row on a phone. Where one row does not hold them, the answers
 /// wrap into the fewest rows that do, balanced (four as two and two), each
 /// row the whole width; where no two fit side by side they stack.
@@ -532,7 +532,7 @@ class CivicSegmentedControl<T> extends StatelessWidget {
   /// question's does; else in the body's weight, as every field's label.
   final bool isQuestion;
 
-  /// Overrides for the faces' look.
+  /// Overrides for the surfaces' look.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,

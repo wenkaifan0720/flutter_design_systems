@@ -5,7 +5,7 @@ import 'package:ui_core/ui_core.dart';
 
 /// The turning arc of a wait: a square-ended quarter and a bit, turning
 /// once a second on a hairline ring, [size] across. Under Reduce Motion it
-/// stands still at its start; it says nothing (its part says the words).
+/// stands still at its start; it says nothing (its part says the text).
 /// With [filled] it stands still, that share of the ring drawn from twelve
 /// o'clock (a pull on its way to a refresh).
 class CivicSpinnerArc extends StatefulWidget {

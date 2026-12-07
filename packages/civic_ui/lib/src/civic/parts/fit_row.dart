@@ -4,9 +4,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Lays [children] side by side, each as wide as the widest needs ([equal])
-/// or as its words, with [spacing] between, while that fits the width. Where
+/// or as its text, with [spacing] between, while that fits the width. Where
 /// equal shares do not fit but every child's own words do, they stay one
-/// row, each its words and a share of what is left. Where one row does not
+/// row, each its text and a share of what is left. Where one row does not
 /// fit (a phone, large text, long words), they wrap into the fewest rows
 /// that do, balanced (four as 2 + 2, never 3 + 1), each row the whole width;
 /// where none do, they stack, one to a row. So a row of choices never clips

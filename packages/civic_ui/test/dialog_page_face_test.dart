@@ -46,7 +46,7 @@ void main() {
           ),
         )) {
           final painter = paint.painter;
-          if (painter is CivicFacePainter) {
+          if (painter is CivicSurfacePainter) {
             fills.update(painter.fill, (n) => n + 1, ifAbsent: () => 1);
           }
         }

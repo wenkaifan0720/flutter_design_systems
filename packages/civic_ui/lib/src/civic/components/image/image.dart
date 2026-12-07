@@ -14,11 +14,11 @@ import '../../theme.dart';
 /// what the picture shows; one that only decorates is
 /// [CivicImage.decorative] and says nothing.
 ///
-/// While it loads the page's pale ground stands in its place; when there
-/// is none or it fails, the ground says so in words ("Picture not
+/// While it loads the page's pale background stands in its place; when there
+/// is none or it fails, the background says so in words ("Picture not
 /// available") under a glyph, so a reader knows something is missing.
 ///
-/// Reads [CivicStyle]'s fill (the ground) and foreground (the
+/// Reads [CivicStyle]'s fill (the background) and foreground (the
 /// caption and the missing words) and corners (or shape): its `style:`, then
 /// [CivicThemeData.imageStyle].
 ///
@@ -54,14 +54,14 @@ class CivicImage extends StatelessWidget {
   }) : description = null,
        assert(aspectRatio > 0);
 
-  /// The picture; null: the missing picture's ground.
+  /// The picture; null: the missing picture's background.
   final ImageProvider? image;
 
   /// What the picture shows, for a screen reader; null for a decorative
   /// one.
   final String? description;
 
-  /// The words under it.
+  /// The text under it.
   final Widget? caption;
 
   /// Its width over its height.
@@ -70,7 +70,7 @@ class CivicImage extends StatelessWidget {
   /// Which part of the picture stays in view when it is cropped.
   final Alignment alignment;
 
-  /// The words on the ground when there is no picture.
+  /// The text on the background when there is no picture.
   ///
   /// Null says [CivicLocalizations.pictureMissingLabel] ("Picture not available").
   final String? missingLabel;

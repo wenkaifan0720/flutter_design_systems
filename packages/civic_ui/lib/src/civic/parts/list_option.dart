@@ -8,9 +8,9 @@ import 'paint.dart';
 import 'glyph_slot.dart';
 
 /// The surface shared by select and combobox lists: what floats in Civic,
-/// as a menu, a popover and a dialog do: the field's face (by night the
+/// as a menu, a popover and a dialog do: the field's surface (in dark mode the
 /// raised band, its options on it), a control's corners, a hairline round
-/// it and the soft shadow, at the field's width under it. The 2 pt ink edge
+/// it and the soft shadow, at the field's width under it. The 2 pt text colour edge
 /// stays the field's alone.
 class CivicOptionSurface extends StatelessWidget {
   /// Clips [child] to the inside of the list's edge.
@@ -25,7 +25,7 @@ class CivicOptionSurface extends StatelessWidget {
     final face = t.isDark ? t.surface : t.background;
     return DecoratedBox(
       decoration: civicFloating(
-        face: face,
+        color: face,
         hairline: t.floatingEdge,
         dark: t.isDark,
         shape: t.shapeScheme.corners.border(RawCorner.small),
@@ -51,16 +51,16 @@ class CivicOptionSurface extends StatelessWidget {
 /// One option of a list a field opens (a select's, a combobox's), in
 /// Civic's own material, each state its own and none read as another:
 ///
-/// * chosen: the words bold and ticked, standing on the inset rule in the
+/// * chosen: the text bold and ticked, standing on the inset rule in the
 ///   action colour, as the side navigation marks the current place, so the
 ///   answer is seen at a glance and never only by its tick;
 /// * a pointer over it: the row greys between the list's edges (a press a
 ///   step deeper), a fill and never a line, so it reads as no divider and no
 ///   second answer;
-/// * the keyboard's: the yellow plate over the ink bar, the look's focus.
+/// * the keyboard's: the yellow plate over the text colour bar, the look's focus.
 ///   On the plate the chosen option keeps its bold words and tick, and its
-///   inset rule gives way: an ink rule at the plate's start read as a gap at
-///   the list's edge by night and a second, heavier edge by day.
+///   inset rule gives way: an text colour rule at the plate's start read as a gap at
+///   the list's edge in dark mode and a second, heavier edge in light mode.
 ///
 /// Plumbing; pages never place one.
 class CivicListOption extends StatelessWidget {
@@ -97,7 +97,7 @@ class CivicListOption extends StatelessWidget {
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// The tick's room, kept by every option so the words never move.
+  /// The tick's space, kept by every option so the text never move.
   static const double tick = 24;
 
   @override
@@ -111,7 +111,7 @@ class CivicListOption extends StatelessWidget {
         : t.textPrimary;
     final touched = enabled && !focused && (hovered || pressed);
     return CustomPaint(
-      painter: CivicFacePainter(
+      painter: CivicSurfacePainter(
         fill: touched
             ? Color.lerp(t.surface, t.rule, pressed ? 0.8 : 0.5)!
             : t.background,

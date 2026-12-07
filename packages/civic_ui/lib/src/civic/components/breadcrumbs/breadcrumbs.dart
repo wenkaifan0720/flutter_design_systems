@@ -43,7 +43,7 @@ class CivicBreadcrumb {
 /// last with no `onPressed`.
 ///
 /// Reads [CivicStyle]'s textStyle (every place's words), foreground (their
-/// ink; the page the reader is on is the text colour when null) and
+/// text colour; the page the reader is on is the text colour when null) and
 /// iconColor (the chevrons): its `style:`, then
 /// [CivicThemeData.breadcrumbsStyle]. The links take [CivicThemeData.linkStyle]
 /// too.

@@ -1,20 +1,20 @@
-/// Where Civic's faces come from. The `civic_ui` package bundles Atkinson
+/// Where Civic's typefaces come from. The `civic_ui` package bundles Atkinson
 /// Hyperlegible Next and Mono, Noto Sans Arabic and Fraunces (a serif for
 /// headings an app may choose), and sets
-/// [civicFontPackage] to its own name; a host app that bundles the faces
+/// [civicFontPackage] to its own name; a host app that bundles the typefaces
 /// itself leaves it null.
 library;
 
 import 'package:flutter/services.dart';
 
-/// The package that bundles Civic's faces, or null when the app does. Every
+/// The package that bundles Civic's typefaces, or null when the app does. Every
 /// Civic text style passes it as `TextStyle.package`.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? civicFontPackage = 'civic_ui';
 
 /// [family] under the name Flutter registers it by: `AtkinsonNext` when the
 /// app bundles it, `packages/civic_ui/AtkinsonNext` from the package. A test
-/// that loads the faces itself loads them under this name.
+/// that loads the typefaces itself loads them under this name.
 ///
 /// ```dart
 /// final loader = FontLoader(civicFontFamily('AtkinsonNext'))..addFont(bytes);
@@ -23,7 +23,7 @@ const String? civicFontPackage = 'civic_ui';
 String civicFontFamily(String family) =>
     civicFontPackage == null ? family : 'packages/$civicFontPackage/$family';
 
-/// The faces Civic bundles, by family, each file's name under
+/// The typefaces Civic bundles, by family, each file's name under
 /// `assets/fonts/`.
 const Map<String, List<String>> _faces = {
   'AtkinsonNext': [
@@ -36,7 +36,7 @@ const Map<String, List<String>> _faces = {
   'Fraunces': ['Fraunces-600', 'Fraunces-700'],
 };
 
-/// Loads the faces Civic bundles and the Lucide icon font its parts draw their
+/// Loads the typefaces Civic bundles and the Lucide icon font its parts draw their
 /// glyphs in into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and

@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
 /// Builds with whether [node] holds the focus the keyboard gave it: the
 /// focus shows (the yellow plate) only while the keyboard is in use, as a
-/// pressable's does; a press that focuses a part shows none.
+/// pressable's does; a press that focuses a part shows none (ui_core's
+/// [RawFocusShown]).
 class CivicKeyFocus extends StatefulWidget {
   /// Follows [node].
   const CivicKeyFocus({super.key, required this.node, required this.builder});
@@ -18,11 +20,16 @@ class CivicKeyFocus extends StatefulWidget {
 }
 
 class _CivicKeyFocusState extends State<CivicKeyFocus> {
+  bool _isShown = false;
+  late final RawFocusShown _shown = RawFocusShown((on) {
+    if (mounted && on != _isShown) setState(() => _isShown = on);
+  });
+
   @override
   void initState() {
     super.initState();
     widget.node.addListener(_changed);
-    FocusManager.instance.addHighlightModeListener(_mode);
+    _changed();
   }
 
   @override
@@ -31,23 +38,19 @@ class _CivicKeyFocusState extends State<CivicKeyFocus> {
     if (old.node != widget.node) {
       old.node.removeListener(_changed);
       widget.node.addListener(_changed);
+      _changed();
     }
   }
 
   @override
   void dispose() {
     widget.node.removeListener(_changed);
-    FocusManager.instance.removeHighlightModeListener(_mode);
+    _shown.dispose();
     super.dispose();
   }
 
-  void _changed() => setState(() {});
-  void _mode(FocusHighlightMode _) => setState(() {});
+  void _changed() => _shown.onFocusChange(widget.node.hasFocus);
 
   @override
-  Widget build(BuildContext context) => widget.builder(
-    context,
-    widget.node.hasFocus &&
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional,
-  );
+  Widget build(BuildContext context) => widget.builder(context, _isShown);
 }

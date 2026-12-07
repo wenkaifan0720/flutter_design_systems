@@ -113,7 +113,7 @@ class CivicColorPicker extends StatefulWidget {
   /// Overrides for the swatches' look.
   ///
   /// `depth` and `shadows` don't apply: its wells are sunk into the page, with
-  /// no raised face.
+  /// no raised surface.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
@@ -417,7 +417,7 @@ class _SwatchState extends State<_Swatch> {
       role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) => CustomPaint(
-        painter: CivicFacePainter(
+        painter: CivicSurfacePainter(
           fill: hovered && !focused ? t.surface : const Color(0x00000000),
           edgeColor: t.onFocus,
           edgeHeight: 0,
@@ -479,7 +479,7 @@ class _SwatchState extends State<_Swatch> {
 }
 
 /// The custom picker's thumb: a square of [color] (none on a track) in a
-/// white and an ink ring, so it shows on every colour; the keyboard's
+/// white and an text colour ring, so it shows on every colour; the keyboard's
 /// focus rings it in yellow.
 class _Thumb extends StatelessWidget {
   const _Thumb({required this.states, this.color});

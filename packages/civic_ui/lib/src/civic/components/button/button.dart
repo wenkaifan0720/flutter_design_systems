@@ -11,11 +11,11 @@ import '../../theme.dart';
 
 enum _Kind { primary, secondary, start }
 
-/// A button that says what happens next: a face with slightly rounded
+/// A button that says what happens next: a surface with slightly rounded
 /// corners on a solid bottom edge of a deeper tone, which a press sinks
 /// onto. The unnamed constructor is the page's one action (Continue, Send
 /// application), solid in the action colour; [CivicButton.secondary] is an
-/// action beside it, a face of the action's tint with its words in the
+/// action beside it, a surface of the action's tint with its text in the
 /// action colour and no stroke round it; [CivicButton.start] begins a
 /// service.
 ///
@@ -24,18 +24,18 @@ enum _Kind { primary, secondary, start }
 /// (secondary) on a page, never as a page's loudest thing. Below 600 wide it spans its
 /// column, as a phone's action does; from 600 it keeps the width of its
 /// words; [expand] says otherwise. A
-/// pointer over it deepens its face; a keyboard focus floods the face
-/// yellow and turns its edge to the ink bar.
+/// pointer over it deepens its surface; a keyboard focus floods the surface
+/// yellow and turns its edge to the text colour bar.
 ///
-/// While its press is being sent, [busy]: its words cross to a turning
+/// While its press is being sent, [busy]: its text cross to a turning
 /// arc and [busyLabel] ("Sending"), which a screen reader hears, and it
 /// takes no press, so nobody sends twice, while keeping its focus and its
-/// width (give [busyLabel] up front and the face is as wide as the wider of
+/// width (give [busyLabel] up front and the surface is as wide as the wider of
 /// the two words throughout).
 ///
 /// Reads [CivicStyle]'s fill, foreground, iconColor, edge, side (a stroke
-/// round the face, none by default), depth (how tall its edge stands),
-/// padding, minimumSize (a face never stands lower than
+/// round the surface, none by default), depth (how tall its edge stands),
+/// padding, minimumSize (a surface never stands lower than
 /// [CivicThemeData.controlHeight]), fixedSize, maximumSize, alignment,
 /// textStyle, iconSize, mouseCursor, tapTargetSize and corners (or shape):
 /// its `style:` first, then its kind's theme
@@ -66,9 +66,9 @@ class CivicButton extends StatelessWidget {
     this.busyLabel,
   }) : _kind = _Kind.primary;
 
-  /// The page's action from its words alone: `CivicButton.label('Continue',
+  /// The page's action from its text alone: `CivicButton.label('Continue',
   /// onPressed: ...)` is `CivicButton(child: Text('Continue'), ...)`. What
-  /// generated code writes, where the words are all it has.
+  /// generated code writes, where the text is all it has.
   CivicButton.label(
     String label, {
     super.key,
@@ -122,18 +122,18 @@ class CivicButton extends StatelessWidget {
   /// Called on a press; null disables the button.
   final VoidCallback? onPressed;
 
-  /// The words: what happens next.
+  /// The text: what happens next.
   final Widget child;
 
   /// Whether the button confirms a loss: drawn in the error colour.
   final bool isDestructiveAction;
 
-  /// A glyph after the words; the start button's arrow turns with the
+  /// A glyph after the text; the start button's arrow turns with the
   /// reading direction.
   final Widget? icon;
 
   /// Whether the button spans its column; null spans it below 600 wide and
-  /// keeps the width of its words from 600, even in a column that
+  /// keeps the width of its text from 600, even in a column that
   /// stretches its children.
   final bool? expand;
 
@@ -166,15 +166,15 @@ class CivicButton extends StatelessWidget {
   /// arc and takes no press.
   final bool busy;
 
-  /// The words while [busy] ("Sending"); null: "Loading" in the reader's
+  /// The text while [busy] ("Sending"); null: "Loading" in the reader's
   /// language.
   final String? busyLabel;
 
   /// A [CivicStyle] from plain values, each the same in every state: one
-  /// button's own [fill], [foreground] (its words), [iconColor] (its glyph),
+  /// button's own [fill], [foreground] (its text), [iconColor] (its glyph),
   /// [edge] (the colour of the edge it stands on) or [side] (a stroke round
   /// it), [depth] (how tall its edge stands), [shape], [padding],
-  /// [minimumSize], [fixedSize], [maximumSize], [alignment] (of its words),
+  /// [minimumSize], [fixedSize], [maximumSize], [alignment] (of its text),
   /// [textStyle], [iconSize] and [tapTargetSize]. What is left null stays the
   /// theme's. For a value that changes with the state, build the [CivicStyle]
   /// with a `WidgetStateProperty`.
@@ -272,7 +272,7 @@ class CivicButton extends StatelessWidget {
                       RawStyleOf([style, kindStyle], states).mouseCursor ??
                       cursor,
                 ),
-          builder: (context, states, _) => CivicButtonFace(
+          builder: (context, states, _) => CivicButtonSurface(
             states: states,
             kind: kind,
             destructive: isDestructiveAction,

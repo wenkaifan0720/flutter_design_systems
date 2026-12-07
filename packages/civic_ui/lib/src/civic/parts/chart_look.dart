@@ -29,7 +29,7 @@ enum CivicMarkShape {
   diamond,
 }
 
-/// A fill's hatch, over its colour in the ground's.
+/// A fill's hatch, over its colour in the background's.
 enum CivicHatch {
   /// Solid.
   none,
@@ -56,7 +56,7 @@ class CivicSeriesLook {
   });
 
   /// The [index]th series' look in [t]: the action colour, solid, round;
-  /// the ink, dashed, square; the success colour, dotted, triangle; the
+  /// the text colour, dashed, square; the success colour, dotted, triangle; the
   /// error colour, long dashes, diamond; then round again.
   factory CivicSeriesLook.of(CivicThemeData t, int index) =>
       switch (index % 4) {
@@ -128,7 +128,7 @@ void civicStrokeDashed(
 }
 
 /// Draws a [shape] mark [radius] about [centre], in [fill] on a ring of
-/// [ring] (the ground, so a mark stands clear of the line under it).
+/// [ring] (the background, so a mark stands clear of the line under it).
 void civicMark(
   Canvas canvas,
   Offset centre,
@@ -161,19 +161,19 @@ void civicMark(
     ..drawPath(outline(radius), Paint()..color = fill);
 }
 
-/// Fills [area] in [color] with [hatch]'s stripes in [ground] over it.
+/// Fills [area] in [color] with [hatch]'s stripes in [background] over it.
 void civicFillHatched(
   Canvas canvas,
   Path area,
   Color color,
   CivicHatch hatch,
-  Color ground,
+  Color background,
 ) {
   canvas.drawPath(area, Paint()..color = color);
   if (hatch == CivicHatch.none) return;
   final box = area.getBounds();
   final stripe = Paint()
-    ..color = ground
+    ..color = background
     ..strokeWidth = 2;
   canvas
     ..save()
@@ -266,7 +266,7 @@ class _Sample extends CustomPainter {
       old.look != look || old.line != line || old.ground != ground;
 }
 
-/// The series' names, each after its sample, wrapping as the room needs.
+/// The series' names, each after its sample, wrapping as the space needs.
 class CivicChartLegend extends StatelessWidget {
   /// A legend of [entries]: each a name and its look.
   const CivicChartLegend({super.key, required this.entries, this.lines = true});
@@ -308,9 +308,9 @@ class CivicChartLegend extends StatelessWidget {
   }
 }
 
-/// A chart's data as Civic's table: its names in bold over an ink rule,
+/// A chart's data as Civic's table: its names in bold over an text colour rule,
 /// each row on a hairline, numbers at the end. A missing value says
-/// [missing]. Where the columns need more room than there is, each row
+/// [missing]. Where the columns need more space than there is, each row
 /// stands as a block instead (its name, then each column's name and its
 /// value), so no cell is cut and nothing scrolls.
 ///
@@ -586,7 +586,7 @@ class _CivicChartFrameState extends State<CivicChartFrame> {
   }
 }
 
-/// The well's focus round a chart: an ink edge and the yellow ring outside
+/// The well's focus round a chart: an text colour edge and the yellow ring outside
 /// it, coming up on the focus spring.
 class CivicChartFocus extends StatelessWidget {
   /// [child] with its focus while [focused].
@@ -635,7 +635,7 @@ class CivicChartFocus extends StatelessWidget {
 }
 
 /// Lays out [words] in [style] at [scaler] for painting.
-TextPainter civicChartWords(
+TextPainter civicChartTextPainter(
   String words,
   TextStyle style,
   TextScaler scaler,
@@ -647,11 +647,20 @@ TextPainter civicChartWords(
   maxLines: 1,
 )..layout();
 
+/// The same as [civicChartTextPainter].
+@Deprecated('Use civicChartTextPainter. This was deprecated in civic_ui 4.1.0.')
+TextPainter civicChartWords(
+  String words,
+  TextStyle style,
+  TextScaler scaler,
+  TextDirection direction,
+) => civicChartTextPainter(words, style, scaler, direction);
+
 /// Paints the readout for a picked point: a card on the page's white with
 /// a soft shadow, [lines] in it (the first in bold), standing over
 /// [anchor] (the highest of the picked points; clear of a finger for a
-/// [touch]) where there is room, else beside it, [reach] out from its
-/// middle (a group of bars' half width), on the side the words read toward
+/// [touch]) where there is space, else beside it, [reach] out from its
+/// middle (a group of bars' half width), on the side the text reads toward
 /// first, so it never covers what is picked; kept inside [bounds].
 void civicPaintReadout(
   Canvas canvas, {
@@ -668,7 +677,7 @@ void civicPaintReadout(
 }) {
   final painters = [
     for (final (i, (words, _)) in lines.indexed)
-      civicChartWords(words, i == 0 ? bold : plain, scaler, direction),
+      civicChartTextPainter(words, i == 0 ? bold : plain, scaler, direction),
   ];
   const pad = CivicSpacing.s12;
   final sample = scaler.scale(12);

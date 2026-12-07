@@ -741,9 +741,9 @@ void main() {
         ),
       );
       final words = RawWidgetsLocalizations.of(context);
-      expect(CivicAmount.show(6250, words: words), '€62.50');
-      expect(CivicAmount.show(6000, words: words), '€60');
-      expect(CivicAmount.show(-500, words: words), '−€5');
+      expect(CivicAmount.show(6250, localizations: words), '€62.50');
+      expect(CivicAmount.show(6000, localizations: words), '€60');
+      expect(CivicAmount.show(-500, localizations: words), '−€5');
       expect(CivicCurrency.euro.read(context, 6250), '62 euros 50 cents');
       expect(CivicCurrency.euro.read(context, 100), '1 euro');
       expect(CivicCurrency.euro.read(context, 5), '5 cents');
@@ -757,10 +757,10 @@ void main() {
       final ar = await RawWidgetsLocalizations.delegate.load(
         const Locale('ar'),
       );
-      expect(CivicAmount.show(6250, words: en), '€62.50');
-      expect(CivicAmount.show(124000, words: en), '€1,240');
-      expect(CivicAmount.show(-500, words: en), '−€5');
-      expect(CivicAmount.show(6250, words: ar), '€٦٢٫٥٠');
+      expect(CivicAmount.show(6250, localizations: en), '€62.50');
+      expect(CivicAmount.show(124000, localizations: en), '€1,240');
+      expect(CivicAmount.show(-500, localizations: en), '−€5');
+      expect(CivicAmount.show(6250, localizations: ar), '€٦٢٫٥٠');
     });
 
     testWidgets('a key figure is heard as one line', (tester) async {

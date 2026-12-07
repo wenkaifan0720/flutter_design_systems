@@ -16,7 +16,7 @@ import '../inset/inset.dart';
 /// small triangle and the title as an underlined link; a press opens the
 /// [child] beneath it on the inset rule, the triangle turning down. A
 /// pointer over the title or a press on it thickens its line, as a link's;
-/// a keyboard focus lays the title on the yellow plate over the ink bar.
+/// a keyboard focus lays the title on the yellow plate over the text colour bar.
 ///
 /// Put the help in sight when most readers need it: a fold hides it.
 ///
@@ -120,7 +120,7 @@ class _CivicDetailsState extends State<CivicDetails> {
         onPressed: _toggle,
         focusNode: widget.focusNode,
         expanded: _open,
-        semanticLabel: civicWordsOf(widget.title),
+        semanticLabel: civicTextOf(widget.title),
         excludeSemantics: true,
         mouseCursor: SystemMouseCursors.click,
         builder: (context, states, _) => CivicSpringValue(
@@ -147,7 +147,7 @@ class _CivicDetailsState extends State<CivicDetails> {
               focus,
             )!;
             return CustomPaint(
-              painter: CivicFacePainter(
+              painter: CivicSurfacePainter(
                 fill: t.focus.withValues(alpha: 0),
                 edgeColor: t.onFocus,
                 edgeHeight: 0,

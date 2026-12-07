@@ -73,7 +73,7 @@ class CivicFrameScope extends InheritedWidget {
 }
 
 /// Marks the band a [CivicScaffold] stands across its top: a top bar there
-/// takes the frame's insets ([CivicFrameScope]), its words in line with the
+/// takes the frame's insets ([CivicFrameScope]), its text in line with the
 /// page's column; one anywhere else (in the page, a pane, a sheet) stands
 /// alone and centres the frame on its own width.
 class CivicBarSlot extends InheritedWidget {

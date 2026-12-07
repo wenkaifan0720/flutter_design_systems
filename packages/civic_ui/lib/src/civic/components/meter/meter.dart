@@ -12,7 +12,7 @@ import '../../theme.dart';
 /// bar ("Visitor days used this year"), the bar filled to [value] between
 /// [min] and [max] on the action's tint and its hairline, and under it the
 /// amount in words
-/// ([valueLabel]: "38 of 60 days used"). With [high] an ink mark stands
+/// ([valueLabel]: "38 of 60 days used"). With [high] an text colour mark stands
 /// across the bar where the amount gets high, and past it the bar turns to
 /// the error colour, with [highLabel] said under it in words ("You have
 /// 6 days left"), so the colour is never alone. A new value springs to it.
@@ -101,7 +101,7 @@ class CivicMeter extends StatelessWidget {
       so,
       Semantics(
         container: true,
-        label: civicWordsOf(label),
+        label: civicTextOf(label),
         value: warning == null ? amount : '$amount${l.listSeparator}$warning',
         excludeSemantics: true,
         child: Column(

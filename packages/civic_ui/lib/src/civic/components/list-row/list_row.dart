@@ -16,21 +16,21 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../avatar/avatar.dart';
 
-/// A row of a list: its [title] in bold ink, a [subtitle] (its meta line)
+/// A row of a list: its [title] in bold text colour, a [subtitle] (its meta line)
 /// under it, a [leading] glyph before them, a [trailing] status (a
 /// [CivicTag]). On a phone (a window narrower than [CivicLayout.medium]) the
 /// status stands on a line of its own under the title, every row of the list
 /// alike. On a wider window it stands at the end, however narrow the list's
 /// column, the title and the meta line wrapping beside it between their
 /// words; only a status wider than two fifths of the row, or a word too wide
-/// for the room beside it, stands under the title there.
+/// for the space beside it, stands under the title there.
 /// A row that goes somewhere ([onTap]) is pressed whole, at least 56 high,
-/// and ends in a chevron in the action colour pointing the way the words
+/// and ends in a chevron in the action colour pointing the way the text
 /// read; never an underlined link. A pointer over it greys the row, a press
 /// a step deeper; a keyboard focus lays the whole row on the yellow plate
-/// over the ink bar.
+/// over the text colour bar.
 ///
-/// Rows stand in a [CivicListGroup], white on the page's ground, hairlines
+/// Rows stand in a [CivicListGroup], white on the page's background, hairlines
 /// between them; a row on its own stands over a rule ([showRule]). The row
 /// whose record stands open beside the list ([selected], a tablet's list and
 /// record) is marked as the side navigation's current place is: on the
@@ -77,7 +77,7 @@ class CivicListRow extends StatelessWidget {
   /// What else to know, under the title.
   final Widget? subtitle;
 
-  /// What stands before the words: a glyph, a picture or a monogram (an
+  /// What stands before the text: a glyph, a picture or a monogram (an
   /// [Icon], an [Image], a [CivicAvatar]), or a control (a [CivicCheckbox]).
   ///
   /// A screen reader leaves a glyph, a picture or a monogram out of the
@@ -91,7 +91,7 @@ class CivicListRow extends StatelessWidget {
   /// [ExcludeSemantics].
   final Widget? leading;
 
-  /// A status at the end, read in the row's name after its words.
+  /// A status at the end, read in the row's name after its text.
   final Widget? trailing;
 
   /// Called on a press; null leaves it a row of words.
@@ -105,18 +105,18 @@ class CivicListRow extends StatelessWidget {
   final bool showChevron;
 
   /// The glyph the row ends in in place of the chevron that points the way
-  /// the words read: a row that opens something in place (a fold of
+  /// the text reads: a row that opens something in place (a fold of
   /// filters) ends in a chevron down, or up while it is open.
   final Widget? endIcon;
 
   /// Whether its record stands open beside the list.
   final bool selected;
 
-  /// What a screen reader says for the whole row; null merges its words.
+  /// What a screen reader says for the whole row; null merges its text.
   final String? semanticLabel;
 
   /// What a row that goes somewhere holds, read after its name ("Current
-  /// step"); null reads nothing more. A row of words reads all its words.
+  /// step"); null reads nothing more. A row of words reads all its text.
   final String? semanticValue;
 
   /// Overrides for this row's look.
@@ -277,7 +277,7 @@ class CivicListRow extends StatelessWidget {
                       role: CivicMotionRole.focus,
                       effects: true,
                       builder: (context, focus, _) => CustomPaint(
-                        painter: CivicFacePainter(
+                        painter: CivicSurfacePainter(
                           fill: t.focus.withValues(alpha: 0),
                           outset: grouped ? 0 : CivicSpacing.s8,
                           edgeColor: t.onFocus,
@@ -365,7 +365,7 @@ class _StartMark extends CustomPainter {
       old.color != color || old.direction != direction;
 }
 
-/// A group of rows on a card: white (by night, slate) on the page's ground,
+/// A group of rows on a card: white (in dark mode, slate) on the page's background,
 /// its corners a little rounded, no stroke round it, hairlines between its
 /// rows from their words' start (a child that draws nothing, a row left
 /// out, takes no hairline); a [title] over it, outside the card, says
@@ -462,7 +462,7 @@ class CivicListGroup extends StatelessWidget {
   }
 }
 
-/// A group's rows, full width, a hairline from the words' start between
+/// A group's rows, full width, a hairline from the text's start between
 /// each two that draw something.
 class _Ruled extends MultiChildRenderObjectWidget {
   const _Ruled({required this.color, required super.children});
@@ -622,12 +622,12 @@ class _GroupScope extends InheritedWidget {
   bool updateShouldNotify(_GroupScope oldWidget) => false;
 }
 
-/// A row's line: its leading glyph, its words and its chevron side by side;
+/// A row's line: its leading glyph, its text and its chevron side by side;
 /// in a row narrower than [_RenderRowLine._glyphsBeside] at the body's own
 /// size (a phone at a large text size), the glyphs on a line of their own
-/// over the words, the leading one at the start and the chevron at the end,
-/// so the words take the row's whole width and keep a long word whole. The
-/// same in every row of a list, whatever its words.
+/// over the text, the leading one at the start and the chevron at the end,
+/// so the text takes the row's whole width and keep a long word whole. The
+/// same in every row of a list, whatever its text.
 class _RowLine extends MultiChildRenderObjectWidget {
   _RowLine({
     required this.gap,
@@ -679,11 +679,11 @@ class _RenderRowLine extends RenderBox
   );
 
   /// The narrowest row, in points at the body's own size, that keeps its
-  /// glyphs beside its words: a phone's row at about 1.7 times the text and
-  /// more stands them over the words.
+  /// glyphs beside its text: a phone's row at about 1.7 times the text and
+  /// more stands them over the text.
   static const double _glyphsBeside = 200;
 
-  /// Between the glyphs' line and the words under it.
+  /// Between the glyphs' line and the text under it.
   static const double _lines = CivicSpacing.s8;
 
   double _gap;
@@ -730,7 +730,7 @@ class _RenderRowLine extends RenderBox
   RenderBox get _words => _hasLeading ? childAfter(firstChild!)! : firstChild!;
   RenderBox? get _end => _hasEnd ? lastChild : null;
 
-  /// Whether the glyphs stand over the words in a row [width] wide.
+  /// Whether the glyphs stand over the text in a row [width] wide.
   bool _over(double width) =>
       (_hasLeading || _hasEnd) &&
       width.isFinite &&
@@ -920,7 +920,7 @@ class _RenderBeside extends RenderBox
     this._hasStatus,
   );
 
-  /// The most of the row's width the status takes beside the words.
+  /// The most of the row's width the status takes beside the text.
   static const double _share = 0.4;
 
   /// Between the title and the meta line.

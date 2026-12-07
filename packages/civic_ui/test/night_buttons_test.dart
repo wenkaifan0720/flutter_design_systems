@@ -40,7 +40,7 @@ void main() {
               ),
             )
             .map((p) => p.painter)
-            .whereType<CivicFacePainter>()
+            .whereType<CivicSurfacePainter>()
             .single;
         final words = DefaultTextStyle.of(tester.element(find.text('Stop')))
             .style

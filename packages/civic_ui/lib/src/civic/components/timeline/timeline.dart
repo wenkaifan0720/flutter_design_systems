@@ -30,12 +30,12 @@ class CivicTimelineEntry {
 }
 
 /// A record's history, newest first: each event's title in bold, its date
-/// under it, then what it means, down an ink rule at the start edge with a
+/// under it, then what it means, down an text colour rule at the start edge with a
 /// solid square mark at each event (each has happened); where things stand
 /// now is the first.
 ///
 /// A screen reader reads it as a list, each event one item: its title, its
-/// date, then its words.
+/// date, then its text.
 ///
 /// Reads [CivicStyle]'s edge (the rule), fill (the marks) and textStyle
 /// (the titles): its `style:`, then [CivicThemeData.timelineStyle].
@@ -135,7 +135,7 @@ class CivicTimeline extends StatelessWidget {
     );
   }
 
-  /// The room at the start for the rule and the marks.
+  /// The space at the start for the rule and the marks.
   static const double _gutter = CivicSpacing.s40;
 
   @override

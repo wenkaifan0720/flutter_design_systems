@@ -9,15 +9,15 @@ import '../../theme.dart';
 import '../link/link.dart';
 
 /// Two panes side by side (or stacked, [axis] vertical) with a divider a
-/// reader drags to share the room: a rule down a 24-wide gutter and, on
+/// reader drags to share the space: a rule down a 24-wide gutter and, on
 /// it, a grip 24 by 48 with three lines on it, square at the corners. A
-/// pointer over the grip darkens its edge; a drag fills it in ink; a
+/// pointer over the grip darkens its edge; a drag fills it in the text colour; a
 /// keyboard focus lays it on the yellow plate with the thick dark bar
 /// along its end, and the arrow keys move it (Enter folds the first pane
 /// away and back). A screen reader hears a slider with the first pane's
 /// share. ui_core's [RawSplitView], Civic's painting.
 ///
-/// Side by side in less than 600 of room, where two panes are too narrow
+/// Side by side in less than 600 of space, where two panes are too narrow
 /// to read, it shows one at a time: [first], or with [showSecond] [second]
 /// under a back link that calls [onBack] (the list, then its record). The
 /// panes cross on Civic's panel spring, the hidden one keeping its state
@@ -64,7 +64,7 @@ class CivicSplitView extends StatelessWidget {
   /// Whether the panes stand side by side (horizontal) or stacked.
   final Axis axis;
 
-  /// The first pane's share of the room; null: the view's own, from
+  /// The first pane's share of the space; null: the view's own, from
   /// [initialFraction].
   final double? fraction;
 
@@ -87,11 +87,11 @@ class CivicSplitView extends StatelessWidget {
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether, in less than 600 of room, the view shows [second] rather
+  /// Whether, in less than 600 of space, the view shows [second] rather
   /// than [first]. Side by side it changes nothing.
   final bool showSecond;
 
-  /// Called by the back link over [second] in less than 600 of room (the
+  /// Called by the back link over [second] in less than 600 of space (the
   /// caller sets [showSecond] false); null: no back link.
   final VoidCallback? onBack;
 

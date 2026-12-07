@@ -14,12 +14,12 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A box to write in: square, on the page's white, inside a 2-point ink
+/// A box to write in: square, on the page's white, inside a 2-point text colour
 /// edge, 48 tall, its [labelText] above it in bold, its [helperText] under
 /// that, and its [errorText] in words above the box with the whole field on
 /// the error rule and the box's edge doubled in the error colour. Focus, by
-/// any means, doubles the edge in ink and rings it in yellow; the box keeps
-/// its white so the words stay readable.
+/// any means, doubles the edge in the text colour and rings it in yellow; the box keeps
+/// its white so the text stays readable.
 ///
 /// [widthInCharacters] sizes the box for what it takes (a postcode is 10, a
 /// year 4), which tells the reader what to write as much as the label does;
@@ -40,7 +40,7 @@ import '../../theme.dart';
 /// the look's.
 ///
 /// In a form the fields stand in one column, each the column's width, with
-/// `CivicSpacing.s32` between them (a question's room).
+/// `CivicSpacing.s32` between them (a question's space).
 ///
 /// Checking the answers: check them when the reader saves, not as they type.
 /// Give each field its problem in words as [errorText] (null once the answer
@@ -112,7 +112,7 @@ class CivicTextField extends StatefulWidget {
          'A joined cell stands beside one line.',
        );
 
-  /// The words; the field's own when null, and never disposed when given.
+  /// The text; the field's own when null, and never disposed when given.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
@@ -128,7 +128,7 @@ class CivicTextField extends StatefulWidget {
   final String? errorText;
 
   /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its words.
+  /// label's words are, and a screen reader hears its text.
   final Widget? label;
 
   /// The help as a widget, in place of [helperText].
@@ -157,7 +157,7 @@ class CivicTextField extends StatefulWidget {
 
   /// A control joined at the box's end, over its edge, the box's height
   /// and [CivicMetrics.controlHeight] wide: a search button. It takes its
-  /// own taps and its own node, and paints its own face.
+  /// own taps and its own node, and paints its own surface.
   final Widget? suffixIcon;
 
   /// How many characters the answer takes: the box is sized for them.
@@ -178,10 +178,10 @@ class CivicTextField extends StatefulWidget {
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether its words can be selected but not changed.
+  /// Whether its text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether the words are hidden (a password).
+  /// Whether the text is hidden (a password).
   final bool obscureText;
 
   /// {@macro civic.autofocus}
@@ -193,10 +193,10 @@ class CivicTextField extends StatefulWidget {
   /// The keyboard's act key.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises the words.
+  /// How the keyboard capitalises the text.
   final TextCapitalization textCapitalization;
 
-  /// Formatters run over the words as they are typed.
+  /// Formatters run over the text as they are typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// What the platform's autofill may fill in.
@@ -208,10 +208,10 @@ class CivicTextField extends StatefulWidget {
   /// How many lines it stands at the least.
   final int? minLines;
 
-  /// Called with the words as they are typed.
+  /// Called with the text as they are typed.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the words when the keyboard submits them; the field then
+  /// Called with the text when the keyboard submits them; the field then
   /// gives up the focus. Give a field that should keep the focus after
   /// the act key (one that adds another, say) [onEditingComplete] instead,
   /// never both: a field told of a submit that keeps its focus has its text
@@ -388,7 +388,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
     final enabled = widget.enabled;
     final hasError =
         widget.errorText != null || widget.error != null || widget.isError;
-    final said = civicFieldWords(
+    final said = civicFieldText(
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
@@ -569,7 +569,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
         ),
       ),
     );
-    final hint = widget.hintText ?? civicWordsOf(widget.hint);
+    final hint = widget.hintText ?? civicTextOf(widget.hint);
     final shown =
         widget.hint ??
         switch (widget.hintText) {

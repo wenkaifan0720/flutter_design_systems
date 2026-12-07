@@ -13,7 +13,7 @@ import '../text-field/text_field.dart';
 export 'package:ui_core/ui_core.dart' show RawCommand;
 
 /// Opens a palette over the page that finds a page or an action of the
-/// service by its words: a text field ([labelText]: "Find a page or
+/// service by its text: a text field ([labelText]: "Find a page or
 /// action" in English by default, the platform's search word in another
 /// language) over the [commands] that match what is typed, in
 /// their groups, each worded, its shortcut at its end. The panel is the
@@ -21,7 +21,7 @@ export 'package:ui_core/ui_core.dart' show RawCommand;
 /// wide: ui_core's [showRawCommandPalette], Civic's painting.
 ///
 /// The field takes the focus; Up and Down move the yellow plate through the
-/// results, Enter runs the lit one, a press runs any; the palette closes,
+/// results, Enter runs the highlighted one, a press runs any; the palette closes,
 /// the focus goes back, then the command runs. Escape and a press on the
 /// scrim close it. A screen reader hears how many results there are as
 /// they change.
@@ -75,7 +75,7 @@ Future<void> showCivicCommandPalette({
           focusNode: field.focusNode,
           labelText:
               labelText ??
-              civicWord(
+              civicLocalizedText(
                 context,
                 'Find a page or action',
                 RawWidgetsLocalizations.of(context).searchFieldLabel,
@@ -155,7 +155,7 @@ Future<void> showCivicCommandPalette({
               constraints: const BoxConstraints(maxWidth: 560),
               child: DecoratedBox(
                 decoration: civicFloating(
-                  face: so.backgroundColor ?? t.background,
+                  color: so.backgroundColor ?? t.background,
                   hairline: so.sideColor ?? t.floatingEdge,
                   dark: t.isDark,
                   shape: shape,

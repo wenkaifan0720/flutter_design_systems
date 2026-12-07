@@ -57,7 +57,7 @@ class CivicFieldset extends StatelessWidget {
   final String? errorText;
 
   /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its words.
+  /// label's words are, and a screen reader hears its text.
   final Widget? label;
 
   /// The help as a widget, in place of [helperText].
@@ -75,7 +75,7 @@ class CivicFieldset extends StatelessWidget {
   /// stand along it, wrapping when the line is full.
   final Axis direction;
 
-  /// Overrides for this group's look: [CivicStyle]'s fill (a ground under the
+  /// Overrides for this group's look: [CivicStyle]'s fill (a background under the
   /// controls), edge (a line round them), shape or corners (that box's
   /// outline) and padding (between the box and the controls; 16 when the box
   /// is drawn and this is null); then [CivicThemeData.fieldsetStyle]. With
@@ -124,7 +124,7 @@ class CivicFieldset extends StatelessWidget {
               ? BorderSide.none
               : BorderSide(color: edge, width: CivicMetrics.edge)),
     );
-    final said = civicFieldWords(
+    final said = civicFieldText(
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,

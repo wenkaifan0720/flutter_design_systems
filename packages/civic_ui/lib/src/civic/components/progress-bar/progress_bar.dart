@@ -77,7 +77,7 @@ class CivicProgressBar extends StatelessWidget {
     final outline = civicShape(t, so, RawCorner.extraSmall);
     // A progress bar's share is a number from 0 to 100, as the platforms
     // read it; the words go with its name.
-    final words = civicWordsOf(label) ?? '';
+    final words = civicTextOf(label) ?? '';
     final heard = valueLabel == null
         ? words
         : '$words${l.listSeparator}$valueLabel';

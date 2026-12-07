@@ -25,8 +25,8 @@ enum CivicMark {
 }
 
 /// One option of a group, a checkbox's or a radio's: the 40-point box (or
-/// circle) at the start, the words beside it with the first line on the
-/// box's middle, a hint under the words. The whole row is the target.
+/// circle) at the start, the text beside it with the first line on the
+/// box's middle, a hint under the text. The whole row is the target.
 /// Plumbing of [CivicCheckbox] and [CivicRadio]; pages never place one.
 class CivicOptionRow extends StatelessWidget {
   /// An option.
@@ -55,17 +55,17 @@ class CivicOptionRow extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// The styles it reads, first first: the part's `style:`, then its
-  /// theme's. It reads fill (the box), foreground (the mark and the words),
+  /// theme's. It reads fill (the box), foreground (the mark and the text),
   /// edge and side (the box's edge), fixedSize, minimumSize and maximumSize
   /// (the box), shape, borderRadius and corners (the box's outline; a
-  /// radio's is round until one is given), padding (the row's room) and
-  /// textStyle (the words).
+  /// radio's is round until one is given), padding (the row's space) and
+  /// textStyle (the text).
   final List<CivicStyle?> styles;
 
-  /// The words; null stands the box alone (its caller names it).
+  /// The text; null stands the box alone (its caller names it).
   final String? labelText;
 
-  /// A hint under the words.
+  /// A hint under the text.
   final String? helperText;
 
   /// {@macro civic.focusNode}
@@ -99,7 +99,7 @@ class CivicOptionRow extends StatelessWidget {
     mouseCursor: onPressed == null
         ? SystemMouseCursors.basic
         : SystemMouseCursors.click,
-    builder: (context, states, _) => CivicOptionFace(
+    builder: (context, states, _) => CivicOptionContent(
       states: states,
       mark: mark,
       round: round,
@@ -110,11 +110,15 @@ class CivicOptionRow extends StatelessWidget {
   );
 }
 
-/// An option's face for its [states]: the box (or circle) and its mark,
-/// the words, the hint, the row's ground on a card. [CivicOptionRow] draws
+/// An option's surface for its [states]: the box (or circle) and its mark,
+/// the text, the hint, the row's background on a card. [CivicOptionRow] draws
 /// it in its pressable; a `CivicRadio`, in Flutter's `RawRadio`.
+typedef CivicOptionContent = CivicOptionFace;
+
+/// The same as [CivicOptionContent], under its old name.
+@Deprecated('Use CivicOptionContent. This was deprecated in civic_ui 4.1.0.')
 class CivicOptionFace extends StatelessWidget {
-  /// The face of an option in [states].
+  /// The surface of an option in [states].
   const CivicOptionFace({
     super.key,
     required this.states,
@@ -138,14 +142,14 @@ class CivicOptionFace extends StatelessWidget {
   /// The styles it reads, first first (see [CivicOptionRow.styles]).
   final List<CivicStyle?> styles;
 
-  /// The words; null stands the box alone.
+  /// The text; null stands the box alone.
   final String? labelText;
 
-  /// A hint under the words.
+  /// A hint under the text.
   final String? helperText;
 
-  /// Drawn before the words, on the middle of their first line (a swatch, a
-  /// flag); the hint stands under the words, not under it.
+  /// Drawn before the text, on the middle of their first line (a swatch, a
+  /// flag); the hint stands under the text, not under it.
   final Widget? leading;
 
   @override
@@ -327,7 +331,7 @@ Widget _withLeading(Widget? leading, double line, Widget words) =>
       );
 
 /// Options (radios, checkboxes) as an app sets them: each a row on one card,
-/// white on the page's ground, hairlines between, the whole row pressed.
+/// white on the page's background, hairlines between, the whole row pressed.
 class CivicOptionCard extends StatelessWidget {
   /// A card of [children], each an option.
   const CivicOptionCard({super.key, required this.children});

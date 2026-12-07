@@ -10,7 +10,7 @@ import '../../theme.dart';
 
 /// Where a reader is in a form of several pages: "Step 2 of 5" over a band
 /// of [steps]' segments, the steps done in the action colour, the
-/// [currentStep] one in ink, those to come on the rule. From 600 wide each
+/// [currentStep] one in the text colour, those to come on the rule. From 600 wide each
 /// segment has its step's words under it, the done ones ticked and the
 /// current one bold; below 600 the count says the current step's words.
 /// A change of step moves on Civic's springs.

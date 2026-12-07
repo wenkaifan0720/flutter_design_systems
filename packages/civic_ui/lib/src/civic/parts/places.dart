@@ -33,7 +33,7 @@ TextStyle civicPlaceNameStyle(
       fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
     );
 
-/// Bottom navigation that wraps destinations when their labels need more room.
+/// Bottom navigation that wraps destinations when their labels need more space.
 class CivicPlacesBand extends StatelessWidget {
   /// The band of [places], named [labels].
   const CivicPlacesBand({
@@ -144,7 +144,7 @@ class CivicPlacesBand extends StatelessWidget {
   }
 }
 
-/// The rail down a tablet's start, on the card's face beside a hairline:
+/// The rail down a tablet's start, on the card's surface beside a hairline:
 /// [lead] (an app's one act) over [places].
 class CivicPlacesRail extends StatelessWidget {
   /// The rail of [places], named [labels].
@@ -230,7 +230,7 @@ class CivicPlacesRail extends StatelessWidget {
   }
 }
 
-/// The site's side navigation down the start of the page on its ground:
+/// The site's side navigation down the start of the page on its background:
 /// [header] over [places] over [footer]. It is 240 wide, or as wide as its
 /// words need at the reader's text size, to a third of the window: every
 /// word of a place and of the header whole (they wrap by words), and the
@@ -270,7 +270,9 @@ class CivicPlacesSide extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: ColoredBox(
-        color: RawStyleOf(styles, const {}).backgroundColor ?? t.ground,
+        color:
+            RawStyleOf(styles, const {}).backgroundColor ??
+            t.scaffoldBackground,
         child: _WordsWide(
           least: CivicChromeMetrics.sideNavigation,
           most: MediaQuery.sizeOf(context).width / 3,
@@ -403,8 +405,8 @@ class _RenderWholeLine extends RenderProxyBox {
       child?.getMaxIntrinsicWidth(height) ?? 0;
 }
 
-/// A place's face in the band or the rail ([rail]): its glyph over its
-/// name, the current one in bold ink over (in the rail, beside) a bar in
+/// A place's typeface in the band or the rail ([rail]): its glyph over its
+/// name, the current one in bold text colour over (in the rail, beside) a bar in
 /// the action colour; a press greys it, a keyboard focus lays it on the
 /// yellow plate. Labels use the reader's text size.
 ///
@@ -412,7 +414,7 @@ class _RenderWholeLine extends RenderProxyBox {
 /// top it stood on the band's rule, against the page, and read as an
 /// underline on whatever scrolled behind it.
 class CivicBarPlace extends StatelessWidget {
-  /// The face of the place [label].
+  /// The surface of the place [label].
   const CivicBarPlace({
     super.key,
     required this.styles,
@@ -476,7 +478,7 @@ class CivicBarPlace extends StatelessWidget {
               focus,
             )!;
             return CustomPaint(
-              painter: CivicFacePainter(
+              painter: CivicSurfacePainter(
                 fill: t.focus.withValues(alpha: 0),
                 edgeColor: t.onFocus,
                 edgeHeight: 0,
@@ -594,13 +596,13 @@ class _PlaceBar extends CustomPainter {
       old.amount != amount || old.color != color || old.start != start;
 }
 
-/// A place's face in the side navigation: a row of words in ink, the
-/// current one bold on a white face (by night, slate) with the inset rule
+/// A place's surface in the side navigation: a row of words in the text colour, the
+/// current one bold on a white surface (in dark mode, slate) with the inset rule
 /// in the action colour at its start; a pointer over a place lays a paler
-/// face under it, a press the whole face, a keyboard focus the yellow
+/// surface under it, a press the whole surface, a keyboard focus the yellow
 /// plate.
 class CivicSidePlace extends StatelessWidget {
-  /// The face of the place [label].
+  /// The surface of the place [label].
   const CivicSidePlace({
     super.key,
     required this.styles,
@@ -659,7 +661,7 @@ class CivicSidePlace extends StatelessWidget {
           child: ClipPath.shape(
             shape: civicShape(t, so, RawCorner.small),
             child: CustomPaint(
-              painter: CivicFacePainter(
+              painter: CivicSurfacePainter(
                 fill: face,
                 edgeColor: t.onFocus,
                 edgeHeight: 0,

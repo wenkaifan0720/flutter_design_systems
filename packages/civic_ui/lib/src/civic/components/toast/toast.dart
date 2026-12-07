@@ -18,9 +18,9 @@ import '../top-bar/top_bar.dart';
 /// toast at twice the text, or one leaving as the next comes), they scroll,
 /// the newest in sight at the foot, rather than run off it.
 ///
-/// Its toasts read [CivicStyle]'s fill (the band), edge (its hairline by
-/// night), foreground (the words and the glyph) and textStyle: its
-/// `style:`, then [CivicThemeData.toastStyle]. Keep the words plain to read
+/// Its toasts read [CivicStyle]'s fill (the band), edge (its hairline in
+/// dark mode), foreground (the text and the glyph) and textStyle: its
+/// `style:`, then [CivicThemeData.toastStyle]. Keep the text plain to read
 /// on the band.
 ///
 /// In an app's `builder:` with no host, under its theme:
@@ -70,8 +70,8 @@ class CivicToaster extends StatelessWidget {
   }
 }
 
-/// A short word that something happened (Saved, Link copied), on the ink
-/// band at the foot of the screen (by night, where the band is as dark as
+/// A short word that something happened (Saved, Link copied), on the text colour
+/// band at the foot of the screen (in dark mode, where the band is as dark as
 /// the page, on the raised band inside a hairline that reads, as what floats
 /// stands), read out by a screen reader. Never the only place something
 /// important is said: a change that matters is on the page.
@@ -141,7 +141,7 @@ class _CivicToastView extends StatelessWidget {
         child: DecoratedBox(
           decoration: night
               ? civicFloating(
-                  face: band,
+                  color: band,
                   hairline: so.sideColor ?? t.floatingEdge,
                   dark: true,
                   shape: civicShape(t, so, RawCorner.none),

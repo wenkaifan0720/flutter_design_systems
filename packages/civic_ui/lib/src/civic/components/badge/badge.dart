@@ -7,9 +7,9 @@ import '../../parts/corners.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// How many of something wait, after the words they belong to: [count] in
-/// white on a square ink plate (on the error red when [needsAction]),
-/// "99+" past [maxCount]. A screen reader hears the words and the count with
+/// How many of something wait, after the text they belong to: [count] in
+/// white on a square text colour plate (on the error red when [needsAction]),
+/// "99+" past [maxCount]. A screen reader hears the text and the count with
 /// its noun as one: "Your applications, 2 need action". A count of 0
 /// shows [child] alone.
 ///
@@ -47,7 +47,7 @@ class CivicBadge extends StatelessWidget {
   /// messages".
   final String nouns;
 
-  /// The words the count belongs to; null: the plate alone.
+  /// The text the count belongs to; null: the plate alone.
   final Widget? child;
 
   /// Whether they need the reader to act: the plate on the error red.

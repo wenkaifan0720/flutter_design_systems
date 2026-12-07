@@ -10,7 +10,7 @@ import '../text-field/text_field.dart';
 /// A box for a password, its characters hidden, with a "Show password"
 /// checkbox under it: ticked, the password shows, so a reader can check
 /// what they typed (and a reader who types slowly or with a switch can see
-/// a mistake before sending it). The words are the reader's language's.
+/// a mistake before sending it). The text is the reader's language's.
 ///
 /// The box reads [CivicStyle] as [CivicTextField] does: [style], then
 /// [CivicThemeData.textFieldStyle]; the checkbox reads

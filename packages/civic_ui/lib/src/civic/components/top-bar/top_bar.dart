@@ -18,8 +18,8 @@ import '../icon-button/icon_button.dart';
 
 /// The band across the top of every page: the [title] in bold white on a
 /// deep band of the action's hue (a navy for Civic's blue), an [emblem]
-/// before it, [actions] at its end, the action colour's rule under it (by
-/// night its deeper edge). On the site it says whose service this is and
+/// before it, [actions] at its end, the action colour's rule under it (in
+/// dark mode its deeper edge). On the site it says whose service this is and
 /// nothing more; the page's own heading says where the reader is. In an
 /// app ([CivicLayout.isApp]) it is the app's own bar: on an inner page the
 /// way back ([leading], [autoLeading]) and the page's place as its title,
@@ -61,7 +61,7 @@ class CivicTopBar extends StatelessWidget {
 
   /// What stands before everything: the way back ([autoLeading]) or a menu
   /// button. As a [CivicScaffold]'s band from [CivicLayout.expanded] wide it
-  /// hangs in the gutter before the words, at most the gutter wide, so the
+  /// hangs in the gutter before the text, at most the gutter wide, so the
   /// words keep the page's column line as a page is pushed.
   final Widget? leading;
 
@@ -76,7 +76,7 @@ class CivicTopBar extends StatelessWidget {
 
   /// Overrides for this bar's look.
   ///
-  /// `padding` doesn't apply: the band's room is the page's margins, so its
+  /// `padding` doesn't apply: the band's space is the page's margins, so its
   /// title stands on the page's column.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
@@ -96,7 +96,7 @@ class CivicTopBar extends StatelessWidget {
         .toColor();
   }
 
-  /// The words' colour on the band.
+  /// The text's colour on the band.
   static Color onBandOf(CivicThemeData t) =>
       t.isDark ? t.textPrimary : t.background;
 
@@ -189,7 +189,7 @@ class CivicTopBar extends StatelessWidget {
               role: CivicMotionRole.focus,
               effects: true,
               builder: (context, focus, _) => CustomPaint(
-                painter: CivicFacePainter(
+                painter: CivicSurfacePainter(
                   fill: t.focus.withValues(alpha: 0),
                   edgeColor: t.onFocus,
                   edgeHeight: 0,

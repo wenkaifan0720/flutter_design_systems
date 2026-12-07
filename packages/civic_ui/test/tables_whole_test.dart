@@ -90,7 +90,7 @@ void main() {
             home: Directionality(
               textDirection: direction,
               child: ColoredBox(
-                color: kitTheme(Brightness.light).ground,
+                color: kitTheme(Brightness.light).scaffoldBackground,
                 child: _charts(arabic: arabic),
               ),
             ),

@@ -1,4 +1,4 @@
-/// How Civic's parts take an app's size, outline, edge, room, words and
+/// How Civic's parts take an app's size, outline, edge, space, words and
 /// glyph slots, as Material's do: the part's `style:`, then its theme
 /// style, then Civic's own. With none given each helper hands back the part
 /// as Civic draws it.
@@ -14,8 +14,8 @@ import 'corners.dart';
 import 'paint.dart';
 
 /// The app's edge when the control signals an error or a disabled state.
-/// Explicit state ink wins. A plain edge keeps its width and takes Civic's
-/// danger ink or the app colour faded toward the page like Civic's quiet rule.
+/// Explicit state text colour wins. A plain edge keeps its width and takes Civic's
+/// danger text colour or the app colour faded toward the page like Civic's quiet rule.
 BorderSide? civicSignalSide(CivicThemeData t, RawStyleOf so) {
   const signals = {WidgetState.error, WidgetState.disabled};
   if (!so.states.any(signals.contains)) return null;
@@ -189,7 +189,7 @@ OutlinedBorder? civicGivenOutlineOnly(CivicThemeData t, RawStyleOf so) =>
 
 /// [child] clipped [inset] inside [frame], concentric with it: each corner's
 /// radius [frame]'s less [inset], never under 0 ([civicInset]). The rows of
-/// a menu take it, so an app's corners on the menu round its rows' faces.
+/// a menu take it, so an app's corners on the menu round its rows' surfaces.
 Widget civicClipInside(
   BuildContext context,
   OutlinedBorder frame,
@@ -246,7 +246,7 @@ Widget civicWidthOf(RawStyleOf so, Widget child) {
 
 /// The outline [so] gives over Civic's [step], its `side` stroked; null
 /// when it gives neither an outline nor a side (the part keeps Civic's
-/// square face).
+/// square surface).
 OutlinedBorder? civicGivenOutline(
   CivicThemeData t,
   RawStyleOf so, {
@@ -275,7 +275,7 @@ Widget civicIconSized(RawStyleOf so, Widget child) => switch (so.iconSize) {
   null => child,
 };
 
-/// [child] with [so]'s `textStyle` over its words; [child] as it is when
+/// [child] with [so]'s `textStyle` over its text; [child] as it is when
 /// none is given.
 Widget civicTextStyled(RawStyleOf so, Widget child) => switch (so.textStyle) {
   final style? => DefaultTextStyle.merge(style: style, child: child),
@@ -294,9 +294,9 @@ Widget civicPadded(BuildContext context, RawStyleOf so, Widget child) =>
 double civicIconSize(RawStyleOf so, double own) => so.iconSize ?? own;
 
 /// The least target an app's [RawStyleOf.tapTargetSize] asks, never under
-/// the platform's tap floor where the part stands: it can raise the floor,
+/// the platform's minimum tap target where the part stands: it can raise the base,
 /// not lower it. Null when the style asks none, so the target keeps the
-/// floor.
+/// minimum.
 Size? civicTapTarget(BuildContext context, RawStyleOf so) {
   final asked = so.tapTargetSize;
   if (asked == null) return null;

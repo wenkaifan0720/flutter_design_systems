@@ -6,11 +6,15 @@ import '../theme.dart';
 import 'content.dart';
 
 /// A heading's words at the reader's text size, at most [most] times their
-/// size, and never so large that its longest word is wider than the room:
-/// it wraps between words, never inside one. A word wider than the room at
+/// size, and never so large that its longest word is wider than the space:
+/// it wraps between words, never inside one. A word wider than the space at
 /// the heading's own size (a record's title on a page beside a list) sets
 /// the heading smaller, by what that word needs, down to [least] of its
 /// size; a word wider still stands on one line, cut with an ellipsis.
+typedef CivicFitText = CivicFitWords;
+
+/// The same as [CivicFitText], under its old name.
+@Deprecated('Use CivicFitText. This was deprecated in civic_ui 4.1.0.')
 class CivicFitWords extends StatelessWidget {
   /// [text] in [style].
   const CivicFitWords(
@@ -21,7 +25,7 @@ class CivicFitWords extends StatelessWidget {
     this.most = CivicLayout.headingScaleMost,
   });
 
-  /// The words.
+  /// The text.
   final String text;
 
   /// Their style.
@@ -65,7 +69,7 @@ class CivicFitWords extends StatelessWidget {
   }
 
   /// The width of the widest word of [text] in [style] at [scaler]: what
-  /// Flutter would break between two letters in a narrower room.
+  /// Flutter would break between two letters in a narrower space.
   static double _longestWord(
     BuildContext context,
     String text,
@@ -104,8 +108,8 @@ class CivicFitWords extends StatelessWidget {
   );
 }
 
-/// A heading's [slot] as [CivicFitWords] sets its words: a [Text]'s words fit
-/// the room (its own style over [style]); any other widget is laid out as
+/// A heading's [slot] as [CivicFitText] sets its text: a [Text]'s words fit
+/// the space (its own style over [style]); any other widget is laid out as
 /// given under [style].
 Widget civicFitSlot(
   Widget slot, {
@@ -115,7 +119,7 @@ Widget civicFitSlot(
 }) {
   if (slot is Text && slot.data != null) {
     final own = slot.style;
-    return CivicFitWords(
+    return CivicFitText(
       slot.data!,
       key: slot.key,
       style: own == null ? style : style.merge(own),

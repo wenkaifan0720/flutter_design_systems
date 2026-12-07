@@ -11,7 +11,7 @@ import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
 
-/// A card: the page's white face on the app's cool ground, a card's
+/// A card: the page's white surface on the app's cool background, a card's
 /// corners (medium, 8) and no stroke, holding one thing (a permit, a service, a
 /// figure) under its [title].
 ///
@@ -19,14 +19,14 @@ import '../../theme.dart';
 /// drawn as a link and a press anywhere on the card follows it. Give it
 /// the page's [url] and a screen reader hears a link to it (on the web an
 /// anchor with that address); without one it is read as a button. A pointer
-/// over it greys the face a little and thickens the title's line; a press
+/// over it greys the surface a little and thickens the title's line; a press
 /// deepens both; a keyboard focus lays the title on the yellow plate over
-/// the ink bar, as a link's (a card with no title takes an ink edge inside
+/// the text colour bar, as a link's (a card with no title takes an text colour edge inside
 /// and the yellow ring round it). A screen reader hears one link, worded by
 /// [title] (or [semanticLabel]), with the card's words after it. Keep
 /// other controls out of a card that is a link: one card, one place to go.
 ///
-/// Reads [CivicStyle]'s fill (the face, by state), side (a bordered card's
+/// Reads [CivicStyle]'s fill (the surface, by state), side (a bordered card's
 /// edge), padding, textStyle (the title), corners (or shape) and shadows: its
 /// `style:`, then [CivicThemeData.cardStyle]. A [CivicListGroup] reads the
 /// theme's card style's fill, side and corners too.
@@ -96,7 +96,7 @@ class CivicCard extends StatelessWidget {
       focusNode: focusNode,
       statesController: statesController,
       role: link ? RawButtonRole.link : RawButtonRole.button,
-      semanticLabel: semanticLabel ?? civicWordsOf(title),
+      semanticLabel: semanticLabel ?? civicTextOf(title),
       mouseCursor: SystemMouseCursors.click,
       builder: (context, states, _) => _face(context, states),
     );
@@ -131,7 +131,7 @@ class CivicCard extends StatelessWidget {
     final words = head == null
         ? null
         : link
-        ? CivicLinkFace(
+        ? CivicLinkText(
             states: states,
             textStyle: text.headingS.merge(so.textStyle),
             child: head,

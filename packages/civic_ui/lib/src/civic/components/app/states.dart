@@ -9,7 +9,7 @@ import '../empty-state/empty_state.dart';
 
 /// What a page shows while its content is on its way: the word "Loading"
 /// in the reader's language (or [label]), said once by a screen reader as
-/// it appears. Nothing spins: the words say it, and nothing moves for a
+/// it appears. Nothing spins: the text says it, and nothing moves for a
 /// reader who asked for less motion.
 ///
 /// ```dart
@@ -25,7 +25,7 @@ class CivicLoadingState extends StatelessWidget {
   /// The waiting page.
   const CivicLoadingState({super.key, this.label});
 
-  /// The words, most often a [Text]; null says "Loading" in the reader's
+  /// The text, most often a [Text]; null says "Loading" in the reader's
   /// language.
   final Widget? label;
 

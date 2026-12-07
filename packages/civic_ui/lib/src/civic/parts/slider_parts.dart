@@ -17,7 +17,7 @@ abstract final class CivicSliderMetrics {
   /// The track's height, its edge included.
   static const double track = 12;
 
-  /// The thumb's face: as wide, and as tall with its solid edge.
+  /// The thumb's surface: as wide, and as tall with its solid edge.
   static const Size thumb = Size(28, 40);
 }
 
@@ -32,9 +32,9 @@ double civicSliderTrack(Size thumb) => thumb == CivicSliderMetrics.thumb
     ? CivicSliderMetrics.track
     : CivicSliderMetrics.track * thumb.height / CivicSliderMetrics.thumb.height;
 
-/// The thumb of a slider or a range slider: a face in the action colour on
+/// The thumb of a slider or a range slider: a surface in the action colour on
 /// its solid edge, which a drag sinks onto; a pointer deepens it, the
-/// keyboard floods it yellow over the ink bar. Plumbing.
+/// keyboard floods it yellow over the text colour bar. Plumbing.
 class CivicSliderThumb extends StatelessWidget {
   /// A thumb drawn for [states].
   const CivicSliderThumb({
@@ -48,7 +48,7 @@ class CivicSliderThumb extends StatelessWidget {
 
   /// The styles it reads: fill and edge (its solid edge's colour), depth
   /// (that edge's height), side, shadows, shape, borderRadius and corners,
-  /// and fixedSize, minimumSize and maximumSize (the face).
+  /// and fixedSize, minimumSize and maximumSize (the surface).
   final List<RawStyle?> styles;
 
   @override
@@ -83,7 +83,7 @@ class CivicSliderThumb extends StatelessWidget {
               shape,
               CustomPaint(
                 size: civicSliderThumbSize(so),
-                painter: CivicFacePainter(
+                painter: CivicSurfacePainter(
                   fill: disabled ? fill : Color.lerp(fill, over, hover)!,
                   edgeColor: edge,
                   edgeHeight: depth,
@@ -186,7 +186,7 @@ class CivicTrackPainter extends CustomPainter {
   /// spans its thumbs' centres, and its well the whole row.
   final double overhang;
 
-  /// The track's ground.
+  /// The track's background.
   final Color well;
 
   /// Its edge.

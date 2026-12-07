@@ -15,7 +15,7 @@ import '../../theme.dart';
 
 /// A little more about something, on a panel beside the control [builder]
 /// paints: an explanation ("What counts as a visitor?"), a short form (a
-/// filter of two answers). The page's face (by night the raised band)
+/// filter of two answers). The page's surface (in dark mode the raised band)
 /// floating on a hairline and the soft shadow, as an open list does, [width]
 /// wide, with its [title] as a heading over [content]: ui_core's
 /// [RawPopover] as a popover, Civic's painting.
@@ -77,7 +77,7 @@ class CivicPopover extends StatelessWidget {
   /// Told when it opens (true) and closes (false).
   final ValueChanged<bool>? onOpenChanged;
 
-  /// The side of the control it prefers; the other where there is no room.
+  /// The side of the control it prefers; the other where there is no space.
   final RawPopoverSide side;
 
   /// Which edge of the control it lines up with.
@@ -97,7 +97,7 @@ class CivicPopover extends StatelessWidget {
       stiffness: civicSpringOf(context.civicTheme.motion.state).stiffness,
     ),
     controller: controller,
-    semanticLabel: semanticLabel ?? civicWordsOf(title),
+    semanticLabel: semanticLabel ?? civicTextOf(title),
     onOpenChanged: onOpenChanged,
     placement: RawPopoverPlacement(
       side: side,
@@ -132,7 +132,7 @@ class CivicPopover extends StatelessWidget {
               so,
               DecoratedBox(
                 decoration: civicFloating(
-                  face: face,
+                  color: face,
                   hairline: so.sideColor ?? t.floatingEdge,
                   dark: t.isDark,
                   shape: civicShape(t, so, RawCorner.small),

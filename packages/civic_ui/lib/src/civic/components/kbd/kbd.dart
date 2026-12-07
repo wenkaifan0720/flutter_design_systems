@@ -7,7 +7,7 @@ import '../../parts/paint.dart';
 import '../../theme.dart';
 
 /// A key on the keyboard, named in help and in a list of shortcuts: its
-/// name in the mono face on a key cap, the band's grey with the solid
+/// name in the mono typeface on a key cap, the band's grey with the solid
 /// bottom edge a button stands on, so it reads as a key and never as a
 /// button to press. Join keys pressed together with [CivicKbd.combination].
 ///
@@ -112,7 +112,7 @@ class _Cap extends StatelessWidget {
     const edge = 2.0;
     final cap = Color.lerp(t.surface, t.rule, 0.25)!;
     return CustomPaint(
-      painter: CivicFacePainter(
+      painter: CivicSurfacePainter(
         fill: so.backgroundColor ?? cap,
         edgeColor: so.sideColor ?? t.rule,
         edgeHeight: edge,

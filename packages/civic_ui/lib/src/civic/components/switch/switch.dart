@@ -12,8 +12,8 @@ import '../../theme.dart';
 
 /// A setting that takes effect at once: its [labelText] and [helperText]
 /// at the start, the switch at the end, the whole row the target. The
-/// switch is a squared track inside the ink edge with a square knob: off,
-/// the ink knob at the start carries a cross; on, the track fills with the
+/// switch is a squared track inside the text colour edge with a square knob: off,
+/// the text colour knob at the start carries a cross; on, the track fills with the
 /// action colour and the knob, at the end, carries a tick, so the state
 /// reads without the colour.
 ///
@@ -21,7 +21,7 @@ import '../../theme.dart';
 /// now.
 ///
 /// Reads [CivicStyle]'s fill (the track on) and foreground: its `style:`,
-/// then [CivicThemeData.switchStyle]. Its size, its ink edge and the focus
+/// then [CivicThemeData.switchStyle]. Its size, its text colour edge and the focus
 /// ring are the look's.
 ///
 /// ```dart

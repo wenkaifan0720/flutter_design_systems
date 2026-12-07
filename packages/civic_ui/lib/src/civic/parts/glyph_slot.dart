@@ -63,7 +63,7 @@ class CivicGlyph extends StatelessWidget {
 /// at [size] in [color] through the ambient [IconTheme], centred in a square
 /// of that side (grown with the reader's text size when
 /// [applyTextScaling]), so an image or a glyph of the app's own takes the
-/// room an [Icon] takes.
+/// space an [Icon] takes.
 class CivicGlyphSlot extends StatelessWidget {
   /// [icon] at [size], in [color] when given.
   const CivicGlyphSlot(

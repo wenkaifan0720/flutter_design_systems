@@ -18,9 +18,9 @@ import '../link/link.dart';
 ///
 /// Three ways to move one, and none is hidden: drag its grip; focus the
 /// grip and press Alt with Up or Down; or press its worded "Move up" or
-/// "Move down" (on a phone, under its words). A pointer over the grip
-/// darkens it, a keyboard focus lays it on the yellow plate over the ink
-/// bar, and the row being dragged stands on an ink edge. A screen reader
+/// "Move down" (on a phone, under its text). A pointer over the grip
+/// darkens it, a keyboard focus lays it on the yellow plate over the text colour
+/// bar, and the row being dragged stands on an text colour edge. A screen reader
 /// hears where it landed ("Proof of address, 2 of 4"). ui_core's
 /// [RawReorderableList], Civic's painting.
 ///
@@ -60,18 +60,18 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
   /// An item's words, for its row and for a screen reader.
   final String Function(T item) labelOf;
 
-  /// An item's row content; null: its words.
+  /// An item's row content; null: its text.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
   /// An item's identity; null: the item.
   final Object Function(T item)? keyOf;
 
-  /// The words that move an item up one.
+  /// The text that move an item up one.
   ///
   /// Null says "Move up" in English, Flutter's `reorderItemUp` in another language.
   final String? moveUpLabel;
 
-  /// The words that move an item down one.
+  /// The text that move an item down one.
   ///
   /// Null says "Move down" in English, Flutter's `reorderItemDown` in another language.
   final String? moveDownLabel;
@@ -121,14 +121,14 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
               final label = labelOf(item);
               final up =
                   moveUpLabel ??
-                  civicWord(
+                  civicLocalizedText(
                     context,
                     'Move up',
                     WidgetsLocalizations.of(context).reorderItemUp,
                   );
               final down =
                   moveDownLabel ??
-                  civicWord(
+                  civicLocalizedText(
                     context,
                     'Move down',
                     WidgetsLocalizations.of(context).reorderItemDown,
@@ -269,7 +269,7 @@ class _GripState extends State<_Grip> {
                   dimension: t.controlHeight,
                   child: Center(
                     child: CustomPaint(
-                      painter: CivicFacePainter(
+                      painter: CivicSurfacePainter(
                         fill: t.focus.withValues(alpha: 0),
                         edgeColor: t.onFocus,
                         edgeHeight: 0,

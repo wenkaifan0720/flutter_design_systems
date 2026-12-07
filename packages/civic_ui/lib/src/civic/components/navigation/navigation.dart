@@ -40,14 +40,14 @@ class CivicNavigationDestination {
 
 /// The places of a service in an app, along the bottom under a hairline:
 /// each a glyph over its name (always shown: a glyph alone says too
-/// little), the current one in bold ink under a bar in the action colour,
-/// the rest in the secondary ink. A [CivicScaffold] from
+/// little), the current one in bold text colour under a bar in the action colour,
+/// the rest in the secondary text colour. A [CivicScaffold] from
 /// [CivicLayout.medium] wide (a tablet) stands the same places down the
-/// start as a rail, on the card's face beside a hairline, the current
+/// start as a rail, on the card's surface beside a hairline, the current
 /// one's bar at its start. On the site (from [CivicLayout.expanded] wide) a
 /// page stands a [CivicSideNavigation] instead.
 ///
-/// Reads [CivicStyle]'s fill (the band's ground), foreground (a place's
+/// Reads [CivicStyle]'s fill (the band's background), foreground (a place's
 /// glyph and name, by its states: selected for the current one), edge (the
 /// current place's bar) and textStyle (the names): its `style:`, then
 /// [CivicThemeData.navigationStyle]. The names always show, and the focus
@@ -149,17 +149,17 @@ class CivicNavigationBar extends StatelessWidget {
 }
 
 /// The places of a service's site, down the start of the page on its
-/// ground: each a row of words in ink, the current one bold on a white face
-/// (by night, slate) with the inset rule in the action colour at its start;
-/// a pointer over a place lays a paler face under it. Words alone: beside
+/// background: each a row of words in the text colour, the current one bold on a white surface
+/// (in dark mode, slate) with the inset rule in the action colour at its start;
+/// a pointer over a place lays a paler surface under it. Words alone: beside
 /// a name this size a place's glyph would only decorate (the bar along a
 /// phone's foot keeps them, over its small names). A [header] and a
 /// [footer] may stand above and below the places.
 ///
-/// Reads [CivicStyle]'s fill (the band's ground), foreground (a place's
+/// Reads [CivicStyle]'s fill (the band's background), foreground (a place's
 /// name, by its states: selected for the current one), edge (the
 /// current place's rule), textStyle (the names) and corners (or shape, a
-/// place's face): its `style:`, then
+/// place's surface): its `style:`, then
 /// [CivicThemeData.navigationStyle]. The names always show, and the focus
 /// plate is the look's.
 ///

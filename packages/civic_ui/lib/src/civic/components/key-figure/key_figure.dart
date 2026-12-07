@@ -60,9 +60,9 @@ class CivicKeyFigure extends StatelessWidget {
     return Semantics(
       container: true,
       label: [
-        ?civicWordsOf(label),
-        semanticValue ?? civicWordsOf(value),
-        ?civicWordsOf(more),
+        ?civicTextOf(label),
+        semanticValue ?? civicTextOf(value),
+        ?civicTextOf(more),
       ].nonNulls.join(', '),
       excludeSemantics: true,
       child: Column(

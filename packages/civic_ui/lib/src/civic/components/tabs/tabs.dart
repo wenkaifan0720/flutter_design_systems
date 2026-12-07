@@ -220,7 +220,7 @@ class _CivicTabBarState extends State<CivicTabBar>
           tabs: [
             for (final tab in widget.tabs)
               RawTab(
-                label: tab.semanticLabel ?? civicWordsOf(tab.label) ?? '',
+                label: tab.semanticLabel ?? civicTextOf(tab.label) ?? '',
                 labelWidget: tab.label,
                 icon: tab.icon,
                 enabled: enabled,
@@ -347,7 +347,7 @@ class _Tab extends StatelessWidget {
     final base = text.body.merge(so.textStyle);
     final name = _named(
       Directionality(
-        textDirection: RawTabBar.labelDirectionOf(context, civicWordsOf(label)),
+        textDirection: RawTabBar.labelDirectionOf(context, civicTextOf(label)),
         child: civicText(
           label,
           null,
@@ -378,7 +378,7 @@ class _Tab extends StatelessWidget {
                 : t.action);
         final ink = Color.lerp(rest, t.onFocus, focus)!;
         return CustomPaint(
-          painter: CivicFacePainter(
+          painter: CivicSurfacePainter(
             fill: civicPointerFill(
               t.focus.withValues(alpha: 0),
               t.action,
@@ -412,7 +412,7 @@ class _Tab extends StatelessWidget {
               // as it is chosen (ui_core's strip does not lay the tabs out
               // again as one is), and the tabs beside it stand still.
               child: _BoldRoom(
-                words: icon == null ? civicWordsOf(label) : null,
+                words: icon == null ? civicTextOf(label) : null,
                 name: name,
                 style: base,
                 // Across the room, at the tab's top as before: a label's

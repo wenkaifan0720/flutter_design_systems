@@ -97,7 +97,7 @@ void main() {
     final edge = band.edge?.color;
     expect(edge, isNotNull, reason: 'the night toast has no edge');
     for (final (name, under) in [
-      ('page', t.ground),
+      ('page', t.scaffoldBackground),
       ('card', t.background),
       ('band', band.color!),
     ]) {
@@ -124,7 +124,10 @@ void main() {
     final band = _band(tester);
     expect(band.color, CivicTopBar.bandOf(t));
     expect(band.edge, isNull);
-    expect(_contrast(band.color!, t.ground), greaterThanOrEqualTo(7));
+    expect(
+      _contrast(band.color!, t.scaffoldBackground),
+      greaterThanOrEqualTo(7),
+    );
     await _expire(tester);
   });
 }

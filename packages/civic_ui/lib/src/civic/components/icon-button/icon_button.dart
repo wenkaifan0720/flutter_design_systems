@@ -12,9 +12,9 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../tooltip/tooltip.dart';
 
-/// A glyph that acts, on a squared face only the press and the focus show:
+/// A glyph that acts, on a squared typeface only the press and the focus show:
 /// a press sinks it into the page's band, a keyboard focus floods it yellow
-/// over the ink bar. Its [semanticLabel] is required: a glyph alone says
+/// over the text colour bar. Its [semanticLabel] is required: a glyph alone says
 /// nothing to someone who cannot see it.
 ///
 /// Reads [CivicStyle]'s fill, foreground, minimumSize (never under 48
@@ -26,7 +26,7 @@ import '../tooltip/tooltip.dart';
 /// long press show those words beside it ([CivicTooltip]).
 ///
 /// A glyph that is on or off (Reminders, Saved) takes [isSelected]: on, it
-/// stands solid in the action colour with the glyph in its ink, as a chosen
+/// stands solid in the action colour with the glyph in its text colour, as a chosen
 /// [CivicChip] does, and a screen reader hears it as a toggle. What it holds
 /// (a count drawn over it) is its [semanticValue], read after its name.
 ///
@@ -171,7 +171,7 @@ class CivicIconButton extends StatelessWidget {
                 so.shadows,
                 shape,
                 CustomPaint(
-                  painter: CivicFacePainter(
+                  painter: CivicSurfacePainter(
                     // The veil is the glyph's colour, so it shows on the page
                     // and on the top bar's band alike.
                     fill: Color.lerp(

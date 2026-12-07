@@ -5,7 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../theme.dart';
 
 /// A page pushed on the one before it, for a navigator's pages or a
-/// router's page builder (go_router's `pageBuilder`), on Civic's ground. It
+/// router's page builder (go_router's `pageBuilder`), on Civic's background. It
 /// changes as every Civic page does ([CivicPageRoute]: nothing travels),
 /// whatever app it stands in. A [CivicTopBar] on it derives the way back
 /// ([CivicTopBar.autoLeading]).
@@ -85,10 +85,10 @@ class CivicSheetPage<T> extends Page<T> {
   );
 }
 
-/// A page on Civic's ground that changes as Civic's pages do, in any app (a
+/// A page on Civic's background that changes as Civic's pages do, in any app (a
 /// MaterialApp, a CupertinoApp, a WidgetsApp): nothing travels. The page's
-/// ground first covers the page it leaves, then its own words fade in over
-/// that ground; going back is the same the other way. A service's page
+/// background first covers the page it leaves, then its own words fade in over
+/// that background; going back is the same the other way. A service's page
 /// changes as a web page loads, in place, and a reader who is unsettled by
 /// motion is never moved. [CivicPage] and [CivicSheetPage] build on it; an
 /// app pushes it as it would any route.

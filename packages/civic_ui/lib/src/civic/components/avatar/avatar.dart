@@ -6,7 +6,7 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A person, round: their [image] when there is one, else the initials of
-/// their [name] in ink on a pale tint. A screen reader hears the name; put
+/// their [name] in the text colour on a pale tint. A screen reader hears the name; put
 /// the name in words beside it too, where it matters who it is.
 ///
 /// Reads [CivicStyle]'s fill (the tint), foreground (the initials) and

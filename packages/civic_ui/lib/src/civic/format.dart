@@ -53,7 +53,7 @@ abstract final class CivicFormat {
       RawWidgetsLocalizations.of(context).formatDecimal(value);
 
   /// A count with its noun, [one] for 1 and [many] for any other count:
-  /// "1 permit", "3 permits". The words are the app's, in its language.
+  /// "1 permit", "3 permits". The text is the app's, in its language.
   static String plural(BuildContext context, int n, String one, String many) =>
       '${count(context, n)} ${n == 1 ? one : many}';
 

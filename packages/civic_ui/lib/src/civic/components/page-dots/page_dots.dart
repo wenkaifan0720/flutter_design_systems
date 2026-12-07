@@ -10,18 +10,18 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// Which of [pageCount] pages shows ([selectedIndex], from 0): a row of square marks,
-/// the shown one a longer bar in ink, the others on the rule, then the
+/// the shown one a longer bar in the text colour, the others on the rule, then the
 /// place in words ("2 of 5"), so no one has to count marks. Where the row
-/// has no room (a phone at large text, many pages) the words go below the
+/// has no space (a phone at large text, many pages) the text goes below the
 /// marks, and the marks take another line, rather than run off the edge.
 ///
 /// With [onPageChanged] each mark is a button that shows its page, 48 tall
-/// and as wide as the platform's tap floor (a finger's 40, a pointer's 24): a pointer over one darkens it, a press darkens it further, a
-/// keyboard focus lays it on the yellow plate over the ink bar. A screen
+/// and as wide as the platform's minimum tap target (a finger's 40, a pointer's 24): a pointer over one darkens it, a press darkens it further, a
+/// keyboard focus lays it on the yellow plate over the text colour bar. A screen
 /// reader hears each as "Page 2 of 5", the shown one selected. Every
 /// change moves on Civic's springs.
 ///
-/// Reads [CivicStyle]'s fill (the shown mark) and foreground (the words):
+/// Reads [CivicStyle]'s fill (the shown mark) and foreground (the text):
 /// its `style:`, then [CivicThemeData.pageDotsStyle].
 ///
 /// ```dart
@@ -192,7 +192,7 @@ class _Mark extends StatelessWidget {
                   : dot.height + 8,
               child: Center(
                 child: CustomPaint(
-                  painter: CivicFacePainter(
+                  painter: CivicSurfacePainter(
                     fill: t.focus.withValues(alpha: 0),
                     edgeColor: t.onFocus,
                     edgeHeight: 0,

@@ -205,7 +205,7 @@ void main() {
         if (brightness == Brightness.dark) {
           expect(d.color, t.surface, reason: 'not on the raised band');
           for (final (under, color) in [
-            ('the page', t.ground),
+            ('the page', t.scaffoldBackground),
             ('a card', t.background),
             ('its face', d.color!),
           ]) {

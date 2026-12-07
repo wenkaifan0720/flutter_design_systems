@@ -3,7 +3,7 @@
 // again at the next key.
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:civic_ui/src/civic/parts/paint.dart' show CivicFacePainter;
+import 'package:civic_ui/src/civic/parts/paint.dart' show CivicSurfacePainter;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +16,7 @@ double _plate(WidgetTester tester) => tester
       ),
     )
     .map((p) => p.painter)
-    .whereType<CivicFacePainter>()
+    .whereType<CivicSurfacePainter>()
     .map((p) => p.focus)
     .fold(0.0, (a, b) => a > b ? a : b);
 

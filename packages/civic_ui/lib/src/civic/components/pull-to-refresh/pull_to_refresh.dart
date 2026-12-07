@@ -20,7 +20,7 @@ import '../../theme.dart';
 /// `GlobalKey<CivicPullToRefreshState>`, so the band says it the same way.
 ///
 /// Reads [CivicStyle]'s fill (the band), foreground (the ring) and
-/// textStyle (the words): its `style:`, then
+/// textStyle (the text): its `style:`, then
 /// [CivicThemeData.pullToRefreshStyle].
 ///
 /// ```dart
@@ -47,14 +47,14 @@ class CivicPullToRefresh extends StatefulWidget {
   /// The scroll view.
   final Widget child;
 
-  /// The words once letting go will refresh, and the screen reader's
+  /// The text once letting go will refresh, and the screen reader's
   /// action; null: "Refresh" in the reader's language.
   final String? refreshLabel;
 
-  /// The words while it refreshes; null: "Refreshing".
+  /// The text while it refreshes; null: "Refreshing".
   final String? refreshingMessage;
 
-  /// The words once it is done; null: "Refreshed".
+  /// The text once it is done; null: "Refreshed".
   final String? doneMessage;
 
   /// Overrides for this refresher's look.

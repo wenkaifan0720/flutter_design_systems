@@ -10,15 +10,15 @@ import '../../theme.dart';
 /// A short wait the reader must sit through, said in words: a
 /// square-ended arc turning in the action colour on a hairline ring, its
 /// [label] beside it ("Loading" in the reader's language). Under Reduce
-/// Motion the arc stands still; the words say it either way. A screen
-/// reader hears the words once, as it appears.
+/// Motion the arc stands still; the text says it either way. A screen
+/// reader hears the text once, as it appears.
 ///
 /// For a page still on its way, [CivicLoadingState]; for a wait with a
 /// measure (an upload), [CivicProgressBar]; for a button whose press is
 /// being sent, [CivicButton.busy].
 ///
 /// Reads [CivicStyle]'s foreground (the arc), edge (the ring) and
-/// textStyle (the words): its `style:`, then
+/// textStyle (the text): its `style:`, then
 /// [CivicThemeData.spinnerStyle].
 ///
 /// ```dart
@@ -28,12 +28,12 @@ class CivicSpinner extends StatelessWidget {
   /// A wait.
   const CivicSpinner({super.key, this.label, this.size = 24, this.style});
 
-  /// The words, most often a [Text]; null says "Loading" in the reader's
+  /// The text, most often a [Text]; null says "Loading" in the reader's
   /// language.
   final Widget? label;
 
   /// The arc's size across, at the reader's text size of 1; it grows with
-  /// the words.
+  /// the text.
   final double size;
 
   /// Overrides for this spinner's look.
@@ -53,7 +53,7 @@ class CivicSpinner extends StatelessWidget {
       container: true,
       role: SemanticsRole.loadingSpinner,
       liveRegion: true,
-      label: civicWordsOf(words),
+      label: civicTextOf(words),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,

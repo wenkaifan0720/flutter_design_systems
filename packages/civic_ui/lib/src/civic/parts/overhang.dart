@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Lays [child] out as it asks, but takes [top] and [bottom] less room than
+/// Lays [child] out as it asks, but takes [top] and [bottom] less space than
 /// it: the child stands over its neighbours by them, and answers a tap on
 /// the whole of itself. For a link whose tap target is taller than its
-/// words, so the words keep the page's rhythm and the target its height.
+/// words, so the text keeps the page's rhythm and the target its height.
 /// Plumbing; pages never place one.
 class CivicOverhang extends SingleChildRenderObjectWidget {
   /// [child], overhanging by [top] over and [bottom] under.
@@ -17,10 +17,10 @@ class CivicOverhang extends SingleChildRenderObjectWidget {
     required Widget super.child,
   }) : assert(top >= 0 && bottom >= 0);
 
-  /// What the child stands over the room above it by.
+  /// What the child stands over the space above it by.
   final double top;
 
-  /// What the child stands over the room below it by.
+  /// What the child stands over the space below it by.
   final double bottom;
 
   @override

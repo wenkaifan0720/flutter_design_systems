@@ -26,7 +26,7 @@ export 'package:ui_core/ui_core.dart' show RawPickerColumn;
 /// time picker keeps them: in a right-to-left app, give the minutes' column
 /// first (as the gallery's Wheel picker does).
 ///
-/// Reads [CivicStyle]'s fill (the chosen band) and foreground (its words)
+/// Reads [CivicStyle]'s fill (the chosen band) and foreground (its text)
 /// by state: its `style:`, then [CivicThemeData.wheelPickerStyle].
 ///
 /// ```dart

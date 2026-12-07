@@ -137,7 +137,7 @@ Widget _host(bool night, RawStyle? s, Widget child) {
         );
   return CivicTheme(
     data: theme,
-    child: ColoredBox(color: base.ground, child: child),
+    child: ColoredBox(color: base.scaffoldBackground, child: child),
   );
 }
 

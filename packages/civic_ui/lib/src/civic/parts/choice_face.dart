@@ -11,16 +11,20 @@ import 'paint.dart';
 import 'spring.dart';
 import 'style_slots.dart';
 
-/// The face a choice wears (a toggle, a segment, a chip, a day): Civic's
+/// The surface a choice wears (a toggle, a segment, a chip, a day): Civic's
 /// button material with its state read from [states]. Chosen, it is solid
-/// in the action colour with its words in the face's own colour and a
+/// in the action colour with its text in the surface's own colour and a
 /// tick before them, so the choice reads without colour; not chosen, the
-/// action's tint with its words in the action colour. A pointer over it
+/// action's tint with its text in the action colour. A pointer over it
 /// deepens it, a press sinks it onto its solid edge (or, with no edge,
-/// deepens it a step more), a keyboard focus floods it yellow over the ink
-/// bar; a face that cannot be used greys. Plumbing of the choice parts.
+/// deepens it a step more), a keyboard focus floods it yellow over the text colour
+/// bar; a surface that cannot be used greys. Plumbing of the choice parts.
+typedef CivicChoiceSurface = CivicChoiceFace;
+
+/// The same as [CivicChoiceSurface], under its old name.
+@Deprecated('Use CivicChoiceSurface. This was deprecated in civic_ui 4.1.0.')
 class CivicChoiceFace extends StatelessWidget {
-  /// A choice's face.
+  /// A choice's surface.
   const CivicChoiceFace({
     super.key,
     required this.states,
@@ -28,7 +32,9 @@ class CivicChoiceFace extends StatelessWidget {
     this.styles = const [],
     this.edge = true,
     this.tick = true,
-    this.tickRoom = false,
+    bool? reserveTickSpace,
+    @Deprecated('Use reserveTickSpace. This was deprecated in civic_ui 4.1.0.')
+    bool? tickRoom,
     this.corner = RawCorner.small,
     this.nested = false,
     this.padding,
@@ -36,12 +42,12 @@ class CivicChoiceFace extends StatelessWidget {
     this.textStyle,
     this.leading,
     this.alignment = AlignmentDirectional.center,
-  });
+  }) : reserveTickSpace = reserveTickSpace ?? tickRoom ?? false;
 
-  /// The face's states: selected, hovered, pressed, focused, disabled.
+  /// The surface's states: selected, hovered, pressed, focused, disabled.
   final Set<WidgetState> states;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   /// The styles it reads, first first; fill, foreground and edge by state,
@@ -51,17 +57,21 @@ class CivicChoiceFace extends StatelessWidget {
   final List<RawStyle?> styles;
 
   /// Whether it stands on a solid edge a press sinks onto (a toggle's, a
-  /// segment's); a chip's and a day's faces have none.
+  /// segment's); a chip's and a day's surfaces have none.
   final bool edge;
 
-  /// Whether a chosen face shows a tick before its words.
+  /// Whether a chosen surface shows a tick before its text.
   final bool tick;
 
-  /// Whether a face not chosen measures as wide as it would with its tick,
-  /// so a band of faces stands the same whatever is chosen (a segmented
-  /// control's, a toggle group's): it neither stacks nor moves its faces as
-  /// a choice changes. The words stand centred in the room.
-  final bool tickRoom;
+  /// Whether a surface not chosen measures as wide as it would with its tick,
+  /// so a band of surfaces stands the same whatever is chosen (a segmented
+  /// control's, a toggle group's): it neither stacks nor moves its surfaces as
+  /// a choice changes. The text stands centred in the space.
+  final bool reserveTickSpace;
+
+  /// The same as [reserveTickSpace].
+  @Deprecated('Use reserveTickSpace. This was deprecated in civic_ui 4.1.0.')
+  bool get tickRoom => reserveTickSpace;
 
   /// Its own corners' step, an app's `corners` over it; null, square (a
   /// segment inside its band).
@@ -72,20 +82,20 @@ class CivicChoiceFace extends StatelessWidget {
   /// is not drawn on it.
   final bool nested;
 
-  /// Room round the words; null: 16 across, 8 over and under.
+  /// Space round the text; null: 16 across, 8 over and under.
   final EdgeInsetsGeometry? padding;
 
   /// Its least height, the edge included; null: the theme's
   /// [CivicThemeData.controlHeight].
   final double? minHeight;
 
-  /// Its words' style; null: the button's.
+  /// Its text's style; null: the button's.
   final TextStyle? textStyle;
 
-  /// A glyph before the words (after the tick).
+  /// A glyph before the text (after the tick).
   final Widget? leading;
 
-  /// Where the words stand on the face.
+  /// Where the text stands on the surface.
   final AlignmentGeometry alignment;
 
   @override
@@ -182,7 +192,7 @@ class CivicChoiceFace extends StatelessWidget {
               so.shadows,
               outline ?? const RoundedRectangleBorder(),
               CustomPaint(
-                painter: CivicFacePainter(
+                painter: CivicSurfacePainter(
                   fill: face,
                   edgeColor: disabled ? t.rule : under,
                   edgeHeight: edgeHeight,
@@ -215,7 +225,7 @@ class CivicChoiceFace extends StatelessWidget {
                         alignment: alignment,
                         widthFactor: 1,
                         heightFactor: 1,
-                        child: tickRoom && tick && !selected
+                        child: reserveTickSpace && tick && !selected
                             ? _WiderBy(
                                 extra: tickSize + CivicSpacing.s8,
                                 child: content,
@@ -235,7 +245,7 @@ class CivicChoiceFace extends StatelessWidget {
 }
 
 /// [child], measured [extra] wider than it is (its intrinsic widths), laid
-/// out and painted as it is: room kept for what another state adds.
+/// out and painted as it is: space kept for what another state adds.
 class _WiderBy extends SingleChildRenderObjectWidget {
   const _WiderBy({required this.extra, required Widget super.child});
 

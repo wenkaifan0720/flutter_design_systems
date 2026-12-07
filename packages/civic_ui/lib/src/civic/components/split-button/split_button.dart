@@ -45,11 +45,11 @@ class CivicSplitAction {
   /// A glyph before [label].
   final Widget? icon;
 
-  /// Whether it destroys something: its words in the error colour.
+  /// Whether it destroys something: its text in the error colour.
   final bool isDestructiveAction;
 }
 
-/// An action ([label], [onPressed]) with, joined to it, a narrow face whose
+/// An action ([label], [onPressed]) with, joined to it, a narrow surface whose
 /// chevron opens a menu of the actions like it ([actions]): Send now, and
 /// in the menu Send later or Save as a draft. Two buttons in Civic's
 /// material, two tap targets and two tab stops: ui_core's
@@ -57,14 +57,14 @@ class CivicSplitAction {
 ///
 /// The unnamed constructor is the page's one action (solid in the action
 /// colour); [CivicSplitButton.secondary] stands beside it in the action's
-/// tint. The chevron's face is named for a screen reader and shown as a
+/// tint. The chevron's surface is named for a screen reader and shown as a
 /// tooltip ([menuLabel]: "More options" by default; name it where a page
 /// has two). Down on either half opens the menu; a pointer greys a row and
 /// the keys move the yellow plate; Escape closes it and the focus goes back
 /// to the chevron. The chevron turns while the menu is open. The halves
 /// share one height however the action's words wrap. Below 600 wide the
 /// action spans its column as a phone's does, the chevron at its end; from
-/// 600 the pair keeps its words' width at the column's start, and the menu
+/// 600 the pair keeps its text's width at the column's start, and the menu
 /// is as wide as its widest row and at least the pair. Disabled
 /// ([onPressed] null), both halves are.
 ///
@@ -122,7 +122,7 @@ class CivicSplitButton extends StatelessWidget {
   /// The menu's actions, in order.
   final List<CivicSplitAction> actions;
 
-  /// What a screen reader and the tooltip call the chevron's face; null:
+  /// What a screen reader and the tooltip call the chevron's surface; null:
   /// [RawWidgetsLocalizations.splitButtonMenuLabel] ("More options").
   final String? menuLabel;
 
@@ -150,7 +150,7 @@ class CivicSplitButton extends StatelessWidget {
     final stretch = expand ?? width < CivicLayout.medium;
     final glyphs = actions.any((a) => a.icon != null);
     final split = RawSplitButton(
-      label: civicWordsOf(label) ?? '',
+      label: civicTextOf(label) ?? '',
       onPressed: onPressed,
       menuLabel: words,
       controller: controller,
@@ -195,14 +195,14 @@ class CivicSplitButton extends StatelessWidget {
           width: stretch && part == RawSplitPart.main ? double.infinity : null,
           height: double.infinity,
           child: switch (part) {
-            RawSplitPart.main => CivicButtonFace(
+            RawSplitPart.main => CivicButtonSurface(
               states: states,
               kind: kind,
               style: style,
               outerEnd: false,
               child: label,
             ),
-            RawSplitPart.toggle => CivicButtonFace(
+            RawSplitPart.toggle => CivicButtonSurface(
               states: states,
               kind: kind,
               style: style,

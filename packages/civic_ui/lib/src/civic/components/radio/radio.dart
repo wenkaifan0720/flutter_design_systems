@@ -12,7 +12,7 @@ import '../../theme.dart';
 /// as the page's heading with [isPageHeading]; on a page of a few questions,
 /// at a legend's size with [isQuestion]; else as a field's label), its
 /// [CivicRadio]s are the
-/// answers, each with a hint where the words alone don't decide it. The
+/// answers, each with a hint where the text alone don't decide it. The
 /// group is Flutter's `RadioGroup`, one stop for Tab, as a browser's
 /// radios are: Tab and Shift+Tab come to the chosen answer (the first,
 /// while none is) and leave the group, and the arrow keys move the choice
@@ -153,13 +153,13 @@ class _CivicRadioGroupState<T> extends State<CivicRadioGroup<T>> {
   static void _none(Object? _) {}
 }
 
-/// One answer of a [CivicRadioGroup]: a 40-point circle, the words beside
+/// One answer of a [CivicRadioGroup]: a 40-point circle, the text beside
 /// it, a hint under them. The chosen one shows a solid dot. A [leading]
 /// part (a palette's swatch, a country's flag) stands between the circle and
-/// the words.
+/// the text.
 ///
 /// Reads [CivicStyle]'s fill (the circle), foreground (the dot and the
-/// words), edge (the circle's edge) and textStyle (the words): its
+/// words), edge (the circle's edge) and textStyle (the text): its
 /// `style:`, then [CivicThemeData.radioStyle]. The circle's size and the
 /// focus ring are the look's.
 ///
@@ -182,10 +182,10 @@ class CivicRadio<T> extends StatefulWidget {
   /// What choosing it gives the group.
   final T value;
 
-  /// The words.
+  /// The text.
   final String labelText;
 
-  /// A hint under the words.
+  /// A hint under the text.
   final String? helperText;
 
   /// Whether it can be chosen.
@@ -209,9 +209,9 @@ class CivicRadio<T> extends StatefulWidget {
   /// `textStyle`.
   final CivicStyle? style;
 
-  /// Drawn between the circle and the words, on the middle of their first
-  /// line: what the words name, seen (a palette's swatch, a country's flag).
-  /// A screen reader hears the words alone, so it adds nothing to the
+  /// Drawn between the circle and the text, on the middle of their first
+  /// line: what the text name, seen (a palette's swatch, a country's flag).
+  /// A screen reader hears the text alone, so it adds nothing to the
   /// answer's name. The README's palette picker shows a palette's swatch
   /// with it.
   final Widget? leading;
@@ -279,7 +279,7 @@ class _CivicRadioState<T> extends State<CivicRadio<T>> {
             // detector finds only what the face paints.
             child: Listener(
               behavior: HitTestBehavior.opaque,
-              child: CivicOptionFace(
+              child: CivicOptionContent(
                 // RawRadio's states, and pressed while a press is down on it.
                 states: {
                   ...radio.states,
