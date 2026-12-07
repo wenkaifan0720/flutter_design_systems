@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 
 void main() {
   testWidgets('a password field shows one reveal button', (t) async {
@@ -56,6 +57,9 @@ void main() {
     await pump(const Icon(Fluent2Icons.lockClosed));
     await t.pumpAndSettle();
     expect(find.byIcon(Fluent2Icons.eye), findsNothing);
-    expect(t.widget<TextField>(find.byType(TextField)).obscureText, isTrue);
+    expect(
+      t.widget<RawTextField>(find.byType(RawTextField)).obscureText,
+      isTrue,
+    );
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
@@ -59,7 +60,7 @@ class Fluent2Host extends StatelessWidget {
   final Brightness? brightness;
 
   /// The platform whose behaviour the app follows (scroll physics, text
-  /// selection, back gestures), set on the Material theme the look builds on;
+  /// selection, back gestures), set on the Material theme round the look;
   /// null follows the ambient one.
   final TargetPlatform? platform;
 
@@ -189,7 +190,7 @@ class Fluent2Host extends StatelessWidget {
       ),
     );
     // A given platform (a preview's) is the one the app behaves as: the
-    // Material theme round the look carries it to Fluent2Theme's own.
+    // Material theme round the look carries it to Fluent 2's parts.
     final platform = this.platform;
     return platform == null
         ? themed

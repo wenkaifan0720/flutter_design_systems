@@ -15,6 +15,8 @@ import 'gallery_support.dart';
 const Map<String, String> onDemand = {
   'Fluent2FieldContextMenu':
       'entries: a right-click, or a long press, in any field',
+  'Fluent2TextMagnifier':
+      'entries: a long press dragged along the words of any field, on a phone',
   'Fluent2Sheet': 'inventory: the Sheet (side) row, scrolled to',
   'AnimatedFluent2Theme':
       'the example app, round every page (the Customize panel animates it)',

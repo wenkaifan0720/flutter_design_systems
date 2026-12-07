@@ -8,11 +8,10 @@ import 'package:ui_core/ui_core.dart';
 
 import 'colors.dart';
 import 'component_themes.dart';
-import 'components/page_motion.dart' show fluent2PageTransitions;
 import 'fonts.dart';
-import 'parts/presets.g.dart';
 import 'knobs.dart';
 import 'parts/platform_words.dart';
+import 'parts/presets.g.dart';
 import 'tokens.dart';
 
 export 'colors.dart';
@@ -2026,9 +2025,10 @@ class _Fluent2Scope extends InheritedTheme {
 /// does. It is the whole install: put one in any app's `builder:`, under a
 /// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, and every look
 /// installs the same way (`<Look>Theme(data: <Look>ThemeData...)`).
-/// Under it, Flutter's own text field reads Fluent's caret, selection and
-/// handles, with no text colour, splash or highlight; the default text style is
-/// Fluent's `body1` and the default icon its first text colour at 20.
+/// Under it, selected text takes Fluent's caret and selection colours; the
+/// default text style is Fluent's `body1` and the default icon its first text
+/// colour at 20. It installs no Material theme: Material widgets of an app's
+/// own under it wear Material's defaults.
 ///
 /// An `InheritedTheme`, so what a route or an overlay captures keeps the
 /// Fluent 2 it was raised in. A nested one restyles a part of the tree.
@@ -2131,13 +2131,14 @@ class Fluent2Theme extends StatelessWidget {
             : Directionality(textDirection: direction, child: under),
       );
     }
-    // Behaviour follows the platform of the Material theme round the look: the
-    final platform = Theme.of(context).platform;
     return _Fluent2Scope(
       data: data,
       dark: darkData ?? _darkFor(data),
-      child: Theme(
-        data: _materialThemeFor(data, platform),
+      child: DefaultSelectionStyle(
+        cursorColor: data.textPrimary,
+        selectionColor: data.colors.brandBackground2Pressed.withValues(
+          alpha: 0.6,
+        ),
         child: DefaultTextStyle(
           style: data.body1,
           child: IconTheme(
@@ -2234,71 +2235,6 @@ class Fluent2ThemeDataTween extends Tween<Fluent2ThemeData> {
   @override
   Fluent2ThemeData lerp(double t) => begin!.lerp(end, t);
 }
-
-/// The Material theme per Fluent 2 theme and platform, built once: a host
-/// runs again on every navigation (the router's builder). The presets are
-/// one instance per id and appearance, so this stays small.
-final Map<TargetPlatform, Expando<ThemeData>> _materialThemes = {
-  for (final p in TargetPlatform.values) p: Expando<ThemeData>('fluent2'),
-};
-
-ThemeData _materialThemeFor(Fluent2ThemeData t, TargetPlatform platform) =>
-    _materialThemes[platform]![t] ??= _fluent2MaterialTheme(t, platform);
-
-/// Every platform's page motion under a [Fluent2Theme], so none falls back to
-/// Material's zoom or a slide a window wide: Fluent 2's own
-/// ([Fluent2PageTransitionsBuilder]) everywhere, on iOS with ui_core's swipe
-/// back from the screen's leading edge round it.
-const _fluent2PageTransitions = PageTransitionsTheme(
-  builders: fluent2PageTransitions,
-);
-
-/// The thin Material `ThemeData` the platform primitives under a
-/// [Fluent2Theme] still read: a `Scaffold`'s background, a `TextField`'s
-/// selection tint and cursor, a sheet's route, every page route's motion. No
-/// token lives here; Fluent 2 components read [Fluent2ThemeData] through
-/// `context.fluent2Theme`. Private: an app never sees a Material type in
-/// Fluent 2's API.
-ThemeData _fluent2MaterialTheme(Fluent2ThemeData t, TargetPlatform platform) =>
-    ThemeData(
-      useMaterial3: true,
-      brightness: t.brightness,
-      platform: platform,
-      pageTransitionsTheme: _fluent2PageTransitions,
-      // Material's own density (compact on a desktop) would move a
-      // decorated field's words; Fluent 2's density is its own setting.
-      visualDensity: VisualDensity.standard,
-      fontFamily: t.typeface.family,
-      package: t.typeface.package,
-      fontFamilyFallback: t.fontFamilyFallback.isEmpty
-          ? null
-          : t.fontFamilyFallback,
-      scaffoldBackgroundColor: t.background,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: const Color(0x00000000),
-      hoverColor: const Color(0x00000000),
-      focusColor: const Color(0x00000000),
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      colorScheme: ColorScheme(
-        brightness: t.brightness,
-        primary: t.accent,
-        onPrimary: t.onAccent,
-        secondary: t.surfaceInverse,
-        onSecondary: t.textInverse,
-        error: t.danger,
-        onError: t.onDanger,
-        surface: t.surface,
-        onSurface: t.textPrimary,
-        outline: t.borderStrong,
-        outlineVariant: t.border,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: t.textPrimary,
-        selectionColor: t.colors.brandBackground2Pressed.withValues(alpha: 0.6),
-        selectionHandleColor: t.accent,
-      ),
-      dividerTheme: DividerThemeData(color: t.border, thickness: 1),
-    );
 
 /// The theme in scope, read as `context.fluent2Theme`.
 extension Fluent2ThemeContext on BuildContext {

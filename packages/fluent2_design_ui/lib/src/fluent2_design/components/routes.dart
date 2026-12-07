@@ -1,13 +1,15 @@
-import 'package:material_ui/material_ui.dart' show MaterialRouteTransitionMixin;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart'
+    show MaterialRouteTransitionMixin, Theme;
 
 import '../parts/layer.dart';
-import '../theme.dart';
+import 'page_motion.dart';
 
-/// The go_router [Page] for a route pushed off a root: on Material's page
-/// route, so the push runs the page motion the [Fluent2Theme] sets for the
-/// platform (`Fluent2PageTransitionsBuilder`: Fluent 2's own, everywhere,
-/// on iOS with the swipe back from the screen's leading edge), standing on
+/// The go_router [Page] for a route pushed off a root: the push runs Fluent
+/// 2's page motion for the platform (`Fluent2PageTransitionsBuilder`:
+/// Fluent 2's own, everywhere, on iOS with the swipe back from the screen's
+/// leading edge), whatever the app's Material theme names, standing on
 /// the background (on the desktop, the content layer the shell stands its pages
 /// on).
 ///
@@ -30,10 +32,11 @@ class Fluent2Page<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => _Fluent2PageRoute<T>(this);
 }
 
-/// [Fluent2Page]'s route: Material's page route, read from the page each
-/// time the navigator updates it, its content on the background.
+/// [Fluent2Page]'s route: Material's page route with Fluent 2's push, read
+/// from the page each time the navigator updates it, its content on the
+/// background.
 class _Fluent2PageRoute<T> extends PageRoute<T>
-    with MaterialRouteTransitionMixin<T> {
+    with MaterialRouteTransitionMixin<T>, _Fluent2Push<T> {
   _Fluent2PageRoute(Fluent2Page<T> page) : super(settings: page);
 
   Fluent2Page<T> get _page => settings as Fluent2Page<T>;
@@ -47,4 +50,35 @@ class _Fluent2PageRoute<T> extends PageRoute<T>
 
   @override
   String get debugLabel => '${super.debugLabel}(${_page.name})';
+}
+
+// Fluent 2's push for a page route, from [fluent2PageTransitions] for the
+// platform, rather than from the push a Material theme names.
+mixin _Fluent2Push<T> on PageRoute<T> {
+  PageTransitionsBuilder _pushAt(BuildContext? context) =>
+      fluent2PageTransitions[context == null
+          ? defaultTargetPlatform
+          : Theme.of(context).platform] ??
+      const Fluent2PageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration =>
+      _pushAt(navigator?.context).transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      _pushAt(navigator?.context).reverseTransitionDuration;
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      _pushAt(navigator?.context).delegatedTransition;
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => _pushAt(context)
+      .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 }

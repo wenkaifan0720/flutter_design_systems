@@ -25,8 +25,16 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `fluent2OwnWords`, `fluent2WordsWidth`, `fluent2TouchWordsLine` and `fluent2OwnWord` are `fluent2Text`,
   `fluent2OwnTextStyle`, `fluent2TextWidth`, `fluent2TouchTextLine` and `fluent2LocalizedString`, `menuItemWordsInset`
   is `menuItemTextInset`, and `fluent2WellWash` is `fluent2WellOverlay`.
+- **Text fields on ui_core's `RawTextField`**, with Fluent 2's own selection handles (`Fluent2TextSelectionControls`)
+  and lens (`Fluent2TextMagnifier`), where 4.0.0 showed Material's and Cupertino's. `Fluent2FieldContextMenu` takes
+  ui_core's words in a language Fluent 2 has none of its own for.
+- A `Fluent2Page` moves Fluent 2's way whatever the app's `ThemeData` names, as a `Fluent2PageRoute` does.
+- **`Fluent2Theme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Fluent 2's colours
+  and `fluent2PageTransitions` if you want them.
 - **Deprecated, going in 5.0:** `fluent2MaterialWords` and `fluent2CupertinoWords`. `Fluent2App` and `Fluent2Theme`
-  install what Fluent 2's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+  still install Material's and Cupertino's words; 5.0 stops, and an app with Material or Cupertino widgets adds
+  flutter_localizations' delegates itself.
 - A full-screen `Fluent2SheetPage` pushes a `Fluent2PageRoute`, the route `Fluent2App` pushes for every page, in place
   of a `MaterialPageRoute`.
 - The keyboard focus ring follows ui_core's `RawFocusShown`, as the other parts' rings do.

@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -403,7 +402,7 @@ class Fluent2RatingDisplay extends StatelessWidget {
     final n = count;
     final counted = n == null
         ? null
-        : MaterialLocalizations.of(context).formatDecimal(n);
+        : RawWidgetsLocalizations.of(context).formatDecimal(n);
     final words = <String>[if (showValue || compact) _figure(value), ?counted];
     final say = Fluent2Localizations.of(context);
     return Semantics(

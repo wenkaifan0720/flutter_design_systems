@@ -1,27 +1,26 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
+import 'package:ui_core/ui_core.dart';
 
-import '../../parts/relief.dart';
-import '../../parts/sizes.dart';
 import '../../chrome_metrics.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/chosen.dart';
 import '../../parts/corners.dart';
+import '../../parts/field_text.dart';
 import '../../parts/list_keys.dart';
 import '../../parts/menu_lead.dart';
+import '../../parts/relief.dart';
+import '../../parts/sizes.dart';
 import '../../parts/windows.dart';
+import '../../parts/words.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../host.dart';
-import '../pressable/pressable.dart';
-
-import 'package:ui_core/ui_core.dart';
-
 import '../icon/icon.dart';
-import '../../parts/words.dart';
+import '../pressable/pressable.dart';
 
 /// One choice of a [Fluent2Menu] (Fluent's `MenuItem`): its [label], a
 /// glyph before it ([icon]), its [secondary] words at the end (a shortcut,
@@ -256,6 +255,8 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
           Fluent2Localizations.of(context).menu,
       child: Material(
         type: MaterialType.transparency,
+        // What an app puts here reads Fluent 2's typeface.
+        textStyle: fluent2MaterialBodyStyle(context.fluent2Theme),
         child: ConstrainedBox(
           constraints: fluent2Constraints(
             look,

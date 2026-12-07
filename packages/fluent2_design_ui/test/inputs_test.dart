@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignRadioGroupCheck;
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 
 /// The controls and inputs group: every public control pumps under a
 /// Fluent2Host, says its role, value and state to a screen reader, answers
@@ -622,7 +623,7 @@ void main() {
       await tester.tap(find.byIcon(Fluent2Icons.chevronDown16));
       await tester.pump();
       expect(value, 49);
-      await tester.enterText(find.byType(TextField), '12');
+      await tester.enterText(find.byType(RawTextField), '12');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
       expect(value, 12);
@@ -639,7 +640,10 @@ void main() {
       );
       await tester.tap(find.byIcon(Fluent2Icons.chevronUp16));
       expect(tester.takeException(), isNull);
-      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+      expect(
+        tester.widget<RawTextField>(find.byType(RawTextField)).enabled,
+        isFalse,
+      );
     });
   });
 
@@ -748,14 +752,14 @@ void main() {
           ],
         ),
       );
-      await tester.enterText(find.byType(TextField).first, 'Launch');
+      await tester.enterText(find.byType(RawTextField).first, 'Launch');
       expect(got, 'Launch');
       expect(
-        tester.getSemantics(find.byType(TextField).first),
+        tester.getSemantics(find.byType(RawTextField).first),
         isSemantics(label: 'Project name\nNorthwind launch', isTextField: true),
       );
       expect(
-        tester.widget<TextField>(find.byType(TextField).last).enabled,
+        tester.widget<RawTextField>(find.byType(RawTextField).last).enabled,
         isFalse,
       );
       handle.dispose();
@@ -772,13 +776,13 @@ void main() {
         ),
       );
       expect(
-        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        tester.widget<RawTextField>(find.byType(RawTextField)).obscureText,
         isTrue,
       );
       await tester.tap(find.byIcon(Fluent2Icons.eye));
       await tester.pump();
       expect(
-        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        tester.widget<RawTextField>(find.byType(RawTextField)).obscureText,
         isFalse,
       );
     });
@@ -796,7 +800,7 @@ void main() {
       );
       expect(find.text('At least 8 characters'), findsOneWidget);
       expect(
-        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        tester.widget<RawTextField>(find.byType(RawTextField)).obscureText,
         isTrue,
       );
       expect(find.text('Too short'), findsOneWidget);
@@ -818,7 +822,7 @@ void main() {
       expect(find.text('We send the invite here.'), findsOneWidget);
       expect(find.text('Enter an email address.'), findsOneWidget);
       expect(
-        tester.getSemantics(find.byType(TextField)),
+        tester.getSemantics(find.byType(RawTextField)),
         isSemantics(label: 'Email, required', isTextField: true),
       );
       handle.dispose();
@@ -831,7 +835,10 @@ void main() {
         Fluent2TextArea(semanticLabel: 'Notes', onChanged: (v) => got = v),
       );
       final before = tester.getSize(find.byType(Fluent2TextArea)).height;
-      await tester.enterText(find.byType(TextField), 'one\ntwo\nthree\nfour');
+      await tester.enterText(
+        find.byType(RawTextField),
+        'one\ntwo\nthree\nfour',
+      );
       await tester.pump();
       expect(got, 'one\ntwo\nthree\nfour');
       expect(
@@ -853,7 +860,7 @@ void main() {
         ),
       );
       expect(find.bySemanticsLabel('Clear search'), findsNothing);
-      await tester.enterText(find.byType(TextField), 'deck');
+      await tester.enterText(find.byType(RawTextField), 'deck');
       await tester.pump();
       expect(value, 'deck');
       await tester.tap(find.byIcon(Fluent2Icons.dismiss));
@@ -953,7 +960,7 @@ void main() {
         ),
         size: desktop,
       );
-      await tester.enterText(find.byType(TextField), 'har');
+      await tester.enterText(find.byType(RawTextField), 'har');
       await tester.pumpAndSettle();
       expect(find.text('Fjord room'), findsNothing);
       await tester.tap(find.text('Harbor room'));
@@ -972,7 +979,7 @@ void main() {
         ),
         size: desktop,
       );
-      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.enterText(find.byType(RawTextField), 'zzz');
       await tester.pumpAndSettle();
       expect(find.text('Fjord room'), findsNothing);
       expect(find.text('No results'), findsOneWidget);
@@ -998,7 +1005,7 @@ void main() {
         ),
         size: desktop,
       );
-      await tester.tap(find.byType(TextField));
+      await tester.tap(find.byType(RawTextField));
       await tester.pumpAndSettle();
       expect(find.text('Kai Tanaka'), findsOneWidget);
       await tester.tap(find.text('Mara Okafor'));
@@ -1009,7 +1016,7 @@ void main() {
       expect(picked, ['Mara']);
       // Backspace in the empty input steps onto the last tag; a second
       // takes it away and hands the keyboard back to the input.
-      await tester.tap(find.byType(TextField));
+      await tester.tap(find.byType(RawTextField));
       await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
       await tester.pumpAndSettle();
       expect(picked, ['Mara']);
@@ -1259,7 +1266,7 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('Send'));
       expect(sent, isEmpty);
-      await tester.enterText(find.byType(TextField), '  See you at ten  ');
+      await tester.enterText(find.byType(RawTextField), '  See you at ten  ');
       await tester.pump();
       await tester.tap(find.byIcon(Fluent2Icons.sendFilled));
       await tester.pump();
@@ -1270,7 +1277,7 @@ void main() {
     testWidgets('Enter sends on a desktop', (tester) async {
       final sent = <String>[];
       await pump(tester, Fluent2Composer(onSend: sent.add), size: desktop);
-      await tester.enterText(find.byType(TextField), 'Ship it');
+      await tester.enterText(find.byType(RawTextField), 'Ship it');
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
       expect(sent, ['Ship it']);
@@ -1289,7 +1296,10 @@ void main() {
           ],
         ),
       );
-      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+      expect(
+        tester.widget<RawTextField>(find.byType(RawTextField)).enabled,
+        isFalse,
+      );
     });
   });
 

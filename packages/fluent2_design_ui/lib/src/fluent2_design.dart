@@ -41,6 +41,7 @@ export 'fluent2_design/components/icon/icon.dart'
 export 'fluent2_design/components/icon_tile/icon_tile.dart';
 export 'fluent2_design/components/image/image.dart';
 export 'fluent2_design/components/input/context_menu.dart';
+export 'fluent2_design/components/input/text_selection.dart';
 export 'fluent2_design/components/input/field_core.dart'
     show Fluent2InputAppearance, Fluent2InputSize;
 export 'fluent2_design/components/input/input.dart';

@@ -1,21 +1,21 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
-import '../parts/relief.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../parts/corners.dart';
+import '../parts/field_text.dart';
 import '../parts/measure.dart';
+import '../parts/relief.dart';
 import '../parts/route_motion.dart';
+import '../parts/words.dart';
 import '../styled.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'host.dart';
-
 import 'icon/icon.dart';
-import '../parts/words.dart';
 
 /// A sheet's head (Fluent's `DrawerHeaderTitle` and `DialogTitle`): its
 /// [title] in subtitle1 and, at its end, the dismiss button ([close]; none
@@ -366,6 +366,8 @@ class Fluent2SheetCard extends StatelessWidget {
     final rim = look.side?.color ?? look.sideColor;
     return Material(
       type: MaterialType.transparency,
+      // What an app puts here reads Fluent 2's typeface.
+      textStyle: fluent2MaterialBodyStyle(context.fluent2Theme),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: look.backgroundColor ?? t.colors.neutralBackground1,

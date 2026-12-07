@@ -1,4 +1,5 @@
-// Fluent 2's page motion (Fluent2PageTransitionsBuilder), which its theme sets for every platform, on iOS inside
+// Fluent 2's page motion (Fluent2PageTransitionsBuilder), which an app's theme sets for every platform with
+// fluent2PageTransitions, on iOS inside
 // ui_core's swipe back (SwipeBackPageTransitionsBuilder): a page pushed in comes over the page it leaves, which holds still, rising from transparent as it travels at
 // most 20 from the reading end (up from below for a full-screen dialog) and settling in 250 ms; popped, it runs back
 // in 200 ms; with reduced motion asked for, each way is a cut. Nothing flies in from a window's width away, on a blank
@@ -38,6 +39,11 @@ Future<NavigatorState> _app(
   await t.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: fluent2PageTransitions,
+        ),
+      ),
       builder: (context, navigator) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
         child: Directionality(
@@ -102,28 +108,29 @@ Route<void> _detail({bool fullscreenDialog = false}) => MaterialPageRoute<void>(
 
 void main() {
   for (final platform in TargetPlatform.values) {
-    testWidgets('the theme sets the page motion on ${platform.name}', (
-      t,
-    ) async {
-      debugDefaultTargetPlatformOverride = platform;
-      try {
-        final navigator = await _app(t);
-        final theme = Theme.of(navigator.context);
-        expect(theme.platform, platform);
-        expect(
-          theme.pageTransitionsTheme.builders[platform],
-          _fluent2(platform),
-        );
-        final route = _detail() as PageRoute<void>;
-        unawaited(navigator.push(route));
-        await t.pump();
-        expect(route.transitionDuration, Fluent2Motion.gentle);
-        expect(route.reverseTransitionDuration, Fluent2Motion.normal);
-        await t.pumpAndSettle();
-      } finally {
-        debugDefaultTargetPlatformOverride = null;
-      }
-    });
+    testWidgets(
+      'fluent2PageTransitions sets the page motion on ${platform.name}',
+      (t) async {
+        debugDefaultTargetPlatformOverride = platform;
+        try {
+          final navigator = await _app(t);
+          final theme = Theme.of(navigator.context);
+          expect(theme.platform, platform);
+          expect(
+            theme.pageTransitionsTheme.builders[platform],
+            _fluent2(platform),
+          );
+          final route = _detail() as PageRoute<void>;
+          unawaited(navigator.push(route));
+          await t.pump();
+          expect(route.transitionDuration, Fluent2Motion.gentle);
+          expect(route.reverseTransitionDuration, Fluent2Motion.normal);
+          await t.pumpAndSettle();
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      },
+    );
   }
 
   for (final direction in TextDirection.values) {

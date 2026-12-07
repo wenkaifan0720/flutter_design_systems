@@ -2,21 +2,22 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
-import '../parts/relief.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../localizations.dart';
 import '../parts/corners.dart';
+import '../parts/field_text.dart';
 import '../parts/footer_band.dart';
+import '../parts/relief.dart';
+import '../parts/words.dart';
 import '../styled.dart';
 import '../theme.dart';
 import 'host.dart';
 import 'pressable/pressable.dart';
-import '../parts/words.dart';
 
 /// What a snack bar says it is, Fluent's toast `intent`: each wears its
 /// status glyph in its text colour.
@@ -354,6 +355,8 @@ class Fluent2Toast extends StatelessWidget {
     final look = Fluent2StyleOf([style, t.toastTheme], const {});
     return Material(
       type: MaterialType.transparency,
+      // What an app puts here reads Fluent 2's typeface.
+      textStyle: fluent2MaterialBodyStyle(context.fluent2Theme),
       child: Fluent2Plate(
         fill: look.backgroundColor ?? t.colors.neutralBackground1,
         side: fluent2Border(

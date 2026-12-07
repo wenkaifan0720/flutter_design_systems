@@ -1,6 +1,6 @@
 // The other way in: an app that keeps its MaterialApp mounts Fluent2Host in
 // its builder, and Fluent 2 works there as under Fluent2App: pages change as
-// Fluent 2's do, a toast and a dialog work, a text field's copy and paste
+// Fluent 2's do when the app's theme names them, a toast and a dialog work, a text field's copy and paste
 // menu has its words, and a desktop's scroll views show Fluent's bar, never
 // Material's.
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +17,11 @@ void main() {
     late Map<TargetPlatform, PageTransitionsBuilder> builders;
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: fluent2PageTransitions,
+          ),
+        ),
         builder: (context, child) => Fluent2Host(child: child!),
         home: Builder(
           builder: (context) {

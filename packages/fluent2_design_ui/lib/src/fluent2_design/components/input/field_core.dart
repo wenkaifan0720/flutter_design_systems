@@ -7,36 +7,30 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show
-        InputBorder,
-        InputDecoration,
-        Material,
-        MaterialType,
-        TextField,
-        VisualDensity;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/sizes.dart';
-import '../../parts/signal.dart';
-import '../../parts/relief.dart';
 import '../../chrome_metrics.dart';
 import '../../icons.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/chosen.dart';
 import '../../parts/corners.dart';
+import '../../parts/field_text.dart';
+import '../../parts/relief.dart';
+import '../../parts/signal.dart';
+import '../../parts/sizes.dart';
 import '../../parts/well.dart';
 import '../../parts/windows.dart';
+import '../../parts/words.dart';
 import '../../styled.dart';
 import '../../theme.dart';
+import '../icon/icon.dart';
 import '../pressable/pressable.dart';
 import 'context_menu.dart';
-
-import '../icon/icon.dart';
-import '../../parts/words.dart';
+import 'text_selection.dart';
 
 /// The least height of a one-line field's words under a finger at
 /// [context]: a line of [style] at the app's text size and a hairline over
@@ -389,9 +383,10 @@ class Fluent2FieldEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
-    final field = Material(
-      type: MaterialType.transparency,
-      child: TextField(
+    final words = fluent2FieldBaseStyle(t).merge(style);
+    final field = DefaultTextStyle(
+      style: fluent2MaterialBodyStyle(t),
+      child: RawTextField(
         controller: controller,
         focusNode: focusNode,
         groupId: groupId ?? EditableText,
@@ -415,17 +410,31 @@ class Fluent2FieldEditor extends StatelessWidget {
         inputFormatters: inputFormatters,
         minLines: minLines,
         maxLines: maxLines,
-        textAlignVertical: maxLines == 1 ? TextAlignVertical.center : null,
-        style: style,
+        style: words,
         cursorColor: t.textPrimary,
         cursorWidth: 1,
+        selectionColor: t.colors.brandBackground2Pressed.withValues(alpha: 0.6),
+        keyboardAppearance: t.brightness,
         contextMenuBuilder: Fluent2FieldContextMenu.editable,
-        decoration: _bareDecoration(
-          hint: hint,
-          hintWidget: hintWidget,
-          hintStyle: hintStyle,
-          hintMaxLines: hintMaxLines,
+        selectionControls: Fluent2TextSelectionControls.forPlatform(
+          Theme.of(context).platform,
         ),
+        magnifierConfiguration: Fluent2TextMagnifier.configuration,
+        hintText: hintWidget == null ? hint : null,
+        builder: hintWidget == null && hint == null
+            ? null
+            : (context, field) => RawTextFieldHint(
+                field: field,
+                hint: _hint(
+                  words.merge(
+                    TextStyle(
+                      color: enabled
+                          ? t.textPrimary
+                          : t.textPrimary.withValues(alpha: 0.38),
+                    ),
+                  ),
+                ),
+              ),
       ),
     );
     // One line: its capitals on the line's middle, the hint's too, the
@@ -448,6 +457,28 @@ class Fluent2FieldEditor extends StatelessWidget {
         heightFactor: 1,
         child: fluent2CapCentred(field),
       ),
+    );
+  }
+
+  // The hint, as Flutter's field laid it: the app's own widget in
+  // [hintStyle], or [hint]'s words in [base] under [hintStyle].
+  Widget _hint(TextStyle base) {
+    if (hintWidget case final own?) {
+      return fluent2Text(
+        own,
+        style: hintStyle,
+        maxLines: hintMaxLines,
+        overflow: hintMaxLines == null ? null : TextOverflow.ellipsis,
+      );
+    }
+    final shown = base.merge(hintStyle);
+    return Text(
+      hint!,
+      style: shown,
+      overflow:
+          shown.overflow ??
+          (hintMaxLines == null ? null : TextOverflow.ellipsis),
+      maxLines: hintMaxLines,
     );
   }
 
@@ -518,46 +549,6 @@ class Fluent2FieldEditor extends StatelessWidget {
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1));
   }
 }
-
-/// The decoration of a bare editable: the hint and
-/// nothing else, with every field a decorator sizes itself by set, so a host
-/// theme cannot reach it. An unset field takes the `InputDecorationTheme`
-/// around the field: a theme's `constraints` (InputDecoration.collapsed
-/// leaves them unset) moved the line 20, its `contentPadding` or `isDense`
-/// a few more, and the adaptive visual density (compact on macOS, Windows
-/// and Linux, so in every desktop browser) put a centred line 4 below its
-/// own box. The look's frame draws the box, the fill, the borders and the
-/// ring, and its row the icons.
-InputDecoration _bareDecoration({
-  String? hint,
-  Widget? hintWidget,
-  TextStyle? hintStyle,
-  int? hintMaxLines,
-}) => InputDecoration(
-  hint: hintWidget == null
-      ? null
-      : fluent2Text(
-          hintWidget,
-          style: hintStyle,
-          maxLines: hintMaxLines,
-          overflow: hintMaxLines == null ? null : TextOverflow.ellipsis,
-        ),
-  hintText: hintWidget == null ? hint : null,
-  hintStyle: hintStyle,
-  hintMaxLines: hintMaxLines,
-  isCollapsed: true,
-  isDense: false,
-  contentPadding: EdgeInsets.zero,
-  visualDensity: VisualDensity.standard,
-  constraints: const BoxConstraints(),
-  filled: false,
-  border: InputBorder.none,
-  enabledBorder: InputBorder.none,
-  focusedBorder: InputBorder.none,
-  disabledBorder: InputBorder.none,
-  errorBorder: InputBorder.none,
-  focusedErrorBorder: InputBorder.none,
-);
 
 /// How far below a browser's baseline Flutter sets words in [style] in
 /// their line box, in logical pixels (negative: above it). Both lead a line

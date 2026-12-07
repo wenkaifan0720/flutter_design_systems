@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:ui_core/ui_core.dart';
 
 import '../localizations.dart';
@@ -694,7 +694,7 @@ class Fluent2ScrollBehavior extends ScrollBehavior {
   /// Fluent 2's scroll behaviour.
   const Fluent2ScrollBehavior();
 
-  /// The platform of the Material theme Fluent 2 builds (the device's, or the
+  /// The platform of the Material theme round Fluent 2 (the device's, or the
   /// one its host was given), as the rest of Fluent 2 reads it.
   @override
   TargetPlatform getPlatform(BuildContext context) =>
