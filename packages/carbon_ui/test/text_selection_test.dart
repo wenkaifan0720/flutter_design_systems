@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:carbon_ui/src/carbon/parts/menu.dart';
 
 Future<TextEditingController> _pump(WidgetTester tester) async {
   final c = TextEditingController(text: 'Select some words here');
@@ -162,5 +163,93 @@ void main() {
       semantics.dispose();
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'a drag that starts 20 px off a handle, inside its 48 px target, moves it',
+    (tester) async {
+      // Beside the handle and below it. Above it is the line it marks, the
+      // field's, as on TextField.
+      for (final off in const [Offset(20, 0), Offset(-20, 0), Offset(0, 20)]) {
+        final c = await _pump(tester);
+        final at = _onWords(tester);
+        await tester.tapAt(at);
+        await tester.pump(const Duration(milliseconds: 60));
+        await tester.tapAt(at);
+        await tester.pumpAndSettle();
+        final word = c.selection;
+        expect(word.isCollapsed, isFalse);
+        // Each handle's drag area: the overlay's box round the one the look
+        // draws in.
+        final areas = find.descendant(
+          of: find.byType(CompositedTransformFollower),
+          matching: find.byWidgetPredicate(
+            (w) => w is RawGestureDetector && w.child is Padding,
+          ),
+        );
+        expect(areas, findsNWidgets(2));
+        final handles = [
+          for (var i = 0; i < 2; i++)
+            (
+              area: tester.getRect(areas.at(i)),
+              drawn:
+                  (tester.widget<RawGestureDetector>(areas.at(i)).child!
+                          as Padding)
+                      .padding
+                      .resolve(TextDirection.ltr)
+                      .deflateRect(tester.getRect(areas.at(i))),
+            ),
+        ]..sort((a, b) => a.drawn.center.dx.compareTo(b.drawn.center.dx));
+        final end = handles.last;
+        expect(end.area.width, greaterThanOrEqualTo(48));
+        expect(end.area.height, greaterThanOrEqualTo(48));
+        final g = await tester.startGesture(end.drawn.center + off);
+        for (var i = 0; i < 6; i++) {
+          await g.moveBy(const Offset(12, 0));
+          await tester.pump();
+        }
+        await g.up();
+        await tester.pumpAndSettle();
+        expect(c.selection.end, greaterThan(word.end), reason: '$off');
+      }
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
+  testWidgets(
+    'on a phone the bar keeps clear of the field\'s frame and its focus border',
+    (tester) async {
+      await _pump(tester);
+      final at = _onWords(tester);
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tapAt(at);
+      await tester.pumpAndSettle();
+      final menu = find.descendant(
+        of: find.byType(CarbonTextSelectionMenu),
+        matching: find.byType(CarbonPanel),
+      );
+      expect(menu, findsOneWidget);
+      final frame = tester.getRect(
+        find
+            .ancestor(
+              of: find.byType(EditableText),
+              matching: find.byType(CarbonFocusBorder),
+            )
+            .first,
+      );
+      expect(
+        tester.getRect(menu).bottom,
+        lessThanOrEqualTo(frame.top),
+        reason: '$defaultTargetPlatform',
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
   );
 }

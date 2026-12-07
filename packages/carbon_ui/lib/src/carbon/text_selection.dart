@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'layer.dart' show CarbonFocusBorder;
 import 'parts/menu.dart';
 import 'theme.dart';
 
@@ -30,12 +34,13 @@ class CarbonTextSelectionMenu extends StatelessWidget {
   final List<ContextMenuButtonItem> buttonItems;
 
   /// The menu for [editableTextState]'s selection, for a field's
-  /// `contextMenuBuilder`.
+  /// `contextMenuBuilder`. On a phone the bar keeps clear of the field's
+  /// frame, and so of its focus border.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
   ) => CarbonTextSelectionMenu(
-    anchors: editableTextState.contextMenuAnchors,
+    anchors: _clearOfFrame(editableTextState),
     buttonItems: editableTextState.contextMenuButtonItems,
   );
 
@@ -144,7 +149,7 @@ class CarbonTextSelectionMenu extends StatelessWidget {
 /// {@category Forms}
 abstract final class CarbonTextSelectionControls {
   /// The handles for a phone or a tablet.
-  static final TextSelectionControls touch = RawTextSelectionControls(
+  static final TextSelectionControls touch = _CarbonHandles(
     handleSize: (lineHeight) => const Size(22.0, 22.0),
     handleBuilder: (context, type, lineHeight) {
       final c = CarbonTheme.of(context).colors;
@@ -161,6 +166,50 @@ abstract final class CarbonTextSelectionControls {
         TargetPlatform.iOS => touch,
         _ => RawTextSelectionControls.platform(platform),
       };
+}
+
+// Carbon's handles, each in a [_GrabArea].
+class _CarbonHandles extends RawTextSelectionControls {
+  _CarbonHandles({required super.handleSize, required super.handleBuilder});
+
+  @override
+  Widget buildHandle(
+    BuildContext context,
+    TextSelectionHandleType type,
+    double textLineHeight, [
+    VoidCallback? onTap,
+  ]) =>
+      _GrabArea(child: super.buildHandle(context, type, textLineHeight, onTap));
+}
+
+// Takes every touch in the 48 px square centred on the handle's box, from the
+// box's top down. Carbon's handle hangs inside the field's box, where the
+// field takes a drag of its own; without this a drag that starts beside the
+// handle would scroll the field rather than move the handle. The line the
+// handle marks, above the box, stays the field's, as on TextField.
+class _GrabArea extends SingleChildRenderObjectWidget {
+  const _GrabArea({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderGrabArea();
+}
+
+// Material's least touch target (kMinInteractiveDimension).
+const double _minGrab = 48;
+
+class _RenderGrabArea extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final square = Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: math.max(size.width, _minGrab),
+      height: math.max(size.height, _minGrab),
+    );
+    if (position.dy < 0 || !square.contains(position)) return false;
+    hitTestChildren(result, position: position);
+    result.add(BoxHitTestEntry(this, position));
+    return true;
+  }
 }
 
 class _HandlePainter extends CustomPainter {
@@ -318,4 +367,51 @@ class _ChevronPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ChevronPainter oldDelegate) =>
       oldDelegate.color != color || oldDelegate.toRight != toRight;
+}
+
+// [state]'s anchors, moved out to the edges of the field's frame (the
+// [CarbonFocusBorder] round it, within a line of its text) when the selection
+// is on its first line (the bar above) or its last (the bar below), so a
+// phone's bar never covers the focus border. A desktop's list stands at the
+// pointer, as given.
+TextSelectionToolbarAnchors _clearOfFrame(EditableTextState state) {
+  final anchors = state.contextMenuAnchors;
+  final below = anchors.secondaryAnchor;
+  final bar = switch (defaultTargetPlatform) {
+    TargetPlatform.android ||
+    TargetPlatform.fuchsia ||
+    TargetPlatform.iOS => true,
+    TargetPlatform.macOS ||
+    TargetPlatform.linux ||
+    TargetPlatform.windows => false,
+  };
+  final words = state.renderEditable;
+  if (!bar || below == null || !words.attached || !words.hasSize) {
+    return anchors;
+  }
+  RenderBox? box;
+  state.context.visitAncestorElements((element) {
+    if (element.widget is! CarbonFocusBorder) return true;
+    final found = element.findRenderObject();
+    if (found is RenderBox && found.attached && found.hasSize) box = found;
+    return false;
+  });
+  final frame = box;
+  if (frame == null) return anchors;
+  final top = words.localToGlobal(Offset.zero).dy;
+  final bottom = words.localToGlobal(Offset(0, words.size.height)).dy;
+  final line = words.preferredLineHeight;
+  final frameTop = frame.localToGlobal(Offset.zero).dy;
+  final frameBottom = frame.localToGlobal(Offset(0, frame.size.height)).dy;
+  // A focus border further out is a larger part's, not the field's frame.
+  if (top - frameTop > line || frameBottom - bottom > line) return anchors;
+  final above = anchors.primaryAnchor;
+  return TextSelectionToolbarAnchors(
+    primaryAnchor: above.dy < top + line / 2
+        ? Offset(above.dx, math.min(above.dy, frameTop))
+        : above,
+    secondaryAnchor: below.dy > bottom - line / 2
+        ? Offset(below.dx, math.max(below.dy, frameBottom))
+        : below,
+  );
 }
