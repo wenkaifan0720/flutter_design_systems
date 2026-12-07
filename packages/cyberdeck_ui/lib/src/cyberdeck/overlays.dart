@@ -1756,7 +1756,7 @@ class CyberdeckMenu extends StatelessWidget {
             child: DecoratedBox(
               decoration: ShapeDecoration(
                 color: layered.backgroundColor ?? c.raised,
-                shape: border.copyWith(side: _menuSide(theme, layered)),
+                shape: border.copyWith(side: cyberdeckMenuSide(theme, layered)),
               ),
               child: ClipPath(
                 clipper: ShapeBorderClipper(shape: border, textDirection: dir),
@@ -1789,19 +1789,19 @@ class CyberdeckMenu extends StatelessWidget {
   }
 }
 
-// A menu panel's outline: the style's `side`, else its `edge` ink at the
-// look's stroke and a half.
-BorderSide _menuSide(CyberdeckThemeData theme, RawStyleOf layered) =>
+/// A menu panel's outline: the style's `side`, else its `edge` colour at
+/// the look's stroke and a half.
+BorderSide cyberdeckMenuSide(CyberdeckThemeData theme, RawStyleOf layered) =>
     layered.side ??
     BorderSide(
       color: layered.sideColor ?? theme.colors.fillEdge,
       width: theme.stroke * 1.5,
     );
 
-// A menu row's fill and ink in [states]: the fill ink (the danger ink for a
-// loss) under the pointer, the focus and a press, the style's `overlay` over
-// the panel's ground where one is given.
-({Color fill, Color ink, bool active}) _menuRowInks(
+/// A menu row's fill and text colour in [states]: the fill colour (the
+/// danger colour for a loss) under the pointer, the focus and a press, the
+/// style's `overlay` over the panel's background where one is given.
+({Color fill, Color ink, bool active}) cyberdeckMenuRowColors(
   CyberdeckThemeData theme,
   RawStyleOf layered,
   Set<WidgetState> states, {
@@ -1851,7 +1851,7 @@ class _DeckMenuRow extends StatelessWidget {
       semanticLabel: item.semanticLabel ?? cyberdeckSemanticLabelOf(item.label),
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.menuStyle], states);
-        final (:fill, :ink, :active) = _menuRowInks(
+        final (:fill, :ink, :active) = cyberdeckMenuRowColors(
           theme,
           layered,
           states,
@@ -1982,7 +1982,7 @@ class CyberdeckContextMenu extends StatelessWidget {
             child: DecoratedBox(
               decoration: ShapeDecoration(
                 color: layered.backgroundColor ?? c.raised,
-                shape: border.copyWith(side: _menuSide(theme, layered)),
+                shape: border.copyWith(side: cyberdeckMenuSide(theme, layered)),
               ),
               child: ClipPath(
                 clipper: ShapeBorderClipper(shape: border, textDirection: dir),
@@ -2003,7 +2003,7 @@ class CyberdeckContextMenu extends StatelessWidget {
       ),
       itemBuilder: (context, entry, level, states) {
         final row = RawStyleOf([style, theme.menuStyle], states);
-        final (:fill, :ink, :active) = _menuRowInks(
+        final (:fill, :ink, :active) = cyberdeckMenuRowColors(
           theme,
           row,
           states,

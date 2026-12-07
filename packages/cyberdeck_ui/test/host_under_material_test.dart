@@ -1,7 +1,7 @@
 // The other way in: an app that keeps its MaterialApp mounts CyberdeckHost
 // in its builder, and Cyberdeck works there as under CyberdeckApp: pages
-// change as Cyberdeck's do, a toast and a dialog work, and a text field's
-// copy and paste menu has its words.
+// change as Cyberdeck's do when the app's theme names them, a toast and a
+// dialog work, and a text field's copy and paste menu has its words.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +15,11 @@ void main() {
     late Map<TargetPlatform, PageTransitionsBuilder> builders;
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: cyberdeckPageTransitions,
+          ),
+        ),
         builder: (context, child) => CyberdeckHost(child: child!),
         home: Builder(
           builder: (context) {

@@ -213,8 +213,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(TextField), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'Piranesi');
+      expect(find.byType(EditableText), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'Piranesi');
       await tester.pumpAndSettle();
       expect(
         find.descendant(

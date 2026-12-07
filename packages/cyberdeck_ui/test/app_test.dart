@@ -282,7 +282,11 @@ void main() {
         await tester.tapAt(at);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text('Copy'), findsOneWidget);
+        // ui_core's word, in the app's language.
+        final copy = RawWidgetsLocalizations.of(
+          tester.element(find.byType(EditableText)),
+        ).copyButtonLabel;
+        expect(find.text(copy), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
       variant: const TargetPlatformVariant({

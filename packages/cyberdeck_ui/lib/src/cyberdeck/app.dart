@@ -121,14 +121,13 @@ class CyberdeckHost extends StatelessWidget {
 /// * the body's type as the default text style;
 /// * a scroll that stretches at its end on Android, as Material's does, with
 ///   no glow, and Cyberdeck's bar on a desktop;
-/// * ui_core's words ([RawWidgetsLocalizations]), each language's reading
-///   direction (Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu right to
-///   left), and English words for a text field's copy and paste menu in
-///   every language.
+/// * ui_core's words ([RawWidgetsLocalizations]), a text field's copy and
+///   paste menu's among them, each language's reading direction (Arabic,
+///   Persian, Hebrew, Pashto, Sindhi and Urdu right to left), and English
+///   Material and Cupertino words for an app's own Material and Cupertino
+///   widgets in every language.
 ///
-/// An app's own [localizationsDelegates] come first and win: material_ui's
-/// `GlobalMaterialLocalizations.delegates` word the copy and paste menu in
-/// the app's language. List the languages the app speaks in
+/// An app's own [localizationsDelegates] come first and win. List the languages the app speaks in
 /// [supportedLocales]; Flutter resolves the device's language to one of
 /// them.
 ///

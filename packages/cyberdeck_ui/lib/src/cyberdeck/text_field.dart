@@ -5,14 +5,14 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cut.dart';
+import 'field_text.dart';
 import 'label.dart';
+import 'text_selection.dart';
 import 'theme.dart';
 
 /// The text over a field: small tracked capitals in the muted text colour, red
@@ -472,30 +472,33 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                 style: words.copyWith(color: c.textFaint),
                 child: hint,
               ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: TextField(
-            controller: _controller,
-            focusNode: _focus,
-            decoration: null,
-            style: words,
-            cursorColor: c.line,
-            cursorWidth: 2,
-            obscureText: widget.obscureText,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            textCapitalization: widget.textCapitalization,
-            autofillHints: widget.autofillHints,
-            inputFormatters: widget.inputFormatters,
-            onChanged: onChanged,
-            onSubmitted: widget.onSubmitted,
-            onEditingComplete: widget.onEditingComplete,
-            enabled: widget.enabled,
-            readOnly: widget.readOnly,
-            autofocus: widget.autofocus,
-            maxLines: widget.maxLines,
-            minLines: widget.minLines,
+        child: RawTextField(
+          controller: _controller,
+          focusNode: _focus,
+          style: cyberdeckFieldBaseStyle(theme).merge(words),
+          cursorColor: c.line,
+          cursorWidth: 2,
+          obscureText: widget.obscureText,
+          keyboardType: widget.keyboardType,
+          textInputAction: widget.textInputAction,
+          textCapitalization: widget.textCapitalization,
+          autofillHints: widget.autofillHints,
+          inputFormatters: widget.inputFormatters,
+          onChanged: onChanged,
+          onSubmitted: widget.onSubmitted,
+          onEditingComplete: widget.onEditingComplete,
+          enabled: widget.enabled,
+          readOnly: widget.readOnly,
+          autofocus: widget.autofocus,
+          maxLines: widget.maxLines,
+          minLines: widget.minLines,
+          selectionColor: c.line.withValues(alpha: 0.32),
+          keyboardAppearance: c.brightness,
+          contextMenuBuilder: CyberdeckTextSelectionMenu.editable,
+          selectionControls: CyberdeckTextSelectionControls.forPlatform(
+            defaultTargetPlatform,
           ),
+          magnifierConfiguration: CyberdeckTextMagnifier.configuration,
         ),
       ),
     );

@@ -7,16 +7,18 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart'
-    show InputDecoration, Material, MaterialType, TextField;
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cut.dart';
+import 'field_text.dart';
 import 'label.dart';
 import 'text_field.dart';
+import 'text_selection.dart';
 import 'theme.dart';
 
 // The room between a field and the list it opens: a select's popover gap
@@ -487,24 +489,25 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
             padding:
                 entry.padding(Directionality.of(context)) ??
                 const EdgeInsets.symmetric(horizontal: CyberdeckSpacing.medium),
-            child: Material(
-              type: MaterialType.transparency,
-              child: TextField(
-                controller: _controller,
-                focusNode: _focus,
-                enabled: widget.enabled,
-                onChanged: widget.onChanged,
-                style: cyberdeckTextOf(theme.textTheme.body, entry.textStyle)
-                    .copyWith(
-                      color:
-                          entry.foregroundColor ??
-                          (widget.enabled ? c.text : c.textFaint),
-                    ),
-                decoration: InputDecoration.collapsed(
-                  hintText: widget.hintText,
-                  hintStyle: theme.textTheme.body.copyWith(color: c.textFaint),
+            child: RawTextField(
+              controller: _controller,
+              focusNode: _focus,
+              enabled: widget.enabled,
+              onChanged: widget.onChanged,
+              style: cyberdeckFieldBaseStyle(theme).merge(
+                cyberdeckTextOf(theme.textTheme.body, entry.textStyle).copyWith(
+                  color:
+                      entry.foregroundColor ??
+                      (widget.enabled ? c.text : c.textFaint),
                 ),
               ),
+              selectionColor: c.line.withValues(alpha: 0.32),
+              keyboardAppearance: c.brightness,
+              contextMenuBuilder: CyberdeckTextSelectionMenu.editable,
+              selectionControls: CyberdeckTextSelectionControls.forPlatform(
+                defaultTargetPlatform,
+              ),
+              magnifierConfiguration: CyberdeckTextMagnifier.configuration,
             ),
           ),
         ),
@@ -876,25 +879,30 @@ class CyberdeckNumberField extends StatelessWidget {
                     const EdgeInsets.symmetric(
                       horizontal: CyberdeckSpacing.small,
                     ),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: TextField(
-                    controller: details.controller,
-                    focusNode: details.focusNode,
-                    enabled: !off,
-                    keyboardType: details.keyboardType,
-                    inputFormatters: details.inputFormatters,
-                    onEditingComplete: details.onEditingComplete,
-                    textAlign: TextAlign.center,
-                    style: cyberdeckTextOf(
+                child: RawTextField(
+                  controller: details.controller,
+                  focusNode: details.focusNode,
+                  enabled: !off,
+                  keyboardType: details.keyboardType,
+                  inputFormatters: details.inputFormatters,
+                  onEditingComplete: details.onEditingComplete,
+                  textAlign: TextAlign.center,
+                  style: cyberdeckFieldBaseStyle(theme).merge(
+                    cyberdeckTextOf(
                       theme.textTheme.mono.copyWith(
                         color: fg,
                         fontWeight: FontWeight.w700,
                       ),
                       own.textStyle,
                     ),
-                    decoration: const InputDecoration.collapsed(hintText: ''),
                   ),
+                  selectionColor: c.line.withValues(alpha: 0.32),
+                  keyboardAppearance: c.brightness,
+                  contextMenuBuilder: CyberdeckTextSelectionMenu.editable,
+                  selectionControls: CyberdeckTextSelectionControls.forPlatform(
+                    defaultTargetPlatform,
+                  ),
+                  magnifierConfiguration: CyberdeckTextMagnifier.configuration,
                 ),
               ),
             ),
