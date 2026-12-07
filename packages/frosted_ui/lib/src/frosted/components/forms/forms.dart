@@ -1,44 +1,34 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show
-        InputBorder,
-        InputDecoration,
-        Material,
-        MaterialType,
-        TextField,
-        Theme,
-        VisualDensity;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-
-import '../../glyphs.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
+import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../editing.dart';
+import '../../glyphs.dart';
 import '../../localizations.dart';
-import '../../parts/field_words.dart';
 import '../../parts/bare_field.dart';
 import '../../parts/cap.dart';
 import '../../parts/css_shadow.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/field_owner.dart';
+import '../../parts/field_text.dart';
+import '../../parts/field_words.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/measure.dart' show FrostedFieldWidth;
 import '../../parts/styled.dart';
 import '../../parts/well.dart';
+import '../../parts/words.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../menu/menu.dart';
 import '../pickers/pickers.dart' show showFrostedDatePicker;
 import '../pressable/pressable.dart';
-
-import 'package:ui_core/ui_core.dart';
-
-import '../../parts/words.dart';
 
 // metric: `.stepper .inp--amt { width: 3ch }`, the stepper's figure room
 // (FrostedChromeMetrics names the well, not the input's width).
@@ -431,12 +421,12 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                     ownNode: false,
                     child: frostedOpenEntry(
                       context,
-                      Material(
-                        type: MaterialType.transparency,
+                      DefaultTextStyle(
+                        style: frostedMaterialBodyStyle(t),
                         child: frostedCapCentredEntry(
                           style,
                           one: !multi,
-                          TextField(
+                          RawTextField(
                             contextMenuBuilder: FrostedTextContextMenu.editable,
                             selectionControls: FrostedTextSelectionControls.of(
                               Theme.of(context).platform,
@@ -448,9 +438,8 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                             readOnly: readOnly,
                             enabled: widget.enabled,
                             obscureText: widget.obscureText,
-                            autofillHints: widget.autofillHints,
-                            // The length is held by a formatter: a maxLength
-                            // on the TextField adds a counter line under it.
+                            autofillHints: widget.autofillHints, // The length is held by a formatter: the field
+                            // draws no counter.
                             inputFormatters: [
                               ...?widget.inputFormatters,
                               if (maxLength != null)
@@ -467,11 +456,22 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                             textInputAction:
                                 widget.textInputAction ??
                                 (multi ? TextInputAction.newline : null),
-                            style: style,
+                            style: frostedFieldBaseStyle(t).merge(style),
                             cursorColor: t.colorScheme.textPrimary,
-                            decoration: _bareDecoration(
-                              hint: widget.hintText,
-                              hintWidget: widget.hint,
+                            selectionColor: t.colorScheme.accent.withValues(
+                              alpha: 0.3,
+                            ),
+                            keyboardAppearance: t.brightness,
+                            magnifierConfiguration:
+                                FrostedTextMagnifier.configuration,
+                            hintText: widget.hint == null
+                                ? widget.hintText
+                                : frostedPlainText(widget.hint),
+                            builder: frostedFieldHint(
+                              t,
+                              hintText: widget.hintText,
+                              hint: widget.hint,
+                              style: style,
                               hintStyle: style.c(t.colorScheme.textTertiary),
                             ),
                           ),
@@ -950,11 +950,11 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
       // Under its shown label the decorator names the field, and the line
       // joins that node; with the label hidden, the line names it.
       ownNode: !widget.showLabel,
-      child: Material(
-        type: MaterialType.transparency,
+      child: DefaultTextStyle(
+        style: frostedMaterialBodyStyle(t),
         child: frostedCapCentredEntry(
           style,
-          TextField(
+          RawTextField(
             contextMenuBuilder: FrostedTextContextMenu.editable,
             selectionControls: FrostedTextSelectionControls.of(
               Theme.of(context).platform,
@@ -970,10 +970,16 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
                 widget.keyboardType ??
                 const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: widget.inputFormatters ?? [_allowed],
-            style: style,
+            style: frostedFieldBaseStyle(t).merge(style),
             cursorColor: t.colorScheme.textPrimary,
-            decoration: _bareDecoration(
-              hint: widget.hintText,
+            selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
+            keyboardAppearance: t.brightness,
+            magnifierConfiguration: FrostedTextMagnifier.configuration,
+            hintText: widget.hintText,
+            builder: frostedFieldHint(
+              t,
+              hintText: widget.hintText,
+              style: style,
               hintStyle: style.c(placeholderInk),
             ),
           ),
@@ -1611,11 +1617,11 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
             Expanded(
               child: FrostedFieldTarget(
                 label: widget.labelText ?? hint,
-                child: Material(
-                  type: MaterialType.transparency,
+                child: DefaultTextStyle(
+                  style: frostedMaterialBodyStyle(t),
                   child: frostedCapCentredEntry(
                     style,
-                    TextField(
+                    RawTextField(
                       contextMenuBuilder: FrostedTextContextMenu.editable,
                       selectionControls: FrostedTextSelectionControls.of(
                         Theme.of(context).platform,
@@ -1626,10 +1632,20 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
                       onChanged: widget.onChanged,
                       onSubmitted: widget.onSubmitted,
                       textInputAction: TextInputAction.search,
-                      style: style.c(t.colorScheme.textPrimary),
+                      style: frostedFieldBaseStyle(t)
+                          .merge(style.c(t.colorScheme.textPrimary)),
                       cursorColor: t.colorScheme.textPrimary,
-                      decoration: _bareDecoration(
-                        hint: hint,
+                      selectionColor: t.colorScheme.accent.withValues(
+                        alpha: 0.3,
+                      ),
+                      keyboardAppearance: t.brightness,
+                      magnifierConfiguration:
+                          FrostedTextMagnifier.configuration,
+                      hintText: hint,
+                      builder: frostedFieldHint(
+                        t,
+                        hintText: hint,
+                        style: style.c(t.colorScheme.textPrimary),
                         hintStyle: style.c(t.colorScheme.textTertiary),
                       ),
                     ),
@@ -2904,39 +2920,6 @@ class FrostedDateField extends StatelessWidget {
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
-
-// The decoration of every text entry in Frosted (kept the same in
-// bare_field.dart, forms.dart and composer.dart): the hint only, and every
-// field that could size or place the line set, so that no
-// InputDecorationTheme above the field (its padding, isDense, its
-// constraints, a fill or a border) and no platform's density moves it. The
-// decorator stands exactly the line's height; the look's own well draws the
-// box round it and centres the line by alignment.
-// InputDecoration.collapsed alone leaves the constraints and density to the
-// theme.
-InputDecoration _bareDecoration({
-  String? hint,
-  Widget? hintWidget,
-  TextStyle? hintStyle,
-}) => InputDecoration(
-  hintText: hintWidget == null ? hint : null,
-  hint: hintWidget == null
-      ? null
-      : DefaultTextStyle.merge(style: hintStyle, child: hintWidget),
-  hintStyle: hintStyle,
-  isCollapsed: true,
-  isDense: false,
-  contentPadding: EdgeInsets.zero,
-  visualDensity: VisualDensity.standard,
-  constraints: const BoxConstraints(),
-  filled: false,
-  border: InputBorder.none,
-  enabledBorder: InputBorder.none,
-  focusedBorder: InputBorder.none,
-  disabledBorder: InputBorder.none,
-  errorBorder: InputBorder.none,
-  focusedErrorBorder: InputBorder.none,
-);
 
 // The mark's place at a text field's end: while the field is wrong the mark
 // fades in there, the entry giving it its room ([gap] and the mark's width)

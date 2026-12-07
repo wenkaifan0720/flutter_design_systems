@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 
 /// Pumps [child] across a phone's page, 20 in from each side, on Frosted's
 /// canvas; nothing may throw. The text scale is set inside the host so the
@@ -432,7 +433,7 @@ void main() {
       expect(find.bySemanticsLabel('Message Maren'), findsOneWidget);
       expect(find.byIcon(LucideIcons.mic), findsOneWidget);
       expect(find.byIcon(LucideIcons.arrowUp), findsNothing);
-      await t.enterText(find.byType(TextField), '  Running late  ');
+      await t.enterText(find.byType(RawTextField), '  Running late  ');
       await t.pump();
       expect(find.byIcon(LucideIcons.arrowUp), findsOneWidget);
       await t.tap(find.byIcon(LucideIcons.arrowUp));
@@ -461,7 +462,10 @@ void main() {
       expect(find.text('Ask anything'), findsOneWidget);
       await t.tap(find.byIcon(LucideIcons.square));
       expect(stops, 1);
-      expect(t.widget<TextField>(find.byType(TextField).last).enabled, isFalse);
+      expect(
+        t.widget<RawTextField>(find.byType(RawTextField).last).enabled,
+        isFalse,
+      );
     });
   });
 

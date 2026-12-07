@@ -1,23 +1,23 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
     show Material, MaterialLocalizations, MaterialType;
-import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../glyphs.dart';
-
 import '../chrome_metrics.dart';
+import '../glyphs.dart';
 import '../parts/act_row.dart';
 import '../parts/face.dart';
+import '../parts/field_text.dart';
 import '../parts/grabber.dart';
 import '../parts/soft_routes.dart';
 import '../parts/styled.dart';
+import '../parts/words.dart';
 import '../theme.dart';
 import 'glass.dart';
 import 'host.dart';
 import 'icon-button/round_button.dart';
 import 'menu/menu.dart';
-import '../parts/words.dart';
 
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 
@@ -323,6 +323,8 @@ class FrostedSheetCard extends StatelessWidget {
       // Text defaults for a sheet composed above any Material; paints
       // nothing.
       type: MaterialType.transparency,
+      // What an app puts here reads Frosted's typeface.
+      textStyle: frostedMaterialBodyStyle(context.frostedTheme),
       // `.sheet { box-shadow: var(--rim), 0 0 0 1px ..., 0 -18px 48px ... }`:
       // the edge is a ring round the face, taking no room of its own (a
       // face's edge stood the whole sheet 1 in from its sides and 1 under its
@@ -526,6 +528,8 @@ class FrostedSheet extends StatelessWidget {
     return s.sized(
       Material(
         type: MaterialType.transparency,
+        // What an app puts here reads Frosted's typeface.
+        textStyle: frostedMaterialBodyStyle(context.frostedTheme),
         child: FrostedGlass(
           material: FrostedMaterial.slab,
           radius: radius,
@@ -933,6 +937,8 @@ class _SheetPanel extends StatelessWidget {
       final most = (room.maxHeight - gap).clamp(0.0, room.maxHeight);
       return Material(
         type: MaterialType.transparency,
+        // What an app puts here reads Frosted's typeface.
+        textStyle: frostedMaterialBodyStyle(context.frostedTheme),
         child: fill
             ? SizedBox(height: most, child: child)
             : ConstrainedBox(

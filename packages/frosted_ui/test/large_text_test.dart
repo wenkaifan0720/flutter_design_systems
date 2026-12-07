@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 
 Future<void> _pump(
   WidgetTester t,
@@ -235,10 +236,10 @@ void main() {
       ),
       direction: TextDirection.rtl,
     );
-    final field = t.widget<TextField>(
+    final field = t.widget<RawTextField>(
       find.descendant(
         of: find.byType(FrostedTextField),
-        matching: find.byType(TextField),
+        matching: find.byType(RawTextField),
       ),
     );
     expect(field.textDirection, TextDirection.ltr);

@@ -31,7 +31,7 @@ Widget frostedCapCentredSnapped(Text label) => RawCapCenter(
   child: FrostedPixelSnap(child: label),
 );
 
-/// [field], a one-line `TextField` with its decoration collapsed, its typed
+/// [field], a one-line field with no decoration of its own, its typed
 /// text and its hint drawn with their capitals on its box's middle, by the
 /// cap height of the surface [style] names (as [frostedCapCentred] finds it);
 /// the caret, the selection and taps

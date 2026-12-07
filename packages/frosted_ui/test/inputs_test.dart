@@ -8,6 +8,7 @@ import 'package:frosted_ui/src/frosted/parts/face.dart';
 import 'package:frosted_ui/src/frosted/parts/sliding_pill.dart';
 import 'package:frosted_ui/src/frosted/parts/well.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 
 /// Pumps [child] across a phone's page, the gutter (16) in from each side,
 /// in Frosted's light; nothing may throw.
@@ -171,7 +172,7 @@ void main() {
     expect(_node(t, 'Search activity'), isSemantics(isTextField: true));
     // The source's 44, over the finger's floor (40).
     expect(t.getSize(find.byType(FrostedSearchField)).height, 44);
-    await t.enterText(find.byType(TextField), 'Blue');
+    await t.enterText(find.byType(RawTextField), 'Blue');
     await t.pump();
     expect(seen, ['Blue']);
     await t.tap(find.bySemanticsLabel('Clear'));
@@ -903,7 +904,7 @@ void main() {
     expect(find.text('Checking ·· 4821'), findsOneWidget);
     // The field is named by its label, then the hint while it is empty.
     expect(
-      t.getSemantics(find.byType(TextField).first),
+      t.getSemantics(find.byType(RawTextField).first),
       isSemantics(label: 'Note\nWhat it is for', isTextField: true),
     );
     final label = t.getRect(find.text('Note'));
@@ -913,9 +914,9 @@ void main() {
     );
     expect(t.getRect(wells).top - label.bottom, 8);
     expect(t.getSize(wells).height, 48);
-    await t.enterText(find.byType(TextField).first, 'November top-up');
+    await t.enterText(find.byType(RawTextField).first, 'November top-up');
     expect(seen, ['November top-up']);
-    final account = t.widget<TextField>(find.byType(TextField).last);
+    final account = t.widget<RawTextField>(find.byType(RawTextField).last);
     expect(account.readOnly, isTrue);
   });
 
@@ -940,7 +941,7 @@ void main() {
     expect(find.text('0'), findsAtLeastNWidgets(1));
     expect(find.text('1200'), findsOneWidget);
     expect(
-      t.getSemantics(find.byType(TextField).first),
+      t.getSemantics(find.byType(RawTextField).first),
       // One node for the field: its label, the sign and the hint.
       isSemantics(label: 'Amount\n\$\n0', isTextField: true),
     );
@@ -951,9 +952,9 @@ void main() {
     final well = t.getRect(wells.first);
     expect(sign.top - well.top, 18);
     expect(sign.left - well.left, 16);
-    await t.enterText(find.byType(TextField).first, r'5a00.0$0');
+    await t.enterText(find.byType(RawTextField).first, r'5a00.0$0');
     expect(seen, ['500.00']);
-    final target = t.widget<TextField>(find.byType(TextField).last);
+    final target = t.widget<RawTextField>(find.byType(RawTextField).last);
     expect(target.readOnly, isTrue);
   });
 
@@ -1031,7 +1032,7 @@ void main() {
     );
     // `.stepper .inp--amt { width: 3ch }`: three zeros' own advance, the
     // figure's tracking and tabular figures left out, as a ch is.
-    final figure = t.widget<TextField>(find.byType(TextField)).style!;
+    final figure = t.widget<RawTextField>(find.byType(RawTextField)).style!;
     final room = TextPainter(
       text: TextSpan(
         text: '000',
@@ -1040,7 +1041,7 @@ void main() {
       textDirection: TextDirection.ltr,
     )..layout();
     expect(
-      t.getSize(find.byType(TextField)).width,
+      t.getSize(find.byType(RawTextField)).width,
       moreOrLessEquals(room.width, epsilon: 0.01),
     );
     room.dispose();
@@ -1059,7 +1060,7 @@ void main() {
     await t.tap(find.byIcon(FrostedGlyphs.remove));
     await t.pump(const Duration(milliseconds: 500));
     expect(seen, [260, 250, 240]);
-    await t.enterText(find.byType(TextField), '9000');
+    await t.enterText(find.byType(RawTextField), '9000');
     await t.pump();
     expect(
       seen.last,
@@ -1071,7 +1072,7 @@ void main() {
     expect(seen.last, 260, reason: 'clamped to the ceiling');
     // Within the bounds a figure goes back as it is typed, so a Save that
     // takes no focus reads it.
-    await t.enterText(find.byType(TextField), '25');
+    await t.enterText(find.byType(RawTextField), '25');
     await t.pump();
     expect(seen.last, 25, reason: 'within the bounds: as it is typed');
     await t.testTextInput.receiveAction(TextInputAction.done);

@@ -1,32 +1,24 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:ui_core/ui_core.dart';
-import 'package:material_ui/material_ui.dart'
-    show
-        InputBorder,
-        InputDecoration,
-        Material,
-        MaterialType,
-        TextField,
-        Theme,
-        VisualDensity;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-
-import '../../glyphs.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
+import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../editing.dart';
+import '../../glyphs.dart';
 import '../../localizations.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/field_owner.dart';
+import '../../parts/field_text.dart';
 import '../../parts/hit_slop.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../pressable/pressable.dart';
-import '../../parts/styled.dart';
 
 /// How a [FrostedComposer] stands: [messages] a single round line with the
 /// seat for send at its end (a thread's reply bar), [assistant] a taller
@@ -220,8 +212,8 @@ class _FrostedComposerState extends State<FrostedComposer>
     // (by the label) and a screen reader never reads the hint a second time.
     final field = FrostedFieldTarget(
       label: hint,
-      child: Material(
-        type: MaterialType.transparency,
+      child: DefaultTextStyle(
+        style: frostedMaterialBodyStyle(t),
         child: Stack(
           alignment: AlignmentDirectional.topStart,
           children: [
@@ -234,7 +226,7 @@ class _FrostedComposerState extends State<FrostedComposer>
                   ),
                 ),
               ),
-            TextField(
+            RawTextField(
               autofocus: widget.autofocus,
               contextMenuBuilder: FrostedTextContextMenu.editable,
               selectionControls: FrostedTextSelectionControls.of(
@@ -248,9 +240,11 @@ class _FrostedComposerState extends State<FrostedComposer>
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
               onChanged: widget.onChanged,
-              style: variant,
+              style: frostedFieldBaseStyle(t).merge(variant),
               cursorColor: t.colorScheme.accent,
-              decoration: _bareDecoration(),
+              selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
+              keyboardAppearance: t.brightness,
+              magnifierConfiguration: FrostedTextMagnifier.configuration,
             ),
           ],
         ),
@@ -442,30 +436,3 @@ class _Seat extends StatelessWidget {
     );
   }
 }
-
-// The decoration of every text entry in Frosted (kept the same in
-// bare_field.dart, forms.dart and composer.dart): the hint only, and every
-// field that could size or place the line set, so that no
-// InputDecorationTheme above the field (its padding, isDense, its
-// constraints, a fill or a border) and no platform's density moves it. The
-// decorator stands exactly the line's height; the look's own well draws the
-// box round it and centres the line by alignment.
-// InputDecoration.collapsed alone leaves the constraints and density to the
-// theme.
-InputDecoration _bareDecoration({String? hint, TextStyle? hintStyle}) =>
-    InputDecoration(
-      hintText: hint,
-      hintStyle: hintStyle,
-      isCollapsed: true,
-      isDense: false,
-      contentPadding: EdgeInsets.zero,
-      visualDensity: VisualDensity.standard,
-      constraints: const BoxConstraints(),
-      filled: false,
-      border: InputBorder.none,
-      enabledBorder: InputBorder.none,
-      focusedBorder: InputBorder.none,
-      disabledBorder: InputBorder.none,
-      errorBorder: InputBorder.none,
-      focusedErrorBorder: InputBorder.none,
-    );

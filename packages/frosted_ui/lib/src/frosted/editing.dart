@@ -1,15 +1,14 @@
 // What a Frosted field shows while you edit in it, in place of Material's:
-// the selection handles (a bead of the accent on a stem) and the menu over a
+// the selection handles (a bead of the accent on a stem), the menu over a
 // selection (a pane of frosted glass with a row of words on a phone, a column
-// by a desktop's pointer). The field itself is Flutter's, and so are its
-// gestures, autofill, IME and semantics.
+// by a desktop's pointer) and the lens over a drag on a phone (the menu's
+// glass). The field itself is ui_core's, and so are its gestures, autofill,
+// IME and semantics.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'components/pressable/pressable.dart';
-import 'localizations.dart';
 import 'parts/styled.dart';
 import 'theme.dart';
 
@@ -29,7 +28,7 @@ bool frostedTouchEditing(TargetPlatform platform) => switch (platform) {
 /// selects by dragging.
 ///
 /// ```dart
-/// TextField(selectionControls: FrostedTextSelectionControls.of(defaultTargetPlatform))
+/// RawTextField(selectionControls: FrostedTextSelectionControls.of(defaultTargetPlatform))
 /// ```
 class FrostedTextSelectionControls extends TextSelectionControls
     with TextSelectionHandleControls {
@@ -108,11 +107,11 @@ class _HandlePainter extends CustomPainter {
 
 /// The menu over a selection: Cut, Copy, Paste, Select all and what else
 /// the platform offers, on a pane of frosted glass: a row of words over the
-/// selection on a phone, a column of rows by a desktop's pointer. Its text
-/// are [FrostedLocalizations]'.
+/// selection on a phone, a column of rows by a desktop's pointer, in the
+/// app's language.
 ///
 /// ```dart
-/// TextField(contextMenuBuilder: FrostedTextContextMenu.editable)
+/// RawTextField(contextMenuBuilder: FrostedTextContextMenu.editable)
 /// ```
 class FrostedTextContextMenu extends StatelessWidget {
   /// A menu of [buttonItems] at [anchors].
@@ -137,26 +136,10 @@ class FrostedTextContextMenu extends StatelessWidget {
       );
 
   /// The text for [item]: its own label, else its kind's word in the
-  /// app's language: Material's (Cut, Copy, Paste, Select all, Look up,
-  /// Search the web, Share, Scan text), ui_core's for Delete.
-  static String labelOf(BuildContext context, ContextMenuButtonItem item) {
-    if (item.label != null) return item.label!;
-    final w = MaterialLocalizations.of(context);
-    return switch (item.type) {
-      ContextMenuButtonType.cut => w.cutButtonLabel,
-      ContextMenuButtonType.copy => w.copyButtonLabel,
-      ContextMenuButtonType.paste => w.pasteButtonLabel,
-      ContextMenuButtonType.selectAll => w.selectAllButtonLabel,
-      ContextMenuButtonType.delete => RawWidgetsLocalizations.of(
-        context,
-      ).deleteButtonTooltip,
-      ContextMenuButtonType.lookUp => w.lookUpButtonLabel,
-      ContextMenuButtonType.searchWeb => w.searchWebButtonLabel,
-      ContextMenuButtonType.share => w.shareButtonLabel,
-      ContextMenuButtonType.liveTextInput => w.scanTextButtonLabel,
-      _ => '',
-    };
-  }
+  /// app's language (Cut, Copy, Paste, Select all...), ui_core's
+  /// ([RawWidgetsLocalizations]).
+  static String labelOf(BuildContext context, ContextMenuButtonItem item) =>
+      RawTextSelectionMenu.labelOf(context, item);
 
   @override
   Widget build(BuildContext context) {
@@ -256,6 +239,82 @@ class FrostedTextContextMenu extends StatelessWidget {
       )
       ..add(
         IterableProperty<ContextMenuButtonItem>('buttonItems', buttonItems),
+      );
+  }
+}
+
+/// Frosted's lens over the text under a drag on Android and iOS: the menu's
+/// pane of glass (its corners, hairline edge and shadow), placed and moved as
+/// the platform's own.
+///
+/// ```dart
+/// RawTextField(magnifierConfiguration: FrostedTextMagnifier.configuration)
+/// ```
+class FrostedTextMagnifier extends StatelessWidget {
+  /// A lens over the drag [magnifierInfo] tells of.
+  const FrostedTextMagnifier({
+    super.key,
+    required this.magnifierInfo,
+    this.controller,
+  });
+
+  /// The lens on Android and iOS, none elsewhere: a field's
+  /// `magnifierConfiguration`.
+  static const TextMagnifierConfiguration configuration =
+      TextMagnifierConfiguration(magnifierBuilder: _build);
+
+  static Widget? _build(
+    BuildContext context,
+    MagnifierController controller,
+    ValueNotifier<MagnifierInfo> magnifierInfo,
+  ) => switch (defaultTargetPlatform) {
+    TargetPlatform.android || TargetPlatform.iOS => FrostedTextMagnifier(
+      magnifierInfo: magnifierInfo,
+      controller: controller,
+    ),
+    _ => null,
+  };
+
+  /// Where the drag is, from the configuration's builder.
+  final ValueNotifier<MagnifierInfo> magnifierInfo;
+
+  /// Shows and hides the lens, from the configuration's builder.
+  final MagnifierController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = FrostedTheme.of(context);
+    return RawTextMagnifier(
+      magnifierInfo: magnifierInfo,
+      controller: controller,
+      decoration: MagnifierDecoration(
+        shape: FrostedStyleLayers.moved(t, FrostedCorners.medium).copyWith(
+          side: BorderSide(
+            color: t.glass.menuEdge,
+            width: FrostedStrokes.hairline,
+          ),
+        ),
+        shadows: t.shadows.menu,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<ValueNotifier<MagnifierInfo>>(
+          'magnifierInfo',
+          magnifierInfo,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MagnifierController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
       );
   }
 }

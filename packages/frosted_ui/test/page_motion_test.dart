@@ -10,13 +10,18 @@ const _under = Key('under');
 const _page = Key('page');
 
 /// An app under FrostedHost whose home pushes an ordinary MaterialPageRoute,
-/// as an app's own route would.
+/// as an app's own route would, its theme naming Frosted's push.
 Widget _app({
   TextDirection direction = TextDirection.ltr,
   bool still = false,
   bool fullscreen = false,
 }) => MaterialApp(
   debugShowCheckedModeBanner: false,
+  theme: ThemeData(
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: frostedPageTransitions,
+    ),
+  ),
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: still),
     child: Directionality(

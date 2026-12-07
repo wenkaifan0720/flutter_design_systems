@@ -1,26 +1,25 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:ui_core/ui_core.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialLocalizations, MaterialType;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-
-import '../../glyphs.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
+import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
+import '../../glyphs.dart';
 import '../../parts/cap.dart';
 import '../../parts/chosen_plate.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
+import '../../parts/field_text.dart';
 import '../../parts/menu_wake.dart';
 import '../../parts/row_height.dart';
 import '../../parts/styled.dart';
+import '../../parts/words.dart';
 import '../../theme.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
-import '../../parts/words.dart';
 
 /// One choice in a sheet its options: an optional [hue] swatch (a category's
 /// light) or [lead] mark, the [label] in the body type, a quiet [trailing] note
@@ -432,7 +431,7 @@ class FrostedMenu<T> extends StatelessWidget {
         anchor: rect,
         wide: wide,
         start: fitAnchor,
-        label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        label: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
         builder: (menuContext) => themes.wrap(
           _MenuKeys<T>(
             items: items,
@@ -526,6 +525,8 @@ class FrostedMenu<T> extends StatelessWidget {
       label: semanticLabel ?? frostedPlainText(head),
       child: Material(
         type: MaterialType.transparency,
+        // What an app puts here reads Frosted's typeface.
+        textStyle: frostedMaterialBodyStyle(context.frostedTheme),
         child: SizedBox(
           width: _grown(context, width ?? FrostedChromeMetrics.menuWidth),
           child: FrostedGlass(

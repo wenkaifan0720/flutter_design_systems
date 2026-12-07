@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
 import 'package:frosted_ui/src/frosted/parts/well.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 
 Future<void> _pump(
   WidgetTester t,
@@ -270,13 +271,13 @@ void main() {
       ),
     );
     expect(form.currentState!.validate(), isTrue);
-    await t.enterText(find.byType(TextField), '  ');
+    await t.enterText(find.byType(RawTextField), '  ');
     await t.pump();
     expect(form.currentState!.validate(), isFalse);
     await t.pump();
     expect(find.text('Give the book a title'), findsOneWidget);
     expect(find.byType(FrostedErrorText), findsOneWidget);
-    await t.enterText(find.byType(TextField), 'Piranesi');
+    await t.enterText(find.byType(RawTextField), 'Piranesi');
     form.currentState!
       ..validate()
       ..save();

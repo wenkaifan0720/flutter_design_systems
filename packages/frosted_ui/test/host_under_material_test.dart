@@ -1,6 +1,6 @@
 // The other way in: an app that keeps its MaterialApp mounts FrostedHost in
 // its builder, and Frosted works there as under FrostedApp: pages change as
-// Frosted's do, a toast and a dialog work, a text field's copy and paste
+// Frosted's do (the app's theme names Frosted's push), a toast and a dialog work, a text field's copy and paste
 // menu has its words, and a desktop's scroll views show Frosted's bar, never
 // Material's.
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +13,11 @@ void main() {
     late Map<TargetPlatform, PageTransitionsBuilder> builders;
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: frostedPageTransitions,
+          ),
+        ),
         builder: (context, child) => FrostedHost(child: child!),
         home: Builder(
           builder: (context) {

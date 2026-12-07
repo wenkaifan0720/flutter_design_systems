@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 
 Future<void> _pump(
   WidgetTester t, {
@@ -56,7 +57,7 @@ Future<void> _pump(
 
 /// Whether the field shows three figures whole, unscrolled.
 void _figureWhole(WidgetTester t, double scale) {
-  final style = t.widget<TextField>(find.byType(TextField)).style!;
+  final style = t.widget<RawTextField>(find.byType(RawTextField)).style!;
   final room = TextPainter(
     text: TextSpan(
       text: '000',
@@ -68,7 +69,7 @@ void _figureWhole(WidgetTester t, double scale) {
   final need = room.width;
   room.dispose();
   expect(
-    t.getSize(find.byType(TextField)).width,
+    t.getSize(find.byType(RawTextField)).width,
     greaterThanOrEqualTo(need - .01),
   );
 }

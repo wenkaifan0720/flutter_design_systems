@@ -1,22 +1,23 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../parts/bleed.dart';
 import '../parts/face.dart';
+import '../parts/field_text.dart';
 import '../parts/footer_band.dart';
 import '../parts/grabber.dart';
 import '../parts/report_height.dart';
 import '../parts/side_inset.dart';
+import '../parts/styled.dart';
 import '../theme.dart';
 import 'glass.dart';
 import 'sheet.dart';
 import 'top_bar.dart';
-import '../parts/styled.dart';
 
 /// Root of every page: the theme's backdrop, still behind the page as it
 /// scrolls (the glass over it shows it passing), then the page in a column
@@ -442,7 +443,12 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
 
     final drawn = ColoredBox(
       color: t.colorScheme.background,
-      child: Material(type: MaterialType.transparency, child: stage),
+      child: Material(
+        type: MaterialType.transparency,
+        // What an app puts here reads Frosted's typeface.
+        textStyle: frostedMaterialBodyStyle(context.frostedTheme),
+        child: stage,
+      ),
     );
     // An app's outline for the page: the page, its backdrop and its bars are
     // cut to it, so a bar at a corner runs with the page's corner.
@@ -488,6 +494,8 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     final pad = room.copyWith(bottom: room.bottom + inset);
     return Material(
       type: MaterialType.transparency,
+      // What an app puts here reads Frosted's typeface.
+      textStyle: frostedMaterialBodyStyle(context.frostedTheme),
       child: widget.scroll
           ? SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

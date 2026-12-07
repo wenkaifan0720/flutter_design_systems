@@ -8,11 +8,10 @@ import '../theme.dart';
 /// Frosted's push for every platform, as a `PageTransitionsTheme` takes it:
 /// a map of widgets-level builders, so it fits the theme of either Material.
 ///
-/// [FrostedTheme] puts it in the Material theme it builds, which a
-/// `FrostedPage` and the routes of an app on `material_ui` read. An app on
-/// Flutter's own `MaterialApp` reads its theme from above Frosted, where
-/// Frosted cannot set it: put the map in that `ThemeData`, and its
-/// `MaterialPageRoute`s and router pages move as Frosted's do.
+/// A [FrostedPage] and a [FrostedPageRoute] take it themselves. A
+/// `MaterialApp` reads its theme from above Frosted, where Frosted cannot set
+/// it: put the map in that `ThemeData`, and its `MaterialPageRoute`s and
+/// router pages move as Frosted's do.
 ///
 /// ```dart
 /// MaterialApp(

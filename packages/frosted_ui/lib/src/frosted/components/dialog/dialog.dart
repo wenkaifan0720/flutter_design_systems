@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
     show Material, MaterialLocalizations, MaterialType;
-import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
@@ -9,14 +9,15 @@ import '../../parts/act_row.dart';
 import '../../parts/cap.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
+import '../../parts/field_text.dart';
 import '../../parts/soft_routes.dart';
 import '../../parts/styled.dart';
+import '../../parts/words.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../glass.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
-import '../../parts/words.dart';
 
 /// A dialog: a short decision or an acknowledgement on the desktop sheet's
 /// surface (its white falling to the canvas, corners of 20, its edge and rim,
@@ -191,6 +192,8 @@ class FrostedDialog extends StatelessWidget {
             const BoxConstraints(maxWidth: FrostedChromeMetrics.dialogWidth),
         child: Material(
           type: MaterialType.transparency,
+          // What an app puts here reads Frosted's typeface.
+          textStyle: frostedMaterialBodyStyle(context.frostedTheme),
           child: FrostedGlass(
             material: FrostedMaterial.slab,
             radius: BorderRadius.circular(corner),

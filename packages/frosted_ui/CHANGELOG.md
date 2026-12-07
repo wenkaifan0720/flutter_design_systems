@@ -26,8 +26,15 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
 - `FrostedChromeMetrics` sizes and a few style helpers say what they size or resolve: `buttonSmallWord` is
   `buttonSmallFontSize`, `emptyWordsWidth` is `emptyTextWidth`, `heroHeaderRoom` is `heroHeaderClearance`,
   `FrostedEase.words` is `textStyle`, `FrostedStyleLayers.roomOr` is `constraintsOr`, and so on.
+- **Text fields on ui_core's `RawTextField`**, with a lens of Frosted's own (`FrostedTextMagnifier`) where 4.0.0
+  showed the platform's. `FrostedTextContextMenu` takes ui_core's words, in the app's language.
+- A `FrostedPage` and a `FrostedPageRoute` move Frosted's way whatever the app's `ThemeData` names.
+- **`FrostedTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Frosted's colours
+  and `frostedPageTransitions` if you want them.
 - **Deprecated, going in 5.0:** `frostedMaterialWords` and `frostedCupertinoWords`. `FrostedApp` and `FrostedTheme`
-  install what Frosted's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+  still install Material's and Cupertino's words; 5.0 stops, and an app with Material or Cupertino widgets adds
+  flutter_localizations' delegates itself.
 - A full-screen `FrostedSheetPage` pushes a `FrostedPageRoute`, the route `FrostedApp` pushes for every page, in place
   of a `MaterialPageRoute`.
 - The API docs use plain Flutter words: background, foreground, text colour, tint, overlay, padding. The glass keeps

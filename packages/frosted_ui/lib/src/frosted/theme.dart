@@ -11,7 +11,6 @@ import 'package:ui_core/ui_core.dart';
 
 import 'baked_tokens.dart';
 import 'component_themes.dart';
-import 'components/page_motion.dart';
 import 'fonts.dart';
 import 'glyphs.dart';
 
@@ -5718,10 +5717,10 @@ class FrostedToastColors with Diagnosticable {
 /// [InheritedTheme] that carries [data] to every Frosted widget under it
 /// (`FrostedTheme.of(context)`, or `context.frostedTheme`), and installs what
 /// the platform's own widgets under it read: the body type and the glyph
-/// text colour, Frosted's scroll bar, a quiet Material theme for a text field's
-/// caret and selection (no text colour, no splash, no hover overlay), and Material's
-/// words where the app has none (a `CupertinoApp`'s or a `WidgetsApp`'s
-/// text field asks for them). Put it in the app's builder, above the
+/// text colour, Frosted's scroll bar, the caret and selection colours, and
+/// Material's words where the app has none (Material widgets under a
+/// `CupertinoApp` or a `WidgetsApp` ask for them). It installs no Material
+/// theme: Material widgets of the app's own under it take the app's. Put it in the app's builder, above the
 /// navigator, so every route reads it; a nested one re-themes its subtree.
 ///
 /// [darkData] is the dark theme of the same family, which a media background (a
@@ -6214,10 +6213,9 @@ class _FrostedInstall extends StatelessWidget {
     if (RawSpacing.maybeOf(context) == null) {
       under = RawSpacingScope(spacing: const RawSpacing(grid: 2), child: under);
     }
-    // Behaviour follows the platform of the Material theme round the look: the
-    final platform = Theme.of(context).platform;
-    return Theme(
-      data: _materialUnder(data, platform),
+    return DefaultSelectionStyle(
+      cursorColor: data.colorScheme.accent,
+      selectionColor: data.colorScheme.accent.withValues(alpha: 0.3),
       child: ScrollConfiguration(
         behavior: FrostedScrollBehavior(
           thumb: data.colorScheme.textTertiary.withValues(alpha: .45),
@@ -6234,69 +6232,6 @@ class _FrostedInstall extends StatelessWidget {
     );
   }
 }
-
-/// The Material theme per Frosted theme and platform, built once each: the
-/// presets are one instance per id and appearance, so this stays small.
-final Map<TargetPlatform, Expando<ThemeData>> _materialThemes = {
-  for (final p in TargetPlatform.values) p: Expando<ThemeData>('frosted'),
-};
-
-/// What Flutter's own widgets under Frosted read (a text field's caret,
-/// selection and handles, a route's background and its page motion), in
-/// Frosted's colours, with no text colour, splash, highlight or hover overlay. Not in the package's barrel: an app
-/// never meets a Material type in Frosted's API.
-ThemeData _materialUnder(FrostedThemeData t, TargetPlatform platform) =>
-    _materialThemes[platform]![t] ??= ThemeData(
-      useMaterial3: true,
-      brightness: t.brightness,
-      platform: platform,
-      // Frosted's density is its own knob (FrostedThemeData.density); left
-      // to Material, a desktop platform (macOS, Windows, Linux, and a web
-      // build opened on one) is compact, which takes 8 px off a decorated
-      // field's height and 4 off its baseline, and shrink-wraps tap
-      // targets (pinned padded below).
-      visualDensity: VisualDensity.standard,
-      fontFamily: t.textTheme.titleMedium.fontFamily,
-      fontFamilyFallback: t.fontFamilyFallback.isEmpty
-          ? null
-          : t.fontFamilyFallback,
-      scaffoldBackgroundColor: t.colorScheme.background,
-      canvasColor: t.colorScheme.background,
-      splashFactory: NoSplash.splashFactory,
-      splashColor: const Color(0x00000000),
-      highlightColor: const Color(0x00000000),
-      hoverColor: const Color(0x00000000),
-      focusColor: const Color(0x00000000),
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      // Frosted's own page motion on every platform, so an app's own page
-      // routes under the theme move as Frosted's do: a pane settling in a
-      // small way, never the platform's flight.
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: frostedPageTransitions,
-      ),
-      colorScheme: ColorScheme(
-        brightness: t.brightness,
-        primary: t.colorScheme.accent,
-        onPrimary: t.colorScheme.onAccent,
-        secondary: t.colorScheme.surfaceInverse,
-        onSecondary: t.colorScheme.textInverse,
-        error: t.colorScheme.danger,
-        onError: t.colorScheme.onDanger,
-        surface: t.colorScheme.background,
-        onSurface: t.colorScheme.textPrimary,
-        outline: t.colorScheme.borderStrong,
-        outlineVariant: t.colorScheme.border,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: t.colorScheme.accent,
-        selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
-        selectionHandleColor: t.colorScheme.accent,
-      ),
-      dividerTheme: DividerThemeData(
-        color: t.colorScheme.border,
-        thickness: FrostedStrokes.hairline,
-      ),
-    );
 
 /// Animates to a new [data] over [duration] (200 ms, as Material's
 /// `AnimatedTheme`): every colour, shadow, type slot and knob eases through

@@ -1,18 +1,18 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
-import '../glyphs.dart';
-
 import '../chrome_metrics.dart';
+import '../glyphs.dart';
 import '../parts/face.dart';
+import '../parts/field_text.dart';
 import '../parts/ink_on.dart';
 import '../parts/styled.dart';
 import '../parts/toaster.dart';
+import '../parts/words.dart';
 import '../theme.dart';
 import 'pressable/pressable.dart';
-import '../parts/words.dart';
 
 /// A short confirmation over the page (Moved to Groceries, Card number copied):
 /// the text colour slab rising 12 over the tab bar on a root, 16 over the bottom edge
@@ -180,6 +180,8 @@ class FrostedSnackBar extends StatelessWidget {
     final wide = FrostedBreakpoints.isWide(context);
     final Widget bar = Material(
       type: MaterialType.transparency,
+      // What an app puts here reads Frosted's typeface.
+      textStyle: frostedMaterialBodyStyle(context.frostedTheme),
       child: ConstrainedBox(
         constraints: s.constraintsOr(FrostedChromeMetrics.toastHeight),
         child: FrostedGlass(

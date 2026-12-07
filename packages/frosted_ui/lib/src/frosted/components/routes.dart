@@ -1,7 +1,10 @@
-import 'package:material_ui/material_ui.dart' show MaterialRouteTransitionMixin;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart'
+    show MaterialRouteTransitionMixin, Theme;
 
 import '../theme.dart';
+import 'page_motion.dart';
 
 /// The [Page] for a route pushed off a root: it stands [child] on the
 /// theme's background and moves as every page under [FrostedTheme] does, the
@@ -53,7 +56,7 @@ class FrostedPage<T> extends Page<T> {
 /// Navigator.of(context).push(FrostedPageRoute<void>(builder: (context) => const AccountPage()))
 /// ```
 class FrostedPageRoute<T> extends PageRoute<T>
-    with MaterialRouteTransitionMixin<T> {
+    with MaterialRouteTransitionMixin<T>, _FrostedPush<T> {
   /// A route showing [builder]'s page.
   FrostedPageRoute({
     required this.builder,
@@ -82,7 +85,7 @@ class FrostedPageRoute<T> extends PageRoute<T>
 // A route that reads its page on every build, so a page updated in place
 // (same key, new child) shows its new content.
 class _FrostedPageRoute<T> extends PageRoute<T>
-    with MaterialRouteTransitionMixin<T> {
+    with MaterialRouteTransitionMixin<T>, _FrostedPush<T> {
   _FrostedPageRoute(FrostedPage<T> page) : super(settings: page);
 
   FrostedPage<T> get _page => settings as FrostedPage<T>;
@@ -101,4 +104,36 @@ class _FrostedPageRoute<T> extends PageRoute<T>
 
   @override
   String get debugLabel => '${super.debugLabel}(${_page.name})';
+}
+
+// Frosted's push for a page route, from [frostedPageTransitions] for the
+// platform of the Material theme round it, rather than from the push that
+// theme names.
+mixin _FrostedPush<T> on PageRoute<T> {
+  PageTransitionsBuilder _pushAt(BuildContext? context) =>
+      frostedPageTransitions[context == null
+          ? defaultTargetPlatform
+          : Theme.of(context).platform] ??
+      const FrostedPageMotion();
+
+  @override
+  Duration get transitionDuration =>
+      _pushAt(navigator?.context).transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      _pushAt(navigator?.context).reverseTransitionDuration;
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      _pushAt(navigator?.context).delegatedTransition;
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => _pushAt(context)
+      .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 }
