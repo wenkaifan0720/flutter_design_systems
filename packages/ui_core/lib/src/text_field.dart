@@ -567,7 +567,13 @@ class RawTextField extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<RawTextFieldBuilder>.has('builder', builder))
-      ..add(DiagnosticsProperty<Object>('groupId', groupId, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Object>(
+          'groupId',
+          groupId,
+          defaultValue: EditableText,
+        ),
+      )
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -903,9 +909,13 @@ class RawTextField extends StatefulWidget {
         ),
       )
       ..add(
-        ObjectFlagProperty<EditableTextContextMenuBuilder>.has(
+        ObjectFlagProperty<EditableTextContextMenuBuilder>(
           'contextMenuBuilder',
           contextMenuBuilder,
+          ifPresent: 'has contextMenuBuilder',
+          level: contextMenuBuilder == defaultContextMenuBuilder
+              ? DiagnosticLevel.fine
+              : DiagnosticLevel.info,
         ),
       )
       ..add(

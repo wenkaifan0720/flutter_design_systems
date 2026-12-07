@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -69,18 +70,11 @@ class RawTextSelectionControls extends TextSelectionControls
     double textLineHeight, [
     VoidCallback? onTap,
   ]) {
-    Widget handle = SizedBox.fromSize(
+    final handle = SizedBox.fromSize(
       size: getHandleSize(textLineHeight),
       child: handleBuilder(context, type, textLineHeight),
     );
-    if (onTap != null) {
-      handle = GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: onTap,
-        child: handle,
-      );
-    }
-    return _WhileShown(child: handle);
+    return _HandleHitArea(onTap: onTap, child: handle);
   }
 
   @override
@@ -259,23 +253,61 @@ final RawTextSelectionControls _noHandles = RawTextSelectionControls(
   handleBuilder: (context, type, lineHeight) => const SizedBox.shrink(),
 );
 
-// [child], ignoring the pointer while the fade that shows and hides a handle
-// stands at nothing.
-class _WhileShown extends StatelessWidget {
-  const _WhileShown({required this.child});
+// A handle that takes [onTap]'s tap anywhere in the circle round its box: a
+// handle the builder turns (Material's drop turns 45° for the caret) draws
+// past its box, and a tap on what it draws counts, as on TextField's handle.
+class _HandleHitArea extends SingleChildRenderObjectWidget {
+  const _HandleHitArea({required this.onTap, required super.child});
 
-  final Widget child;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final fade = context.findAncestorWidgetOfExactType<FadeTransition>();
-    if (fade == null) return child;
-    return ValueListenableBuilder<double>(
-      valueListenable: fade.opacity,
-      builder: (context, opacity, child) =>
-          IgnorePointer(ignoring: opacity == 0, child: child),
-      child: child,
-    );
+  _RenderHandleHitArea createRenderObject(BuildContext context) =>
+      _RenderHandleHitArea(onTap);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderHandleHitArea renderObject,
+  ) {
+    renderObject.onTap = onTap;
+  }
+}
+
+class _RenderHandleHitArea extends RenderProxyBox {
+  _RenderHandleHitArea(this._onTap);
+
+  VoidCallback? _onTap;
+  set onTap(VoidCallback? value) {
+    _onTap = value;
+    _tap?.onTap = value;
+  }
+
+  TapGestureRecognizer? _tap;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (_onTap == null) return super.hitTest(result, position: position);
+    final radius = Offset(size.width, size.height).distance / 2;
+    if ((position - size.center(Offset.zero)).distance > radius) return false;
+    final hitChild = hitTestChildren(result, position: position);
+    result.add(BoxHitTestEntry(this, position));
+    return hitChild;
+  }
+
+  @override
+  void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
+    if (event is PointerDownEvent && _onTap != null) {
+      (_tap ??= TapGestureRecognizer(
+        debugOwner: this,
+      )..onTap = _onTap).addPointer(event);
+    }
+  }
+
+  @override
+  void dispose() {
+    _tap?.dispose();
+    super.dispose();
   }
 }
 
