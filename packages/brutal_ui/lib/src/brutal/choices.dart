@@ -1,6 +1,6 @@
 /// Brutal's choices: [BrutalCheckbox], [BrutalRadio], [BrutalSwitch],
 /// [BrutalSegmentedButton] and [BrutalStepper]. A chosen thing is filled with
-/// ink and its mark is paper; a cell meets its neighbour on one rule.
+/// text colour and its mark is paper; a cell meets its neighbour on one rule.
 library;
 
 import 'dart:math' as math;
@@ -63,8 +63,8 @@ class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
   );
 }
 
-/// A square box with a check. Checked, the box fills with ink and the check
-/// is drawn in paper, stroke by stroke. Held down, the box turns over (ink
+/// A square box with a check. Checked, the box fills with text colour and the check
+/// is drawn in paper, stroke by stroke. Held down, the box turns over (text colour
 /// for paper) as a cell does under a press, so letting go lands on what it
 /// showed. A null [onChanged] disables it.
 ///
@@ -143,7 +143,7 @@ class BrutalCheckbox extends StatelessWidget {
                 ? c.disabled
                 : isError
                 ? c.danger
-                : c.ink);
+                : c.foreground);
         // Held down, it turns over: ink for paper.
         final inked =
             value != (states.contains(WidgetState.pressed) && !disabled);
@@ -161,16 +161,16 @@ class BrutalCheckbox extends StatelessWidget {
           dimension: side,
           child: AnimatedBrutalSurface(
             motion: BrutalTheme.of(context).motion.color,
-            face: layered.form(
-              BrutalFace(
+            decoration: layered.form(
+              BrutalSurfaceDecoration(
                 fill: layered.backgroundColor ?? (inked ? rule : c.surface),
                 border: rule,
                 foreground: mark,
                 focus: states.contains(WidgetState.focused)
-                    ? theme.focusInkOn(
+                    ? theme.focusColorOn(
                         layered.backgroundColor ?? (inked ? rule : c.surface),
                       )
-                    : c.ink.withValues(alpha: 0),
+                    : c.foreground.withValues(alpha: 0),
                 // A box never reads as a radio: it takes the theme's corners
                 // at its own size against a control's, and a fully round
                 // theme shape rounds its corners only. Its own style's shape
@@ -271,10 +271,10 @@ class _CheckPainter extends CustomPainter {
 
 /// One of a set: a circle with a dot, round by meaning so it never reads as
 /// a checkbox (the look's one round control). Chosen when [value] is the
-/// set's chosen value. Held down, it turns over (an ink face, a paper dot),
+/// set's chosen value. Held down, it turns over (an text colour surface, a paper dot),
 /// as a cell does under a press.
 ///
-/// Reads [style]'s `fill` (the face), `edge` (the ring and the dot; selected
+/// Reads [style]'s `fill` (the surface), `edge` (the ring and the dot; selected
 /// while chosen) and `minimumSize` (its diameter), then
 /// [BrutalThemeData.radioStyle]'s.
 ///
@@ -402,7 +402,8 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
           final disabled = states.contains(WidgetState.disabled);
           final focused = states.contains(WidgetState.focused);
           final pressed = states.contains(WidgetState.pressed) && !disabled;
-          final rule = layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink);
+          final rule =
+              layered.ruleColor(c) ?? (disabled ? c.disabled : c.foreground);
           final face = layered.backgroundColor ?? c.surface;
           return Semantics(
             label: radio.semanticLabel,
@@ -429,7 +430,7 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
                           face: pressed ? rule : face,
                           dot: pressed ? face : rule,
                           width: layered.ruleWidth(theme.borderWidth),
-                          focus: focused ? theme.focusInkOn(c.paper) : null,
+                          focus: focused ? theme.focusColorOn(c.paper) : null,
                         ),
                       ),
                     ),
@@ -515,9 +516,9 @@ class _RadioPainter extends CustomPainter {
 }
 
 /// An on and off switch: a square track in the rule, a square thumb inside
-/// it. On, the track fills with ink and the thumb, in paper, stands at the
+/// it. On, the track fills with text colour and the thumb, in paper, stands at the
 /// end. The thumb slides on the look's move spring. Held down, the track
-/// turns over (ink for paper) as a cell does under a press, so letting go
+/// turns over (text colour for paper) as a cell does under a press, so letting go
 /// only slides the thumb. A null [onChanged] disables it.
 ///
 /// Reads [style]'s `fill` (the track; selected while on), `edge` (its rule)
@@ -589,7 +590,8 @@ class BrutalSwitch extends StatelessWidget {
           {...states, if (value) WidgetState.selected},
         );
         final disabled = states.contains(WidgetState.disabled);
-        final rule = layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink);
+        final rule =
+            layered.ruleColor(c) ?? (disabled ? c.disabled : c.foreground);
         // Held down, it turns over: ink for paper. Letting go then only
         // slides the thumb.
         final inked =
@@ -630,16 +632,16 @@ class BrutalSwitch extends StatelessWidget {
             size: size,
             child: AnimatedBrutalSurface(
               motion: BrutalTheme.of(context).motion.color,
-              face: layered.form(
-                BrutalFace(
+              decoration: layered.form(
+                BrutalSurfaceDecoration(
                   fill: layered.backgroundColor ?? (inked ? rule : c.surface),
                   border: rule,
                   foreground: rule,
                   focus: states.contains(WidgetState.focused)
-                      ? theme.focusInkOn(
+                      ? theme.focusColorOn(
                           layered.backgroundColor ?? (inked ? rule : c.surface),
                         )
-                      : c.ink.withValues(alpha: 0),
+                      : c.foreground.withValues(alpha: 0),
                 ),
               ),
               child: _Spring(
@@ -704,16 +706,16 @@ class BrutalSegment<T> {
   /// What it says.
   final Widget label;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
-  /// What a screen reader says for it when its words do not name it alone
+  /// What a screen reader says for it when its text does not name it alone
   /// ("Drive, 12 min" for "12 min"); null says [label].
   final String? semanticLabel;
 }
 
 /// Two to four short choices as cells of one frame, split by full-height
-/// rules (a grid you can see). The chosen cell fills with ink, edge to edge;
+/// rules (a grid you can see). The chosen cell fills with text colour, edge to edge;
 /// every cell is the same width, and a label never moves when chosen. Below
 /// 600 px it spans its column; wider, each cell takes the widest label's
 /// width.
@@ -784,14 +786,15 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
     final style = frame.text(
       theme.textTheme.label.copyWith(fontSize: 15, height: 20 / 15),
     );
-    final rule = frame.ruleColor(c) ?? (onChanged == null ? c.disabled : c.ink);
+    final rule =
+        frame.ruleColor(c) ?? (onChanged == null ? c.disabled : c.foreground);
     final width = frame.ruleWidth(theme.borderWidth);
     final scale = MediaQuery.textScalerOf(context);
     double widest = 0;
     for (final s in segments) {
       final painter = TextPainter(
         text: TextSpan(
-          text: brutalWordsOf(s.label) ?? s.semanticLabel ?? '',
+          text: brutalTextOf(s.label) ?? s.semanticLabel ?? '',
           style: style,
         ),
         textDirection: TextDirection.ltr,
@@ -925,7 +928,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
             groupRegistry: RadioGroup.maybeOf<T>(context),
             enabled: onChanged != null,
             builder: (context, radio) => Semantics(
-              label: s.semanticLabel ?? brutalWordsOf(s.label),
+              label: s.semanticLabel ?? brutalTextOf(s.label),
               child: ExcludeSemantics(
                 // All of it takes a press, its gaps too, as RawRadio's
                 // detector finds only what the face paints.
@@ -963,10 +966,10 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
             ? (chosen ? c.surface : c.disabled)
             : lit
             ? c.paper
-            : c.ink);
+            : c.foreground);
     final fill = lit
-        ? (disabled ? c.disabled : c.ink)
-        : c.ink.withValues(alpha: 0);
+        ? (disabled ? c.disabled : c.foreground)
+        : c.foreground.withValues(alpha: 0);
     // The fill runs on under the rules round the cell, so no light seam
     // shows where the two meet on a fraction of a pixel.
     final reach = BrutalCellReach.of(context);
@@ -978,13 +981,13 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
         fill,
         AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
-          face: layered.formCell(
+          decoration: layered.formCell(
             context,
-            BrutalFace(
+            BrutalSurfaceDecoration(
               fill: reach == EdgeInsets.zero
                   ? fill
-                  : c.ink.withValues(alpha: 0),
-              border: c.ink.withValues(alpha: 0),
+                  : c.foreground.withValues(alpha: 0),
+              border: c.foreground.withValues(alpha: 0),
               foreground: words,
               borderWidth: 0,
             ),
@@ -992,7 +995,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
           child: CustomPaint(
             foregroundPainter: states.contains(WidgetState.focused)
                 ? BrutalInsetFocusPainter(
-                    theme.focusInkOn(lit ? c.ink : c.surface),
+                    theme.focusColorOn(lit ? c.foreground : c.surface),
                   )
                 : null,
             child: Padding(
@@ -1226,10 +1229,10 @@ class BrutalStepper extends StatelessWidget {
     final off = onChanged == null;
     final layers = [style, theme.stepperStyle];
     final frame = RawStyleOf(layers, {if (off) WidgetState.disabled});
-    final ruleColor = frame.ruleColor(c) ?? (off ? c.disabled : c.ink);
+    final ruleColor = frame.ruleColor(c) ?? (off ? c.disabled : c.foreground);
     final numberStyle = frame.text(
       theme.textTheme.label.copyWith(
-        color: off ? c.disabled : c.ink,
+        color: off ? c.disabled : c.foreground,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
@@ -1273,14 +1276,14 @@ class BrutalStepper extends StatelessWidget {
         width: h - theme.borderWidth,
         child: AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
-          face: layered.formCell(
+          decoration: layered.formCell(
             context,
-            BrutalFace(
-              fill: lit ? c.ink : c.ink.withValues(alpha: 0),
-              border: c.ink.withValues(alpha: 0),
+            BrutalSurfaceDecoration(
+              fill: lit ? c.foreground : c.foreground.withValues(alpha: 0),
+              border: c.foreground.withValues(alpha: 0),
               foreground:
                   layered.foregroundColor ??
-                  (disabled ? c.disabled : (lit ? c.paper : c.ink)),
+                  (disabled ? c.disabled : (lit ? c.paper : c.foreground)),
               borderWidth: 0,
             ),
           ),
@@ -1310,11 +1313,11 @@ class BrutalStepper extends StatelessWidget {
         height: h,
         child: BrutalSurface(
           clipBehavior: Clip.antiAlias,
-          face: frame.form(
-            BrutalFace(
+          decoration: frame.form(
+            BrutalSurfaceDecoration(
               fill: frame.backgroundColor ?? c.surface,
               border: ruleColor,
-              foreground: c.ink,
+              foreground: c.foreground,
             ),
           ),
           child: RawNumberField(
@@ -1349,7 +1352,7 @@ class BrutalStepper extends StatelessWidget {
                     width: numberWidth,
                     child: CustomPaint(
                       foregroundPainter: focused
-                          ? BrutalInsetFocusPainter(c.ink)
+                          ? BrutalInsetFocusPainter(c.foreground)
                           : null,
                       child: Center(
                         child: RawCapCenter(
@@ -1366,7 +1369,7 @@ class BrutalStepper extends StatelessWidget {
                               enableInteractiveSelection: !off,
                               decoration: null,
                               textAlign: TextAlign.center,
-                              cursorColor: c.ink,
+                              cursorColor: c.foreground,
                               cursorWidth: 2,
                               style: numberStyle,
                             ),

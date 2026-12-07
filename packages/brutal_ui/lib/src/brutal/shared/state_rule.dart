@@ -3,9 +3,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Resolves the rule separately from the rest of the face.
+/// Resolves the rule separately from the rest of the surface.
 extension BrutalStateRule on RawStyleOf {
-  /// Error rules keep the danger ink. Disabled rules fade the app ink
+  /// Error rules keep the danger text colour. Disabled rules fade the app text colour
   /// toward paper. A colour explicitly supplied for that state wins.
   Color? ruleColor(BrutalColors colors) {
     final line = side?.color;

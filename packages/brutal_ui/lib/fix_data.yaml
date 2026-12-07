@@ -9,8 +9,10 @@ transforms:
       uris: ['brutal_ui.dart']
       class: 'BrutalTypeface'
     changes:
-      - kind: 'rename'
-        newName: 'RawTypeface'
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['brutal_parts.dart']
+          class: 'RawTypeface'
 
   - title: "Rename to 'capHeight'"
     date: 2026-12-01
@@ -26,7 +28,7 @@ transforms:
   - title: "Rename to 'capHeight'"
     date: 2026-12-01
     element:
-      uris: ['brutal_ui.dart']
+      uris: ['brutal_ui.dart', 'brutal_parts.dart']
       getter: 'capHeightFactor'
       inClass: 'RawTypeface'
     changes:
@@ -36,9 +38,36 @@ transforms:
   - title: "Replace with 'BrutalThemeData.spaceGrotesk'"
     date: 2026-12-01
     element:
-      uris: ['brutal_ui.dart']
+      uris: ['brutal_ui.dart', 'brutal_parts.dart']
       field: 'spaceGrotesk'
       inClass: 'RawTypeface'
+      static: true
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['brutal_ui.dart']
+          field: 'spaceGrotesk'
+          inClass: 'BrutalThemeData'
+          static: true
+
+  # The same two steps for a value still typed BrutalTypeface: that name is
+  # gone, so they match under it too and the 2.0.0 steps finish in one run.
+  - title: "Rename to 'capHeight'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_ui.dart', 'brutal_parts.dart']
+      getter: 'capHeightFactor'
+      inClass: 'BrutalTypeface'
+    changes:
+      - kind: 'rename'
+        newName: 'capHeight'
+
+  - title: "Replace with 'BrutalThemeData.spaceGrotesk'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_ui.dart', 'brutal_parts.dart']
+      field: 'spaceGrotesk'
+      inClass: 'BrutalTypeface'
       static: true
     changes:
       - kind: 'replacedBy'
@@ -1052,3 +1081,187 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'from'
+  # 4.1.0: plain names (generated from the lane W4 rename table)
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      getter: 'ink'
+      inClass: 'BrutalColors'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      constructor: ''
+      inClass: 'BrutalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      method: 'copyWith'
+      inClass: 'BrutalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      getter: 'inkMuted'
+      inClass: 'BrutalColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textMuted'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      constructor: ''
+      inClass: 'BrutalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkMuted'
+        newName: 'textMuted'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      method: 'copyWith'
+      inClass: 'BrutalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkMuted'
+        newName: 'textMuted'
+  - title: "Rename to 'ruleColor'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      getter: 'ruleInk'
+      inClass: 'BrutalThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'ruleColor'
+  - title: "Rename to 'shadowColor'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      getter: 'shadowInk'
+      inClass: 'BrutalThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'shadowColor'
+  - title: "Rename to 'focusColor'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      getter: 'focusInk'
+      inClass: 'BrutalThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'focusColor'
+  - title: "Rename to 'focusColorOn'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      method: 'focusInkOn'
+      inClass: 'BrutalThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'focusColorOn'
+  - title: "Rename to 'textOn'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      method: 'wordsOn'
+      inClass: 'BrutalColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textOn'
+  - title: "Rename to 'inTypeface'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      method: 'inFace'
+      inClass: 'BrutalTextTheme'
+    changes:
+      - kind: 'rename'
+        newName: 'inTypeface'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      getter: 'face'
+      inClass: 'BrutalSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      constructor: ''
+      inClass: 'BrutalSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      getter: 'face'
+      inClass: 'AnimatedBrutalSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      constructor: ''
+      inClass: 'AnimatedBrutalSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'keepsTextClear'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      function: 'brutalToSides'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'keepsRoom'
+        newName: 'keepsTextClear'
+  - title: "Rename to 'brutalTextOf'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      function: 'brutalWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'brutalTextOf'
+  - title: "Rename to 'brutalWidgetsLocalizationsDelegate'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      variable: 'brutalWidgetsWords'
+    changes:
+      - kind: 'rename'
+        newName: 'brutalWidgetsLocalizationsDelegate'
+  - title: "Rename to 'BrutalSurfaceDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      class: 'BrutalFace'
+    changes:
+      - kind: 'rename'
+        newName: 'BrutalSurfaceDecoration'

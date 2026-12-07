@@ -171,7 +171,7 @@ void main() {
             );
             await tester.pumpAndSettle();
             // The chosen day's tone, its rules': the theme's ink.
-            final ink = theme.colors.ink;
+            final ink = theme.colors.foreground;
             final tone = (ink.r + ink.g + ink.b) / 3;
             expect(await _seams(tester, ratio, tone, days), isEmpty);
           }, variant: TargetPlatformVariant.only(TargetPlatform.android));

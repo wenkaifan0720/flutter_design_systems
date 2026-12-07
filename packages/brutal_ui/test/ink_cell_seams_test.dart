@@ -236,7 +236,7 @@ Widget _segmented(String chosen, {BrutalStyle? style}) => Align(
 );
 
 void main() {
-  final ink = _light(BrutalThemeData.light().colors.ink);
+  final ink = _light(BrutalThemeData.light().colors.foreground);
 
   Future<void> noSeams(
     WidgetTester tester,

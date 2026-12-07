@@ -51,7 +51,7 @@ class BrutalDisclosure extends StatefulWidget {
   /// The heading.
   final Widget title;
 
-  /// A line under the heading, in the muted ink.
+  /// A line under the heading, in the muted text colour.
   final Widget? subtitle;
 
   /// What it shows when open.
@@ -120,29 +120,31 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
               );
               final ink =
                   layered.foregroundColor ??
-                  (lit ? c.onColor(layered.backgroundColor ?? c.ink) : c.ink);
+                  (lit
+                      ? c.onColor(layered.backgroundColor ?? c.foreground)
+                      : c.foreground);
               return AnimatedBrutalSurface(
                 motion: BrutalTheme.of(context).motion.color,
                 // In a group, a cell of its frame (family rule 8).
-                face: _InGroup.of(context)
+                decoration: _InGroup.of(context)
                     ? layered.formCell(
                         context,
-                        BrutalFace(
+                        BrutalSurfaceDecoration(
                           fill: lit
-                              ? (layered.backgroundColor ?? c.ink)
-                              : c.ink.withValues(alpha: 0),
-                          border: c.ink.withValues(alpha: 0),
+                              ? (layered.backgroundColor ?? c.foreground)
+                              : c.foreground.withValues(alpha: 0),
+                          border: c.foreground.withValues(alpha: 0),
                           foreground: ink,
                           borderWidth: 0,
                         ),
                         own: RawStyleOf([widget.style], states),
                       )
                     : layered.form(
-                        BrutalFace(
+                        BrutalSurfaceDecoration(
                           fill: lit
-                              ? (layered.backgroundColor ?? c.ink)
-                              : c.ink.withValues(alpha: 0),
-                          border: c.ink.withValues(alpha: 0),
+                              ? (layered.backgroundColor ?? c.foreground)
+                              : c.foreground.withValues(alpha: 0),
+                          border: c.foreground.withValues(alpha: 0),
                           foreground: ink,
                           borderWidth: 0,
                         ),
@@ -182,7 +184,7 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
                                   brutalSlot(
                                     widget.subtitle!,
                                     t.secondary.copyWith(
-                                      color: lit ? c.paper : c.inkMuted,
+                                      color: lit ? c.paper : c.textMuted,
                                     ),
                                     (w, s) => Text(w, style: s),
                                   ),
@@ -215,11 +217,11 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      BrutalRule(color: c.ink),
+                      BrutalRule(color: c.foreground),
                       Padding(
                         padding: const EdgeInsets.all(BrutalSpacing.regular),
                         child: DefaultTextStyle.merge(
-                          style: t.body.copyWith(color: c.ink),
+                          style: t.body.copyWith(color: c.foreground),
                           child: widget.child,
                         ),
                       ),
@@ -285,14 +287,14 @@ class BrutalDisclosureGroup extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.disclosureStyle], const {});
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     return BrutalSurface(
       clipBehavior: Clip.antiAlias,
-      face: layered.form(
-        BrutalFace(
+      decoration: layered.form(
+        BrutalSurfaceDecoration(
           fill: layered.backgroundColor ?? c.surface,
           border: rule,
-          foreground: c.ink,
+          foreground: c.foreground,
         ),
       ),
       child: _InGroup(
@@ -338,7 +340,7 @@ class BrutalTableColumn {
   final double flex;
 }
 
-/// A plain table on a full grid of 2 px rules, its header row in ink.
+/// A plain table on a full grid of 2 px rules, its header row in the text colour.
 /// Narrower than [minColumnWidth] a column, it scrolls sideways. A column
 /// is never narrower than its widest figure (a numeric cell, whole) or
 /// word, at the reader's text size: a time or a price never breaks, and
@@ -350,7 +352,7 @@ class BrutalTableColumn {
 /// Reads [style]'s `fill` (the body), `edge` (the grid), `foreground` (the
 /// body's words), `padding` (each cell's) and `textStyle` (the body's
 /// words), then [BrutalThemeData.dataTableStyle]'s. The header row stays
-/// ink with paper words.
+/// text colour with paper words.
 ///
 /// ```dart
 /// BrutalTable(columns: [BrutalTableColumn('Night'), BrutalTableColumn('Sold', numeric: true)], rows: [['Friday', '212'], ['Saturday', '340']])
@@ -402,8 +404,8 @@ class BrutalTable extends StatelessWidget {
           horizontal: BrutalSpacing.medium,
           vertical: BrutalSpacing.medium,
         );
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
-    final words = layered.foregroundColor ?? c.ink;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
+    final words = layered.foregroundColor ?? c.foreground;
     // A numeric column's words are in even figures.
     TextStyle styled(BrutalTableColumn column, TextStyle style) =>
         column.numeric
@@ -473,7 +475,7 @@ class BrutalTable extends StatelessWidget {
             border: TableBorder(horizontalInside: side, verticalInside: side),
             children: [
               TableRow(
-                decoration: BoxDecoration(color: c.ink),
+                decoration: BoxDecoration(color: c.foreground),
                 children: [
                   for (final col in columns)
                     Semantics(
@@ -493,8 +495,8 @@ class BrutalTable extends StatelessWidget {
           );
           return BrutalSurface(
             clipBehavior: Clip.antiAlias,
-            face: layered.form(
-              BrutalFace(
+            decoration: layered.form(
+              BrutalSurfaceDecoration(
                 fill: layered.backgroundColor ?? c.surface,
                 border: rule,
                 foreground: words,
@@ -563,7 +565,7 @@ class BrutalDescriptionList extends StatelessWidget {
     final c = theme.colors;
     final t = theme.textTheme;
     final layered = RawStyleOf([style, theme.descriptionListStyle], const {});
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     // Its sizes hold it.
     return layered.constrain(
       LayoutBuilder(
@@ -572,14 +574,14 @@ class BrutalDescriptionList extends StatelessWidget {
           Widget entry(BrutalDescription e) {
             final term = brutalSlot(
               e.term,
-              t.caption.copyWith(color: c.inkMuted),
+              t.caption.copyWith(color: c.textMuted),
               (w, s) => Text(theme.letters(w), style: s),
             );
             final detail = brutalSlot(
               e.detail,
               layered
                   .text(t.body)
-                  .copyWith(color: layered.foregroundColor ?? c.ink),
+                  .copyWith(color: layered.foregroundColor ?? c.foreground),
               (w, s) => Text(w, style: s),
             );
             return MergeSemantics(
@@ -652,11 +654,11 @@ class BrutalTimelineEntry {
   /// More words under the title.
   final Widget? body;
 
-  /// Whether it has happened: its square filled with ink.
+  /// Whether it has happened: its square filled with text colour.
   final bool done;
 }
 
-/// Stops down a 2 px rule, each on a square: ink once done, open while to
+/// Stops down a 2 px rule, each on a square: text colour once done, open while to
 /// come, and the first one to come in the signal colour.
 ///
 /// Reads [style]'s `edge` (the rule and the squares'), `fill` (a done
@@ -686,7 +688,7 @@ class BrutalTimeline extends StatelessWidget {
     final c = theme.colors;
     final t = theme.textTheme;
     final layered = RawStyleOf([style, theme.timelineStyle], const {});
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     final next = entries.indexWhere((e) => !e.done);
     // Its sizes hold it.
     return layered.constrain(
@@ -713,7 +715,7 @@ class BrutalTimeline extends StatelessWidget {
                                 theme.borderWidth,
                                 shape: layered.outlineIn(theme),
                                 fill: e.done
-                                    ? (layered.backgroundColor ?? c.ink)
+                                    ? (layered.backgroundColor ?? c.foreground)
                                     : i == next
                                     ? c.signal
                                     : c.surface,
@@ -746,7 +748,7 @@ class BrutalTimeline extends StatelessWidget {
                             if (e.time != null)
                               brutalSlot(
                                 e.time!,
-                                t.caption.copyWith(color: c.inkMuted),
+                                t.caption.copyWith(color: c.textMuted),
                                 (w, s) => Text(theme.letters(w), style: s),
                               ),
                             brutalSlot(
@@ -754,7 +756,8 @@ class BrutalTimeline extends StatelessWidget {
                               layered
                                   .text(t.label)
                                   .copyWith(
-                                    color: layered.foregroundColor ?? c.ink,
+                                    color:
+                                        layered.foregroundColor ?? c.foreground,
                                   ),
                               (w, s) => Text(w, style: s),
                             ),
@@ -765,7 +768,7 @@ class BrutalTimeline extends StatelessWidget {
                                 ),
                                 child: brutalSlot(
                                   e.body!,
-                                  t.secondary.copyWith(color: c.inkMuted),
+                                  t.secondary.copyWith(color: c.textMuted),
                                   (w, s) => Text(w, style: s),
                                 ),
                               ),
@@ -882,10 +885,11 @@ class BrutalAvatar extends StatelessWidget {
       child: SizedBox.square(
         dimension: side,
         child: BrutalSurface(
-          face: layered.form(
-            BrutalFace(
+          decoration: layered.form(
+            BrutalSurfaceDecoration(
               fill: fill,
-              border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
+              border:
+                  layered.side?.color ?? layered.sideColor ?? theme.ruleColor,
               foreground: words,
             ),
           ),
@@ -913,11 +917,11 @@ class BrutalAvatar extends StatelessWidget {
 }
 
 /// A pile of [avatars], each over the last by a quarter, past [max] the
-/// rest counted on an ink square.
+/// rest counted on an text colour square.
 ///
 /// Its avatars read [BrutalThemeData.avatarStyle] as each does; the count
 /// square reads [style]'s `fill`, `edge` and `foreground`, then
-/// [BrutalThemeData.avatarStyle]'s, ink with paper words when neither
+/// [BrutalThemeData.avatarStyle]'s, text colour with paper words when neither
 /// gives them.
 ///
 /// ```dart
@@ -955,7 +959,7 @@ class BrutalAvatarGroup extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.avatarStyle], const {});
-    final countFill = layered.backgroundColor ?? c.ink;
+    final countFill = layered.backgroundColor ?? c.foreground;
     final countWords = layered.foregroundColor ?? c.onColor(countFill);
     final shown = avatars.take(max).toList();
     final more = avatars.length - shown.length;
@@ -993,13 +997,13 @@ class BrutalAvatarGroup extends StatelessWidget {
                 child: SizedBox.square(
                   dimension: size,
                   child: BrutalSurface(
-                    face: layered.form(
-                      BrutalFace(
+                    decoration: layered.form(
+                      BrutalSurfaceDecoration(
                         fill: countFill,
                         border:
                             layered.side?.color ??
                             layered.sideColor ??
-                            theme.ruleInk,
+                            theme.ruleColor,
                         foreground: countWords,
                       ),
                     ),
@@ -1096,10 +1100,11 @@ class BrutalBadge extends StatelessWidget {
           BoxConstraints(minWidth: least.width, minHeight: least.height),
         ),
         child: BrutalSurface(
-          face: layered.form(
-            BrutalFace(
+          decoration: layered.form(
+            BrutalSurfaceDecoration(
               fill: fill,
-              border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
+              border:
+                  layered.side?.color ?? layered.sideColor ?? theme.ruleColor,
               foreground: words,
             ),
           ),
@@ -1151,7 +1156,7 @@ class BrutalBadge extends StatelessWidget {
 /// A picture in a 2 px rule at [aspectRatio]; while it loads, and if it
 /// fails, a ruled cross with an icon stands in its place.
 ///
-/// Reads [style]'s `fill` (the ground), `edge` (the frame), `foreground`
+/// Reads [style]'s `fill` (the background), `edge` (the frame), `foreground`
 /// (the stand-in's cross and icon) and `iconSize`, then
 /// [BrutalThemeData.mediaStyle]'s.
 ///
@@ -1194,7 +1199,7 @@ class BrutalMedia extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.mediaStyle], const {});
     final ground = layered.backgroundColor ?? c.surface;
-    final mark = layered.foregroundColor ?? c.inkMuted;
+    final mark = layered.foregroundColor ?? c.textMuted;
     final standIn = CustomPaint(
       painter: _CrossPainter(mark, theme.borderWidth),
       child: Center(
@@ -1221,11 +1226,12 @@ class BrutalMedia extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: aspectRatio,
         child: BrutalSurface(
-          face: layered.form(
-            BrutalFace(
+          decoration: layered.form(
+            BrutalSurfaceDecoration(
               fill: ground,
-              border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
-              foreground: c.ink,
+              border:
+                  layered.side?.color ?? layered.sideColor ?? theme.ruleColor,
+              foreground: c.foreground,
             ),
           ),
           child: image == null
@@ -1382,7 +1388,7 @@ class _BrutalSkeletonState extends State<BrutalSkeleton>
   }
 }
 
-/// A measure on a known scale, a row of ruled cells filled with ink up to
+/// A measure on a known scale, a row of ruled cells filled with text colour up to
 /// [value]; past [high] they fill with the danger colour. Unlike a
 /// progress bar, it says how much, not how far along.
 ///
@@ -1440,15 +1446,15 @@ class BrutalMeter extends StatelessWidget {
     final c = theme.colors;
     final t = theme.textTheme;
     final layered = RawStyleOf([style, theme.meterStyle], const {});
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     final f = (value / max).clamp(0.0, 1.0);
     final over = high != null && value >= high!;
     final full = (f * cells).round();
     final words = valueText ?? '${(f * 100).round()}%';
     return Semantics(
-      label: brutalWordsOf(label),
+      label: brutalTextOf(label),
       value: words,
-      excludeSemantics: brutalWordsOf(label) != null,
+      excludeSemantics: brutalTextOf(label) != null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -1458,14 +1464,14 @@ class BrutalMeter extends StatelessWidget {
               Expanded(
                 child: brutalSlot(
                   label,
-                  layered.text(t.label).copyWith(color: c.ink),
+                  layered.text(t.label).copyWith(color: c.foreground),
                   (w, s) => Text(w, style: s),
                 ),
               ),
               Text(
                 words,
                 style: t.secondary.copyWith(
-                  color: over ? c.danger : c.inkMuted,
+                  color: over ? c.danger : c.textMuted,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -1478,11 +1484,11 @@ class BrutalMeter extends StatelessWidget {
                 .height,
             child: BrutalSurface(
               clipBehavior: Clip.antiAlias,
-              face: layered.form(
-                BrutalFace(
+              decoration: layered.form(
+                BrutalSurfaceDecoration(
                   fill: layered.backgroundColor ?? c.surface,
                   border: rule,
-                  foreground: c.ink,
+                  foreground: c.foreground,
                 ),
               ),
               child: Row(
@@ -1495,8 +1501,8 @@ class BrutalMeter extends StatelessWidget {
                         color: i < full
                             ? (over
                                   ? c.danger
-                                  : layered.foregroundColor ?? c.ink)
-                            : c.ink.withValues(alpha: 0),
+                                  : layered.foregroundColor ?? c.foreground)
+                            : c.foreground.withValues(alpha: 0),
                       ),
                     ),
                   ],

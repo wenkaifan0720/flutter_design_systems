@@ -22,8 +22,8 @@ class BrutalCellReach extends InheritedWidget {
   bool updateShouldNotify(BrutalCellReach old) => reach != old.reach;
 }
 
-/// [child], a cell's face drawn with no fill of its own, over [fill] reaching [reach] past the cell's sides. Two shapes
-/// of one ink that meet on a fraction of a pixel each shade the pixel they share, and a light seam shows between
+/// [child], a cell's surface drawn with no fill of its own, over [fill] reaching [reach] past the cell's sides. Two shapes
+/// of one text colour that meet on a fraction of a pixel each shade the pixel they share, and a light seam shows between
 /// them; the fill runs on under the rule beside it instead, and the rule covers it.
 class BrutalReachingFill extends StatelessWidget {
   /// [fill] under [child], [reach] past its sides.
@@ -37,10 +37,10 @@ class BrutalReachingFill extends StatelessWidget {
   /// How far past each side.
   final EdgeInsets reach;
 
-  /// The cell's fill; it moves as a face's does.
+  /// The cell's fill; it moves as a surface's does.
   final Color fill;
 
-  /// The cell's face.
+  /// The cell's surface.
   final Widget child;
 
   @override
@@ -55,7 +55,7 @@ class BrutalReachingFill extends StatelessWidget {
         bottom: -reach.bottom,
         child: AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
-          face: BrutalFace(
+          decoration: BrutalSurfaceDecoration(
             fill: fill,
             border: fill.withValues(alpha: 0),
             foreground: fill,

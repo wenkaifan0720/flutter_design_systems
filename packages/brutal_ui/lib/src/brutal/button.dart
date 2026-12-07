@@ -17,12 +17,12 @@ import 'shared/slot.dart';
 
 enum _ButtonKind { framed, filled, text }
 
-/// A button. Its face is square, in the look's one rule, and casts the hard
-/// shadow; a press slides the face into the shadow until it is gone.
+/// A button. Its surface is square, in the look's one rule, and casts the hard
+/// shadow; a press slides the surface into the shadow until it is gone.
 ///
-/// The unnamed constructor is the ordinary button (a white face);
+/// The unnamed constructor is the ordinary button (a white surface);
 /// [BrutalButton.filled] is a screen's one main action, in the signal
-/// colour; [BrutalButton.text] has no frame, only its words on a rule that
+/// colour; [BrutalButton.text] has no frame, only its text on a rule that
 /// thickens under a press. [isDestructiveAction] draws any of them in the
 /// danger colour.
 ///
@@ -44,7 +44,7 @@ enum _ButtonKind { framed, filled, text }
 /// BrutalButton.filled(onPressed: checkout, icon: const Icon(LucideIcons.ticket), child: const Text('Buy tickets'))
 /// ```
 class BrutalButton extends StatelessWidget {
-  /// An ordinary button: a white face in the rule, with its shadow.
+  /// An ordinary button: a white surface in the rule, with its shadow.
   const BrutalButton({
     super.key,
     required this.onPressed,
@@ -58,7 +58,7 @@ class BrutalButton extends StatelessWidget {
     this.busy = false,
   }) : _kind = _ButtonKind.framed;
 
-  /// A screen's one main action: a face in the signal colour.
+  /// A screen's one main action: a surface in the signal colour.
   const BrutalButton.filled({
     super.key,
     required this.onPressed,
@@ -72,8 +72,8 @@ class BrutalButton extends StatelessWidget {
     this.busy = false,
   }) : _kind = _ButtonKind.filled;
 
-  /// A quiet action: its words on a 2 px rule, no frame and no shadow; a
-  /// press thickens the rule. Its words stand on the line its neighbours
+  /// A quiet action: its text on a 2 px rule, no frame and no shadow; a
+  /// press thickens the rule. Its text stands on the line its neighbours
   /// start on, as it has no padding of its own.
   const BrutalButton.text({
     super.key,
@@ -89,7 +89,7 @@ class BrutalButton extends StatelessWidget {
   }) : _kind = _ButtonKind.text;
 
   /// A style from single values, as `ButtonStyle.styleFrom` builds one: each
-  /// colour as given in every enabled state (a press sinks the face, focus
+  /// colour as given in every enabled state (a press sinks the surface, focus
   /// marks it; neither tints it, [BrutalStateTones]), [disabledFill] and
   /// [disabledForeground] when disabled (else the colours at 38 %), and
   /// [shadow] for this button's own hard shadow ([brutalShadowSlot]). Every
@@ -166,11 +166,11 @@ class BrutalButton extends StatelessWidget {
 
   /// What it shows, usually a [Text]: one line, cut short with an ellipsis
   /// when the button is narrower than it is. A [Text] stands with its
-  /// capitals on the face's middle; any other widget is laid out as given,
-  /// in the face's words style.
+  /// capitals on the surface's middle; any other widget is laid out as given,
+  /// in the surface's words style.
   final Widget child;
 
-  /// A glyph before the words, 20 px.
+  /// A glyph before the text, 20 px.
   final Widget? icon;
 
   /// Whether the action destroys something (cancels a ticket, deletes an
@@ -193,20 +193,22 @@ class BrutalButton extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether its action is under way: the words give way to a spinner in
+  /// Whether its action is under way: the text give way to a spinner in
   /// their colour (the button keeps its size) and a press does nothing.
   final bool busy;
 
   final _ButtonKind _kind;
 
-  BrutalFace _face(BrutalThemeData theme, Set<WidgetState> states) =>
-      _buttonFace(
-        theme,
-        states,
-        kind: _kind,
-        destructive: isDestructiveAction,
-        style: style,
-      );
+  BrutalSurfaceDecoration _face(
+    BrutalThemeData theme,
+    Set<WidgetState> states,
+  ) => _buttonFace(
+    theme,
+    states,
+    kind: _kind,
+    destructive: isDestructiveAction,
+    style: style,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +297,7 @@ class BrutalButton extends StatelessWidget {
             constraints: brutalBox(layered, minimum),
             child: text
                 ? BrutalSurface(
-                    face: face.copyWith(travel: 0),
+                    decoration: face.copyWith(travel: 0),
                     child: Padding(
                       padding: padding,
                       child: Align(
@@ -307,7 +309,7 @@ class BrutalButton extends StatelessWidget {
                     ),
                   )
                 : AnimatedBrutalSurface(
-                    face: face,
+                    decoration: face,
                     child: Padding(
                       padding: padding,
                       child: Align(
@@ -364,9 +366,9 @@ List<BrutalStyle?> _buttonLayers(
   },
 ];
 
-/// A button's face in [states]: what [BrutalButton] and each half of
+/// A button's surface in [states]: what [BrutalButton] and each half of
 /// [BrutalSplitButton] draw.
-BrutalFace _buttonFace(
+BrutalSurfaceDecoration _buttonFace(
   BrutalThemeData theme,
   Set<WidgetState> states, {
   required _ButtonKind kind,
@@ -382,17 +384,17 @@ BrutalFace _buttonFace(
   final disabled = states.contains(WidgetState.disabled);
   final pressed = states.contains(WidgetState.pressed);
   final focus = states.contains(WidgetState.focused)
-      ? theme.focusInkOn(kind == _ButtonKind.text ? c.surface : c.ink)
-      : c.ink.withValues(alpha: 0);
+      ? theme.focusColorOn(kind == _ButtonKind.text ? c.surface : c.foreground)
+      : c.foreground.withValues(alpha: 0);
   const clear = Color(0x00000000);
   if (kind == _ButtonKind.text) {
     final words = disabled
         ? c.disabled
         : destructive
         ? c.danger
-        : c.ink;
+        : c.foreground;
     return layered.form(
-      BrutalFace(
+      BrutalSurfaceDecoration(
         fill: clear,
         border: clear,
         foreground: layered.foregroundColor ?? words,
@@ -404,11 +406,11 @@ BrutalFace _buttonFace(
   }
   if (disabled) {
     return layered.form(
-      BrutalFace(
+      BrutalSurfaceDecoration(
         fill: layered.backgroundColor ?? c.surface,
         border: layered.ruleColor(c) ?? c.disabled,
         foreground: layered.foregroundColor ?? c.disabled,
-        shadow: theme.shadowInk.withValues(alpha: 0),
+        shadow: theme.shadowColor.withValues(alpha: 0),
       ),
     );
   }
@@ -418,17 +420,17 @@ BrutalFace _buttonFace(
   };
   final words = switch (kind) {
     _ButtonKind.filled => destructive ? c.onDanger : c.onSignal,
-    _ => destructive ? c.danger : c.ink,
+    _ => destructive ? c.danger : c.foreground,
   };
   // A fill of the caller's own takes black or white words by contrast.
   final given = layered.backgroundColor;
   return layered.form(
-    BrutalFace(
+    BrutalSurfaceDecoration(
       fill: given ?? fill,
-      border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
+      border: layered.side?.color ?? layered.sideColor ?? theme.ruleColor,
       foreground:
           layered.foregroundColor ?? (given == null ? words : c.onColor(given)),
-      shadow: theme.shadowInk,
+      shadow: theme.shadowColor,
       travel: pressed ? 1 : 0,
       focus: focus,
     ),
@@ -519,7 +521,7 @@ enum _IconButtonKind { framed, plain }
 ///
 /// Reads [style]'s `fill`, `foreground`, `edge`, `minimumSize` (its height
 /// is the square's side), `fixedSize`, `alignment`, `iconSize`,
-/// `mouseCursor`, `tapTargetSize` and the face's fields (`side`, `shape`,
+/// `mouseCursor`, `tapTargetSize` and the surface's fields (`side`, `shape`,
 /// `shadows`, `depth`, `motion`, the builders, [brutalShadowSlot]), then
 /// [BrutalThemeData.iconButtonStyle]'s.
 ///
@@ -560,7 +562,7 @@ class BrutalIconButton extends StatelessWidget {
   /// What a screen reader calls it.
   final String tooltip;
 
-  /// Whether it is on: an ink face with paper glyph. Null (the default)
+  /// Whether it is on: an text colour typeface with paper glyph. Null (the default)
   /// makes it a plain button; true or false, a toggle a screen reader
   /// reads as on or off.
   final bool? isSelected;
@@ -601,34 +603,34 @@ class BrutalIconButton extends StatelessWidget {
         final plain = _kind == _IconButtonKind.plain;
         final inverted = on || (plain && pressed);
         final focus = states.contains(WidgetState.focused)
-            ? theme.focusInkOn(
+            ? theme.focusColorOn(
                 plain && !inverted
                     ? (layered.backgroundColor ?? c.surface)
-                    : c.ink,
+                    : c.foreground,
               )
-            : c.ink.withValues(alpha: 0);
+            : c.foreground.withValues(alpha: 0);
         final face = layered.form(
-          BrutalFace(
+          BrutalSurfaceDecoration(
             fill:
                 layered.backgroundColor ??
                 (inverted
-                    ? c.ink
-                    : (plain ? c.ink.withValues(alpha: 0) : c.surface)),
+                    ? c.foreground
+                    : (plain ? c.foreground.withValues(alpha: 0) : c.surface)),
             border: plain
-                ? c.ink.withValues(alpha: 0)
+                ? c.foreground.withValues(alpha: 0)
                 : disabled
                 ? layered.ruleColor(c) ?? c.disabled
-                : layered.sideColor ?? c.ink,
+                : layered.sideColor ?? c.foreground,
             foreground:
                 layered.foregroundColor ??
                 (layered.backgroundColor != null
                     ? c.onColor(layered.backgroundColor!)
                     : disabled
                     ? c.disabled
-                    : (inverted ? c.paper : c.ink)),
+                    : (inverted ? c.paper : c.foreground)),
             shadow: plain || disabled
-                ? theme.shadowInk.withValues(alpha: 0)
-                : theme.shadowInk,
+                ? theme.shadowColor.withValues(alpha: 0)
+                : theme.shadowColor,
             travel: !plain && pressed ? 1 : 0,
             focus: focus,
             borderWidth: plain ? 0 : null,
@@ -641,7 +643,7 @@ class BrutalIconButton extends StatelessWidget {
           child: SizedBox.fromSize(
             size: layered.sizeOf(Size.square(side)),
             child: AnimatedBrutalSurface(
-              face: face,
+              decoration: face,
               child: Align(
                 alignment: layered.alignment ?? Alignment.center,
                 child: IconTheme.merge(
@@ -671,7 +673,7 @@ class BrutalIconButton extends StatelessWidget {
 }
 
 /// A main action with a menu of other ways to do it beside it: two framed
-/// faces 4 px apart, each with its hard shadow and its own press, the second
+/// surfaces 4 px apart, each with its hard shadow and its own press, the second
 /// holding a triangle that turns over while the menu is open. [filled]
 /// draws them in the signal colour, as a screen's main action.
 ///
@@ -698,7 +700,7 @@ class BrutalSplitButton extends StatelessWidget {
     this.style,
   });
 
-  /// What the main half shows, usually a [Text] (its words also name the
+  /// What the main half shows, usually a [Text] (its text also name the
   /// main half to a screen reader); any other widget is laid out as given.
   final Widget child;
 
@@ -716,8 +718,8 @@ class BrutalSplitButton extends StatelessWidget {
 
   /// Both halves' style, over the kind's theme slot. Its sizes hold both
   /// halves' height and the menu half's side; the main half is as long as
-  /// its words. Its `tapTargetSize` raises each half's target, never under
-  /// the floor.
+  /// its text. Its `tapTargetSize` raises each half's target, never under
+  /// the base.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -731,13 +733,13 @@ class BrutalSplitButton extends StatelessWidget {
     final kind = filled ? _ButtonKind.filled : _ButtonKind.framed;
     final layers = _buttonLayers(theme, kind, false, style);
     return RawSplitButton(
-      label: brutalWordsOf(child) ?? '',
+      label: brutalTextOf(child) ?? '',
       labelWidget: child,
       onPressed: onPressed,
       actions: [
         for (final item in actions)
           RawSplitAction(
-            label: brutalWordsOf(item.label) ?? '',
+            label: brutalTextOf(item.label) ?? '',
             labelWidget: item.label,
             onPressed: item.onPressed,
             data: item,
@@ -782,7 +784,7 @@ class BrutalSplitButton extends StatelessWidget {
             height: height,
             width: part == RawSplitPart.toggle ? height : null,
             child: AnimatedBrutalSurface(
-              face: face,
+              decoration: face,
               child: part == RawSplitPart.main
                   ? Padding(
                       padding:
@@ -901,12 +903,12 @@ class _TrianglePainter extends CustomPainter {
 
 /// A screen's one main action held over its content at the bottom end: a
 /// 64 px signal square on its hard shadow, or, given a [label], a wider
-/// slab with its words. Stand it in a Stack's bottom end, the page's
+/// slab with its text. Stand it in a Stack's bottom end, the page's
 /// margin in from the edges, clear of the bottom bar.
 ///
 /// Reads [style]'s `fill`, `foreground`, `edge`, `padding`, `minimumSize`
 /// (its height, and its width without a label), `fixedSize`, `textStyle`,
-/// `iconSize`, `mouseCursor` and the face's fields (`side`, `shape`,
+/// `iconSize`, `mouseCursor` and the surface's fields (`side`, `shape`,
 /// `shadows`, `depth`, `motion`, the builders, [brutalShadowSlot]), then
 /// [BrutalThemeData.floatingButtonStyle]'s.
 ///
@@ -950,8 +952,8 @@ class BrutalFloatingButton extends StatelessWidget {
     return RawButton(
       mouseCursor: brutalCursor([style, theme.floatingButtonStyle]),
       onPressed: onPressed,
-      semanticLabel: brutalWordsOf(label) ?? tooltip,
-      excludeSemantics: label == null || brutalWordsOf(label) != null,
+      semanticLabel: brutalTextOf(label) ?? tooltip,
+      excludeSemantics: label == null || brutalTextOf(label) != null,
       builder: (context, states, _) {
         final layers = [style, theme.floatingButtonStyle];
         final layered = RawStyleOf(layers, states);
@@ -970,7 +972,7 @@ class BrutalFloatingButton extends StatelessWidget {
               ? BoxConstraints.tight(layered.sizeOf(Size.square(side)))
               : layered.boxOf(BoxConstraints.tightFor(height: side)),
           child: AnimatedBrutalSurface(
-            face: face,
+            decoration: face,
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??
@@ -1023,10 +1025,10 @@ class BrutalFloatingButton extends StatelessWidget {
 
 void _stay() {}
 
-/// Brutal's state tones, for [BrutalButton.styleFrom]: a face and its words
-/// are their colours in every enabled state (a press sinks the face into its
-/// shadow and focus marks it, so neither tints it, and hover is a desktop's
-/// wash, not Brutal's); disabled, both fade to 38 %.
+/// Brutal's state tones, for [BrutalButton.styleFrom]: a surface and its text
+/// are their colours in every enabled state (a press sinks the surface into its
+/// shadow and focus marks it, so neither tints it, and a hover tint is a
+/// desktop's, not Brutal's); disabled, both fade to 38 %.
 ///
 /// ```dart
 /// RawStyle.from(backgroundColor: const Color(0xFFFFD23F), tones: const BrutalStateTones())

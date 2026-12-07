@@ -52,9 +52,9 @@ class BrutalTableController<R> extends RawDataTableController<R> {
   });
 }
 
-/// A table that sorts, selects and pages: its header in ink (a press on a
+/// A table that sorts, selects and pages: its header in the text colour (a press on a
 /// sortable heading sorts by it, its arrow says which way), each row on a
-/// rule with a box for its selection ([BrutalColors.lead] once chosen, ink while pressed),
+/// rule with a box for its selection ([BrutalColors.lead] once chosen, text colour while pressed),
 /// and pages under it when [BrutalTableController.pageSize] is set.
 ///
 /// Up and Down move through the rows, Space (or a press) selects one,
@@ -62,10 +62,10 @@ class BrutalTableController<R> extends RawDataTableController<R> {
 /// opens one with [onActivate].
 ///
 /// Reads [style]'s `fill` (a row in its states, selected among them; a
-/// pressed row stays ink), `foreground` (a row's words, but a pressed
+/// pressed row stays text colour), `foreground` (a row's words, but a pressed
 /// one's), `edge` (the frame and the rules between rows), `padding` (each
 /// cell's) and `textStyle` (the cells' words), then
-/// [BrutalThemeData.dataTableStyle]'s. The header row stays ink.
+/// [BrutalThemeData.dataTableStyle]'s. The header row stays text colour.
 ///
 /// ```dart
 /// BrutalDataTable<Map<String, String>>(controller: table, cell: (o, column) => o[column] ?? '')
@@ -90,8 +90,8 @@ class BrutalDataTable<R> extends StatelessWidget {
   final String Function(R row, String columnId) cell;
 
   /// A cell as a widget, over [cell]'s words: a chip, a glyph, a figure in a
-  /// face of its own. It sits in the cell's padding, in the row's words and
-  /// ink (a [Text] in it takes them), aligned to the column's end when the
+  /// surface of its own. It sits in the cell's padding, in the row's words and
+  /// text colour (a [Text] in it takes them), aligned to the column's end when the
   /// column is numeric. [cell] still names the row to a screen reader where
   /// the table reads it.
   final Widget Function(BuildContext context, R row, String columnId)?
@@ -124,7 +124,7 @@ class BrutalDataTable<R> extends StatelessWidget {
     final t = theme.textTheme;
     final layers = [style, theme.dataTableStyle];
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.sideColor ?? theme.ruleInk;
+    final rule = frame.side?.color ?? frame.sideColor ?? theme.ruleColor;
     BrutalDataColumn<R> brutal(RawDataColumn<R> col) =>
         col as BrutalDataColumn<R>;
     Widget check(bool on, Color ink, {bool some = false}) => SizedBox(
@@ -175,10 +175,10 @@ class BrutalDataTable<R> extends StatelessWidget {
           theme.letters(column.label),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: t.caption.copyWith(color: lit ? c.ink : c.paper),
+          style: t.caption.copyWith(color: lit ? c.foreground : c.paper),
         );
         return ColoredBox(
-          color: lit ? c.paper : c.ink,
+          color: lit ? c.paper : c.foreground,
           child: CustomPaint(
             foregroundPainter: states.contains(WidgetState.focused)
                 ? BrutalInsetFocusPainter(c.paper)
@@ -204,7 +204,7 @@ class BrutalDataTable<R> extends StatelessWidget {
                           null => RawGlyph.sortable,
                         },
                         size: 14,
-                        color: (lit ? c.ink : c.paper).withValues(
+                        color: (lit ? c.foreground : c.paper).withValues(
                           alpha: sort == null ? 0.6 : 1,
                         ),
                       ),
@@ -219,7 +219,7 @@ class BrutalDataTable<R> extends StatelessWidget {
       headerRowBuilder: (context, cells) {
         final page = controller.pageSelection;
         return ColoredBox(
-          color: c.ink,
+          color: c.foreground,
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -305,7 +305,7 @@ class BrutalDataTable<R> extends StatelessWidget {
           if (row.selected) WidgetState.selected,
         });
         final fill = pressed
-            ? c.ink
+            ? c.foreground
             : layered.backgroundColor ?? (row.selected ? c.lead : c.surface);
         final ink = pressed
             ? c.onColor(fill)
@@ -362,11 +362,11 @@ class BrutalDataTable<R> extends StatelessWidget {
               // The head and the first and last rows' fills take the frame's
               // corners.
               clipBehavior: Clip.antiAlias,
-              face: frame.form(
-                BrutalFace(
+              decoration: frame.form(
+                BrutalSurfaceDecoration(
                   fill: frame.backgroundColor ?? c.surface,
                   border: rule,
-                  foreground: c.ink,
+                  foreground: c.foreground,
                 ),
               ),
               child: Column(
@@ -425,7 +425,7 @@ class BrutalDataTable<R> extends StatelessWidget {
   }
 }
 
-/// [child], a scroll view on [controller], with a square ink thumb on a
+/// [child], a scroll view on [controller], with a square text colour thumb on a
 /// ruled track at its end edge: shown while it scrolls or the pointer is
 /// over it, held while dragged. Focused, the arrows and Page keys scroll it.
 ///
@@ -493,13 +493,13 @@ class BrutalScrollArea extends StatelessWidget {
           child: ColoredBox(
             color:
                 RawStyleOf(layers, thumb.states).foregroundColor ??
-                (held ? c.ink : c.inkMuted),
+                (held ? c.foreground : c.textMuted),
           ),
         );
       },
       frameBuilder: (context, states, area) => CustomPaint(
         foregroundPainter: states.contains(WidgetState.focused)
-            ? BrutalInsetFocusPainter(c.ink)
+            ? BrutalInsetFocusPainter(c.foreground)
             : null,
         child: area,
       ),
@@ -521,7 +521,7 @@ class BrutalScrollArea extends StatelessWidget {
 }
 
 /// [first] and [second] side by side (or stacked, [axis] vertical) with a
-/// 2 px ink rule between that a drag moves; a square grip on the rule shows
+/// 2 px text colour rule between that a drag moves; a square grip on the rule shows
 /// where to take it. Focused, the arrow keys move it.
 ///
 /// Reads [style]'s `edge` (the rule and the grip's) and `fill` (the grip,
@@ -599,7 +599,8 @@ class BrutalSplitView extends StatelessWidget {
             states.contains(WidgetState.focused);
         final along = axis == Axis.horizontal;
         final layered = RawStyleOf(layers, states);
-        final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+        final rule =
+            layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
         final grip = layered.sizeOf(
           along ? const Size(12, 32) : const Size(32, 12),
         );
@@ -656,7 +657,7 @@ class BrutalSplitView extends StatelessWidget {
 ///
 /// Reads [style]'s `fill` (the frame and the cells at rest), `edge`,
 /// `foreground` (the cells' arrows at rest) and `iconSize`, then
-/// [BrutalThemeData.carouselStyle]'s. A pressed cell stays ink.
+/// [BrutalThemeData.carouselStyle]'s. A pressed cell stays text colour.
 ///
 /// ```dart
 /// BrutalCarousel(itemCount: 3, itemBuilder: (context, i) => slides[i])
@@ -720,7 +721,7 @@ class BrutalCarousel extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.carouselStyle];
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.sideColor ?? theme.ruleInk;
+    final rule = frame.side?.color ?? frame.sideColor ?? theme.ruleColor;
     Widget turn(RawGlyph icon, String label, VoidCallback? onPressed) =>
         RawButton(
           mouseCursor: brutalCursor(layers),
@@ -731,25 +732,27 @@ class BrutalCarousel extends StatelessWidget {
             final lit = states.contains(WidgetState.pressed);
             final layered = RawStyleOf(layers, states);
             final ink = disabled
-                ? c.inkMuted
+                ? c.textMuted
                 : lit
                 ? c.paper
-                : layered.foregroundColor ?? c.ink;
+                : layered.foregroundColor ?? c.foreground;
             return SizedBox.square(
               dimension: layered.squareOf(44),
               child: AnimatedBrutalSurface(
-                face: layered.form(
-                  BrutalFace(
-                    fill: lit ? c.ink : layered.backgroundColor ?? c.surface,
+                decoration: layered.form(
+                  BrutalSurfaceDecoration(
+                    fill: lit
+                        ? c.foreground
+                        : layered.backgroundColor ?? c.surface,
                     border: disabled
                         ? c.disabled
                         : layered.side?.color ??
                               layered.sideColor ??
-                              theme.ruleInk,
+                              theme.ruleColor,
                     foreground: ink,
                     focus: states.contains(WidgetState.focused)
-                        ? c.ink
-                        : c.ink.withValues(alpha: 0),
+                        ? c.foreground
+                        : c.foreground.withValues(alpha: 0),
                   ),
                 ),
                 child: brutalGlyph(
@@ -776,12 +779,14 @@ class BrutalCarousel extends StatelessWidget {
             aspectRatio: aspectRatio,
             child: BrutalSurface(
               clipBehavior: Clip.antiAlias,
-              face: frame.form(
-                BrutalFace(
+              decoration: frame.form(
+                BrutalSurfaceDecoration(
                   fill: frame.backgroundColor ?? c.surface,
                   border: rule,
-                  foreground: c.ink,
-                  focus: controls.focused ? c.ink : c.ink.withValues(alpha: 0),
+                  foreground: c.foreground,
+                  focus: controls.focused
+                      ? c.foreground
+                      : c.foreground.withValues(alpha: 0),
                 ),
               ),
               child: ClipRect(child: viewport),
@@ -902,13 +907,13 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.reorderableListStyle], const {});
     final fill = layered.backgroundColor ?? c.surface;
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
-    final words = layered.foregroundColor ?? c.ink;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
+    final words = layered.foregroundColor ?? c.foreground;
     final rowHeight = layered.minimumSize?.height ?? theme.controlHeight + 8;
     return BrutalSurface(
       clipBehavior: Clip.antiAlias,
-      face: layered.form(
-        BrutalFace(fill: fill, border: rule, foreground: words),
+      decoration: layered.form(
+        BrutalSurfaceDecoration(fill: fill, border: rule, foreground: words),
       ),
       child: RawReorderableList<T>(
         items: items,
@@ -922,12 +927,12 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
             offset:
                 -theme.shadowIn(Directionality.of(context)) * animation.value,
             child: BrutalSurface(
-              face: layered.form(
-                BrutalFace(
+              decoration: layered.form(
+                BrutalSurfaceDecoration(
                   fill: fill,
                   border: rule,
                   foreground: words,
-                  shadow: theme.shadowInk,
+                  shadow: theme.shadowColor,
                 ),
               ),
               child: child,
@@ -954,7 +959,7 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
                           context,
                           RawGlyph.dragHandle,
                           size: layered.iconSize ?? 20,
-                          color: c.inkMuted,
+                          color: c.textMuted,
                         ),
                       ),
                     ),
@@ -1019,13 +1024,13 @@ class BrutalSwipeAction {
   final bool isDestructiveAction;
 }
 
-/// [child] with actions behind its edges, shown by a swipe: square ink
+/// [child] with actions behind its edges, shown by a swipe: square text colour
 /// cells on rules ([BrutalSwipeAction.isDestructiveAction] ones in the danger
 /// colour). A long swipe runs the first; the actions are also a screen
 /// reader's custom actions.
 ///
 /// Reads [style]'s `fill` (a plain action's cell; a destructive one stays
-/// in the danger colour), `foreground` (its words), `edge`, `textStyle`
+/// in the danger colour), `foreground` (its text), `edge`, `textStyle`
 /// and `iconSize`, then [BrutalThemeData.swipeRowStyle]'s.
 ///
 /// ```dart
@@ -1068,7 +1073,7 @@ class BrutalSwipeRow extends StatelessWidget {
     // its own row and the acts' words keep inside it.
     final inset = BrutalRowInset.of(context);
     RawSwipeAction wrap(BrutalSwipeAction a) => RawSwipeAction(
-      label: brutalWordsOf(a.label) ?? '',
+      label: brutalTextOf(a.label) ?? '',
       labelWidget: a.label,
       onPressed: a.onPressed,
       isDestructiveAction: a.isDestructiveAction,
@@ -1087,7 +1092,7 @@ class BrutalSwipeRow extends StatelessWidget {
           final layered = RawStyleOf(layers, details.states);
           final fill = action.isDestructiveAction
               ? c.danger
-              : layered.backgroundColor ?? c.ink;
+              : layered.backgroundColor ?? c.foreground;
           final words = action.isDestructiveAction
               ? c.onDanger
               : layered.foregroundColor ?? c.onColor(fill);
@@ -1097,7 +1102,9 @@ class BrutalSwipeRow extends StatelessWidget {
               border: BorderDirectional(
                 start: BorderSide(
                   color:
-                      layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
+                      layered.side?.color ??
+                      layered.sideColor ??
+                      theme.ruleColor,
                   width: theme.borderWidth,
                 ),
               ),
@@ -1110,7 +1117,7 @@ class BrutalSwipeRow extends StatelessWidget {
                   EdgeInsetsDirectional.only(start: inset),
               child: CustomPaint(
                 foregroundPainter: details.states.contains(WidgetState.focused)
-                    ? BrutalInsetFocusPainter(pressed ? c.ink : words)
+                    ? BrutalInsetFocusPainter(pressed ? c.foreground : words)
                     : null,
                 child: Center(
                   child: Column(
@@ -1120,14 +1127,14 @@ class BrutalSwipeRow extends StatelessWidget {
                         BrutalGlyphSlot(
                           a.icon!,
                           size: layered.iconSize ?? 20,
-                          color: pressed ? c.ink : words,
+                          color: pressed ? c.foreground : words,
                         ),
                       brutalSlot(
                         a.label,
                         layered
                             .text(theme.textTheme.caption)
                             .copyWith(
-                              color: pressed ? c.ink : words,
+                              color: pressed ? c.foreground : words,
                               decoration: details.armed
                                   ? TextDecoration.underline
                                   : null,
@@ -1147,7 +1154,11 @@ class BrutalSwipeRow extends StatelessWidget {
           color: c.surface,
           child: inset == 0
               ? child
-              : brutalToSides(child, inset, keepsRoom: child is BrutalListTile),
+              : brutalToSides(
+                  child,
+                  inset,
+                  keepsTextClear: child is BrutalListTile,
+                ),
         ),
       ),
     );
@@ -1166,7 +1177,7 @@ class BrutalSwipeRow extends StatelessWidget {
 }
 
 /// A scroll view refreshed by pulling it down past a mark: a ruled square
-/// fills from the foot as it is pulled, turns to ink with an arrow once far
+/// fills from the foot as it is pulled, turns to text colour with an arrow once far
 /// enough, spins while [onRefresh] runs and shows a tick when done.
 ///
 /// Reads [style]'s `edge` (the square's rule) and `fill` (what fills it as
@@ -1218,7 +1229,7 @@ class BrutalPullToRefresh extends StatelessWidget {
             context,
             BrutalGlyph.pull,
             size: 20,
-            color: armed ? c.paper : c.ink,
+            color: armed ? c.paper : c.foreground,
           ),
         };
         final solid = armed || details.mode == RawRefreshIndicatorMode.done;
@@ -1229,15 +1240,15 @@ class BrutalPullToRefresh extends StatelessWidget {
               child: SizedBox.square(
                 dimension: layered.squareOf(40),
                 child: BrutalSurface(
-                  face: layered.form(
-                    BrutalFace(
-                      fill: solid ? c.ink : c.surface,
+                  decoration: layered.form(
+                    BrutalSurfaceDecoration(
+                      fill: solid ? c.foreground : c.surface,
                       border:
                           layered.side?.color ??
                           layered.sideColor ??
-                          theme.ruleInk,
-                      foreground: c.ink,
-                      shadow: theme.shadowInk,
+                          theme.ruleColor,
+                      foreground: c.foreground,
+                      shadow: theme.shadowColor,
                     ),
                   ),
                   child: Stack(
@@ -1299,7 +1310,7 @@ class BrutalTreeController<T extends Object> extends RawTreeController<T> {
 
 /// Nodes in rows, each child indented a step and hung from a rule; a
 /// square cell opens a node with children (plus, or minus while open). The
-/// selected row is ink. Up and Down move, Right and Left open and close,
+/// selected row is text colour. Up and Down move, Right and Left open and close,
 /// Enter or Space selects.
 ///
 /// Reads [style]'s `fill` (a row while selected or pressed), `foreground`
@@ -1362,9 +1373,11 @@ class BrutalTree<T extends Object> extends StatelessWidget {
           if (item.selected) WidgetState.selected,
         });
         final fill = lit
-            ? layered.backgroundColor ?? c.ink
-            : c.ink.withValues(alpha: 0);
-        final ink = lit ? c.onColor(fill) : layered.foregroundColor ?? c.ink;
+            ? layered.backgroundColor ?? c.foreground
+            : c.foreground.withValues(alpha: 0);
+        final ink = lit
+            ? c.onColor(fill)
+            : layered.foregroundColor ?? c.foreground;
         final outline = layered.outlineIn(theme);
         final side = layered.side;
         Decoration plate(Color fill) => outline == null && side == null
@@ -1398,7 +1411,7 @@ class BrutalTree<T extends Object> extends StatelessWidget {
                       child: SizedBox(
                         width: theme.borderWidth,
                         height: double.infinity,
-                        child: ColoredBox(color: c.inkMuted),
+                        child: ColoredBox(color: c.textMuted),
                       ),
                     ),
                   ),

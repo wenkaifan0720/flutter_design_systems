@@ -87,7 +87,7 @@ class BrutalBreadcrumb extends StatelessWidget {
                 child: Text(
                   '/',
                   style: style.copyWith(
-                    color: layered.foregroundColor ?? c.inkMuted,
+                    color: layered.foregroundColor ?? c.textMuted,
                   ),
                 ),
               ),
@@ -134,7 +134,7 @@ class BrutalBreadcrumb extends StatelessWidget {
   }
 }
 
-/// A square cell on a strip's shared rules that is pressed: ink while
+/// A square cell on a strip's shared rules that is pressed: text colour while
 /// chosen or pressed, the inset focus rule from the keyboard.
 class _StripCell extends StatelessWidget {
   const _StripCell({
@@ -180,18 +180,18 @@ class _StripCell extends StatelessWidget {
               (disabled && !selected
                   ? c.disabled
                   : lit
-                  ? c.onColor(layered.backgroundColor ?? c.ink)
-                  : c.ink);
+                  ? c.onColor(layered.backgroundColor ?? c.foreground)
+                  : c.foreground);
           return ConstrainedBox(
             constraints: BoxConstraints(minWidth: side, minHeight: side),
             child: CustomPaint(
               foregroundPainter: states.contains(WidgetState.focused)
-                  ? BrutalInsetFocusPainter(lit ? c.paper : c.ink)
+                  ? BrutalInsetFocusPainter(lit ? c.paper : c.foreground)
                   : null,
               child: ColoredBox(
                 color: lit
-                    ? (layered.backgroundColor ?? c.ink)
-                    : c.ink.withValues(alpha: 0),
+                    ? (layered.backgroundColor ?? c.foreground)
+                    : c.foreground.withValues(alpha: 0),
                 child: Center(
                   widthFactor: 1,
                   child: IconTheme.merge(
@@ -237,7 +237,7 @@ Widget _strip(
 }) {
   final c = theme.colors;
   final strip = RawStyleOf(layers, {if (disabled) WidgetState.disabled});
-  final rule = strip.ruleColor(c) ?? theme.ruleInk;
+  final rule = strip.ruleColor(c) ?? theme.ruleColor;
   return Align(
     alignment: AlignmentDirectional.centerStart,
     widthFactor: 1,
@@ -246,11 +246,11 @@ Widget _strip(
       // The end cells' ink (held, or the current page) takes the strip's
       // corners.
       clipBehavior: Clip.antiAlias,
-      face: strip.form(
-        BrutalFace(
+      decoration: strip.form(
+        BrutalSurfaceDecoration(
           fill: strip.backgroundColor ?? c.surface,
           border: rule,
-          foreground: c.ink,
+          foreground: c.foreground,
         ),
       ),
       child: SizedBox(
@@ -280,7 +280,7 @@ Widget _strip(
 
 /// Pages of a list as cells on shared rules: back, the pages near the
 /// current one (the first and last always, a gap as an ellipsis), next. The
-/// current page is ink.
+/// current page is text colour.
 ///
 /// Reads [style]'s `fill` (the strip, and a current or pressed cell in
 /// those states), `edge`, `foreground`, `padding`, `minimumSize` (its
@@ -397,7 +397,7 @@ class BrutalPagination extends StatelessWidget {
                         '${words.formatDecimal(page)} / '
                         '${words.formatDecimal(pageCount)}',
                         style: theme.textTheme.label.copyWith(
-                          color: theme.colors.ink,
+                          color: theme.colors.foreground,
                         ),
                       ),
                     ),
@@ -448,7 +448,7 @@ class BrutalPagination extends StatelessWidget {
 }
 
 /// The steps of a task as cells on shared rules across the width: a step
-/// done is ink with a check, the current one carries a heavy bar at its
+/// done is text colour with a check, the current one carries a heavy bar at its
 /// foot, those to come are grey.
 ///
 /// Reads [style]'s `fill` (the box), `edge` (its rules, and the current
@@ -493,7 +493,7 @@ class BrutalStepProgress extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.stepProgressStyle], const {});
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     if (steps.isEmpty) return const SizedBox.shrink();
     // Its sizes hold it.
     return layered.constrain(
@@ -503,11 +503,11 @@ class BrutalStepProgress extends StatelessWidget {
             'Step ${(currentStep + 1).clamp(1, steps.length)} of ${steps.length}',
         child: BrutalSurface(
           clipBehavior: Clip.antiAlias,
-          face: layered.form(
-            BrutalFace(
+          decoration: layered.form(
+            BrutalSurfaceDecoration(
               fill: layered.backgroundColor ?? c.surface,
               border: rule,
-              foreground: c.ink,
+              foreground: c.foreground,
             ),
           ),
           child: LayoutBuilder(
@@ -588,8 +588,8 @@ class BrutalStepProgress extends StatelessWidget {
     final ink = done
         ? c.paper
         : now
-        ? (layered.foregroundColor ?? c.ink)
-        : c.inkMuted;
+        ? (layered.foregroundColor ?? c.foreground)
+        : c.textMuted;
     final number = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -616,7 +616,7 @@ class BrutalStepProgress extends StatelessWidget {
               : 'to come'}',
       excludeSemantics: true,
       child: ColoredBox(
-        color: done ? c.ink : c.ink.withValues(alpha: 0),
+        color: done ? c.foreground : c.foreground.withValues(alpha: 0),
         child: Stack(
           children: [
             Padding(
@@ -653,7 +653,9 @@ class BrutalStepProgress extends StatelessWidget {
                 height: BrutalSpacing.tight,
                 child: ColoredBox(
                   color:
-                      layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
+                      layered.side?.color ??
+                      layered.sideColor ??
+                      theme.ruleColor,
                 ),
               ),
           ],
@@ -721,7 +723,7 @@ class BrutalPageDots extends StatelessWidget {
           RawStyleOf(layers, {
             if (i == page) WidgetState.selected,
           }).foregroundColor ??
-          (i == page ? c.ink : c.inkMuted),
+          (i == page ? c.foreground : c.textMuted),
     );
     return Semantics(
       container: true,
@@ -749,7 +751,7 @@ class BrutalPageDots extends StatelessWidget {
                   semanticLabel: words.positionLabel(i + 1, pageCount),
                   builder: (context, states, _) => CustomPaint(
                     foregroundPainter: states.contains(WidgetState.focused)
-                        ? BrutalInsetFocusPainter(c.ink)
+                        ? BrutalInsetFocusPainter(c.foreground)
                         : null,
                     child: Padding(
                       padding:
@@ -830,7 +832,7 @@ class BrutalMenuBarMenu {
 }
 
 /// A desk app's menus: their names in cells on a ruled bar, each dropping
-/// a raised menu. An open menu's cell is ink; the arrows move along the
+/// a raised menu. An open menu's cell is text colour; the arrows move along the
 /// bar and through the menus.
 ///
 /// Reads [style]'s `fill` and `edge` for the bar, and `foreground`, `fill`
@@ -862,7 +864,7 @@ class BrutalMenuBar extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.menuBarStyle];
     final bar = RawStyleOf(layers, const {});
-    final rule = bar.side?.color ?? bar.sideColor ?? theme.ruleInk;
+    final rule = bar.side?.color ?? bar.sideColor ?? theme.ruleColor;
     return RawMenuBar(
       menus: [
         for (final menu in menus)
@@ -871,7 +873,7 @@ class BrutalMenuBar extends StatelessWidget {
             children: [
               for (final item in menu.items)
                 RawMenuEntry(
-                  label: brutalWordsOf(item.label) ?? '',
+                  label: brutalTextOf(item.label) ?? '',
                   labelWidget: item.label,
                   onPressed: item.onPressed,
                   shortcut: item.shortcutLabel(context),
@@ -886,11 +888,11 @@ class BrutalMenuBar extends StatelessWidget {
       // the last where it meets the bar's own end rule.
       barBuilder: (context, items) => BrutalSurface(
         clipBehavior: Clip.antiAlias,
-        face: bar.form(
-          BrutalFace(
+        decoration: bar.form(
+          BrutalSurfaceDecoration(
             fill: bar.backgroundColor ?? c.surface,
             border: rule,
-            foreground: c.ink,
+            foreground: c.foreground,
           ),
         ),
         // Its sizes hold its height.
@@ -958,15 +960,17 @@ class BrutalMenuBar extends StatelessWidget {
             states.contains(WidgetState.pressed);
         final ink =
             layered.foregroundColor ??
-            (lit ? c.onColor(layered.backgroundColor ?? c.ink) : c.ink);
+            (lit
+                ? c.onColor(layered.backgroundColor ?? c.foreground)
+                : c.foreground);
         return CustomPaint(
           foregroundPainter: states.contains(WidgetState.focused)
               ? BrutalInsetFocusPainter(ink)
               : null,
           child: ColoredBox(
             color: lit
-                ? (layered.backgroundColor ?? c.ink)
-                : c.ink.withValues(alpha: 0),
+                ? (layered.backgroundColor ?? c.foreground)
+                : c.foreground.withValues(alpha: 0),
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??
@@ -1026,7 +1030,7 @@ class BrutalCommand {
     this.keywords = const [],
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What it does; null shows it disabled.
@@ -1035,7 +1039,7 @@ class BrutalCommand {
   /// The heading it stands under.
   final String? group;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// Its keys, shown at the row's end.
@@ -1146,7 +1150,7 @@ class BrutalCommandPalette extends StatelessWidget {
               BrutalTheme.of(context).commandPaletteStyle,
             ], const {}).text(
               BrutalTheme.of(context).textTheme.caption
-                  .copyWith(color: BrutalTheme.of(context).colors.inkMuted),
+                  .copyWith(color: BrutalTheme.of(context).colors.textMuted),
             ),
       ),
     ),
@@ -1209,12 +1213,12 @@ Widget _panel(BuildContext context, BrutalStyle? style, Widget child) {
   return ConstrainedBox(
     constraints: layered.boxOf(const BoxConstraints(maxWidth: 560)),
     child: BrutalSurface(
-      face: layered.on(
-        BrutalFace(
+      decoration: layered.on(
+        BrutalSurfaceDecoration(
           fill: c.surface,
-          border: theme.ruleInk,
-          foreground: c.ink,
-          shadow: theme.shadowInk,
+          border: theme.ruleColor,
+          foreground: c.foreground,
+          shadow: theme.shadowColor,
         ),
       ),
       child: Padding(

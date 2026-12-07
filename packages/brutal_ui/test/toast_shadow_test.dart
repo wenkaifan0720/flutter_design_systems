@@ -101,10 +101,10 @@ void main() {
               matching: find.byType(BrutalSurface),
             )
             .last;
-        final face = tester.widget<BrutalSurface>(surface).face;
-        expect(face.shadow, theme.colors.ink, reason: 'no hard shadow');
+        final face = tester.widget<BrutalSurface>(surface).decoration;
+        expect(face.shadow, theme.colors.foreground, reason: 'no hard shadow');
         expect(face.fill, theme.colors.surface);
-        expect(face.border, theme.colors.ink);
+        expect(face.border, theme.colors.foreground);
         final toast = tester.getRect(surface);
         final bar = _bar(tester);
         expect(

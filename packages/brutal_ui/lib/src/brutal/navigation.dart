@@ -19,14 +19,14 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 
-/// The words under a bar's or a rail's icons grow with the reader's text size
+/// The text under a bar's or a rail's icons grow with the reader's text size
 /// only to 1.3, as Flutter's own bottom navigation bar's do, and shrink to
 /// their cell where even that would not fit, as a tab bar's do on iOS: never
 /// cut off.
 TextScaler _labelScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
 
-/// A cell that turns over to ink while pressed or chosen, and shows its
+/// A cell that turns over to text colour while pressed or chosen, and shows its
 /// keyboard focus as a bar along its lower edge. Every navigation cell is
 /// one.
 class _Cell extends StatelessWidget {
@@ -68,7 +68,7 @@ class _Cell extends StatelessWidget {
   );
 }
 
-/// A navigation cell's paint for its [states]: ink while pressed or
+/// A navigation cell's paint for its [states]: text colour while pressed or
 /// [chosen], a bar inside its lower edge while it has keyboard focus. A
 /// [_Cell]'s, and a [BrutalScaffold]'s destinations' in ui_core's shell.
 class _CellFace extends StatelessWidget {
@@ -105,20 +105,22 @@ class _CellFace extends StatelessWidget {
         (disabled
             ? c.disabled
             : lit
-            ? c.onColor(layered.backgroundColor ?? c.ink)
-            : c.ink);
+            ? c.onColor(layered.backgroundColor ?? c.foreground)
+            : c.foreground);
     final fill = lit
-        ? (layered.backgroundColor ?? c.ink)
-        : c.ink.withValues(alpha: 0);
+        ? (layered.backgroundColor ?? c.foreground)
+        : c.foreground.withValues(alpha: 0);
     // In a ruled row (a bar's) the fill runs on under the rules round the
     // cell, so no light seam shows where the two meet.
     final reach = BrutalCellReach.of(context);
     final face = AnimatedBrutalSurface(
       motion: BrutalTheme.of(context).motion.color,
-      face: layered.form(
-        BrutalFace(
-          fill: reach == EdgeInsets.zero ? fill : c.ink.withValues(alpha: 0),
-          border: c.ink.withValues(alpha: 0),
+      decoration: layered.form(
+        BrutalSurfaceDecoration(
+          fill: reach == EdgeInsets.zero
+              ? fill
+              : c.foreground.withValues(alpha: 0),
+          border: c.foreground.withValues(alpha: 0),
           foreground: words,
           borderWidth: 0,
         ),
@@ -126,8 +128,8 @@ class _CellFace extends StatelessWidget {
       child: CustomPaint(
         foregroundPainter: states.contains(WidgetState.focused)
             ? BrutalInsetFocusPainter(
-                theme.focusInkOn(
-                  lit ? (layered.backgroundColor ?? c.ink) : c.surface,
+                theme.focusColorOn(
+                  lit ? (layered.backgroundColor ?? c.foreground) : c.surface,
                 ),
               )
             : null,
@@ -296,7 +298,7 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.appBarStyle], const {});
     final rule = layered.side?.color ?? layered.sideColor;
-    final words = layered.foregroundColor ?? c.ink;
+    final words = layered.foregroundColor ?? c.foreground;
     final top = MediaQuery.paddingOf(context).top;
     final margin = BrutalSpacing.pageMargin(MediaQuery.sizeOf(context).width);
     final back = onBack;
@@ -416,7 +418,7 @@ class _BarLayers extends InheritedWidget {
 }
 
 /// The bar's back or close cell: the arrow (or the cross) in the bar's
-/// words, turning over to ink while pressed. Given no [onPressed], it pops
+/// words, turning over to text colour while pressed. Given no [onPressed], it pops
 /// the route it stands in.
 class _ExitCell extends StatelessWidget {
   const _ExitCell({super.key, this.close = false, this.onPressed});
@@ -471,7 +473,7 @@ class BrutalDestination {
   });
 
   /// Its glyph (usually an `Icon`), drawn at the cell's icon size in its
-  /// ink, as Flutter's `NavigationDestination.icon` is.
+  /// text colour, as Flutter's `NavigationDestination.icon` is.
   final Widget icon;
 
   /// Its glyph while chosen; null, [icon].
@@ -486,7 +488,7 @@ class BrutalDestination {
 
 /// The bar of an app's places along a phone's bottom: a cell for each, all
 /// the same width, on full-height rules, under a rule across the screen.
-/// The chosen cell is filled with ink.
+/// The chosen cell is filled with text colour.
 ///
 /// Reads [style]'s `fill` (a chosen or pressed cell's), `foreground` (in
 /// each cell's states), `edge` (the rules), `textStyle` (the names) and
@@ -531,7 +533,7 @@ class BrutalNavigationBar extends StatelessWidget {
           key: d.key,
           onPressed: () => onDestinationSelected(i),
           chosen: i == selectedIndex,
-          semanticLabel: brutalWordsOf(d.label),
+          semanticLabel: brutalTextOf(d.label),
           layers: layers,
           builder: (context, words, _, layered) => _barContent(
             context,
@@ -662,7 +664,7 @@ class BrutalNavigationBar extends StatelessWidget {
 
 /// The column of an app's places at a tablet's side: square cells stacked
 /// on shared rules, a rule down its end. The chosen cell is filled with
-/// ink.
+/// text colour.
 ///
 /// Reads [style]'s `fill` (a chosen or pressed cell's), `foreground` (in
 /// each cell's states), `edge` (the rules), `textStyle` (the names) and
@@ -714,7 +716,7 @@ class BrutalNavigationRail extends StatelessWidget {
           key: d.key,
           onPressed: () => onDestinationSelected(i),
           chosen: i == selectedIndex,
-          semanticLabel: brutalWordsOf(d.label),
+          semanticLabel: brutalTextOf(d.label),
           layers: layers,
           builder: (context, words, _, layered) => _railContent(
             context,
@@ -835,7 +837,7 @@ class BrutalNavigationRail extends StatelessWidget {
 
 /// The list of an app's places down a desktop's side: a header cell, then a
 /// row for each place on a shared rule, a rule down its end. The chosen row
-/// is filled with ink.
+/// is filled with text colour.
 ///
 /// Reads [style]'s `fill` (a chosen or pressed cell's), `foreground` (in
 /// each cell's states), `edge` (the rules), `textStyle` (the names) and
@@ -891,7 +893,7 @@ class BrutalSideNavigation extends StatelessWidget {
           key: d.key,
           onPressed: () => onDestinationSelected(i),
           chosen: i == selectedIndex,
-          semanticLabel: brutalWordsOf(d.label),
+          semanticLabel: brutalTextOf(d.label),
           layers: layers,
           builder: (context, words, _, layered) => _sideContent(
             context,
@@ -1064,7 +1066,7 @@ class BrutalSideNavigation extends StatelessWidget {
 /// between the places and the body. A screen reader hears each place as a
 /// tab ("Tickets, tab 2 of 3"), the bar as a tab bar and the side list as
 /// the navigation menu. With [showNavigation] false the phone's bar springs
-/// away and the body takes its room.
+/// away and the body takes its space.
 ///
 /// ```dart
 /// BrutalScaffold(appBar: const BrutalAppBar(title: Text('Home')), destinations: places, selectedIndex: 0, onDestinationSelected: (i) {}, body: const SizedBox.expand())
@@ -1169,7 +1171,7 @@ class BrutalScaffold extends StatelessWidget {
       destinations: [
         for (final d in destinations)
           RawNavigationDestination(
-            label: brutalWordsOf(d.label) ?? '',
+            label: brutalTextOf(d.label) ?? '',
             icon: d.icon,
             selectedIcon: d.selectedIcon,
             labelWidget: d.label,
@@ -1359,9 +1361,9 @@ class BrutalScaffold extends StatelessWidget {
 }
 
 /// A row of tabs over a view: cells on full-height rules over a rule across.
-/// The chosen tab stands on a heavy ink bar and reads in bold ink; the
+/// The chosen tab stands on a heavy text colour bar and reads in bold text colour; the
 /// others are muted. Below 600 px the cells span the row; wider, each takes
-/// its words' width and the rule runs on, scrolling sideways when more tabs
+/// its text's width and the rule runs on, scrolling sideways when more tabs
 /// than fit.
 ///
 /// The bar is ui_core's ([RawTabBar]): one tab stop, on the chosen tab;
@@ -1493,7 +1495,7 @@ class _BrutalTabBarState extends State<BrutalTabBar>
     double boldRoom(int i) {
       final painter = TextPainter(
         text: TextSpan(
-          text: brutalWordsOf(tabs[i]) ?? '',
+          text: brutalTextOf(tabs[i]) ?? '',
           style: base.merge(
             boldLayer.text(
               theme.textTheme.label.copyWith(fontWeight: FontWeight.w700),
@@ -1521,10 +1523,10 @@ class _BrutalTabBarState extends State<BrutalTabBar>
       final words =
           layered.foregroundColor ??
           (pressed
-              ? c.onColor(layered.backgroundColor ?? c.ink)
+              ? c.onColor(layered.backgroundColor ?? c.foreground)
               : chosen
-              ? c.ink
-              : c.inkMuted);
+              ? c.foreground
+              : c.textMuted);
       final bar =
           theme.borderWidth +
           (BrutalTabBar.barHeight - theme.borderWidth) *
@@ -1534,12 +1536,12 @@ class _BrutalTabBarState extends State<BrutalTabBar>
           const EdgeInsets.symmetric(horizontal: BrutalSpacing.regular);
       final face = AnimatedBrutalSurface(
         motion: BrutalTheme.of(context).motion.color,
-        face: layered.form(
-          BrutalFace(
+        decoration: layered.form(
+          BrutalSurfaceDecoration(
             fill: pressed
-                ? (layered.backgroundColor ?? c.ink)
-                : c.ink.withValues(alpha: 0),
-            border: c.ink.withValues(alpha: 0),
+                ? (layered.backgroundColor ?? c.foreground)
+                : c.foreground.withValues(alpha: 0),
+            border: c.foreground.withValues(alpha: 0),
             foreground: words,
             borderWidth: 0,
           ),
@@ -1547,7 +1549,9 @@ class _BrutalTabBarState extends State<BrutalTabBar>
         child: CustomPaint(
           foregroundPainter: states.contains(WidgetState.focused)
               ? BrutalInsetFocusPainter(
-                  theme.focusInkOn(details.selection > 0 ? c.ink : c.surface),
+                  theme.focusColorOn(
+                    details.selection > 0 ? c.foreground : c.surface,
+                  ),
                 )
               : null,
           child: Column(
@@ -1603,7 +1607,7 @@ class _BrutalTabBarState extends State<BrutalTabBar>
                   child: SizedBox(
                     height: bar,
                     width: double.infinity,
-                    child: ColoredBox(color: rule ?? c.ink),
+                    child: ColoredBox(color: rule ?? c.foreground),
                   ),
                 ),
               ),
@@ -1656,7 +1660,7 @@ class _BrutalTabBarState extends State<BrutalTabBar>
               isScrollable: !wide,
               tabs: [
                 for (final tab in tabs)
-                  RawTab(label: brutalWordsOf(tab) ?? '', labelWidget: tab),
+                  RawTab(label: brutalTextOf(tab) ?? '', labelWidget: tab),
               ],
               tabBuilder: (context, tab, details) => cell(details),
             ),
@@ -1781,7 +1785,7 @@ class BrutalAppShell extends StatelessWidget {
     final raw = [
       for (final d in places)
         RawNavigationDestination(
-          label: brutalWordsOf(d.label) ?? '',
+          label: brutalTextOf(d.label) ?? '',
           icon: d.icon,
           selectedIcon: d.selectedIcon,
           labelWidget: d.label,
@@ -1908,7 +1912,7 @@ class BrutalAppShell extends StatelessWidget {
 }
 
 /// A root page with the shell's act over its bottom end, the page's margin
-/// in, and the room the act takes for the page's [BrutalScreen] to keep
+/// in, and the space the act takes for the page's [BrutalScreen] to keep
 /// clear.
 class _ActOver extends StatelessWidget {
   const _ActOver({required this.action, required this.child});
@@ -1989,7 +1993,7 @@ class BrutalBrand extends StatelessWidget {
                 style: layered
                     .text(theme.textTheme.title)
                     .copyWith(
-                      color: layered.foregroundColor ?? theme.colors.ink,
+                      color: layered.foregroundColor ?? theme.colors.foreground,
                     ),
               ),
             ),
@@ -2024,7 +2028,7 @@ class _ActButton extends StatelessWidget {
             ? null
             : BrutalStyle(
                 backgroundColor: WidgetStatePropertyAll(c.surface),
-                foregroundColor: WidgetStatePropertyAll(c.ink),
+                foregroundColor: WidgetStatePropertyAll(c.foreground),
               ),
       ),
     );

@@ -181,7 +181,7 @@ void main() {
     await tester.pumpAndSettle();
     final (bytes, w) = await _grab(tester, ratio);
     await press.up();
-    final ink = BrutalThemeData.light().colors.ink;
+    final ink = BrutalThemeData.light().colors.foreground;
     final tone = (ink.r + ink.g + ink.b) / 3;
     double light(int x, int y) {
       final i = (y * w + x) * 4;

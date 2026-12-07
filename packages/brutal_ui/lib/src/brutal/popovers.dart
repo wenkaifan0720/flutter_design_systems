@@ -29,17 +29,17 @@ Widget _box(
   final c = theme.colors;
   final layered = RawStyleOf([style, theme.popoverStyle], const {});
   final face = layered.on(
-    BrutalFace(
+    BrutalSurfaceDecoration(
       fill: c.surface,
-      border: theme.ruleInk,
-      foreground: c.ink,
-      shadow: theme.shadowInk,
+      border: theme.ruleColor,
+      foreground: c.foreground,
+      shadow: theme.shadowColor,
     ),
   );
   return ConstrainedBox(
     constraints: layered.boxOf(BoxConstraints(maxWidth: width)),
     child: BrutalSurface(
-      face: face,
+      decoration: face,
       child: Padding(
         padding:
             layered.padding(Directionality.of(context)) ??
@@ -206,8 +206,8 @@ class BrutalHoverCard extends StatelessWidget {
   }
 }
 
-/// A short label on an ink slab over [child] (below it where there is no
-/// room above), on Flutter's [RawTooltip]: it shows after a pointer rests
+/// A short label on an text colour slab over [child] (below it where there is no
+/// space above), on Flutter's [RawTooltip]: it shows after a pointer rests
 /// on [child] half a second, at once when the keys bring the focus there,
 /// or after a long press. The pointer may move onto it, Escape hides it,
 /// and it goes as the pointer or the focus leaves. A screen reader hears
@@ -259,7 +259,7 @@ class BrutalTooltip extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: layered.boxOf(const BoxConstraints(maxWidth: 240)),
                 child: ColoredBox(
-                  color: layered.backgroundColor ?? c.ink,
+                  color: layered.backgroundColor ?? c.foreground,
                   child: Padding(
                     padding:
                         layered.padding(Directionality.of(context)) ??
@@ -273,7 +273,9 @@ class BrutalTooltip extends StatelessWidget {
                         theme.textTheme.caption.copyWith(
                           color:
                               layered.foregroundColor ??
-                              c.onColor(layered.backgroundColor ?? c.ink),
+                              c.onColor(
+                                layered.backgroundColor ?? c.foreground,
+                              ),
                         ),
                       ),
                     ),
@@ -444,8 +446,8 @@ class _SidePanel extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     final words = RawWidgetsLocalizations.of(context);
     final layered = RawStyleOf([style, theme.sideSheetStyle], const {});
-    final edge = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
-    final ink0 = layered.foregroundColor ?? c.ink;
+    final edge = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
+    final ink0 = layered.foregroundColor ?? c.foreground;
     final rule = BorderSide(color: edge, width: theme.borderWidth);
     final onEnd = sheet.side == AxisDirection.right
         ? Directionality.of(context) == TextDirection.ltr
@@ -500,10 +502,12 @@ class _SidePanel extends StatelessWidget {
                         final ink = lit ? c.paper : ink0;
                         return AnimatedBrutalSurface(
                           motion: BrutalTheme.of(context).motion.color,
-                          face: layered.form(
-                            BrutalFace(
-                              fill: lit ? c.ink : c.ink.withValues(alpha: 0),
-                              border: c.ink.withValues(alpha: 0),
+                          decoration: layered.form(
+                            BrutalSurfaceDecoration(
+                              fill: lit
+                                  ? c.foreground
+                                  : c.foreground.withValues(alpha: 0),
+                              border: c.foreground.withValues(alpha: 0),
                               foreground: ink,
                               borderWidth: 0,
                             ),
@@ -610,7 +614,7 @@ Future<T?> showBrutalActionSheet<T>({
         final c = theme.colors;
         final layers = [style, theme.actionSheetStyle];
         final box = RawStyleOf(layers, const {});
-        final edge = box.side?.color ?? box.sideColor ?? theme.ruleInk;
+        final edge = box.side?.color ?? box.sideColor ?? theme.ruleColor;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -620,11 +624,11 @@ Future<T?> showBrutalActionSheet<T>({
               const SizedBox(height: BrutalSpacing.regular),
             ],
             BrutalSurface(
-              face: box.form(
-                BrutalFace(
+              decoration: box.form(
+                BrutalSurfaceDecoration(
                   fill: box.backgroundColor ?? c.surface,
                   border: edge,
-                  foreground: c.ink,
+                  foreground: c.foreground,
                 ),
               ),
               child: Column(
@@ -636,18 +640,20 @@ Future<T?> showBrutalActionSheet<T>({
                     RawButton(
                       mouseCursor: brutalCursor(layers),
                       onPressed: () => Navigator.of(context).pop(a.value),
-                      semanticLabel: brutalWordsOf(a.label),
+                      semanticLabel: brutalTextOf(a.label),
                       builder: (context, states, _) {
                         final layered = RawStyleOf(layers, states);
                         final lit = states.contains(WidgetState.pressed);
-                        final tone = a.isDestructiveAction ? c.danger : c.ink;
+                        final tone = a.isDestructiveAction
+                            ? c.danger
+                            : c.foreground;
                         final ink =
                             layered.foregroundColor ??
                             (lit ? c.onColor(tone) : tone);
                         return AnimatedBrutalSurface(
                           motion: BrutalTheme.of(context).motion.color,
-                          face: layered.form(
-                            BrutalFace(
+                          decoration: layered.form(
+                            BrutalSurfaceDecoration(
                               fill: lit ? tone : tone.withValues(alpha: 0),
                               border: tone.withValues(alpha: 0),
                               foreground: ink,

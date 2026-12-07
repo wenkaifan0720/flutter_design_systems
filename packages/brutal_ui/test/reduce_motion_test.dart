@@ -22,19 +22,19 @@ Widget _app(Widget child, {BrutalThemeData? theme}) => MaterialApp(
   ),
 );
 
-const _paper = BrutalFace(
+const _paper = BrutalSurfaceDecoration(
   fill: Color(0xFFFFFFFF),
   border: Color(0xFF000000),
   foreground: Color(0xFF000000),
 );
-const _ink = BrutalFace(
+const _ink = BrutalSurfaceDecoration(
   fill: Color(0xFF000000),
   border: Color(0xFF000000),
   foreground: Color(0xFFFFFFFF),
 );
 
-Widget _surface(BrutalFace face) => AnimatedBrutalSurface(
-  face: face,
+Widget _surface(BrutalSurfaceDecoration face) => AnimatedBrutalSurface(
+  decoration: face,
   motion: BrutalMotion.standard.color,
   child: const SizedBox.square(dimension: 48),
 );

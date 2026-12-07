@@ -106,7 +106,7 @@ void main() {
                   ? BrutalThemeData.light()
                   : BrutalThemeData.dark())
               .colors
-              .ink;
+              .foreground;
       testWidgets('given 460 (${brightness.name}, ${direction.name}): the bar '
           'is 460 wide and the menu closes on one rule', (tester) async {
         await _pump(

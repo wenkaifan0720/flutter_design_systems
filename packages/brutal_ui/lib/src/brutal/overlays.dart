@@ -2,7 +2,7 @@
 /// on the hard shadow whose actions are cells across its foot;
 /// [showBrutalSheet], a [BrutalSheet] from the bottom edge under a heavy
 /// rule, and [BrutalSheetPage], a router's page
-/// raised as one; and [BrutalToaster] with [showBrutalToast], an ink block
+/// raised as one; and [BrutalToaster] with [showBrutalToast], an text colour block
 /// that says what just happened.
 library;
 
@@ -18,8 +18,8 @@ import 'shared/slot.dart';
 
 import 'shared/glyph_slot.dart';
 
-/// One cell of a [BrutalDialog]'s foot: its words on a cell that fills
-/// with ink while pressed; the main one is filled with the signal colour
+/// One cell of a [BrutalDialog]'s foot: its text on a cell that fills
+/// with text colour while pressed; the main one is filled with the signal colour
 /// (the danger colour when [isDestructiveAction]).
 ///
 /// ```dart
@@ -71,17 +71,17 @@ class BrutalDialogAction extends StatelessWidget {
     final c = theme.colors;
     final rest = isDefaultAction
         ? (isDestructiveAction ? c.danger : c.signal)
-        : c.ink.withValues(alpha: 0);
+        : c.foreground.withValues(alpha: 0);
     final restWords = isDefaultAction
         ? (isDestructiveAction ? c.onDanger : c.onSignal)
-        : (isDestructiveAction ? c.danger : c.ink);
+        : (isDestructiveAction ? c.danger : c.foreground);
     return RawButton(
       mouseCursor: brutalCursor([style, theme.dialogActionStyle]),
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
-      semanticLabel: brutalWordsOf(label),
-      excludeSemantics: brutalWordsOf(label) != null,
+      semanticLabel: brutalTextOf(label),
+      excludeSemantics: brutalTextOf(label) != null,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.dialogActionStyle], states);
         final pressed = states.contains(WidgetState.pressed);
@@ -95,14 +95,14 @@ class BrutalDialogAction extends StatelessWidget {
                 : restWords);
         return AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
-          face: layered.form(
-            BrutalFace(
+          decoration: layered.form(
+            BrutalSurfaceDecoration(
               fill:
                   layered.backgroundColor ??
                   (disabled
-                      ? c.ink.withValues(alpha: 0)
-                      : (pressed ? c.ink : rest)),
-              border: c.ink.withValues(alpha: 0),
+                      ? c.foreground.withValues(alpha: 0)
+                      : (pressed ? c.foreground : rest)),
+              border: c.foreground.withValues(alpha: 0),
               foreground: words,
               borderWidth: 0,
             ),
@@ -110,7 +110,7 @@ class BrutalDialogAction extends StatelessWidget {
           child: CustomPaint(
             foregroundPainter: states.contains(WidgetState.focused)
                 ? BrutalInsetFocusPainter(
-                    pressed || isDefaultAction ? words : c.ink,
+                    pressed || isDefaultAction ? words : c.foreground,
                   )
                 : null,
             child: Padding(
@@ -175,7 +175,7 @@ class BrutalDialogAction extends StatelessWidget {
 /// top. Show it with [showBrutalDialog].
 ///
 /// Reads [style]'s `fill` (the panel), `edge` (its rules), `foreground`
-/// (its words), `padding` (round the title and content) and `textStyle`
+/// (its text), `padding` (round the title and content) and `textStyle`
 /// (the title), then [BrutalThemeData.dialogStyle]'s. The main action keeps
 /// the signal: it is the screen's one main action.
 ///
@@ -193,7 +193,7 @@ class BrutalDialog extends StatelessWidget {
     this.style,
   });
 
-  /// A glyph over the title, in the words' ink unless it brings its own.
+  /// A glyph over the title, in the text's text colour unless it brings its own.
   final Widget? icon;
 
   /// What it asks or says, in the title type.
@@ -223,22 +223,22 @@ class BrutalDialog extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final face = layered.on(
-      BrutalFace(
+      BrutalSurfaceDecoration(
         fill: c.surface,
-        border: theme.ruleInk,
-        foreground: c.ink,
-        shadow: theme.shadowInk,
+        border: theme.ruleColor,
+        foreground: c.foreground,
+        shadow: theme.shadowColor,
       ),
     );
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: brutalWordsOf(title),
+      label: brutalTextOf(title),
       child: ConstrainedBox(
         constraints: layered.boxOf(const BoxConstraints(maxWidth: maxWidth)),
         child: BrutalSurface(
-          face: face,
+          decoration: face,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -626,7 +626,7 @@ class BrutalSheetPage<T> extends Page<T> {
   }
 }
 
-/// A sheet page's face round its screen: the sheet's fill under a heavy
+/// A sheet page's surface round its screen: the sheet's fill under a heavy
 /// rule on a phone, framed and raised from 600 px, where the screen inside
 /// is told it is phone-wide.
 class _SheetFrame extends StatelessWidget {
@@ -641,11 +641,11 @@ class _SheetFrame extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([theme.bottomSheetStyle], const {});
     final face = layered.on(
-      BrutalFace(
+      BrutalSurfaceDecoration(
         fill: c.surface,
-        border: theme.ruleInk,
-        foreground: c.ink,
-        shadow: theme.shadowInk,
+        border: theme.ruleColor,
+        foreground: c.foreground,
+        shadow: theme.shadowColor,
       ),
     );
     final media = MediaQuery.of(context);
@@ -676,7 +676,7 @@ class _SheetFrame extends StatelessWidget {
         bottom: media.viewInsets.bottom + (framed ? BrutalSpacing.large : 0),
       ),
       child: framed
-          ? BrutalSurface(face: face, child: sized)
+          ? BrutalSurface(decoration: face, child: sized)
           : ColoredBox(
               color: face.fill,
               child: Column(
@@ -695,7 +695,7 @@ class _SheetFrame extends StatelessWidget {
   }
 }
 
-/// A sheet's face: a header row of its [title] and, when [onClose] is set, a
+/// A sheet's surface: a header row of its [title] and, when [onClose] is set, a
 /// square close cell on a shared rule; under a heavy rule, its body (a
 /// [child] or [slivers], scrolling) and its [footer] at its foot. On a phone
 /// it spans its width under a heavy rule; from 600 px it stands 560 px wide,
@@ -703,7 +703,7 @@ class _SheetFrame extends StatelessWidget {
 /// fills what the header and the footer leave; raised by [showBrutalSheet],
 /// it is as tall as its content, at most 85% of the screen.
 ///
-/// Reads [style]'s `fill`, `edge` (its rules), `foreground` (its words),
+/// Reads [style]'s `fill`, `edge` (its rules), `foreground` (its text),
 /// `padding` (round the body) and `textStyle` (the title), then
 /// [BrutalThemeData.bottomSheetStyle]'s.
 ///
@@ -763,11 +763,11 @@ class BrutalSheet extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.bottomSheetStyle], const {});
     final face = layered.on(
-      BrutalFace(
+      BrutalSurfaceDecoration(
         fill: c.surface,
-        border: theme.ruleInk,
-        foreground: c.ink,
-        shadow: theme.shadowInk,
+        border: theme.ruleColor,
+        foreground: c.foreground,
+        shadow: theme.shadowColor,
       ),
     );
     final size = MediaQuery.sizeOf(context);
@@ -883,7 +883,7 @@ class BrutalSheet extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: brutalWordsOf(title),
+      label: brutalTextOf(title),
       child: ConstrainedBox(
         constraints: layered.boxOf(
           BoxConstraints(
@@ -894,7 +894,7 @@ class BrutalSheet extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.only(bottom: framed ? BrutalSpacing.large : 0),
           child: framed
-              ? BrutalSurface(face: face, child: panel)
+              ? BrutalSurface(decoration: face, child: panel)
               // The heavy rule is its top edge, so a height it is given
               // (a presenter that drags it) reaches its panel whole.
               : Container(
@@ -924,7 +924,7 @@ class BrutalSheet extends StatelessWidget {
   }
 }
 
-/// The sheet's square close cell: ink while pressed, the inset focus rule.
+/// The sheet's square close cell: text colour while pressed, the inset focus rule.
 class _CloseCell extends StatelessWidget {
   const _CloseCell({
     required this.label,
@@ -946,15 +946,15 @@ class _CloseCell extends StatelessWidget {
         final lit = states.contains(WidgetState.pressed);
         return AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
-          face: BrutalFace(
-            fill: lit ? c.ink : c.ink.withValues(alpha: 0),
-            border: c.ink.withValues(alpha: 0),
+          decoration: BrutalSurfaceDecoration(
+            fill: lit ? c.foreground : c.foreground.withValues(alpha: 0),
+            border: c.foreground.withValues(alpha: 0),
             foreground: lit ? c.paper : words,
             borderWidth: 0,
           ),
           child: CustomPaint(
             foregroundPainter: states.contains(WidgetState.focused)
-                ? BrutalInsetFocusPainter(lit ? c.paper : c.ink)
+                ? BrutalInsetFocusPainter(lit ? c.paper : c.foreground)
                 : null,
             child: Center(
               child: brutalGlyph(context, RawGlyph.close, size: 24),
@@ -966,13 +966,13 @@ class _CloseCell extends StatelessWidget {
   }
 }
 
-/// Hosts toasts over [child], each an ink block in the rule that reads in
+/// Hosts toasts over [child], each an text colour block in the rule that reads in
 /// paper, its action an underlined cell and its close a square cell, both
 /// on rules of paper. Put it above the app's navigator
 /// (`WidgetsApp.builder`) and show one with [showBrutalToast].
 ///
-/// Each toast reads [style]'s `fill` (the block), `foreground` (its words,
-/// rules and cells), `padding` (round the words) and `textStyle` (the
+/// Each toast reads [style]'s `fill` (the block), `foreground` (its text,
+/// rules and cells), `padding` (round the text) and `textStyle` (the
 /// message), then [BrutalThemeData.toastStyle]'s.
 ///
 /// ```dart
@@ -1033,7 +1033,7 @@ class _Toast extends StatelessWidget {
     final block = layered.backgroundColor ?? c.surface;
     final ink =
         layered.foregroundColor ??
-        (block == c.surface ? c.ink : c.onColor(block));
+        (block == c.surface ? c.foreground : c.onColor(block));
     final words = RawWidgetsLocalizations.of(context);
     Widget cell({
       required String label,
@@ -1050,8 +1050,8 @@ class _Toast extends StatelessWidget {
           final fg = lit ? block : ink;
           return AnimatedBrutalSurface(
             motion: BrutalTheme.of(context).motion.color,
-            face: layered.form(
-              BrutalFace(
+            decoration: layered.form(
+              BrutalSurfaceDecoration(
                 fill: lit ? ink : ink.withValues(alpha: 0),
                 border: ink.withValues(alpha: 0),
                 foreground: fg,
@@ -1078,15 +1078,16 @@ class _Toast extends StatelessWidget {
         liveRegion: true,
         container: true,
         child: BrutalSurface(
-          face: layered.form(
-            BrutalFace(
+          decoration: layered.form(
+            BrutalSurfaceDecoration(
               fill: block,
-              border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
+              border:
+                  layered.side?.color ?? layered.sideColor ?? theme.ruleColor,
               foreground: ink,
-              shadow: theme.shadowInk,
+              shadow: theme.shadowColor,
               focus: details.focused
-                  ? theme.focusInkOn(c.ink)
-                  : c.ink.withValues(alpha: 0),
+                  ? theme.focusColorOn(c.foreground)
+                  : c.foreground.withValues(alpha: 0),
             ),
           ),
           child: IntrinsicHeight(

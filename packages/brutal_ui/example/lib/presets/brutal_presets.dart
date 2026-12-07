@@ -190,8 +190,8 @@ BrutalColors newsprintColors(Brightness brightness) {
       .copyWith(
         paper: paper,
         surface: dark ? const Color(0xFF25221C) : const Color(0xFFFBF6EA),
-        ink: ink,
-        inkMuted: dark ? const Color(0xFFBDB29C) : const Color(0xFF5A5346),
+        foreground: ink,
+        textMuted: dark ? const Color(0xFFBDB29C) : const Color(0xFF5A5346),
         signal: ink,
         onSignal: paper,
         lead: const Color(0xFFE4DCC8),
@@ -254,8 +254,8 @@ BrutalColors blueprintColors(Brightness brightness) {
       .copyWith(
         paper: dark ? const Color(0xFF0D2552) : const Color(0xFF2456A6),
         surface: dark ? const Color(0xFF133166) : const Color(0xFF2C62B6),
-        ink: const Color(0xFFFFFFFF),
-        inkMuted: const Color(0xFFCFE0FF),
+        foreground: const Color(0xFFFFFFFF),
+        textMuted: const Color(0xFFCFE0FF),
         disabled: const Color(0xFF8FA9D6),
         signal: const Color(0xFFFFD23F),
         onSignal: const Color(0xFF000000),

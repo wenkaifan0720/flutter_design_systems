@@ -15,19 +15,19 @@ Widget _app(BrutalThemeData data, Widget child) => MaterialApp(
 );
 
 /// The face of the first surface under [of].
-BrutalFace _faceUnder(WidgetTester tester, Finder of) {
+BrutalSurfaceDecoration _faceUnder(WidgetTester tester, Finder of) {
   final animated = find.descendant(
     of: of,
     matching: find.byType(AnimatedBrutalSurface),
   );
   if (animated.evaluate().isNotEmpty) {
-    return tester.widget<AnimatedBrutalSurface>(animated.first).face;
+    return tester.widget<AnimatedBrutalSurface>(animated.first).decoration;
   }
   return tester
       .widget<BrutalSurface>(
         find.descendant(of: of, matching: find.byType(BrutalSurface)).first,
       )
-      .face;
+      .decoration;
 }
 
 void main() {
@@ -43,7 +43,7 @@ void main() {
       );
       expect(theme.borderWidth, 6);
       expect(theme.shadow.offset, const Offset(12, -3));
-      expect(theme.shadowInk, _navy);
+      expect(theme.shadowColor, _navy);
       expect(theme.shadowReach, 12);
       final bare = BrutalThemeData.light().copyWith(
         borderWidth: 0,
@@ -65,13 +65,13 @@ void main() {
           color: _gold,
         ),
       );
-      expect(theme.ruleInk, _navy);
+      expect(theme.ruleColor, _navy);
       expect(theme.borderLine, BrutalBorderLine.double);
       expect(theme.shape, const StadiumBorder());
       expect(theme.press, BrutalPress.lift);
       expect(theme.letters('Save'), 'Save');
       expect(BrutalThemeData.light().letters('Save'), 'SAVE');
-      expect(theme.focusInk, _gold);
+      expect(theme.focusColor, _gold);
       expect(BrutalThemeData.lerp(BrutalThemeData.light(), theme, 1), theme);
     });
 
@@ -180,8 +180,8 @@ void main() {
 
   group('words', () {
     test('words on a colour are black or white, whichever reads', () {
-      expect(BrutalColors.wordsOn(_navy), const Color(0xFFFFFFFF));
-      expect(BrutalColors.wordsOn(_gold), const Color(0xFF000000));
+      expect(BrutalColors.textOn(_navy), const Color(0xFFFFFFFF));
+      expect(BrutalColors.textOn(_gold), const Color(0xFF000000));
     });
 
     testWidgets('a block of the caller\'s colour picks its words', (

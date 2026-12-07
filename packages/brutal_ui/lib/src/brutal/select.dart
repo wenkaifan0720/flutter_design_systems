@@ -46,9 +46,9 @@ class BrutalSelectItem<T> {
 /// [labelText] above, its [helperText] or [errorText] below. The chevron stands in a
 /// square cell at the box's end, on a rule of its own; the open list hangs
 /// from the box, its top rule the box's bottom one, as wide as the box: the
-/// chosen item ink, bold, with a square mark; where the pointer or the
+/// chosen item text colour, bold, with a square mark; where the pointer or the
 /// keyboard is, a rule round the row, inside its edges.
-/// Held down, the chevron's cell turns over (ink for paper).
+/// Held down, the chevron's cell turns over (text colour for paper).
 ///
 /// It takes its column's width at every width, as a text field does, so
 /// the fields of a form stand on one edge.
@@ -97,7 +97,7 @@ class BrutalSelect<T> extends StatefulWidget {
   /// Called with the value chosen; null disables the select.
   final ValueChanged<T>? onChanged;
 
-  /// The words over the box.
+  /// The text over the box.
   final String? labelText;
 
   /// What the box says while nothing is chosen.
@@ -109,7 +109,7 @@ class BrutalSelect<T> extends StatefulWidget {
   /// What is wrong, under the box in red.
   final String? errorText;
 
-  /// The label as a widget, over [labelText]; a [Text] reads as its words.
+  /// The label as a widget, over [labelText]; a [Text] reads as its text.
   final Widget? label;
 
   /// The hint as a widget, over [hintText].
@@ -220,7 +220,7 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
         focusNode: _focus,
         expanded: anchor?.isOpen,
         // Named by its field (ui_core's RawInputDecorator), with its help.
-        semanticValue: brutalWordsOf(chosen?.label),
+        semanticValue: brutalTextOf(chosen?.label),
         builder: (context, states, _) {
           final layered = RawStyleOf(
             [style, theme.textFieldStyle],
@@ -235,15 +235,16 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                   ? c.disabled
                   : errorText != null || widget.error != null
                   ? c.danger
-                  : c.ink);
-          final ink = layered.foregroundColor ?? (enabled ? c.ink : c.disabled);
+                  : c.foreground);
+          final ink =
+              layered.foregroundColor ?? (enabled ? c.foreground : c.disabled);
           final held = enabled && states.contains(WidgetState.pressed);
           return ConstrainedBox(
             constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
             child: AnimatedBrutalSurface(
               motion: BrutalTheme.of(context).motion.color,
-              face: layered.form(
-                BrutalFace(
+              decoration: layered.form(
+                BrutalSurfaceDecoration(
                   fill: layered.backgroundColor ?? c.surface,
                   border: rule,
                   foreground: ink,
@@ -252,7 +253,7 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                   focus: states.contains(WidgetState.focused) && !open
                       ? (errorText != null || widget.error != null
                             ? c.danger
-                            : theme.focusInkOn(
+                            : theme.focusColorOn(
                                 layered.backgroundColor ?? c.surface,
                               ))
                       : rule.withValues(alpha: 0),
@@ -274,7 +275,7 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                             color: !enabled
                                 ? c.disabled
                                 : chosen == null
-                                ? c.inkMuted
+                                ? c.textMuted
                                 : ink,
                           ),
                         ),
@@ -384,7 +385,7 @@ class _SelectList<T> extends StatefulWidget {
 class _SelectListState<T> extends State<_SelectList<T>> {
   late final List<FocusNode> _nodes = [
     for (final item in widget.items)
-      FocusNode(debugLabel: brutalWordsOf(item.label)),
+      FocusNode(debugLabel: brutalTextOf(item.label)),
   ];
 
   // Whether a pointer has moved over the list: from then on the keyboard's row
@@ -422,16 +423,16 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final panel = RawStyleOf([theme.menuStyle], const {});
-    final ruleColor = panel.side?.color ?? panel.sideColor ?? theme.ruleInk;
+    final ruleColor = panel.side?.color ?? panel.sideColor ?? theme.ruleColor;
     // The rule is drawn over the list, so the list itself is the field's
     // width from the field's edge; its rows stand inside the rule.
     return BrutalSurface(
-      face: panel.form(
-        BrutalFace(
+      decoration: panel.form(
+        BrutalSurfaceDecoration(
           fill: panel.backgroundColor ?? c.surface,
           border: ruleColor,
-          foreground: c.ink,
-          shadow: theme.shadowInk,
+          foreground: c.foreground,
+          shadow: theme.shadowColor,
           borderWidth: 0,
         ),
       ),
@@ -452,7 +453,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
               padding: EdgeInsets.all(theme.borderWidth),
               child: BrutalTypeAhead(
                 labels: [
-                  for (final item in items) brutalWordsOf(item.label) ?? '',
+                  for (final item in items) brutalTextOf(item.label) ?? '',
                 ],
                 nodes: [
                   for (final (i, item) in items.indexed)
@@ -489,7 +490,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                           autofocus: item.enabled && item.value == value,
                           selected: item.value == value,
                           semanticSelected: item.value == value,
-                          semanticLabel: brutalWordsOf(item.label),
+                          semanticLabel: brutalTextOf(item.label),
                           builder: (context, states, _) {
                             final row = RawStyleOf([theme.menuStyle], states);
                             // Ink is the chosen item, or the one pressed on the way
@@ -513,7 +514,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                                     ? c.onColor(row.backgroundColor!)
                                     : lit
                                     ? c.paper
-                                    : c.ink);
+                                    : c.foreground);
                             return SizedBox(
                               height: rowHeight - theme.borderWidth,
                               child: CustomPaint(
@@ -521,20 +522,22 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                                     ? BrutalKeyedRowPainter(
                                         lit || row.backgroundColor != null
                                             ? words
-                                            : c.ink,
+                                            : c.foreground,
                                       )
                                     : null,
                                 child: AnimatedBrutalSurface(
                                   motion: BrutalTheme.of(context).motion.color,
-                                  face: row.formCell(
+                                  decoration: row.formCell(
                                     context,
-                                    BrutalFace(
+                                    BrutalSurfaceDecoration(
                                       fill:
                                           row.backgroundColor ??
                                           (lit
-                                              ? c.ink
-                                              : c.ink.withValues(alpha: 0)),
-                                      border: c.ink.withValues(alpha: 0),
+                                              ? c.foreground
+                                              : c.foreground.withValues(
+                                                  alpha: 0,
+                                                )),
+                                      border: c.foreground.withValues(alpha: 0),
                                       foreground: words,
                                       borderWidth: 0,
                                     ),

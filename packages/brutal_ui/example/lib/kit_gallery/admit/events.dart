@@ -36,7 +36,11 @@ class AdmitEventTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.brutalTheme.colors;
     return BrutalSurface(
-      face: BrutalFace(fill: c.surface, border: c.ink, foreground: c.ink),
+      decoration: BrutalSurfaceDecoration(
+        fill: c.surface,
+        border: c.foreground,
+        foreground: c.foreground,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -80,8 +84,8 @@ class _EventRow extends StatelessWidget {
           '${event.venue}, $price',
       builder: (context, states, _) {
         final lit = chosen || states.contains(WidgetState.pressed);
-        final ink = lit ? c.paper : c.ink;
-        final muted = lit ? c.paper : c.inkMuted;
+        final ink = lit ? c.paper : c.foreground;
+        final muted = lit ? c.paper : c.textMuted;
         final fee = Text(
           price,
           style: t.secondary.copyWith(color: ink, fontWeight: FontWeight.w600),
@@ -91,9 +95,9 @@ class _EventRow extends StatelessWidget {
         final large = MediaQuery.textScalerOf(context).scale(16) > 24;
         return AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
-          face: BrutalFace(
-            fill: lit ? c.ink : c.ink.withValues(alpha: 0),
-            border: c.ink.withValues(alpha: 0),
+          decoration: BrutalSurfaceDecoration(
+            fill: lit ? c.foreground : c.foreground.withValues(alpha: 0),
+            border: c.foreground.withValues(alpha: 0),
             foreground: ink,
             borderWidth: 0,
           ),
@@ -126,7 +130,10 @@ class _EventRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  BrutalRule(vertical: true, color: lit ? c.paper : c.ink),
+                  BrutalRule(
+                    vertical: true,
+                    color: lit ? c.paper : c.foreground,
+                  ),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -778,7 +785,11 @@ class _AdmitCheckoutPageState extends State<AdmitCheckoutPage> {
     final summary = <Widget>[
       const BrutalSectionHeader(Text('Summary')),
       BrutalSurface(
-        face: BrutalFace(fill: c.surface, border: c.ink, foreground: c.ink),
+        decoration: BrutalSurfaceDecoration(
+          fill: c.surface,
+          border: c.foreground,
+          foreground: c.foreground,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

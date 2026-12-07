@@ -1,8 +1,8 @@
-/// Brutal's material: a face in one rule (square unless a theme or a style
+/// Brutal's material: a surface in one rule (square unless a theme or a style
 /// gives a shape), a hard shadow under what you can press, the press that
-/// slides the face into it, and the focus mark. Every Brutal part is drawn
+/// slides the surface into it, and the focus mark. Every Brutal part is drawn
 /// with [BrutalSurface]; a part that changes with its states draws
-/// [AnimatedBrutalSurface], which moves from one [BrutalFace] to the next on
+/// [AnimatedBrutalSurface], which moves from one [BrutalSurfaceDecoration] to the next on
 /// a spring.
 library;
 
@@ -28,9 +28,15 @@ const brutalShadowSlot = RawStyleSlot<BrutalShadow>(
 
 /// How a surface looks at one moment: what [BrutalSurface] paints and what
 /// [AnimatedBrutalSurface] moves between.
+typedef BrutalSurfaceDecoration = BrutalFace;
+
+/// The same as [BrutalSurfaceDecoration], under its old name.
+@Deprecated(
+  'Use BrutalSurfaceDecoration. This was deprecated in brutal_ui 4.1.0.',
+)
 @immutable
 class BrutalFace with Diagnosticable {
-  /// A face of [fill] in a rule of [border].
+  /// A surface of [fill] in a rule of [border].
   const BrutalFace({
     required this.fill,
     required this.border,
@@ -52,19 +58,19 @@ class BrutalFace with Diagnosticable {
   }) : assert(travel >= 0 && travel <= 1),
        assert(borderWidth == null || borderWidth >= 0);
 
-  /// The face's fill.
+  /// The surface's fill.
   final Color fill;
 
-  /// The rule round the face. Transparent for a part with no rule.
+  /// The rule round the surface. Transparent for a part with no rule.
   final Color border;
 
-  /// The words and icons on the face.
+  /// The text and icons on the surface.
   final Color foreground;
 
   /// The hard shadow's colour; transparent for a flat surface.
   final Color shadow;
 
-  /// How far the face has slid into its shadow: 0 at rest, 1 pressed home
+  /// How far the surface has slid into its shadow: 0 at rest, 1 pressed home
   /// (the shadow gone under it).
   final double travel;
 
@@ -76,35 +82,35 @@ class BrutalFace with Diagnosticable {
   /// neighbours' rules.
   final double? borderWidth;
 
-  /// The face's outline: null for the theme's ([BrutalThemeData.shape],
+  /// The surface's outline: null for the theme's ([BrutalThemeData.shape],
   /// square by default). The rule, the shadow and the focus mark follow it.
   final OutlinedBorder? shape;
 
-  /// Corner steps for the face, drawn in [BrutalThemeData.cornerScale] when
+  /// Corner steps for the surface, drawn in [BrutalThemeData.cornerScale] when
   /// no [shape] is given: a part's style `corners`.
   final RawCorners? corners;
 
-  /// The glyphs' colour on the face: null for [foreground].
+  /// The glyphs' colour on the typeface: null for [foreground].
   final Color? iconColor;
 
   /// Ordinary shadows in place of the hard shadow: a part's style `shadows`,
-  /// cast from the face's outline. Null for the hard shadow; empty for none.
+  /// cast from the surface's outline. Null for the hard shadow; empty for none.
   final List<BoxShadow>? shadows;
 
-  /// How far the face stands above its hard shadow, as a factor of the
+  /// How far the surface stands above its hard shadow, as a factor of the
   /// theme's offset: a part's style `depth`. Null for 1, the look's own; 0
   /// lays it flat.
   final double? depth;
 
-  /// How an [AnimatedBrutalSurface] moves to this face: a part's style
+  /// How an [AnimatedBrutalSurface] moves to this surface: a part's style
   /// `motion`. Null for the surface's own.
   final RawMotion? motion;
 
-  /// Drawn on the face under what stands on it, at [states]: a part's style
+  /// Drawn on the surface under what stands on it, at [states]: a part's style
   /// `backgroundBuilder`.
   final RawStyleWidgetBuilder? backgroundBuilder;
 
-  /// Drawn round what stands on the face, at [states]: a part's style
+  /// Drawn round what stands on the surface, at [states]: a part's style
   /// `foregroundBuilder`.
   final RawStyleWidgetBuilder? foregroundBuilder;
 
@@ -117,7 +123,7 @@ class BrutalFace with Diagnosticable {
   final BrutalShadow? cast;
 
   /// A copy with the given fields replaced.
-  BrutalFace copyWith({
+  BrutalSurfaceDecoration copyWith({
     Color? fill,
     Color? border,
     Color? foreground,
@@ -135,7 +141,7 @@ class BrutalFace with Diagnosticable {
     RawStyleWidgetBuilder? foregroundBuilder,
     Set<WidgetState>? states,
     BrutalShadow? cast,
-  }) => BrutalFace(
+  }) => BrutalSurfaceDecoration(
     fill: fill ?? this.fill,
     border: border ?? this.border,
     foreground: foreground ?? this.foreground,
@@ -156,10 +162,14 @@ class BrutalFace with Diagnosticable {
   );
 
   /// Between [a] and [b] at [t].
-  static BrutalFace lerp(BrutalFace a, BrutalFace b, double t) {
+  static BrutalSurfaceDecoration lerp(
+    BrutalSurfaceDecoration a,
+    BrutalSurfaceDecoration b,
+    double t,
+  ) {
     if (identical(a, b)) return a;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
-    return BrutalFace(
+    return BrutalSurfaceDecoration(
       fill: c(a.fill, b.fill),
       border: c(a.border, b.border),
       foreground: c(a.foreground, b.foreground),
@@ -192,7 +202,7 @@ class BrutalFace with Diagnosticable {
 
   @override
   bool operator ==(Object other) =>
-      other is BrutalFace &&
+      other is BrutalSurfaceDecoration &&
       other.fill == fill &&
       other.border == border &&
       other.foreground == foreground &&
@@ -261,67 +271,81 @@ class BrutalFace with Diagnosticable {
   }
 }
 
-/// Paints [face] round [child]: the hard shadow ([BrutalThemeData.shadow],
-/// down and toward the end side by default), the face moved by its press
-/// ([BrutalFace.travel], as [BrutalThemeData.press] says), and the rule of
-/// [BrutalThemeData.borderWidth] unless the face supplies its own width. The
-/// outline is the face's [BrutalFace.shape], else the theme's
-/// [BrutalThemeData.shape] for a face that stands alone (one with a rule or
+/// Paints [decoration] round [child]: the hard shadow ([BrutalThemeData.shadow],
+/// down and toward the end side by default), the surface moved by its press
+/// ([BrutalSurfaceDecoration.travel], as [BrutalThemeData.press] says), and the rule of
+/// [BrutalThemeData.borderWidth] unless the surface supplies its own width. The
+/// outline is the surface's [BrutalSurfaceDecoration.shape], else the theme's
+/// [BrutalThemeData.shape] for a surface that stands alone (one with a rule or
 /// a shadow), else square. Keyboard focus draws [BrutalThemeData.focusStyle]:
-/// by default a bar along the lower edge of the shadow on a raised face and
-/// the lower inside edge on a flat face.
+/// by default a bar along the lower edge of the shadow on a raised surface and
+/// the lower inside edge on a flat surface.
 ///
-/// The surface occupies the size of its face. Leave room for its hard
+/// The surface occupies the size of its surface. Leave space for its hard
 /// shadow where an ancestor clips its children.
 ///
 /// It is the primitive every Brutal part is drawn with, public so an app's
 /// own part can wear the look.
 ///
 /// ```dart
-/// BrutalSurface(face: BrutalFace(fill: colors.surface, border: colors.ink, foreground: colors.ink, shadow: colors.ink), child: const Padding(padding: EdgeInsets.all(16), child: Text('Raw')))
+/// BrutalSurface(decoration: BrutalSurfaceDecoration(fill: colors.surface, border: colors.foreground, foreground: colors.foreground, shadow: colors.foreground), child: const Padding(padding: EdgeInsets.all(16), child: Text('Raw')))
 /// ```
 class BrutalSurface extends StatelessWidget {
-  /// [child] on [face].
+  /// [child] on [decoration].
   const BrutalSurface({
     super.key,
-    required this.face,
+    BrutalSurfaceDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in brutal_ui 4.1.0.')
+    BrutalSurfaceDecoration? face,
     this.child,
     this.clipBehavior = Clip.none,
-  });
+  }) : assert((decoration ?? face) != null, 'BrutalSurface needs decoration.'),
+       decoration =
+           decoration ??
+           face ??
+           const BrutalSurfaceDecoration(
+             fill: Color(0x00000000),
+             border: Color(0x00000000),
+             foreground: Color(0x00000000),
+           );
 
   /// How it looks.
-  final BrutalFace face;
+  final BrutalSurfaceDecoration decoration;
 
-  /// What stands on the face, inside its rule.
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in brutal_ui 4.1.0.')
+  BrutalSurfaceDecoration get face => decoration;
+
+  /// What stands on the surface, inside its rule.
   final Widget? child;
 
-  /// Whether [child] is cut to the face's outline when the face has a shape
+  /// Whether [child] is cut to the surface's outline when the surface has a shape
   /// (the theme's [BrutalThemeData.shape], or its own): [Clip.none] leaves
   /// it as it stands; any other cuts it, with the rule drawn over it, so the
-  /// cells of a group (a chosen segment, a held key, a lit row) take the
-  /// group's corners. A square face cuts nothing.
+  /// cells of a group (a chosen segment, a held key, a highlighted row) take the
+  /// group's corners. A square surface cuts nothing.
   final Clip clipBehavior;
 
   @override
   Widget build(BuildContext context) {
     final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
     final theme = BrutalTheme.of(context);
-    final cast = face.cast ?? theme.shadow;
-    final shift = cast.shiftIn(direction) * (face.depth ?? 1);
-    final width = face.borderWidth ?? theme.borderWidth;
+    final cast = decoration.cast ?? theme.shadow;
+    final shift = cast.shiftIn(direction) * (decoration.depth ?? 1);
+    final width = decoration.borderWidth ?? theme.borderWidth;
     final alone =
-        (width > 0 && face.border.a > 0) ||
-        face.shadow.a > 0 ||
-        (face.shadows?.isNotEmpty ?? false);
+        (width > 0 && decoration.border.a > 0) ||
+        decoration.shadow.a > 0 ||
+        (decoration.shadows?.isNotEmpty ?? false);
     final shape =
-        face.shape ??
-        (face.corners == null
+        decoration.shape ??
+        (decoration.corners == null
             ? null
-            : theme.cornerScale.borderOf(face.corners!)) ??
+            : theme.cornerScale.borderOf(decoration.corners!)) ??
         (alone ? theme.shape : null);
     final moved = switch (theme.press) {
-      BrutalPress.sink => shift * face.travel,
-      BrutalPress.lift => -shift * (face.travel / 2),
+      BrutalPress.sink => shift * decoration.travel,
+      BrutalPress.lift => -shift * (decoration.travel / 2),
       BrutalPress.none => Offset.zero,
     };
     // A shaped group's cells are cut to its outline, half way into its rule,
@@ -329,7 +353,7 @@ class BrutalSurface extends StatelessWidget {
     // no seam where a fill meets the rule.
     final cut = clipBehavior != Clip.none && shape != null && width > 0;
     _SurfacePainter painter(_SurfaceLayer layer) => _SurfacePainter(
-      face: face,
+      face: decoration,
       width: width,
       shift: shift,
       moved: moved,
@@ -371,18 +395,20 @@ class BrutalSurface extends StatelessWidget {
     var content = child;
     if (content != null) {
       content = IconTheme.merge(
-        data: IconThemeData(color: face.iconColor ?? face.foreground),
+        data: IconThemeData(
+          color: decoration.iconColor ?? decoration.foreground,
+        ),
         child: DefaultTextStyle.merge(
-          style: TextStyle(color: face.foreground),
+          style: TextStyle(color: decoration.foreground),
           child: content,
         ),
       );
     }
-    final over = face.foregroundBuilder;
-    if (over != null) content = over(context, face.states, content);
-    final under = face.backgroundBuilder;
+    final over = decoration.foregroundBuilder;
+    if (over != null) content = over(context, decoration.states, content);
+    final under = decoration.backgroundBuilder;
     if (under == null) return content;
-    final drawn = under(context, face.states, null);
+    final drawn = under(context, decoration.states, null);
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -405,7 +431,9 @@ class BrutalSurface extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<BrutalFace>('face', face));
+    properties.add(
+      DiagnosticsProperty<BrutalSurfaceDecoration>('decoration', decoration),
+    );
   }
 }
 
@@ -466,7 +494,7 @@ class _SurfacePainter extends CustomPainter {
 
   final _SurfaceLayer layer;
 
-  final BrutalFace face;
+  final BrutalSurfaceDecoration face;
   final double width;
   final Offset shift;
   final Offset moved;
@@ -719,37 +747,54 @@ void brutalPaintPattern(
   }
 }
 
-/// [BrutalSurface] that moves to each new [face] on its motion, from wherever
-/// it is: a press, a release, a focus, a change of fill. The face's own
-/// [BrutalFace.motion] (a part's style `motion`) wins, then [motion], then
-/// the theme's [BrutalMotion.press]. A new face mid-way turns from where the
+/// [BrutalSurface] that moves to each new [decoration] on its motion, from wherever
+/// it is: a press, a release, a focus, a change of fill. The surface's own
+/// [BrutalSurfaceDecoration.motion] (a part's style `motion`) wins, then [motion], then
+/// the theme's [BrutalMotion.press]. A new surface mid-way turns from where the
 /// surface stands, with no jump back. Under Reduce Motion the change is a
 /// short fade, as `RawMotionPolicy` says; under `RawMotionMode.off` it lands
 /// at once.
 ///
 /// ```dart
-/// AnimatedBrutalSurface(face: pressed ? resting.copyWith(travel: 1) : resting, child: const Text('Buy'))
+/// AnimatedBrutalSurface(decoration: pressed ? resting.copyWith(travel: 1) : resting, child: const Text('Buy'))
 /// ```
 class AnimatedBrutalSurface extends StatefulWidget {
-  /// [child] on a face that moves to [face].
+  /// [child] on a surface that moves to [decoration].
   const AnimatedBrutalSurface({
     super.key,
-    required this.face,
+    BrutalSurfaceDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in brutal_ui 4.1.0.')
+    BrutalSurfaceDecoration? face,
     this.motion,
     this.child,
     this.clipBehavior = Clip.none,
-  });
+  }) : assert(
+         (decoration ?? face) != null,
+         'AnimatedBrutalSurface needs decoration.',
+       ),
+       decoration =
+           decoration ??
+           face ??
+           const BrutalSurfaceDecoration(
+             fill: Color(0x00000000),
+             border: Color(0x00000000),
+             foreground: Color(0x00000000),
+           );
 
-  /// The face to arrive at.
-  final BrutalFace face;
+  /// The surface to arrive at.
+  final BrutalSurfaceDecoration decoration;
+
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in brutal_ui 4.1.0.')
+  BrutalSurfaceDecoration get face => decoration;
 
   /// How it moves: null for the theme's [BrutalMotion.press].
   final RawMotion? motion;
 
-  /// What stands on the face.
+  /// What stands on the surface.
   final Widget? child;
 
-  /// Whether [child] is cut to the face's outline
+  /// Whether [child] is cut to the surface's outline
   /// ([BrutalSurface.clipBehavior]).
   final Clip clipBehavior;
 
@@ -761,20 +806,21 @@ class _AnimatedBrutalSurfaceState extends State<AnimatedBrutalSurface>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(vsync: this)
     ..value = 1;
-  late BrutalFace _from = widget.face;
-  late BrutalFace _to = widget.face;
+  late BrutalSurfaceDecoration _from = widget.decoration;
+  late BrutalSurfaceDecoration _to = widget.decoration;
 
-  BrutalFace get _now => BrutalFace.lerp(_from, _to, _controller.value);
+  BrutalSurfaceDecoration get _now =>
+      BrutalSurfaceDecoration.lerp(_from, _to, _controller.value);
 
   @override
   void didUpdateWidget(AnimatedBrutalSurface old) {
     super.didUpdateWidget(old);
-    if (widget.face == _to) return;
+    if (widget.decoration == _to) return;
     _from = _now;
-    _to = widget.face;
+    _to = widget.decoration;
     _controller.value = 0;
     final motion =
-        widget.face.motion ??
+        widget.decoration.motion ??
         widget.motion ??
         BrutalTheme.of(context).motion.press;
     motion.drive(
@@ -795,7 +841,7 @@ class _AnimatedBrutalSurfaceState extends State<AnimatedBrutalSurface>
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _controller,
     builder: (context, child) => BrutalSurface(
-      face: _now,
+      decoration: _now,
       clipBehavior: widget.clipBehavior,
       child: child,
     ),
@@ -854,33 +900,35 @@ class BrutalInsetFocusPainter extends CustomPainter {
   bool shouldRepaint(BrutalInsetFocusPainter old) => old.color != color;
 }
 
-/// A part's style layers ([RawStyleOf]) put on a [BrutalFace]: the
+/// A part's style layers ([RawStyleOf]) put on a [BrutalSurfaceDecoration]: the
 /// style's `fill`, its `foreground`, its `edge` (or its `side`'s colour)
 /// for the rule ([on]), and its `side`'s width, `shape` (or `borderRadius`,
-/// or `corners`) for the face's outline, with its `iconColor`, `shadows`,
+/// or `corners`) for the surface's outline, with its `iconColor`, `shadows`,
 /// `depth`, `motion`, `backgroundBuilder` and `foregroundBuilder` ([form]).
 extension BrutalStyleFace on RawStyleOf {
-  /// [face] in these layers' colours and outline.
-  BrutalFace on(BrutalFace face) {
+  /// [decoration] in these layers' colours and outline.
+  BrutalSurfaceDecoration on(BrutalSurfaceDecoration decoration) {
     final fill = backgroundColor;
     final foreground = foregroundColor;
     final edge = side?.color ?? sideColor;
-    if (fill == null && foreground == null && edge == null) return form(face);
+    if (fill == null && foreground == null && edge == null) {
+      return form(decoration);
+    }
     return form(
-      face.copyWith(fill: fill, foreground: foreground, border: edge),
+      decoration.copyWith(fill: fill, foreground: foreground, border: edge),
     );
   }
 
-  /// [face] as a cell of a group framed in these same layers (a segment, a
-  /// stepper's key, a menu's row). The frame's outline cuts the group, so
+  /// [decoration] as a cell of a group framed in these same layers (a
+  /// segment, a stepper's key, a menu's row). The frame's outline cuts the group, so
   /// the cell's fill takes the frame's corners from that cut, or, inside a
   /// [BrutalNest], the frame's corners less the nest's inset (family rule
   /// 8); it takes none of these layers' `shape`, `borderRadius` or
   /// `corners`. Only a shape the app sets on the cell's [own] style gives it
   /// one of its own.
-  BrutalFace formCell(
+  BrutalSurfaceDecoration formCell(
     BuildContext context,
-    BrutalFace face, {
+    BrutalSurfaceDecoration decoration, {
     RawStyleOf? own,
   }) {
     final mine = own;
@@ -888,9 +936,9 @@ extension BrutalStyleFace on RawStyleOf {
         (mine.shape != null ||
             mine.borderRadius != null ||
             mine.corners != null)) {
-      return form(face);
+      return form(decoration);
     }
-    final cell = form(face, outline: false);
+    final cell = form(decoration, outline: false);
     final nest = BrutalNest.maybeOf(context);
     final shape = nest == null
         ? null
@@ -898,14 +946,17 @@ extension BrutalStyleFace on RawStyleOf {
     return shape == null ? cell : cell.copyWith(shape: shape);
   }
 
-  /// [face] with these layers' outline: the `side`'s width as the rule's
+  /// [decoration] with these layers' outline: the `side`'s width as the rule's
   /// (`BorderSide.none` draws none), and the `shape` (or the `corners`).
-  /// A face that shares its rules with its neighbours (width 0) keeps them
+  /// A surface that shares its rules with its neighbours (width 0) keeps them
   /// shared.
   ///
   /// With [outline] false it takes none of the `shape`, `borderRadius` or
   /// `corners`: a cell whose group draws them ([formCell]).
-  BrutalFace form(BrutalFace face, {bool outline = true}) {
+  BrutalSurfaceDecoration form(
+    BrutalSurfaceDecoration decoration, {
+    bool outline = true,
+  }) {
     final side = this.side;
     final radius = outline ? borderRadius : null;
     final shape = !outline
@@ -932,32 +983,32 @@ extension BrutalStyleFace on RawStyleOf {
         motion == null &&
         under == null &&
         over == null) {
-      return face;
+      return decoration;
     }
-    final shared = face.borderWidth == 0;
-    return BrutalFace(
-      fill: face.fill,
-      border: face.border,
-      foreground: face.foreground,
-      travel: face.travel,
-      focus: face.focus,
+    final shared = decoration.borderWidth == 0;
+    return BrutalSurfaceDecoration(
+      fill: decoration.fill,
+      border: decoration.border,
+      foreground: decoration.foreground,
+      travel: decoration.travel,
+      focus: decoration.focus,
       borderWidth: shared || side == null
-          ? face.borderWidth
+          ? decoration.borderWidth
           : (side.style == BorderStyle.none ? 0 : side.width),
-      shape: shape ?? face.shape,
-      corners: corners ?? face.corners,
-      iconColor: iconColor ?? face.iconColor,
-      shadows: shadows ?? face.shadows,
-      depth: depth ?? face.depth,
-      motion: motion ?? face.motion,
-      backgroundBuilder: under ?? face.backgroundBuilder,
-      foregroundBuilder: over ?? face.foregroundBuilder,
-      states: under == null && over == null ? face.states : states,
-      cast: cast ?? face.cast,
+      shape: shape ?? decoration.shape,
+      corners: corners ?? decoration.corners,
+      iconColor: iconColor ?? decoration.iconColor,
+      shadows: shadows ?? decoration.shadows,
+      depth: depth ?? decoration.depth,
+      motion: motion ?? decoration.motion,
+      backgroundBuilder: under ?? decoration.backgroundBuilder,
+      foregroundBuilder: over ?? decoration.foregroundBuilder,
+      states: under == null && over == null ? decoration.states : states,
+      cast: cast ?? decoration.cast,
       // A part's own shadow colour, where the part casts one.
-      shadow: cast?.color != null && face.shadow.a > 0
+      shadow: cast?.color != null && decoration.shadow.a > 0
           ? cast!.color!
-          : face.shadow,
+          : decoration.shadow,
     );
   }
 
@@ -1065,9 +1116,9 @@ extension BrutalStyleFace on RawStyleOf {
   };
 }
 
-/// [child] in its tap target: the floor for what reaches it (40 for a
+/// [child] in its tap target: the base for what reaches it (40 for a
 /// finger, 24 for a pointer), raised to [layered]'s `tapTargetSize` where
-/// that is larger. A style never takes it under the floor.
+/// that is larger. A style never takes it under the base.
 Widget brutalTapTarget(
   BuildContext context,
   RawStyleOf? layered, {
@@ -1102,7 +1153,7 @@ MouseCursor? brutalCursor(List<RawStyle?> layers) {
   );
 }
 
-/// A part's box from its style: at least [minimum] (the part's own floor,
+/// A part's box from its style: at least [minimum] (the part's own minimum,
 /// or the style's `minimumSize`), at most the style's `maximumSize`, and
 /// its `fixedSize` on each axis that size gives, held within the style's
 /// own `minimumSize` and `maximumSize`, as `ButtonStyle` sizes a button.
@@ -1174,7 +1225,7 @@ OutlinedBorder? brutalNestedOutline(
       );
 
 /// The outline and inset of a frame whose cells stand [inset] inside it (a
-/// palette's rows inside its room): a cell's fill takes the frame's corners
+/// palette's rows inside its space): a cell's fill takes the frame's corners
 /// less the inset ([BrutalStyleFace.formCell]).
 class BrutalNest extends InheritedWidget {
   /// Cells in [child] stand [inset] inside a frame of [outer]'s outline.

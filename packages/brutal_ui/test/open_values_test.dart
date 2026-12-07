@@ -30,7 +30,7 @@ void main() {
       BrutalThemeData.dark(),
       BrutalThemeData(
         colors: const BrutalColors.light().copyWith(
-          ink: const Color(0xFF0F2A5C),
+          foreground: const Color(0xFF0F2A5C),
         ),
       ),
     ]) {

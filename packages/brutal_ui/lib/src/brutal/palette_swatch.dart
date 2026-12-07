@@ -10,13 +10,13 @@ import 'theme.dart';
 /// A palette ([BrutalThemeData.defaultPalette] or an app's own [RawNamedPalette]) as a
 /// settings choice draws it beside the palette's name: its colours as flat
 /// stripes side by side in one square (the signal, the lead block, the
-/// page), ruled round in the ink of the words beside it, as they show by day
-/// or by night.
+/// page), ruled round in the text colour of the text beside it, as they show in light mode
+/// or in dark mode.
 ///
-/// Its rule takes the ambient [IconTheme]'s colour, the ink a glyph in its
-/// place would have: ink on a page, a menu or a segment, paper on a chosen
-/// (inked) row. So it keeps its edge on every ground by day and by night,
-/// however close its page stripe is to that ground. It takes the size of an
+/// Its rule takes the ambient [IconTheme]'s colour, the text colour a glyph in its
+/// place would have: text colour on a page, a menu or a segment, paper on a chosen
+/// (coloured) row. So it keeps its edge on every background in light and dark mode,
+/// however close its page stripe is to that background. It takes the size of an
 /// icon where it stands (the ambient [IconTheme]: a list tile's or a menu
 /// row's leading slot, a segment's icon), so it goes where an icon goes. The
 /// name beside it says which palette it is: the swatch itself is left out of
@@ -42,7 +42,7 @@ class BrutalPaletteSwatch extends StatelessWidget {
   /// when none is set.
   final double? size;
 
-  /// Whether it shows the palette by day or by night; null follows the theme
+  /// Whether it shows the palette in light or dark mode; null follows the theme
   /// in scope.
   final Brightness? brightness;
 
@@ -65,7 +65,7 @@ class BrutalPaletteSwatch extends StatelessWidget {
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
           border: Border.all(
-            color: glyph.color ?? theme.colors.ink,
+            color: glyph.color ?? theme.colors.foreground,
             width: rule,
           ),
         ),

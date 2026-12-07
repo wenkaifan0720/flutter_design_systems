@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A full-width column with [gap] between each two children that take room,
-/// and, given a [rule] colour, that gap inked as a rule: a child that draws
+/// A full-width column with [gap] between each two children that take space,
+/// and, given a [rule] colour, that gap coloured as a rule: a child that draws
 /// nothing (a `SizedBox.shrink` an app leaves where a row is hidden) adds no
 /// gap and no doubled rule. A list group's rows and a sheet's foot stand in
 /// one.
 class BrutalRuledColumn extends MultiChildRenderObjectWidget {
-  /// Stacks [children] with [gap] between those that take room.
+  /// Stacks [children] with [gap] between those that take space.
   const BrutalRuledColumn({
     super.key,
     required this.gap,
@@ -17,10 +17,10 @@ class BrutalRuledColumn extends MultiChildRenderObjectWidget {
     required super.children,
   });
 
-  /// The space between two children that take room.
+  /// The space between two children that take space.
   final double gap;
 
-  /// The gap's ink; null leaves it empty.
+  /// The gap's text colour; null leaves it empty.
   final Color? rule;
 
   @override
@@ -49,7 +49,7 @@ class RenderBrutalRuledColumn extends RenderBox
           RenderBox,
           BrutalRuledColumnParentData
         > {
-  /// A column with [gap] between its children that take room.
+  /// A column with [gap] between its children that take space.
   RenderBrutalRuledColumn({required double gap, Color? rule})
     : _space = gap,
       _ink = rule;
@@ -95,7 +95,7 @@ class RenderBrutalRuledColumn extends RenderBox
     return constraints.constrainWidth(widest);
   }
 
-  /// Stacks [heights], a gap between the ones that take room.
+  /// Stacks [heights], a gap between the ones that take space.
   double _stack(Iterable<double> heights) {
     var total = 0.0;
     var any = false;

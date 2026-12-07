@@ -80,7 +80,7 @@ void main() {
         final box = tester.widget<AnimatedBrutalSurface>(
           find.byType(AnimatedBrutalSurface),
         );
-        expect(box.face.border, colors.disabled);
+        expect(box.decoration.border, colors.disabled);
         final marker = find.byWidgetPredicate(
           (widget) => widget is ColoredBox && widget.color == colors.danger,
         );
@@ -110,11 +110,11 @@ void main() {
                 width: 40,
                 height: 24,
                 child: BrutalSurface(
-                  face: BrutalFace(
+                  decoration: BrutalSurfaceDecoration(
                     fill: colors.surface,
-                    border: colors.ink,
-                    foreground: colors.ink,
-                    shadow: colors.ink,
+                    border: colors.foreground,
+                    foreground: colors.foreground,
+                    shadow: colors.foreground,
                     focus: colors.signal,
                   ),
                 ),
@@ -130,7 +130,7 @@ void main() {
         );
         final bottom = rect.bottomCenter + Offset(0, theme.shadow.offset.dy);
         expect(matches(bottom - const Offset(0, 1), colors.signal), isTrue);
-        expect(matches(bottom - const Offset(0, 3), colors.ink), isTrue);
+        expect(matches(bottom - const Offset(0, 3), colors.foreground), isTrue);
         expect(
           matches(rect.topCenter - const Offset(0, 3), colors.paper),
           isTrue,
@@ -173,7 +173,7 @@ void main() {
           return pixels.matches(
             (point.dx * _ratio).floor(),
             (point.dy * _ratio).floor(),
-            theme.colors.ink,
+            theme.colors.foreground,
           );
         }
 
@@ -207,7 +207,7 @@ void main() {
               )
               .first,
         );
-        final ink = on ? theme.colors.paper : theme.colors.ink;
+        final ink = on ? theme.colors.paper : theme.colors.foreground;
         final front = on ? track.right : track.left;
         final sign = on ? -1 : 1;
         bool inThumb(double dx, double dy) => pixels.matches(

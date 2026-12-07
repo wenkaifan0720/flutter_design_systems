@@ -1,16 +1,20 @@
 import 'package:flutter/widgets.dart';
 
-/// The words a content slot holds when it is a [Text]: its data, or its
+/// The text a content slot holds when it is a [Text]: its data, or its
 /// span's plain text; null for any other widget.
 ///
 /// A part reads them where it needs its content as words: what a screen
 /// reader calls it, what type-ahead finds, the menu row a split button
 /// lists.
-String? brutalWordsOf(Widget? slot) => switch (slot) {
+String? brutalTextOf(Widget? slot) => switch (slot) {
   Text(:final String data) => data,
   Text(:final InlineSpan textSpan) => textSpan.toPlainText(),
   _ => null,
 };
+
+/// The same as [brutalTextOf].
+@Deprecated('Use brutalTextOf. This was deprecated in brutal_ui 4.1.0.')
+String? brutalWordsOf(Widget? slot) => brutalTextOf(slot);
 
 /// Draws a content slot in a part's words.
 ///

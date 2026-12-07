@@ -73,7 +73,7 @@ void main() {
     for (final b in Brightness.values) {
       final theme = roundBrutal(b);
       expect(theme.colors.signal, const Color(0xFF00897B));
-      expect(theme.colors.onSignal, BrutalColors.wordsOn(theme.colors.signal));
+      expect(theme.colors.onSignal, BrutalColors.textOn(theme.colors.signal));
       expect(theme.shape, isA<RoundedRectangleBorder>());
       expect(theme.shadow.fill, BrutalShadowFill.hatched);
       expect(theme.shadow.color, theme.colors.pink);

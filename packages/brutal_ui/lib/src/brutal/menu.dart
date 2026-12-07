@@ -1,10 +1,10 @@
 /// Brutal's menus: [BrutalMenu], a list of [BrutalMenuItem]s that drops
 /// from whatever opens it, drawn on [BrutalMenuPanel] (a raised ruled box)
-/// in [BrutalMenuRow]s (ink when chosen or pressed, a rule round the row,
+/// in [BrutalMenuRow]s (text colour when chosen or pressed, a rule round the row,
 /// inside its edges, where the pointer or the keyboard is). The split button, the menu
 /// bar, the palette, the combobox and the tag input draw their lists with
 /// them. In a menu the pointer and the keyboard are one: the pointer's move
-/// takes the keyboard to its row, so one row is lit; a menu a pointer opened
+/// takes the keyboard to its row, so one row is highlighted; a menu a pointer opened
 /// lights none until the pointer moves onto one or a key is pressed (ui_core
 /// keeps the keys on the menu's surface until then).
 library;
@@ -39,13 +39,13 @@ class BrutalMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// The words.
+  /// The text.
   final Widget label;
 
   /// What choosing it does; null disables it.
   final VoidCallback? onPressed;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// The keys that run it, shown at the row's end as written (`⌘S`); see
@@ -64,7 +64,7 @@ class BrutalMenuItem {
     return shortcut ?? (keys == null ? null : rawShortcutLabel(context, keys));
   }
 
-  /// Whether it destroys something: its words in the danger colour.
+  /// Whether it destroys something: its text in the danger colour.
   final bool isDestructiveAction;
 }
 
@@ -115,17 +115,17 @@ class BrutalMenuPanel extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.menuStyle], const {});
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     return _OnPanel(
       child: BrutalSurface(
         // The first and last rows' ink takes the panel's corners.
         clipBehavior: Clip.antiAlias,
-        face: layered.form(
-          BrutalFace(
+        decoration: layered.form(
+          BrutalSurfaceDecoration(
             fill: layered.backgroundColor ?? c.surface,
             border: rule,
-            foreground: c.ink,
-            shadow: theme.shadowInk,
+            foreground: c.foreground,
+            shadow: theme.shadowColor,
           ),
         ),
         child: ConstrainedBox(
@@ -184,9 +184,9 @@ class _OnPanel extends InheritedWidget {
 
 /// A menu row with a label, an optional [icon] and a [trailing] widget.
 ///
-/// A selected or pressed row fills with ink. A destructive row uses the
-/// danger colour and a disabled row uses muted ink. A rule round the row,
-/// inset, in its own ink marks the row the keyboard is on (paper on a
+/// A selected or pressed row fills with text colour. A destructive row uses the
+/// danger colour and a disabled row uses muted text colour. A rule round the row,
+/// inset, in its own text colour marks the row the keyboard is on (paper on a
 /// filled row). Moving the pointer inside a [BrutalMenuPanel] transfers
 /// keyboard focus to that row.
 ///
@@ -206,13 +206,13 @@ class BrutalMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// The words.
+  /// The text.
   final Widget label;
 
   /// Its states, from the pressable under it.
   final Set<WidgetState> states;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// What stands at the row's end: a shortcut, a chevron.
@@ -222,7 +222,7 @@ class BrutalMenuRow extends StatelessWidget {
   final bool isDestructiveAction;
 
   /// Whether it is on: a square mark at its start. A list's chosen row is
-  /// also [WidgetState.selected] in [states], which inks it.
+  /// also [WidgetState.selected] in [states], which text colours it.
   final bool checked;
 
   /// Its style, over [BrutalThemeData.menuStyle].
@@ -254,7 +254,7 @@ class BrutalMenuRow extends StatelessWidget {
             (onPanel
                 ? Focus.maybeOf(context)?.hasPrimaryFocus ?? false
                 : states.contains(WidgetState.hovered)));
-    final bar = isDestructiveAction ? c.danger : c.ink;
+    final bar = isDestructiveAction ? c.danger : c.foreground;
     final words =
         layered.foregroundColor ??
         (disabled
@@ -263,7 +263,7 @@ class BrutalMenuRow extends StatelessWidget {
             ? c.onColor(layered.backgroundColor!)
             : lit
             ? (isDestructiveAction ? c.onDanger : c.paper)
-            : (isDestructiveAction ? c.danger : c.ink));
+            : (isDestructiveAction ? c.danger : c.foreground));
     final row = SizedBox(
       height: layered
           .sizeOf(
@@ -285,9 +285,9 @@ class BrutalMenuRow extends StatelessWidget {
             : null,
         child: AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
-          face: layered.formCell(
+          decoration: layered.formCell(
             context,
-            BrutalFace(
+            BrutalSurfaceDecoration(
               fill:
                   layered.backgroundColor ??
                   (lit ? bar : bar.withValues(alpha: 0)),
@@ -339,7 +339,7 @@ class BrutalMenuRow extends StatelessWidget {
                   const SizedBox(width: BrutalSpacing.large),
                   DefaultTextStyle(
                     style: theme.textTheme.secondary.copyWith(
-                      color: lit ? words : c.inkMuted,
+                      color: lit ? words : c.textMuted,
                     ),
                     child: IconTheme.merge(
                       data: IconThemeData(size: 16, color: words),
@@ -498,7 +498,7 @@ class _MenuList extends StatefulWidget {
 class _MenuListState extends State<_MenuList> {
   late final List<FocusNode> _nodes = [
     for (final item in widget.items)
-      FocusNode(debugLabel: brutalWordsOf(item.label)),
+      FocusNode(debugLabel: brutalTextOf(item.label)),
   ];
 
   @override
@@ -520,7 +520,7 @@ class _MenuListState extends State<_MenuList> {
     final items = widget.items;
     final info = widget.info;
     return BrutalTypeAhead(
-      labels: [for (final item in items) brutalWordsOf(item.label) ?? ''],
+      labels: [for (final item in items) brutalTextOf(item.label) ?? ''],
       nodes: [
         for (final (i, item) in items.indexed)
           item.onPressed == null ? null : _nodes[i],
@@ -542,8 +542,8 @@ class _MenuListState extends State<_MenuList> {
                       item.onPressed!();
                     },
               focusNode: _nodes[i],
-              semanticLabel: brutalWordsOf(item.label),
-              excludeSemantics: brutalWordsOf(item.label) != null,
+              semanticLabel: brutalTextOf(item.label),
+              excludeSemantics: brutalTextOf(item.label) != null,
               builder: (context, states, _) => BrutalMenuRow(
                 label: item.label,
                 icon: item.icon,

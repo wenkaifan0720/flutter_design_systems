@@ -55,9 +55,9 @@ class _Palette extends StatelessWidget {
     final c = context.brutalTheme.colors;
     final t = context.brutalTheme.textTheme;
     final swatches = <(String, Color)>[
-      ('Ink', c.ink),
+      ('Ink', c.foreground),
       ('Paper', c.paper),
-      ('Muted', c.inkMuted),
+      ('Muted', c.textMuted),
       ('Signal', c.signal),
       ('Danger', c.danger),
       ('Lead', c.lead),
@@ -68,7 +68,11 @@ class _Palette extends StatelessWidget {
     String hex(Color x) =>
         '#${(x.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
     return BrutalSurface(
-      face: BrutalFace(fill: c.surface, border: c.ink, foreground: c.ink),
+      decoration: BrutalSurfaceDecoration(
+        fill: c.surface,
+        border: c.foreground,
+        foreground: c.foreground,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -147,37 +151,41 @@ class _Faces extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.brutalTheme.colors;
     final t = context.brutalTheme.textTheme;
-    Widget face(String label, BrutalFace f) => Column(
+    Widget face(String label, BrutalSurfaceDecoration f) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
           width: 120,
           height: 64,
           child: BrutalSurface(
-            face: f,
+            decoration: f,
             child: Center(child: Text(label, style: t.label)),
           ),
         ),
       ],
     );
-    final rest = BrutalFace(
+    final rest = BrutalSurfaceDecoration(
       fill: c.surface,
-      border: c.ink,
-      foreground: c.ink,
-      shadow: c.ink,
+      border: c.foreground,
+      foreground: c.foreground,
+      shadow: c.foreground,
     );
     return KitRow(
       children: [
         face(
           'Flat',
-          BrutalFace(fill: c.surface, border: c.ink, foreground: c.ink),
+          BrutalSurfaceDecoration(
+            fill: c.surface,
+            border: c.foreground,
+            foreground: c.foreground,
+          ),
         ),
         face('Raised', rest),
         face('Pressed', rest.copyWith(travel: 1)),
-        face('Focused', rest.copyWith(focus: c.ink)),
+        face('Focused', rest.copyWith(focus: c.foreground)),
         face(
           'Off',
-          BrutalFace(
+          BrutalSurfaceDecoration(
             fill: c.surface,
             border: c.disabled,
             foreground: c.disabled,
@@ -214,7 +222,7 @@ class _Grid extends StatelessWidget {
             children: [
               SizedBox.square(
                 dimension: s,
-                child: ColoredBox(color: c.ink),
+                child: ColoredBox(color: c.foreground),
               ),
               const SizedBox(height: 4),
               Text('${s.toInt()}', style: t.secondary),
@@ -248,7 +256,11 @@ class _Formats extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BrutalSurface(
-          face: BrutalFace(fill: c.surface, border: c.ink, foreground: c.ink),
+          decoration: BrutalSurfaceDecoration(
+            fill: c.surface,
+            border: c.foreground,
+            foreground: c.foreground,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -279,7 +291,11 @@ class _Formats extends StatelessWidget {
         SizedBox(
           height: BrutalChromeMetrics.field,
           child: BrutalSurface(
-            face: BrutalFace(fill: c.surface, border: c.ink, foreground: c.ink),
+            decoration: BrutalSurfaceDecoration(
+              fill: c.surface,
+              border: c.foreground,
+              foreground: c.foreground,
+            ),
             child: Center(
               child: Text(
                 'Field ${BrutalChromeMetrics.field.toInt()} · reading '

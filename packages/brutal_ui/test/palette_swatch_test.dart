@@ -47,7 +47,7 @@ void main() {
       await _show(tester, BrutalPaletteSwatch(zine), brightness: brightness);
       final swatch = find.byType(BrutalPaletteSwatch);
       expect(_stripes(tester, swatch), zine.swatchesFor(brightness));
-      final ink = BrutalTheme.of(tester.element(swatch)).colors.ink;
+      final ink = BrutalTheme.of(tester.element(swatch)).colors.foreground;
       expect(_rule(tester, swatch), ink);
     });
   }

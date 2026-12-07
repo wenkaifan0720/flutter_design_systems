@@ -39,22 +39,22 @@ class BrutalHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
   /// [BrutalThemeData.defaultPalette] or one of the app's own (the app's
   /// stored choice); null, Brutal's own.
   final RawNamedPalette? palette;
 
-  /// The theme by day.
+  /// The theme in light mode.
   final BrutalThemeData? theme;
 
-  /// The theme by night.
+  /// The theme in dark mode.
   final BrutalThemeData? darkTheme;
 
   /// The brightness to draw in; null follows the preview's or the
   /// platform's.
   final Brightness? brightness;
 
-  /// How tight every part stands, by day and by night: given, it holds over
+  /// How tight every part stands, in light and dark mode: given, it holds over
   /// [theme]'s and [darkTheme]'s own, so a palette's presets need no
   /// rebuilding for it; null keeps each theme's (a preset's is the
   /// platform's, [BrutalDensity.adaptivePlatformDensity]).
@@ -141,7 +141,7 @@ class BrutalHost extends StatelessWidget {
 /// Cupertino words a text field's selection menu reads. An app needs no
 /// other app widget and no Material import.
 ///
-/// [theme] and [darkTheme] are the themes by day and by night; either left
+/// [theme] and [darkTheme] are the themes in light and dark mode; either left
 /// out is [palette] in that brightness (Brutal's own palette when [palette]
 /// is null). [brightness] pins one; null follows the device. [density], when
 /// given, stands over both.
@@ -295,23 +295,23 @@ class BrutalApp extends StatefulWidget {
   final GenerateAppTitle? onGenerateTitle;
 
   /// The app's colour in the operating system's task switcher; null, the
-  /// accent by day.
+  /// accent in light mode.
   final Color? color;
 
-  /// The theme by day; null, [palette] by day.
+  /// The theme in light mode; null, [palette] in light mode.
   final BrutalThemeData? theme;
 
-  /// The theme by night; null, [palette] by night.
+  /// The theme in dark mode; null, [palette] in dark mode.
   final BrutalThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
   /// the app's own (built with `RawNamedPalette`); null, Brutal's own.
   final RawNamedPalette? palette;
 
   /// The brightness to draw in; null follows the device.
   final Brightness? brightness;
 
-  /// How tight the controls stand, by day and by night; null keeps the
+  /// How tight the controls stand, in light and dark mode; null keeps the
   /// theme's own.
   final BrutalDensity? density;
 
@@ -421,7 +421,7 @@ class _BrutalAppState extends State<BrutalApp> {
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
-    brutalWidgetsWords,
+    brutalWidgetsLocalizationsDelegate,
     brutalMaterialWords,
     brutalCupertinoWords,
   ];
@@ -521,7 +521,7 @@ class _BrutalAppState extends State<BrutalApp> {
       behavior:
           widget.scrollBehavior ??
           BrutalScrollBehavior(
-            (widget.theme ?? BrutalThemeData.light()).colors.inkMuted,
+            (widget.theme ?? BrutalThemeData.light()).colors.textMuted,
           ),
       child: HeroControllerScope(controller: _heroes, child: app),
     );
@@ -531,7 +531,7 @@ class _BrutalAppState extends State<BrutalApp> {
 /// A page: its [topBar] (a pushed page's way back stands in it), its [body]
 /// in the page's margins on the 4 px grid, no wider than 1200 px, and its
 /// [footer] fixed at its foot on a rule. In a sheet it is as tall as its
-/// content allows and stands on the sheet's face.
+/// content allows and stands on the sheet's surface.
 ///
 /// ```dart
 /// BrutalScreen(topBar: BrutalAppBar(title: Text('Event'), leading: BrutalAppBar.autoLeading(context)), body: const Text('Doors at eight.'))

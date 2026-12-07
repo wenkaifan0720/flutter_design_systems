@@ -37,10 +37,10 @@ class _Framed extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     height: height,
     child: BrutalSurface(
-      face: BrutalFace(
+      decoration: BrutalSurfaceDecoration(
         fill: context.brutalTheme.colors.paper,
-        border: context.brutalTheme.colors.ink,
-        foreground: context.brutalTheme.colors.ink,
+        border: context.brutalTheme.colors.foreground,
+        foreground: context.brutalTheme.colors.foreground,
       ),
       child: MediaQuery.removePadding(
         context: context,

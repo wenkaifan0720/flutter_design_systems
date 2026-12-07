@@ -37,7 +37,7 @@ BrutalStyle _app(BrutalColors c, {double? height}) => BrutalStyle(
   shape: const WidgetStatePropertyAll(
     RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
   ),
-  side: WidgetStatePropertyAll(BorderSide(color: c.inkMuted, width: 2)),
+  side: WidgetStatePropertyAll(BorderSide(color: c.textMuted, width: 2)),
   fixedSize: height == null
       ? null
       : WidgetStatePropertyAll(Size.fromHeight(height)),

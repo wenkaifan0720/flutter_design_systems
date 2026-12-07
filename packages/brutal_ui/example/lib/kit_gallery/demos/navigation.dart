@@ -40,7 +40,11 @@ class _NavigationState extends State<_Navigation> {
     Widget framed(double inside, Widget child) => SizedBox(
       height: inside + 2 * BrutalMetrics.borderWidth,
       child: BrutalSurface(
-        face: BrutalFace(fill: c.paper, border: c.ink, foreground: c.ink),
+        decoration: BrutalSurfaceDecoration(
+          fill: c.paper,
+          border: c.foreground,
+          foreground: c.foreground,
+        ),
         child: MediaQuery.removePadding(
           context: context,
           removeTop: true,

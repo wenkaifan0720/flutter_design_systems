@@ -10,7 +10,7 @@ import 'slot.dart';
 /// semantics tree. An error is announced as it appears; where the platform
 /// takes no announcements its line is a live region.
 class BrutalFieldFrame extends StatelessWidget {
-  /// [child] with its words.
+  /// [child] with its text.
   const BrutalFieldFrame({
     super.key,
     required this.child,
@@ -35,11 +35,11 @@ class BrutalFieldFrame extends StatelessWidget {
   /// Help under it.
   final String? helperText;
 
-  /// What is wrong, under it; empty, the box alone is marked (its words
+  /// What is wrong, under it; empty, the box alone is marked (its text
   /// stand elsewhere).
   final String? errorText;
 
-  /// The label as a widget, over [labelText]; a [Text] reads as its words.
+  /// The label as a widget, over [labelText]; a [Text] reads as its text.
   final Widget? label;
 
   /// The help as a widget, over [helperText].
@@ -58,18 +58,18 @@ class BrutalFieldFrame extends StatelessWidget {
   /// How the label, the control and the message line up across.
   final CrossAxisAlignment crossAxisAlignment;
 
-  /// Whether the words are read with the control, through ui_core's
+  /// Whether the text is read with the control, through ui_core's
   /// [RawInputDecorator]; false where the caller names the control itself
-  /// (a field's `decorate`), the words only drawn.
+  /// (a field's `decorate`), the text only drawn.
   final bool semantics;
 
   @override
   Widget build(BuildContext context) {
-    final labelWords = labelText ?? brutalWordsOf(label);
-    final helperWords = helperText ?? brutalWordsOf(helper);
+    final labelWords = labelText ?? brutalTextOf(label);
+    final helperWords = helperText ?? brutalTextOf(helper);
     final hasLabel = labelText != null || label != null;
     final errorWords =
-        errorText ?? (error == null ? null : brutalWordsOf(error) ?? '');
+        errorText ?? (error == null ? null : brutalTextOf(error) ?? '');
     if (!hasLabel &&
         helperText == null &&
         helper == null &&

@@ -4,7 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import 'theme.dart';
 
 /// Brutal's page and control measures in one place, for a page or a kit
-/// that lays its own things out beside the parts: the tap floors, a field's
+/// that lays its own things out beside the parts: the minimum tap targets, a field's
 /// height, the reading column and the widths the layout turns at.
 ///
 /// ```dart
@@ -14,11 +14,11 @@ abstract final class BrutalChromeMetrics {
   /// The least area a pointer's click reaches.
   static const double pointerTarget = 24;
 
-  /// The least area a finger's tap reaches: ui_core's touch floor, which
+  /// The least area a finger's tap reaches: ui_core's minimum touch target, which
   /// [BrutalThemeData.tapTargets] declares.
   static const double touchTarget = 40;
 
-  /// The floor in effect at [context]: the finger's or the pointer's, by
+  /// The base in effect at [context]: the finger's or the pointer's, by
   /// what reaches the controls there.
   static double targetOf(BuildContext context) =>
       RawTapTargets.of(context).sizeOn().shortestSide;

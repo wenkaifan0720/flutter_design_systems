@@ -20,7 +20,7 @@ import 'shared/glyph_slot.dart';
 
 /// What a [BrutalNotice] says about what happened.
 enum BrutalNoticeTone {
-  /// Plain news: an ink cell.
+  /// Plain news: an text colour cell.
   info,
 
   /// It worked: a lime cell.
@@ -41,7 +41,7 @@ enum BrutalNoticeTone {
 /// [BrutalNoticeTone.danger] notice is announced when it appears.
 ///
 /// Reads [style]'s `fill` (the box), `edge` (its rules), `foreground` (the
-/// words), `padding` (round the words), `textStyle` (the title) and
+/// words), `padding` (round the text), `textStyle` (the title) and
 /// `iconSize`, then [BrutalThemeData.noticeStyle]'s. The lead cell keeps its
 /// tone's colour: it says what happened.
 ///
@@ -73,7 +73,7 @@ class BrutalNotice extends StatelessWidget {
   /// A glyph in place of the tone's own.
   final Widget? icon;
 
-  /// What can be done about it, after the words.
+  /// What can be done about it, after the text.
   final List<Widget> actions;
 
   /// Whether it is announced as it appears; null announces a warning and a
@@ -88,7 +88,7 @@ class BrutalNotice extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
-  /// The lead cell's colour for [tone] in [colors]: ink for news, the
+  /// The lead cell's colour for [tone] in [colors]: text colour for news, the
   /// danger red for a failure, and for a success and a warning the look's
   /// own lime and orange, whatever the palette. A palette recolours the
   /// signal and the lead block, often to one hue; what happened keeps hues
@@ -98,7 +98,7 @@ class BrutalNotice extends StatelessWidget {
         ? const BrutalColors.dark()
         : const BrutalColors.light();
     return switch (tone) {
-      BrutalNoticeTone.info => colors.ink,
+      BrutalNoticeTone.info => colors.foreground,
       BrutalNoticeTone.success => own.lead,
       BrutalNoticeTone.warning => own.signal,
       BrutalNoticeTone.danger => colors.danger,
@@ -125,7 +125,11 @@ class BrutalNotice extends StatelessWidget {
         (tone == BrutalNoticeTone.warning || tone == BrutalNoticeTone.danger);
     final layered = RawStyleOf([style, theme.noticeStyle], const {});
     final face = layered.on(
-      BrutalFace(fill: c.surface, border: theme.ruleInk, foreground: c.ink),
+      BrutalSurfaceDecoration(
+        fill: c.surface,
+        border: theme.ruleColor,
+        foreground: c.foreground,
+      ),
     );
     final glyphSize = layered.iconSize ?? _glyph;
     return Semantics(
@@ -134,7 +138,7 @@ class BrutalNotice extends StatelessWidget {
       // Its sizes hold it.
       child: layered.constrain(
         BrutalSurface(
-          face: face,
+          decoration: face,
           // The tone's band takes the notice's corners.
           clipBehavior: Clip.antiAlias,
           child: Stack(
@@ -314,9 +318,9 @@ class BrutalStateView extends StatelessWidget {
     };
     final layered = RawStyleOf([style, theme.stateViewStyle], const {});
     final face = layered.on(
-      BrutalFace(
+      BrutalSurfaceDecoration(
         fill: fill,
-        border: theme.ruleInk,
+        border: theme.ruleColor,
         foreground: c.onColor(fill),
       ),
     );
@@ -333,7 +337,7 @@ class BrutalStateView extends StatelessWidget {
               layered.minimumSize?.height ?? cellSize,
             ),
             child: BrutalSurface(
-              face: face,
+              decoration: face,
               child: Center(
                 child: glyph == null
                     ? BrutalSpinner(color: words)
@@ -362,7 +366,7 @@ class BrutalStateView extends StatelessWidget {
             const SizedBox(height: BrutalSpacing.small),
             brutalSlot(
               message!,
-              t.body.copyWith(color: c.inkMuted),
+              t.body.copyWith(color: c.textMuted),
               (w, s) => Text(w, style: s),
             ),
           ],
@@ -411,10 +415,10 @@ class BrutalSpinner extends StatefulWidget {
   /// Its side.
   final double size;
 
-  /// Its ink; the text colour around it when null.
+  /// Its text colour; the text colour around it when null.
   final Color? color;
 
-  /// What a screen reader says it waits for; silent when null (the words
+  /// What a screen reader says it waits for; silent when null (the text
   /// beside it say so).
   final String? semanticLabel;
 
@@ -471,7 +475,7 @@ class _BrutalSpinnerState extends State<BrutalSpinner>
           theme.spinnerStyle,
         ], const {}).foregroundColor ??
         DefaultTextStyle.of(context).style.color ??
-        theme.colors.ink;
+        theme.colors.foreground;
     final spinner = SizedBox.square(
       dimension: RawStyleOf([
         widget.style,
@@ -553,7 +557,7 @@ class BrutalProgressBar extends StatelessWidget {
   /// How far along, 0 to 1; null for work of no known length.
   final double? value;
 
-  /// The fill; ink when null.
+  /// The fill; text colour when null.
   final Color? color;
 
   /// What it measures, for a screen reader.
@@ -575,7 +579,7 @@ class BrutalProgressBar extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.progressBarStyle], const {});
-    final fill = color ?? layered.foregroundColor ?? c.ink;
+    final fill = color ?? layered.foregroundColor ?? c.foreground;
     final v = value?.clamp(0.0, 1.0);
     return Semantics(
       label: semanticLabel,
@@ -585,11 +589,12 @@ class BrutalProgressBar extends StatelessWidget {
             height ??
             layered.sizeOf(Size(0, layered.minimumSize?.height ?? 16)).height,
         child: BrutalSurface(
-          face: layered.form(
-            BrutalFace(
+          decoration: layered.form(
+            BrutalSurfaceDecoration(
               fill: layered.backgroundColor ?? c.surface,
-              border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
-              foreground: c.ink,
+              border:
+                  layered.side?.color ?? layered.sideColor ?? theme.ruleColor,
+              foreground: c.foreground,
             ),
           ),
           // The fill takes the track's corners.

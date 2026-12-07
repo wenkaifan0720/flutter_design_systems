@@ -17,13 +17,13 @@ Widget _app(BrutalThemeData data, Widget child) => MaterialApp(
 );
 
 /// The face of the first surface under [of].
-BrutalFace _faceUnder(WidgetTester tester, Finder of) => tester
+BrutalSurfaceDecoration _faceUnder(WidgetTester tester, Finder of) => tester
     .widget<AnimatedBrutalSurface>(
       find
           .descendant(of: of, matching: find.byType(AnimatedBrutalSurface))
           .first,
     )
-    .face;
+    .decoration;
 
 class _Glow extends RawThemeExtension<_Glow> {
   const _Glow(this.glow);

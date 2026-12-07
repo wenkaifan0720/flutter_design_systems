@@ -14,7 +14,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 
-/// The caption over a group: small capitals in bold, tracked, in ink, with
+/// The caption over a group: small capitals in bold, tracked, in the text colour, with
 /// an optional [trailing] action at the end of its line.
 ///
 /// Reads [style]'s `foreground`, `padding` and `textStyle`, then
@@ -27,7 +27,7 @@ class BrutalSectionHeader extends StatelessWidget {
   /// A caption reading [label].
   const BrutalSectionHeader(this.label, {super.key, this.trailing, this.style});
 
-  /// The words; shown in capitals.
+  /// The text; shown in capitals.
   final Widget label;
 
   /// An action at the line's end, such as a text button.
@@ -78,7 +78,7 @@ class BrutalSectionHeader extends StatelessWidget {
 /// Rows in one square frame, each on a full-width rule it shares with the
 /// next: a table you can see. The frame is flat (it has no shadow; only
 /// what you press has one) and its rows do not move when pressed: a
-/// pressed row turns over to ink.
+/// pressed row turns over to text colour.
 ///
 /// The group marks itself a keyline region: its rows' words start on one
 /// line, after a leading glyph on a second, and their trailing parts end on
@@ -121,7 +121,7 @@ class BrutalListGroup extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.listGroupStyle], const {});
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -153,9 +153,12 @@ class BrutalListGroup extends StatelessWidget {
                     layered.padding(Directionality.of(context)) ??
                     EdgeInsets.symmetric(vertical: theme.borderWidth),
                 child: IconTheme.merge(
-                  data: IconThemeData(color: c.ink, size: layered.iconSize),
+                  data: IconThemeData(
+                    color: c.foreground,
+                    size: layered.iconSize,
+                  ),
                   child: DefaultTextStyle.merge(
-                    style: TextStyle(color: c.ink),
+                    style: TextStyle(color: c.foreground),
                     // A rule between each two rows; a row that draws
                     // nothing adds none.
                     child: BrutalRuledColumn(
@@ -166,7 +169,7 @@ class BrutalListGroup extends StatelessWidget {
                           brutalToSides(
                             row,
                             theme.borderWidth,
-                            keepsRoom:
+                            keepsTextClear:
                                 row is BrutalListTile || row is BrutalSwipeRow,
                           ),
                       ],
@@ -212,10 +215,10 @@ class BrutalListGroup extends StatelessWidget {
 /// const BrutalRule()
 /// ```
 class BrutalRule extends StatelessWidget {
-  /// A rule in [color], ink when null.
+  /// A rule in [color], text colour when null.
   const BrutalRule({super.key, this.color, this.vertical = false, this.style});
 
-  /// Its colour; ink when null.
+  /// Its colour; text colour when null.
   final Color? color;
 
   /// Whether it stands upright.
@@ -231,7 +234,7 @@ class BrutalRule extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final layered = RawStyleOf([style, theme.ruleStyle], const {});
     final colour =
-        color ?? layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+        color ?? layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     // Its sizes set its weight across the line.
     final weight = layered.sizeOf(Size(theme.borderWidth, theme.borderWidth));
     return SizedBox(
@@ -257,10 +260,10 @@ class BrutalRule extends StatelessWidget {
 /// and a [subtitle], and at the end a [trailingText] value, a [trailing]
 /// control or, when it opens something, a chevron.
 ///
-/// With [onTap] it can be pressed: the cell turns over to ink, its words to
+/// With [onTap] it can be pressed: the cell turns over to text colour, its text to
 /// paper, and its keyboard focus is a bar inside the lower edge (a row
 /// shares its rules, so a ring outside it would sit on its neighbours).
-/// [selected] turns it over to ink to stay.
+/// [selected] turns it over to text colour to stay.
 ///
 /// Reads [style]'s `fill` (in its states: pressed, selected), `foreground`,
 /// `padding`, `minimumSize` (its least height), `textStyle` (the title) and
@@ -300,23 +303,23 @@ class BrutalListTile extends StatelessWidget {
   /// A control at the end: a switch, a checkbox, a tag.
   final Widget? trailing;
 
-  /// A value at the end, in the muted ink.
+  /// A value at the end, in the muted text colour.
   final String? trailingText;
 
   /// Called when the row is pressed; null: the row is not a button.
   final VoidCallback? onTap;
 
-  /// Whether the row stands chosen, filled with ink.
+  /// Whether the row stands chosen, filled with text colour.
   final bool selected;
 
   /// Whether a chevron ends the row; null: it does when [onTap] is set and
   /// there is no [trailing].
   final bool? showChevron;
 
-  /// Whether the row's action destroys something: its words are red.
+  /// Whether the row's action destroys something: its text is red.
   final bool isDestructiveAction;
 
-  /// Whether it can be pressed; off, its words go grey.
+  /// Whether it can be pressed; off, its text goes grey.
   final bool enabled;
 
   /// What a screen reader calls it when [title] is not the right name.
@@ -356,23 +359,25 @@ class BrutalListTile extends StatelessWidget {
               ? c.paper
               : isDestructiveAction
               ? c.danger
-              : c.ink);
+              : c.foreground);
       final muted = disabled
           ? c.disabled
           : layered.backgroundColor != null
           ? c.onColor(layered.backgroundColor!)
           : lit
           ? c.paper
-          : c.inkMuted;
+          : c.textMuted;
       final chevron = showChevron ?? (onTap != null && trailing == null);
       return AnimatedBrutalSurface(
         motion: BrutalTheme.of(context).motion.color,
-        face: layered.form(
-          BrutalFace(
+        decoration: layered.form(
+          BrutalSurfaceDecoration(
             fill:
                 layered.backgroundColor ??
-                (lit && !disabled ? c.ink : c.ink.withValues(alpha: 0)),
-            border: c.ink.withValues(alpha: 0),
+                (lit && !disabled
+                    ? c.foreground
+                    : c.foreground.withValues(alpha: 0)),
+            border: c.foreground.withValues(alpha: 0),
             foreground: ink,
             borderWidth: 0,
           ),
@@ -384,8 +389,9 @@ class BrutalListTile extends StatelessWidget {
           child: CustomPaint(
             foregroundPainter: states.contains(WidgetState.focused)
                 ? BrutalInsetFocusPainter(
-                    theme.focusInkOn(
-                      layered.backgroundColor ?? (lit ? c.ink : c.surface),
+                    theme.focusColorOn(
+                      layered.backgroundColor ??
+                          (lit ? c.foreground : c.surface),
                     ),
                   )
                 : null,
@@ -549,23 +555,23 @@ class BrutalListTile extends StatelessWidget {
   }
 }
 
-/// [theme] turned over for a control on an inked row: its ink is the
-/// page's paper, its paper and faces the ink, its supporting words a step
-/// toward the ink, and its type recoloured to match.
+/// [theme] turned over for a control on an coloured row: its text colour is the
+/// page's paper, its paper and surfaces the text colour, its supporting words a step
+/// toward the text colour, and its type recoloured to match.
 BrutalThemeData _turnedOver(BrutalThemeData theme) {
   final c = theme.colors;
   final over = c.copyWith(
     brightness: c.brightness == Brightness.light
         ? Brightness.dark
         : Brightness.light,
-    paper: c.ink,
-    surface: c.ink,
-    ink: c.paper,
-    inkMuted: Color.lerp(c.paper, c.ink, 0.3),
-    disabled: Color.lerp(c.paper, c.ink, 0.45),
+    paper: c.foreground,
+    surface: c.foreground,
+    foreground: c.paper,
+    textMuted: Color.lerp(c.paper, c.foreground, 0.3),
+    disabled: Color.lerp(c.paper, c.foreground, 0.45),
   );
   TextStyle recolour(TextStyle style) => style.copyWith(
-    color: style.color == c.inkMuted ? over.inkMuted : over.ink,
+    color: style.color == c.textMuted ? over.textMuted : over.foreground,
   );
   final t = theme.textTheme;
   return theme.copyWith(

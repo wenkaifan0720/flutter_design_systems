@@ -1,3 +1,24 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated): `BrutalColors.ink` is `foreground`, `BrutalColors.inkMuted` is
+  `textMuted`, `BrutalThemeData.ruleInk` is `ruleColor`, `BrutalThemeData.shadowInk` is `shadowColor`,
+  `BrutalThemeData.focusInk` is `focusColor`, `BrutalThemeData.focusInkOn` is `focusColorOn`, `BrutalColors.wordsOn`
+  is `textOn`, `BrutalTextTheme.inFace` is `inTypeface`, `BrutalSurface.face` is `decoration`,
+  `AnimatedBrutalSurface.face` is `decoration`, `brutalToSides(keepsRoom:)` is `keepsTextClear:`, `brutalWordsOf` is
+  `brutalTextOf`, `brutalWidgetsWords` is `brutalWidgetsLocalizationsDelegate` and `BrutalFace` is
+  `BrutalSurfaceDecoration`.
+- **Deprecated, going in 5.0:** `brutalMaterialWords` and `brutalCupertinoWords`. `BrutalApp` and `BrutalTheme`
+  install what Brutal's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- The 2.0.0 typeface fix completes again: `dart fix` moves `BrutalTypeface.spaceGrotesk` to
+  `BrutalThemeData.spaceGrotesk` and `capHeightFactor` to `capHeight`, importing `brutal_parts.dart` for
+  `RawTypeface`.
+- `BrutalRating` shows its focus mark as the last input decides (ui_core's `RawFocusShown`), and follows a change of
+  input without a rebuild.
+- The API docs use plain Flutter words: foreground, text colour, background, decoration, typeface.
+
 ## 4.0.0
 
 Brutal on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

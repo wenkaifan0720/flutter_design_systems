@@ -226,10 +226,14 @@ void main() {
               final theme = BrutalTheme.of(
                 tester.element(find.byType(BrutalCalendar)),
               );
-              final face = tester.widget<BrutalSurface>(_panel()).face;
-              expect(face.border, theme.colors.ink, reason: 'its rule');
+              final face = tester.widget<BrutalSurface>(_panel()).decoration;
+              expect(face.border, theme.colors.foreground, reason: 'its rule');
               expect(face.borderWidth, isNull, reason: "the look's rule");
-              expect(face.shadow, theme.colors.ink, reason: 'its shadow');
+              expect(
+                face.shadow,
+                theme.colors.foreground,
+                reason: 'its shadow',
+              );
               final panel = tester.getRect(_panel());
               final month = tester.getRect(find.byType(BrutalCalendar));
               const inset = BrutalSpacing.medium;

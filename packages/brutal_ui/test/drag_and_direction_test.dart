@@ -118,7 +118,8 @@ void main() {
       of: find.byType(BrutalSlider),
       matching: find.byType(AnimatedBrutalSurface),
     );
-    double travel() => tester.widget<AnimatedBrutalSurface>(thumb).face.travel;
+    double travel() =>
+        tester.widget<AnimatedBrutalSurface>(thumb).decoration.travel;
     final point = tester.getCenter(thumb);
     final cancelled = await tester.startGesture(point);
     await tester.pump();

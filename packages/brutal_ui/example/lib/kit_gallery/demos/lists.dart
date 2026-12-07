@@ -321,7 +321,7 @@ class _CollectionsState extends State<_Collections> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: context.brutalTheme.colors.ink,
+                    color: context.brutalTheme.colors.foreground,
                     width: BrutalMetrics.borderWidth,
                   ),
                 ),
@@ -369,7 +369,7 @@ class _CollectionsState extends State<_Collections> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: context.brutalTheme.colors.ink,
+                    color: context.brutalTheme.colors.foreground,
                     width: BrutalMetrics.borderWidth,
                   ),
                 ),

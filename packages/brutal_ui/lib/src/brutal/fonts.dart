@@ -1,11 +1,11 @@
-/// Where Brutal's face comes from. The `brutal_ui` package bundles Space
+/// Where Brutal's typeface comes from. The `brutal_ui` package bundles Space
 /// Grotesk and sets [brutalFontPackage] to its own name; a host app that
-/// bundles the face itself leaves it null.
+/// bundles the typeface itself leaves it null.
 library;
 
 import 'package:flutter/services.dart';
 
-/// The package that bundles Brutal's face, or null when the app does. Every
+/// The package that bundles Brutal's typeface, or null when the app does. Every
 /// Brutal text style passes it as `TextStyle.package`.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? brutalFontPackage = 'brutal_ui';
@@ -20,7 +20,7 @@ const double brutalCapHeightFactor = 0.7;
 
 /// [family] under the name Flutter registers it by: `SpaceGrotesk` when the
 /// app bundles it, `packages/brutal_ui/SpaceGrotesk` from the package. A test
-/// that loads the face itself loads it under this name.
+/// that loads the typeface itself loads it under this name.
 ///
 /// ```dart
 /// final loader = FontLoader(brutalRegisteredFamily(brutalFontFamily)) ..addFont(rootBundle.load('assets/fonts/SpaceGrotesk.ttf')); await loader.load();

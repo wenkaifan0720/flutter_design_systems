@@ -29,9 +29,9 @@ enum BrutalShadowFill {
   outline,
 }
 
-/// Brutal's hard shadow: where it stands from its face, its colour and what
-/// fills it. The face of anything you can press stands on it, and a press
-/// moves the face along [offset] ([BrutalThemeData.press]).
+/// Brutal's hard shadow: where it stands from its surface, its colour and what
+/// fills it. The surface of anything you can press stands on it, and a press
+/// moves the surface along [offset] ([BrutalThemeData.press]).
 ///
 /// [offset]'s x points toward the end side (right in left-to-right text, left
 /// in right-to-left), its y down: `Offset(4, 4)` by default. Any offset
@@ -42,7 +42,7 @@ enum BrutalShadowFill {
 /// ```
 @immutable
 class BrutalShadow with Diagnosticable {
-  /// A shadow [offset] from its face, in [color], filled with [fill].
+  /// A shadow [offset] from its surface, in [color], filled with [fill].
   const BrutalShadow({
     this.offset = const Offset(4, 4),
     this.color,
@@ -52,13 +52,13 @@ class BrutalShadow with Diagnosticable {
     this.angle = 0.7853981633974483,
   });
 
-  /// No shadow: a flat face, and a press that has nowhere to go.
+  /// No shadow: a flat surface, and a press that has nowhere to go.
   static const BrutalShadow none = BrutalShadow(offset: Offset.zero);
 
-  /// Where the shadow stands from its face: x toward the end side, y down.
+  /// Where the shadow stands from its surface: x toward the end side, y down.
   final Offset offset;
 
-  /// The shadow's colour; null takes the theme's ink.
+  /// The shadow's colour; null takes the theme's text colour.
   final Color? color;
 
   /// What fills it.
@@ -151,21 +151,21 @@ enum BrutalBorderLine {
   double,
 }
 
-/// What a press does to a face that stands on its shadow.
+/// What a press does to a surface that stands on its shadow.
 enum BrutalPress {
-  /// The face slides along the shadow's offset until the shadow is gone
+  /// The surface slides along the shadow's offset until the shadow is gone
   /// under it: the look's own.
   sink,
 
-  /// The face rises away from its shadow by half the offset, so the shadow
+  /// The surface rises away from its shadow by half the offset, so the shadow
   /// grows under a finger.
   lift,
 
-  /// The face stays put.
+  /// The surface stays put.
   none,
 }
 
-/// How Brutal sets the words it sets in capitals (a section's heading, a
+/// How Brutal sets the text it sets in capitals (a section's heading, a
 /// tag, a column's head, a bar's places).
 enum BrutalLettering {
   /// In capitals: the look's own.
@@ -177,11 +177,11 @@ enum BrutalLettering {
 
 /// The form of Brutal's keyboard focus mark.
 enum BrutalFocusForm {
-  /// A block along the lower edge: on the shadow under a raised face, inside
+  /// A block along the lower edge: on the shadow under a raised surface, inside
   /// the lower edge of a flat one. The look's own.
   bar,
 
-  /// A rule round the whole face, [BrutalFocusStyle.gap] outside it.
+  /// A rule round the whole surface, [BrutalFocusStyle.gap] outside it.
   outline,
 
   /// No mark of the look's own: for an app that marks focus itself (a part's
@@ -214,7 +214,7 @@ class BrutalFocusStyle with Diagnosticable {
   /// The bar's thickness, or the outline's width.
   final double width;
 
-  /// How far an outline stands outside the face, and how far a cell's bar
+  /// How far an outline stands outside the surface, and how far a cell's bar
   /// stands inside the cell.
   final double gap;
 

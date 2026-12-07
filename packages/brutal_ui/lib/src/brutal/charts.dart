@@ -1,6 +1,6 @@
-/// Brutal's charts, drawn flat: ink axes at the theme's rule width, thin
+/// Brutal's charts, drawn flat: text colour axes at the theme's rule width, thin
 /// muted grid lines, heavy lines on square markers, bars and wedges in
-/// solid block colours edged with ink, and a legend of squares. Each reads
+/// solid block colours edged with text colour, and a legend of squares. Each reads
 /// its numbers to a screen reader.
 ///
 /// Every chart reads its `style`'s `edge` (the axes and the rules round
@@ -35,12 +35,12 @@ class BrutalSeries {
   /// Its values, left to right.
   final List<double> values;
 
-  /// Its colour; null takes the next of ink, blue, pink, the lead block's colour and violet.
+  /// Its colour; null takes the next of text colour, blue, pink, the lead block's colour and violet.
   final Color? color;
 }
 
 List<Color> _palette(BrutalColors c) => [
-  c.ink,
+  c.foreground,
   c.blue,
   c.pink,
   c.lead,
@@ -104,7 +104,7 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     return Wrap(
       spacing: BrutalSpacing.regular,
       runSpacing: BrutalSpacing.small,
@@ -258,7 +258,7 @@ abstract class _AxesPainter extends CustomPainter {
       size.height - xHeight,
     );
     final grid = Paint()
-      ..color = colors.inkMuted.withValues(alpha: 0.35)
+      ..color = colors.textMuted.withValues(alpha: 0.35)
       ..strokeWidth = 1;
     for (final (i, t) in ticks.indexed) {
       final y = plot.bottom - plot.height * t / top;
@@ -295,7 +295,7 @@ abstract class _AxesPainter extends CustomPainter {
   }
 
   /// Paints category names inside the frame, keeping the two end labels
-  /// when there is too little room to show all of them.
+  /// when there is too little space to show all of them.
   void paintXLabels(
     Canvas canvas,
     Rect plot,
@@ -585,9 +585,9 @@ class BrutalLineChart extends BrutalAxesChart {
     labels: labels,
     series: series,
     direction: direction,
-    edge: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
+    edge: layered.side?.color ?? layered.sideColor ?? theme.ruleColor,
     width: theme.borderWidth,
-    words: layered.foregroundColor ?? theme.colors.inkMuted,
+    words: layered.foregroundColor ?? theme.colors.textMuted,
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
@@ -595,7 +595,7 @@ class BrutalLineChart extends BrutalAxesChart {
   );
 }
 
-/// [series] as flat filled areas over [labels], each under an ink line.
+/// [series] as flat filled areas over [labels], each under an text colour line.
 ///
 /// ```dart
 /// BrutalAreaChart(semanticLabel: 'Visits', labels: days, series: [BrutalSeries('Visits', visits)])
@@ -625,9 +625,9 @@ class BrutalAreaChart extends BrutalAxesChart {
     labels: labels,
     series: series,
     direction: direction,
-    edge: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
+    edge: layered.side?.color ?? layered.sideColor ?? theme.ruleColor,
     width: theme.borderWidth,
-    words: layered.foregroundColor ?? theme.colors.inkMuted,
+    words: layered.foregroundColor ?? theme.colors.textMuted,
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
@@ -635,7 +635,7 @@ class BrutalAreaChart extends BrutalAxesChart {
   );
 }
 
-/// [series] as solid ink-edged bars, side by side for each of [labels].
+/// [series] as solid text colour-edged bars, side by side for each of [labels].
 ///
 /// ```dart
 /// BrutalBarChart(semanticLabel: 'Sold by night', labels: days, series: [BrutalSeries('Sold', sold)])
@@ -665,9 +665,9 @@ class BrutalBarChart extends BrutalAxesChart {
     labels: labels,
     series: series,
     direction: direction,
-    edge: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
+    edge: layered.side?.color ?? layered.sideColor ?? theme.ruleColor,
     width: theme.borderWidth,
-    words: layered.foregroundColor ?? theme.colors.inkMuted,
+    words: layered.foregroundColor ?? theme.colors.textMuted,
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
@@ -690,7 +690,7 @@ class BrutalSlice {
   final Color? color;
 }
 
-/// [slices] as flat wedges divided by ink rules, with a legend of squares
+/// [slices] as flat wedges divided by text colour rules, with a legend of squares
 /// that also gives each share; [donut] cuts the middle out.
 ///
 /// ```dart
@@ -731,8 +731,8 @@ class BrutalPieChart extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.chartStyle], const {});
-    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
-    final blocks = [c.blue, c.pink, c.lead, c.violet, c.signal, c.ink];
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
+    final blocks = [c.blue, c.pink, c.lead, c.violet, c.signal, c.foreground];
     final total = slices.fold<double>(0, (a, s) => a + s.value);
     String share(BrutalSlice s) =>
         total == 0 ? '0%' : '${(s.value / total * 100).round()}%';
@@ -917,7 +917,7 @@ class BrutalSparkline extends StatelessWidget {
   /// What it shows, for a screen reader.
   final String semanticLabel;
 
-  /// The line's colour; null is the style's `foreground`, or ink.
+  /// The line's colour; null is the style's `foreground`, or text colour.
   final Color? color;
 
   /// Its width.
@@ -952,7 +952,7 @@ class BrutalSparkline extends StatelessWidget {
             painter: _SparkPainter(
               direction: Directionality.of(context),
               values: values,
-              color: color ?? layered.foregroundColor ?? c.ink,
+              color: color ?? layered.foregroundColor ?? c.foreground,
               width: theme.borderWidth,
             ),
           ),

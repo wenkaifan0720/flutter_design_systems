@@ -20,7 +20,7 @@ import 'shared/slot.dart';
 ///
 /// [color] fills it with one of the flat colours
 /// ([BrutalColors.signal], [BrutalColors.lead], [BrutalColors.blue],
-/// [BrutalColors.pink], [BrutalColors.violet]); the words on it are the
+/// [BrutalColors.pink], [BrutalColors.violet]); the text on it are the
 /// ones [BrutalColors.onColor] gives (black on the blocks whatever the mode,
 /// black or white by contrast on a colour of the app's own). Use one per
 /// screen and make it large.
@@ -59,7 +59,7 @@ class BrutalBlock extends StatelessWidget {
   /// A flat colour to fill it; the surface when null.
   final Color? color;
 
-  /// The room inside the rule; 16 all round when neither this nor a style
+  /// The space inside the rule; 16 all round when neither this nor a style
   /// says.
   final EdgeInsetsGeometry? padding;
 
@@ -78,22 +78,22 @@ class BrutalBlock extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final raised = lead || onTap != null;
-    BrutalFace face(RawStyleOf layered, Set<WidgetState> states) {
+    BrutalSurfaceDecoration face(RawStyleOf layered, Set<WidgetState> states) {
       final fill = color ?? layered.backgroundColor ?? c.surface;
       return layered.form(
-        BrutalFace(
+        BrutalSurfaceDecoration(
           fill: fill,
-          border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
+          border: layered.side?.color ?? layered.sideColor ?? theme.ruleColor,
           foreground:
               layered.foregroundColor ??
-              (fill == c.surface ? c.ink : c.onColor(fill)),
+              (fill == c.surface ? c.foreground : c.onColor(fill)),
           shadow: raised
-              ? theme.shadowInk
-              : theme.shadowInk.withValues(alpha: 0),
+              ? theme.shadowColor
+              : theme.shadowColor.withValues(alpha: 0),
           travel: states.contains(WidgetState.pressed) ? 1 : 0,
           focus: states.contains(WidgetState.focused)
-              ? theme.focusInkOn(c.ink)
-              : c.ink.withValues(alpha: 0),
+              ? theme.focusColorOn(c.foreground)
+              : c.foreground.withValues(alpha: 0),
         ),
       );
     }
@@ -109,7 +109,7 @@ class BrutalBlock extends StatelessWidget {
     if (onTap == null) {
       final layered = RawStyleOf(layers, const {});
       return BrutalSurface(
-        face: face(layered, const {}),
+        decoration: face(layered, const {}),
         child: inside(layered),
       );
     }
@@ -122,7 +122,7 @@ class BrutalBlock extends StatelessWidget {
       builder: (context, states, _) {
         final layered = RawStyleOf(layers, states);
         return AnimatedBrutalSurface(
-          face: face(layered, states),
+          decoration: face(layered, states),
           child: inside(layered),
         );
       },
@@ -143,10 +143,10 @@ class BrutalBlock extends StatelessWidget {
 
 /// How a [BrutalTag] reads.
 enum BrutalTagTone {
-  /// Ink on the surface, in the rule.
+  /// Text colour on the surface, in the rule.
   plain,
 
-  /// Paper on ink.
+  /// Paper on text colour.
   strong,
 
   /// Black on the signal colour.
@@ -174,7 +174,7 @@ class BrutalTag extends StatelessWidget {
     this.style,
   });
 
-  /// The words; shown in capitals.
+  /// The text; shown in capitals.
   final Widget label;
 
   /// How it reads.
@@ -192,17 +192,21 @@ class BrutalTag extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final (fill, words) = switch (tone) {
-      BrutalTagTone.plain => (c.surface, c.ink),
-      BrutalTagTone.strong => (c.ink, c.paper),
+      BrutalTagTone.plain => (c.surface, c.foreground),
+      BrutalTagTone.strong => (c.foreground, c.paper),
       BrutalTagTone.signal => (c.signal, c.onSignal),
       BrutalTagTone.danger => (c.danger, c.onDanger),
     };
     final layered = RawStyleOf([style, theme.tagStyle], const {});
     final face = layered.on(
-      BrutalFace(fill: fill, border: theme.ruleInk, foreground: words),
+      BrutalSurfaceDecoration(
+        fill: fill,
+        border: theme.ruleColor,
+        foreground: words,
+      ),
     );
     return BrutalSurface(
-      face: face,
+      decoration: face,
       child: Padding(
         padding:
             layered.padding(Directionality.of(context)) ??

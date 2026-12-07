@@ -1,0 +1,34 @@
+// The names brutal_ui 4.1.0 says in plain words: ink is the foreground (or text) colour, a face is a surface's
+// decoration or a typeface. plain_names_410.dart calls them as before `dart fix --apply`, plain_names_410.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:brutal_ui/brutal_parts.dart';
+
+void calls(
+  BrutalColors a0,
+  BrutalThemeData a1,
+  BrutalTextTheme a2,
+  BrutalSurface a3,
+  AnimatedBrutalSurface a4,
+  Widget a5,
+) {
+  print(a0.foreground);
+  print(a0.copyWith(foreground: a0.foreground));
+  print(BrutalColors(foreground: a0.foreground));
+  print(a0.textMuted);
+  print(a0.copyWith(textMuted: a0.textMuted));
+  print(BrutalColors(textMuted: a0.textMuted));
+  print(a1.ruleColor);
+  print(a1.shadowColor);
+  print(a1.focusColor);
+  final m0 = a1.focusColorOn;
+  final m = BrutalColors.textOn;
+  final m1 = a2.inTypeface;
+  print(a3.decoration);
+  print(BrutalSurface(decoration: a3.decoration));
+  print(a4.decoration);
+  print(AnimatedBrutalSurface(decoration: a4.decoration));
+  print(brutalToSides(a5, 1, keepsTextClear: true));
+  final f2 = brutalTextOf;
+  print(brutalWidgetsLocalizationsDelegate);
+  BrutalSurfaceDecoration? t3;
+}

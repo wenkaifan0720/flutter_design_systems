@@ -14,7 +14,7 @@ class BrutalDropMark extends StatelessWidget {
   /// Whether the list is open.
   final bool open;
 
-  /// Its ink.
+  /// Its text colour.
   final Color color;
 
   @override

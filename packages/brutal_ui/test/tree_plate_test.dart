@@ -118,7 +118,7 @@ void main() {
               : tree.left.round() + fromStart;
           // The ground: the start of the last row (depth 0, nothing on it).
           final ground = at(col(2), (tree.top + 5.5 * rowHeight).round());
-          final guide = Color.alphaBlend(c.inkMuted, ground);
+          final guide = Color.alphaBlend(c.textMuted, ground);
           final guides = [for (var d = 0; d < 2; d++) d * 24 + 12];
           for (var y = top; y < bottom; y++) {
             for (final g in guides) {
@@ -143,7 +143,7 @@ void main() {
             final y = top + 2;
             for (var x = 48; x < tree.width.round(); x++) {
               expect(
-                near(at(col(x), y), c.ink),
+                near(at(col(x), y), c.foreground),
                 isTrue,
                 reason:
                     'the chosen plate is ink across: x $x: ${at(col(x), y)}',

@@ -174,11 +174,11 @@ class _Media extends StatelessWidget {
                 BrutalBadge(
                   count: 3,
                   semanticLabel: '3 new',
-                  child: Icon(LucideIcons.bell, size: 28, color: c.ink),
+                  child: Icon(LucideIcons.bell, size: 28, color: c.foreground),
                 ),
                 BrutalBadge(
                   count: 128,
-                  child: Icon(LucideIcons.mail, size: 28, color: c.ink),
+                  child: Icon(LucideIcons.mail, size: 28, color: c.foreground),
                 ),
                 const BrutalBadge(count: 7),
               ],

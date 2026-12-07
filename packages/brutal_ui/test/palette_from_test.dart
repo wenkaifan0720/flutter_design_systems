@@ -33,7 +33,7 @@ void main() {
           brightness: brightness,
         ).colors;
         expect(c.signal, signal);
-        expect(c.onSignal, BrutalColors.wordsOn(signal));
+        expect(c.onSignal, BrutalColors.textOn(signal));
       });
 
       test('$name (${brightness.name}): the lead block takes the signal\'s '
@@ -79,7 +79,7 @@ void main() {
         signal: _briefs['pastel']!,
         brightness: brightness,
       );
-      expect(theme.focusInk, _briefs['pastel']);
+      expect(theme.focusColor, _briefs['pastel']);
     });
   }
 }

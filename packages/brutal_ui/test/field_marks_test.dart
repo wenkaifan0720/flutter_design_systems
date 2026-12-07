@@ -178,7 +178,7 @@ void main() {
       'Gallery Nine',
       'Library Hall',
     ]);
-    _expectBoxed(size, mark, BrutalThemeData.light().colors.ink);
+    _expectBoxed(size, mark, BrutalThemeData.light().colors.foreground);
   });
 
   testWidgets("a select's keyboard row is boxed in ink", (tester) async {
@@ -204,7 +204,7 @@ void main() {
       'Courtyard',
       'Rooftop',
     ]);
-    _expectBoxed(size, mark, BrutalThemeData.light().colors.ink);
+    _expectBoxed(size, mark, BrutalThemeData.light().colors.foreground);
   });
 
   testWidgets("a chosen list row turns its trailing control's ink over", (

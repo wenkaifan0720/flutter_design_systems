@@ -10,6 +10,10 @@ import 'package:material_ui/material_ui.dart';
 /// Material's words for any locale: English.
 ///
 /// Typed as any delegate, so Brutal's API names no Material type.
+@Deprecated(
+  'BrutalApp and BrutalTheme install the Material localizations Brutal\'s parts need; an app\'s own Material widgets take '
+  'GlobalMaterialLocalizations.delegate. This was deprecated in brutal_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<Object?> brutalMaterialWords = _MaterialWords();
 
 class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
@@ -30,6 +34,10 @@ class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
 /// reads them.
 ///
 /// Typed as any delegate, so Brutal's API names no Cupertino type.
+@Deprecated(
+  'BrutalApp and BrutalTheme install the Cupertino localizations Brutal\'s parts need; an app\'s own Cupertino widgets take '
+  'GlobalCupertinoLocalizations.delegate. This was deprecated in brutal_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<Object?> brutalCupertinoWords = _CupertinoWords();
 
 class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
@@ -51,7 +59,15 @@ class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
 /// and the like), so a [BrutalApp] in such a language lays out from the right
 /// without the app adding Flutter's own translations. An app's own
 /// `WidgetsLocalizations` delegate comes before it and wins.
-const LocalizationsDelegate<Object?> brutalWidgetsWords = _WidgetsWords();
+const LocalizationsDelegate<Object?> brutalWidgetsLocalizationsDelegate =
+    _WidgetsWords();
+
+/// The same as [brutalWidgetsLocalizationsDelegate].
+@Deprecated(
+  'Use brutalWidgetsLocalizationsDelegate. This was deprecated in brutal_ui 4.1.0.',
+)
+const LocalizationsDelegate<Object?> brutalWidgetsWords =
+    brutalWidgetsLocalizationsDelegate;
 
 class _WidgetsWords extends LocalizationsDelegate<WidgetsLocalizations> {
   const _WidgetsWords();

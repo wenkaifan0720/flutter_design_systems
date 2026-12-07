@@ -31,7 +31,7 @@ class BrutalFieldLabel extends StatelessWidget {
     this.style,
   });
 
-  /// The words, usually a [Text]; any other widget is laid out as given in
+  /// The text, usually a [Text]; any other widget is laid out as given in
   /// the label's style.
   final Widget label;
 
@@ -62,7 +62,7 @@ class BrutalFieldLabel extends StatelessWidget {
             height: 20 / 14,
             color:
                 layered.foregroundColor ??
-                (enabled ? theme.colors.ink : theme.colors.disabled),
+                (enabled ? theme.colors.foreground : theme.colors.disabled),
           ),
         ),
         (w, s) => Text(w, style: s),
@@ -82,7 +82,7 @@ class BrutalFieldLabel extends StatelessWidget {
   }
 }
 
-/// The line under a field: its help in the muted ink, or its error in the
+/// The line under a field: its help in the muted text colour, or its error in the
 /// danger colour after a square mark. The error is announced as it appears.
 ///
 /// Reads [style]'s `foreground` (in the error state for an error),
@@ -223,7 +223,7 @@ class BrutalFieldMessage extends StatelessWidget {
 /// empty a form, call `reset()` and then clear the controllers. A field
 /// with no [controller] keeps its own, which no form can clear.
 ///
-/// Reads [style]'s `fill`, `edge`, `foreground` (the words), `minimumSize`
+/// Reads [style]'s `fill`, `edge`, `foreground` (the text), `minimumSize`
 /// (the box's least height) and `textStyle`, in its states (focused,
 /// error, disabled), then [BrutalThemeData.textFieldStyle]'s. Its label and
 /// message read [BrutalThemeData.fieldLabelStyle] and
@@ -279,7 +279,7 @@ class BrutalTextField extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The words over the box.
+  /// The text over the box.
   final String? labelText;
 
   /// Words in the empty box, in the off grey so they never read as typed:
@@ -295,7 +295,7 @@ class BrutalTextField extends StatefulWidget {
   final String? errorText;
 
   /// The label as a widget, over [labelText] (as [InputDecoration.label] is
-  /// over its labelText); a [Text] reads as its words.
+  /// over its labelText); a [Text] reads as its text.
   final Widget? label;
 
   /// The hint as a widget, over [hintText].
@@ -322,7 +322,7 @@ class BrutalTextField extends StatefulWidget {
   /// The keyboard's action key.
   final TextInputAction? textInputAction;
 
-  /// The direction its words and hint run in, as `TextField.textDirection`;
+  /// The direction its text and hint run in, as `TextField.textDirection`;
   /// null follows the app's. A card number, a code or a phone number runs
   /// left to right in a right-to-left app, so its groups keep their order.
   final TextDirection? textDirection;
@@ -387,7 +387,7 @@ class BrutalTextField extends StatefulWidget {
   final BrutalStyle? style;
 
   /// Checks the text in the `RawForm` (or Flutter's `Form`) above, as
-  /// `TextFormField`'s validator does: the words it returns show under the
+  /// `TextFormField`'s validator does: the text it returns show under the
   /// box in red, its rule turns red, and a failed submit moves the focus
   /// here. Null, with [onSaved] null too: the field takes no part in a form,
   /// and [errorText] is the app's to set.
@@ -426,7 +426,7 @@ class BrutalTextField extends StatefulWidget {
 class _BrutalTextFieldState extends State<BrutalTextField> {
   // An error given as a widget marks the box as its words would.
   String? get _errorWords =>
-      widget.error == null ? null : brutalWordsOf(widget.error) ?? '';
+      widget.error == null ? null : brutalTextOf(widget.error) ?? '';
 
   TextEditingController? _ownController;
   FocusNode? _ownFocus;
@@ -515,11 +515,12 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
         .merge(layered.textStyle)
         .copyWith(
           color:
-              layered.foregroundColor ?? (widget.enabled ? c.ink : c.disabled),
+              layered.foregroundColor ??
+              (widget.enabled ? c.foreground : c.disabled),
         );
     final oneLine = widget.maxLines == 1;
     final face = layered.form(
-      BrutalFace(
+      BrutalSurfaceDecoration(
         fill: layered.backgroundColor ?? c.surface,
         border:
             layered.ruleColor(c) ??
@@ -527,13 +528,13 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
                 ? c.disabled
                 : errorText != null
                 ? c.danger
-                : c.ink),
+                : c.foreground),
         foreground: words.color!,
         focus: _focus.hasFocus
             ? (errorText != null
                   ? c.danger
-                  : theme.focusInkOn(layered.backgroundColor ?? c.surface))
-            : c.ink.withValues(alpha: 0),
+                  : theme.focusColorOn(layered.backgroundColor ?? c.surface))
+            : c.foreground.withValues(alpha: 0),
       ),
     );
     final rule = theme.borderWidth;
@@ -566,7 +567,7 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
           focusNode: _focus,
           decoration: null,
           style: words,
-          cursorColor: c.ink,
+          cursorColor: c.foreground,
           cursorWidth: 2,
           obscureText: widget.obscureText,
           keyboardType: widget.keyboardType,
@@ -608,7 +609,7 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
           children: [
             Positioned.fill(
               child: AnimatedBrutalSurface(
-                face: face,
+                decoration: face,
                 motion: BrutalTheme.of(context).motion.color,
                 child: const SizedBox.expand(),
               ),
@@ -633,7 +634,7 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
                           child: IconTheme.merge(
                             data: IconThemeData(
                               size: layered.iconSize ?? 20,
-                              color: widget.enabled ? c.ink : c.disabled,
+                              color: widget.enabled ? c.foreground : c.disabled,
                             ),
                             child: widget.prefixIcon!,
                           ),
@@ -692,7 +693,7 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
   /// The entry box named by [BrutalTextField.decorate], else by the field.
   /// A field with words round it and no `decorate` is a node of ui_core's
   /// RawInputDecorator, which the entry joins (with its help and error as
-  /// its hint); otherwise the entry is a node of its own: the words' render
+  /// its hint); otherwise the entry is a node of its own: the text's render
   /// object is no semantics boundary, so without one the field's name and
   /// flags land on whatever node holds it (a page's column, with its
   /// results under it).
@@ -711,8 +712,8 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
           label:
               widget.semanticLabel ??
               widget.labelText ??
-              brutalWordsOf(widget.label),
-          hint: widget.hintText ?? brutalWordsOf(widget.hint),
+              brutalTextOf(widget.label),
+          hint: widget.hintText ?? brutalTextOf(widget.hint),
           child: editable,
         ),
   );

@@ -44,16 +44,16 @@ Future<void> _show(
 }
 
 // The faces under [of] as drawn, outermost first.
-List<BrutalFace> _faces(Finder of) => [
+List<BrutalSurfaceDecoration> _faces(Finder of) => [
   for (final e
       in find
           .descendant(of: of, matching: find.byType(BrutalSurface))
           .evaluate())
-    (e.widget as BrutalSurface).face,
+    (e.widget as BrutalSurface).decoration,
 ];
 
 // The cells of a group: faces that share their rules with the frame.
-List<BrutalFace> _cells(Finder of) =>
+List<BrutalSurfaceDecoration> _cells(Finder of) =>
     _faces(of).where((f) => f.borderWidth == 0).toList();
 
 Future<int> _alphaAt(WidgetTester tester, Offset at) async {

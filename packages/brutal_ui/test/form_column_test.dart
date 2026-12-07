@@ -217,7 +217,7 @@ void main() {
             .widget<Text>(find.text('you@example.com'))
             .style!
             .color!;
-        expect(hint, isNot(theme.colors.ink), reason: '$id $b');
+        expect(hint, isNot(theme.colors.foreground), reason: '$id $b');
       }
     }
   });
