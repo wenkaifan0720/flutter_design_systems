@@ -1,10 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -159,15 +155,13 @@ class TermHost extends StatelessWidget {
 ///   no glow, and Terminal's bar on a desktop (one cell wide, as
 ///   `TermScrollArea`'s);
 /// * the text Terminal and ui_core say ([TermLocalizations],
-///   [RawWidgetsLocalizations]), each language's reading direction (Arabic,
-///   Persian, Hebrew, Pashto, Sindhi and Urdu right to left), and English text for
-///   a text field's copy and paste menu in every language.
+///   [RawWidgetsLocalizations], which words a text field's copy and paste
+///   menu in 30 languages), and each language's reading direction (Arabic,
+///   Persian, Hebrew, Pashto, Sindhi and Urdu right to left).
 ///
-/// An app's own [localizationsDelegates] come first and win: material_ui's
-/// `GlobalMaterialLocalizations.delegates` word the copy and paste menu in
-/// the app's language. List the languages the app speaks in
-/// [supportedLocales]; Flutter resolves the device's language to one of
-/// them.
+/// An app's own [localizationsDelegates] come first and win. List the
+/// languages the app speaks in [supportedLocales]; Flutter resolves the
+/// device's language to one of them.
 ///
 /// Load the bundled fonts with [termLoadFonts] after
 /// `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so
@@ -416,18 +410,12 @@ class _TermAppState extends State<TermApp> {
     super.dispose();
   }
 
-  // The app's own first, then Terminal's, ui_core's, the copy and paste
-  // menu's English words in any language, and each language's direction.
+  // The app's own first, then Terminal's, ui_core's (the copy and paste
+  // menu's words among them), and each language's direction.
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     TermLocalizations.delegate,
     RawWidgetsLocalizations.delegate,
-    const _EveryLocale<MaterialLocalizations>(
-      DefaultMaterialLocalizations.load,
-    ),
-    const _EveryLocale<CupertinoLocalizations>(
-      DefaultCupertinoLocalizations.load,
-    ),
     _ReadingDirection.delegate,
   ];
 

@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 // One line, so a tool that copies this file into an app and reads its
 // imports a line at a time keeps it whole.
 // dart format off
-import 'package:material_ui/material_ui.dart' show InputDecoration, Material, MaterialType, TextField;
 // dart format on
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -21,6 +20,7 @@ import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
 import 'key_hint.dart';
+import 'editing.dart';
 import 'pane.dart';
 
 /// Where [query] matched [text], as [rawMatchScore] ranks it: the
@@ -319,35 +319,41 @@ class _Field extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Material(
-              type: MaterialType.transparency,
-              child: TextField(
-                controller: field.controller,
-                focusNode: field.focusNode,
-                // Return runs the lit command, the palette keeping the
-                // focus while none matches: no onSubmitted, whose restarted
-                // input would take no more typing in a browser.
-                onEditingComplete: field.submit,
-                autocorrect: false,
-                enableSuggestions: false,
-                textInputAction: TextInputAction.go,
-                style: theme.textStyle,
-                cursorColor: theme.cursorColor,
-                cursorWidth: cw,
-                cursorHeight: grid.fontSize * 1.25,
-                cursorRadius: Radius.zero,
-                decoration:
-                    InputDecoration.collapsed(
-                      hintText: hintText,
-                      hintStyle: theme.dimStyle,
-                    ).copyWith(
-                      contentPadding: EdgeInsetsDirectional.fromSTEB(
-                        cw * 3,
-                        pad,
-                        cw,
-                        pad,
-                      ),
-                    ),
+            child: RawTextField(
+              controller: field.controller,
+              focusNode: field.focusNode,
+              // Return runs the lit command, the palette keeping the
+              // focus while none matches: no onSubmitted, whose restarted
+              // input would take no more typing in a browser.
+              onEditingComplete: field.submit,
+              autocorrect: false,
+              enableSuggestions: false,
+              textInputAction: TextInputAction.go,
+              // What Material's field laid under Terminal's words, the words
+              // winning (see TermTextField).
+              style: _materialBody.merge(theme.textStyle),
+              cursorColor: theme.cursorColor,
+              cursorWidth: cw,
+              cursorHeight: grid.fontSize * 1.25,
+              cursorRadius: Radius.zero,
+              keyboardAppearance: theme.brightness,
+              hintText: hintText,
+              contextMenuBuilder: TermTextContextMenu.editable,
+              selectionControls: TermTextSelectionControls.of(
+                defaultTargetPlatform,
+              ),
+              magnifierConfiguration: TermTextMagnifier.configuration,
+              builder: (context, details) => Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(cw * 3, pad, cw, pad),
+                child: RawTextFieldHint(
+                  field: details,
+                  hint: Text(
+                    hintText,
+                    style: _materialBody
+                        .merge(theme.textStyle)
+                        .merge(theme.dimStyle),
+                  ),
+                ),
               ),
             ),
           ),
@@ -622,3 +628,16 @@ class _RoutePaletteState extends State<_RoutePalette> {
     raised: true,
   );
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

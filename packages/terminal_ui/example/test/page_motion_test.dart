@@ -1,13 +1,11 @@
-// The example is an app on Flutter's own Material, and the Overview opens
-// slipway with Flutter's MaterialPageRoute. That route reads the app's
-// ThemeData, not the theme TermTheme sets on the Material terminal_ui draws
-// on (material_ui), so the example's ThemeData carries termPageTransitions:
-// slipway comes up in place and goes again in place, as a terminal's screen
-// does. page_transitions_test.dart holds the map's own case and the slide an
-// app without it gets.
+// The example is a TermApp, and the Overview opens slipway on a
+// TermPageRoute: slipway comes up in place and goes again in place, as a
+// terminal's screen does. page_transitions_test.dart holds the case of an
+// app on Material that gives its ThemeData termPageTransitions, and the
+// slide an app without it gets.
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:terminal_ui_example/kit_gallery/overview.dart';
@@ -52,8 +50,8 @@ Future<void> _on(TargetPlatform platform, Future<void> Function() body) async {
 }
 
 void main() {
-  testWidgets("the Overview's MaterialPageRoute pushes and pops in place on "
-      'every platform', (tester) async {
+  testWidgets("the Overview's route pushes and pops in place on every "
+      'platform', (tester) async {
     for (final platform in TargetPlatform.values) {
       for (final size in const [Size(390, 844), Size(1440, 900)]) {
         final why = '${platform.name} at ${size.width.round()}';
@@ -63,16 +61,6 @@ void main() {
           await tester.pumpWidget(overviewApp(Brightness.dark));
           await tester.pump(const Duration(milliseconds: 500));
           final overview = find.byType(OverviewPage);
-          // The app's own theme, the one Flutter's route reads.
-          expect(
-            Theme.of(tester.element(overview))
-                .pageTransitionsTheme
-                .builders[platform],
-            // Terminal's change (on iOS, inside ui_core's swipe back).
-            same(termPageTransitions[platform]),
-            reason: why,
-          );
-
           final open = find.text('new deploy').first;
           await tester.ensureVisible(open);
           await tester.pump();

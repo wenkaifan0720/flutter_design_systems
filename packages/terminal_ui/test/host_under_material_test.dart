@@ -11,16 +11,34 @@ import 'faces.dart';
 void main() {
   setUpAll(loadFaces);
 
-  testWidgets('a pushed page plays Terminal\'s change', (tester) async {
-    late Map<TargetPlatform, PageTransitionsBuilder> builders;
-    await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => TermHost(child: child!),
-        home: Builder(
-          builder: (context) {
-            builders = Theme.of(context).pageTransitionsTheme.builders;
-            return const Text('home');
-          },
+  testWidgets('the app\'s own theme gives a pushed page Terminal\'s change', (
+    tester,
+  ) async {
+    Map<TargetPlatform, PageTransitionsBuilder>? builders;
+    Future<void> pump(ThemeData? theme) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          builder: (context, child) => TermHost(child: child!),
+          home: Builder(
+            builder: (context) {
+              builders = Theme.of(context).pageTransitionsTheme.builders;
+              return const Text('home');
+            },
+          ),
+        ),
+      );
+      // MaterialApp blends one theme into the next.
+      await tester.pumpAndSettle();
+    }
+
+    // TermHost leaves the app's Material theme as the app gave it.
+    await pump(null);
+    expect(builders, isNot(termPageTransitions));
+    await pump(
+      ThemeData(
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: termPageTransitions,
         ),
       ),
     );
@@ -90,7 +108,9 @@ void main() {
       await tester.tapAt(at);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Copy'), findsOneWidget);
+      // Terminal's own menu, ui_core's words, English in lower case.
+      expect(find.text('copy'), findsOneWidget);
+      expect(find.byType(TermTextContextMenu), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
     variant: const TargetPlatformVariant({

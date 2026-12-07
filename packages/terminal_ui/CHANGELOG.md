@@ -19,6 +19,16 @@ your code to the new one.
 - `TermTheme` reads only the text scale, and the parts that sort by width or keep clear of the keyboard read only
   those, so a resize rebuilds less.
 - The API docs use plain Flutter words: text, colour, background, font, light and dark mode.
+- **Text fields on ui_core.** `TermTextField` and the command palette's field are ui_core's `RawTextField`, with
+  Terminal's own copy and paste menu (`TermTextContextMenu`: a pane of lower-case words, one line on a phone, a list
+  on a desktop), selection handles (`TermTextSelectionControls`: blocks on Android, square-topped bars on iOS) and
+  lens (`TermTextMagnifier`), light and dark. The text, the caret and the frame are as before.
+- **No Material under Terminal.** `TermTheme` no longer puts a Material `Theme` under its parts, and `TermApp` no
+  longer installs Material's and Cupertino's localizations: the menu's words come from ui_core's
+  `RawWidgetsLocalizations`, in 30 languages. Terminal's own routes (`TermApp`, `TermPageRoute`) change screens as
+  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData`
+  `termPageTransitions`, as the docs show.
+- **ui_core alone.** terminal_ui depends on ui_core ^3.2.0 and no longer on material_ui or cupertino_ui.
 
 ## 4.0.0
 

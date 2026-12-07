@@ -7,12 +7,10 @@ import 'package:flutter/foundation.dart';
 // One line, so a tool that copies this file into an app and reads its
 // imports a line at a time keeps it whole.
 // dart format off
-import 'package:material_ui/material_ui.dart' show ColorScheme, DefaultMaterialLocalizations, MaterialLocalizations, MaterialTapTargetSize, NoSplash, PageTransitionsTheme, TextSelectionThemeData, TextTheme, Theme, VisualDensity;
 // dart format on
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'components/route.dart';
 import 'fonts.dart';
 import 'grid.dart';
 import 'palette.dart';
@@ -1034,8 +1032,7 @@ class _TermFontsState extends State<_TermFonts> {
 
 /// Puts Terminal's look over [child]: its theme, the grid grown by the
 /// reader's text scale, its minimum tap targets (two lines for a finger, one for a
-/// pointer), its text's default style, and the Material theme under its
-/// text fields pinned so no platform density moves them. When the
+/// pointer), its text's default style and its selection colours. When the
 /// platform's fonts change (the web fetches a script's font once a word
 /// needs it), what reads the theme builds again, so a part sized on
 /// [TermGrid.widthOf] is sized on the font that came.
@@ -1085,109 +1082,27 @@ class TermTheme extends StatelessWidget {
     // everything below as one factor, so a word, its cell and its line
     // grow together and the lattice holds.
     final factor = scaler == null ? 1.0 : scaler.scale(base) / base;
-    final dark = data.brightness == Brightness.dark;
-    final words = data.textStyle;
-    // The app's own Material theme, changed only where Terminal must be:
-    // its colours, its words on the grid, no ink, Terminal's screen change.
-    // Its other component themes stand.
-    final ambient = Theme.of(context);
-    final material = ambient.copyWith(
-      brightness: data.brightness,
-      colorScheme: (dark ? const ColorScheme.dark() : const ColorScheme.light())
-          .copyWith(
-            primary: data.accent,
-            onPrimary: data.onAccent,
-            secondary: data.accent,
-            onSecondary: data.onAccent,
-            error: data.danger,
-            onError: data.background,
-            surface: data.background,
-            onSurface: data.foreground,
-          ),
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      splashFactory: NoSplash.splashFactory,
-      hoverColor: const Color(0x00000000),
-      focusColor: const Color(0x00000000),
-      highlightColor: const Color(0x00000000),
-      splashColor: const Color(0x00000000),
-      scaffoldBackgroundColor: data.background,
-      // A route pushed from under it changes screens as a terminal does: a
-      // cut, then the new screen faded up in place.
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: termPageTransitions,
-      ),
-      canvasColor: data.background,
-      // Every Material text slot is the grid's words, so a Material surface
-      // inside (a text field's, a route's) keeps the face and the cell.
-      textTheme: TextTheme(
-        displayLarge: words,
-        displayMedium: words,
-        displaySmall: words,
-        headlineLarge: words,
-        headlineMedium: words,
-        headlineSmall: words,
-        titleLarge: words,
-        titleMedium: words,
-        titleSmall: words,
-        bodyLarge: words,
-        bodyMedium: words,
-        bodySmall: words,
-        labelLarge: words,
-        labelMedium: words,
-        labelSmall: words,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: data.cursorColor,
-        selectionColor: data.accent.withValues(alpha: 0.35),
-        selectionHandleColor: data.accent,
-      ),
-    );
-    Widget under = child;
-    // The text field underneath is Material's: under an app that gives no
-    // Material words (a WidgetsApp, or Material from another library), it
-    // takes English ones.
-    if (Localizations.maybeLocaleOf(context) != null &&
-        Localizations.of<MaterialLocalizations>(
-              context,
-              MaterialLocalizations,
-            ) ==
-            null) {
-      // Localizations sets the direction from the locale; the direction
-      // the app gave (an explicit Directionality) stands under it again.
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: const [DefaultMaterialLocalizations.delegate],
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
     Widget result = _TermFonts(
       data: data,
-      child: Theme(
-        data: material,
-        child: RawTapTargetScope(
-          targets:
-              data.tapTargets ??
-              RawTapTargets(
-                touch: Size.square(data.grid.lines(2)),
-                pointer: Size.square(data.grid.lines(1)),
-              ),
-          child: RawSpacingScope(
-            spacing: const RawSpacing(grid: 3),
-            child: DefaultTextStyle(
-              style: data.textStyle,
-              child: DefaultSelectionStyle(
-                cursorColor: data.cursorColor,
-                selectionColor: data.accent.withValues(alpha: 0.35),
-                // Words of one brightness on the other's ground would not
-                // read: a theme that crosses over brings its own ground.
-                child: around != null && around.brightness != data.brightness
-                    ? ColoredBox(color: data.background, child: under)
-                    : under,
-              ),
+      child: RawTapTargetScope(
+        targets:
+            data.tapTargets ??
+            RawTapTargets(
+              touch: Size.square(data.grid.lines(2)),
+              pointer: Size.square(data.grid.lines(1)),
+            ),
+        child: RawSpacingScope(
+          spacing: const RawSpacing(grid: 3),
+          child: DefaultTextStyle(
+            style: data.textStyle,
+            child: DefaultSelectionStyle(
+              cursorColor: data.cursorColor,
+              selectionColor: data.accent.withValues(alpha: 0.35),
+              // Words of one brightness on the other's ground would not
+              // read: a theme that crosses over brings its own ground.
+              child: around != null && around.brightness != data.brightness
+                  ? ColoredBox(color: data.background, child: child)
+                  : child,
             ),
           ),
         ),

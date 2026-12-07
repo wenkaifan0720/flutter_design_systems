@@ -20,7 +20,7 @@ void main() {
   testWidgets('a text field takes a tap anywhere in its frame', (tester) async {
     await tester.pumpWidget(_host(const TermTextField(labelText: 'branch')));
     final frame = tester.getRect(find.byType(TermTextField));
-    expect(tester.getSize(find.byType(TextField)).height, frame.height);
+    expect(tester.getSize(find.byType(RawTextField)).height, frame.height);
     expect(frame.height, greaterThanOrEqualTo(44));
     // Its words on the frame's middle line.
     expect(
@@ -50,12 +50,12 @@ void main() {
       ),
     );
     expect(
-      tester.getSize(find.byType(TextField)).height,
+      tester.getSize(find.byType(RawTextField)).height,
       greaterThanOrEqualTo(44),
     );
     expect(
       tester.getCenter(find.byType(EditableText)).dy,
-      closeTo(tester.getCenter(find.byType(TextField)).dy, 1),
+      closeTo(tester.getCenter(find.byType(RawTextField)).dy, 1),
     );
   });
 

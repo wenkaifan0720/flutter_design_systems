@@ -242,7 +242,16 @@ void main() {
         await tester.tapAt(at);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text('Copy'), findsOneWidget);
+        // ui_core's word in the app's language; Terminal writes English in
+        // lower case.
+        final copy = RawWidgetsLocalizations.of(
+          tester.element(find.byType(EditableText)),
+        ).copyButtonLabel;
+        expect(copy, language == 'en' ? 'Copy' : isNot('Copy'));
+        expect(
+          find.text(language == 'en' ? copy.toLowerCase() : copy),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       },
       variant: const TargetPlatformVariant({

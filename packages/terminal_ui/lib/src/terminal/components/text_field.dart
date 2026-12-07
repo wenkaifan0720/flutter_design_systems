@@ -6,9 +6,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../cursor.dart';
@@ -18,6 +18,7 @@ import '../primitives/field_frame.dart';
 import '../primitives/words.dart';
 import '../style.dart';
 import '../theme.dart';
+import 'editing.dart';
 import '../primitives/style_slots.dart';
 
 /// A text field drawn as a terminal form draws one: three lines tall, a
@@ -32,7 +33,7 @@ import '../primitives/style_slots.dart';
 /// next key lands; under Reduce Motion it holds still.
 /// A note too long for the frame's line drops under the frame, wrapped.
 ///
-/// It takes Flutter's [TextField] arguments by their names; [controller]
+/// It takes ui_core's [RawTextField] arguments by their names; [controller]
 /// and [focusNode], when given, are the caller's to dispose.
 ///
 /// ```dart
@@ -404,69 +405,74 @@ class _TermTextFieldState extends State<TermTextField> {
     final gap = rtl ? 1.0 : 0.0;
     final hint = widget.hintText;
 
-    // Material's field, on a Material surface of its own that paints
-    // nothing, so it stands under any app.
-    Widget control = Material(
-      type: MaterialType.transparency,
-      child: TextField(
-        mouseCursor: termStateCursor([
-          widget.style,
-          TermTheme.of(context).components.textField,
-        ], standard: WidgetStateMouseCursor.textable),
-        controller: _controller,
-        showCursor: false,
-        focusNode: _focus,
-        enabled: enabled,
-        readOnly: widget.readOnly,
-        obscureText: widget.obscureText,
-        obscuringCharacter: '*',
-        autofocus: widget.autofocus,
-        autocorrect: widget.autocorrect,
-        // Brought into view, the field shows its whole frame, the lines
-        // over and under its words too, and a line of the page past them.
-        scrollPadding: EdgeInsets.symmetric(
-          horizontal: grid.cols(2),
-          vertical: pad + grid.lineHeight,
-        ),
-        keyboardType:
-            widget.keyboardType ?? (multiline ? TextInputType.multiline : null),
-        textInputAction:
-            widget.textInputAction ??
-            (multiline ? TextInputAction.newline : null),
-        inputFormatters: widget.inputFormatters,
-        autofillHints: widget.autofillHints,
-        textDirection: widget.textDirection,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        maxLines: widget.lines,
-        minLines: widget.lines,
-        style: words,
-        cursorWidth: 0,
-        cursorHeight: grid.fontSize * 1.25,
-        textAlignVertical: multiline
-            ? TextAlignVertical.top
-            : TextAlignVertical.center,
-        decoration:
-            (widget.hint != null || rtl && hint != null
-                    ? InputDecoration.collapsed(
-                        hintText: null,
-                        hint: Padding(
-                          padding: EdgeInsetsDirectional.only(start: gap),
-                          child: termLabel(
-                            context,
-                            widget.hint ?? Text(hint!),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.dimStyle,
-                          ),
-                        ),
-                      )
-                    : InputDecoration.collapsed(
-                        hintText: hint,
-                        hintStyle: theme.dimStyle,
-                      ))
-                .copyWith(contentPadding: EdgeInsets.symmetric(vertical: pad)),
+    // ui_core's field. Its style restates what Material's laid under
+    // Terminal's words (a theme's body text: 16 on a line of 1.5, letters
+    // 0.5 apart, on the alphabetic baseline); every value the words set
+    // wins, as they did over Material's.
+    final fieldStyle = _materialBody.merge(words);
+    final hintLine = widget.hint != null || rtl && hint != null
+        ? Padding(
+            padding: EdgeInsetsDirectional.only(start: gap),
+            child: termLabel(
+              context,
+              widget.hint ?? Text(hint!),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.dimStyle,
+            ),
+          )
+        : hint == null
+        ? null
+        : Text(hint, style: fieldStyle.merge(theme.dimStyle));
+    Widget control = RawTextField(
+      mouseCursor: termStateCursor([
+        widget.style,
+        TermTheme.of(context).components.textField,
+      ], standard: WidgetStateMouseCursor.textable),
+      controller: _controller,
+      showCursor: false,
+      focusNode: _focus,
+      enabled: enabled,
+      readOnly: widget.readOnly,
+      obscureText: widget.obscureText,
+      obscuringCharacter: '*',
+      autofocus: widget.autofocus,
+      autocorrect: widget.autocorrect,
+      // Brought into view, the field shows its whole frame, the lines
+      // over and under its words too, and a line of the page past them.
+      scrollPadding: EdgeInsets.symmetric(
+        horizontal: grid.cols(2),
+        vertical: pad + grid.lineHeight,
+      ),
+      keyboardType:
+          widget.keyboardType ?? (multiline ? TextInputType.multiline : null),
+      textInputAction:
+          widget.textInputAction ??
+          (multiline ? TextInputAction.newline : null),
+      inputFormatters: widget.inputFormatters,
+      autofillHints: widget.autofillHints,
+      textDirection: widget.textDirection,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      maxLines: widget.lines,
+      minLines: widget.lines,
+      style: fieldStyle,
+      cursorWidth: 0,
+      cursorHeight: grid.fontSize * 1.25,
+      keyboardAppearance: theme.brightness,
+      hintText: hint,
+      contextMenuBuilder: TermTextContextMenu.editable,
+      selectionControls: TermTextSelectionControls.of(defaultTargetPlatform),
+      magnifierConfiguration: TermTextMagnifier.configuration,
+      // The words stand on the frame's middle line: the space over and
+      // under them is the field's too, so a tap anywhere in the frame
+      // reaches it.
+      builder: (context, field) => Padding(
+        padding: EdgeInsets.symmetric(vertical: pad),
+        child: hintLine == null
+            ? field.editableText
+            : RawTextFieldHint(field: field, hint: hintLine),
       ),
     );
     if (gap > 0) {
@@ -860,3 +866,16 @@ class _EndMark extends StatelessWidget {
     );
   }
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);
