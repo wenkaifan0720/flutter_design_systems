@@ -26,7 +26,7 @@ import '../parts/words.dart';
 /// the route's bar draws it: on a phone the subtle icon button with the
 /// back arrow (the dismiss glyph to close), saying "Back to [label]"; at
 /// desktop width the crumb over the title: the chevron and [label] in
-/// body1, a link in the second ink. [label] names where back goes;
+/// body1, a link in the second text colour. [label] names where back goes;
 /// unset, the bar's `backLabel` names it.
 ///
 /// ```dart
@@ -60,8 +60,8 @@ class Fluent2Back extends StatelessWidget {
   final bool autofocus;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.appBar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.appBar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -126,7 +126,7 @@ class Fluent2Back extends StatelessWidget {
                 color: ink,
               ),
               Flexible(
-                child: fluent2Words(
+                child: fluent2Text(
                   where ??
                       Text(
                         RawWidgetsLocalizations.of(context).backButtonTooltip,
@@ -265,8 +265,8 @@ class Fluent2AppBar extends StatelessWidget {
   }
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.appBar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.appBar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -338,7 +338,7 @@ class Fluent2AppBar extends StatelessWidget {
     }
 
     Widget heading(Widget words, TextStyle style, {int lines = 1}) =>
-        fluent2Words(
+        fluent2Text(
           words,
           maxLines: lines,
           overflow: TextOverflow.ellipsis,
@@ -389,7 +389,7 @@ class Fluent2AppBar extends StatelessWidget {
     // it is drawn ([at]), in the style it inherits there.
     Widget whole(BuildContext at, Widget words, TextStyle style, double room) {
       final plain = fluent2PlainText(words);
-      return fluent2Words(
+      return fluent2Text(
         words,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
@@ -507,7 +507,7 @@ List<Widget> _folded(
       2 * Fluent2ChromeMetrics.gutter -
       parts * target -
       (parts - 1) * t.spacing.m;
-  if (fluent2WordsWidth(context, [words], t.subtitle1) <= room) {
+  if (fluent2TextWidth(context, [words], t.subtitle1) <= room) {
     return bar.actions;
   }
   return [
@@ -546,9 +546,9 @@ class _MoreCommands extends StatelessWidget {
   );
 }
 
-/// The room [part] keeps round what it shows at a bar's end: a glyph-only
-/// button's round its glyph (half its face less its glyph), a pressable
-/// avatar's round its face where a finger reaches it (its target, the floor);
+/// The space [part] keeps round what it shows at a bar's end: a glyph-only
+/// button's round its glyph (half its typeface less its glyph), a pressable
+/// avatar's round its surface where a finger reaches it (its target, the base);
 /// none round words or any other part.
 double _roomOf(BuildContext context, Widget? part) {
   final shown = part is KeyedSubtree ? part.child : part;

@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The words only Fluent 2's parts say when the caller gives none; the words
+/// The strings only Fluent 2's parts say when the caller gives none; the strings
 /// every look shares (Cancel, Close, Today) are `RawWidgetsLocalizations`'.
 /// English ships ([Fluent2LocalizationsEn]); another language is a subclass
 /// and a delegate that loads it, listed before [delegate] (the first delegate
@@ -19,7 +19,7 @@ abstract class Fluent2Localizations {
   /// Const constructor, for subclasses.
   const Fluent2Localizations();
 
-  /// The words in force at [context]: the installed delegate's, else English.
+  /// The strings in force at [context]: the installed delegate's, else English.
   /// English's time words ([hour], [minute], [am], [pm]) and calendar words
   /// ([monthYear], [weekdaysShort]) are those of the `RawWidgetsLocalizations` in
   /// force at [context], so a time picker and a range picker speak the app's

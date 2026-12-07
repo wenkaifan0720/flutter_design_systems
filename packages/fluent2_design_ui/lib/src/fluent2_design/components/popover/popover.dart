@@ -20,11 +20,11 @@ import 'package:ui_core/ui_core.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// A teaching tip's act's room at its sides: Fluent's button (12) less its
+/// A teaching tip's act's space at its sides: Fluent's button (12) less its
 /// 1 px stroke, as the button draws it; off the 4-pt grid on purpose.
 const double _tipActionSide = 11;
 
-/// A flyout's face, Fluent's Popover `appearance`: [neutral] the surface (the
+/// A flyout's surface, Fluent's Popover `appearance`: [neutral] the surface (the
 /// default), [brand] the brand fill, [inverted] the dark static plane.
 enum Fluent2FlyoutAppearance {
   /// The neutral surface.
@@ -37,7 +37,7 @@ enum Fluent2FlyoutAppearance {
   inverted,
 }
 
-/// A flyout's room round its content, Fluent's Popover `size`: [small] 12 (a 6
+/// A flyout's space round its content, Fluent's Popover `size`: [small] 12 (a 6
 /// arrow), [medium] 16 (the default, an 8 arrow), [large] 20.
 enum Fluent2FlyoutSize {
   /// 12 round its content, a 6 arrow.
@@ -52,20 +52,29 @@ enum Fluent2FlyoutSize {
   /// A size of these measures.
   const Fluent2FlyoutSize(this.padding, this.arrow);
 
-  /// The room round the flyout's content.
+  /// The space round the flyout's content.
   final double padding;
 
   /// The arrow's height.
   final double arrow;
 }
 
-/// The fill and the ink of a flyout's [appearance] in [t], and its edge
+/// The same as [fluent2FlyoutColors].
+@Deprecated(
+  'Use fluent2FlyoutColors. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+(Color, Color, Color) fluent2FlyoutFace(
+  Fluent2ThemeData t,
+  Fluent2FlyoutAppearance appearance,
+) => fluent2FlyoutColors(t, appearance);
+
+/// The fill and the text colour of a flyout's [appearance] in [t], and its edge
 /// (a hairline on the dark neutral surface, as the menu draws one). A
 /// neutral flyout is the menu's surface, so it takes its `fill`,
 /// `foreground` and `edge` (or `side`'s colour) from the menu theme
 /// ([Fluent2ThemeData.menuTheme]) where that sets them; the brand and
 /// inverted appearances keep Fluent's own.
-(Color, Color, Color) fluent2FlyoutFace(
+(Color, Color, Color) fluent2FlyoutColors(
   Fluent2ThemeData t,
   Fluent2FlyoutAppearance appearance,
 ) => switch (appearance) {
@@ -88,7 +97,7 @@ enum Fluent2FlyoutSize {
 (Color, Color, Color) _neutralFace(Fluent2ThemeData t, Fluent2StyleOf look) => (
   look.backgroundColor ?? t.colors.neutralBackground1,
   look.foregroundColor ?? t.colors.neutralForeground1,
-  fluent2Rim(
+  fluent2Border(
     t,
     look,
     t.isDark ? t.colors.neutralStroke2 : t.colors.transparentStroke,
@@ -97,7 +106,7 @@ enum Fluent2FlyoutSize {
 
 /// Fluent 2's Popover surface (the Flyout of Fluent's desktop libraries,
 /// so named beside the fields' anchored listbox holder), drawn in place: [child] in body1 on
-/// the [appearance]'s face, 4 corners, the size's room round it, `shadow16`;
+/// the [appearance]'s surface, 4 corners, the size's space round it, `shadow16`;
 /// with [arrowAt] its arrow on the edge facing the control ([arrowUp]: the
 /// popover hangs under it), its centre [arrowAt] from the start. Open one
 /// anchored to a control with [show]. Content that teaches a control is a
@@ -158,7 +167,7 @@ class Fluent2Flyout extends StatelessWidget {
   /// Fluent's `appearance`: the neutral, brand or inverted surface.
   final Fluent2FlyoutAppearance appearance;
 
-  /// Fluent's `size`: the room round its content.
+  /// Fluent's `size`: the space round its content.
   final Fluent2FlyoutSize size;
 
   /// The arrow's centre from the popover's start edge; null draws none.
@@ -187,7 +196,7 @@ class Fluent2Flyout extends StatelessWidget {
 
   /// Opens [builder]'s content in a popover anchored to the control
   /// [context] belongs to (a [Builder] round it): above it by default
-  /// (Fluent's `above`, centred), under it when there is no room, its
+  /// (Fluent's `above`, centred), under it when there is no space, its
   /// arrow at the control unless [withArrow] is false; a tap outside or
   /// Escape dismisses it, completing with null. Focus is held inside it
   /// while open.
@@ -247,8 +256,8 @@ class Fluent2Flyout extends StatelessWidget {
   }
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.popover]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.popover]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -264,7 +273,7 @@ class Fluent2Flyout extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
-    var (fill, ink, edge) = fluent2FlyoutFace(t, appearance);
+    var (fill, ink, edge) = fluent2FlyoutColors(t, appearance);
     // On Windows a neutral flyout no menu theme restyles is WinUI's: a
     // Flyout on acrylic in `SurfaceStrokeColorFlyout`, with no tail
     // (`FlyoutPresenter`), and a teaching popover a TeachingTip on
@@ -524,7 +533,7 @@ class _Beside extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap || old.preferBelow != preferBelow;
 }
 
-/// A teaching popover's footer button on its face: the brand popover's
+/// A teaching popover's footer button on its surface: the brand popover's
 /// pair inverted (the primary the light fill in the brand's words, the
 /// secondary the brand fill inside a light stroke), the neutral one's
 /// Fluent's own primary and secondary. Plumbing of the teaching popover.
@@ -547,15 +556,15 @@ class _TeachButton extends StatelessWidget {
     final c = t.colors;
     final radius = BorderRadius.circular(t.radiusMedium);
     return RawTapTargetPadding(
-      minSize: Fluent2Layout.tapFloorOf(context),
+      minSize: Fluent2Layout.minTapTargetOf(context),
       child: Fluent2Pressable(
         onPressed: onTap,
         semanticLabel: fluent2PlainText(label),
         builder: (context, states) {
           final press = states.press;
-          final Fluent2ButtonFace face;
+          final Fluent2ButtonColors face;
           if (!brand) {
-            face = Fluent2ButtonFace.of(
+            face = Fluent2ButtonColors.of(
               t,
               primary
                   ? Fluent2ButtonAppearance.primary
@@ -571,46 +580,48 @@ class _TeachButton extends StatelessWidget {
               c.brandForegroundOnLightPressed,
               c.neutralForegroundDisabled,
             );
-            face = Fluent2ButtonFace(
+            face = Fluent2ButtonColors(
               fill: c.neutralForegroundOnBrand,
               stroke: c.transparentStroke,
-              ink: ink,
+              foreground: ink,
               glyph: ink,
             );
           } else {
-            final base = Fluent2ButtonFace.of(
+            final base = Fluent2ButtonColors.of(
               t,
               Fluent2ButtonAppearance.primary,
               press,
             );
-            face = Fluent2ButtonFace(
+            face = Fluent2ButtonColors(
               fill: base.fill,
               stroke: c.neutralForegroundOnBrand,
-              ink: base.ink,
+              foreground: base.foreground,
               glyph: base.glyph,
             );
           }
           final rest =
               press == Fluent2Press.rest || press == Fluent2Press.hover;
           return Fluent2ButtonBox(
-            face: face,
+            colors: face,
             radius: radius,
             height: 32,
             minWidth: 96,
             // WinUI's elevation border round a TeachingTip's buttons.
-            rim: !brand && rest && fluent2OnWindows(t)
-                ? Fluent2WinRimPainter.of(
+            elevationBorder: !brand && rest && fluent2OnWindows(t)
+                ? Fluent2WinElevationBorderPainter.of(
                     t,
-                    primary ? Fluent2WinRim.accent : Fluent2WinRim.control,
+                    primary
+                        ? Fluent2WinElevationBorder.accent
+                        : Fluent2WinElevationBorder.control,
                     radius,
                   )
                 : null,
             padding: const EdgeInsets.symmetric(horizontal: _tipActionSide),
-            child: fluent2Words(
+            child: fluent2Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: t.body1Strong.c(face.ink),
+              style: t.body1Strong.c(face.foreground),
             ),
           );
         },
@@ -774,8 +785,8 @@ class Fluent2TeachingPopover extends StatelessWidget {
   }
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.teachingPopover]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.teachingPopover]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -792,7 +803,7 @@ class Fluent2TeachingPopover extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final brand = appearance == Fluent2FlyoutAppearance.brand;
-    final (_, ink, _) = fluent2FlyoutFace(t, appearance);
+    final (_, ink, _) = fluent2FlyoutColors(t, appearance);
     final quiet = brand ? ink : t.textSecondary;
     final dismiss = onDismiss;
     final words = Fluent2Localizations.of(context);
@@ -819,7 +830,7 @@ class Fluent2TeachingPopover extends StatelessWidget {
                   Expanded(
                     child: Semantics(
                       header: true,
-                      child: fluent2Words(title, style: t.body1Strong.c(ink)),
+                      child: fluent2Text(title, style: t.body1Strong.c(ink)),
                     ),
                   ),
                   if (dismiss != null)
@@ -833,7 +844,7 @@ class Fluent2TeachingPopover extends StatelessWidget {
                     ),
                 ],
               ),
-              fluent2Words(body, style: t.body1.c(ink)),
+              fluent2Text(body, style: t.body1.c(ink)),
               if (count != null) ...[
                 const SizedBox(height: Fluent2WinMetrics.teachingTipGap),
                 Text(
@@ -882,7 +893,7 @@ class Fluent2TeachingPopover extends StatelessWidget {
                     Expanded(
                       child: Semantics(
                         header: true,
-                        child: fluent2Words(title, style: t.subtitle2.c(ink)),
+                        child: fluent2Text(title, style: t.subtitle2.c(ink)),
                       ),
                     ),
                     if (dismiss != null)
@@ -897,7 +908,7 @@ class Fluent2TeachingPopover extends StatelessWidget {
                   ],
                 ),
               ),
-              fluent2Words(body, style: t.body1.c(ink)),
+              fluent2Text(body, style: t.body1.c(ink)),
               SizedBox(height: t.spacing.xxl),
               Row(
                 children: [

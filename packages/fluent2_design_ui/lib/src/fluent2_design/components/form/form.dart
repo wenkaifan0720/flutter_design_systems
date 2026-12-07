@@ -195,8 +195,8 @@ class Fluent2TextFormField extends StatefulWidget {
   /// How its box is drawn.
   final Fluent2InputAppearance appearance;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.textField].
   ///

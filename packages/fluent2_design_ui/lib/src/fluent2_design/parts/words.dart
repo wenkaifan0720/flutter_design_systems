@@ -8,7 +8,7 @@ import '../styled.dart';
 /// own words, so a `Text` with no style of its own draws exactly as the
 /// part's words did and any other widget is laid out as given, under the
 /// same text style.
-Widget fluent2Words(
+Widget fluent2Text(
   Widget content, {
   TextStyle? style,
   int? maxLines,
@@ -26,13 +26,40 @@ Widget fluent2Words(
   textScaler: textScaler,
 );
 
-/// [own], with what the part's style asks of its words ([Fluent2PartInk])
+/// The same as [fluent2Text].
+@Deprecated('Use fluent2Text. This was deprecated in fluent2_design_ui 4.1.0.')
+Widget fluent2Words(
+  Widget content, {
+  TextStyle? style,
+  int? maxLines,
+  TextOverflow? overflow,
+  TextAlign? textAlign,
+  bool? softWrap,
+  TextScaler? textScaler,
+}) => fluent2Text(
+  content,
+  style: style,
+  maxLines: maxLines,
+  overflow: overflow,
+  textAlign: textAlign,
+  softWrap: softWrap,
+  textScaler: textScaler,
+);
+
+/// [own], with what the part's style asks of its text ([Fluent2PartContentStyle])
 /// over it.
-TextStyle? fluent2OwnWords(BuildContext context, TextStyle? own) {
-  final asked = Fluent2PartInk.maybeOf(context)?.words;
+TextStyle? fluent2OwnTextStyle(BuildContext context, TextStyle? own) {
+  final asked = Fluent2PartContentStyle.maybeOf(context)?.textStyle;
   if (asked == null) return own;
   return own == null ? asked : own.merge(asked);
 }
+
+/// The same as [fluent2OwnTextStyle].
+@Deprecated(
+  'Use fluent2OwnTextStyle. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+TextStyle? fluent2OwnWords(BuildContext context, TextStyle? own) =>
+    fluent2OwnTextStyle(context, own);
 
 class _Words extends StatelessWidget {
   const _Words({
@@ -56,7 +83,7 @@ class _Words extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final set = DefaultTextStyle.merge(
-      style: fluent2OwnWords(context, style),
+      style: fluent2OwnTextStyle(context, style),
       maxLines: maxLines,
       overflow: overflow,
       textAlign: textAlign,
@@ -97,11 +124,11 @@ InlineSpan fluent2Span(
 }) => switch (content) {
   Text(:final data?, style: null) => TextSpan(
     text: '$before$data$after',
-    style: fluent2OwnWords(context, style),
+    style: fluent2OwnTextStyle(context, style),
   ),
   _ => WidgetSpan(
     alignment: PlaceholderAlignment.middle,
-    child: fluent2Words(content, style: widgetStyle ?? style),
+    child: fluent2Text(content, style: widgetStyle ?? style),
   ),
 };
 

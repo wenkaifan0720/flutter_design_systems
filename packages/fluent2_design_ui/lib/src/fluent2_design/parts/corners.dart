@@ -38,9 +38,9 @@ OutlinedBorder? fluent2RadiusOutline(
     ? null
     : RawCornerBorder(style: t.shapeScheme.corners.style, borderRadius: radius);
 
-/// [outer] for a face [by] inside it (a switch's thumb in its track, a
+/// [outer] for a surface [by] inside it (a switch's thumb in its track, a
 /// radio's dot in its ring, a chosen plate in its strip), drawn on the
-/// inner face's own rect: its corners run concentric with [outer]'s. An
+/// inner surface's own rect: its corners run concentric with [outer]'s. An
 /// outline ui_core cannot inset is drawn as given.
 OutlinedBorder fluent2Within(OutlinedBorder outer, EdgeInsetsGeometry by) =>
     RawCornerBorder.maybeFrom(outer)?.inset(by) ?? outer;
@@ -106,7 +106,7 @@ extension Fluent2CornerReading on Fluent2StyleOf {
       : fluent2PartCorners(t, corners, own);
 }
 
-/// [outer] drawn [by] inside its rim: each corner [by] less, never under
+/// [outer] drawn [by] inside its border: each corner [by] less, never under
 /// none, so the inner line stays concentric with the outer one.
 BorderRadius fluent2InnerRadii(
   BorderRadiusGeometry outer,

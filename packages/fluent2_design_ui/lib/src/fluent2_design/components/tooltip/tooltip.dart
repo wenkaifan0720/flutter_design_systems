@@ -12,12 +12,12 @@ import '../../theme.dart';
 import '../button/button.dart' show Fluent2IconButton;
 import 'arrow_placement.dart';
 
-/// A tooltip's room round its words: Fluent's padding (4 11 6 11) inside
-/// its 1 px stroke, deeper under the words so the caption's capitals stand
+/// A tooltip's space round its text: Fluent's padding (4 11 6 11) inside
+/// its 1 px stroke, deeper under the text so the caption's capitals stand
 /// on the bubble's middle; off the 4-pt grid on purpose.
 const EdgeInsets _bubbleInsets = EdgeInsets.fromLTRB(12, 5, 12, 7);
 
-/// A tooltip's face, Fluent's `appearance`: [normal] the surface (the
+/// A tooltip's surface, Fluent's `appearance`: [normal] the surface (the
 /// default), [inverted] the dark static plane.
 enum Fluent2TooltipAppearance {
   /// Fluent's normal tooltip: the neutral surface.
@@ -29,7 +29,7 @@ enum Fluent2TooltipAppearance {
 
 /// Where a tooltip sits from its control, Fluent's `positioning`: [above]
 /// (the default), [below], or [after] at its end side for a rail; each flips
-/// when the window has no room.
+/// when the window has no space.
 enum Fluent2TooltipPosition {
   /// Above its control.
   above,
@@ -100,7 +100,7 @@ class Fluent2TooltipBubble extends StatelessWidget {
       constraints: fluent2Constraints(look, maxWidth: 240),
       child: Fluent2Plate(
         fill: fill,
-        side: fluent2Rim(t, look, t.colors.transparentStroke),
+        side: fluent2Border(t, look, t.colors.transparentStroke),
         radius: BorderRadius.circular(t.radiusMedium),
         shape: look.outline(t, RawCorner.small),
         shadows: fluent2Shadows(look, t.shadows.shadow8),
@@ -150,7 +150,7 @@ class Fluent2TooltipBubble extends StatelessWidget {
   }
 }
 
-/// Paints the arrow of a bubble laid with room for one at its top and
+/// Paints the arrow of a bubble laid with space for one at its top and
 /// foot: a triangle of [height] in the bubble's [fill] on the side its
 /// [placement] says, at its offset. Plumbing of the tooltip and the popover.
 class _ArrowPainter extends CustomPainter {
@@ -244,7 +244,7 @@ class Fluent2Tooltip extends StatelessWidget {
   final bool withArrow;
 
   /// Fluent's 4 between the control and the bubble (with the arrow, its
-  /// room is inside the bubble's box) and 8 from the window's edges.
+  /// space is inside the bubble's box) and 8 from the window's edges.
   RawPopoverPlacement get _placement => RawPopoverPlacement(
     side: switch (position) {
       Fluent2TooltipPosition.above => RawPopoverSide.above,

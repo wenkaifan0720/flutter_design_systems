@@ -59,10 +59,10 @@ class Fluent2NavItem {
 /// evenly, each its glyph 2 over its word in caption1 (every word whole and
 /// at one size, 8 in from its tab's sides: as the reader's text grows the
 /// words grow only while all of them fit, as iOS keeps a tab bar's), at rest the regular
-/// glyph in the third ink, selected the filled glyph and the word in the
+/// glyph in the third text colour, selected the filled glyph and the word in the
 /// brand under a short brand mark along the bar's top. An [accessory]
 /// stands 8 over the bar; the shell's act floats over its end
-/// ([Fluent2FloatingActionButton]). On the media ground ([solid]) the bar, and the room
+/// ([Fluent2FloatingActionButton]). On the media background ([solid]) the bar, and the space
 /// over it the act and accessory stand in, are the dark surface and
 /// nothing blurs.
 ///
@@ -100,7 +100,7 @@ class Fluent2NavigationBar extends StatelessWidget {
   /// The shell's act, floating over the bar's end.
   final Fluent2ShellAction? action;
 
-  /// Paint the solid ground and blur nothing (the media ground).
+  /// Paint the solid background and blur nothing (the media background).
   final bool solid;
 
   /// The bar's height over a bottom [inset]: the bar and the inset under
@@ -114,8 +114,8 @@ class Fluent2NavigationBar extends StatelessWidget {
       Fluent2ChromeMetrics.fab + Fluent2ChromeMetrics.fabInset;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.navigationBar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.navigationBar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -267,7 +267,7 @@ class _Tab extends StatelessWidget {
     onPressed: onTap,
     semanticLabel: item.label,
     selected: selected,
-    builder: (context, states) => Fluent2TabFace(
+    builder: (context, states) => Fluent2TabSurface(
       icon: item.icon,
       selectedIcon: item.selectedIcon,
       content: item.labelWidget,
@@ -280,9 +280,9 @@ class _Tab extends StatelessWidget {
 }
 
 /// Fluent 2's floating action button, the shell's act on a phone: a 56
-/// disc of the brand with its glyph 24 in the ink on brand, in the brand's
+/// disc of the brand with its glyph 24 in the text colour on brand, in the brand's
 /// `shadow8`; with [label] the extended button, a 48 pill with the glyph 8
-/// before the words. Read as a button named [label] (or [semanticLabel]).
+/// before the text. Read as a button named [label] (or [semanticLabel]).
 ///
 /// ```dart
 /// Fluent2FloatingActionButton(icon: Fluent2Icon(Fluent2Icons.edit), label: Text('New message'), onPressed: compose)
@@ -300,13 +300,13 @@ class Fluent2FloatingActionButton extends StatelessWidget {
     super.key,
   });
 
-  /// The glyph on its face.
+  /// The glyph on its typeface.
   final Widget icon;
 
   /// Called when it is pressed.
   final VoidCallback? onPressed;
 
-  /// The words of the extended button; null draws the disc.
+  /// The text of the extended button; null draws the disc.
   final Widget? label;
 
   /// What a screen reader says; null says [label].
@@ -319,8 +319,8 @@ class Fluent2FloatingActionButton extends StatelessWidget {
   final bool autofocus;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.fab]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.fab]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -359,7 +359,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
         final ink = off
             ? t.colors.neutralForegroundDisabled
             : t.colors.neutralForegroundOnBrand;
-        return fluent2EasedInks(
+        return fluent2EasedColors(
           [
             ink,
             states.press.pick(
@@ -400,7 +400,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
                   if (extended)
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 200),
-                      child: fluent2Words(
+                      child: fluent2Text(
                         words,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

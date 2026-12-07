@@ -34,8 +34,8 @@ class Fluent2CheckIndicator extends StatelessWidget {
   /// The indicator's side.
   static const double side = 16;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.checkbox].
   ///
@@ -88,7 +88,7 @@ class Fluent2CheckIndicator extends StatelessWidget {
       );
       mark = c.transparentBackground;
     }
-    return fluent2EasedInks([fill, stroke, mark], (context, inks) {
+    return fluent2EasedColors([fill, stroke, mark], (context, inks) {
       final [fill, stroke, mark] = inks;
       return SizedBox.square(
         dimension: side,

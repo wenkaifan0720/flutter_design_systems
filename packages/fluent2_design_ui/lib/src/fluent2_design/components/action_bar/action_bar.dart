@@ -60,8 +60,8 @@ class Fluent2BottomActionBar extends StatelessWidget {
   final Widget? detail;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.toolbar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -109,14 +109,14 @@ class Fluent2BottomActionBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  fluent2Words(
+                  fluent2Text(
                     summary,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: t.body1Strong,
                   ),
                   if (detail != null)
-                    fluent2Words(
+                    fluent2Text(
                       detail,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

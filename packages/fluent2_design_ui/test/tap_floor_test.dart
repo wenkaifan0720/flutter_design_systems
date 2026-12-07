@@ -78,7 +78,7 @@ void main() {
         final page = await _pump(t, const SizedBox());
         expect(Fluent2Layout.hitTargetOf(page), _floor);
         expect(_floor, 24);
-        expect(Fluent2Layout.tapFloorOf(page), const Size.square(24));
+        expect(Fluent2Layout.minTapTargetOf(page), const Size.square(24));
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
@@ -257,6 +257,6 @@ void main() {
       ),
     );
     expect(Fluent2Layout.hitTargetOf(page), _raised);
-    expect(Fluent2Layout.touchFace(page, 32), _raised);
+    expect(Fluent2Layout.controlExtent(page, 32), _raised);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

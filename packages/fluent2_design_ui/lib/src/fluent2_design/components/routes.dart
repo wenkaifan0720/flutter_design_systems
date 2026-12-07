@@ -8,13 +8,13 @@ import '../theme.dart';
 /// route, so the push runs the page motion the [Fluent2Theme] sets for the
 /// platform (`Fluent2PageTransitionsBuilder`: Fluent 2's own, everywhere,
 /// on iOS with the swipe back from the screen's leading edge), standing on
-/// the ground (on the desktop, the content layer the shell stands its pages
+/// the background (on the desktop, the content layer the shell stands its pages
 /// on).
 ///
 /// Its chrome is derived, never authored: a [Fluent2Scaffold] inside reads
 /// the route's register and draws the way back. Build one through
 /// `ChromeRoutes.page(fluent2Chrome, ...)`, which keys it and, on a media
-/// ground, stands it in the dark tokens under a light status bar.
+/// background, stands it in the dark tokens under a light status bar.
 ///
 /// ```dart
 /// Fluent2Page<void>(child: const FilePage())
@@ -31,7 +31,7 @@ class Fluent2Page<T> extends Page<T> {
 }
 
 /// [Fluent2Page]'s route: Material's page route, read from the page each
-/// time the navigator updates it, its content on the ground.
+/// time the navigator updates it, its content on the background.
 class _Fluent2PageRoute<T> extends PageRoute<T>
     with MaterialRouteTransitionMixin<T> {
   _Fluent2PageRoute(Fluent2Page<T> page) : super(settings: page);
@@ -40,7 +40,7 @@ class _Fluent2PageRoute<T> extends PageRoute<T>
 
   @override
   Widget buildContent(BuildContext context) =>
-      ColoredBox(color: Fluent2Layer.groundOf(context), child: _page.child);
+      ColoredBox(color: Fluent2Layer.backgroundOf(context), child: _page.child);
 
   @override
   bool get maintainState => true;

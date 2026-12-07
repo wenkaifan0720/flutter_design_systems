@@ -18,7 +18,7 @@ import '../icon/icon.dart';
 import '../../parts/words.dart';
 
 /// An input's or a textarea's editor: the shared [Fluent2FieldEditor] in
-/// the field's type and inks.
+/// the field's type and text colours.
 class _Editor extends StatelessWidget {
   const _Editor({
     required this.controller,
@@ -65,7 +65,7 @@ class _Editor extends StatelessWidget {
         ? t.colors.neutralForeground1
         : t.colors.neutralForegroundDisabled;
     final hint = enabled
-        ? fluent2PlaceholderInk(t, appearance)
+        ? fluent2PlaceholderColor(t, appearance)
         : t.colors.neutralForegroundDisabled;
     return Semantics(
       label: label,
@@ -161,11 +161,11 @@ class Fluent2TextField extends StatefulWidget {
   /// {@macro fluent2.fieldFocusNode}
   final FocusNode? focusNode;
 
-  /// What the empty field says, in the fourth ink.
+  /// What the empty field says, in the fourth text colour.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
   /// the field to a screen reader.
   final Widget? hint;
 
@@ -175,16 +175,16 @@ class Fluent2TextField extends StatefulWidget {
   /// Fluent's `size`: how large it is drawn.
   final Fluent2InputSize size;
 
-  /// A glyph before the words (a search, a mail, a person).
+  /// A glyph before the text (a search, a mail, a person).
   final Widget? prefixIcon;
 
-  /// A glyph after the words (a unit's mark, a lock).
+  /// A glyph after the text (a unit's mark, a lock).
   final Widget? suffixIcon;
 
   /// A control at the field's end (a transparent small button).
   final Widget? trailing;
 
-  /// Hide the words, with the reveal button at the end.
+  /// Hide the text, with the reveal button at the end.
   final bool password;
 
   /// Draw the error stroke (`paletteRedBorder2`) while not focused.
@@ -199,7 +199,7 @@ class Fluent2TextField extends StatefulWidget {
   /// The keyboard's action button; null is the platform's choice.
   final TextInputAction? textInputAction;
 
-  /// Formatters that check and shape the words as they are typed.
+  /// Formatters that check and shape the text as they are typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it takes focus when it first appears.
@@ -214,7 +214,7 @@ class Fluent2TextField extends StatefulWidget {
   final String? validationMessage;
 
   /// [validationMessage] as a widget of the app's own, drawn in its place
-  /// in the message's type and ink; a [Text]'s words are what a screen
+  /// in the message's type and text colour; a [Text]'s words are what a screen
   /// reader hears.
   final Widget? validation;
 
@@ -443,10 +443,10 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
 }
 
 /// Fluent 2's Textarea: several lines in a field at least 52 tall (40
-/// small, 64 large), 6 over the words and 12 at the sides, growing with
+/// small, 64 large), 6 over the text and 12 at the sides, growing with
 /// its text up to 260 (200, 320) and scrolling past it, on the outline or
-/// a filled face with the brand underline on focus (Fluent's Textarea has
-/// no underline face). The page owns the text through [value] and
+/// a filled surface with the brand underline on focus (Fluent's Textarea has
+/// no underline surface). The page owns the text through [value] and
 /// [onChanged], or a [controller]; with neither it is disabled.
 ///
 /// ```dart
@@ -487,7 +487,7 @@ class Fluent2TextArea extends StatefulWidget {
   /// field's label.
   final String? semanticLabel;
 
-  /// The words it starts with; null starts empty.
+  /// The text it starts with; null starts empty.
   final String? value;
 
   /// {@macro fluent2.onChanged}
@@ -502,11 +502,11 @@ class Fluent2TextArea extends StatefulWidget {
   /// Whether it takes focus when it first builds.
   final bool autofocus;
 
-  /// The words shown while it is empty.
+  /// The text shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
   /// the field to a screen reader.
   final Widget? hint;
 
@@ -632,10 +632,10 @@ class _Fluent2TextareaState extends State<Fluent2TextArea>
   }
 }
 
-/// Fluent 2's SearchBox: an Input with the search glyph before the words
+/// Fluent 2's SearchBox: an Input with the search glyph before the text
 /// and, once it holds a query, the dismiss glyph that clears it (calling
 /// [onChanged] with the empty text and [onClear]); 8 at the sides, the
-/// words 6 after the glyph, on the outline face by default. Read as a
+/// words 6 after the glyph, on the outline typeface by default. Read as a
 /// search field named [semanticLabel] (Search). With neither [onChanged] nor a
 /// [controller] it is disabled.
 ///
@@ -670,7 +670,7 @@ class Fluent2SearchBox extends StatefulWidget {
   /// `iconSize`, `depth` and `shadows`.
   final Fluent2Style? style;
 
-  /// The words it starts with; null starts empty.
+  /// The text it starts with; null starts empty.
   final String? value;
 
   /// {@macro fluent2.onChanged}
@@ -692,7 +692,7 @@ class Fluent2SearchBox extends StatefulWidget {
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
   /// the field to a screen reader.
   final Widget? hint;
 
@@ -872,8 +872,8 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
   }
 }
 
-/// A way into search drawn as Fluent's SearchBox: the same field face and
-/// search glyph with its [hintText] in the fourth ink, or the [query]
+/// A way into search drawn as Fluent's SearchBox: the same field surface and
+/// search glyph with its [hintText] in the fourth text colour, or the [query]
 /// the page already holds in the first; the whole field is one button
 /// that opens the search ([onPressed]). [onFilter] stands a filter button
 /// beside it. Null [onPressed] draws it disabled.
@@ -882,7 +882,7 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
 /// Fluent2SearchEntry(hintText: 'Search Northwind', onPressed: () => Navigator.of(context).pushNamed('/search'))
 /// ```
 class Fluent2SearchEntry extends StatelessWidget {
-  /// A search box's face that opens a search page when pressed.
+  /// A search box's surface that opens a search page when pressed.
   const Fluent2SearchEntry({
     required this.onPressed,
     this.hintText,
@@ -902,7 +902,7 @@ class Fluent2SearchEntry extends StatelessWidget {
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
   /// the field to a screen reader.
   final Widget? hint;
 
@@ -918,8 +918,8 @@ class Fluent2SearchEntry extends StatelessWidget {
   /// Fluent's `size`: how large it is drawn.
   final Fluent2InputSize size;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.textField].
   ///
@@ -948,7 +948,7 @@ class Fluent2SearchEntry extends StatelessWidget {
         fluent2PlainText(hint) ??
         RawWidgetsLocalizations.of(context).searchFieldLabel;
     final entry = RawTapTargetPadding(
-      minSize: Fluent2Layout.tapFloorOf(context),
+      minSize: Fluent2Layout.minTapTargetOf(context),
       child: Fluent2Pressable(
         onPressed: onPressed,
         semanticLabel: words ?? said,
@@ -972,7 +972,7 @@ class Fluent2SearchEntry extends StatelessWidget {
                     : t.colors.neutralForegroundDisabled,
               ),
               Expanded(
-                child: fluent2Words(
+                child: fluent2Text(
                   words != null ? Text(words) : hint ?? Text(said),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -981,7 +981,7 @@ class Fluent2SearchEntry extends StatelessWidget {
                         ? t.colors.neutralForegroundDisabled
                         : words != null
                         ? t.colors.neutralForeground1
-                        : fluent2PlaceholderInk(t, appearance),
+                        : fluent2PlaceholderColor(t, appearance),
                   ),
                 ),
               ),

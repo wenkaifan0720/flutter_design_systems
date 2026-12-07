@@ -59,7 +59,7 @@ class _RadioScope extends InheritedWidget {
 /// One choice of a [Fluent2RadioGroup], Fluent's Radio: the 16 circle 8 in
 /// from its edges, its [label] 4 after it in body1 (under it in a
 /// stacked group). Unchosen, the accessible stroke with the label in the
-/// third ink; chosen, the brand stroke round the brand dot (10) with the
+/// third text colour; chosen, the brand stroke round the brand dot (10) with the
 /// label in the first. [enabled] false draws this one inert.
 ///
 /// [style] restyles the circle over `Fluent2ThemeData.radioTheme`, in its
@@ -85,14 +85,14 @@ class Fluent2Radio<T> extends StatelessWidget {
   /// What choosing it sets the group's value to.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
-  /// What shows after its words, as `RadioListTile.secondary` does: a
+  /// What shows after its text, as `RadioListTile.secondary` does: a
   /// palette's swatches, say. It only shows; a screen reader hears [label].
   final Widget? secondary;
 
-  /// False draws it inert in the disabled inks.
+  /// False draws it inert in the disabled text colours.
   final bool enabled;
 
   /// This radio's own look, slot by slot, over the radio theme.
@@ -109,7 +109,7 @@ class Fluent2Radio<T> extends StatelessWidget {
     return MergeSemantics(
       child: RawTapTargetPadding(
         minSize: fluent2TapArea(
-          Fluent2Layout.tapFloorOf(context),
+          Fluent2Layout.minTapTargetOf(context),
           Fluent2StyleOf([style, context.fluent2Theme.radioTheme], const {}),
         ),
         // On the start keyline by its drawn face, the target growing
@@ -119,7 +119,7 @@ class Fluent2Radio<T> extends StatelessWidget {
           value: value,
           enabled: scope.enabled,
           label: fluent2PlainText(label) ?? '',
-          builder: (context, states) => Fluent2PressFace(
+          builder: (context, states) => Fluent2PressTarget(
             states: states,
             ring: scope.stacked,
             child: _face(
@@ -211,12 +211,12 @@ class Fluent2Radio<T> extends StatelessWidget {
     } else {
       faces = [stroke, dot, ink];
     }
-    return fluent2EasedInks(faces, (context, inks) {
+    return fluent2EasedColors(faces, (context, inks) {
       final [stroke, dot, ink, ...windows] = inks;
       final look = Fluent2StyleOf(layers, states);
-      final ring = fluent2StateRim(look, stroke, t.strokes.thin);
+      final ring = fluent2StateBorder(look, stroke, t.strokes.thin);
       final outline = look.outline(t, RawCorner.full);
-      final ring0 = fluent2FaceSize(
+      final ring0 = fluent2IndicatorSize(
         look,
         Size.square(look.minimumSize?.shortestSide ?? 16.0),
         least: false,
@@ -235,7 +235,7 @@ class Fluent2Radio<T> extends StatelessWidget {
               child: _WinRadioCircle(
                 chosen: chosen,
                 press: press,
-                side: fluent2FaceSize(
+                side: fluent2IndicatorSize(
                   look,
                   Size.square(
                     look.minimumSize?.shortestSide ?? Fluent2WinMetrics.radio,
@@ -304,7 +304,7 @@ class Fluent2Radio<T> extends StatelessWidget {
                 t.spacing.s,
                 t.spacing.s,
               ),
-              child: fluent2Words(
+              child: fluent2Text(
                 label,
                 textAlign: TextAlign.center,
                 style: type.c(ink),
@@ -320,7 +320,7 @@ class Fluent2Radio<T> extends StatelessWidget {
       }
       // The circle 8 in from the start, as Fluent React sets its indicator,
       // the focus ring round the whole control.
-      return Fluent2ChoiceFace(
+      return Fluent2ChoiceFocusRing(
         focused: states.focused,
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -337,7 +337,7 @@ class Fluent2Radio<T> extends StatelessWidget {
                   t.spacing.s,
                   t.spacing.sNudge,
                 ),
-                child: fluent2Words(label, style: type.c(ink)),
+                child: fluent2Text(label, style: type.c(ink)),
               ),
             ),
             if (secondary case final secondary?)
@@ -416,8 +416,8 @@ class Fluent2RadioGroup<T> extends StatefulWidget {
   /// Fluent's `layout`: the radios under one another or side by side.
   final Fluent2RadioLayout layout;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.radio].
   ///

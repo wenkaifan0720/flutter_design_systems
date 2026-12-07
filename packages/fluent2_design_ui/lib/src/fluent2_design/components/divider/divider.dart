@@ -9,8 +9,8 @@ import '../../styled.dart';
 import '../../parts/words.dart';
 
 /// A divider's weight, Fluent's `appearance`: [standard] (Fluent's
-/// `default`) the second stroke under the second ink, [subtle] the third
-/// stroke and ink, [brand] the brand's stroke and ink, [strong] the first.
+/// `default`) the second stroke under the second text colour, [subtle] the third
+/// stroke and text colour, [brand] the brand's stroke and text colour, [strong] the first.
 enum Fluent2DividerAppearance {
   /// The standard rule.
   standard,
@@ -28,13 +28,13 @@ enum Fluent2DividerAppearance {
 /// Where a divider's words stand, Fluent's `alignContent`: [start] 8 from
 /// the line's start, [center], [end] 8 from its end.
 enum Fluent2DividerAlign {
-  /// Its words at the rule's start.
+  /// Its text at the rule's start.
   start,
 
-  /// Its words in the middle.
+  /// Its text in the middle.
   center,
 
-  /// Its words at the rule's end.
+  /// Its text at the rule's end.
   end,
 }
 
@@ -43,7 +43,7 @@ enum Fluent2DividerAlign {
 /// it 12 from the lines either side, at [align]; [inset] keeps 12 off its
 /// ends. A vertical one is 20 tall at least (84 with words). A divider is a
 /// separator, not an edge a control is read by: its strokes are Fluent's
-/// own (`neutralStroke2` by default), its words in a readable ink. Read as its
+/// own (`neutralStroke2` by default), its text in a readable text colour. Read as its
 /// words, or as nothing.
 ///
 /// ```dart
@@ -61,13 +61,13 @@ class Fluent2Divider extends StatelessWidget {
     super.key,
   });
 
-  /// The words in the line (an "or", a day).
+  /// The text in the line (an "or", a day).
   final Widget? label;
 
   /// Whether it runs up and down rather than across.
   final bool vertical;
 
-  /// Fluent's `alignContent`: where its words stand along it.
+  /// Fluent's `alignContent`: where its text stands along it.
   final Fluent2DividerAlign align;
 
   /// Fluent's `appearance`: the rule's strength.
@@ -77,8 +77,8 @@ class Fluent2Divider extends StatelessWidget {
   final bool inset;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.divider]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.divider]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -124,7 +124,7 @@ class Fluent2Divider extends StatelessWidget {
       } else {
         final words = Padding(
           padding: EdgeInsets.symmetric(horizontal: gap),
-          child: fluent2Words(
+          child: fluent2Text(
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -186,7 +186,7 @@ class Fluent2Divider extends StatelessWidget {
     } else {
       final words = Padding(
         padding: EdgeInsets.symmetric(vertical: gap),
-        child: fluent2Words(label, maxLines: 1, style: t.caption1.c(ink)),
+        child: fluent2Text(label, maxLines: 1, style: t.caption1.c(ink)),
       );
       body = LayoutBuilder(
         builder: (context, box) {

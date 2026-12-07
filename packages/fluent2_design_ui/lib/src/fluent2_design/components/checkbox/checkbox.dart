@@ -59,7 +59,7 @@ enum Fluent2CheckboxSize {
 // most its most size.
 Size _boxOf(Fluent2StyleOf? look, double own) => look == null
     ? Size.square(own)
-    : fluent2FaceSize(
+    : fluent2IndicatorSize(
         look,
         Size.square(look.minimumSize?.shortestSide ?? own),
         least: false,
@@ -128,7 +128,7 @@ class _Indicator extends StatelessWidget {
       );
       ink = c.transparentBackground;
     }
-    return fluent2EasedInks([fill, stroke, ink], (context, inks) {
+    return fluent2EasedColors([fill, stroke, ink], (context, inks) {
       final [fill, stroke, ink] = inks;
       final circular = shape == Fluent2CheckboxShape.circular;
       final styled = look?.outline(
@@ -138,7 +138,7 @@ class _Indicator extends StatelessWidget {
       final boxFill = look?.backgroundColor ?? fill;
       final mine = look?.foregroundColor ?? ink;
       final rim = switch (look) {
-        final look? => fluent2StateRim(look, stroke, t.strokes.thin),
+        final look? => fluent2StateBorder(look, stroke, t.strokes.thin),
         null => BorderSide(color: stroke, width: t.strokes.thin),
       };
       // Fluent's small corner, at most half the box (a disc).
@@ -229,7 +229,7 @@ class _Indicator extends StatelessWidget {
           : w.controlStrongStrokeColorDisabled;
       ink = w.subtleFillColorTransparent;
     }
-    return fluent2EasedInks([fill, stroke, ink], (context, inks) {
+    return fluent2EasedColors([fill, stroke, ink], (context, inks) {
       final [fill, stroke, ink] = inks;
       final circular = shape == Fluent2CheckboxShape.circular;
       final styled = look?.outline(
@@ -238,7 +238,7 @@ class _Indicator extends StatelessWidget {
       );
       final mine = look?.foregroundColor ?? ink;
       final rim = switch (look) {
-        final look? => fluent2StateRim(look, stroke, t.strokes.thin),
+        final look? => fluent2StateBorder(look, stroke, t.strokes.thin),
         null => BorderSide(color: stroke, width: t.strokes.thin),
       };
       final Widget? mark = switch (value) {
@@ -285,8 +285,8 @@ class _Indicator extends StatelessWidget {
 /// [Fluent2CheckboxShape.circular] a disc; [Fluent2CheckboxSize.large] 20) 8 in
 /// from its edges, its [label] 4 beside it in body1, the whole row one
 /// checkbox. Unchecked it is the accessible stroke with the label in the third
-/// ink; checked the brand fill (`compoundBrandBackground`) with the white check
-/// and the label in the first ink; a null [value] is mixed, the brand stroke
+/// text colour; checked the brand fill (`compoundBrandBackground`) with the white check
+/// and the label in the first text colour; a null [value] is mixed, the brand stroke
 /// round the brand square. A press, or Space, asks [onChanged] for the other
 /// state (mixed goes to checked); null [onChanged] draws it disabled.
 ///
@@ -331,7 +331,7 @@ class Fluent2Checkbox extends StatelessWidget {
   /// use.
   final ValueChanged<bool>? onChanged;
 
-  /// The words beside the box.
+  /// The text beside the box.
   final Widget? label;
 
   /// What a screen reader says; null says [label].
@@ -374,7 +374,7 @@ class Fluent2Checkbox extends StatelessWidget {
     return MergeSemantics(
       child: RawTapTargetPadding(
         minSize: fluent2TapArea(
-          Fluent2Layout.tapFloorOf(context),
+          Fluent2Layout.minTapTargetOf(context),
           Fluent2StyleOf(layers, const {}),
         ),
         // On the start keyline by its drawn face, the target growing
@@ -407,7 +407,7 @@ class Fluent2Checkbox extends StatelessWidget {
                     c.neutralForeground1,
                     c.neutralForegroundDisabled,
                   );
-            return fluent2EasedInks([ink], (context, inks) {
+            return fluent2EasedColors([ink], (context, inks) {
               final [ink] = inks;
               final look = Fluent2StyleOf(layers, states);
               final box = Padding(
@@ -439,13 +439,13 @@ class Fluent2Checkbox extends StatelessWidget {
                     before ? t.spacing.xs : t.spacing.s,
                     t.spacing.s + lift / 2,
                   ),
-                  child: fluent2Words(words, style: type.c(ink)),
+                  child: fluent2Text(words, style: type.c(ink)),
                 ),
               );
               final mark = fluent2OnFirstLine(context, type, box);
               // The focus ring round the whole control, as Fluent React's
               // outline wraps its root.
-              return Fluent2ChoiceFace(
+              return Fluent2ChoiceFocusRing(
                 focused: states.focused,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -507,9 +507,9 @@ class Fluent2Checkbox extends StatelessWidget {
 /// size: a 20 ring in the accessible stroke while open, the brand disc
 /// with the white check once [value]. A press or Space asks [onChanged] for
 /// the other state; with no [onChanged] it is disabled, inert in the
-/// disabled inks; [readOnly] makes it a mark that only reports (drawn at
+/// disabled text colours; [readOnly] makes it a mark that only reports (drawn at
 /// full strength, not a control).
-/// [semanticLabel] names the task to a screen reader. Its target is the tap floor
+/// [semanticLabel] names the task to a screen reader. Its target is the minimum tap target
 /// (Fluent's 24 under a finger and a pointer, unless an app raises it).
 ///
 /// ```dart
@@ -547,8 +547,8 @@ class Fluent2CompletionCheck extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.checkbox].
   ///
@@ -598,7 +598,7 @@ class Fluent2CompletionCheck extends StatelessWidget {
     return MergeSemantics(
       child: RawTapTargetPadding(
         minSize: fluent2TapArea(
-          Fluent2Layout.tapFloorOf(context),
+          Fluent2Layout.minTapTargetOf(context),
           Fluent2StyleOf([style], const {}),
         ),
         // On the start keyline by its drawn face, the target growing

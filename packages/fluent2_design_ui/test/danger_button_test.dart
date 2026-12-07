@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/button/button.dart'
-    show Fluent2ButtonBox, Fluent2ButtonFace;
+    show Fluent2ButtonBox, Fluent2ButtonColors;
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -15,7 +15,7 @@ void main() {
     final on = brightness.name;
 
     test('a danger primary stands on danger\'s solid, $on', () {
-      final rest = Fluent2ButtonFace.of(
+      final rest = Fluent2ButtonColors.of(
         t,
         Fluent2ButtonAppearance.primary,
         Fluent2Press.rest,
@@ -23,7 +23,7 @@ void main() {
       );
       expect(rest.fill, c.statusDangerBackground3);
       expect(
-        Fluent2ButtonFace.of(
+        Fluent2ButtonColors.of(
           t,
           Fluent2ButtonAppearance.primary,
           Fluent2Press.hover,
@@ -32,7 +32,7 @@ void main() {
         c.statusDangerBackground3Hover,
       );
       expect(
-        Fluent2ButtonFace.of(
+        Fluent2ButtonColors.of(
           t,
           Fluent2ButtonAppearance.primary,
           Fluent2Press.pressed,
@@ -49,12 +49,12 @@ void main() {
         Fluent2Press.hover,
         Fluent2Press.pressed,
       ]) {
-        final plain = Fluent2ButtonFace.of(
+        final plain = Fluent2ButtonColors.of(
           t,
           Fluent2ButtonAppearance.secondary,
           press,
         );
-        final loss = Fluent2ButtonFace.of(
+        final loss = Fluent2ButtonColors.of(
           t,
           Fluent2ButtonAppearance.secondary,
           press,
@@ -62,20 +62,20 @@ void main() {
         );
         expect(loss.fill, plain.fill);
         expect(loss.stroke, plain.stroke);
-        expect(loss.ink, t.danger);
+        expect(loss.foreground, t.danger);
       }
     });
 
     test('a disabled danger button wears the disabled greys, $on', () {
       for (final appearance in Fluent2ButtonAppearance.values) {
         expect(
-          Fluent2ButtonFace.of(
+          Fluent2ButtonColors.of(
             t,
             appearance,
             Fluent2Press.disabled,
             danger: true,
           ),
-          Fluent2ButtonFace.of(t, appearance, Fluent2Press.disabled),
+          Fluent2ButtonColors.of(t, appearance, Fluent2Press.disabled),
         );
       }
     });
@@ -115,6 +115,6 @@ void main() {
         matching: find.byType(Fluent2ButtonBox),
       ),
     );
-    expect(box.face.fill, theme.colors.statusDangerBackground3);
+    expect(box.colors.fill, theme.colors.statusDangerBackground3);
   });
 }

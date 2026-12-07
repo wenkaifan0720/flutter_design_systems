@@ -16,7 +16,7 @@ bool fluent2OnWindows(Fluent2ThemeData t) => t.flavor == Fluent2Flavor.windows;
 
 /// WinUI's colour resources in one appearance, each by its XAML key in
 /// `controls/dev/CommonStyles/Common_themeresources_any.xaml` (the `Light`
-/// dictionary by day, `Default` by night).
+/// dictionary in light mode, `Default` in dark mode).
 @immutable
 final class Fluent2WinColors {
   const Fluent2WinColors._({
@@ -226,7 +226,7 @@ final class Fluent2WinColors {
   /// `ControlAltFillColorDisabled`.
   final Color controlAltFillColorDisabled;
 
-  /// By day: the `Light` dictionary.
+  /// In light mode: the `Light` dictionary.
   static const Fluent2WinColors light = Fluent2WinColors._(
     textFillColorPrimary: Color(0xE4000000),
     textFillColorSecondary: Color(0x9E000000),
@@ -281,7 +281,7 @@ final class Fluent2WinColors {
     controlAltFillColorDisabled: Color(0x00FFFFFF),
   );
 
-  /// By night: the `Default` dictionary.
+  /// In dark mode: the `Default` dictionary.
   static const Fluent2WinColors dark = Fluent2WinColors._(
     textFillColorPrimary: Color(0xFFFFFFFF),
     textFillColorSecondary: Color(0xC5FFFFFF),
@@ -343,8 +343,8 @@ final class Fluent2WinColors {
 /// Windows' accent on a palette. Windows takes the person's accent and
 /// derives its shades at run time, for contrast (color.md: "generated
 /// automatically and optimized for contrast in both light and dark
-/// modes"); WinUI fills an accent control with `SystemAccentColorDark1` by
-/// day and `SystemAccentColorLight2` by night (`AccentFillColorDefault`),
+/// modes"); WinUI fills an accent control with `SystemAccentColorDark1` in
+/// light mode and `SystemAccentColorLight2` in dark mode (`AccentFillColorDefault`),
 /// its hover and pressed the same at 0.9 and 0.8 opacity, and writes accent
 /// words in `SystemAccentColorDark2` and `Light3`
 /// (`AccentTextFillColorPrimary`). The palette's key colour is the accent
@@ -504,7 +504,7 @@ abstract final class Fluent2WinMetrics {
   /// `TeachingTipContentMargin`.
   static const double teachingTipPadding = 12;
 
-  /// The room between a teaching tip's title, content and buttons
+  /// The space between a teaching tip's title, content and buttons
   /// (`TeachingTipMainContentPresentMargin`, `TeachingTipButtonPanelMargin`).
   static const double teachingTipGap = 12;
 
@@ -546,6 +546,12 @@ abstract final class Fluent2WinMetrics {
 }
 
 /// Which of WinUI's elevation borders a part draws.
+typedef Fluent2WinElevationBorder = Fluent2WinRim;
+
+/// The same as [Fluent2WinElevationBorder], under its old name.
+@Deprecated(
+  'Use Fluent2WinElevationBorder. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 enum Fluent2WinRim {
   /// `ControlElevationBorderBrush`: a button's, a slider thumb's.
   control,
@@ -561,36 +567,42 @@ enum Fluent2WinRim {
 /// toward the light is the lip, a gradient over the first [depth] px,
 /// solid for its first. `ControlElevationBorderBrush` runs 3 px
 /// (stops 0.33 `ControlStrokeColorSecondary`, 1.0
-/// `ControlStrokeColorDefault`), flipped by day so the darker lip is at
-/// the bottom and upright by night so the brighter lip is at the top;
+/// `ControlStrokeColorDefault`), flipped in light mode so the darker lip is at
+/// the bottom and upright in dark mode so the brighter lip is at the top;
 /// `AccentControlElevationBorderBrush` the same with the on-accent
 /// strokes, flipped in both; `TextControlElevationBorderBrush` 2 px (0.5
 /// `ControlStrongStrokeColorDefault`, 1.0 `ControlStrokeColorDefault`),
 /// flipped.
+typedef Fluent2WinElevationBorderPainter = Fluent2WinRimPainter;
+
+/// The same as [Fluent2WinElevationBorderPainter], under its old name.
+@Deprecated(
+  'Use Fluent2WinElevationBorderPainter. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 class Fluent2WinRimPainter extends CustomPainter {
   /// The [kind] border in [t] round a box of [radius].
   factory Fluent2WinRimPainter.of(
     Fluent2ThemeData t,
-    Fluent2WinRim kind,
+    Fluent2WinElevationBorder kind,
     BorderRadius radius,
   ) {
     final w = Fluent2WinColors.of(t);
     return switch (kind) {
-      Fluent2WinRim.control => Fluent2WinRimPainter(
+      Fluent2WinElevationBorder.control => Fluent2WinElevationBorderPainter(
         edge: w.controlStrokeColorDefault,
         lip: w.controlStrokeColorSecondary,
         depth: 3,
         bottom: !t.isDark,
         radius: radius,
       ),
-      Fluent2WinRim.accent => Fluent2WinRimPainter(
+      Fluent2WinElevationBorder.accent => Fluent2WinElevationBorderPainter(
         edge: w.controlStrokeColorOnAccentDefault,
         lip: w.controlStrokeColorOnAccentSecondary,
         depth: 3,
         bottom: true,
         radius: radius,
       ),
-      Fluent2WinRim.text => Fluent2WinRimPainter(
+      Fluent2WinElevationBorder.text => Fluent2WinElevationBorderPainter(
         edge: w.controlStrokeColorDefault,
         lip: w.controlStrongStrokeColorDefault,
         depth: 2,
@@ -656,7 +668,7 @@ class Fluent2WinRimPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(Fluent2WinRimPainter old) =>
+  bool shouldRepaint(Fluent2WinElevationBorderPainter old) =>
       old.edge != edge ||
       old.lip != lip ||
       old.depth != depth ||
@@ -685,7 +697,7 @@ class Fluent2WinSurface extends StatelessWidget {
   /// What stands on the surface.
   final Widget child;
 
-  /// The room round [child], inside the stroke.
+  /// The space round [child], inside the stroke.
   final EdgeInsetsGeometry padding;
 
   /// The surface's shadows.
@@ -770,11 +782,11 @@ Widget fluent2MenuPlate(
   );
 }
 
-/// The solid ground under the page: the theme's
+/// The solid background under the page: the theme's
 /// [Fluent2ThemeData.background], over the Mica fallback
 /// (`SolidBackgroundFillColorBase`) where it lets the window show through
-/// (a transparent ground under a window plugin's Mica).
-Color fluent2SolidGround(Fluent2ThemeData t) {
+/// (a transparent background under a window plugin's Mica).
+Color fluent2SolidBackground(Fluent2ThemeData t) {
   final g = t.background;
   if (g.a >= 1) return g;
   return Color.alphaBlend(
@@ -782,6 +794,12 @@ Color fluent2SolidGround(Fluent2ThemeData t) {
     Fluent2WinColors.of(t).solidBackgroundFillColorBase,
   );
 }
+
+/// The same as [fluent2SolidBackground].
+@Deprecated(
+  'Use fluent2SolidBackground. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+Color fluent2SolidGround(Fluent2ThemeData t) => fluent2SolidBackground(t);
 
 /// A menu or list row's fill on Windows while it is not the chosen one:
 /// WinUI's `MenuFlyoutItemBackground*` and `ListViewItemBackground*`
@@ -807,7 +825,7 @@ Color? fluent2WinRowFill(
 
 /// A card's fill on Windows in [press]: WinUI's card (an Expander's header
 /// and content: `CardBackgroundFillColorDefault`, `Secondary` when
-/// [alternative]), the pointer's wash a list item's
+/// [alternative]), the pointer's overlay a list item's
 /// (`SubtleFillColorSecondary`, `Tertiary` pressed) over it. Its edge is
 /// `CardStrokeColorDefault` and it casts no shadow.
 Color fluent2WinCardFill(

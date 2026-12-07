@@ -14,7 +14,7 @@ import '../../parts/words.dart';
 /// `palette<Name>Background2` fill under its `palette<Name>Foreground2`
 /// glyph, a pair that reads in light and dark. The brand is
 /// `brandBackground2` under `brandForeground2`; neutral Fluent's grey
-/// (laid over the ground it stands on) under `neutralForeground3`.
+/// (laid over the background it stands on) under `neutralForeground3`.
 enum Fluent2Hue {
   /// The brand colour.
   brand,
@@ -112,7 +112,7 @@ enum Fluent2Hue {
   /// Fluent's shared `anchor`.
   anchor;
 
-  /// This hue's fill and ink in [t].
+  /// This hue's fill and text colour in [t].
   (Color fill, Color ink) of(Fluent2ThemeData t) {
     final s = t.sharedColors;
     return switch (this) {
@@ -173,7 +173,7 @@ enum Fluent2Hue {
 /// A glyph on a square of one of Fluent's named hues, the icon tile set
 /// at the start of a list row or a card to say what
 /// kind of thing it is (a folder, a meeting, a plan): [icon] in the
-/// [hue]'s ink on its fill, [size] across (24 to 48; 40 by default) with
+/// [hue]'s text colour on its fill, [size] across (24 to 48; 40 by default) with
 /// the square avatar's corners and the glyph a step smaller (16 at 24 and
 /// 28, 20 at 32 and 36, 24 at 40 and 44, 28 at 48). Derived: Fluent has no
 /// icon tile; it is the square avatar with a glyph. Read as an image named
@@ -215,8 +215,8 @@ class Fluent2IconTile extends StatelessWidget {
       : 16;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.iconTile]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.iconTile]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -304,8 +304,8 @@ class Fluent2DateBlock extends StatelessWidget {
   final bool compact;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.calendar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.calendar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

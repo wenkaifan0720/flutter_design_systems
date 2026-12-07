@@ -16,7 +16,7 @@ enum Fluent2PressRole {
   link,
 }
 
-/// The step of Fluent's colour aliases a face is drawn in: at rest, under
+/// The step of Fluent's colour aliases a surface is drawn in: at rest, under
 /// the pointer, pressed, or disabled, as Fluent's `Hover`, `Pressed` and
 /// `Disabled` aliases step. Read from a press's states with
 /// [Fluent2PressStates.press].
@@ -44,7 +44,7 @@ enum Fluent2Press {
       };
 }
 
-/// A press's states read by name, for a face that draws its own:
+/// A press's states read by name, for a surface that draws its own:
 /// `states.hovered`, `states.pressed`, and [press] for Fluent's colour step.
 extension Fluent2PressStates on Set<WidgetState> {
   /// Under the pointer.
@@ -76,7 +76,7 @@ extension Fluent2PressStates on Set<WidgetState> {
       : Fluent2Press.rest;
 }
 
-/// Makes a face a Fluent 2 control. Every control in this library stands on
+/// Makes a surface a Fluent 2 control. Every control in this library stands on
 /// it; place one yourself only to make a row or a tile you composed one tap
 /// target.
 ///
@@ -87,14 +87,14 @@ extension Fluent2PressStates on Set<WidgetState> {
 /// [inGroup], [expanded]). [builder] gets the press's `Set<WidgetState>`;
 /// [Fluent2PressStates.press] turns it into Fluent's rest, hover, pressed
 /// and disabled colour step. While the keyboard holds focus it draws
-/// Fluent's focus indicator over the face: a 2 stroke of `strokeFocus2` on
-/// the face's edge and a 1 stroke of `strokeFocus1` inside it, [radius]
+/// Fluent's focus indicator over the surface: a 2 stroke of `strokeFocus2` on
+/// the surface's edge and a 1 stroke of `strokeFocus1` inside it, [radius]
 /// round (the theme's [Fluent2ThemeData.radiusMedium] unless given),
 /// [ringInsets] in from the box.
 ///
-/// A null [onPressed] (and no [onLongPress]) makes it disabled: the face is
+/// A null [onPressed] (and no [onLongPress]) makes it disabled: the surface is
 /// drawn disabled, the node is announced as disabled, and nothing answers a
-/// tap or a key. [semanticLabel] is the spoken name; it replaces what the face says
+/// tap or a key. [semanticLabel] is the spoken name; it replaces what the surface says
 /// when [excludeChild] is true.
 ///
 /// ```dart
@@ -131,9 +131,15 @@ class Fluent2Pressable extends StatelessWidget {
     this.mouseCursor,
     this.statesController,
     this.padded = true,
-    this.faceAlignment = AlignmentDirectional.center,
+    AlignmentGeometry? childAlignment,
+    @Deprecated(
+      'Use childAlignment. This was deprecated in fluent2_design_ui 4.1.0.',
+    )
+    AlignmentGeometry? faceAlignment,
     this.mergeSemantics = true,
-  }) : assert(
+  }) : childAlignment =
+           childAlignment ?? faceAlignment ?? AlignmentDirectional.center,
+       assert(
          (child == null) != (builder == null),
          'a pressable draws a child or a builder, one of the two',
        );
@@ -141,13 +147,13 @@ class Fluent2Pressable extends StatelessWidget {
   /// What a press does; null (with no [onLongPress]) makes it disabled.
   final VoidCallback? onPressed;
 
-  /// The face, drawn the same in every state.
+  /// The surface, drawn the same in every state.
   final Widget? child;
 
-  /// The face, drawn for the press's states.
+  /// The surface, drawn for the press's states.
   final Widget Function(BuildContext context, Set<WidgetState> states)? builder;
 
-  /// The spoken name; null leaves the face's own words.
+  /// The spoken name; null leaves the surface's own words.
   final String? semanticLabel;
 
   /// The spoken value after the name.
@@ -177,24 +183,24 @@ class Fluent2Pressable extends StatelessWidget {
   /// Set for a disclosure: open or not.
   final bool? expanded;
 
-  /// What it holds is wrong: the face gets [WidgetState.error].
+  /// What it holds is wrong: the surface gets [WidgetState.error].
   final bool isError;
 
   /// The corner radius of the focus ring; null is the theme's
   /// [Fluent2ThemeData.radiusMedium], a control's corner.
   final double? radius;
 
-  /// The focus ring's outline for the press's states, when the face is a
+  /// The focus ring's outline for the press's states, when the surface is a
   /// styled shape; null (or null for the states) rounds it [radius].
   final WidgetStateProperty<OutlinedBorder?>? shape;
 
-  /// How far inside the box the ringed face stands.
+  /// How far inside the box the ringed surface stands.
   final EdgeInsetsGeometry ringInsets;
 
-  /// False when the face draws its own focus ring from `states.focused`.
+  /// False when the surface draws its own focus ring from `states.focused`.
   final bool ring;
 
-  /// Whether the face's own semantics are replaced by [semanticLabel].
+  /// Whether the surface's own semantics are replaced by [semanticLabel].
   final bool excludeChild;
 
   /// False when the control around it says what it is: the press then adds
@@ -221,21 +227,27 @@ class Fluent2Pressable extends StatelessWidget {
   final WidgetStatesController? statesController;
 
   /// Whether, where a touch reaches it ([Fluent2Layout.padded]), the press
-  /// stands at least the touch floor square (Fluent's 24 unless an app raises
+  /// stands at least the minimum touch target square (Fluent's 24 unless an app raises
   /// it), as Material's padded tap target stands its 48: the
-  /// face keeps its size, centred, the room round it takes the touch, and
+  /// surface keeps its size, centred, the space round it takes the touch, and
   /// the press's semantics node is the whole target. False where the
   /// control around it holds the target.
   final bool padded;
 
-  /// Where the face stands in its padded target: centred, or, for two
+  /// Where the surface stands in its padded target: centred, or, for two
   /// presses joined as one control (a tag and its dismiss), each against
   /// the other so no gap opens between them.
-  final AlignmentGeometry faceAlignment;
+  final AlignmentGeometry childAlignment;
+
+  /// The same as [childAlignment].
+  @Deprecated(
+    'Use childAlignment. This was deprecated in fluent2_design_ui 4.1.0.',
+  )
+  AlignmentGeometry get faceAlignment => childAlignment;
 
   /// Whether every node inside comes to the press's one node, as a
   /// button's should. False keeps the press a container that merges no node
-  /// into it: the face's words still name it, and a control inside (a row's
+  /// into it: the surface's words still name it, and a control inside (a row's
   /// trailing button, a card's) keeps a node of its own that a screen reader
   /// reaches apart.
   final bool mergeSemantics;
@@ -296,14 +308,14 @@ class Fluent2Pressable extends StatelessWidget {
       mergeSemantics: mergeSemantics,
       // Fluent's controls answer a press with their own face, not a click.
       enableFeedback: false,
-      builder: (context, states, _) => Fluent2PressFace(
+      builder: (context, states, _) => Fluent2PressTarget(
         states: states,
         radius: radius,
         shape: shape,
         ringInsets: ringInsets,
         ring: ring,
         padded: padded,
-        faceAlignment: faceAlignment,
+        childAlignment: childAlignment,
         child: drawn != null ? drawn(context, states) : face!,
       ),
     );
@@ -406,17 +418,23 @@ class Fluent2Pressable extends StatelessWidget {
       ..add(FlagProperty('padded', value: padded, ifFalse: 'padded: false'))
       ..add(
         DiagnosticsProperty<AlignmentGeometry>(
-          'faceAlignment',
-          faceAlignment,
+          'childAlignment',
+          childAlignment,
           defaultValue: AlignmentDirectional.center,
         ),
       );
   }
 }
 
-/// What a [Fluent2Pressable] draws round its face in [states]: Fluent's
+/// What a [Fluent2Pressable] draws round its surface in [states]: Fluent's
 /// focus indicator while the keyboard holds it, and the tap target. A radio
 /// standing on Flutter's `RawRadio` draws it too, so both look alike.
+typedef Fluent2PressTarget = Fluent2PressFace;
+
+/// The same as [Fluent2PressTarget], under its old name.
+@Deprecated(
+  'Use Fluent2PressTarget. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 class Fluent2PressFace extends StatelessWidget {
   /// [child] ringed and padded for [states].
   const Fluent2PressFace({
@@ -428,14 +446,19 @@ class Fluent2PressFace extends StatelessWidget {
     this.ringInsets = EdgeInsets.zero,
     this.ring = true,
     this.padded = true,
-    this.faceAlignment = AlignmentDirectional.center,
-  });
+    AlignmentGeometry? childAlignment,
+    @Deprecated(
+      'Use childAlignment. This was deprecated in fluent2_design_ui 4.1.0.',
+    )
+    AlignmentGeometry? faceAlignment,
+  }) : childAlignment =
+           childAlignment ?? faceAlignment ?? AlignmentDirectional.center;
 
   /// The press's states: the ring shows while they hold
   /// [WidgetState.focused].
   final Set<WidgetState> states;
 
-  /// The face.
+  /// The surface.
   final Widget child;
 
   /// See [Fluent2Pressable.radius].
@@ -453,8 +476,14 @@ class Fluent2PressFace extends StatelessWidget {
   /// See [Fluent2Pressable.padded].
   final bool padded;
 
-  /// See [Fluent2Pressable.faceAlignment].
-  final AlignmentGeometry faceAlignment;
+  /// See [Fluent2Pressable.childAlignment].
+  final AlignmentGeometry childAlignment;
+
+  /// The same as [childAlignment].
+  @Deprecated(
+    'Use childAlignment. This was deprecated in fluent2_design_ui 4.1.0.',
+  )
+  AlignmentGeometry get faceAlignment => childAlignment;
 
   @override
   Widget build(BuildContext context) {
@@ -486,8 +515,8 @@ class Fluent2PressFace extends StatelessWidget {
     // Centred, or a joined face against its partner (a split button's
     // halves, a tag's two parts): the target grows away from the join.
     return RawTapTargetPadding(
-      minSize: Fluent2Layout.tapFloorOf(context),
-      alignment: faceAlignment,
+      minSize: Fluent2Layout.minTapTargetOf(context),
+      alignment: childAlignment,
       child: ringed,
     );
   }
@@ -516,8 +545,8 @@ class Fluent2PressFace extends StatelessWidget {
       ..add(FlagProperty('padded', value: padded, ifFalse: 'padded: false'))
       ..add(
         DiagnosticsProperty<AlignmentGeometry>(
-          'faceAlignment',
-          faceAlignment,
+          'childAlignment',
+          childAlignment,
           defaultValue: AlignmentDirectional.center,
         ),
       );
@@ -527,7 +556,7 @@ class Fluent2PressFace extends StatelessWidget {
 /// Fluent's focus indicator, filling its box: a 2 stroke of `strokeFocus2`
 /// on the edge and a 1 stroke of `strokeFocus1` inside it, [radius] round
 /// (or along [shape]). The two tones stand apart on any fill, so the ring reads on a
-/// brand or a selected face as on the page. A [Fluent2Pressable] draws it
+/// brand or a selected surface as on the page. A [Fluent2Pressable] draws it
 /// while the keyboard holds focus; a control that draws its own ring (one
 /// that takes text) places it the same way.
 ///
@@ -538,11 +567,11 @@ class Fluent2FocusRing extends StatelessWidget {
   /// A focus ring [radius] round, or along [shape].
   const Fluent2FocusRing({super.key, this.radius, this.shape});
 
-  /// The ringed face's corner radius; null is the theme's
+  /// The ringed surface's corner radius; null is the theme's
   /// [Fluent2ThemeData.radiusMedium], a control's corner.
   final double? radius;
 
-  /// The ringed face's outline, when it is a styled shape; it wins over
+  /// The ringed surface's outline, when it is a styled shape; it wins over
   /// [radius].
   final OutlinedBorder? shape;
 

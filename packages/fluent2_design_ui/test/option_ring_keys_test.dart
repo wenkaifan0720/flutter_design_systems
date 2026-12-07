@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core.dart'
-    show Fluent2OptionFace;
+    show Fluent2OptionSurface;
 
 const _people = [
   Fluent2Option('maya', 'Maya Reed'),
@@ -38,10 +38,10 @@ Future<void> _pump(WidgetTester t, Widget field) async {
   await t.pumpAndSettle();
 }
 
-Iterable<Fluent2OptionFace> get _ringed => find
-    .byType(Fluent2OptionFace)
+Iterable<Fluent2OptionSurface> get _ringed => find
+    .byType(Fluent2OptionSurface)
     .evaluate()
-    .map((e) => e.widget as Fluent2OptionFace)
+    .map((e) => e.widget as Fluent2OptionSurface)
     .where((f) => f.highlighted);
 
 void main() {
@@ -58,11 +58,11 @@ void main() {
     );
     await t.tap(find.byType(EditableText));
     await t.pumpAndSettle();
-    expect(find.byType(Fluent2OptionFace), findsWidgets);
+    expect(find.byType(Fluent2OptionSurface), findsWidgets);
     final chosen = find
-        .byType(Fluent2OptionFace)
+        .byType(Fluent2OptionSurface)
         .evaluate()
-        .map((e) => e.widget as Fluent2OptionFace)
+        .map((e) => e.widget as Fluent2OptionSurface)
         .where((f) => f.selected);
     expect(chosen.map((f) => f.label), ['Maya Reed']);
     expect(_ringed, isEmpty);
@@ -85,12 +85,12 @@ void main() {
     );
     await t.tap(find.byType(EditableText));
     await t.pumpAndSettle();
-    if (find.byType(Fluent2OptionFace).evaluate().isEmpty) {
+    if (find.byType(Fluent2OptionSurface).evaluate().isEmpty) {
       // Its list opens as the field is typed in.
       await t.enterText(find.byType(EditableText), 'a');
       await t.pumpAndSettle();
     }
-    expect(find.byType(Fluent2OptionFace), findsWidgets);
+    expect(find.byType(Fluent2OptionSurface), findsWidgets);
     expect(_ringed, isEmpty);
     await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await t.pumpAndSettle();

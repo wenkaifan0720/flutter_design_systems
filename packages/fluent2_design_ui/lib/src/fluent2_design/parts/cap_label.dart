@@ -1,4 +1,4 @@
-/// A face's one-line label, drawn with its capitals on the face's middle.
+/// A surface's one-line label, drawn with its capitals on the surface's middle.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -12,10 +12,10 @@ const double fluent2CapHeight = 1434 / 2048;
 @visibleForTesting
 bool debugFluent2CapCentring = true;
 
-/// [label], a face's one-line words, drawn so the middle of its capitals is
-/// the middle of its box: whatever centres the box (a button's face, a tab,
+/// [label], a surface's one-line words, drawn so the middle of its capitals is
+/// the middle of its box: whatever centres the box (a button's surface, a tab,
 /// a menu row) then centres the capitals, not the line's ascent and
-/// descent. Wrap the words alone, never an icon. Plumbing of the
+/// descent. Wrap the text alone, never an icon. Plumbing of the
 /// components; pages never write it.
 Widget fluent2CapCentred(Widget label) => debugFluent2CapCentring
     ? RawCapCenter(capHeightFactor: fluent2CapHeight, child: label)

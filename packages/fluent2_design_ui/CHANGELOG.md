@@ -1,3 +1,40 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated): `Fluent2ThemeData.tintedGround` is `tintedBackground`,
+  `Fluent2ToneColors.ink` is `foreground`, `Fluent2BadgeFace.ink` is `foreground`, `Fluent2ButtonFace.ink` is
+  `foreground`, `Fluent2TagFace.ink` is `foreground`, `Fluent2BadgeFace` is `Fluent2BadgeColors`, `Fluent2ButtonFace`
+  is `Fluent2ButtonColors`, `Fluent2TagFace` is `Fluent2TagColors`, `Fluent2ButtonMetrics.sideRoom` is `sidePadding`,
+  `Fluent2ButtonMetrics.glyphRoom` is `iconOnlyPadding`, `Fluent2ButtonBox.face` is `colors`, `Fluent2ButtonBox.rim`
+  is `elevationBorder`, `Fluent2ButtonLook.face` is `colors`, `Fluent2ButtonLook.box(face:)` is `colors:`,
+  `Fluent2ButtonLook.touchFloor` is `minTapTargetSize`, `Fluent2ButtonLook.sideRoom` is `sidePadding`,
+  `Fluent2Pressable.faceAlignment` is `childAlignment`, `Fluent2PressFace.faceAlignment` is `childAlignment`,
+  `Fluent2PressFace` is `Fluent2PressTarget`, `Fluent2OptionFace` is `Fluent2OptionSurface`, `Fluent2MenuRowFace` is
+  `Fluent2MenuRowSurface`, `Fluent2TabFace` is `Fluent2TabSurface`, `Fluent2PaneItemFace` is `Fluent2PaneItemSurface`,
+  `Fluent2ChoiceFace` is `Fluent2ChoiceFocusRing`, `Fluent2HangRoom` is `Fluent2HangingIndent`, `Fluent2WinRimPainter`
+  is `Fluent2WinElevationBorderPainter`, `Fluent2WinRim` is `Fluent2WinElevationBorder`, `Fluent2PartInk` is
+  `Fluent2PartContentStyle`, `Fluent2PartInk.words` is `textStyle`, `Fluent2MediaGround` is `Fluent2MediaBackground`,
+  `Fluent2Layer.groundOf` is `backgroundOf`, `Fluent2Layout.touchFace` is `controlExtent`, `Fluent2Layout.tapFloorOf`
+  is `minTapTargetOf`, `Fluent2ChromeMetrics.menuItemWordsInset` is `menuItemTextInset`, `Fluent2Sparkline.ground` is
+  `background`, `Fluent2LineChart.ground` is `background`, `Fluent2AreaChart.ground` is `background`,
+  `Fluent2PieChart.ground` is `background`, `fluent2TouchWordsLine` is `fluent2TouchTextLine`, `fluent2PlaceholderInk`
+  is `fluent2PlaceholderColor`, `fluent2FieldFace` is `fluent2FieldColors`, `fluent2FlyoutFace` is
+  `fluent2FlyoutColors`, `fluent2ChosenInk` is `fluent2ChosenColor`, `fluent2WordsWidth` is `fluent2TextWidth`,
+  `fluent2OwnWord` is `fluent2LocalizedString`, `fluent2KeepsRim` is `fluent2KeepsBorder`, `fluent2StateRim` is
+  `fluent2StateBorder`, `fluent2Rim` is `fluent2Border`, `fluent2FaceSize` is `fluent2IndicatorSize`,
+  `fluent2OnTintedGround` is `fluent2OnTintedBackground`, `fluent2WellWash` is `fluent2WellOverlay`,
+  `fluent2SolidGround` is `fluent2SolidBackground`, `fluent2Words` is `fluent2Text`, `fluent2OwnWords` is
+  `fluent2OwnTextStyle`, `fluent2EasedInks` is `fluent2EasedColors`, `fluent2ChosenRow(ink:)` is `color:` and
+  `Fluent2FieldFace` is `Fluent2FieldColors`.
+- **Deprecated, going in 5.0:** `fluent2MaterialWords` and `fluent2CupertinoWords`. `Fluent2App` and `Fluent2Theme`
+  install what Fluent 2's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- A full-screen `Fluent2SheetPage` pushes a `Fluent2PageRoute`, the route `Fluent2App` pushes for every page, in place
+  of a `MaterialPageRoute`.
+- The keyboard focus ring follows ui_core's `RawFocusShown`, as the other parts' rings do.
+- The API docs use plain Flutter words: background, foreground, text colour, padding, border, overlay.
+
 ## 4.0.0
 
 Fluent 2 on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

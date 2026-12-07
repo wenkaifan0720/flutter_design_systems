@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// How far the desktop nav pane stands over the left of the pages under it:
-/// a page lays its content out to the right of [inset] and its ground on
+/// a page lays its content out to the right of [inset] and its background on
 /// under the pane. The shell publishes it on
 /// the desktop; elsewhere it is none. Plumbing of the shell and the screen;
 /// pages never place one.

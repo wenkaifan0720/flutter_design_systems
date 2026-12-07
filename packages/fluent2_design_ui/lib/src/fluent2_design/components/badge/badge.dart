@@ -16,8 +16,8 @@ import '../../parts/words.dart';
 import '../button/button.dart' show Fluent2IconPosition;
 
 /// How a [Fluent2LabelBadge] wears its colour, Fluent's `appearance`: [filled]
-/// the solid fill (the default), [ghost] the ink alone, [outline] the ink
-/// in a stroke, [tint] the colour's pale wash with its border.
+/// the solid fill (the default), [ghost] the text colour alone, [outline] the text colour
+/// in a stroke, [tint] the colour's pale tint with its border.
 enum Fluent2BadgeAppearance {
   /// A solid fill.
   filled,
@@ -33,7 +33,7 @@ enum Fluent2BadgeAppearance {
 }
 
 /// A badge's colour, Fluent's `color`: [brand] (the default), [danger],
-/// [important] (the page's own ink, inverted), [informative] (the quiet
+/// [important] (the page's own text colour, inverted), [informative] (the quiet
 /// grey), [severe] (the dark orange between warning and danger),
 /// [subtle] (the surface: for a badge on a photograph or a brand fill),
 /// [success] and [warning].
@@ -44,7 +44,7 @@ enum Fluent2BadgeColor {
   /// Fluent's danger red.
   danger,
 
-  /// The page's own ink, inverted.
+  /// The page's own text colour, inverted.
   important,
 
   /// The quiet grey.
@@ -91,7 +91,7 @@ enum Fluent2BadgeSize {
   /// Its height and least width.
   final double side;
 
-  /// The room at its sides, the words' own 2 included.
+  /// The space at its sides, the text's own 2 included.
   final double padding;
 
   /// Its glyph's size.
@@ -114,37 +114,55 @@ enum Fluent2BadgeShape {
   square,
 }
 
-/// The colours one Fluent Badge wears: its [fill], its words' and glyph's [ink],
+/// The colours one Fluent Badge wears: its [fill], its text's and glyph's [foreground],
 /// and the 1 [stroke] laid inside its edge (transparent where it has
 /// none). Plumbing of the badges.
 ///
 /// ```dart
-/// Fluent2BadgeFace.of(context.fluent2Theme, Fluent2BadgeAppearance.tint, Fluent2BadgeColor.success)
+/// Fluent2BadgeColors.of(context.fluent2Theme, Fluent2BadgeAppearance.tint, Fluent2BadgeColor.success)
 /// ```
+typedef Fluent2BadgeColors = Fluent2BadgeFace;
+
+/// The same as [Fluent2BadgeColors], under its old name.
+@Deprecated(
+  'Use Fluent2BadgeColors. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 @immutable
 final class Fluent2BadgeFace with Diagnosticable {
-  /// A face of [fill], [ink] and [stroke].
+  /// A surface of [fill], [foreground] and [stroke].
   const Fluent2BadgeFace({
     required this.fill,
-    required this.ink,
+    Color? foreground,
+    @Deprecated(
+      'Use foreground. This was deprecated in fluent2_design_ui 4.1.0.',
+    )
+    Color? ink,
     required this.stroke,
-  });
+  }) : assert(
+         (foreground ?? ink) != null,
+         'Fluent2BadgeColors needs foreground.',
+       ),
+       foreground = foreground ?? ink ?? const Color(0x00000000);
 
-  /// The face's fill.
+  /// The surface's fill.
   final Color fill;
 
-  /// The words' and glyph's ink.
-  final Color ink;
+  /// The text's and glyph's text colour.
+  final Color foreground;
 
-  /// The face's stroke.
+  /// The same as [foreground].
+  @Deprecated('Use foreground. This was deprecated in fluent2_design_ui 4.1.0.')
+  Color get ink => foreground;
+
+  /// The surface's stroke.
   final Color stroke;
 
-  /// Fluent's `useBadgeStyles` face for [appearance] in [color]. A ghost
+  /// Fluent's `useBadgeStyles` surface for [appearance] in [color]. A ghost
   /// or outline badge's words stand on the page, so where Fluent's palette
-  /// ink reads faintly on Fluent 2's grounds (its red, dark orange and
-  /// yellow foregrounds on the ground) they wear the tone's ink instead,
-  /// which reads on every ground ([Fluent2ThemeData.tone]).
-  static Fluent2BadgeFace of(
+  /// text colour reads faintly on Fluent 2's backgrounds (its red, dark orange and
+  /// yellow foregrounds on the background) they wear the tone's text colour instead,
+  /// which reads on every background ([Fluent2ThemeData.tone]).
+  static Fluent2BadgeColors of(
     Fluent2ThemeData t,
     Fluent2BadgeAppearance appearance,
     Fluent2BadgeColor color,
@@ -173,12 +191,12 @@ final class Fluent2BadgeFace with Diagnosticable {
           // parts), its words a step darker than the third ink to read
           // there; by night a step over the ground and a card.
           Fluent2BadgeColor.informative =>
-            !fluent2OnTintedGround(t)
+            !fluent2OnTintedBackground(t)
                 ? (c.neutralBackground5, c.neutralForeground3)
                 : t.brightness == Brightness.dark
                 ? (c.neutralBackground1Hover, c.neutralForeground3)
                 : (
-                    Color.alphaBlend(fluent2Well(t), fluent2SolidGround(t)),
+                    Color.alphaBlend(fluent2Well(t), fluent2SolidBackground(t)),
                     c.neutralForeground2,
                   ),
           Fluent2BadgeColor.severe => (
@@ -198,15 +216,15 @@ final class Fluent2BadgeFace with Diagnosticable {
             c.neutralForeground1Static,
           ),
         };
-        return Fluent2BadgeFace(
+        return Fluent2BadgeColors(
           fill: fill,
-          ink: ink,
+          foreground: ink,
           stroke: c.transparentStroke,
         );
       case Fluent2BadgeAppearance.ghost:
-        return Fluent2BadgeFace(
+        return Fluent2BadgeColors(
           fill: none,
-          ink: _pageInk(t, color),
+          foreground: _pageInk(t, color),
           stroke: none,
         );
       case Fluent2BadgeAppearance.outline:
@@ -218,7 +236,7 @@ final class Fluent2BadgeFace with Diagnosticable {
           Fluent2BadgeColor.success => s.paletteGreenBorder2,
           _ => ink,
         };
-        return Fluent2BadgeFace(fill: none, ink: ink, stroke: stroke);
+        return Fluent2BadgeColors(fill: none, foreground: ink, stroke: stroke);
       case Fluent2BadgeAppearance.tint:
         final (Color fill, Color ink, Color stroke) = switch (color) {
           Fluent2BadgeColor.brand => (
@@ -266,28 +284,28 @@ final class Fluent2BadgeFace with Diagnosticable {
             s.paletteYellowBorder1,
           ),
         };
-        return Fluent2BadgeFace(fill: fill, ink: ink, stroke: stroke);
+        return Fluent2BadgeColors(fill: fill, foreground: ink, stroke: stroke);
     }
   }
 
-  /// The ink of a badge with no fill, set on the page: the status ones from
-  /// the tones; the brand's `brandForeground1` by day and the lighter
-  /// `brandForeground2` by night; the subtle one's `neutralForeground3` by
-  /// day (Fluent's static white is for a coloured ground) and the static
-  /// white by night.
+  /// The text colour of a badge with no fill, set on the page: the status ones from
+  /// the tones; the brand's `brandForeground1` in light mode and the lighter
+  /// `brandForeground2` in dark mode; the subtle one's `neutralForeground3` in
+  /// light mode (Fluent's static white is for a coloured background) and the static
+  /// white in dark mode.
   static Color _pageInk(Fluent2ThemeData t, Fluent2BadgeColor color) {
     final c = t.colors;
     return switch (color) {
       Fluent2BadgeColor.brand =>
         t.isDark ? c.brandForeground2 : c.brandForeground1,
-      Fluent2BadgeColor.danger => t.tone(Fluent2Tone.danger).ink,
+      Fluent2BadgeColor.danger => t.tone(Fluent2Tone.danger).foreground,
       Fluent2BadgeColor.important => c.neutralForeground1,
       Fluent2BadgeColor.informative => c.neutralForeground3,
-      Fluent2BadgeColor.severe => t.tone(Fluent2Tone.severe).ink,
+      Fluent2BadgeColor.severe => t.tone(Fluent2Tone.severe).foreground,
       Fluent2BadgeColor.subtle =>
         t.isDark ? c.neutralForegroundStaticInverted : c.neutralForeground3,
-      Fluent2BadgeColor.success => t.tone(Fluent2Tone.success).ink,
-      Fluent2BadgeColor.warning => t.tone(Fluent2Tone.warning).ink,
+      Fluent2BadgeColor.success => t.tone(Fluent2Tone.success).foreground,
+      Fluent2BadgeColor.warning => t.tone(Fluent2Tone.warning).foreground,
     };
   }
 
@@ -296,14 +314,14 @@ final class Fluent2BadgeFace with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(ColorProperty('fill', fill))
-      ..add(ColorProperty('ink', ink))
+      ..add(ColorProperty('foreground', foreground))
       ..add(ColorProperty('stroke', stroke));
   }
 }
 
 /// Fluent 2's Badge: a short status or category word ([label]) with an optional
 /// [icon] before it (after it with [iconPosition] [Fluent2IconPosition.after])
-/// on the [appearance]'s face in its [color], at one of Fluent's six sizes; the
+/// on the [appearance]'s surface in its [color], at one of Fluent's six sizes; the
 /// tiny and extra-small sizes are dots that carry no words. It states, never
 /// acts. Read as [semanticLabel], else its label; a bare dot or glyph needs a
 /// [semanticLabel] to be heard.
@@ -334,17 +352,17 @@ class Fluent2LabelBadge extends StatelessWidget {
   /// `textStyle` and `iconSize`.
   final Fluent2Style? style;
 
-  /// The words; null draws the glyph alone (or the dot).
+  /// The text; null draws the glyph alone (or the dot).
   final Widget? label;
 
-  /// A glyph beside the words, on the side [iconPosition] says.
+  /// A glyph beside the text, on the side [iconPosition] says.
   final Widget? icon;
 
-  /// Which side of the words [icon] stands on.
+  /// Which side of the text [icon] stands on.
   final Fluent2IconPosition iconPosition;
 
   /// {@template fluent2.appearance}
-  /// Fluent's `appearance`: which of its faces it wears.
+  /// Fluent's `appearance`: which of its surfaces it wears.
   /// {@endtemplate}
   final Fluent2BadgeAppearance appearance;
 
@@ -381,11 +399,11 @@ class Fluent2LabelBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
-    final own = Fluent2BadgeFace.of(t, appearance, color);
+    final own = Fluent2BadgeColors.of(t, appearance, color);
     final look = Fluent2StyleOf([style, t.badgeTheme], const {});
-    final face = Fluent2BadgeFace(
+    final face = Fluent2BadgeColors(
       fill: look.backgroundColor ?? own.fill,
-      ink: look.foregroundColor ?? own.ink,
+      foreground: look.foregroundColor ?? own.foreground,
       stroke: look.side?.color ?? look.sideColor ?? own.stroke,
     );
     final words = size.isDot ? null : label;
@@ -403,16 +421,16 @@ class Fluent2LabelBadge extends StatelessWidget {
             icon!,
             size: MediaQuery.textScalerOf(context)
                 .scale(look.iconSize ?? size.glyph),
-            color: face.ink,
+            color: face.foreground,
           );
     Widget? content;
     if (words != null) {
       final text = fluent2CapCentred(
-        fluent2Words(
+        fluent2Text(
           words,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: type.merge(look.textStyle).c(face.ink),
+          style: type.merge(look.textStyle).c(face.foreground),
         ),
       );
       content = glyph == null
@@ -551,7 +569,7 @@ enum Fluent2BadgeCountColor {
 }
 
 /// Fluent 2's CounterBadge: a [count] on a [Fluent2LabelBadge] (filled brand
-/// and circular by default, [Fluent2BadgeAppearance.ghost] for the ink
+/// and circular by default, [Fluent2BadgeAppearance.ghost] for the text colour
 /// alone), shown as `[overflowCount]+` past [overflowCount] (99), hidden
 /// at zero unless [showZero], or a 6 [dot] that says only that something
 /// is new ([Fluent2Badge.dot]). Rides [child]'s top end corner, as
@@ -624,12 +642,12 @@ class Fluent2Badge extends StatelessWidget {
   /// What it rides; null draws the badge alone.
   final Widget? child;
 
-  /// The words a [count] shows past [overflow].
+  /// The text a [count] shows past [overflow].
   static String textOf(int count, int overflow) =>
       count > overflow ? '$overflow+' : '$count';
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.badge].
   ///
@@ -741,7 +759,7 @@ enum Fluent2TaskStatus {
   /// Finished: the filled tick in success's green.
   done,
 
-  /// Needs a look: the filled warning triangle in warning's ink.
+  /// Needs a look: the filled warning triangle in warning's text colour.
   atRisk,
 
   /// Stopped by a fault: the filled error circle in danger's red.
@@ -768,7 +786,7 @@ enum Fluent2StatusGlyphSize {
 }
 
 /// A workflow state as Fluent draws one in Planner and To Do: Fluent UI
-/// System Icons' status set, each [status] its glyph in its tone's ink
+/// System Icons' status set, each [status] its glyph in its tone's text colour
 /// (the empty circle, the clock, the filled tick, the warning, the error
 /// circle, the dismiss circle), with an optional [semanticLabel] in body1 (caption1
 /// at the small size) after it. The glyph never stands alone as the only
@@ -792,7 +810,7 @@ class Fluent2StatusGlyph extends StatelessWidget {
   /// The task status it shows.
   final Fluent2TaskStatus status;
 
-  /// The words after the glyph; null draws the glyph alone.
+  /// The text after the glyph; null draws the glyph alone.
   final String? label;
 
   /// Fluent's `size`: how large it is drawn.
@@ -801,7 +819,7 @@ class Fluent2StatusGlyph extends StatelessWidget {
   /// What a screen reader says; null says [label], else the status.
   final String? semanticLabel;
 
-  /// The glyph and its ink for [status].
+  /// The glyph and its text colour for [status].
   static (IconData, Color) glyphOf(
     Fluent2ThemeData t,
     Fluent2TaskStatus status,
@@ -816,15 +834,15 @@ class Fluent2StatusGlyph extends StatelessWidget {
     ),
     Fluent2TaskStatus.done => (
       Fluent2Icons.checkmarkCircleFilled,
-      t.tone(Fluent2Tone.success).ink,
+      t.tone(Fluent2Tone.success).foreground,
     ),
     Fluent2TaskStatus.atRisk => (
       Fluent2Icons.warningFilled,
-      t.tone(Fluent2Tone.warning).ink,
+      t.tone(Fluent2Tone.warning).foreground,
     ),
     Fluent2TaskStatus.blocked => (
       Fluent2Icons.errorCircleFilled,
-      t.tone(Fluent2Tone.danger).ink,
+      t.tone(Fluent2Tone.danger).foreground,
     ),
     Fluent2TaskStatus.cancelled => (
       Fluent2Icons.dismissCircle,
@@ -832,8 +850,8 @@ class Fluent2StatusGlyph extends StatelessWidget {
     ),
   };
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.badge].
   ///

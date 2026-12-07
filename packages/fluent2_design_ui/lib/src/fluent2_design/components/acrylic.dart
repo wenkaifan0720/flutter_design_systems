@@ -12,7 +12,7 @@ import '../theme.dart';
 /// the page behind blurred, a luminosity layer and a tint over it, and a
 /// fine noise. One `BackdropFilter` under its fills, cheap enough for a bar
 /// over a long list; [solid] stands its opaque fallback in for the blur (on
-/// a media ground, under a test, where a page says nothing should blur), as
+/// a media background, under a test, where a page says nothing should blur), as
 /// every acrylic does under a theme with
 /// [Fluent2ThemeData.solidAcrylic].
 ///

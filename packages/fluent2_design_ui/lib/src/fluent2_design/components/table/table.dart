@@ -36,7 +36,7 @@ enum Fluent2TableSize {
   medium,
 }
 
-/// How a selected row is lit, Fluent's row `appearance`: [neutral] the
+/// How a selected row is highlighted, Fluent's row `appearance`: [neutral] the
 /// subtle selected fill, [brand] the brand's tint.
 enum Fluent2TableSelectionAppearance {
   /// A chosen row in the neutral selection fill.
@@ -47,7 +47,7 @@ enum Fluent2TableSelectionAppearance {
 }
 
 /// One column of a [Fluent2Table]: its header [label], a fixed [width] or a
-/// [flex] share of the room no narrower than [minWidth], [numeric] figures
+/// [flex] share of the space no narrower than [minWidth], [numeric] figures
 /// set at the end in tabular digits, and whether its header sorts
 /// ([sortable]).
 ///
@@ -77,7 +77,7 @@ class Fluent2TableColumn {
   /// A fixed width; null takes a [flex] share.
   final double? width;
 
-  /// The column's share of the room left when it has no fixed width.
+  /// The column's share of the space left when it has no fixed width.
   final int flex;
 
   /// The narrowest the column stands.
@@ -93,7 +93,7 @@ class Fluent2TableColumn {
 /// One cell of a [Fluent2TableRow], Fluent's `TableCellLayout`: its [media]
 /// (a glyph or an avatar, 20, or 24 when [primary]) 8 before its [text]
 /// (semibold when [primary]) over a [description] in caption1 and the
-/// second ink.
+/// second text colour.
 ///
 /// ```dart
 /// Fluent2TableCell('Q3 plan.docx', media: Icon(Fluent2Icons.document), primary: true)
@@ -122,7 +122,7 @@ class Fluent2TableCell {
   /// What leads the cell (an icon, an avatar); null shows nothing.
   final Widget? media;
 
-  /// Whether this is the row's main cell, its words in the stronger weight.
+  /// Whether this is the row's main cell, its text in the stronger weight.
   final bool primary;
 }
 
@@ -157,9 +157,9 @@ class Fluent2TableRow {
 /// is a press that asks [onSort] for its column, the sorted one wearing its
 /// 12 arrow. With [selected] set the rows are selectable: Fluent's checkbox
 /// in a 44 column at the start (the header's selects them all), a selected
-/// row lit by [selectionAppearance], a change told through
+/// row highlighted by [selectionAppearance], a change told through
 /// [onSelectionChanged]. Rows step through the subtle fill's hover and
-/// pressed steps. When the columns need more room than there is (a phone)
+/// pressed steps. When the columns need more space than there is (a phone)
 /// the table scrolls sideways. Read as rows of cells, sorting and selection
 /// said.
 ///
@@ -218,14 +218,14 @@ class Fluent2Table extends StatelessWidget {
   static const double selectionWidth = 44;
 
   /// The selection column's width at [context]: [selectionWidth], under a
-  /// finger too (the floor where an app raises it past that).
+  /// finger too (the base where an app raises it past that).
   static double selectionWidthOf(BuildContext context) =>
-      Fluent2Layout.touchFace(context, selectionWidth);
+      Fluent2Layout.controlExtent(context, selectionWidth);
 
   /// The heading row's height at [context]: Fluent's 32, under a finger too
-  /// (the floor where an app raises it past that).
+  /// (the base where an app raises it past that).
   static double headerHeightOf(BuildContext context) =>
-      Fluent2Layout.touchFace(context, 32);
+      Fluent2Layout.controlExtent(context, 32);
 
   double _rowHeight(BuildContext context) {
     final h = switch (size) {
@@ -233,12 +233,12 @@ class Fluent2Table extends StatelessWidget {
       Fluent2TableSize.small => 34.0,
       Fluent2TableSize.medium => 44.0,
     };
-    return Fluent2Layout.touchFace(context, h);
+    return Fluent2Layout.controlExtent(context, h);
   }
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.table]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.table]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -303,12 +303,12 @@ class Fluent2Table extends StatelessWidget {
     );
   }
 
-  /// Each column's width in [room]: a fixed width as given, the flexible
+  /// Each column's width in [available]: a fixed width as given, the flexible
   /// ones sharing what is left by their flex, a column whose share falls
   /// under its least width held at it and the rest shared again, so the
-  /// widths never add up past the room they were given more than the
+  /// widths never add up past the space they were given more than the
   /// least widths force; fixed and least widths taken [grow] times.
-  List<double> _widths(double room, double grow) {
+  List<double> _widths(double available, double grow) {
     final widths = [for (final c in columns) (c.width ?? 0.0) * grow];
     final open = {
       for (final (i, c) in columns.indexed)
@@ -316,7 +316,7 @@ class Fluent2Table extends StatelessWidget {
     };
     var left = math.max(
       0.0,
-      room - columns.fold<double>(0, (s, c) => s + (c.width ?? 0) * grow),
+      available - columns.fold<double>(0, (s, c) => s + (c.width ?? 0) * grow),
     );
     while (open.isNotEmpty) {
       final flexes = open.fold<int>(0, (s, i) => s + columns[i].flex);
@@ -462,7 +462,7 @@ class _HeaderCell extends StatelessWidget {
     Widget face(Color ink, Color fill) {
       final words = Flexible(
         child: fluent2CapCentred(
-          fluent2Words(
+          fluent2Text(
             column.labelWidget ?? Text(column.label),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -607,7 +607,7 @@ class _TableRowView extends StatelessWidget {
             );
       // The row's fill eases between states, as every Fluent 2 surface's
       // does.
-      return fluent2EasedInks(
+      return fluent2EasedColors(
         [fill],
         (context, inks) => Container(
           constraints: BoxConstraints(minHeight: height),
@@ -701,7 +701,7 @@ class _CellView extends StatelessWidget {
     final media = cell.media;
     final base = small ? t.caption1 : t.body1;
     final main = cell.primary ? base.strong : base;
-    final head = fluent2Words(
+    final head = fluent2Text(
       cell.child ?? Text(cell.text),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,

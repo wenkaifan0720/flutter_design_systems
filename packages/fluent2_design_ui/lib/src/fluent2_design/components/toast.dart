@@ -19,7 +19,7 @@ import 'pressable/pressable.dart';
 import '../parts/words.dart';
 
 /// What a snack bar says it is, Fluent's toast `intent`: each wears its
-/// status glyph in its ink.
+/// status glyph in its text colour.
 enum Fluent2ToastIntent {
   /// It worked.
   success,
@@ -284,7 +284,7 @@ class Fluent2Toaster extends StatelessWidget {
   }
 }
 
-/// A snack bar's face, drawn in place: the [tone]'s glyph (16) in its ink,
+/// A snack bar's typeface, drawn in place: the [tone]'s glyph (16) in its text colour,
 /// the [title] in body1Strong over the [message] in body1 (the message
 /// alone in body1Strong), the one action's link ([actionLabel]) at the end,
 /// on the surface card in `shadow8`, its corners 4, 12 round its parts. A
@@ -356,7 +356,7 @@ class Fluent2Toast extends StatelessWidget {
       type: MaterialType.transparency,
       child: Fluent2Plate(
         fill: look.backgroundColor ?? t.colors.neutralBackground1,
-        side: fluent2Rim(
+        side: fluent2Border(
           t,
           look,
           t.isDark ? t.colors.neutralStroke2 : t.colors.transparentStroke,
@@ -387,11 +387,11 @@ class Fluent2Toast extends StatelessWidget {
                   spacing: t.spacing.xs,
                   children: [
                     if (head != null)
-                      fluent2Words(
+                      fluent2Text(
                         head,
                         style: t.body1Strong.merge(look.textStyle),
                       ),
-                    fluent2Words(
+                    fluent2Text(
                       message,
                       style: (head == null ? t.body1Strong : t.body1).merge(
                         look.textStyle,
@@ -405,7 +405,7 @@ class Fluent2Toast extends StatelessWidget {
                   onPressed: onAction,
                   semanticLabel: fluent2PlainText(label),
                   radius: t.radiusSmall,
-                  builder: (context, states) => fluent2Words(
+                  builder: (context, states) => fluent2Text(
                     label,
                     maxLines: 1,
                     style: t.body1Strong.c(

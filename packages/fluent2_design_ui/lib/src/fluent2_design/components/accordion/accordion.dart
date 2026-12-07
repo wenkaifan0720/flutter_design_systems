@@ -26,7 +26,7 @@ enum Fluent2AccordionSize {
 }
 
 /// Which end of a header its chevron stands at, Fluent's
-/// `expandIconPosition`: at the [start], pointing at its words and turning
+/// `expandIconPosition`: at the [start], pointing at its text and turning
 /// down when open (the default), or at the [end], down when shut and up
 /// when open.
 enum Fluent2ExpandIconPosition {
@@ -129,8 +129,8 @@ class Fluent2Accordion extends StatefulWidget {
   final Fluent2ExpandIconPosition expandIconPosition;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.accordion]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.accordion]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -253,7 +253,7 @@ class _Section extends StatelessWidget {
     final atEnd = position == Fluent2ExpandIconPosition.end;
     // Fluent's header: at least 44 tall, a small one 32, under a finger too
     // (the floor where an app raises it past them).
-    final height = Fluent2Layout.touchFace(
+    final height = Fluent2Layout.controlExtent(
       context,
       size == Fluent2AccordionSize.small ? 32 : 44,
     );
@@ -323,7 +323,7 @@ class _Section extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
-                    child: fluent2Words(
+                    child: fluent2Text(
                       item.titleWidget ?? Text(item.title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

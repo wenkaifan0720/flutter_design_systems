@@ -31,7 +31,7 @@ void fluent2WatchInput() {
 
 /// Whether a key, not a pointer, moved last ([fluent2WatchInput]), or a key
 /// is held as it is asked (a menu opened in the key's own handler): a
-/// browser's `:focus-visible`, for an open menu's first lit row.
+/// browser's `:focus-visible`, for an open menu's first highlighted row.
 bool fluent2KeysLed() =>
     _keysLast ||
     HardwareKeyboard.instance.logicalKeysPressed.any(
@@ -65,7 +65,7 @@ void _pointer(PointerEvent event) {
 }
 
 /// The rows of an open menu in [child], one of them current: the keys lead
-/// first when [keys] (the menu opened by a key). Each row's face reads
+/// first when [keys] (the menu opened by a key). Each row's surface reads
 /// [Fluent2MenuLead.of] for what to draw.
 class Fluent2MenuLead extends StatefulWidget {
   /// The lead of the menu in [child].

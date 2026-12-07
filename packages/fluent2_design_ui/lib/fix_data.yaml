@@ -1253,3 +1253,656 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'fluent2SharedDark'
+  # 4.1.0: plain names (generated from the lane W4 rename table)
+  - title: "Rename to 'tintedBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'tintedGround'
+      inClass: 'Fluent2ThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'tintedBackground'
+  - title: "Rename to 'tintedBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2ThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'tintedGround'
+        newName: 'tintedBackground'
+  - title: "Rename to 'tintedBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      method: 'copyWith'
+      inClass: 'Fluent2ThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'tintedGround'
+        newName: 'tintedBackground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ink'
+      inClass: 'Fluent2ToneColors'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2ToneColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ink'
+      inClass: 'Fluent2BadgeFace'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2BadgeFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ink'
+      inClass: 'Fluent2ButtonFace'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2ButtonFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ink'
+      inClass: 'Fluent2TagFace'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2TagFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  - title: "Rename to 'Fluent2BadgeColors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2BadgeFace'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2BadgeColors'
+  - title: "Rename to 'Fluent2ButtonColors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2ButtonFace'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2ButtonColors'
+  - title: "Rename to 'Fluent2TagColors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2TagFace'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2TagColors'
+  - title: "Rename to 'sidePadding'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'sideRoom'
+      inClass: 'Fluent2ButtonMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'sidePadding'
+  - title: "Rename to 'iconOnlyPadding'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'glyphRoom'
+      inClass: 'Fluent2ButtonMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'iconOnlyPadding'
+  - title: "Rename to 'colors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'face'
+      inClass: 'Fluent2ButtonBox'
+    changes:
+      - kind: 'rename'
+        newName: 'colors'
+  - title: "Rename to 'colors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2ButtonBox'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'colors'
+  - title: "Rename to 'elevationBorder'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'rim'
+      inClass: 'Fluent2ButtonBox'
+    changes:
+      - kind: 'rename'
+        newName: 'elevationBorder'
+  - title: "Rename to 'elevationBorder'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2ButtonBox'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'elevationBorder'
+  - title: "Rename to 'colors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      method: 'face'
+      inClass: 'Fluent2ButtonLook'
+    changes:
+      - kind: 'rename'
+        newName: 'colors'
+  - title: "Rename to 'colors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      method: 'box'
+      inClass: 'Fluent2ButtonLook'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'colors'
+  - title: "Rename to 'minTapTargetSize'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'touchFloor'
+      inClass: 'Fluent2ButtonLook'
+    changes:
+      - kind: 'rename'
+        newName: 'minTapTargetSize'
+  - title: "Rename to 'minTapTargetSize'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2ButtonLook'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'touchFloor'
+        newName: 'minTapTargetSize'
+  - title: "Rename to 'sidePadding'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'sideRoom'
+      inClass: 'Fluent2ButtonLook'
+    changes:
+      - kind: 'rename'
+        newName: 'sidePadding'
+  - title: "Rename to 'childAlignment'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'faceAlignment'
+      inClass: 'Fluent2Pressable'
+    changes:
+      - kind: 'rename'
+        newName: 'childAlignment'
+  - title: "Rename to 'childAlignment'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2Pressable'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceAlignment'
+        newName: 'childAlignment'
+  - title: "Rename to 'childAlignment'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'faceAlignment'
+      inClass: 'Fluent2PressFace'
+    changes:
+      - kind: 'rename'
+        newName: 'childAlignment'
+  - title: "Rename to 'childAlignment'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2PressFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceAlignment'
+        newName: 'childAlignment'
+  - title: "Rename to 'Fluent2PressTarget'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2PressFace'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2PressTarget'
+  - title: "Rename to 'Fluent2OptionSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2OptionFace'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2OptionSurface'
+  - title: "Rename to 'Fluent2MenuRowSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2MenuRowFace'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2MenuRowSurface'
+  - title: "Rename to 'Fluent2TabSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2TabFace'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2TabSurface'
+  - title: "Rename to 'Fluent2PaneItemSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2PaneItemFace'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2PaneItemSurface'
+  - title: "Rename to 'Fluent2ChoiceFocusRing'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2ChoiceFace'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2ChoiceFocusRing'
+  - title: "Rename to 'Fluent2HangingIndent'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2HangRoom'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2HangingIndent'
+  - title: "Rename to 'Fluent2WinElevationBorderPainter'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2WinRimPainter'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2WinElevationBorderPainter'
+  - title: "Rename to 'Fluent2WinElevationBorder'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      enum: 'Fluent2WinRim'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2WinElevationBorder'
+  - title: "Rename to 'Fluent2PartContentStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2PartInk'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2PartContentStyle'
+  - title: "Rename to 'textStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'words'
+      inClass: 'Fluent2PartInk'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyle'
+  - title: "Rename to 'textStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2PartInk'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'words'
+        newName: 'textStyle'
+  - title: "Rename to 'Fluent2MediaBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      class: 'Fluent2MediaGround'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2MediaBackground'
+  - title: "Rename to 'backgroundOf'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      method: 'groundOf'
+      inClass: 'Fluent2Layer'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundOf'
+  - title: "Rename to 'controlExtent'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      method: 'touchFace'
+      inClass: 'Fluent2Layout'
+    changes:
+      - kind: 'rename'
+        newName: 'controlExtent'
+  - title: "Rename to 'minTapTargetOf'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      method: 'tapFloorOf'
+      inClass: 'Fluent2Layout'
+    changes:
+      - kind: 'rename'
+        newName: 'minTapTargetOf'
+  - title: "Rename to 'menuItemTextInset'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      field: 'menuItemWordsInset'
+      inClass: 'Fluent2ChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'menuItemTextInset'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ground'
+      inClass: 'Fluent2Sparkline'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2Sparkline'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ground'
+      inClass: 'Fluent2LineChart'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2LineChart'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ground'
+      inClass: 'Fluent2AreaChart'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2AreaChart'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ground'
+      inClass: 'Fluent2PieChart'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2PieChart'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'fluent2TouchTextLine'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2TouchWordsLine'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2TouchTextLine'
+  - title: "Rename to 'fluent2PlaceholderColor'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2PlaceholderInk'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2PlaceholderColor'
+  - title: "Rename to 'fluent2FieldColors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2FieldFace'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2FieldColors'
+  - title: "Rename to 'fluent2FlyoutColors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2FlyoutFace'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2FlyoutColors'
+  - title: "Rename to 'fluent2ChosenColor'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2ChosenInk'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2ChosenColor'
+  - title: "Rename to 'fluent2TextWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2WordsWidth'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2TextWidth'
+  - title: "Rename to 'fluent2LocalizedString'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2OwnWord'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2LocalizedString'
+  - title: "Rename to 'fluent2KeepsBorder'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2KeepsRim'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2KeepsBorder'
+  - title: "Rename to 'fluent2StateBorder'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2StateRim'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2StateBorder'
+  - title: "Rename to 'fluent2Border'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2Rim'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2Border'
+  - title: "Rename to 'fluent2IndicatorSize'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2FaceSize'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2IndicatorSize'
+  - title: "Rename to 'fluent2OnTintedBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2OnTintedGround'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2OnTintedBackground'
+  - title: "Rename to 'fluent2WellOverlay'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2WellWash'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2WellOverlay'
+  - title: "Rename to 'fluent2SolidBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2SolidGround'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2SolidBackground'
+  - title: "Rename to 'fluent2Text'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2Words'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2Text'
+  - title: "Rename to 'fluent2OwnTextStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2OwnWords'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2OwnTextStyle'
+  - title: "Rename to 'fluent2EasedColors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2EasedInks'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2EasedColors'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      function: 'fluent2ChosenRow'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'Fluent2FieldColors'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      typedef: 'Fluent2FieldFace'
+    changes:
+      - kind: 'rename'
+        newName: 'Fluent2FieldColors'
+  - title: "Rename to 'tintedBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: 'from'
+      inClass: 'Fluent2ThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'tintedGround'
+        newName: 'tintedBackground'

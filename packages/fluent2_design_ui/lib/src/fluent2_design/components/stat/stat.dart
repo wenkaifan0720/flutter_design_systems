@@ -25,7 +25,7 @@ enum Fluent2StatSize {
   large,
 }
 
-/// A stat's change against a named period: its words ([text], "+12%
+/// A stat's change against a named period: its text ([text], "+12%
 /// vs last week"), its direction ([up]) and whether that direction is good
 /// ([good]; null takes up as good). Drawn as a tint badge in success's
 /// green when good, danger's red when not, with the arrow of its
@@ -125,8 +125,8 @@ class Fluent2Stat extends StatelessWidget {
   final bool autofocus;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.stat]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.stat]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -153,7 +153,7 @@ class Fluent2Stat extends StatelessWidget {
         // The label runs on to a second line before it would be cut (a
         // tile's half of a phone at a large text size).
         Expanded(
-          child: fluent2Words(
+          child: fluent2Text(
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -210,7 +210,7 @@ class Fluent2Stat extends StatelessWidget {
         ),
         if (caption != null) ...[
           SizedBox(height: t.spacing.xxs),
-          fluent2Words(
+          fluent2Text(
             caption!,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -223,12 +223,12 @@ class Fluent2Stat extends StatelessWidget {
             values: line,
             area: true,
             height: 28,
-            ground: !framed
+            background: !framed
                 ? null
                 : fluent2OnWindows(t)
                 ? Color.alphaBlend(
                     fluent2WinCardFill(t, Fluent2Press.rest),
-                    fluent2SolidGround(t),
+                    fluent2SolidBackground(t),
                   )
                 : t.colors.neutralCardBackground,
           ),
@@ -379,11 +379,11 @@ enum Fluent2MetaSeparator {
 
 /// One dense line of facts about an item, as Fluent's list rows and file
 /// cards set them ("Kai Tanaka · Edited 2h ago · 4 comments"): [items] in
-/// caption1 in the second ink, each after its optional 12 glyph, parted
-/// by the [separator] in the third ink; the items not kept shorten with an
+/// caption1 in the second text colour, each after its optional 12 glyph, parted
+/// by the [separator] in the third text colour; the items not kept shorten with an
 /// ellipsis so the line never wraps (the kept ones too, once even they
 /// overrun the width). Derived: composed from Fluent's
-/// caption1 and inks. Read as one, the items in order.
+/// caption1 and text colours. Read as one, the items in order.
 ///
 /// ```dart
 /// Fluent2MetaLine(items: const [Fluent2MetaItem('Kai Tanaka', icon: Fluent2Icon(Fluent2Icons.person)), Fluent2MetaItem('Edited 2h ago', keepOnPhone: true)])
@@ -404,8 +404,8 @@ class Fluent2MetaLine extends StatelessWidget {
   final Fluent2MetaSeparator separator;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.stat]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.stat]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -423,7 +423,7 @@ class Fluent2MetaLine extends StatelessWidget {
     final t = context.fluent2Theme;
     final mark = separator == Fluent2MetaSeparator.dot ? '·' : '•';
     Widget item(Fluent2MetaItem i) {
-      final words = fluent2Words(
+      final words = fluent2Text(
         i.child ?? Text(i.text),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -563,7 +563,7 @@ class Fluent2Counter extends StatelessWidget {
   /// Where it starts on its first showing; null starts at [value].
   final double? from;
 
-  /// The words a value is drawn in; null rounds to a whole number, grouped
+  /// The text a value is drawn in; null rounds to a whole number, grouped
   /// in the app's language (`RawWidgetsLocalizations.formatDecimal`: 1,284
   /// in English).
   final String Function(double value)? format;
@@ -571,7 +571,7 @@ class Fluent2Counter extends StatelessWidget {
   /// The figure's type.
   final Fluent2CounterStyle style;
 
-  /// The ink; null is the first ink.
+  /// The text colour; null is the first text colour.
   final Color? color;
 
   @override

@@ -7,7 +7,7 @@ import 'fonts.dart';
 
 /// The glyphs Fluent 2 draws: the subset of Fluent UI System Icons the library
 /// and its kit parts use, bundled as the `Fluent2Icons` (regular) and
-/// `Fluent2IconsFilled` faces. A name without a size is the 20 px design,
+/// `Fluent2IconsFilled` surfaces. A name without a size is the 20 px design,
 /// the size every control's glyph is drawn at by default (`chevronDown16`,
 /// `checkmark12` are the smaller designs the small controls use); a
 /// `Filled` name is the filled design, which a selected tab, a checked

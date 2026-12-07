@@ -113,8 +113,8 @@ class Fluent2Tree<T> extends StatefulWidget {
   final String? semanticLabel;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.tree]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.tree]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -260,7 +260,7 @@ class _TreeRow<T> extends StatelessWidget {
   final bool open;
   final bool selected;
 
-  /// A leaf no one listens to: drawn in the disabled ink.
+  /// A leaf no one listens to: drawn in the disabled text colour.
   final bool inert;
   final Fluent2TreeSize size;
   final Set<WidgetState> states;
@@ -271,7 +271,7 @@ class _TreeRow<T> extends StatelessWidget {
     final small = size == Fluent2TreeSize.small;
     // Fluent's 24 or 32 rows, under a finger too (the floor where an app
     // raises it past them).
-    final height = Fluent2Layout.touchFace(context, small ? 24 : 32);
+    final height = Fluent2Layout.controlExtent(context, small ? 24 : 32);
     final type = small ? t.caption1 : t.body1;
     final duration = Fluent2Motion.on(context)
         ? t.motion.normal
@@ -306,7 +306,7 @@ class _TreeRow<T> extends StatelessWidget {
     final glyph = open ? (item.openIcon ?? item.icon) : item.icon;
     // The row's fill and inks ease between states, as every Fluent 2
     // surface's do.
-    final face = fluent2EasedInks([fill, ink, chevronInk], (context, inks) {
+    final face = fluent2EasedColors([fill, ink, chevronInk], (context, inks) {
       final [fill, ink, chevronInk] = inks;
       return Container(
         constraints: BoxConstraints(minHeight: height),
@@ -358,7 +358,7 @@ class _TreeRow<T> extends StatelessWidget {
                   top: t.spacing.xs,
                   bottom: t.spacing.xs,
                 ),
-                child: fluent2Words(
+                child: fluent2Text(
                   item.labelWidget ?? Text(item.label),
                   style: (selected ? type.strong : type).c(ink),
                 ),

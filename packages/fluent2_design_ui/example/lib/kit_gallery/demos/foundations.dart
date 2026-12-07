@@ -316,7 +316,7 @@ class _Tones extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Text(kitSay(tone), style: t.body1.c(colors.ink)),
+                      Text(kitSay(tone), style: t.body1.c(colors.foreground)),
                     ],
                   ),
                 ),

@@ -319,11 +319,11 @@ class _Card extends StatelessWidget {
     final rowWidths = [
       for (final (_, name, value) in lines)
         swatchAndGaps +
-            fluent2WordsWidth(context, [name], nameStyle) +
-            fluent2WordsWidth(context, [value], valueStyle),
+            fluent2TextWidth(context, [name], nameStyle) +
+            fluent2TextWidth(context, [value], valueStyle),
     ];
     final contentWidth = [
-      fluent2WordsWidth(context, [title], t.caption1Strong),
+      fluent2TextWidth(context, [title], t.caption1Strong),
       ...rowWidths,
     ].reduce(math.max);
     final insets = 2 * (padding + 1); // Padding and the card's border.
@@ -587,7 +587,7 @@ class _PlotPainter extends CustomPainter {
 
 /// Lines across a shared run of [labels]: one axis from zero, a recessive
 /// grid, 2 lines in the data hues, the last or the hovered point marked with an
-/// 8 dot ringed in the ground. Two or more series get a legend, and up to four
+/// 8 dot ringed in the background. Two or more series get a legend, and up to four
 /// their names at the line ends. Hover or a drag shows a crosshair and a card
 /// of the values. Read as [semanticLabel], then where each series starts and ends.
 ///
@@ -604,8 +604,12 @@ class Fluent2LineChart extends StatelessWidget {
     this.semanticLabel,
     this.height = 200,
     this.valueLabel,
-    this.ground,
-  });
+    Color? background,
+    @Deprecated(
+      'Use background. This was deprecated in fluent2_design_ui 4.1.0.',
+    )
+    Color? ground,
+  }) : background = background ?? ground;
 
   /// The lines.
   final List<Fluent2ChartSeries> series;
@@ -623,11 +627,15 @@ class Fluent2LineChart extends StatelessWidget {
   final String Function(double value)? valueLabel;
 
   /// The colour it stands on (the marks' ring); null is the surface.
-  final Color? ground;
+  final Color? background;
+
+  /// The same as [background].
+  @Deprecated('Use background. This was deprecated in fluent2_design_ui 4.1.0.')
+  Color? get ground => background;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.charts]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -648,7 +656,7 @@ class Fluent2LineChart extends StatelessWidget {
     height: height,
     label: semanticLabel,
     valueLabel: valueLabel,
-    ground: ground,
+    ground: background,
     style: style,
   );
 
@@ -669,7 +677,7 @@ class Fluent2LineChart extends StatelessWidget {
           valueLabel,
         ),
       )
-      ..add(ColorProperty('ground', ground, defaultValue: null));
+      ..add(ColorProperty('background', background, defaultValue: null));
   }
 }
 
@@ -689,8 +697,12 @@ class Fluent2AreaChart extends StatelessWidget {
     this.semanticLabel,
     this.height = 200,
     this.valueLabel,
-    this.ground,
-  });
+    Color? background,
+    @Deprecated(
+      'Use background. This was deprecated in fluent2_design_ui 4.1.0.',
+    )
+    Color? ground,
+  }) : background = background ?? ground;
 
   /// The areas.
   final List<Fluent2ChartSeries> series;
@@ -708,11 +720,15 @@ class Fluent2AreaChart extends StatelessWidget {
   final String Function(double value)? valueLabel;
 
   /// The colour it stands on (the marks' ring); null is the surface.
-  final Color? ground;
+  final Color? background;
+
+  /// The same as [background].
+  @Deprecated('Use background. This was deprecated in fluent2_design_ui 4.1.0.')
+  Color? get ground => background;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.charts]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -733,7 +749,7 @@ class Fluent2AreaChart extends StatelessWidget {
     height: height,
     label: semanticLabel,
     valueLabel: valueLabel,
-    ground: ground,
+    ground: background,
     style: style,
   );
 
@@ -754,7 +770,7 @@ class Fluent2AreaChart extends StatelessWidget {
           valueLabel,
         ),
       )
-      ..add(ColorProperty('ground', ground, defaultValue: null));
+      ..add(ColorProperty('background', background, defaultValue: null));
   }
 }
 
@@ -800,8 +816,12 @@ class Fluent2PieChart extends StatefulWidget {
     this.size = 160,
     this.thickness = 24,
     this.center,
-    this.ground,
-  });
+    Color? background,
+    @Deprecated(
+      'Use background. This was deprecated in fluent2_design_ui 4.1.0.',
+    )
+    Color? ground,
+  }) : background = background ?? ground;
 
   /// The parts, largest first reads best.
   final List<Fluent2PieSlice> slices;
@@ -819,11 +839,15 @@ class Fluent2PieChart extends StatefulWidget {
   final Widget? center;
 
   /// The colour it stands on; null is the surface.
-  final Color? ground;
+  final Color? background;
+
+  /// The same as [background].
+  @Deprecated('Use background. This was deprecated in fluent2_design_ui 4.1.0.')
+  Color? get ground => background;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.charts]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -845,7 +869,7 @@ class Fluent2PieChart extends StatefulWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DoubleProperty('size', size, defaultValue: 160))
       ..add(DoubleProperty('thickness', thickness, defaultValue: 24))
-      ..add(ColorProperty('ground', ground, defaultValue: null));
+      ..add(ColorProperty('background', background, defaultValue: null));
   }
 }
 

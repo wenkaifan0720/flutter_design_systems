@@ -17,8 +17,8 @@ import '../input/field_core.dart';
 import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
-/// A chosen tag's room at its start, and after its dismiss glyph: Fluent's
-/// TagPicker tag (5), so its words and glyph sit on the field's own
+/// A chosen tag's space at its start, and after its dismiss glyph: Fluent's
+/// TagPicker tag (5), so its text and glyph sit on the field's own
 /// 6-in keyline with the tag's 1 px stroke; off the 4-pt grid on purpose.
 const double _tagStart = 5;
 
@@ -32,10 +32,10 @@ enum Fluent2MultiSelectSize {
   large,
 }
 
-/// Fluent 2's TagPicker: a field-faced control (32 tall, 12 in at each
+/// Fluent 2's TagPicker: a field-styled control (32 tall, 12 in at each
 /// side, the brand underline while it holds focus) holding the chosen
 /// [options] as filled tags (20 tall, Fluent's grey, caption1 in
-/// the second ink, a 12 dismiss glyph that turns brand under the
+/// the second text colour, a 12 dismiss glyph that turns brand under the
 /// pointer; a press on a tag takes it away), then a text input that
 /// filters the options not yet chosen into a listbox under the field (the
 /// list closes when nothing matches); the arrows move the active option
@@ -99,7 +99,7 @@ class Fluent2MultiSelect<T> extends StatefulWidget {
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
   /// the field to a screen reader.
   final Widget? hint;
 
@@ -296,12 +296,12 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
           hintWidget: widget.selected.isEmpty ? widget.hint : null,
           hintStyle: type.c(
             live
-                ? fluent2PlaceholderInk(t, widget.appearance)
+                ? fluent2PlaceholderColor(t, widget.appearance)
                 : c.neutralForegroundDisabled,
           ),
         ),
       ),
-      optionBuilder: (context, o, states) => Fluent2OptionFace(
+      optionBuilder: (context, o, states) => Fluent2OptionSurface(
         content: o.labelWidget,
         label: o.label,
         icon: o.icon,
@@ -374,7 +374,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
                             // (the floor), so the line grows no taller.
                             height: tags.isEmpty
                                 ? null
-                                : Fluent2Layout.touchFace(
+                                : Fluent2Layout.controlExtent(
                                     context,
                                     large ? 24 : 20,
                                   ),

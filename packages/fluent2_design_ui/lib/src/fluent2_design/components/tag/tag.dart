@@ -58,7 +58,7 @@ enum Fluent2TagSize {
   /// Its height.
   final double height;
 
-  /// The room at a side with nothing at it (7, 5, 5).
+  /// The space at a side with nothing at it (7, 5, 5).
   final double side;
 
   /// A glyph's and the dismiss mark's size (20, 16, 12).
@@ -67,10 +67,10 @@ enum Fluent2TagSize {
   /// The avatar's side (Fluent's `tagAvatarSizeMap`: 28, 20, 16).
   final double avatar;
 
-  /// The room after a glyph and before the dismiss mark (4, 2, 2).
+  /// The space after a glyph and before the dismiss mark (4, 2, 2).
   final double glyphGap;
 
-  /// The room after an avatar (8, 6, 6).
+  /// The space after an avatar (8, 6, 6).
   final double mediaGap;
 
   /// The gap between the tags of a [Fluent2TagGroup] (8, 6, 4).
@@ -88,66 +88,87 @@ enum Fluent2TagShape {
 }
 
 /// The colours of one Fluent Tag in one state: its [fill], its [stroke], its
-/// words' [ink] and its glyph's [glyph]. Plumbing of the tags.
+/// words' [foreground] and its glyph's [glyph]. Plumbing of the tags.
 ///
 /// ```dart
-/// Fluent2TagFace.of(context.fluent2Theme, Fluent2TagAppearance.brand, Fluent2Press.hover)
+/// Fluent2TagColors.of(context.fluent2Theme, Fluent2TagAppearance.brand, Fluent2Press.hover)
 /// ```
+typedef Fluent2TagColors = Fluent2TagFace;
+
+/// The same as [Fluent2TagColors], under its old name.
+@Deprecated(
+  'Use Fluent2TagColors. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 @immutable
 final class Fluent2TagFace with Diagnosticable {
-  /// A face of [fill], [stroke], [ink] and [glyph].
+  /// A typeface of [fill], [stroke], [foreground] and [glyph].
   const Fluent2TagFace({
     required this.fill,
     required this.stroke,
-    required this.ink,
+    Color? foreground,
+    @Deprecated(
+      'Use foreground. This was deprecated in fluent2_design_ui 4.1.0.',
+    )
+    Color? ink,
     required this.glyph,
     required this.divider,
-  });
+  }) : assert(
+         (foreground ?? ink) != null,
+         'Fluent2TagColors needs foreground.',
+       ),
+       foreground = foreground ?? ink ?? const Color(0x00000000);
 
-  /// The face's fill.
+  /// The surface's fill.
   final Color fill;
 
-  /// The face's stroke.
+  /// The surface's stroke.
   final Color stroke;
 
-  /// The words' ink.
-  final Color ink;
+  /// The text colour.
+  final Color foreground;
 
-  /// The glyph's ink.
+  /// The same as [foreground].
+  @Deprecated('Use foreground. This was deprecated in fluent2_design_ui 4.1.0.')
+  Color get ink => foreground;
+
+  /// The glyph's text colour.
   final Color glyph;
 
   /// The hairline before an interaction tag's dismiss part.
   final Color divider;
 
-  /// The face a share [t] of the way from [a] to [b]: what a tag wears while
+  /// The surface a share [t] of the way from [a] to [b]: what a tag wears while
   /// it eases from one state to the next.
-  static Fluent2TagFace lerp(Fluent2TagFace a, Fluent2TagFace b, double t) =>
-      Fluent2TagFace(
-        fill: Color.lerp(a.fill, b.fill, t)!,
-        stroke: Color.lerp(a.stroke, b.stroke, t)!,
-        ink: Color.lerp(a.ink, b.ink, t)!,
-        glyph: Color.lerp(a.glyph, b.glyph, t)!,
-        divider: Color.lerp(a.divider, b.divider, t)!,
-      );
+  static Fluent2TagColors lerp(
+    Fluent2TagColors a,
+    Fluent2TagColors b,
+    double t,
+  ) => Fluent2TagColors(
+    fill: Color.lerp(a.fill, b.fill, t)!,
+    stroke: Color.lerp(a.stroke, b.stroke, t)!,
+    foreground: Color.lerp(a.foreground, b.foreground, t)!,
+    glyph: Color.lerp(a.glyph, b.glyph, t)!,
+    divider: Color.lerp(a.divider, b.divider, t)!,
+  );
 
   @override
   bool operator ==(Object other) =>
-      other is Fluent2TagFace &&
+      other is Fluent2TagColors &&
       other.fill == fill &&
       other.stroke == stroke &&
-      other.ink == ink &&
+      other.foreground == foreground &&
       other.glyph == glyph &&
       other.divider == divider;
 
   @override
-  int get hashCode => Object.hash(fill, stroke, ink, glyph, divider);
+  int get hashCode => Object.hash(fill, stroke, foreground, glyph, divider);
 
-  /// Fluent's `useTagStyles` / `useInteractionTagPrimaryStyles` face of
+  /// Fluent's `useTagStyles` / `useInteractionTagPrimaryStyles` surface of
   /// [appearance] in [press], [selected] or not. The brand tag's hover and
   /// pressed words keep `brandForeground2Hover` / `Pressed`: Fluent's
   /// `compoundBrandForeground1` steps read faintly on the pressed brand
   /// tint in the generated presets.
-  static Fluent2TagFace of(
+  static Fluent2TagColors of(
     Fluent2ThemeData t,
     Fluent2TagAppearance appearance,
     Fluent2Press press, {
@@ -156,25 +177,25 @@ final class Fluent2TagFace with Diagnosticable {
     final c = t.colors;
     if (press == Fluent2Press.disabled) {
       final outline = appearance == Fluent2TagAppearance.outline;
-      return Fluent2TagFace(
+      return Fluent2TagColors(
         fill: outline ? c.subtleBackground : fluent2WellDisabled(t),
         stroke: outline
             ? fluent2Step(t, c.neutralStrokeDisabled)
             : c.transparentStrokeDisabled,
-        ink: c.neutralForegroundDisabled,
+        foreground: c.neutralForegroundDisabled,
         glyph: c.neutralForegroundDisabled,
         divider: fluent2Step(t, c.neutralStrokeDisabled),
       );
     }
     if (selected) {
-      return Fluent2TagFace(
+      return Fluent2TagColors(
         fill: press.pick(
           c.brandBackground,
           c.brandBackgroundHover,
           c.brandBackgroundPressed,
         ),
         stroke: c.brandStroke1,
-        ink: c.neutralForegroundOnBrand,
+        foreground: c.neutralForegroundOnBrand,
         glyph: c.neutralForegroundOnBrand,
         divider: c.neutralStrokeOnBrand2,
       );
@@ -188,22 +209,22 @@ final class Fluent2TagFace with Diagnosticable {
         );
         // Fluent's neutralBackground3 step laid over the ground, so a tag
         // shows on the tinted page as on a card.
-        return Fluent2TagFace(
+        return Fluent2TagColors(
           fill: fluent2Well(t, press),
           stroke: c.transparentStroke,
-          ink: ink,
+          foreground: ink,
           glyph: ink,
           divider: c.neutralStroke1,
         );
       case Fluent2TagAppearance.outline:
-        return Fluent2TagFace(
+        return Fluent2TagColors(
           fill: press.pick(
             c.subtleBackground,
             fluent2Step(t, c.subtleBackgroundHover),
             fluent2Step(t, c.subtleBackgroundPressed),
           ),
           stroke: c.neutralStroke1,
-          ink: press.pick(
+          foreground: press.pick(
             c.neutralForeground2,
             c.neutralForeground2Hover,
             c.neutralForeground2Pressed,
@@ -221,25 +242,25 @@ final class Fluent2TagFace with Diagnosticable {
           c.brandForeground2Hover,
           c.brandForeground2Pressed,
         );
-        return Fluent2TagFace(
+        return Fluent2TagColors(
           fill: press.pick(
             c.brandBackground2,
             c.brandBackground2Hover,
             c.brandBackground2Pressed,
           ),
           stroke: c.transparentStroke,
-          ink: ink,
+          foreground: ink,
           glyph: ink,
           divider: c.brandStroke2,
         );
     }
   }
 
-  /// The dismiss mark's ink in [press] (Fluent's `dismissIcon` styles:
+  /// The dismiss mark's text colour in [press] (Fluent's `dismissIcon` styles:
   /// the compound brand under the pointer, on brand when selected).
   static Color dismissOf(
     Fluent2ThemeData t,
-    Fluent2TagFace face,
+    Fluent2TagColors face,
     Fluent2Press press, {
     bool selected = false,
   }) {
@@ -258,13 +279,13 @@ final class Fluent2TagFace with Diagnosticable {
     properties
       ..add(ColorProperty('fill', fill))
       ..add(ColorProperty('stroke', stroke))
-      ..add(ColorProperty('ink', ink))
+      ..add(ColorProperty('foreground', foreground))
       ..add(ColorProperty('glyph', glyph))
       ..add(ColorProperty('divider', divider));
   }
 }
 
-/// The words and the leading part of a tag, laid as Fluent's Tag grid
+/// The text and the leading part of a tag, laid as Fluent's Tag grid
 /// lays them. Plumbing of the tags.
 /// What a tag says: its [label], then its [secondary] words.
 String _tagSaid(Widget label, Widget? secondary) => [
@@ -292,12 +313,12 @@ class _TagContent extends StatelessWidget {
   final String? avatar;
   final Fluent2TagSize size;
   final Fluent2TagShape shape;
-  final Fluent2TagFace face;
+  final Fluent2TagColors face;
 
-  /// The room after the words (none where a dismiss mark follows).
+  /// The space after the text (none where a dismiss mark follows).
   final double endRoom;
 
-  /// Whether the tag keeps its own room at its start (false where a style's
+  /// Whether the tag keeps its own space at its start (false where a style's
   /// padding stands round it instead).
   final bool ownRoom;
 
@@ -321,28 +342,28 @@ class _TagContent extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                fluent2Words(
+                fluent2Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.caption1.c(face.ink),
+                  style: t.caption1.c(face.foreground),
                 ),
                 SizedBox(height: t.strokes.thin),
-                fluent2Words(
+                fluent2Text(
                   secondary!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.caption2.c(face.ink),
+                  style: t.caption2.c(face.foreground),
                 ),
               ],
             ),
           )
         : fluent2CapCentred(
-            fluent2Words(
+            fluent2Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: type.c(face.ink),
+              style: type.c(face.foreground),
             ),
           );
     final who = avatar;
@@ -395,10 +416,10 @@ class _TagContent extends StatelessWidget {
 /// Fluent 2's Tag: a compact label for a category, a person or a picked
 /// value: [label] (over a [secondary] line in caption2 at the medium
 /// size) after an [icon] or a person's [avatar], on the [appearance]'s
-/// face at Fluent's three sizes. Static, it states (a file's labels, a
+/// surface at Fluent's three sizes. Static, it states (a file's labels, a
 /// task's project); with [onDeleted] it is a removable token (a picked
-/// recipient) whose whole face is one button ending in the dismiss mark.
-/// [enabled] false draws the disabled face. Read as its
+/// recipient) whose whole surface is one button ending in the dismiss mark.
+/// [enabled] false draws the disabled surface. Read as its
 /// label (and "remove" with [onDeleted]).
 ///
 /// ```dart
@@ -438,10 +459,10 @@ class Fluent2Tag extends StatelessWidget {
   /// A second line under the label (the medium size only).
   final Widget? secondary;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
-  /// A person's name: their colourful avatar before the words (square in a
+  /// A person's name: their colourful avatar before the text (square in a
   /// rounded tag); wins over [icon].
   final String? avatar;
 
@@ -457,7 +478,7 @@ class Fluent2Tag extends StatelessWidget {
   /// Removes the tag; null draws no dismiss mark.
   final VoidCallback? onDeleted;
 
-  /// False draws the disabled face (a dismissible tag goes inert).
+  /// False draws the disabled surface (a dismissible tag goes inert).
   final bool enabled;
 
   /// What a screen reader says for the dismiss; null says "[label],
@@ -490,13 +511,13 @@ class Fluent2Tag extends StatelessWidget {
     Widget face(Fluent2Press press) {
       final states = _statesOf(press);
       final look = Fluent2StyleOf(layers, states);
-      return Fluent2Eased<Fluent2TagFace>(
+      return Fluent2Eased<Fluent2TagColors>(
         value: _restyled(
-          Fluent2TagFace.of(t, appearance, press),
+          Fluent2TagColors.of(t, appearance, press),
           look,
           keep: fluent2KeepsSignal(layers, states, _rimInk),
         ),
-        lerp: Fluent2TagFace.lerp,
+        lerp: Fluent2TagColors.lerp,
         builder: (context, f) {
           final dismissing = onDeleted != null;
           final row = Row(
@@ -525,7 +546,7 @@ class Fluent2Tag extends StatelessWidget {
                   child: Icon(
                     _dismissGlyph(size),
                     size: glyph,
-                    color: Fluent2TagFace.dismissOf(t, f, press),
+                    color: Fluent2TagColors.dismissOf(t, f, press),
                   ),
                 ),
             ],
@@ -556,7 +577,7 @@ class Fluent2Tag extends StatelessWidget {
       );
     }
     return RawTapTargetPadding(
-      minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), base),
+      minSize: fluent2TapArea(Fluent2Layout.minTapTargetOf(context), base),
       // The tag's target is this one; the pressable adds none of its own.
       child: Fluent2Pressable(
         padded: false,
@@ -661,16 +682,16 @@ Set<WidgetState> _statesOf(Fluent2Press press, {bool selected = false}) => {
 
 // [f] under [look]; [keep] holds the state's own rim colour (a disabled
 // tag's) under an app's plain side.
-Fluent2TagFace _restyled(
-  Fluent2TagFace f,
+Fluent2TagColors _restyled(
+  Fluent2TagColors f,
   Fluent2StyleOf look, {
   bool keep = false,
 }) {
   final ink = look.foregroundColor;
-  return Fluent2TagFace(
+  return Fluent2TagColors(
     fill: look.backgroundColor ?? f.fill,
     stroke: keep ? f.stroke : look.side?.color ?? look.sideColor ?? f.stroke,
-    ink: ink ?? f.ink,
+    foreground: ink ?? f.foreground,
     glyph: ink ?? f.glyph,
     divider: f.divider,
   );
@@ -686,7 +707,7 @@ IconData _dismissGlyph(Fluent2TagSize size) => switch (size) {
 /// opens what it names, or, with [selected] set, toggles the tag in and
 /// out of a choice (the brand fill while chosen: a filter, a topic, a
 /// day); an [onDeleted] adds its secondary part past a hairline, the
-/// dismiss mark as its own button. Both parts take the tap floor (Fluent's
+/// dismiss mark as its own button. Both parts take the minimum tap target (Fluent's
 /// 24 under a finger and a pointer, unless an app raises it). Null [onPressed] and [onDeleted] draw it disabled.
 /// Read as a button named [label], selected or not, and "Remove [label]".
 ///
@@ -741,7 +762,7 @@ class Fluent2InteractionTag extends StatelessWidget {
   /// The glyph before [label]; null shows none.
   final Widget? icon;
 
-  /// A person's name: their avatar before the words.
+  /// A person's name: their avatar before the text.
   final String? avatar;
 
   /// {@macro fluent2.appearance}
@@ -829,7 +850,7 @@ class Fluent2InteractionTag extends StatelessWidget {
                 ),
               ),
             ),
-      faceAlignment: dismiss == null
+      childAlignment: dismiss == null
           ? AlignmentDirectional.center
           : AlignmentDirectional.centerEnd,
       builder: (context, states) {
@@ -840,13 +861,13 @@ class Fluent2InteractionTag extends StatelessWidget {
         final shown = live ? p : Fluent2Press.disabled;
         final faceStates = _statesOf(shown, selected: on);
         final look = Fluent2StyleOf(layers, faceStates);
-        return Fluent2Eased<Fluent2TagFace>(
+        return Fluent2Eased<Fluent2TagColors>(
           value: _restyled(
-            Fluent2TagFace.of(t, appearance, shown, selected: on),
+            Fluent2TagColors.of(t, appearance, shown, selected: on),
             look,
             keep: fluent2KeepsSignal(layers, faceStates, _rimInk),
           ),
-          lerp: Fluent2TagFace.lerp,
+          lerp: Fluent2TagColors.lerp,
           builder: (context, f) {
             final edge = BorderSide(color: f.stroke, width: rimWidth);
             final content = _TagContent(
@@ -915,7 +936,7 @@ class Fluent2InteractionTag extends StatelessWidget {
     if (dismiss == null) {
       return own(
         RawTapTargetPadding(
-          minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), base),
+          minSize: fluent2TapArea(Fluent2Layout.minTapTargetOf(context), base),
           child: primary,
         ),
       );
@@ -941,17 +962,17 @@ class Fluent2InteractionTag extends StatelessWidget {
                 ),
               ),
             ),
-      faceAlignment: AlignmentDirectional.centerStart,
+      childAlignment: AlignmentDirectional.centerStart,
       builder: (context, states) {
         final press = states.press;
         final shownStates = _statesOf(press, selected: on);
-        return Fluent2Eased<Fluent2TagFace>(
+        return Fluent2Eased<Fluent2TagColors>(
           value: _restyled(
-            Fluent2TagFace.of(t, appearance, press, selected: on),
+            Fluent2TagColors.of(t, appearance, press, selected: on),
             Fluent2StyleOf(layers, shownStates),
             keep: fluent2KeepsSignal(layers, shownStates, _rimInk),
           ),
-          lerp: Fluent2TagFace.lerp,
+          lerp: Fluent2TagColors.lerp,
           builder: (context, f) {
             final ink =
                 press == Fluent2Press.disabled || press == Fluent2Press.rest
@@ -1022,13 +1043,19 @@ class Fluent2InteractionTag extends StatelessWidget {
         children: [
           Flexible(
             child: RawTapTargetPadding(
-              minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), base),
+              minSize: fluent2TapArea(
+                Fluent2Layout.minTapTargetOf(context),
+                base,
+              ),
               alignment: AlignmentDirectional.centerEnd,
               child: primary,
             ),
           ),
           RawTapTargetPadding(
-            minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), base),
+            minSize: fluent2TapArea(
+              Fluent2Layout.minTapTargetOf(context),
+              base,
+            ),
             alignment: AlignmentDirectional.centerStart,
             child: secondaryPart,
           ),
@@ -1194,8 +1221,8 @@ class Fluent2TagGroup<T> extends StatelessWidget {
   Widget _oneChoice(Widget group) =>
       selected != null && !multiple ? Fluent2OneChoice(child: group) : group;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.tag].
   ///

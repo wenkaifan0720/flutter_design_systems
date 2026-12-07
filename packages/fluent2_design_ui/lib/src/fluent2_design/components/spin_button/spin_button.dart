@@ -16,7 +16,7 @@ import '../pressable/pressable.dart';
 
 /// Fluent 2's SpinButton: a number in a field 32 tall (24 small), 10 in
 /// at its start, and at its end the two 24 wide steppers stacked, the
-/// up and down chevrons (16) in the third ink on a subtle fill under the
+/// up and down chevrons (16) in the third text colour on a subtle fill under the
 /// pointer; each moves [value] to the next multiple of [step] within [min]
 /// and [max] (the one at a bound is disabled), repeating while held, as do
 /// the up and down arrow keys (Page Up and Down by ten steps); figures typed
@@ -82,7 +82,7 @@ class Fluent2SpinButton extends StatefulWidget {
   /// How far a step button moves the number.
   final num step;
 
-  /// The words the field shows for a value.
+  /// The text the field shows for a value.
   final String Function(num value)? format;
 
   /// Fluent's `size`: how large it is drawn.
@@ -180,7 +180,7 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
     // tall as the field (or the floor, raised past it) square, and the field
     // grows by the room they add, so the figures keep theirs.
     final touch = Fluent2Layout.padded(context);
-    final target = Fluent2Layout.touchFace(context, h);
+    final target = Fluent2Layout.controlExtent(context, h);
     // The line grows with its words at every text size, as a text field's
     // does (its editor a line of [style] tall), and the steppers take its
     // height: never under the control's own.
@@ -191,7 +191,7 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
     // fill the target, as a text field's do (fluent2TouchWordsLine).
     final line = math.max(
       touch ? target : math.max(h - strokes.vertical, 0.0),
-      touch ? fluent2TouchWordsLine(context, style) : wordsTall,
+      touch ? fluent2TouchTextLine(context, style) : wordsTall,
     );
     // Asked to take its parent's width, from 600 it stops at 320, its
     // buttons beside it under a finger included.
@@ -329,7 +329,7 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
   }
 }
 
-/// A stepper's face in the states ui_core's step button reports (it is no
+/// A stepper's surface in the states ui_core's step button reports (it is no
 /// tab stop and no node: the field itself steps).
 class _Stepper extends StatelessWidget {
   const _Stepper({

@@ -65,24 +65,24 @@ Widget fluent2Sized(
   );
 }
 
-/// The least tap area round a part: [floor] (the platform's: 40 under a
+/// The least tap area round a part: [minimum] (the platform's: 40 under a
 /// finger), raised on either side by [look]'s `tapTargetSize`, never
-/// lowered under [floor].
-Size fluent2TapArea(Size floor, Fluent2StyleOf look) {
+/// lowered under [minimum].
+Size fluent2TapArea(Size minimum, Fluent2StyleOf look) {
   final asked = look.tapTargetSize;
-  if (asked == null) return floor;
+  if (asked == null) return minimum;
   return Size(
-    asked.width > floor.width ? asked.width : floor.width,
-    asked.height > floor.height ? asked.height : floor.height,
+    asked.width > minimum.width ? asked.width : minimum.width,
+    asked.height > minimum.height ? asked.height : minimum.height,
   );
 }
 
-/// A drawn face's size ([own]: a check box's box, a radio's ring, a
+/// A drawn surface's size ([own]: a check box's box, a radio's ring, a
 /// switch's track, an avatar's disc) as [look] gives it: its `fixedSize` on
 /// each side it gives, else [own]; at least its `minimumSize` (unless
 /// [least] is false, where the part's row takes it) and at most its
 /// `maximumSize`.
-Size fluent2FaceSize(Fluent2StyleOf look, Size own, {bool least = true}) {
+Size fluent2IndicatorSize(Fluent2StyleOf look, Size own, {bool least = true}) {
   final fixed = look.fixedSize;
   final lowest = least ? look.minimumSize : null;
   final most = look.maximumSize;
@@ -98,3 +98,10 @@ Size fluent2FaceSize(Fluent2StyleOf look, Size own, {bool least = true}) {
     side(own.height, fixed?.height, lowest?.height, most?.height),
   );
 }
+
+/// The same as [fluent2IndicatorSize].
+@Deprecated(
+  'Use fluent2IndicatorSize. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+Size fluent2FaceSize(Fluent2StyleOf look, Size own, {bool least = true}) =>
+    fluent2IndicatorSize(look, own, least: least);

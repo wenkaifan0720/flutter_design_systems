@@ -91,8 +91,8 @@ enum Fluent2ChartHue {
 
 /// An axis-less inline trend: [values] as one 2 line in its [hue] (the
 /// brand by default) across the width, its last point marked with an 8
-/// dot in a 2 ring of the ground ([ground], the surface by default), an
-/// [area] wash of the hue at 10% under it. Derived: Fluent's charting has
+/// dot in a 2 ring of the background ([background], the surface by default), an
+/// [area] tint of the hue at 10% under it. Derived: Fluent's charting has
 /// a Sparkline; this one is drawn from the tokens to common chart
 /// mark specs. Read as [semanticLabel] with where it starts and ends.
 ///
@@ -107,11 +107,15 @@ class Fluent2Sparkline extends StatelessWidget {
     this.area = false,
     this.height = 32,
     this.width,
-    this.ground,
+    Color? background,
+    @Deprecated(
+      'Use background. This was deprecated in fluent2_design_ui 4.1.0.',
+    )
+    Color? ground,
     this.semanticLabel,
     this.style,
     super.key,
-  });
+  }) : background = background ?? ground;
 
   /// The values, oldest first.
   final List<double> values;
@@ -119,7 +123,7 @@ class Fluent2Sparkline extends StatelessWidget {
   /// The line's colour.
   final Fluent2ChartHue hue;
 
-  /// Wash the area under the line.
+  /// Tint the area under the line.
   final bool area;
 
   /// The sparkline's height.
@@ -130,14 +134,18 @@ class Fluent2Sparkline extends StatelessWidget {
 
   /// The colour it stands on (the ring round the last point); null is the
   /// surface.
-  final Color? ground;
+  final Color? background;
+
+  /// The same as [background].
+  @Deprecated('Use background. This was deprecated in fluent2_design_ui 4.1.0.')
+  Color? get ground => background;
 
   /// What it shows ("Files shared this week").
   final String? semanticLabel;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.charts]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -173,7 +181,7 @@ class Fluent2Sparkline extends StatelessWidget {
             painter: _SparkPainter(
               values: values,
               color: hue.of(t),
-              ground: ground ?? t.surface,
+              ground: background ?? t.surface,
               area: area,
             ),
           ),
@@ -200,7 +208,7 @@ class Fluent2Sparkline extends StatelessWidget {
       ..add(FlagProperty('area', value: area, ifTrue: 'area'))
       ..add(DoubleProperty('height', height, defaultValue: 32))
       ..add(DoubleProperty('width', width, defaultValue: null))
-      ..add(ColorProperty('ground', ground, defaultValue: null))
+      ..add(ColorProperty('background', background, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
@@ -275,7 +283,7 @@ bool _sameValues(List<double> a, List<double> b) {
 }
 
 /// One bar of a [Fluent2BarChart]: its axis [label] ("Mon"), its [value]
-/// and the words that value is printed and said in ([valueText], "3 h";
+/// and the text that value is printed and said in ([valueText], "3 h";
 /// null prints the number).
 ///
 /// ```dart
@@ -299,8 +307,8 @@ class Fluent2Bar {
 /// Vertical bars across categories or days: [bars] grown from one hairline
 /// baseline in their [hue] (the brand by default), at most 24 wide with a
 /// 4 rounded top; the [highlight]ed one in the full hue and the rest at a
-/// lighter wash of it, each value printed over its cap in caption1 (the
-/// highlighted one in the first ink, strong) and each label under the
+/// lighter tint of it, each value printed over its cap in caption1 (the
+/// highlighted one in the first text colour, strong) and each label under the
 /// baseline in caption1. With [onHighlight] each bar is a button that
 /// picks it. Derived: Fluent's charting has a VerticalBarChart; this one
 /// is drawn from the tokens to common chart mark specs. Read as [semanticLabel],
@@ -352,8 +360,8 @@ class Fluent2BarChart extends StatelessWidget {
       _text(context, b).replaceAllMapped(_figureWord, (m) => '${m[1]}\u00A0');
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.charts]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

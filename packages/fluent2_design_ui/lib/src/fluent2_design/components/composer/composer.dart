@@ -56,7 +56,7 @@ class Fluent2Composer extends StatefulWidget {
   final ValueChanged<String>? onSend;
 
   /// {@template fluent2.textController}
-  /// The controller that holds the words; null makes its own.
+  /// The controller that holds the text; null makes its own.
   /// {@endtemplate}
   final TextEditingController? controller;
 
@@ -64,7 +64,7 @@ class Fluent2Composer extends StatefulWidget {
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
   /// the field to a screen reader.
   final Widget? hint;
 
@@ -83,10 +83,10 @@ class Fluent2Composer extends StatefulWidget {
   /// The message or assistant layout.
   final Fluent2ComposerAppearance style;
 
-  /// The most lines the words grow to before they scroll.
+  /// The most lines the text grows to before they scroll.
   final int maxLines;
 
-  /// Called with the words each time the user changes them.
+  /// Called with the text each time the user changes them.
   final ValueChanged<String>? onChanged;
 
   /// {@template fluent2.fieldFocusNode}
@@ -367,11 +367,11 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
   }
 }
 
-/// A message composer's row: the words, the commands and the send, side by
-/// side while the words stand on one line beside them; once they grow past
-/// [fold] there, the words take the whole width and the commands and the
+/// A message composer's row: the text, the commands and the send, side by
+/// side while the text stands on one line beside them; once they grow past
+/// [fold] there, the text takes the whole width and the commands and the
 /// send stand on a row under them, the commands at its start and the send
-/// at its end. Decided by the words' height beside the commands, so a draft
+/// at its end. Decided by the text's height beside the commands, so a draft
 /// that would fit one line under them never flips back.
 class _ComposerRow extends MultiChildRenderObjectWidget {
   const _ComposerRow({
@@ -436,7 +436,7 @@ class _RenderComposerRow extends RenderBox
     markNeedsLayout();
   }
 
-  /// Whether the last layout stood the commands under the words.
+  /// Whether the last layout stood the commands under the text.
   bool stacked = false;
 
   @override
@@ -452,7 +452,7 @@ class _RenderComposerRow extends RenderBox
     return (words, commands, childAfter(commands)!);
   }
 
-  /// The width the words keep beside the commands and the send.
+  /// The width the text keeps beside the commands and the send.
   double _beside(double width, double commands, double send) =>
       math.max(0, width - _gap - commands - send);
 

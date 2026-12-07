@@ -277,9 +277,9 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
           a.fillTertiary,
           w.accentFillColorDisabled,
         );
-    final rim = Fluent2WinRimPainter.of(
+    final rim = Fluent2WinElevationBorderPainter.of(
       t,
-      Fluent2WinRim.control,
+      Fluent2WinElevationBorder.control,
       BorderRadius.zero,
     );
     return TweenAnimationBuilder<double>(
@@ -342,9 +342,9 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
     // The target stands outside the slider's node, so the node is the
     // target's size and the rail's taps and drags are the slider's own.
     final room = look.padding(Directionality.of(context));
-    final ownHeight = Fluent2Layout.touchFace(context, small ? 24 : 32);
+    final ownHeight = Fluent2Layout.controlExtent(context, small ? 24 : 32);
     return RawTapTargetPadding(
-      minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), look),
+      minSize: fluent2TapArea(Fluent2Layout.minTapTargetOf(context), look),
       child: Semantics(
         container: true,
         slider: true,
@@ -374,7 +374,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
               builder: (context, box) {
                 // A style's sizes, as a Material button's, on the whole
                 // slider; its padding stands round the rail.
-                final face = fluent2FaceSize(
+                final face = fluent2IndicatorSize(
                   look,
                   Size(box.maxWidth.isFinite ? box.maxWidth : 240.0, ownHeight),
                 );

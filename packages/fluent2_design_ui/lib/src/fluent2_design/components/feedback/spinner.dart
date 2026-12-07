@@ -79,7 +79,7 @@ class Fluent2Spinner extends StatefulWidget {
   /// Fluent's `size`: how large it turns.
   final Fluent2SpinnerSize size;
 
-  /// The words beside it, also spoken; null says "Loading" in the app's
+  /// The text beside it, also spoken; null says "Loading" in the app's
   /// language.
   final Widget? label;
 
@@ -94,8 +94,8 @@ class Fluent2Spinner extends StatefulWidget {
   final double? value;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.spinner]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.spinner]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -201,7 +201,7 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
     final label = widget.label;
     final words = label == null
         ? null
-        : fluent2Words(
+        : fluent2Text(
             label,
             textAlign: TextAlign.center,
             style: t.body1.c(

@@ -18,14 +18,14 @@ import '../styled.dart';
 import 'icon/icon.dart';
 import '../parts/words.dart';
 
-/// A scroll thumb's room inside its track: Fluent's ScrollBar thumb stands
+/// A scroll thumb's space inside its track: Fluent's ScrollBar thumb stands
 /// 3 in from the track's sides, finer than the 4-pt grid.
 const double _thumbInset = 3;
 
 /// The scroll area's bar: the strip it is drawn and pressed in.
 const double _barThickness = 12;
 
-/// A reorder grip's dots and the room between them: Fluent's six-dot
+/// A reorder grip's dots and the space between them: Fluent's six-dot
 /// ReOrderDotsVertical glyph, 3 by 3 and 3 apart.
 const double _gripDot = 3;
 
@@ -65,8 +65,8 @@ class Fluent2DataGrid<R> extends StatelessWidget {
   final ValueChanged<R>? onActivate;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.dataGrid]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.dataGrid]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -99,13 +99,13 @@ class Fluent2DataGrid<R> extends StatelessWidget {
     // past it); a heading is Fluent's 32 (under a finger the floor, raised
     // past it).
     final target = Fluent2Layout.rowOf(context);
-    final heading = Fluent2Layout.touchFace(context, 32);
+    final heading = Fluent2Layout.controlExtent(context, 32);
     // Keep headers and their sort indicators together. On a narrow screen
     // the grid scrolls as a whole, keeping the headers aligned with the rows.
     var unit = 0.0;
     var totalFlex = 0;
     for (final column in controller.columns) {
-      final labelWidth = fluent2WordsWidth(context, [
+      final labelWidth = fluent2TextWidth(context, [
         column.label,
       ], t.caption1Strong);
       final width =
@@ -464,14 +464,14 @@ class Fluent2ScrollArea extends StatelessWidget {
 }
 
 /// Two panes with a hairline between them that drags, or with the keyboard on
-/// its grip takes the arrows, to share the room: Fluent's subtle grip, the
+/// its grip takes the arrows, to share the space: Fluent's subtle grip, the
 /// line in the brand while it is held.
 ///
 /// ```dart
 /// Fluent2Resizable(first: list, second: detail, minFirst: 240, minSecond: 320)
 /// ```
 class Fluent2Resizable extends StatelessWidget {
-  /// Two panes sharing the room.
+  /// Two panes sharing the space.
   const Fluent2Resizable({
     this.focusNode,
     this.autofocus = false,
@@ -662,8 +662,8 @@ class Fluent2CarouselView extends StatelessWidget {
   final bool autofocus;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.carousel]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.carousel]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -938,7 +938,7 @@ class _Grip extends StatelessWidget {
 }
 
 /// A list that refreshes when pulled from its top, as Windows' refresh
-/// container does: the pull opens a band of the page's ground over the list's
+/// container does: the pull opens a band of the page's background over the list's
 /// top edge (a hairline at its foot), and Fluent's spinner in it fills with
 /// the pull, then turns until [onRefresh] completes. Nothing floats over the
 /// rows: no disc, no shadow.
@@ -970,7 +970,7 @@ class Fluent2RefreshIndicator extends StatelessWidget {
       doneMessage: RawWidgetsLocalizations.of(context).refreshedMessage,
       indicatorBuilder: (context, s) => DecoratedBox(
         decoration: BoxDecoration(
-          color: Fluent2Layer.groundOf(context),
+          color: Fluent2Layer.backgroundOf(context),
           border: Border(
             bottom: BorderSide(color: fluent2Step(t, t.colors.neutralStroke2)),
           ),
@@ -1045,7 +1045,7 @@ class Fluent2TimelineEntry {
 /// file's version history): each event a row led by its glyph (filled when it
 /// has a tone, as a status glyph is) on a
 /// 32 disc of its tone's tint (the neutral tint when it has none), the title
-/// in body1 strong with its time in caption1 at the end, its words in body1
+/// in body1 strong with its time in caption1 at the end, its text in body1
 /// under it. No rail joins the rows; their order says the sequence. An entry
 /// with no glyph wears its tone's: a check for success, the warning and error
 /// glyphs, the info glyph, else the history glyph.
@@ -1061,8 +1061,8 @@ class Fluent2Timeline extends StatelessWidget {
   final List<Fluent2TimelineEntry> entries;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.listGroup]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.listGroup]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1113,7 +1113,7 @@ class Fluent2Timeline extends StatelessWidget {
                     size: 16,
                     color: e.tone == null
                         ? t.colors.neutralForeground2
-                        : t.tone(e.tone!).ink,
+                        : t.tone(e.tone!).foreground,
                     active: e.tone != null,
                   ),
                 ),
@@ -1134,22 +1134,19 @@ class Fluent2Timeline extends StatelessWidget {
                         alignment: WrapAlignment.spaceBetween,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          fluent2Words(
+                          fluent2Text(
                             e.titleWidget ?? Text(e.title),
                             style: t.body1Strong,
                           ),
                           if (e.time != null)
-                            fluent2Words(
+                            fluent2Text(
                               e.time!,
                               style: t.caption1.c(t.textTertiary),
                             ),
                         ],
                       ),
                       if (e.body != null)
-                        fluent2Words(
-                          e.body!,
-                          style: t.body1.c(t.textSecondary),
-                        ),
+                        fluent2Text(e.body!, style: t.body1.c(t.textSecondary)),
                     ],
                   ),
                 ),

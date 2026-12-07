@@ -7,7 +7,7 @@ import '../../theme.dart';
 import '../../styled.dart';
 
 /// The keys of a shortcut written out, as Fluent's menus and tooltips write
-/// one: the [keys] joined by "+" ("Ctrl+K") in caption1 and the third ink,
+/// one: the [keys] joined by "+" ("Ctrl+K") in caption1 and the third text colour,
 /// with no caps round them. Read as the keys joined by "plus".
 /// [Fluent2Kbd.shortcut] takes the keys from an app's shortcut instead.
 ///
@@ -39,8 +39,8 @@ class Fluent2Kbd extends StatelessWidget {
   final MenuSerializableShortcut? shortcut;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.kbd]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.kbd]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

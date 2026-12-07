@@ -27,7 +27,7 @@ Widget fluent2SearchLoading(BuildContext context) => Padding(
 );
 
 /// The list after a search threw ([failure]): that it failed, in the
-/// secondary ink, and "Try again" as an option row, lit while the keys are on
+/// secondary text colour, and "Try again" as an option row, highlighted while the keys are on
 /// it ([RawSearchError.focused]) and under the pointer. The focus stays in
 /// the field: the row is no tab stop.
 Widget fluent2SearchFailed(BuildContext context, RawSearchError failure) {
@@ -54,7 +54,7 @@ Widget fluent2SearchFailed(BuildContext context, RawSearchError failure) {
         child: RawButton(
           onPressed: failure.retry,
           semanticLabel: words.retryButtonLabel,
-          builder: (context, states, _) => Fluent2OptionFace(
+          builder: (context, states, _) => Fluent2OptionSurface(
             label: words.retryButtonLabel,
             selected: false,
             highlighted: failure.focused,

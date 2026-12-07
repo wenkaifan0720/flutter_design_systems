@@ -5,7 +5,7 @@ import '../parts/layer.dart';
 import '../parts/windows.dart';
 import '../theme.dart';
 
-/// The desktop's two columns: the [pane] at the start on the ground, and
+/// The desktop's two columns: the [pane] at the start on the background, and
 /// [child] on the content layer beside it, the layer's top-start corner
 /// rounded at 8 with a hairline along its top and start edges (on Windows,
 /// NavigationView's content grid: `CardStrokeColorDefaultBrush`, 1 at the
@@ -14,7 +14,7 @@ class Fluent2Beside extends StatelessWidget {
   /// Stands [pane] beside [child].
   const Fluent2Beside({required this.pane, required this.child, super.key});
 
-  /// The column at the start, on the ground.
+  /// The column at the start, on the background.
   final Widget pane;
 
   /// The content layer beside the pane.

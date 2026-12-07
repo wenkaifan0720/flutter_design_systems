@@ -3,10 +3,16 @@ import 'package:flutter/widgets.dart';
 
 import '../components/pressable/pressable.dart' show Fluent2FocusRing;
 
-/// A labelled choice's face (a check box's, a radio's or a switch's
-/// indicator with its words) at its own width at the start of its row, the
+/// A labelled choice's surface (a check box's, a radio's or a switch's
+/// indicator with its text) at its own width at the start of its row, the
 /// keyboard's focus ring round the whole of it while [focused], as Fluent
 /// React's focus outline wraps the control's root.
+typedef Fluent2ChoiceFocusRing = Fluent2ChoiceFace;
+
+/// The same as [Fluent2ChoiceFocusRing], under its old name.
+@Deprecated(
+  'Use Fluent2ChoiceFocusRing. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 class Fluent2ChoiceFace extends StatelessWidget {
   /// [child] ringed while [focused].
   const Fluent2ChoiceFace({
@@ -15,7 +21,7 @@ class Fluent2ChoiceFace extends StatelessWidget {
     super.key,
   });
 
-  /// The face: the indicator in its room and the words.
+  /// The surface: the indicator in its space and the text.
   final Widget child;
 
   /// Whether the keyboard's focus is on the control.

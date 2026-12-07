@@ -11,11 +11,11 @@ import '../../styled.dart';
 
 /// One week as a row of days to pick from, the strip a phone's calendar
 /// heads its agenda with: seven equal cells, each the short
-/// weekday in caption1 (the third ink) over the day's number in a 32
+/// weekday in caption1 (the third text colour) over the day's number in a 32
 /// circle and a 4 dot under it when [hasEvents] says the day holds
 /// something. The [value] day is the brand's fill with its number in the
-/// on-brand ink, strong; [today] (when not picked) has its number in the
-/// brand's ink, strong. The week shown is the one holding [value],
+/// on-brand text colour, strong; [today] (when not picked) has its number in the
+/// brand's text colour, strong. The week shown is the one holding [value],
 /// starting on [firstDayOfWeek] (Monday by default). A press picks a day
 /// through [onChanged]; with none it is inert. Derived: Fluent has no week
 /// strip; it is composed from its calendar's day button. Each day reads
@@ -71,8 +71,8 @@ class Fluent2WeekStrip extends StatelessWidget {
       b != null && a.year == b.year && a.month == b.month && a.day == b.day;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.calendar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.calendar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

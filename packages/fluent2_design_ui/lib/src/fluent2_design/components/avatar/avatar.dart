@@ -82,7 +82,7 @@ String fluent2Initials(String name, {bool single = false}) {
   return first + words.last.characters.first.toUpperCase();
 }
 
-/// The colourful avatar's fill and ink for [name]: Fluent's thirty named
+/// The colourful avatar's fill and text colour for [name]: Fluent's thirty named
 /// hues (`palette<Name>Background2` under `palette<Name>Foreground2`),
 /// chosen by Fluent's own hash of the name.
 (Color, Color) fluent2AvatarHue(Fluent2ThemeData t, String name) {
@@ -160,7 +160,7 @@ class Fluent2Avatar extends StatelessWidget {
 
   /// This avatar's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.avatarTheme]): the slots its doc names. `padding`
-  /// doesn't apply: the picture or the initials fill the avatar's face.
+  /// doesn't apply: the picture or the initials fill the avatar's surface.
   ///
   /// Reads only `side`, `shape`, `borderRadius`, `corners`, `minimumSize`,
   /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
@@ -177,7 +177,7 @@ class Fluent2Avatar extends StatelessWidget {
 
   /// The side, in pixels (Fluent's 16, 20, 24, 28, 32, 36, 40, 48, 56, 64,
   /// 72, 96, 120 or 128). Up to 40 it grows with the reader's text size, as
-  /// the words beside it do.
+  /// the text beside it do.
   final double size;
 
   /// Fluent's `shape`: circular for a person, square for a group or an app.
@@ -274,7 +274,7 @@ class Fluent2Avatar extends StatelessWidget {
         : MediaQuery.textScalerOf(context).scale(this.size);
     final look = Fluent2StyleOf([style, t.avatarTheme], const {});
     // A style's sizes, as a Material button's, on the avatar's square.
-    final size = fluent2FaceSize(look, Size.square(own)).shortestSide;
+    final size = fluent2IndicatorSize(look, Size.square(own)).shortestSide;
     final who = name ?? '';
     final letters = initials ?? fluent2Initials(who, single: size <= 16);
     final (Color fill, Color ink) = switch (color) {
@@ -401,7 +401,7 @@ class Fluent2Avatar extends StatelessWidget {
       );
     }
     return RawTapTargetPadding(
-      minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), look),
+      minSize: fluent2TapArea(Fluent2Layout.minTapTargetOf(context), look),
       child: Fluent2Pressable(
         focusNode: focusNode,
         autofocus: autofocus,
@@ -515,8 +515,8 @@ class Fluent2PresenceBadge extends StatelessWidget {
   final double size;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.presenceBadge]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.presenceBadge]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -769,8 +769,8 @@ class Fluent2AvatarGroup extends StatelessWidget {
       : 12;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.persona]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.persona]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -907,7 +907,7 @@ class Fluent2AvatarGroup extends StatelessWidget {
 
 /// Fluent 2's Persona: an avatar of [size] with its [presence], beside the
 /// person's [name] (body1, or the size's larger type) over a [secondary]
-/// line and a [tertiary] one in the quieter inks. Read as one: the name,
+/// line and a [tertiary] one in the quieter text colours. Read as one: the name,
 /// the presence and the lines.
 ///
 /// ```dart
@@ -949,8 +949,8 @@ class Fluent2Persona extends StatelessWidget {
   final Fluent2AvatarColor color;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.persona]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.persona]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -991,14 +991,14 @@ class Fluent2Persona extends StatelessWidget {
         else
           firstLine,
         if (secondary != null)
-          fluent2Words(
+          fluent2Text(
             secondary!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: t.caption1.c(t.colors.neutralForeground2),
           ),
         if (tertiary != null)
-          fluent2Words(
+          fluent2Text(
             tertiary!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

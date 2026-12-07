@@ -8,9 +8,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../styled.dart';
 
-/// A skeleton's ground, Fluent's `appearance`: [opaque] the stencil grey
+/// A skeleton's background, Fluent's `appearance`: [opaque] the stencil grey
 /// (the default, on a surface), [translucent] its alpha step (on a tinted
-/// or photographic ground).
+/// or photographic background).
 enum Fluent2SkeletonAppearance {
   /// Opaque bones.
   opaque,
@@ -77,8 +77,8 @@ class Fluent2Skeleton extends StatefulWidget {
   final String? semanticLabel;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.skeleton]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.skeleton]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -218,8 +218,8 @@ class Fluent2SkeletonItem extends StatelessWidget {
   final double? width;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.skeleton]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.skeleton]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

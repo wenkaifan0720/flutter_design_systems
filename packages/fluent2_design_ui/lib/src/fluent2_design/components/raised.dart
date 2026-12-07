@@ -278,17 +278,17 @@ class Fluent2ActionSheetAction<T> {
   /// What choosing it answers.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// [label] as a widget of the app's own, drawn in its place; [label]
   /// still names it (for a screen reader, search and type-ahead).
   final Widget? labelWidget;
 
-  /// The glyph before the words.
+  /// The glyph before the text.
   final Widget? icon;
 
-  /// A loss: its words take the danger ink.
+  /// A loss: its text takes the danger text colour.
   final bool destructive;
 
   /// False: it can't be chosen.
@@ -298,7 +298,7 @@ class Fluent2ActionSheetAction<T> {
 /// A short list of acts up from the foot of the page, on Fluent 2's bottom
 /// sheet: an optional [title] and [message], each act a row the height of a
 /// phone's menu row, the way out apart under a hairline. Each row is the
-/// menu's own face. [showFluent2ActionSheet] raises one and answers the
+/// menu's own surface. [showFluent2ActionSheet] raises one and answers the
 /// chosen value.
 ///
 /// ```dart
@@ -336,8 +336,8 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
   final Widget? cancelLabel;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.actionSheet]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.actionSheet]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -366,7 +366,7 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
     }) => Fluent2Pressable(
       onPressed: onPressed,
       semanticLabel: label,
-      builder: (context, states) => Fluent2MenuRowFace(
+      builder: (context, states) => Fluent2MenuRowSurface(
         content: content,
         label: label,
         states: states,
@@ -411,10 +411,10 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
                         if (heading != null)
                           Semantics(
                             header: true,
-                            child: fluent2Words(heading, style: t.body1Strong),
+                            child: fluent2Text(heading, style: t.body1Strong),
                           ),
                         if (body != null)
-                          fluent2Words(
+                          fluent2Text(
                             body,
                             style: t.caption1.c(t.textSecondary),
                           ),
@@ -538,7 +538,7 @@ Widget _rise(RawPopoverInfo info, Widget child) => AnimatedBuilder(
 /// [mouseLeaveDelay] after the pointer leaves both, so the pointer can
 /// travel into it (more about a person over their name).
 ///
-/// A neutral popover is the menu's surface: its fill, ink and stroke follow
+/// A neutral popover is the menu's surface: its fill, text colour and stroke follow
 /// the menu theme ([Fluent2ThemeData.menuTheme]) where that sets them.
 ///
 /// ```dart
@@ -573,7 +573,7 @@ class Fluent2Popover extends StatelessWidget {
   /// What it holds.
   final Widget content;
 
-  /// The side of the trigger it opens on; it flips where there's no room.
+  /// The side of the trigger it opens on; it flips where there's no space.
   final RawPopoverSide side;
 
   /// How it lines up with the trigger along that side.
@@ -597,8 +597,8 @@ class Fluent2Popover extends StatelessWidget {
   final Duration mouseLeaveDelay;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.popover]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.popover]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

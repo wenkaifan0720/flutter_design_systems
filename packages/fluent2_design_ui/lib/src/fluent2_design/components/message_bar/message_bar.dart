@@ -53,7 +53,7 @@ enum Fluent2MessageIntent {
 }
 
 /// How a message bar lays its parts, Fluent's `layout`: [singleline] the
-/// glyph, the words and the acts on one 36 line; [multiline] the words
+/// glyph, the text and the acts on one 36 line; [multiline] the text
 /// wrapping beside the glyph with the acts under them at the end; [auto]
 /// (the default) one line when it all fits, else the two.
 enum Fluent2MessageLayout {
@@ -69,7 +69,7 @@ enum Fluent2MessageLayout {
 
 /// Fluent 2's MessageBar: a standing message in the page's flow, on its
 /// [intent]'s tint inside its border (the neutral layer for info), its
-/// glyph in the tone's ink, an optional [title] in body1Strong running
+/// glyph in the tone's text colour, an optional [title] in body1Strong running
 /// into its [body] in body1, then its [actions] (Fluent's
 /// `MessageBarActions`, medium buttons) and the dismiss ([onDismiss]).
 /// For a state that holds (offline, storage nearly full, a file shared
@@ -104,13 +104,13 @@ class Fluent2MessageBar extends StatelessWidget {
   /// Fluent's `intent`: what the message tells.
   final Fluent2MessageIntent intent;
 
-  /// The acts (buttons) after the words, the primary last.
+  /// The acts (buttons) after the text, the primary last.
   final List<Widget> actions;
 
   /// Dismisses the message; null draws no dismiss.
   final VoidCallback? onDismiss;
 
-  /// Fluent's `layout`: one line, several, or picked by the room.
+  /// Fluent's `layout`: one line, several, or picked by the space.
   final Fluent2MessageLayout layout;
 
   /// Square corners (Fluent's `shape: square`), for a bar spanning a
@@ -130,8 +130,8 @@ class Fluent2MessageBar extends StatelessWidget {
       count == 0 ? 0 : count * 96 + (count - 1) * Fluent2Spacing.m;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.messageBar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.messageBar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -235,7 +235,7 @@ class Fluent2MessageBar extends StatelessWidget {
         child: fluent2IconSlot(
           icon ?? Fluent2Icon(intent.glyph),
           size: 20,
-          color: tone.ink,
+          color: tone.foreground,
         ),
       );
     }
@@ -304,7 +304,7 @@ class Fluent2MessageBar extends StatelessWidget {
             probe.dispose();
             final face = dismiss == null
                 ? 0.0
-                : Fluent2Layout.touchFace(context, 32);
+                : Fluent2Layout.controlExtent(context, 32);
             final band = math.max(line + 2 * nudge, face);
             final wordsTop = (band - line) / 2;
             final glyphTop = (band - 20) / 2;
@@ -367,7 +367,8 @@ class Fluent2MessageBar extends StatelessWidget {
             // the band: the bar holds it as far from its top and foot as
             // from its end.
             final hold =
-                actions.isNotEmpty && Fluent2Layout.touchFace(context, 24) > 24
+                actions.isNotEmpty &&
+                    Fluent2Layout.controlExtent(context, 24) > 24
                 ? t.spacing.m
                 : 0.0;
             content = Padding(

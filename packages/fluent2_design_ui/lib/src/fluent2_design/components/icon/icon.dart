@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../parts/icon_fill.dart';
 import '../../theme.dart';
-import '../../styled.dart' show Fluent2PartInk;
+import '../../styled.dart' show Fluent2PartContentStyle;
 
 /// A Fluent glyph in a part's icon slot: [icon], the regular design, and
 /// its filled twin ([filled], or Fluent's own twin of [icon]) where the
@@ -145,7 +145,7 @@ class _IconSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // What the part's style asks of its icons over the part's own.
-    final asked = Fluent2PartInk.maybeOf(context);
+    final asked = Fluent2PartContentStyle.maybeOf(context);
     return IconTheme.merge(
       data: IconThemeData(
         size: asked?.iconSize ?? size,

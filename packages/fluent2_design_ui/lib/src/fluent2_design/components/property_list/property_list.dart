@@ -13,7 +13,7 @@ import '../../parts/words.dart';
 /// start and the value beside it, [stacked] the label over the value (a
 /// narrow details pane), or [auto]: columns from 360 wide, stacked under.
 enum Fluent2DescriptionListLayout {
-  /// Columns where there is room, stacked where there is not.
+  /// Columns where there is space, stacked where there is not.
   auto,
 
   /// Each term beside its value.
@@ -65,7 +65,7 @@ class Fluent2DescriptionItem {
 
 /// A record's facts as a Fluent 2 details pane draws them (a file's type,
 /// size, owner and dates): each [Fluent2DescriptionItem] a pair, the label in
-/// caption1 and the third ink, the value in body1, laid in [layout]; a
+/// caption1 and the third text colour, the value in body1, laid in [layout]; a
 /// hairline between pairs with [dividers]. An optional [title] heads it in
 /// subtitle2. Read as label and value, pair by pair.
 ///
@@ -90,7 +90,7 @@ class Fluent2DescriptionList extends StatelessWidget {
   /// The list's heading; null shows none.
   final Widget? title;
 
-  /// Each term beside its value, over it, or picked by the room.
+  /// Each term beside its value, over it, or picked by the space.
   final Fluent2DescriptionListLayout layout;
 
   /// Whether a hairline stands between items.
@@ -100,8 +100,8 @@ class Fluent2DescriptionList extends StatelessWidget {
   final double labelWidth;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.table]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.table]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -134,7 +134,7 @@ class Fluent2DescriptionList extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: t.spacing.s),
                 child: Semantics(
                   header: true,
-                  child: fluent2Words(title, style: t.subtitle2),
+                  child: fluent2Text(title, style: t.subtitle2),
                 ),
               ),
             for (final (i, p) in properties.indexed) ...[
@@ -193,7 +193,7 @@ class _Pair extends StatelessWidget {
     final p = property;
     final value = p.value;
     Widget pair(Fluent2Press press) {
-      final label = fluent2Words(
+      final label = fluent2Text(
         p.labelWidget ?? Text(p.label),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,

@@ -40,19 +40,26 @@ import '../../parts/words.dart';
 
 /// The least height of a one-line field's words under a finger at
 /// [context]: a line of [style] at the app's text size and a hairline over
-/// and under it (the strokes' room a frame gives its words on a desk).
-double fluent2TouchWordsLine(BuildContext context, TextStyle? style) =>
+/// and under it (the strokes' space a frame gives its text on a desk).
+double fluent2TouchTextLine(BuildContext context, TextStyle? style) =>
     MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 14) *
         (style?.height ?? 1) +
     2 * Fluent2ChromeMetrics.hairline;
 
-/// A field's face, Fluent's Input `appearance`: [outline] the default (the
+/// The same as [fluent2TouchTextLine].
+@Deprecated(
+  'Use fluent2TouchTextLine. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+double fluent2TouchWordsLine(BuildContext context, TextStyle? style) =>
+    fluent2TouchTextLine(context, style);
+
+/// A field's surface, Fluent's Input `appearance`: [outline] the default (the
 /// surface inside a 1 stroke whose bottom is the accessible stroke),
 /// [underline] the bottom stroke alone, [filledDarker] the darker neutral
 /// fill (Fluent's grey, for a field on the surface), [filledLighter]
-/// the surface fill (for a field on the page's grey ground). Every one
-/// grows the 2 brand underline while it holds focus. On a tinted ground
-/// ([Fluent2ThemeData.tintedGround]) the filled-darker grey is laid over
+/// the surface fill (for a field on the page's grey background). Every one
+/// grows the 2 brand underline while it holds focus. On a tinted background
+/// ([Fluent2ThemeData.tintedBackground]) the filled-darker grey is laid over
 /// whatever the field stands on, so it shows on the page too.
 enum Fluent2InputAppearance {
   /// An outlined field with a stronger bottom edge.
@@ -204,8 +211,8 @@ class Fluent2FieldScope extends InheritedWidget {
 }
 
 /// The geometry of a field size, Fluent's Input: [height] (24, 32, 40),
-/// the room at a side with no slot ([combined]: 8, 12, 18), the root's
-/// room before a slot ([root]: 6, 10, 12) and the words' room after it
+/// the space at a side with no slot ([combined]: 8, 12, 18), the root's
+/// space before a slot ([root]: 6, 10, 12) and the text's space after it
 /// ([inner]: 2, 2, 6), the slot glyph (16, 20, 24) and the gap between
 /// slot and words (2, 2, 6).
 @immutable
@@ -222,19 +229,19 @@ final class Fluent2FieldMetrics {
   /// The field's height at this size.
   final double height;
 
-  /// The room at a side with no slot.
+  /// The space at a side with no slot.
   final double combined;
 
-  /// The room before a slot.
+  /// The space before a slot.
   final double root;
 
-  /// The room between a slot and the words.
+  /// The space between a slot and the text.
   final double inner;
 
   /// A slot glyph's size.
   final double glyph;
 
-  /// The gap between a slot and the words.
+  /// The gap between a slot and the text.
   final double gap;
 
   /// The metrics of a field at [size].
@@ -251,7 +258,7 @@ final class Fluent2FieldMetrics {
     Fluent2InputSize.large => const Fluent2FieldMetrics._(40, 18, 12, 6, 24, 6),
   };
 
-  /// The words' type at [size]: caption1, body1, body2.
+  /// The text style at [size]: caption1, body1, body2.
   static TextStyle typeOf(Fluent2ThemeData t, Fluent2InputSize size) =>
       switch (size) {
         Fluent2InputSize.small => t.caption1,
@@ -263,14 +270,14 @@ final class Fluent2FieldMetrics {
 /// The editing core every Fluent 2 text control writes through (the input,
 /// the search box, the textarea, the combobox, the tag picker, the spin
 /// button, the composer): Material's text field for its editing, selection
-/// and IME, with no decoration of its own, its words and its [hint] in
+/// and IME, with no decoration of its own, its text and its [hint] in
 /// [style] on a line box of the style's line height, the leading split
-/// evenly about the face's ascent and descent as CSS leads a line; one
+/// evenly about the surface's ascent and descent as CSS leads a line; one
 /// line ([maxLines] 1) stands in the middle of the height its field hands
 /// it, more stand from the top.
 ///
 /// Its decoration is bare: every field that can size a decorator is set, so no theme's density or `InputDecorationTheme` moves
-/// the words.
+/// the text.
 class Fluent2FieldEditor extends StatelessWidget {
   /// An editor of [controller]'s words in [style].
   const Fluent2FieldEditor({
@@ -302,31 +309,31 @@ class Fluent2FieldEditor extends StatelessWidget {
          'onEditingComplete (it keeps it), never both.',
        );
 
-  /// The controller that holds the words.
+  /// The controller that holds the text.
   final TextEditingController controller;
 
   /// The focus node the editor takes focus with.
   final FocusNode focusNode;
 
-  /// The words' type in their ink.
+  /// The text style in their text colour.
   final TextStyle style;
 
   /// False puts it out of use: no focus, no editing.
   final bool enabled;
 
   /// What the empty field says, in [hintStyle] (the type in the
-  /// placeholder's ink).
+  /// placeholder's text colour).
   final String? hint;
 
   /// [hint] as a widget of the app's own, drawn in its place in
   /// [hintStyle].
   final Widget? hintWidget;
 
-  /// The type and ink of [hint].
+  /// The type and text colour of [hint].
   final TextStyle? hintStyle;
 
   /// The most lines [hint] runs to before it ends in an ellipsis; null lets
-  /// it wrap as the words do. The hint is laid out even under words, so a
+  /// it wrap as the text does. The hint is laid out even under words, so a
   /// field whose height decides a layout gives it the lines it starts with.
   final int? hintMaxLines;
 
@@ -334,10 +341,10 @@ class Fluent2FieldEditor extends StatelessWidget {
   /// field's own.
   final Object? groupId;
 
-  /// Whether the words can be selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether the words are hidden, as a password's are.
+  /// Whether the text is hidden, as a password's are.
   final bool obscureText;
 
   /// Whether it takes focus when it first appears.
@@ -346,11 +353,11 @@ class Fluent2FieldEditor extends StatelessWidget {
   /// Called when the editor is tapped.
   final VoidCallback? onTap;
 
-  /// Called with the words each time the user changes them.
+  /// Called with the text each time the user changes them.
   final ValueChanged<String>? onChanged;
 
   /// {@template fluent2.onSubmitted}
-  /// Called with the words when the user submits them (the keyboard's done or
+  /// Called with the text when the user submits them (the keyboard's done or
   /// Enter).
   /// {@endtemplate}
   final ValueChanged<String>? onSubmitted;
@@ -370,7 +377,7 @@ class Fluent2FieldEditor extends StatelessWidget {
   /// The keyboard's action button; null is the platform's choice.
   final TextInputAction? textInputAction;
 
-  /// Formatters that check and shape the words as they are typed.
+  /// Formatters that check and shape the text as they are typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// The fewest lines it stands; null is one.
@@ -432,7 +439,7 @@ class Fluent2FieldEditor extends StatelessWidget {
     if (!Fluent2Layout.padded(context)) return fluent2CapCentred(field);
     return ConstrainedBox(
       constraints: BoxConstraints(
-        minHeight: fluent2TouchWordsLine(context, style),
+        minHeight: fluent2TouchTextLine(context, style),
       ),
       // On the middle of that room, so the hairline stands over the words
       // as under them.
@@ -529,7 +536,7 @@ InputDecoration _bareDecoration({
 }) => InputDecoration(
   hint: hintWidget == null
       ? null
-      : fluent2Words(
+      : fluent2Text(
           hintWidget,
           style: hintStyle,
           maxLines: hintMaxLines,
@@ -554,16 +561,16 @@ InputDecoration _bareDecoration({
 
 /// How far below a browser's baseline Flutter sets words in [style] in
 /// their line box, in logical pixels (negative: above it). Both lead a line
-/// as CSS does, the room the face leaves in the line height split about its
+/// as CSS does, the space the surface leaves in the line height split about its
 /// ascent and descent; Blink (the Chromium browsers, where Fluent's own
-/// fields render) first rounds the face's ascent and its descent each to a whole
-/// pixel and then floors the leaded ascent (`SimpleFontData::PlatformInit`,
+/// fields render) first rounds the surface's ascent and its descent each to a whole
+/// pixel and then minimums the leaded ascent (`SimpleFontData::PlatformInit`,
 /// `FontHeight::AddLeading`), where Flutter keeps the fractions. Read off
-/// the face itself: Selawik's ascent and descent are 2027 and 431 of 2048,
+/// the surface itself: Selawik's ascent and descent are 2027 and 431 of 2048,
 /// so caption1 (12 on 16) stands 12.68 down its line box in Flutter and 12
 /// in Blink, body1 (14 on 20) 15.46 and 15, body2 (16 on 22) 17.23 and 17,
 /// subtitle1 (20 on 28) 21.79 and 22. Zero for a style with no line height
-/// of its own (its words fill the line box in both).
+/// of its own (its text fill the line box in both).
 double fluent2WebBaselineDrop(TextStyle style) {
   if (style.height == null || style.fontSize == null) return 0;
   if (_dropsHeard == null) {
@@ -624,7 +631,7 @@ class Fluent2WebBaseline extends StatelessWidget {
   /// The type whose line [child] sets.
   final TextStyle style;
 
-  /// The words, or the row that holds them.
+  /// The text, or the row that holds them.
   final Widget child;
 
   @override
@@ -641,15 +648,21 @@ class Fluent2WebBaseline extends StatelessWidget {
   }
 }
 
-/// One field face: its fill, its side strokes and its bottom stroke.
-typedef Fluent2FieldFace = ({Color fill, Color side, Color bottom});
+/// One field surface: its fill, its side strokes and its bottom stroke.
+typedef Fluent2FieldColors = ({Color fill, Color side, Color bottom});
 
-/// A field's placeholder ink: Fluent's `neutralForeground4` on a field
+/// The same as [Fluent2FieldColors].
+@Deprecated(
+  'Use Fluent2FieldColors. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+typedef Fluent2FieldFace = Fluent2FieldColors;
+
+/// A field's placeholder text colour: Fluent's `neutralForeground4` on a field
 /// with a fill of its own, `neutralForeground3` on the underline field,
 /// whose words stand on the page, and on the filled-darker field, whose
-/// grey is laid over the page (the fourth ink reads faintly on the light
-/// presets' ground and on that grey).
-Color fluent2PlaceholderInk(
+/// grey is laid over the page (the fourth text colour reads faintly on the light
+/// presets' background and on that grey).
+Color fluent2PlaceholderColor(
   Fluent2ThemeData t,
   Fluent2InputAppearance appearance,
 ) =>
@@ -662,13 +675,22 @@ Color fluent2PlaceholderInk(
     ? t.colors.neutralForeground3
     : t.colors.neutralForeground4;
 
-/// The face of a field in [appearance] at rest, under the pointer
+/// The same as [fluent2PlaceholderColor].
+@Deprecated(
+  'Use fluent2PlaceholderColor. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+Color fluent2PlaceholderInk(
+  Fluent2ThemeData t,
+  Fluent2InputAppearance appearance,
+) => fluent2PlaceholderColor(t, appearance);
+
+/// The surface of a field in [appearance] at rest, under the pointer
 /// ([hover]), focused or pressed ([active]), disabled, or invalid, as
 /// Fluent's Input styles step them. An invalid field keeps its danger
 /// stroke while it holds focus (the brand underline grows over its
 /// bottom), so the field a failed submit sends the focus to shows its
 /// error at once, not only once the focus leaves it.
-Fluent2FieldFace fluent2FieldFace(
+Fluent2FieldColors fluent2FieldColors(
   Fluent2ThemeData t,
   Fluent2InputAppearance appearance, {
   required bool enabled,
@@ -756,12 +778,32 @@ Fluent2FieldFace fluent2FieldFace(
   }
 }
 
-/// Fluent's field frame: the face's fill at the field's corner (4; none
+/// The same as [fluent2FieldColors].
+@Deprecated(
+  'Use fluent2FieldColors. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+Fluent2FieldColors fluent2FieldFace(
+  Fluent2ThemeData t,
+  Fluent2InputAppearance appearance, {
+  required bool enabled,
+  bool hover = false,
+  bool active = false,
+  bool invalid = false,
+}) => fluent2FieldColors(
+  t,
+  appearance,
+  enabled: enabled,
+  hover: hover,
+  active: active,
+  invalid: invalid,
+);
+
+/// Fluent's field frame: the surface's fill at the field's corner (4; none
 /// for [Fluent2InputAppearance.underline], which draws its bottom stroke
 /// alone), the 1 stroke with its accessible bottom, and the 2 brand
 /// underline (`compoundBrandStroke`) that grows from the middle while the
 /// field holds focus (in at `durationNormal`, out at `durationUltraFast`).
-/// Tracks the pointer for the hover face; [child] stands inside the
+/// Tracks the pointer for the hover surface; [child] stands inside the
 /// strokes ([strokesOf]) with [padding] round it, at least [minHeight]
 /// tall.
 ///
@@ -807,7 +849,7 @@ class Fluent2FieldFrame extends StatefulWidget {
   /// Whether the field is pressed.
   final bool pressed;
 
-  /// The least height; under a finger the frame stands at least the floor
+  /// The least height; under a finger the frame stands at least the base
   /// ([Fluent2Layout.hitTargetOf(context)]) overall, its strokes drawn over its
   /// line's edges, unless [touchTarget] is false. 0 sets none.
   final double minHeight;
@@ -828,7 +870,7 @@ class Fluent2FieldFrame extends StatefulWidget {
   /// outlines, not the 20-tall line of words inside it.
   final bool editable;
 
-  /// The room round [child] inside the strokes.
+  /// The space round [child] inside the strokes.
   final EdgeInsetsGeometry padding;
 
   /// The pointer's cursor over the frame.
@@ -848,10 +890,10 @@ class Fluent2FieldFrame extends StatefulWidget {
   /// The field's row: its slots and its editor.
   final Widget child;
 
-  /// The room the strokes of a frame in [appearance] take inside it, which
+  /// The space the strokes of a frame in [appearance] take inside it, which
   /// [padding] stands inside: the hairline at every side, at the bottom
   /// alone for [Fluent2InputAppearance.underline] (Fluent's underline field
-  /// has no top, left or right border, so its words start at the root's
+  /// has no top, left or right border, so its text starts at the root's
   /// padding from the edge and centre in the height over the stroke).
   static EdgeInsets strokesOf(Fluent2InputAppearance appearance) =>
       appearance == Fluent2InputAppearance.underline
@@ -908,7 +950,7 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final enabled = widget.enabled;
-    final face = fluent2FieldFace(
+    final face = fluent2FieldColors(
       t,
       widget.appearance,
       enabled: enabled,
@@ -951,7 +993,7 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
         : rim?.color ?? look.sideColor;
     final fill = look.backgroundColor ?? face.fill;
     final shadows = fluent2Shadows(look, null);
-    return fluent2EasedInks([fill, edge ?? face.side, edge ?? face.bottom], (
+    return fluent2EasedColors([fill, edge ?? face.side, edge ?? face.bottom], (
       context,
       inks,
     ) {
@@ -1181,13 +1223,13 @@ class _FrameStrokes extends CustomPainter {
       old.brand != brand;
 }
 
-/// A field-faced button (a dropdown's, a date picker's): it takes focus
+/// A field-styled button (a dropdown's, a date picker's): it takes focus
 /// and Enter, Space and the down arrow ([onOpen]), the pointer's hover and
-/// click, and says it is a button that opens [hint]; the face is
+/// click, and says it is a button that opens [hint]; the surface is
 /// [builder]'s, told whether the field is focused (the brand underline is
 /// Fluent's focus indicator on a field, not a ring) and pressed.
 class Fluent2FieldButton extends StatefulWidget {
-  /// A field-faced button that opens what [onOpen] shows.
+  /// A field-styled button that opens what [onOpen] shows.
   const Fluent2FieldButton({
     required this.onOpen,
     required this.builder,
@@ -1204,7 +1246,7 @@ class Fluent2FieldButton extends StatefulWidget {
   /// it out of use.
   final VoidCallback? onOpen;
 
-  /// Builds the face, told whether the button is focused and pressed.
+  /// Builds the surface, told whether the button is focused and pressed.
   final Widget Function(BuildContext context, bool focused, bool pressed)
   builder;
 
@@ -1214,7 +1256,7 @@ class Fluent2FieldButton extends StatefulWidget {
   /// The chosen value's words, read with [semanticLabel].
   final String? value;
 
-  /// The words read while nothing is chosen.
+  /// The text reads while nothing is chosen.
   final String? hint;
 
   /// Whether what it opens is open, as a screen reader reads it; null says
@@ -1305,7 +1347,7 @@ class _Fluent2FieldButtonState extends State<Fluent2FieldButton> {
   }
 }
 
-/// Holds a popover under (or, short of room, over) its [child]: Fluent's
+/// Holds a popover under (or, short of space, over) its [child]: Fluent's
 /// `positioning="below-start"` with a 4 gap, as wide as the child (at
 /// least [minWidth]) or [width], at most [maxHeight] tall and never past
 /// the window's edge less 8; a tap outside both, or Escape, calls
@@ -1661,7 +1703,7 @@ class Fluent2PopoverSurface extends StatelessWidget {
   /// What the surface holds.
   final Widget child;
 
-  /// The room round [child]; null is Fluent's own.
+  /// The space round [child]; null is Fluent's own.
   final EdgeInsetsGeometry padding;
 
   @override
@@ -1672,7 +1714,7 @@ class Fluent2PopoverSurface extends StatelessWidget {
       t,
       look,
       fill: look.backgroundColor ?? t.colors.neutralBackground1,
-      side: fluent2Rim(
+      side: fluent2Border(
         t,
         look,
         t.isDark ? t.colors.neutralStroke2 : t.colors.transparentStroke,
@@ -1704,9 +1746,9 @@ class Fluent2PopoverSurface extends StatelessWidget {
 }
 
 /// One option row of Fluent's listbox (`Option`): 6 over and under and 8
-/// at the sides, its corners 4, the check (16) before its words while
+/// at the sides, its corners 4, the check (16) before its text while
 /// [selected] (a 16 box with the brand fill when [multiselect]), a glyph,
-/// the words in body1 and a [secondary] line in caption1; the hover and
+/// the text in body1 and a [secondary] line in caption1; the hover and
 /// pressed neutral fills; [highlighted] draws the 2 `strokeFocus2` ring the
 /// keyboard's active option wears. A [selected] row stands out at a glance
 /// as Fluent's selected list item does: the subtle brand fill, the brand
@@ -1763,7 +1805,7 @@ class Fluent2OptionRow extends StatelessWidget {
     value: secondary,
     selected: selected,
     focusNode: focusNode,
-    builder: (context, states) => Fluent2OptionFace(
+    builder: (context, states) => Fluent2OptionSurface(
       content: content,
       label: label,
       selected: selected,
@@ -1803,12 +1845,18 @@ class Fluent2OptionRow extends StatelessWidget {
   }
 }
 
-/// The face of a listbox option for its [states]: the check, the glyph, the
+/// The typeface of a listbox option for its [states]: the check, the glyph, the
 /// words and the second word, the subtle fill under the pointer, the ring
 /// while it is [highlighted]; while [selected], the brand fill and pill.
 /// Plumbing of the listboxes.
+typedef Fluent2OptionSurface = Fluent2OptionFace;
+
+/// The same as [Fluent2OptionSurface], under its old name.
+@Deprecated(
+  'Use Fluent2OptionSurface. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 class Fluent2OptionFace extends StatelessWidget {
-  /// The face of a listbox row for [label] in [states].
+  /// The surface of a listbox row for [label] in [states].
   const Fluent2OptionFace({
     this.content,
     required this.label,
@@ -1832,7 +1880,7 @@ class Fluent2OptionFace extends StatelessWidget {
   final bool selected;
 
   /// The row's states (hovered, pressed, disabled), which pick its fill and
-  /// ink.
+  /// text colour.
   final Set<WidgetState> states;
 
   /// The glyph before [label]; null shows none.
@@ -1897,14 +1945,14 @@ class Fluent2OptionFace extends StatelessWidget {
                 size: 16,
                 // Fluent React's Option: the check in the row's own ink
                 // (Windows keeps its accent).
-                color: fluent2OnWindows(t) ? fluent2ChosenInk(c, press) : ink,
+                color: fluent2OnWindows(t) ? fluent2ChosenColor(c, press) : ink,
               )
             : null,
       );
     }
     final row = Container(
       constraints: BoxConstraints(
-        minHeight: Fluent2Layout.touchFace(
+        minHeight: Fluent2Layout.controlExtent(
           context,
           Fluent2ChromeMetrics.menuItem,
         ),
@@ -1949,7 +1997,7 @@ class Fluent2OptionFace extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Flexible(
-                  child: fluent2Words(
+                  child: fluent2Text(
                     content ?? Text(label),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -2018,7 +2066,7 @@ class Fluent2OptionFace extends StatelessWidget {
 }
 
 /// The listbox column: its rows 2 apart, scrolling once they outgrow the
-/// popover; an [empty] line in the third ink when nothing matches.
+/// popover; an [empty] line in the third text colour when nothing matches.
 class Fluent2ListboxColumn extends StatelessWidget {
   /// A column of listbox rows.
   const Fluent2ListboxColumn({
@@ -2082,7 +2130,7 @@ class Fluent2ListboxColumn extends StatelessWidget {
 /// Takes a tap anywhere over [child] for the text editor inside it: the
 /// editor takes focus and the caret goes where the tap is nearest the
 /// words, as Flutter's TextField takes one anywhere on its decorator. A
-/// field's frame (its padding, its strokes, the room a touch target adds)
+/// field's frame (its padding, its strokes, the space a touch target adds)
 /// and a tag picker's input beside its tags stand round one. A tap on the
 /// words, or on a control in the row (clear, reveal, a stepper), is that
 /// one's: it stands deeper, so it wins the tap.

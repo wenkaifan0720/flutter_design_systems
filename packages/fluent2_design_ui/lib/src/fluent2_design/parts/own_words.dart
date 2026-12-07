@@ -8,7 +8,7 @@ import '../localizations.dart';
 /// takes ui_core's word for it in the app's language (`RawPickerWords`'
 /// "Select time"), or, where ui_core has none, shows none and a screen
 /// reader hears the part's kind (a dialog) in the app's language.
-String? fluent2OwnWord(
+String? fluent2LocalizedString(
   BuildContext context,
   String Function(Fluent2Localizations words) word,
 ) {
@@ -17,3 +17,12 @@ String? fluent2OwnWord(
       (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
   return english || own != word(const Fluent2LocalizationsEn()) ? own : null;
 }
+
+/// The same as [fluent2LocalizedString].
+@Deprecated(
+  'Use fluent2LocalizedString. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+String? fluent2OwnWord(
+  BuildContext context,
+  String Function(Fluent2Localizations words) word,
+) => fluent2LocalizedString(context, word);

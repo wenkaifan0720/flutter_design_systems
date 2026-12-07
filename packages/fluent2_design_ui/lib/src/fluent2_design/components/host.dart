@@ -8,11 +8,11 @@ import 'app.dart' show Fluent2ScrollBehavior;
 import 'toast.dart';
 
 /// Fluent 2's one mount in an app, over its navigator: the theme for the
-/// appearance in force, the ground, the toasts, the tap targets and the
-/// status bar's ink.
+/// appearance in force, the background, the toasts, the tap targets and the
+/// status bar's text colour.
 ///
-/// It builds Fluent 2's own theme ([Fluent2ThemeData.lapis]) by day and by
-/// night, or takes [light] and [dark] as given (an app's own, from
+/// It builds Fluent 2's own theme ([Fluent2ThemeData.lapis]) in light and
+/// dark mode, or takes [light] and [dark] as given (an app's own, from
 /// [Fluent2ThemeData.from]), in [flavor]'s Fluent 2 when one is given
 /// (Windows 11's controls for [Fluent2Flavor.windows]). It sets both at [density]
 /// when one is given. It
@@ -20,9 +20,9 @@ import 'toast.dart';
 /// or typeface). It follows the platform's appearance unless
 /// [brightness] pins one, and eases to a new appearance or theme over
 /// Fluent's durationNormal (at once with reduced motion). It puts the theme
-/// in scope with a [Fluent2Theme], paints the page's ground, hosts the
+/// in scope with a [Fluent2Theme], paints the page's background, hosts the
 /// toasts ([Fluent2Toaster]), declares Fluent's tap targets (40 at a finger,
-/// 24 at a pointer), sets the status bar's ink, and holds text scaling at
+/// 24 at a pointer), sets the status bar's text colour, and holds text scaling at
 /// [maxTextScale] (200%), the largest size its parts are laid out for.
 ///
 /// The host follows the platform for behaviour (scroll physics, text
@@ -49,10 +49,10 @@ class Fluent2Host extends StatelessWidget {
     super.key,
   });
 
-  /// The theme by day; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
+  /// The theme in light mode; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
   final Fluent2ThemeData? light;
 
-  /// The theme by night; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
+  /// The theme in dark mode; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
   final Fluent2ThemeData? dark;
 
   /// Pins the appearance; null follows the platform.
@@ -63,7 +63,7 @@ class Fluent2Host extends StatelessWidget {
   /// null follows the ambient one.
   final TargetPlatform? platform;
 
-  /// How compact the controls stand, by day and by night alike, whatever
+  /// How compact the controls stand, in light and dark mode alike, whatever
   /// the window's width; null keeps each theme's own (Fluent 2's own is
   /// [Fluent2Density.standard]). [customize] sees the theme at this
   /// density.
@@ -125,7 +125,7 @@ class Fluent2Host extends StatelessWidget {
     return outermost ?? Navigator.of(context);
   }
 
-  /// The status bar's polarity over [theme]'s ground.
+  /// The status bar's polarity over [theme]'s background.
   static SystemUiOverlayStyle systemBarsOf(Fluent2ThemeData theme) =>
       theme.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
 
@@ -247,15 +247,21 @@ class _HostMark extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// Stands [child] on the media ground: the host's dark tokens under a
+/// Stands [child] on the media background: the host's dark tokens under a
 /// light status bar, for chrome drawn over a full-bleed photograph or
 /// video (the shell's bar on a media tab). Nothing in it blurs.
 ///
 /// ```dart
-/// Fluent2MediaGround(child: bar)
+/// Fluent2MediaBackground(child: bar)
 /// ```
+typedef Fluent2MediaBackground = Fluent2MediaGround;
+
+/// The same as [Fluent2MediaBackground], under its old name.
+@Deprecated(
+  'Use Fluent2MediaBackground. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 class Fluent2MediaGround extends StatelessWidget {
-  /// Stands [child] on the media ground.
+  /// Stands [child] on the media background.
   const Fluent2MediaGround({required this.child, super.key});
 
   /// The chrome drawn over the media.

@@ -27,24 +27,37 @@ bool fluent2KeepsSignal(
       slot(Fluent2StyleOf(layers, calm));
 }
 
-/// Whether [look] keeps its state's own rim colour ([fluent2KeepsSignal]
+/// Whether [look] keeps its state's own border colour ([fluent2KeepsSignal]
 /// over the style's side and edge colour).
-bool fluent2KeepsRim(Fluent2StyleOf look) => fluent2KeepsSignal(
+bool fluent2KeepsBorder(Fluent2StyleOf look) => fluent2KeepsSignal(
   look.layers,
   look.states,
   (s) => (s.side?.color, s.sideColor),
 );
 
-/// The rim a part draws under [look]: the style's `side`, else its `edge`
+/// The same as [fluent2KeepsBorder].
+@Deprecated(
+  'Use fluent2KeepsBorder. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+bool fluent2KeepsRim(Fluent2StyleOf look) => fluent2KeepsBorder(look);
+
+/// The border a part draws under [look]: the style's `side`, else its `edge`
 /// colour, else [own], at [width]. In an error or a disabled state [own]'s
 /// colour stays on an app's plain side, at that side's width
-/// ([fluent2KeepsRim]).
-BorderSide fluent2StateRim(Fluent2StyleOf look, Color own, double width) {
+/// ([fluent2KeepsBorder]).
+BorderSide fluent2StateBorder(Fluent2StyleOf look, Color own, double width) {
   final side = look.side;
-  if (fluent2KeepsRim(look)) {
+  if (fluent2KeepsBorder(look)) {
     return side == null
         ? BorderSide(color: own, width: width)
         : side.copyWith(color: own);
   }
   return side ?? BorderSide(color: look.sideColor ?? own, width: width);
 }
+
+/// The same as [fluent2StateBorder].
+@Deprecated(
+  'Use fluent2StateBorder. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+BorderSide fluent2StateRim(Fluent2StyleOf look, Color own, double width) =>
+    fluent2StateBorder(look, own, width);

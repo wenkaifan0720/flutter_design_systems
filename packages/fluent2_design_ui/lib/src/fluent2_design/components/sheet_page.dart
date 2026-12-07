@@ -1,17 +1,17 @@
 // The go_router page a sheet route is: host vocabulary (the package exports
 // it from its host library, beside ui_core's host).
-import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show RawRoutePresentation, RawRoutePresentationScope;
 
 import '../theme.dart';
+import 'app.dart' show Fluent2PageRoute;
 import 'sheet.dart';
 
 /// The go_router [Page] whose route is Fluent 2's page sheet, created on the
 /// root navigator so it rises over the shell's bar. [drawer] stands it as
 /// tall as its content on a phone and as the end drawer on the desktop;
-/// [fullScreen] raises a full-screen cover on the ground instead, drawn as
+/// [fullScreen] raises a full-screen cover on the background instead, drawn as
 /// a pushed page whose exit is the dismiss. Either publishes
 /// `RawRoutePresentation.sheet` around its child, so the screen inside derives
 /// its dismiss, or with [back] the way back.
@@ -55,7 +55,7 @@ class Fluent2SheetPage<T> extends Page<T> {
     }
 
     if (fullScreen) {
-      return MaterialPageRoute<T>(
+      return Fluent2PageRoute<T>(
         settings: this,
         fullscreenDialog: true,
         builder: (sheetContext) => RawRoutePresentationScope(

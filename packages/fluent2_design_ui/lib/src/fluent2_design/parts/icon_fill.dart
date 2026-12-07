@@ -6,7 +6,7 @@ import '../icons.dart';
 import '../tokens.dart';
 
 /// [icon]'s filled design, or [icon] when it is not a regular Fluent glyph
-/// (a filled one already, another face's).
+/// (a filled one already, another surface's).
 IconData fluent2Filled(IconData icon) => icon.fontFamily == 'Fluent2Icons'
     ? (_filled[icon.codePoint] ?? icon)
     : icon;

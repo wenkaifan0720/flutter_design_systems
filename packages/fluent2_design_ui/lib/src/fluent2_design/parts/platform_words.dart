@@ -19,6 +19,10 @@ import 'package:material_ui/material_ui.dart'
 
 /// Material's words in the app's language where Material has it, else
 /// English.
+@Deprecated(
+  'Fluent2App and Fluent2Theme install the Material localizations Fluent2\'s parts need; an app\'s own Material widgets take '
+  'GlobalMaterialLocalizations.delegate. This was deprecated in fluent2_design_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<MaterialLocalizations> fluent2MaterialWords =
     _Translated<MaterialLocalizations>(
       GlobalMaterialLocalizations.delegate,
@@ -27,6 +31,10 @@ const LocalizationsDelegate<MaterialLocalizations> fluent2MaterialWords =
 
 /// Cupertino's words in the app's language where Cupertino has it, else
 /// English.
+@Deprecated(
+  'Fluent2App and Fluent2Theme install the Cupertino localizations Fluent2\'s parts need; an app\'s own Cupertino widgets take '
+  'GlobalCupertinoLocalizations.delegate. This was deprecated in fluent2_design_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<CupertinoLocalizations> fluent2CupertinoWords =
     _Translated<CupertinoLocalizations>(
       GlobalCupertinoLocalizations.delegate,

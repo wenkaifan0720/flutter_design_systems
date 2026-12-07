@@ -61,7 +61,7 @@ class Fluent2PasswordField extends StatelessWidget {
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
   /// the field to a screen reader.
   final Widget? hint;
 
@@ -90,7 +90,7 @@ class Fluent2PasswordField extends StatelessWidget {
   final String? validationMessage;
 
   /// [validationMessage] as a widget of the app's own, drawn in its place
-  /// in the message's type and ink; a [Text]'s words are what a screen
+  /// in the message's type and text colour; a [Text]'s words are what a screen
   /// reader hears.
   final Widget? validation;
 
@@ -103,8 +103,8 @@ class Fluent2PasswordField extends StatelessWidget {
   /// Fluent's `size`.
   final Fluent2InputSize size;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.textField].
   ///
@@ -267,7 +267,7 @@ class Fluent2InputGroup extends StatefulWidget {
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
   /// the field to a screen reader.
   final Widget? hint;
 
@@ -277,7 +277,7 @@ class Fluent2InputGroup extends StatefulWidget {
   /// Told each edit.
   final ValueChanged<String>? onChanged;
 
-  /// Told the words on the keyboard's action.
+  /// Told the text on the keyboard's action.
   final ValueChanged<String>? onSubmitted;
 
   /// False draws it out of use.
@@ -295,8 +295,8 @@ class Fluent2InputGroup extends StatefulWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.textField].
   ///
@@ -382,7 +382,7 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
     final live = widget.enabled;
     final ink = live ? c.neutralForeground3 : c.neutralForegroundDisabled;
     Widget words(Widget w) =>
-        fluent2Words(w, maxLines: 1, style: t.body1.c(ink));
+        fluent2Text(w, maxLines: 1, style: t.body1.c(ink));
     return RawInputGroup(
       focusNode: _focus,
       enabled: live,
@@ -421,7 +421,7 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
           hintWidget: widget.hint,
           hintStyle: t.body1.c(
             live
-                ? fluent2PlaceholderInk(t, widget.appearance)
+                ? fluent2PlaceholderColor(t, widget.appearance)
                 : c.neutralForegroundDisabled,
           ),
         ),
@@ -482,8 +482,8 @@ class Fluent2RangeSlider extends StatelessWidget {
 
   static const _thumb = 20.0;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.slider].
   ///
@@ -705,8 +705,8 @@ class Fluent2FileUpload extends StatelessWidget {
   final bool autofocus;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pickers]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -773,7 +773,7 @@ class Fluent2FileUpload extends StatelessWidget {
                     ? c.neutralForeground3
                     : c.neutralForegroundDisabled,
               ),
-              fluent2Words(
+              fluent2Text(
                 title,
                 textAlign: TextAlign.center,
                 style: t.body1Strong.c(
@@ -781,14 +781,14 @@ class Fluent2FileUpload extends StatelessWidget {
                 ),
               ),
               if (hint != null)
-                fluent2Words(
+                fluent2Text(
                   hint!,
                   textAlign: TextAlign.center,
                   style: t.caption1.c(
                     live ? t.textTertiary : c.neutralForegroundDisabled,
                   ),
                 ),
-              fluent2Words(
+              fluent2Text(
                 browseLabel ?? Text(words.browseFiles),
                 style: t.body1.c(
                   live ? c.brandForegroundLink : c.neutralForegroundDisabled,
@@ -827,7 +827,7 @@ class Fluent2FileUpload extends StatelessWidget {
 }
 
 /// A span of days on Fluent's calendar: two months side by side where there's
-/// room and one where there's not, the ends on the brand disc and the days
+/// space and one where there's not, the ends on the brand disc and the days
 /// between on its tint. Holds its range in [controller], the caller's own
 /// (made in range mode, `RawCalendarController(firstDate: start,
 /// lastDate: end, mode: RawCalendarMode.range)`, and disposed by the
@@ -853,7 +853,7 @@ class Fluent2DateRangePicker extends StatelessWidget {
   /// Told the range as it changes.
   final ValueChanged<RawDateRange?>? onChanged;
 
-  /// How many months show; null fits the room.
+  /// How many months show; null fits the space.
   final int? months;
 
   /// The week's first day ([DateTime.monday] … [DateTime.sunday]); null is
@@ -862,8 +862,8 @@ class Fluent2DateRangePicker extends StatelessWidget {
   final int? firstDayOfWeek;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pickers]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -893,7 +893,7 @@ class Fluent2DateRangePicker extends StatelessWidget {
         // the grid scrolling where the months do not fit; a whole even
         // number of pixels, so its disc and number sit on whole pixels in it.
         final cell =
-            (Fluent2Layout.touchFace(context, 32) / 2).ceilToDouble() * 2;
+            (Fluent2Layout.controlExtent(context, 32) / 2).ceilToDouble() * 2;
         final least = 7 * cell * count + t.spacing.xxl * (count - 1);
         final grid = RawCalendarDatePicker(
           controller: controller,
@@ -1021,9 +1021,9 @@ class _RangeDay extends StatelessWidget {
   final RawCalendarDayDetails day;
   final Set<WidgetState> states;
 
-  /// The day's width: 32, or under a finger the touch floor where an app
+  /// The day's width: 32, or under a finger the minimum touch target where an app
   /// raises it past that (its disc and band 28, or 4 short of the cell). Its
-  /// height is the same, or the look's tap floor where that is taller.
+  /// height is the same, or the look's minimum tap target where that is taller.
   final double cell;
 
   /// The week's first day ([DateTime.monday] … [DateTime.sunday]): a day
@@ -1223,7 +1223,9 @@ class _RangeDialogState extends State<_RangeDialog> {
       // Fluent 2's English, no title, and the dialog is named by ui_core's
       // word for one.
       title: Text(
-        widget.title ?? fluent2OwnWord(context, (w) => w.chooseDates) ?? '',
+        widget.title ??
+            fluent2LocalizedString(context, (w) => w.chooseDates) ??
+            '',
       ),
       content: Fluent2DateRangePicker(controller: _controller),
       actions: [
@@ -1265,7 +1267,7 @@ Future<DateTime?> showFluent2DatePicker(
     return Fluent2Dialog(
       title: Text(
         title ??
-            fluent2OwnWord(dialogContext, (w) => w.chooseDate) ??
+            fluent2LocalizedString(dialogContext, (w) => w.chooseDate) ??
             RawWidgetsLocalizations.of(dialogContext).datePickerHelpText,
       ),
       content: Center(
@@ -1381,8 +1383,8 @@ class Fluent2TimePicker extends StatelessWidget {
   final bool invalid;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pickers]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1416,7 +1418,7 @@ class Fluent2TimePicker extends StatelessWidget {
       // Fluent 2's "Choose a time" in English or the app's own words; else
       // ui_core's "Select time" in the app's language.
       prompt:
-          fluent2OwnWord(context, (w) => w.chooseTime) ??
+          fluent2LocalizedString(context, (w) => w.chooseTime) ??
           RawWidgetsLocalizations.of(context).timePickerDialHelpText,
       appearance: appearance,
       size: size,
@@ -1486,7 +1488,7 @@ Future<Fluent2Time?> showFluent2TimePicker(
       // in the app's language.
       title: Text(
         title ??
-            fluent2OwnWord(context, (w) => w.chooseTime) ??
+            fluent2LocalizedString(context, (w) => w.chooseTime) ??
             RawWidgetsLocalizations.of(context).timePickerDialHelpText,
       ),
       // Hour on the left, then minutes, in a right-to-left app too, as a time
@@ -1541,7 +1543,7 @@ Future<Fluent2Time?> showFluent2TimePicker(
 }
 
 /// A turning drum of choices: the chosen line on the subtle selected fill, its
-/// words strong, the lines above and below in the third ink, drawn smaller
+/// words strong, the lines above and below in the third text colour, drawn smaller
 /// round the drum. Drag or fling it, or tap a line; the arrows step it (Page
 /// Up and Down by five, Home and End to the ends), typing a choice's first
 /// letters finds it, and a screen reader steps it as an adjustable. It is
@@ -1586,8 +1588,8 @@ class Fluent2WheelPicker<T> extends StatefulWidget {
   final bool looping;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pickers]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1721,8 +1723,8 @@ class Fluent2ColorPicker extends StatelessWidget {
   final bool showAlpha;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pickers]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

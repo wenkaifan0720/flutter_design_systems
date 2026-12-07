@@ -1,0 +1,98 @@
+// The names fluent2_design_ui 4.1.0 says in plain words: ink is foreground, ground is the background, a face is the
+// colours or the surface it names, room is padding, a rim is a border. plain_names_410.dart calls them as before
+// `dart fix --apply`, plain_names_410.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:fluent2_design_ui/fluent2_design_parts.dart';
+
+void calls(
+  Fluent2ThemeData a0,
+  Fluent2ToneColors a1,
+  Fluent2BadgeColors a2,
+  Fluent2ButtonColors a3,
+  Fluent2TagColors a4,
+  Fluent2ButtonMetrics a5,
+  Fluent2ButtonBox a6,
+  Fluent2ButtonLook a7,
+  Fluent2Pressable a8,
+  Fluent2PressTarget a9,
+  Fluent2PartContentStyle a10,
+  Fluent2Sparkline a11,
+  Fluent2LineChart a12,
+  Fluent2AreaChart a13,
+  Fluent2PieChart a14,
+) {
+  print(a0.tintedBackground);
+  print(a0.copyWith(tintedBackground: a0.tintedBackground));
+  print(Fluent2ThemeData(tintedBackground: a0.tintedBackground));
+  print(a1.foreground);
+  print(Fluent2ToneColors(foreground: a1.foreground));
+  print(a2.foreground);
+  print(Fluent2BadgeColors(foreground: a2.foreground));
+  print(a3.foreground);
+  print(Fluent2ButtonColors(foreground: a3.foreground));
+  print(a4.foreground);
+  print(Fluent2TagColors(foreground: a4.foreground));
+  Fluent2BadgeColors? t0;
+  Fluent2ButtonColors? t1;
+  Fluent2TagColors? t2;
+  print(a5.sidePadding);
+  print(a5.iconOnlyPadding);
+  print(a6.colors);
+  print(Fluent2ButtonBox(colors: a6.colors));
+  print(a6.elevationBorder);
+  print(Fluent2ButtonBox(elevationBorder: a6.elevationBorder));
+  final m3 = a7.colors;
+  print(a7.box(colors: null));
+  print(a7.minTapTargetSize);
+  print(Fluent2ButtonLook(minTapTargetSize: a7.minTapTargetSize));
+  print(a7.sidePadding);
+  print(a8.childAlignment);
+  print(Fluent2Pressable(childAlignment: a8.childAlignment));
+  print(a9.childAlignment);
+  print(Fluent2PressTarget(childAlignment: a9.childAlignment));
+  Fluent2PressTarget? t4;
+  Fluent2OptionSurface? t5;
+  Fluent2MenuRowSurface? t6;
+  Fluent2TabSurface? t7;
+  Fluent2PaneItemSurface? t8;
+  Fluent2ChoiceFocusRing? t9;
+  Fluent2HangingIndent? t10;
+  Fluent2WinElevationBorderPainter? t11;
+  Fluent2WinElevationBorder? t12;
+  Fluent2PartContentStyle? t13;
+  print(a10.textStyle);
+  print(Fluent2PartContentStyle(textStyle: a10.textStyle));
+  Fluent2MediaBackground? t14;
+  final s1 = Fluent2Layer.backgroundOf;
+  final s2 = Fluent2Layout.controlExtent;
+  final s3 = Fluent2Layout.minTapTargetOf;
+  print(Fluent2ChromeMetrics.menuItemTextInset);
+  print(a11.background);
+  print(Fluent2Sparkline(background: a11.background));
+  print(a12.background);
+  print(Fluent2LineChart(background: a12.background));
+  print(a13.background);
+  print(Fluent2AreaChart(background: a13.background));
+  print(a14.background);
+  print(Fluent2PieChart(background: a14.background));
+  final f15 = fluent2TouchTextLine;
+  final f16 = fluent2PlaceholderColor;
+  final f17 = fluent2FieldColors;
+  final f18 = fluent2FlyoutColors;
+  final f19 = fluent2ChosenColor;
+  final f20 = fluent2TextWidth;
+  final f21 = fluent2LocalizedString;
+  final f22 = fluent2KeepsBorder;
+  final f23 = fluent2StateBorder;
+  final f24 = fluent2Border;
+  final f25 = fluent2IndicatorSize;
+  final f26 = fluent2OnTintedBackground;
+  final f27 = fluent2WellOverlay;
+  final f28 = fluent2SolidBackground;
+  final f29 = fluent2Text;
+  final f30 = fluent2OwnTextStyle;
+  final f31 = fluent2EasedColors;
+  print(fluent2ChosenRow(color: null));
+  Fluent2FieldColors? t32;
+  print(Fluent2ThemeData.from(tintedBackground: null));
+}

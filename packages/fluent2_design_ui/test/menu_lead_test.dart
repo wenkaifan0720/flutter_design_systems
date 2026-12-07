@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/menu/menu.dart'
-    show Fluent2MenuRowFace;
+    show Fluent2MenuRowSurface;
 
 const _sortBy = [
   Fluent2MenuItem('name', 'Name', checked: false),
@@ -62,15 +62,16 @@ final _split = Fluent2SplitButton(
   child: const Text('Reply'),
 );
 
-Finder _row(String label) =>
-    find.byWidgetPredicate((w) => w is Fluent2MenuRowFace && w.label == label);
+Finder _row(String label) => find.byWidgetPredicate(
+  (w) => w is Fluent2MenuRowSurface && w.label == label,
+);
 
 /// The open menu's rows that light: a focus ring on them, or a fill other
 /// than the menu's own (a chosen row's brand fill aside).
 List<String> _lit(WidgetTester t) {
   final lit = <String>[];
-  for (final e in find.byType(Fluent2MenuRowFace).evaluate()) {
-    final face = e.widget as Fluent2MenuRowFace;
+  for (final e in find.byType(Fluent2MenuRowSurface).evaluate()) {
+    final face = e.widget as Fluent2MenuRowSurface;
     final row = find.byElementPredicate((x) => identical(x, e));
     final ring = find.descendant(
       of: row,
@@ -93,12 +94,12 @@ String? _focused() {
   if (at == null) return null;
   final face = find.descendant(
     of: find.byElementPredicate((e) => identical(e, at)),
-    matching: find.byType(Fluent2MenuRowFace),
+    matching: find.byType(Fluent2MenuRowSurface),
   );
   final found = face.evaluate();
   return found.isEmpty
       ? null
-      : (found.first.widget as Fluent2MenuRowFace).label;
+      : (found.first.widget as Fluent2MenuRowSurface).label;
 }
 
 Future<TestGesture> _mouse(WidgetTester t, Offset at) async {

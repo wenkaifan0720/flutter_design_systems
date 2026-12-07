@@ -37,7 +37,7 @@ enum Fluent2TabAppearance {
   filledCircular,
 }
 
-/// A tab's size, Fluent's `size`: [small] 32 tall (6 round its words),
+/// A tab's size, Fluent's `size`: [small] 32 tall (6 round its text),
 /// [medium] 44 (12 over and under, 10 at the sides), [large] 54 in body2
 /// with a 24 glyph.
 enum Fluent2TabSize {
@@ -69,21 +69,21 @@ class Fluent2Tab {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// [label] as a widget of the app's own, drawn in its place; [label]
   /// still names it (for a screen reader, search and type-ahead).
   final Widget? labelWidget;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// The glyph while it is the selected tab; null wears [icon]'s filled
   /// twin, which it also wears under the pointer.
   final Widget? selectedIcon;
 
-  /// False draws it inert in the disabled ink.
+  /// False draws it inert in the disabled text colour.
   final bool enabled;
 }
 
@@ -93,15 +93,15 @@ class Fluent2Tab {
 /// filled and in the brand, and under it the 3 brand indicator that slides
 /// from the tab chosen before on a spring that settles in `durationSlow`
 /// (critically damped under Reduce Motion), or in the circular appearances
-/// its pill. A row longer than its room scrolls, keeping the selected and
+/// its pill. A row longer than its space scrolls, keeping the selected and
 /// the focused tab in view. The first tab keeps its inset (its padding round
-/// the words), as Fluent React lays out a tab list, so its indicator stands
+/// the text), as Fluent React lays out a tab list, so its indicator stands
 /// that far in from the row's start. A tab press, or the
 /// arrows along the row (one tab stop; mirrored right to left, Home and End
 /// to the ends, tabs out of use skipped), asks [onChanged] for its index;
 /// null draws the list disabled. [Fluent2TabList.items] takes tabs with
 /// glyphs, or one out of use. Read as a tab bar of tabs, "Files, Tab 2 of
-/// 3". It is ui_core's `RawTabBar` in Fluent's faces.
+/// 3". It is ui_core's `RawTabBar` in Fluent's surfaces.
 ///
 /// ```dart
 /// Fluent2TabList(tabs: const [Text('Chat'), Text('Files'), Text('Notes')], selectedIndex: tab, onChanged: (i) => setState(() => tab = i))
@@ -436,17 +436,22 @@ class _Fluent2TabListState extends State<Fluent2TabList>
   }
 
   /// The largest text scale, at most the reader's and at least 1, at which
-  /// the row's tabs stand in [room] side by side ([gap] apart, [side] of
+  /// the row's tabs stand in [available] side by side ([gap] apart, [side] of
   /// padding each side of a tab, a glyph and its gap where a tab has one,
-  /// the words at their chosen weight and 2 each side).
-  double _fitScale(BuildContext context, double room, double gap, double side) {
+  /// the text at their chosen weight and 2 each side).
+  double _fitScale(
+    BuildContext context,
+    double available,
+    double gap,
+    double side,
+  ) {
     final t = context.fluent2Theme;
     final large = widget.size == Fluent2TabSize.large;
     final strong = large ? t.subtitle2 : t.body1Strong;
     final size = strong.fontSize ?? 14;
     final reader = MediaQuery.textScalerOf(context).scale(size) / size;
     final tabs = widget._all;
-    if (!room.isFinite || tabs.isEmpty || reader <= 1) return reader;
+    if (!available.isFinite || tabs.isEmpty || reader <= 1) return reader;
     final glyph = large ? Fluent2IconSize.i24 : Fluent2IconSize.i20;
     final glyphGap = widget.size == Fluent2TabSize.small
         ? t.spacing.xxs
@@ -466,7 +471,7 @@ class _Fluent2TabListState extends State<Fluent2TabList>
     if (words <= 0) return reader;
     // A hundredth under the exact fit, so layout's rounding never leaves a
     // hair to scroll.
-    final fits = ((room - fixed) / words * 100).floorToDouble() / 100;
+    final fits = ((available - fixed) / words * 100).floorToDouble() / 100;
     // A row too long for its room at its own size scrolls whatever the
     // size, so it takes the reader's.
     if (fits < 1) return reader;
@@ -613,7 +618,7 @@ class _Tab extends StatelessWidget {
     // ui_core's bar presses the tab, moves the keys and names it to a screen
     // reader; the face paints its states and Fluent's focus ring.
     return RawTapTargetPadding(
-      minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), base),
+      minSize: fluent2TapArea(Fluent2Layout.minTapTargetOf(context), base),
       child: Fluent2KeyRing(
         focused: states.contains(WidgetState.focused),
         radius: _circular ? 10000 : t.radiusMedium,
@@ -640,7 +645,7 @@ class _Tab extends StatelessWidget {
             );
             final ink = look.foregroundColor ?? f.ink;
             final fill = look.backgroundColor ?? f.fill;
-            return fluent2EasedInks(
+            return fluent2EasedColors(
               [
                 ink,
                 fill,
@@ -670,14 +675,14 @@ class _Tab extends StatelessWidget {
                         maintainSize: true,
                         maintainAnimation: true,
                         maintainState: true,
-                        child: fluent2Words(
+                        child: fluent2Text(
                           tab.labelWidget ?? Text(tab.label),
                           maxLines: 1,
                           style: strong,
                         ),
                       ),
                       fluent2CapCentred(
-                        fluent2Words(
+                        fluent2Text(
                           tab.labelWidget ?? Text(tab.label),
                           maxLines: 1,
                           style: (selected ? strong : rest)

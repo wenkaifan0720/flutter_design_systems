@@ -43,7 +43,7 @@ class Fluent2Account {
   /// The person's name.
   final String name;
 
-  /// One or two letters, the avatar's face.
+  /// One or two letters, the avatar's surface.
   final String initials;
 
   /// The quiet line under the name (their address, their role).
@@ -166,8 +166,8 @@ class Fluent2Bell extends StatelessWidget {
   /// The account whose unread count the bell shows.
   final Fluent2Account account;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.iconButton].
   ///

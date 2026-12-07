@@ -15,13 +15,13 @@ void main() {
     final c = plain.colors;
 
     test('${brightness.name}: off unless set', () {
-      expect(plain.tintedGround, isFalse);
-      expect(Fluent2ThemeData.lapis().tintedGround, isFalse);
+      expect(plain.tintedBackground, isFalse);
+      expect(Fluent2ThemeData.lapis().tintedBackground, isFalse);
     });
 
     test('${brightness.name}: on, the ground is tinted by the brand', () {
       final tinted = plain.copyWith(tintedGround: true);
-      expect(tinted.tintedGround, isTrue);
+      expect(tinted.tintedBackground, isTrue);
       final under = dark ? c.neutralBackground2 : c.neutralBackground3;
       final shade = dark ? plain.brandVariants[1] : plain.brandVariants[15];
       expect(
@@ -56,8 +56,8 @@ void main() {
     final b = a.copyWith(tintedGround: true);
     expect(a == b, isFalse);
     expect(a.hashCode == b.hashCode, isFalse);
-    expect(a.lerp(b, 0.4).tintedGround, isFalse);
-    expect(a.lerp(b, 0.6).tintedGround, isTrue);
+    expect(a.lerp(b, 0.4).tintedBackground, isFalse);
+    expect(a.lerp(b, 0.6).tintedBackground, isTrue);
   });
 
   test("Windows keeps Mica's ground with the option on", () {
@@ -76,7 +76,7 @@ void main() {
       brightness: Brightness.light,
       tintedGround: true,
     );
-    expect(t.tintedGround, isTrue);
+    expect(t.tintedBackground, isTrue);
     expect(t.background, isNot(t.colors.neutralBackground3));
   });
 }

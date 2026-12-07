@@ -16,7 +16,7 @@ import 'icon/icon.dart';
 import '../parts/words.dart';
 
 /// What a page shows while its content loads: Fluent's medium spinner
-/// with its [message] under it, centred in the room it has.
+/// with its [message] under it, centred in the space it has.
 ///
 /// ```dart
 /// Fluent2LoadingState(message: Text('Loading files'))
@@ -25,12 +25,12 @@ class Fluent2LoadingState extends StatelessWidget {
   /// A spinner over [message], centred in its space.
   const Fluent2LoadingState({this.message, this.style, super.key});
 
-  /// The words under the spinner; null is "Loading" in the app's language.
+  /// The text under the spinner; null is "Loading" in the app's language.
   final Widget? message;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.statusView]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.statusView]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -67,7 +67,7 @@ class Fluent2LoadingState extends StatelessWidget {
 }
 
 /// The parts of a state, centred: the glyph (48, filled) on its tint's
-/// disc (88 across), the title in subtitle1 16 under it, the words in body1 and the second ink 4 under that, the
+/// disc (88 across), the title in subtitle1 16 under it, the text in body1 and the second text colour 4 under that, the
 /// act 20 under them; at most 360 wide. Plumbing of the states.
 class _Centred extends StatelessWidget {
   const _Centred({
@@ -119,7 +119,7 @@ class _Centred extends StatelessWidget {
               const SizedBox(height: Fluent2ChromeMetrics.stateGap),
               Semantics(
                 header: true,
-                child: fluent2Words(
+                child: fluent2Text(
                   title,
                   textAlign: TextAlign.center,
                   style: t.subtitle1,
@@ -127,7 +127,7 @@ class _Centred extends StatelessWidget {
               ),
               if (body != null) ...[
                 SizedBox(height: t.spacing.xs),
-                fluent2Words(
+                fluent2Text(
                   body!,
                   textAlign: TextAlign.center,
                   style: t.body1.c(t.textSecondary),
@@ -143,7 +143,7 @@ class _Centred extends StatelessWidget {
 }
 
 /// What a page shows when its content failed to load: the error glyph in
-/// the danger ink on the danger tint's disc, the [title], the [message] and, with [onRetry], the
+/// the danger text colour on the danger tint's disc, the [title], the [message] and, with [onRetry], the
 /// Try again button.
 ///
 /// ```dart
@@ -173,8 +173,8 @@ class Fluent2ErrorState extends StatelessWidget {
   final Widget? retryLabel;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.statusView]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.statusView]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -297,8 +297,8 @@ class Fluent2StatusView extends StatelessWidget {
   final VoidCallback? onAction;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.statusView]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.statusView]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -361,7 +361,7 @@ class Fluent2StatusView extends StatelessWidget {
 }
 
 /// What a page shows when it has nothing to show yet: the glyph of what it
-/// holds, filled in the brand's ink on a soft brand disc, as Fluent's apps
+/// holds, filled in the brand's text colour on a soft brand disc, as Fluent's apps
 /// open an empty view, the [title], the [body] and, with [onAction],
 /// one primary act (Upload a file, Clear filters).
 ///
@@ -405,8 +405,8 @@ class Fluent2EmptyState extends StatelessWidget {
   final Key? actionKey;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.statusView]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.statusView]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

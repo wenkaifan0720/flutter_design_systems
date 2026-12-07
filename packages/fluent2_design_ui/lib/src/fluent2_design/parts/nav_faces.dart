@@ -1,4 +1,4 @@
-/// The faces of Fluent 2's navigation destinations, each drawn for a press's
+/// The surfaces of Fluent 2's navigation destinations, each drawn for a press's
 /// states: the phone tab bar's tab and the nav pane's item (its glyph alone
 /// when folded to a rail). The standalone [Fluent2NavigationBar] and
 /// [Fluent2NavigationDrawer] and the app shell draw their destinations with
@@ -24,6 +24,12 @@ import 'words.dart';
 
 /// A phone tab bar's tab in [states]: its [icon] over its [label] at the
 /// bar's shared [scale], the brand's mark along the top while [selected].
+typedef Fluent2TabSurface = Fluent2TabFace;
+
+/// The same as [Fluent2TabSurface], under its old name.
+@Deprecated(
+  'Use Fluent2TabSurface. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 class Fluent2TabFace extends StatelessWidget {
   /// The tab showing [icon] over [label].
   const Fluent2TabFace({
@@ -70,7 +76,7 @@ class Fluent2TabFace extends StatelessWidget {
             t.colors.neutralForeground3Hover,
             t.colors.neutralForeground3Pressed,
           );
-    return fluent2EasedInks([ink], (context, inks) {
+    return fluent2EasedColors([ink], (context, inks) {
       final [ink] = inks;
       return Stack(
         children: [
@@ -111,7 +117,7 @@ class Fluent2TabFace extends StatelessWidget {
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: fluent2Words(
+                    child: fluent2Text(
                       content ?? Text(label),
                       maxLines: 1,
                       softWrap: false,
@@ -148,6 +154,12 @@ class Fluent2TabFace extends StatelessWidget {
 /// A nav pane's item in [states]: 40 tall, its glyph 20 and 16 before its
 /// [label], a subtle fill under the pointer and while [selected], the
 /// selection indicator at its start; [collapsed], the glyph alone.
+typedef Fluent2PaneItemSurface = Fluent2PaneItemFace;
+
+/// The same as [Fluent2PaneItemSurface], under its old name.
+@Deprecated(
+  'Use Fluent2PaneItemSurface. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 class Fluent2PaneItemFace extends StatelessWidget {
   /// The item showing [icon] and [label].
   const Fluent2PaneItemFace({
@@ -168,7 +180,7 @@ class Fluent2PaneItemFace extends StatelessWidget {
   /// The glyph while selected; null wears [icon]'s filled twin.
   final Widget? selectedIcon;
 
-  /// The words.
+  /// The text.
   final String label;
 
   /// Drawn in place of [label] (an app's own widget); [label] still names
@@ -214,7 +226,7 @@ class Fluent2PaneItemFace extends StatelessWidget {
             t.colors.neutralForeground2Hover,
             t.colors.neutralForeground2Pressed,
           );
-    return fluent2EasedInks(
+    return fluent2EasedColors(
       [
         fill,
         ink,
@@ -279,7 +291,7 @@ class Fluent2PaneItemFace extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerStart,
                               child: fluent2CapCentred(
-                                fluent2Words(
+                                fluent2Text(
                                   content ?? Text(label),
                                   maxLines: 1,
                                   softWrap: false,
@@ -303,7 +315,7 @@ class Fluent2PaneItemFace extends StatelessWidget {
 
   /// NavigationViewItem: 36 tall in a 40 row, the subtle fills under the
   /// pointer and while [selected] (`NavigationViewItemBackground*`), the
-  /// words in the first ink (the second pressed) and regular weight, and
+  /// words in the first text colour (the second pressed) and regular weight, and
   /// the accent indicator (3 by 16, its corner 2) at its start, sliding
   /// from the item chosen before ([Fluent2PaneTrack]).
   Widget _windows(BuildContext context, Fluent2ThemeData t) {
@@ -329,7 +341,7 @@ class Fluent2PaneItemFace extends StatelessWidget {
         : press == Fluent2Press.pressed
         ? w.textFillColorSecondary
         : w.textFillColorPrimary;
-    return fluent2EasedInks([fill, ink], (context, inks) {
+    return fluent2EasedColors([fill, ink], (context, inks) {
       final [fill, ink] = inks;
       final glyph = fluent2IconSlot(
         (selected ? selectedIcon : null) ?? icon,
@@ -380,7 +392,7 @@ class Fluent2PaneItemFace extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerStart,
                               child: fluent2CapCentred(
-                                fluent2Words(
+                                fluent2Text(
                                   content ?? Text(label),
                                   maxLines: 1,
                                   softWrap: false,

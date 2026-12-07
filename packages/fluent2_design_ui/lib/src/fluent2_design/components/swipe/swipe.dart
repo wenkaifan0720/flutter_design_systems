@@ -105,8 +105,8 @@ class Fluent2SwipeActions extends StatelessWidget {
   ];
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.swipeActions]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.swipeActions]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -216,7 +216,7 @@ class _Pane extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: t.spacing.s),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: fluent2Words(
+                      child: fluent2Text(
                         action.labelWidget ?? Text(action.label),
                         maxLines: 1,
                         softWrap: false,

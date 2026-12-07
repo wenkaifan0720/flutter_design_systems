@@ -54,13 +54,13 @@ enum Fluent2ProgressColor {
 }
 
 /// The track a progress measure runs in: Fluent's `neutralBackground6`
-/// (`fluent2Rail`); on a tinted ground by day laid over it, so the page
+/// (`fluent2Rail`); on a tinted background in light mode laid over it, so the page
 /// never swallows it.
 Color fluent2ProgressTrack(Fluent2ThemeData t) => fluent2Rail(t);
 
 /// The fill of [color]: Fluent's (`compoundBrandBackground`, the red,
-/// dark orange and green `Background3`); by night a status bar takes its
-/// tone's ink, lighter than the deep status fills on the dark track.
+/// dark orange and green `Background3`); in dark mode a status bar takes its
+/// tone's text colour, lighter than the deep status fills on the dark track.
 Color fluent2ProgressFill(Fluent2ThemeData t, Fluent2ProgressColor color) {
   final c = t.colors;
   final s = t.sharedColors;
@@ -134,8 +134,8 @@ class Fluent2ProgressBar extends StatefulWidget {
   final String? semanticLabel;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.progressBar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.progressBar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -274,7 +274,7 @@ class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
                 top: t.spacing.xxs,
                 bottom: t.spacing.xxs * 2,
               ),
-              child: fluent2Words(w.label!, style: t.body1.c(t.textPrimary)),
+              child: fluent2Text(w.label!, style: t.body1.c(t.textPrimary)),
             ),
           ),
         measured,
@@ -282,7 +282,7 @@ class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
           ExcludeSemantics(
             child: Padding(
               padding: EdgeInsets.only(top: t.spacing.xxs),
-              child: fluent2Words(w.hint!, style: t.caption1.c(t.textTertiary)),
+              child: fluent2Text(w.hint!, style: t.caption1.c(t.textTertiary)),
             ),
           ),
       ],
@@ -367,7 +367,7 @@ class _BarPainter extends CustomPainter {
 }
 
 /// One part of a [Fluent2SegmentBar]: what it is ([label]), how much
-/// ([value], in the bar's unit), the words its amount is said in
+/// ([value], in the bar's unit), the text its amount is said in
 /// ([valueText], "3.1 GB"; null prints the number) and its [hue] (null
 /// takes the next of [Fluent2ChartHue.categorical]).
 ///
@@ -405,7 +405,7 @@ class Fluent2SegmentBarPart {
 /// One whole split into its parts (what fills the team's storage, where a
 /// sprint's hours went): [segments] side by side in the chart hues, each
 /// as wide as its share of [total] (the parts' sum when null; what is left
-/// of a larger total stays the progress track), parted by 2 of the ground,
+/// of a larger total stays the progress track), parted by 2 of the background,
 /// the ends round, [thickness] 8 by default; with [legend], a wrapping key
 /// under it, each part's swatch, name and amount in caption1. Derived:
 /// Fluent has no segmented bar; this is its ProgressBar's track holding
@@ -455,8 +455,8 @@ class Fluent2SegmentBar extends StatelessWidget {
   }
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.progressBar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.progressBar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

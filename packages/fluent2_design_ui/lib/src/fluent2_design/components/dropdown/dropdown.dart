@@ -23,7 +23,7 @@ import '../../parts/words.dart';
 
 /// One option of a listbox, Fluent's `Option`: the [value] it stands for,
 /// its [label], a glyph before it ([icon]), a [secondary] word at its end;
-/// a disabled one ([enabled] false) is drawn in the disabled ink and never
+/// a disabled one ([enabled] false) is drawn in the disabled text colour and never
 /// chosen.
 ///
 /// ```dart
@@ -67,11 +67,11 @@ class _Picked<T> {
   final T value;
 }
 
-/// An option's glyph in the list, and the face's column for it.
+/// An option's glyph in the list, and the typeface's column for it.
 const double _optionGlyph = 20;
 
-/// The chevron's size and its room before it, by field size (Fluent's
-/// expand icon: 16, 20, 24, 2 or 6 after the words).
+/// The chevron's size and its space before it, by field size (Fluent's
+/// expand icon: 16, 20, 24, 2 or 6 after the text).
 (IconData, double, double) _chevron(Fluent2InputSize size) => switch (size) {
   Fluent2InputSize.small => (
     Fluent2Icons.chevronDown16,
@@ -86,14 +86,14 @@ const double _optionGlyph = 20;
   ),
 };
 
-/// Fluent 2's Dropdown: a field-faced button (32 tall, 12 in at its start
+/// Fluent 2's Dropdown: a field-styled button (32 tall, 12 in at its start
 /// and 10 at its end, in a [Fluent2Form] or a [Fluent2FormSection] the column's
 /// width, as a text field's; elsewhere its widest option's, at least 250 and
 /// at most 320 from a 600 window) saying the
-/// chosen option's label, or its [prompt] in the fourth ink, before the
+/// chosen option's label, or its [prompt] in the fourth text colour, before the
 /// down chevron in the accessible stroke; where the options carry glyphs,
-/// the chosen one's glyph before its words, its column kept while the
-/// prompt shows, so the words stand where the list's do. It opens the
+/// the chosen one's glyph before its text, its column kept while the
+/// prompt shows, so the text stands where the list's do. It opens the
 /// listbox of [options] (the chosen one in the brand's fill, its pill and
 /// check): on a tablet, the desktop or under a pointer the popover under
 /// the field (`shadow16`, 4 round its rows), the field's width or its
@@ -144,7 +144,7 @@ class Fluent2Select<T> extends StatefulWidget {
   /// enclosing field's label.
   final String? semanticLabel;
 
-  /// The words before anything is chosen; null is "Select an option" in the
+  /// The text before anything is chosen; null is "Select an option" in the
   /// app's language.
   final String? prompt;
 
@@ -325,11 +325,11 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
     for (final o in widget.options) {
       final words =
           (o.icon == null ? 0 : _optionGlyph + t.spacing.xs) +
-          fluent2WordsWidth(context, [o.label], t.body1) +
+          fluent2TextWidth(context, [o.label], t.body1) +
           (o.secondary == null
               ? 0
               : t.spacing.s +
-                    fluent2WordsWidth(context, [o.secondary!], t.caption1));
+                    fluent2TextWidth(context, [o.secondary!], t.caption1));
       if (words > widest) widest = words;
     }
     return 2 * (t.spacing.xs + t.strokes.thin) +
@@ -376,7 +376,7 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
         2 +
         start +
         (glyphs ? glyphRoom : 0) +
-        fluent2WordsWidth(context, [
+        fluent2TextWidth(context, [
           _prompt,
           for (final o in widget.options) o.label,
         ], type) +
@@ -416,7 +416,7 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
           ),
         ),
         child: RawTapTargetPadding(
-          minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), look),
+          minSize: fluent2TapArea(Fluent2Layout.minTapTargetOf(context), look),
           child: Fluent2FieldButton(
             autofocus: widget.autofocus,
             onOpen: live ? _open : null,
@@ -466,7 +466,7 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
                           !live
                               ? c.neutralForegroundDisabled
                               : selected == null
-                              ? fluent2PlaceholderInk(t, widget.appearance)
+                              ? fluent2PlaceholderColor(t, widget.appearance)
                               : c.neutralForeground1,
                         ),
                       ),
@@ -494,7 +494,7 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
 /// whose typed words filter the listbox of [options] under it (the
 /// popover, on a phone too, so the keyboard stays up). Down or Up opens
 /// the list on the chosen option (else the first in use), every option
-/// listed until the words are edited; the arrows then move the active
+/// listed until the text is edited; the arrows then move the active
 /// option (the focus ring on it) round the list, past an option out of
 /// use; Enter or a press chooses it and the field then says its label;
 /// Escape closes the list, and leaving the field puts back the chosen
@@ -548,11 +548,11 @@ class Fluent2Combobox<T> extends StatefulWidget {
   /// field's label.
   final String? semanticLabel;
 
-  /// The words shown while it is empty.
+  /// The text shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
   /// the field to a screen reader.
   final Widget? hint;
 
@@ -717,7 +717,7 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
     final content =
         2 +
         start +
-        fluent2WordsWidth(context, [
+        fluent2TextWidth(context, [
           ?widget.hintText,
           ?fluent2PlainText(widget.hint),
           for (final o in widget.options) o.label,
@@ -762,7 +762,7 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
         ),
         // The keys' ring shows after a key, as a select's option's does:
         // a list a press opened marks its chosen option alone.
-        optionBuilder: (context, o, states) => Fluent2OptionFace(
+        optionBuilder: (context, o, states) => Fluent2OptionSurface(
           content: o.labelWidget,
           label: o.label,
           icon: o.icon,
@@ -805,7 +805,7 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
                     hintWidget: widget.hint,
                     hintStyle: type.c(
                       live
-                          ? fluent2PlaceholderInk(t, widget.appearance)
+                          ? fluent2PlaceholderColor(t, widget.appearance)
                           : c.neutralForegroundDisabled,
                     ),
                   ),

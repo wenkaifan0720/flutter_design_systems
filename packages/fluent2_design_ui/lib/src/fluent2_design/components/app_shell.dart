@@ -196,7 +196,7 @@ class Fluent2AppShell extends StatelessWidget {
     final states = details.states;
     final selected = states.contains(WidgetState.selected);
     final face = switch (details.mode) {
-      RawNavigationMode.bar || RawNavigationMode.top => Fluent2TabFace(
+      RawNavigationMode.bar || RawNavigationMode.top => Fluent2TabSurface(
         icon: item.icon,
         selectedIcon: item.selectedIcon,
         content: item.labelWidget,
@@ -210,7 +210,7 @@ class Fluent2AppShell extends StatelessWidget {
       RawNavigationMode.rail => Fluent2Tooltip(
         message: item.label,
         position: Fluent2TooltipPosition.after,
-        child: Fluent2PaneItemFace(
+        child: Fluent2PaneItemSurface(
           icon: item.icon,
           selectedIcon: item.selectedIcon,
           content: item.labelWidget,
@@ -220,7 +220,7 @@ class Fluent2AppShell extends StatelessWidget {
           states: states,
         ),
       ),
-      RawNavigationMode.sidebar => Fluent2PaneItemFace(
+      RawNavigationMode.sidebar => Fluent2PaneItemSurface(
         icon: item.icon,
         selectedIcon: item.selectedIcon,
         content: item.labelWidget,
@@ -231,7 +231,7 @@ class Fluent2AppShell extends StatelessWidget {
     };
     return KeyedSubtree(
       key: item.key,
-      child: Fluent2PressFace(states: states, padded: false, child: face),
+      child: Fluent2PressTarget(states: states, padded: false, child: face),
     );
   }
 
@@ -458,7 +458,7 @@ class Fluent2AppShell extends StatelessWidget {
 
 /// The app's one act from every place of a [Fluent2AppShell] or a
 /// [Fluent2NavigationBar] or [Fluent2NavigationDrawer]: its glyph, what it
-/// does, and its words, printed beside the glyph where there is room (the
+/// does, and its text, printed beside the glyph where there is space (the
 /// pane's button, an extended floating button) and spoken where there is
 /// not.
 ///
@@ -484,7 +484,7 @@ class Fluent2ShellAction with Diagnosticable {
   /// What it does, run with a context under the app's navigator.
   final void Function(BuildContext context) onPressed;
 
-  /// Its words; null says the localized "Create".
+  /// Its text; null says the localized "Create".
   final String? label;
 
   /// [label] as a widget of the app's own, drawn in its place; [label]

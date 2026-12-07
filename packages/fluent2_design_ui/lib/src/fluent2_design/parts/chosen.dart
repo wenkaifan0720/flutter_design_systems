@@ -39,23 +39,33 @@ Color fluent2RowFill(
         resting,
       );
 
-/// The ink of a chosen row's check in [press]: the brand's, out of use the
-/// disabled ink.
-Color fluent2ChosenInk(Fluent2Colors c, Fluent2Press press) =>
+/// The text colour of a chosen row's check in [press]: the brand's, out of use the
+/// disabled text colour.
+Color fluent2ChosenColor(Fluent2Colors c, Fluent2Press press) =>
     press == Fluent2Press.disabled
     ? c.neutralForegroundDisabled
     : c.compoundBrandForeground1;
 
+/// The same as [fluent2ChosenColor].
+@Deprecated(
+  'Use fluent2ChosenColor. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+Color fluent2ChosenInk(Fluent2Colors c, Fluent2Press press) =>
+    fluent2ChosenColor(c, press);
+
 /// [row] with the selection indicator at its leading edge while [chosen],
-/// in [ink] when given (Windows' accent), else the brand's stroke and out of
-/// use the disabled ink.
+/// in [color] when given (Windows' accent), else the brand's stroke and out of
+/// use the disabled text colour.
 Widget fluent2ChosenRow({
   required Widget row,
   required bool chosen,
   required Fluent2Colors colors,
   required Fluent2Press press,
+  Color? color,
+  @Deprecated('Use color. This was deprecated in fluent2_design_ui 4.1.0.')
   Color? ink,
 }) {
+  color ??= ink;
   if (!chosen) return row;
   return Stack(
     children: [
@@ -70,7 +80,7 @@ Widget fluent2ChosenRow({
             height: 16,
             decoration: BoxDecoration(
               color:
-                  ink ??
+                  color ??
                   (press == Fluent2Press.disabled
                       ? colors.neutralForegroundDisabled
                       : colors.compoundBrandStroke),

@@ -26,7 +26,7 @@ import '../../parts/words.dart';
 /// One choice of a [Fluent2Menu] (Fluent's `MenuItem`): its [label], a
 /// glyph before it ([icon]), its [secondary] words at the end (a shortcut,
 /// a count), the check before it while [checked] (a `MenuItemRadio` or
-/// `MenuItemCheckbox`), the danger ink when [danger] (Delete), and the
+/// `MenuItemCheckbox`), the danger text colour when [danger] (Delete), and the
 /// [value] the menu returns. A [divider] draws a hairline above it.
 ///
 /// ```dart
@@ -83,8 +83,8 @@ class Fluent2MenuItem<T> {
 /// Fluent 2's Menu, its popover drawn in place: the surface in
 /// `shadow16`, its corners 4, 4 round its items, at least 138 and at most
 /// 300 wide; an optional [title] (Fluent's `MenuGroupHeader`, caption1
-/// strong in the third ink); one row per item, 32 tall (under a finger the
-/// floor where an app raises it past that), 6 round its parts, the glyph 20 in the second ink, the
+/// strong in the third text colour); one row per item, 32 tall (under a finger the
+/// minimum where an app raises it past that), 6 round its parts, the glyph 20 in the second text colour, the
 /// words in body1, a subtle fill under the pointer. A choice calls
 /// [onSelected] with its value. Open one from a control with [show]: the
 /// focus goes to its checked item, else its first; Down and Up move round
@@ -267,7 +267,7 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
               t,
               look,
               fill: look.backgroundColor ?? t.colors.neutralBackground1,
-              side: fluent2Rim(
+              side: fluent2Border(
                 t,
                 look,
                 t.isDark ? t.colors.neutralStroke2 : t.colors.transparentStroke,
@@ -302,7 +302,7 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                               t.spacing.s,
                               t.spacing.xs,
                             ),
-                            child: fluent2Words(
+                            child: fluent2Text(
                               head,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -385,7 +385,7 @@ class _MenuRow<T> extends StatelessWidget {
       focusNode: focusNode,
       // The face rings itself, as the open menu's lead says.
       ring: false,
-      builder: (context, states) => Fluent2MenuRowFace(
+      builder: (context, states) => Fluent2MenuRowSurface(
         content: item.labelWidget,
         label: item.label,
         states: states,
@@ -402,17 +402,23 @@ class _MenuRow<T> extends StatelessWidget {
   }
 }
 
-/// A menu row's face, Fluent's `MenuItem`: 32 tall under a pointer and 44
-/// under a finger, the check column when [checks], the glyph 20 in the second ink,
-/// the words in body1, [secondary] in the third ink at the end, a chevron
+/// A menu row's surface, Fluent's `MenuItem`: 32 tall under a pointer and 44
+/// under a finger, the check column when [checks], the glyph 20 in the second text colour,
+/// the text in body1, [secondary] in the third text colour at the end, a chevron
 /// when [submenu]. Hover and press step the fill and turn the glyph brand; a
 /// [checked] row in the check column stands out as the chosen option of an
 /// open list does (the brand's fill, its pill, the check in the brand); a
-/// face a behaviour drives by key draws its ring from [ring] with the focused
+/// surface a behaviour drives by key draws its ring from [ring] with the focused
 /// state. In an open menu it draws what the menu's lead shows
 /// ([Fluent2MenuLead]: one current row), and the pointer moving over it
 /// takes the focus there. The rows of the menu, the command palette and the
-/// menu bar are this one face.
+/// menu bar are this one surface.
+typedef Fluent2MenuRowSurface = Fluent2MenuRowFace;
+
+/// The same as [Fluent2MenuRowSurface], under its old name.
+@Deprecated(
+  'Use Fluent2MenuRowSurface. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 class Fluent2MenuRowFace extends StatelessWidget {
   /// A row saying [label], drawn for [states].
   const Fluent2MenuRowFace({
@@ -432,10 +438,10 @@ class Fluent2MenuRowFace extends StatelessWidget {
     this.textStyle,
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
-  /// Merged over the words' own type (a menu style's `textStyle`); null
+  /// Merged over the text's own type (a menu style's `textStyle`); null
   /// keeps Fluent's.
   final TextStyle? textStyle;
 
@@ -446,10 +452,10 @@ class Fluent2MenuRowFace extends StatelessWidget {
   /// The press's states.
   final Set<WidgetState> states;
 
-  /// The glyph before the words.
+  /// The glyph before the text.
   final Widget? icon;
 
-  /// The words at its end: a shortcut, a count.
+  /// The text at its end: a shortcut, a count.
   final String? secondary;
 
   /// Keep the check column, for a menu with something to tick.
@@ -462,7 +468,7 @@ class Fluent2MenuRowFace extends StatelessWidget {
   /// Ticked.
   final bool checked;
 
-  /// A loss: the danger ink.
+  /// A loss: the danger text colour.
   final bool danger;
 
   /// Opens a menu of its own.
@@ -471,7 +477,7 @@ class Fluent2MenuRowFace extends StatelessWidget {
   /// Draw the focus ring here, for a row the keyboard walks without a press.
   final bool ring;
 
-  /// The words in body1 strong (an action sheet's way out).
+  /// The text in body1 strong (an action sheet's way out).
   final bool emphasis;
 
   @override
@@ -497,7 +503,7 @@ class Fluent2MenuRowFace extends StatelessWidget {
             t.colors.neutralForegroundDisabled,
           );
     final chosen = checks && checked;
-    return fluent2EasedInks(
+    return fluent2EasedColors(
       [
         ink,
         glyph,
@@ -516,7 +522,7 @@ class Fluent2MenuRowFace extends StatelessWidget {
         final [ink, glyph, rowFill] = inks;
         final face = Container(
           constraints: BoxConstraints(
-            minHeight: Fluent2Layout.touchFace(
+            minHeight: Fluent2Layout.controlExtent(
               context,
               Fluent2ChromeMetrics.menuItem,
             ),
@@ -541,7 +547,7 @@ class Fluent2MenuRowFace extends StatelessWidget {
                           // In the item's own ink, as Fluent's checkmark
                           // (Windows keeps its accent).
                           color: fluent2OnWindows(t)
-                              ? fluent2ChosenInk(t.colors, press)
+                              ? fluent2ChosenColor(t.colors, press)
                               : press.pick(
                                   t.colors.neutralForeground2,
                                   t.colors.neutralForeground2Hover,
@@ -565,10 +571,10 @@ class Fluent2MenuRowFace extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: Fluent2ChromeMetrics.menuItemWordsInset,
+                    horizontal: Fluent2ChromeMetrics.menuItemTextInset,
                   ),
                   child: fluent2CapCentred(
-                    fluent2Words(
+                    fluent2Text(
                       content ?? Text(label),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -582,7 +588,7 @@ class Fluent2MenuRowFace extends StatelessWidget {
               if (secondary != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: Fluent2ChromeMetrics.menuItemWordsInset,
+                    horizontal: Fluent2ChromeMetrics.menuItemTextInset,
                   ),
                   child: fluent2CapCentred(
                     Text(

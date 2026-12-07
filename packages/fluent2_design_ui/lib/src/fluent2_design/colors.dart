@@ -7,8 +7,8 @@ import 'package:flutter/painting.dart' show Color, ColorProperty;
 
 /// Every Fluent 2 alias colour of one preset in one appearance: the neutral
 /// layers (`neutralBackground1` to `8`, the subtle and transparent
-/// fills), the inks (`neutralForeground1` to `4`, disabled, inverted,
-/// on brand), the strokes, the brand fills and inks with their hover,
+/// fills), the text colours (`neutralForeground1` to `4`, disabled, inverted,
+/// on brand), the strokes, the brand fills and text colours with their hover,
 /// pressed and selected steps, the status colours (danger, success,
 /// warning) and the shadow colours, each named as `@fluentui/tokens`
 /// names it without its `color` prefix (`colorNeutralBackground1Hover`

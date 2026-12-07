@@ -6,12 +6,12 @@ import 'package:flutter/widgets.dart';
 import 'knobs.dart';
 import 'theme.dart' show Fluent2Motion, Fluent2Spacing, Fluent2Stroke;
 
-/// Fluent's type ramp: the seventeen steps a Fluent 2 page sets its words in,
-/// by Fluent's names, each a [TextStyle] of size, line, weight and face. The
+/// Fluent's type ramp: the seventeen steps a Fluent 2 page sets its text in,
+/// by Fluent's names, each a [TextStyle] of size, line, weight and typeface. The
 /// theme draws every part's words from it ([Fluent2ThemeData.typeRamp]),
-/// coloured in the theme's ink where a step names none, so a ramp of an
+/// coloured in the theme's text colour where a step names none, so a ramp of an
 /// app's own reaches every part. [Fluent2TypeRamp.from] makes Fluent's own in
-/// any face and at any scale; [copyWith] changes single steps.
+/// any surface and at any scale; [copyWith] changes single steps.
 ///
 /// ```dart
 /// final theme = Fluent2ThemeData.lapis().copyWith(
@@ -47,7 +47,7 @@ class Fluent2TypeRamp with Diagnosticable {
 
   /// Fluent's ramp in [typeface], its sizes and lines times [scale] (1:
   /// Fluent's own, 10/14 to 68/92); [titles], when given, sets the title
-  /// steps ([subtitle1] up to [display]) in a face of their own.
+  /// steps ([subtitle1] up to [display]) in a surface of their own.
   factory Fluent2TypeRamp.from(
     Fluent2Typeface typeface, {
     double scale = 1,
@@ -455,7 +455,7 @@ class Fluent2SpacingRamp with Diagnosticable {
   /// A layout step, a section's gap on the desktop: 40 unless given.
   final double x40;
 
-  /// A layout step, a page's foot room on the desktop: 48 unless given.
+  /// A layout step, a page's foot space on the desktop: 48 unless given.
   final double x48;
 
   List<double> get _all => [

@@ -45,7 +45,7 @@ enum Fluent2ImageShape {
 /// in its [shape], with a `neutralStroke1` hairline when [bordered] and
 /// `shadow4` under it with [shadow]. While the picture loads, and when it
 /// fails or there is none, it stands as a quiet placeholder: the inset
-/// ground with the image glyph in the fourth ink. Read as an image named
+/// background with the image glyph in the fourth text colour. Read as an image named
 /// [semanticLabel]; without one it is decoration and says nothing.
 ///
 /// ```dart
@@ -71,10 +71,10 @@ class Fluent2Image extends StatelessWidget {
   /// The picture; null stands as the placeholder.
   final ImageProvider? image;
 
-  /// A fixed width; null takes the image's own or the room's.
+  /// A fixed width; null takes the image's own or the space's.
   final double? width;
 
-  /// A fixed height; null takes the image's own or the room's.
+  /// A fixed height; null takes the image's own or the space's.
   final double? height;
 
   /// The box's width over its height, where one side is not given.
@@ -99,8 +99,8 @@ class Fluent2Image extends StatelessWidget {
   final String? semanticLabel;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.image]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.image]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

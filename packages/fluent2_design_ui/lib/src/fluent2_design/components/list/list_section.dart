@@ -11,7 +11,7 @@ import '../../parts/words.dart';
 /// [aside], its one [action] at the end), the [selector] that picks a set
 /// of rows when they come in sets (a Fluent2TabList: Recent, Shared,
 /// Favourites) 8 under it, then the [rows] in a [Fluent2ListGroup] on a
-/// card ([asCard] false lays them on the ground) with a hairline between
+/// card ([asCard] false lays them on the background) with a hairline between
 /// each pair ([dividers]) and a quiet [footer].
 ///
 /// ```dart
@@ -57,8 +57,8 @@ class Fluent2ListSection extends StatelessWidget {
   final bool dividers;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.listGroup]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.listGroup]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

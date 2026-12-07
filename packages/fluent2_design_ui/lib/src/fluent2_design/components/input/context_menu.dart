@@ -15,7 +15,7 @@ import '../pressable/pressable.dart';
 
 /// Fluent's Menu over a selection: Cut, Copy, Paste, Select all and what else
 /// the platform offers, by a pointer or above the selection on a phone. Each
-/// row is the menu's own face; its words are [Fluent2Localizations]'.
+/// row is the menu's own surface; its text is [Fluent2Localizations]'.
 ///
 /// ```dart
 /// TextField(contextMenuBuilder: Fluent2FieldContextMenu.editable)
@@ -29,7 +29,7 @@ class Fluent2FieldContextMenu extends StatelessWidget {
   });
 
   /// Where the selection is: the menu stands above it, or below when there
-  /// is no room.
+  /// is no space.
   final TextSelectionToolbarAnchors anchors;
 
   /// What the menu offers.
@@ -42,7 +42,7 @@ class Fluent2FieldContextMenu extends StatelessWidget {
         items: state.contextMenuButtonItems,
       );
 
-  /// The words for [item]: its own label, else the word for its kind:
+  /// The text for [item]: its own label, else the word for its kind:
   /// Fluent 2's in English or where the app gives Fluent 2 words of its own,
   /// else Material's in the app's language (the published package carries
   /// Material's translations), so an app in German reads "Kopieren".
@@ -121,7 +121,7 @@ class Fluent2FieldContextMenu extends StatelessWidget {
                           onPressed: item.onPressed,
                           semanticLabel: labelOf(context, item),
                           ring: false,
-                          builder: (context, states) => Fluent2MenuRowFace(
+                          builder: (context, states) => Fluent2MenuRowSurface(
                             label: labelOf(context, item),
                             states: states,
                             ring: true,

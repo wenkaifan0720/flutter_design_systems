@@ -10,7 +10,7 @@ import '../../parts/well.dart';
 import '../../theme.dart';
 import '../../styled.dart';
 
-/// The ink a rating's stars wear: Fluent's `neutral` (the first ink),
+/// The text colour a rating's stars wear: Fluent's `neutral` (the first text colour),
 /// `brand`, or `marigold` (a review's gold).
 enum Fluent2RatingColor {
   /// Neutral stars.
@@ -86,7 +86,9 @@ class _Inks {
           // the page's own colour, so the unfilled stars stand on the grey
           // rail instead.
           filled
-              ? (fluent2OnTintedGround(t) ? fluent2Rail(t) : c.brandBackground2)
+              ? (fluent2OnTintedBackground(t)
+                    ? fluent2Rail(t)
+                    : c.brandBackground2)
               : c.brandForeground1,
           null,
         );
@@ -98,7 +100,7 @@ class _Inks {
             ? null
             : t.sharedColors.paletteMarigoldForeground2;
         // Unfilled, Fluent's marigold tint (on a tinted ground the rail).
-        final unfilled = fluent2OnTintedGround(t)
+        final unfilled = fluent2OnTintedBackground(t)
             ? fluent2Rail(t)
             : t.sharedColors.paletteMarigoldBackground2;
         return _Inks(gold, filled ? unfilled : (edge ?? gold), edge);
@@ -158,7 +160,7 @@ String _figure(double v) =>
 
 /// Fluent 2's Rating: a row of [max] stars (28 by default, Fluent's
 /// extra-large; 12, 16 and 20 too) to give a score: the chosen stars
-/// filled in the [color]'s ink, the rest outlined in it; with
+/// filled in the [color]'s text colour, the rest outlined in it; with
 /// [allowHalf] a star's start half chooses the half step. The pointer
 /// previews the score it passes over, a press or a drag across the row
 /// sets it (a step played at each star); arrows step it (mirrored right to
@@ -214,8 +216,8 @@ class Fluent2Rating extends StatelessWidget {
   final bool autofocus;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.rating]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.rating]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -272,7 +274,7 @@ class Fluent2Rating extends StatelessWidget {
       widthFactor: 1,
       heightFactor: 1,
       child: RawTapTargetPadding(
-        minSize: Fluent2Layout.tapFloorOf(context),
+        minSize: Fluent2Layout.minTapTargetOf(context),
         alignment: AlignmentDirectional.centerStart,
         child: rating,
       ),
@@ -319,12 +321,12 @@ class Fluent2Rating extends StatelessWidget {
 }
 
 /// Fluent 2's RatingDisplay: a score shown, not given: [max] stars (16
-/// by default) with the score's filled in the [color]'s ink over the
-/// others filled in Fluent's grey (on a tinted ground laid over it, so
+/// by default) with the score's filled in the [color]'s text colour over the
+/// others filled in Fluent's grey (on a tinted background laid over it, so
 /// they show there as on a card), rounded to the half; then the
 /// [value] in caption1 strong and the [count] after a middle dot ("4.5
 /// · 1,160"), body1 at large and body2 at extra-large. [compact] draws
-/// one filled star and the words. Read as one image: "Rated 4.5 out of
+/// one filled star and the text. Read as one image: "Rated 4.5 out of
 /// 5, 1,160 ratings".
 ///
 /// ```dart
@@ -364,15 +366,15 @@ class Fluent2RatingDisplay extends StatelessWidget {
   /// Fluent's `size`: how large it is drawn.
   final Fluent2RatingSize size;
 
-  /// One star and the words, for a row with no room.
+  /// One star and the text, for a row with no space.
   final bool compact;
 
   /// Whether the score's figure follows the stars.
   final bool showValue;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.rating]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.rating]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

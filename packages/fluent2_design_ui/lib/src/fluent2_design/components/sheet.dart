@@ -48,8 +48,8 @@ class Fluent2SheetHead extends StatelessWidget {
   /// Further commands before [close].
   final List<Widget> actions;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.bottomSheet].
   ///
@@ -77,7 +77,7 @@ class Fluent2SheetHead extends StatelessWidget {
                 ? const SizedBox.shrink()
                 : Semantics(
                     header: true,
-                    child: fluent2Words(title, style: t.subtitle1),
+                    child: fluent2Text(title, style: t.subtitle1),
                   ),
           ),
           ...actions,
@@ -103,8 +103,8 @@ class Fluent2SheetHandle extends StatelessWidget {
   /// A bottom sheet's handle.
   const Fluent2SheetHandle({this.style, super.key});
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.bottomSheet].
   ///
@@ -196,7 +196,7 @@ class Fluent2SheetShell extends StatelessWidget {
   static bool around(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_OnCard>() != null;
 
-  /// The room inside a card: 8 above, 16 at the sides and under on a
+  /// The space inside a card: 8 above, 16 at the sides and under on a
   /// phone; 24 round on the desktop.
   static EdgeInsets padding(BuildContext context) =>
       Fluent2Layout.isWide(context)
@@ -446,8 +446,8 @@ class Fluent2Sheet extends StatelessWidget {
   /// What the dismiss does; null pops the panel's route.
   final VoidCallback? onClose;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.bottomSheet].
   ///

@@ -17,15 +17,15 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 ///
 /// | slot | what it sets |
 /// |---|---|
-/// | [fill] | the face or plate |
-/// | [foreground] | the words and icons on it |
-/// | [edge] | the rim's colour, at Fluent's width |
-/// | [overlay] | the wash over the face while hovered, focused or pressed |
-/// | [side] | the whole rim, colour and width; it wins over [edge] |
+/// | [fill] | the surface or plate |
+/// | [foreground] | the text and icons on it |
+/// | [edge] | the border's colour, at Fluent's width |
+/// | [overlay] | the overlay on the surface while hovered, focused or pressed |
+/// | [side] | the whole border, colour and width; it wins over [edge] |
 /// | [shape] | the outline: a Flutter border on the corner scale, or any [OutlinedBorder] |
-/// | [padding] | the room between the rim and what stands inside |
-/// | [minimumSize] | the least the face stands; the tap target stays the floor: Fluent's 24 under a finger and a pointer unless an app raises it |
-/// | [textStyle] | the words' style, merged over Fluent's (its colour comes from [foreground]) |
+/// | [padding] | the space between the border and what stands inside |
+/// | [minimumSize] | the least the surface stands; the tap target stays the base: Fluent's 24 under a finger and a pointer unless an app raises it |
+/// | [textStyle] | the text's style, merged over Fluent's (its colour comes from [foreground]) |
 /// | [iconSize] | an icon's size |
 ///
 /// Each part's doc says which slots it reads. Its shape animates when a state changes it, as a Material 3 button's
@@ -125,7 +125,7 @@ class Fluent2ComponentThemes with Diagnosticable {
   /// A secondary button's, the default appearance: the neutral fill in its stroke.
   final Fluent2Style secondaryButton;
 
-  /// An outline button's: the stroke on the ground.
+  /// An outline button's: the stroke on the background.
   final Fluent2Style outlineButton;
 
   /// A subtle button's: no fill until hovered.

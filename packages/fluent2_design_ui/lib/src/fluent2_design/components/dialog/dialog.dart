@@ -28,7 +28,7 @@ import '../../parts/words.dart';
 /// [confirm] is the short form of a yes-or-no question. An
 /// act that loses something is a [Fluent2Button.danger]: the primary on
 /// danger's solid when the loss is what the dialog asks for (Delete), a
-/// secondary in danger's ink beside another primary (Discard by Save).
+/// secondary in danger's text colour beside another primary (Discard by Save).
 ///
 /// ```dart
 /// Fluent2Dialog(title: Text('Delete Q3 plan.docx?'), content: const Text('It moves to the recycle bin for 30 days.'), actions: [Fluent2Button(onPressed: cancel, child: Text('Cancel')), Fluent2Button(appearance: Fluent2ButtonAppearance.primary, danger: true, onPressed: delete, child: Text('Delete'))])
@@ -56,10 +56,10 @@ class Fluent2Dialog extends StatelessWidget {
   /// hears ui_core's word for a dialog in the app's language.
   final Widget title;
 
-  /// Its words, in body1 under the title; [content] follows them.
+  /// Its text, in body1 under the title; [content] follows them.
   final Widget? message;
 
-  /// Whatever the words alone cannot say.
+  /// Whatever the text alone cannot say.
   final Widget? content;
 
   /// The acts, the primary last.
@@ -202,7 +202,7 @@ class Fluent2Dialog extends StatelessWidget {
                       if (fluent2PlainText(title) != '')
                         Semantics(
                           header: true,
-                          child: fluent2Words(title, style: t.subtitle1),
+                          child: fluent2Text(title, style: t.subtitle1),
                         ),
                       if (message != null || content != null) ...[
                         if (fluent2PlainText(title) != '')
@@ -218,10 +218,7 @@ class Fluent2Dialog extends StatelessWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     spacing: Fluent2ChromeMetrics.dialogGap,
-                                    children: [
-                                      fluent2Words(message!),
-                                      ?content,
-                                    ],
+                                    children: [fluent2Text(message!), ?content],
                                   ),
                           ),
                         ),
@@ -335,7 +332,7 @@ class Fluent2Dialog extends StatelessWidget {
                                       if (fluent2PlainText(title) != '')
                                         Semantics(
                                           header: true,
-                                          child: fluent2Words(
+                                          child: fluent2Text(
                                             title,
                                             style: t.subtitle1.c(
                                               w.textFillColorPrimary,
@@ -358,7 +355,7 @@ class Fluent2Dialog extends StatelessWidget {
                                                 spacing: Fluent2ChromeMetrics
                                                     .dialogGap,
                                                 children: [
-                                                  fluent2Words(message!),
+                                                  fluent2Text(message!),
                                                   ?content,
                                                 ],
                                               ),

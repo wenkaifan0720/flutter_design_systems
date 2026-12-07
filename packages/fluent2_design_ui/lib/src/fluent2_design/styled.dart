@@ -7,7 +7,7 @@ import 'package:ui_core/ui_core.dart' show RawCornerBorder;
 import 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
 
 import 'parts/corners.dart' show fluent2RadiusOutline;
-import 'parts/signal.dart' show fluent2StateRim;
+import 'parts/signal.dart' show fluent2StateBorder;
 import 'parts/sizes.dart' show fluent2Sized;
 import 'parts/windows.dart';
 import 'theme.dart';
@@ -70,15 +70,15 @@ class AnimatedFluent2Shape extends StatelessWidget {
 }
 
 /// Builds [builder] with [value], easing to each new value as Fluent's
-/// controls ease their fill, stroke and inks: over [duration] (Fluent's
+/// controls ease their fill, stroke and text colours: over [duration] (Fluent's
 /// `durationFaster` unless set; on Windows, WinUI's 83 ms
 /// `BrushTransition` in its place) on [curve] (`curveEasyEase` unless set). A
 /// change that comes mid-way turns from where the value stands, with no jump
 /// back; under Reduce Motion each change is a cut.
 ///
 /// The one way a Fluent 2 part animates a change of state: it resolves its
-/// whole face for its states (a [Fluent2ButtonFace], its inks) and eases that
-/// face with its [lerp], never a tween per colour. A part of your own does the
+/// whole surface for its states (a [Fluent2ButtonColors], its text colours) and eases that
+/// surface with its [lerp], never a tween per colour. A part of your own does the
 /// same.
 ///
 /// ```dart
@@ -96,16 +96,16 @@ class Fluent2Eased<T> extends StatefulWidget {
     this.curve = Fluent2Motion.easyEase,
   });
 
-  /// Where the face is going.
+  /// Where the surface is going.
   final T value;
 
-  /// The face a share `t` of the way from `a` to `b`.
+  /// The surface a share `t` of the way from `a` to `b`.
   final T Function(T a, T b, double t) lerp;
 
-  /// What draws the face, given the face at this frame.
+  /// What draws the surface, given the surface at this frame.
   final Widget Function(BuildContext context, T value) builder;
 
-  /// Whether two faces are the same, so no ease starts; null is `==`.
+  /// Whether two surfaces are the same, so no ease starts; null is `==`.
   final bool Function(T a, T b)? same;
 
   /// How long an ease takes.
@@ -208,14 +208,14 @@ class _Fluent2EasedState<T> extends State<Fluent2Eased<T>>
   );
 }
 
-/// A part's inks eased together: [inks] (a fill, a stroke, the words' and the
+/// A part's text colours eased together: [colors] (a fill, a stroke, the text's and the
 /// glyph's colours, in the part's own order) given to [builder] as they stand
-/// this frame. Plumbing of the parts that resolve their inks inline.
-Widget fluent2EasedInks(
-  List<Color> inks,
-  Widget Function(BuildContext context, List<Color> inks) builder,
+/// this frame. Plumbing of the parts that resolve their text colours inline.
+Widget fluent2EasedColors(
+  List<Color> colors,
+  Widget Function(BuildContext context, List<Color> colors) builder,
 ) => Fluent2Eased<List<Color>>(
-  value: inks,
+  value: colors,
   lerp: (a, b, t) => [
     for (var i = 0; i < b.length; i++)
       i < a.length ? Color.lerp(a[i], b[i], t)! : b[i],
@@ -229,6 +229,15 @@ Widget fluent2EasedInks(
   },
   builder: builder,
 );
+
+/// The same as [fluent2EasedColors].
+@Deprecated(
+  'Use fluent2EasedColors. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+Widget fluent2EasedInks(
+  List<Color> inks,
+  Widget Function(BuildContext context, List<Color> inks) builder,
+) => fluent2EasedColors(inks, builder);
 
 // Material's ShapeBorderTween, without Material.
 class _ShapeTween extends Tween<ShapeBorder?> {
@@ -256,7 +265,7 @@ typedef Fluent2StyleOf = RawStyleOf;
 /// final look = Fluent2StyleOf([style, theme.cardTheme], const {});
 /// Fluent2Plate(
 ///   fill: look.backgroundColor ?? theme.colors.neutralBackground1,
-///   side: fluent2Rim(theme, look, theme.colors.neutralStroke2),
+///   side: fluent2Border(theme, look, theme.colors.neutralStroke2),
 ///   radius: BorderRadius.circular(theme.radiusXLarge),
 ///   shape: look.shape,
 ///   child: body,
@@ -279,7 +288,7 @@ class Fluent2Plate extends StatelessWidget {
   /// The plate's colour.
   final Color fill;
 
-  /// Its rim; [BorderSide.none] draws none.
+  /// Its border; [BorderSide.none] draws none.
   final BorderSide side;
 
   /// Fluent's corner, drawn when [shape] is null.
@@ -291,7 +300,7 @@ class Fluent2Plate extends StatelessWidget {
   /// Its elevation's shadows.
   final List<BoxShadow>? shadows;
 
-  /// The room inside the plate.
+  /// The space inside the plate.
   final EdgeInsetsGeometry padding;
 
   /// Whether [child] is clipped to the outline.
@@ -388,56 +397,84 @@ double fluent2CornerOf(OutlinedBorder? shape, double height, double fallback) =>
       _ => fallback,
     };
 
-/// The rim a styled part draws: the look's `side` when set, else its `edge` (or
+/// The border a styled part draws: the look's `side` when set, else its `edge` (or
 /// [fallback]) at [own] (the theme's thin stroke unless given).
 ///
 /// ```dart
 /// final look = Fluent2StyleOf([style, theme.cardTheme], const {});
-/// final rim = fluent2Rim(theme, look, theme.border);
+/// final border = fluent2Border(theme, look, theme.border);
 /// ```
+BorderSide fluent2Border(
+  Fluent2ThemeData theme,
+  Fluent2StyleOf look,
+  Color fallback, [
+  double? own,
+]) => fluent2StateBorder(look, fallback, own ?? theme.strokes.thin);
+
+/// The same as [fluent2Border].
+@Deprecated(
+  'Use fluent2Border. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 BorderSide fluent2Rim(
   Fluent2ThemeData theme,
   Fluent2StyleOf look,
   Color fallback, [
   double? own,
-]) => fluent2StateRim(look, fallback, own ?? theme.strokes.thin);
+]) => fluent2Border(theme, look, fallback, own);
 
-/// What the nearest part's style asks of the words and icons the part sets
-/// itself (`fluent2Words`, `fluent2IconSlot`): [words] over the part's own
-/// type and ink, [iconColor] and [iconSize] over its icons'. Plumbing of
-/// [Fluent2Styled]; a part with no style of its own clears it for its words.
+/// What the nearest part's style asks of the text and icons the part sets
+/// itself (`fluent2Text`, `fluent2IconSlot`): [textStyle] over the part's own
+/// type and text colour, [iconColor] and [iconSize] over its icons'. Plumbing of
+/// [Fluent2Styled]; a part with no style of its own clears it for its text.
+typedef Fluent2PartContentStyle = Fluent2PartInk;
+
+/// The same as [Fluent2PartContentStyle], under its old name.
+@Deprecated(
+  'Use Fluent2PartContentStyle. This was deprecated in fluent2_design_ui 4.1.0.',
+)
 class Fluent2PartInk extends InheritedWidget {
   /// The style's asks over [child]'s own words and icons.
   const Fluent2PartInk({
     super.key,
-    this.words,
+    TextStyle? textStyle,
+    @Deprecated(
+      'Use textStyle. This was deprecated in fluent2_design_ui 4.1.0.',
+    )
+    TextStyle? words,
     this.iconColor,
     this.iconSize,
     required super.child,
-  });
+  }) : textStyle = textStyle ?? words;
 
   /// Over the part's own words' style.
-  final TextStyle? words;
+  final TextStyle? textStyle;
 
-  /// Over the part's own icons' ink.
+  /// The same as [textStyle].
+  @Deprecated('Use textStyle. This was deprecated in fluent2_design_ui 4.1.0.')
+  TextStyle? get words => textStyle;
+
+  /// Over the part's own icons' text colour.
   final Color? iconColor;
 
   /// Over the part's own icons' size.
   final double? iconSize;
 
   /// The nearest part's asks, if a style above set any.
-  static Fluent2PartInk? maybeOf(BuildContext context) {
-    final ink = context.dependOnInheritedWidgetOfExactType<Fluent2PartInk>();
+  static Fluent2PartContentStyle? maybeOf(BuildContext context) {
+    final ink = context
+        .dependOnInheritedWidgetOfExactType<Fluent2PartContentStyle>();
     if (ink == null ||
-        ink.words == null && ink.iconColor == null && ink.iconSize == null) {
+        ink.textStyle == null &&
+            ink.iconColor == null &&
+            ink.iconSize == null) {
       return null;
     }
     return ink;
   }
 
   @override
-  bool updateShouldNotify(Fluent2PartInk oldWidget) =>
-      words != oldWidget.words ||
+  bool updateShouldNotify(Fluent2PartContentStyle oldWidget) =>
+      textStyle != oldWidget.textStyle ||
       iconColor != oldWidget.iconColor ||
       iconSize != oldWidget.iconSize;
 
@@ -445,25 +482,31 @@ class Fluent2PartInk extends InheritedWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<TextStyle>('words', words, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
       ..add(ColorProperty('iconColor', iconColor, defaultValue: null))
       ..add(DoubleProperty('iconSize', iconSize, defaultValue: null));
   }
 }
 
-/// A part's `style:` and component theme where the part draws no face of its
+/// A part's `style:` and component theme where the part draws no surface of its
 /// own to hand them to: [layers] in order (the part's style, then its
 /// component theme), resolved for [states], drawn round [child]. Its slots:
 ///
 /// | slot | what it sets |
 /// |---|---|
 /// | `fill` | a plate under the whole part |
-/// | `side`, `edge` | the plate's rim (`edge` at the theme's thin stroke) |
+/// | `side`, `edge` | the plate's border (`edge` at the theme's thin stroke) |
 /// | `shape`, `borderRadius`, `corners` | the plate's outline (square unless given) |
-/// | `padding` | room between the plate and the part |
+/// | `padding` | space between the plate and the part |
 /// | `minimumSize`, `maximumSize`, `fixedSize` | the least, the most and the size the whole part stands, as a Material button's |
-/// | `tapTargetSize` | the least tap area of each control in the part, raised over the platform's floor, never lowered |
-/// | `foreground`, `textStyle`, `iconSize` | the part's words and icons: its own over their type and ink, an app's own widgets in its slots |
+/// | `tapTargetSize` | the least tap area of each control in the part, raised over the platform's minimum, never lowered |
+/// | `foreground`, `textStyle`, `iconSize` | the part's words and icons: its own over their type and text colour, an app's own widgets in its slots |
 ///
 /// Empty layers build [child] as it is, so an untouched part draws exactly
 /// as it did.
@@ -496,9 +539,9 @@ class Fluent2Styled extends StatelessWidget {
   Widget build(BuildContext context) {
     if (layers.every((l) => l == null || l.isEmpty)) {
       // A part inside a styled one sets its own words as it does unstyled.
-      return Fluent2PartInk.maybeOf(context) == null
+      return Fluent2PartContentStyle.maybeOf(context) == null
           ? child
-          : Fluent2PartInk(child: child);
+          : Fluent2PartContentStyle(child: child);
     }
     final t = context.fluent2Theme;
     final look = Fluent2StyleOf(layers, states);
@@ -521,8 +564,8 @@ class Fluent2Styled extends StatelessWidget {
     final ink = look.foregroundColor;
     final words = look.textStyle;
     final icon = look.iconSize;
-    out = Fluent2PartInk(
-      words: ink == null && words == null
+    out = Fluent2PartContentStyle(
+      textStyle: ink == null && words == null
           ? null
           : (words ?? const TextStyle()).copyWith(color: ink),
       iconColor: ink,

@@ -59,8 +59,8 @@ class Fluent2BreadcrumbItem {
 
 /// Fluent 2's Breadcrumb: the path to the current page as its [items]
 /// with a chevron between each pair, every ancestor a subtle button in the
-/// second ink and the last, the current page, in the strong cut and inert.
-/// When the path is longer than its room (or than [maxDisplayedItems]) the
+/// second text colour and the last, the current page, in the strong cut and inert.
+/// When the path is longer than its space (or than [maxDisplayedItems]) the
 /// middle folds into Fluent's overflow button (the more glyph) after the
 /// first item, which opens a [Fluent2Menu] of the hidden places. Read as a
 /// navigation path of links, the current page said.
@@ -86,7 +86,7 @@ class Fluent2Breadcrumb extends StatelessWidget {
   final Fluent2BreadcrumbSize size;
 
   /// At most this many places shown (the overflow button aside); null
-  /// shows as many as the room holds.
+  /// shows as many as the space holds.
   final int? maxDisplayedItems;
 
   /// What a screen reader calls the path; null is "Breadcrumb" in the app's
@@ -122,8 +122,8 @@ class Fluent2Breadcrumb extends StatelessWidget {
   };
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.breadcrumb]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.breadcrumb]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -337,7 +337,7 @@ class _Crumb extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
               child: fluent2CapCentred(
-                fluent2Words(
+                fluent2Text(
                   item.labelWidget ?? Text(item.label),
                   maxLines: 1,
                   softWrap: false,
@@ -358,19 +358,19 @@ class _Crumb extends StatelessWidget {
       );
     }
     return RawTapTargetPadding(
-      minSize: Fluent2Layout.tapFloorOf(context),
+      minSize: Fluent2Layout.minTapTargetOf(context),
       child: Fluent2Pressable(
         onPressed: item.onPressed,
         semanticLabel: item.label,
         role: Fluent2PressRole.link,
         builder: (context, states) {
           final press = states.press;
-          final f = Fluent2ButtonFace.of(
+          final f = Fluent2ButtonColors.of(
             t,
             Fluent2ButtonAppearance.subtle,
             press,
           );
-          return face(f.ink, f.fill);
+          return face(f.foreground, f.fill);
         },
       ),
     );

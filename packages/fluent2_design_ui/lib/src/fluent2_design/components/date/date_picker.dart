@@ -86,8 +86,8 @@ class Fluent2Calendar extends StatefulWidget {
   final FocusNode? focusNode;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.calendar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.calendar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -480,12 +480,12 @@ class Fluent2DatePicker extends StatefulWidget {
   /// field's label.
   final String? semanticLabel;
 
-  /// The words before a date is chosen; null is "Select a date..." in the
+  /// The text before a date is chosen; null is "Select a date..." in the
   /// app's language.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
   /// the field to a screen reader.
   final Widget? hint;
 
@@ -498,7 +498,7 @@ class Fluent2DatePicker extends StatefulWidget {
   /// The day the calendar marks as today; null is the clock's.
   final DateTime? today;
 
-  /// The words for a date; null is the locale's short date (Nov 4, 2026).
+  /// The text for a date; null is the locale's short date (Nov 4, 2026).
   final String Function(DateTime date)? format;
 
   /// {@macro fluent2.appearance}
@@ -620,7 +620,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
       context,
       title:
           _name ??
-          fluent2OwnWord(context, (w) => w.chooseDate) ??
+          fluent2LocalizedString(context, (w) => w.chooseDate) ??
           RawWidgetsLocalizations.of(context).datePickerHelpText,
       builder: (sheetContext) => [
         Center(
@@ -661,7 +661,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
     final content =
         2 +
         m.combined +
-        fluent2WordsWidth(context, [
+        fluent2TextWidth(context, [
           _hint,
           ?words,
           MaterialLocalizations.of(context)
@@ -703,7 +703,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
           ),
         ),
         child: RawTapTargetPadding(
-          minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), look),
+          minSize: fluent2TapArea(Fluent2Layout.minTapTargetOf(context), look),
           child: Fluent2FieldButton(
             autofocus: widget.autofocus,
             onOpen: live ? _open : null,
@@ -734,7 +734,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
                     child: Padding(
                       padding: EdgeInsetsDirectional.only(end: m.inner),
                       child: fluent2CapCentred(
-                        fluent2Words(
+                        fluent2Text(
                           words != null
                               ? Text(words)
                               : widget.hint ?? Text(_hint),
@@ -744,7 +744,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
                             !live
                                 ? c.neutralForegroundDisabled
                                 : words == null
-                                ? fluent2PlaceholderInk(t, widget.appearance)
+                                ? fluent2PlaceholderColor(t, widget.appearance)
                                 : c.neutralForeground1,
                           ),
                         ),

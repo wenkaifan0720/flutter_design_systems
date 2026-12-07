@@ -12,8 +12,8 @@ import 'fonts.dart';
 /// Which Fluent 2 a theme draws, as Material's `ThemeData.platform` picks
 /// a platform's conventions: Fluent UI React v9's web components ([web], the
 /// default) or Windows 11's controls in WinUI 3 ([windows]). The flavour
-/// sets the defaults (the ground, the strokes, the corners, the typeface,
-/// the controls' faces and measures); a palette, the corners, the density,
+/// sets the defaults (the background, the strokes, the corners, the typeface,
+/// the controls' surfaces and measures); a palette, the corners, the density,
 /// the typeface and the component themes still apply over it.
 ///
 /// ```dart
@@ -26,9 +26,9 @@ enum Fluent2Flavor {
   /// Fluent 2 for the web: Fluent UI React v9's tokens and parts.
   web,
 
-  /// Fluent 2 as Windows 11 draws it: WinUI 3's ground (Mica's solid
+  /// Fluent 2 as Windows 11 draws it: WinUI 3's background (Mica's solid
   /// fallback), elevation strokes, corners (4 in a page, 8 on what
-  /// floats), Segoe UI Variable, and its controls' faces and measures.
+  /// floats), Segoe UI Variable, and its controls' typefaces and measures.
   windows;
 
   /// [windows] on Windows, [web] elsewhere, as Material's
@@ -41,14 +41,14 @@ enum Fluent2Flavor {
 /// (this is the look's own type, free of Material's): each step
 /// of [vertical] takes 4 from a control's height and each step of
 /// [horizontal] 2 from its padding at either side, from -4 (tightest) to 4
-/// (roomiest). The tap target does not move: the floor (ui_core's 40)
+/// (roomiest). The tap target does not move: the base (ui_core's 40)
 /// where a touch reaches the control, 24 under a pointer, whatever the
-/// density, so a compact face stands in the same target with room around
+/// density, so a compact surface stands in the same target with space around
 /// it. A control's own `size:`
 /// (small, medium, large) picks Fluent's measures first; the density moves
 /// from there. A theme is [standard] unless set, on every platform:
 /// Fluent's measures are its desktop measures; touch grows targets, not
-/// faces ([adaptivePlatformDensity] is there for an app that wants a
+/// surfaces ([adaptivePlatformDensity] is there for an app that wants a
 /// desktop more compact still).
 ///
 /// ```dart
@@ -71,7 +71,7 @@ class Fluent2Density with Diagnosticable {
   /// Windows and Linux, where a pointer reaches the controls, [standard] on
   /// Android, iOS and Fuchsia. An option: a theme that sets no density is
   /// [standard] on every platform, because Fluent's measures are its desktop
-  /// measures; touch grows targets, not faces.
+  /// measures; touch grows targets, not surfaces.
   static Fluent2Density get adaptivePlatformDensity =>
       switch (defaultTargetPlatform) {
         TargetPlatform.macOS ||
@@ -153,10 +153,10 @@ class Fluent2Density with Diagnosticable {
   }
 }
 
-/// The face the type ramp is set in: [family] from [package] (the package
+/// The typeface the type ramp is set in: [family] from [package] (the package
 /// that bundles it, null for the app's own fonts), at Fluent's sizes. Fluent
-/// sets everything in one face; the default is the bundled Selawik, the open
-/// stand-in for Fluent's system face. An app's own face (a brand's, or one
+/// sets everything in one surface; the default is the bundled Selawik, the open
+/// stand-in for Fluent's system surface. An app's own surface (a brand's, or one
 /// for a script Selawik lacks) works when it declares it in its pubspec and
 /// loads it before the first frame.
 ///
@@ -167,19 +167,19 @@ class Fluent2Density with Diagnosticable {
 /// ```
 @immutable
 class Fluent2Typeface with Diagnosticable {
-  /// Fluent 2's face unless named.
+  /// Fluent 2's surface unless named.
   const Fluent2Typeface({
     this.family = 'Selawik',
     this.package = fluent2FontPackage,
   });
 
-  /// The app's own face, from its own assets: no package.
+  /// The app's own surface, from its own assets: no package.
   const Fluent2Typeface.app({required this.family}) : package = null;
 
   /// Fluent 2's: Selawik at Fluent's sizes.
   static const Fluent2Typeface look = Fluent2Typeface();
 
-  /// Windows 11's: Segoe UI Variable, the system's face, named and not
+  /// Windows 11's: Segoe UI Variable, the system's typeface, named and not
   /// bundled, in the optical size Windows sets each step in (typography.md:
   /// Small at 12 and under, Text to 18, Display from 20), falling back on
   /// Segoe UI (before Windows 11) and then on the bundled Selawik where
@@ -192,8 +192,8 @@ class Fluent2Typeface with Diagnosticable {
   /// The package that bundles [family]; null for the app's own fonts.
   final String? package;
 
-  /// A ramp step in this face: [size] on a [line] px line at [weight], in
-  /// [color] (none: the theme's ink), with even leading so a line centres in
+  /// A ramp step in this typeface: [size] on a [line] px line at [weight], in
+  /// [color] (none: the theme's text colour), with even leading so a line centres in
   /// its box and no tracking (Fluent's type tokens carry none), so no ambient
   /// letter spacing, such as Material's, reaches Fluent's words.
   TextStyle style(double size, double line, int weight, Color? color) =>
@@ -212,7 +212,7 @@ class Fluent2Typeface with Diagnosticable {
   Fluent2Typeface copyWith({String? family}) =>
       Fluent2Typeface(family: family ?? this.family, package: package);
 
-  /// Between [a] and [b]: a face does not blend, so it changes at the middle.
+  /// Between [a] and [b]: a surface does not blend, so it changes at the middle.
   static Fluent2Typeface lerp(Fluent2Typeface a, Fluent2Typeface b, double t) =>
       t < .5 ? a : b;
 

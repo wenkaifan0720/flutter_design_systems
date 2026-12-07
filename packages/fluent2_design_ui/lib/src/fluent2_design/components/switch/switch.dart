@@ -106,7 +106,7 @@ class Fluent2Switch extends StatelessWidget {
     return MergeSemantics(
       child: RawTapTargetPadding(
         minSize: fluent2TapArea(
-          Fluent2Layout.tapFloorOf(context),
+          Fluent2Layout.minTapTargetOf(context),
           Fluent2StyleOf(layers, const {}),
         ),
         // On the start keyline by its drawn face, the target growing
@@ -149,7 +149,7 @@ class Fluent2Switch extends StatelessWidget {
               case Fluent2LabelPosition.above:
                 // Fluent React's label above: 4 over and under, 8 at the
                 // sides; the track 8 in, none over it.
-                return Fluent2ChoiceFace(
+                return Fluent2ChoiceFocusRing(
                   focused: states.focused,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -160,7 +160,7 @@ class Fluent2Switch extends StatelessWidget {
                           horizontal: t.spacing.s,
                           vertical: t.spacing.xs,
                         ),
-                        child: fluent2Words(words, style: type.c(ink)),
+                        child: fluent2Text(words, style: type.c(ink)),
                       ),
                       Padding(
                         padding: EdgeInsets.fromLTRB(
@@ -188,7 +188,7 @@ class Fluent2Switch extends StatelessWidget {
                       before ? t.spacing.xs : t.spacing.s,
                       t.spacing.s,
                     ),
-                    child: fluent2Words(words, style: type.c(ink)),
+                    child: fluent2Text(words, style: type.c(ink)),
                   ),
                 );
                 final box = fluent2OnFirstLine(
@@ -198,7 +198,7 @@ class Fluent2Switch extends StatelessWidget {
                 );
                 // The focus ring round the whole control, as Fluent React's
                 // outline wraps its root.
-                return Fluent2ChoiceFace(
+                return Fluent2ChoiceFocusRing(
                   focused: states.focused,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -273,7 +273,7 @@ class _Track extends StatelessWidget {
     // Fluent: the track 40 by 20 (32 by 16), the thumb CircleFilled at the
     // track's height less 2 (a disc 0.8 of that: 14, 11), sliding by the
     // width less the thumb's box less 2.
-    final track = fluent2FaceSize(
+    final track = fluent2IndicatorSize(
       look,
       Size(
         look.minimumSize?.width ?? (small ? 32.0 : 40.0),
@@ -323,7 +323,7 @@ class _Track extends StatelessWidget {
     final duration = Fluent2Motion.on(context)
         ? t.motion.normal
         : Duration.zero;
-    final rim = fluent2StateRim(look, stroke, t.strokes.thin);
+    final rim = fluent2StateBorder(look, stroke, t.strokes.thin);
     final styled = look.outline(t, RawCorner.full);
     final corner = height / 2;
     final knobFill = look.foregroundColor ?? knob;
@@ -408,7 +408,7 @@ class _WinTrack extends StatelessWidget {
     final a = Fluent2WinAccent.of(t);
     final off = press == Fluent2Press.disabled;
     final scale = small ? 0.8 : 1.0;
-    final track = fluent2FaceSize(
+    final track = fluent2IndicatorSize(
       look,
       Size(
         look.minimumSize?.width ?? Fluent2WinMetrics.switchTrack.width * scale,
@@ -451,8 +451,8 @@ class _WinTrack extends StatelessWidget {
         } *
         k;
     final moving = Fluent2Motion.on(context);
-    final keep = fluent2KeepsRim(look);
-    return fluent2EasedInks(
+    final keep = fluent2KeepsBorder(look);
+    return fluent2EasedColors(
       [
         look.backgroundColor ?? fill,
         keep ? stroke : look.sideColor ?? stroke,

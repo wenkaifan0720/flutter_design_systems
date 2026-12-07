@@ -32,7 +32,7 @@ enum Fluent2CardAppearance {
   subtle,
 }
 
-/// A card's size, Fluent's `size`: the room round and between its parts
+/// A card's size, Fluent's `size`: the space round and between its parts
 /// and its corner. [small] 8 at the small corner (2), [medium] 12 at 4,
 /// [large] 16 at 6.
 enum Fluent2CardSize {
@@ -59,13 +59,13 @@ enum Fluent2CardOrientation {
 
 /// Fluent 2's Card: a bounded surface summarising one item (a file, a
 /// meeting, a person), its [children] laid in a column (or a row with
-/// [orientation]) at the size's room, a [Fluent2CardPreview] reaching its
-/// edges, in the [appearance]'s face. With [onPressed] the whole card is one
-/// press, stepping to its hover face (`shadow8` for a filled card) and its
+/// [orientation]) at the size's space, a [Fluent2CardPreview] reaching its
+/// edges, in the [appearance]'s surface. With [onPressed] the whole card is one
+/// press, stepping to its hover surface (`shadow8` for a filled card) and its
 /// pressed fill. With [selected] set it is selectable: its check at the top
 /// end corner and, while selected, its selected fill inside the selected
 /// stroke; a press asks [onSelected] for the other state (null
-/// draws it disabled). Read as its words, or as [semanticLabel] when given.
+/// draws it disabled). Read as its text, or as [semanticLabel] when given.
 ///
 /// [style] restyles it over `Fluent2ThemeData.cardTheme`, in its states
 /// (hovered, pressed, selected, disabled): `fill`, `overlay`, `edge`,
@@ -105,7 +105,7 @@ class Fluent2Card extends StatelessWidget {
   /// Fluent's `appearance`: filled, alternative, outline or subtle.
   final Fluent2CardAppearance appearance;
 
-  /// Fluent's `size`: the room round and between its parts.
+  /// Fluent's `size`: the space round and between its parts.
   final Fluent2CardSize size;
 
   /// Fluent's `orientation`: its parts under one another or side by side.
@@ -130,7 +130,7 @@ class Fluent2Card extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// The room round and between the parts at [size] (8, 12, 16).
+  /// The space round and between the parts at [size] (8, 12, 16).
   static double paddingOf(Fluent2CardSize size) => switch (size) {
     Fluent2CardSize.small => Fluent2Spacing.s,
     Fluent2CardSize.medium => Fluent2Spacing.m,
@@ -195,7 +195,7 @@ class Fluent2Card extends StatelessWidget {
           final look = Fluent2StyleOf(layers, s);
           final wash = Fluent2Style.first(layers, (x) => x.overlayColor, s);
           final fill = look.backgroundColor ?? f.fill;
-          final rim = fluent2Rim(t, look, f.stroke);
+          final rim = fluent2Border(t, look, f.stroke);
           final shape = outline(s);
           final Widget clipped = !preview
               ? content
@@ -378,7 +378,7 @@ class Fluent2Card extends StatelessWidget {
             press,
             alternative: appearance == Fluent2CardAppearance.filledAlternative,
           ),
-          fluent2SolidGround(t),
+          fluent2SolidBackground(t),
         ),
         Fluent2WinColors.of(t).cardStrokeColorDefault,
         const [],
@@ -513,7 +513,7 @@ final class _CardFace {
 
 /// Fluent 2's CardHeader: an [image] (an avatar, a file's glyph tile, an
 /// app's logo) 12 before the [header] in body1Strong over its
-/// [description] in caption1 and the third ink, an [action] (a subtle
+/// [description] in caption1 and the third text colour, an [action] (a subtle
 /// icon button) 12 after them at the end. A [Fluent2Card]'s part.
 ///
 /// ```dart
@@ -536,14 +536,14 @@ class Fluent2CardHeader extends StatelessWidget {
   /// The quiet line under it (who, when, where).
   final Widget? description;
 
-  /// What stands before the words.
+  /// What stands before the text.
   final Widget? image;
 
   /// What stands at the end (a "More options" icon button).
   final Widget? action;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.card].
   ///
@@ -570,14 +570,14 @@ class Fluent2CardHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              fluent2Words(
+              fluent2Text(
                 header,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: t.body1Strong,
               ),
               if (description != null)
-                fluent2Words(
+                fluent2Text(
                   description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -641,8 +641,8 @@ class Fluent2CardPreview extends StatelessWidget {
   /// A mark over the picture's bottom start (an app's logo).
   final Widget? logo;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.card].
   ///
@@ -714,8 +714,8 @@ class Fluent2CardFooter extends StatelessWidget {
   /// The act at the end.
   final Widget? action;
 
-  /// How it looks, round the whole part: a plate, rim, outline, padding and
-  /// least size, and the ink of the words and icons it leaves unstyled
+  /// How it looks, round the whole part: a plate, border, outline, padding and
+  /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.card].
   ///

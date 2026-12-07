@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
 import '../components/pressable/pressable.dart' show Fluent2FocusRing;
 
@@ -44,7 +45,7 @@ class Fluent2KeyFocus extends StatefulWidget {
   /// Told when the keyboard's focus arrives (true) or leaves (false).
   final ValueChanged<bool>? onFocus;
 
-  /// The control's face.
+  /// The control's surface.
   final Widget child;
 
   @override
@@ -70,27 +71,15 @@ class Fluent2KeyFocus extends StatefulWidget {
 }
 
 class _Fluent2KeyFocusState extends State<Fluent2KeyFocus> {
-  bool _focused = false;
-  bool _keyboard = _isKeyboard(FocusManager.instance.highlightMode);
-
-  static bool _isKeyboard(FocusHighlightMode mode) =>
-      mode == FocusHighlightMode.traditional;
-
-  @override
-  void initState() {
-    super.initState();
-    FocusManager.instance.addHighlightModeListener(_onMode);
-  }
+  bool _ring = false;
+  late final RawFocusShown _shown = RawFocusShown((on) {
+    if (mounted && on != _ring) setState(() => _ring = on);
+  });
 
   @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_onMode);
+    _shown.dispose();
     super.dispose();
-  }
-
-  void _onMode(FocusHighlightMode mode) {
-    final keyboard = _isKeyboard(mode);
-    if (keyboard != _keyboard) setState(() => _keyboard = keyboard);
   }
 
   @override
@@ -104,8 +93,8 @@ class _Fluent2KeyFocusState extends State<Fluent2KeyFocus> {
       canRequestFocus: widget.enabled,
       skipTraversal: !widget.enabled,
       onFocusChange: (focused) {
-        setState(() => _focused = focused);
-        widget.onFocus?.call(focused && _keyboard);
+        _shown.onFocusChange(focused);
+        widget.onFocus?.call(_shown.value);
       },
       onKeyEvent: (node, event) {
         if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
@@ -121,7 +110,7 @@ class _Fluent2KeyFocusState extends State<Fluent2KeyFocus> {
         clipBehavior: Clip.none,
         children: [
           widget.child,
-          if (_focused && _keyboard)
+          if (_ring)
             Positioned(
               left: at.left,
               top: at.top,
@@ -160,7 +149,7 @@ class Fluent2KeyRing extends StatefulWidget {
   /// How far inside [child]'s box the ringed object stands.
   final EdgeInsets ringInsets;
 
-  /// The control's face.
+  /// The control's surface.
   final Widget child;
 
   @override
@@ -177,25 +166,30 @@ class Fluent2KeyRing extends StatefulWidget {
 }
 
 class _Fluent2KeyRingState extends State<Fluent2KeyRing> {
-  bool _keyboard = _Fluent2KeyFocusState._isKeyboard(
-    FocusManager.instance.highlightMode,
-  );
+  bool _ring = false;
+  late final RawFocusShown _shown = RawFocusShown((on) {
+    if (mounted && on != _ring) setState(() => _ring = on);
+  });
 
   @override
   void initState() {
     super.initState();
-    FocusManager.instance.addHighlightModeListener(_onMode);
+    _shown.onFocusChange(widget.focused);
+    _ring = _shown.value;
+  }
+
+  @override
+  void didUpdateWidget(Fluent2KeyRing oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.focused != oldWidget.focused) {
+      _shown.onFocusChange(widget.focused);
+    }
   }
 
   @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_onMode);
+    _shown.dispose();
     super.dispose();
-  }
-
-  void _onMode(FocusHighlightMode mode) {
-    final keyboard = _Fluent2KeyFocusState._isKeyboard(mode);
-    if (keyboard != _keyboard) setState(() => _keyboard = keyboard);
   }
 
   @override
@@ -206,7 +200,7 @@ class _Fluent2KeyRingState extends State<Fluent2KeyRing> {
       clipBehavior: Clip.none,
       children: [
         widget.child,
-        if (widget.focused && _keyboard)
+        if (_ring)
           Positioned(
             left: at.left,
             top: at.top,

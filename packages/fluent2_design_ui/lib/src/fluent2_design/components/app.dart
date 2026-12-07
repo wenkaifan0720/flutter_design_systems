@@ -12,17 +12,17 @@ import 'page_motion.dart';
 /// A Fluent 2 app: a [WidgetsApp] with Fluent 2 installed, as `CupertinoApp`
 /// is Cupertino's. One import draws an app, with no Material app around it.
 ///
-/// It mounts a [Fluent2Host] over its navigator (the theme by day and by
-/// night, the ground, the toasts, the tap targets, the text scale's cap),
+/// It mounts a [Fluent2Host] over its navigator (the theme in light and
+/// dark mode, the background, the toasts, the tap targets, the text scale's cap),
 /// pushes its [routes] and named routes on a [Fluent2PageRoute] (Fluent 2's
 /// page motion), draws Fluent's thin scroll bar on a desktop
-/// ([Fluent2ScrollBehavior]), and gives every part its words: ui_core's
+/// ([Fluent2ScrollBehavior]), and gives every part its text: ui_core's
 /// [RawWidgetsLocalizations], Fluent's own [Fluent2Localizations], and the
 /// words a text field's copy and paste menu reads. An app adds its languages
 /// through [localizationsDelegates] and [supportedLocales]
 /// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
 ///
-/// [light] and [dark] are the themes by day and by night (Fluent 2's own,
+/// [light] and [dark] are the themes in light and dark mode (Fluent 2's own,
 /// [Fluent2ThemeData.lapis], when null; an app's own from
 /// [Fluent2ThemeData.from]); the platform's appearance picks one unless
 /// [brightness] pins it.
@@ -191,10 +191,10 @@ class Fluent2App extends StatefulWidget {
   /// theme's brand colour.
   final Color? color;
 
-  /// The theme by day; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
+  /// The theme in light mode; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
   final Fluent2ThemeData? light;
 
-  /// The theme by night; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
+  /// The theme in dark mode; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
   final Fluent2ThemeData? dark;
 
   /// Pins the appearance; null follows the platform's.
@@ -599,7 +599,7 @@ class _ReadingDirectionDelegate
 
 /// A page pushed as Fluent 2 pushes one: [Fluent2PageTransitionsBuilder]'s
 /// motion (on iOS with the swipe back from the screen's leading edge), the
-/// page standing on the ground. [Fluent2App] pushes its routes and named
+/// page standing on the background. [Fluent2App] pushes its routes and named
 /// routes on it; push one yourself as `CupertinoPageRoute` is pushed.
 ///
 /// ```dart
@@ -657,7 +657,7 @@ class Fluent2PageRoute<T> extends PageRoute<T> {
     scopesRoute: true,
     explicitChildNodes: true,
     child: ColoredBox(
-      color: Fluent2Layer.groundOf(context),
+      color: Fluent2Layer.backgroundOf(context),
       child: builder(context),
     ),
   );

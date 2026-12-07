@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core.dart'
-    show Fluent2OptionFace;
+    show Fluent2OptionSurface;
 
 void main() {
   testWidgets("a chosen option's keyboard ring is drawn round its row", (
@@ -19,7 +19,7 @@ void main() {
           body: Center(
             child: SizedBox(
               width: 240,
-              child: Fluent2OptionFace(
+              child: Fluent2OptionSurface(
                 label: 'Kai Chen',
                 selected: true,
                 highlighted: true,

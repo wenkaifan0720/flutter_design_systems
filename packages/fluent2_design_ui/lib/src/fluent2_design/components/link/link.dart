@@ -8,21 +8,21 @@ import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
 /// How a [Fluent2Link] reads: Fluent's default brand link, or `subtle` in
-/// the second ink.
+/// the second text colour.
 enum Fluent2LinkAppearance {
   /// A link in the brand colour.
   brand,
 
-  /// A subtle link in the neutral ink.
+  /// A subtle link in the neutral text colour.
   subtle,
 }
 
-/// Fluent 2's Link: words in the link ink (`brandForegroundLink`, or the
-/// second ink's link aliases when [appearance] is subtle), underlined
+/// Fluent 2's Link: words in the link text colour (`brandForegroundLink`, or the
+/// second text colour's link aliases when [appearance] is subtle), underlined
 /// under the pointer and while pressed, always underlined when [inline]
 /// (a link inside a sentence, which must not lean on colour alone); the
 /// keyboard's focus rings it. Null [onPressed] draws it disabled in the
-/// disabled ink. Read as a link named by its words; Enter follows it.
+/// disabled text colour. Read as a link named by its text; Enter follows it.
 ///
 /// ```dart
 /// Fluent2Link(Text('Open the brief'), onPressed: openBrief)
@@ -54,11 +54,11 @@ class Fluent2Link extends StatelessWidget {
   /// A link inside running text: underlined at rest too.
   final bool inline;
 
-  /// The type the words take; null is body1 (an inline link passes its
+  /// The type the text takes; null is body1 (an inline link passes its
   /// sentence's).
   final TextStyle? style;
 
-  /// The most lines its words take; null takes as many as they need.
+  /// The most lines its text takes; null takes as many as they need.
   final int? maxLines;
 
   /// What a screen reader says in place of [text].
@@ -112,7 +112,7 @@ class Fluent2Link extends StatelessWidget {
             (inline ||
                 press == Fluent2Press.hover ||
                 press == Fluent2Press.pressed);
-        final words = fluent2Words(
+        final words = fluent2Text(
           text,
           maxLines: maxLines,
           overflow: maxLines == null ? null : TextOverflow.ellipsis,
@@ -130,7 +130,7 @@ class Fluent2Link extends StatelessWidget {
     return inline || !live
         ? link
         : RawTapTargetPadding(
-            minSize: Fluent2Layout.tapFloorOf(context),
+            minSize: Fluent2Layout.minTapTargetOf(context),
             child: link,
           );
   }

@@ -18,7 +18,7 @@ import '../../parts/words.dart';
 /// What a field's validation says, Fluent's `validationState`: [error]
 /// the red diamond and red words (and the control's red stroke),
 /// [warning] the orange warning, [success] the green check, [none] the
-/// words alone in the third ink.
+/// words alone in the third text colour.
 enum Fluent2ValidationState {
   /// No validation message.
   none,
@@ -54,9 +54,9 @@ enum Fluent2LabelWeight {
 }
 
 /// Fluent 2's Label: [text] in body1 (caption1 small, 16/22 semibold
-/// large) in the first ink, and, when [required], the asterisk 4 after it
+/// large) in the first text colour, and, when [required], the asterisk 4 after it
 /// in `paletteRedForeground1` (Fluent's `paletteRedForeground3` reads
-/// faintly on the light presets' ground); the disabled ink when not
+/// faintly on the light presets' background); the disabled text colour when not
 /// [enabled].
 ///
 /// ```dart
@@ -86,12 +86,12 @@ class Fluent2Label extends StatelessWidget {
   /// Fluent's `weight`: regular or semibold.
   final Fluent2LabelWeight weight;
 
-  /// False draws it in the disabled ink.
+  /// False draws it in the disabled text colour.
   final bool enabled;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.label]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.label]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -170,9 +170,9 @@ class Fluent2Label extends StatelessWidget {
 }
 
 /// Fluent 2's InfoLabel: a [Fluent2Label] with the info button after it
-/// (the 16 info glyph, 12 small and 20 large, in the second ink, its
-/// filled design and the brand ink under the pointer, 4 round it) that
-/// opens a popover (at most 264 wide, 12 round its words in caption1,
+/// (the 16 info glyph, 12 small and 20 large, in the second text colour, its
+/// filled design and the brand text colour under the pointer, 4 round it) that
+/// opens a popover (at most 264 wide, 12 round its text in caption1,
 /// body1 large) saying [info]. Read as the label, then a button named
 /// "Information about" the label.
 ///
@@ -216,12 +216,12 @@ class Fluent2InfoLabel extends StatefulWidget {
   /// Fluent's `size`: small, medium or large type.
   final Fluent2InputSize size;
 
-  /// False draws it in the disabled ink.
+  /// False draws it in the disabled text colour.
   final bool enabled;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.label]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.label]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -294,7 +294,7 @@ class _Fluent2InfoLabelState extends State<Fluent2InfoLabel> {
         padding: EdgeInsets.all(t.spacing.m),
         child: Semantics(
           liveRegion: true,
-          child: fluent2Words(
+          child: fluent2Text(
             widget.info,
             style:
                 (widget.size == Fluent2InputSize.large ? t.body1 : t.caption1)
@@ -366,7 +366,7 @@ class _Fluent2InfoLabelState extends State<Fluent2InfoLabel> {
 }
 
 /// The validation line under a control: the 12 state glyph 4 before its
-/// words in caption1, the words red for an error and in the third ink
+/// words in caption1, the text red for an error and in the third text colour
 /// otherwise; an error is announced as it appears.
 class _Validation extends StatelessWidget {
   const _Validation(this.state, this.message);
@@ -411,7 +411,7 @@ class _Validation extends StatelessWidget {
                 ),
                 child: Icon(glyph, size: 12, color: ink),
               ),
-            Expanded(child: fluent2Words(message, style: t.caption1.c(words))),
+            Expanded(child: fluent2Text(message, style: t.caption1.c(words))),
           ],
         ),
       ),
@@ -423,7 +423,7 @@ class _Validation extends StatelessWidget {
 /// when [info] is given; the asterisk when [required]) 4 over the
 /// [child] control, then the validation line ([validationMessage] with its
 /// [validationState]'s glyph: an error by default) and the [helperText] in
-/// caption1 in the third ink, 2 apart. The control takes the field's label
+/// caption1 in the third text colour, 2 apart. The control takes the field's label
 /// as its spoken name and, for an error, its red stroke.
 /// [Fluent2FieldOrientation.horizontal] stands the label in the start third.
 /// A single control (a text field, a select, a switch, a slider) takes the
@@ -464,7 +464,7 @@ class Fluent2FormField extends StatelessWidget {
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and ink; [labelText] (or a [Text]'s words) still names
+  /// label's type and text colour; [labelText] (or a [Text]'s words) still names
   /// the control to a screen reader.
   final Widget? label;
 
@@ -475,14 +475,14 @@ class Fluent2FormField extends StatelessWidget {
   final String? helperText;
 
   /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// helper's type and ink; a [Text]'s words are what a screen reader hears.
+  /// helper's type and text colour; a [Text]'s words are what a screen reader hears.
   final Widget? helper;
 
   /// The validation message under the control; null shows none.
   final String? validationMessage;
 
   /// [validationMessage] as a widget of the app's own, drawn in its place
-  /// in the message's type and ink; a [Text]'s words are what a screen
+  /// in the message's type and text colour; a [Text]'s words are what a screen
   /// reader hears.
   final Widget? validation;
 
@@ -538,8 +538,8 @@ class Fluent2FormField extends StatelessWidget {
   }
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.formField]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.formField]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -591,7 +591,7 @@ class Fluent2FormField extends StatelessWidget {
         ExcludeSemantics(
           child: Padding(
             padding: EdgeInsets.only(top: t.spacing.xxs),
-            child: fluent2Words(
+            child: fluent2Text(
               shownHelper,
               style: t.caption1.c(t.colors.neutralForeground3),
             ),
@@ -773,7 +773,7 @@ class Fluent2FormField extends StatelessWidget {
 
 /// A titled group of fields, as Fluent's forms and settings pages set
 /// them: the [title] in subtitle2 (a header to a screen reader) and its
-/// [description] in body1 in the third ink 4 under it, then the
+/// [description] in body1 in the third text colour 4 under it, then the
 /// [children] (fields, a checkbox, a switch) 16 apart, 12 under the head,
 /// and a [footnote] in caption1 under the last.
 ///
@@ -804,8 +804,8 @@ class Fluent2FormSection extends StatelessWidget {
   final Widget? footnote;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.formField]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.formField]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -841,12 +841,12 @@ class Fluent2FormSection extends StatelessWidget {
                 if (head != null)
                   Semantics(
                     header: true,
-                    child: fluent2Words(head, style: t.subtitle2),
+                    child: fluent2Text(head, style: t.subtitle2),
                   ),
                 if (description != null)
                   Padding(
                     padding: EdgeInsets.only(top: t.spacing.xs),
-                    child: fluent2Words(
+                    child: fluent2Text(
                       description!,
                       style: t.body1.c(t.colors.neutralForeground3),
                     ),
@@ -864,7 +864,7 @@ class Fluent2FormSection extends StatelessWidget {
                 if (footnote != null)
                   Padding(
                     padding: EdgeInsets.only(top: t.spacing.m),
-                    child: fluent2Words(
+                    child: fluent2Text(
                       footnote!,
                       style: t.caption1.c(t.colors.neutralForeground3),
                     ),

@@ -27,11 +27,11 @@ bool fluent2Roomy(BuildContext context) =>
 
 /// [child] (a search box, or a select outside a form) under
 /// [fluent2RoomyFrom] at least 250 and its column's width, as a phone's form
-/// runs; from there as wide as its [content] (its words with its room,
+/// runs; from there as wide as its [content] (its text with its space,
 /// glyphs and strokes), at least 250 and at most [fluent2ControlMax], never
-/// wider than its cell, at the cell's start. Given room to choose, its box
+/// wider than its cell, at the cell's start. Given space to choose, its box
 /// is that width alone, so its merged node (and the box a screen reader
-/// outlines) is the face a tap reaches, not the column.
+/// outlines) is the surface a tap reaches, not the column.
 Widget fluent2KeepsOwnWidth(
   BuildContext context, {
   required Widget child,
@@ -75,7 +75,7 @@ class Fluent2FormColumn extends InheritedWidget {
 /// bounds it, as Material's fields and the text fields take theirs;
 /// elsewhere (a toolbar's filter, one alone on a page) as
 /// [fluent2KeepsOwnWidth] lays it, its [content] (its widest words with its
-/// room, chevron and strokes) at least 250 (Fluent's Dropdown) and at most
+/// space, chevron and strokes) at least 250 (Fluent's Dropdown) and at most
 /// [fluent2ControlMax]. Its list, anchored to [child], matches it.
 Widget fluent2FieldWidth(
   BuildContext context, {
@@ -136,7 +136,7 @@ class _RenderFieldWidth extends RenderProxyBox {
 }
 
 /// The widest of [lines] in [style], at the text scale of [context].
-double fluent2WordsWidth(
+double fluent2TextWidth(
   BuildContext context,
   Iterable<String> lines,
   TextStyle style,
@@ -156,8 +156,18 @@ double fluent2WordsWidth(
   return widest.ceilToDouble();
 }
 
+/// The same as [fluent2TextWidth].
+@Deprecated(
+  'Use fluent2TextWidth. This was deprecated in fluent2_design_ui 4.1.0.',
+)
+double fluent2WordsWidth(
+  BuildContext context,
+  Iterable<String> lines,
+  TextStyle style,
+) => fluent2TextWidth(context, lines, style);
+
 /// The text scale at which each of [lines] in [style] stands whole on one
-/// line in [room]: the reader's own (at [style]'s size, from [context])
+/// line in [maxWidth]: the reader's own (at [style]'s size, from [context])
 /// where they fit, else the largest that fits, never under [least]. A
 /// navigation label is never cut: where its place cannot grow (the phone
 /// tab bar) it is drawn at this scale, as iOS keeps a tab bar's words at
@@ -166,60 +176,62 @@ double fluent2FitScale(
   BuildContext context,
   Iterable<String> lines,
   TextStyle style,
-  double room, {
+  double maxWidth, {
   double least = 0,
 }) {
   style = _drawn(context, style);
   final size = style.fontSize ?? 14;
   final reader = MediaQuery.textScalerOf(context).scale(size) / size;
   final widest = _widest(lines, style);
-  if (widest <= 0 || !room.isFinite || room <= 0) return reader;
-  final fits = room / widest;
+  if (widest <= 0 || !maxWidth.isFinite || maxWidth <= 0) return reader;
+  final fits = maxWidth / widest;
   final floor = least < reader ? least : reader;
   return fits >= reader ? reader : (fits < floor ? floor : fits);
 }
 
-/// The text scale at which [words] in [style] stand whole in [room] on at
+/// The text scale at which [text] in [style] stand whole in [maxWidth] on at
 /// most [lines] lines, each word whole on its line (never "Calenda" over
-/// "r"): [fluent2FitScale]'s one-line scale (never under 1) where the words
+/// "r"): [fluent2FitScale]'s one-line scale (never under 1) where the text
 /// then break into [lines] or fewer, else the largest scale at which they
 /// do, never under [least] (a page's long name on a phone: iOS shrinks a
 /// title whole before it would cut it).
 double fluent2WrapScale(
   BuildContext context,
-  String words,
+  String text,
   TextStyle style,
-  double room, {
+  double maxWidth, {
   int lines = 2,
   double least = 0.75,
 }) {
   style = _drawn(context, style);
-  final one = fluent2FitScale(context, [words], style, room, least: 1);
-  final split = words.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+  final one = fluent2FitScale(context, [text], style, maxWidth, least: 1);
+  final split = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
   // Each word measured at the scale itself: tracking does not grow or
   // shrink with the words, so a width is not the unscaled one times scale.
-  bool whole(double scale) => _widest(split, style, scale) <= room;
+  bool whole(double scale) => _widest(split, style, scale) <= maxWidth;
   bool fits(double scale) {
     if (!whole(scale)) return false;
     final painter = TextPainter(
-      text: TextSpan(text: words, style: style),
+      text: TextSpan(text: text, style: style),
       textDirection: TextDirection.ltr,
       textScaler: TextScaler.linear(scale),
       maxLines: lines,
-    )..layout(maxWidth: room);
+    )..layout(maxWidth: maxWidth);
     final held = !painter.didExceedMaxLines;
     painter.dispose();
     return held;
   }
 
-  if (!room.isFinite || room <= 0 || fits(one)) return one;
+  if (!maxWidth.isFinite || maxWidth <= 0 || fits(one)) return one;
   var lo = least < one ? least : one;
   var hi = one;
   // Past the floor a word longer than the room is drawn smaller still,
   // as small as the room asks, rather than broken.
   if (!fits(lo)) {
     final longest = _widest(split, style);
-    var word = longest > 0 ? (room / longest * 100).floorToDouble() / 100 : lo;
+    var word = longest > 0
+        ? (maxWidth / longest * 100).floorToDouble() / 100
+        : lo;
     if (word >= lo) return lo;
     while (word > 0.05 && !whole(word)) {
       word -= 0.01;

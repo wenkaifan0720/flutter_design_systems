@@ -19,15 +19,15 @@ import 'icon/icon.dart';
 import '../parts/words.dart';
 
 /// The desktop nav pane, Fluent 2's `NavDrawer` standing on the window's
-/// ground: the hamburger and the app's [brand] at its head (the hamburger
+/// background: the hamburger and the app's [brand] at its head (the hamburger
 /// folds the pane to a 48 rail of glyphs, [collapsed]), the shell's act as
 /// the primary button under it, then one item per destination (40 tall,
-/// its glyph 20 and 16 before its word in body1, the second ink), the
+/// its glyph 20 and 16 before its word in body1, the second text colour), the
 /// selected item in body1Strong with its filled glyph in the brand on a
 /// subtle fill, Fluent's selection indicator (a brand pill 4 by 20) at its
 /// start; the account at its foot as a persona that opens the profile,
 /// current while the profile is shown ([profileCurrent]). On the media
-/// ground ([solid]) it stands on the dark surface.
+/// background ([solid]) it stands on the dark surface.
 ///
 /// The shell mounts it from 1024 wide, and folded to its rail from 640 (a
 /// tablet, a narrow window); a page never composes navigation.
@@ -79,7 +79,7 @@ class Fluent2NavigationDrawer extends StatelessWidget {
   /// Whether no destination is current (the notifications are shown).
   final bool noneCurrent;
 
-  /// Stand on the dark surface (the media ground).
+  /// Stand on the dark surface (the media background).
   final bool solid;
 
   /// The pane's width: 260, or the 48 rail.
@@ -88,8 +88,8 @@ class Fluent2NavigationDrawer extends StatelessWidget {
       : Fluent2ChromeMetrics.paneWidth;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.navigationDrawer]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.navigationDrawer]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -126,7 +126,7 @@ class Fluent2NavigationDrawer extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: EdgeInsetsDirectional.only(start: t.spacing.s),
-                child: fluent2Words(
+                child: fluent2Text(
                   brand!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -320,8 +320,8 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
   final bool autofocus;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.navigationDrawer]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.navigationDrawer]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -341,7 +341,7 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
     onPressed: onPressed,
     semanticLabel: label,
     selected: selected,
-    builder: (context, states) => Fluent2PaneItemFace(
+    builder: (context, states) => Fluent2PaneItemSurface(
       icon: icon,
       selectedIcon: selectedIcon,
       content: labelWidget,

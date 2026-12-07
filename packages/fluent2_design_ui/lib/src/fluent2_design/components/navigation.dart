@@ -57,8 +57,8 @@ class Fluent2NavigationRail extends StatelessWidget {
   final String? semanticLabel;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.navigationRail]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.navigationRail]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -195,8 +195,8 @@ class Fluent2Pagination extends StatelessWidget {
   }
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pagination]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.pagination]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -377,8 +377,8 @@ class Fluent2StepProgress extends StatelessWidget {
   final Widget? phase;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.progressBar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.progressBar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -411,7 +411,7 @@ class Fluent2StepProgress extends StatelessWidget {
             children: [
               Expanded(child: Text(name, style: t.subtitle2)),
               if (phase != null)
-                fluent2Words(phase!, style: t.caption1.c(t.textTertiary)),
+                fluent2Text(phase!, style: t.caption1.c(t.textTertiary)),
             ],
           ),
           SizedBox(height: t.spacing.s),
@@ -453,7 +453,7 @@ class Fluent2StepProgress extends StatelessWidget {
 
 /// Fluent's carousel nav: a dot for each page, 8 round in the accessible
 /// stroke, the current a 16 pill in the brand. Each is a target 40 tall
-/// (or the touch floor, raised past it) when [onChanged] is set; otherwise
+/// (or the minimum touch target, raised past it) when [onChanged] is set; otherwise
 /// the row only tells.
 ///
 /// ```dart
@@ -504,8 +504,8 @@ class Fluent2PageDots extends StatelessWidget {
   }
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pagination]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.pagination]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -586,7 +586,8 @@ class Fluent2PageDots extends StatelessWidget {
               // cell is wider by what its pill is wider, so every gap
               // between dots is the same.
               builder: (context, states) => SizedBox(
-                width: Fluent2Layout.touchFace(context, 20) + 8 * _current(i),
+                width:
+                    Fluent2Layout.controlExtent(context, 20) + 8 * _current(i),
                 height: Fluent2Layout.rowOf(context),
                 child: Center(child: dot(i, states)),
               ),

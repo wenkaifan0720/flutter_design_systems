@@ -11,13 +11,13 @@ import 'theme.dart';
 
 /// One of an app's palettes (a [RawNamedPalette]) as a settings choice draws
 /// it beside the palette's name: Fluent's colour
-/// swatch, a tile of the palette's ground at the control corner with its
-/// brand colour as a disc on it, as they show by day or by night.
+/// swatch, a tile of the palette's background at the control corner with its
+/// brand colour as a disc on it, as they show in light or dark mode.
 ///
 /// It is edged in the theme's accessible stroke (`neutralStrokeAccessible`,
 /// [Fluent2ThemeData.edge], the stroke round the radio and the check box
-/// beside it), so it keeps its edge on every ground it stands on (the page,
-/// a card, a menu, a selected row), by day and by night, whatever its own
+/// beside it), so it keeps its edge on every background it stands on (the page,
+/// a card, a menu, a selected row), in light and dark mode, whatever its own
 /// colours. It takes the size of an icon where it stands (the ambient
 /// [IconTheme], else 20, Fluent's menu and list icon), so it goes where an
 /// icon or a radio's secondary goes. The name beside it says which palette it

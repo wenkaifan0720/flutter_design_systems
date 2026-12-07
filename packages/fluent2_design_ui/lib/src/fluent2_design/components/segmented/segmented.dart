@@ -28,7 +28,7 @@ enum Fluent2SegmentedButtonSize {
   large,
 }
 
-/// One choice of a [Fluent2SegmentedButton]: its [value], its words, an optional
+/// One choice of a [Fluent2SegmentedButton]: its [value], its text, an optional
 /// glyph before them.
 ///
 /// ```dart
@@ -66,11 +66,11 @@ class Fluent2ButtonSegment<T> {
 /// web has no segmented control of its own: under a finger a pill, as
 /// Fluent 2's iOS and Android segmented control; with a pointer the
 /// buttons' medium corner, as Fluent's toggle buttons on the web and
-/// Windows. One grey track (Fluent's grey step laid over the ground it
-/// stands on, so it shows on the page, a card or a tinted ground) holding
+/// Windows. One grey track (Fluent's grey step laid over the background it
+/// stands on, so it shows on the page, a card or a tinted background) holding
 /// [segments] of one width, the chosen one on a brand thumb that slides
-/// to the choice, its words in body1 strong in the on-brand ink; the
-/// others in body1 in the second ink, tinted under the pointer. 32 tall
+/// to the choice, its text in body1 strong in the on-brand text colour; the
+/// others in body1 in the second text colour, tinted under the pointer. 32 tall
 /// (24 small, 40 large); [expand] fills the row's width, else the widest
 /// segment sets every segment's width. The arrows move the choice. Read
 /// as a group named [semanticLabel] of radios, the chosen one checked, as
@@ -112,7 +112,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
 
   /// The strip's own look over `Fluent2ThemeData.segmentedButtonTheme`:
   /// `fill` (the track at rest, the thumb when [WidgetState.selected]),
-  /// `foreground` and `overlay` (a segment's words and wash in its
+  /// `foreground` and `overlay` (a segment's text and overlay in its
   /// states), `shape` (the corner of the strip and its thumb, at most a
   /// pill; without one a pill under a finger and the medium corner with a
   /// pointer).
@@ -153,14 +153,14 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     // With a pointer Fluent's height at the theme's density (20 at the
     // tightest, as a button); under a finger the whole target (the floor), as
     // every control's face, so a row shows one height.
-    height = Fluent2Layout.touchFace(
+    height = Fluent2Layout.controlExtent(
       context,
       t.density.height(height, least: 20),
     );
     final layers = [style, t.segmentedButtonTheme];
     final base = Fluent2StyleOf(layers, const {});
     // A style's sizes, as a Material button's, on the strip's height.
-    height = fluent2FaceSize(base, Size(0, height)).height;
+    height = fluent2IndicatorSize(base, Size(0, height)).height;
     final live = onChanged != null;
     final trackStates = {if (!live) WidgetState.disabled};
     final trackLook = Fluent2StyleOf(layers, trackStates);
@@ -241,7 +241,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                     c.brandBackgroundPressed,
                     const Color(0x00000000),
                   )
-                : fluent2WellWash(t, press);
+                : fluent2WellOverlay(t, press);
             final ink =
                 look.foregroundColor ??
                 (!on
@@ -253,7 +253,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                         c.neutralForeground2Hover,
                         c.neutralForeground2Pressed,
                       ));
-            return fluent2EasedInks([fill, ink], (context, inks) {
+            return fluent2EasedColors([fill, ink], (context, inks) {
               final [fill, ink] = inks;
               final wash = look.overlayColor?.resolve(look.states);
               final icon = s.icon;
@@ -281,7 +281,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: fluent2CapCentred(
-                            fluent2Words(
+                            fluent2Text(
                               s.labelWidget ?? Text(s.label),
                               maxLines: 1,
                               textAlign: TextAlign.center,

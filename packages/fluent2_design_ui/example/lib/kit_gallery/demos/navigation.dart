@@ -107,7 +107,7 @@ Widget kitSpecimenNavPaneBeside({bool media = false}) {
         return SizedBox(
           height: 320,
           child: Fluent2Beside(
-            pane: media ? Fluent2MediaGround(child: pane) : pane,
+            pane: media ? Fluent2MediaBackground(child: pane) : pane,
             child: Center(
               child: Builder(
                 builder: (context) {

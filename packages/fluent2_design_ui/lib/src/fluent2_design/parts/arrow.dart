@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../components/tooltip/arrow_placement.dart';
 
 /// Paints a bubble's arrow: a [height] triangle in [fill] on the edge
-/// [placement] says (inside the [height] of room left at the top and the
+/// [placement] says (inside the [height] of space left at the top and the
 /// foot of [size]), its centre at the placement's offset kept clear of the
 /// corners. Plumbing of the tooltip and the popover.
 void fluent2PaintArrow(

@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core.dart'
-    show Fluent2OptionFace;
+    show Fluent2OptionSurface;
 
 const _options = [
   Fluent2Option('equipment', 'Equipment'),
@@ -18,8 +18,8 @@ const _options = [
   Fluent2Option('room', 'Room booking'),
 ];
 
-Iterable<Fluent2OptionFace> _faces(WidgetTester t) =>
-    t.widgetList<Fluent2OptionFace>(find.byType(Fluent2OptionFace));
+Iterable<Fluent2OptionSurface> _faces(WidgetTester t) =>
+    t.widgetList<Fluent2OptionSurface>(find.byType(Fluent2OptionSurface));
 
 /// The words of the options the list shows.
 List<String> _shown(WidgetTester t) => [for (final f in _faces(t)) f.label];

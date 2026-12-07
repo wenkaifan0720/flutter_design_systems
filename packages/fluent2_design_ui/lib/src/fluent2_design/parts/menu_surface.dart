@@ -26,7 +26,7 @@ class Fluent2MenuSurface extends StatelessWidget {
     super.key,
   });
 
-  /// Where the overlay stands and how much room it has.
+  /// Where the overlay stands and how much space it has.
   final RawPopoverInfo info;
 
   /// The menu's rows, in order.
@@ -55,7 +55,7 @@ class Fluent2MenuSurface extends StatelessWidget {
             t,
             look,
             fill: look.backgroundColor ?? t.colors.neutralBackground1,
-            side: fluent2Rim(
+            side: fluent2Border(
               t,
               look,
               t.isDark ? t.colors.neutralStroke2 : t.colors.transparentStroke,

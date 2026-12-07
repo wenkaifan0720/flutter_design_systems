@@ -1,5 +1,5 @@
-/// A list row's slots: the part at its end, where the row's own room is round
-/// it, the line its words and end part share, and its leading part.
+/// A list row's slots: the part at its end, where the row's own space is round
+/// it, the line its text and end part share, and its leading part.
 library;
 
 import 'dart:math' as math;
@@ -8,7 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Marks [child] as standing at a list row's end: the row keeps 8 over and
-/// under its words, so a part that pads itself where it stands alone (a
+/// under its text, so a part that pads itself where it stands alone (a
 /// bare switch's 8 round its track) drops that padding here, and a row
 /// with a switch stands as tall as its neighbours. Plumbing of the
 /// components; pages never place one.
@@ -25,7 +25,7 @@ class Fluent2InRow extends InheritedWidget {
 }
 
 /// A list row's words and its end part on one line: the end part at its own
-/// width up to [endShare] of the line, on the end keyline, the words taking
+/// width up to [endShare] of the line, on the end keyline, the text taking
 /// the rest. An end part wider than its share (a long tag) is held to it and
 /// ellipsizes, as Material's ListTile holds its trailing to the tile, so the
 /// title keeps at least a third of the line. Unlike a LayoutBuilder it

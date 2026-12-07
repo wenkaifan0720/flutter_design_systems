@@ -18,22 +18,22 @@ import 'check_indicator.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// What `chevron_right` 16 leaves blank after its ink: its art ends at 10.85
+/// What `chevron_right` 16 leaves blank after its text colour: its art ends at 10.85
 /// of its 16.
 const double _chevronBlank = 5;
 
 /// Fluent 2's list item: one row of a list (a file, a thread, a meeting, a
-/// setting), its [leading] part (or an [icon] in the second ink) before
+/// setting), its [leading] part (or an [icon] in the second text colour) before
 /// the [title] in body1 over a [subtitle] in caption1, a [value] in body1
-/// and the second ink and a [trailing] part (a tag, a switch) at the end,
-/// then the [chevron] of a row that opens a page, its ink on the row's end.
-/// 40 tall at least (the floor under a finger), 8 over and under its
+/// and the second text colour and a [trailing] part (a tag, a switch) at the end,
+/// then the [chevron] of a row that opens a page, its text colour on the row's end.
+/// 40 tall at least (the base under a finger), 8 over and under its
 /// words. With [onTap] it is one press on the subtle fill's hover and
 /// pressed steps; [selected] marks the page's own row in the selected fill. With [checked] set it is
 /// a row of a multiple selection: Fluent's checkbox at its start, a press
 /// asking [onChanged] for the other state. [enabled] false draws it
-/// in the disabled ink and makes it inert. An [action] (the row's menu
-/// button) stands after its end, on its fill. Read as one: its words, then
+/// in the disabled text colour and makes it inert. An [action] (the row's menu
+/// button) stands after its end, on its fill. Read as one: its text, then
 /// its parts.
 ///
 /// ```dart
@@ -65,7 +65,7 @@ class Fluent2ListItem extends StatelessWidget {
 
   /// This row's own look over `Fluent2ThemeData.listItemTheme`, in its
   /// states (hovered, pressed, selected, disabled): `fill`, `overlay`,
-  /// `foreground` (the title's ink), `textStyle` (the title's type),
+  /// `foreground` (the title's text colour), `textStyle` (the title's type),
   /// `padding` and `minimumSize`. The theme's density moves a desktop
   /// row's height and padding; a phone's row keeps its 44.
   ///
@@ -97,7 +97,7 @@ class Fluent2ListItem extends StatelessWidget {
   /// A control after the row's end (its menu button). It stands on the
   /// row's fill (the chosen row's selected fill, the row's hover and press)
   /// out to the row's end, but is its own target and its own node, apart
-  /// from the row's press and the words read with it.
+  /// from the row's press and the text reads with it.
   ///
   /// ```dart
   /// Fluent2ListItem(title: Text('Q3 plan.docx'), selected: true, onTap: open, action: Fluent2IconButton(Fluent2Icon(Fluent2Icons.moreHorizontal), semanticLabel: 'More options', onPressed: openMenu))
@@ -122,7 +122,7 @@ class Fluent2ListItem extends StatelessWidget {
   /// False draws the row disabled and inert.
   final bool enabled;
 
-  /// What a screen reader says for the words; null says the title and the
+  /// What a screen reader says for the text; null says the title and the
   /// subtitle.
   final String? semanticLabel;
 
@@ -132,7 +132,7 @@ class Fluent2ListItem extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// The least height of a row at [context]: 40, or the touch floor where
+  /// The least height of a row at [context]: 40, or the minimum touch target where
   /// an app raises it past that.
   static double minHeightOf(BuildContext context) =>
       Fluent2Layout.rowOf(context);
@@ -211,7 +211,7 @@ class Fluent2ListItem extends StatelessWidget {
           : large
           ? null
           : 2;
-      final head = fluent2Words(
+      final head = fluent2Text(
         title,
         maxLines: large ? 3 : 1,
         overflow: TextOverflow.ellipsis,
@@ -233,7 +233,7 @@ class Fluent2ListItem extends StatelessWidget {
           // cap would still cut the first line too wide, so a subtitle that
           // runs on clips, which it never needs.)
           if (subtitle != null)
-            fluent2Words(
+            fluent2Text(
               subtitle,
               maxLines: subtitleLines,
               overflow: subtitleLines == null
@@ -241,7 +241,7 @@ class Fluent2ListItem extends StatelessWidget {
                   : TextOverflow.ellipsis,
               style: t.caption1.c(quiet),
             ),
-          if (under != null) fluent2Words(under, style: t.body1.c(quiet)),
+          if (under != null) fluent2Text(under, style: t.body1.c(quiet)),
         ],
       );
       final lead =
@@ -267,7 +267,7 @@ class Fluent2ListItem extends StatelessWidget {
               child: ExcludeSemantics(
                 excluding: speaks,
                 child: fluent2CapCentred(
-                  fluent2Words(
+                  fluent2Text(
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -283,7 +283,7 @@ class Fluent2ListItem extends StatelessWidget {
       final Widget? end = trailing == null
           ? null
           : Fluent2InRow(child: trailing!);
-      return fluent2EasedInks([ground], (context, inks) {
+      return fluent2EasedColors([ground], (context, inks) {
         final [ground] = inks;
         // The density moves the desktop row; a phone's row keeps the floor.
         final least =
@@ -369,7 +369,7 @@ class Fluent2ListItem extends StatelessWidget {
                 chosen: true,
                 colors: t.colors,
                 press: state,
-                ink: inert
+                color: inert
                     ? Fluent2WinColors.of(t).accentFillColorDisabled
                     : Fluent2WinAccent.of(t).fill,
               )
@@ -486,7 +486,7 @@ class _ActionRowState extends State<_ActionRow> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _states,
     builder: (context, _) =>
-        fluent2EasedInks([widget.ground(_states.value)], (context, inks) {
+        fluent2EasedColors([widget.ground(_states.value)], (context, inks) {
           final [ground] = inks;
           return ColoredBox(
             color: ground,
@@ -506,7 +506,7 @@ class _ActionRowState extends State<_ActionRow> {
 /// card's surface (`neutralBackground1` at the medium corner, raised by
 /// `shadow4`) with a hairline between each pair, under an optional [title]
 /// (a [Fluent2SectionHeader] with its [action]) and over a quiet [footer]
-/// line. [asCard] false lays the rows on the bare ground with the hairlines
+/// line. [asCard] false lays the rows on the bare background with the hairlines
 /// alone. Read as its title's heading over the rows.
 ///
 /// ```dart
@@ -541,15 +541,15 @@ class Fluent2ListGroup extends StatelessWidget {
   /// The quiet line under the group.
   final Widget? footer;
 
-  /// Whether the rows stand on a card (true) or on the bare ground.
+  /// Whether the rows stand on a card (true) or on the bare background.
   final bool asCard;
 
   /// Whether a hairline stands between each pair of rows.
   final bool dividers;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.listGroup]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.listGroup]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -625,7 +625,7 @@ class Fluent2ListGroup extends StatelessWidget {
           if (footer != null)
             Padding(
               padding: EdgeInsets.only(top: t.spacing.s),
-              child: fluent2Words(footer, style: t.caption1.c(t.textTertiary)),
+              child: fluent2Text(footer, style: t.caption1.c(t.textTertiary)),
             ),
         ],
       ),
@@ -676,15 +676,15 @@ class Fluent2SectionHeader extends StatelessWidget {
   /// What stands at the end: a [link], a small button.
   final Widget? action;
 
-  /// The header's act as Fluent's Link: [label] in body1 and the link ink,
-  /// underlined under the pointer, its tap target the floor (Fluent's 24
+  /// The header's act as Fluent's Link: [label] in body1 and the link text colour,
+  /// underlined under the pointer, its tap target the base (Fluent's 24
   /// under a finger and a pointer, unless an app raises it).
   static Widget link(String label, {required VoidCallback? onPressed}) =>
       _HeaderLink(label, onTap: onPressed);
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.listGroup]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.listGroup]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -738,14 +738,14 @@ class Fluent2SectionHeader extends StatelessWidget {
                     spacing: t.spacing.s,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      fluent2Words(
+                      fluent2Text(
                         title,
                         style: t.subtitle2,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (aside case final aside?)
-                        fluent2Words(aside, style: t.body1.c(t.textTertiary)),
+                        fluent2Text(aside, style: t.body1.c(t.textTertiary)),
                     ],
                   ),
                 },
@@ -780,7 +780,7 @@ class _HeaderLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     return RawTapTargetPadding(
-      minSize: Fluent2Layout.tapFloorOf(context),
+      minSize: Fluent2Layout.minTapTargetOf(context),
       child: Fluent2Pressable(
         onPressed: onTap,
         semanticLabel: label,
@@ -794,7 +794,7 @@ class _HeaderLink extends StatelessWidget {
             t.colors.brandForegroundLinkPressed,
             t.textDisabled,
           );
-          return fluent2EasedInks([ink], (context, inks) {
+          return fluent2EasedColors([ink], (context, inks) {
             final [ink] = inks;
             return Text(
               label,

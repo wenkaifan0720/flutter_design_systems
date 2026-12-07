@@ -20,7 +20,7 @@ import 'package:ui_core/ui_core.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// A toolbar's size, Fluent's `size`, which sets its room alone (Fluent's
+/// A toolbar's size, Fluent's `size`, which sets its space alone (Fluent's
 /// ToolbarButton is a medium button, 32, at every size): [small] 4 at its
 /// sides and none over and under; [medium] 4 over and under and 8 at its
 /// sides (the default); [large] 4 over and under and 20 at its sides.
@@ -41,7 +41,7 @@ enum _ToolbarKind { button, toggle, divider }
 /// an on/off command ([Fluent2ToolbarItem.toggle]) or Fluent's
 /// `ToolbarDivider` between groups ([Fluent2ToolbarItem.divider]). A
 /// command is its glyph alone (named by its label for a screen reader) or,
-/// with [showLabel], its glyph and its words.
+/// with [showLabel], its glyph and its text.
 ///
 /// ```dart
 /// Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.share), label: 'Share', onPressed: share)
@@ -61,7 +61,7 @@ class Fluent2ToolbarItem {
        checkedIcon = null;
 
   /// An on/off command: [checked] wears [checkedIcon] on the subtle
-  /// selected face; a press asks [onChanged] for the other state.
+  /// selected surface; a press asks [onChanged] for the other state.
   const Fluent2ToolbarItem.toggle({
     this.labelWidget,
     required Widget this.icon,
@@ -108,7 +108,7 @@ class Fluent2ToolbarItem {
   /// The glyph a toggle item shows while on; null keeps [icon].
   final Widget? checkedIcon;
 
-  /// Draws the words after the glyph.
+  /// Draws the text after the glyph.
   final bool showLabel;
 
   bool get _isDivider => _kind == _ToolbarKind.divider;
@@ -116,7 +116,7 @@ class Fluent2ToolbarItem {
 
 /// Fluent 2's Toolbar: a row of subtle commands (icon buttons, toggles
 /// that stay pressed, labelled buttons) in groups split by its dividers,
-/// 4 over and under it and 8 at its sides. When the row runs out of room
+/// 4 over and under it and 8 at its sides. When the row runs out of space
 /// its last commands fold into the more button at its end, which opens a
 /// [Fluent2Menu] of them (a toggle a checkable item). [vertical] stacks it
 /// in a column. 44 tall on a phone. Read as a toolbar of buttons.
@@ -165,7 +165,7 @@ class Fluent2Toolbar extends StatelessWidget {
   }
 
   /// The width [item] takes in the row at [scaler]; a command is at least
-  /// [least] wide (under a finger its target, the floor).
+  /// [least] wide (under a finger its target, the base).
   double _widthOf(
     Fluent2ToolbarItem item,
     Fluent2ThemeData t,
@@ -197,8 +197,8 @@ class Fluent2Toolbar extends StatelessWidget {
       _toolbarPart(item, vertical: vertical);
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.toolbar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -357,7 +357,7 @@ Widget _toolbarPart(Fluent2ToolbarItem item, {required bool vertical}) {
 /// Fluent 2's ToolbarGroup: commands that belong together (a document's
 /// text formatting, a file's sharing) standing side by side as a
 /// toolbar's subtle buttons, toggles and dividers, read as a group named
-/// [semanticLabel]. It has no room of its own: it stands in a row or a
+/// [semanticLabel]. It has no space of its own: it stands in a row or a
 /// [Fluent2Toolbar]'s place, and unlike a toolbar it never folds its
 /// commands into a more button: where they don't fit on one line (large
 /// text on a phone) they run on to the next. It keeps to its commands'
@@ -387,8 +387,8 @@ class Fluent2ToolbarGroup extends StatelessWidget {
   final bool vertical;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.toolbar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -433,7 +433,7 @@ class Fluent2ToolbarGroup extends StatelessWidget {
 /// One toggle of a [Fluent2ToolbarToggleGroup]: Fluent's
 /// ToolbarRadioButton in a one-choice group, its ToolbarToggleButton in a
 /// group of any number. Its [icon] alone (named by [label] for a screen
-/// reader) or, with [showLabel], its glyph and its words; while chosen it
+/// reader) or, with [showLabel], its glyph and its text; while chosen it
 /// wears [checkedIcon], else [icon]'s filled twin.
 ///
 /// ```dart
@@ -468,7 +468,7 @@ class Fluent2ToolbarToggle<T> {
   /// The glyph it wears while chosen; null wears [icon]'s filled twin.
   final Widget? checkedIcon;
 
-  /// Draws the words after the glyph.
+  /// Draws the text after the glyph.
   final bool showLabel;
 
   /// False puts this toggle out of use.
@@ -476,10 +476,10 @@ class Fluent2ToolbarToggle<T> {
 }
 
 /// Fluent 2's toolbar toggles that belong together, on the toolbar's
-/// subtle faces: a ToolbarRadioGroup (one choice of several: a list's
+/// subtle surfaces: a ToolbarRadioGroup (one choice of several: a list's
 /// layout) or, with [multiSelectionEnabled], ToolbarToggleButtons that
 /// share a name (such as mail filters). A chosen toggle uses the selected
-/// face and filled glyph. Tab enters the group once. Arrows choose in a
+/// typeface and filled glyph. Tab enters the group once. Arrows choose in a
 /// single-choice group (Flutter's [RadioGroup], each toggle a `RawRadio`,
 /// with ui_core's [RawRadioGroupTraversal] round them) and move focus among
 /// independent toggles.
@@ -530,8 +530,8 @@ class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
   final bool vertical;
 
   /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.toolbar]): a plate, rim, outline, padding and
-  /// least size round the whole part, and the ink of the words and icons it
+  /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
+  /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -765,8 +765,8 @@ class _ToolbarRadioGroupState<T> extends State<_ToolbarRadioGroup<T>> {
 }
 
 /// A toolbar toggle's hover: the pointer over it whatever the last input
-/// was, as over a pressable. `region` wraps the face: it tracks the pointer,
-/// and the face's whole box, its gaps too, takes the press.
+/// was, as over a pressable. `region` wraps the surface: it tracks the pointer,
+/// and the surface's whole box, its gaps too, takes the press.
 class _ToolbarRadio extends StatefulWidget {
   const _ToolbarRadio({super.key, required this.builder});
 
@@ -796,8 +796,8 @@ class _ToolbarRadioState extends State<_ToolbarRadio> {
   );
 }
 
-/// A toolbar toggle's face in its states: an icon button's, or a toggle
-/// button's with its words, on the subtle appearance, ringed while the
+/// A toolbar toggle's surface in its states: an icon button's, or a toggle
+/// button's with its text, on the subtle appearance, ringed while the
 /// keyboard holds it.
 class _ToggleFace<T> extends StatelessWidget {
   const _ToggleFace({
@@ -820,9 +820,9 @@ class _ToggleFace<T> extends StatelessWidget {
       icon: !toggle.showLabel,
       touch: touch,
     );
-    final face = Fluent2Eased<Fluent2ButtonFace>(
-      value: look.face(states, checked: on),
-      lerp: Fluent2ButtonFace.lerp,
+    final face = Fluent2Eased<Fluent2ButtonColors>(
+      value: look.colors(states, checked: on),
+      lerp: Fluent2ButtonColors.lerp,
       builder: (context, face) {
         final glyph = fluent2IconSlot(
           on ? (toggle.checkedIcon ?? toggle.icon) : toggle.icon,
@@ -833,16 +833,16 @@ class _ToggleFace<T> extends StatelessWidget {
         if (!toggle.showLabel) {
           return look.box(
             states,
-            face: face,
+            colors: face,
             width: look.minWidth(states, look.height),
             child: glyph,
           );
         }
         return look.box(
           states,
-          face: face,
+          colors: face,
           minWidth: look.metrics.minWidth,
-          padding: EdgeInsets.symmetric(horizontal: look.sideRoom),
+          padding: EdgeInsets.symmetric(horizontal: look.sidePadding),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: look.metrics.gap,
@@ -850,11 +850,11 @@ class _ToggleFace<T> extends StatelessWidget {
               glyph,
               Flexible(
                 child: fluent2CapCentred(
-                  fluent2Words(
+                  fluent2Text(
                     toggle.labelWidget ?? Text(toggle.label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: look.type(states, face.ink),
+                    style: look.type(states, face.foreground),
                   ),
                 ),
               ),

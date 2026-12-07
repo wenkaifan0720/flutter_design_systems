@@ -14,7 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/pressable/pressable.dart'
-    show Fluent2PressFace;
+    show Fluent2PressTarget;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'tiers.dart';
@@ -185,15 +185,15 @@ String _painters(WidgetTester tester) {
 Finder get _presses =>
     find.byWidgetPredicate((w) => w is RawButton || w is RawRadio);
 
-/// The states [press] hands its face: a pressable's own, a radio's those it gives its [Fluent2PressFace].
+/// The states [press] hands its face: a pressable's own, a radio's those it gives its [Fluent2PressTarget].
 Set<WidgetState> _statesOf(WidgetTester tester, Finder press) {
   if (tester.widget(press) is RawButton) {
     return tester.state<RawButtonState>(press).states;
   }
   return tester
-      .widget<Fluent2PressFace>(
+      .widget<Fluent2PressTarget>(
         find
-            .descendant(of: press, matching: find.byType(Fluent2PressFace))
+            .descendant(of: press, matching: find.byType(Fluent2PressTarget))
             .first,
       )
       .states;

@@ -18,7 +18,7 @@ import 'field/field.dart' show Fluent2FormSection;
 import 'sheet.dart';
 import 'top_bar.dart';
 
-/// Root of every page: the ground (the page's ground on a phone, the content layer
+/// Root of every page: the background (the page's background on a phone, the content layer
 /// on the desktop), its top bar and the [body] in a column at the gutter.
 /// On a phone the bar is pinned over the page on the acrylic with a hairline
 /// under it, and the page scrolls under it; on the desktop the bar stands
@@ -48,7 +48,7 @@ import 'top_bar.dart';
 /// belongs to pushed, sheet and shell-free pages, standing in a band of
 /// the surface over a hairline.
 ///
-/// On a sheet's card the page is the sheet: the card's room, the handle on
+/// On a sheet's card the page is the sheet: the card's space, the handle on
 /// a phone, its bar as the head, the body 8 under it and the footer 16
 /// under that.
 ///
@@ -91,10 +91,10 @@ class Fluent2Scaffold extends StatefulWidget {
   /// [Fluent2ScrollArea]), which then fills the page.
   final bool scroll;
 
-  /// Override the page's room round its content.
+  /// Override the page's space round its content.
   final EdgeInsetsGeometry? padding;
 
-  /// The room round a page's content at [context]: the gutter at the
+  /// The space round a page's content at [context]: the gutter at the
   /// sides, the foot under the last part.
   static EdgeInsets insetsOf(BuildContext context) =>
       Fluent2Layout.isWide(context)
@@ -187,7 +187,7 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
     final barRoom = pinned
         ? (_bar ?? top + Fluent2ChromeMetrics.barHeight + 1)
         : top;
-    final ground = Fluent2Layer.groundOf(context);
+    final ground = Fluent2Layer.backgroundOf(context);
     // On the desktop the bar spans the layer over the column: its ends on
     // the layer's gutters, never stopped at the column's 1120.
     final head = !pinned && bar != null
@@ -453,13 +453,13 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
   }
 }
 
-/// The band a phone's bar is pinned in: the status bar's room over the
+/// The band a phone's bar is pinned in: the status bar's space over the
 /// bar, both on the acrylic, a hairline under them. Plumbing of the screen.
 class Fluent2BarBand extends StatelessWidget {
   /// The band a phone bar [child] is pinned in, [top] tall above it.
   const Fluent2BarBand({required this.top, required this.child, super.key});
 
-  /// The status bar's room over the bar.
+  /// The status bar's space over the bar.
   final double top;
 
   /// The bar.
@@ -490,8 +490,8 @@ class Fluent2BarBand extends StatelessWidget {
 
 /// The page's gutter at a phone's pinned top bar: the screen hands it to
 /// the bar instead of padding the bar itself, and the bar stands each end
-/// that far in less the room its end part keeps round what it shows, so
-/// the back arrow, the avatar's face and the last glyph meet the keylines
+/// that far in less the space its end part keeps round what it shows, so
+/// the back arrow, the avatar's typeface and the last glyph meet the keylines
 /// the page's words use while every target stays whole.
 /// Plumbing of the screen and the bar, as [Fluent2BarBand] is; pages never
 /// place one.
@@ -511,7 +511,7 @@ class Fluent2BarGutter extends InheritedWidget {
   final double end;
 
   /// The gutter round [context]'s bar; null outside a screen's pinned bar
-  /// (a bar placed on its own keeps to the room it is given).
+  /// (a bar placed on its own keeps to the space it is given).
   static Fluent2BarGutter? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<Fluent2BarGutter>();
 
