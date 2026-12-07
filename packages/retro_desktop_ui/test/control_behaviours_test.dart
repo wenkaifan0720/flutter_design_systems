@@ -273,7 +273,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.bySemanticsLabel('November 30, 2026'));
+      await tester.tap(find.bySemanticsLabel('Monday, November 30, 2026'));
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pump();

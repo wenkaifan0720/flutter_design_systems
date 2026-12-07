@@ -222,7 +222,7 @@ const _flows = <String, String>{
 
 final _drawn = RegExp(
   // _gripWithRing: the sliders' painted grip at its own 16 by 24.
-  r'CustomPaint\(|RetroDesktopPixelPaint\(|retroDesktopFace\(|retroDesktopOwnSize\(|RetroDesktopFill\(|Stack\(|AspectRatio\(|_gripWithRing\(|'
+  r'CustomPaint\(|RetroDesktopPixelPaint\(|retroDesktop(?:Face|Surface)\(|retroDesktopOwnSize\(|RetroDesktopFill\(|Stack\(|AspectRatio\(|_gripWithRing\(|'
   r'(?:SizedBox|Container)\(\s*(?:key:[^,]*,\s*)?width: (?!double\.infinity)[^,\n]+,\s*height: ',
 );
 

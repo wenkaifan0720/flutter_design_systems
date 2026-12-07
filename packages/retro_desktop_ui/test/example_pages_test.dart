@@ -45,6 +45,12 @@ Set<String> exportedWidgets() {
       r'^class ((?:Animated)?RetroDesktop\w+)(?:<[^\n]+?>)?\s+extends\s+(\w+)',
       multiLine: true,
     ).allMatches(source)) {
+      // A deprecated name lives on only to forward to its new one, which a page shows.
+      final head = source.substring(
+        source.lastIndexOf('\n\n', item.start) + 1,
+        item.start,
+      );
+      if (head.contains('@Deprecated(')) continue;
       classes[item[1]!] = item[2]!;
     }
   }
