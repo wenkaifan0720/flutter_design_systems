@@ -5269,20 +5269,13 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
   late int _page = _initialPage(widget.value);
   late PageController _controller = _make();
 
-  /// Whether the keyboard drives: the ring shows for its focus alone. Read
-  /// when built, as ExpressivePressable reads it.
-  bool get _keyboard =>
-      FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-
-  @override
-  void initState() {
-    super.initState();
-    FocusManager.instance.addHighlightModeListener(_modeChanged);
-  }
-
-  void _modeChanged(FocusHighlightMode mode) {
+  /// Whether the keyboard drives: the ring shows for its focus alone, as
+  /// ui_core's own parts show theirs (after a key, not after a press).
+  late final RawFocusShown _focusShown = RawFocusShown((_) {
     if (mounted) setState(() {});
-  }
+  });
+
+  bool get _keyboard => _focusShown.value;
 
   int get _pageCount => widget._looping ? _pages : widget.itemCount;
 
@@ -5317,7 +5310,7 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
 
   @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_modeChanged);
+    _focusShown.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -5393,7 +5386,10 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
           canRequestFocus: enabled,
-          onFocusChange: (value) => setState(() => _focused = value),
+          onFocusChange: (value) {
+            setState(() => _focused = value);
+            _focusShown.onFocusChange(value);
+          },
           onKeyEvent: (node, event) {
             if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
               return KeyEventResult.ignored;

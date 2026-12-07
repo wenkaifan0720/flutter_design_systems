@@ -577,10 +577,13 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
   WidgetStatesController? _ownController;
   bool _pressed = false;
 
-  /// Read the current focus highlight mode while building. Connecting a mouse
-  /// can change the default mode without notifying highlight listeners.
-  bool get _keyboard =>
-      FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+  // Whether the focus shows, as ui_core's own parts decide it: after a key,
+  // not after a pointer's press.
+  late final RawFocusShown _focusShown = RawFocusShown((_) {
+    if (mounted) setState(() {});
+  });
+
+  bool get _keyboard => _focusShown.value;
 
   WidgetStatesController get _controller =>
       widget.statesController ?? (_ownController ??= WidgetStatesController());
@@ -595,13 +598,6 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     super.initState();
     _controller.addListener(_statesChanged);
     _controller.update(WidgetState.disabled, !_enabled);
-    FocusManager.instance.addHighlightModeListener(_highlightModeChanged);
-  }
-
-  void _highlightModeChanged(FocusHighlightMode mode) {
-    if (mounted && _controller.value.contains(WidgetState.focused)) {
-      setState(() {});
-    }
   }
 
   @override
@@ -623,13 +619,14 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
 
   @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_highlightModeChanged);
+    _focusShown.dispose();
     _controller.removeListener(_statesChanged);
     _ownController?.dispose();
     super.dispose();
   }
 
   void _statesChanged() {
+    _focusShown.onFocusChange(_controller.value.contains(WidgetState.focused));
     final pressed = _controller.value.contains(WidgetState.pressed);
     if (pressed != _pressed) {
       _pressed = pressed;

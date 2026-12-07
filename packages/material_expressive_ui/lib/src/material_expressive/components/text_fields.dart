@@ -3296,6 +3296,7 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
       onChanged: widget.onChanged,
       onCompleted: widget.onCompleted,
       contextMenuBuilder: (context, anchors, items) =>
+          // ignore: deprecated_member_use_from_same_package
           expressiveWithPlatformWords(
             context,
             AdaptiveTextSelectionToolbar.buttonItems(

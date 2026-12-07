@@ -863,3 +863,24 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'expressiveInsetRingInnerWidth'
+
+  # 4.1.0: plain names for coined ones (the old names are deprecated).
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['material_expressive_parts.dart', 'material_expressive_ui.dart']
+      constructor: ''
+      inClass: 'ExpressiveMenu'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wordsStart'
+        newName: 'textStart'
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['material_expressive_parts.dart', 'material_expressive_ui.dart']
+      getter: 'wordsStart'
+      inClass: 'ExpressiveMenu'
+    changes:
+      - kind: 'rename'
+        newName: 'textStart'

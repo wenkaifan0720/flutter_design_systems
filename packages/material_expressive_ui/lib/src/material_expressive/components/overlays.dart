@@ -1505,15 +1505,24 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
 
   ExpressiveTooltipController? _listened;
   bool _keyboardFocus = false;
+  bool _focused = false;
   bool _hovered = false;
 
+  // Whether the anchor shows its focus, as ui_core's own parts decide it:
+  // after a key, not after a pointer's press. The keyboard's focus opens the
+  // tooltip.
+  late final RawFocusShown _focusShown = RawFocusShown(_focusShownChanged);
+
   void _focusChanged(bool focused) {
-    _keyboardFocus =
-        focused &&
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-    if (_keyboardFocus) {
+    _focused = focused;
+    _focusShown.onFocusChange(focused);
+  }
+
+  void _focusShownChanged(bool shown) {
+    _keyboardFocus = shown;
+    if (shown) {
       _presenter.show(timeout: false);
-    } else if (!focused && !_hovered && _listened?.isVisible != true) {
+    } else if (!_focused && !_hovered && _listened?.isVisible != true) {
       _presenter.hide();
     }
   }
@@ -1547,6 +1556,7 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   @override
   void dispose() {
     _listened?.removeListener(_follow);
+    _focusShown.dispose();
     _presenter.dispose();
     super.dispose();
   }

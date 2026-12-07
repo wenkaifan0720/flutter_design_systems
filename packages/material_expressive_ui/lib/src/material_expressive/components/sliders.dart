@@ -643,26 +643,30 @@ class _Handle extends StatefulWidget {
 }
 
 class _HandleState extends State<_Handle> {
-  /// Read when built, never kept: a mouse connecting to a phone turns the
-  /// default highlight mode traditional without telling any listener (as
-  /// ExpressivePressable reads it).
-  bool get _keyboard =>
-      FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+  // Whether the focus shows, as ui_core's own parts decide it: after a key,
+  // not after a pointer's press.
+  late final RawFocusShown _focusShown = RawFocusShown((_) {
+    if (mounted) setState(() {});
+  });
+
+  bool get _keyboard => _focusShown.value;
 
   @override
   void initState() {
     super.initState();
-    FocusManager.instance.addHighlightModeListener(_modeChanged);
+    _focusShown.onFocusChange(widget.focused);
+  }
+
+  @override
+  void didUpdateWidget(_Handle oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _focusShown.onFocusChange(widget.focused);
   }
 
   @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_modeChanged);
+    _focusShown.dispose();
     super.dispose();
-  }
-
-  void _modeChanged(FocusHighlightMode mode) {
-    if (mounted) setState(() {});
   }
 
   @override

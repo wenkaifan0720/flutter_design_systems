@@ -27,6 +27,10 @@ import '../internal/platform_words.dart';
 /// one of the overlay's positioned children (a text magnifier is), which
 /// must sit directly in a stack: Localizations adds a render object, so the
 /// child gets a pass-through stack of its own under it.
+@Deprecated(
+  "Removed in material_expressive_ui 5.0: ExpressiveTheme installs what Expressive's parts need; give your own "
+  "Material or Cupertino widgets flutter_localizations' delegates. This was deprecated in material_expressive_ui 4.1.0.",
+)
 Widget expressiveWithPlatformWords(
   BuildContext context,
   Widget child, {
@@ -87,6 +91,7 @@ Widget expressiveContextMenu(
   if (SystemContextMenu.isSupportedByField(editableTextState)) {
     return SystemContextMenu.editableText(editableTextState: editableTextState);
   }
+  // ignore: deprecated_member_use_from_same_package
   return expressiveWithPlatformWords(
     context,
     AdaptiveTextSelectionToolbar.editableText(

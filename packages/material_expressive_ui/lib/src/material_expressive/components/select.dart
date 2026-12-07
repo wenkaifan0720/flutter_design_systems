@@ -389,7 +389,7 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
     return ExpressiveMenu(
       controller: _menu,
       matchAnchorWidth: true,
-      wordsStart: valueStart,
+      textStart: valueStart,
       maxHeight: widget.menuMaxHeight,
       label: widget.semanticLabel ?? widget.labelText,
       entries: <ExpressiveMenuEntry>[
@@ -925,7 +925,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
       controller: _menu,
       modal: false,
       matchAnchorWidth: true,
-      wordsStart: valueStart,
+      textStart: valueStart,
       maxHeight: widget.menuMaxHeight,
       label: widget.semanticLabel ?? widget.labelText,
       entries: <ExpressiveMenuEntry>[

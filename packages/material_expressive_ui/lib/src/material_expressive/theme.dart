@@ -2085,6 +2085,7 @@ class ExpressiveTheme extends StatelessWidget {
       ),
     );
     // The words the primitives read, when the app supplies none.
+    // ignore: deprecated_member_use_from_same_package
     return expressiveWithPlatformWords(context, themed);
   }
 }
@@ -2169,6 +2170,7 @@ class _ExpressiveThemeMount extends InheritedTheme {
     data: data,
     child: RawTypefaceScope.merge(
       typefaces: data.type.typefaces,
+      // ignore: deprecated_member_use_from_same_package
       child: expressiveWithPlatformWords(context, child, overlay: true),
     ),
   );
