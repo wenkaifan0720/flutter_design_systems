@@ -1,9 +1,6 @@
-// A page change under Comic is a panel wipe on an app's own MaterialApp. comic_ui stands on material_ui (Flutter's
-// Material from 3.50), and ComicTheme gives material_ui's Theme comicPageTransitions, so a MaterialPageRoute the app
-// pushes stands whole and in place in every frame, revealed from the reading start, with no theme of the app's (the
-// README's quick start) and with the line an app on Flutter's own MaterialApp needs (the README's set-up) alike.
-//
-// A widget test: the export puts package/example_unit_test/ in the example's test/, where `flutter test` runs it.
+// A page change under Comic is a panel wipe: the page stands whole and in place in every frame, revealed from the
+// reading start. A ComicPageRoute wipes with no theme of the app's (the README's quick start); a MaterialPageRoute
+// wipes once the app's ThemeData names comicPageTransitions (the README's set-up).
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -26,13 +23,16 @@ Widget _app(GlobalKey<NavigatorState> navigator, {required bool themed}) =>
       home: const ComicScaffold(body: Text('The first page')),
     );
 
-/// Material's own route, as an app pushes it.
-Route<void> _second() => MaterialPageRoute<void>(
-  builder: (context) => const ComicScaffold(
-    topBar: ComicAppBar(title: Text('The second page')),
-    body: Text('Its words'),
-  ),
+Widget _secondPage(BuildContext context) => const ComicScaffold(
+  topBar: ComicAppBar(title: Text('The second page')),
+  body: Text('Its words'),
 );
+
+/// Comic's route, as the example pushes it.
+Route<void> _comic() => ComicPageRoute<void>(builder: _secondPage);
+
+/// Material's own route, as an app on MaterialApp pushes it.
+Route<void> _material() => MaterialPageRoute<void>(builder: _secondPage);
 
 Rect _pageOf(WidgetTester tester, String words) => tester.getRect(
   find
@@ -45,12 +45,13 @@ Rect _pageOf(WidgetTester tester, String words) => tester.getRect(
 Future<void> _wipes(
   WidgetTester tester,
   NavigatorState navigator,
+  Route<void> route,
   String first,
   String second,
 ) async {
   final screen = tester.getRect(find.byType(Navigator).first);
   expect(_pageOf(tester, first), screen);
-  navigator.push(_second()).ignore();
+  navigator.push(route).ignore();
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 60));
   expect(_pageOf(tester, second), screen);
@@ -69,7 +70,7 @@ Future<void> _wipes(
 }
 
 void main() {
-  testWidgets("a MaterialPageRoute wipes with no theme of the app's", (
+  testWidgets("a ComicPageRoute wipes with no theme of the app's", (
     tester,
   ) async {
     final navigator = GlobalKey<NavigatorState>();
@@ -77,6 +78,7 @@ void main() {
     await _wipes(
       tester,
       navigator.currentState!,
+      _comic(),
       'The first page',
       'Its words',
     );
@@ -95,6 +97,7 @@ void main() {
       await _wipes(
         tester,
         navigator.currentState!,
+        _material(),
         'The first page',
         'Its words',
       );
@@ -125,6 +128,7 @@ void main() {
     await _wipes(
       tester,
       tester.state<NavigatorState>(find.byType(Navigator).first),
+      _comic(),
       'The gallery page',
       'Its words',
     );
@@ -136,7 +140,7 @@ void main() {
     (tester) async {
       final navigator = GlobalKey<NavigatorState>();
       await tester.pumpWidget(_app(navigator, themed: false));
-      navigator.currentState!.push(_second()).ignore();
+      navigator.currentState!.push(_comic()).ignore();
       await tester.pumpAndSettle();
       final screen = tester.getRect(find.byType(Navigator).first);
       // Halfway, the page stands where the finger has it and the one under it shows.

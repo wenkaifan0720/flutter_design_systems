@@ -99,9 +99,10 @@ Each of these is a theme value, set with `copyWith`.
 ## Good to know
 
 - **The app.** `ComicApp` (and `.router`) is a `WidgetsApp` with Comic installed: its light and dark themes,
-  its toaster and its page turn. An app that keeps `MaterialApp` puts
-  `ComicHost` in its `builder:`. Its typefaces come with the package and need no setup; a widget test that
-  draws text in them (a golden, say) calls `setUpAll(comicLoadFonts)`.
+  its toaster and its page turn. An app that keeps `MaterialApp` puts `ComicHost` in its `builder:`, and
+  `comicPageTransitions` in its `ThemeData`'s `pageTransitionsTheme` for Comic's page turn on a `MaterialPageRoute`.
+  Its typefaces come with the package and need no setup; a widget test that draws text in them (a golden, say) calls
+  `setUpAll(comicLoadFonts)`.
 - **The shell.** `ComicAppShell` puts its destinations in a tab bar on a phone, a rail from 600 wide and the top
   bar's links from 1024. `ComicAppShell.branches` keeps a navigator for each destination.
 - **Rows.** `ComicListSection` and `ComicList` tell their first row to draw no rule above it; a row's `isFirst`

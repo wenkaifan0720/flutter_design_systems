@@ -15,8 +15,8 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `comicOwnWords` and `comicScaleWordsMost` are `comicTextStyle`, `comicTextOf`, `comicBalloonFormPadding`,
   `comicFieldListTextStart`, `comicFieldTextStart`, `comicFieldTextStartAt`, `comicOneLineHeight`,
   `comicDisabledTextColors` and `comicScaleLabelsMost`; `ComicButtonRoom` is `ComicButtonWidthLimit`; `ComicRowLit`,
-  `RenderComicRowLit` and `ComicRowLights` are `ComicRowHighlight`, `RenderComicRowHighlight` and
-  `ComicRowHighlights` (`lit` is `highlighted`, `lights` is `highlights`, also on `ComicRowFrame`, whose `lightsOf` is `highlightsOf`);
+  `RenderComicRowLit` and `ComicRowLights` are `ComicRowHighlight`, `RenderComicRowHighlight` and `ComicRowHighlights`
+  (`lit` is `highlighted`, `lights` is `highlights`, also on `ComicRowFrame`, whose `lightsOf` is `highlightsOf`);
   `ComicTrack.lit` is `selectedIndex`.
 - **Text fields on ui_core's `RawTextField`.** The selection menu (`ComicTextContextMenu`) is ui_core's menu in Comic's
   caption, its words readable in dark mode, and the new `ComicTextMagnifier` is Comic's lens on Android and iOS. The
