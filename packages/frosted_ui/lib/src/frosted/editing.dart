@@ -4,7 +4,10 @@
 // by a desktop's pointer) and the lens over a drag on a phone (the menu's
 // glass). The field itself is ui_core's, and so are its gestures, autofill,
 // IME and semantics.
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -67,17 +70,49 @@ class FrostedTextSelectionControls extends TextSelectionControls
     if (!_touch) return const SizedBox.shrink();
     final t = FrostedTheme.of(context);
     // The overlay that stands it takes the drags and taps, as it does
-    // Material's.
-    return SizedBox.square(
-      dimension: _side,
-      child: CustomPaint(
-        painter: _HandlePainter(
-          t.colorScheme.accent,
-          t.colorScheme.surface,
-          FrostedStrokes.regular,
+    // Material's; the grab area keeps them from the field around it.
+    return _GrabArea(
+      child: SizedBox.square(
+        dimension: _side,
+        child: CustomPaint(
+          painter: _HandlePainter(
+            t.colorScheme.accent,
+            t.colorScheme.surface,
+            FrostedStrokes.regular,
+          ),
         ),
       ),
     );
+  }
+}
+
+// Takes every touch in the 48 px square centred on the handle's box, from the
+// box's top down. Frosted's handle hangs inside the field's box, where the
+// field takes a drag of its own; without this a drag that starts beside the
+// handle would scroll the field rather than move the handle. The line the
+// handle marks, above the box, stays the field's, as on TextField.
+class _GrabArea extends SingleChildRenderObjectWidget {
+  const _GrabArea({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderGrabArea();
+}
+
+// Material's least touch target (kMinInteractiveDimension).
+const double _minGrab = 48;
+
+class _RenderGrabArea extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final square = Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: math.max(size.width, _minGrab),
+      height: math.max(size.height, _minGrab),
+    );
+    if (position.dy < 0 || !square.contains(position)) return false;
+    hitTestChildren(result, position: position);
+    result.add(BoxHitTestEntry(this, position));
+    return true;
   }
 }
 
