@@ -11,6 +11,11 @@ import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
 
+import 'package:material_ui/material_ui.dart'
+    show DefaultMaterialLocalizations, MaterialLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoLocalizations, DefaultCupertinoLocalizations;
+
 /// Lacquer for [child] in the room's light: [theme] in light mode, [darkTheme]
 /// in dark mode (the platform's, a preview frame's, or [brightness] when
 /// given), each [palette]'s when not given, moving between them on a calm
@@ -121,7 +126,9 @@ class LacquerHost extends StatelessWidget {
 /// * ui_core's text ([RawWidgetsLocalizations], which words a text field's
 ///   copy and paste menu in 30 languages) and each language's reading
 ///   direction (Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu right to
-///   left).
+///   left);
+/// * until 5.0, Material's and Cupertino's English words, for the app's own
+///   Material or Cupertino widgets: 5.0 leaves them to the app's delegates.
 ///
 /// An app's own [localizationsDelegates] come first and win. List the
 /// languages the app speaks in [supportedLocales]; Flutter resolves the
@@ -387,6 +394,14 @@ class _LacquerAppState extends State<LacquerApp> {
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
+    // Material's and Cupertino's English words, for the app's own Material
+    // or Cupertino widgets: given until 5.0, which leaves them to the app.
+    const _EveryLocale<MaterialLocalizations>(
+      DefaultMaterialLocalizations.load,
+    ),
+    const _EveryLocale<CupertinoLocalizations>(
+      DefaultCupertinoLocalizations.load,
+    ),
     _ReadingDirection.delegate,
   ];
 

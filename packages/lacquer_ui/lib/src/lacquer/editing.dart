@@ -74,14 +74,16 @@ class LacquerTextContextMenu extends StatelessWidget {
         ),
     ];
     final Widget items = bar
-        // One line of words on a phone, each as wide as its words.
-        ? IntrinsicHeight(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final entry in entries) IntrinsicWidth(child: entry),
-              ],
-            ),
+        // One line of words on a phone, each as wide as its words; what doesn't
+        // fit goes to further pages, turned by a chevron at the bar's ends.
+        ? RawTextSelectionMenuBar(
+            previousBuilder: (context, onPressed) =>
+                _turn(context, onPressed, forward: false),
+            nextBuilder: (context, onPressed) =>
+                _turn(context, onPressed, forward: true),
+            children: [
+              for (final entry in entries) IntrinsicWidth(child: entry),
+            ],
           )
         : ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 168, maxWidth: 320),
@@ -94,6 +96,32 @@ class LacquerTextContextMenu extends StatelessWidget {
             ),
           );
     return LacquerMenuPanel(child: items);
+  }
+
+  // A turn of the bar's page, at its start or its end: a row as the menu's,
+  // reading a chevron toward the page it shows.
+  static Widget _turn(
+    BuildContext context,
+    VoidCallback onPressed, {
+    required bool forward,
+  }) {
+    final words = RawWidgetsLocalizations.of(context);
+    final name = forward ? words.nextPageTooltip : words.previousPageTooltip;
+    return IntrinsicWidth(
+      child: RawButton(
+        onPressed: onPressed,
+        mouseCursor: SystemMouseCursors.basic,
+        semanticLabel: name,
+        excludeSemantics: true,
+        builder: (context, states, child) => LacquerMenuRow(
+          label: _chevron(forward),
+          highlighted:
+              states.contains(WidgetState.focused) ||
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed),
+        ),
+      ),
+    );
   }
 
   @override
@@ -289,3 +317,17 @@ abstract final class LacquerTextMagnifier {
         },
       );
 }
+
+// A bar's page turn: the chevron toward the page it shows, in the row's text
+// colour and a little over its text's size.
+Widget _chevron(bool forward) => Builder(
+  builder: (context) {
+    final text = DefaultTextStyle.of(context).style;
+    return lacquerGlyph(
+      context,
+      forward ? RawGlyph.chevronEnd : RawGlyph.chevronStart,
+      size: (text.fontSize ?? 14) + 4,
+      color: text.color,
+    );
+  },
+);
