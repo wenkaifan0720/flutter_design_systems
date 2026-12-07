@@ -355,7 +355,7 @@ class _Filled extends StatelessWidget {
     final drawn = ComicPressable(
       look: look,
       onPressed: onPressed,
-      semanticLabel: comicWordsOf(label),
+      semanticLabel: comicTextOf(label),
       busy: busy,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -368,7 +368,7 @@ class _Filled extends StatelessWidget {
             look.foregroundColor ??
             (isDestructiveAction ? c.card : c.onPrimary);
         final text = comicDisplayFor(
-          (comicWordsOf(label) ?? ''),
+          (comicTextOf(label) ?? ''),
           small ? t.type.buttonSmall : t.type.button,
         ).merge(look.textStyle).copyWith(color: ink);
         final minimum = look.minimumSize;
@@ -449,7 +449,7 @@ class _Filled extends StatelessWidget {
         );
       },
     );
-    return ComicButtonRoom(
+    return ComicButtonWidthLimit(
       child: expand ? SizedBox(width: double.infinity, child: drawn) : drawn,
     );
   }
@@ -511,7 +511,7 @@ class _Outlined extends StatelessWidget {
     final drawn = ComicPressable(
       look: look,
       onPressed: onPressed,
-      semanticLabel: comicWordsOf(label),
+      semanticLabel: comicTextOf(label),
       busy: busy,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -522,7 +522,7 @@ class _Outlined extends StatelessWidget {
         final look = comicStyleOf(layers, states);
         final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);
         final text = comicDisplayFor(
-          (comicWordsOf(label) ?? ''),
+          (comicTextOf(label) ?? ''),
           small ? t.type.buttonSmall : t.type.button,
         ).merge(look.textStyle).copyWith(color: ink);
         final minimum = look.minimumSize;
@@ -551,7 +551,7 @@ class _Outlined extends StatelessWidget {
             final measure = math.max(
               t.desk ? 320.0 : 200.0,
               comicWidestWord(
-                    (comicWordsOf(label) ?? '').toUpperCase(),
+                    (comicTextOf(label) ?? '').toUpperCase(),
                     text,
                     textScaler: comicLetteringScaler(context, text),
                   ) +
@@ -625,7 +625,7 @@ class _Outlined extends StatelessWidget {
         );
       },
     );
-    return ComicButtonRoom(
+    return ComicButtonWidthLimit(
       child: expand ? SizedBox(width: double.infinity, child: drawn) : drawn,
     );
   }
@@ -1151,7 +1151,7 @@ class ComicTextField extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(textStyle.fontSize ?? 16) *
         (textStyle.height ?? 1.3);
     // A one-line field stands the floor or its own height, whichever is more, and under large text as tall as its
-    // words need (comicWordsRoom); the editor takes all of it, so a tap anywhere in the drawn field reaches the editor
+    // words need (comicOneLineHeight); the editor takes all of it, so a tap anywhere in the drawn field reaches the editor
     // (with the floor at 40 the field stays 48).
     final tall = math.max(
       math.max(
@@ -1160,7 +1160,7 @@ class ComicTextField extends StatelessWidget {
       ),
       maxLines > 1
           ? 0.0
-          : comicWordsRoom(
+          : comicOneLineHeight(
               context,
               textStyle,
               rim.width,
@@ -1303,9 +1303,9 @@ class ComicTextField extends StatelessWidget {
                   (look.padding(Directionality.of(context)) ??
                           t.density.padding(
                             EdgeInsets.fromLTRB(
-                              comicFieldWords,
+                              comicFieldTextStart,
                               maxLines > 1 ? 12 : 0,
-                              comicFieldWords,
+                              comicFieldTextStart,
                               maxLines > 1 ? 12 : 0,
                             ),
                           ))
@@ -1974,7 +1974,7 @@ class ComicSelectField extends StatelessWidget {
   }
 }
 
-/// A short filter or quick reply, as wide as its word, on the family's capsule step. It wears the lamp when [selected]; a choice is lit,
+/// A short filter or quick reply, as wide as its word, on the family's capsule step. It wears the lamp when [selected]; a choice is highlighted,
 /// not acted on.
 ///
 /// ```dart
@@ -1995,7 +1995,7 @@ class ComicChip extends StatelessWidget {
     this.autofocus = false,
   }) : onSelected = null;
 
-  /// Creates a filter chip: a choice the reader turns on and off, lit when [selected]. [onSelected] reports the new
+  /// Creates a filter chip: a choice the reader turns on and off, highlighted when [selected]. [onSelected] reports the new
   /// state; null disables it.
   const ComicChip.filter(
     this.label, {
@@ -2059,7 +2059,7 @@ class ComicChip extends StatelessWidget {
       onPressed: _press,
       focusNode: focusNode,
       autofocus: autofocus,
-      semanticLabel: comicWordsOf(label),
+      semanticLabel: comicTextOf(label),
       selected: selected,
       outline: comicPartShapes(t, base, RawCorner.extraSmall),
       overlay: base.overlayColor,
@@ -2281,7 +2281,7 @@ class ComicChip extends StatelessWidget {
         ? face({if (selected) WidgetState.selected})
         : ComicPressable(
             look: base,
-            semanticLabel: comicWordsOf(label),
+            semanticLabel: comicTextOf(label),
             selected: selected,
             onPressed: _press,
             focusNode: focusNode,
@@ -2312,7 +2312,7 @@ class ComicChip extends StatelessWidget {
       look: look,
       semanticLabel:
           deleteButtonTooltipMessage ??
-          '${ComicLocalizations.of(context).delete} ${comicWordsOf(label) ?? ''}',
+          '${ComicLocalizations.of(context).delete} ${comicTextOf(label) ?? ''}',
       onPressed: onDeleted,
       target: true,
       outline: WidgetStatePropertyAll(t.shapes.capsule),
@@ -2859,7 +2859,7 @@ class ComicChoices extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         // The words stand on a text field's inner keyline, so choices and fields stacked in a panel share it.
-        final pad = comicFieldWordsAt(t);
+        final pad = comicFieldTextStartAt(t);
         const gap = ComicSpace.close;
         // From 600 up a tile keeps to its words, side by side as chips are (no button or segmented control
         // stretches to its column), a tile with a note too, its name over its note (ui_core's checks holds a group
@@ -3332,7 +3332,7 @@ class _SwitchPainter extends CustomPainter {
       o.rtl != rtl;
 }
 
-/// An animated lever on an outlined track, lit by the caption colour while on.
+/// An animated lever on an outlined track, highlighted by the caption colour while on.
 ///
 /// ```dart
 /// ComicSwitch(value: on, onChanged: (v) => setState(() => on = v))
@@ -3524,7 +3524,7 @@ class _Action extends StatelessWidget {
     final drawn = ComicPressable(
       look: base,
       onPressed: onPressed,
-      semanticLabel: comicWordsOf(label),
+      semanticLabel: comicTextOf(label),
       busy: busy,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -3542,7 +3542,7 @@ class _Action extends StatelessWidget {
             (isDestructiveAction ? t.colors.tones.danger : t.colors.shadeText);
         final rim = comicBorderSide(t, look, ink);
         final letters = comicDisplayFor(
-          (comicWordsOf(label) ?? ''),
+          (comicTextOf(label) ?? ''),
           size == ComicButtonSize.small ? t.type.buttonSmall : t.type.button,
         ).merge(look.textStyle).copyWith(color: ink);
         return AnimatedComicShape(
@@ -3661,7 +3661,7 @@ class _Action extends StatelessWidget {
               child: drawn,
             ),
           );
-    return ComicButtonRoom(
+    return ComicButtonWidthLimit(
       child: expand ? SizedBox(width: double.infinity, child: placed) : placed,
     );
   }

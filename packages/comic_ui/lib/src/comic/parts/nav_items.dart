@@ -122,7 +122,7 @@ Widget comicTabItem(
   );
 }
 
-/// A place in the desktop's masthead: its glyph and name in the lettering, the lit one on the lamp's background, the
+/// A place in the desktop's masthead: its glyph and name in the lettering, the highlighted one on the lamp's background, the
 /// cell its press's whole height.
 Widget comicLinkItem(
   BuildContext context,
@@ -175,7 +175,7 @@ Widget comicLinkItem(
   );
 }
 
-/// A place on the rail: its glyph in the indicator over its short name, lit as the tab bar lights it. The press's marks
+/// A place on the rail: its glyph in the indicator over its short name, highlighted as the tab bar highlights it. The press's marks
 /// sit on the indicator.
 Widget comicRailItem(
   BuildContext context,

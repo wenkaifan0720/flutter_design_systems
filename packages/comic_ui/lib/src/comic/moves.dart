@@ -808,9 +808,9 @@ class ComicStepProgress extends StatelessWidget {
     return comicSized(
       look,
       Semantics(
-        label: comicWordsOf(name),
+        label: comicTextOf(name),
         value: [
-          ?comicWordsOf(phase),
+          ?comicTextOf(phase),
           RawWidgetsLocalizations.of(context)
               .positionLabel(currentStep + 1, count),
         ].join(RawWidgetsLocalizations.of(context).listSeparator),
@@ -821,7 +821,7 @@ class ComicStepProgress extends StatelessWidget {
             ExcludeSemantics(
               child: comicText(
                 phase ?? name,
-                comicWordsStyle(t.type.title, look),
+                comicTextStyle(t.type.title, look),
               ),
             ),
             const SizedBox(height: ComicSpace.close),
@@ -892,7 +892,7 @@ class ComicStepProgress extends StatelessWidget {
 }
 
 /// A narrow side rail of destinations for a medium or wide window: each an icon in its indicator over its short word,
-/// the current one lit as the phone's [ComicNavigationBar] lights it. [leading] (a logo, an act) stands above them and
+/// the current one highlighted as the phone's [ComicNavigationBar] highlights it. [leading] (a logo, an act) stands above them and
 /// [trailing] below. A phone keeps the bottom bar; a window wide enough for whole labels takes [ComicNavigationDrawer].
 ///
 /// ```dart
@@ -1368,7 +1368,7 @@ class ComicPagination extends StatelessWidget {
                   side: rim,
                   fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
                   thumb: c.caption,
-                  lit: lit,
+                  selectedIndex: lit,
                   cellWidth: target,
                   cells: cells,
                 ),

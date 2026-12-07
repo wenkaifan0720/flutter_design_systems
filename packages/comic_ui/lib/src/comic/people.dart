@@ -161,7 +161,7 @@ class ComicPerson extends StatelessWidget {
             maxLines: 1,
             // The head has grown with the reader's text already; its letters keep their share of it.
             textScaler: TextScaler.noScaling,
-            style: comicWordsStyle(
+            style: comicTextStyle(
               t.type.letter(
                 size * .44,
                 lineHeight: 1,
@@ -296,7 +296,7 @@ class ComicPeople extends StatelessWidget {
               ),
               child: Text(
                 '+$more',
-                style: comicWordsStyle(
+                style: comicTextStyle(
                   t.type.text(12, 1, weight: FontWeight.w800, tracking: .04),
                   look,
                 ),
@@ -468,7 +468,7 @@ class ComicLineup extends StatelessWidget {
                           child: Text(
                             who.name.toUpperCase(),
                             maxLines: 1,
-                            style: comicWordsStyle(
+                            style: comicTextStyle(
                               t.type.letter(
                                 sized,
                                 lineHeight: 1,

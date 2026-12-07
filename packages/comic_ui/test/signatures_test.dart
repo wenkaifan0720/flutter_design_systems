@@ -539,13 +539,13 @@ void main() {
                 final ruleRight = dir == TextDirection.rtl && i > 0 ? 2.5 : 0;
                 expect(
                   r.left - (b.left + ruleLeft),
-                  greaterThanOrEqualTo(ComicSegments.air - .5),
+                  greaterThanOrEqualTo(ComicSegments.labelPadding - .5),
                   reason:
                       'block $i: its number at ${r.left}, its rule at ${b.left + ruleLeft}',
                 );
                 expect(
                   b.right - ruleRight - r.right,
-                  greaterThanOrEqualTo(ComicSegments.air - .5),
+                  greaterThanOrEqualTo(ComicSegments.labelPadding - .5),
                   reason:
                       'block $i: its number ends at ${r.right}, its rule at ${b.right - ruleRight}',
                 );

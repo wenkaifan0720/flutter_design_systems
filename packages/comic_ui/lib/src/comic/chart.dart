@@ -423,7 +423,7 @@ class _ComicChartState extends State<ComicChart> {
                   '${s.label}: ${[for (final v in s.values)
                     if (v != null) fmt(v)].join(', ')}',
               ].join('; '));
-    final axis = comicWordsStyle(t.type.small, look);
+    final axis = comicTextStyle(t.type.small, look);
     final ticks = guides;
     double measure(String text) {
       final painter = TextPainter(

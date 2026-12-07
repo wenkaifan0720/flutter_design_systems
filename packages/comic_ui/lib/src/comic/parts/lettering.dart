@@ -25,9 +25,13 @@ const double comicCalendarScaleMost = 2;
 /// labels outgrow a select in a desk column and break mid-word.
 const double comicTimeScaleMost = 2;
 
+/// The same as [comicScaleLabelsMost].
+@Deprecated('Use comicScaleLabelsMost. This was deprecated in comic_ui 4.1.0.')
+const double comicScaleWordsMost = comicScaleLabelsMost;
+
 /// The most a chart's scale words grow with the reader's text size: 1.3 times, as Material's slider value label. They
 /// stand side by side under the bar; larger, one leaves the other too narrow for its text.
-const double comicScaleWordsMost = 1.3;
+const double comicScaleLabelsMost = 1.3;
 
 /// The reader's text scaler, capped so [style]'s lettering stops growing at
 /// [comicLetteringMost].

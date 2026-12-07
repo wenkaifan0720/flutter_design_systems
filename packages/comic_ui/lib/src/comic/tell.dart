@@ -130,10 +130,10 @@ class ComicBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (title != null) ...[
-                      comicText(title!, comicWordsStyle(t.type.title, look)),
+                      comicText(title!, comicTextStyle(t.type.title, look)),
                       const SizedBox(height: ComicSpace.tight),
                     ],
-                    comicText(message, comicWordsStyle(t.type.body, look)),
+                    comicText(message, comicTextStyle(t.type.body, look)),
                     if (action != null) ...[
                       const SizedBox(height: ComicSpace.close),
                       action!,

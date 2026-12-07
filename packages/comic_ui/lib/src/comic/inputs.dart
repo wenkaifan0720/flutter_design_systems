@@ -87,7 +87,8 @@ Widget _fieldFrame(
               final inset =
                   (padding ??
                           EdgeInsets.symmetric(
-                            horizontal: comicFieldWordsAt(t) - rim.strokeInset,
+                            horizontal:
+                                comicFieldTextStartAt(t) - rim.strokeInset,
                           ))
                       .add(shape.copyWith(side: rim).dimensions);
               return bleed
@@ -739,7 +740,7 @@ class _ComicInputGroupState extends State<ComicInputGroup>
     Widget addOn(Widget part) => comicIconSized(
       look,
       DefaultTextStyle.merge(
-        style: comicWordsStyle(
+        style: comicTextStyle(
           t.type.body.copyWith(
             color: c.dark ? c.textSecondary : c.onPaper,
             fontWeight: FontWeight.w800,
@@ -807,7 +808,7 @@ class _ComicInputGroupState extends State<ComicInputGroup>
 
 /// Several values chosen as tags in the text field's frame, with an editor after them that suggests more as you
 /// type, on the menu's raised part. Down or Up opens the suggestions (every option not yet chosen, until words are
-/// typed), and the keys wrap at their ends; Enter takes the lit suggestion (or, with [onCreate], the typed words);
+/// typed), and the keys wrap at their ends; Enter takes the highlighted suggestion (or, with [onCreate], the typed words);
 /// Backspace on an empty editor steps onto the tags, and Backspace or Delete removes one. The behaviour is the design
 /// ui_core's `RawTagInput`.
 ///
@@ -1030,7 +1031,7 @@ class _ComicMultiSelectState<T extends Object>
           optionBuilder: (context, option, states) => ComicMenuRowBox(
             states: states,
             label: Text(_words(option)),
-            start: comicFieldListWords(t),
+            start: comicFieldListTextStart(t),
           ),
           tagBuilder: (context, value, tag) => _ComicTag(
             shape: tagShape,
@@ -1045,7 +1046,7 @@ class _ComicMultiSelectState<T extends Object>
           fieldBuilder: (context, field) => Padding(
             padding:
                 style.padding(Directionality.of(context)) ??
-                EdgeInsets.symmetric(horizontal: comicFieldWordsAt(t)),
+                EdgeInsets.symmetric(horizontal: comicFieldTextStartAt(t)),
             child: ComicListOpen(
               open: field.isOpen,
               child: ComicBareEditor(
@@ -1578,7 +1579,7 @@ class ComicCalendar extends StatelessWidget {
                 maxScaleFactor: comicCalendarScaleMost,
                 child: Text(
                   header.label,
-                  style: comicWordsStyle(t.type.title, look),
+                  style: comicTextStyle(t.type.title, look),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -1608,7 +1609,7 @@ class ComicCalendar extends StatelessWidget {
             // At most twice their size, as Material's calendar: larger, seven initials fill a phone's row and touch.
             textScaler: MediaQuery.textScalerOf(context)
                 .clamp(maxScaleFactor: comicCalendarScaleMost),
-            style: comicWordsStyle(t.type.small, look),
+            style: comicTextStyle(t.type.small, look),
           ),
         ),
       ),

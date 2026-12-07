@@ -17,13 +17,13 @@ import '../theme.dart';
 import '../knobs.dart' show ComicSpace;
 import 'pop.dart';
 
-/// The trough: [shape] filled with [fill] and ringed by [rim], holding [cells] in reading order.
+/// The trough: [shape] filled with [fill] and ringed by [side], holding [cells] in reading order.
 ///
 /// The trough stands exactly a field's height. A cell gets the trough's whole height, the border's bands above and below
 /// it included (the border is drawn over the cells), so its press is the trough's full target and the smallest tap target
 /// never makes the trough taller than the field beside it; what a cell draws stands the border and [gap] in from the
-/// trough's outline, in [cellShape] ([shape] inset by the border and [gap]). With [lit] set, the thumb, [thumb]-filled
-/// in [cellShape], sits under that cell and slides when [lit] changes (a cut under Reduce Motion).
+/// trough's outline, in [cellShape] ([shape] inset by the border and [gap]). With [selectedIndex] set, the thumb, [thumb]-filled
+/// in [cellShape], sits under that cell and slides when [selectedIndex] changes (a cut under Reduce Motion).
 ///
 /// With [equal] every cell takes the widest one's width (or [cellWidth] where the row is unbounded), shrinking all
 /// alike where the row is narrower; without it each cell takes its own width and [grow] cells share what is left.
@@ -38,7 +38,9 @@ class ComicTrack extends StatelessWidget {
     required this.fill,
     required this.cells,
     this.thumb,
-    this.lit,
+    int? selectedIndex,
+    @Deprecated('Use selectedIndex. This was deprecated in comic_ui 4.1.0.')
+    int? lit,
     this.gap = ComicTrack.inset,
     this.equal = true,
     this.stackWhenNarrow = false,
@@ -47,7 +49,8 @@ class ComicTrack extends StatelessWidget {
     this.grow = const {},
     this.minHeight,
   }) : assert(side != null || rim != null, 'A ComicTrack needs a side.'),
-       side = side ?? rim ?? BorderSide.none;
+       side = side ?? rim ?? BorderSide.none,
+       selectedIndex = selectedIndex ?? lit;
 
   /// The gap between the thumb and the inside of the track's border.
   static const double inset = 2;
@@ -69,7 +72,11 @@ class ComicTrack extends StatelessWidget {
   final Color? thumb;
 
   /// The chosen cell, from zero; null draws no thumb.
-  final int? lit;
+  final int? selectedIndex;
+
+  /// The chosen cell, from zero; null draws no thumb.
+  @Deprecated('Use selectedIndex. This was deprecated in comic_ui 4.1.0.')
+  int? get lit => selectedIndex;
 
   /// The space between the border and a cell's surface.
   final double gap;
@@ -97,7 +104,7 @@ class ComicTrack extends StatelessWidget {
   /// The cells, in reading order.
   final List<Widget> cells;
 
-  /// The outline a cell's surface, tint and focus print take inside a trough of [shape] with [rim].
+  /// The outline a cell's surface, tint and focus print take inside a trough of [shape] with [side].
   static OutlinedBorder cellShape(
     OutlinedBorder shape,
     BorderSide rim, [
@@ -105,12 +112,12 @@ class ComicTrack extends StatelessWidget {
   ]) => comicInsetShape(shape, rim.width + gap);
 
   /// A field's height at [context]: the trough stands as tall as the fields beside it, and under large text as tall
-  /// as a field's words need ([comicWordsRoom]).
+  /// as a field's words need ([comicOneLineHeight]).
   static double fieldHeight(BuildContext context) {
     final t = ComicTheme.of(context);
     return math.max(
       math.max(comicTargetOf(context), t.density.height(48)),
-      comicWordsRoom(
+      comicOneLineHeight(
         context,
         comicFieldText(t),
         t.borderWidth(2.5),
@@ -121,22 +128,22 @@ class ComicTrack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inner = cellShape(shape, rim, gap);
+    final inner = cellShape(shape, side, gap);
     final still = rawReduceMotionOf(context);
     final motion = ComicMotion.of(context);
     final height = minHeight ?? fieldHeight(context);
-    final lit = this.lit;
+    final selected = selectedIndex;
     return ComicTrough(
       shape: shape,
-      side: rim,
+      side: side,
       fill: fill,
       thumb: thumb,
       child: TweenAnimationBuilder<double>(
-        tween: Tween(end: lit?.toDouble() ?? -1),
-        duration: still || lit == null ? Duration.zero : motion.state,
+        tween: Tween(end: selected?.toDouble() ?? -1),
+        duration: still || selected == null ? Duration.zero : motion.state,
         curve: motion.standard,
         builder: (context, at, _) => _Cells(
-          thumbAt: lit == null ? null : at,
+          thumbAt: selected == null ? null : at,
           thumbShape: inner,
           thumb: thumb,
           gap: gap,
@@ -145,10 +152,10 @@ class ComicTrack extends StatelessWidget {
           expand: expand,
           cellWidth: cellWidth == null
               ? null
-              : math.max(0, cellWidth! - 2 * rim.width / cells.length),
+              : math.max(0, cellWidth! - 2 * side.width / cells.length),
           grow: grow,
           height: math.max(0, height),
-          rim: rim.width,
+          rim: side.width,
           direction: Directionality.of(context),
           children: cells,
         ),
@@ -157,7 +164,7 @@ class ComicTrack extends StatelessWidget {
   }
 }
 
-/// A trough round cells it does not lay out: [shape] filled with [fill] and ringed by [rim] over [child], which stands
+/// A trough round cells it does not lay out: [shape] filled with [fill] and ringed by [side] over [child], which stands
 /// the border in from each end and spans the border's bands above and below, as a [ComicTrack]'s cells do (a tab bar's strip
 /// sits in it). With [clip] the child is cut to the outline, for a strip that scrolls under the border.
 class ComicTrough extends StatelessWidget {
@@ -200,16 +207,16 @@ class ComicTrough extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget cells = Padding(
-      padding: EdgeInsets.symmetric(horizontal: rim.width),
+      padding: EdgeInsets.symmetric(horizontal: side.width),
       child: child,
     );
     return _TrackRim(
-      rim: rim.width,
+      rim: side.width,
       fill: fill,
       thumb: thumb,
       child: DecoratedBox(
         position: DecorationPosition.foreground,
-        decoration: ShapeDecoration(shape: shape.copyWith(side: rim)),
+        decoration: ShapeDecoration(shape: shape.copyWith(side: side)),
         child: DecoratedBox(
           decoration: ShapeDecoration(color: fill, shape: shape),
           child: clip
@@ -279,7 +286,7 @@ class ComicTrackCell extends StatelessWidget {
   /// A styled part's tint for these states, drawn as given.
   final Color? overlay;
 
-  /// The cell's own fill in [shape], under its marks: a cell lit on its own where several can be on at once (a toggle
+  /// The cell's own fill in [shape], under its marks: a cell highlighted on its own where several can be on at once (a toggle
   /// group), as the thumb lights one.
   final Color? fill;
 
@@ -302,7 +309,7 @@ class ComicTrackCell extends StatelessWidget {
   final bool wrap;
 
   /// The space inside the part: by default 14, so with the trough's 2.5 border and the 2 px [gap] an end cell's words
-  /// stand on a text field's keyline ([comicFieldWords]) from the trough's outline.
+  /// stand on a text field's keyline ([comicFieldTextStart]) from the trough's outline.
   final EdgeInsetsGeometry padding;
 
   @override
@@ -841,28 +848,36 @@ class _RenderCells extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
+/// The same as [comicFieldTextStart].
+@Deprecated('Use comicFieldTextStart. This was deprecated in comic_ui 4.1.0.')
+const double comicFieldWords = comicFieldTextStart;
+
 /// Where a boxed control's words start inside its box, before density: a text field's 16 inside its 2.5 border. Fields,
 /// selects and choices stacked in a panel share it, so their words stand on one inner keyline.
-const double comicFieldWords = 16 + 2.5;
+const double comicFieldTextStart = 16 + 2.5;
 
-/// [comicFieldWords] under [t]'s density.
-double comicFieldWordsAt(ComicThemeData t) => t.density
-    .padding(const EdgeInsets.symmetric(horizontal: comicFieldWords))
+/// The same as [comicFieldTextStartAt].
+@Deprecated('Use comicFieldTextStartAt. This was deprecated in comic_ui 4.1.0.')
+double comicFieldWordsAt(ComicThemeData t) => comicFieldTextStartAt(t);
+
+/// [comicFieldTextStart] under [t]'s density.
+double comicFieldTextStartAt(ComicThemeData t) => t.density
+    .padding(const EdgeInsets.symmetric(horizontal: comicFieldTextStart))
     .left;
 
-/// The space inside a picker's box under [t]'s density: its text on [comicFieldWords], as a text field's; a select's
+/// The space inside a picker's box under [t]'s density: its text on [comicFieldTextStart], as a text field's; a select's
 /// list sets its text on [EdgeInsetsDirectional.start].
 EdgeInsetsDirectional comicFieldInset(ComicThemeData t) {
   final p = t.density.padding(
     const EdgeInsets.symmetric(
-      horizontal: comicFieldWords,
+      horizontal: comicFieldTextStart,
       vertical: ComicSpace.close,
     ),
   );
   return EdgeInsetsDirectional.fromSTEB(p.left, p.top, p.right, p.bottom);
 }
 
-/// The width from which a button stretched by its parent keeps its content's width ([ComicButtonRoom]) at 600 up.
+/// The width from which a button stretched by its parent keeps its content's width ([ComicButtonWidthLimit]) at 600 up.
 const double comicDropdownMost = 320;
 
 /// [field], a dropdown's closed part with its label, taking the width its column gives it at every size, as a text
@@ -900,9 +915,9 @@ RenderBox comicAnchorBoxOf(RenderBox root) {
 
 /// Keeps a button at its content width on screens at least 600 pixels wide
 /// when its parent would stretch it beyond [comicDropdownMost].
-class ComicButtonRoom extends SingleChildRenderObjectWidget {
-  /// Creates a [ComicButtonRoom].
-  const ComicButtonRoom({super.key, required Widget super.child});
+class ComicButtonWidthLimit extends SingleChildRenderObjectWidget {
+  /// Creates a [ComicButtonWidthLimit].
+  const ComicButtonWidthLimit({super.key, required Widget super.child});
 
   @override
   RenderShiftedBox createRenderObject(BuildContext context) =>
@@ -917,6 +932,13 @@ class ComicButtonRoom extends SingleChildRenderObjectWidget {
       ..wide = ComicTheme.of(context).width >= 600
       ..direction = Directionality.of(context);
   }
+}
+
+/// The same as [ComicButtonWidthLimit].
+@Deprecated('Use ComicButtonWidthLimit. This was deprecated in comic_ui 4.1.0.')
+class ComicButtonRoom extends ComicButtonWidthLimit {
+  /// Creates a [ComicButtonRoom].
+  const ComicButtonRoom({super.key, required super.child});
 }
 
 class _RenderButtonRoom extends RenderShiftedBox {
@@ -981,15 +1003,24 @@ class _RenderButtonRoom extends RenderShiftedBox {
 TextStyle comicFieldText(ComicThemeData t) =>
     t.type.text(16, 1.3, weight: FontWeight.w600);
 
-/// The height a one-line part takes for its text in [style], at the text size in force at [context], to keep their
-/// glyphs [ComicSpace.tight] clear of an outline [rim] wide, with their capitals ([capHeight] of the size) on its
-/// middle as a label's are, and their ends on the field keyline ([comicFieldWords]) clear of a capsule's round end.
-/// Shantell Sans's glyphs stand taller than its line: at 130% text a 40 field (compact density, the smallest) cut into
-/// its text's space.
+/// The same as [comicOneLineHeight].
+@Deprecated('Use comicOneLineHeight. This was deprecated in comic_ui 4.1.0.')
 double comicWordsRoom(
   BuildContext context,
   TextStyle style,
   double rim, {
+  double capHeight = 0.7,
+}) => comicOneLineHeight(context, style, rim, capHeight: capHeight);
+
+/// The height a one-line part takes for its text in [style], at the text size in force at [context], to keep their
+/// glyphs [ComicSpace.tight] clear of an outline [borderWidth] wide, with their capitals ([capHeight] of the size) on its
+/// middle as a label's are, and their ends on the field keyline ([comicFieldTextStart]) clear of a capsule's round end.
+/// Shantell Sans's glyphs stand taller than its line: at 130% text a 40 field (compact density, the smallest) cut into
+/// its text's space.
+double comicOneLineHeight(
+  BuildContext context,
+  TextStyle style,
+  double borderWidth, {
   double capHeight = 0.7,
 }) {
   final scaler = MediaQuery.textScalerOf(context);
@@ -1000,12 +1031,12 @@ double comicWordsRoom(
   );
   // Half the words' box with its clearance, and how far its end stands in from the outline's inner edge.
   final half = reach + ComicSpace.tight;
-  final end = comicFieldWords - rim - ComicSpace.tight;
+  final end = comicFieldTextStart - borderWidth - ComicSpace.tight;
   // A round end of radius r holds the box's corner where (r - end)² + half² <= r².
   final radius = end > 0
       ? math.max(half, (half * half + end * end) / (2 * end))
       : half;
-  return (2 * (radius + rim)).ceilToDouble();
+  return (2 * (radius + borderWidth)).ceilToDouble();
 }
 
 final _glyphs = <(TextStyle, TextScaler, double), double>{};

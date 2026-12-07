@@ -5,16 +5,18 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Which rows of a group are lit, so the rules beside them stand aside. A rule reads the lit rows' places as it
+/// Which rows of a group are highlighted, so the rules beside them stand aside. A rule reads the highlighted rows' places as it
 /// paints, after every row has its place, and repaints when a row lights or goes out.
-class ComicRowLights extends ChangeNotifier {
+class ComicRowHighlights extends ChangeNotifier {
   RenderBox? _anchor;
-  final Set<RenderBox> _lit = {};
+  final Set<RenderBox> _highlighted = {};
   bool _disposed = false;
 
-  /// Marks [row] lit or not.
-  void mark(RenderBox row, bool lit) {
-    final changed = lit ? _lit.add(row) : _lit.remove(row);
+  /// Marks [row] highlighted or not.
+  void mark(RenderBox row, bool highlighted) {
+    final changed = highlighted
+        ? _highlighted.add(row)
+        : _highlighted.remove(row);
     if (changed && !_disposed) notifyListeners();
   }
 
@@ -31,9 +33,9 @@ class ComicRowLights extends ChangeNotifier {
     return (rect.top, rect.bottom);
   }
 
-  /// Whether a rule spanning [top] to [bottom] touches a lit row's edge.
+  /// Whether a rule spanning [top] to [bottom] touches a highlighted row's edge.
   bool touches(double top, double bottom) {
-    for (final row in _lit) {
+    for (final row in _highlighted) {
       final span = spanOf(row);
       if (span == null) continue;
       if ((bottom - span.$1).abs() < 1 || (top - span.$2).abs() < 1) {
@@ -50,8 +52,12 @@ class ComicRowLights extends ChangeNotifier {
   }
 }
 
+/// The same as [ComicRowHighlights].
+@Deprecated('Use ComicRowHighlights. This was deprecated in comic_ui 4.1.0.')
+class ComicRowLights extends ComicRowHighlights {}
+
 /// Hands the rows of one group the outline their fill takes, how far they reach past the group's padding on each
-/// side, and the group's [ComicRowLights].
+/// side, and the group's [ComicRowHighlights].
 class ComicRowFrame extends InheritedWidget {
   /// Scopes [shape] over [child].
   const ComicRowFrame({
@@ -74,8 +80,8 @@ class ComicRowFrame extends InheritedWidget {
   /// How far a row reaches past the group's padding, left and right; its text keeps the padding.
   final EdgeInsets reach;
 
-  /// The group's lit rows.
-  final ComicRowLights? lights;
+  /// The group's highlighted rows.
+  final ComicRowHighlights? lights;
 
   static ComicRowFrame? _of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicRowFrame>();
@@ -87,8 +93,9 @@ class ComicRowFrame extends InheritedWidget {
   static EdgeInsets reachOf(BuildContext context) =>
       _of(context)?.reach ?? EdgeInsets.zero;
 
-  /// The nearest group's lit rows.
-  static ComicRowLights? lightsOf(BuildContext context) => _of(context)?.lights;
+  /// The nearest group's highlighted rows.
+  static ComicRowHighlights? lightsOf(BuildContext context) =>
+      _of(context)?.lights;
 
   /// Whether the row stands in another row's layout, beside that row's action ([ComicRowFrame.off]).
   static bool besideAction(BuildContext context) {
@@ -162,7 +169,7 @@ class ComicRowGroup extends StatefulWidget {
 }
 
 class _RowGroupState extends State<ComicRowGroup> {
-  final _lights = ComicRowLights();
+  final _lights = ComicRowHighlights();
 
   @override
   void dispose() {
@@ -207,7 +214,7 @@ class _RowEnds extends InheritedWidget {
 
 class _RowColumn extends MultiChildRenderObjectWidget {
   const _RowColumn({required this.lights, required this.reach, super.children});
-  final ComicRowLights lights;
+  final ComicRowHighlights lights;
   final EdgeInsets reach;
 
   @override
@@ -229,8 +236,8 @@ class _RenderRowColumn extends RenderBox
         ContainerRenderObjectMixin<RenderBox, _RowColumnData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _RowColumnData> {
   _RenderRowColumn(this._lights, this._reach);
-  ComicRowLights _lights;
-  set lights(ComicRowLights value) {
+  ComicRowHighlights _lights;
+  set lights(ComicRowHighlights value) {
     if (value == _lights) return;
     _lights._anchor = null;
     _lights = value;
@@ -443,42 +450,62 @@ class RenderComicRowReach extends RenderShiftedBox {
   Rect? describeSemanticsClip(RenderObject? child) => Offset.zero & size;
 }
 
-/// Marks a group's row lit while [lit], so the rules beside it stand aside.
-class ComicRowLit extends SingleChildRenderObjectWidget {
-  /// Marks [child] lit in [lights] while [lit].
-  const ComicRowLit({
+/// Marks a group's row highlighted while [highlighted], so the rules beside it stand aside.
+class ComicRowHighlight extends SingleChildRenderObjectWidget {
+  /// Marks [child] highlighted in [highlights] while [highlighted].
+  const ComicRowHighlight({
     super.key,
-    required this.lights,
-    required this.lit,
+    required this.highlights,
+    required this.highlighted,
     required super.child,
   });
 
-  /// The group's lit rows.
-  final ComicRowLights lights;
+  /// The group's highlighted rows.
+  final ComicRowHighlights highlights;
 
-  /// Whether the row is lit.
-  final bool lit;
+  /// Whether the row is highlighted.
+  final bool highlighted;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderComicRowLit(lights, lit);
+      RenderComicRowHighlight(highlights, highlighted);
 
   @override
   void updateRenderObject(
     BuildContext context,
-    RenderComicRowLit renderObject,
+    RenderComicRowHighlight renderObject,
   ) {
     renderObject
-      ..lights = lights
-      ..lit = lit;
+      ..highlights = highlights
+      ..highlighted = highlighted;
   }
 }
 
-/// The render object of [ComicRowLit].
-class RenderComicRowLit extends RenderProxyBox {
-  /// Marks its row lit in [lights] while [lit].
-  RenderComicRowLit(this._lights, this._lit);
-  ComicRowLights _lights;
+/// The same as [ComicRowHighlight].
+@Deprecated('Use ComicRowHighlight. This was deprecated in comic_ui 4.1.0.')
+class ComicRowLit extends ComicRowHighlight {
+  /// Marks [child] highlighted in [lights] while [lit].
+  const ComicRowLit({
+    super.key,
+    required ComicRowLights lights,
+    required bool lit,
+    required super.child,
+  }) : super(highlights: lights, highlighted: lit);
+
+  /// The group's highlighted rows.
+  @Deprecated('Use highlights. This was deprecated in comic_ui 4.1.0.')
+  ComicRowLights get lights => highlights as ComicRowLights;
+
+  /// Whether the row is highlighted.
+  @Deprecated('Use highlighted. This was deprecated in comic_ui 4.1.0.')
+  bool get lit => highlighted;
+}
+
+/// The render object of [ComicRowHighlight].
+class RenderComicRowHighlight extends RenderProxyBox {
+  /// Marks its row highlighted in [highlights] while [highlighted].
+  RenderComicRowHighlight(this._highlights, this._highlighted);
+  ComicRowHighlights _highlights;
 
   // The whole row, as the group lays it out: the nearest [ComicRowReach] around this, whose edges meet the rules.
   RenderBox get _row {
@@ -491,27 +518,27 @@ class RenderComicRowLit extends RenderProxyBox {
   RenderBox? _marked;
 
   void _mark() {
-    final row = attached && _lit ? _row : null;
-    if (_marked != null && _marked != row) _lights.mark(_marked!, false);
-    if (row != null) _lights.mark(row, true);
+    final row = attached && _highlighted ? _row : null;
+    if (_marked != null && _marked != row) _highlights.mark(_marked!, false);
+    if (row != null) _highlights.mark(row, true);
     _marked = row;
   }
 
-  /// The group's lit rows.
-  set lights(ComicRowLights value) {
-    if (value == _lights) return;
-    if (_marked != null) _lights.mark(_marked!, false);
+  /// The group's highlighted rows.
+  set highlights(ComicRowHighlights value) {
+    if (value == _highlights) return;
+    if (_marked != null) _highlights.mark(_marked!, false);
     _marked = null;
-    _lights = value;
+    _highlights = value;
     _mark();
   }
 
-  bool _lit;
+  bool _highlighted;
 
-  /// Whether the row is lit.
-  set lit(bool value) {
-    if (value == _lit) return;
-    _lit = value;
+  /// Whether the row is highlighted.
+  set highlighted(bool value) {
+    if (value == _highlighted) return;
+    _highlighted = value;
     _mark();
   }
 
@@ -523,8 +550,25 @@ class RenderComicRowLit extends RenderProxyBox {
 
   @override
   void detach() {
-    if (_marked != null) _lights.mark(_marked!, false);
+    if (_marked != null) _highlights.mark(_marked!, false);
     _marked = null;
     super.detach();
   }
+}
+
+/// The same as [RenderComicRowHighlight].
+@Deprecated(
+  'Use RenderComicRowHighlight. This was deprecated in comic_ui 4.1.0.',
+)
+class RenderComicRowLit extends RenderComicRowHighlight {
+  /// Marks its row highlighted in [lights] while [lit].
+  RenderComicRowLit(ComicRowLights super.lights, super.lit);
+
+  /// The group's highlighted rows.
+  @Deprecated('Use highlights. This was deprecated in comic_ui 4.1.0.')
+  set lights(ComicRowLights value) => highlights = value;
+
+  /// Whether the row is highlighted.
+  @Deprecated('Use highlighted. This was deprecated in comic_ui 4.1.0.')
+  set lit(bool value) => highlighted = value;
 }

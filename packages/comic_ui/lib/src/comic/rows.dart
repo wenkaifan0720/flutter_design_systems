@@ -122,7 +122,7 @@ class _Ruled extends SingleChildRenderObjectWidget {
   });
   final Color color;
   final double thickness;
-  final ComicRowLights? lights;
+  final ComicRowHighlights? lights;
   final bool swiped;
 
   @override
@@ -143,8 +143,8 @@ class _RenderRuled extends RenderShiftedBox {
   _RenderRuled(this._color, this._thickness, this._lights) : super(null);
 
   // In a group, the rule stands aside where a lit row meets it.
-  ComicRowLights? _lights;
-  set lights(ComicRowLights? value) {
+  ComicRowHighlights? _lights;
+  set lights(ComicRowHighlights? value) {
     if (value == _lights) return;
     if (attached) _lights?.removeListener(markNeedsPaint);
     _lights = value;
@@ -357,7 +357,7 @@ class ComicKvRow extends StatelessWidget {
                 children: [
                   comicText(
                     label,
-                    comicWordsStyle(
+                    comicTextStyle(
                       quiet
                           ? t.type.text(
                               16,
@@ -513,7 +513,7 @@ class ComicTotalRow extends StatelessWidget {
               children: [
                 comicText(
                   label,
-                  comicWordsStyle(t.type.data.copyWith(fontSize: 16), look),
+                  comicTextStyle(t.type.data.copyWith(fontSize: 16), look),
                 ),
                 if (note != null) comicText(note!, t.type.meta),
               ],
@@ -589,7 +589,7 @@ class ComicListTile extends StatelessWidget {
   /// the text of a [trailing] tag, as it is drawn; a mark with no label of its own is left out of it.
   final String? semanticLabel;
 
-  /// Whether the row is the chosen one: lit, and said as selected.
+  /// Whether the row is the chosen one: highlighted, and said as selected.
   final bool selected;
 
   /// Whether the row's action destroys something: its text takes the danger tone.
@@ -627,7 +627,7 @@ class ComicListTile extends StatelessWidget {
 
   // What a trailing part says, when the row is read with it: a tag's word, a figure's text.
   static String? _spoken(Widget? part) => switch (part) {
-    ComicTag(:final label) => comicWordsOf(label),
+    ComicTag(:final label) => comicTextOf(label),
     Text(:final data?) => data,
     _ => null,
   };
@@ -766,7 +766,7 @@ class ComicListTile extends StatelessWidget {
             ComicCapLabel(
               child: comicText(
                 title,
-                comicWordsStyle(
+                comicTextStyle(
                   t.type.title.copyWith(
                     color: isDestructiveAction && !selected
                         ? t.colors.tones.danger
@@ -793,8 +793,8 @@ class ComicListTile extends StatelessWidget {
         ? Semantics(
             label: [
               ?markSaid,
-              ?comicWordsOf(title),
-              if (comicWordsOf(subtitle) case final said? when said.isNotEmpty)
+              ?comicTextOf(title),
+              if (comicTextOf(subtitle) case final said? when said.isNotEmpty)
                 said,
             ].join(', '),
             excludeSemantics: true,
@@ -945,14 +945,14 @@ class ComicListTile extends StatelessWidget {
             : semanticLabel ??
                   [
                     ?markSaid,
-                    ?comicWordsOf(title),
-                    if (comicWordsOf(subtitle) case final said?
+                    ?comicTextOf(title),
+                    if (comicTextOf(subtitle) case final said?
                         when said.isNotEmpty)
                       said,
                     if (_spoken(trailing) case final said? when said.isNotEmpty)
                       said,
                   ].join(', '),
-        value: comicWordsOf(note),
+        value: comicTextOf(note),
         selected: selected ? true : null,
         outline: grouped == null ? null : WidgetStatePropertyAll(grouped),
         // Rows stand edge to edge, ruled apart, so the keyboard's row pops inside itself (its print along its bottom
@@ -964,9 +964,9 @@ class ComicListTile extends StatelessWidget {
             if (lights == null)
               face
             else
-              ComicRowLit(
-                lights: lights,
-                lit: selected || states.pressed,
+              ComicRowHighlight(
+                highlights: lights,
+                highlighted: selected || states.pressed,
                 child: face,
               ),
             Positioned.fill(
@@ -984,7 +984,11 @@ class ComicListTile extends StatelessWidget {
         ),
       );
     } else if (selected && lights != null) {
-      row = ComicRowLit(lights: lights, lit: true, child: row);
+      row = ComicRowHighlight(
+        highlights: lights,
+        highlighted: true,
+        child: row,
+      );
     }
     final plateFill =
         look.backgroundColor ?? (selected ? t.colors.caption : null);
@@ -1340,7 +1344,7 @@ class ComicTimedRow extends StatelessWidget {
             width: math.max(
               desk ? 62.0 : 58.0,
               comicWidestWord(
-                    (comicWordsOf(time) ?? '').toUpperCase(),
+                    (comicTextOf(time) ?? '').toUpperCase(),
                     lettering,
                     textScaler: MediaQuery.textScalerOf(context),
                   ) +
@@ -1356,7 +1360,7 @@ class ComicTimedRow extends StatelessWidget {
               children: [
                 comicText(
                   title,
-                  comicWordsStyle(t.type.title.leading(1.3), look),
+                  comicTextStyle(t.type.title.leading(1.3), look),
                 ),
                 if (subtitle != null) comicText(subtitle!, t.type.meta),
                 ?below,
@@ -1468,8 +1472,8 @@ class ComicSwitchRow extends StatelessWidget {
     // Its size slots size the switch, not the row.
     return ComicPressable(
       autofocus: autofocus,
-      semanticLabel: comicWordsOf(label),
-      hint: comicWordsOf(note),
+      semanticLabel: comicTextOf(label),
+      hint: comicTextOf(note),
       toggled: value,
       button: false,
       focusNode: focusNode,
@@ -1502,7 +1506,7 @@ class ComicSwitchRow extends StatelessWidget {
                       style: comicMarkStyle(look.at(states)),
                       value: value,
                       onChanged: onChanged == null ? null : (_) {},
-                      semanticLabel: comicWordsOf(label),
+                      semanticLabel: comicTextOf(label),
                     ),
                   ),
                 ),
@@ -1599,7 +1603,7 @@ class ComicFacts extends StatelessWidget {
     final rule =
         look.side ??
         BorderSide(color: look.sideColor ?? c.nightLine, width: t.rule(2.5));
-    final figure = comicWordsStyle(
+    final figure = comicTextStyle(
       t.type.letter(big, lineHeight: 1, tracking: .04),
       look,
     );
@@ -1819,7 +1823,7 @@ class ComicFormField extends StatelessWidget {
     // select beside it does, so a form keeps one rhythm whichever part each row is.
     return RawInputDecorator(
       mergeSemantics: !many,
-      labelText: comicWordsOf(label),
+      labelText: comicTextOf(label),
       helperText: helperText,
       errorText: errorText,
       required: required,
@@ -1840,7 +1844,7 @@ class ComicFormField extends StatelessWidget {
                 child: Text.rich(
                   TextSpan(
                     // The text field's and the select's own label: one label style in a form.
-                    text: comicWordsOf(label),
+                    text: comicTextOf(label),
                     children: [
                       if (required)
                         TextSpan(
@@ -1883,7 +1887,7 @@ class ComicFormField extends StatelessWidget {
       ),
       // A control that names itself as the field does is not heard saying it again.
       child: ComicFieldLabel(
-        label: (comicWordsOf(label) ?? ''),
+        label: (comicTextOf(label) ?? ''),
         merged: !many,
         child: child,
       ),

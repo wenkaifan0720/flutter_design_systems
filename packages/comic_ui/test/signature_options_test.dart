@@ -322,7 +322,7 @@ void main() {
               ),
               const ComicBalloon(
                 Text('Back in five.'),
-                room: false,
+                reserveTailSpace: false,
                 tail: ComicTail.none,
               ),
             ],

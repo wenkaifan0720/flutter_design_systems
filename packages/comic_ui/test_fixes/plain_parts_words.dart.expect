@@ -1,0 +1,43 @@
+// The names comic_ui 4.1.0 says in plain words, in the parts library: text for words, padding for room, a highlight
+// for a lit row. plain_parts_words.dart calls them as before `dart fix --apply`, plain_parts_words.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable
+import 'package:comic_ui/comic_parts.dart';
+
+void calls(
+  BuildContext context,
+  ComicThemeData theme,
+  RawStyleOf look,
+  ComicBalloon balloon,
+  ComicTrack track,
+  ComicRowHighlight row,
+  ComicRowHighlights lights,
+) {
+  final style = comicTextStyle(const TextStyle(), look);
+  final text = comicTextOf(const Text('Pow'));
+  final padding = comicBalloonFormPadding(ComicBalloonForm.oval);
+  final listStart = comicFieldListTextStart(theme);
+  final start = comicFieldTextStartAt(theme);
+  const keyline = comicFieldTextStart;
+  const scale = comicScaleLabelsMost;
+  final height = comicOneLineHeight(context, const TextStyle(), 2.5);
+  final colors = comicDisabledTextColors(theme.colors);
+  const labelPadding = ComicSegments.labelPadding;
+  const limited = ComicButtonWidthLimit(child: SizedBox());
+  final newLights = ComicRowHighlights();
+  final newRow = ComicRowHighlight(
+    highlights: lights,
+    highlighted: true,
+    child: const SizedBox(),
+  );
+  print([row.highlights, row.highlighted]);
+  const newBalloon = ComicBalloon(Text('Pow'), reserveTailSpace: false);
+  print(balloon.reserveTailSpace);
+  final newTrack = ComicTrack(
+    shape: const RoundedRectangleBorder(),
+    side: BorderSide.none,
+    fill: theme.colors.card,
+    cells: const [],
+    selectedIndex: 0,
+  );
+  print(track.selectedIndex);
+}

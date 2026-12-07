@@ -1141,7 +1141,7 @@ class ComicSpeech extends StatelessWidget {
                     said == null ? null : Text(said),
                     by: who == null ? null : Text(who),
                     tail: ComicTail.side,
-                    room: false,
+                    reserveTailSpace: false,
                     fill: true,
                     child: inside,
                   ),
@@ -1152,7 +1152,7 @@ class ComicSpeech extends StatelessWidget {
                     said == null ? null : Text(said),
                     by: who == null ? null : Text(who),
                     tail: ComicTail.side,
-                    room: false,
+                    reserveTailSpace: false,
                     child: inside,
                   ),
                 ),
@@ -1356,7 +1356,7 @@ class ComicReply extends StatelessWidget {
   }
 }
 
-/// A sentence with its one figure lit: "You owe Sam €19." A head or a mark at its start, the text in the lettering, a quiet line
+/// A sentence with its one figure highlighted: "You owe Sam €19." A head or a mark at its start, the text in the lettering, a quiet line
 /// under them. For the panel that tells someone where they stand.
 ///
 /// ```dart
@@ -1397,7 +1397,7 @@ class ComicClaim extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.chartStyle], const {});
-    final words = comicWordsStyle(t.type.letter(t.desk ? 36 : 28), look);
+    final words = comicTextStyle(t.type.letter(t.desk ? 36 : 28), look);
     return ComicBeside(
       object: person ?? const SizedBox.shrink(),
       child: Column(
@@ -1418,7 +1418,7 @@ class ComicClaim extends StatelessWidget {
             ),
           ),
           if (note != null)
-            Text(note!, style: comicWordsStyle(t.type.small, look)),
+            Text(note!, style: comicTextStyle(t.type.small, look)),
         ],
       ),
     );
@@ -1503,7 +1503,7 @@ class ComicFigures extends StatelessWidget {
                         child: Text(
                           items[i].$1.toUpperCase(),
                           maxLines: 1,
-                          style: comicWordsStyle(
+                          style: comicTextStyle(
                             t.type.letter(24, lineHeight: 1, tracking: .03),
                             look,
                           ),
@@ -1516,7 +1516,7 @@ class ComicFigures extends StatelessWidget {
                         child: Text(
                           items[i].$2.toUpperCase(),
                           maxLines: 1,
-                          style: comicWordsStyle(
+                          style: comicTextStyle(
                             t.type.text(
                               12,
                               1.25,
@@ -1624,7 +1624,7 @@ class ComicAmountRow extends StatelessWidget {
                 width: 84,
                 child: Text(
                   amount,
-                  style: comicWordsStyle(
+                  style: comicTextStyle(
                     t.type.text(16, 1.4, weight: FontWeight.w800).tabular,
                     look,
                   ),
@@ -1634,7 +1634,7 @@ class ComicAmountRow extends StatelessWidget {
               Expanded(
                 child: Text.rich(
                   TextSpan(
-                    style: comicWordsStyle(
+                    style: comicTextStyle(
                       t.type.text(16, 1.4, weight: FontWeight.w600),
                       look,
                     ),
@@ -1643,7 +1643,7 @@ class ComicAmountRow extends StatelessWidget {
                       if (note != null)
                         TextSpan(
                           text: ' $note',
-                          style: comicWordsStyle(t.type.small, look),
+                          style: comicTextStyle(t.type.small, look),
                         ),
                     ],
                   ),
@@ -1754,7 +1754,7 @@ class ComicLedgerRow extends StatelessWidget {
                   width: 62,
                   child: Text(
                     date!.toUpperCase(),
-                    style: comicWordsStyle(
+                    style: comicTextStyle(
                       t.type.text(
                         12,
                         1.25,
@@ -1773,11 +1773,11 @@ class ComicLedgerRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(title, style: comicWordsStyle(t.type.title, look)),
+                    Text(title, style: comicTextStyle(t.type.title, look)),
                     if (subtitle != null)
                       Text(
                         subtitle!,
-                        style: comicWordsStyle(
+                        style: comicTextStyle(
                           t.type.meta.copyWith(
                             color: isCurrentUser ? c.primaryText : null,
                           ),
@@ -1790,7 +1790,7 @@ class ComicLedgerRow extends StatelessWidget {
               const SizedBox(width: ComicSpace.close),
               Text(
                 value.toUpperCase(),
-                style: comicWordsStyle(
+                style: comicTextStyle(
                   t.type.letter(24, lineHeight: .95, tracking: .03),
                   look,
                 ),

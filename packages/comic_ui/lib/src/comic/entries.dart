@@ -586,9 +586,9 @@ class ComicCheckRow extends StatelessWidget {
     ], const {});
     return ComicPressable(
       autofocus: autofocus,
-      semanticLabel: comicWordsOf(label),
+      semanticLabel: comicTextOf(label),
       checked: value,
-      hint: comicWordsOf(note),
+      hint: comicTextOf(note),
       focusNode: focusNode,
       error: isError,
       button: false,
@@ -605,7 +605,7 @@ class ComicCheckRow extends StatelessWidget {
                 child: ExcludeSemantics(
                   child: ComicRowMark(
                     child: ComicCheckbox(
-                      semanticLabel: (comicWordsOf(label) ?? ''),
+                      semanticLabel: (comicTextOf(label) ?? ''),
                       isError: isError,
                       style: comicMarkStyle(look.at(states)),
                       value: value,
@@ -1270,7 +1270,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
         side: rim,
         fill: track.backgroundColor ?? (c.dark ? c.card : c.control),
         thumb: lit.backgroundColor ?? c.caption,
-        lit: selected < 0 ? null : selected,
+        selectedIndex: selected < 0 ? null : selected,
         cellWidth: widget.rowSegmentWidth,
         stackWhenNarrow: true,
         expand: expanded != null,
@@ -1530,7 +1530,7 @@ class _ComicFileDropState extends State<ComicFileUpload> {
               Text(
                 words.dropFiles,
                 textAlign: TextAlign.center,
-                style: comicWordsStyle(t.type.title, look),
+                style: comicTextStyle(t.type.title, look),
               ),
               if (widget.hintText != null) ...[
                 const SizedBox(height: ComicSpace.tight),

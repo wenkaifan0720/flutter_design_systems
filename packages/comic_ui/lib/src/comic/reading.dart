@@ -84,7 +84,7 @@ class ComicDivider extends StatelessWidget {
                     ),
                     child: comicText(
                       label!,
-                      comicWordsStyle(
+                      comicTextStyle(
                         t.type.letter(
                           13,
                           lineHeight: 1.1,
@@ -221,7 +221,7 @@ class ComicTimeline extends StatelessWidget {
                               },
                               child: comicText(
                                 entry.title,
-                                comicWordsStyle(
+                                comicTextStyle(
                                   t.type.title.copyWith(
                                     color:
                                         entry.step ==
@@ -379,7 +379,7 @@ class ComicDescriptionList extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
     final look = comicStyleOf([style, t.components.tableStyle], const {});
-    final detail = comicWordsStyle(t.type.body, look);
+    final detail = comicTextStyle(t.type.body, look);
     final term = t.type.letter(
       13,
       lineHeight: 1.2,
@@ -714,7 +714,7 @@ class ComicActionSheet<T> extends StatelessWidget {
 }
 
 /// An action sheet's row reaching into the sheet's margin by its text's inset ([ComicMenuRowBox]'s 12) on either
-/// side, so its text starts on the title's and the cancel's edge while its lit part keeps that space round them. The
+/// side, so its text starts on the title's and the cancel's edge while its highlighted part keeps that space round them. The
 /// space is painted only ([ComicOutward]): a tap and a screen reader reach the row's box in the column.
 class _SheetRowReach extends StatelessWidget {
   const _SheetRowReach({required this.child});

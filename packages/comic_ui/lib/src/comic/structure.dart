@@ -582,7 +582,7 @@ class ComicDataTable<R> extends StatelessWidget {
                 child: ComicCapLabel(
                   child: Text(
                     column.label,
-                    style: comicWordsStyle(t.type.title, look),
+                    style: comicTextStyle(t.type.title, look),
                   ),
                 ),
               ),
@@ -638,7 +638,7 @@ class ComicDataTable<R> extends StatelessWidget {
         floor,
         column.numeric,
         DefaultTextStyle.merge(
-          style: comicWordsStyle(
+          style: comicTextStyle(
             column.numeric ? t.type.body.tabular : t.type.body,
             look,
           ),

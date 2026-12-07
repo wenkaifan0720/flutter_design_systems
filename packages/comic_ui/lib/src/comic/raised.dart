@@ -332,7 +332,7 @@ class ComicDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _ModalPanel(
     style: style,
-    title: comicWordsOf(title),
+    title: comicTextOf(title),
     children: [
       if (icon != null || tone != null)
         ExcludeSemantics(child: icon ?? ComicToneMark(tone!)),
@@ -702,7 +702,7 @@ class ComicBottomSheet extends StatelessWidget {
                                         child: comicText(
                                           title!,
                                           comicDisplayFor(
-                                            (comicWordsOf(title) ?? ''),
+                                            (comicTextOf(title) ?? ''),
                                             t.type.panel,
                                           ),
                                         ),
@@ -2085,7 +2085,7 @@ class ComicSnackBar extends StatelessWidget {
                       child: comicText(
                         title!,
                         comicDisplayFor(
-                          (comicWordsOf(title) ?? ''),
+                          (comicTextOf(title) ?? ''),
                           t.type.panel,
                         ),
                       ),
@@ -2505,7 +2505,7 @@ class ComicToast extends StatelessWidget {
     return Semantics(
       liveRegion: _live,
       container: true,
-      label: comicWordsOf(message),
+      label: comicTextOf(message),
       excludeSemantics: true,
       child: _RaisedFrame(
         style: style,
@@ -2531,7 +2531,7 @@ class ComicToast extends StatelessWidget {
             Flexible(
               child: comicText(
                 message,
-                comicWordsStyle(
+                comicTextStyle(
                   t.type.body.copyWith(fontWeight: FontWeight.w700),
                   look,
                 ),
@@ -2768,7 +2768,7 @@ class _RaisedFrame extends StatelessWidget {
 }
 
 /// Paints a surface's plate behind it: its outline, [plate] down and to the end ([comicRaisedPlate] at a theme's depth
-/// of 1), in its border's colour (the line in light mode, the lit line in dark mode, so it reads on either background).
+/// of 1), in its border's colour (the line in light mode, the light line in dark mode, so it reads on either background).
 class _PlatePainter extends CustomPainter {
   const _PlatePainter(this.outline, this.ink, this.direction, this.plate);
   final ShapeBorder outline;
@@ -2865,17 +2865,24 @@ class ComicRaisedFrame extends StatelessWidget {
   }
 }
 
+/// The same as [comicFieldListTextStart].
+@Deprecated(
+  'Use comicFieldListTextStart. This was deprecated in comic_ui 4.1.0.',
+)
+double comicFieldListWords(ComicThemeData t, [ComicStyle? style]) =>
+    comicFieldListTextStart(t, style);
+
 /// Where a row's words start inside a list that opens from a field : on the field's words, less
 /// the frame's border and the 4 its rows stand in. Never under 6.
 ///
 /// [style] reads only `edge` and `side`.
-double comicFieldListWords(ComicThemeData t, [ComicStyle? style]) {
+double comicFieldListTextStart(ComicThemeData t, [ComicStyle? style]) {
   final look = comicStyleOf([style, t.components.menuStyle], const {});
   final inset = comicBorderSide(t, look, t.colors.nightLine, 3).width + 4;
   return math.max(6.0, comicFieldInset(t).start - inset);
 }
 
-/// The outline of a row inside a [ComicRaisedFrame]: the frame's own, inset by its border and 4, so a lit row stays
+/// The outline of a row inside a [ComicRaisedFrame]: the frame's own, inset by its border and 4, so a highlighted row stays
 /// concentric with the border.
 OutlinedBorder comicMenuRowShape(ComicThemeData t) {
   final look = comicStyleOf([t.components.menuStyle], const {});
@@ -2907,13 +2914,13 @@ class ComicMenuRowBox extends StatelessWidget {
   });
 
   /// Where the text starts inside the row: 12 when null. A list that opens from a field sets them on the field's
-  /// words ([comicFieldListWords]).
+  /// words ([comicFieldListTextStart]).
   final double? start;
 
-  /// A destructive row: its text in the danger tone until lit.
+  /// A destructive row: its text in the danger tone until highlighted.
   final bool isDestructiveAction;
 
-  /// The lit fill's outline: [comicMenuRowShape] (concentric with a menu's border) when null. A row standing free on a
+  /// The light fill's outline: [comicMenuRowShape] (concentric with a menu's border) when null. A row standing free on a
   /// sheet, beside buttons, takes their control step instead.
   final OutlinedBorder? shape;
 
@@ -3307,7 +3314,7 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
         states: states.difference(const {WidgetState.selected}),
         label: Text(_words(option)),
         checked: _chosen(option),
-        start: comicFieldListWords(ComicTheme.of(context), widget.style),
+        start: comicFieldListTextStart(ComicTheme.of(context), widget.style),
       ),
       // The list starts on the field's face, which the focus lifts toward the start.
       // Two panels, a gutter of paper between them: the list stands a plate's depth clear of the focused field's
@@ -3366,7 +3373,7 @@ Widget comicSearchNote(
     width: double.infinity,
     child: Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: comicFieldListWords(t, style),
+        horizontal: comicFieldListTextStart(t, style),
         vertical: 10,
       ),
       child: Text(
@@ -3377,7 +3384,7 @@ Widget comicSearchNote(
   );
 }
 
-/// A field's list after its search threw ([failure]): that it failed, and Try again as a menu row, lit while the keys
+/// A field's list after its search threw ([failure]): that it failed, and Try again as a menu row, highlighted while the keys
 /// are on it or the pointer is over it.
 ///
 /// [style] reads only `edge` and `side`.
@@ -3404,7 +3411,7 @@ Widget comicSearchFailed(
               WidgetState.focused,
           },
           label: Text(words.retryButtonLabel),
-          start: comicFieldListWords(ComicTheme.of(context), style),
+          start: comicFieldListTextStart(ComicTheme.of(context), style),
         ),
       ),
     ],

@@ -441,7 +441,7 @@ class ComicSplitButton extends StatelessWidget {
     return comicSized(
       look,
       RawSplitButton(
-        label: (comicWordsOf(label) ?? ''),
+        label: (comicTextOf(label) ?? ''),
         onPressed: onPressed,
         menuLabel:
             menuLabel ??
@@ -656,7 +656,7 @@ class ComicKbd extends StatelessWidget {
           _enterInWords(context, key),
       ],
     };
-    final words = comicWordsStyle(
+    final words = comicTextStyle(
       t.type.text(13, 1.1, weight: FontWeight.w700, color: c.text),
       look,
     );

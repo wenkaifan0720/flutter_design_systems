@@ -8,7 +8,15 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `comicFilledBorderSide`, `ComicTrack.rim` and `ComicTrough.rim` are `side`, `wordsAt` on `ComicCaption`,
   `ComicMenu` and `ComicChoiceBox` is `textStart`, `ComicBeside.minWords` is `minTextWidth`,
   `comicDisabledRowSide(ink:)` is `color:`, and `comicWidgetsWordsDelegate` is
-  `comicWidgetsLocalizationsDelegate`.
+  `comicWidgetsLocalizationsDelegate`. `ComicBalloon.room` is `reserveTailSpace`, and `ComicSegments.air` is
+  `labelPadding`.
+- **Renamed in `comic_parts.dart`** (the old names are deprecated): `comicWordsStyle`, `comicWordsOf`,
+  `comicBalloonFormRoom`, `comicFieldListWords`, `comicFieldWords`, `comicFieldWordsAt`, `comicWordsRoom`,
+  `comicOwnWords` and `comicScaleWordsMost` are `comicTextStyle`, `comicTextOf`, `comicBalloonFormPadding`,
+  `comicFieldListTextStart`, `comicFieldTextStart`, `comicFieldTextStartAt`, `comicOneLineHeight`,
+  `comicDisabledTextColors` and `comicScaleLabelsMost`; `ComicButtonRoom` is `ComicButtonWidthLimit`; `ComicRowLit`,
+  `RenderComicRowLit` and `ComicRowLights` are `ComicRowHighlight`, `RenderComicRowHighlight` and
+  `ComicRowHighlights` (`lit` is `highlighted`, `lights` is `highlights`); `ComicTrack.lit` is `selectedIndex`.
 - **Deprecated, going in 5.0:** `comicMaterialWordsDelegate`, `comicCupertinoWordsDelegate` and
   `comicMaterialWords`. `ComicApp` and `ComicTheme` install what Comic's parts need; your own Material or
   Cupertino widgets take flutter_localizations' delegates.
@@ -16,7 +24,7 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   on `intl` or calls `initializeDateFormatting`. A date picker's day is announced as the full date with its weekday
   ("Sunday, November 1, 2026"), as Material's is.
 - The full-screen sheet opens on a `ComicPageRoute`, so it turns like every other Comic page.
-- The API docs use plain Flutter words: border, space, text, light and dark mode.
+- The API docs use plain Flutter words: border, space, text, highlighted, light and dark mode.
 
 ## 4.0.0
 

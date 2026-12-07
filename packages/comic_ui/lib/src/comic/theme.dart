@@ -252,7 +252,7 @@ class ComicFocusRing {
 ///
 /// For a small part of an app's own: [background] is the page and [card] a panel's fill; [text] and [textSecondary]
 /// are words on a panel; [divider] rules rows apart; [outline] is the contour, which in dark mode is the black edge of a
-/// lit fill; [nightLine] is a line that reads on any background, the contour in light mode and the lit colour in dark mode (the edge
+/// light fill; [nightLine] is a line that reads on any background, the contour in light mode and the light colour in dark mode (the edge
 /// of [ComicPaletteSwatch]); [primary] fills the thing to press.
 @immutable
 class ComicColors with Diagnosticable {
@@ -353,7 +353,7 @@ class ComicColors with Diagnosticable {
   /// A quiet well inside a panel.
   final Color inset;
 
-  /// The contour. In light mode it reads everywhere. In dark mode it's black, the edge of a lit fill: a control in dark mode reads by
+  /// The contour. In light mode it reads everywhere. In dark mode it's black, the edge of a light fill: a control in dark mode reads by
   /// its fill ([control]), not by this line.
   final Color outline;
 
@@ -417,7 +417,7 @@ class ComicColors with Diagnosticable {
   /// Quieter words on [paper].
   final Color onPaperSecondary;
 
-  /// A control's fill (paper in dark mode, the lit thing).
+  /// A control's fill (paper in dark mode, the light thing).
   final Color control;
 
   /// The text waiting in an empty field.
@@ -427,7 +427,7 @@ class ComicColors with Diagnosticable {
   final Color track;
 
   /// A mark not lit: a step not reached, a cell not begun. In light mode the well inside its contour; in dark mode the contour is lost
-  /// in the dark, so it's a lit grey that reads by itself, with [onPaper] letters.
+  /// in the dark, so it's a light grey that reads by itself, with [onPaper] letters.
   final Color inactive;
 
   /// A chart's own colours, in order: a pie's slices and its key. Each reads on the page and stands apart from the others. At
@@ -478,7 +478,7 @@ class ComicColors with Diagnosticable {
   /// The dots laid over [art4].
   final Color art4Dot;
 
-  /// A loose line that must read on a night background: the contour in light mode, the lit colour in dark mode.
+  /// A loose line that must read on a night background: the contour in light mode, the light colour in dark mode.
   final Color nightLine;
 
   /// The scene's sky colour.
@@ -1773,7 +1773,7 @@ class ComicThemeData with Diagnosticable {
   @Deprecated('Use borderWidth. This was deprecated in comic_ui 4.1.0.')
   double rim([double own = 2.5]) => borderWidth(own);
 
-  /// A rule's width inside a part: [own] at a 2.5 [stroke], in proportion to it, as [rim].
+  /// A rule's width inside a part: [own] at a 2.5 [stroke], in proportion to it, as [borderWidth].
   double rule([double own = 2]) => own * stroke / 2.5;
 
   /// Which print run this is (`offset`, `reprint`, ...).
@@ -2846,9 +2846,17 @@ const Map<int, Color> _ownNightWords = {
   0xFFFFA7AB: Color(0xFF9C9DA8),
 };
 
+/// The same as [comicDisabledTextColors].
+@Deprecated(
+  'Use comicDisabledTextColors. This was deprecated in comic_ui 4.1.0.',
+)
+Map<int, Color>? comicOwnWords(ComicColors colors) =>
+    comicDisabledTextColors(colors);
+
 /// The colours [colors] keeps for its disabled words by the fill under them, keyed by the fill's ARGB: Comic's own
 /// palette's, else none. Hidden from the barrel.
-Map<int, Color>? comicOwnWords(ComicColors colors) => colors == _offset.day
+Map<int, Color>? comicDisabledTextColors(ComicColors colors) =>
+    colors == _offset.day
     ? _ownDayWords
     : colors == _offset.night
     ? _ownNightWords

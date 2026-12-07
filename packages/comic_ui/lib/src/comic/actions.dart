@@ -74,7 +74,7 @@ class ComicLink extends StatelessWidget {
     return ComicPressable(
       look: base,
       autofocus: autofocus,
-      semanticLabel: comicWordsOf(label),
+      semanticLabel: comicTextOf(label),
       link: true,
       button: false,
       onPressed: onPressed,

@@ -28,7 +28,7 @@ enum ComicSpeaker {
   narrator,
 
   /// A full-colour label: the contour's colour, lettered in paper, in light mode and by
-  /// night (a lit control in dark mode read as plain paper).
+  /// night (a light control in dark mode read as plain paper).
   fact,
 
   /// Yours: the act's fill (`ComicColors.primary`).
@@ -428,7 +428,7 @@ class ComicPanel extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         onPressed: onPressed,
-        semanticLabel: semanticLabel ?? comicWordsOf(caption),
+        semanticLabel: semanticLabel ?? comicTextOf(caption),
         selected: selected,
         outline: comicPartShapes(t, look, RawCorner.medium),
         overlay: look.overlayColor,

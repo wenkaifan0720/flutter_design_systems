@@ -106,7 +106,7 @@ class ComicSectionHeader extends StatelessWidget {
       t.components.sectionHeaderStyle,
     ], const {});
     var lettering = comicDisplayFor(
-      comicWordsOf(title) ?? '',
+      comicTextOf(title) ?? '',
       t.type.section,
     ).merge(look.textStyle);
     if (look.foregroundColor != null) {
@@ -316,7 +316,7 @@ class ComicPanelHead extends StatelessWidget {
   }
 }
 
-/// A score out of stars, drawn: the font has none. Lit on the lamp, the rest empty.
+/// A score out of stars, drawn: the font has none. Filled with the lamp, the rest empty.
 ///
 /// ```dart
 /// ComicStars(4)
@@ -336,7 +336,7 @@ class ComicStars extends StatelessWidget {
   /// Overrides the localized rating label.
   final String? semanticLabel;
 
-  /// The stars' style over [ComicComponentThemes.ratingStyle]: the fill of a lit star and the edge of every star.
+  /// The stars' style over [ComicComponentThemes.ratingStyle]: the fill of a filled star and the edge of every star.
   ///
   /// Reads only `fill`, `edge` and `side`.
   final ComicStyle? style;
@@ -475,7 +475,7 @@ class ComicMoreLink extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         onPressed: onPressed,
-        semanticLabel: comicWordsOf(label),
+        semanticLabel: comicTextOf(label),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -634,7 +634,7 @@ class ComicTag extends StatelessWidget {
     final fill = look.backgroundColor ?? toneFill,
         letters = look.foregroundColor ?? toneLetters;
     final iconSize = look.iconSize ?? 14;
-    final words = comicWordsOf(label);
+    final words = comicTextOf(label);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
@@ -817,7 +817,7 @@ InlineSpan _span(Widget slot, TextStyle? span, TextStyle base, String after) =>
       ),
     };
 
-/// A score the reader gives: a row of stars to press, lit up to the one chosen. Pressing the chosen star again clears
+/// A score the reader gives: a row of stars to press, filled up to the one chosen. Pressing the chosen star again clears
 /// it when [clearable]. Each star is its own target, the smallest target square, with a round mark of its own size; [ComicStars] shows a score
 /// that isn't asked for.
 ///
@@ -837,7 +837,7 @@ class ComicRating extends StatelessWidget {
     this.style,
   }) : assert(value >= 0 && value <= of);
 
-  /// The rating's style over [ComicComponentThemes.ratingStyle]: the fill of a lit star, the edge of every star and
+  /// The rating's style over [ComicComponentThemes.ratingStyle]: the fill of a filled star, the edge of every star and
   /// the overlay of a press.
   ///
   /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,

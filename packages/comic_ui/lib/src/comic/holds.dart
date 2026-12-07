@@ -63,7 +63,7 @@ class ComicCard extends StatelessWidget {
           child: comicText(
             title,
             comicDisplayFor(
-              (comicWordsOf(title) ?? ''),
+              (comicTextOf(title) ?? ''),
               ComicTheme.of(context).type.panel,
             ),
           ),
@@ -280,7 +280,7 @@ class _ComicDisclosureState extends State<ComicDisclosure> {
               look: look,
               focusNode: widget.focusNode,
               autofocus: widget.autofocus,
-              semanticLabel: comicWordsOf(widget.title),
+              semanticLabel: comicTextOf(widget.title),
               expanded: _open,
               onPressed: () {
                 final next = !_open;
@@ -296,7 +296,7 @@ class _ComicDisclosureState extends State<ComicDisclosure> {
                     Expanded(
                       child: comicText(
                         widget.title,
-                        comicWordsStyle(t.type.title, look),
+                        comicTextStyle(t.type.title, look),
                       ),
                     ),
                     const SizedBox(width: ComicSpace.close),
@@ -396,7 +396,7 @@ class ComicTable extends StatelessWidget {
                       header: true,
                       child: comicText(
                         column,
-                        comicWordsStyle(t.type.title, look),
+                        comicTextStyle(t.type.title, look),
                       ),
                     ),
                   ),
@@ -408,10 +408,7 @@ class ComicTable extends StatelessWidget {
                   for (final cell in row)
                     Padding(
                       padding: cellPad,
-                      child: comicText(
-                        cell,
-                        comicWordsStyle(t.type.body, look),
-                      ),
+                      child: comicText(cell, comicTextStyle(t.type.body, look)),
                     ),
                 ],
               ),

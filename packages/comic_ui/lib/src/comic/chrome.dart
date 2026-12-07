@@ -188,7 +188,7 @@ class ComicGroupChip extends StatelessWidget {
                   name.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: comicWordsStyle(
+                  style: comicTextStyle(
                     t.type.letter(
                       t.desk ? 24 : 20,
                       lineHeight: 1,
@@ -1116,7 +1116,7 @@ class ComicScaffold extends StatelessWidget {
         ? null
         : comicText(
             title,
-            comicDisplayFor(comicWordsOf(title) ?? '', t.type.section),
+            comicDisplayFor(comicTextOf(title) ?? '', t.type.section),
             transform: _upper,
           );
     final Widget? headRow =
@@ -1467,9 +1467,9 @@ class ComicAppBar extends StatelessWidget {
         ? ComicCapLabel(
             child: comicText(
               title!,
-              comicWordsStyle(
+              comicTextStyle(
                 comicDisplayFor(
-                  (comicWordsOf(title) ?? ''),
+                  (comicTextOf(title) ?? ''),
                   t.type.letter(t.desk ? 34 : 26, lineHeight: 1),
                 ),
                 look,
@@ -1657,7 +1657,7 @@ class _NoPicturePainter extends CustomPainter {
 }
 
 /// A picture, in a square contour. Until it loads, or if it never does, a screen of dots a step off the panel and an empty
-/// burst on them ([placeholder] stands in for them): in dark mode that stays dark, so a shelf of them isn't a wall of lit blocks. It takes the
+/// burst on them ([placeholder] stands in for them): in dark mode that stays dark, so a shelf of them isn't a wall of light blocks. It takes the
 /// width it's given and sets its height by [aspect].
 ///
 /// ```dart
@@ -1859,14 +1859,14 @@ class ComicPictureCard extends StatelessWidget {
       bleed: true,
       style: style,
       onPressed: onPressed,
-      semanticLabel: comicWordsOf(title),
+      semanticLabel: comicTextOf(title),
       child: ComicColumn(
         children: [
           ComicMedia(
             image: image,
             placeholder: placeholder,
             aspect: aspect,
-            semanticLabel: comicWordsOf(title),
+            semanticLabel: comicTextOf(title),
             bare: true,
           ),
           ComicGrow(
@@ -1969,7 +1969,7 @@ class ComicLoadingState extends StatelessWidget {
             const Text('...'),
             style: ComicStyle(
               textStyle: WidgetStatePropertyAll(
-                comicWordsStyle(
+                comicTextStyle(
                   t.type.letter(
                     28,
                     lineHeight: 1,

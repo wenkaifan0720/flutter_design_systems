@@ -4,7 +4,7 @@
 import 'package:flutter/widgets.dart';
 
 /// A ui_core menu row's surface, built by [builder] for the states it shows: the current row (hovered or focused, which
-/// ui_core gives one row of a menu at most) as focused, Comic's one lit part, and nothing else of the pointer's or the
+/// ui_core gives one row of a menu at most) as focused, Comic's one highlighted part, and nothing else of the pointer's or the
 /// keys'.
 Widget comicMenuRow(
   Set<WidgetState> states,

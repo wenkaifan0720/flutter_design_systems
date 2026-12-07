@@ -62,9 +62,16 @@ enum ComicBalloonForm {
   jagged,
 }
 
+/// The same as [comicBalloonFormPadding].
+@Deprecated(
+  'Use comicBalloonFormPadding. This was deprecated in comic_ui 4.1.0.',
+)
+EdgeInsets comicBalloonFormRoom(ComicBalloonForm form) =>
+    comicBalloonFormPadding(form);
+
 /// Space inside [form]'s body that words keep clear of, past a rounded box's: an oval's and a cloud's curve, a shout's
 /// points.
-EdgeInsets comicBalloonFormRoom(ComicBalloonForm form) => switch (form) {
+EdgeInsets comicBalloonFormPadding(ComicBalloonForm form) => switch (form) {
   ComicBalloonForm.rounded => EdgeInsets.zero,
   ComicBalloonForm.oval => const EdgeInsets.symmetric(
     horizontal: 14,
@@ -253,7 +260,7 @@ class ComicBalloonBorder extends OutlinedBorder {
 
   @override
   EdgeInsetsGeometry get dimensions => _tailRoom
-      .add(comicBalloonFormRoom(form))
+      .add(comicBalloonFormPadding(form))
       .add(EdgeInsets.all(side.strokeInset));
 
   @override
@@ -422,7 +429,7 @@ class _BalloonPainter extends CustomPainter {
 
 /// A speech balloon: paper at any hour, its text in caps, a by-line under them. It sizes itself to its text at any width,
 /// and the tail is part of its outline, so no words can part them. It hugs its text at its column's start; [fill] takes the
-/// column instead. [room] counts the tail in its size (take it off where a speaker stands in the gap). [tailAt] points the
+/// column instead. [reserveTailSpace] counts the tail in its size (take it off where a speaker stands in the gap). [tailAt] points the
 /// tail, 0 to 1 along its edge.
 ///
 /// ```dart
@@ -437,12 +444,14 @@ class ComicBalloon extends StatelessWidget {
     this.by,
     this.tail = ComicTail.bottomStart,
     this.tailAt,
-    this.room = true,
+    bool? reserveTailSpace,
+    @Deprecated('Use reserveTailSpace. This was deprecated in comic_ui 4.1.0.')
+    bool? room,
     this.fill = false,
     this.small = false,
     this.form,
     this.child,
-  });
+  }) : reserveTailSpace = reserveTailSpace ?? room ?? true;
 
   /// The body's form: a rounded box (Comic's own), an oval, a thought's cloud or a shout's points. Null takes the form
   /// of a [ComicBalloonBorder] the balloon's style or [ComicComponentThemes.balloonStyle] gives as its shape, else the
@@ -469,7 +478,11 @@ class ComicBalloon extends StatelessWidget {
   final double? tailAt;
 
   /// Reserves layout space for the balloon's tail.
-  final bool room;
+  final bool reserveTailSpace;
+
+  /// Reserves layout space for the balloon's tail.
+  @Deprecated('Use reserveTailSpace. This was deprecated in comic_ui 4.1.0.')
+  bool get room => reserveTailSpace;
 
   /// Whether or how the component fills its available space.
   final bool fill;
@@ -513,7 +526,7 @@ class ComicBalloon extends StatelessWidget {
           );
     final inset = form == ComicBalloonForm.rounded
         ? own
-        : own.add(comicBalloonFormRoom(form));
+        : own.add(comicBalloonFormPadding(form));
     final byStyle = t.type.text(
       12,
       1.25,
@@ -536,7 +549,7 @@ class ComicBalloon extends StatelessWidget {
           ),
       ],
     );
-    final extra = !room
+    final extra = !reserveTailSpace
         ? EdgeInsetsDirectional.zero
         : switch (tail) {
             ComicTail.side => const EdgeInsetsDirectional.only(
@@ -556,7 +569,7 @@ class ComicBalloon extends StatelessWidget {
           small ? 20 : 24,
           tailAt,
           rtl,
-          room,
+          reserveTailSpace,
           rim.width,
           1,
           shape: outline,
@@ -599,9 +612,9 @@ class ComicBalloon extends StatelessWidget {
       ..add(DoubleProperty('tailAt', tailAt, defaultValue: null))
       ..add(
         FlagProperty(
-          'room',
-          value: room,
-          ifFalse: 'room: false',
+          'reserveTailSpace',
+          value: reserveTailSpace,
+          ifFalse: 'reserveTailSpace: false',
           defaultValue: true,
         ),
       )
@@ -714,8 +727,8 @@ class ComicThought extends StatelessWidget {
     final t = ComicTheme.of(context);
     final c = t.colors;
     final look = comicStyleOf([style, t.components.balloonStyle], const {});
-    final said = comicWordsOf(words);
-    final text = comicWordsStyle(
+    final said = comicTextOf(words);
+    final text = comicTextStyle(
       t.type.text(
         14,
         1.2,

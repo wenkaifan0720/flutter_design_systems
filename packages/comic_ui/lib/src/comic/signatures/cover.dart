@@ -107,7 +107,7 @@ class _Corner extends StatelessWidget {
 }
 
 /// The cover: the look's whole home, once. Action lines and two fading halftones on a process-colour background; an issue box, a price
-/// box and a date box in its corners; a big outlined [masthead]; a [subtitle] with its [emphasis] lit; one burst; someone in a
+/// box and a date box in its corners; a big outlined [masthead]; a [subtitle] with its [emphasis] highlighted; one burst; someone in a
 /// balloon whose tail finds them in the lineup; a cast shoulder to shoulder at its foot. The boxes say any neutral thing: "No. 27,
 /// plans this year". On a phone in a compact panel it's a band of 130 lp: masthead, the issue box, a small burst.
 ///
@@ -409,7 +409,7 @@ class ComicCover extends StatelessWidget {
                               Text(say!),
                               small: true,
                               fill: true,
-                              room: false,
+                              reserveTailSpace: false,
                               tailAt: tailFor(left, width),
                             );
                         if (!beside) {
@@ -482,7 +482,7 @@ class ComicCover extends StatelessWidget {
                     child: ComicBalloon(
                       say == null ? null : Text(say!),
                       fill: true,
-                      room: false,
+                      reserveTailSpace: false,
                       tailAt: tailFor(sayStart, sayW),
                     ),
                   ),

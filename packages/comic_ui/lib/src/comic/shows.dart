@@ -505,7 +505,7 @@ class ComicMeter extends StatelessWidget {
     return comicSized(
       look,
       Semantics(
-        label: comicWordsOf(label),
+        label: comicTextOf(label),
         value: words,
         child: ExcludeSemantics(
           child: Column(
@@ -517,8 +517,8 @@ class ComicMeter extends StatelessWidget {
                 spacing: ComicSpace.near,
                 runSpacing: ComicSpace.tight,
                 children: [
-                  comicText(label, comicWordsStyle(t.type.title, look)),
-                  Text(words, style: comicWordsStyle(t.type.body, look)),
+                  comicText(label, comicTextStyle(t.type.title, look)),
+                  Text(words, style: comicTextStyle(t.type.body, look)),
                 ],
               ),
               const SizedBox(height: ComicSpace.close),

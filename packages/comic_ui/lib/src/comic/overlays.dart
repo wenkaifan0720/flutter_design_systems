@@ -151,7 +151,7 @@ class ComicSheet extends StatelessWidget {
                                     child: comicText(
                                       title!,
                                       comicDisplayFor(
-                                        (comicWordsOf(title) ?? ''),
+                                        (comicTextOf(title) ?? ''),
                                         t.type.panel,
                                       ),
                                     ),

@@ -3791,3 +3791,198 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'comicWidgetsLocalizationsDelegate'
+  - title: "Rename to 'comicTextStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicWordsStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'comicTextStyle'
+  - title: "Rename to 'comicTextOf'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'comicTextOf'
+  - title: "Rename to 'comicBalloonFormPadding'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      function: 'comicBalloonFormRoom'
+    changes:
+      - kind: 'rename'
+        newName: 'comicBalloonFormPadding'
+  - title: "Rename to 'comicFieldListTextStart'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicFieldListWords'
+    changes:
+      - kind: 'rename'
+        newName: 'comicFieldListTextStart'
+  - title: "Rename to 'comicFieldTextStartAt'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicFieldWordsAt'
+    changes:
+      - kind: 'rename'
+        newName: 'comicFieldTextStartAt'
+  - title: "Rename to 'comicOneLineHeight'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicWordsRoom'
+    changes:
+      - kind: 'rename'
+        newName: 'comicOneLineHeight'
+  - title: "Rename to 'comicDisabledTextColors'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicOwnWords'
+    changes:
+      - kind: 'rename'
+        newName: 'comicDisabledTextColors'
+  - title: "Rename to 'comicFieldTextStart'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      variable: 'comicFieldWords'
+    changes:
+      - kind: 'rename'
+        newName: 'comicFieldTextStart'
+  - title: "Rename to 'comicScaleLabelsMost'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      variable: 'comicScaleWordsMost'
+    changes:
+      - kind: 'rename'
+        newName: 'comicScaleLabelsMost'
+  - title: "Rename to 'labelPadding'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      field: 'air'
+      inClass: 'ComicSegments'
+    changes:
+      - kind: 'rename'
+        newName: 'labelPadding'
+  - title: "Rename to 'ComicButtonWidthLimit'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      class: 'ComicButtonRoom'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicButtonWidthLimit'
+  - title: "Rename to 'highlights'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicRowLit'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lights'
+        newName: 'highlights'
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'highlighted'
+  - title: "Rename to 'highlights'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      getter: 'lights'
+      inClass: 'ComicRowLit'
+    changes:
+      - kind: 'rename'
+        newName: 'highlights'
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      getter: 'lit'
+      inClass: 'ComicRowLit'
+    changes:
+      - kind: 'rename'
+        newName: 'highlighted'
+  - title: "Rename to 'ComicRowHighlight'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      class: 'ComicRowLit'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicRowHighlight'
+  - title: "Rename to 'RenderComicRowHighlight'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      class: 'RenderComicRowLit'
+    changes:
+      - kind: 'rename'
+        newName: 'RenderComicRowHighlight'
+  - title: "Rename to 'ComicRowHighlights'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      class: 'ComicRowLights'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicRowHighlights'
+  - title: "Rename to 'reserveTailSpace'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicBalloon'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'room'
+        newName: 'reserveTailSpace'
+  - title: "Rename to 'reserveTailSpace'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      getter: 'room'
+      inClass: 'ComicBalloon'
+    changes:
+      - kind: 'rename'
+        newName: 'reserveTailSpace'
+  - title: "Rename to 'selectedIndex'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicTrack'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'selectedIndex'
+  - title: "Rename to 'selectedIndex'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      getter: 'lit'
+      inClass: 'ComicTrack'
+    changes:
+      - kind: 'rename'
+        newName: 'selectedIndex'
+  - title: "Rename to 'highlights'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicRowHighlight'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lights'
+        newName: 'highlights'
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'highlighted'

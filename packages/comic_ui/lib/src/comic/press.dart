@@ -1433,7 +1433,9 @@ class ComicScreened extends StatelessWidget {
           target: amount,
           ground: t.colors.card,
           ink: Color.lerp(t.colors.text, t.colors.card, amount)!,
-          own: amount == comicDisabledScreen ? comicOwnWords(t.colors) : null,
+          own: amount == comicDisabledScreen
+              ? comicDisabledTextColors(t.colors)
+              : null,
           muteFill: muteFill,
           child: face,
         );

@@ -47,7 +47,7 @@ class ComicEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.emptyStateStyle], const {});
-    final said = comicWordsOf(title);
+    final said = comicTextOf(title);
     return comicSized(
       look,
       Padding(
@@ -67,7 +67,7 @@ class ComicEmptyState extends StatelessWidget {
             // A Text title is lettered in Comic's display face; any other widget stands as given.
             if (said == null)
               DefaultTextStyle.merge(
-                style: comicWordsStyle(t.type.title, look),
+                style: comicTextStyle(t.type.title, look),
                 textAlign: TextAlign.center,
                 child: title,
               )
@@ -89,7 +89,7 @@ class ComicEmptyState extends StatelessWidget {
               const SizedBox(height: ComicSpace.close),
               comicText(
                 body!,
-                comicWordsStyle(t.type.small, look),
+                comicTextStyle(t.type.small, look),
                 textAlign: TextAlign.center,
               ),
             ],

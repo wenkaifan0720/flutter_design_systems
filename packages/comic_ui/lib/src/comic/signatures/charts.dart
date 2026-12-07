@@ -8,7 +8,7 @@ import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../balloons.dart';
 import '../parts/geometry.dart';
-import '../parts/lettering.dart' show comicDisplayFor, comicScaleWordsMost;
+import '../parts/lettering.dart' show comicDisplayFor, comicScaleLabelsMost;
 import '../heads.dart';
 import '../layout.dart';
 import '../people.dart';
@@ -205,7 +205,7 @@ class ComicBar extends StatelessWidget {
                       label!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: comicWordsStyle(
+                      style: comicTextStyle(
                         t.type.text(
                           14,
                           1.2,
@@ -223,7 +223,7 @@ class ComicBar extends StatelessWidget {
                     textDirection: _startsRightToLeft(count)
                         ? TextDirection.rtl
                         : TextDirection.ltr,
-                    style: comicWordsStyle(t.type.data, look),
+                    style: comicTextStyle(t.type.data, look),
                   ),
                 ],
               ),
@@ -416,7 +416,7 @@ class ComicBarList extends StatelessWidget {
                           e.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: comicWordsStyle(
+                          style: comicTextStyle(
                             t.type.text(
                               14,
                               1.2,
@@ -457,7 +457,7 @@ class ComicBarList extends StatelessWidget {
                     e.figure ?? '${e.value}',
                     textAlign: TextAlign.end,
                     maxLines: 1,
-                    style: comicWordsStyle(t.type.data, look),
+                    style: comicTextStyle(t.type.data, look),
                   ),
                 ),
               ],
@@ -585,7 +585,7 @@ class ComicTally extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: ComicSpace.near),
               child: Text(
                 subtitle!,
-                style: comicWordsStyle(
+                style: comicTextStyle(
                   t.type.text(
                     14,
                     1.35,
@@ -625,7 +625,7 @@ class ComicTally extends StatelessWidget {
                     ComicPeople(waitingPeople, max: 3),
                   Text(
                     waiting ?? '',
-                    style: comicWordsStyle(t.type.small, look),
+                    style: comicTextStyle(t.type.small, look),
                   ),
                   if (yours != null)
                     Row(
@@ -643,7 +643,7 @@ class ComicTally extends StatelessWidget {
                         Flexible(
                           child: Text(
                             yours!.toUpperCase(),
-                            style: comicWordsStyle(
+                            style: comicTextStyle(
                               t.type.text(
                                 12,
                                 1.3,
@@ -942,11 +942,11 @@ class ComicFlow extends StatelessWidget {
       return height;
     }
 
-    final nameStyle = comicWordsStyle(
+    final nameStyle = comicTextStyle(
       t.type.text(14, 1.1, weight: FontWeight.w800),
       look,
     );
-    final destinationStyle = comicWordsStyle(
+    final destinationStyle = comicTextStyle(
       t.type.text(14, 1.25, weight: FontWeight.w800),
       look,
     );
@@ -1012,7 +1012,7 @@ class ComicFlow extends StatelessWidget {
                             from[i].figure ?? '${from[i].amount}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: comicWordsStyle(
+                            style: comicTextStyle(
                               t.type.data.copyWith(
                                 color: from[i].isCurrentUser
                                     ? c.primaryText
@@ -1329,7 +1329,7 @@ class ComicShares extends StatelessWidget {
     final c = t.colors;
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     final total = parts.fold<num>(0, (a, b) => a + b.amount);
-    final scaleStyle = comicWordsStyle(
+    final scaleStyle = comicTextStyle(
       t.type.text(
         12,
         1.2,
@@ -1385,7 +1385,7 @@ class ComicShares extends StatelessWidget {
               // The scale's words grow at most 1.3 times with the reader's text. With no note between them, the start
               // takes what the end leaves, never less than its longest word, so each wraps only between words.
               child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: comicScaleWordsMost,
+                maxScaleFactor: comicScaleLabelsMost,
                 child: scaleNote == null
                     ? ComicFitRow(
                         fill: 0,
@@ -1508,7 +1508,7 @@ class ComicUnitColumn {
   /// The count printed in the main figure.
   final int count;
 
-  /// The current one: lit by the lamp.
+  /// The current one: highlighted by the lamp.
   final bool now;
 }
 
@@ -1581,7 +1581,7 @@ class ComicUnits extends StatelessWidget {
       ),
     );
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-    final label = comicWordsStyle(
+    final label = comicTextStyle(
       t.type.text(
         11,
         1.2,
@@ -1646,7 +1646,7 @@ class ComicUnits extends StatelessWidget {
                 Text(
                   '${col.count}',
                   textAlign: TextAlign.center,
-                  style: comicWordsStyle(t.type.data, look),
+                  style: comicTextStyle(t.type.data, look),
                 ),
               ],
             ),
@@ -1830,7 +1830,7 @@ class ComicPieChart extends StatelessWidget {
                     children: [
                       Text(
                         centre!.toUpperCase(),
-                        style: comicWordsStyle(
+                        style: comicTextStyle(
                           t.type.letter(
                             24,
                             lineHeight: 1,
@@ -1843,7 +1843,7 @@ class ComicPieChart extends StatelessWidget {
                       if (unit != null)
                         Text(
                           unit!.toUpperCase(),
-                          style: comicWordsStyle(
+                          style: comicTextStyle(
                             t.type.text(
                               11,
                               1,
@@ -1862,11 +1862,11 @@ class ComicPieChart extends StatelessWidget {
         ],
       ),
     );
-    final labelStyle = comicWordsStyle(
+    final labelStyle = comicTextStyle(
       t.type.text(14, 1.25, weight: FontWeight.w700),
       look,
     );
-    final shareStyle = comicWordsStyle(
+    final shareStyle = comicTextStyle(
       t.type.text(12, 1.2, weight: FontWeight.w700, color: c.textSecondary),
       look,
     );
@@ -1933,7 +1933,7 @@ class ComicPieChart extends StatelessWidget {
                 const SizedBox(width: ComicSpace.close),
                 Text(
                   slices[i].figure ?? '${slices[i].amount}',
-                  style: comicWordsStyle(t.type.data, look),
+                  style: comicTextStyle(t.type.data, look),
                 ),
                 if (slices[i].share != null) ...[
                   const SizedBox(width: ComicSpace.tight),
@@ -2036,7 +2036,11 @@ class ComicSegments extends StatelessWidget {
   final String? scaleNote;
 
   /// The space a number keeps from the rules each side of it, in the bar.
-  static const double air = 4;
+  static const double labelPadding = 4;
+
+  /// The same as [labelPadding].
+  @Deprecated('Use labelPadding. This was deprecated in comic_ui 4.1.0.')
+  static const double air = labelPadding;
 
   /// The rule between two blocks.
   static const double _rule = 2.5;
@@ -2056,7 +2060,7 @@ class ComicSegments extends StatelessWidget {
         total <= 0 ? 1 : math.max(1, (1000 * a / total).round()),
     ];
     final flexSum = flex.fold<int>(0, (a, b) => a + b);
-    final scale = comicWordsStyle(
+    final scale = comicTextStyle(
       t.type.text(
         12,
         1.2,
@@ -2066,7 +2070,7 @@ class ComicSegments extends StatelessWidget {
       ),
       look,
     );
-    TextStyle inBar(int i) => comicWordsStyle(
+    TextStyle inBar(int i) => comicTextStyle(
       t.type.letter(
         16,
         lineHeight: 1,
@@ -2074,7 +2078,7 @@ class ComicSegments extends StatelessWidget {
       ),
       look,
     );
-    final under = comicWordsStyle(
+    final under = comicTextStyle(
       t.type.letter(13, lineHeight: 1, color: c.text),
       look,
     );
@@ -2102,7 +2106,7 @@ class ComicSegments extends StatelessWidget {
           final fits = [
             for (var i = 0; i < amounts.length; i++)
               widths[i] - (i == 0 ? 0 : _rule) >=
-                  widthOf(_label(i), inBar(i)) + 2 * air,
+                  widthOf(_label(i), inBar(i)) + 2 * labelPadding,
           ];
           // A number left out of the bar goes to the key under it, with the
           // block's own swatch and amount, so it is read in order rather than
@@ -2320,7 +2324,7 @@ class _CellPainter extends CustomPainter {
       o.fill != fill || o.dot != dot || o.dpr != dpr || o.screen != screen;
 }
 
-/// Progress cell by cell: [completed] lit, [started] dotted, the rest empty, of [total]. Eight to twenty read best. It takes its column's
+/// Progress cell by cell: [completed] highlighted, [started] dotted, the rest empty, of [total]. Eight to twenty read best. It takes its column's
 /// width.
 ///
 /// ```dart

@@ -11,8 +11,13 @@ import 'package:ui_core/ui_core.dart';
 RawStyleOf comicStyleOf(List<RawStyle?> layers, Set<WidgetState> states) =>
     RawStyleOf(layers, states);
 
-/// [base] with [look]'s text style over it and its foreground as the colour, where it gives them.
+/// The same as [comicTextStyle].
+@Deprecated('Use comicTextStyle. This was deprecated in comic_ui 4.1.0.')
 TextStyle comicWordsStyle(TextStyle base, RawStyleOf look) =>
+    comicTextStyle(base, look);
+
+/// [base] with [look]'s text style over it and its foreground as the colour, where it gives them.
+TextStyle comicTextStyle(TextStyle base, RawStyleOf look) =>
     base.merge(look.textStyle).copyWith(color: look.foregroundColor);
 
 /// The box a part's surface takes: at least [least] (the style's `minimumSize` where it gives one, else the part's own),
@@ -136,10 +141,10 @@ double comicSideOf(RawStyleOf look, double own, {required bool vertical}) {
 
 /// An app border with its disabled fade or explicit state colour already resolved.
 class ComicAnsweredSide extends BorderSide {
-  /// Keeps the stroke geometry from [side].
-  ComicAnsweredSide(BorderSide side, Color ink)
+  /// Keeps the stroke geometry from [side], in [color].
+  ComicAnsweredSide(BorderSide side, Color color)
     : super(
-        color: ink,
+        color: color,
         width: side.width,
         style: side.style,
         strokeAlign: side.strokeAlign,
