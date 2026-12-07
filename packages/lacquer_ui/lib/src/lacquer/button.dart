@@ -1,7 +1,7 @@
-/// Lacquer's buttons: a lacquer plate strung with brass twice (its rim and a
-/// line 3 px inside), the primary (polished brass by night, red lacquer
-/// strung with brass by day), a destructive oxblood plate strung in brass,
-/// words in brass,
+/// Lacquer's buttons: a lacquer plate strung with brass twice (its border and a
+/// line 3 px inside), the primary (polished brass in dark mode, red lacquer
+/// strung with brass in light mode), a destructive oxblood plate strung in brass,
+/// text in brass,
 /// and the icon button. Square-cornered: steps are for large surfaces.
 library;
 
@@ -18,11 +18,11 @@ import 'theme.dart';
 
 /// A button. [LacquerButton] is a lacquer plate strung with brass twice;
 /// [LacquerButton.primary], one to a screen, is polished brass with a
-/// lacquer line inlaid by night and the palette's lacquer (red in Laque
-/// noire) strung with brass by day; [LacquerButton.text] brass words.
-/// [isDestructiveAction] turns a primary to oxblood (by day deeper than the
-/// lacquer of a main action) and the others' words to the palette's
-/// danger; their rims, inlays and focus lines stay brass.
+/// lacquer line inlaid in dark mode and the palette's lacquer (red in Laque
+/// noire) strung with brass in light mode; [LacquerButton.text] brass text.
+/// [isDestructiveAction] turns a primary to oxblood (in light mode deeper than the
+/// lacquer of a main action) and the others' text to the palette's
+/// danger; their borders, inlays and focus lines stay brass.
 ///
 /// A hover lifts the lacquer, a press sinks it a pixel; keyboard focus
 /// raises two slim inlaid lines at its ends; when off it goes matte.
@@ -59,7 +59,7 @@ class LacquerButton extends StatelessWidget {
     this.semanticLabel,
   }) : _kind = LacquerButtonKind.primary;
 
-  /// Brass words: a quiet action.
+  /// Brass text: a quiet action.
   const LacquerButton.text({
     super.key,
     required this.onPressed,
@@ -81,10 +81,10 @@ class LacquerButton extends StatelessWidget {
   /// What a long press does.
   final VoidCallback? onLongPress;
 
-  /// Its words (a [Text] is set in tracked capitals).
+  /// Its text (a [Text] is set in tracked capitals).
   final Widget child;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// Whether it destroys something: vermilion.
@@ -93,7 +93,7 @@ class LacquerButton extends StatelessWidget {
   /// Overrides, over the theme's button style.
   ///
   /// Its `shape` (as given), else `borderRadius`, else `corners` (each
-  /// corner's step in the theme's scale) is its outline; `side` its rim.
+  /// corner's step in the theme's scale) is its outline; `side` its border.
   ///
   /// Also `fixedSize` or `maximumSize` its size.
   ///
@@ -108,7 +108,7 @@ class LacquerButton extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The name a screen reader says, when not its words.
+  /// The name a screen reader says, when not its text.
   final String? semanticLabel;
 
   LacquerStyle? _themed(LacquerThemeData t) => switch (_kind) {
@@ -259,8 +259,8 @@ class LacquerButton extends StatelessWidget {
   }
 }
 
-/// A glyph and words, centred on the words' capitals: what a Lacquer
-/// button, chip or tab holds. The words keep to [maxLines] lines, then end
+/// A glyph and text, centred on the text's capitals: what a Lacquer
+/// button, chip or tab holds. The text keeps to [maxLines] lines, then end
 /// in an ellipsis.
 class LacquerLabel extends StatelessWidget {
   /// A label.
@@ -274,23 +274,23 @@ class LacquerLabel extends StatelessWidget {
     this.maxLines = 1,
   });
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   /// Their style; the glyph takes its colour.
   final TextStyle style;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// The glyph's size before text scaling.
   final double iconSize;
 
-  /// The space between glyph and words.
+  /// The space between glyph and text.
   final double gap;
 
-  /// The most lines the words take: one for a chip or a tab, two for a
-  /// button, whose words wrap at a large text size rather than end cut
+  /// The most lines the text takes: one for a chip or a tab, two for a
+  /// button, whose text wraps at a large text size rather than end cut
   /// short.
   final int maxLines;
 
@@ -355,7 +355,7 @@ class LacquerIconButton extends StatelessWidget {
   /// Overrides, over the theme's icon button style.
   ///
   /// Its `shape` (as given), else `borderRadius`, else `corners` (each
-  /// corner's step in the theme's scale) is its outline; `side` its rim.
+  /// corner's step in the theme's scale) is its outline; `side` its border.
   ///
   /// Also `fixedSize` or `maximumSize` its size.
   ///
@@ -397,7 +397,7 @@ class LacquerIconButton extends StatelessWidget {
           final off = states.contains(WidgetState.disabled);
           final ink =
               layered.foregroundColor ??
-              (off ? c.inkDisabled : (selected ? c.accent : c.ink));
+              (off ? c.textDisabled : (selected ? c.accent : c.text));
           final box = lacquerSizeOf(
             layered,
             Size.square(layered.minimumSize?.shortestSide ?? size),
@@ -423,7 +423,7 @@ class LacquerIconButton extends StatelessWidget {
                       side: lacquerStateSide(layered, theme),
                       overlay: lacquerPlateOverlay(
                         v,
-                        c.ink,
+                        c.text,
                         metal: c.metal,
                         sheen: theme.ornament.polish,
                       ),

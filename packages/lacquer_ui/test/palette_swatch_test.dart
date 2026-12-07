@@ -39,7 +39,7 @@ void main() {
       testWidgets('${palette.id} by ${brightness.name}: rimmed 3:1 or more '
           'on its lacquer, its inks in order', (t) async {
         final c = lacquerPreset(palette.id, brightness).colors;
-        for (final ground in [c.ground, c.surface, c.raised]) {
+        for (final ground in [c.background, c.surface, c.raised]) {
           expect(
             _contrast(c.lineStrong, ground),
             greaterThanOrEqualTo(3),

@@ -1,21 +1,21 @@
-/// Where Lacquer's faces come from. The `lacquer_ui` package bundles them
+/// Where Lacquer's typefaces come from. The `lacquer_ui` package bundles them
 /// and sets [lacquerFontPackage] to its own name; a host app that bundles
-/// the faces itself leaves it null.
+/// the typefaces itself leaves it null.
 library;
 
 import 'package:flutter/services.dart';
 
-/// The package that bundles Lacquer's faces, or null when the app does.
+/// The package that bundles Lacquer's typefaces, or null when the app does.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? lacquerFontPackage = 'lacquer_ui';
 
 /// Lacquer's titles and amounts: Marcellus, an inscriptional capital.
 const String lacquerDisplayFamily = 'Marcellus';
 
-/// Lacquer's words: Jost, a geometric sans, in three weights.
+/// Lacquer's text: Jost, a geometric sans, in three weights.
 const String lacquerTextFamily = 'Jost';
 
-/// Lacquer's Arabic: Amiri, a naskh, the fallback under both faces.
+/// Lacquer's Arabic: Amiri, a naskh, the fallback under both typefaces.
 const String lacquerArabicFamily = 'Amiri';
 
 /// Jost's and Marcellus's capitals as a fraction of their size (700 over
@@ -38,7 +38,7 @@ String lacquerRegisteredFamily(String family) => lacquerFontPackage == null
     ? family
     : 'packages/$lacquerFontPackage/$family';
 
-/// Loads the faces Lacquer bundles into a widget test.
+/// Loads the typefaces Lacquer bundles into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and
 /// on the web before the first frame. `flutter_test` doesn't, and draws text in

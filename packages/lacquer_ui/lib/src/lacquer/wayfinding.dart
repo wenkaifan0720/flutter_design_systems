@@ -39,7 +39,7 @@ class LacquerCrumb {
 }
 
 /// Where a page sits: each place above it a brass link, a small brass
-/// lozenge between, the page itself last in plain ink.
+/// lozenge between, the page itself last in plain text colour.
 ///
 /// ```dart
 /// LacquerBreadcrumb(
@@ -57,7 +57,7 @@ class LacquerBreadcrumb extends StatelessWidget {
   final List<LacquerCrumb> crumbs;
 
   /// Overrides, over [LacquerThemeData.breadcrumbStyle]: `foreground` the
-  /// current place (and any place without a link), `textStyle` over its face,
+  /// current place (and any place without a link), `textStyle` over its typeface,
   /// `iconColor` the lozenges between places.
   ///
   /// Reads only `foreground`, `iconColor` and `textStyle`.
@@ -89,11 +89,11 @@ class LacquerBreadcrumb extends StatelessWidget {
               Semantics(
                 // The place the reader is: said as the current page.
                 selected: i == crumbs.length - 1,
-                child: lacquerWords(
+                child: lacquerText(
                   crumb.label,
                   style: theme.textTheme.body
                       .copyWith(
-                        color: layered.foregroundColor ?? c.ink,
+                        color: layered.foregroundColor ?? c.text,
                         fontWeight: FontWeight.w500,
                       )
                       .merge(layered.textStyle),
@@ -193,7 +193,7 @@ List<int?> _pagesShown(int page, int count, {int siblings = 1}) {
   return [1, null, for (var i = from; i <= to; i++) i, null, count];
 }
 
-/// The side of a page key: the touch floor.
+/// The side of a page key: the minimum touch target.
 const double _pageKey = 40;
 
 /// Pages as figures in a row, the page the reader is on standing on a
@@ -226,10 +226,10 @@ class LacquerPagination extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.paginationStyle], for each page's key at
   /// its states (selected on the current page): `foreground` the figure,
-  /// `textStyle` over its face, `shape`, `borderRadius` or `corners` the
+  /// `textStyle` over its typeface, `shape`, `borderRadius` or `corners` the
   /// plaque's outline.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `foreground`, `shape`, `borderRadius`, `corners`, `padding`,
@@ -286,7 +286,7 @@ class LacquerPagination extends StatelessWidget {
                               child: Text(
                                 '…',
                                 style: theme.textTheme.body.copyWith(
-                                  color: c.inkMuted,
+                                  color: c.textMuted,
                                 ),
                               ),
                             ),
@@ -365,7 +365,7 @@ class _PageKey extends StatelessWidget {
             [style],
             {...states, if (current) WidgetState.selected},
           );
-          final rest = onPressed == null && !current ? c.inkDisabled : c.ink;
+          final rest = onPressed == null && !current ? c.textDisabled : c.text;
           final ink =
               layered.foregroundColor ??
               Color.lerp(rest, c.onLacquer, v.select)!;
@@ -391,7 +391,7 @@ class _PageKey extends StatelessWidget {
                         shape: layered.shape,
                         borderRadius: layered.borderRadius,
                       ),
-                      ink: ink,
+                      foregroundColor: ink,
                       side: onPressed == null && !current
                           ? lacquerStateSide(layered, theme)
                           : null,
@@ -463,11 +463,11 @@ class LacquerStepProgress extends StatelessWidget {
   final int currentStep;
 
   /// Overrides: `fill` the lacquer of the steps done, `edge` the brass of the
-  /// line and of the rims done and under way, `iconColor` the checks,
+  /// line and of the borders done and under way, `iconColor` the checks,
   /// `foreground` the step under way's figure and name, `textStyle` over the
-  /// names' face.
+  /// names' typeface.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `padding`,
@@ -487,7 +487,7 @@ class LacquerStepProgress extends StatelessWidget {
     ).shortestSide;
     final words = RawWidgetsLocalizations.of(context);
     final now = math.max(0, math.min(currentStep, steps.length - 1));
-    final said = steps.isEmpty ? null : lacquerWordsOf(steps[now]);
+    final said = steps.isEmpty ? null : lacquerTextOf(steps[now]);
     return Semantics(
       container: true,
       label: steps.isEmpty
@@ -554,7 +554,7 @@ class LacquerStepProgress extends StatelessWidget {
                                                   color: i == currentStep
                                                       ? layered.foregroundColor ??
                                                             c.accent
-                                                      : c.inkMuted,
+                                                      : c.textMuted,
                                                   fontWeight: FontWeight.w500,
                                                 ),
                                           ),
@@ -578,8 +578,8 @@ class LacquerStepProgress extends StatelessWidget {
                         style: theme.textTheme.secondary
                             .copyWith(
                               color: i == currentStep
-                                  ? layered.foregroundColor ?? c.ink
-                                  : c.inkMuted,
+                                  ? layered.foregroundColor ?? c.text
+                                  : c.textMuted,
                               fontWeight: i == currentStep
                                   ? FontWeight.w500
                                   : FontWeight.w400,
@@ -668,7 +668,7 @@ class _StepName extends StatelessWidget {
     builder: (context, box) {
       final scaler = MediaQuery.textScalerOf(context);
       var widest = 0.0;
-      for (final word in (lacquerWordsOf(name) ?? '').split(RegExp(r'\s+'))) {
+      for (final word in (lacquerTextOf(name) ?? '').split(RegExp(r'\s+'))) {
         final painter = TextPainter(
           text: TextSpan(text: word, style: style),
           textDirection: Directionality.of(context),
@@ -687,7 +687,7 @@ class _StepName extends StatelessWidget {
               ? scaler
               : TextScaler.linear(scaled * box.maxWidth / widest / size),
         ),
-        child: lacquerWords(name, textAlign: TextAlign.center, style: style),
+        child: lacquerText(name, textAlign: TextAlign.center, style: style),
       );
     },
   );
@@ -816,7 +816,7 @@ class LacquerMenuBarMenu {
 }
 
 /// The desktop's menu bar: a raised lacquer strip with a brass hairline
-/// rim, each menu's name in tracked capitals; the open one stands on a
+/// border, each menu's name in tracked capitals; the open one stands on a
 /// lacquer plaque and its menu floats under it. The arrows walk the bar and
 /// its menus.
 ///
@@ -848,7 +848,7 @@ class LacquerMenuBar extends StatelessWidget {
   /// Overrides, over [LacquerThemeData.menuStyle]: `fill`, `side`, `shape`,
   /// `borderRadius` and `corners` the bar and each menu's panel, `shadows` the
   /// panels' depth; `foreground` and `textStyle` the menus' names on the bar
-  /// and the rows' words; `iconColor`, `padding` and `minimumSize` the rows.
+  /// and the rows' text; `iconColor`, `padding` and `minimumSize` the rows.
   ///
   /// Also `iconSize` its glyphs; `depth` its shadow (1 the design, 0 none); and
   /// `fixedSize` or `maximumSize` its size.
@@ -869,12 +869,12 @@ class LacquerMenuBar extends StatelessWidget {
       menus: [
         for (final menu in menus)
           RawMenuEntry(
-            label: lacquerWordsOf(menu.label) ?? '',
+            label: lacquerTextOf(menu.label) ?? '',
             data: menu,
             children: [
               for (final item in menu.items)
                 RawMenuEntry(
-                  label: lacquerWordsOf(item.label) ?? '',
+                  label: lacquerTextOf(item.label) ?? '',
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
                   isDestructiveAction: item.isDestructiveAction,
@@ -924,7 +924,7 @@ class LacquerMenuBar extends StatelessWidget {
             leading: item?.icon,
             trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
             isDestructiveAction: entry.isDestructiveAction,
-            lit:
+            highlighted:
                 states.contains(WidgetState.focused) ||
                 states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.pressed),
@@ -936,14 +936,14 @@ class LacquerMenuBar extends StatelessWidget {
             final named = RawStyleOf([style, theme.menuStyle], states);
             final ink =
                 named.foregroundColor ??
-                Color.lerp(c.ink, c.onLacquer, v.select)!;
+                Color.lerp(c.text, c.onLacquer, v.select)!;
             return CustomPaint(
               painter: LacquerPlatePainter(
                 lacquerPlaque(
                   theme,
                   v,
                   shape: lacquerShape(theme, RawCorner.extraSmall),
-                  ink: ink,
+                  foregroundColor: ink,
                   chosen: v.select,
                 ),
                 Directionality.of(context),
@@ -954,7 +954,7 @@ class LacquerMenuBar extends StatelessWidget {
                 ),
                 child: Center(
                   widthFactor: 1,
-                  child: lacquerWords(
+                  child: lacquerText(
                     (entry.data as LacquerMenuBarMenu?)?.label ??
                         Text(entry.label),
                     caps: true,
@@ -1014,7 +1014,7 @@ class LacquerCommand {
     this.keywords = const [],
   });
 
-  /// Its name: a [Text]'s words are what typing finds it by and what a
+  /// Its name: a [Text]'s text is what typing finds it by and what a
   /// screen reader says; any other widget is found by [keywords] alone.
   final Widget label;
 
@@ -1030,7 +1030,7 @@ class LacquerCommand {
   /// Its keys, as the reader's keyboard writes them (⌘N).
   final String? shortcut;
 
-  /// Other words it is found by.
+  /// Other text it is found by.
   final List<String> keywords;
 
   @override
@@ -1039,8 +1039,8 @@ class LacquerCommand {
 
 /// A command palette: a search well over the commands it finds, grouped
 /// under brass capitals, on a lacquer panel. Up and Down walk the list;
-/// Enter runs the lit one. The lit command takes the brass lines; a row the
-/// pointer rests on takes the polish alone, so one row reads as the lit one.
+/// Enter runs the highlighted one. The highlighted command takes the brass lines; a row the
+/// pointer rests on takes the polish alone, so one row reads as the highlighted one.
 /// [showLacquerCommandPalette] opens it over the page.
 ///
 /// ```dart
@@ -1077,7 +1077,7 @@ class LacquerCommandPalette extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.commandPaletteStyle] and then
   /// [LacquerThemeData.menuStyle]: `fill`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `shadows` and `depth` its panel, `padding` the room in
+  /// `corners`, `shadows` and `depth` its panel, `padding` the space in
   /// it and `minimumSize`, `maximumSize` and `fixedSize` its size; for
   /// each command at its states `foreground`, `iconColor`, `iconSize`,
   /// `textStyle`, `padding` and `minimumSize`.
@@ -1100,7 +1100,7 @@ class LacquerCommandPalette extends StatelessWidget {
       commands: [
         for (final command in commands)
           RawCommand(
-            label: lacquerWordsOf(command.label) ?? '',
+            label: lacquerTextOf(command.label) ?? '',
             onPressed: command.onPressed,
             group: command.group,
             keywords: command.keywords,
@@ -1122,7 +1122,7 @@ class LacquerCommandPalette extends StatelessWidget {
             context,
             RawGlyph.search,
             size: 18,
-            color: c.inkMuted,
+            color: c.textMuted,
           ),
           hintText: said,
           semanticLabel: said,
@@ -1140,7 +1140,7 @@ class LacquerCommandPalette extends StatelessWidget {
           trailing: given.shortcut == null ? null : Text(given.shortcut!),
           // The lit command is the keys' (the focus stays in the well); the
           // pointer's row is only hovered, so two rows never read as lit.
-          lit:
+          highlighted:
               states.contains(WidgetState.focused) ||
               states.contains(WidgetState.pressed),
           hovered: states.contains(WidgetState.hovered),
@@ -1162,9 +1162,9 @@ class LacquerCommandPalette extends StatelessWidget {
       ),
       emptyBuilder: (context) => Padding(
         padding: const EdgeInsets.all(LacquerSpacing.medium),
-        child: lacquerWords(
+        child: lacquerText(
           empty ?? Text(words.noResultsLabel),
-          style: theme.textTheme.secondary.copyWith(color: c.inkMuted),
+          style: theme.textTheme.secondary.copyWith(color: c.textMuted),
         ),
       ),
       layoutBuilder: (context, field, results) => Column(

@@ -16,7 +16,7 @@ import 'theme.dart';
 
 /// A slider: a stepped brass thumb (a Deco lozenge, an ebony eye at its
 /// heart) riding a slim brass line, a polished bar up to it. Drag the knob or tap the band; the arrows step it. Keyboard
-/// focus inlays two ebony lines on the thumb's face.
+/// focus inlays two ebony lines on the thumb's surface.
 ///
 /// ```dart
 /// LacquerSlider(value: size, min: 12, max: 24, divisions: 6, semanticLabel: 'Text size', onChanged: (v) => setState(() => size = v))
@@ -57,7 +57,7 @@ class LacquerSlider extends StatefulWidget {
   /// Its name, for a screen reader.
   final String? semanticLabel;
 
-  /// The value in words, for a screen reader.
+  /// The value as text, for a screen reader.
   final String Function(double value)? valueText;
 
   /// Called as a drag starts.
@@ -307,7 +307,7 @@ class _BandPainter extends CustomPainter {
     final c = colors;
     final cy = size.height / 2;
     final left = inset, right = size.width - inset;
-    final brass = enabled ? line : c.inkDisabled;
+    final brass = enabled ? line : c.textDisabled;
     // The way still to go: one brass line, by day as by night.
     canvas.drawRect(
       Rect.fromLTRB(left, cy - 0.5, right, cy + 0.5),
@@ -340,7 +340,7 @@ class _BandPainter extends CustomPainter {
     if (enabled) {
       lacquerPaintBrass(canvas, Path()..addRect(fill), c);
     } else {
-      canvas.drawRect(fill, Paint()..color = c.inkDisabled);
+      canvas.drawRect(fill, Paint()..color = c.textDisabled);
     }
   }
 
@@ -464,7 +464,7 @@ class LacquerRangeSlider extends StatelessWidget {
   /// the range.
   final String Function(double value)? valueText;
 
-  /// The lower thumb's name to a screen reader; null: the words' own.
+  /// The lower thumb's name to a screen reader; null: the text's own.
   final String? startLabel;
 
   /// The upper thumb's name to a screen reader.
@@ -570,7 +570,7 @@ class _RangeBandPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = colors;
     final cy = size.height / 2;
-    final brass = enabled ? line : c.inkDisabled;
+    final brass = enabled ? line : c.textDisabled;
     canvas.drawRect(
       Rect.fromLTRB(0, cy - 0.5, size.width, cy + 0.5),
       Paint()..color = brass,
@@ -591,7 +591,7 @@ class _RangeBandPainter extends CustomPainter {
     if (enabled) {
       lacquerPaintBrass(canvas, Path()..addRect(bar), c);
     } else {
-      canvas.drawRect(bar, Paint()..color = c.inkDisabled);
+      canvas.drawRect(bar, Paint()..color = c.textDisabled);
     }
   }
 

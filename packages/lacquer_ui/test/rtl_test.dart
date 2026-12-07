@@ -67,7 +67,9 @@ void main() {
             var brass = 0;
             for (var y = room.top.floor(); y < room.bottom.ceil(); y++) {
               for (var x = room.left.floor(); x < room.right.ceil(); x++) {
-                if (deltaE(shot.at(x, y), theme.colors.ground) > 20) brass++;
+                if (deltaE(shot.at(x, y), theme.colors.background) > 20) {
+                  brass++;
+                }
               }
             }
             expect(
@@ -93,7 +95,9 @@ void main() {
             var under = 0;
             for (var y = step.top.floor(); y < step.bottom.ceil(); y++) {
               for (var x = step.left.floor(); x < step.right.ceil(); x++) {
-                if (deltaE(shot.at(x, y), theme.colors.ground) > 20) under++;
+                if (deltaE(shot.at(x, y), theme.colors.background) > 20) {
+                  under++;
+                }
               }
             }
             expect(

@@ -25,7 +25,7 @@ LacquerThemeData harbour(Brightness brightness) {
   final night = brightness == Brightness.dark;
   final base = LacquerThemeData.from(
     brightness: brightness,
-    ground: night ? const Color(0xFF0E1A1F) : const Color(0xFFF3F1EC),
+    background: night ? const Color(0xFF0E1A1F) : const Color(0xFFF3F1EC),
     metal: night ? const Color(0xFF9DBFC9) : const Color(0xFF2F5966),
     lacquer: night ? const Color(0xFF1F7A8C) : const Color(0xFF155E6E),
     ornament: const LacquerOrnament(frame: LacquerFrame.plain),

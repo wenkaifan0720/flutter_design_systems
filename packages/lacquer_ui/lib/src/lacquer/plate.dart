@@ -45,21 +45,21 @@ class LacquerPlate {
   /// How far the fill has turned to brass, 0 to 1.
   final double brass;
 
-  /// The rim, inside the outline.
+  /// The border, inside the outline.
   final Color edge;
 
-  /// The rim as a style gives it, over [edge] and [stroke]: its colour and
+  /// The border as a style gives it, over [edge] and [stroke]: its colour and
   /// its width (the inlay keeps [stroke]). A side of no width or
-  /// [BorderStyle.none] leaves no rim; the inlay still draws. Null: [edge].
+  /// [BorderStyle.none] leaves no border; the inlay still draws. Null: [edge].
   final BorderSide? side;
 
-  /// The rim's and the inlay's width.
+  /// The border's and the inlay's width.
   final double stroke;
 
   /// The inlaid line.
   final Color inlay;
 
-  /// How far inside the rim [inlay] runs (the theme's
+  /// How far inside the border [inlay] runs (the theme's
   /// [LacquerMetrics.inlayInset]).
   final double inlayInset;
 
@@ -75,7 +75,7 @@ class LacquerPlate {
   /// How far in from each end the focus lines stand.
   final double linesInset;
 
-  /// The line work on its rim; null, none.
+  /// The line work on its border; null, none.
   final LacquerTrim? trim;
 
   /// The trim's brass.
@@ -200,19 +200,19 @@ class LacquerPlatePainter extends CustomPainter {
       old.plate.trimShape != plate.trimShape;
 }
 
-/// The hover lift and the press shade over a fill, [ink] the part's words.
+/// The hover lift and the press shade over a fill, [ink] the part's text.
 ///
 /// Given [metal], a press on lacquer polishes toward brass (black on black
-/// would not show by night), and a press on brass ([brass] 1) shades it;
+/// would not show in dark mode), and a press on brass ([brass] 1) shades it;
 /// [polish] is how far a full press goes (0.22 toward brass, 0.2 toward
 /// black when null). [sheen] is the theme's [LacquerOrnament.polish]: below
 /// 1 the press leans from brass toward a plain shade (toward black, or
-/// toward light words on a near-black [fill]), so it shows at every
+/// toward light text on a near-black [fill]), so it shows at every
 /// strength; above 1 a press on lacquer polishes further toward brass, a
 /// brighter sheen.
 Color lacquerPlateOverlay(
   LacquerStateLike v,
-  Color ink, {
+  Color foreground, {
   Color? metal,
   double brass = 0,
   double? polish,
@@ -220,14 +220,14 @@ Color lacquerPlateOverlay(
   Color? fill,
 }) {
   const black = Color(0xFF000000);
-  final lift = ink.withValues(alpha: 0.08 * v.hover * (1 - v.press));
+  final lift = foreground.withValues(alpha: 0.08 * v.hover * (1 - v.press));
   // Without brass a press lifts toward light words only on a near-black fill
   // (where a sink would not show); on any other fill it sinks, so the words
   // keep their contrast.
   final shade =
-      ink.computeLuminance() > 0.4 &&
+      foreground.computeLuminance() > 0.4 &&
           (fill == null || fill.computeLuminance() < 0.03)
-      ? ink
+      ? foreground
       : black;
   final toward = metal == null || polish != null || sheen >= 1
       ? metal
@@ -249,7 +249,7 @@ abstract interface class LacquerStateLike {
   double get press;
 }
 
-/// [child]'s words in tracked capitals, its own words kept for a screen
+/// [child]'s text in tracked capitals, its own text kept for a screen
 /// reader; any other child as it is.
 Widget lacquerCaps(Widget child) {
   if (child is Text && child.data != null) {
@@ -268,11 +268,31 @@ Widget lacquerCaps(Widget child) {
   return child;
 }
 
+/// The same as [lacquerText].
+@Deprecated('Use lacquerText. This was deprecated in lacquer_ui 4.1.0.')
+Widget lacquerWords(
+  Widget child, {
+  required TextStyle style,
+  bool caps = false,
+  int? maxLines,
+  TextOverflow? overflow,
+  TextAlign? textAlign,
+  bool? softWrap,
+}) => lacquerText(
+  child,
+  style: style,
+  caps: caps,
+  maxLines: maxLines,
+  overflow: overflow,
+  textAlign: textAlign,
+  softWrap: softWrap,
+);
+
 /// [child] set in [style]: a [Text] of a string in tracked capitals when
 /// [caps] ([lacquerCaps]); any other widget laid out as given, [style] the
-/// default for any [Text] inside it. The other values are the words'
+/// default for any [Text] inside it. The other values are the text's
 /// defaults, as a [DefaultTextStyle.merge]'s.
-Widget lacquerWords(
+Widget lacquerText(
   Widget child, {
   required TextStyle style,
   bool caps = false,
@@ -289,8 +309,12 @@ Widget lacquerWords(
   child: caps ? lacquerCaps(child) : child,
 );
 
-/// The words of [slot] when it is a [Text] (of a string or a span), for a
+/// The same as [lacquerTextOf].
+@Deprecated('Use lacquerTextOf. This was deprecated in lacquer_ui 4.1.0.')
+String? lacquerWordsOf(Widget? slot) => lacquerTextOf(slot);
+
+/// The text of [slot] when it is a [Text] (of a string or a span), for a
 /// screen reader's label or a measure; null for any other widget.
-String? lacquerWordsOf(Widget? slot) => slot is Text
+String? lacquerTextOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;

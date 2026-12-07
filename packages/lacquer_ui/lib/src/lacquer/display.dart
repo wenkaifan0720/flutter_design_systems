@@ -18,7 +18,7 @@ import 'words_fit.dart';
 import 'lists.dart' show LacquerListGroup;
 import 'theme.dart';
 
-/// A heading that opens and closes what it holds: its words, a brass
+/// A heading that opens and closes what it holds: its text, a brass
 /// chevron that turns as it opens; a press polishes it, keyboard focus
 /// raises the brass end lines.
 ///
@@ -61,8 +61,8 @@ class LacquerDisclosure extends StatefulWidget {
 
   /// Overrides, over [LacquerThemeData.disclosureStyle], for its heading row at
   /// each state: `fill` its plate, `foreground` the heading, `iconColor` the
-  /// chevron, `textStyle` over the heading's face, `padding` round the row,
-  /// `shape`, `borderRadius` or `corners` its outline and `side` its rim.
+  /// chevron, `textStyle` over the heading's typeface, `padding` round the row,
+  /// `shape`, `borderRadius` or `corners` its outline and `side` its border.
   ///
   /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
@@ -100,8 +100,8 @@ class _LacquerDisclosureState extends State<LacquerDisclosure> {
         RawButton(
           onPressed: _toggle,
           expanded: open,
-          semanticLabel: lacquerWordsOf(widget.title),
-          excludeSemantics: lacquerWordsOf(widget.title) != null,
+          semanticLabel: lacquerTextOf(widget.title),
+          excludeSemantics: lacquerTextOf(widget.title) != null,
           builder: (context, states, _) => LacquerStateSprings(
             states: states,
             builder: (context, v, _) {
@@ -126,7 +126,7 @@ class _LacquerDisclosureState extends State<LacquerDisclosure> {
                       side: layered.side,
                       overlay: lacquerPlateOverlay(
                         v,
-                        c.ink,
+                        c.text,
                         metal: c.metal,
                         sheen: theme.ornament.polish,
                       ),
@@ -155,20 +155,21 @@ class _LacquerDisclosureState extends State<LacquerDisclosure> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                lacquerWords(
+                                lacquerText(
                                   widget.title,
                                   style: theme.textTheme.body
                                       .copyWith(
-                                        color: layered.foregroundColor ?? c.ink,
+                                        color:
+                                            layered.foregroundColor ?? c.text,
                                         fontWeight: FontWeight.w500,
                                       )
                                       .merge(layered.textStyle),
                                 ),
                                 if (widget.subtitle != null)
-                                  lacquerWords(
+                                  lacquerText(
                                     widget.subtitle!,
                                     style: theme.textTheme.secondary.copyWith(
-                                      color: c.inkMuted,
+                                      color: c.textMuted,
                                     ),
                                   ),
                               ],
@@ -206,7 +207,7 @@ class _LacquerDisclosureState extends State<LacquerDisclosure> {
                 ? Padding(
                     padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
                     child: DefaultTextStyle(
-                      style: theme.textTheme.body.copyWith(color: c.ink),
+                      style: theme.textTheme.body.copyWith(color: c.text),
                       child: widget.child,
                     ),
                   )
@@ -263,7 +264,7 @@ class LacquerTableColumn {
   final int flex;
 }
 
-/// A table of words: headings in tracked capitals over a brass hairline,
+/// A table of text: headings in tracked capitals over a brass hairline,
 /// rows between plain hairlines. Narrower than [minColumnWidth] a column,
 /// it scrolls sideways.
 ///
@@ -293,7 +294,7 @@ class LacquerTable extends StatelessWidget {
   final double minColumnWidth;
 
   /// Overrides, over [LacquerThemeData.tableStyle]: `fill` behind it,
-  /// `foreground` the rows' words, `textStyle` over their face, `edge` the
+  /// `foreground` the rows' text, `textStyle` over their typeface, `edge` the
   /// heading's brass rule, `side` the hairlines between rows (colour and width)
   /// and `padding` round each cell.
   ///
@@ -309,10 +310,10 @@ class LacquerTable extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tableStyle], const {});
     final dir = Directionality.of(context);
-    final head = theme.textTheme.label.copyWith(color: c.inkMuted);
+    final head = theme.textTheme.label.copyWith(color: c.textMuted);
     TextStyle body(LacquerTableColumn col) => theme.textTheme.body
         .copyWith(
-          color: layered.foregroundColor ?? c.ink,
+          color: layered.foregroundColor ?? c.text,
           fontFeatures: col.numeric
               ? const [FontFeature.tabularFigures()]
               : null,
@@ -349,7 +350,7 @@ class LacquerTable extends StatelessWidget {
               for (final col in columns)
                 cellOf(
                   col,
-                  lacquerWords(
+                  lacquerText(
                     col.label,
                     caps: true,
                     textAlign: col.numeric ? TextAlign.end : TextAlign.start,
@@ -371,7 +372,7 @@ class LacquerTable extends StatelessWidget {
                 for (final (i, col) in columns.indexed)
                   cellOf(
                     col,
-                    lacquerWords(
+                    lacquerText(
                       i < row.length ? row[i] : const Text(''),
                       textAlign: col.numeric ? TextAlign.end : TextAlign.start,
                       style: body(col),
@@ -408,13 +409,13 @@ class LacquerTable extends StatelessWidget {
               math.max(
                     lacquerWidestWord(
                       context,
-                      [?lacquerWordsOf(col.label)?.toUpperCase()],
+                      [?lacquerTextOf(col.label)?.toUpperCase()],
                       head,
                       whole: true,
                     ),
                     lacquerWidestWord(context, [
                       for (final r in rows)
-                        if (i < r.length) ?lacquerWordsOf(r[i]),
+                        if (i < r.length) ?lacquerTextOf(r[i]),
                     ], body(col)),
                   ) +
                   cellPad.horizontal,
@@ -456,7 +457,7 @@ class LacquerDescription {
   final Widget description;
 }
 
-/// Terms and what they say: each term in tracked capitals, its words
+/// Terms and what they say: each term in tracked capitals, its text
 /// beside it on a wide screen (the two on one baseline) and under it on a
 /// phone, hairlines between.
 ///
@@ -475,8 +476,8 @@ class LacquerDescriptionList extends StatelessWidget {
   /// The terms and what they say.
   final List<LacquerDescription> entries;
 
-  /// Overrides, over [LacquerThemeData.tableStyle]: `foreground` the words,
-  /// `textStyle` over their face, `side` the hairlines between entries (colour
+  /// Overrides, over [LacquerThemeData.tableStyle]: `foreground` the text,
+  /// `textStyle` over their typeface, `side` the hairlines between entries (colour
   /// and width) and `padding` round each entry.
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
@@ -491,9 +492,9 @@ class LacquerDescriptionList extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tableStyle], const {});
     final rule = layered.side;
-    final term = theme.textTheme.label.copyWith(color: c.inkMuted);
+    final term = theme.textTheme.label.copyWith(color: c.textMuted);
     final words = theme.textTheme.body
-        .copyWith(color: layered.foregroundColor ?? c.ink)
+        .copyWith(color: layered.foregroundColor ?? c.text)
         .merge(layered.textStyle);
     return lacquerSized(
       layered,
@@ -534,26 +535,23 @@ class LacquerDescriptionList extends StatelessWidget {
                             children: [
                               SizedBox(
                                 width: box.maxWidth / 3,
-                                child: lacquerWords(
+                                child: lacquerText(
                                   e.term,
                                   caps: true,
                                   style: term,
                                 ),
                               ),
                               Expanded(
-                                child: lacquerWords(
-                                  e.description,
-                                  style: words,
-                                ),
+                                child: lacquerText(e.description, style: words),
                               ),
                             ],
                           )
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              lacquerWords(e.term, caps: true, style: term),
+                              lacquerText(e.term, caps: true, style: term),
                               const SizedBox(height: LacquerSpacing.tight),
-                              lacquerWords(e.description, style: words),
+                              lacquerText(e.description, style: words),
                             ],
                           ),
                   ),
@@ -587,7 +585,7 @@ class LacquerTimelineEntry {
   /// What happened.
   final Widget title;
 
-  /// When, in the reader's words ("Nov 23").
+  /// When, in the reader's text ("Nov 23").
   final Widget? time;
 
   /// More about it.
@@ -598,7 +596,7 @@ class LacquerTimelineEntry {
 }
 
 /// Moments down a brass line: each a lozenge on the line (solid once it has
-/// happened), its title, its time and its words beside it.
+/// happened), its title, its time and its text beside it.
 ///
 /// ```dart
 /// LacquerTimeline(
@@ -617,9 +615,9 @@ class LacquerTimeline extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.timelineStyle]: `edge` the brass of the
   /// line and the lozenges, `foreground` the titles of what has happened,
-  /// `textStyle` over the titles' face.
+  /// `textStyle` over the titles' typeface.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
@@ -676,32 +674,32 @@ class LacquerTimeline extends StatelessWidget {
                               spacing: LacquerSpacing.small,
                               crossAxisAlignment: WrapCrossAlignment.end,
                               children: [
-                                lacquerWords(
+                                lacquerText(
                                   e.title,
                                   style: theme.textTheme.body
                                       .copyWith(
                                         color: e.done
-                                            ? layered.foregroundColor ?? c.ink
-                                            : c.inkMuted,
+                                            ? layered.foregroundColor ?? c.text
+                                            : c.textMuted,
                                         fontWeight: FontWeight.w500,
                                       )
                                       .merge(layered.textStyle),
                                 ),
                                 if (e.time != null)
-                                  lacquerWords(
+                                  lacquerText(
                                     e.time!,
                                     style: theme.textTheme.secondary.copyWith(
-                                      color: c.inkMuted,
+                                      color: c.textMuted,
                                     ),
                                   ),
                               ],
                             ),
                             if (e.body != null) ...[
                               const SizedBox(height: LacquerSpacing.tight),
-                              lacquerWords(
+                              lacquerText(
                                 e.body!,
                                 style: theme.textTheme.secondary.copyWith(
-                                  color: c.inkMuted,
+                                  color: c.textMuted,
                                 ),
                               ),
                             ],
@@ -790,7 +788,7 @@ class _TimelineMark extends CustomPainter {
 }
 
 /// A person's disc: their picture, or their initials in brass on lacquer
-/// (ebony by day), inside a brass rim. A screen reader hears the name.
+/// (ebony in light mode), inside a brass border. A screen reader hears the name.
 ///
 /// ```dart
 /// const LacquerAvatar(name: 'Virginia Woolf')
@@ -815,7 +813,7 @@ class LacquerAvatar extends StatelessWidget {
   final double size;
 
   /// Overrides, over [LacquerThemeData.avatarStyle]: `fill` the disc behind the
-  /// initials, `foreground` the initials, `textStyle` over their face, `side`
+  /// initials, `foreground` the initials, `textStyle` over their typeface, `side`
   /// the brass ring and `shape` its outline (a disc unless given).
   ///
   /// Also `borderRadius` or `corners` its outline, the lines inside it
@@ -925,7 +923,7 @@ class LacquerAvatar extends StatelessWidget {
   }
 }
 
-/// Avatars overlapping in a row, each ringed in the ground; past [max] a
+/// Avatars overlapping in a row, each ringed in the background; past [max] a
 /// disc counts the rest. A screen reader hears every name.
 ///
 /// ```dart
@@ -958,7 +956,7 @@ class LacquerAvatarGroup extends StatelessWidget {
   /// counts the rest.
   ///
   /// Also `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `padding` the room inside it; and `fixedSize`, `minimumSize`
+  /// concentric; `padding` the space inside it; and `fixedSize`, `minimumSize`
   /// or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -985,9 +983,9 @@ class LacquerAvatarGroup extends StatelessWidget {
     final round = outline == null ? null : RawCornerBorder.maybeFrom(outline);
     Widget ringed(Widget child) => DecoratedBox(
       decoration: outline == null
-          ? BoxDecoration(color: c.ground, shape: BoxShape.circle)
+          ? BoxDecoration(color: c.background, shape: BoxShape.circle)
           : ShapeDecoration(
-              color: c.ground,
+              color: c.background,
               // Concentric with the face's outline, the gap out from it.
               shape: round?.outset(gap) ?? outline,
             ),
@@ -1034,7 +1032,7 @@ class LacquerAvatarGroup extends StatelessWidget {
                             textScaler: TextScaler.noScaling,
                             style: theme.textTheme.secondary
                                 .copyWith(
-                                  color: layered.foregroundColor ?? c.ink,
+                                  color: layered.foregroundColor ?? c.text,
                                   fontSize: size * 0.34,
                                   fontWeight: FontWeight.w500,
                                 )
@@ -1064,7 +1062,7 @@ class LacquerAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A count on a small lacquer pill with a brass rim, at [child]'s top end
+/// A count on a small lacquer pill with a brass border, at [child]'s top end
 /// (or on its own); past [maxCount] it reads "99+"; at 0 it steps away.
 ///
 /// ```dart
@@ -1098,7 +1096,7 @@ class LacquerBadge extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.badgeStyle]: `fill` the pill,
-  /// `foreground` the count, `textStyle` over its face, `side` the brass rim,
+  /// `foreground` the count, `textStyle` over its typeface, `side` the brass border,
   /// `shape` (as given) or `borderRadius` its outline, `padding` round the
   /// count and `minimumSize` the least pill.
   ///
@@ -1190,7 +1188,7 @@ class LacquerBadge extends StatelessWidget {
 }
 
 /// A picture in a frame strung with brass, its corners the look's cut; with
-/// no picture (or one that fails) the frame holds a quiet sunk ground and a
+/// no picture (or one that fails) the frame holds a quiet sunk background and a
 /// glyph.
 ///
 /// ```dart
@@ -1221,7 +1219,7 @@ class LacquerMedia extends StatelessWidget {
 
   /// Overrides for its frame: `side` the brass string, `shape` (as given),
   /// `borderRadius` or `corners` the frame's outline, `fill` the empty frame's
-  /// ground and `iconColor` its glyph.
+  /// background and `iconColor` its glyph.
   ///
   /// Reads only `fill`, `iconColor`, `side`, `shape`, `borderRadius` and
   /// `corners`.
@@ -1248,7 +1246,7 @@ class LacquerMedia extends StatelessWidget {
           context,
           LacquerGlyph.image,
           size: 28,
-          color: layered.iconColor ?? c.inkMuted,
+          color: layered.iconColor ?? c.textMuted,
         ),
       ),
     );
@@ -1310,7 +1308,7 @@ class LacquerSkeleton extends StatefulWidget {
   /// Overrides: `fill` the block at full strength (it breathes to half),
   /// `shape` (as given), `borderRadius` or `corners` its outline.
   ///
-  /// Also `side` its rim; and `fixedSize`, `minimumSize` or `maximumSize` its
+  /// Also `side` its border; and `fixedSize`, `minimumSize` or `maximumSize` its
   /// size.
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
@@ -1416,12 +1414,12 @@ class LacquerMeter extends StatelessWidget {
   /// Past this, the reading turns to the danger red; null: never.
   final double? high;
 
-  /// The reading in words; null: a percentage.
+  /// The reading as text; null: a percentage.
   final String? valueText;
 
   /// Overrides, over [LacquerThemeData.progressStyle]: `fill` the reading (the
-  /// danger red past [high] stays), `edge` the track's rim, `foreground` the
-  /// label and `textStyle` over its face.
+  /// danger red past [high] stays), `edge` the track's border, `foreground` the
+  /// label and `textStyle` over its typeface.
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
@@ -1441,7 +1439,7 @@ class LacquerMeter extends StatelessWidget {
     // The scale's track: 8 high and the row's width, or the style's size.
     final track = lacquerSizeOf(layered, const Size(double.infinity, 8));
     return Semantics(
-      label: lacquerWordsOf(label),
+      label: lacquerTextOf(label),
       value: said,
       child: ExcludeSemantics(
         child: Column(
@@ -1451,17 +1449,17 @@ class LacquerMeter extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: lacquerWords(
+                  child: lacquerText(
                     label,
                     style: theme.textTheme.body
-                        .copyWith(color: layered.foregroundColor ?? c.ink)
+                        .copyWith(color: layered.foregroundColor ?? c.text)
                         .merge(layered.textStyle),
                   ),
                 ),
                 Text(
                   said,
                   style: theme.textTheme.secondary.copyWith(
-                    color: over ? c.danger : c.inkMuted,
+                    color: over ? c.danger : c.textMuted,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -1549,7 +1547,7 @@ class _MeterPainter extends CustomPainter {
 }
 
 /// A notice across the page: a quiet lacquer panel with a band in its
-/// tone at its start, a glyph in the tone, its title and words and its
+/// tone at its start, a glyph in the tone, its title and text and its
 /// actions. [live] has a screen reader say it as it arrives.
 ///
 /// ```dart
@@ -1575,7 +1573,7 @@ class LacquerBanner extends StatelessWidget {
   /// What it says first.
   final Widget title;
 
-  /// More words under it.
+  /// More text under it.
   final Widget? message;
 
   /// Its tone.
@@ -1593,7 +1591,7 @@ class LacquerBanner extends StatelessWidget {
   /// Overrides, over [LacquerThemeData.bannerStyle]: `fill` the panel, `side`
   /// its hairline, `shape` (as given), `borderRadius` or `corners` its outline,
   /// `iconColor` the tone's band and glyph, `foreground` the title, `textStyle`
-  /// over its face and `padding` round the words.
+  /// over its typeface and `padding` round the text.
   ///
   /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
@@ -1609,7 +1607,7 @@ class LacquerBanner extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.bannerStyle], const {});
     final toneInk = switch (tone) {
-      LacquerTone.neutral => c.inkMuted,
+      LacquerTone.neutral => c.textMuted,
       LacquerTone.info => c.info,
       LacquerTone.success => c.success,
       LacquerTone.warning =>
@@ -1676,21 +1674,22 @@ class LacquerBanner extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                lacquerWords(
+                                lacquerText(
                                   title,
                                   style: theme.textTheme.body
                                       .copyWith(
-                                        color: layered.foregroundColor ?? c.ink,
+                                        color:
+                                            layered.foregroundColor ?? c.text,
                                         fontWeight: FontWeight.w500,
                                       )
                                       .merge(layered.textStyle),
                                 ),
                                 if (message != null) ...[
                                   const SizedBox(height: 2),
-                                  lacquerWords(
+                                  lacquerText(
                                     message!,
                                     style: theme.textTheme.secondary.copyWith(
-                                      color: c.inkMuted,
+                                      color: c.textMuted,
                                     ),
                                   ),
                                 ],
@@ -1747,7 +1746,7 @@ enum LacquerStatus {
 
 /// A place's state in the middle of the page: a lozenge strung with brass
 /// holding the state's glyph (the brass ticks while loading), a title, its
-/// words and its actions.
+/// text and its actions.
 ///
 /// ```dart
 /// const LacquerStatusView(
@@ -1774,7 +1773,7 @@ class LacquerStatusView extends StatelessWidget {
   /// What it says first.
   final Widget title;
 
-  /// More words under it.
+  /// More text under it.
   final Widget? message;
 
   /// Its glyph; null: the state's own.
@@ -1784,8 +1783,8 @@ class LacquerStatusView extends StatelessWidget {
   final List<Widget> actions;
 
   /// Overrides, over [LacquerThemeData.statusViewStyle]: `edge` the lozenge's
-  /// brass, `fill` its ground, `iconColor` the glyph, `foreground` the title,
-  /// `textStyle` over its face and `padding` round the whole.
+  /// brass, `fill` its background, `iconColor` the glyph, `foreground` the title,
+  /// `textStyle` over its typeface and `padding` round the whole.
   ///
   /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
@@ -1847,21 +1846,21 @@ class LacquerStatusView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: LacquerSpacing.regular),
-            lacquerWords(
+            lacquerText(
               title,
               textAlign: TextAlign.center,
               style: theme.textTheme.heading
-                  .copyWith(color: layered.foregroundColor ?? c.ink)
+                  .copyWith(color: layered.foregroundColor ?? c.text)
                   .merge(layered.textStyle),
             ),
             if (message != null) ...[
               const SizedBox(height: LacquerSpacing.small),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 360),
-                child: lacquerWords(
+                child: lacquerText(
                   message!,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.body.copyWith(color: c.inkMuted),
+                  style: theme.textTheme.body.copyWith(color: c.textMuted),
                 ),
               ),
             ],
@@ -1940,20 +1939,20 @@ class LacquerDivider extends StatelessWidget {
   /// Which way it runs.
   final Axis axis;
 
-  /// The room before it.
+  /// The space before it.
   final double indent;
 
-  /// The room after it.
+  /// The space after it.
   final double endIndent;
 
   /// Whether it is the brass rule with a lozenge.
   final bool ornament;
 
   /// Overrides, over [LacquerThemeData.dividerStyle]: `side` the rule's colour
-  /// and width (no width or [BorderStyle.none]: no rule, the room kept), `edge`
+  /// and width (no width or [BorderStyle.none]: no rule, the space kept), `edge`
   /// the colour alone.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and

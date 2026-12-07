@@ -156,7 +156,7 @@ Widget host(
   Widget child, {
   TextDirection direction = TextDirection.ltr,
 }) => WidgetsApp(
-  color: theme.colors.ground,
+  color: theme.colors.background,
   debugShowCheckedModeBanner: false,
   localizationsDelegates: const [
     RawWidgetsLocalizations.delegate,
@@ -171,7 +171,7 @@ Widget host(
       // to start.
       child: FocusScope(
         autofocus: true,
-        child: ColoredBox(color: theme.colors.ground, child: child),
+        child: ColoredBox(color: theme.colors.background, child: child),
       ),
     ),
   ),

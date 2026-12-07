@@ -1,5 +1,5 @@
 /// [LacquerApp], an app on Lacquer alone, and [LacquerHost], Lacquer
-/// installed in one widget under another app, by day or by night.
+/// installed in one widget under another app, in light or dark mode.
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
@@ -15,8 +15,8 @@ import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
 
-/// Lacquer for [child] in the room's light: [theme] by day, [darkTheme]
-/// by night (the platform's, a preview frame's, or [brightness] when
+/// Lacquer for [child] in the room's light: [theme] in light mode, [darkTheme]
+/// in dark mode (the platform's, a preview frame's, or [brightness] when
 /// given), each [palette]'s when not given, moving between them on a calm
 /// spring, with a [LacquerToaster] over it. [LacquerApp] mounts it; under
 /// another app put it in the app's `builder:`.
@@ -44,13 +44,13 @@ class LacquerHost extends StatelessWidget {
   /// [LacquerThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// The theme by day; [palette]'s by day when null.
+  /// The theme in light mode; [palette]'s in light mode when null.
   final LacquerThemeData? theme;
 
-  /// The theme by night; [palette]'s by night when null.
+  /// The theme in dark mode; [palette]'s in dark mode when null.
   final LacquerThemeData? darkTheme;
 
-  /// Day or night, whatever the platform says; by the platform when null.
+  /// Light or dark, whatever the platform says; by the platform when null.
   final Brightness? brightness;
 
   /// How much of the look's ornament the themes built from [palette] wear
@@ -75,7 +75,7 @@ class LacquerHost extends StatelessWidget {
       // black.
       child: Builder(
         builder: (context) => ColoredBox(
-          color: LacquerTheme.of(context).colors.ground,
+          color: LacquerTheme.of(context).colors.background,
           child: LacquerToaster(child: child),
         ),
       ),
@@ -114,17 +114,17 @@ class LacquerHost extends StatelessWidget {
 /// it, as `CupertinoApp` is Cupertino's. It is all an app needs from
 /// Lacquer, with no Material in the app's code:
 ///
-/// * [LacquerHost] over every page, dialog and menu, with the theme by day
-///   ([theme]) and by night ([darkTheme]), or a [palette]'s, in the
+/// * [LacquerHost] over every page, dialog and menu, with the theme in light mode
+///   ([theme]) and in dark mode ([darkTheme]), or a [palette]'s, in the
 ///   [brightness] asked for or the platform's;
 /// * Lacquer's page change ([LacquerPageRoute]) for [home] and every page
 ///   pushed by name;
 /// * the body's type as the default text style;
 /// * a scroll that stretches at its end on Android, as Material's does, with
 ///   no glow, and Lacquer's bar on a desktop;
-/// * ui_core's words ([RawWidgetsLocalizations]), each language's reading
+/// * ui_core's text ([RawWidgetsLocalizations]), each language's reading
 ///   direction (Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu right to
-///   left), and English words for a text field's copy and paste menu in
+///   left), and English text for a text field's copy and paste menu in
 ///   every language.
 ///
 /// An app's own [localizationsDelegates] come first and win: material_ui's
@@ -133,9 +133,9 @@ class LacquerHost extends StatelessWidget {
 /// [supportedLocales]; Flutter resolves the device's language to one of
 /// them.
 ///
-/// Load the bundled faces with [lacquerLoadFonts] after
+/// Load the bundled typefaces with [lacquerLoadFonts] after
 /// `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so
-/// nothing is measured in a fallback face.
+/// nothing is measured in a fallback typeface.
 ///
 /// ```dart
 /// LacquerApp(title: 'Shelf', home: const Text('Shelf'))
@@ -269,18 +269,18 @@ class LacquerApp extends StatefulWidget {
   /// red lacquer.
   final Color? color;
 
-  /// The theme by day; null is [palette]'s by day.
+  /// The theme in light mode; null is [palette]'s in light mode.
   final LacquerThemeData? theme;
 
-  /// The theme by night; null is [palette]'s by night.
+  /// The theme in dark mode; null is [palette]'s in dark mode.
   final LacquerThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null
   /// ([LacquerThemeData.fromPalette]); null is Lacquer's own,
   /// [LacquerThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// Day or night; null follows the platform.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How much of the look's ornament a theme built from [palette] wears.

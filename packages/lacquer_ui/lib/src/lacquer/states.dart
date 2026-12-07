@@ -169,10 +169,14 @@ LacquerPlate lacquerPlaque(
   LacquerThemeData theme,
   LacquerStateValues v, {
   required ShapeBorder shape,
-  required Color ink,
+  Color? foregroundColor,
+  @Deprecated('Use foregroundColor. This was deprecated in lacquer_ui 4.1.0.')
+  Color? ink,
   double chosen = 0,
   BorderSide? side,
 }) {
+  assert(foregroundColor != null || ink != null, 'foregroundColor is required');
+  foregroundColor ??= ink!;
   final c = theme.colors;
   final t = chosen.clamp(0.0, 1.0);
   return LacquerPlate(
@@ -186,7 +190,7 @@ LacquerPlate lacquerPlaque(
     stroke: theme.stroke,
     overlay: lacquerPlateOverlay(
       v,
-      ink,
+      foregroundColor,
       metal: c.metal,
       sheen: theme.ornament.polish,
     ),

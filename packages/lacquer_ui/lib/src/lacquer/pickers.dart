@@ -140,11 +140,11 @@ class LacquerCalendar extends StatefulWidget {
 
   /// Overrides, over [LacquerThemeData.calendarStyle], for each day at its
   /// states (selected for a chosen day or a span's ends): `foreground` the
-  /// digits, `textStyle` over their face, `shape`, `borderRadius` or `corners`
+  /// digits, `textStyle` over their typeface, `shape`, `borderRadius` or `corners`
   /// the plaque's outline, `edge` the span's brass lines and `iconColor`
   /// today's lozenge.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `foreground`, `iconColor`, `edge`, `shape`, `borderRadius`,
@@ -243,7 +243,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
       dayScaler.scale(15) * 1.4 + 12,
     );
     // A neighbouring month's day: a quiet ink of its own.
-    final outside = c.inkOutside;
+    final outside = c.textOutsideMonth;
     const turnStyle = LacquerStyle(iconSize: WidgetStatePropertyAll(18));
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -268,7 +268,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                   child: lacquerCaps(
                     Text(
                       header.label,
-                      style: theme.textTheme.label.copyWith(color: c.ink),
+                      style: theme.textTheme.label.copyWith(color: c.text),
                     ),
                   ),
                 ),
@@ -294,7 +294,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
           child: Center(
             child: Text(
               label,
-              style: theme.textTheme.secondary.copyWith(color: c.inkMuted),
+              style: theme.textTheme.secondary.copyWith(color: c.textMuted),
             ),
           ),
         ),
@@ -324,12 +324,12 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
               (day.isRangeEnd && finished) ||
               (day.isPreviewEnd && !day.isRangeStart);
           final rest = !day.enabled
-              ? c.inkDisabled
+              ? c.textDisabled
               : !day.inMonth
               ? outside
               : day.isToday
               ? c.accent
-              : c.ink;
+              : c.text;
           final weight = end || day.isToday ? FontWeight.w600 : FontWeight.w400;
           final look = RawStyleOf(
             [widget.style, theme.calendarStyle],
@@ -356,7 +356,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                       end: bandTo ? 20 : -1,
                       child: CustomPaint(
                         painter: _BandPainter(
-                          fill: c.ink.withValues(alpha: 0.06),
+                          fill: c.text.withValues(alpha: 0.06),
                           line:
                               look.sideColor ?? c.metal.withValues(alpha: 0.6),
                           stroke: theme.stroke,
@@ -385,7 +385,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                                 shape: look.shape,
                                 borderRadius: look.borderRadius,
                               ),
-                              ink: ink,
+                              foregroundColor: ink,
                               side: !day.enabled
                                   ? lacquerStateSide(
                                       look.at({
@@ -589,10 +589,10 @@ class _PickerWell extends StatelessWidget {
                               style: theme.textTheme.body
                                   .copyWith(
                                     color: !enabled
-                                        ? c.inkDisabled
+                                        ? c.textDisabled
                                         : text == null
-                                        ? c.inkMuted
-                                        : look.foregroundColor ?? c.ink,
+                                        ? c.textMuted
+                                        : look.foregroundColor ?? c.text,
                                   )
                                   .merge(look.textStyle),
                             ),
@@ -604,10 +604,10 @@ class _PickerWell extends StatelessWidget {
                           icon,
                           size: look.iconSize ?? 18,
                           color: !enabled
-                              ? c.inkDisabled
+                              ? c.textDisabled
                               : open
                               ? c.accent
-                              : c.inkMuted,
+                              : c.textMuted,
                         ),
                       ],
                     ),
@@ -690,7 +690,7 @@ class LacquerDatePicker extends StatelessWidget {
   /// What it asks for, over it.
   final String? labelText;
 
-  /// Words shown while no day is chosen.
+  /// Text shown while no day is chosen.
   final String? hintText;
 
   /// Help under it.
@@ -708,7 +708,7 @@ class LacquerDatePicker extends StatelessWidget {
   /// Overrides, over [LacquerThemeData.selectStyle]: `fill` the well,
   /// `foreground` the date, `corners` its outline.
   ///
-  /// Also `padding` the room inside it; `textStyle` over its words; `iconSize`
+  /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
   /// its glyphs; and `fixedSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -793,7 +793,7 @@ String _rangeWords(
 
 /// A date-range field that opens a calendar: a first day and a last close
 /// it and give the span to [onChanged]. Two months side by side where
-/// there is room.
+/// there is space.
 ///
 /// ```dart
 /// LacquerDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: setAway)
@@ -829,7 +829,7 @@ class LacquerDateRangePicker extends StatelessWidget {
   /// What it asks for, over it.
   final String? labelText;
 
-  /// Words shown while no span is chosen.
+  /// Text shown while no span is chosen.
   final String? hintText;
 
   /// Help under it.
@@ -843,7 +843,7 @@ class LacquerDateRangePicker extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.selectStyle].
   ///
-  /// Also `padding` the room inside it; `textStyle` over its words; `iconSize`
+  /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
   /// its glyphs; and `fixedSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -954,7 +954,7 @@ class LacquerTimeField extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well.
   ///
-  /// Also `padding` the room inside it; `textStyle` over its words; `iconSize`
+  /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
   /// its glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
@@ -1051,7 +1051,7 @@ class LacquerTimeField extends StatelessWidget {
                             context,
                             RawGlyph.clock,
                             size: layered.iconSize ?? 18,
-                            color: enabled ? c.inkMuted : c.inkDisabled,
+                            color: enabled ? c.textMuted : c.textDisabled,
                           ),
                           const SizedBox(width: LacquerSpacing.small),
                         ],
@@ -1065,7 +1065,7 @@ class LacquerTimeField extends StatelessWidget {
         },
         literalBuilder: (context, literal) => Text(
           literal,
-          style: theme.textTheme.body.copyWith(color: c.inkMuted),
+          style: theme.textTheme.body.copyWith(color: c.textMuted),
         ),
         segmentBuilder: (context, segment) {
           final focused = segment.states.contains(WidgetState.focused);
@@ -1087,9 +1087,9 @@ class LacquerTimeField extends StatelessWidget {
                       spatial: false,
                       builder: (context, t, child) {
                         final ink = !enabled
-                            ? c.inkDisabled
+                            ? c.textDisabled
                             : Color.lerp(
-                                segment.isPlaceholder ? c.inkMuted : c.ink,
+                                segment.isPlaceholder ? c.textMuted : c.text,
                                 c.onLacquer,
                                 t,
                               )!;
@@ -1104,7 +1104,7 @@ class LacquerTimeField extends StatelessWidget {
                                 select: 0,
                               ),
                               shape: lacquerShape(theme, RawCorner.extraSmall),
-                              ink: ink,
+                              foregroundColor: ink,
                               chosen: t,
                             ),
                             Directionality.of(context),
@@ -1205,10 +1205,10 @@ Widget _drums(
                 color:
                     look.foregroundColor ??
                     (!enabled || !item.enabled
-                        ? c.inkDisabled
+                        ? c.textDisabled
                         : item.selected
                         ? c.onLacquer
-                        : c.inkMuted),
+                        : c.textMuted),
                 fontFeatures: const [FontFeature.tabularFigures()],
               )
               .merge(look.textStyle),
@@ -1235,7 +1235,7 @@ Widget _drums(
                       theme,
                       v,
                       shape: lacquerShape(theme, RawCorner.extraSmall),
-                      ink: c.onLacquer,
+                      foregroundColor: c.onLacquer,
                       chosen: shared || !enabled ? 0 : 1,
                     ),
                     Directionality.of(context),
@@ -1321,7 +1321,7 @@ class LacquerWheelPicker<T> extends StatelessWidget {
   /// Called with the one chosen; null turns it off.
   final ValueChanged<T>? onChanged;
 
-  /// An item's words.
+  /// An item's text.
   final String Function(T item) labelOf;
 
   /// Its name to a screen reader.
@@ -1333,11 +1333,11 @@ class LacquerWheelPicker<T> extends StatelessWidget {
   /// Its width.
   final double width;
 
-  /// Overrides: `fill` the sunk well, `side` its rim, `shape`, `borderRadius`
-  /// or `corners` its outline; `foreground` the rows' words at their states
-  /// (selected for the chosen one, disabled) and `textStyle` over their face.
+  /// Overrides: `fill` the sunk well, `side` its border, `shape`, `borderRadius`
+  /// or `corners` its outline; `foreground` the rows' text at their states
+  /// (selected for the chosen one, disabled) and `textStyle` over their typeface.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -1416,12 +1416,12 @@ class LacquerTimePicker extends StatelessWidget {
   /// Its name to a screen reader.
   final String? semanticLabel;
 
-  /// Overrides: `fill` the sunk well, `side` its rim, `shape`, `borderRadius`
-  /// or `corners` its outline; `foreground` the rows' words at their states
+  /// Overrides: `fill` the sunk well, `side` its border, `shape`, `borderRadius`
+  /// or `corners` its outline; `foreground` the rows' text at their states
   /// (selected for the chosen one, disabled), the colon too and `textStyle`
-  /// over their face.
+  /// over their typeface.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -1448,7 +1448,7 @@ class LacquerTimePicker extends StatelessWidget {
           .copyWith(
             color:
                 colonLook.foregroundColor ??
-                (enabled ? c.onLacquer : c.inkDisabled),
+                (enabled ? c.onLacquer : c.textDisabled),
           )
           .merge(colonLook.textStyle),
     );
@@ -1519,7 +1519,7 @@ class LacquerTimePicker extends StatelessWidget {
                             select: 1,
                           ),
                           shape: lacquerShape(theme, RawCorner.extraSmall),
-                          ink: c.onLacquer,
+                          foregroundColor: c.onLacquer,
                           chosen: 1,
                         ),
                         TextDirection.ltr,
@@ -1752,7 +1752,7 @@ class _StarPainter extends CustomPainter {
     final c = colors;
     final centre = box.center(Offset(0, size * 0.04));
     final star = _star(centre, size / 2);
-    final line = edge ?? (enabled ? c.metal : c.inkDisabled);
+    final line = edge ?? (enabled ? c.metal : c.textDisabled);
     canvas.drawPath(
       star,
       Paint()
@@ -1779,7 +1779,7 @@ class _StarPainter extends CustomPainter {
             ..color = preview ? flat.withValues(alpha: flat.a * 0.6) : flat,
         );
       } else if (!enabled) {
-        canvas.drawPath(star, Paint()..color = c.inkDisabled);
+        canvas.drawPath(star, Paint()..color = c.textDisabled);
       } else {
         lacquerPaintBrass(canvas, star, c, t: preview ? 0.6 : 1);
       }
@@ -1834,9 +1834,9 @@ class LacquerColorPicker extends StatefulWidget {
   /// Whether the opacity can change.
   final bool showAlpha;
 
-  /// Overrides: `side` the rims of the shade well and the tracks, `edge` the
+  /// Overrides: `side` the borders of the shade well and the tracks, `edge` the
   /// thumbs' brass ring at their states (hovered, focused, pressed),
-  /// `foreground` and `textStyle` the hex words.
+  /// `foreground` and `textStyle` the hex text.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
   /// concentric; and `fixedSize`, `minimumSize` or `maximumSize` its size.
@@ -2002,7 +2002,7 @@ class _LacquerColorPickerState extends State<LacquerColorPicker> {
                     _controller.hex,
                     style: theme.textTheme.body
                         .copyWith(
-                          color: look.foregroundColor ?? c.ink,
+                          color: look.foregroundColor ?? c.text,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         )
                         .merge(look.textStyle),

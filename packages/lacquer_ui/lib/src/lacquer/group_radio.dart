@@ -5,11 +5,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Builds a Lacquer group's face from its radio's states.
-typedef LacquerGroupRadioFace = Widget Function(
+/// Builds a Lacquer group's radio from its states.
+typedef LacquerGroupRadioBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
 );
+
+/// The same as [LacquerGroupRadioBuilder].
+@Deprecated(
+  'Use LacquerGroupRadioBuilder. This was deprecated in lacquer_ui 4.1.0.',
+)
+typedef LacquerGroupRadioFace = LacquerGroupRadioBuilder;
 
 /// A group of radios as Flutter's [RadioGroup] makes one: one Tab stop, at
 /// the chosen radio (or the first that can be chosen), and the arrows choose
@@ -64,8 +70,8 @@ class LacquerGroupRadios<T> extends StatelessWidget {
 
 /// One radio of the [RadioGroup] above it: a [RawRadio] that takes the
 /// focus, the press, the group's keys and the radio's semantics (checked,
-/// one of a group), named [label], its face drawn by [builder] from the
-/// radio's states, the whole face its target. With [toggleable], a press on
+/// one of a group), named [label], its radio drawn by [builder] from the
+/// radio's states, the whole surface its target. With [toggleable], a press on
 /// the chosen radio lets it up. Turned off when [enabled] is false or no
 /// group stands above it.
 class LacquerGroupRadio<T> extends StatefulWidget {
@@ -88,8 +94,8 @@ class LacquerGroupRadio<T> extends StatefulWidget {
   /// What a screen reader calls it.
   final String label;
 
-  /// Draws its face.
-  final LacquerGroupRadioFace builder;
+  /// Draws its radio.
+  final LacquerGroupRadioBuilder builder;
 
   /// Whether a press on it, chosen, lets it up.
   final bool toggleable;

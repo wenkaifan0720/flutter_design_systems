@@ -131,7 +131,7 @@ void main() {
       DefaultTextStyle.of(t.element(find.text('Sync to the cloud')))
           .style
           .color,
-      theme.colors.ink,
+      theme.colors.text,
     );
     expect(
       DefaultTextStyle.of(t.element(find.text('Every 15 minutes')))

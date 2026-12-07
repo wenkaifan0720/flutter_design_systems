@@ -1,6 +1,6 @@
 /// Lacquer's floating surfaces anchored to a part: a menu under a key, a
 /// context menu at the pointer, a popover, a hover card and a tooltip, each
-/// a small lacquer panel with a brass hairline rim.
+/// a small lacquer panel with a brass hairline border.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -29,19 +29,19 @@ class LacquerMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before the words.
+  /// Its glyph, before the text.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘D), after the words.
+  /// Its keys, as the reader's keyboard writes them (⌘D), after the text.
   final String? shortcut;
 
-  /// Whether it destroys something: its words in the danger ink.
+  /// Whether it destroys something: its text in the danger text colour.
   final bool isDestructiveAction;
 
   @override
@@ -197,7 +197,7 @@ class _MenuList extends StatefulWidget {
 class _MenuListState extends State<_MenuList> {
   late final List<FocusNode> _nodes = [
     for (final item in widget.items)
-      FocusNode(debugLabel: lacquerWordsOf(item.label)),
+      FocusNode(debugLabel: lacquerTextOf(item.label)),
   ];
 
   late final int _first = widget.items.indexWhere((i) => i.onPressed != null);
@@ -237,7 +237,7 @@ class _MenuListState extends State<_MenuList> {
       maxHeight: widget.maxHeight,
       style: widget.style,
       child: LacquerTypeAhead(
-        labels: [for (final item in items) lacquerWordsOf(item.label) ?? ''],
+        labels: [for (final item in items) lacquerTextOf(item.label) ?? ''],
         nodes: [
           for (final (i, item) in items.indexed)
             item.onPressed != null ? _nodes[i] : null,
@@ -260,8 +260,8 @@ class _MenuListState extends State<_MenuList> {
                       : () => widget.onChosen(i),
                   focusNode: _nodes[i],
                   autofocus: i == _first,
-                  semanticLabel: lacquerWordsOf(item.label),
-                  excludeSemantics: lacquerWordsOf(item.label) != null,
+                  semanticLabel: lacquerTextOf(item.label),
+                  excludeSemantics: lacquerTextOf(item.label) != null,
                   builder: (context, states, _) => LacquerMenuRow(
                     label: item.label,
                     style: widget.style,
@@ -271,7 +271,7 @@ class _MenuListState extends State<_MenuList> {
                     trailing: item.shortcut == null
                         ? null
                         : Text(item.shortcut!),
-                    lit:
+                    highlighted:
                         item.onPressed != null &&
                         (_lit == i || states.contains(WidgetState.pressed)),
                   ),
@@ -333,7 +333,7 @@ class LacquerContextMenu extends StatelessWidget {
     menuChildren: [
       for (final item in items)
         RawMenuEntry(
-          label: lacquerWordsOf(item.label) ?? '',
+          label: lacquerTextOf(item.label) ?? '',
           onPressed: item.onPressed,
           shortcut: item.shortcut,
           isDestructiveAction: item.isDestructiveAction,
@@ -349,7 +349,7 @@ class LacquerContextMenu extends StatelessWidget {
         leading: item?.icon,
         trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
         isDestructiveAction: entry.isDestructiveAction,
-        lit:
+        highlighted:
             states.contains(WidgetState.focused) ||
             states.contains(WidgetState.hovered) ||
             states.contains(WidgetState.pressed),
@@ -391,7 +391,7 @@ class LacquerContextMenu extends StatelessWidget {
   }
 }
 
-/// A lacquer panel holding [child], [width] wide, its words in the body ink.
+/// A lacquer panel holding [child], [width] wide, its text in the body text colour.
 class _Card extends StatelessWidget {
   const _Card({required this.width, required this.child, this.style});
 
@@ -418,7 +418,7 @@ class _Card extends StatelessWidget {
               const EdgeInsets.all(LacquerSpacing.medium),
           child: DefaultTextStyle(
             style: theme.textTheme.body
-                .copyWith(color: layered.foregroundColor ?? theme.colors.ink)
+                .copyWith(color: layered.foregroundColor ?? theme.colors.text)
                 .merge(layered.textStyle),
             child: child,
           ),
@@ -468,7 +468,7 @@ class LacquerPopover extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.popoverStyle]: `fill`, `side`, `shape`,
   /// `borderRadius`, `corners` and `shadows` its panel, `padding` round what it
-  /// holds, `foreground` and `textStyle` its words.
+  /// holds, `foreground` and `textStyle` its text.
   ///
   /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
@@ -635,8 +635,8 @@ class LacquerTooltip extends StatelessWidget {
   final Widget child;
 
   /// Overrides, over [LacquerThemeData.tooltipStyle]: `fill` the plate, `side`
-  /// its rim, `shape`, `borderRadius` or `corners` its outline, `shadows` its
-  /// depth, `padding` round the words, `foreground` and `textStyle` the words.
+  /// its border, `shape`, `borderRadius` or `corners` its outline, `shadows` its
+  /// depth, `padding` round the text, `foreground` and `textStyle` the text.
   ///
   /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
@@ -892,7 +892,7 @@ class _TipPresenceState extends State<_TipPresence>
 }
 
 /// The tip arriving as Lacquer's menus do: it fades in and settles the last
-/// few pixels toward its control. A screen reader hears the words as the
+/// few pixels toward its control. A screen reader hears the text as the
 /// control's tooltip, so the tip itself is left out.
 class _TipReveal extends StatelessWidget {
   const _TipReveal({
@@ -922,7 +922,7 @@ class _TipReveal extends StatelessWidget {
   );
 }
 
-/// The tip: raised lacquer with a brass hairline rim, its words in the
+/// The tip: raised lacquer with a brass hairline border, its text in the
 /// secondary type.
 class _Tip extends StatelessWidget {
   const _Tip({required this.message, this.rich, this.style});
@@ -937,7 +937,7 @@ class _Tip extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style], const {});
     final words = theme.textTheme.secondary
-        .copyWith(color: layered.foregroundColor ?? c.ink)
+        .copyWith(color: layered.foregroundColor ?? c.text)
         .merge(layered.textStyle);
     return ConstrainedBox(
       constraints: lacquerConstraints(layered, maxWidth: 260),

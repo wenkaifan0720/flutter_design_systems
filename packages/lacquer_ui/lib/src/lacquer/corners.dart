@@ -47,9 +47,9 @@ OutlinedBorder lacquerShape(
   );
 }
 
-/// Resolves the rim of an error or disabled control. A plain app rim
+/// Resolves the border of an error or disabled control. A plain app border
 /// supplies its width. A state-specific colour takes precedence over the
-/// native error or the app colour blended into the page like an idle rim.
+/// native error or the app colour blended into the page like an idle border.
 BorderSide? lacquerStateSide(
   RawStyleOf style,
   LacquerThemeData theme, {
@@ -71,7 +71,7 @@ BorderSide? lacquerStateSide(
   final color = error
       ? theme.colors.danger
       : Color.lerp(
-          theme.colors.ground,
+          theme.colors.background,
           ordinary.withValues(alpha: 1),
           fade,
         )!.withValues(alpha: ordinary.a);
@@ -190,7 +190,7 @@ Widget lacquerSized(RawStyleOf style, Widget child) =>
     ? child
     : ConstrainedBox(constraints: lacquerConstraints(style), child: child);
 
-/// A drawn face's size ([own], a checkbox's plate, a switch's track) as
+/// A drawn surface's size ([own], a checkbox's plate, a switch's track) as
 /// [style] gives it: its `fixedSize` in each direction it gives, then at
 /// least its `minimumSize` and at most its `maximumSize`.
 ///
@@ -214,9 +214,9 @@ Size lacquerSizeOf(RawStyleOf style, Size own) {
   );
 }
 
-/// The face [by] inside [outline] round [rect], concentric with it: a
+/// The surface [by] inside [outline] round [rect], concentric with it: a
 /// round corner's radius less [by] (never below 0), a stadium still a
-/// stadium. The rim of a part drawn with [outline] is as wide round a
+/// stadium. The border of a part drawn with [outline] is as wide round a
 /// corner as along a side.
 ///
 /// ```dart
@@ -256,9 +256,9 @@ List<BoxShadow> lacquerShadows(RawStyleOf style, List<BoxShadow> own) {
   return [for (final s in own) s.scale(d)];
 }
 
-/// [child], a control's face, kept at least the touch floor to a finger
-/// when [style] sizes it (its `fixedSize` or `maximumSize`): the face
-/// draws as small as given, its target never under the floor. Untouched by
+/// [child], a control's surface, kept at least the minimum touch target to a finger
+/// when [style] sizes it (its `fixedSize` or `maximumSize`): the typeface
+/// draws as small as given, its target never under the minimum. Untouched by
 /// [style], [child] itself.
 ///
 /// ```dart
@@ -273,8 +273,8 @@ Widget lacquerTarget(RawStyleOf style, Widget child) =>
 /// in its frame. The frame draws the outline, so a part inside draws none
 /// of its kind's own (its theme style's `shape`, `borderRadius`, `corners`
 /// and `side`); only an outline on the part's own `style` stands apart. A
-/// fill at the frame's edge is clipped inside its rim, so its corners run
-/// concentric: the frame's radius less the rim, never below 0.
+/// fill at the frame's edge is clipped inside its border, so its corners run
+/// concentric: the frame's radius less the border, never below 0.
 class LacquerNest extends InheritedWidget {
   /// [child] inside a frame's outline.
   const LacquerNest({super.key, required super.child});
@@ -299,8 +299,8 @@ RawStyleOf lacquerOutlineStyle(
   RawStyleOf own,
 ) => LacquerNest.of(context) ? own : layered;
 
-/// Clips to [outline]'s face [by] inside it, concentric with it
-/// ([lacquerInside]): what stands inside a rim [by] wide keeps clear of it.
+/// Clips to [outline]'s surface [by] inside it, concentric with it
+/// ([lacquerInside]): what stands inside a border [by] wide keeps clear of it.
 class LacquerInsideClipper extends CustomClipper<Path> {
   /// Inside [outline] by [by].
   const LacquerInsideClipper(this.outline, this.by, this.direction);
@@ -308,7 +308,7 @@ class LacquerInsideClipper extends CustomClipper<Path> {
   /// The frame's outline.
   final ShapeBorder outline;
 
-  /// How far in: the rim's width.
+  /// How far in: the border's width.
   final double by;
 
   /// The reading direction, for an outline given start and end.

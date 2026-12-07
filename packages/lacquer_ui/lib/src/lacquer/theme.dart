@@ -1,4 +1,4 @@
-/// Lacquer's theme: Laque noire by night and by day and lacquers of an app's
+/// Lacquer's theme: Laque noire in dark mode and in light mode and lacquers of an app's
 /// own built from three colours, its type,
 /// its shapes on ui_core's scheme, its springs and the [LacquerTheme] every
 /// app installs once in its `builder:`.
@@ -43,7 +43,7 @@ typedef LacquerStyle = RawStyle;
 /// What a part says about its subject: a [LacquerTag]'s tone, a
 /// [LacquerBanner]'s.
 enum LacquerTone {
-  /// Plain, in the page's quieter ink.
+  /// Plain, in the page's quieter text colour.
   neutral,
 
   /// News, in progress.
@@ -62,29 +62,37 @@ enum LacquerTone {
 /// How tight the parts sit: ui_core's density.
 typedef LacquerDensity = RawDensity;
 
-/// One lacquer's colours by night or by day: the lacquer itself (the
-/// ground, the surfaces, the sunk field), the brass inlaid in it as line,
-/// the lacquer fill that marks a choice, and the inks that sit on plain
+/// One lacquer's colours in dark mode or in light mode: the lacquer itself (the
+/// background, the surfaces, the sunk field), the brass inlaid in it as line,
+/// the lacquer fill that marks a choice, and the text colours that sit on plain
 /// lacquer. Eggshell, shagreen and ebony are the same materials in every
 /// lacquer ([eggshell], [shagreen], [ebony]).
 ///
 /// Brass is the line; red lacquer, eggshell and shagreen are fills, never
-/// lines. Words always sit on plain lacquer or on a flat fill; no ornament
+/// lines. Text always sits on plain lacquer or on a flat fill; no ornament
 /// or pattern stands behind them.
 @immutable
 class LacquerColors with Diagnosticable {
   /// Every colour given.
   const LacquerColors({
     required this.brightness,
-    required this.ground,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in lacquer_ui 4.1.0.')
+    Color? ground,
     required this.surface,
     required this.raised,
     required this.sunk,
     required this.line,
     required this.lineStrong,
-    required this.ink,
-    required this.inkMuted,
-    required this.inkDisabled,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in lacquer_ui 4.1.0.')
+    Color? ink,
+    Color? textMuted,
+    @Deprecated('Use textMuted. This was deprecated in lacquer_ui 4.1.0.')
+    Color? inkMuted,
+    Color? textDisabled,
+    @Deprecated('Use textDisabled. This was deprecated in lacquer_ui 4.1.0.')
+    Color? inkDisabled,
     required this.disabled,
     required this.accent,
     required this.metal,
@@ -99,25 +107,40 @@ class LacquerColors with Diagnosticable {
     Color? ebony,
     Color? onMetal,
     Color? lineOnLacquer,
+    Color? textOutsideMonth,
+    @Deprecated(
+      'Use textOutsideMonth. This was deprecated in lacquer_ui 4.1.0.',
+    )
     Color? inkOutside,
-  }) : _eggshellOverride = eggshell,
+  }) : assert(
+         textDisabled != null || inkDisabled != null,
+         'textDisabled is required',
+       ),
+       textDisabled = (textDisabled ?? inkDisabled) as Color,
+       assert(textMuted != null || inkMuted != null, 'textMuted is required'),
+       textMuted = (textMuted ?? inkMuted) as Color,
+       assert(text != null || ink != null, 'text is required'),
+       text = (text ?? ink) as Color,
+       assert(background != null || ground != null, 'background is required'),
+       background = (background ?? ground) as Color,
+       _eggshellOverride = eggshell,
        _ebonyOverride = ebony,
        _onMetalOverride = onMetal,
        _lineOnLacquerOverride = lineOnLacquer,
-       _inkOutsideOverride = inkOutside;
+       _textOutsideMonthOverride = textOutsideMonth ?? inkOutside;
 
-  /// Laque noire, black lacquer, by night: the look's default.
+  /// Laque noire, black lacquer, in dark mode: the look's default.
   static const LacquerColors dark = LacquerColors(
     brightness: Brightness.dark,
-    ground: Color(0xFF0C0B0A),
+    background: Color(0xFF0C0B0A),
     surface: Color(0xFF15120F),
     raised: Color(0xFF1F1A15),
     sunk: Color(0xFF080707),
     line: Color(0xFF2C251D),
     lineStrong: Color(0xFF8C6A2E),
-    ink: Color(0xFFEFE7D7),
-    inkMuted: Color(0xFFB9AB94),
-    inkDisabled: Color(0xFF5F574D),
+    text: Color(0xFFEFE7D7),
+    textMuted: Color(0xFFB9AB94),
+    textDisabled: Color(0xFF5F574D),
     disabled: Color(0xFF241F1A),
     accent: Color(0xFFE0C084),
     metal: Color(0xFFC9A35B),
@@ -128,22 +151,22 @@ class LacquerColors with Diagnosticable {
     warning: Color(0xFFE8B866),
     danger: Color(0xFFF2848A),
     onDanger: Color(0xFF1C0607),
-    inkOutside: Color(0xFF6D655A),
+    textOutsideMonth: Color(0xFF6D655A),
   );
 
-  /// Laque noire by day: sycamore and ivory veneer, ebony and brass
+  /// Laque noire in light mode: sycamore and ivory veneer, ebony and brass
   /// stringing, the main action in red lacquer.
   static const LacquerColors light = LacquerColors(
     brightness: Brightness.light,
-    ground: Color(0xFFEFE5D1),
+    background: Color(0xFFEFE5D1),
     surface: Color(0xFFF8F2E5),
     raised: Color(0xFFFCF8EF),
     sunk: Color(0xFFFBF7EE),
     line: Color(0xFFD9CBB0),
     lineStrong: Color(0xFF866529),
-    ink: Color(0xFF1C1510),
-    inkMuted: Color(0xFF5A4B3B),
-    inkDisabled: Color(0xFF9A8F80),
+    text: Color(0xFF1C1510),
+    textMuted: Color(0xFF5A4B3B),
+    textDisabled: Color(0xFF9A8F80),
     disabled: Color(0xFFE2D9C6),
     accent: Color(0xFF6A4F1E),
     metal: Color(0xFF866529),
@@ -154,39 +177,42 @@ class LacquerColors with Diagnosticable {
     warning: Color(0xFF9A4D0E),
     danger: Color(0xFF982C1C),
     onDanger: Color(0xFFFFFFFF),
-    inkOutside: Color(0xFF8D8274),
+    textOutsideMonth: Color(0xFF8D8274),
   );
 
   /// A lacquer of the app's own, built on Laque noire's by [brightness]:
-  /// [ground] the page's lacquer, [metal] the brass and [lacquer] the main
+  /// [background] the page's lacquer, [metal] the brass and [lacquer] the main
   /// action's fill, each used as given. A colour left out stays Laque
   /// noire's.
   ///
-  /// The ground's hue and tone carry the card's, the dialog's and the well's
+  /// The background's hue and tone carry the card's, the dialog's and the well's
   /// lacquer and the hairlines, each its own step from the page as in Laque
   /// noire (on a white or black page the lacquers lighter or darker than it
-  /// stay at white or black, the hairlines still showing). The words, the
-  /// brass words and the status inks keep their hues and stand as far in
-  /// tone from the page as Laque noire's stand from its own. The words on the
+  /// stay at white or black, the hairlines still showing). The text, the
+  /// brass text and the status text colours keep their hues and stand as far in
+  /// tone from the page as Laque noire's stand from its own. The text on the
   /// lacquer ([onLacquer]) and on the brass ([onMetal]) are Laque noire's
-  /// light or dark ink, whichever stands further from the fill.
+  /// light or dark text colour, whichever stands further from the fill.
   ///
   /// ```dart
-  /// LacquerColors.from(brightness: Brightness.dark, ground: const Color(0xFF14213D), metal: const Color(0xFFB0A080))
+  /// LacquerColors.from(brightness: Brightness.dark, background: const Color(0xFF14213D), metal: const Color(0xFFB0A080))
   /// ```
   factory LacquerColors.from({
     required Brightness brightness,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in lacquer_ui 4.1.0.')
     Color? ground,
     Color? metal,
     Color? lacquer,
   }) {
+    background ??= ground;
     var c = brightness == Brightness.dark ? dark : light;
-    if (ground != null) c = _onGround(c, ground);
+    if (background != null) c = _onGround(c, background);
     if (lacquer != null) {
       c = c.copyWith(
         lacquer: lacquer,
         onLacquer: RawPalette.mostReadable(
-          [c.onLacquer, LacquerColors.light.ink],
+          [c.onLacquer, LacquerColors.light.text],
           on: [lacquer],
         ),
       );
@@ -215,7 +241,7 @@ class LacquerColors with Diagnosticable {
   static LacquerColors _onGround(LacquerColors own, Color ground) {
     final page = ground.withValues(alpha: 1);
     final tones = RawNeutralTones.of(page, darkChroma: double.infinity);
-    final from = RawNeutralTones.of(own.ground).ownTone;
+    final from = RawNeutralTones.of(own.background).ownTone;
     Color step(Color c) =>
         tones.tone(tones.ownTone + RawNeutralTones.of(c).ownTone - from);
     final shift = tones.ownTone - from;
@@ -226,31 +252,35 @@ class LacquerColors with Diagnosticable {
 
     final danger = ink(own.danger);
     return own.copyWith(
-      ground: page,
+      background: page,
       surface: step(own.surface),
       raised: step(own.raised),
       sunk: step(own.sunk),
       line: step(own.line),
       lineStrong: ink(own.lineStrong),
       disabled: step(own.disabled),
-      ink: ink(own.ink),
-      inkMuted: ink(own.inkMuted),
-      inkDisabled: step(own.inkDisabled),
-      inkOutside: step(own.inkOutside),
+      text: ink(own.text),
+      textMuted: ink(own.textMuted),
+      textDisabled: step(own.textDisabled),
+      textOutsideMonth: step(own.textOutsideMonth),
       accent: ink(own.accent),
       info: ink(own.info),
       success: ink(own.success),
       warning: ink(own.warning),
       danger: danger,
-      onDanger: RawPalette.mostReadable([own.onDanger, own.ink], on: [danger]),
+      onDanger: RawPalette.mostReadable([own.onDanger, own.text], on: [danger]),
     );
   }
 
-  /// Night or day.
+  /// Dark or light.
   final Brightness brightness;
 
   /// The page: the lacquer itself.
-  final Color ground;
+  final Color background;
+
+  /// The page: the lacquer itself.
+  @Deprecated('Use background. This was deprecated in lacquer_ui 4.1.0.')
+  Color get ground => background;
 
   /// A card's, a list's and a bar's lacquer.
   final Color surface;
@@ -264,36 +294,48 @@ class LacquerColors with Diagnosticable {
   /// A hairline between rows.
   final Color line;
 
-  /// An empty control's rim, clear on its lacquer.
+  /// An empty control's border, clear on its lacquer.
   final Color lineStrong;
 
+  /// The colour of text.
+  final Color text;
+
   /// Words.
-  final Color ink;
+  @Deprecated('Use text. This was deprecated in lacquer_ui 4.1.0.')
+  Color get ink => text;
+
+  /// The colour of secondary text: a row's detail, a field's hint.
+  final Color textMuted;
 
   /// Second words: a row's detail, a field's hint.
-  final Color inkMuted;
+  @Deprecated('Use textMuted. This was deprecated in lacquer_ui 4.1.0.')
+  Color get inkMuted => textMuted;
+
+  /// The text colour of a part that is off.
+  final Color textDisabled;
 
   /// Words of a part that is off.
-  final Color inkDisabled;
+  @Deprecated('Use textDisabled. This was deprecated in lacquer_ui 4.1.0.')
+  Color get inkDisabled => textDisabled;
 
-  /// The face of a part that is off.
+  /// The surface of a part that is off.
   final Color disabled;
 
-  /// Brass as words and marks on [ground] (a text button, a current tab).
+  /// Brass as text and marks on [background] (a text button, a current tab).
   final Color accent;
 
   /// The brass inlaid in the lacquer: lines, stringing, knobs and rules,
-  /// and by night the main action's fill. A warm brass in every lacquer.
+  /// and in dark mode the main action's fill. A warm brass in every lacquer.
   final Color metal;
 
   /// The lacquer that marks a choice: the selected tab's plaque, the
-  /// chosen radio's cabochon, and by day the main action's fill. A red in
-  /// every lacquer, cut to its ground (vermilion, crimson, cinnabar, a
-  /// rose red, brick, Chinese red), its words light or dark as the red
+  /// chosen radio's cabochon, and in light mode the main action's fill. A red in
+  /// every lacquer, cut to its background (vermilion, crimson, cinnabar, a
+  /// rose red, brick, Chinese red), its text light or dark as the red
   /// needs. A fill, never a line, set apart from [surface].
   final Color lacquer;
 
-  /// Words on [lacquer].
+  /// Text on [lacquer].
   final Color onLacquer;
 
   /// News.
@@ -305,14 +347,14 @@ class LacquerColors with Diagnosticable {
   /// Take care.
   final Color warning;
 
-  /// A loss and an error's words.
+  /// A loss and an error's text.
   final Color danger;
 
-  /// Words on [danger].
+  /// Text on [danger].
   final Color onDanger;
 
-  /// Words on a brass fill (the primary button, a chosen chip): a deep
-  /// brown by night and an ivory by day unless one is given.
+  /// Text on a brass fill (the primary button, a chosen chip): a deep
+  /// brown in dark mode and an ivory in light mode unless one is given.
   Color get onMetal =>
       _onMetalOverride ??
       (brightness == Brightness.dark
@@ -321,17 +363,21 @@ class LacquerColors with Diagnosticable {
   final Color? _onMetalOverride;
 
   /// The line on [lacquer] (a chosen tab's arch, a chosen segment's pins):
-  /// the one given, else the light brass by night and the words' colour on
-  /// lacquer by day.
+  /// the one given, else the light brass in dark mode and the text's colour on
+  /// lacquer in light mode.
   Color get lineOnLacquer =>
       _lineOnLacquerOverride ??
       (brightness == Brightness.dark ? metalLight : onLacquer);
   final Color? _lineOnLacquerOverride;
 
-  /// A neighbouring month's day in a calendar: a quiet ink of its own,
-  /// [inkDisabled] unless one is given.
-  Color get inkOutside => _inkOutsideOverride ?? inkDisabled;
-  final Color? _inkOutsideOverride;
+  /// A neighbouring month's day in a calendar: a quiet text colour of its
+  /// own, [textDisabled] unless one is given.
+  Color get textOutsideMonth => _textOutsideMonthOverride ?? textDisabled;
+  final Color? _textOutsideMonthOverride;
+
+  /// The same as [textOutsideMonth].
+  @Deprecated('Use textOutsideMonth. This was deprecated in lacquer_ui 4.1.0.')
+  Color get inkOutside => textOutsideMonth;
 
   /// The brass fill's lit top.
   Color get metalLight => Color.lerp(
@@ -350,28 +396,34 @@ class LacquerColors with Diagnosticable {
   /// The slim brass line inlaid 3 px inside a lacquer part.
   Color get inlay => metal.withValues(alpha: 0.5);
 
-  /// The slim line inlaid 3 px inside a brass part: deep lacquer by night;
-  /// by day, where the brass is deep, the light words' colour, so it reads
-  /// across the fill as the words do.
+  /// The slim line inlaid 3 px inside a brass part: deep lacquer in dark mode;
+  /// in light mode, where the brass is deep, the light text's colour, so it reads
+  /// across the fill as the text does.
   Color get inlayOnMetal => brightness == Brightness.dark
       ? const Color(0xFF120C08).withValues(alpha: 0.55)
       : onMetal.withValues(alpha: 0.85);
 
   /// The polish a focused field lays in its well: a quiet state layer, faint
   /// by design (the field's inlaid trim carries the contrast).
-  Color get wash => brightness == Brightness.dark
+  @Deprecated('Use focusOverlay. This was deprecated in lacquer_ui 4.1.0.')
+  Color get wash => focusOverlay;
+
+  /// The polish a focused field lays in its well: a quiet state layer, faint
+  /// by design (the field's inlaid trim carries the contrast).
+  Color get focusOverlay => brightness == Brightness.dark
       ? metal
       : Color.lerp(metal, const Color(0xFFF0B93C), 0.55)!;
 
-  /// The fill a chosen row stands on: a step up from the lacquer by night,
-  /// a step down from it by day, so an eggshell monogram on it always reads
+  /// The fill a chosen row stands on: a step up from the lacquer in dark mode,
+  /// a step down from it in light mode, so an eggshell monogram on it always reads
   /// against it.
-  Color get chosen =>
-      brightness == Brightness.dark ? raised : Color.lerp(ground, ink, 0.08)!;
+  Color get chosen => brightness == Brightness.dark
+      ? raised
+      : Color.lerp(background, text, 0.08)!;
 
   /// Eggshell ivory: the mosaic band at a card's foot and a chosen row's
   /// monogram tile. A flat fill under a glyph at most; its mosaic is never
-  /// behind words.
+  /// behind text.
   Color get eggshell =>
       _eggshellOverride ??
       (brightness == Brightness.dark
@@ -431,7 +483,7 @@ class LacquerColors with Diagnosticable {
     Color.lerp(lacquer, const Color(0xFF000000), 0.42)!,
   );
 
-  /// A destructive button's fill and words: oxblood, by day deeper than
+  /// A destructive button's fill and text: oxblood, in light mode deeper than
   /// the lacquer a main action wears, so Remove never reads as Save.
   (Color, Color) get dangerFill => brightness == Brightness.dark
       ? (const Color(0xFF8F2A1C), const Color(0xFFFFF4EE))
@@ -440,7 +492,7 @@ class LacquerColors with Diagnosticable {
   /// The veil under a dialog or a sheet.
   Color get scrim => brightness == Brightness.dark
       ? const Color(0xA8000000)
-      : ink.withValues(alpha: 0.42);
+      : text.withValues(alpha: 0.42);
 
   /// The glint across a large surface's top.
   Color get sheen => brightness == Brightness.dark
@@ -449,14 +501,22 @@ class LacquerColors with Diagnosticable {
 
   /// A copy with the given colours.
   LacquerColors copyWith({
+    Color? background,
+    @Deprecated('Use background. This was deprecated in lacquer_ui 4.1.0.')
     Color? ground,
     Color? surface,
     Color? raised,
     Color? sunk,
     Color? line,
     Color? lineStrong,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in lacquer_ui 4.1.0.')
     Color? ink,
+    Color? textMuted,
+    @Deprecated('Use textMuted. This was deprecated in lacquer_ui 4.1.0.')
     Color? inkMuted,
+    Color? textDisabled,
+    @Deprecated('Use textDisabled. This was deprecated in lacquer_ui 4.1.0.')
     Color? inkDisabled,
     Color? disabled,
     Color? accent,
@@ -472,18 +532,22 @@ class LacquerColors with Diagnosticable {
     Color? ebony,
     Color? onMetal,
     Color? lineOnLacquer,
+    Color? textOutsideMonth,
+    @Deprecated(
+      'Use textOutsideMonth. This was deprecated in lacquer_ui 4.1.0.',
+    )
     Color? inkOutside,
   }) => LacquerColors(
     brightness: brightness,
-    ground: ground ?? this.ground,
+    background: background ?? ground ?? this.background,
     surface: surface ?? this.surface,
     raised: raised ?? this.raised,
     sunk: sunk ?? this.sunk,
     line: line ?? this.line,
     lineStrong: lineStrong ?? this.lineStrong,
-    ink: ink ?? this.ink,
-    inkMuted: inkMuted ?? this.inkMuted,
-    inkDisabled: inkDisabled ?? this.inkDisabled,
+    text: text ?? ink ?? this.text,
+    textMuted: textMuted ?? inkMuted ?? this.textMuted,
+    textDisabled: textDisabled ?? inkDisabled ?? this.textDisabled,
     disabled: disabled ?? this.disabled,
     accent: accent ?? this.accent,
     metal: metal ?? this.metal,
@@ -498,7 +562,8 @@ class LacquerColors with Diagnosticable {
     ebony: ebony ?? _ebonyOverride,
     onMetal: onMetal ?? _onMetalOverride,
     lineOnLacquer: lineOnLacquer ?? _lineOnLacquerOverride,
-    inkOutside: inkOutside ?? _inkOutsideOverride,
+    textOutsideMonth:
+        textOutsideMonth ?? inkOutside ?? _textOutsideMonthOverride,
   );
 
   /// Between [a] and [b] at [t].
@@ -508,15 +573,15 @@ class LacquerColors with Diagnosticable {
     Color l(Color x, Color y) => Color.lerp(x, y, t)!;
     return LacquerColors(
       brightness: t < 0.5 ? a.brightness : b.brightness,
-      ground: l(a.ground, b.ground),
+      background: l(a.background, b.background),
       surface: l(a.surface, b.surface),
       raised: l(a.raised, b.raised),
       sunk: l(a.sunk, b.sunk),
       line: l(a.line, b.line),
       lineStrong: l(a.lineStrong, b.lineStrong),
-      ink: l(a.ink, b.ink),
-      inkMuted: l(a.inkMuted, b.inkMuted),
-      inkDisabled: l(a.inkDisabled, b.inkDisabled),
+      text: l(a.text, b.text),
+      textMuted: l(a.textMuted, b.textMuted),
+      textDisabled: l(a.textDisabled, b.textDisabled),
       disabled: l(a.disabled, b.disabled),
       accent: l(a.accent, b.accent),
       metal: l(a.metal, b.metal),
@@ -540,23 +605,25 @@ class LacquerColors with Diagnosticable {
           a._lineOnLacquerOverride == null && b._lineOnLacquerOverride == null
           ? null
           : l(a.lineOnLacquer, b.lineOnLacquer),
-      inkOutside: a._inkOutsideOverride == null && b._inkOutsideOverride == null
+      textOutsideMonth:
+          a._textOutsideMonthOverride == null &&
+              b._textOutsideMonthOverride == null
           ? null
-          : l(a.inkOutside, b.inkOutside),
+          : l(a.textOutsideMonth, b.textOutsideMonth),
     );
   }
 
   List<Object?> get _all => [
     brightness,
-    ground,
+    background,
     surface,
     raised,
     sunk,
     line,
     lineStrong,
-    ink,
-    inkMuted,
-    inkDisabled,
+    text,
+    textMuted,
+    textDisabled,
     disabled,
     accent,
     metal,
@@ -571,7 +638,7 @@ class LacquerColors with Diagnosticable {
     _ebonyOverride,
     _onMetalOverride,
     _lineOnLacquerOverride,
-    _inkOutsideOverride,
+    _textOutsideMonthOverride,
   ];
 
   @override
@@ -586,14 +653,14 @@ class LacquerColors with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<Brightness>('brightness', brightness))
-      ..add(ColorProperty('ground', ground))
+      ..add(ColorProperty('background', background))
       ..add(ColorProperty('metal', metal))
-      ..add(ColorProperty('ink', ink));
+      ..add(ColorProperty('text', text));
   }
 }
 
 /// Lacquer's type: Marcellus, an inscriptional capital, for titles and
-/// amounts; Jost, a geometric sans, for words; tracked capitals for labels
+/// amounts; Jost, a geometric sans, for text; tracked capitals for labels
 /// and buttons; Amiri for Arabic.
 @immutable
 class LacquerTextTheme with Diagnosticable {
@@ -611,7 +678,7 @@ class LacquerTextTheme with Diagnosticable {
     this.displayTypeface = marcellus,
   });
 
-  /// Lacquer's words: Jost, bundled, with Amiri for Arabic; its capitals 0.7
+  /// Lacquer's text: Jost, bundled, with Amiri for Arabic; its capitals 0.7
   /// of its size.
   static const RawTypeface jost = RawTypeface(
     family: lacquerTextFamily,
@@ -629,12 +696,12 @@ class LacquerTextTheme with Diagnosticable {
     capHeight: lacquerCapHeightFactor,
   );
 
-  /// The look's type in [colors]' inks: words in [text] (Jost when null),
+  /// The look's type in [colors]' text colours: text in [text] (Jost when null),
   /// titles and amounts in [display] ([text] when only it is given, else
-  /// Marcellus). Any face reads as Lacquer through its tracking, its
-  /// capitals and its brass. Each face goes by its family from its package,
+  /// Marcellus). Any typeface reads as Lacquer through its tracking, its
+  /// capitals and its brass. Each typeface goes by its family from its package,
   /// with its fallback for the scripts it lacks; its `capHeight` centres
-  /// labels on their capitals ([LacquerTheme] puts both faces in a
+  /// labels on their capitals ([LacquerTheme] puts both typefaces in a
   /// `RawTypefaceScope`).
   ///
   /// ```dart
@@ -663,7 +730,7 @@ class LacquerTextTheme with Diagnosticable {
       height: height,
       fontWeight: weight,
       letterSpacing: spacing,
-      color: color ?? colors.ink,
+      color: color ?? colors.text,
       textBaseline: TextBaseline.alphabetic,
       leadingDistribution: TextLeadingDistribution.even,
       decoration: TextDecoration.none,
@@ -673,14 +740,14 @@ class LacquerTextTheme with Diagnosticable {
       title: s(titles, 22, 1.25, spacing: 0.44),
       heading: s(titles, 18, 1.3, spacing: 0.36),
       body: s(words, 15, 1.45),
-      secondary: s(words, 13.5, 1.4, color: colors.inkMuted),
+      secondary: s(words, 13.5, 1.4, color: colors.textMuted),
       label: s(
         words,
         11.5,
         1.3,
         weight: FontWeight.w600,
         spacing: 1.84,
-        color: colors.inkMuted,
+        color: colors.textMuted,
       ),
       button: s(words, 13.5, 1.2, weight: FontWeight.w500, spacing: 1.35),
       figure: s(
@@ -693,12 +760,12 @@ class LacquerTextTheme with Diagnosticable {
     );
   }
 
-  /// The words' face ([body], [secondary], [label], [button]) and its
+  /// The text's typeface ([body], [secondary], [label], [button]) and its
   /// capitals' height, which [LacquerTheme] gives the parts through a
   /// `RawTypefaceScope`.
   final RawTypeface typeface;
 
-  /// The titles' and the amounts' face ([display], [title], [heading],
+  /// The titles' and the amounts' typeface ([display], [title], [heading],
   /// [figure]).
   final RawTypeface displayTypeface;
 
@@ -711,10 +778,10 @@ class LacquerTextTheme with Diagnosticable {
   /// A card's heading.
   final TextStyle heading;
 
-  /// Words.
+  /// Body text.
   final TextStyle body;
 
-  /// Second words.
+  /// Second text.
   final TextStyle secondary;
 
   /// Tracked capitals over a section, a field and a table (set upper case
@@ -773,7 +840,7 @@ class LacquerTextTheme with Diagnosticable {
           figure: figure.merge(other.figure),
         );
 
-  /// These styles with no tracking: how Lacquer sets words right to left,
+  /// These styles with no tracking: how Lacquer sets text right to left,
   /// where a script's letters (Arabic's) join. [LacquerTheme.of] gives it
   /// under a right-to-left [Directionality].
   LacquerTextTheme get untracked {
@@ -919,7 +986,7 @@ class LacquerMetrics with Diagnosticable {
   /// How far the switch's knob stops from the track's ends (3).
   final double knobStop;
 
-  /// The widest a page of words reads (680): a measure for an app's own
+  /// The widest a page of text reads (680): a measure for an app's own
   /// pages; no part reads it.
   final double readingWidth;
 
@@ -1039,7 +1106,7 @@ abstract final class LacquerSpacing {
   /// 8 px: between buttons in a row.
   static const double small = 8;
 
-  /// 12 px: between a mark and its words.
+  /// 12 px: between a mark and its text.
   static const double medium = 12;
 
   /// 16 px: a phone's page margin.
@@ -1125,7 +1192,7 @@ class LacquerMotion with Diagnosticable {
   /// A tab's baton sliding to the chosen tab.
   final RawMotion baton;
 
-  /// Focus lines rising from their middle, a wash growing.
+  /// Focus lines rising from their middle, an overlay growing.
   final RawMotion focus;
 
   /// A colour changing.
@@ -1134,7 +1201,7 @@ class LacquerMotion with Diagnosticable {
   /// A dialog, a sheet or a panel arriving.
   final RawMotion panel;
 
-  /// The theme changing (another lacquer, day to night), as [AnimatedLacquerTheme] runs it.
+  /// The theme changing (another lacquer, light to dark), as [AnimatedLacquerTheme] runs it.
   final RawMotion theme;
 
   /// [motion] as a spring: a spring as it is, a timed token as a critically
@@ -1419,7 +1486,7 @@ class LacquerTrim with Diagnosticable {
   /// between the équerres, hairlines between the pins, an inner ring.
   static const LacquerTrim rich = LacquerTrim(secondLine: true);
 
-  /// No hardware: each part keeps its brass rim (the line) and nothing on
+  /// No hardware: each part keeps its brass border (the line) and nothing on
   /// it, for [LacquerOrnament.plain].
   static const LacquerTrim none = LacquerTrim(
     filet: false,
@@ -1435,7 +1502,7 @@ class LacquerTrim with Diagnosticable {
     'none': none,
   };
 
-  /// The bevelled filet inside a plate's rim (a button, the chosen tab's
+  /// The bevelled filet inside a plate's border (a button, the chosen tab's
   /// arch), a row's rules and the inlaid line along any other outline.
   final bool filet;
 
@@ -1454,8 +1521,8 @@ class LacquerTrim with Diagnosticable {
   /// hairlines, an inner ring): the rich trim.
   final bool secondLine;
 
-  /// How far in from a plate's rim the filet runs; the équerres and pins
-  /// sit half a pixel nearer the rim.
+  /// How far in from a plate's border the filet runs; the équerres and pins
+  /// sit half a pixel nearer the border.
   final double inset;
 
   /// Whether no piece is on.
@@ -1554,7 +1621,7 @@ enum LacquerGrain {
 }
 
 /// The metal Lacquer inlays: its strings, frames, trim and turned hardware,
-/// and the metal as words and marks (a text button, a current tab).
+/// and the metal as text and marks (a text button, a current tab).
 enum LacquerInlay {
   /// The theme's own metal, [LacquerColors.metal], as given (the look as
   /// drawn: brass).
@@ -1566,7 +1633,7 @@ enum LacquerInlay {
   /// Silver.
   silver,
 
-  /// Nacre: mother-of-pearl, a pale pearl by night and a grey pearl by day.
+  /// Nacre: mother-of-pearl, a pale pearl in dark mode and a grey pearl in light mode.
   nacre;
 
   /// The metal by [brightness]: null for [brass], which keeps the theme's.
@@ -1648,7 +1715,7 @@ class LacquerOrnament with Diagnosticable {
   /// A card's, a dialog's, a sheet's and the band's frame.
   final LacquerFrame frame;
 
-  /// The hardware on a small part's rim.
+  /// The hardware on a small part's border.
   final LacquerTrim trim;
 
   /// What follows a section's head.
@@ -1656,14 +1723,14 @@ class LacquerOrnament with Diagnosticable {
 
   /// How far a press polishes toward brass, 0 or more: at 1 the look's own
   /// polish, above 1 a brighter sheen, at 0 a press shades toward black
-  /// (and by night brass toward black) and still shows.
+  /// (and in dark mode brass toward black) and still shows.
   final double polish;
 
   /// The switch's figured materials.
   final LacquerGrain grain;
 
   /// The metal of the strings, frames, trim and hardware, and of the metal
-  /// as words and marks.
+  /// as text and marks.
   final LacquerInlay inlay;
 
   /// How a card's, a dialog's and a sheet's corners are cut (each part's
@@ -1809,11 +1876,11 @@ class LacquerThemeData with Diagnosticable {
        density = density ?? RawDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
 
-  /// Laque noire by day.
+  /// Laque noire in light mode.
   factory LacquerThemeData.light({RawDensity? density}) =>
       LacquerThemeData(colors: LacquerColors.light, density: density);
 
-  /// Laque noire by night: the look's first theme.
+  /// Laque noire in dark mode: the look's first theme.
   factory LacquerThemeData.dark({RawDensity? density}) =>
       LacquerThemeData(colors: LacquerColors.dark, density: density);
 
@@ -1825,7 +1892,7 @@ class LacquerThemeData with Diagnosticable {
 
   /// Laque noire, Lacquer's own lacquer, as ui_core's [RawNamedPalette],
   /// for an app's palette picker beside its own: its swatches are its
-  /// ground, its brass and its red lacquer, by day and by night.
+  /// background, its brass and its red lacquer, in light and dark mode.
   /// [LacquerThemeData.fromPalette] gives its theme, as [LacquerThemeData.of]
   /// does.
   static const RawNamedPalette defaultPalette = RawNamedPalette(
@@ -1836,10 +1903,10 @@ class LacquerThemeData with Diagnosticable {
   );
 
   /// [palette]'s theme for [brightness]. [defaultPalette] is Laque noire; an
-  /// app's own palette gives its first swatch the ground's job (the page's
+  /// app's own palette gives its first swatch the background's job (the page's
   /// lacquer, whose hue and tone carry the cards, the dialogs and the
   /// hairlines), its second the brass's and its third the red lacquer's
-  /// (the main action's fill), each by day and by night, kept readable as
+  /// (the main action's fill), each in light and dark mode, kept readable as
   /// [LacquerColors.from] keeps them.
   ///
   /// ```dart
@@ -1872,7 +1939,7 @@ class LacquerThemeData with Diagnosticable {
     return LacquerThemeData(
       colors: LacquerColors.from(
         brightness: brightness,
-        ground: inks.isEmpty ? null : inks[0],
+        background: inks.isEmpty ? null : inks[0],
         metal: inks.length > 1 ? inks[1] : null,
         lacquer: inks.length > 2 ? inks[2] : null,
       ),
@@ -1882,10 +1949,10 @@ class LacquerThemeData with Diagnosticable {
     );
   }
 
-  /// A brand's Lacquer: its page in [ground], its brass in [metal] and its
-  /// main action in [lacquer] ([LacquerColors.from]), its words in [text]
+  /// A brand's Lacquer: its page in [background], its brass in [metal] and its
+  /// main action in [lacquer] ([LacquerColors.from]), its text in [text]
   /// when given, its titles and amounts in [display] when given
-  /// ([LacquerTextTheme.from]). The inlay, the Deco cut, the washes and the
+  /// ([LacquerTextTheme.from]). The inlay, the Deco cut, the overlays and the
   /// lacquer's roles stay the look's.
   ///
   /// ```dart
@@ -1893,6 +1960,8 @@ class LacquerThemeData with Diagnosticable {
   /// ```
   factory LacquerThemeData.from({
     required Brightness brightness,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in lacquer_ui 4.1.0.')
     Color? ground,
     Color? metal,
     Color? lacquer,
@@ -1902,9 +1971,10 @@ class LacquerThemeData with Diagnosticable {
     RawShapeScheme? shapeScheme,
     LacquerOrnament ornament = LacquerOrnament.full,
   }) {
+    background ??= ground;
     final colors = LacquerColors.from(
       brightness: brightness,
-      ground: ground,
+      background: background,
       metal: metal,
       lacquer: lacquer,
     );
@@ -2006,9 +2076,9 @@ class LacquerThemeData with Diagnosticable {
   final LacquerStyle? appBarStyle;
 
   /// The navigation's style: `fill` the bar's, the rail's and the side
-  /// column's ground, `edge` the rule beside it, `foreground` a place's
-  /// words and glyph at rest (the current one stays on its lacquer plaque),
-  /// `textStyle` over its words.
+  /// column's background, `edge` the rule beside it, `foreground` a place's
+  /// text and glyph at rest (the current one stays on its lacquer plaque),
+  /// `textStyle` over its text.
   final LacquerStyle? navigationStyle;
 
   /// The dialog's and sheet's style.
@@ -2170,7 +2240,7 @@ class LacquerThemeData with Diagnosticable {
   /// ([ornament]'s frame).
   LacquerFrame get frame => ornament.frame;
 
-  /// How much line work a small part's rim carries ([ornament]'s trim).
+  /// How much line work a small part's border carries ([ornament]'s trim).
   LacquerTrim get trim => ornament.trim;
 
   /// The stroke the inlay and the hairlines draw at.
@@ -2542,13 +2612,13 @@ class LacquerTheme extends StatelessWidget {
 
   static final LacquerThemeData _fallback = LacquerThemeData.dark();
 
-  /// The theme above [context], or Laque noire by night when there is none.
-  /// Right to left, its words are set without tracking
+  /// The theme above [context], or Laque noire in dark mode when there is none.
+  /// Right to left, its text is set without tracking
   /// ([LacquerTextTheme.untracked]).
   static LacquerThemeData of(BuildContext context) =>
       maybeOf(context) ?? _directed(context, _fallback);
 
-  /// The theme above [context], or null. Right to left, its words are set
+  /// The theme above [context], or null. Right to left, its text is set
   /// without tracking ([LacquerTextTheme.untracked]).
   static LacquerThemeData? maybeOf(BuildContext context) {
     final data = context
@@ -2616,7 +2686,7 @@ class LacquerTheme extends StatelessWidget {
               cursorColor: colors.metal,
               selectionColor: colors.metal.withValues(alpha: 0.32),
               child: IconTheme(
-                data: IconThemeData(color: colors.ink, size: 20),
+                data: IconThemeData(color: colors.text, size: 20),
                 child: DefaultTextStyle(
                   style: data.textTheme.body,
                   child: RawTypefaceScope.merge(
@@ -2680,7 +2750,7 @@ class LacquerTheme extends StatelessWidget {
       splashColor: const Color(0x00000000),
       hoverColor: const Color(0x00000000),
       focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.ground,
+      scaffoldBackgroundColor: colors.background,
       canvasColor: colors.raised,
       colorScheme: ColorScheme.fromSeed(
         seedColor: colors.metal,
@@ -2688,7 +2758,7 @@ class LacquerTheme extends StatelessWidget {
         primary: colors.metal,
         onPrimary: colors.onMetal,
         surface: colors.surface,
-        onSurface: colors.ink,
+        onSurface: colors.text,
         error: colors.danger,
       ),
       textSelectionTheme: TextSelectionThemeData(
@@ -2720,8 +2790,8 @@ class _InheritedLacquerTheme extends InheritedTheme {
       theme.data != old.theme.data;
 }
 
-/// [LacquerTheme] that moves to a new [data] on a calm spring (night to
-/// day, one lacquer to another); at once under Reduce Motion.
+/// [LacquerTheme] that moves to a new [data] on a calm spring (dark to
+/// light, one lacquer to another); at once under Reduce Motion.
 ///
 /// ```dart
 /// AnimatedLacquerTheme(data: LacquerThemeData.fromPalette(palette, Brightness.dark), child: page)

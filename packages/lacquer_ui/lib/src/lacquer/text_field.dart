@@ -1,4 +1,4 @@
-/// Lacquer's fields: a sunk lacquer well with a hairline rim. Focus lays a
+/// Lacquer's fields: a sunk lacquer well with a hairline border. Focus lays a
 /// polished brass band inside it, brightest at its start; an error sets a
 /// vermilion seal at its end. The select opens a lacquer menu on its value.
 library;
@@ -38,8 +38,8 @@ class LacquerFieldLabel extends StatelessWidget {
     this.style,
   });
 
-  /// Its words: a [Text] of a string is set in capitals; any other widget
-  /// is laid out as given, in the label's words.
+  /// Its text: a [Text] of a string is set in capitals; any other widget
+  /// is laid out as given, in the label's text.
   final Widget child;
 
   /// Whether the field it names is on.
@@ -48,10 +48,10 @@ class LacquerFieldLabel extends StatelessWidget {
   /// Whether the field is wrong.
   final bool error;
 
-  /// Overrides at its states (disabled, error): `foreground` the words and
-  /// `textStyle` over their face.
+  /// Overrides at its states (disabled, error): `foreground` the text and
+  /// `textStyle` over their typeface.
   ///
-  /// Also `padding` the room inside it.
+  /// Also `padding` the space inside it.
   ///
   /// Reads only `foreground`, `padding` and `textStyle`.
   final LacquerStyle? style;
@@ -68,7 +68,7 @@ class LacquerFieldLabel extends StatelessWidget {
       padding:
           look.padding(Directionality.of(context)) ??
           const EdgeInsets.only(bottom: LacquerSpacing.small),
-      child: lacquerWords(
+      child: lacquerText(
         child,
         caps: true,
         style: theme.textTheme.label
@@ -76,10 +76,10 @@ class LacquerFieldLabel extends StatelessWidget {
               color:
                   look.foregroundColor ??
                   (!enabled
-                      ? c.inkDisabled
+                      ? c.textDisabled
                       : error
                       ? c.danger
-                      : c.inkMuted),
+                      : c.textMuted),
             )
             .merge(look.textStyle),
       ),
@@ -135,7 +135,7 @@ class LacquerField extends StatelessWidget {
   final String? errorText;
 
   /// The label, any widget, in place of [labelText]; a screen reader hears
-  /// its [Text]'s words.
+  /// its [Text]'s text.
   final Widget? label;
 
   /// Help under it, any widget, in place of [helperText].
@@ -156,10 +156,10 @@ class LacquerField extends StatelessWidget {
   /// Whether the control is one node named by the label.
   final bool? mergeSemantics;
 
-  /// Overrides for the words round the control: `foreground` and `textStyle`
+  /// Overrides for the text round the control: `foreground` and `textStyle`
   /// the label at its states (disabled, error), `iconColor` the error's seal.
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`,
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `foreground`, `iconColor`, `padding`, `minimumSize`,
@@ -171,10 +171,10 @@ class LacquerField extends StatelessWidget {
     // A widget's words, when it is a Text; an error widget with no words
     // still marks the field wrong.
     final wrong =
-        errorText ?? (error == null ? null : lacquerWordsOf(error) ?? '');
+        errorText ?? (error == null ? null : lacquerTextOf(error) ?? '');
     return RawInputDecorator(
-      labelText: labelText ?? lacquerWordsOf(label),
-      helperText: helperText ?? lacquerWordsOf(helper),
+      labelText: labelText ?? lacquerTextOf(label),
+      helperText: helperText ?? lacquerTextOf(helper),
       errorText: wrong == '' ? null : wrong,
       isError: wrong == '',
       required: required,
@@ -284,7 +284,7 @@ class LacquerField extends StatelessWidget {
   }
 }
 
-/// The well a field and a select stand in: sunk lacquer, a hairline rim,
+/// The well a field and a select stand in: sunk lacquer, a hairline border,
 /// the polished band of focus inside it ([focus], 0 to 1, brightest at
 /// the reading start) and the seal at its end when [error].
 class LacquerWell extends StatelessWidget {
@@ -338,7 +338,7 @@ class LacquerWell extends StatelessWidget {
   /// [corners].
   final BorderRadiusGeometry? borderRadius;
 
-  /// Its rim (a field's style's `side`): colour and width, at every state;
+  /// Its border (a field's style's `side`): colour and width, at every state;
   /// a side of no width or [BorderStyle.none] leaves none. Null: the look's
   /// hairline.
   final BorderSide? side;
@@ -371,16 +371,18 @@ class LacquerWell extends StatelessWidget {
         rim: bare
             ? const Color(0x00000000)
             : given?.color ??
-                  (enabled ? c.lineStrong : Color.lerp(c.ground, c.ink, 0.14)!),
+                  (enabled
+                      ? c.lineStrong
+                      : Color.lerp(c.background, c.text, 0.14)!),
         rimWidth: bare ? 0 : given?.width ?? theme.stroke,
-        lift: c.ink.withValues(alpha: 0.05 * hover),
-        wash: c.wash,
+        lift: c.text.withValues(alpha: 0.05 * hover),
+        wash: c.focusOverlay,
         focus: focus,
         stroke: theme.stroke,
         direction: dir,
         floor: theme.shapeScheme.corners.small,
         trim: rectLike ? theme.trim : LacquerTrim.none,
-        pins: enabled ? c.metal : Color.lerp(c.ground, c.ink, 0.22)!,
+        pins: enabled ? c.metal : Color.lerp(c.background, c.text, 0.22)!,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: minHeight),
@@ -459,10 +461,10 @@ class _WellPainter extends CustomPainter {
     if (lift.a > 0) canvas.drawPath(inner, Paint()..color = lift);
     canvas.save();
     canvas.clipPath(inner);
-    lacquerPaintWash(
+    lacquerPaintOverlay(
       canvas,
       rect.deflate(rimWidth),
-      LacquerWashShape.band,
+      LacquerOverlayShape.band,
       wash,
       focus,
       direction: direction,
@@ -499,7 +501,7 @@ class _WellPainter extends CustomPainter {
 
 /// A text field: its label in tracked capitals over a sunk lacquer well.
 /// Focus lays a polished brass band inside the well, brightest at its
-/// start; an error sets a vermilion seal at its end and its words under
+/// start; an error sets a vermilion seal at its end and its text under
 /// it. In a `RawForm` give it a [validator].
 ///
 /// ```dart
@@ -542,7 +544,7 @@ class LacquerTextField extends StatefulWidget {
     this.style,
   });
 
-  /// Its words; the field makes its own when null.
+  /// Its text; the field makes its own when null.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -551,7 +553,7 @@ class LacquerTextField extends StatefulWidget {
   /// What it asks for, over it.
   final String? labelText;
 
-  /// Words shown while it is empty.
+  /// Text shown while it is empty.
   final String? hintText;
 
   /// Help under it.
@@ -561,7 +563,7 @@ class LacquerTextField extends StatefulWidget {
   final String? errorText;
 
   /// The label, any widget, in place of [labelText]; a screen reader hears
-  /// its [Text]'s words.
+  /// its [Text]'s text.
   final Widget? label;
 
   /// Shown while it is empty, any widget, in place of [hintText].
@@ -580,10 +582,10 @@ class LacquerTextField extends StatefulWidget {
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether its words can be read and copied but not changed.
+  /// Whether its text can be read and copied but not changed.
   final bool readOnly;
 
-  /// Whether its words are hidden (a password).
+  /// Whether its text is hidden (a password).
   final bool obscureText;
 
   /// {@macro design.autofocus}
@@ -604,7 +606,7 @@ class LacquerTextField extends StatefulWidget {
   /// What its input passes through.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called as its words change.
+  /// Called as its text changes.
   final ValueChanged<String>? onChanged;
 
   /// Called on the keyboard's action key.
@@ -613,10 +615,10 @@ class LacquerTextField extends StatefulWidget {
   /// Called when editing ends.
   final VoidCallback? onEditingComplete;
 
-  /// In a `RawForm`: what is wrong with its words, or null.
+  /// In a `RawForm`: what is wrong with its text, or null.
   final FormFieldValidator<String>? validator;
 
-  /// In a `RawForm`: called with its words when the form saves.
+  /// In a `RawForm`: called with its text when the form saves.
   final FormFieldSetter<String>? onSaved;
 
   /// In a `RawForm`: when it checks itself.
@@ -635,11 +637,11 @@ class LacquerTextField extends StatefulWidget {
   final Widget? trailing;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` its well, `side`
-  /// its rim, its `shape` (as given), else `borderRadius`, else `corners` (each
+  /// its border, its `shape` (as given), else `borderRadius`, else `corners` (each
   /// corner's step in the theme's scale) its outline, `minimumSize` its least
-  /// height, `foreground` the words entered and `textStyle` over their face.
+  /// height, `foreground` the text entered and `textStyle` over their typeface.
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -716,7 +718,7 @@ class _LacquerTextFieldState extends State<LacquerTextField> {
         semanticLabel:
             widget.semanticLabel ??
             widget.labelText ??
-            lacquerWordsOf(widget.label),
+            lacquerTextOf(widget.label),
         enabled: widget.enabled,
         readOnly: widget.readOnly,
         obscureText: widget.obscureText,
@@ -755,14 +757,14 @@ class LacquerSelectItem<T> {
   /// What choosing it gives.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A select: a lacquer well showing the chosen [value]'s words, a chevron
+/// A select: a lacquer well showing the chosen [value]'s text, a chevron
 /// at its end. Pressed (or Down, Up, Space or Enter on it) it opens a
 /// lacquer menu over the page on the chosen row. Keyboard focus lays the
 /// field's polished band in it.
@@ -799,13 +801,13 @@ class LacquerSelect<T> extends StatefulWidget {
   /// Called with a new choice; null turns the select off.
   final ValueChanged<T>? onChanged;
 
-  /// The words over the select.
+  /// The text over the select.
   final String? labelText;
 
   /// The select's name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// The words shown while nothing is chosen.
+  /// The text shown while nothing is chosen.
   final String? hintText;
 
   /// Help under it.
@@ -815,7 +817,7 @@ class LacquerSelect<T> extends StatefulWidget {
   final String? errorText;
 
   /// The label, any widget, in place of [labelText]; a screen reader hears
-  /// its [Text]'s words.
+  /// its [Text]'s text.
   final Widget? label;
 
   /// Shown while nothing is chosen, any widget, in place of [hintText].
@@ -833,9 +835,9 @@ class LacquerSelect<T> extends StatefulWidget {
   /// Overrides, over [LacquerThemeData.selectStyle].
   ///
   /// Its `shape` (as given), else `borderRadius`, else `corners` (each
-  /// corner's step in the theme's scale) is its outline; `side` its rim.
+  /// corner's step in the theme's scale) is its outline; `side` its border.
   ///
-  /// Also `padding` the room inside it; `textStyle` over its words; `iconSize`
+  /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
   /// its glyphs; and `fixedSize` or `maximumSize` its size.
   ///
   /// Reads only `side`, `shape`, `borderRadius`, `corners`, `padding`,
@@ -912,16 +914,16 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
           focusNode: _focus,
           expanded: anchor?.isOpen,
           semanticLabel: widget.semanticLabel,
-          semanticValue: lacquerWordsOf(chosen?.label),
+          semanticValue: lacquerTextOf(chosen?.label),
           excludeSemantics: true,
           builder: (context, states, _) {
             final focus = states.contains(WidgetState.focused) || open;
             final hover = states.contains(WidgetState.hovered);
             final words = !enabled
-                ? c.inkDisabled
+                ? c.textDisabled
                 : chosen == null
-                ? c.inkMuted
-                : c.ink;
+                ? c.textMuted
+                : c.text;
             return RawTapTargetPadding(
               child: LacquerSpringValue(
                 value: focus ? 1 : 0,
@@ -962,7 +964,7 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
                             Expanded(
                               child: RawCapCenter(
                                 capHeightFactor: lacquerCapHeightFactor,
-                                child: lacquerWords(
+                                child: lacquerText(
                                   chosen?.label ??
                                       widget.hint ??
                                       Text(widget.hintText ?? ''),
@@ -979,7 +981,7 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
                               context,
                               RawGlyph.dropdown,
                               size: look.iconSize ?? 18,
-                              color: enabled ? c.inkMuted : c.inkDisabled,
+                              color: enabled ? c.textMuted : c.textDisabled,
                             ),
                           ],
                         ),
@@ -1005,7 +1007,7 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
             semanticLabel:
                 widget.semanticLabel ??
                 widget.labelText ??
-                lacquerWordsOf(widget.label),
+                lacquerTextOf(widget.label),
             placement: const RawPopoverPlacement(
               gap: LacquerSpacing.tight + 2,
               margin: LacquerSpacing.small,
@@ -1082,7 +1084,7 @@ class LacquerMenuReveal extends StatelessWidget {
 }
 
 /// The lacquer panel a menu's rows stand on: raised lacquer, a brass
-/// hairline rim, a soft shadow.
+/// hairline border, a soft shadow.
 ///
 /// ```dart
 /// LacquerMenuPanel(child: Column(children: rows))
@@ -1104,10 +1106,10 @@ class LacquerMenuPanel extends StatelessWidget {
   final double? maxHeight;
 
   /// Its part's style, over [LacquerThemeData.menuStyle] when [menu]: `fill`
-  /// the panel, `side` its rim, `shape` (as given; the corner trim goes with
+  /// the panel, `side` its border, `shape` (as given; the corner trim goes with
   /// it), `borderRadius` or `corners` its outline and `shadows` its depth.
   ///
-  /// Also `padding` the room inside it; `depth` its shadow (1 the design, 0
+  /// Also `padding` the space inside it; `depth` its shadow (1 the design, 0
   /// none); and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
@@ -1178,10 +1180,10 @@ class LacquerMenuPanel extends StatelessWidget {
   }
 }
 
-/// One row of a menu: its words on the panel, the lit row lifted, the
+/// One row of a menu: its text on the panel, the highlighted row lifted, the
 /// chosen one with a brass check at its end. Where the keys light one row
 /// and the pointer rests on another (a command palette's), the pointer's row
-/// is [hovered]: the polish alone, so one row reads as the lit one.
+/// is [hovered]: the polish alone, so one row reads as the highlighted one.
 ///
 /// ```dart
 /// const LacquerMenuRow(label: Text('Fiction'), chosen: true)
@@ -1192,47 +1194,53 @@ class LacquerMenuRow extends StatelessWidget {
     super.key,
     required this.label,
     this.chosen = false,
-    this.lit = false,
+    bool highlighted = false,
+    @Deprecated('Use highlighted. This was deprecated in lacquer_ui 4.1.0.')
+    bool? lit,
     this.hovered = false,
     this.enabled = true,
     this.leading,
     this.trailing,
     this.isDestructiveAction = false,
     this.style,
-  });
+  }) : highlighted = lit ?? highlighted;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Whether it is the chosen one.
   final bool chosen;
 
+  /// Whether it is the highlighted row.
+  final bool highlighted;
+
   /// Whether it is the lit row.
-  final bool lit;
+  @Deprecated('Use highlighted. This was deprecated in lacquer_ui 4.1.0.')
+  bool get lit => highlighted;
 
   /// Whether the pointer rests on it while the keys light another row: the
-  /// lit row's faint polish without its brass lines.
+  /// highlighted row's faint polish without its brass lines.
   final bool hovered;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? leading;
 
-  /// What follows the words in the quieter ink: an item's keys (⌘D).
+  /// What follows the text in the quieter text colour: an item's keys (⌘D).
   final Widget? trailing;
 
   /// Whether choosing it destroys something.
   final bool isDestructiveAction;
 
   /// Its menu's style, over [LacquerThemeData.menuStyle], at the row's states
-  /// (disabled, focused when lit, hovered, selected when chosen): `foreground`
-  /// the words, `iconColor` the glyph, `textStyle` over the words' face,
+  /// (disabled, focused when highlighted, hovered, selected when chosen): `foreground`
+  /// the text, `iconColor` the glyph, `textStyle` over the text's typeface,
   /// `padding` round them and `minimumSize` the least row.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `iconSize` its glyphs; and `fixedSize` or
+  /// concentric; `side` its border; `iconSize` its glyphs; and `fixedSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `foreground`, `iconColor`, `side`, `shape`, `borderRadius`,
@@ -1248,7 +1256,7 @@ class LacquerMenuRow extends StatelessWidget {
       [style, theme.menuStyle],
       {
         if (!enabled) WidgetState.disabled,
-        if (lit) WidgetState.focused,
+        if (highlighted) WidgetState.focused,
         if (hovered) WidgetState.hovered,
         if (chosen) WidgetState.selected,
       },
@@ -1256,10 +1264,10 @@ class LacquerMenuRow extends StatelessWidget {
     final words =
         layered.foregroundColor ??
         (!enabled
-            ? c.inkDisabled
+            ? c.textDisabled
             : isDestructiveAction
             ? c.danger
-            : c.ink);
+            : c.text);
     final side = lacquerStateSide(layered, theme);
     // The lit row's polish: Lacquer's, or in the style's outline and side.
     final outline =
@@ -1281,7 +1289,7 @@ class LacquerMenuRow extends StatelessWidget {
       ConstrainedBox(
         constraints: lacquerConstraints(layered, minHeight: 44),
         child: LacquerSpringValue(
-          value: lit && enabled ? 1 : 0,
+          value: highlighted && enabled ? 1 : 0,
           spring: LacquerMotion.of(context).hoverSpring,
           spatial: false,
           // The lit row (the keyboard's, or in a menu the pointer's) takes a
@@ -1290,19 +1298,19 @@ class LacquerMenuRow extends StatelessWidget {
           builder: (context, t, child) => CustomPaint(
             foregroundPainter: _MenuRowLines(c.accent, t),
             child: LacquerSpringValue(
-              value: (lit || hovered) && enabled ? 1 : 0,
+              value: (highlighted || hovered) && enabled ? 1 : 0,
               spring: LacquerMotion.of(context).hoverSpring,
               spatial: false,
               builder: (context, polish, child) => DecoratedBox(
                 decoration: outline == null
                     ? BoxDecoration(
-                        color: c.ink.withValues(alpha: 0.08 * polish),
+                        color: c.text.withValues(alpha: 0.08 * polish),
                         borderRadius: BorderRadius.circular(
                           math.max(0, theme.shapeScheme.corners.small - 2),
                         ),
                       )
                     : ShapeDecoration(
-                        color: c.ink.withValues(alpha: 0.08 * polish),
+                        color: c.text.withValues(alpha: 0.08 * polish),
                         shape: outline,
                       ),
                 child: child,
@@ -1329,7 +1337,7 @@ class LacquerMenuRow extends StatelessWidget {
                   const SizedBox(width: LacquerSpacing.medium),
                 ],
                 Expanded(
-                  child: lacquerWords(
+                  child: lacquerText(
                     label,
                     style: theme.textTheme.body
                         .copyWith(
@@ -1345,7 +1353,7 @@ class LacquerMenuRow extends StatelessWidget {
                   const SizedBox(width: LacquerSpacing.regular),
                   DefaultTextStyle(
                     style: theme.textTheme.secondary.copyWith(
-                      color: enabled ? c.inkMuted : c.inkDisabled,
+                      color: enabled ? c.textMuted : c.textDisabled,
                     ),
                     child: trailing!,
                   ),
@@ -1404,7 +1412,7 @@ class _SelectList<T> extends StatefulWidget {
 class _SelectListState<T> extends State<_SelectList<T>> {
   late final List<FocusNode> _nodes = [
     for (final item in widget.items)
-      FocusNode(debugLabel: lacquerWordsOf(item.label)),
+      FocusNode(debugLabel: lacquerTextOf(item.label)),
   ];
 
   late final int _first = () {
@@ -1447,7 +1455,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     return LacquerMenuPanel(
       maxHeight: widget.maxHeight,
       child: LacquerTypeAhead(
-        labels: [for (final item in items) lacquerWordsOf(item.label) ?? ''],
+        labels: [for (final item in items) lacquerTextOf(item.label) ?? ''],
         nodes: [
           for (final (i, item) in items.indexed)
             item.enabled ? _nodes[i] : null,
@@ -1472,13 +1480,13 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                   autofocus: i == _first,
                   selected: item.value == widget.value,
                   semanticSelected: item.value == widget.value,
-                  semanticLabel: lacquerWordsOf(item.label),
-                  excludeSemantics: lacquerWordsOf(item.label) != null,
+                  semanticLabel: lacquerTextOf(item.label),
+                  excludeSemantics: lacquerTextOf(item.label) != null,
                   builder: (context, states, _) => LacquerMenuRow(
                     label: item.label,
                     enabled: item.enabled,
                     chosen: item.value == widget.value,
-                    lit:
+                    highlighted:
                         item.enabled &&
                         (_lit == i || states.contains(WidgetState.pressed)),
                   ),

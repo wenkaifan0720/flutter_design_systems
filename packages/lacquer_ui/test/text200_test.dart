@@ -198,7 +198,7 @@ void main() {
           x++
         ) {
           expect(
-            deltaE(shot.at(x, top + 1), theme.colors.ground),
+            deltaE(shot.at(x, top + 1), theme.colors.background),
             lessThan(6),
             reason: 'the row under the bar\'s line is clear at x $x',
           );

@@ -20,8 +20,8 @@ Shader lacquerBrassShader(LacquerColors c, Rect rect) => ui.Gradient.linear(
 );
 
 /// Where the brass fill's lit top, its metal and its shaded foot fall, top
-/// to foot. By day the light words sit on the metal or darker, never on the
-/// lit top, so they read across the middle where words stand.
+/// to foot. In light mode the light text sits on the metal or darker, never on the
+/// lit top, so they read across the middle where text stands.
 List<double> lacquerBrassStops(LacquerColors c) =>
     c.brightness == ui.Brightness.dark ? const [0, 0.5, 1] : const [0, 0.3, 1];
 
@@ -90,8 +90,8 @@ void lacquerPaintEndLines(
   }
 }
 
-/// The shape a small part's focus wash takes.
-enum LacquerWashShape {
+/// The shape a small part's focus overlay takes.
+enum LacquerOverlayShape {
   /// A rounded square round a checkbox.
   roundedSquare,
 
@@ -108,13 +108,13 @@ enum LacquerWashShape {
   oval,
 }
 
-/// A polished brass wash in [shape] round (or inside, for a band) [rect],
+/// A polished brass overlay in [shape] round (or inside, for a band) [rect],
 /// [t] how far it has come up. A quiet state layer, fainter than a line by
 /// design.
-void lacquerPaintWash(
+void lacquerPaintOverlay(
   Canvas canvas,
   Rect rect,
-  LacquerWashShape shape,
+  LacquerOverlayShape shape,
   Color color,
   double t, {
   TextDirection direction = TextDirection.ltr,
@@ -125,7 +125,7 @@ void lacquerPaintWash(
   final a = color.a * t * strength;
   final grow = 0.82 + 0.18 * t;
   switch (shape) {
-    case LacquerWashShape.band:
+    case LacquerOverlayShape.band:
       final ltr = direction == TextDirection.ltr;
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, Radius.circular(radius)),
@@ -141,12 +141,12 @@ void lacquerPaintWash(
             const [0, 0.5, 1],
           ),
       );
-    case LacquerWashShape.roundedSquare:
-    case LacquerWashShape.capsule:
+    case LacquerOverlayShape.roundedSquare:
+    case LacquerOverlayShape.capsule:
       // A pool of polish in the part's own outline, its edge soft.
-      final pad = (shape == LacquerWashShape.capsule ? 7.0 : 6.0) * grow;
+      final pad = (shape == LacquerOverlayShape.capsule ? 7.0 : 6.0) * grow;
       final outer = rect.inflate(pad);
-      final r = shape == LacquerWashShape.capsule
+      final r = shape == LacquerOverlayShape.capsule
           ? outer.shortestSide / 2
           : radius + pad;
       canvas.drawRRect(
@@ -155,7 +155,7 @@ void lacquerPaintWash(
           ..color = color.withValues(alpha: a * 0.5)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3.2 * grow),
       );
-    case LacquerWashShape.disc:
+    case LacquerOverlayShape.disc:
       final r = (rect.shortestSide / 2 + 9) * grow;
       canvas.drawCircle(
         rect.center,
@@ -172,7 +172,7 @@ void lacquerPaintWash(
             const [0, 0.6, 1],
           ),
       );
-    case LacquerWashShape.oval:
+    case LacquerOverlayShape.oval:
       final oval = Rect.fromCenter(
         center: rect.center,
         width: (rect.width + 44) * grow,
@@ -200,8 +200,52 @@ void lacquerPaintWash(
   }
 }
 
+/// The same as [LacquerOverlayShape].
+@Deprecated('Use LacquerOverlayShape. This was deprecated in lacquer_ui 4.1.0.')
+enum LacquerWashShape {
+  /// The same as [LacquerOverlayShape.roundedSquare].
+  roundedSquare,
+
+  /// The same as [LacquerOverlayShape.disc].
+  disc,
+
+  /// The same as [LacquerOverlayShape.capsule].
+  capsule,
+
+  /// The same as [LacquerOverlayShape.band].
+  band,
+
+  /// The same as [LacquerOverlayShape.oval].
+  oval;
+
+  /// This shape as a [LacquerOverlayShape].
+  LacquerOverlayShape get overlayShape => LacquerOverlayShape.values[index];
+}
+
+/// The same as [lacquerPaintOverlay].
+@Deprecated('Use lacquerPaintOverlay. This was deprecated in lacquer_ui 4.1.0.')
+void lacquerPaintWash(
+  Canvas canvas,
+  Rect rect,
+  LacquerWashShape shape,
+  Color color,
+  double t, {
+  TextDirection direction = TextDirection.ltr,
+  double radius = 3,
+  double strength = 1,
+}) => lacquerPaintOverlay(
+  canvas,
+  rect,
+  shape.overlayShape,
+  color,
+  t,
+  direction: direction,
+  radius: radius,
+  strength: strength,
+);
+
 /// The slider's thumb: a turned brass knob, [r] across, held by a tick at
-/// each cardinal point inside its rim, an ebony pin at its heart. [off] 1
+/// each cardinal point inside its border, an ebony pin at its heart. [off] 1
 /// dulls it.
 void lacquerPaintTurnedThumb(
   Canvas canvas,
@@ -214,7 +258,7 @@ void lacquerPaintTurnedThumb(
   final dull = off > 0.5;
   final tick = Paint()
     ..strokeWidth = 1
-    ..color = dull ? Color.lerp(c.ground, c.ink, 0.3)! : c.metalDark;
+    ..color = dull ? Color.lerp(c.background, c.text, 0.3)! : c.metalDark;
   for (var k = 0; k < 4; k++) {
     final d = Offset.fromDirection(k * math.pi / 2);
     canvas.drawLine(c0 + d * (r - 1.5), c0 + d * (r - 4.5), tick);
@@ -222,12 +266,12 @@ void lacquerPaintTurnedThumb(
   canvas.drawCircle(
     c0,
     2.2,
-    Paint()..color = dull ? Color.lerp(c.ground, c.ink, 0.1)! : c.ebony,
+    Paint()..color = dull ? Color.lerp(c.background, c.text, 0.1)! : c.ebony,
   );
   if (!dull) canvas.drawCircle(c0, 0.9, Paint()..color = c.metalLight);
 }
 
-/// A turned brass knob: concentric turnings, a rim and a glint at the top
+/// A turned brass knob: concentric turnings, a border and a glint at the top
 /// start. [off] dulls it (a switch at rest).
 void lacquerPaintKnob(
   Canvas canvas,
@@ -318,11 +362,13 @@ void lacquerPaintCabochon(
 void lacquerPaintCheck(
   Canvas canvas,
   Rect plate,
-  Color ink,
+  Color color,
   double t, {
   bool mixed = false,
-  bool night = true,
+  bool dark = true,
+  @Deprecated('Use dark. This was deprecated in lacquer_ui 4.1.0.') bool? night,
 }) {
+  dark = night ?? dark;
   if (t <= 0.01) return;
   final w = plate.width;
   final path = Path();
@@ -357,7 +403,7 @@ void lacquerPaintCheck(
     path.shift(const Offset(0, 1)),
     stroke..color = const Color(0x8CFFFFFF),
   );
-  canvas.drawPath(path, stroke..color = ink);
+  canvas.drawPath(path, stroke..color = color);
 }
 
 /// A lozenge [size] wide centred on [centre].
@@ -408,7 +454,7 @@ void lacquerPaintFan(
   canvas.restore();
 }
 
-/// The vermilion seal: a square stone with a white rim and an
+/// The vermilion seal: a square stone with a white border and an
 /// exclamation, [size] wide, centred on [centre].
 void lacquerPaintSeal(Canvas canvas, Offset centre, double size, Color seal) {
   final k = size / 20;
@@ -770,7 +816,7 @@ void _paintBurl(Canvas canvas, Rect r, LacquerColors c, double t) {
 /// The eggshell mosaic band across [band], under a brass line: pieces of
 /// crushed eggshell in three ivories with dark joints, laid out from the
 /// band's centre and mirrored, so both halves match. A band only: never
-/// behind words.
+/// behind text.
 void lacquerPaintEggshellBand(Canvas canvas, Rect band, LacquerColors c) {
   final (mid, deep, joint) = c.eggshellMosaic;
   final tones = [c.eggshell, mid, deep];

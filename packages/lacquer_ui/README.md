@@ -2,17 +2,17 @@
 
 Lacquer is a design system for Flutter in Art Deco lacquer, black and red lacquer, eggshell and shagreen strung with
 brass as its only line: cards and dialogs step twice at each corner inside a double brass border that holds their
-ornament, buttons, chips and fields stay square with a brass trim at the rim, and keyboard focus is inlaid in brass
-inside the part rather than a ring, across a full set of navigation, forms, lists, overlays and charts, by night and
-by day, in Laque noire or a lacquer of your own.
+ornament, buttons, chips and fields stay square with a brass trim at the edge, and keyboard focus is inlaid in brass
+inside the part rather than a ring, across a full set of navigation, forms, lists, overlays and charts, in dark mode and
+in light mode, in Laque noire or a lacquer of your own.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_light.webp" width="72.7%" alt="Lacquer on a 1024 × 768 desktop by day: Folio's library on sycamore, a side column of places, the book being read framed in brass lines, red tabs.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_light.webp" width="25.2%" alt="Lacquer on a 375 × 812 phone by day: the book being read framed in brass lines, red tabs and the reading list, above a bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_light.webp" width="72.7%" alt="Lacquer on a 1024 × 768 desktop in light mode: Folio's library on sycamore, a side column of places, the book being read framed in brass lines, red tabs.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_light.webp" width="25.2%" alt="Lacquer on a 375 × 812 phone in light mode: the book being read framed in brass lines, red tabs and the reading list, above a bar of places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Lacquer on a 1024 × 768 desktop by night: the same library in black lacquer, brass lines round its cards, a brass button.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_dark.webp" width="25.2%" alt="Lacquer on a 375 × 812 phone by night: the framed book, the tabs and the list in black lacquer and brass, above a bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Lacquer on a 1024 × 768 desktop in dark mode: the same library in black lacquer, brass lines round its cards, a brass button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_dark.webp" width="25.2%" alt="Lacquer on a 375 × 812 phone in dark mode: the framed book, the tabs and the list in black lacquer and brass, above a bar of places.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/) · [Try it in
@@ -40,7 +40,7 @@ void main() => runApp(
 );
 ```
 
-`LacquerApp` is the whole app: Lacquer's theme by night and by day, its page change, its toasts, its words and each
+`LacquerApp` is the whole app: Lacquer's theme in dark and light mode, its page change, its toasts, its localized strings and each
 language's reading direction, with no other import.
 
 `example/lib/main.dart` grows this into a small app of three places to copy from: a list, a book's page, a form with a
@@ -60,8 +60,8 @@ date and a switch row, and settings with Laque noire and a lacquer of the app's 
 
 ## Colour
 
-Lacquer ships one lacquer, **Laque noire** (`LacquerThemeData.defaultPalette`): black lacquer by night, sycamore by
-day, strung with brass and choosing in red lacquer.
+Lacquer ships one lacquer, **Laque noire** (`LacquerThemeData.defaultPalette`): black lacquer in dark mode, sycamore in
+light mode, strung with brass and choosing in red lacquer.
 
 ```dart
 const indigo = RawNamedPalette(
@@ -115,7 +115,7 @@ Every value Lacquer draws is open.
 - **Forms.** `LacquerTextField`, `LacquerTextArea`, `LacquerPasswordField` and `LacquerInputGroup` are form fields
   themselves and validate themselves.
 - **Charts.** Hover, a finger or the arrow keys pick a point, and a screen reader hears the data.
-- **Dialogs, menus and loading.** From 600 wide a `LacquerDialog`'s actions follow its words.
+- **Dialogs, menus and loading.** From 600 wide a `LacquerDialog`'s actions follow its text.
 - **Accessibility.** Every part answers its keys, pointer and screen reader, at a 44 px control height and a 40 px
   touch target, with text up to 200%.
 - **Languages and right to left.** Give `LacquerApp` the languages it speaks in `supportedLocales`.

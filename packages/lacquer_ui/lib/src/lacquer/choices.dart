@@ -23,8 +23,8 @@ import 'theme.dart';
 
 const Color _clear = Color(0x00000000);
 
-/// A checkbox: a sunk square with a brass rim; checked, a brass plate with
-/// an engraved check. Keyboard focus inlays two lines inside its face,
+/// A checkbox: a sunk square with a brass border; checked, a brass plate with
+/// an engraved check. Keyboard focus inlays two lines inside its surface,
 /// never a ring round it.
 ///
 /// ```dart
@@ -59,11 +59,11 @@ class LacquerCheckbox extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.checkboxStyle] and then
   /// [LacquerThemeData.toggleStyle], at its states (selected when checked):
-  /// `edge` the rim, `fill` the well, `iconColor` the check and `borderRadius`
+  /// `edge` the border, `fill` the well, `iconColor` the check and `borderRadius`
   /// its corners (the top start's radius on all four).
   ///
   /// Also `shape` or `corners` its outline, the lines inside it concentric;
-  /// `side` its rim; and `fixedSize`, `minimumSize` or `maximumSize` its size.
+  /// `side` its border; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
@@ -87,7 +87,11 @@ class LacquerCheckbox extends StatelessWidget {
       semanticLabel: semanticLabel,
       excludeSemantics: true,
       builder: (context, states, _) => RawTapTargetPadding(
-        child: LacquerCheckFace(states: states, value: value, style: style),
+        child: LacquerCheckIndicator(
+          states: states,
+          value: value,
+          style: style,
+        ),
       ),
     );
   }
@@ -99,11 +103,11 @@ class LacquerCheckbox extends StatelessWidget {
   }
 }
 
-/// A checkbox's face for [states]: what a row that is a checkbox draws at
+/// A checkbox's indicator for [states]: what a row that is a checkbox draws at
 /// its end.
-class LacquerCheckFace extends StatelessWidget {
-  /// A face.
-  const LacquerCheckFace({
+class LacquerCheckIndicator extends StatelessWidget {
+  /// An indicator.
+  const LacquerCheckIndicator({
     super.key,
     required this.states,
     required this.value,
@@ -119,7 +123,7 @@ class LacquerCheckFace extends StatelessWidget {
   /// Overrides, as [LacquerCheckbox.style] reads them.
   ///
   /// Also `shape` or `corners` its outline, the lines inside it concentric;
-  /// `side` its rim; and `fixedSize`, `minimumSize` or `maximumSize` its size.
+  /// `side` its border; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
@@ -178,6 +182,20 @@ class LacquerCheckFace extends StatelessWidget {
   }
 }
 
+/// The same as [LacquerCheckIndicator].
+@Deprecated(
+  'Use LacquerCheckIndicator. This was deprecated in lacquer_ui 4.1.0.',
+)
+class LacquerCheckFace extends LacquerCheckIndicator {
+  /// The same as [LacquerCheckIndicator.new].
+  const LacquerCheckFace({
+    super.key,
+    required super.states,
+    required super.value,
+    super.style,
+  });
+}
+
 class _CheckPainter extends CustomPainter {
   const _CheckPainter({
     required this.trim,
@@ -205,7 +223,7 @@ class _CheckPainter extends CustomPainter {
   /// The style's outline; null, [radius] on all four.
   final ShapeBorder? outline;
 
-  /// The style's rim, over [edge] and [stroke].
+  /// The style's border, over [edge] and [stroke].
   final BorderSide? side;
   final double stroke;
   final Color? edge;
@@ -231,7 +249,7 @@ class _CheckPainter extends CustomPainter {
     final rim = s != null
         ? s.color
         : off
-        ? Color.lerp(c.ground, c.ink, 0.14)!
+        ? Color.lerp(c.background, c.text, 0.14)!
         : edge ?? Color.lerp(c.metal, c.metalDark, t)!;
     // A round outline (Lacquer's own, a rounded rectangle, a stadium) is an
     // RRect; any other a path. The well sits concentric inside the rim.
@@ -260,16 +278,16 @@ class _CheckPainter extends CustomPainter {
       lacquerPaintBrass(canvas, innerPath, c, t: t);
     }
     if (off && t > 0) {
-      well(Paint()..color = c.inkDisabled.withValues(alpha: 0.4 * t));
+      well(Paint()..color = c.textDisabled.withValues(alpha: 0.4 * t));
     }
-    final lift = lacquerPlateOverlay(v, c.ink, metal: c.metal, sheen: sheen);
+    final lift = lacquerPlateOverlay(v, c.text, metal: c.metal, sheen: sheen);
     if (!off) well(Paint()..color = lift);
     lacquerPaintTrim(
       canvas,
       box,
       trim,
       off
-          ? c.inkDisabled.withValues(alpha: 0.5)
+          ? c.textDisabled.withValues(alpha: 0.5)
           : Color.lerp(c.metal, c.inlayOnMetal, t)!,
       shape: LacquerTrimShape.pins,
       radius: radius,
@@ -280,7 +298,7 @@ class _CheckPainter extends CustomPainter {
     lacquerPaintCheck(
       canvas,
       box,
-      mark ?? (off ? c.ground : const Color(0xFF1A120A)),
+      mark ?? (off ? c.background : const Color(0xFF1A120A)),
       t,
       mixed: mixed,
     );
@@ -318,7 +336,7 @@ class _CheckPainter extends CustomPainter {
       old.mark != mark;
 }
 
-/// A radio: a sunk bezel with a brass rim; chosen, a red cabochon set in
+/// A radio: a sunk bezel with a brass border; chosen, a red cabochon set in
 /// it. Keyboard focus inlays two brass lines in the well either side of
 /// the stone. Put radios in a
 /// [LacquerRadioGroup] for one tab stop and the arrows; a radio alone is
@@ -356,10 +374,10 @@ class LacquerRadio<T> extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.radioStyle] and then
   /// [LacquerThemeData.toggleStyle], at its states (selected when chosen):
-  /// `edge` the brass rim and `fill` the well.
+  /// `edge` the brass border and `fill` the well.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; and `fixedSize`, `minimumSize` or
+  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -377,7 +395,11 @@ class LacquerRadio<T> extends StatelessWidget {
       semanticLabel: semanticLabel,
       excludeSemantics: true,
       builder: (context, states, _) => RawTapTargetPadding(
-        child: LacquerRadioFace(states: states, chosen: chosen, style: style),
+        child: LacquerRadioIndicator(
+          states: states,
+          chosen: chosen,
+          style: style,
+        ),
       ),
     );
   }
@@ -394,10 +416,10 @@ class LacquerRadio<T> extends StatelessWidget {
   }
 }
 
-/// A radio's face for [states].
-class LacquerRadioFace extends StatelessWidget {
-  /// A face.
-  const LacquerRadioFace({
+/// A radio's indicator for [states].
+class LacquerRadioIndicator extends StatelessWidget {
+  /// An indicator.
+  const LacquerRadioIndicator({
     super.key,
     required this.states,
     required this.chosen,
@@ -413,7 +435,7 @@ class LacquerRadioFace extends StatelessWidget {
   /// Overrides, as [LacquerRadio.style] reads them.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; and `fixedSize`, `minimumSize` or
+  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -463,6 +485,20 @@ class LacquerRadioFace extends StatelessWidget {
   }
 }
 
+/// The same as [LacquerRadioIndicator].
+@Deprecated(
+  'Use LacquerRadioIndicator. This was deprecated in lacquer_ui 4.1.0.',
+)
+class LacquerRadioFace extends LacquerRadioIndicator {
+  /// The same as [LacquerRadioIndicator.new].
+  const LacquerRadioFace({
+    super.key,
+    required super.states,
+    required super.chosen,
+    super.style,
+  });
+}
+
 class _RadioPainter extends CustomPainter {
   const _RadioPainter({
     required this.colors,
@@ -485,7 +521,7 @@ class _RadioPainter extends CustomPainter {
   final Color? edge;
   final Color? well;
 
-  /// The style's rim, over [edge] and the 1.5 bezel.
+  /// The style's border, over [edge] and the 1.5 bezel.
   final BorderSide? side;
 
   /// The style's outline; null, a disc.
@@ -508,7 +544,7 @@ class _RadioPainter extends CustomPainter {
     final rim =
         s?.color ??
         edge ??
-        (off ? Color.lerp(c.ground, c.ink, 0.14)! : c.metal);
+        (off ? Color.lerp(c.background, c.text, 0.14)! : c.metal);
     final shape = outline;
     // The well concentric inside the bezel, whatever the outline.
     final inner = shape == null
@@ -528,7 +564,12 @@ class _RadioPainter extends CustomPainter {
     if (!off) {
       sunk(
         Paint()
-          ..color = lacquerPlateOverlay(v, c.ink, metal: c.metal, sheen: sheen),
+          ..color = lacquerPlateOverlay(
+            v,
+            c.text,
+            metal: c.metal,
+            sheen: sheen,
+          ),
       );
     }
     final t = v.select.clamp(0.0, 1.0);
@@ -536,14 +577,14 @@ class _RadioPainter extends CustomPainter {
       canvas,
       box,
       trim,
-      off ? c.inkDisabled.withValues(alpha: 0.5) : c.metal,
+      off ? c.textDisabled.withValues(alpha: 0.5) : c.metal,
       shape: shape == null ? LacquerTrimShape.circle : LacquerTrimShape.pins,
       outline: shape,
       direction: direction,
     );
     if (off) {
       if (t > 0) {
-        canvas.drawCircle(box.center, 5 * t, Paint()..color = c.inkDisabled);
+        canvas.drawCircle(box.center, 5 * t, Paint()..color = c.textDisabled);
       }
       return;
     }
@@ -579,10 +620,10 @@ class _RadioPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A group of radios, each a cabochon with its words beside it and, with
+/// A group of radios, each a cabochon with its text beside it and, with
 /// [secondaryOf], something of its own at the row's end. Tab reaches the
 /// group once, at its choice; the arrows choose. A screen reader hears each
-/// row as a radio named by its words.
+/// row as a radio named by its text.
 ///
 /// ```dart
 /// LacquerRadioGroup<String>(options: const ['Title', 'Author'], groupValue: sort, labelOf: (s) => s, onChanged: setSort)
@@ -608,12 +649,12 @@ class LacquerRadioGroup<T> extends StatelessWidget {
   /// The chosen one.
   final T? groupValue;
 
-  /// A choice's words.
+  /// A choice's text.
   final String Function(T value) labelOf;
 
   /// What stands at a choice's end, as Material's
   /// `RadioListTile.secondary`: a palette's swatches, a glyph. It is the
-  /// row's to press, and a screen reader hears the row by its words alone;
+  /// row's to press, and a screen reader hears the row by its text alone;
   /// null for a choice, nothing.
   ///
   /// A palette picker, each lacquer's label and its [LacquerPaletteSwatch]:
@@ -644,10 +685,10 @@ class LacquerRadioGroup<T> extends StatelessWidget {
   /// Overrides for each radio, over [LacquerThemeData.radioStyle] and then
   /// [LacquerThemeData.toggleStyle]: `edge` and `fill` as [LacquerRadio.style]
   /// reads them, and at each row's states `foreground` and `textStyle` its
-  /// words.
+  /// text.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; and `fixedSize`, `minimumSize` or
+  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -680,7 +721,7 @@ class LacquerRadioGroup<T> extends StatelessWidget {
                   .copyWith(
                     color:
                         layered.foregroundColor ??
-                        (off ? c.inkDisabled : c.ink),
+                        (off ? c.textDisabled : c.text),
                   )
                   .merge(layered.textStyle),
             );
@@ -691,7 +732,7 @@ class LacquerRadioGroup<T> extends StatelessWidget {
               child: Row(
                 mainAxisSize: column ? MainAxisSize.max : MainAxisSize.min,
                 children: [
-                  LacquerRadioFace(
+                  LacquerRadioIndicator(
                     states: states,
                     chosen: chosen,
                     style: style,
@@ -766,10 +807,10 @@ class LacquerSwitch extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.switchStyle] and then
   /// [LacquerThemeData.toggleStyle], at its states (selected when on): `edge`
-  /// the track's brass rim.
+  /// the track's brass border.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; and `fixedSize`, `minimumSize` or
+  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -785,7 +826,7 @@ class LacquerSwitch extends StatelessWidget {
     semanticLabel: semanticLabel,
     excludeSemantics: true,
     builder: (context, states, _) => RawTapTargetPadding(
-      child: LacquerSwitchFace(states: states, value: value, style: style),
+      child: LacquerSwitchIndicator(states: states, value: value, style: style),
     ),
   );
 
@@ -796,10 +837,10 @@ class LacquerSwitch extends StatelessWidget {
   }
 }
 
-/// A switch's face for [states].
-class LacquerSwitchFace extends StatelessWidget {
-  /// A face.
-  const LacquerSwitchFace({
+/// A switch's indicator for [states].
+class LacquerSwitchIndicator extends StatelessWidget {
+  /// An indicator.
+  const LacquerSwitchIndicator({
     super.key,
     required this.states,
     required this.value,
@@ -815,7 +856,7 @@ class LacquerSwitchFace extends StatelessWidget {
   /// Overrides, as [LacquerSwitch.style] reads them.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; and `fixedSize`, `minimumSize` or
+  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -871,6 +912,20 @@ class LacquerSwitchFace extends StatelessWidget {
   }
 }
 
+/// The same as [LacquerSwitchIndicator].
+@Deprecated(
+  'Use LacquerSwitchIndicator. This was deprecated in lacquer_ui 4.1.0.',
+)
+class LacquerSwitchFace extends LacquerSwitchIndicator {
+  /// The same as [LacquerSwitchIndicator.new].
+  const LacquerSwitchFace({
+    super.key,
+    required super.states,
+    required super.value,
+    super.style,
+  });
+}
+
 class _SwitchPainter extends CustomPainter {
   const _SwitchPainter({
     this.edge,
@@ -905,10 +960,10 @@ class _SwitchPainter extends CustomPainter {
   /// The theme's [LacquerOrnament.grain].
   final LacquerGrain grain;
 
-  /// The rim's colour; the brass when null.
+  /// The border's colour; the brass when null.
   final Color? edge;
 
-  /// The style's rim, over [edge] and the 1.5 rim.
+  /// The style's border, over [edge] and the 1.5 border.
   final BorderSide? side;
 
   /// The style's outline; null, a capsule.
@@ -929,7 +984,7 @@ class _SwitchPainter extends CustomPainter {
     final rim = s != null
         ? s.color
         : off
-        ? Color.lerp(c.ground, c.ink, 0.18)!
+        ? Color.lerp(c.background, c.text, 0.18)!
         : edge ?? c.metal;
     // The track's face inside its rim: [inner] its box (round inside a
     // round outline; clipped to any other's concentric path).
@@ -945,7 +1000,7 @@ class _SwitchPainter extends CustomPainter {
           Paint()
             ..color = lacquerPlateOverlay(
               v,
-              c.ink,
+              c.text,
               metal: c.metal,
               sheen: sheen,
             ),
@@ -984,7 +1039,7 @@ class _SwitchPainter extends CustomPainter {
       track,
       trim,
       off
-          ? c.inkDisabled.withValues(alpha: 0.5)
+          ? c.textDisabled.withValues(alpha: 0.5)
           : (on > 0.5 ? c.ebony : c.metal),
       shape: LacquerTrimShape.capsule,
       outline: shape,
@@ -1062,7 +1117,7 @@ class _SwitchPainter extends CustomPainter {
 ///
 /// In a [LacquerListGroup] it keeps a list row's inset, 14 in from both
 /// ends. In a form, among fields whose labels stand on the form's edge, give
-/// it `contentPadding: EdgeInsets.zero`: its words then start where their
+/// it `contentPadding: EdgeInsets.zero`: its text then start where their
 /// labels do and its switch ends where the fields end.
 ///
 /// ```dart
@@ -1080,11 +1135,11 @@ class LacquerSwitchListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Its words, as Material's `SwitchListTile.title`: usually a [Text],
-  /// set in the body's face in ink. A screen reader hears the row by them.
+  /// Its text, as Material's `SwitchListTile.title`: usually a [Text],
+  /// set in the body's typeface in the text colour. A screen reader hears the row by them.
   final Widget title;
 
-  /// A line under them, usually a [Text], set in the secondary face; the
+  /// A line under them, usually a [Text], set in the secondary typeface; the
   /// row's name goes on with it.
   final Widget? subtitle;
 
@@ -1094,17 +1149,17 @@ class LacquerSwitchListTile extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onChanged;
 
-  /// The room round its words and its switch, as Material's
+  /// The space round its text and its switch, as Material's
   /// `SwitchListTile.contentPadding`; null, a list row's: 8 above and
   /// below, 14 at either end. `EdgeInsets.zero` sets it on a form's edge.
   final EdgeInsetsGeometry? contentPadding;
 
   /// Overrides, over [LacquerThemeData.switchStyle] and then
-  /// [LacquerThemeData.toggleStyle]: `edge` the switch's rim, and at the row's
+  /// [LacquerThemeData.toggleStyle]: `edge` the switch's border, and at the row's
   /// states `foreground` and `textStyle` its title.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; and `fixedSize`,
+  /// concentric; `side` its border; `padding` the space inside it; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1123,7 +1178,7 @@ class LacquerSwitchListTile extends StatelessWidget {
       states: states,
       padding: contentPadding,
       style: style,
-      face: LacquerSwitchFace(states: states, value: value, style: style),
+      face: LacquerSwitchIndicator(states: states, value: value, style: style),
     ),
   );
 }
@@ -1149,11 +1204,11 @@ class LacquerCheckboxListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Its words, as Material's `CheckboxListTile.title`: usually a [Text],
-  /// set in the body's face in ink. A screen reader hears the row by them.
+  /// Its text, as Material's `CheckboxListTile.title`: usually a [Text],
+  /// set in the body's typeface in the text colour. A screen reader hears the row by them.
   final Widget title;
 
-  /// A line under them, usually a [Text], set in the secondary face; the
+  /// A line under them, usually a [Text], set in the secondary typeface; the
   /// row's name goes on with it.
   final Widget? subtitle;
 
@@ -1163,7 +1218,7 @@ class LacquerCheckboxListTile extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onChanged;
 
-  /// The room round its words and its checkbox, as Material's
+  /// The space round its text and its checkbox, as Material's
   /// `CheckboxListTile.contentPadding`; null, a list row's: 8 above and
   /// below, 14 at either end.
   final EdgeInsetsGeometry? contentPadding;
@@ -1174,7 +1229,7 @@ class LacquerCheckboxListTile extends StatelessWidget {
   /// the row's states `foreground` and `textStyle` its title.
   ///
   /// Also `shape` or `corners` its outline, the lines inside it concentric;
-  /// `side` its rim; `padding` the room inside it; and `fixedSize`,
+  /// `side` its border; `padding` the space inside it; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -1193,7 +1248,7 @@ class LacquerCheckboxListTile extends StatelessWidget {
       states: states,
       padding: contentPadding,
       style: style,
-      face: LacquerCheckFace(states: states, value: value, style: style),
+      face: LacquerCheckIndicator(states: states, value: value, style: style),
     ),
   );
 }
@@ -1246,7 +1301,7 @@ class _ToggleRow extends StatelessWidget {
                         .copyWith(
                           color:
                               layered.foregroundColor ??
-                              (off ? c.inkDisabled : c.ink),
+                              (off ? c.textDisabled : c.text),
                         )
                         .merge(layered.textStyle),
                     child: title,
@@ -1268,8 +1323,8 @@ class _ToggleRow extends StatelessWidget {
   }
 }
 
-/// A filter chip: a lacquer plate with a hairline rim; chosen, a brass
-/// fill with dark words. Keyboard focus raises two inlaid lines at its
+/// A filter chip: a lacquer plate with a hairline border; chosen, a brass
+/// fill with dark text. Keyboard focus raises two inlaid lines at its
 /// ends. Put chips in a [LacquerChipGroup], whose run spacing their 40 px
 /// targets reach into.
 ///
@@ -1287,7 +1342,7 @@ class LacquerChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Whether it is chosen.
@@ -1296,13 +1351,13 @@ class LacquerChip extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onSelected;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
-  /// Overrides, over [LacquerThemeData.chipStyle]: `side` its rim,
+  /// Overrides, over [LacquerThemeData.chipStyle]: `side` its border,
   /// `shape` (as given), `borderRadius` or `corners` (each corner's step
   /// in the theme's scale) its outline, `padding`, `foreground` and
-  /// `textStyle` its words.
+  /// `textStyle` its text.
   ///
   /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
@@ -1319,8 +1374,8 @@ class LacquerChip extends StatelessWidget {
       onPressed: onSelected == null ? null : () => onSelected!(!selected),
       selected: selected,
       semanticSelected: selected,
-      semanticLabel: lacquerWordsOf(label),
-      excludeSemantics: lacquerWordsOf(label) != null,
+      semanticLabel: lacquerTextOf(label),
+      excludeSemantics: lacquerTextOf(label) != null,
       // A chip's face is 32 high, so its target is the touch floor under a
       // pointer too: a filter is a finger's control wherever it stands.
       builder: (context, states, _) => RawTapTargetPadding(
@@ -1385,7 +1440,7 @@ class LacquerChip extends StatelessWidget {
 }
 
 /// The plate a chosen-or-not part (a chip, a segment) stands on, and its
-/// words' colour: lacquer at rest; chosen, brass (a chip) or, with
+/// text's colour: lacquer at rest; chosen, brass (a chip) or, with
 /// [lacquer], a plaque of the palette's lacquer (a segment, as a tab).
 ({LacquerPlate plate, Color ink}) lacquerSelectionPlate(
   LacquerThemeData theme,
@@ -1393,9 +1448,12 @@ class LacquerChip extends StatelessWidget {
   required bool off,
   required ShapeBorder shape,
   BorderSide? side,
-  bool rim = true,
+  bool bordered = true,
+  @Deprecated('Use bordered. This was deprecated in lacquer_ui 4.1.0.')
+  bool? rim,
   bool lacquer = false,
 }) {
+  bordered = rim ?? bordered;
   final c = theme.colors;
   final t = v.select.clamp(0.0, 1.0);
   if (off) {
@@ -1404,29 +1462,29 @@ class LacquerChip extends StatelessWidget {
         shape: shape,
         colors: c,
         side: side,
-        fill: t > 0.5 ? Color.lerp(c.ground, c.ink, 0.12) : c.ground,
-        edge: rim ? Color.lerp(c.ground, c.ink, 0.14)! : _clear,
+        fill: t > 0.5 ? Color.lerp(c.background, c.text, 0.12) : c.background,
+        edge: bordered ? Color.lerp(c.background, c.text, 0.14)! : _clear,
         stroke: theme.stroke,
-        trim: rim ? theme.trim : null,
-        trimColor: Color.lerp(c.ground, c.ink, 0.22)!,
+        trim: bordered ? theme.trim : null,
+        trimColor: Color.lerp(c.background, c.text, 0.22)!,
         trimShape: LacquerTrimShape.pins,
       ),
-      ink: c.inkDisabled,
+      ink: c.textDisabled,
     );
   }
   if (lacquer) {
-    final ink = Color.lerp(c.ink, c.onLacquer, t)!;
+    final ink = Color.lerp(c.text, c.onLacquer, t)!;
     return (
       plate: LacquerPlate(
         shape: shape,
         colors: c,
         side: side,
         fill: Color.lerp(
-          c.brightness == Brightness.dark ? c.ground : c.raised,
+          c.brightness == Brightness.dark ? c.background : c.raised,
           c.lacquer,
           t,
         ),
-        edge: rim ? Color.lerp(c.lineStrong, c.metal, t)! : _clear,
+        edge: bordered ? Color.lerp(c.lineStrong, c.metal, t)! : _clear,
         stroke: theme.stroke,
         overlay: lacquerPlateOverlay(
           v,
@@ -1439,7 +1497,7 @@ class LacquerChip extends StatelessWidget {
         linesInset: 6,
         trim: theme.trim,
         // On a strip of segments only the chosen plaque wears the pins.
-        trimColor: rim
+        trimColor: bordered
             ? Color.lerp(c.metal, c.lineOnLacquer, t)!
             : c.lineOnLacquer.withValues(alpha: t),
         trimShape: LacquerTrimShape.pins,
@@ -1447,15 +1505,15 @@ class LacquerChip extends StatelessWidget {
       ink: ink,
     );
   }
-  final ink = Color.lerp(c.ink, c.onMetal, t)!;
+  final ink = Color.lerp(c.text, c.onMetal, t)!;
   return (
     plate: LacquerPlate(
       shape: shape,
       colors: c,
       side: side,
-      fill: c.brightness == Brightness.dark ? c.ground : c.raised,
+      fill: c.brightness == Brightness.dark ? c.background : c.raised,
       brass: t,
-      edge: rim
+      edge: bordered
           ? Color.lerp(
               c.lineStrong,
               Color.lerp(const Color(0xFF000000), c.metal, 0.7)!,
@@ -1474,7 +1532,7 @@ class LacquerChip extends StatelessWidget {
       linesT: v.focus,
       linesInset: 6,
       trim: theme.trim,
-      trimColor: rim
+      trimColor: bordered
           ? Color.lerp(c.metal, c.inlayOnMetal, t)!
           : c.inlayOnMetal.withValues(alpha: c.inlayOnMetal.a * t),
       trimShape: LacquerTrimShape.pins,
@@ -1484,7 +1542,7 @@ class LacquerChip extends StatelessWidget {
 }
 
 /// Chips (or tags) that wrap onto more runs, 8 apart, their targets
-/// reaching into the room between them.
+/// reaching into the space between them.
 ///
 /// ```dart
 /// LacquerChipGroup(children: [for (final s in shelves) LacquerChip(label: s, selected: s == shelf, onSelected: (_) => pick(s))])
@@ -1505,8 +1563,8 @@ class LacquerChipGroup extends StatelessWidget {
   );
 }
 
-/// A cartouche: a tag with pointed ends and a brass rim, a lozenge pip and
-/// its words in the tone's ink. Not pressable.
+/// A cartouche: a tag with pointed ends and a brass border, a lozenge pip and
+/// its text in the tone's colour. Not pressable.
 ///
 /// ```dart
 /// const LacquerTag(Text('Reading'), tone: LacquerTone.info)
@@ -1521,22 +1579,22 @@ class LacquerTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Its tone.
   final LacquerTone tone;
 
-  /// A glyph in the pip's place, 12 across in the tone's ink; the brass
+  /// A glyph in the pip's place, 12 across in the tone's colour; the brass
   /// lozenge pip when null.
   final Widget? icon;
 
   /// Overrides, over [LacquerThemeData.tagStyle]: `fill` the cartouche's
-  /// face, `edge` its rim, `foreground` the words and the pip, `textStyle`
-  /// over the words' face.
+  /// typeface, `edge` its border, `foreground` the text and the pip, `textStyle`
+  /// over the text's typeface.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; `iconSize` its
+  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1552,7 +1610,7 @@ class LacquerTag extends StatelessWidget {
     final ink =
         layered.foregroundColor ??
         switch (tone) {
-          LacquerTone.neutral => c.inkMuted,
+          LacquerTone.neutral => c.textMuted,
           LacquerTone.info => c.info,
           LacquerTone.success => c.success,
           LacquerTone.warning =>
@@ -1572,7 +1630,7 @@ class LacquerTag extends StatelessWidget {
       CustomPaint(
         painter: _CartouchePainter(
           rim,
-          layered.backgroundColor ?? c.ground,
+          layered.backgroundColor ?? c.background,
           side == null
               ? theme.stroke
               : side.style == BorderStyle.none
@@ -1614,7 +1672,7 @@ class LacquerTag extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Flexible(
-                child: lacquerWords(
+                child: lacquerText(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1741,7 +1799,7 @@ class LacquerSegment<T> {
   /// What choosing it chooses.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// A glyph before them.
@@ -1752,8 +1810,8 @@ class LacquerSegment<T> {
 }
 
 /// A segmented control: the choices side by side in one plate within a
-/// brass rim, the chosen one on a plaque of the palette's lacquer, as a
-/// chosen tab is. One tab stop; the arrows choose. Where the words don't
+/// brass border, the chosen one on a plaque of the palette's lacquer, as a
+/// chosen tab is. One tab stop; the arrows choose. Where the text doesn't
 /// fit side by side (large text on a phone), the segments wrap onto as few
 /// rows as hold them, balanced (two and two, not three and one), each row
 /// the whole width.
@@ -1790,11 +1848,11 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.tabStyle], by each segment's states
   /// (`selected` the chosen one's): `fill` the chosen plaque's lacquer,
-  /// `foreground` the words, `edge` the rim, `textStyle` over the words'
-  /// face.
+  /// `foreground` the text, `edge` the border, `textStyle` over the text's
+  /// typeface.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; `iconSize` its
+  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1831,11 +1889,11 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
       // speaks for itself.
       labelOf:
           segments.every(
-            (s) => (s.semanticLabel ?? lacquerWordsOf(s.label)) != null,
+            (s) => (s.semanticLabel ?? lacquerTextOf(s.label)) != null,
           )
           ? (v) {
               final s = segments.firstWhere((s) => s.value == v);
-              return s.semanticLabel ?? lacquerWordsOf(s.label)!;
+              return s.semanticLabel ?? lacquerTextOf(s.label)!;
             }
           : null,
       onSelectionChanged: change == null ? null : (next) => change(next.first),
@@ -1854,7 +1912,7 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
             rim:
                 side?.color ??
                 (change == null
-                    ? Color.lerp(c.ground, c.ink, 0.14)!
+                    ? Color.lerp(c.background, c.text, 0.14)!
                     : look.sideColor ?? c.lineStrong),
             line: c.line,
             count: items.length,
@@ -1893,7 +1951,7 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
               v,
               off: states.contains(WidgetState.disabled),
               shape: const RoundedRectangleBorder(),
-              rim: false,
+              bordered: false,
               lacquer: true,
             );
             return lacquerTarget(
@@ -2157,10 +2215,10 @@ class _SegmentRims extends CustomPainter {
       old.direction != direction;
 }
 
-/// Tabs: words along a brass line, the chosen one on a plaque of lacquer
-/// (red in Laque noire) that slides to the next choice, its words light on
+/// Tabs: text along a brass line, the chosen one on a plaque of lacquer
+/// (red in Laque noire) that slides to the next choice, its text light on
 /// it. The plaque is square, never stepped. Keyboard focus inlays the end
-/// lines inside a tab's ends, nothing behind its words (light on the
+/// lines inside a tab's ends, nothing behind its text (light on the
 /// plaque).
 ///
 /// ```dart
@@ -2191,11 +2249,11 @@ class LacquerTabBar<T> extends StatefulWidget {
 
   /// Overrides, over [LacquerThemeData.tabStyle], by each tab's states
   /// (`selected` the current one's): `fill` the plaque under the current
-  /// tab, `foreground` the words, `edge` the brass rule under the bar,
-  /// `textStyle` over the words' face.
+  /// tab, `foreground` the text, `edge` the brass rule under the bar,
+  /// `textStyle` over the text's typeface.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; `iconSize` its
+  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -2261,7 +2319,7 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
       tabs: [
         for (final s in widget.tabs)
           RawTab(
-            label: s.semanticLabel ?? lacquerWordsOf(s.label) ?? '',
+            label: s.semanticLabel ?? lacquerTextOf(s.label) ?? '',
             enabled: widget.onChanged != null,
           ),
       ],
@@ -2320,9 +2378,9 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
               ...details.states,
               if (chosen) WidgetState.selected,
             });
-            final rest = Color.lerp(c.inkMuted, c.ink, v.hover)!;
+            final rest = Color.lerp(c.textMuted, c.text, v.hover)!;
             final ink = off
-                ? c.inkDisabled
+                ? c.textDisabled
                 : Color.lerp(
                     Color.lerp(rest, c.accent, v.press)!,
                     c.onLacquer,
@@ -2406,9 +2464,9 @@ class _TabLines extends CustomPainter {
 }
 
 /// A lacquer as a settings choice shows it: a small cut plate of the
-/// palette's inks by night or by day, ground first, strung apart in brass and
-/// rimmed in [LacquerColors.lineStrong], the rim an empty control has, so
-/// the ground's own ink shows on the ground. Sized for
+/// palette's text colours in dark mode or in light mode, background first, strung apart in brass and
+/// rimmed in [LacquerColors.lineStrong], the border an empty control has, so
+/// the background's own text colour shows on the background. Sized for
 /// a radio group's [LacquerRadioGroup.secondaryOf], a menu row or a segment
 /// ([size], 40 by 16). Silent to a screen reader: the row names the lacquer.
 ///
@@ -2416,7 +2474,7 @@ class _TabLines extends CustomPainter {
 /// LacquerRadioGroup<RawNamedPalette>(options: [LacquerThemeData.defaultPalette, ownPalette], groupValue: palette, labelOf: (p) => p.label, secondaryOf: (p) => LacquerPaletteSwatch(palette: p), onChanged: (p) => setState(() => palette = p))
 /// ```
 class LacquerPaletteSwatch extends StatelessWidget {
-  /// A swatch of [palette]'s inks.
+  /// A swatch of [palette]'s text colours.
   const LacquerPaletteSwatch({
     super.key,
     required this.palette,
@@ -2427,12 +2485,12 @@ class LacquerPaletteSwatch extends StatelessWidget {
   /// The lacquer shown.
   final RawNamedPalette palette;
 
-  /// Which face of [palette] to show; null for the theme's (the one the app
+  /// Which typeface of [palette] to show; null for the theme's (the one the app
   /// shows now).
   final Brightness? brightness;
 
-  /// Overrides: `side` the rim, `shape`, `borderRadius` or `corners` the
-  /// outline and `edge` the brass between the inks.
+  /// Overrides: `side` the border, `shape`, `borderRadius` or `corners` the
+  /// outline and `edge` the brass between the text colours.
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///

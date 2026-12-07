@@ -61,7 +61,7 @@ class FolioOverview extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 460),
                 child: Text(
                   w.pitchBody,
-                  style: theme.textTheme.body.copyWith(color: c.inkMuted),
+                  style: theme.textTheme.body.copyWith(color: c.textMuted),
                 ),
               ),
               const SizedBox(height: LacquerSpacing.large),
@@ -193,15 +193,15 @@ class _PlainTileState extends State<_PlainTile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(w.tonightsChapter, style: plain(20, c.ink, FontWeight.w600)),
+            Text(w.tonightsChapter, style: plain(20, c.text, FontWeight.w600)),
             const SizedBox(height: LacquerSpacing.tight),
-            Text(w.chapterSeven, style: plain(14, c.inkMuted)),
+            Text(w.chapterSeven, style: plain(14, c.textMuted)),
             const SizedBox(height: LacquerSpacing.regular),
             const LacquerSpeedLines(),
             const SizedBox(height: LacquerSpacing.regular),
             Row(
               children: [
-                Expanded(child: Text(w.remindAtNine, style: plain(15, c.ink))),
+                Expanded(child: Text(w.remindAtNine, style: plain(15, c.text))),
                 LacquerSwitch(
                   value: _on,
                   semanticLabel: w.remindAtNine,
@@ -241,7 +241,7 @@ class _Corners extends StatelessWidget {
           const SizedBox(height: LacquerSpacing.small),
           Text(
             w.cornersBody,
-            style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),
+            style: theme.textTheme.body.copyWith(color: theme.colors.textMuted),
           ),
           const SizedBox(height: LacquerSpacing.regular),
           LacquerButton(

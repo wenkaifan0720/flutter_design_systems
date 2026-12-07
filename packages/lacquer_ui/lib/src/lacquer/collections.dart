@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
-import 'choices.dart' show LacquerCheckFace;
+import 'choices.dart' show LacquerCheckIndicator;
 import 'feedback.dart' show LacquerSpinner;
 import 'corners.dart';
 import 'focus_lines.dart';
@@ -39,7 +39,7 @@ LacquerPlate _rowPlate(
         : null,
     overlay: lacquerPlateOverlay(
       v,
-      c.ink,
+      c.text,
       metal: c.metal,
       sheen: theme.ornament.polish,
     ),
@@ -123,10 +123,10 @@ class LacquerTableController<R> extends RawDataTableController<R> {
 }
 
 /// A data table on a quiet lacquer card: headings in tracked capitals that
-/// sort on a tap (the sorted one in ink with its arrow in brass), rows
+/// sort on a tap (the sorted one in the text colour with its arrow in brass), rows
 /// between hairlines that polish under the pointer and stand a step apart
 /// when chosen, and pages under it when there are many. Narrower than its
-/// words need (large text on a phone), it scrolls sideways rather than cut
+/// text needs (large text on a phone), it scrolls sideways rather than cut
 /// a heading or break a word.
 ///
 /// ```dart
@@ -152,7 +152,7 @@ class LacquerDataTable<R> extends StatelessWidget {
   final LacquerTableController<R> controller;
 
   /// A cell: the row and the column's id. A [Text] is set in the table's
-  /// words (and measured for the columns' widths); any other widget is laid
+  /// text (and measured for the columns' widths); any other widget is laid
   /// out as given.
   ///
   /// ```dart
@@ -171,12 +171,12 @@ class LacquerDataTable<R> extends StatelessWidget {
   final Widget? empty;
 
   /// Overrides, over [LacquerThemeData.dataTableStyle] and then
-  /// [LacquerThemeData.tableStyle]: `foreground` the cells' words, `textStyle`
-  /// over their face, `padding` round each cell and `iconColor` the sorted
+  /// [LacquerThemeData.tableStyle]: `foreground` the cells' text, `textStyle`
+  /// over their typeface, `padding` round each cell and `iconColor` the sorted
   /// column's arrow.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; and `fixedSize`, `minimumSize` or
+  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `foreground`, `iconColor`, `side`, `shape`, `borderRadius`,
@@ -205,17 +205,17 @@ class LacquerDataTable<R> extends StatelessWidget {
           vertical: LacquerSpacing.medium,
         );
     TextStyle headStyle(bool sorted) =>
-        t.label.copyWith(color: sorted ? c.ink : c.inkMuted);
+        t.label.copyWith(color: sorted ? c.text : c.textMuted);
     TextStyle cellStyle(RawDataColumn<R> column) => t.body
         .copyWith(
-          color: layered.foregroundColor ?? c.ink,
+          color: layered.foregroundColor ?? c.text,
           fontFeatures: column.numeric
               ? const [FontFeature.tabularFigures()]
               : null,
         )
         .merge(layered.textStyle);
     Widget mark(bool? value) => IgnorePointer(
-      child: LacquerCheckFace(value: value, states: const {}),
+      child: LacquerCheckIndicator(value: value, states: const {}),
     );
     final table = RawDataTable<R>(
       controller: controller,
@@ -315,7 +315,7 @@ class LacquerDataTable<R> extends StatelessWidget {
       },
       cellBuilder: (context, row, column) => Padding(
         padding: pad,
-        child: lacquerWords(
+        child: lacquerText(
           cellBuilder(context, row, column.id),
           textAlign: column.numeric ? TextAlign.end : TextAlign.start,
           style: cellStyle(column),
@@ -406,9 +406,9 @@ class LacquerDataTable<R> extends StatelessWidget {
                       _hairline(theme),
                       Padding(
                         padding: const EdgeInsets.all(LacquerSpacing.regular),
-                        child: lacquerWords(
+                        child: lacquerText(
                           empty ?? Text(words.noResultsLabel),
-                          style: t.secondary.copyWith(color: c.inkMuted),
+                          style: t.secondary.copyWith(color: c.textMuted),
                         ),
                       ),
                     ],
@@ -435,7 +435,7 @@ class LacquerDataTable<R> extends StatelessWidget {
                             controller.page + 1,
                             controller.pageCount,
                           ),
-                    style: t.secondary.copyWith(color: c.inkMuted),
+                    style: t.secondary.copyWith(color: c.textMuted),
                   ),
                   LacquerPagination(
                     page: controller.page + 1,
@@ -477,7 +477,7 @@ class LacquerDataTable<R> extends StatelessWidget {
           (sorted ? LacquerSpacing.tight + 14 : 0);
       final words = lacquerWidestWord(context, [
         for (final row in rows)
-          ?lacquerWordsOf(cellBuilder(context, row, col.id)),
+          ?lacquerTextOf(cellBuilder(context, row, col.id)),
       ], cellStyle(col));
       final need = math.max(head, words) + 2 * LacquerSpacing.medium;
       least = math.max(
@@ -535,7 +535,7 @@ class LacquerScrollArea extends StatelessWidget {
   /// the track's hairline.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; and `fixedSize`,
+  /// concentric; `side` its border; `padding` the space inside it; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -685,7 +685,7 @@ class LacquerSplitView extends StatelessWidget {
   /// its states (hovered, focused, pressed).
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; and `fixedSize`,
+  /// concentric; `side` its border; `padding` the space inside it; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -879,7 +879,7 @@ class LacquerCarousel extends StatelessWidget {
   final ValueChanged<int>? onPageChanged;
 
   /// Overrides for its frame: `side` the brass string, `shape` (as given),
-  /// `borderRadius` or `corners` its outline and `fill` the ground behind a
+  /// `borderRadius` or `corners` its outline and `fill` the background behind a
   /// slide.
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
@@ -1019,12 +1019,12 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
   /// Whether it sizes to its rows (inside another scroll).
   final bool shrinkWrap;
 
-  /// Overrides: `foreground` and `textStyle` the rows' words, `iconColor` the
-  /// grips; for the row a drag holds, `fill` its panel, `side` its rim and
+  /// Overrides: `foreground` and `textStyle` the rows' text, `iconColor` the
+  /// grips; for the row a drag holds, `fill` its panel, `side` its border and
   /// `shadows` its lift (at full lift).
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `padding` the room inside it; `iconSize` its glyphs; `depth`
+  /// concentric; `padding` the space inside it; `iconSize` its glyphs; `depth`
   /// its shadow (1 the design, 0 none); and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
@@ -1087,7 +1087,7 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
               if (reorder.index > 0) _hairline(theme, indent: 48),
               DefaultTextStyle(
                 style: theme.textTheme.body
-                    .copyWith(color: layered.foregroundColor ?? c.ink)
+                    .copyWith(color: layered.foregroundColor ?? c.text)
                     .merge(layered.textStyle),
                 child: ConstrainedBox(
                   constraints: lacquerConstraints(
@@ -1110,7 +1110,7 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
                                 context,
                                 RawGlyph.dragHandle,
                                 size: layered.iconSize ?? 20,
-                                color: layered.iconColor ?? c.inkMuted,
+                                color: layered.iconColor ?? c.textMuted,
                               ),
                             ),
                           ),
@@ -1155,13 +1155,13 @@ class LacquerSwipeAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// What it does.
   final VoidCallback onPressed;
 
-  /// Its glyph, over the words.
+  /// Its glyph, over the text.
   final Widget? icon;
 
   /// Whether it destroys something: a plate in the danger red.
@@ -1208,10 +1208,10 @@ class LacquerSwipeRow extends StatelessWidget {
 
   /// Overrides for each action's plate at its states: `fill` and `foreground`
   /// (an action that is not destructive; a destructive one keeps the danger
-  /// red), `edge` the rim, `shape`, `borderRadius` or `corners` the outline and
-  /// `textStyle` over the words' face.
+  /// red), `edge` the border, `shape`, `borderRadius` or `corners` the outline and
+  /// `textStyle` over the text's typeface.
   ///
-  /// Also `padding` the room inside it; and `iconSize` its glyphs.
+  /// Also `padding` the space inside it; and `iconSize` its glyphs.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `textStyle` and `iconSize`.
@@ -1222,7 +1222,7 @@ class LacquerSwipeRow extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     RawSwipeAction wrap(LacquerSwipeAction a) => RawSwipeAction(
-      label: lacquerWordsOf(a.label) ?? '',
+      label: lacquerTextOf(a.label) ?? '',
       onPressed: a.onPressed,
       isDestructiveAction: a.isDestructiveAction,
       data: a,
@@ -1290,7 +1290,7 @@ class LacquerSwipeRow extends StatelessWidget {
                           ),
                           child: glyph,
                         ),
-                      lacquerWords(
+                      lacquerText(
                         a.label,
                         maxLines: 1,
                         style: theme.textTheme.secondary
@@ -1322,7 +1322,7 @@ class LacquerSwipeRow extends StatelessWidget {
 }
 
 /// Pull to refresh: pulled past its mark a raised lacquer disc turns its
-/// arrow and takes a brass rim; let go, the brass ticks turn until
+/// arrow and takes a brass border; let go, the brass ticks turn until
 /// [onRefresh] ends, then a brass check shows.
 ///
 /// ```dart
@@ -1346,11 +1346,11 @@ class LacquerPullToRefresh extends StatelessWidget {
   /// The scrolling content.
   final Widget child;
 
-  /// Overrides for the disc that comes down: `fill` its lacquer, `edge` its rim
+  /// Overrides for the disc that comes down: `fill` its lacquer, `edge` its border
   /// once armed, `iconColor` the glyph once armed.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `iconSize` its glyphs; and `fixedSize`,
+  /// concentric; `side` its border; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1417,7 +1417,7 @@ class LacquerPullToRefresh extends StatelessWidget {
                               size: layered.iconSize ?? 20,
                               color: armed || done
                                   ? layered.iconColor ?? c.accent
-                                  : c.inkMuted,
+                                  : c.textMuted,
                             ),
                           ),
                   ),
@@ -1466,12 +1466,12 @@ class LacquerTree<T extends Object> extends StatelessWidget {
   /// The nodes and their state.
   final LacquerTreeController<T> controller;
 
-  /// A node's words: what a screen reader says and typing a letter finds;
+  /// A node's text: what a screen reader says and typing a letter finds;
   /// drawn as the row's [Text] unless [labelBuilder] gives one.
   final String Function(T node) labelOf;
 
-  /// A node's own widget in its row, in the row's words; null: [labelOf]'s
-  /// words.
+  /// A node's own widget in its row, in the row's text; null: [labelOf]'s
+  /// text.
   ///
   /// ```dart
   /// LacquerTree<String>(controller: shelves, labelOf: (shelf) => shelf, labelBuilder: (context, shelf) => Text.rich(TextSpan(text: shelf)))
@@ -1488,8 +1488,8 @@ class LacquerTree<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.treeStyle], at each row's states
-  /// (selected when chosen): `foreground` the words and the glyph, `textStyle`
-  /// over the words' face, `iconColor` the chevron and `edge` the depth's
+  /// (selected when chosen): `foreground` the text and the glyph, `textStyle`
+  /// over the text's typeface, `iconColor` the chevron and `edge` the depth's
   /// hairlines.
   ///
   /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
@@ -1516,7 +1516,7 @@ class LacquerTree<T extends Object> extends StatelessWidget {
           [style, theme.treeStyle],
           {...item.states, if (item.selected) WidgetState.selected},
         );
-        final ink = layered.foregroundColor ?? c.ink;
+        final ink = layered.foregroundColor ?? c.text;
         // Every row, leaf or not, is the same height, its plate the whole
         // row's: 40, or the words' line and the same 18 around them once
         // larger words need more. The depth only moves where the plate
@@ -1586,7 +1586,7 @@ class LacquerTree<T extends Object> extends StatelessWidget {
                                           RawGlyph.expand,
                                           size: layered.iconSize ?? 18,
                                           color:
-                                              layered.iconColor ?? c.inkMuted,
+                                              layered.iconColor ?? c.textMuted,
                                         ),
                                       ),
                                     ),
@@ -1605,7 +1605,7 @@ class LacquerTree<T extends Object> extends StatelessWidget {
                           const SizedBox(width: LacquerSpacing.small),
                         ],
                         Expanded(
-                          child: lacquerWords(
+                          child: lacquerText(
                             labelBuilder?.call(context, item.row.node) ??
                                 Text(labelOf(item.row.node)),
                             maxLines: 1,

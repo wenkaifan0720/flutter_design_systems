@@ -66,8 +66,8 @@ void main() {
         final label = wordsRect(tester, 'title');
         final field = rectOf(tester, find.byType(LacquerTextField));
         for (final (words, face) in [
-          ('finished', find.byType(LacquerSwitchFace)),
-          ('lent out', find.byType(LacquerCheckFace)),
+          ('finished', find.byType(LacquerSwitchIndicator)),
+          ('lent out', find.byType(LacquerCheckIndicator)),
         ]) {
           final row = wordsRect(tester, words);
           final mark = rectOf(tester, face);
@@ -94,7 +94,7 @@ void main() {
     final field = rectOf(tester, find.byType(LacquerTextField));
     expect(wordsRect(tester, 'finished').left - label.left, closeTo(14, 0.5));
     expect(
-      field.right - rectOf(tester, find.byType(LacquerSwitchFace)).right,
+      field.right - rectOf(tester, find.byType(LacquerSwitchIndicator)).right,
       closeTo(14, 0.5),
     );
   });
@@ -165,7 +165,7 @@ void main() {
         onChanged: (_) {},
       ),
     );
-    final face = rectOf(tester, find.byType(LacquerRadioFace));
+    final face = rectOf(tester, find.byType(LacquerRadioIndicator));
     final words = rectOf(tester, find.text('Noire'));
     expect(words.left - face.right, closeTo(LacquerSpacing.medium, 0.5));
   });

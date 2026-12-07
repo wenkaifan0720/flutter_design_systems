@@ -1,6 +1,6 @@
 /// Lacquer's ornament as parts: the Deco step, the sunburst fan, the speed
 /// lines, the zigzag band, the eggshell band, the lozenge and the seal.
-/// Ornament stays on large surfaces and off the words: the frame in a
+/// Ornament stays on large surfaces and off the text: the frame in a
 /// card's, a dialog's and a sheet's border, its band under a bar, speed
 /// lines beside a section's title, never behind a line of text.
 library;
@@ -338,7 +338,7 @@ class LacquerFrameBand extends StatelessWidget {
   /// A band.
   const LacquerFrameBand({super.key, this.fill, this.color});
 
-  /// The lacquer it lies on, for the keystone's bezel; the ground when
+  /// The lacquer it lies on, for the keystone's bezel; the background when
   /// null.
   final Color? fill;
 
@@ -359,7 +359,7 @@ class LacquerFrameBand extends StatelessWidget {
           painter: _FrameBandPainter(
             color == null ? theme.colors : theme.colors.copyWith(metal: color),
             theme.frame,
-            fill ?? theme.colors.ground,
+            fill ?? theme.colors.background,
           ),
         ),
       ),
@@ -389,7 +389,7 @@ class _FrameBandPainter extends CustomPainter {
 }
 
 /// A band of eggshell mosaic under a brass line, laid out from its centre
-/// so both halves match: a card's foot. A band only, never behind words.
+/// so both halves match: a card's foot. A band only, never behind text.
 /// Decorative.
 ///
 /// ```dart

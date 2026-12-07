@@ -48,7 +48,7 @@ Future<Shot> _show(
 // outside the face's outline. A square corner draws its rim there.
 bool _bare(Shot shot, Rect face, LacquerThemeData theme, {bool end = false}) {
   final x = end ? face.right.ceil() - 1 : face.left.floor();
-  return deltaE(shot.at(x, face.top.floor()), theme.colors.ground) < 2;
+  return deltaE(shot.at(x, face.top.floor()), theme.colors.background) < 2;
 }
 
 class _Choice {

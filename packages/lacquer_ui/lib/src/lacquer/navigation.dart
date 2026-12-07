@@ -64,14 +64,14 @@ class LacquerAppBar extends StatelessWidget {
   /// Overrides, over [LacquerThemeData.appBarStyle]: fill, foreground,
   /// padding, text style.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final LacquerStyle? style;
 
-  /// Its height before its words grow, the band under it apart.
+  /// Its height before its text grows, the band under it apart.
   static const double height = 64;
 
   @override
@@ -89,7 +89,7 @@ class LacquerAppBar extends StatelessWidget {
     // and actions keep to the screen's column.
     final column = _ScreenColumn.maybeOf(context);
     final bar = ColoredBox(
-      color: layered.backgroundColor ?? c.ground,
+      color: layered.backgroundColor ?? c.background,
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
@@ -136,7 +136,7 @@ class LacquerAppBar extends StatelessWidget {
                       ),
                       child: Semantics(
                         header: true,
-                        child: lacquerWords(
+                        child: lacquerText(
                           title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -147,7 +147,7 @@ class LacquerAppBar extends StatelessWidget {
                                           fontSize: 27,
                                         ))
                                   .copyWith(
-                                    color: layered.foregroundColor ?? c.ink,
+                                    color: layered.foregroundColor ?? c.text,
                                   )
                                   .merge(layered.textStyle),
                         ),
@@ -168,8 +168,10 @@ class LacquerAppBar extends StatelessWidget {
       children: [
         bar,
         ColoredBox(
-          color: layered.backgroundColor ?? c.ground,
-          child: LacquerFrameBand(fill: layered.backgroundColor ?? c.ground),
+          color: layered.backgroundColor ?? c.background,
+          child: LacquerFrameBand(
+            fill: layered.backgroundColor ?? c.background,
+          ),
         ),
       ],
     );
@@ -209,7 +211,7 @@ class LacquerDestination {
   /// widget speaks for itself.
   final Widget label;
 
-  /// A key for its face, for a test to find it by.
+  /// A key for its surface, for a test to find it by.
   final Key? key;
 }
 
@@ -232,9 +234,9 @@ Widget _stacked(
       final t = v.select.clamp(0.0, 1.0);
       final layered = RawStyleOf([style, theme.navigationStyle], states);
       final rest =
-          layered.foregroundColor ?? Color.lerp(c.inkMuted, c.ink, v.hover)!;
-      final ink = off ? c.inkDisabled : Color.lerp(rest, c.accent, t)!;
-      final glyph = off ? c.inkDisabled : Color.lerp(rest, c.onLacquer, t)!;
+          layered.foregroundColor ?? Color.lerp(c.textMuted, c.text, v.hover)!;
+      final ink = off ? c.textDisabled : Color.lerp(rest, c.accent, t)!;
+      final glyph = off ? c.textDisabled : Color.lerp(rest, c.onLacquer, t)!;
       final dir = Directionality.of(context);
       return lacquerTarget(
         layered,
@@ -266,7 +268,7 @@ Widget _stacked(
                     ),
                   ),
                   const SizedBox(height: 7),
-                  lacquerWords(
+                  lacquerText(
                     d.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -364,8 +366,8 @@ Widget _row(
       final t = v.select.clamp(0.0, 1.0);
       final layered = RawStyleOf([style, theme.navigationStyle], states);
       final ink = off
-          ? c.inkDisabled
-          : Color.lerp(layered.foregroundColor ?? c.ink, c.onLacquer, t)!;
+          ? c.textDisabled
+          : Color.lerp(layered.foregroundColor ?? c.text, c.onLacquer, t)!;
       return lacquerTarget(
         layered,
         CustomPaint(
@@ -414,7 +416,7 @@ Widget _row(
                   ),
                   const SizedBox(width: LacquerSpacing.medium),
                   Expanded(
-                    child: lacquerWords(
+                    child: lacquerText(
                       d.label,
                       style: theme.textTheme.body
                           .copyWith(
@@ -483,7 +485,7 @@ Widget _placesFrame(
   final line =
       nav.side ??
       BorderSide(color: nav.sideColor ?? c.line, width: theme.stroke);
-  final ground = nav.backgroundColor ?? c.ground;
+  final ground = nav.backgroundColor ?? c.background;
   switch (mode) {
     case RawNavigationMode.bar:
       return DecoratedBox(
@@ -551,7 +553,7 @@ Widget _placesFrame(
                     // column's name beside the page's.
                     child: DefaultTextStyle.merge(
                       style: theme.textTheme.title.copyWith(
-                        color: c.ink,
+                        color: c.text,
                         letterSpacing: lacquerTracking(
                           context,
                           theme.textTheme.title.letterSpacing ?? 0,
@@ -590,10 +592,10 @@ List<Widget> _placeKeys(
       key: d.key,
       child: RawButton(
         onPressed: () => onDestinationSelected(i),
-        semanticLabel: lacquerWordsOf(d.label),
+        semanticLabel: lacquerTextOf(d.label),
         semanticSelected: i == selectedIndex,
         role: RawButtonRole.tab,
-        excludeSemantics: lacquerWordsOf(d.label) != null,
+        excludeSemantics: lacquerTextOf(d.label) != null,
         builder: (context, states, _) => switch (mode) {
           RawNavigationMode.bar => RawTapTargetPadding(
             child: _stacked(context, d, states, i == selectedIndex, style),
@@ -648,13 +650,13 @@ class LacquerNavigationBar extends StatelessWidget {
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Overrides, over [LacquerThemeData.navigationStyle]: `fill` the ground,
-  /// `edge` the rule beside it, `foreground` a place's words and glyph at rest
+  /// Overrides, over [LacquerThemeData.navigationStyle]: `fill` the background,
+  /// `edge` the rule beside it, `foreground` a place's text and glyph at rest
   /// (the current one stays on its lacquer plaque) and `textStyle` over its
-  /// words.
+  /// text.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; `iconSize` its
+  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -725,13 +727,13 @@ class LacquerNavigationRail extends StatelessWidget {
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Overrides, over [LacquerThemeData.navigationStyle]: `fill` the ground,
-  /// `edge` the rule beside it, `foreground` a place's words and glyph at rest
+  /// Overrides, over [LacquerThemeData.navigationStyle]: `fill` the background,
+  /// `edge` the rule beside it, `foreground` a place's text and glyph at rest
   /// (the current one stays on its lacquer plaque) and `textStyle` over its
-  /// words.
+  /// text.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; `iconSize` its
+  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -805,21 +807,21 @@ class LacquerNavigationDrawer extends StatelessWidget {
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands above the places: the app's name. Its words stand in
-  /// [LacquerTextTheme.title] in ink unless they say otherwise, the first
+  /// What stands above the places: the app's name. Its text stands in
+  /// [LacquerTextTheme.title] in the text colour unless they say otherwise, the first
   /// baseline on an app bar title's, so `Text('Shelf')` is enough.
   final Widget? header;
 
   /// What stands at the column's foot.
   final Widget? footer;
 
-  /// Overrides, over [LacquerThemeData.navigationStyle]: `fill` the ground,
-  /// `edge` the rule beside it, `foreground` a place's words and glyph at rest
+  /// Overrides, over [LacquerThemeData.navigationStyle]: `fill` the background,
+  /// `edge` the rule beside it, `foreground` a place's text and glyph at rest
   /// (the current one stays on its lacquer plaque) and `textStyle` over its
-  /// words.
+  /// text.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; `iconSize` its
+  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -933,8 +935,8 @@ class LacquerScaffold extends StatelessWidget {
   /// Whether the phone's bar steps away while a page is pushed.
   final bool hideBarOnPush;
 
-  /// The side column's header (from 1024): the app's name. Its words stand
-  /// in [LacquerTextTheme.title] in ink unless they say otherwise, the
+  /// The side column's header (from 1024): the app's name. Its text stands
+  /// in [LacquerTextTheme.title] in the text colour unless they say otherwise, the
   /// first baseline on the app bar title's beside it, so `Text('Shelf')`
   /// is enough. The app bar's band keeps to the page: the column is its own
   /// lacquer, closed by its brass string.
@@ -985,7 +987,7 @@ class LacquerScaffold extends StatelessWidget {
     final destinations = [
       for (final d in this.destinations)
         RawNavigationDestination(
-          label: lacquerWordsOf(d.label) ?? '',
+          label: lacquerTextOf(d.label) ?? '',
           icon: _noGlyph,
           data: d,
         ),
@@ -1125,7 +1127,7 @@ class LacquerScreen extends StatelessWidget {
           )
         : column;
     return ColoredBox(
-      color: theme.colors.ground,
+      color: theme.colors.background,
       child: Padding(
         padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
         child: Column(
@@ -1140,7 +1142,7 @@ class LacquerScreen extends StatelessWidget {
               RawToasterKeepClear(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: theme.colors.ground,
+                    color: theme.colors.background,
                     border: Border(
                       top: BorderSide(
                         color: theme.colors.line,

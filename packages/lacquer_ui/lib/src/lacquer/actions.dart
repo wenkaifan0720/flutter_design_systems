@@ -28,14 +28,14 @@ class LacquerButtonGroupItem {
     this.icon,
   });
 
-  /// Its words; with [LacquerButtonGroup.iconsOnly], its name to a screen
+  /// Its text; with [LacquerButtonGroup.iconsOnly], its name to a screen
   /// reader.
   final Widget label;
 
   /// What a press does; null turns it off.
   final VoidCallback? onPressed;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 }
 
@@ -65,11 +65,11 @@ class LacquerButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Overrides, over [LacquerThemeData.buttonStyle]: `fill` the plate,
-  /// `foreground` the words, `side` its rim, `shape` (as given),
+  /// `foreground` the text, `side` its border, `shape` (as given),
   /// `borderRadius` or `corners` (each corner's step in the theme's scale)
   /// its outline.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -101,7 +101,7 @@ class LacquerButtonGroup extends StatelessWidget {
         decoration: ShapeDecoration(
           color:
               layered.backgroundColor ??
-              (c.brightness == Brightness.dark ? c.ground : c.raised),
+              (c.brightness == Brightness.dark ? c.background : c.raised),
           shape: shape,
         ),
         child: ClipPath(
@@ -176,14 +176,15 @@ class _GroupButton extends StatelessWidget {
     final c = theme.colors;
     return RawButton(
       onPressed: item.onPressed,
-      semanticLabel: iconOnly ? lacquerWordsOf(item.label) : null,
+      semanticLabel: iconOnly ? lacquerTextOf(item.label) : null,
       excludeSemantics: iconOnly,
       builder: (context, states, _) => LacquerStateSprings(
         states: states,
         builder: (context, v, _) {
           final layered = RawStyleOf([style, theme.buttonStyle], states);
           final off = states.contains(WidgetState.disabled);
-          final ink = layered.foregroundColor ?? (off ? c.inkDisabled : c.ink);
+          final ink =
+              layered.foregroundColor ?? (off ? c.textDisabled : c.text);
           return RawTapTargetPadding(
             child: ConstrainedBox(
               constraints: lacquerConstraints(
@@ -264,18 +265,18 @@ class LacquerToggle<T> {
   /// What turning it on means.
   final T value;
 
-  /// Its words; with [LacquerToggleGroup.iconsOnly], its name to a screen
+  /// Its text; with [LacquerToggleGroup.iconsOnly], its name to a screen
   /// reader.
   final Widget label;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// Whether it can be pressed.
   final bool enabled;
 }
 
-/// Toggles side by side in one plate within a brass rim: what is on stands
+/// Toggles side by side in one plate within a brass border: what is on stands
 /// on a plaque of the palette's lacquer, as a chosen tab does. Any number
 /// at once (bold, italic), each a toggle a screen reader hears on or off;
 /// or, with [multiSelectionEnabled] false, one of several.
@@ -319,10 +320,10 @@ class LacquerToggleGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.toggleStyle]: `foreground` the
-  /// words, `side` its rim, `shape` (as given), `borderRadius` or
+  /// text, `side` its border, `shape` (as given), `borderRadius` or
   /// `corners` (each corner's step in the theme's scale) its outline.
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`,
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
@@ -350,7 +351,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
       styleSide: side,
       side: BorderSide(
         color: change == null
-            ? Color.lerp(c.ground, c.ink, 0.14)!
+            ? Color.lerp(c.background, c.text, 0.14)!
             : c.lineStrong,
         width: theme.stroke,
       ),
@@ -369,8 +370,8 @@ class LacquerToggleGroup<T> extends StatelessWidget {
       isEnabled: (v) => byValue[v]?.enabled ?? true,
       // Words a screen reader can say for each toggle; any other widget
       // speaks for itself.
-      labelOf: toggles.every((t) => lacquerWordsOf(t.label) != null)
-          ? (v) => lacquerWordsOf(byValue[v]?.label) ?? '$v'
+      labelOf: toggles.every((t) => lacquerTextOf(t.label) != null)
+          ? (v) => lacquerTextOf(byValue[v]?.label) ?? '$v'
           : null,
       semanticLabel: semanticLabel,
       minimumSize: const Size(44, 40),
@@ -425,7 +426,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
               side: states.contains(WidgetState.disabled)
                   ? lacquerStateSide(at, theme)
                   : null,
-              rim: false,
+              bordered: false,
               lacquer: true,
             );
             final ink = layered.foregroundColor ?? plate.ink;
@@ -532,7 +533,7 @@ class LacquerSplitButton extends StatelessWidget {
 
   final LacquerButtonKind _kind;
 
-  /// The main action's words (set in tracked capitals).
+  /// The main action's text (set in tracked capitals).
   final Widget label;
 
   /// The main action; null turns the main part off (the menu stays).
@@ -545,10 +546,10 @@ class LacquerSplitButton extends StatelessWidget {
   final String? menuLabel;
 
   /// Overrides, over the theme's button style: `fill` the plate,
-  /// `foreground` the words, `edge` and `side` its rim, `shape` (as
+  /// `foreground` the text, `edge` and `side` its border, `shape` (as
   /// given), `borderRadius` or `corners` its outline.
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`,
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -595,7 +596,7 @@ class LacquerSplitButton extends StatelessWidget {
         Directionality.of(context),
       ),
       child: RawSplitButton(
-        label: lacquerWordsOf(label) ?? '',
+        label: lacquerTextOf(label) ?? '',
         onPressed: onPressed,
         actions: actions,
         menuLabel: menuLabel,
@@ -629,7 +630,7 @@ class LacquerSplitButton extends StatelessWidget {
             builder: (context, v, _) {
               final off = states.contains(WidgetState.disabled);
               final ink = off
-                  ? c.inkDisabled
+                  ? c.textDisabled
                   : (layered.foregroundColor ?? look.ink);
               return RawTapTargetPadding(
                 child: ConstrainedBox(
@@ -702,7 +703,7 @@ class LacquerSplitButton extends StatelessWidget {
         itemBuilder: (context, action, states) => LacquerMenuRow(
           label: Text(action.label),
           enabled: !states.contains(WidgetState.disabled),
-          lit:
+          highlighted:
               states.contains(WidgetState.focused) ||
               states.contains(WidgetState.hovered),
         ),
@@ -728,10 +729,10 @@ class LacquerSplitButton extends StatelessWidget {
   }
 }
 
-/// A link: words in brass with a fine brass line under them, for a way
-/// somewhere else in running words or under a form. A hover draws the line
-/// full, a press dims the words; keyboard focus raises two slim inlaid
-/// lines at the words' ends.
+/// A link: text in brass with a fine brass line under them, for a way
+/// somewhere else in running text or under a form. A hover draws the line
+/// full, a press dims the text; keyboard focus raises two slim inlaid
+/// lines at the text's ends.
 ///
 /// ```dart
 /// LacquerLink(const Text('Forgot your password?'), onPressed: recover)
@@ -747,7 +748,7 @@ class LacquerLink extends StatelessWidget {
     this.style,
   });
 
-  /// The words.
+  /// The text.
   final Widget label;
 
   /// What a press does; null turns it off.
@@ -760,9 +761,9 @@ class LacquerLink extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides, over [LacquerThemeData.textButtonStyle]: `foreground` the
-  /// words, `textStyle` their style, `padding` the room round them.
+  /// text, `textStyle` their style, `padding` the space round them.
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: a link
-  /// is words with an underline, never an outline.
+  /// is text with an underline, never an outline.
   ///
   /// Reads only `foreground`, `padding` and `textStyle`.
   final LacquerStyle? style;
@@ -782,7 +783,7 @@ class LacquerLink extends StatelessWidget {
           final layered = RawStyleOf([style, theme.textButtonStyle], states);
           final off = states.contains(WidgetState.disabled);
           final ink =
-              layered.foregroundColor ?? (off ? c.inkDisabled : c.accent);
+              layered.foregroundColor ?? (off ? c.textDisabled : c.accent);
           return RawTapTargetPadding(
             child: CustomPaint(
               painter: LacquerPlatePainter(
@@ -805,7 +806,7 @@ class LacquerLink extends StatelessWidget {
                     ),
                 child: Opacity(
                   opacity: 1 - 0.3 * v.press,
-                  child: lacquerWords(
+                  child: lacquerText(
                     label,
                     style: theme.textTheme.body
                         .copyWith(
@@ -840,7 +841,7 @@ class LacquerLink extends StatelessWidget {
 
 /// A key cap that names a key on the keyboard (⌘, K, Esc), as a shortcut is
 /// written beside a menu row or in help: a small lacquer plate in a brass
-/// rim, its figure in the figure face.
+/// border, its figure in the figure typeface.
 ///
 /// ```dart
 /// Row(children: const [LacquerKbd(Text('⌘')), SizedBox(width: 4), LacquerKbd(Text('K'))])
@@ -855,9 +856,9 @@ class LacquerKbd extends StatelessWidget {
   /// What a screen reader says for it; null, [label].
   final String? semanticLabel;
 
-  /// Overrides: `fill` the cap, `side` its rim, `shape`, `borderRadius` or
-  /// `corners` its outline, `padding` round the words, `foreground` and
-  /// `textStyle` the words.
+  /// Overrides: `fill` the cap, `side` its border, `shape`, `borderRadius` or
+  /// `corners` its outline, `padding` round the text, `foreground` and
+  /// `textStyle` the text.
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
@@ -871,7 +872,7 @@ class LacquerKbd extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final look = RawStyleOf([style], const {});
-    final said = semanticLabel ?? lacquerWordsOf(label);
+    final said = semanticLabel ?? lacquerTextOf(label);
     return Semantics(
       label: said,
       excludeSemantics: said != null,
@@ -907,11 +908,11 @@ class LacquerKbd extends StatelessWidget {
               heightFactor: 1,
               child: RawCapCenter(
                 capHeightFactor: lacquerCapHeightFactor,
-                child: lacquerWords(
+                child: lacquerText(
                   label,
                   style: theme.textTheme.label
                       .copyWith(
-                        color: look.foregroundColor ?? c.ink,
+                        color: look.foregroundColor ?? c.text,
                         letterSpacing: lacquerTracking(context, 0.4),
                         fontFeatures: const [FontFeature.tabularFigures()],
                       )

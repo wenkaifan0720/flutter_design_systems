@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// A button's kind: lacquer, the primary, or brass words.
+/// A button's kind: lacquer, the primary, or brass text.
 enum LacquerButtonKind {
   /// A lacquer plate strung with brass.
   lacquer,
@@ -12,12 +12,12 @@ enum LacquerButtonKind {
   /// The screen's main action.
   primary,
 
-  /// Brass words.
+  /// Brass text.
   text,
 }
 
 /// A button plate's layers: its fill (null, none), whether it is brass,
-/// its rim, its inlaid line, its words and its focus lines.
+/// its border, its inlaid line, its text and its focus lines.
 typedef LacquerButtonLook = ({
   Color? fill,
   bool brass,
@@ -41,13 +41,13 @@ LacquerButtonLook lacquerButtonLook(
     return (
       fill: kind == LacquerButtonKind.text
           ? null
-          : Color.lerp(c.ground, c.ink, 0.08),
+          : Color.lerp(c.background, c.text, 0.08),
       brass: false,
       edge: kind == LacquerButtonKind.text
           ? none
-          : Color.lerp(c.ground, c.ink, 0.14)!,
+          : Color.lerp(c.background, c.text, 0.14)!,
       inlay: none,
-      ink: c.inkDisabled,
+      ink: c.textDisabled,
       lines: none,
     );
   }
@@ -86,8 +86,8 @@ LacquerButtonLook lacquerButtonLook(
         lines: c.onMetal,
       );
     case LacquerButtonKind.lacquer:
-      final fill = c.brightness == Brightness.dark ? c.ground : c.raised;
-      final ink = danger ? c.danger : c.ink;
+      final fill = c.brightness == Brightness.dark ? c.background : c.raised;
+      final ink = danger ? c.danger : c.text;
       // A destructive one says so in its words alone; its rim, inlay
       // and focus lines stay brass.
       return (

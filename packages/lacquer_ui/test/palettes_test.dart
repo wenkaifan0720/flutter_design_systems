@@ -37,7 +37,7 @@ void main() {
         for (var j = i + 1; j < names.length; j++) {
           final a = lacquerColors(names[i], b), z = lacquerColors(names[j], b);
           expect(
-            deltaE(a.ground, z.ground),
+            deltaE(a.background, z.background),
             greaterThanOrEqualTo(10),
             reason: '${names[i]} and ${names[j]} by ${b.name}',
           );
@@ -89,7 +89,7 @@ void main() {
       final c = theme.colors;
       expect(
         fill.computeLuminance(),
-        lessThan(c.ground.computeLuminance()),
+        lessThan(c.background.computeLuminance()),
         reason: 'the chosen row ($fill) is deeper than the ground',
       );
       expect(

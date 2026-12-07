@@ -1,6 +1,6 @@
 /// Lacquer's charts: lines and areas drawn in brass and the look's tones
 /// over hairline grids, bars capped with brass, a donut with its slices
-/// parted by the ground, and a sparkline. Each one is picked by hover, a
+/// parted by the background, and a sparkline. Each one is picked by hover, a
 /// finger or the arrow keys, read out on a small lacquer panel, and said
 /// in full to a screen reader.
 library;
@@ -34,7 +34,7 @@ typedef LacquerPieSlice = RawPieSlice;
 /// The colour of series (or slice) [index]: brass first, then the look's
 /// tones, each as the theme gives it.
 Color lacquerSeriesColor(LacquerColors c, int index) {
-  final tones = [c.accent, c.info, c.success, c.danger, c.warning, c.inkMuted];
+  final tones = [c.accent, c.info, c.success, c.danger, c.warning, c.textMuted];
   return tones[index % tones.length];
 }
 
@@ -43,7 +43,7 @@ const double _labelSize = 11.5;
 
 TextStyle _labelStyle(LacquerThemeData theme, TextScaler scaler) =>
     theme.textTheme.secondary.copyWith(
-      color: theme.colors.inkMuted,
+      color: theme.colors.textMuted,
       fontSize: scaler.scale(_labelSize),
       fontFeatures: const [FontFeature.tabularFigures()],
     );
@@ -90,7 +90,7 @@ void _text(
   painter.dispose();
 }
 
-/// The grid and the words every cartesian chart stands on: a hairline at
+/// The grid and the text every cartesian chart stands on: a hairline at
 /// each y tick, a brass hairline at the base, the y labels at the reading
 /// start and the x labels under the plot.
 abstract class _AxesPainter extends CustomPainter {
@@ -185,8 +185,8 @@ abstract class _AxesPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// Lines (and areas) over the grid: straight runs between the points, a
-/// wash under each in an area chart, the picked x a brass hairline with a
+/// Lines (and areas) over the grid: straight runs between the points, an
+/// overlay under each in an area chart, the picked x a brass hairline with a
 /// lozenge on each line.
 class _LinePainter extends _AxesPainter {
   _LinePainter({
@@ -280,7 +280,7 @@ class _LinePainter extends _AxesPainter {
         canvas
           ..drawPath(
             lacquerLozengePath(at, const Size.square(13)),
-            Paint()..color = colors.ground,
+            Paint()..color = colors.background,
           )
           ..drawPath(
             lacquerLozengePath(at, const Size.square(9)),
@@ -334,7 +334,7 @@ List<({int series, int index, Rect rect})> _bars(
 }
 
 /// Bars over the grid: each a block of its series' tone capped with a
-/// brass line; the picked category a faint wash behind its bars.
+/// brass line; the picked category a faint overlay behind its bars.
 class _BarPainter extends _AxesPainter {
   _BarPainter({
     required super.details,
@@ -362,7 +362,7 @@ class _BarPainter extends _AxesPainter {
           x + band.step.abs() / 2 - 2,
           plot.bottom,
         ),
-        Paint()..color = colors.ink.withValues(alpha: 0.06),
+        Paint()..color = colors.text.withValues(alpha: 0.06),
       );
     }
     paintAxes(canvas);
@@ -374,7 +374,7 @@ class _BarPainter extends _AxesPainter {
         ..drawRect(
           bar.rect,
           Paint()
-            ..color = picked ? Color.lerp(color, colors.ink, 0.12)! : color,
+            ..color = picked ? Color.lerp(color, colors.text, 0.12)! : color,
         )
         ..drawRect(
           Rect.fromLTWH(bar.rect.left, bar.rect.top, bar.rect.width, 2),
@@ -416,8 +416,8 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point in words, on a small raised lacquer panel with a brass
-/// hairline rim. A screen reader hears the chart's own words instead.
+/// The picked point as text, on a small raised lacquer panel with a brass
+/// hairline border. A screen reader hears the chart's own text instead.
 class _Readout extends StatelessWidget {
   const _Readout({required this.title, required this.rows, required this.look});
 
@@ -425,14 +425,14 @@ class _Readout extends StatelessWidget {
   final List<(Color, String, String)> rows;
 
   /// The chart's style: its shape, border radius or corners the panel's
-  /// outline, its side the rim, its shadows or depth the shadow.
+  /// outline, its side the border, its shadows or depth the shadow.
   final RawStyleOf look;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
-    final text = theme.textTheme.secondary.copyWith(color: c.ink);
+    final text = theme.textTheme.secondary.copyWith(color: c.text);
     final rim =
         look.side ??
         BorderSide(
@@ -494,7 +494,7 @@ class _Readout extends StatelessWidget {
                       Flexible(
                         child: Text(
                           label,
-                          style: text.copyWith(color: c.inkMuted),
+                          style: text.copyWith(color: c.textMuted),
                         ),
                       ),
                       const SizedBox(width: LacquerSpacing.small),
@@ -557,7 +557,7 @@ class _Legend extends StatelessWidget {
                 Text(
                   label,
                   style: theme.textTheme.secondary.copyWith(
-                    color: ink ?? theme.colors.inkMuted,
+                    color: ink ?? theme.colors.textMuted,
                   ),
                 ),
               ],
@@ -753,10 +753,10 @@ class LacquerLineChart extends StatelessWidget {
   /// A band axis's category names.
   final List<String>? categories;
 
-  /// The x values in words; null: the reader's numbers or dates.
+  /// The x values as text; null: the reader's numbers or dates.
   final String Function(double value)? formatX;
 
-  /// The y values in words; null: the reader's numbers.
+  /// The y values as text; null: the reader's numbers.
   final String Function(double value)? formatY;
 
   /// Whether the y scale reaches 0.
@@ -772,11 +772,11 @@ class LacquerLineChart extends StatelessWidget {
   final ValueChanged<LacquerChartPointRef?>? onActivePointChanged;
 
   /// Overrides, over [LacquerThemeData.chartStyle]: `foreground` the axes' and
-  /// the legend's words, `textStyle` over the axes' face and `edge` the brass
+  /// the legend's text, `textStyle` over the axes' typeface and `edge` the brass
   /// (the base line and the picked marks).
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; `shadows` (as
+  /// concentric; `side` its border; `padding` the space inside it; `shadows` (as
   /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
@@ -831,7 +831,7 @@ class LacquerLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: a [LacquerLineChart] with a wash of each series' tone
+/// An area chart: a [LacquerLineChart] with an overlay of each series' tone
 /// under its line, down to zero.
 ///
 /// ```dart
@@ -867,7 +867,7 @@ class LacquerAreaChart extends LacquerLineChart {
 
 /// A bar chart: a block of its series' tone per value, capped with brass,
 /// standing on zero; series side by side in each category. Hover, a finger
-/// or the arrow keys pick a category: a faint wash stands behind its bars
+/// or the arrow keys pick a category: a faint overlay stands behind its bars
 /// and a small panel reads them.
 ///
 /// ```dart
@@ -905,7 +905,7 @@ class LacquerBarChart extends StatelessWidget {
   /// The chart's name, said first.
   final String semanticLabel;
 
-  /// The values in words; null: the reader's numbers.
+  /// The values as text; null: the reader's numbers.
   final String Function(double value)? formatY;
 
   /// The chart's height.
@@ -918,11 +918,11 @@ class LacquerBarChart extends StatelessWidget {
   final ValueChanged<LacquerChartPointRef?>? onActivePointChanged;
 
   /// Overrides, over [LacquerThemeData.chartStyle]: `foreground` the axes' and
-  /// the legend's words, `textStyle` over the axes' face and `edge` the brass
+  /// the legend's text, `textStyle` over the axes' typeface and `edge` the brass
   /// (the base line and the picked marks).
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; `shadows` (as
+  /// concentric; `side` its border; `padding` the space inside it; `shadows` (as
   /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
@@ -974,7 +974,7 @@ class LacquerBarChart extends StatelessWidget {
 }
 
 /// A donut: its slices in brass and the look's tones, parted by the
-/// ground, a figure and a caption in its hole. Hover, a finger or the
+/// background, a figure and a caption in its hole. Hover, a finger or the
 /// arrow keys pick a slice: it eases out of the ring and a small panel
 /// reads it; a legend names every slice.
 ///
@@ -1012,7 +1012,7 @@ class LacquerPieChart extends StatelessWidget {
   /// The chart's name, said first.
   final String semanticLabel;
 
-  /// The values in words; null: the reader's numbers.
+  /// The values as text; null: the reader's numbers.
   final String Function(double value)? formatValue;
 
   /// A figure in the hole (the total).
@@ -1034,11 +1034,11 @@ class LacquerPieChart extends StatelessWidget {
   final ValueChanged<int?>? onActiveSliceChanged;
 
   /// Overrides, over [LacquerThemeData.chartStyle]: `foreground` the centre's
-  /// words and the legend's, `textStyle` over the centre label's face and
+  /// text and the legend's, `textStyle` over the centre label's typeface and
   /// `edge` the brass between slices.
   ///
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its rim; `padding` the room inside it; `shadows` (as
+  /// concentric; `side` its border; `padding` the space inside it; `shadows` (as
   /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
@@ -1082,7 +1082,7 @@ class LacquerPieChart extends StatelessWidget {
                 painter: _PiePainter(
                   details: d,
                   palette: palette,
-                  ground: c.ground,
+                  ground: c.background,
                   metal: look.sideColor ?? c.metal,
                   stroke: theme.stroke,
                 ),
@@ -1099,7 +1099,7 @@ class LacquerPieChart extends StatelessWidget {
                               centerLabel!,
                               style: theme.textTheme.title
                                   .copyWith(
-                                    color: look.foregroundColor ?? c.ink,
+                                    color: look.foregroundColor ?? c.text,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
@@ -1110,7 +1110,7 @@ class LacquerPieChart extends StatelessWidget {
                             Text(
                               centerCaption!,
                               style: theme.textTheme.secondary.copyWith(
-                                color: look.foregroundColor ?? c.inkMuted,
+                                color: look.foregroundColor ?? c.textMuted,
                               ),
                             ),
                         ],
@@ -1264,7 +1264,7 @@ class LacquerSparkline extends StatelessWidget {
   /// Its height.
   final double height;
 
-  /// The last value in words; null: the reader's number.
+  /// The last value as text; null: the reader's number.
   final String Function(double value)? formatValue;
 
   /// Overrides, over [LacquerThemeData.chartStyle]: `edge` the line (the look's
@@ -1296,7 +1296,7 @@ class LacquerSparkline extends StatelessWidget {
               painter: _SparkPainter(
                 values: values,
                 line: look.sideColor ?? lacquerSeriesColor(c, 0),
-                ground: c.ground,
+                ground: c.background,
                 direction: Directionality.of(context),
               ),
             ),

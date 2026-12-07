@@ -180,7 +180,7 @@ void main() {
       for (final b in Brightness.values) {
         final c = lacquerColors(name, b);
         for (var i = 0; i < 6; i++) {
-          for (final on in [c.ground, c.surface]) {
+          for (final on in [c.background, c.surface]) {
             expect(
               _contrast(lacquerSeriesColor(c, i), on),
               greaterThanOrEqualTo(3),

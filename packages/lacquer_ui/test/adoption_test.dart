@@ -177,7 +177,7 @@ void main() {
       final style = header.text.style!;
       expect(style.fontSize, theme.textTheme.title.fontSize);
       expect(style.fontFamily, theme.textTheme.title.fontFamily);
-      expect(style.color, theme.colors.ink);
+      expect(style.color, theme.colors.text);
       expect(
         baselineOf(tester, find.text('Shelf')),
         moreOrLessEquals(

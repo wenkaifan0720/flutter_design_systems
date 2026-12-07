@@ -52,7 +52,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
           // The other light's own lacquer under its caption and frame.
           child: Builder(
             builder: (context) => ColoredBox(
-              color: context.lacquerTheme.colors.ground,
+              color: context.lacquerTheme.colors.background,
               child: const Padding(
                 padding: EdgeInsets.all(LacquerSpacing.medium),
                 child: _Places(width: 390),
@@ -149,7 +149,7 @@ class _PlacesState extends State<_Places> {
                           ],
                           selectedIndex: _at,
                           onDestinationSelected: (i) => setState(() => _at = i),
-                          body: ColoredBox(color: theme.colors.ground),
+                          body: ColoredBox(color: theme.colors.background),
                         ),
                       ),
                     ),

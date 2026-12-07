@@ -13,7 +13,7 @@ import 'package:ui_core/ui_core.dart';
 import 'theme.dart';
 
 /// Lacquer's page change, for a `PageTransitionsTheme`: the new page stands
-/// at its place, opaque by its first frame or two on a ground of its own,
+/// at its place, opaque by its first frame or two on a background of its own,
 /// and a glint of brass light crosses it from the reading end and fades;
 /// the page beneath dims. The light moves, not the page. Under Reduce Motion
 /// it is a plain fade.
@@ -168,7 +168,7 @@ class _PageSettleState extends State<_PageSettle> {
           page = Stack(
             fit: StackFit.passthrough,
             children: [
-              Positioned.fill(child: ColoredBox(color: colors.ground)),
+              Positioned.fill(child: ColoredBox(color: colors.background)),
               page,
               if (glint > 0.01)
                 Positioned.fill(

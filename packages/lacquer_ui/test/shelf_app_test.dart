@@ -150,15 +150,15 @@ void main() {
     await settle(tester);
     final day = colors();
     expect(day.brightness, Brightness.light);
-    expect(day.ground, isNot(night.ground));
+    expect(day.background, isNot(night.background));
     final second = shelfPalettes[1];
     await tester.tap(words(second.label));
     await settle(tester);
     expect(
       LacquerTheme.of(tester.element(find.byType(LacquerPaletteSwatch).first))
           .colors
-          .ground,
-      LacquerThemeData.fromPalette(second, Brightness.light).colors.ground,
+          .background,
+      LacquerThemeData.fromPalette(second, Brightness.light).colors.background,
     );
   });
 }

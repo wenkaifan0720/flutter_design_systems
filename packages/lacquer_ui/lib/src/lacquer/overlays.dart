@@ -1,7 +1,7 @@
 /// What Lacquer lays over a page: a dialog (a Deco panel, its corners
 /// stepped, its ornament in its border, the page dimmed under it), a sheet
 /// (a panel rising from the screen's foot, its top corners stepped, a
-/// strung grip) and a toast (a lacquer slip with a brass rim at the foot).
+/// strung grip) and a toast (a lacquer slip with a brass border at the foot).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -45,7 +45,7 @@ class LacquerPanel extends StatelessWidget {
   final Color? color;
 
   /// Overrides, over [LacquerThemeData.panelStyle]: `fill` (under [color]),
-  /// `edge` (the frame's brass), `side` (a rim round the outline, its own
+  /// `edge` (the frame's brass), `side` (a border round the outline, its own
   /// width), `shape` (any outline: the frame's two strings follow one that
   /// is not a [LacquerDecoBorder]), `borderRadius` or `corners` (each
   /// corner's cut, cut as [LacquerOrnament.step] says) and `shadows` (its
@@ -209,8 +209,8 @@ class _PanelPainter extends CustomPainter {
 /// border (the theme's [LacquerFrame]), its [title] in
 /// Marcellus, its [content] and its [actions] at the foot.
 /// Below 600 wide the actions share the row. Wider, they stand centred under
-/// a centred title and words (the default [alignment]), the panel
-/// symmetric; with the words at the start or the end they stand at the
+/// a centred title and text (the default [alignment]), the panel
+/// symmetric; with the text at the start or the end they stand at the
 /// row's end. When they do not fit they stack, the main one on top (ui_core's
 /// `RawActionBar`). When it confirms a loss, its last action is
 /// `LacquerButton.primary(isDestructiveAction: true)`.
@@ -232,7 +232,7 @@ class LacquerDialog extends StatelessWidget {
   /// Its question or name.
   final Widget? title;
 
-  /// What it says. It takes the room the title and the actions leave in
+  /// What it says. It takes the space the title and the actions leave in
   /// the window: put a long one in a `SingleChildScrollView` and it scrolls
   /// inside the panel.
   final Widget? content;
@@ -240,7 +240,7 @@ class LacquerDialog extends StatelessWidget {
   /// Its buttons, the main one last.
   final List<Widget> actions;
 
-  /// Where its title and words stand: centred (a formal dialog, the
+  /// Where its title and text stands: centred (a formal dialog, the
   /// default), its actions centred under them from 600 wide; at the start
   /// (`AlignmentDirectional.centerStart`) or the end, the actions at the end.
   /// Only the horizontal part counts. The ornament is in its border either
@@ -248,7 +248,7 @@ class LacquerDialog extends StatelessWidget {
   final AlignmentGeometry alignment;
 
   /// Overrides, over [LacquerThemeData.dialogStyle]: fill the panel,
-  /// padding the room inside it, text style the title.
+  /// padding the space inside it, text style the title.
   ///
   /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
@@ -303,7 +303,7 @@ class LacquerDialog extends StatelessWidget {
                   Semantics(
                     header: true,
                     namesRoute: true,
-                    child: lacquerWords(
+                    child: lacquerText(
                       title!,
                       textAlign: align,
                       style: theme.textTheme.title.merge(layered.textStyle),
@@ -316,7 +316,7 @@ class LacquerDialog extends StatelessWidget {
                   // so a long one in a scroll view scrolls inside the panel.
                   Flexible(
                     child: DefaultTextStyle.merge(
-                      style: theme.textTheme.body.copyWith(color: c.inkMuted),
+                      style: theme.textTheme.body.copyWith(color: c.textMuted),
                       textAlign: align,
                       child: content!,
                     ),
@@ -588,7 +588,7 @@ class LacquerSheet extends StatelessWidget {
                               ? const SizedBox()
                               : Semantics(
                                   header: true,
-                                  child: lacquerWords(
+                                  child: lacquerText(
                                     title!,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -766,7 +766,7 @@ Future<T?> showLacquerBottomSheet<T>({
   return _showLacquerSheet<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    semanticLabel: lacquerWordsOf(title),
+    semanticLabel: lacquerTextOf(title),
     builder: (context) => LacquerSheet(
       title: title,
       footer: footer,
@@ -813,7 +813,7 @@ Future<T?> showLacquerSideSheet<T>({
       width: width,
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
-      semanticLabel: lacquerWordsOf(title),
+      semanticLabel: lacquerTextOf(title),
       builder: (context, details) => LacquerTheme(
         data: theme,
         child: _SidePanel(
@@ -878,10 +878,10 @@ class _SidePanel extends StatelessWidget {
                           ? const SizedBox.shrink()
                           : Semantics(
                               header: true,
-                              child: lacquerWords(
+                              child: lacquerText(
                                 title!,
                                 style: theme.textTheme.title.copyWith(
-                                  color: c.ink,
+                                  color: c.text,
                                 ),
                               ),
                             ),
@@ -902,7 +902,7 @@ class _SidePanel extends StatelessWidget {
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(LacquerSpacing.large),
                   child: DefaultTextStyle(
-                    style: theme.textTheme.body.copyWith(color: c.ink),
+                    style: theme.textTheme.body.copyWith(color: c.text),
                     child: Builder(builder: builder),
                   ),
                 ),
@@ -942,16 +942,16 @@ class LacquerSheetAction<T> {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// What choosing it gives back.
   final T value;
 
-  /// Its glyph, before the words.
+  /// Its glyph, before the text.
   final Widget? icon;
 
-  /// Whether it destroys something: its words in the danger red.
+  /// Whether it destroys something: its text in the danger red.
   final bool isDestructiveAction;
 
   /// Whether it can be chosen.
@@ -983,7 +983,7 @@ Future<T?> showLacquerActionSheet<T>({
   final words = RawWidgetsLocalizations.of(context);
   return _showLacquerSheet<T>(
     context: context,
-    semanticLabel: lacquerWordsOf(title),
+    semanticLabel: lacquerTextOf(title),
     builder: (context) => _ActionSheet<T>(
       title: title,
       message: message,
@@ -1028,7 +1028,7 @@ class _ActionSheet<T> extends StatelessWidget {
                 if (title != null)
                   Semantics(
                     header: true,
-                    child: lacquerWords(
+                    child: lacquerText(
                       title!,
                       caps: true,
                       textAlign: TextAlign.center,
@@ -1037,11 +1037,11 @@ class _ActionSheet<T> extends StatelessWidget {
                   ),
                 if (message != null) ...[
                   const SizedBox(height: LacquerSpacing.small),
-                  lacquerWords(
+                  lacquerText(
                     message!,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.secondary.copyWith(
-                      color: c.inkMuted,
+                      color: c.textMuted,
                     ),
                   ),
                 ],
@@ -1091,9 +1091,9 @@ class LacquerToaster extends StatelessWidget {
   final Widget child;
 
   /// Overrides, over [LacquerThemeData.toastStyle]: fill the slip,
-  /// foreground its words.
+  /// foreground its text.
   ///
-  /// Also `padding` the room inside it; `depth` its shadow (1 the design, 0
+  /// Also `padding` the space inside it; `depth` its shadow (1 the design, 0
   /// none); and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -1133,7 +1133,7 @@ class _Toast extends StatelessWidget {
     final c = theme.colors;
     final t = details.toast;
     final layered = RawStyleOf([style, theme.toastStyle], const {});
-    final ink = layered.foregroundColor ?? c.ink;
+    final ink = layered.foregroundColor ?? c.text;
     final words = RawWidgetsLocalizations.of(context);
     final opacity = details.animation.drive(
       Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),

@@ -26,7 +26,7 @@ Future<void> pumpLacquer(
           textDirection: direction,
           child: Builder(
             builder: (context) => ColoredBox(
-              color: LacquerTheme.of(context).colors.ground,
+              color: LacquerTheme.of(context).colors.background,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: child,

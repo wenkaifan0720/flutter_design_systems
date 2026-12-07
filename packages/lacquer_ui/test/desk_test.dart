@@ -64,7 +64,7 @@ void main() {
             reason: 'to the pane\'s far edge ($band)',
           );
           final shot = await shoot(tester);
-          final ground = lacquerPreset('noire', b).colors.ground;
+          final ground = lacquerPreset('noire', b).colors.background;
           double strength(double from, double to) {
             var most = 0.0;
             for (var x = from.floor(); x < to.ceil(); x++) {

@@ -198,7 +198,9 @@ class _ThisYear extends StatelessWidget {
           Text(
             w.caps(w.thisYear),
             semanticsLabel: w.thisYear,
-            style: theme.textTheme.label.copyWith(color: theme.colors.inkMuted),
+            style: theme.textTheme.label.copyWith(
+              color: theme.colors.textMuted,
+            ),
           ),
           const SizedBox(height: LacquerSpacing.small),
           Row(
@@ -255,7 +257,7 @@ class FolioBookPage extends StatelessWidget {
           Text(
             w.caps(w.progress),
             semanticsLabel: w.progress,
-            style: theme.textTheme.label.copyWith(color: c.inkMuted),
+            style: theme.textTheme.label.copyWith(color: c.textMuted),
           ),
           const SizedBox(height: LacquerSpacing.small),
           Row(

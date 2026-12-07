@@ -40,7 +40,7 @@ void main() {
         expect([
           (b == Brightness.dark ? LacquerColors.dark : LacquerColors.light)
               .onLacquer,
-          LacquerColors.light.ink,
+          LacquerColors.light.text,
         ], contains(c.onLacquer));
         expect([
           LacquerColors.dark.onMetal,
@@ -54,16 +54,16 @@ void main() {
     for (final b in Brightness.values) {
       test('a $name ground by ${b.name} carries every role', () {
         final ground = b == Brightness.dark ? night : day;
-        final c = LacquerColors.from(brightness: b, ground: ground);
-        expect(c.ground, ground);
+        final c = LacquerColors.from(brightness: b, background: ground);
+        expect(c.background, ground);
         expect(c.brightness, b);
         // The lacquers and the hairlines are the ground's own, each a step
         // from it; at white or black the lacquers above it stay there, and
         // the hairline still shows.
-        expect(c.line, isNot(c.ground));
+        expect(c.line, isNot(c.background));
         if (name != 'extreme') {
           expect(
-            {c.ground, c.surface, c.raised, c.sunk, c.line}.length,
+            {c.background, c.surface, c.raised, c.sunk, c.line}.length,
             greaterThan(3),
           );
         }
@@ -78,7 +78,7 @@ void main() {
         () {
           final c = LacquerThemeData.fromPalette(palette, b).colors;
           final inks = palette.swatchesFor(b);
-          expect(c.ground, inks[0]);
+          expect(c.background, inks[0]);
           if (palette != LacquerThemeData.defaultPalette) {
             expect(c.metal, inks[1]);
             expect(c.lacquer, inks[2]);

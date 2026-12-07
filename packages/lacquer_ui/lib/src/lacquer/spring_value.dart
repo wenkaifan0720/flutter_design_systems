@@ -77,7 +77,7 @@ class _LacquerSpringValueState extends State<LacquerSpringValue>
 }
 
 /// Rebuilds [builder] with a colour springing toward [color]: on [darken]
-/// when the new colour is more opaque (a floor going down under a finger),
+/// when the new colour is more opaque (a minimum going down under a finger),
 /// else on [lighten]. An effect: Reduce Motion keeps it, quickened.
 class LacquerSpringColor extends StatefulWidget {
   /// Springs toward [color].

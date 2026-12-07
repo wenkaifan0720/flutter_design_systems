@@ -114,9 +114,9 @@ void _place(Canvas canvas, Offset at, _Laid laid) {
   canvas.restore();
 }
 
-/// The frame's own geometry, for a part that keeps words clear of it.
+/// The frame's own geometry, for a part that keeps text clear of it.
 abstract final class LacquerFrameMetrics {
-  /// How far in from the edge a frame's pattern reaches: words stand
+  /// How far in from the edge a frame's pattern reaches: text stands
   /// further in than this.
   static double reach(LacquerFrame frame) =>
       frame == LacquerFrame.ribbed || frame == LacquerFrame.plain
@@ -129,7 +129,7 @@ const double _chevronInner = 8.5;
 const double _pearlInner = 8.5;
 
 /// Paints [frame] round [rect], its corners stepped across [cut]: the
-/// strings and the pattern set into them, on a face of [fill]. [quiet] is a
+/// strings and the pattern set into them, on a surface of [fill]. [quiet] is a
 /// card repeated in a list (the least of the pattern); with [foot] false
 /// the bottom edge is left open (a sheet at the screen's foot).
 void lacquerPaintFrame(
@@ -173,7 +173,7 @@ void lacquerPaintFrame(
 
 /// [frame] round [outline] in [rect]: along a [LacquerDecoBorder]'s cut its
 /// strings, runs and keystones; along any other outline its two strings.
-/// [side], when it has a width, rims the outline over the frame.
+/// [side], when it has a width, borders the outline over the frame.
 void lacquerPaintOutlineFrame(
   Canvas canvas,
   Rect rect,
@@ -1378,7 +1378,7 @@ void _drawTrim(
   }
 }
 
-/// Paints a small part's trim over its face (a menu, a toast): [level]'s
+/// Paints a small part's trim over its surface (a menu, a toast): [level]'s
 /// line work in [color], following [shape].
 class LacquerTrimPainter extends CustomPainter {
   /// A trim.

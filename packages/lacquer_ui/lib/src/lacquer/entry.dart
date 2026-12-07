@@ -45,8 +45,8 @@ mixin _OwnsEntry<W extends StatefulWidget> on State<W> {
   }
 }
 
-/// A field for a few lines of words: the text field's well, growing from
-/// [minLines] as the words run on.
+/// A field for a few lines of text: the text field's well, growing from
+/// [minLines] as the text runs on.
 ///
 /// ```dart
 /// const LacquerTextArea(labelText: 'Note', hintText: 'What stayed with you')
@@ -71,7 +71,7 @@ class LacquerTextArea extends StatelessWidget {
     this.style,
   }) : assert(minLines > 0);
 
-  /// Its words; the area makes its own when null.
+  /// Its text; the area makes its own when null.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -80,7 +80,7 @@ class LacquerTextArea extends StatelessWidget {
   /// What it asks for, over it.
   final String? labelText;
 
-  /// Words shown while it is empty.
+  /// Text shown while it is empty.
   final String? hintText;
 
   /// Help under it.
@@ -89,19 +89,19 @@ class LacquerTextArea extends StatelessWidget {
   /// What is wrong, under it; the seal stands at its end.
   final String? errorText;
 
-  /// Called as its words change.
+  /// Called as its text changes.
   final ValueChanged<String>? onChanged;
 
-  /// In a `RawForm`: what is wrong with its words, or null.
+  /// In a `RawForm`: what is wrong with its text, or null.
   final FormFieldValidator<String>? validator;
 
-  /// In a `RawForm`: called with its words when the form saves.
+  /// In a `RawForm`: called with its text when the form saves.
   final FormFieldSetter<String>? onSaved;
 
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether its words can be read and copied but not changed.
+  /// Whether its text can be read and copied but not changed.
   final bool readOnly;
 
   /// The lines it shows while empty.
@@ -112,7 +112,7 @@ class LacquerTextArea extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -152,7 +152,7 @@ class LacquerTextArea extends StatelessWidget {
 }
 
 /// A search: the text field's well with a lens at its start and a key at
-/// its end that clears it once it holds words.
+/// its end that clears it once it holds text.
 ///
 /// ```dart
 /// LacquerSearchField(hintText: 'Search your shelf', onChanged: filter)
@@ -172,7 +172,7 @@ class LacquerSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// Its words; the field makes its own when null.
+  /// Its text; the field makes its own when null.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -198,7 +198,7 @@ class LacquerSearchField extends StatefulWidget {
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -255,7 +255,7 @@ class _LacquerSearchFieldState extends State<LacquerSearchField>
 }
 
 /// A password: the text field's well with a key at its end that shows and
-/// hides the words, the caret staying where it was.
+/// hides the text, the caret staying where it was.
 ///
 /// ```dart
 /// LacquerPasswordField(labelText: 'Password', onChanged: (value) {})
@@ -280,7 +280,7 @@ class LacquerPasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// Its words; the field makes its own when null.
+  /// Its text; the field makes its own when null.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -289,7 +289,7 @@ class LacquerPasswordField extends StatefulWidget {
   /// What it asks for, over it.
   final String? labelText;
 
-  /// Words shown while it is empty.
+  /// Text shown while it is empty.
   final String? hintText;
 
   /// Help under it.
@@ -322,7 +322,7 @@ class LacquerPasswordField extends StatefulWidget {
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -375,7 +375,7 @@ class _LacquerPasswordFieldState extends State<LacquerPasswordField>
   );
 }
 
-/// A field with its add-ons, one control: words at the well's start or end
+/// A field with its add-ons, one control: text at the well's start or end
 /// behind a brass hairline (https://, pages, min), or a glyph or a key.
 ///
 /// ```dart
@@ -407,7 +407,7 @@ class LacquerInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// Its words; the field makes its own when null.
+  /// Its text; the field makes its own when null.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -416,7 +416,7 @@ class LacquerInputGroup extends StatefulWidget {
   /// What it asks for, over it.
   final String? labelText;
 
-  /// Words shown while it is empty.
+  /// Text shown while it is empty.
   final String? hintText;
 
   /// Help under it.
@@ -425,17 +425,17 @@ class LacquerInputGroup extends StatefulWidget {
   /// What is wrong, under it.
   final String? errorText;
 
-  /// Words at the well's start, behind a hairline (https://).
+  /// Text at the well's start, behind a hairline (https://).
   final String? prefixText;
 
-  /// Words at the well's end, behind a hairline (pages, min).
+  /// Text at the well's end, behind a hairline (pages, min).
   final String? suffixText;
 
   /// A widget at the well's start, behind a hairline, in the add-on's
-  /// words; wins over [prefixText].
+  /// text; wins over [prefixText].
   final Widget? prefix;
 
-  /// A widget at the well's end, behind a hairline, in the add-on's words;
+  /// A widget at the well's end, behind a hairline, in the add-on's text;
   /// wins over [suffixText].
   final Widget? suffix;
 
@@ -451,16 +451,16 @@ class LacquerInputGroup extends StatefulWidget {
   /// What its input passes through.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called as its words change.
+  /// Called as its text changes.
   final ValueChanged<String>? onChanged;
 
   /// Called on the keyboard's action key.
   final ValueChanged<String>? onSubmitted;
 
-  /// In a `RawForm`: what is wrong with its words, or null.
+  /// In a `RawForm`: what is wrong with its text, or null.
   final FormFieldValidator<String>? validator;
 
-  /// In a `RawForm`: called with its words when the form saves.
+  /// In a `RawForm`: called with its text when the form saves.
   final FormFieldSetter<String>? onSaved;
 
   /// Whether it takes input.
@@ -468,7 +468,7 @@ class LacquerInputGroup extends StatefulWidget {
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -492,13 +492,13 @@ class _LacquerInputGroupState extends State<LacquerInputGroup>
     return Flexible(
       child: RawCapCenter(
         capHeightFactor: lacquerCapHeightFactor,
-        child: lacquerWords(
+        child: lacquerText(
           text,
           maxLines: 1,
           softWrap: false,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.body.copyWith(
-            color: widget.enabled ? c.inkMuted : c.inkDisabled,
+            color: widget.enabled ? c.textMuted : c.textDisabled,
           ),
         ),
       ),
@@ -650,7 +650,7 @@ class LacquerOtpField extends StatelessWidget {
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the wells,
   /// `textStyle` the characters.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
@@ -734,7 +734,7 @@ class LacquerOtpField extends StatelessWidget {
                             : slot.character,
                         style: theme.textTheme.title
                             .copyWith(
-                              color: slot.enabled ? c.ink : c.inkDisabled,
+                              color: slot.enabled ? c.text : c.textDisabled,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
                               ],
@@ -808,7 +808,7 @@ class LacquerNumberField extends StatelessWidget {
   /// The well's width between the plates.
   final double width;
 
-  /// Its words, when the caller reads or sets them.
+  /// Its text, when the caller reads or sets them.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -823,7 +823,7 @@ class LacquerNumberField extends StatelessWidget {
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well,
   /// `foreground` the plates' glyphs.
   ///
-  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -905,9 +905,11 @@ class LacquerNumberField extends StatelessWidget {
                                 child: LacquerEntryText(
                                   controller: field.controller,
                                   focusNode: field.focusNode,
-                                  words: theme.textTheme.body
+                                  style: theme.textTheme.body
                                       .copyWith(
-                                        color: enabled ? c.ink : c.inkDisabled,
+                                        color: enabled
+                                            ? c.text
+                                            : c.textDisabled,
                                         fontFeatures: const [
                                           FontFeature.tabularFigures(),
                                         ],
@@ -962,7 +964,7 @@ class LacquerNumberField extends StatelessWidget {
                       inlay: look.inlay,
                       overlay: lacquerPlateOverlay(
                         v,
-                        c.ink,
+                        c.text,
                         metal: c.metal,
                         sheen: theme.ornament.polish,
                       ),
@@ -980,7 +982,7 @@ class LacquerNumberField extends StatelessWidget {
                       button.isIncrement ? RawGlyph.add : RawGlyph.remove,
                       size: layered.iconSize ?? 18,
                       color: off
-                          ? c.inkDisabled
+                          ? c.textDisabled
                           : (layered.foregroundColor ?? look.ink),
                     ),
                   ),
@@ -1073,7 +1075,7 @@ Widget _failed(BuildContext context, RawSearchError error) {
             onTap: error.retry,
             child: LacquerMenuRow(
               label: Text(words.retryButtonLabel),
-              lit: error.focused,
+              highlighted: error.focused,
             ),
           ),
         ),
@@ -1086,7 +1088,7 @@ LacquerMenuRow _option(String label, Set<WidgetState> states) => LacquerMenuRow(
   label: Text(label),
   chosen: states.contains(WidgetState.selected),
   enabled: !states.contains(WidgetState.disabled),
-  lit:
+  highlighted:
       states.contains(WidgetState.focused) ||
       states.contains(WidgetState.pressed),
 );
@@ -1122,7 +1124,7 @@ class LacquerCombobox<T extends Object> extends StatefulWidget {
     this.style,
   });
 
-  /// The options, filtered by the words typed.
+  /// The options, filtered by the text typed.
   final Iterable<T> options;
 
   /// Finds the options for a query itself (a server's search), in place of
@@ -1135,19 +1137,19 @@ class LacquerCombobox<T extends Object> extends StatefulWidget {
   /// Called with the option taken.
   final ValueChanged<T>? onSelected;
 
-  /// An option's words; null: its `toString`.
+  /// An option's text; null: its `toString`.
   final String Function(T option)? displayStringForOption;
 
   /// Whether an option can be taken; null: all can.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Whether the field must hold an option's words when it loses the focus.
+  /// Whether the field must hold an option's text when it loses the focus.
   final bool requireSelection;
 
   /// How long the typing rests before [search] runs; null runs it at once.
   final Duration? debounceDuration;
 
-  /// Its words, when the caller reads or sets them.
+  /// Its text, when the caller reads or sets them.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -1156,7 +1158,7 @@ class LacquerCombobox<T extends Object> extends StatefulWidget {
   /// What it asks for, over it.
   final String? labelText;
 
-  /// Words shown while it is empty.
+  /// Text shown while it is empty.
   final String? hintText;
 
   /// Help under it.
@@ -1173,7 +1175,7 @@ class LacquerCombobox<T extends Object> extends StatefulWidget {
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -1242,7 +1244,7 @@ class _LacquerComboboxState<T extends Object>
               context,
               RawGlyph.dropdown,
               size: 18,
-              color: enabled ? c.inkMuted : c.inkDisabled,
+              color: enabled ? c.textMuted : c.textDisabled,
             ),
           ),
         ),
@@ -1294,17 +1296,17 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
   /// Called with the new tags; a disabled input ignores it.
   final ValueChanged<List<T>> onChanged;
 
-  /// Suggestions, filtered by the words typed.
+  /// Suggestions, filtered by the text typed.
   final Iterable<T> options;
 
   /// Finds the suggestions for a query itself.
   final RawOptionSearch<T>? search;
 
-  /// Makes a tag of typed words, or null to refuse them; null: only
+  /// Makes a tag of typed text, or null to refuse them; null: only
   /// suggestions become tags.
   final T? Function(String text)? onCreate;
 
-  /// A value's words; null: its `toString`.
+  /// A value's text; null: its `toString`.
   final String Function(T value)? displayStringForOption;
 
   /// Whether a suggestion can be taken; null: all can.
@@ -1316,7 +1318,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
   /// How long the typing rests before [search] runs; null runs it at once.
   final Duration? debounceDuration;
 
-  /// The line's words, when the caller reads or sets them.
+  /// The line's text, when the caller reads or sets them.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -1325,7 +1327,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
   /// What it asks for, over it.
   final String? labelText;
 
-  /// Words shown while it holds no tag.
+  /// Text shown while it holds no tag.
   final String? hintText;
 
   /// Help under it.
@@ -1342,7 +1344,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well.
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`,
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
@@ -1393,8 +1395,8 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
                 child: LacquerEntryText(
                   controller: field.controller,
                   focusNode: field.focusNode,
-                  words: theme.textTheme.body.copyWith(
-                    color: enabled ? c.ink : c.inkDisabled,
+                  style: theme.textTheme.body.copyWith(
+                    color: enabled ? c.text : c.textDisabled,
                   ),
                   minHeight: _tagSlot,
                   hintText: values.isEmpty ? hintText : null,
@@ -1529,7 +1531,7 @@ class _Tag extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final style = theme.textTheme.secondary.copyWith(
-      color: enabled ? c.ink : c.inkDisabled,
+      color: enabled ? c.text : c.textDisabled,
     );
     // The plate is a chip's height, taller with large text so its words
     // keep 4 clear above and below, never cut.
@@ -1619,7 +1621,7 @@ class _Tag extends StatelessWidget {
                           colors: c,
                           overlay: lacquerPlateOverlay(
                             v,
-                            c.ink,
+                            c.text,
                             metal: c.metal,
                             sheen: theme.ornament.polish,
                           ),
@@ -1634,7 +1636,7 @@ class _Tag extends StatelessWidget {
                         context,
                         RawGlyph.close,
                         size: 14,
-                        color: enabled ? c.inkMuted : c.inkDisabled,
+                        color: enabled ? c.textMuted : c.textDisabled,
                       ),
                     ),
                   ),
@@ -1648,7 +1650,7 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// A place to drop a file: a sunk well ruled with a dashed brass rim, a
+/// A place to drop a file: a sunk well ruled with a dashed brass border, a
 /// glyph, what it takes, and a plate that opens the app's own picker. The
 /// files chosen stand under it, each with a key that removes it.
 ///
@@ -1690,7 +1692,7 @@ class LacquerFileDrop extends StatelessWidget {
   /// What it takes (kinds, sizes), inside the well.
   final String? hintText;
 
-  /// The plate's words (`Choose a file`): what the app's picker does, the
+  /// The plate's text (`Choose a file`): what the app's picker does, the
   /// app's own, as a button's are.
   final Widget chooseLabel;
 
@@ -1704,10 +1706,10 @@ class LacquerFileDrop extends StatelessWidget {
   final Widget? icon;
 
   /// Overrides for the well at its states (disabled without [onChoose]): `fill`
-  /// its ground, `edge` its dashed rim, `iconColor` its glyph, `foreground` and
+  /// its background, `edge` its dashed border, `iconColor` its glyph, `foreground` and
   /// `textStyle` its hint.
   ///
-  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`,
+  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `padding`,
@@ -1769,7 +1771,7 @@ class LacquerFileDrop extends StatelessWidget {
                         size: look.iconSize ?? 24,
                         color:
                             look.iconColor ??
-                            (enabled ? c.accent : c.inkDisabled),
+                            (enabled ? c.accent : c.textDisabled),
                       ),
                       child: icon ?? lacquerGlyph(context, RawGlyph.upload),
                     ),
@@ -1782,7 +1784,7 @@ class LacquerFileDrop extends StatelessWidget {
                             .copyWith(
                               color:
                                   look.foregroundColor ??
-                                  (enabled ? c.inkMuted : c.inkDisabled),
+                                  (enabled ? c.textMuted : c.textDisabled),
                             )
                             .merge(look.textStyle),
                       ),
@@ -1807,7 +1809,7 @@ class LacquerFileDrop extends StatelessWidget {
                     context,
                     LacquerGlyph.file,
                     size: look.iconSize ?? 18,
-                    color: c.inkMuted,
+                    color: c.textMuted,
                   ),
                   const SizedBox(width: LacquerSpacing.small),
                   Expanded(

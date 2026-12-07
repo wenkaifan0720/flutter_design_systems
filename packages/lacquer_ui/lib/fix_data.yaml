@@ -13,3 +13,324 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'all'
+
+  # 4.1.0: plain names for coined ones (the old names are deprecated).
+  - title: "Rename to 'LacquerCheckIndicator'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      class: 'LacquerCheckFace'
+    changes:
+      - kind: 'rename'
+        newName: 'LacquerCheckIndicator'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      constructor: ''
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      method: 'copyWith'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      getter: 'ground'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      constructor: ''
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      method: 'copyWith'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      getter: 'ink'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'rename'
+        newName: 'text'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      constructor: ''
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkMuted'
+        newName: 'textMuted'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      method: 'copyWith'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkMuted'
+        newName: 'textMuted'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      getter: 'inkMuted'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textMuted'
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      constructor: ''
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkDisabled'
+        newName: 'textDisabled'
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      method: 'copyWith'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkDisabled'
+        newName: 'textDisabled'
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      getter: 'inkDisabled'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textDisabled'
+  - title: "Rename to 'focusOverlay'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      getter: 'wash'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'rename'
+        newName: 'focusOverlay'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      constructor: 'from'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      constructor: 'from'
+      inClass: 'LacquerThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'LacquerRadioIndicator'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      class: 'LacquerRadioFace'
+    changes:
+      - kind: 'rename'
+        newName: 'LacquerRadioIndicator'
+  - title: "Rename to 'LacquerSwitchIndicator'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      class: 'LacquerSwitchFace'
+    changes:
+      - kind: 'rename'
+        newName: 'LacquerSwitchIndicator'
+  - title: "Rename to 'style'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      constructor: ''
+      inClass: 'LacquerEntryText'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'words'
+        newName: 'style'
+  - title: "Rename to 'style'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      getter: 'words'
+      inClass: 'LacquerEntryText'
+    changes:
+      - kind: 'rename'
+        newName: 'style'
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      constructor: ''
+      inClass: 'LacquerMenuRow'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'highlighted'
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      getter: 'lit'
+      inClass: 'LacquerMenuRow'
+    changes:
+      - kind: 'rename'
+        newName: 'highlighted'
+  - title: "Rename to 'lacquerMonogramBackground'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      function: 'lacquerMonogramFace'
+    changes:
+      - kind: 'rename'
+        newName: 'lacquerMonogramBackground'
+  - title: "Rename to 'lacquerMonogramForeground'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      function: 'lacquerMonogramInk'
+    changes:
+      - kind: 'rename'
+        newName: 'lacquerMonogramForeground'
+  - title: "Rename to 'lacquerText'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      function: 'lacquerWords'
+    changes:
+      - kind: 'rename'
+        newName: 'lacquerText'
+  - title: "Rename to 'lacquerTextOf'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      function: 'lacquerWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'lacquerTextOf'
+  - title: "Rename to 'dark'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      function: 'lacquerPaintCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'night'
+        newName: 'dark'
+  - title: "Rename to 'bordered'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      function: 'lacquerSelectionPlate'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'bordered'
+  - title: "Rename to 'textOutsideMonth'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      constructor: ''
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkOutside'
+        newName: 'textOutsideMonth'
+  - title: "Rename to 'textOutsideMonth'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      method: 'copyWith'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkOutside'
+        newName: 'textOutsideMonth'
+  - title: "Rename to 'textOutsideMonth'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      getter: 'inkOutside'
+      inClass: 'LacquerColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textOutsideMonth'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      function: 'lacquerPlaque'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foregroundColor'
+  - title: "Rename to 'LacquerOverlayShape'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      enum: 'LacquerWashShape'
+    changes:
+      - kind: 'rename'
+        newName: 'LacquerOverlayShape'
+  - title: "Rename to 'lacquerPaintOverlay'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      function: 'lacquerPaintWash'
+    changes:
+      - kind: 'rename'
+        newName: 'lacquerPaintOverlay'
+  - title: "Rename to 'LacquerGroupRadioBuilder'"
+    date: 2026-12-06
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      typedef: 'LacquerGroupRadioFace'
+    changes:
+      - kind: 'rename'
+        newName: 'LacquerGroupRadioBuilder'

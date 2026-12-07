@@ -31,7 +31,7 @@ class FolioProgressPage extends StatelessWidget {
                 Text(
                   w.caps(w.thisWeek),
                   semanticsLabel: w.thisWeek,
-                  style: theme.textTheme.label.copyWith(color: c.inkMuted),
+                  style: theme.textTheme.label.copyWith(color: c.textMuted),
                 ),
                 const SizedBox(height: LacquerSpacing.small),
                 Text(w.pagesCount(total), style: theme.textTheme.figure),

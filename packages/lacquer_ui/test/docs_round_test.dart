@@ -148,7 +148,7 @@ void main() {
       for (final row in tester.widgetList<LacquerMenuRow>(
         find.byType(LacquerMenuRow),
       ))
-        if (row.lit) (row.label as Text).data!,
+        if (row.highlighted) (row.label as Text).data!,
     ];
     // The pointer comes to rest on Settings, which takes the highlight; then
     // the keys move it up while the pointer stays where it is.
@@ -187,7 +187,7 @@ void main() {
         ),
       );
       final grounds = {
-        'ground': c.ground,
+        'ground': c.background,
         'surface': c.surface,
         'raised': c.raised,
       };
