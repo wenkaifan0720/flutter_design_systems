@@ -59,7 +59,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -119,8 +119,8 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.1.2&#47;carbon_ui&#47;CarbonBreadcrumb-class.html">CarbonBreadcrumb API ↗</a></div>
-  <dl><div><dt><code>crumbs</code></dt><dd>The places, outermost first.</dd></div><div><dt><code>trailingSlash</code></dt><dd>Whether a slash follows the last place too (Carbon&#39;s, unless <code>noTrailingSlash</code>).</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CarbonThemeData.breadcrumbStyle</code>: the current place&#39;s words (<code>RawStyle.foreground</code>, <code>RawStyle.textStyle</code>), the slashes&#39; ink (<code>RawStyle.edge</code>) and the trail&#39;s room (<code>RawStyle.padding</code>). The places above are links, as <code>CarbonThemeData.linkStyle</code> draws them.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.2.0&#47;carbon_ui&#47;CarbonBreadcrumb-class.html">CarbonBreadcrumb API ↗</a></div>
+  <dl><div><dt><code>crumbs</code></dt><dd>The pages, outermost first.</dd></div><div><dt><code>trailingSlash</code></dt><dd>Whether a slash follows the last place too (Carbon&#39;s, unless <code>noTrailingSlash</code>).</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CarbonThemeData.breadcrumbStyle</code>: the current page&#39;s text (<code>RawStyle.foregroundColor</code>, <code>RawStyle.textStyle</code>), the slashes&#39; colour (<code>RawStyle.sideColor</code>) and the trail&#39;s padding (<code>RawStyle.padding</code>). The pages above are links, as <code>CarbonThemeData.linkStyle</code> draws them.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Tab to an ancestor and activate it. Once at Files, use Open Drafts to return.</li>

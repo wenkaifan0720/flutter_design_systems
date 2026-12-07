@@ -2,6 +2,7 @@
 // words' ink, faint), switches and chips in round brackets, a bar cursor that holds still, thin-line bars,
 // two-line buttons, fields and toggle bands, and two cells of room in a pane.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 
@@ -31,7 +32,7 @@ TermThemeData _style(TermThemeData base) {
     bars: const TermBarGlyphs(full: '━', empty: '─'),
     // The quiet button: a block in the words' ink, faint.
     buttonStyle: TermStyle.from(
-      fill: base.foreground.withValues(alpha: 0.1),
+      backgroundColor: base.foreground.withValues(alpha: 0.1),
       minimumSize: Size(0, base.grid.lines(2)),
     ),
     filledButtonStyle: control,

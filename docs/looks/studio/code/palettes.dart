@@ -1,6 +1,7 @@
 // Anodised is the package default. The five additional palettes use the public
 // studio_ui theme API and supply colours for day and night.
 import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// Blue-anodised metal under a blue lamp.
 StudioThemeData cobalt(Brightness brightness) => StudioThemeData.from(

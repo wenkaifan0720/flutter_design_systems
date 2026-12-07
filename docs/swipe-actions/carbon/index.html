@@ -59,7 +59,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -116,8 +116,8 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.1.2&#47;carbon_ui&#47;CarbonSwipeRow-class.html">CarbonSwipeRow API ↗</a></div>
-  <dl><div><dt><code>child</code></dt><dd>The row.</dd></div><div><dt><code>startActions</code></dt><dd>The actions a swipe from the start shows.</dd></div><div><dt><code>endActions</code></dt><dd>The actions a swipe from the end shows.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CarbonThemeData.swipeActionsStyle</code>: each action&#39;s fill (<code>RawStyle.fill</code>; a destructive one keeps the danger ink) and its wash when pressed (<code>RawStyle.overlay</code>), its words (<code>RawStyle.foreground</code>, <code>RawStyle.textStyle</code>), its glyph (<code>RawStyle.iconColor</code>, <code>RawStyle.iconSize</code>), its width (<code>RawStyle.fixedSize</code>), the room inside it (<code>RawStyle.padding</code>), the spring the row slides on (<code>RawStyle.motion</code>) and the row&#39;s size.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.2.0&#47;carbon_ui&#47;CarbonSwipeRow-class.html">CarbonSwipeRow API ↗</a></div>
+  <dl><div><dt><code>child</code></dt><dd>The row.</dd></div><div><dt><code>startActions</code></dt><dd>The actions a swipe from the start shows.</dd></div><div><dt><code>endActions</code></dt><dd>The actions a swipe from the end shows.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CarbonThemeData.swipeActionsStyle</code>: each action&#39;s fill (<code>RawStyle.backgroundColor</code>; a destructive one keeps the error colour) and its overlay when pressed (<code>RawStyle.overlayColor</code>), its text (<code>RawStyle.foregroundColor</code>, <code>RawStyle.textStyle</code>), its icon (<code>RawStyle.iconColor</code>, <code>RawStyle.iconSize</code>), its width (<code>RawStyle.fixedSize</code>), the padding inside it (<code>RawStyle.padding</code>), the spring the row slides on (<code>RawStyle.motion</code>) and the row&#39;s size.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Tab to the row. Where the look supports keyboard reveal, press the arrow toward the reading start to show Archive and Escape to close it. Material Expressive places an Archive note button after the row.</li>

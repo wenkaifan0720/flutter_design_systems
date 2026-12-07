@@ -12,7 +12,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -23,6 +23,7 @@
     <div class="source" role="tabpanel" id="choose-price-range-code" aria-labelledby="choose-price-range-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;range-slider&#47;cyberdeck&#47;choose_price_range.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChoosePriceRange</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChoosePriceRange({<span class="hljs-keyword">super</span>.key});
@@ -63,6 +64,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.2.0&#47;cyberdeck_ui&#47;CyberdeckRangeSlider-class.html">CyberdeckRangeSlider API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;4.0.0&#47;cyberdeck_ui&#47;CyberdeckRangeSlider-class.html">CyberdeckRangeSlider API ↗</a></div>
   <dl><div><dt><code>values</code></dt><dd>Current start and end values.</dd></div><div><dt><code>onChanged</code></dt><dd>Called as either thumb moves; null disables the range slider.</dd></div><div><dt><code>min</code></dt><dd>Minimum bound.</dd></div><div><dt><code>max</code></dt><dd>Maximum bound.</dd></div><div><dt><code>divisions</code></dt><dd>Optional discrete step count.</dd></div><div><dt><code>startLabel</code></dt><dd>Semantic label for the start thumb.</dd></div><div><dt><code>endLabel</code></dt><dd>Semantic label for the end thumb.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.sliderStyle</code>.</dd></div></dl>
 </section>

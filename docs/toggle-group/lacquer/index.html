@@ -59,7 +59,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -111,8 +111,8 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.1.1&#47;lacquer_ui&#47;LacquerToggleGroup-class.html">LacquerToggleGroup API ↗</a></div>
-  <dl><div><dt><code>toggles</code></dt><dd>The toggles, in order.</dd></div><div><dt><code>selected</code></dt><dd>The values that are on.</dd></div><div><dt><code>onSelectionChanged</code></dt><dd>Called with the new set of values on; null turns the group off.</dd></div><div><dt><code>multiSelectionEnabled</code></dt><dd>Whether any number may be on; false makes it one choice of several.</dd></div><div><dt><code>emptySelectionAllowed</code></dt><dd>Whether every toggle may be off at once.</dd></div><div><dt><code>iconsOnly</code></dt><dd>Whether the toggles show their glyphs alone.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The group&#39;s name, for a screen reader.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>LacquerThemeData.toggleStyle</code>: <code>foreground</code> the words, <code>corners</code> (one step on all four, square to medium) its rim.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;4.0.0&#47;lacquer_ui&#47;LacquerToggleGroup-class.html">LacquerToggleGroup API ↗</a></div>
+  <dl><div><dt><code>toggles</code></dt><dd>The toggles, in order.</dd></div><div><dt><code>selected</code></dt><dd>The values that are on.</dd></div><div><dt><code>onSelectionChanged</code></dt><dd>Called with the new set of values on; null turns the group off.</dd></div><div><dt><code>multiSelectionEnabled</code></dt><dd>Whether any number may be on; false makes it one choice of several.</dd></div><div><dt><code>emptySelectionAllowed</code></dt><dd>Whether every toggle may be off at once.</dd></div><div><dt><code>iconsOnly</code></dt><dd>Whether the toggles show their icons alone.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The group&#39;s name, for a screen reader.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>LacquerThemeData.toggleStyle</code>: <code>foregroundColor</code> the text, <code>corners</code> (one step on all four, square to medium) its rim.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Tab into the group. Try the horizontal arrows to move focus and Space to choose the focused option.</li>

@@ -59,7 +59,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -117,13 +117,13 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.2.0&#47;keycap_ui&#47;KeycapMedia-class.html">KeycapMedia API ↗</a></div>
-  <dl><div><dt><code>semanticLabel</code></dt><dd>What the picture shows, for a screen reader.</dd></div><div><dt><code>aspectRatio</code></dt><dd>Its width over its height.</dd></div><div><dt><code>slotId</code></dt><dd>The media slot.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;4.0.0&#47;keycap_ui&#47;KeycapMedia-class.html">KeycapMedia API ↗</a></div>
+  <dl><div><dt><code>semanticLabel</code></dt><dd>What the picture shows, for a screen reader.</dd></div><div><dt><code>aspectRatio</code></dt><dd>Its width over its height.</dd></div><div><dt><code>image</code></dt><dd>The picture; the placeholder shows while it loads, if it fails and when there is none.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Tab to Square cover or Wide cover and activate it to change the frame.</li>
 <li><strong>Screen readers.</strong> Read the missing cover’s description and the resize action. The description stays the same when the shape changes.</li>
-<li><strong>Direction and type.</strong> The empty image slot keeps its proportions in either direction. Its label and the resize action use the selected text size.</li>
+<li><strong>Direction and type.</strong> The empty picture keeps its proportions in either direction. Its label and the resize action use the selected text size.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core contract <span aria-hidden="true">↗</span></a></section>
 

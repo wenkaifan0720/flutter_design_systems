@@ -2,6 +2,7 @@
 // radios (two steps of density out), 48-point targets for a finger and a pointer alike, the heaviest field edge, the
 // deepest button edge, the heaviest notice rule and a wide measure for the bigger words.
 import 'package:civic_ui/civic_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 

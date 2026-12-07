@@ -90,11 +90,11 @@ function targetsNote(app, look) {
   if (app?.raised !== '1') return 'Tap targets: green meets ' + floorWords(app, look.tapFloor) + ', ' + rest;
   const own = Number(app.lookTouchFloor)
     ? ', raised from ' + (look.tapFloor ? look.tapFloor + ' ' : '') + square(app.lookTouchFloor)
-    : '; ' + look.name + ' sets no floor of its own';
+    : '; ' + look.name + ' sets no minimum of its own';
   const lead = 'Larger tap targets: 40 by 40 under a finger' + own + '. ';
   if (app.input !== 'pointer') return lead + 'Green meets it, ' + rest;
   if (!Number(app.floor)) return lead + 'A pointer reaches the controls here, at ' + look.name + '’s own sizes.';
-  return lead + 'A pointer reaches the controls here: green meets the ' + square(app.floor) + ' pointer floor, ' + rest;
+  return lead + 'A pointer reaches the controls here: green meets the ' + square(app.floor) + ' pointer minimum, ' + rest;
 }
 
 // The floor the app judges its controls against, named by what reaches them here: a pointer's
@@ -102,12 +102,12 @@ function targetsNote(app, look) {
 // the look's own floor where it has a source ("Compose's minimum").
 function floorWords(app, name) {
   const square = n => n + ' × ' + n;
-  if (!app?.floor) return 'the tap-target floor';
+  if (!app?.floor) return 'the minimum tap target';
   if (app.input === 'pointer') {
-    return 'the ' + square(app.floor) + ' pointer floor' +
+    return 'the ' + square(app.floor) + ' pointer minimum' +
       (app.touchFloor ? ' (' + square(app.touchFloor) + ' on touch' + (name ? ', ' + name : '') + ')' : '');
   }
-  return 'the ' + square(app.floor) + (app.input === 'touch' ? ' touch' : '') + ' floor' + (name ? ' (' + name + ')' : '');
+  return 'the ' + square(app.floor) + (app.input === 'touch' ? ' touch' : '') + ' minimum' + (name ? ' (' + name + ')' : '');
 }
 
 // The palette row lists the palettes the running edition offers, the look's own first, each with
@@ -118,9 +118,9 @@ let shownPalettes = '';
 function showPalettes(palettes, theme = 'day', style) {
   const valid = (Array.isArray(palettes) ? palettes : []).filter(p =>
     p && typeof p.id === 'string' && typeof p.name === 'string' && /^#[0-9a-f]{6}$/i.test(p.swatch));
-  const catalog = appearanceOptions(selector.selectedOptions[0]);
-  const colors = new Map(catalog.colors.map(p => [p.id, p]));
-  const entries = valid.map(p => p.id === 'preset' ? ownColours(catalog, theme, style)
+  const appearance = appearanceOptions(selector.selectedOptions[0]);
+  const colors = new Map(appearance.colors.map(p => [p.id, p]));
+  const entries = valid.map(p => p.id === 'preset' ? ownColours(appearance, theme, style)
     : {id: p.id, name: p.name, dots: colors.get(p.id)?.[theme] || [p.swatch]});
   const key = JSON.stringify(entries);
   if (key === shownPalettes) return;
@@ -159,13 +159,13 @@ function send(changes) {
 
 function choose(key, value) {
   const changes = {[key]: value};
-  const catalog = appearanceOptions(selector.selectedOptions[0]);
+  const appearance = appearanceOptions(selector.selectedOptions[0]);
   const state = {...chosen, ...effective};
   if (key === 'preset') {
-    const theme = pairedTheme(catalog, value, state.theme);
+    const theme = pairedTheme(appearance, value, state.theme);
     if (theme && theme !== state.theme) changes.theme = theme;
   } else if (key === 'theme') {
-    const preset = pairedStyle(catalog, state.preset || 'default', value);
+    const preset = pairedStyle(appearance, state.preset || 'default', value);
     if (preset !== (state.preset || 'default')) changes.preset = preset;
   }
   remember(changes);
@@ -215,7 +215,7 @@ function showStudy() {
   document.querySelector('#swatch').style.background = option.dataset.swatch;
   document.querySelector('#look-details').href = '../looks/' + id + '/';
   const unavailable = document.querySelector('#unavailable');
-  unavailable.querySelector('p').textContent = available ? '' : 'Stint is not available in ' + name + ' yet. Open one of these editions.';
+  unavailable.querySelector('p').textContent = available ? '' : 'Stint is not available in ' + name + ' yet. Open it in one of these design systems.';
   for (const choice of selector.options) {
     choice.hidden = choice.dataset.study !== 'true' && choice !== option;
   }
@@ -235,11 +235,11 @@ function showStudy() {
   off.textContent = density ? '' : 'One density in ' + name;
   off.hidden = density;
   // Flutter's own libraries have no style presets of ours.
-  const catalog = appearanceOptions(option);
-  const styles = catalog.styles;
+  const appearance = appearanceOptions(option);
+  const styles = appearance.styles;
   if (!styles.length && 'preset' in chosen) forget('preset');
   if (chosen.theme) {
-    const preset = pairedStyle(catalog, chosen.preset || 'default', chosen.theme);
+    const preset = pairedStyle(appearance, chosen.preset || 'default', chosen.theme);
     if (preset !== (chosen.preset || 'default')) remember({preset});
   }
   const url = frameUrl(id);

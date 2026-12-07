@@ -6,6 +6,7 @@
 // palettes. Copy the one nearest your brand and change what you like; none
 // is part of the package's API.
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// A palette: the look's colours by day or by night.
 typedef FrostedPalette = FrostedThemeData Function(Brightness brightness);
@@ -169,10 +170,10 @@ RawShapeScheme _corners(
 FrostedComponentThemes _chosenTint(FrostedThemeData base) {
   final c = base.colorScheme;
   final chosen = FrostedStyle(
-    fill: WidgetStateProperty.resolveWith(
+    backgroundColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
     ),
-    foreground: WidgetStateProperty.resolveWith(
+    foregroundColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.selected) ? c.accentText : null,
     ),
   );
@@ -181,7 +182,9 @@ FrostedComponentThemes _chosenTint(FrostedThemeData base) {
     // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
     // with the accent's words on it, by night with the plate's own light ink,
     // which reads best on the lit glass.
-    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+    chip: base.isDark
+        ? null
+        : FrostedStyle(foregroundColor: chosen.foregroundColor),
   );
 }
 

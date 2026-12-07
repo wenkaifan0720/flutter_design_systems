@@ -1,6 +1,7 @@
 // Operator: a dense console for long shifts. Double-line frames, an underline cursor, 14-point letters on 22-point
 // lines, the braille spinner and bars, one cell of room in a pane, and a 44-point floor for a finger.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 

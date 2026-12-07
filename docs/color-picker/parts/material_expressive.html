@@ -1,10 +1,10 @@
 <section class="example" id="choose-ink" data-example="choose-ink">
-  <div class="section-title"><h2>Choose an ink colour</h2><a class="permalink" href="#choose-ink" aria-label="Link to Choose an ink colour">#</a></div>
-  <p>Change the hue and then adjust the colour. The hexadecimal readout shows the red, green and blue channels of the new ink.</p>
+  <div class="section-title"><h2>Choose a colour</h2><a class="permalink" href="#choose-ink" aria-label="Link to Choose a colour">#</a></div>
+  <p>Change the hue and then adjust the colour. The hexadecimal readout shows the red, green and blue channels of the new colour.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
-    <div class="example-tabs" role="tablist" aria-label="Choose an ink colour example">
+    <div class="example-tabs" role="tablist" aria-label="Choose a colour example">
       <button type="button" role="tab" id="choose-ink-preview-tab" aria-selected="true" aria-controls="choose-ink-preview">Preview</button>
       <button type="button" role="tab" id="choose-ink-code-tab" aria-selected="false" aria-controls="choose-ink-code" tabindex="-1">Code</button>
     </div>
@@ -12,7 +12,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -31,7 +31,7 @@
 }
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ChooseInkState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ChooseInk</span>&gt; </span>{
-  Color ink = <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xff32628c</span>);
+  Color color = <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xff32628c</span>);
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
@@ -41,12 +41,12 @@
         mainAxisSize: MainAxisSize.min,
         children: [
           ExpressiveColorPicker(
-            value: ink,
-            onChanged: (next) =&gt; setState(() =&gt; ink = next),
+            value: color,
+            onChanged: (next) =&gt; setState(() =&gt; color = next),
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(
-            <span class="hljs-string">"Ink: #<span class="hljs-subst">${(ink.toARGB32() &amp; <span class="hljs-number">0xffffff</span>).toRadixString(<span class="hljs-number">16</span>).padLeft(<span class="hljs-number">6</span>, <span class="hljs-string">'0'</span>).toUpperCase()}</span>"</span>,
+            <span class="hljs-string">"Colour: #<span class="hljs-subst">${(color.toARGB32() &amp; <span class="hljs-number">0xffffff</span>).toRadixString(<span class="hljs-number">16</span>).padLeft(<span class="hljs-number">6</span>, <span class="hljs-string">'0'</span>).toUpperCase()}</span>"</span>,
           ),
         ],
       ),
@@ -63,6 +63,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;2.2.0&#47;material_expressive_ui&#47;ExpressiveColorPicker-class.html">ExpressiveColorPicker API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>Current ink colour.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the chosen colour.</dd></div><div><dt><code>showAlpha</code></dt><dd>Includes a control for opacity.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;4.0.0&#47;material_expressive_ui&#47;ExpressiveColorPicker-class.html">ExpressiveColorPicker API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>The current colour.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the chosen colour.</dd></div><div><dt><code>showAlpha</code></dt><dd>Includes a control for opacity.</dd></div></dl>
 </section>

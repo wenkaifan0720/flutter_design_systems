@@ -1,6 +1,7 @@
 // Warm is the package default. The five additional palettes use the public
 // appliance_ui theme API and supply colours for day and night.
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// A palette: its name and swatches, its finish and its signal.
 class AppliancePalette {

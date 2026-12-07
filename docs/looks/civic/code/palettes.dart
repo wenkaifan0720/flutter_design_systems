@@ -1,6 +1,7 @@
 // Civic is the package default. The five additional palettes use the public
 // civic_ui theme API and supply colours for day and night.
 import 'package:civic_ui/civic_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// `harbour`: a deep sea teal.
 const RawNamedPalette harbour = RawNamedPalette(

@@ -59,7 +59,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -70,6 +70,7 @@
     <div class="source" role="tabpanel" id="compare-balances-code" aria-labelledby="compare-balances-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;line-chart&#47;sketch&#47;compare_balances.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareBalances</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareBalances({<span class="hljs-keyword">super</span>.key});
@@ -128,8 +129,8 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.1.1&#47;sketch_ui&#47;SketchLineChart-class.html">SketchLineChart API ↗</a></div>
-  <dl><div><dt><code>series</code></dt><dd>The series.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The chart&#39;s name, for a screen reader.</dd></div><div><dt><code>xAxis</code></dt><dd>How x reads.</dd></div><div><dt><code>categories</code></dt><dd>The categories&#39; names, with <code>RawChartXAxis.band</code>.</dd></div><div><dt><code>formatX</code></dt><dd>An x value in words.</dd></div><div><dt><code>formatY</code></dt><dd>A y value in words.</dd></div><div><dt><code>yIncludesZero</code></dt><dd>Whether the y axis starts at 0.</dd></div><div><dt><code>height</code></dt><dd>Its height.</dd></div><div><dt><code>semanticSummary</code></dt><dd>What it shows, in a sentence, for a screen reader.</dd></div><div><dt><code>onActivePointChanged</code></dt><dd>Called as a point is picked (null when none is).</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;4.0.0&#47;sketch_ui&#47;SketchLineChart-class.html">SketchLineChart API ↗</a></div>
+  <dl><div><dt><code>series</code></dt><dd>The series.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The chart&#39;s name, for a screen reader.</dd></div><div><dt><code>xAxis</code></dt><dd>How x reads.</dd></div><div><dt><code>categories</code></dt><dd>The categories&#39; names, with <code>RawChartXAxis.band</code>.</dd></div><div><dt><code>formatX</code></dt><dd>An x value as text.</dd></div><div><dt><code>formatY</code></dt><dd>A y value as text.</dd></div><div><dt><code>yIncludesZero</code></dt><dd>Whether the y axis starts at 0.</dd></div><div><dt><code>height</code></dt><dd>Its height.</dd></div><div><dt><code>semanticSummary</code></dt><dd>What it shows, in a sentence, for a screen reader.</dd></div><div><dt><code>onActivePointChanged</code></dt><dd>Called as a point is picked (null when none is).</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Tab to the period button and activate it. Where the chart accepts focus, try its arrow keys to inspect a point.</li>

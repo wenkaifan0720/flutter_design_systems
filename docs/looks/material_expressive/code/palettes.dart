@@ -1,11 +1,13 @@
-// Baseline is the package default. The five additional palettes use the public
-// material_expressive_ui theme API and supply colours for day and night.
+// Baseline is the package default. The five additional palettes are Compose's
+// tonal schemes for their seeds, kept as Compose bakes them, by day and by night,
+// with their own status colours and motion, built with the look's public theme
+// API.
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 /// One palette: its name and swatch for a picker, and its themes.
 class ExpressivePalette {
-  /// A palette baked as [spec]; a null spec is Expressive's own, Baseline.
-  const ExpressivePalette(this.id, this.label, this.spec);
+  /// A palette drawn in [colors]; null colours are Expressive's own, Baseline.
+  const ExpressivePalette(this.id, this.label, this.colors);
 
   /// The id an app stores.
   final String id;
@@ -13,15 +15,39 @@ class ExpressivePalette {
   /// The name a picker shows.
   final String label;
 
-  /// The baked record; null is Baseline.
-  final ExpressiveThemeSpec? spec;
+  /// The palette's colours; null is Baseline.
+  final ExpressivePaletteColors? colors;
 
-  /// The theme in [brightness].
+  /// The theme in [brightness]: Baseline with this palette's colours, status
+  /// colours and motion.
   ExpressiveThemeData theme(Brightness brightness) {
-    final spec = this.spec;
-    return spec == null
-        ? ExpressiveThemeData.baseline(brightness)
-        : ExpressiveThemeData.fromBaked(spec, brightness);
+    final base = ExpressiveThemeData.baseline(brightness);
+    final colors = this.colors;
+    if (colors == null) return base;
+    final dark = brightness == Brightness.dark;
+    final roles = dark ? colors.dark : colors.light;
+    final status = dark ? colors.statusDark : colors.statusLight;
+    ExpressiveCustomColor group(String name, String title) =>
+        ExpressiveCustomColor(
+          color: Color(status[name]!),
+          onColor: Color(status['on$title']!),
+          container: Color(status['${name}Container']!),
+          onContainer: Color(status['on${title}Container']!),
+        );
+    return base.copyWith(
+      colors: ExpressiveColorScheme.fromRoles(
+        (role) => Color(roles[role.name]!),
+        shadow: base.colors.shadow,
+      ),
+      status: ExpressiveStatusColors(
+        success: group('success', 'Success'),
+        warning: group('warning', 'Warning'),
+      ),
+      motion: ExpressiveMotion(scheme: colors.motion),
+      // The palette's own colours draw the chart: Baseline's chart colours
+      // are Baseline's.
+      chartColors: const ExpressiveChartColors(),
+    );
   }
 
   /// The palette as a picker names and draws it.
@@ -35,6 +61,34 @@ class ExpressivePalette {
       darkSwatches: [night.primary, night.surface],
     );
   }
+}
+
+/// A palette's colours: every colour role by day and by night (ARGB), the
+/// success and warning colours, and the motion scheme.
+class ExpressivePaletteColors {
+  /// Colours given role by role.
+  const ExpressivePaletteColors({
+    required this.motion,
+    required this.light,
+    required this.dark,
+    required this.statusLight,
+    required this.statusDark,
+  });
+
+  /// The motion scheme.
+  final ExpressiveMotionScheme motion;
+
+  /// Every colour role by day, by its name.
+  final Map<String, int> light;
+
+  /// Every colour role by night, by its name.
+  final Map<String, int> dark;
+
+  /// The success and warning colours by day.
+  final Map<String, int> statusLight;
+
+  /// The success and warning colours by night.
+  final Map<String, int> statusDark;
 }
 
 /// Baseline, the Expressive default, followed by the five site palettes.
@@ -57,14 +111,9 @@ const List<ExpressivePalette> expressivePalettes = [
 //   home: const HomePage(),
 // );
 
-/// Slate. A blue-grey seed, the neutral variant, Standard motion: calm.
-const ExpressiveThemeSpec _slate = ExpressiveThemeSpec(
-  id: 'slate',
-  seed: 0xFF52667A,
-  variant: ExpressiveSchemeVariant.neutral,
-  contrast: 0.0,
+/// Slate. A blue-grey seed (#52667A), the neutral variant, Standard motion.
+const ExpressivePaletteColors _slate = ExpressivePaletteColors(
   motion: ExpressiveMotionScheme.standard,
-  expression: ExpressiveExpression.calm,
   light: <String, int>{
     'background': 0xFFFCF9F9,
     'error': 0xFF9F403D,
@@ -187,14 +236,9 @@ const ExpressiveThemeSpec _slate = ExpressiveThemeSpec(
   },
 );
 
-/// Bloom. An orchid rose seed, the vibrant variant, Expressive motion: bold.
-const ExpressiveThemeSpec _bloom = ExpressiveThemeSpec(
-  id: 'bloom',
-  seed: 0xFFB5487A,
-  variant: ExpressiveSchemeVariant.vibrant,
-  contrast: 0.0,
+/// Bloom. An orchid rose seed (#B5487A), the vibrant variant, Expressive motion.
+const ExpressivePaletteColors _bloom = ExpressivePaletteColors(
   motion: ExpressiveMotionScheme.expressive,
-  expression: ExpressiveExpression.bold,
   light: <String, int>{
     'background': 0xFFFFF4F7,
     'error': 0xFFB41340,
@@ -317,14 +361,9 @@ const ExpressiveThemeSpec _bloom = ExpressiveThemeSpec(
   },
 );
 
-/// Grove. A forest green seed, tonal spot, Expressive motion: balanced. Its success is green 800, apart from the seed.
-const ExpressiveThemeSpec _grove = ExpressiveThemeSpec(
-  id: 'grove',
-  seed: 0xFF2E7D5B,
-  variant: ExpressiveSchemeVariant.tonalSpot,
-  contrast: 0.0,
+/// Grove. A forest green seed (#2E7D5B), tonal spot, Expressive motion. Its success is green 800, apart from the seed.
+const ExpressivePaletteColors _grove = ExpressivePaletteColors(
   motion: ExpressiveMotionScheme.expressive,
-  expression: ExpressiveExpression.balanced,
   light: <String, int>{
     'background': 0xFFF7FAF5,
     'error': 0xFFA83836,
@@ -447,14 +486,9 @@ const ExpressiveThemeSpec _grove = ExpressiveThemeSpec(
   },
 );
 
-/// Ember. A burnt orange seed, the vibrant variant, Expressive motion: bold. Its error is a crimson core colour, apart from the seed.
-const ExpressiveThemeSpec _ember = ExpressiveThemeSpec(
-  id: 'ember',
-  seed: 0xFFC25A1F,
-  variant: ExpressiveSchemeVariant.vibrant,
-  contrast: 0.0,
+/// Ember. A burnt orange seed (#C25A1F), the vibrant variant, Expressive motion. Its error is a crimson core colour, apart from the seed.
+const ExpressivePaletteColors _ember = ExpressivePaletteColors(
   motion: ExpressiveMotionScheme.expressive,
-  expression: ExpressiveExpression.bold,
   light: <String, int>{
     'background': 0xFFFFF4EF,
     'error': 0xFFB41340,
@@ -577,14 +611,9 @@ const ExpressiveThemeSpec _ember = ExpressiveThemeSpec(
   },
 );
 
-/// Tide. A sea blue seed, tonal spot, Expressive motion: balanced.
-const ExpressiveThemeSpec _tide = ExpressiveThemeSpec(
-  id: 'tide',
-  seed: 0xFF3D7EA0,
-  variant: ExpressiveSchemeVariant.tonalSpot,
-  contrast: 0.0,
+/// Tide. A sea blue seed (#3D7EA0), tonal spot, Expressive motion.
+const ExpressivePaletteColors _tide = ExpressivePaletteColors(
   motion: ExpressiveMotionScheme.expressive,
-  expression: ExpressiveExpression.balanced,
   light: <String, int>{
     'background': 0xFFF7F9FD,
     'error': 0xFFA83836,

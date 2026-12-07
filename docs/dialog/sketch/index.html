@@ -59,7 +59,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -102,8 +102,8 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.1.1&#47;sketch_ui&#47;SketchDialog-class.html">SketchDialog API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>The dialog&#39;s question or name.</dd></div><div><dt><code>content</code></dt><dd>What it says.</dd></div><div><dt><code>actions</code></dt><dd>Its keys, the main one last.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>SketchThemeData.dialogStyle</code>: <code>RawStyle.fill</code> the paper, <code>RawStyle.edge</code> its line, <code>RawStyle.padding</code> the room inside, <code>RawStyle.corners</code> each corner&#39;s step.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;4.0.0&#47;sketch_ui&#47;SketchDialog-class.html">SketchDialog API ↗</a></div>
+  <dl><div><dt><code>title</code></dt><dd>The dialog&#39;s question or name.</dd></div><div><dt><code>content</code></dt><dd>What it says.</dd></div><div><dt><code>actions</code></dt><dd>Its keys, the main one last.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>SketchThemeData.dialogStyle</code>: <code>RawStyle.backgroundColor</code> the paper, <code>RawStyle.sideColor</code> its line, <code>RawStyle.padding</code> the padding inside, <code>RawStyle.corners</code> each corner&#39;s step.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> A modal route keeps Tab and Shift+Tab inside while it is open. Escape dismisses this example and returns focus to the opener.</li>

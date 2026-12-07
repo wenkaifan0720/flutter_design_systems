@@ -38,7 +38,7 @@
       <div class="home-actions"><a class="primary-link" data-follow-look href="../../stint/?look=material_expressive">Try Stint <span aria-hidden="true">→</span></a><a href="https://pub.dev/packages/material_expressive_ui">Package on pub.dev <span aria-hidden="true">↗</span></a><a href="https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/material_expressive_ui">Source on GitHub <span aria-hidden="true">↗</span></a></div>
       <section class="look-facts" id="styles"><h2>Style presets</h2>
 <p>Compare the same Stint workspace in Material Expressive’s default style and a preset. Choose a palette for both, or keep each preset’s own colours.</p>
-<div class="gallery-rows"><div class="prow" hidden><span class="prow-label" id="label-gallery-style">Style</span><div class="scroller"><div class="chips" role="radiogroup" aria-labelledby="label-gallery-style" data-set="preset"></div></div></div><div class="prow" hidden><span class="prow-label" id="label-gallery-palette">Palette</span><div class="scroller"><div class="chips" role="radiogroup" aria-labelledby="label-gallery-palette" data-set="palette"></div></div></div><div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div><div class="segc" role="radiogroup" aria-labelledby="label-brightness" data-set="brightness"><button type="button" class="opt" role="radio" data-value="day" aria-checked="false" tabindex="0"><span class="lbl" data-t="Day">Day</span></button><button type="button" class="opt" role="radio" data-value="night" aria-checked="false" tabindex="-1"><span class="lbl" data-t="Night">Night</span></button></div></div></div></div>
+<div class="gallery-rows"><div class="prow" hidden><span class="prow-label" id="label-gallery-style">Style</span><div class="scroller"><div class="chips" role="radiogroup" aria-labelledby="label-gallery-style" data-set="preset"></div></div></div><div class="prow" hidden><span class="prow-label" id="label-gallery-palette">Palette</span><div class="scroller"><div class="chips" role="radiogroup" aria-labelledby="label-gallery-palette" data-set="palette"></div></div></div><div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div><div class="segc" role="radiogroup" aria-labelledby="label-brightness" data-set="brightness"><button type="button" class="opt" role="radio" data-value="day" aria-checked="false" tabindex="0"><span class="lbl" data-t="Light">Light</span></button><button type="button" class="opt" role="radio" data-value="night" aria-checked="false" tabindex="-1"><span class="lbl" data-t="Dark">Dark</span></button></div></div></div></div>
 <div class="preset-pair"><figure><figcaption>Default</figcaption><div class="mini-app" aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>
 <figure><figcaption id="preset-name"></figcaption><div class="mini-app" aria-busy="true"><iframe title="Selected preset in Stint"></iframe></div></figure></div>
 <p><a class="primary-link" id="gallery-stint" href="../../stint/?look=material_expressive">Open this style in Stint →</a></p>
@@ -691,7 +691,7 @@ void main() =&gt; runApp(
   ),
 );</template>
 <details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details><template data-recipe="ledger">&#47;&#47;&#47; Ledger, a quiet working tool: small corners, one density step closer,
-&#47;&#47;&#47; standard motion, calm expression, semibold titles and tracked labels, and
+&#47;&#47;&#47; standard motion, semibold titles and tracked labels, and
 &#47;&#47;&#47; cards and list rows outlined in a hairline of the palette&#39;s outline
 &#47;&#47;&#47; variant.
 ExpressiveThemeData ledgerStyle(ExpressiveThemeData palette) {
@@ -701,7 +701,6 @@ ExpressiveThemeData ledgerStyle(ExpressiveThemeData palette) {
     ),
   );
   return palette.copyWith(
-    expression: ExpressiveExpression.calm,
     motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
     density: ExpressiveDensity.comfortable,
     shapeScheme: const RawShapeScheme(
@@ -726,11 +725,10 @@ ExpressiveThemeData ledgerStyle(ExpressiveThemeData palette) {
     listTileTheme: hairline,
   );
 }</template><template data-recipe="playground">&#47;&#47;&#47; Playground, louder than the look: the largest corners the look&#39;s ranges
-&#47;&#47;&#47; keep, one density step looser, bold expression, Jost throughout with
+&#47;&#47;&#47; keep, one density step looser, Jost throughout with
 &#47;&#47;&#47; heavier headings, a sunny floating action button and clover avatars.
 ExpressiveThemeData playgroundStyle(ExpressiveThemeData palette) =&gt;
     palette.copyWith(
-      expression: ExpressiveExpression.bold,
       density: const ExpressiveDensity(horizontal: 1, vertical: 1),
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
@@ -760,13 +758,12 @@ ExpressiveThemeData playgroundStyle(ExpressiveThemeData palette) =&gt;
         ),
       ),
     );</template><template data-recipe="reader">&#47;&#47;&#47; Reader, for long reading: corners a step under the look&#39;s, standard
-&#47;&#47;&#47; motion, calm expression, light display and headline weights and roomy
+&#47;&#47;&#47; motion, light display and headline weights and roomy
 &#47;&#47;&#47; body lines.
 &#47;&#47;&#47; Give it a serif of your own through `display:` and `text:` once your
 &#47;&#47;&#47; app bundles one.
 ExpressiveThemeData readerStyle(ExpressiveThemeData palette) =&gt;
     palette.copyWith(
-      expression: ExpressiveExpression.calm,
       motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
@@ -785,7 +782,7 @@ ExpressiveThemeData readerStyle(ExpressiveThemeData palette) =&gt;
         },
       ),
     );</template><template data-recipe="monochrome">&#47;&#47;&#47; Monochrome, ink on paper: square extra-small corners and small ones
-&#47;&#47;&#47; above, standard motion, calm expression, a Jost display over tracked
+&#47;&#47;&#47; above, standard motion, a Jost display over tracked
 &#47;&#47;&#47; semibold labels, and the chosen chip, tab, row and segment filled in the
 &#47;&#47;&#47; palette&#39;s primary (the chosen destination&#39;s indicator in its outline),
 &#47;&#47;&#47; so a choice stands apart without a hue of its own.
@@ -800,7 +797,6 @@ ExpressiveThemeData monochromeStyle(ExpressiveThemeData palette) {
     ),
   );
   return palette.copyWith(
-    expression: ExpressiveExpression.calm,
     motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
     shapeScheme: const RawShapeScheme(
       corners: RawCornerScale(
@@ -833,7 +829,7 @@ ExpressiveThemeData monochromeStyle(ExpressiveThemeData palette) {
     ),
   );
 }</template><template data-recipe="vivid">&#47;&#47;&#47; Vivid, colour first: corners a step rounder than the look&#39;s, heavy tight
-&#47;&#47;&#47; display and headline lettering, bold expression, and a nine-sided cookie
+&#47;&#47;&#47; display and headline lettering and a nine-sided cookie
 &#47;&#47;&#47; for the floating action button and the avatars.
 ExpressiveThemeData vividStyle(ExpressiveThemeData palette) {
   const cookie = ExpressiveComponentThemeData(
@@ -842,7 +838,6 @@ ExpressiveThemeData vividStyle(ExpressiveThemeData palette) {
     ),
   );
   return palette.copyWith(
-    expression: ExpressiveExpression.bold,
     shapeScheme: const RawShapeScheme(
       corners: RawCornerScale(
         extraSmall: 6,
@@ -874,14 +869,16 @@ ExpressiveThemeData vividStyle(ExpressiveThemeData palette) {
 </section>
 <section class="look-facts" id="palettes"><h2>Palettes</h2><p>Material Expressive ships its default palette. These five additional palettes use the package’s public API. Select a swatch to preview it above.</p>
 <div id="palette-swatches" class="swatch-grid"></div>
-<details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">&#47;&#47; Baseline is the package default. The five additional palettes use the public
-&#47;&#47; material_expressive_ui theme API and supply colours for day and night.
+<details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">&#47;&#47; Baseline is the package default. The five additional palettes are Compose&#39;s
+&#47;&#47; tonal schemes for their seeds, kept as Compose bakes them, by day and by night,
+&#47;&#47; with their own status colours and motion, built with the look&#39;s public theme
+&#47;&#47; API.
 import &#39;package:material_expressive_ui&#47;material_expressive_ui.dart&#39;;
 
 &#47;&#47;&#47; One palette: its name and swatch for a picker, and its themes.
 class ExpressivePalette {
-  &#47;&#47;&#47; A palette baked as [spec]; a null spec is Expressive&#39;s own, Baseline.
-  const ExpressivePalette(this.id, this.label, this.spec);
+  &#47;&#47;&#47; A palette drawn in [colors]; null colours are Expressive&#39;s own, Baseline.
+  const ExpressivePalette(this.id, this.label, this.colors);
 
   &#47;&#47;&#47; The id an app stores.
   final String id;
@@ -889,15 +886,39 @@ class ExpressivePalette {
   &#47;&#47;&#47; The name a picker shows.
   final String label;
 
-  &#47;&#47;&#47; The baked record; null is Baseline.
-  final ExpressiveThemeSpec? spec;
+  &#47;&#47;&#47; The palette&#39;s colours; null is Baseline.
+  final ExpressivePaletteColors? colors;
 
-  &#47;&#47;&#47; The theme in [brightness].
+  &#47;&#47;&#47; The theme in [brightness]: Baseline with this palette&#39;s colours, status
+  &#47;&#47;&#47; colours and motion.
   ExpressiveThemeData theme(Brightness brightness) {
-    final spec = this.spec;
-    return spec == null
-        ? ExpressiveThemeData.baseline(brightness)
-        : ExpressiveThemeData.fromBaked(spec, brightness);
+    final base = ExpressiveThemeData.baseline(brightness);
+    final colors = this.colors;
+    if (colors == null) return base;
+    final dark = brightness == Brightness.dark;
+    final roles = dark ? colors.dark : colors.light;
+    final status = dark ? colors.statusDark : colors.statusLight;
+    ExpressiveCustomColor group(String name, String title) =&gt;
+        ExpressiveCustomColor(
+          color: Color(status[name]!),
+          onColor: Color(status[&#39;on$title&#39;]!),
+          container: Color(status[&#39;${name}Container&#39;]!),
+          onContainer: Color(status[&#39;on${title}Container&#39;]!),
+        );
+    return base.copyWith(
+      colors: ExpressiveColorScheme.fromRoles(
+        (role) =&gt; Color(roles[role.name]!),
+        shadow: base.colors.shadow,
+      ),
+      status: ExpressiveStatusColors(
+        success: group(&#39;success&#39;, &#39;Success&#39;),
+        warning: group(&#39;warning&#39;, &#39;Warning&#39;),
+      ),
+      motion: ExpressiveMotion(scheme: colors.motion),
+      &#47;&#47; The palette&#39;s own colours draw the chart: Baseline&#39;s chart colours
+      &#47;&#47; are Baseline&#39;s.
+      chartColors: const ExpressiveChartColors(),
+    );
   }
 
   &#47;&#47;&#47; The palette as a picker names and draws it.
@@ -911,6 +932,34 @@ class ExpressivePalette {
       darkSwatches: [night.primary, night.surface],
     );
   }
+}
+
+&#47;&#47;&#47; A palette&#39;s colours: every colour role by day and by night (ARGB), the
+&#47;&#47;&#47; success and warning colours, and the motion scheme.
+class ExpressivePaletteColors {
+  &#47;&#47;&#47; Colours given role by role.
+  const ExpressivePaletteColors({
+    required this.motion,
+    required this.light,
+    required this.dark,
+    required this.statusLight,
+    required this.statusDark,
+  });
+
+  &#47;&#47;&#47; The motion scheme.
+  final ExpressiveMotionScheme motion;
+
+  &#47;&#47;&#47; Every colour role by day, by its name.
+  final Map&lt;String, int&gt; light;
+
+  &#47;&#47;&#47; Every colour role by night, by its name.
+  final Map&lt;String, int&gt; dark;
+
+  &#47;&#47;&#47; The success and warning colours by day.
+  final Map&lt;String, int&gt; statusLight;
+
+  &#47;&#47;&#47; The success and warning colours by night.
+  final Map&lt;String, int&gt; statusDark;
 }
 
 &#47;&#47;&#47; Baseline, the Expressive default, followed by the five site palettes.
@@ -933,14 +982,9 @@ const List&lt;ExpressivePalette&gt; expressivePalettes = [
 &#47;&#47;   home: const HomePage(),
 &#47;&#47; );
 
-&#47;&#47;&#47; Slate. A blue-grey seed, the neutral variant, Standard motion: calm.
-const ExpressiveThemeSpec _slate = ExpressiveThemeSpec(
-  id: &#39;slate&#39;,
-  seed: 0xFF52667A,
-  variant: ExpressiveSchemeVariant.neutral,
-  contrast: 0.0,
+&#47;&#47;&#47; Slate. A blue-grey seed (#52667A), the neutral variant, Standard motion.
+const ExpressivePaletteColors _slate = ExpressivePaletteColors(
   motion: ExpressiveMotionScheme.standard,
-  expression: ExpressiveExpression.calm,
   light: &lt;String, int&gt;{
     &#39;background&#39;: 0xFFFCF9F9,
     &#39;error&#39;: 0xFF9F403D,
@@ -1063,14 +1107,9 @@ const ExpressiveThemeSpec _slate = ExpressiveThemeSpec(
   },
 );
 
-&#47;&#47;&#47; Bloom. An orchid rose seed, the vibrant variant, Expressive motion: bold.
-const ExpressiveThemeSpec _bloom = ExpressiveThemeSpec(
-  id: &#39;bloom&#39;,
-  seed: 0xFFB5487A,
-  variant: ExpressiveSchemeVariant.vibrant,
-  contrast: 0.0,
+&#47;&#47;&#47; Bloom. An orchid rose seed (#B5487A), the vibrant variant, Expressive motion.
+const ExpressivePaletteColors _bloom = ExpressivePaletteColors(
   motion: ExpressiveMotionScheme.expressive,
-  expression: ExpressiveExpression.bold,
   light: &lt;String, int&gt;{
     &#39;background&#39;: 0xFFFFF4F7,
     &#39;error&#39;: 0xFFB41340,
@@ -1193,14 +1232,9 @@ const ExpressiveThemeSpec _bloom = ExpressiveThemeSpec(
   },
 );
 
-&#47;&#47;&#47; Grove. A forest green seed, tonal spot, Expressive motion: balanced. Its success is green 800, apart from the seed.
-const ExpressiveThemeSpec _grove = ExpressiveThemeSpec(
-  id: &#39;grove&#39;,
-  seed: 0xFF2E7D5B,
-  variant: ExpressiveSchemeVariant.tonalSpot,
-  contrast: 0.0,
+&#47;&#47;&#47; Grove. A forest green seed (#2E7D5B), tonal spot, Expressive motion. Its success is green 800, apart from the seed.
+const ExpressivePaletteColors _grove = ExpressivePaletteColors(
   motion: ExpressiveMotionScheme.expressive,
-  expression: ExpressiveExpression.balanced,
   light: &lt;String, int&gt;{
     &#39;background&#39;: 0xFFF7FAF5,
     &#39;error&#39;: 0xFFA83836,
@@ -1323,14 +1357,9 @@ const ExpressiveThemeSpec _grove = ExpressiveThemeSpec(
   },
 );
 
-&#47;&#47;&#47; Ember. A burnt orange seed, the vibrant variant, Expressive motion: bold. Its error is a crimson core colour, apart from the seed.
-const ExpressiveThemeSpec _ember = ExpressiveThemeSpec(
-  id: &#39;ember&#39;,
-  seed: 0xFFC25A1F,
-  variant: ExpressiveSchemeVariant.vibrant,
-  contrast: 0.0,
+&#47;&#47;&#47; Ember. A burnt orange seed (#C25A1F), the vibrant variant, Expressive motion. Its error is a crimson core colour, apart from the seed.
+const ExpressivePaletteColors _ember = ExpressivePaletteColors(
   motion: ExpressiveMotionScheme.expressive,
-  expression: ExpressiveExpression.bold,
   light: &lt;String, int&gt;{
     &#39;background&#39;: 0xFFFFF4EF,
     &#39;error&#39;: 0xFFB41340,
@@ -1453,14 +1482,9 @@ const ExpressiveThemeSpec _ember = ExpressiveThemeSpec(
   },
 );
 
-&#47;&#47;&#47; Tide. A sea blue seed, tonal spot, Expressive motion: balanced.
-const ExpressiveThemeSpec _tide = ExpressiveThemeSpec(
-  id: &#39;tide&#39;,
-  seed: 0xFF3D7EA0,
-  variant: ExpressiveSchemeVariant.tonalSpot,
-  contrast: 0.0,
+&#47;&#47;&#47; Tide. A sea blue seed (#3D7EA0), tonal spot, Expressive motion.
+const ExpressivePaletteColors _tide = ExpressivePaletteColors(
   motion: ExpressiveMotionScheme.expressive,
-  expression: ExpressiveExpression.balanced,
   light: &lt;String, int&gt;{
     &#39;background&#39;: 0xFFF7F9FD,
     &#39;error&#39;: 0xFFA83836,
@@ -1583,7 +1607,7 @@ const ExpressiveThemeSpec _tide = ExpressiveThemeSpec(
   },
 );
 </code></pre></details></section>
-<section class="look-facts"><h2>More in Material Expressive</h2><ul><li><a href="https://pub.dev/documentation/material_expressive_ui/2.2.0/material_expressive_ui/ExpressiveMaterialShapeBorder-class.html"><code>ExpressiveMaterialShapeBorder</code></a></li><li><a href="https://pub.dev/documentation/material_expressive_ui/2.2.0/material_expressive_ui/ExpressiveShapes-class.html"><code>ExpressiveShapes</code></a></li></ul></section>
+<section class="look-facts"><h2>More in Material Expressive</h2><ul><li><a href="https://pub.dev/documentation/material_expressive_ui/4.0.0/material_expressive_ui/ExpressiveMaterialShapeBorder-class.html"><code>ExpressiveMaterialShapeBorder</code></a></li><li><a href="https://pub.dev/documentation/material_expressive_ui/4.0.0/material_expressive_ui/ExpressiveShapes-class.html"><code>ExpressiveShapes</code></a></li></ul></section>
       <section class="directory-section"><h2>Components in Material Expressive</h2><div class="directory"><section><h3>Actions</h3><ul><li><a data-component="button" href="../../button/material_expressive/">Button</a></li><li><a data-component="icon-button" href="../../icon-button/material_expressive/">Icon button</a></li><li><a data-component="floating-action-button" href="../../floating-action-button/material_expressive/">Floating action button</a></li><li><a data-component="button-group" href="../../button-group/material_expressive/">Button group</a></li><li><a data-component="toggle-group" href="../../toggle-group/material_expressive/">Toggle group</a></li><li><a data-component="split-button" href="../../split-button/material_expressive/">Split button</a></li><li><a data-component="link" href="../../link/material_expressive/">Link</a></li></ul></section><section><h3>Inputs</h3><ul><li><a data-component="text-field" href="../../text-field/material_expressive/">Text field</a></li><li><a data-component="text-area" href="../../text-area/material_expressive/">Text area</a></li><li><a data-component="search-field" href="../../search-field/material_expressive/">Search field</a></li><li><a data-component="password-field" href="../../password-field/material_expressive/">Password field</a></li><li><a data-component="input-group" href="../../input-group/material_expressive/">Input group</a></li><li><a data-component="one-time-code" href="../../one-time-code/material_expressive/">One-time code</a></li><li><a data-component="number-field" href="../../number-field/material_expressive/">Number field</a></li><li><a data-component="select" href="../../select/material_expressive/">Select</a></li><li><a data-component="combobox" href="../../combobox/material_expressive/">Combobox</a></li><li><a data-component="multi-select" href="../../multi-select/material_expressive/">Multi-select</a></li><li><a data-component="checkbox" href="../../checkbox/material_expressive/">Checkbox</a></li><li><a data-component="radio-group" href="../../radio-group/material_expressive/">Radio group</a></li><li><a data-component="switch" href="../../switch/material_expressive/">Switch</a></li><li><a data-component="slider" href="../../slider/material_expressive/">Slider</a></li><li><a data-component="range-slider" href="../../range-slider/material_expressive/">Range slider</a></li><li><a data-component="segmented-control" href="../../segmented-control/material_expressive/">Segmented control</a></li><li><a data-component="chips" href="../../chips/material_expressive/">Chips</a></li><li><a data-component="rating" href="../../rating/material_expressive/">Rating</a></li><li><a data-component="file-upload" href="../../file-upload/material_expressive/">File upload</a></li><li><a data-component="date-picker" href="../../date-picker/material_expressive/">Date picker</a></li><li><a data-component="date-range-picker" href="../../date-range-picker/material_expressive/">Date range picker</a></li><li><a data-component="time-picker" href="../../time-picker/material_expressive/">Time picker</a></li><li><a data-component="calendar" href="../../calendar/material_expressive/">Inline calendar</a></li><li><a data-component="color-picker" href="../../color-picker/material_expressive/">Color picker</a></li><li><a data-component="form-field" href="../../form-field/material_expressive/">Form field</a></li></ul></section><section><h3>Navigation</h3><ul><li><a data-component="app-bar" href="../../app-bar/material_expressive/">App bar</a></li><li><a data-component="navigation-bar" href="../../navigation-bar/material_expressive/">Bottom navigation bar</a></li><li><a data-component="navigation-rail" href="../../navigation-rail/material_expressive/">Navigation rail</a></li><li><a data-component="navigation-drawer" href="../../navigation-drawer/material_expressive/">Navigation drawer</a></li><li><a data-component="tabs" href="../../tabs/material_expressive/">Tabs</a></li><li><a data-component="breadcrumbs" href="../../breadcrumbs/material_expressive/">Breadcrumbs</a></li><li><a data-component="pagination" href="../../pagination/material_expressive/">Pagination</a></li><li><a data-component="step-progress" href="../../step-progress/material_expressive/">Step progress</a></li><li><a data-component="page-dots" href="../../page-dots/material_expressive/">Page indicator dots</a></li><li><a data-component="menu-bar" href="../../menu-bar/material_expressive/">Menu bar</a></li><li><a data-component="app-shell" href="../../app-shell/material_expressive/">App shell</a></li></ul></section><section><h3>Containers</h3><ul><li><a data-component="card" href="../../card/material_expressive/">Card</a></li><li><a data-component="list-row" href="../../list-row/material_expressive/">List row</a></li><li><a data-component="grouped-list" href="../../grouped-list/material_expressive/">Grouped list</a></li><li><a data-component="section-header" href="../../section-header/material_expressive/">Section header</a></li><li><a data-component="disclosure" href="../../disclosure/material_expressive/">Disclosure</a></li><li><a data-component="table" href="../../table/material_expressive/">Table</a></li><li><a data-component="data-table" href="../../data-table/material_expressive/">Data table</a></li><li><a data-component="divider" href="../../divider/material_expressive/">Divider</a></li><li><a data-component="scroll-area" href="../../scroll-area/material_expressive/">Scroll area</a></li><li><a data-component="resizable-panels" href="../../resizable-panels/material_expressive/">Resizable panels</a></li><li><a data-component="carousel" href="../../carousel/material_expressive/">Carousel</a></li><li><a data-component="reorderable-list" href="../../reorderable-list/material_expressive/">Reorderable list</a></li><li><a data-component="swipe-actions" href="../../swipe-actions/material_expressive/">Swipe actions</a></li><li><a data-component="pull-to-refresh" href="../../pull-to-refresh/material_expressive/">Pull to refresh</a></li><li><a data-component="timeline" href="../../timeline/material_expressive/">Timeline</a></li><li><a data-component="avatar" href="../../avatar/material_expressive/">Avatar</a></li><li><a data-component="avatar-group" href="../../avatar-group/material_expressive/">Avatar group</a></li><li><a data-component="badge" href="../../badge/material_expressive/">Count badge</a></li><li><a data-component="tag" href="../../tag/material_expressive/">Tag</a></li><li><a data-component="media" href="../../media/material_expressive/">Media with fallback</a></li><li><a data-component="empty-state" href="../../empty-state/material_expressive/">Empty state</a></li><li><a data-component="description-list" href="../../description-list/material_expressive/">Description list</a></li></ul></section><section><h3>Overlays</h3><ul><li><a data-component="dialog" href="../../dialog/material_expressive/">Dialog</a></li><li><a data-component="bottom-sheet" href="../../bottom-sheet/material_expressive/">Bottom sheet</a></li><li><a data-component="side-sheet" href="../../side-sheet/material_expressive/">Side sheet</a></li><li><a data-component="popover" href="../../popover/material_expressive/">Popover</a></li><li><a data-component="tooltip" href="../../tooltip/material_expressive/">Tooltip</a></li><li><a data-component="menu" href="../../menu/material_expressive/">Menu</a></li><li><a data-component="toast" href="../../toast/material_expressive/">Toast or snackbar</a></li><li><a data-component="banner" href="../../banner/material_expressive/">Banner</a></li></ul></section><section><h3>Feedback</h3><ul><li><a data-component="linear-progress" href="../../linear-progress/material_expressive/">Linear progress</a></li><li><a data-component="circular-progress" href="../../circular-progress/material_expressive/">Circular progress</a></li><li><a data-component="skeleton" href="../../skeleton/material_expressive/">Skeleton</a></li><li><a data-component="status-view" href="../../status-view/material_expressive/">Status view</a></li><li><a data-component="meter" href="../../meter/material_expressive/">Meter</a></li></ul></section><section><h3>Charts</h3><ul><li><a data-component="line-chart" href="../../line-chart/material_expressive/">Line chart</a></li><li><a data-component="bar-chart" href="../../bar-chart/material_expressive/">Bar chart</a></li><li><a data-component="area-chart" href="../../area-chart/material_expressive/">Area chart</a></li><li><a data-component="pie-chart" href="../../pie-chart/material_expressive/">Pie or donut chart</a></li><li><a data-component="sparkline" href="../../sparkline/material_expressive/">Sparkline</a></li></ul></section></div></section>
     </main>
   </div>

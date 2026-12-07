@@ -1,6 +1,7 @@
 // Quire is the package default. The five additional palettes use the public
 // ledger_ui theme API and supply colours for day and night.
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 // Each palette as an app writes it: its paper, ink and seal by day, and
 // what it takes by lamplight where the derived night isn't the one wanted.

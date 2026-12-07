@@ -12,7 +12,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -45,7 +45,6 @@
             SizedBox(
               width: <span class="hljs-number">156</span>,
               child: ComicMedia(
-                slotId: <span class="hljs-string">'route-guide'</span>,
                 semanticLabel: <span class="hljs-string">'Route guide cover'</span>,
                 aspect: aspect,
               ),
@@ -71,6 +70,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;2.2.1&#47;comic_ui&#47;ComicMedia-class.html">ComicMedia API ↗</a></div>
-  <dl><div><dt><code>slotId</code></dt><dd>The host image slot supplying this picture.</dd></div><div><dt><code>aspect</code></dt><dd>The width divided by the height of the picture.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Describes the picture to a screen reader.</dd></div><div><dt><code>fit</code></dt><dd>How the image or drawing fits its allocated bounds.</dd></div><div><dt><code>width</code></dt><dd>Sets the width of the media frame.</dd></div><div><dt><code>bare</code></dt><dd>Draws the image without its usual frame.</dd></div><div><dt><code>image</code></dt><dd>Caller-supplied content instead of a media slot, such as an asset image.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;4.0.0&#47;comic_ui&#47;ComicMedia-class.html">ComicMedia API ↗</a></div>
+  <dl><div><dt><code>image</code></dt><dd>The picture, such as an AssetImage or a NetworkImage; null shows the placeholder alone.</dd></div><div><dt><code>aspect</code></dt><dd>The width divided by the height of the picture.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Describes the picture to a screen reader.</dd></div><div><dt><code>fit</code></dt><dd>How the image or drawing fits its allocated bounds.</dd></div><div><dt><code>width</code></dt><dd>Sets the width of the media frame.</dd></div><div><dt><code>bare</code></dt><dd>Draws the image without its usual frame.</dd></div></dl>
 </section>

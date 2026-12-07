@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Browse the rooms</h2><a class="permalink" href="#browse-rooms" aria-label="Link to Browse the rooms">#</a></div>
   <p>Move from the Hall to the Studio, then return. Try the carousel’s navigation as well as dragging the slides. Most examples also turn the carousel from buttons of their own through its controller, as a <code>PageController</code> turns a <code>PageView</code>: drag to the Studio, and <strong>Back to the Hall</strong> (or <strong>Previous</strong>) turns it back.</p>
 
-  <p class="keyboard-note">Use the Previous and Next buttons to move the ExpressiveCarouselController by one room.</p>
+  <p class="keyboard-note">Use the Previous and Next buttons to move the ExpressiveCarouselController by one slide.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Browse the rooms example">
       <button type="button" role="tab" id="browse-rooms-preview-tab" aria-selected="true" aria-controls="browse-rooms-preview">Preview</button>
@@ -12,7 +12,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -91,6 +91,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;2.2.0&#47;material_expressive_ui&#47;ExpressiveCarouselView-class.html">ExpressiveCarouselView API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;4.0.0&#47;material_expressive_ui&#47;ExpressiveCarouselView-class.html">ExpressiveCarouselView API ↗</a></div>
   <dl><div><dt><code>itemCount</code></dt><dd>How many items there are.</dd></div><div><dt><code>itemBuilder</code></dt><dd>Builds item index&#39;s content, laid out at the focal size and masked.</dd></div><div><dt><code>height</code></dt><dd>Sets the height of the media frame.</dd></div><div><dt><code>itemSpacing</code></dt><dd>The gap between items.</dd></div><div><dt><code>padding</code></dt><dd>Insets before the first and after the last item (main axis), and above and below the items (cross axis).</dd></div><div><dt><code>itemCorner</code></dt><dd>The corner every item&#39;s mask is rounded by.</dd></div><div><dt><code>controller</code></dt><dd>Drives the carousel and reports its current item.</dd></div><div><dt><code>onItemTap</code></dt><dd>Receives the index of the tapped slide.</dd></div><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance for this instance.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls the carousel.</dd></div><div><dt><code>minSmallItemWidth</code></dt><dd>The smallest a small item may be (Compose&#39;s MinSmallItemSize).</dd></div><div><dt><code>maxSmallItemWidth</code></dt><dd>The largest a small item may be (Compose&#39;s MaxSmallItemSize).</dd></div></dl>
 </section>

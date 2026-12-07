@@ -1,10 +1,8 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B,C,D
 A=c[0]
-B=c[513]
-var z=a.updateTypes([]);(function constants(){B.DH=new A.S("Reset example",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.DJ=new A.S("Commands",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.DK=new A.S("Restore note",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.DL=new A.S("Sharing details",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.DO=new A.S("Count one",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
-(a=>{a["lte01DRaOEBediWvtyqrY/lRolo="]=a.current})($__dart_deferred_initializers__);
+B=c[2]
+C=c[355]
+D=c[617]
+var z=a.updateTypes([]);(function constants(){D.aau=new A.ae(null,null,null,null,null,C.rC,null,B.R)})()};
+(a=>{a["HOgHQT4viNEdpzWkqBUKTRKKfiQ="]=a.current})($__dart_deferred_initializers__);

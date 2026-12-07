@@ -59,7 +59,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -109,8 +109,8 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.1.2&#47;carbon_ui&#47;CarbonBadge-class.html">CarbonBadge API ↗</a></div>
-  <dl><div><dt><code>count</code></dt><dd>The count.</dd></div><div><dt><code>child</code></dt><dd>What it marks; null: the badge alone.</dd></div><div><dt><code>maxCount</code></dt><dd>The most it writes before &quot;+&quot;.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader hears; null: the figure.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CarbonThemeData.badgeStyle</code>: its plane (<code>RawStyle.fill</code>), a frame (<code>RawStyle.side</code>, else <code>RawStyle.edge</code>), its outline (square unless <code>RawStyle.shape</code>, <code>RawStyle.borderRadius</code> or <code>RawStyle.corners</code> give another), <code>RawStyle.shadows</code>, the figure&#39;s words (<code>RawStyle.foreground</code>, <code>RawStyle.textStyle</code>), the room round it and its size (at least 20 by 20 of its own).</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.2.0&#47;carbon_ui&#47;CarbonBadge-class.html">CarbonBadge API ↗</a></div>
+  <dl><div><dt><code>count</code></dt><dd>The count.</dd></div><div><dt><code>child</code></dt><dd>What it marks; null: the badge alone.</dd></div><div><dt><code>maxCount</code></dt><dd>The most it writes before &quot;+&quot;.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader hears; null: the figure.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CarbonThemeData.badgeStyle</code>: its background (<code>RawStyle.backgroundColor</code>), a frame (<code>RawStyle.side</code>, else <code>RawStyle.sideColor</code>), its outline (square unless <code>RawStyle.shape</code>, <code>RawStyle.borderRadius</code> or <code>RawStyle.corners</code> give another), <code>RawStyle.shadows</code>, the figure&#39;s text (<code>RawStyle.foregroundColor</code>, <code>RawStyle.textStyle</code>), the padding round it and its size (at least 20 by 20 of its own).</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Tab to Mark one read and activate it repeatedly. Reset inbox restores the three messages.</li>

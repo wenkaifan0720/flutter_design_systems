@@ -10,7 +10,7 @@ document.querySelector('#look-pages').hidden = true;
 const loadError = document.querySelector('#look-error');
 const styleGroup = document.querySelector('.comp-bar [data-set="preset"]');
 const paletteGroup = document.querySelector('.comp-bar [data-set="palette"]');
-let catalog = {styles: [], colors: []};
+let appearance = {styles: [], colors: []};
 let revision = 0;
 
 const look = 'own' in specimens.dataset && !params.has('look') ? servedLook :
@@ -36,7 +36,7 @@ const resize = new ResizeObserver(entries => {
 
 function renderSettings() {
   showChoice(styleGroup, state.preset);
-  state.palette = fillChoices(paletteGroup, paletteChoices(catalog, state.theme, state.preset), state.palette) ?? state.palette;
+  state.palette = fillChoices(paletteGroup, paletteChoices(appearance, state.theme, state.preset), state.palette) ?? state.palette;
   for (const example of specimens.querySelectorAll('[data-example]')) {
     const target = new URL(page.root + 'examples/', location.href);
     const iframe = example.querySelector('iframe');
@@ -55,7 +55,7 @@ function renderSettings() {
       button.setAttribute('aria-pressed', button.dataset.width === state.width);
     }
     const settings = {
-      theme: [state.theme === 'night', 'Night', 'Day'],
+      theme: [state.theme === 'night', 'Dark', 'Light'],
       dir: [state.dir === 'rtl', 'RTL', 'LTR'],
       scale: [state.scale === '2', '200%', '100%'],
     };
@@ -113,9 +113,9 @@ async function renderLook(id) {
   const option = select.selectedOptions[0];
   document.title = document.querySelector('h1').textContent + ' in ' + option.dataset.name + ' · Flutter Design Systems';
   document.querySelector('#swatch').style.background = option.dataset.swatch;
-  catalog = appearanceOptions(option);
-  state.preset = pairedStyle(catalog, state.preset, state.theme);
-  state.preset = fillChoices(styleGroup, catalog.styles.map(([id, name]) => ({id, name})), state.preset) ?? state.preset;
+  appearance = appearanceOptions(option);
+  state.preset = pairedStyle(appearance, state.preset, state.theme);
+  state.preset = fillChoices(styleGroup, appearance.styles.map(([id, name]) => ({id, name})), state.preset) ?? state.preset;
   packageLink.href = 'https://pub.dev/packages/' + option.dataset.package;
   packageLink.firstChild.textContent = option.dataset.name + ' on pub.dev ';
   for (const viewport of specimens.querySelectorAll('.viewport')) {
@@ -181,7 +181,7 @@ specimens.addEventListener('click', async event => {
   switch (button.dataset.setting) {
     case 'theme':
       state.theme = state.theme === 'day' ? 'night' : 'day';
-      state.preset = pairedStyle(catalog, state.preset, state.theme);
+      state.preset = pairedStyle(appearance, state.preset, state.theme);
       break;
     case 'dir': state.dir = state.dir === 'ltr' ? 'rtl' : 'ltr'; break;
     case 'scale': state.scale = state.scale === '1' ? '2' : '1'; break;
@@ -197,7 +197,7 @@ select.addEventListener('change', () => {
 for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette']]) {
   onChoice(group, value => {
     state[key] = value;
-    if (key === 'preset') state.theme = pairedTheme(catalog, value, state.theme);
+    if (key === 'preset') state.theme = pairedTheme(appearance, value, state.theme);
     renderSettings();
   });
 }

@@ -59,7 +59,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -90,7 +90,9 @@
         children: [
           ExpressiveAvatarGroup(
             max: <span class="hljs-number">2</span>,
-            faces: [<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> names) ExpressiveFace(name)],
+            members: [
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> names) ExpressiveAvatarGroupMember(name),
+            ],
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(names.join(<span class="hljs-string">', '</span>)),
@@ -114,8 +116,8 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;2.2.0&#47;material_expressive_ui&#47;ExpressiveAvatarGroup-class.html">ExpressiveAvatarGroup API ↗</a></div>
-  <dl><div><dt><code>faces</code></dt><dd>Supplies the people in display order.</dd></div><div><dt><code>total</code></dt><dd>Sets the total number of people, including those without a visible face.</dd></div><div><dt><code>max</code></dt><dd>How many faces show before the count.</dd></div><div><dt><code>size</code></dt><dd>The avatars&#39; size.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader says for the pile.</dd></div><div><dt><code>style</code></dt><dd>Stateful visual overrides for every face and the remaining count.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;4.0.0&#47;material_expressive_ui&#47;ExpressiveAvatarGroup-class.html">ExpressiveAvatarGroup API ↗</a></div>
+  <dl><div><dt><code>members</code></dt><dd>The members, in order; the first at the start.</dd></div><div><dt><code>total</code></dt><dd>Sets the total number of people, including those without a visible avatar.</dd></div><div><dt><code>max</code></dt><dd>How many avatars show before the count.</dd></div><div><dt><code>size</code></dt><dd>The avatars&#39; size.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader says for the pile.</dd></div><div><dt><code>style</code></dt><dd>Stateful visual overrides for every avatar and the remaining count.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Use Tab to reach Invite Kim, then activate the same control to remove the invitation.</li>

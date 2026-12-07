@@ -59,7 +59,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -70,6 +70,7 @@
     <div class="source" role="tabpanel" id="track-spending-code" aria-labelledby="track-spending-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;area-chart&#47;lacquer&#47;track_spending.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TrackSpending</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TrackSpending({<span class="hljs-keyword">super</span>.key});
@@ -128,7 +129,7 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.1.1&#47;lacquer_ui&#47;LacquerAreaChart-class.html">LacquerAreaChart API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;4.0.0&#47;lacquer_ui&#47;LacquerAreaChart-class.html">LacquerAreaChart API ↗</a></div>
   <dl><div><dt><code>series</code></dt><dd>Series to plot.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Screen-reader summary label.</dd></div><div><dt><code>xAxis</code></dt><dd>The labels along the horizontal axis.</dd></div><div><dt><code>categories</code></dt><dd>Optional category labels along the x-axis.</dd></div><div><dt><code>formatX</code></dt><dd>Writes a point’s horizontal value for its readout.</dd></div><div><dt><code>formatY</code></dt><dd>Writes a point’s value for its readout and the axis.</dd></div><div><dt><code>height</code></dt><dd>Chart canvas height in logical pixels.</dd></div><div><dt><code>semanticSummary</code></dt><dd>What a screen reader hears of the whole chart; null, a summary from the data.</dd></div><div><dt><code>onActivePointChanged</code></dt><dd>Called with the point a pointer, a finger or the arrow keys pick; null when none.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>

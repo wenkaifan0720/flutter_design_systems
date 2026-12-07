@@ -1,5 +1,6 @@
 // Gallery styles from the package example. Each recipe uses the public theme API.
 import 'package:keycap_ui/keycap_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// A preset: a [style] and its own [palette].
 class KeycapPreset {

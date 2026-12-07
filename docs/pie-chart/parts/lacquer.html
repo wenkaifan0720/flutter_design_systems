@@ -12,7 +12,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -23,6 +23,7 @@
     <div class="source" role="tabpanel" id="compare-budgets-code" aria-labelledby="compare-budgets-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;pie-chart&#47;lacquer&#47;compare_budgets.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareBudgets</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareBudgets({<span class="hljs-keyword">super</span>.key});
@@ -76,6 +77,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.1.1&#47;lacquer_ui&#47;LacquerPieChart-class.html">LacquerPieChart API ↗</a></div>
-  <dl><div><dt><code>slices</code></dt><dd>The data.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The chart&#39;s name, said first.</dd></div><div><dt><code>formatValue</code></dt><dd>The values in words; null: the reader&#39;s numbers.</dd></div><div><dt><code>centerLabel</code></dt><dd>A figure in the hole (the total).</dd></div><div><dt><code>centerCaption</code></dt><dd>A word under it.</dd></div><div><dt><code>size</code></dt><dd>The donut&#39;s width and height.</dd></div><div><dt><code>holeRadius</code></dt><dd>The hole, as a share of the radius; 0, a pie.</dd></div><div><dt><code>semanticSummary</code></dt><dd>What a screen reader hears of the data; null: a sentence built from it.</dd></div><div><dt><code>onActiveSliceChanged</code></dt><dd>The picked slice changed (null: none).</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;4.0.0&#47;lacquer_ui&#47;LacquerPieChart-class.html">LacquerPieChart API ↗</a></div>
+  <dl><div><dt><code>slices</code></dt><dd>The data.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The chart&#39;s name, said first.</dd></div><div><dt><code>formatValue</code></dt><dd>The values as text; null: the reader&#39;s numbers.</dd></div><div><dt><code>centerLabel</code></dt><dd>A figure in the hole (the total).</dd></div><div><dt><code>centerCaption</code></dt><dd>A word under it.</dd></div><div><dt><code>size</code></dt><dd>The donut&#39;s width and height.</dd></div><div><dt><code>holeRadius</code></dt><dd>The hole, as a share of the radius; 0, a pie.</dd></div><div><dt><code>semanticSummary</code></dt><dd>What a screen reader hears of the data; null: a sentence built from it.</dd></div><div><dt><code>onActiveSliceChanged</code></dt><dd>The picked slice changed (null: none).</dd></div></dl>
 </section>

@@ -59,7 +59,7 @@
     <div class="tools" aria-label="Preview settings">
       <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
@@ -104,8 +104,8 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.1.1&#47;sketch_ui&#47;SketchChip-class.html">SketchChip API ↗</a></div>
-  <dl><div><dt><code>label</code></dt><dd>Its words.</dd></div><div><dt><code>selected</code></dt><dd>Whether it is chosen.</dd></div><div><dt><code>onSelected</code></dt><dd>Called with the next value; null turns it off.</dd></div><div><dt><code>icon</code></dt><dd>A glyph before its words, when not chosen.</dd></div><div><dt><code>avatar</code></dt><dd>A small picture before its words (a palette&#39;s swatch), chosen or not; about 14 across.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>SketchThemeData.chipStyle</code>; <code>RawStyle.corners</code> gives each corner its step.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;4.0.0&#47;sketch_ui&#47;SketchChip-class.html">SketchChip API ↗</a></div>
+  <dl><div><dt><code>label</code></dt><dd>Its text.</dd></div><div><dt><code>selected</code></dt><dd>Whether it is chosen.</dd></div><div><dt><code>onSelected</code></dt><dd>Called with the next value; null turns it off.</dd></div><div><dt><code>icon</code></dt><dd>An icon before its text, when not chosen.</dd></div><div><dt><code>avatar</code></dt><dd>A small picture before its text (a palette&#39;s swatch), chosen or not; about 14 across.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>SketchThemeData.chipStyle</code>; <code>RawStyle.corners</code> gives each corner its step.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Tab to Saved and activate it again to clear the filter.</li>
