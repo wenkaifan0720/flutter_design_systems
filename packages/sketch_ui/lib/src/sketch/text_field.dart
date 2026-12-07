@@ -544,184 +544,186 @@ class _SketchTextFieldState extends State<SketchTextField> {
         );
     final oneLine = widget.maxLines == 1;
     final height = layered.minimumSize?.height ?? theme.fieldHeight;
-    final editable = RawTextEntryBox(
-      minHeight: oneLine ? height : height - 2 * SketchSpacing.medium,
+    return RawTextField(
       controller: _controller,
+      focusNode: _focus,
+      // What Material's field laid under Sketch's words, the words
+      // winning.
+      style: _materialBody.merge(words),
+      cursorColor: c.accent,
+      cursorWidth: 2,
+      keyboardAppearance: c.brightness,
+      contextMenuBuilder: SketchTextContextMenu.editable,
+      selectionControls: SketchTextSelectionControls.of(defaultTargetPlatform),
+      magnifierConfiguration: SketchTextMagnifier.configuration,
+      obscureText: widget.obscureText,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      onChanged: onChanged,
+      onSubmitted: widget.onSubmitted,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
       maxLines: widget.maxLines,
-      hint: widget.hint != null
-          ? sketchSlotText(
-              widget.hint!,
-              maxLines: oneLine ? 1 : widget.maxLines,
-              overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
-              style: words.copyWith(color: c.disabledText),
-            )
-          : widget.hintText == null
-          ? null
-          : Text(
-              widget.hintText!,
-              maxLines: oneLine ? 1 : widget.maxLines,
-              overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
-              // Lighter than typed words: a placeholder.
-              style: words.copyWith(color: c.disabledText),
-            ),
-      child: RawTextField(
-        controller: _controller,
-        focusNode: _focus,
-        // What Material's field laid under Sketch's words, the words
-        // winning.
-        style: _materialBody.merge(words),
-        cursorColor: c.accent,
-        cursorWidth: 2,
-        keyboardAppearance: c.brightness,
-        contextMenuBuilder: SketchTextContextMenu.editable,
-        selectionControls: SketchTextSelectionControls.of(
-          defaultTargetPlatform,
-        ),
-        magnifierConfiguration: SketchTextMagnifier.configuration,
-        obscureText: widget.obscureText,
-        keyboardType: widget.keyboardType,
-        textInputAction: widget.textInputAction,
-        textCapitalization: widget.textCapitalization,
-        autofillHints: widget.autofillHints,
-        inputFormatters: widget.inputFormatters,
-        onChanged: onChanged,
-        onSubmitted: widget.onSubmitted,
-        enabled: widget.enabled,
-        readOnly: widget.readOnly,
-        autofocus: widget.autofocus,
-        maxLines: widget.maxLines,
-        minLines: widget.minLines,
-      ),
-    );
-    final named = Semantics(
-      label: widget.semanticLabel ?? widget.labelText,
-      hint: widget.hintText ?? sketchStringOf(widget.hint),
-      child: editable,
-    );
-    const pad = 14.0;
-    final room = layered.padding(Directionality.of(context));
-    final box = MouseRegion(
-      cursor:
-          layered.mouseCursor ??
-          (widget.enabled ? SystemMouseCursors.text : SystemMouseCursors.basic),
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: ConstrainedBox(
-          constraints: sketchConstraints(layered, minHeight: height),
-          child: sketchLayers(
-            layered,
-            states,
-            SketchFrame(
-              seed: sketchSeed(
-                widget.labelText ??
-                    widget.semanticLabel ??
-                    widget.hintText ??
-                    sketchStringOf(widget.hint),
-              ),
-              spring: sketchSpring(layered),
-              decoration: sketchDecoration(
-                theme,
-                layered,
-                SketchDecoration(
-                  fill: widget.enabled ? c.sunk : c.disabledFill,
-                  edge: !widget.enabled
-                      ? c.disabledLine
-                      : wrong
-                      ? c.danger
-                      : _focus.hasFocus
-                      ? c.accent
-                      : c.pencil,
-                  stroke: theme.stroke,
-                  // The second pass: an error, or the focus after a key.
-                  emphasis: widget.enabled && (wrong || _shown) ? 1 : 0,
-                  overlay:
-                      layered.overlayColor?.resolve(states) ??
-                      (widget.enabled && _hovered && !_focus.hasFocus
-                          ? c.hoverOverlay
-                          : null),
-                  radii: theme.radiiFor(
-                    const RawCorners.all(RawCorner.small),
-                    Size(64, height),
-                  ),
+      minLines: widget.minLines,
+      builder: (context, field) {
+        final editable = RawTextEntryBox(
+          minHeight: oneLine ? height : height - 2 * SketchSpacing.medium,
+          controller: _controller,
+          maxLines: widget.maxLines,
+          hint: widget.hint != null
+              ? sketchSlotText(
+                  widget.hint!,
+                  maxLines: oneLine ? 1 : widget.maxLines,
+                  overflow: widget.maxLines == null
+                      ? null
+                      : TextOverflow.ellipsis,
+                  style: words.copyWith(color: c.disabledText),
+                )
+              : widget.hintText == null
+              ? null
+              : Text(
+                  widget.hintText!,
+                  maxLines: oneLine ? 1 : widget.maxLines,
+                  overflow: widget.maxLines == null
+                      ? null
+                      : TextOverflow.ellipsis,
+                  // Lighter than typed words: a placeholder.
+                  style: words.copyWith(color: c.disabledText),
                 ),
-                corners: const RawCorners.all(RawCorner.small),
-                size: Size(64, height),
-              ),
-              child: Row(
-                crossAxisAlignment: oneLine
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                children: [
-                  if (widget.leading != null)
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: pad,
-                        top: oneLine ? 0 : pad,
-                      ),
-                      child: IconTheme.merge(
-                        data: IconThemeData(
-                          size: layered.iconSize ?? 20,
-                          color:
-                              layered.iconColor ??
-                              (widget.enabled ? c.textMuted : c.disabledText),
-                        ),
-                        child: widget.leading!,
-                      ),
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding:
-                          room ??
-                          EdgeInsets.symmetric(
-                            horizontal: widget.leading == null
-                                ? pad
-                                : SketchSpacing.small + 2,
-                            vertical: oneLine ? 0 : SketchSpacing.medium,
-                          ),
-                      child: oneLine
-                          ? RawCapCenter(
-                              capHeightFactor:
-                                  theme.textTheme.textCapHeightFactor,
-                              child: named,
-                            )
-                          : named,
+          child: field.editableText,
+        );
+        final named = Semantics(
+          label: widget.semanticLabel ?? widget.labelText,
+          hint: widget.hintText ?? sketchStringOf(widget.hint),
+          child: editable,
+        );
+        const pad = 14.0;
+        final room = layered.padding(Directionality.of(context));
+        final box = MouseRegion(
+          cursor:
+              layered.mouseCursor ??
+              (widget.enabled
+                  ? SystemMouseCursors.text
+                  : SystemMouseCursors.basic),
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: ConstrainedBox(
+            constraints: sketchConstraints(layered, minHeight: height),
+            child: sketchLayers(
+              layered,
+              states,
+              SketchFrame(
+                seed: sketchSeed(
+                  widget.labelText ??
+                      widget.semanticLabel ??
+                      widget.hintText ??
+                      sketchStringOf(widget.hint),
+                ),
+                spring: sketchSpring(layered),
+                decoration: sketchDecoration(
+                  theme,
+                  layered,
+                  SketchDecoration(
+                    fill: widget.enabled ? c.sunk : c.disabledFill,
+                    edge: !widget.enabled
+                        ? c.disabledLine
+                        : wrong
+                        ? c.danger
+                        : _focus.hasFocus
+                        ? c.accent
+                        : c.pencil,
+                    stroke: theme.stroke,
+                    // The second pass: an error, or the focus after a key.
+                    emphasis: widget.enabled && (wrong || _shown) ? 1 : 0,
+                    overlay:
+                        layered.overlayColor?.resolve(states) ??
+                        (widget.enabled && _hovered && !_focus.hasFocus
+                            ? c.hoverOverlay
+                            : null),
+                    radii: theme.radiiFor(
+                      const RawCorners.all(RawCorner.small),
+                      Size(64, height),
                     ),
                   ),
-                  if (widget.trailing != null)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: pad - 4),
-                      child: DefaultTextStyle(
-                        style: theme.textTheme.bodySmall,
+                  corners: const RawCorners.all(RawCorner.small),
+                  size: Size(64, height),
+                ),
+                child: Row(
+                  crossAxisAlignment: oneLine
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    if (widget.leading != null)
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: pad,
+                          top: oneLine ? 0 : pad,
+                        ),
                         child: IconTheme.merge(
                           data: IconThemeData(
                             size: layered.iconSize ?? 20,
-                            color: layered.iconColor ?? c.textMuted,
+                            color:
+                                layered.iconColor ??
+                                (widget.enabled ? c.textMuted : c.disabledText),
                           ),
-                          child: widget.trailing!,
+                          child: widget.leading!,
                         ),
                       ),
+                    Expanded(
+                      child: Padding(
+                        padding:
+                            room ??
+                            EdgeInsets.symmetric(
+                              horizontal: widget.leading == null
+                                  ? pad
+                                  : SketchSpacing.small + 2,
+                              vertical: oneLine ? 0 : SketchSpacing.medium,
+                            ),
+                        child: oneLine
+                            ? RawCapCenter(
+                                capHeightFactor:
+                                    theme.textTheme.textCapHeightFactor,
+                                child: named,
+                              )
+                            : named,
+                      ),
                     ),
-                ],
+                    if (widget.trailing != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: pad - 4),
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.bodySmall,
+                          child: IconTheme.merge(
+                            data: IconThemeData(
+                              size: layered.iconSize ?? 20,
+                              color: layered.iconColor ?? c.textMuted,
+                            ),
+                            child: widget.trailing!,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    );
-    return SketchField(
-      labelText: widget.labelText,
-      label: widget.label,
-      helperText: widget.helperText,
-      helper: widget.helper,
-      errorText: errorText,
-      error: widget.error,
-      enabled: widget.enabled,
-      focusNode: _focus,
-      child: SketchOwnFocus(child: box),
+        );
+        return SketchField(
+          labelText: widget.labelText,
+          label: widget.label,
+          helperText: widget.helperText,
+          helper: widget.helper,
+          errorText: errorText,
+          error: widget.error,
+          enabled: widget.enabled,
+          focusNode: _focus,
+          child: SketchOwnFocus(child: box),
+        );
+      },
     );
   }
 }

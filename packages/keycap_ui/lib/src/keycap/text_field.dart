@@ -407,163 +407,161 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
     final height = fixed != null && fixed.isFinite
         ? fixed
         : (most == null ? least : math.min(least, most));
-    final Widget editable = RawTextEntryBox(
-      minHeight: height,
+    return RawTextField(
       controller: _controller,
+      focusNode: _focus,
+      // What Material's field laid under the look's words, the words winning.
+      style: _materialBody.merge(words),
+      cursorColor: c.accent.top,
+      cursorWidth: 2,
+      obscureText: widget.obscureText,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      onChanged: onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
       maxLines: widget.maxLines,
-      hint: widget.hint == null && widget.hintText == null
-          ? null
-          : keycapText(
-              widget.hint ?? Text(widget.hintText!),
-              // A text area's hint wraps over its lines, as its words do.
-              maxLines: oneLine ? 1 : widget.maxLines,
-              overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
-              style: words.copyWith(
-                color: widget.enabled ? c.textMuted : c.textDisabled,
-              ),
-            ),
-      child: RawTextField(
-        controller: _controller,
-        focusNode: _focus,
-        // What Material's field laid under the look's words, the words winning.
-        style: _materialBody.merge(words),
-        cursorColor: c.accent.top,
-        cursorWidth: 2,
-        obscureText: widget.obscureText,
-        keyboardType: widget.keyboardType,
-        textInputAction: widget.textInputAction,
-        textCapitalization: widget.textCapitalization,
-        autofillHints: widget.autofillHints,
-        inputFormatters: widget.inputFormatters,
-        onChanged: onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        enabled: widget.enabled,
-        readOnly: widget.readOnly,
-        autofocus: widget.autofocus,
-        maxLines: widget.maxLines,
-        minLines: widget.minLines,
-        keyboardAppearance: c.brightness,
-        contextMenuBuilder: KeycapTextContextMenu.editable,
-        selectionControls: KeycapTextSelectionControls.of(
-          defaultTargetPlatform,
-        ),
-        magnifierConfiguration: KeycapTextMagnifier.configuration,
-      ),
-    );
-    // The entry is the field's node: its KeycapField names it and gives it
-    // its help, beside the keys at its ends (a password's eye).
-    final named = Semantics(
-      label:
-          widget.semanticLabel ??
-          widget.labelText ??
-          keycapTextOf(widget.label),
-      hint: widget.hintText ?? keycapTextOf(widget.hint),
-      child: editable,
-    );
-    final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
-    final Widget well = MouseRegion(
-      cursor: widget.enabled
-          ? SystemMouseCursors.text
-          : SystemMouseCursors.basic,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: KeycapWell(
-          outlineStyle: widget.error == null
-              ? layered
-              : layered.at({...states, WidgetState.error}),
-          radius: BorderRadius.circular(theme.radius(RawCorner.small)),
-          backgroundColor:
-              layered.backgroundColor ??
-              (widget.enabled ? null : Color.lerp(c.well, c.background, 0.6)),
-          borderColor: focused
-              ? (wrong ? c.dangerText : c.focus)
-              : wrong
-              ? c.dangerText.withValues(alpha: 0.55)
-              : null,
-          borderWidth: focused ? KeycapMetrics.focusWidth : 1,
-          clip: false,
-          child: Row(
-            crossAxisAlignment: oneLine
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.start,
-            children: [
-              if (widget.leading != null)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start: pad,
-                    top: oneLine ? 0 : pad,
+      minLines: widget.minLines,
+      keyboardAppearance: c.brightness,
+      contextMenuBuilder: KeycapTextContextMenu.editable,
+      selectionControls: KeycapTextSelectionControls.of(defaultTargetPlatform),
+      magnifierConfiguration: KeycapTextMagnifier.configuration,
+      builder: (context, field) {
+        final Widget editable = RawTextEntryBox(
+          minHeight: height,
+          controller: _controller,
+          maxLines: widget.maxLines,
+          hint: widget.hint == null && widget.hintText == null
+              ? null
+              : keycapText(
+                  widget.hint ?? Text(widget.hintText!),
+                  // A text area's hint wraps over its lines, as its words do.
+                  maxLines: oneLine ? 1 : widget.maxLines,
+                  overflow: widget.maxLines == null
+                      ? null
+                      : TextOverflow.ellipsis,
+                  style: words.copyWith(
+                    color: widget.enabled ? c.textMuted : c.textDisabled,
                   ),
-                  child: IconTheme.merge(
-                    data: IconThemeData(
-                      size: layered.iconSize ?? 20,
-                      color: widget.enabled ? c.textMuted : c.textDisabled,
+                ),
+          child: field.editableText,
+        );
+        // The entry is the field's node: its KeycapField names it and gives it
+        // its help, beside the keys at its ends (a password's eye).
+        final named = Semantics(
+          label:
+              widget.semanticLabel ??
+              widget.labelText ??
+              keycapTextOf(widget.label),
+          hint: widget.hintText ?? keycapTextOf(widget.hint),
+          child: editable,
+        );
+        final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
+        final Widget well = MouseRegion(
+          cursor: widget.enabled
+              ? SystemMouseCursors.text
+              : SystemMouseCursors.basic,
+          child: KeycapWell(
+            outlineStyle: widget.error == null
+                ? layered
+                : layered.at({...states, WidgetState.error}),
+            radius: BorderRadius.circular(theme.radius(RawCorner.small)),
+            backgroundColor:
+                layered.backgroundColor ??
+                (widget.enabled ? null : Color.lerp(c.well, c.background, 0.6)),
+            borderColor: focused
+                ? (wrong ? c.dangerText : c.focus)
+                : wrong
+                ? c.dangerText.withValues(alpha: 0.55)
+                : null,
+            borderWidth: focused ? KeycapMetrics.focusWidth : 1,
+            clip: false,
+            child: Row(
+              crossAxisAlignment: oneLine
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
+              children: [
+                if (widget.leading != null)
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: pad,
+                      top: oneLine ? 0 : pad,
                     ),
-                    child: widget.leading!,
-                  ),
-                ),
-              Expanded(
-                child: Padding(
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      EdgeInsets.symmetric(horizontal: pad),
-                  child: oneLine ? RawCapCenter(child: named) : named,
-                ),
-              ),
-              if (widget.trailing != null)
-                Padding(
-                  // A small key at the end sits in the well with equal room
-                  // round it, its corners concentric with the well's.
-                  padding: EdgeInsetsDirectional.only(
-                    end: switch (widget.trailing) {
-                      final KeycapSmallKey key when oneLine =>
-                        (height - key.side) / 2,
-                      _ => pad,
-                    },
-                  ),
-                  child: DefaultTextStyle(
-                    style: theme.textTheme.secondary,
                     child: IconTheme.merge(
                       data: IconThemeData(
                         size: layered.iconSize ?? 20,
-                        color: c.textMuted,
+                        color: widget.enabled ? c.textMuted : c.textDisabled,
                       ),
-                      child: widget.trailing!,
+                      child: widget.leading!,
                     ),
                   ),
+                Expanded(
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        EdgeInsets.symmetric(horizontal: pad),
+                    child: oneLine ? RawCapCenter(child: named) : named,
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ),
-    );
-    return KeycapField(
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: errorText,
-      label: widget.label,
-      helper: widget.helper,
-      error: widget.error,
-      enabled: widget.enabled,
-      focusNode: _focus,
-      // A well the style sizes takes that box, and keeps the touch floor
-      // round it when it is drawn under it.
-      child:
-          layered.fixedSize == null &&
-              layered.minimumSize == null &&
-              layered.maximumSize == null
-          ? well
-          : RawTapTargetPadding(
-              // Start-aligned, so a width the style gives holds in a form
-              // that stretches its fields.
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                heightFactor: 1,
-                child: keycapSized(layered, well),
-              ),
+                if (widget.trailing != null)
+                  Padding(
+                    // A small key at the end sits in the well with equal room
+                    // round it, its corners concentric with the well's.
+                    padding: EdgeInsetsDirectional.only(
+                      end: switch (widget.trailing) {
+                        final KeycapSmallKey key when oneLine =>
+                          (height - key.side) / 2,
+                        _ => pad,
+                      },
+                    ),
+                    child: DefaultTextStyle(
+                      style: theme.textTheme.secondary,
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          size: layered.iconSize ?? 20,
+                          color: c.textMuted,
+                        ),
+                        child: widget.trailing!,
+                      ),
+                    ),
+                  ),
+              ],
             ),
+          ),
+        );
+        return KeycapField(
+          labelText: widget.labelText,
+          helperText: widget.helperText,
+          errorText: errorText,
+          label: widget.label,
+          helper: widget.helper,
+          error: widget.error,
+          enabled: widget.enabled,
+          focusNode: _focus,
+          // A well the style sizes takes that box, and keeps the touch floor
+          // round it when it is drawn under it.
+          child:
+              layered.fixedSize == null &&
+                  layered.minimumSize == null &&
+                  layered.maximumSize == null
+              ? well
+              : RawTapTargetPadding(
+                  // Start-aligned, so a width the style gives holds in a form
+                  // that stretches its fields.
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    heightFactor: 1,
+                    child: keycapSized(layered, well),
+                  ),
+                ),
+        );
+      },
     );
   }
 }

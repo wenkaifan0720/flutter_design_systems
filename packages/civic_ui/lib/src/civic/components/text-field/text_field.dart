@@ -384,6 +384,57 @@ class _CivicTextFieldState extends State<CivicTextField> {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
+    final so = RawStyleOf(
+      [widget.style, t.textFieldStyle],
+      {
+        if (!widget.enabled) WidgetState.disabled,
+        if (widget.errorText != null || widget.error != null || widget.isError)
+          WidgetState.error,
+      },
+    );
+    final words = context.civicText.body
+        .merge(so.textStyle)
+        .copyWith(
+          color:
+              so.foregroundColor ??
+              (widget.enabled ? t.textPrimary : t.textDisabled),
+        );
+    // The label, the box and the help are the field's builder: a tap or a
+    // long press anywhere in them reaches the field, as on Flutter's text
+    // field's decoration.
+    return RawTextField(
+      controller: _controller,
+      focusNode: _focus,
+      style: civicFieldBaseStyle(t).merge(words),
+      cursorColor: t.textPrimary,
+      cursorWidth: 2,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      obscureText: widget.obscureText,
+      autofocus: widget.autofocus,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      inputFormatters: widget.inputFormatters,
+      autofillHints: widget.autofillHints,
+      maxLines: widget.obscureText ? 1 : widget.maxLines,
+      minLines: widget.minLines,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      selectionColor: t.action.withValues(alpha: 0.28),
+      keyboardAppearance: t.brightness,
+      contextMenuBuilder: CivicTextSelectionMenu.editable,
+      selectionControls: CivicTextSelectionControls.forPlatform(
+        defaultTargetPlatform,
+      ),
+      magnifierConfiguration: CivicTextMagnifier.configuration,
+      builder: (context, field) => _decorated(context, field.editableText),
+    );
+  }
+
+  Widget _decorated(BuildContext context, Widget editableText) {
+    final t = context.civicTheme;
     final text = context.civicText;
     final enabled = widget.enabled;
     final hasError =
@@ -508,21 +559,17 @@ class _CivicTextFieldState extends State<CivicTextField> {
             label: widget.label,
             helper: widget.helper,
             error: widget.error,
-            focusNode: _focus,
           ),
           isPageHeading: widget.isPageHeading,
           isLegend: widget.isQuestion,
-          labelFocuses: true,
           control: civicWidthOf(so, well),
         );
       },
-      // The whole box is the field's: a tap on a joined cell or beside the
-      // words focuses it as a tap on them does.
-      child: _editable(context),
+      child: _editable(context, editableText),
     );
   }
 
-  Widget _editable(BuildContext context) {
+  Widget _editable(BuildContext context, Widget input) {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf(
@@ -543,34 +590,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
     final editable = Semantics(
       // A combobox's input says whether its list is open.
       expanded: CivicListOpen.maybeOf(context),
-      child: RawTextField(
-        controller: _controller,
-        focusNode: _focus,
-        style: civicFieldBaseStyle(t).merge(words),
-        cursorColor: t.textPrimary,
-        cursorWidth: 2,
-        enabled: widget.enabled,
-        readOnly: widget.readOnly,
-        obscureText: widget.obscureText,
-        autofocus: widget.autofocus,
-        keyboardType: widget.keyboardType,
-        textInputAction: widget.textInputAction,
-        textCapitalization: widget.textCapitalization,
-        inputFormatters: widget.inputFormatters,
-        autofillHints: widget.autofillHints,
-        maxLines: widget.obscureText ? 1 : widget.maxLines,
-        minLines: widget.minLines,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        selectionColor: t.action.withValues(alpha: 0.28),
-        keyboardAppearance: t.brightness,
-        contextMenuBuilder: CivicTextSelectionMenu.editable,
-        selectionControls: CivicTextSelectionControls.forPlatform(
-          defaultTargetPlatform,
-        ),
-        magnifierConfiguration: CivicTextMagnifier.configuration,
-      ),
+      child: input,
     );
     final hint = widget.hintText ?? civicTextOf(widget.hint);
     final shown =
@@ -609,32 +629,26 @@ class _CivicTextFieldState extends State<CivicTextField> {
             widget.error != null
         ? entry
         : Semantics(hint: hint, child: entry);
-    // The seat: the box's whole width inside its edge is the field's, so a
-    // tap in the padding beside the words focuses it as a tap on them does.
-    // A screen reader's tap reaches the entry's own; this one stays out of
-    // the semantics tree, as Flutter's text field keeps its own, so the
-    // entry is the field's one node, its label's, as a clear key comes and
-    // goes beside it (on the web a new node is a new input, and the keys
-    // typed while it is made are lost).
+    // The seat: the box's whole width inside its edge is the field's (it is
+    // in the field's builder, so a tap in the padding beside the words places
+    // the caret as a tap on them does), and the entry is the field's one
+    // node, its label's, as a clear key comes and goes beside it (on the web
+    // a new node is a new input, and the keys typed while it is made are
+    // lost).
     return TextFieldTapRegion(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: MouseRegion(
-          cursor: widget.enabled
-              ? SystemMouseCursors.text
-              : SystemMouseCursors.basic,
+      child: MouseRegion(
+        cursor: widget.enabled
+            ? SystemMouseCursors.text
+            : SystemMouseCursors.basic,
+        child: Padding(
+          padding:
+              so.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(horizontal: CivicTextField._inset),
+          // Inside the edge; the seat runs under it, so the input is the
+          // box's whole height to a tap and to a screen reader.
           child: Padding(
-            padding:
-                so.padding(Directionality.of(context)) ??
-                const EdgeInsets.symmetric(horizontal: CivicTextField._inset),
-            // Inside the edge; the seat runs under it, so the input is the
-            // box's whole height to a tap and to a screen reader.
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: ew),
-              child: typed,
-            ),
+            padding: EdgeInsets.symmetric(vertical: ew),
+            child: typed,
           ),
         ),
       ),

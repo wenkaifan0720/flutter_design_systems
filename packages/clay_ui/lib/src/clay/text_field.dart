@@ -447,189 +447,187 @@ class _ClayTextFieldState extends State<ClayTextField> {
     face = clayStyledDecoration(face, theme, layered, RawCorner.medium);
     // The field's box: the control height, or the style's sizes.
     final sized = layered.boxOf(BoxConstraints(minHeight: theme.controlHeight));
-    final entry = RawTextEntryBox(
-      minHeight: sized.minHeight,
+    return RawTextField(
       controller: _controller,
-      maxLines: widget.maxLines,
-      hint: switch (widget.hint ??
-          (widget.hintText == null ? null : Text(widget.hintText!))) {
-        final shown? => claySlot(
-          shown,
-          words.copyWith(
-            color: widget.enabled ? c.textSecondary : c.textDisabled,
-          ),
-          (w, s) => Text(
-            w,
-            maxLines: oneLine ? 1 : null,
-            overflow: oneLine ? TextOverflow.ellipsis : null,
-            style: s,
-          ),
-          maxLines: oneLine ? 1 : null,
-          overflow: oneLine ? TextOverflow.ellipsis : null,
-        ),
-        null => null,
-      },
-      // One node, the field's own size: its name and its text together,
-      // never spread onto what holds it.
-      child: MergeSemantics(
-        child: Semantics(
-          label:
-              widget.semanticLabel ??
-              widget.labelText ??
-              clayTextOf(widget.label),
-          hint: widget.hintText ?? clayTextOf(widget.hint),
-          child: RawTextField(
-            controller: _controller,
-            focusNode: _focus,
-            style: clayFieldBaseStyle(theme).merge(words),
-            cursorColor: c.accentText,
-            cursorWidth: 2,
-            cursorRadius: const Radius.circular(1),
-            obscureText: widget.obscureText,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            textCapitalization: widget.textCapitalization,
-            autofillHints: widget.autofillHints,
-            inputFormatters: [
-              ...?widget.inputFormatters,
-              if (widget.maxLength != null)
-                LengthLimitingTextInputFormatter(widget.maxLength),
-            ],
-            onChanged: widget.onChanged,
-            onSubmitted: widget.onSubmitted,
-            enabled: widget.enabled,
-            readOnly: widget.readOnly,
-            autofocus: widget.autofocus,
-            maxLines: widget.maxLines,
-            minLines: widget.minLines,
-            selectionColor: c.accent.withValues(alpha: 0.32),
-            keyboardAppearance: c.brightness,
-            contextMenuBuilder: ClayTextSelectionMenu.editable,
-            selectionControls: ClayTextSelectionControls.forPlatform(
-              defaultTargetPlatform,
-            ),
-            magnifierConfiguration: ClayTextMagnifier.configuration,
-          ),
-        ),
-      ),
-    );
-    final field = MouseRegion(
-      cursor: widget.enabled
-          ? SystemMouseCursors.text
-          : SystemMouseCursors.basic,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: clayTapTarget(
-          context,
-          layered,
-          child: ConstrainedBox(
-            constraints: sized,
-            child: AnimatedClaySurface(
-              decoration: face,
-              child: Row(
-                crossAxisAlignment: oneLine
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                children: [
-                  if (widget.prefixIcon != null)
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: ClaySpacing.regular,
-                        top: oneLine ? 0 : ClaySpacing.medium,
-                      ),
-                      child: IconTheme.merge(
-                        data: IconThemeData(
-                          size: layered.iconSize ?? 20,
-                          color: widget.enabled
-                              ? c.textSecondary
-                              : c.textDisabled,
-                        ),
-                        child: widget.prefixIcon!,
-                      ),
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding:
-                          layered.padding(Directionality.of(context)) ??
-                          EdgeInsetsDirectional.only(
-                            start: widget.prefixIcon != null
-                                ? ClaySpacing.medium
-                                : ClaySpacing.regular,
-                            end: widget.suffix != null
-                                ? ClaySpacing.small
-                                : ClaySpacing.regular,
-                          ),
-                      child: oneLine
-                          ? RawCapCenter(
-                              capHeightFactor: ClayTheme.of(context)
-                                  .capHeightFactor,
-                              child: entry,
-                            )
-                          : entry,
-                    ),
-                  ),
-                  // The suffix's words end where the field's words would: its
-                  // inset from the edge matches theirs from the start.
-                  if (widget.suffix != null)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: ClayMetrics.fieldInset,
-                      ),
-                      child: DefaultTextStyle(
-                        style: theme.textTheme.secondary,
-                        child: widget.suffix!,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    // A width the style sets stands at the start, not stretched.
-    final sizes =
-        layered.fixedSize != null ||
-        layered.minimumSize != null ||
-        layered.maximumSize != null;
-    final box = sizes
-        ? Align(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: field,
-          )
-        : field;
-    // A count belongs to free text with a limit: under a number '1/2'
-    // reads as a half, so a number field keeps its limit and shows none.
-    final number = widget.keyboardType?.index == TextInputType.number.index;
-    final count = widget.maxLength == null || number
-        ? null
-        : '${_controller.text.characters.length}/${widget.maxLength}';
-    return ClayFieldDecorator(
-      labelText: widget.labelText,
-      label: widget.label,
-      helperText: widget.helperText,
-      helper: widget.helper,
-      errorText: widget.errorText,
-      error: widget.error,
-      enabled: widget.enabled,
       focusNode: _focus,
-      end: count == null
-          ? null
-          : Padding(
-              // The count ends where the field's words do.
-              padding: const EdgeInsetsDirectional.only(
-                top: ClaySpacing.small,
-                end: ClayMetrics.fieldInset,
+      style: clayFieldBaseStyle(theme).merge(words),
+      cursorColor: c.accentText,
+      cursorWidth: 2,
+      cursorRadius: const Radius.circular(1),
+      obscureText: widget.obscureText,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autofillHints: widget.autofillHints,
+      inputFormatters: [
+        ...?widget.inputFormatters,
+        if (widget.maxLength != null)
+          LengthLimitingTextInputFormatter(widget.maxLength),
+      ],
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
+      maxLines: widget.maxLines,
+      minLines: widget.minLines,
+      selectionColor: c.accent.withValues(alpha: 0.32),
+      keyboardAppearance: c.brightness,
+      contextMenuBuilder: ClayTextSelectionMenu.editable,
+      selectionControls: ClayTextSelectionControls.forPlatform(
+        defaultTargetPlatform,
+      ),
+      magnifierConfiguration: ClayTextMagnifier.configuration,
+      builder: (context, details) {
+        final entry = RawTextEntryBox(
+          minHeight: sized.minHeight,
+          controller: _controller,
+          maxLines: widget.maxLines,
+          hint: switch (widget.hint ??
+              (widget.hintText == null ? null : Text(widget.hintText!))) {
+            final shown? => claySlot(
+              shown,
+              words.copyWith(
+                color: widget.enabled ? c.textSecondary : c.textDisabled,
               ),
-              child: Text(count, style: theme.textTheme.secondary),
+              (w, s) => Text(
+                w,
+                maxLines: oneLine ? 1 : null,
+                overflow: oneLine ? TextOverflow.ellipsis : null,
+                style: s,
+              ),
+              maxLines: oneLine ? 1 : null,
+              overflow: oneLine ? TextOverflow.ellipsis : null,
             ),
-      child: box,
+            null => null,
+          },
+          // One node, the field's own size: its name and its text together,
+          // never spread onto what holds it.
+          child: MergeSemantics(
+            child: Semantics(
+              label:
+                  widget.semanticLabel ??
+                  widget.labelText ??
+                  clayTextOf(widget.label),
+              hint: widget.hintText ?? clayTextOf(widget.hint),
+              child: details.editableText,
+            ),
+          ),
+        );
+        final field = MouseRegion(
+          cursor: widget.enabled
+              ? SystemMouseCursors.text
+              : SystemMouseCursors.basic,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: clayTapTarget(
+            context,
+            layered,
+            child: ConstrainedBox(
+              constraints: sized,
+              child: AnimatedClaySurface(
+                decoration: face,
+                child: Row(
+                  crossAxisAlignment: oneLine
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    if (widget.prefixIcon != null)
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: ClaySpacing.regular,
+                          top: oneLine ? 0 : ClaySpacing.medium,
+                        ),
+                        child: IconTheme.merge(
+                          data: IconThemeData(
+                            size: layered.iconSize ?? 20,
+                            color: widget.enabled
+                                ? c.textSecondary
+                                : c.textDisabled,
+                          ),
+                          child: widget.prefixIcon!,
+                        ),
+                      ),
+                    Expanded(
+                      child: Padding(
+                        padding:
+                            layered.padding(Directionality.of(context)) ??
+                            EdgeInsetsDirectional.only(
+                              start: widget.prefixIcon != null
+                                  ? ClaySpacing.medium
+                                  : ClaySpacing.regular,
+                              end: widget.suffix != null
+                                  ? ClaySpacing.small
+                                  : ClaySpacing.regular,
+                            ),
+                        child: oneLine
+                            ? RawCapCenter(
+                                capHeightFactor: ClayTheme.of(context)
+                                    .capHeightFactor,
+                                child: entry,
+                              )
+                            : entry,
+                      ),
+                    ),
+                    // The suffix's words end where the field's words would: its
+                    // inset from the edge matches theirs from the start.
+                    if (widget.suffix != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: ClayMetrics.fieldInset,
+                        ),
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.secondary,
+                          child: widget.suffix!,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        // A width the style sets stands at the start, not stretched.
+        final sizes =
+            layered.fixedSize != null ||
+            layered.minimumSize != null ||
+            layered.maximumSize != null;
+        final box = sizes
+            ? Align(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: 1,
+                heightFactor: 1,
+                child: field,
+              )
+            : field;
+        // A count belongs to free text with a limit: under a number '1/2'
+        // reads as a half, so a number field keeps its limit and shows none.
+        final number = widget.keyboardType?.index == TextInputType.number.index;
+        final count = widget.maxLength == null || number
+            ? null
+            : '${_controller.text.characters.length}/${widget.maxLength}';
+        return ClayFieldDecorator(
+          labelText: widget.labelText,
+          label: widget.label,
+          helperText: widget.helperText,
+          helper: widget.helper,
+          errorText: widget.errorText,
+          error: widget.error,
+          enabled: widget.enabled,
+          focusNode: _focus,
+          end: count == null
+              ? null
+              : Padding(
+                  // The count ends where the field's words do.
+                  padding: const EdgeInsetsDirectional.only(
+                    top: ClaySpacing.small,
+                    end: ClayMetrics.fieldInset,
+                  ),
+                  child: Text(count, style: theme.textTheme.secondary),
+                ),
+          child: box,
+        );
+      },
     );
   }
 }

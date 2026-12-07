@@ -543,155 +543,155 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
     // The field's name stands round the whole entry box, the control's full
     // height (its rule is drawn behind it, not round it), so the field a
     // screen reader outlines, and a finger finds, is the box.
-    final Widget entryBox = RawTextEntryBox(
-      minHeight: layered.minimumSize?.height ?? theme.controlHeight,
+    return RawTextField(
       controller: _controller,
+      focusNode: _focus,
+      style: brutalFieldBaseStyle(theme).merge(words),
+      cursorColor: c.foreground,
+      cursorWidth: 2,
+      obscureText: widget.obscureText,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      onChanged: onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
       maxLines: widget.maxLines,
-      hint: widget.hintText == null && widget.hint == null
-          ? null
-          : brutalSlot(
-              widget.hint ?? Text(widget.hintText!),
-              // A step lighter than help, so a hint never reads as typed.
-              words.copyWith(color: c.disabled),
-              (w, s) => Text(
-                w,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: s,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-      child: RawTextField(
-        controller: _controller,
-        focusNode: _focus,
-        style: brutalFieldBaseStyle(theme).merge(words),
-        cursorColor: c.foreground,
-        cursorWidth: 2,
-        obscureText: widget.obscureText,
-        keyboardType: widget.keyboardType,
-        textInputAction: widget.textInputAction,
-        textCapitalization: widget.textCapitalization,
-        autofillHints: widget.autofillHints,
-        inputFormatters: widget.inputFormatters,
-        onChanged: onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        enabled: widget.enabled,
-        readOnly: widget.readOnly,
-        autofocus: widget.autofocus,
-        maxLines: widget.maxLines,
-        minLines: widget.minLines,
-        selectionColor: c.signal.withValues(alpha: 0.4),
-        keyboardAppearance: c.brightness,
-        contextMenuBuilder: BrutalTextSelectionMenu.editable,
-        selectionControls: BrutalTextSelectionControls.forPlatform(
-          defaultTargetPlatform,
-        ),
-        magnifierConfiguration: BrutalTextMagnifier.configuration,
+      minLines: widget.minLines,
+      selectionColor: c.signal.withValues(alpha: 0.4),
+      keyboardAppearance: c.brightness,
+      contextMenuBuilder: BrutalTextSelectionMenu.editable,
+      selectionControls: BrutalTextSelectionControls.forPlatform(
+        defaultTargetPlatform,
       ),
-    );
-    final entry = _named(
-      errorText,
-      widget.textDirection == null
-          ? entryBox
-          : Directionality(
-              textDirection: widget.textDirection!,
-              child: entryBox,
-            ),
-    );
-    // A tap anywhere in the box focuses the words; the words' own node, the
-    // box's whole height, says what the field is and takes a reader's tap.
-    final box = MouseRegion(
-      cursor: widget.enabled
-          ? SystemMouseCursors.text
-          : SystemMouseCursors.basic,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: AnimatedBrutalSurface(
-                decoration: face,
-                motion: BrutalTheme.of(context).motion.color,
-                child: const SizedBox.expand(),
+      magnifierConfiguration: BrutalTextMagnifier.configuration,
+      builder: (context, field) {
+        final Widget entryBox = RawTextEntryBox(
+          minHeight: layered.minimumSize?.height ?? theme.controlHeight,
+          controller: _controller,
+          maxLines: widget.maxLines,
+          hint: widget.hintText == null && widget.hint == null
+              ? null
+              : brutalSlot(
+                  widget.hint ?? Text(widget.hintText!),
+                  // A step lighter than help, so a hint never reads as typed.
+                  words.copyWith(color: c.disabled),
+                  (w, s) => Text(
+                    w,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: s,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+          child: field.editableText,
+        );
+        final entry = _named(
+          errorText,
+          widget.textDirection == null
+              ? entryBox
+              : Directionality(
+                  textDirection: widget.textDirection!,
+                  child: entryBox,
+                ),
+        );
+        // A tap anywhere in the box focuses the words; the words' own node, the
+        // box's whole height, says what the field is and takes a reader's tap.
+        final box = MouseRegion(
+          cursor: widget.enabled
+              ? SystemMouseCursors.text
+              : SystemMouseCursors.basic,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: AnimatedBrutalSurface(
+                  decoration: face,
+                  motion: BrutalTheme.of(context).motion.color,
+                  child: const SizedBox.expand(),
+                ),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: rule),
-              child: IconTheme.merge(
-                data: IconThemeData(color: face.foreground),
-                child: DefaultTextStyle.merge(
-                  style: TextStyle(color: face.foreground),
-                  child: Row(
-                    crossAxisAlignment: oneLine
-                        ? CrossAxisAlignment.center
-                        : CrossAxisAlignment.start,
-                    children: [
-                      if (widget.prefixIcon != null)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: BrutalSpacing.medium,
-                            top: oneLine ? 0 : BrutalSpacing.medium + rule,
-                          ),
-                          child: IconTheme.merge(
-                            data: IconThemeData(
-                              size: layered.iconSize ?? 20,
-                              color: widget.enabled ? c.foreground : c.disabled,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: rule),
+                child: IconTheme.merge(
+                  data: IconThemeData(color: face.foreground),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: face.foreground),
+                    child: Row(
+                      crossAxisAlignment: oneLine
+                          ? CrossAxisAlignment.center
+                          : CrossAxisAlignment.start,
+                      children: [
+                        if (widget.prefixIcon != null)
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: BrutalSpacing.medium,
+                              top: oneLine ? 0 : BrutalSpacing.medium + rule,
                             ),
-                            child: widget.prefixIcon!,
-                          ),
-                        ),
-                      Expanded(
-                        child: Padding(
-                          padding:
-                              layered.padding(Directionality.of(context)) ??
-                              const EdgeInsets.symmetric(
-                                horizontal: BrutalSpacing.medium,
+                            child: IconTheme.merge(
+                              data: IconThemeData(
+                                size: layered.iconSize ?? 20,
+                                color: widget.enabled
+                                    ? c.foreground
+                                    : c.disabled,
                               ),
-                          child: oneLine
-                              ? RawCapCenter(
-                                  capHeightFactor: BrutalTheme.of(context)
-                                      .capHeightFactor,
-                                  child: entry,
-                                )
-                              : entry,
-                        ),
-                      ),
-                      if (widget.suffix != null)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            end: BrutalSpacing.medium,
+                              child: widget.prefixIcon!,
+                            ),
                           ),
-                          child: DefaultTextStyle(
-                            style: theme.textTheme.secondary,
-                            child: widget.suffix!,
+                        Expanded(
+                          child: Padding(
+                            padding:
+                                layered.padding(Directionality.of(context)) ??
+                                const EdgeInsets.symmetric(
+                                  horizontal: BrutalSpacing.medium,
+                                ),
+                            child: oneLine
+                                ? RawCapCenter(
+                                    capHeightFactor: BrutalTheme.of(context)
+                                        .capHeightFactor,
+                                    child: entry,
+                                  )
+                                : entry,
                           ),
                         ),
-                    ],
+                        if (widget.suffix != null)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: BrutalSpacing.medium,
+                            ),
+                            child: DefaultTextStyle(
+                              style: theme.textTheme.secondary,
+                              child: widget.suffix!,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-    return BrutalFieldFrame(
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: errorText,
-      label: widget.label,
-      helper: widget.helper,
-      error: widget.error,
-      enabled: widget.enabled,
-      failureLine: widget.failureLine,
-      // A caller's `decorate` names the entry itself.
-      semantics: widget.decorate == null,
-      // Its sizes hold the box.
-      child: layered.constrain(box),
+            ],
+          ),
+        );
+        return BrutalFieldFrame(
+          labelText: widget.labelText,
+          helperText: widget.helperText,
+          errorText: errorText,
+          label: widget.label,
+          helper: widget.helper,
+          error: widget.error,
+          enabled: widget.enabled,
+          failureLine: widget.failureLine,
+          // A caller's `decorate` names the entry itself.
+          semantics: widget.decorate == null,
+          // Its sizes hold the box.
+          child: layered.constrain(box),
+        );
+      },
     );
   }
 

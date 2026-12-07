@@ -421,66 +421,36 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       colors: theme.colors,
     );
     final height = layered.minimumSize?.height ?? theme.controlHeight;
-    final Widget editable = RawTextEntryBox(
-      minHeight: height,
-      controller: _controller,
-      maxLines: widget.maxLines,
-      hint: applianceHint(
-        widget.hint,
-        widget.hintText,
-        words.copyWith(color: c.textMuted),
-      ),
-      child: RawTextField(
+    Widget frame(Widget entry) {
+      final Widget editable = RawTextEntryBox(
+        minHeight: height,
         controller: _controller,
-        focusNode: _focus,
-        style: applianceFieldBaseStyle(theme).merge(words),
-        cursorColor: c.signal,
-        cursorWidth: 2,
-        obscureText: widget.obscureText,
-        keyboardType: widget.keyboardType,
-        textInputAction: widget.textInputAction,
-        textCapitalization: widget.textCapitalization,
-        autofillHints: widget.autofillHints,
-        inputFormatters: widget.inputFormatters,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        enabled: widget.enabled,
-        readOnly: widget.readOnly,
-        autofocus: widget.autofocus,
         maxLines: widget.maxLines,
-        minLines: widget.minLines,
-        selectionColor: c.signal.withValues(alpha: 0.3),
-        keyboardAppearance: c.brightness,
-        contextMenuBuilder: ApplianceTextSelectionMenu.editable,
-        selectionControls: ApplianceTextSelectionControls.forPlatform(
-          defaultTargetPlatform,
+        hint: applianceHint(
+          widget.hint,
+          widget.hintText,
+          words.copyWith(color: c.textMuted),
         ),
-        magnifierConfiguration: ApplianceTextMagnifier.configuration,
-      ),
-    );
-    // The field's node is the entry's (its decorator's, beside a key in
-    // the well): no node of its own between them.
-    final named = Semantics(
-      label:
-          widget.semanticLabel ??
-          widget.labelText ??
-          applianceTextOf(widget.label),
-      hint: widget.hintText ?? applianceTextOf(widget.hint),
-      child: editable,
-    );
-    // A style's sizes hold the well, as a button's hold its face.
-    final Widget well = layered.constrain(
-      MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        cursor: widget.enabled
-            ? SystemMouseCursors.text
-            : SystemMouseCursors.basic,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: widget.enabled ? _focus.requestFocus : null,
+        child: entry,
+      );
+      // The field's node is the entry's (its decorator's, beside a key in
+      // the well): no node of its own between them.
+      final named = Semantics(
+        label:
+            widget.semanticLabel ??
+            widget.labelText ??
+            applianceTextOf(widget.label),
+        hint: widget.hintText ?? applianceTextOf(widget.hint),
+        child: editable,
+      );
+      // A style's sizes hold the well, as a button's hold its face.
+      final Widget well = layered.constrain(
+        MouseRegion(
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          cursor: widget.enabled
+              ? SystemMouseCursors.text
+              : SystemMouseCursors.basic,
           child: AnimatedApplianceSurface(
             decoration: face,
             child: Row(
@@ -538,18 +508,48 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
             ),
           ),
         ),
-      ),
-    );
-    return applianceFieldFrame(
-      labelText: widget.labelText,
-      semanticLabel: widget.semanticLabel,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
-      label: widget.label,
-      helper: widget.helper,
-      error: widget.error,
+      );
+      return applianceFieldFrame(
+        labelText: widget.labelText,
+        semanticLabel: widget.semanticLabel,
+        helperText: widget.helperText,
+        errorText: widget.errorText,
+        label: widget.label,
+        helper: widget.helper,
+        error: widget.error,
+        enabled: widget.enabled,
+        control: well,
+      );
+    }
+
+    return RawTextField(
+      controller: _controller,
+      focusNode: _focus,
+      style: applianceFieldBaseStyle(theme).merge(words),
+      cursorColor: c.signal,
+      cursorWidth: 2,
+      obscureText: widget.obscureText,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
       enabled: widget.enabled,
-      control: well,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
+      maxLines: widget.maxLines,
+      minLines: widget.minLines,
+      selectionColor: c.signal.withValues(alpha: 0.3),
+      keyboardAppearance: c.brightness,
+      contextMenuBuilder: ApplianceTextSelectionMenu.editable,
+      selectionControls: ApplianceTextSelectionControls.forPlatform(
+        defaultTargetPlatform,
+      ),
+      magnifierConfiguration: ApplianceTextMagnifier.configuration,
+      builder: (context, field) => frame(field.editableText),
     );
   }
 }

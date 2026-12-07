@@ -256,7 +256,7 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
         if (errorText != null) WidgetState.error,
       },
     );
-    final editable = RawTextField(
+    return RawTextField(
       controller: _controller,
       focusNode: _focus,
       // What Material's field laid under the look's words, the words winning.
@@ -283,68 +283,68 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
       contextMenuBuilder: LedgerTextContextMenu.editable,
       selectionControls: LedgerTextSelectionControls.of(defaultTargetPlatform),
       magnifierConfiguration: LedgerTextMagnifier.configuration,
-    );
-    final hint = widget.hintText;
-    // The box holds one line at least; the editable's own minLines rules
-    // the rest. A taller box would stand the first line where a single line
-    // would (centred in it), half a box down, and the rule a line under the
-    // paper's top would run through the words.
-    final box = RawTextEntryBox(
-      minHeight: step,
-      controller: hint == null ? null : _controller,
-      hint: hint == null
-          ? null
-          : Text(
-              hint,
-              style: words
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .colored(t.textTertiary),
-            ),
-      maxLines: widget.maxLines,
-      child: editable,
-    );
-    final paper = CustomPaint(
-      painter: _Rules(
-        step: step,
-        color: enabled ? t.hairline : t.hairline.withValues(alpha: .5),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: count == null ? 0 : _countRoom),
-        child: hint == null ? box : Semantics(hint: hint, child: box),
-      ),
-    );
-    final ruled = count == null
-        ? paper
-        : Stack(
-            children: [
-              paper,
-              PositionedDirectional(end: 0, bottom: _countFoot, child: count),
-            ],
-          );
-    // The whole ruled paper takes a tap, its count's room under the words
-    // too: a ground behind it focuses the memo, saying nothing of its own,
-    // so what a screen reader outlines is what a finger reaches.
-    final line = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      onTap: enabled ? _focus.requestFocus : null,
-      child: ruled,
-    );
-    return RawInputDecorator(
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: errorText,
-      required: widget.isRequired,
-      enabled: enabled,
-      focusNode: _focus,
-      builder: (context, parts) => LedgerFieldFrame(
-        parts: parts,
-        focusNode: _focus,
-        labelCursor: SystemMouseCursors.text,
-        line: parts.control,
-        style: widget.style,
-      ),
-      child: line,
+      builder: (context, details) {
+        final editable = details.editableText;
+        final hint = widget.hintText;
+        // The box holds one line at least; the editable's own minLines rules
+        // the rest. A taller box would stand the first line where a single line
+        // would (centred in it), half a box down, and the rule a line under the
+        // paper's top would run through the words.
+        final box = RawTextEntryBox(
+          minHeight: step,
+          controller: hint == null ? null : _controller,
+          hint: hint == null
+              ? null
+              : Text(
+                  hint,
+                  style: words
+                      .copyWith(fontWeight: FontWeight.w400)
+                      .colored(t.textTertiary),
+                ),
+          maxLines: widget.maxLines,
+          child: editable,
+        );
+        final paper = CustomPaint(
+          painter: _Rules(
+            step: step,
+            color: enabled ? t.hairline : t.hairline.withValues(alpha: .5),
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: count == null ? 0 : _countRoom),
+            child: hint == null ? box : Semantics(hint: hint, child: box),
+          ),
+        );
+        final ruled = count == null
+            ? paper
+            : Stack(
+                children: [
+                  paper,
+                  PositionedDirectional(
+                    end: 0,
+                    bottom: _countFoot,
+                    child: count,
+                  ),
+                ],
+              );
+        // The whole ruled paper takes a tap, its count's room under the words
+        // too: a ground behind it focuses the memo, saying nothing of its own,
+        // so what a screen reader outlines is what a finger reaches.
+        final line = ruled;
+        return RawInputDecorator(
+          labelText: widget.labelText,
+          helperText: widget.helperText,
+          errorText: errorText,
+          required: widget.isRequired,
+          enabled: enabled,
+          focusNode: _focus,
+          builder: (context, parts) => LedgerFieldFrame(
+            parts: parts,
+            line: parts.control,
+            style: widget.style,
+          ),
+          child: line,
+        );
+      },
     );
   }
 

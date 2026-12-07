@@ -461,196 +461,200 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
     final placeholder = widget.enabled ? c.textPlaceholder : c.textDisabled;
     final oneLine = widget.maxLines == 1;
     final height = layered.minimumSize?.height ?? theme.fieldHeight;
-    final editable = RawTextEntryBox(
-      minHeight: oneLine ? height : height - 2 * CarbonSpacing.spacing04,
+    return RawTextField(
       controller: _controller,
+      focusNode: _focus,
+      style: carbonFieldBaseStyle(theme).merge(words),
+      cursorColor: c.textPrimary,
+      cursorWidth: 1,
+      obscureText: widget.obscureText,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      onChanged: onChanged,
+      onSubmitted: widget.onSubmitted,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
       maxLines: widget.maxLines,
-      hint: widget.hint != null
-          ? carbonText(
-              widget.hint!,
-              maxLines: oneLine ? 1 : widget.maxLines,
-              overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
-              style: words.copyWith(color: placeholder),
-            )
-          : widget.hintText == null
-          ? null
-          : Text(
-              widget.hintText!,
-              maxLines: oneLine ? 1 : widget.maxLines,
-              overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
-              style: words.copyWith(color: placeholder),
-            ),
-      child: RawTextField(
-        controller: _controller,
-        focusNode: _focus,
-        style: carbonFieldBaseStyle(theme).merge(words),
-        cursorColor: c.textPrimary,
-        cursorWidth: 1,
-        obscureText: widget.obscureText,
-        keyboardType: widget.keyboardType,
-        textInputAction: widget.textInputAction,
-        textCapitalization: widget.textCapitalization,
-        autofillHints: widget.autofillHints,
-        inputFormatters: widget.inputFormatters,
-        onChanged: onChanged,
-        onSubmitted: widget.onSubmitted,
-        enabled: widget.enabled,
-        readOnly: widget.readOnly,
-        autofocus: widget.autofocus,
-        maxLines: widget.maxLines,
-        minLines: widget.minLines,
-        maxLength: widget.maxLength,
-        selectionColor: c.interactive.withValues(alpha: 0.26),
-        keyboardAppearance: c.brightness,
-        contextMenuBuilder: CarbonTextSelectionMenu.editable,
-        selectionControls: CarbonTextSelectionControls.forPlatform(
-          defaultTargetPlatform,
-        ),
-        magnifierConfiguration: CarbonTextMagnifier.configuration,
+      minLines: widget.minLines,
+      maxLength: widget.maxLength,
+      selectionColor: c.interactive.withValues(alpha: 0.26),
+      keyboardAppearance: c.brightness,
+      contextMenuBuilder: CarbonTextSelectionMenu.editable,
+      selectionControls: CarbonTextSelectionControls.forPlatform(
+        defaultTargetPlatform,
       ),
-    );
-    final named = Semantics(
-      label: widget.semanticLabel ?? widget.labelText,
-      hint: widget.hintText ?? carbonTextOf(widget.hint),
-      child: editable,
-    );
-    const pad = 16.0;
-    final room = layered.padding(Directionality.of(context));
-    final box = MouseRegion(
-      cursor:
-          layered.mouseCursor ??
-          (widget.enabled ? SystemMouseCursors.text : SystemMouseCursors.basic),
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: ConstrainedBox(
-          constraints: carbonConstraints(layered, minHeight: height),
-          child: carbonLayers(
-            layered,
-            states,
-            carbonFieldFocus(
-              context,
-              states,
-              CarbonFrame(
-                spring: carbonSpring(layered),
-                decoration: carbonFieldDecoration(
-                  context,
-                  layered,
-                  states,
-                  height: height,
-                  readOnly: widget.readOnly,
+      magnifierConfiguration: CarbonTextMagnifier.configuration,
+      builder: (context, field) {
+        final editable = RawTextEntryBox(
+          minHeight: oneLine ? height : height - 2 * CarbonSpacing.spacing04,
+          controller: _controller,
+          maxLines: widget.maxLines,
+          hint: widget.hint != null
+              ? carbonText(
+                  widget.hint!,
+                  maxLines: oneLine ? 1 : widget.maxLines,
+                  overflow: widget.maxLines == null
+                      ? null
+                      : TextOverflow.ellipsis,
+                  style: words.copyWith(color: placeholder),
+                )
+              : widget.hintText == null
+              ? null
+              : Text(
+                  widget.hintText!,
+                  maxLines: oneLine ? 1 : widget.maxLines,
+                  overflow: widget.maxLines == null
+                      ? null
+                      : TextOverflow.ellipsis,
+                  style: words.copyWith(color: placeholder),
                 ),
-                child: Row(
-                  crossAxisAlignment: oneLine
-                      ? CrossAxisAlignment.center
-                      : CrossAxisAlignment.start,
-                  children: [
-                    if (widget.leading != null)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: CarbonSpacing.spacing04,
-                          top: oneLine ? 0 : pad,
-                        ),
-                        child: IconTheme.merge(
-                          data: IconThemeData(
-                            size: layered.iconSize ?? 16,
-                            color:
-                                layered.iconColor ??
-                                (widget.enabled
-                                    ? c.iconSecondary
-                                    : c.iconDisabled),
+          child: field.editableText,
+        );
+        final named = Semantics(
+          label: widget.semanticLabel ?? widget.labelText,
+          hint: widget.hintText ?? carbonTextOf(widget.hint),
+          child: editable,
+        );
+        const pad = 16.0;
+        final room = layered.padding(Directionality.of(context));
+        final box = MouseRegion(
+          cursor:
+              layered.mouseCursor ??
+              (widget.enabled
+                  ? SystemMouseCursors.text
+                  : SystemMouseCursors.basic),
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: ConstrainedBox(
+            constraints: carbonConstraints(layered, minHeight: height),
+            child: carbonLayers(
+              layered,
+              states,
+              carbonFieldFocus(
+                context,
+                states,
+                CarbonFrame(
+                  spring: carbonSpring(layered),
+                  decoration: carbonFieldDecoration(
+                    context,
+                    layered,
+                    states,
+                    height: height,
+                    readOnly: widget.readOnly,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: oneLine
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
+                    children: [
+                      if (widget.leading != null)
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: CarbonSpacing.spacing04,
+                            top: oneLine ? 0 : pad,
                           ),
-                          child: widget.leading!,
-                        ),
-                      ),
-                    Expanded(
-                      child: Padding(
-                        padding:
-                            room ??
-                            // Carbon's text area: 11 over, 8 under.
-                            EdgeInsetsDirectional.fromSTEB(
-                              widget.leading == null
-                                  ? pad
-                                  : CarbonSpacing.spacing03 + 4,
-                              oneLine ? 0 : 11,
-                              widget.leading == null
-                                  ? pad
-                                  : CarbonSpacing.spacing03 + 4,
-                              oneLine ? 0 : 8,
-                            ),
-                        child: oneLine
-                            ? Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: named,
-                              )
-                            : named,
-                      ),
-                    ),
-                    if (wrong)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          end: widget.trailing == null
-                              ? pad
-                              : CarbonSpacing.spacing03,
-                          top: oneLine ? 0 : 11,
-                        ),
-                        child: CarbonIcon(
-                          CarbonIcons.warningFilled,
-                          size: 16,
-                          color: c.supportError,
-                        ),
-                      ),
-                    if (widget.trailing != null)
-                      Padding(
-                        // A key stands flush at the end (Carbon's password
-                        // toggle); a glyph or a word 16 in.
-                        padding: EdgeInsetsDirectional.only(
-                          end: widget.trailing is CarbonIconButton ? 0 : pad,
-                        ),
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.helperText01,
                           child: IconTheme.merge(
                             data: IconThemeData(
                               size: layered.iconSize ?? 16,
                               color:
                                   layered.iconColor ??
                                   (widget.enabled
-                                      ? c.iconPrimary
+                                      ? c.iconSecondary
                                       : c.iconDisabled),
                             ),
-                            child: widget.trailing!,
+                            child: widget.leading!,
                           ),
                         ),
+                      Expanded(
+                        child: Padding(
+                          padding:
+                              room ??
+                              // Carbon's text area: 11 over, 8 under.
+                              EdgeInsetsDirectional.fromSTEB(
+                                widget.leading == null
+                                    ? pad
+                                    : CarbonSpacing.spacing03 + 4,
+                                oneLine ? 0 : 11,
+                                widget.leading == null
+                                    ? pad
+                                    : CarbonSpacing.spacing03 + 4,
+                                oneLine ? 0 : 8,
+                              ),
+                          child: oneLine
+                              ? Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: named,
+                                )
+                              : named,
+                        ),
                       ),
-                  ],
+                      if (wrong)
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            end: widget.trailing == null
+                                ? pad
+                                : CarbonSpacing.spacing03,
+                            top: oneLine ? 0 : 11,
+                          ),
+                          child: CarbonIcon(
+                            CarbonIcons.warningFilled,
+                            size: 16,
+                            color: c.supportError,
+                          ),
+                        ),
+                      if (widget.trailing != null)
+                        Padding(
+                          // A key stands flush at the end (Carbon's password
+                          // toggle); a glyph or a word 16 in.
+                          padding: EdgeInsetsDirectional.only(
+                            end: widget.trailing is CarbonIconButton ? 0 : pad,
+                          ),
+                          child: DefaultTextStyle(
+                            style: theme.textTheme.helperText01,
+                            child: IconTheme.merge(
+                              data: IconThemeData(
+                                size: layered.iconSize ?? 16,
+                                color:
+                                    layered.iconColor ??
+                                    (widget.enabled
+                                        ? c.iconPrimary
+                                        : c.iconDisabled),
+                              ),
+                              child: widget.trailing!,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
-    );
-    return CarbonField(
-      labelText: widget.labelText,
-      label: widget.label,
-      helperText: widget.helperText,
-      helper: widget.helper,
-      errorText: errorText,
-      error: widget.error,
-      enabled: widget.enabled,
-      focusNode: _focus,
-      counter: switch (widget.maxLength) {
-        final most? => ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _controller,
-          builder: (context, value, _) =>
-              Text('${value.text.characters.length}/$most'),
-        ),
-        null => null,
+        );
+        return CarbonField(
+          labelText: widget.labelText,
+          label: widget.label,
+          helperText: widget.helperText,
+          helper: widget.helper,
+          errorText: errorText,
+          error: widget.error,
+          enabled: widget.enabled,
+          focusNode: _focus,
+          counter: switch (widget.maxLength) {
+            final most? => ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _controller,
+              builder: (context, value, _) =>
+                  Text('${value.text.characters.length}/$most'),
+            ),
+            null => null,
+          },
+          child: CarbonOwnFocus(child: box),
+        );
       },
-      child: CarbonOwnFocus(child: box),
     );
   }
 }

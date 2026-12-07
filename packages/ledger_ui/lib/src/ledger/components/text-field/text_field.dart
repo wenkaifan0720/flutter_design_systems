@@ -418,7 +418,7 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
     final ink =
         so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary);
     final oneLine = widget.maxLines == 1 || widget.obscureText;
-    final editable = RawTextField(
+    return RawTextField(
       controller: _controller,
       focusNode: _focus,
       // What Material's field laid under the look's words, the words winning.
@@ -443,108 +443,106 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
       contextMenuBuilder: LedgerTextContextMenu.editable,
       selectionControls: LedgerTextSelectionControls.of(defaultTargetPlatform),
       magnifierConfiguration: LedgerTextMagnifier.configuration,
-    );
-    final hint = widget.hintText;
-    final box = RawTextEntryBox(
-      minHeight: LedgerTextField.heightOf(t),
-      controller: hint == null ? null : _controller,
-      hint: hint == null
-          ? null
-          : Text(
-              hint,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              // A hint is words: the third ink (4.6:1), lighter in weight
-              // than the words typed; the faint ink is for rules only.
-              style: words
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .colored(t.textTertiary),
-            ),
-      maxLines: widget.maxLines,
-      child: editable,
-    );
-    // One line: its capitals on the box's middle, as every face's label
-    // (the typed words and the hint share their baseline, so either reads).
-    final entry = oneLine ? ledgerCapCenter(words, box) : box;
-    final prefix = widget.prefix;
-    final trailing = widget.trailing;
-    final across = oneLine
-        ? CrossAxisAlignment.center
-        : CrossAxisAlignment.start;
-    final hinted = hint == null ? entry : Semantics(hint: hint, child: entry);
-    // A combobox's entry says whether its list stands open.
-    final open = LedgerEntryOpen.maybeOf(context);
-    final typed = open == null
-        ? hinted
-        : Semantics(expanded: open, child: hinted);
-    final line = Row(
-      crossAxisAlignment: across,
-      spacing: _gap,
-      children: [
-        Expanded(
-          child: prefix == null
-              ? typed
-              // A sum reads left to right in either direction, its sign
-              // before the figures.
-              : Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Row(
-                    crossAxisAlignment: across,
-                    spacing: _gap,
-                    children: [
-                      ExcludeSemantics(
-                        child: ledgerCapCenter(
-                          LedgerTextField.sumOf(t),
-                          Text(
-                            prefix,
-                            style: LedgerTextField.sumOf(t)
-                                .colored(t.textSecondary),
-                          ),
-                        ),
-                      ),
-                      Expanded(child: typed),
-                    ],
-                  ),
+      builder: (context, details) {
+        final editable = details.editableText;
+        final hint = widget.hintText;
+        final box = RawTextEntryBox(
+          minHeight: LedgerTextField.heightOf(t),
+          controller: hint == null ? null : _controller,
+          hint: hint == null
+              ? null
+              : Text(
+                  hint,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  // A hint is words: the third ink (4.6:1), lighter in weight
+                  // than the words typed; the faint ink is for rules only.
+                  style: words
+                      .copyWith(fontWeight: FontWeight.w400)
+                      .colored(t.textTertiary),
                 ),
-        ),
-        ?trailing,
-      ],
-    );
-    final field = RawInputDecorator(
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: errorText,
-      required: widget.isRequired,
-      enabled: enabled,
-      focusNode: _focus,
-      builder: (context, parts) => LedgerFieldFrame(
-        parts: parts,
-        focusNode: _focus,
-        labelCursor: SystemMouseCursors.text,
-        line: parts.control,
-        style: widget.style,
-      ),
-      // The whole written line is the field's: a tap on its sign or beside
-      // its words focuses it as a tap on them does (its trailing act, a
-      // press of its own, keeps its taps). The tap is for a pointer only,
-      // as Flutter's text field's own gesture detector is: a screen reader
-      // reaches the entry and the trailing act by their own nodes, and a
-      // tap node round both would split the entry from the field's name.
-      child: TextFieldTapRegion(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: enabled ? _focus.requestFocus : null,
-          child: MouseRegion(
-            cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
-            child: line,
+          maxLines: widget.maxLines,
+          child: editable,
+        );
+        // One line: its capitals on the box's middle, as every face's label
+        // (the typed words and the hint share their baseline, so either reads).
+        final entry = oneLine ? ledgerCapCenter(words, box) : box;
+        final prefix = widget.prefix;
+        final trailing = widget.trailing;
+        final across = oneLine
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start;
+        final hinted = hint == null
+            ? entry
+            : Semantics(hint: hint, child: entry);
+        // A combobox's entry says whether its list stands open.
+        final open = LedgerEntryOpen.maybeOf(context);
+        final typed = open == null
+            ? hinted
+            : Semantics(expanded: open, child: hinted);
+        final line = Row(
+          crossAxisAlignment: across,
+          spacing: _gap,
+          children: [
+            Expanded(
+              child: prefix == null
+                  ? typed
+                  // A sum reads left to right in either direction, its sign
+                  // before the figures.
+                  : Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        crossAxisAlignment: across,
+                        spacing: _gap,
+                        children: [
+                          ExcludeSemantics(
+                            child: ledgerCapCenter(
+                              LedgerTextField.sumOf(t),
+                              Text(
+                                prefix,
+                                style: LedgerTextField.sumOf(t)
+                                    .colored(t.textSecondary),
+                              ),
+                            ),
+                          ),
+                          Expanded(child: typed),
+                        ],
+                      ),
+                    ),
+            ),
+            ?trailing,
+          ],
+        );
+        final field = RawInputDecorator(
+          labelText: widget.labelText,
+          helperText: widget.helperText,
+          errorText: errorText,
+          required: widget.isRequired,
+          enabled: enabled,
+          focusNode: _focus,
+          builder: (context, parts) => LedgerFieldFrame(
+            parts: parts,
+            line: parts.control,
+            style: widget.style,
           ),
-        ),
-      ),
+          // The whole written line is the field's: a tap on its sign or beside
+          // its words focuses it as a tap on them does (its trailing act, a
+          // press of its own, keeps its taps). The tap is for a pointer only,
+          // as Flutter's text field's own gesture detector is: a screen reader
+          // reaches the entry and the trailing act by their own nodes, and a
+          // tap node round both would split the entry from the field's name.
+          child: TextFieldTapRegion(
+            child: MouseRegion(
+              cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
+              child: line,
+            ),
+          ),
+        );
+        // Every field, a sum's too, takes its column: one width in a form.
+        return field;
+      },
     );
-    // Every field, a sum's too, takes its column: one width in a form.
-    return field;
   }
 
   static const double _gap = 6;

@@ -384,143 +384,144 @@ class _GlossTextFieldState extends State<GlossTextField> {
             Directionality.of(context),
           ),
         );
-    final entry = RawTextEntryBox(
-      minHeight: glossConstraints(
-        layered,
-        minimum: Size(0, theme.controlHeight),
-      ).minHeight,
+    return RawTextField(
       controller: _controller,
+      focusNode: _focus,
+      style: glossFieldBaseStyle(theme).merge(words),
+      cursorColor: c.jadeText,
+      cursorWidth: 2,
+      cursorRadius: const Radius.circular(1),
+      obscureText: widget.obscureText,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
       maxLines: widget.maxLines,
-      hint: widget.hint != null
-          ? glossContent(
-              widget.hint!,
-              style: words.copyWith(color: c.textSecondary),
-            )
-          : widget.hintText == null
-          ? null
-          : Text(
-              widget.hintText!,
-              // A field of several lines wraps its hint as it wraps words.
-              maxLines: widget.maxLines == 1 ? 1 : null,
-              overflow: widget.maxLines == 1 ? TextOverflow.ellipsis : null,
-              style: words.copyWith(color: c.textSecondary),
-            ),
-      child: Semantics(
-        label: widget.semanticLabel ?? widget.labelText,
-        hint: widget.hintText,
-        child: RawTextField(
-          controller: _controller,
-          focusNode: _focus,
-          style: glossFieldBaseStyle(theme).merge(words),
-          cursorColor: c.jadeText,
-          cursorWidth: 2,
-          cursorRadius: const Radius.circular(1),
-          obscureText: widget.obscureText,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          autofillHints: widget.autofillHints,
-          inputFormatters: widget.inputFormatters,
-          onChanged: widget.onChanged,
-          onSubmitted: widget.onSubmitted,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          maxLines: widget.maxLines,
-          minLines: widget.minLines,
-          selectionColor: c.jadeTop.withValues(alpha: 0.32),
-          keyboardAppearance: c.brightness,
-          contextMenuBuilder: GlossTextSelectionMenu.editable,
-          selectionControls: GlossTextSelectionControls.forPlatform(
-            defaultTargetPlatform,
-          ),
-          magnifierConfiguration: GlossTextMagnifier.configuration,
-        ),
+      minLines: widget.minLines,
+      selectionColor: c.jadeTop.withValues(alpha: 0.32),
+      keyboardAppearance: c.brightness,
+      contextMenuBuilder: GlossTextSelectionMenu.editable,
+      selectionControls: GlossTextSelectionControls.forPlatform(
+        defaultTargetPlatform,
       ),
-    );
-    final box = MouseRegion(
-      cursor: widget.enabled
-          ? SystemMouseCursors.text
-          : SystemMouseCursors.basic,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: GlossGlazePointerSurface(
-          enabled: widget.enabled,
-          decoration: face,
-          child: Row(
-            crossAxisAlignment: oneLine
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.start,
-            children: [
-              if (widget.prefixIcon != null)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start: GlossSpacing.medium,
-                    top: oneLine ? 0 : GlossSpacing.medium,
-                  ),
-                  child: IconTheme.merge(
-                    data: IconThemeData(
-                      size: layered.iconSize ?? 20,
-                      color:
-                          layered.iconColor ??
-                          (widget.enabled ? c.textSecondary : c.textDisabled),
+      magnifierConfiguration: GlossTextMagnifier.configuration,
+      builder: (context, details) {
+        final entry = RawTextEntryBox(
+          minHeight: glossConstraints(
+            layered,
+            minimum: Size(0, theme.controlHeight),
+          ).minHeight,
+          controller: _controller,
+          maxLines: widget.maxLines,
+          hint: widget.hint != null
+              ? glossContent(
+                  widget.hint!,
+                  style: words.copyWith(color: c.textSecondary),
+                )
+              : widget.hintText == null
+              ? null
+              : Text(
+                  widget.hintText!,
+                  // A field of several lines wraps its hint as it wraps words.
+                  maxLines: widget.maxLines == 1 ? 1 : null,
+                  overflow: widget.maxLines == 1 ? TextOverflow.ellipsis : null,
+                  style: words.copyWith(color: c.textSecondary),
+                ),
+          child: Semantics(
+            label: widget.semanticLabel ?? widget.labelText,
+            hint: widget.hintText,
+            child: details.editableText,
+          ),
+        );
+        final box = MouseRegion(
+          cursor: widget.enabled
+              ? SystemMouseCursors.text
+              : SystemMouseCursors.basic,
+          child: GlossGlazePointerSurface(
+            enabled: widget.enabled,
+            decoration: face,
+            child: Row(
+              crossAxisAlignment: oneLine
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
+              children: [
+                if (widget.prefixIcon != null)
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: GlossSpacing.medium,
+                      top: oneLine ? 0 : GlossSpacing.medium,
                     ),
-                    child: widget.prefixIcon!,
-                  ),
-                ),
-              Expanded(
-                child: Padding(
-                  // After a glyph the words start as close as in the
-                  // search field's well.
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      EdgeInsetsDirectional.only(
-                        start: widget.prefixIcon == null
-                            ? GlossSpacing.regular
-                            : GlossSpacing.small,
-                        end: GlossSpacing.regular,
+                    child: IconTheme.merge(
+                      data: IconThemeData(
+                        size: layered.iconSize ?? 20,
+                        color:
+                            layered.iconColor ??
+                            (widget.enabled ? c.textSecondary : c.textDisabled),
                       ),
-                  child: oneLine
-                      ? RawCapCenter(
-                          capHeightFactor: glossCapHeightFactor,
-                          child: entry,
-                        )
-                      : entry,
-                ),
-              ),
-              if (widget.suffix != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: GlossSpacing.medium,
+                      child: widget.prefixIcon!,
+                    ),
                   ),
-                  child: DefaultTextStyle(
-                    style: glossAffixStyle(theme, enabled: widget.enabled),
-                    // Its words stand on the value's line, as the value's
-                    // capitals stand mid-well.
+                Expanded(
+                  child: Padding(
+                    // After a glyph the words start as close as in the
+                    // search field's well.
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        EdgeInsetsDirectional.only(
+                          start: widget.prefixIcon == null
+                              ? GlossSpacing.regular
+                              : GlossSpacing.small,
+                          end: GlossSpacing.regular,
+                        ),
                     child: oneLine
                         ? RawCapCenter(
                             capHeightFactor: glossCapHeightFactor,
-                            child: widget.suffix!,
+                            child: entry,
                           )
-                        : widget.suffix!,
+                        : entry,
                   ),
                 ),
-            ],
+                if (widget.suffix != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: GlossSpacing.medium,
+                    ),
+                    child: DefaultTextStyle(
+                      style: glossAffixStyle(theme, enabled: widget.enabled),
+                      // Its words stand on the value's line, as the value's
+                      // capitals stand mid-well.
+                      child: oneLine
+                          ? RawCapCenter(
+                              capHeightFactor: glossCapHeightFactor,
+                              child: widget.suffix!,
+                            )
+                          : widget.suffix!,
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-      ),
-    );
-    return GlossFieldFrame(
-      label: widget.label,
-      helper: widget.helper,
-      error: widget.error,
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
-      enabled: widget.enabled,
-      child: ConstrainedBox(constraints: glossConstraints(layered), child: box),
+        );
+        return GlossFieldFrame(
+          label: widget.label,
+          helper: widget.helper,
+          error: widget.error,
+          labelText: widget.labelText,
+          helperText: widget.helperText,
+          errorText: widget.errorText,
+          enabled: widget.enabled,
+          child: ConstrainedBox(
+            constraints: glossConstraints(layered),
+            child: box,
+          ),
+        );
+      },
     );
   }
 }

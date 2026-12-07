@@ -1682,8 +1682,9 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     super.dispose();
   }
 
-  /// A tap on the decoration outside the input focuses it, as a tap
-  /// anywhere on Compose's decorated `BasicTextField` does.
+  /// A tap on a read-only one-line value's decoration outside the input
+  /// focuses it, as a tap anywhere on Compose's decorated `BasicTextField`
+  /// does (every other field's decoration is in its text field's builder).
   // A tap on the decoration (padding, label, a decorative icon) acts like a
   // tap on the text: it focuses the field if needed and always reports
   // [ExpressiveTextField.onTap], so a read-only anchor (an exposed dropdown)
@@ -1952,7 +1953,10 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
         : widget.readOnly && widget.onTap != null
         ? SystemMouseCursors.click
         : SystemMouseCursors.text;
-    Widget entry({required bool wraps}) => RawTextField(
+    Widget entry({
+      required bool wraps,
+      RawTextFieldBuilder? builder,
+    }) => RawTextField(
       controller: _controller,
       focusNode: _focusNode,
       contextMenuBuilder: ExpressiveTextContextMenu.editable,
@@ -1988,309 +1992,339 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
       ),
       magnifierConfiguration: ExpressiveTextMagnifier.configuration,
       keyboardAppearance: ExpressiveTheme.of(context).brightness,
+      builder: builder,
     );
+    // A read-only one-line value decides its lines from the width it is laid
+    // out in; every other field is a text field round its whole decoration,
+    // so a tap or a long press anywhere on it (its container, label,
+    // padding, supporting line) reaches the text field and places the caret
+    // as a tap on the words does, as on Material's text field.
+    final valueLines =
+        widget.readOnly && widget._singleLine && !widget.obscureText;
     final decorate = widget.decorate;
     Widget decorated(Widget editable) =>
         decorate == null ? editable : decorate(editable);
-    final input = _InputNode(
-      expanded: ExpressiveFieldNodeHost.expandedOf(context),
-      invalid: isError,
-      child: line(
-        decorated(
-          widget.readOnly && widget._singleLine && !widget.obscureText
-              // Its lines are decided as it is laid out, from the width it is
-              // given, so the same width always draws the same lines: a parent
-              // that tries two widths in one frame (a select's widest option)
-              // leaves it settled, with no frame after.
-              ? _ValueLines(
-                  builder: (context, constraints) => entry(
-                    wraps: _wraps(
-                      text,
-                      constraints.maxWidth,
-                      style: inputStyle,
-                      scaler: valueScaler,
-                      direction: valueDirection,
-                    ),
-                  ),
-                )
-              : entry(wraps: false),
-        ),
-        start: textStart,
-        end: textEnd,
-      ),
-    );
-
-    Widget? placeholder;
-    final hint = widget.hint;
-    if ((hint != null || widget.hintText != null) && text.isEmpty) {
-      final hintStyle = bodyLarge.copyWith(color: resolve(colors.placeholder));
-      final maxLines = widget._singleLine ? 1 : null;
-      final overflow = widget._singleLine ? TextOverflow.ellipsis : null;
-      placeholder = _Faded(
-        opacity: _placeholder,
+    Widget frame(Widget? editable) {
+      final input = _InputNode(
+        expanded: ExpressiveFieldNodeHost.expandedOf(context),
+        invalid: isError,
         child: line(
-          hint != null
-              ? DefaultTextStyle.merge(
-                  style: hintStyle,
-                  maxLines: maxLines,
-                  overflow: overflow,
-                  child: hint,
-                )
-              : Text(
-                  widget.hintText!,
-                  maxLines: maxLines,
-                  overflow: overflow,
-                  style: hintStyle,
-                ),
+          decorated(
+            valueLines
+                // Its lines are decided as it is laid out, from the width it is
+                // given, so the same width always draws the same lines: a parent
+                // that tries two widths in one frame (a select's widest option)
+                // leaves it settled, with no frame after.
+                ? _ValueLines(
+                    builder: (context, constraints) => entry(
+                      wraps: _wraps(
+                        text,
+                        constraints.maxWidth,
+                        style: inputStyle,
+                        scaler: valueScaler,
+                        direction: valueDirection,
+                      ),
+                    ),
+                  )
+                : editable!,
+          ),
           start: textStart,
           end: textEnd,
         ),
       );
-    }
 
-    Widget? affix(Widget? value, _StateColor color, {required bool isPrefix}) {
-      if (value == null) return null;
-      return _Faded(
-        opacity: _affix,
-        child: line(
-          DefaultTextStyle.merge(
-            style: bodyLarge.copyWith(color: resolve(color)),
-            child: value,
+      Widget? placeholder;
+      final hint = widget.hint;
+      if ((hint != null || widget.hintText != null) && text.isEmpty) {
+        final hintStyle = bodyLarge.copyWith(
+          color: resolve(colors.placeholder),
+        );
+        final maxLines = widget._singleLine ? 1 : null;
+        final overflow = widget._singleLine ? TextOverflow.ellipsis : null;
+        placeholder = _Faded(
+          opacity: _placeholder,
+          child: line(
+            hint != null
+                ? DefaultTextStyle.merge(
+                    style: hintStyle,
+                    maxLines: maxLines,
+                    overflow: overflow,
+                    child: hint,
+                  )
+                : Text(
+                    widget.hintText!,
+                    maxLines: maxLines,
+                    overflow: overflow,
+                    style: hintStyle,
+                  ),
+            start: textStart,
+            end: textEnd,
           ),
-          start: isPrefix
-              ? startPadding
-              : ExpressiveTextFieldBehavior.affixPadding,
-          end: isPrefix ? ExpressiveTextFieldBehavior.affixPadding : endPadding,
-        ),
-      );
-    }
+        );
+      }
 
-    Widget? label;
-    if (hasLabel) {
-      label = IgnorePointer(
-        child: ExcludeSemantics(
-          child: ExpressiveSpringColor(
-            value: resolve(colors.label),
-            motion: ExpressiveTextFieldBehavior.fadeMotion,
-            builder: (context, color, _) => AnimatedBuilder(
-              animation: _label,
-              builder: (context, _) {
-                final p = _label.value;
-                final style = TextStyle.lerp(
-                  labelLarge,
-                  bodySmall,
-                  p,
-                )!.copyWith(color: color);
-                final given = widget.label;
-                return line(
-                  given != null
-                      ? DefaultTextStyle.merge(
-                          style: style,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          child: given,
-                        )
-                      : Text(
-                          widget.labelText!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: style,
-                        ),
-                  start: labelInside ? startPadding : 0,
-                  end: labelInside ? endPadding : 0,
-                  minHeight: lerpDouble(
-                    ExpressiveTextFieldBehavior.minTextLineHeight,
-                    ExpressiveTextFieldBehavior.minFocusedLabelLineHeight,
+      Widget? affix(
+        Widget? value,
+        _StateColor color, {
+        required bool isPrefix,
+      }) {
+        if (value == null) return null;
+        return _Faded(
+          opacity: _affix,
+          child: line(
+            DefaultTextStyle.merge(
+              style: bodyLarge.copyWith(color: resolve(color)),
+              child: value,
+            ),
+            start: isPrefix
+                ? startPadding
+                : ExpressiveTextFieldBehavior.affixPadding,
+            end: isPrefix
+                ? ExpressiveTextFieldBehavior.affixPadding
+                : endPadding,
+          ),
+        );
+      }
+
+      Widget? label;
+      if (hasLabel) {
+        label = IgnorePointer(
+          child: ExcludeSemantics(
+            child: ExpressiveSpringColor(
+              value: resolve(colors.label),
+              motion: ExpressiveTextFieldBehavior.fadeMotion,
+              builder: (context, color, _) => AnimatedBuilder(
+                animation: _label,
+                builder: (context, _) {
+                  final p = _label.value;
+                  final style = TextStyle.lerp(
+                    labelLarge,
+                    bodySmall,
                     p,
-                  )!,
-                );
-              },
+                  )!.copyWith(color: color);
+                  final given = widget.label;
+                  return line(
+                    given != null
+                        ? DefaultTextStyle.merge(
+                            style: style,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            child: given,
+                          )
+                        : Text(
+                            widget.labelText!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: style,
+                          ),
+                    start: labelInside ? startPadding : 0,
+                    end: labelInside ? endPadding : 0,
+                    minHeight: lerpDouble(
+                      ExpressiveTextFieldBehavior.minTextLineHeight,
+                      ExpressiveTextFieldBehavior.minFocusedLabelLineHeight,
+                      p,
+                    )!,
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      );
-    }
+        );
+      }
 
-    final error = errorWords;
-    final supportingLine = error == null || error.isEmpty ? helperWords : error;
-    final shownError = error == null || error.isEmpty ? null : error;
-    // A widget given for the line it shows draws itself; the decorator
-    // reads its words.
-    final drawn =
-        errorWidget ?? (error == null || error.isEmpty ? helperWidget : null);
-    Widget? supporting;
-    if (supportingLine != null || drawn != null || widget.maxLength != null) {
-      final style = bodySmall.copyWith(color: resolve(colors.supporting));
-      supporting = Padding(
-        padding: const EdgeInsetsDirectional.only(
-          start: ExpressiveTextFieldBehavior.padding,
-          top: ExpressiveTextFieldBehavior.supportingTopPadding,
-          end: ExpressiveTextFieldBehavior.padding,
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: ExpressiveTextFieldBehavior.minSupportingTextLineHeight,
+      final error = errorWords;
+      final supportingLine = error == null || error.isEmpty
+          ? helperWords
+          : error;
+      final shownError = error == null || error.isEmpty ? null : error;
+      // A widget given for the line it shows draws itself; the decorator
+      // reads its words.
+      final drawn =
+          errorWidget ?? (error == null || error.isEmpty ? helperWidget : null);
+      Widget? supporting;
+      if (supportingLine != null || drawn != null || widget.maxLength != null) {
+        final style = bodySmall.copyWith(color: resolve(colors.supporting));
+        supporting = Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: ExpressiveTextFieldBehavior.padding,
+            top: ExpressiveTextFieldBehavior.supportingTopPadding,
+            end: ExpressiveTextFieldBehavior.padding,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(
-                child: drawn != null
-                    ? _drawnLine(drawn, style)
-                    : supportingLine == null
-                    ? const SizedBox.shrink()
-                    // A disabled field's supporting line is the field's
-                    // (Compose's decoration box, in its disabled node).
-                    // The decorator's words: read on the field's node
-                    // as its hint, and the error announced as it shows.
-                    : _SupportingWords(style: style),
-              ),
-              if (widget.maxLength != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: ExpressiveTextFieldBehavior.padding,
-                  ),
-                  child: Text(
-                    '${text.characters.length}/${widget.maxLength}',
-                    style: style,
-                  ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight:
+                  ExpressiveTextFieldBehavior.minSupportingTextLineHeight,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: drawn != null
+                      ? _drawnLine(drawn, style)
+                      : supportingLine == null
+                      ? const SizedBox.shrink()
+                      // A disabled field's supporting line is the field's
+                      // (Compose's decoration box, in its disabled node).
+                      // The decorator's words: read on the field's node
+                      // as its hint, and the error announced as it shows.
+                      : _SupportingWords(style: style),
                 ),
-            ],
+                if (widget.maxLength != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: ExpressiveTextFieldBehavior.padding,
+                    ),
+                    child: Text(
+                      '${text.characters.length}/${widget.maxLength}',
+                      style: style,
+                    ),
+                  ),
+              ],
+            ),
           ),
+        );
+      }
+
+      var trailing = widget.trailing;
+      if (showToggle) {
+        trailing = _RevealToggle(
+          revealed: _revealed,
+          enabled: enabled,
+          color: resolve(colors.trailing),
+          onChanged: (value) => setState(() => _revealed = value),
+        );
+      }
+
+      final leading = widget.leading;
+      // The container between the style's least, most and own size; the supporting
+      // line stays outside the height.
+      final bounds = expressiveStyleBounds(
+        Size(
+          ExpressiveTextFieldBehavior.minWidth,
+          theme.density.height(ExpressiveTextFieldBehavior.minHeight),
         ),
+        minimum: styled.minimumSize?.resolve(states),
+        maximum: styled.maximumSize?.resolve(states),
+        fixed: styled.fixedSize?.resolve(states),
       );
-    }
-
-    var trailing = widget.trailing;
-    if (showToggle) {
-      trailing = _RevealToggle(
-        revealed: _revealed,
-        enabled: enabled,
-        color: resolve(colors.trailing),
-        onChanged: (value) => setState(() => _revealed = value),
-      );
-    }
-
-    final leading = widget.leading;
-    // The container between the style's least, most and own size; the supporting
-    // line stays outside the height.
-    final bounds = expressiveStyleBounds(
-      Size(
-        ExpressiveTextFieldBehavior.minWidth,
-        theme.density.height(ExpressiveTextFieldBehavior.minHeight),
-      ),
-      minimum: styled.minimumSize?.resolve(states),
-      maximum: styled.maximumSize?.resolve(states),
-      fixed: styled.fixedSize?.resolve(states),
-    );
-    Widget field = ExpressiveSpringColor(
-      value: Color.alphaBlend(
-        styled.overlayColor?.resolve(states) ??
-            hoverLayer ??
-            expressiveTransparent,
-        resolve(colors.container),
-      ),
-      motion: ExpressiveTextFieldBehavior.fadeMotion,
-      builder: (context, containerColor, _) => ExpressiveSpringColor(
-        // A disabled field's indicator snaps (Compose's `snap()`).
-        key: ValueKey<bool>(enabled),
-        value: sideColor ?? hoverIndicator ?? resolve(colors.indicator),
+      Widget field = ExpressiveSpringColor(
+        value: Color.alphaBlend(
+          styled.overlayColor?.resolve(states) ??
+              hoverLayer ??
+              expressiveTransparent,
+          resolve(colors.container),
+        ),
         motion: ExpressiveTextFieldBehavior.fadeMotion,
-        builder: (context, indicatorColor, _) => ExpressiveSpringValue(
+        builder: (context, containerColor, _) => ExpressiveSpringColor(
+          // A disabled field's indicator snaps (Compose's `snap()`).
           key: ValueKey<bool>(enabled),
-          value:
-              side?.width ??
-              _indicatorWidthOf(
-                context.expressiveTheme,
-                widget.kind,
-                on: focused && enabled,
+          value: sideColor ?? hoverIndicator ?? resolve(colors.indicator),
+          motion: ExpressiveTextFieldBehavior.fadeMotion,
+          builder: (context, indicatorColor, _) => ExpressiveSpringValue(
+            key: ValueKey<bool>(enabled),
+            value:
+                side?.width ??
+                _indicatorWidthOf(
+                  context.expressiveTheme,
+                  widget.kind,
+                  on: focused && enabled,
+                ),
+            motion: ExpressiveTextFieldBehavior.indicatorWidthMotion,
+            builder: (context, width, _) => AnimatedBuilder(
+              animation: _label,
+              builder: (context, _) => _FieldLayout(
+                outlined: outlined,
+                cutout: cutout,
+                singleLine: widget._singleLine,
+                labelProgress: _label.value,
+                contentPadding: contentPadding,
+                minimumSize: Size(bounds.minWidth, bounds.minHeight),
+                maximumSize: Size(bounds.maxWidth, bounds.maxHeight),
+                elevation: styled.elevation?.resolve(states) ?? 0,
+                shadows: styled.shadows?.resolve(states),
+                elevationPainter: theme.elevation,
+                iconPadding: iconPadding,
+                minimizedLabelHalfHeight: halfLabel,
+                shape: shape,
+                containerColor: containerColor,
+                indicatorColor: indicatorColor,
+                indicatorWidth: math.max(width, 0),
+                textDirection: Directionality.of(context),
+                leading: leading == null
+                    ? null
+                    : iconSlot(leading, resolve(colors.leading)),
+                trailing: trailing == null
+                    ? null
+                    : iconSlot(trailing, resolve(colors.trailing)),
+                prefix: affix(widget.prefix, colors.prefix, isPrefix: true),
+                suffix: affix(widget.suffix, colors.suffix, isPrefix: false),
+                label: label,
+                placeholder: placeholder,
+                input: input,
+                supporting: supporting,
               ),
-          motion: ExpressiveTextFieldBehavior.indicatorWidthMotion,
-          builder: (context, width, _) => AnimatedBuilder(
-            animation: _label,
-            builder: (context, _) => _FieldLayout(
-              outlined: outlined,
-              cutout: cutout,
-              singleLine: widget._singleLine,
-              labelProgress: _label.value,
-              contentPadding: contentPadding,
-              minimumSize: Size(bounds.minWidth, bounds.minHeight),
-              maximumSize: Size(bounds.maxWidth, bounds.maxHeight),
-              elevation: styled.elevation?.resolve(states) ?? 0,
-              shadows: styled.shadows?.resolve(states),
-              elevationPainter: theme.elevation,
-              iconPadding: iconPadding,
-              minimizedLabelHalfHeight: halfLabel,
-              shape: shape,
-              containerColor: containerColor,
-              indicatorColor: indicatorColor,
-              indicatorWidth: math.max(width, 0),
-              textDirection: Directionality.of(context),
-              leading: leading == null
-                  ? null
-                  : iconSlot(leading, resolve(colors.leading)),
-              trailing: trailing == null
-                  ? null
-                  : iconSlot(trailing, resolve(colors.trailing)),
-              prefix: affix(widget.prefix, colors.prefix, isPrefix: true),
-              suffix: affix(widget.suffix, colors.suffix, isPrefix: false),
-              label: label,
-              placeholder: placeholder,
-              input: input,
-              supporting: supporting,
             ),
           ),
         ),
-      ),
-    );
-    // A disabled field is one disabled control, as Compose's decoration box
-    // is: its drawn label (excluded, the input carries the name), its input
-    // and its supporting line stand in one disabled node, so their disabled
-    // colour (onSurface at 38%, which WCAG exempts) is a disabled control's.
-    // The input keeps its own node inside it.
-    if (!enabled) {
-      field = Semantics(
-        container: true,
-        explicitChildNodes: true,
-        enabled: false,
+      );
+      // A disabled field is one disabled control, as Compose's decoration box
+      // is: its drawn label (excluded, the input carries the name), its input
+      // and its supporting line stand in one disabled node, so their disabled
+      // colour (onSurface at 38%, which WCAG exempts) is a disabled control's.
+      // The input keeps its own node inside it.
+      if (!enabled) {
+        field = Semantics(
+          container: true,
+          explicitChildNodes: true,
+          enabled: false,
+          child: field,
+        );
+      }
+      if (editable == null) {
+        field = GestureDetector(
+          onTap: _focusFromDecoration,
+          excludeFromSemantics: true,
+          child: field,
+        );
+      }
+      // `topPaddingForLabelCutout`: room above the outline for the label.
+      if (cutout) {
+        field = Padding(
+          padding: EdgeInsets.only(top: halfLabel),
+          child: field,
+        );
+      }
+      // ui_core's decorator reads the field: its help and error are the
+      // input's hint, and the supporting line draws its words.
+      field = RawInputDecorator(
+        labelText:
+            widget.semanticLabel ??
+            widget.labelText ??
+            expressiveChildText(widget.label) ??
+            widget.hintText,
+        helperText: helperWords,
+        errorText: shownError,
+        isError: isError,
+        enabled: enabled,
+        focusNode: _focusNode,
+        builder: (context, parts) =>
+            _FieldParts(parts: parts, child: parts.control),
+        child: field,
+      );
+      return MouseRegion(
+        cursor: cursor,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
         child: field,
       );
     }
-    field = GestureDetector(
-      onTap: _focusFromDecoration,
-      excludeFromSemantics: true,
-      child: field,
-    );
-    // `topPaddingForLabelCutout`: room above the outline for the label.
-    if (cutout) {
-      field = Padding(
-        padding: EdgeInsets.only(top: halfLabel),
-        child: field,
-      );
-    }
-    // ui_core's decorator reads the field: its help and error are the
-    // input's hint, and the supporting line draws its words.
-    field = RawInputDecorator(
-      labelText:
-          widget.semanticLabel ??
-          widget.labelText ??
-          expressiveChildText(widget.label) ??
-          widget.hintText,
-      helperText: helperWords,
-      errorText: shownError,
-      isError: isError,
-      enabled: enabled,
-      focusNode: _focusNode,
-      builder: (context, parts) =>
-          _FieldParts(parts: parts, child: parts.control),
-      child: field,
-    );
-    return MouseRegion(
-      cursor: cursor,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: field,
-    );
+
+    return valueLines
+        ? frame(null)
+        : entry(
+            wraps: false,
+            builder: (context, field) => frame(field.editableText),
+          );
   }
 }
 

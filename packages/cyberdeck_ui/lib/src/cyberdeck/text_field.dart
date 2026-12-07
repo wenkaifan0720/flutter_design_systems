@@ -456,246 +456,246 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
     final hint =
         widget.hint ??
         (widget.hintText == null ? null : Text(widget.hintText!));
-    final Widget editable = cyberdeckSized(
-      layered,
-      RawTextEntryBox(
-        minHeight: height,
-        controller: _controller,
-        maxLines: widget.maxLines,
-        hint: hint == null
-            ? null
-            : DefaultTextStyle.merge(
-                maxLines: oneLine ? 1 : widget.maxLines,
-                overflow: widget.maxLines == null
-                    ? null
-                    : TextOverflow.ellipsis,
-                style: words.copyWith(color: c.textFaint),
-                child: hint,
-              ),
-        child: RawTextField(
-          controller: _controller,
-          focusNode: _focus,
-          style: cyberdeckFieldBaseStyle(theme).merge(words),
-          cursorColor: c.line,
-          cursorWidth: 2,
-          obscureText: widget.obscureText,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          autofillHints: widget.autofillHints,
-          inputFormatters: widget.inputFormatters,
-          onChanged: onChanged,
-          onSubmitted: widget.onSubmitted,
-          onEditingComplete: widget.onEditingComplete,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          maxLines: widget.maxLines,
-          minLines: widget.minLines,
-          selectionColor: c.line.withValues(alpha: 0.32),
-          keyboardAppearance: c.brightness,
-          contextMenuBuilder: CyberdeckTextSelectionMenu.editable,
-          selectionControls: CyberdeckTextSelectionControls.forPlatform(
-            defaultTargetPlatform,
-          ),
-          magnifierConfiguration: CyberdeckTextMagnifier.configuration,
-        ),
+    return RawTextField(
+      controller: _controller,
+      focusNode: _focus,
+      style: cyberdeckFieldBaseStyle(theme).merge(words),
+      cursorColor: c.line,
+      cursorWidth: 2,
+      obscureText: widget.obscureText,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      onChanged: onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
+      maxLines: widget.maxLines,
+      minLines: widget.minLines,
+      selectionColor: c.line.withValues(alpha: 0.32),
+      keyboardAppearance: c.brightness,
+      contextMenuBuilder: CyberdeckTextSelectionMenu.editable,
+      selectionControls: CyberdeckTextSelectionControls.forPlatform(
+        defaultTargetPlatform,
       ),
-    );
-    final named = Semantics(
-      label:
-          widget.semanticLabel ??
-          widget.labelText ??
-          cyberdeckSemanticLabelOf(widget.label),
-      hint: widget.hintText ?? cyberdeckSemanticLabelOf(widget.hint),
-      child: editable,
-    );
-    final inset = layered.padding(dir);
-    final pad = CyberdeckSpacing.medium + theme.density.paddingDelta / 2;
-    final base =
-        layered.backgroundColor ?? (widget.enabled ? c.well : c.disabled);
-    final fill = cyberdeckStateFill(
-      layered,
-      states,
-      rest: base,
-      stated: states.contains(WidgetState.hovered)
-          ? cyberdeckOver(base, c.text, 0.05)
-          : base,
-    );
-    final glyph = layered.iconSize ?? 20;
-    const cap = 26.0;
-    final clampInk = wrong
-        ? c.danger
-        : (states.contains(WidgetState.hovered)
-              ? c.line
-              : cyberdeckRailColor(c));
-    final fieldEdge = cyberdeckStateEdge(
-      layered,
-      (!widget.enabled
-          ? c.background.withValues(alpha: 0)
-          : (wrong ? c.danger : c.edge)),
-    );
-    final well = MouseRegion(
-      cursor: widget.enabled
-          ? SystemMouseCursors.text
-          : SystemMouseCursors.basic,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: CyberdeckPips(
-          shown:
-              widget.enabled &&
-              (_pipFocus.value || forced.contains(WidgetState.focused)),
-          color: c.focus,
-          border: border,
-          spec: CyberdeckPipSpec.cut(defaultCut),
-          child: CyberdeckSurface(
-            style: layered,
+      magnifierConfiguration: CyberdeckTextMagnifier.configuration,
+      builder: (context, field) {
+        final Widget editable = cyberdeckSized(
+          layered,
+          RawTextEntryBox(
+            minHeight: height,
+            controller: _controller,
+            maxLines: widget.maxLines,
+            hint: hint == null
+                ? null
+                : DefaultTextStyle.merge(
+                    maxLines: oneLine ? 1 : widget.maxLines,
+                    overflow: widget.maxLines == null
+                        ? null
+                        : TextOverflow.ellipsis,
+                    style: words.copyWith(color: c.textFaint),
+                    child: hint,
+                  ),
+            child: field.editableText,
+          ),
+        );
+        final named = Semantics(
+          label:
+              widget.semanticLabel ??
+              widget.labelText ??
+              cyberdeckSemanticLabelOf(widget.label),
+          hint: widget.hintText ?? cyberdeckSemanticLabelOf(widget.hint),
+          child: editable,
+        );
+        final inset = layered.padding(dir);
+        final pad = CyberdeckSpacing.medium + theme.density.paddingDelta / 2;
+        final base =
+            layered.backgroundColor ?? (widget.enabled ? c.well : c.disabled);
+        final fill = cyberdeckStateFill(
+          layered,
+          states,
+          rest: base,
+          stated: states.contains(WidgetState.hovered)
+              ? cyberdeckOver(base, c.text, 0.05)
+              : base,
+        );
+        final glyph = layered.iconSize ?? 20;
+        const cap = 26.0;
+        final clampInk = wrong
+            ? c.danger
+            : (states.contains(WidgetState.hovered)
+                  ? c.line
+                  : cyberdeckRailColor(c));
+        final fieldEdge = cyberdeckStateEdge(
+          layered,
+          (!widget.enabled
+              ? c.background.withValues(alpha: 0)
+              : (wrong ? c.danger : c.edge)),
+        );
+        final well = MouseRegion(
+          cursor: widget.enabled
+              ? SystemMouseCursors.text
+              : SystemMouseCursors.basic,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: CyberdeckPips(
+            shown:
+                widget.enabled &&
+                (_pipFocus.value || forced.contains(WidgetState.focused)),
+            color: c.focus,
             border: border,
-            fill: fill,
-            edge: fieldEdge,
-            width: !widget.enabled
-                ? 0
-                : layered.side?.width ??
-                      (wrong ? theme.stroke * 1.5 : theme.stroke),
-            foreground: words.color!,
-            duration: RawMotion.durationOf(
-              CyberdeckMotion.of(context, own: layered.motion).state,
-            ),
-            curve: RawMotion.curveOf(
-              CyberdeckMotion.of(context, own: layered.motion).state,
-            ),
-            builder: (context, fg) => CustomPaint(
-              foregroundPainter: !widget.enabled
-                  ? CyberdeckDashedBevelPainter(
-                      border: border,
-                      color: cyberdeckStateEdge(
-                        layered,
-                        wrong ? c.danger : c.textFaint,
-                      ),
-                      strokeWidth: layered.side?.style == BorderStyle.none
-                          ? 0
-                          : layered.side?.width ?? 1,
-                      direction: dir,
-                    )
-                  : (theme.effects.frameBrackets
-                        ? CyberdeckCornerClampsPainter(
-                            border: border,
-                            color: clampInk,
-                            direction: dir,
-                            strokeWidth: 2,
-                            wing: 6,
-                            inset: 0.75,
-                          )
-                        : null),
-              child: Stack(
-                children: [
-                  if (wrong)
-                    Positioned.fill(
-                      child: ClipPath(
-                        clipper: ShapeBorderClipper(
-                          shape: border,
-                          textDirection: dir,
+            spec: CyberdeckPipSpec.cut(defaultCut),
+            child: CyberdeckSurface(
+              style: layered,
+              border: border,
+              fill: fill,
+              edge: fieldEdge,
+              width: !widget.enabled
+                  ? 0
+                  : layered.side?.width ??
+                        (wrong ? theme.stroke * 1.5 : theme.stroke),
+              foreground: words.color!,
+              duration: RawMotion.durationOf(
+                CyberdeckMotion.of(context, own: layered.motion).state,
+              ),
+              curve: RawMotion.curveOf(
+                CyberdeckMotion.of(context, own: layered.motion).state,
+              ),
+              builder: (context, fg) => CustomPaint(
+                foregroundPainter: !widget.enabled
+                    ? CyberdeckDashedBevelPainter(
+                        border: border,
+                        color: cyberdeckStateEdge(
+                          layered,
+                          wrong ? c.danger : c.textFaint,
                         ),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: SizedBox(
-                            width: cap,
-                            height: double.infinity,
-                            child: CustomPaint(
-                              painter: _ErrorCapPainter(
-                                fill: c.danger,
-                                mark: c.onDanger,
-                                direction: dir,
+                        strokeWidth: layered.side?.style == BorderStyle.none
+                            ? 0
+                            : layered.side?.width ?? 1,
+                        direction: dir,
+                      )
+                    : (theme.effects.frameBrackets
+                          ? CyberdeckCornerClampsPainter(
+                              border: border,
+                              color: clampInk,
+                              direction: dir,
+                              strokeWidth: 2,
+                              wing: 6,
+                              inset: 0.75,
+                            )
+                          : null),
+                child: Stack(
+                  children: [
+                    if (wrong)
+                      Positioned.fill(
+                        child: ClipPath(
+                          clipper: ShapeBorderClipper(
+                            shape: border,
+                            textDirection: dir,
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: SizedBox(
+                              width: cap,
+                              height: double.infinity,
+                              child: CustomPaint(
+                                painter: _ErrorCapPainter(
+                                  fill: c.danger,
+                                  mark: c.onDanger,
+                                  direction: dir,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  Row(
-                    crossAxisAlignment: oneLine
-                        ? CrossAxisAlignment.center
-                        : CrossAxisAlignment.start,
-                    children: [
-                      if (widget.leading != null)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: inset?.left ?? pad,
-                            top: oneLine ? 0 : inset?.top ?? pad,
-                          ),
-                          child: IconTheme.merge(
-                            data: IconThemeData(
-                              size: glyph,
-                              color: widget.enabled ? c.textMuted : c.textFaint,
+                    Row(
+                      crossAxisAlignment: oneLine
+                          ? CrossAxisAlignment.center
+                          : CrossAxisAlignment.start,
+                      children: [
+                        if (widget.leading != null)
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: inset?.left ?? pad,
+                              top: oneLine ? 0 : inset?.top ?? pad,
                             ),
-                            child: widget.leading!,
-                          ),
-                        ),
-                      Expanded(
-                        child: Padding(
-                          padding:
-                              inset ?? EdgeInsets.symmetric(horizontal: pad),
-                          child: oneLine
-                              ? RawCapCenter(
-                                  capHeightFactor:
-                                      theme.textTheme.typeface.capHeight,
-                                  child: named,
-                                )
-                              : named,
-                        ),
-                      ),
-                      if (widget.trailing != null)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            end: inset?.right ?? pad,
-                          ),
-                          child: DefaultTextStyle(
-                            style: theme.textTheme.mono,
                             child: IconTheme.merge(
                               data: IconThemeData(
                                 size: glyph,
-                                color: c.textMuted,
+                                color: widget.enabled
+                                    ? c.textMuted
+                                    : c.textFaint,
                               ),
-                              child: widget.trailing!,
+                              child: widget.leading!,
                             ),
                           ),
+                        Expanded(
+                          child: Padding(
+                            padding:
+                                inset ?? EdgeInsets.symmetric(horizontal: pad),
+                            child: oneLine
+                                ? RawCapCenter(
+                                    capHeightFactor:
+                                        theme.textTheme.typeface.capHeight,
+                                    child: named,
+                                  )
+                                : named,
+                          ),
                         ),
-                      if (wrong) const SizedBox(width: cap),
-                    ],
-                  ),
-                ],
+                        if (widget.trailing != null)
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              end: inset?.right ?? pad,
+                            ),
+                            child: DefaultTextStyle(
+                              style: theme.textTheme.mono,
+                              child: IconTheme.merge(
+                                data: IconThemeData(
+                                  size: glyph,
+                                  color: c.textMuted,
+                                ),
+                                child: widget.trailing!,
+                              ),
+                            ),
+                          ),
+                        if (wrong) const SizedBox(width: cap),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.label ??
-                (widget.labelText == null ? null : Text(widget.labelText!))
-            case final label?)
-          ExcludeSemantics(
-            child: CyberdeckFieldLabel(
-              label,
-              enabled: widget.enabled,
-              isError: wrong,
+        );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.label ??
+                    (widget.labelText == null ? null : Text(widget.labelText!))
+                case final label?)
+              ExcludeSemantics(
+                child: CyberdeckFieldLabel(
+                  label,
+                  enabled: widget.enabled,
+                  isError: wrong,
+                ),
+              ),
+            well,
+            CyberdeckFieldMessage(
+              helperText: widget.helperText,
+              errorText: errorText,
+              helper: widget.helper,
+              error: widget.error,
             ),
-          ),
-        well,
-        CyberdeckFieldMessage(
-          helperText: widget.helperText,
-          errorText: errorText,
-          helper: widget.helper,
-          error: widget.error,
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }

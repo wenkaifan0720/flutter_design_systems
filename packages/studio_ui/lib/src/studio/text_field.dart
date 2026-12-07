@@ -341,171 +341,167 @@ class _StudioTextFieldState extends State<StudioTextField> {
             : Color.lerp(c.displayLow, c.panelLow, 0.6),
       ),
     );
-    final Widget entryBox = RawTextEntryBox(
-      minHeight: layered.heightOf(theme.controlHeight),
+    return RawTextField(
       controller: _controller,
+      focusNode: _focus,
+      // What Material's field laid under the look's words, the words winning.
+      style: _materialBody
+          .copyWith(
+            fontFamily: theme.typeface.fontFamily,
+            fontFamilyFallback: theme.typeface.fallback.isEmpty
+                ? null
+                : theme.typeface.fallback,
+          )
+          .merge(words),
+      cursorColor: c.indicator,
+      cursorWidth: 2,
+      obscureText: widget.obscureText,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
       maxLines: widget.maxLines,
-      hint: switch (studioTextOr(widget.hint, widget.hintText)) {
-        final hint? => StudioSlotText(
-          hint,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: words.copyWith(
-            color: widget.enabled ? c.onDisplayMuted : c.disabled,
+      minLines: widget.minLines,
+      keyboardAppearance: c.brightness,
+      contextMenuBuilder: StudioTextContextMenu.editable,
+      selectionControls: StudioTextSelectionControls.of(defaultTargetPlatform),
+      magnifierConfiguration: StudioTextMagnifier.configuration,
+      builder: (context, field) {
+        final Widget entryBox = RawTextEntryBox(
+          minHeight: layered.heightOf(theme.controlHeight),
+          controller: _controller,
+          maxLines: widget.maxLines,
+          hint: switch (studioTextOr(widget.hint, widget.hintText)) {
+            final hint? => StudioSlotText(
+              hint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: words.copyWith(
+                color: widget.enabled ? c.onDisplayMuted : c.disabled,
+              ),
+            ),
+            _ => null,
+          },
+          child: field.editableText,
+        );
+        // A field with words of its own is framed: the frame reads them on the
+        // entry's node (a key at its end, a password's reveal, keeps a node of
+        // its own in it). A bare window (a combobox's, a palette's search) is a
+        // node of its own.
+        final error = widget.errorText;
+        final framed =
+            widget.labelText != null ||
+            widget.label != null ||
+            widget.helperText != null ||
+            widget.helper != null ||
+            widget.error != null ||
+            (error != null && error.isNotEmpty);
+        final entry = Semantics(
+          container: !framed,
+          child: Semantics(
+            label:
+                widget.semanticLabel ??
+                widget.labelText ??
+                studioPlainText(widget.label),
+            hint: widget.hintText ?? studioPlainText(widget.hint),
+            child: entryBox,
           ),
-        ),
-        _ => null,
+        );
+        // A style's sizes hold the window.
+        final box = ConstrainedBox(
+          constraints: layered.box(Size.zero),
+          child: MouseRegion(
+            cursor: widget.enabled
+                ? SystemMouseCursors.text
+                : SystemMouseCursors.basic,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: AnimatedStudioSurface(
+                    decoration: face,
+                    motion: StudioTheme.of(context).motion.lamp,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+                IconTheme.merge(
+                  data: IconThemeData(
+                    color: c.onDisplayMuted,
+                    size: layered.iconSize ?? 20,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: oneLine
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
+                    children: [
+                      if (widget.prefixIcon != null)
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: StudioSpacing.medium,
+                            top: oneLine ? 0 : StudioSpacing.medium,
+                          ),
+                          child: widget.prefixIcon,
+                        ),
+                      Expanded(
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: StudioSpacing.medium + 2,
+                              ),
+                          child: oneLine
+                              ? RawCapCenter(
+                                  capHeightFactor: theme.capHeightFactor,
+                                  child: entry,
+                                )
+                              : entry,
+                        ),
+                      ),
+                      if (widget.suffix != null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            end: StudioSpacing.medium,
+                          ),
+                          child: DefaultTextStyle(
+                            style: theme.textTheme.secondary,
+                            child: widget.suffix!,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        if (framed) {
+          return StudioFieldFrame(
+            labelText: widget.labelText,
+            helperText: widget.helperText,
+            errorText: error,
+            label: widget.label,
+            helper: widget.helper,
+            error: widget.error,
+            enabled: widget.enabled,
+            focusNode: _focus,
+            child: box,
+          );
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            box,
+            StudioFieldMessage(error: studioTextOr(widget.error, error)),
+          ],
+        );
       },
-      child: RawTextField(
-        controller: _controller,
-        focusNode: _focus,
-        // What Material's field laid under the look's words, the words winning.
-        style: _materialBody
-            .copyWith(
-              fontFamily: theme.typeface.fontFamily,
-              fontFamilyFallback: theme.typeface.fallback.isEmpty
-                  ? null
-                  : theme.typeface.fallback,
-            )
-            .merge(words),
-        cursorColor: c.indicator,
-        cursorWidth: 2,
-        obscureText: widget.obscureText,
-        keyboardType: widget.keyboardType,
-        textInputAction: widget.textInputAction,
-        textCapitalization: widget.textCapitalization,
-        autofillHints: widget.autofillHints,
-        inputFormatters: widget.inputFormatters,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        enabled: widget.enabled,
-        readOnly: widget.readOnly,
-        autofocus: widget.autofocus,
-        maxLines: widget.maxLines,
-        minLines: widget.minLines,
-        keyboardAppearance: c.brightness,
-        contextMenuBuilder: StudioTextContextMenu.editable,
-        selectionControls: StudioTextSelectionControls.of(
-          defaultTargetPlatform,
-        ),
-        magnifierConfiguration: StudioTextMagnifier.configuration,
-      ),
-    );
-    // A field with words of its own is framed: the frame reads them on the
-    // entry's node (a key at its end, a password's reveal, keeps a node of
-    // its own in it). A bare window (a combobox's, a palette's search) is a
-    // node of its own.
-    final error = widget.errorText;
-    final framed =
-        widget.labelText != null ||
-        widget.label != null ||
-        widget.helperText != null ||
-        widget.helper != null ||
-        widget.error != null ||
-        (error != null && error.isNotEmpty);
-    final entry = Semantics(
-      container: !framed,
-      child: Semantics(
-        label:
-            widget.semanticLabel ??
-            widget.labelText ??
-            studioPlainText(widget.label),
-        hint: widget.hintText ?? studioPlainText(widget.hint),
-        child: entryBox,
-      ),
-    );
-    // A style's sizes hold the window.
-    final box = ConstrainedBox(
-      constraints: layered.box(Size.zero),
-      child: MouseRegion(
-        cursor: widget.enabled
-            ? SystemMouseCursors.text
-            : SystemMouseCursors.basic,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: widget.enabled ? _focus.requestFocus : null,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: AnimatedStudioSurface(
-                  decoration: face,
-                  motion: StudioTheme.of(context).motion.lamp,
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              IconTheme.merge(
-                data: IconThemeData(
-                  color: c.onDisplayMuted,
-                  size: layered.iconSize ?? 20,
-                ),
-                child: Row(
-                  crossAxisAlignment: oneLine
-                      ? CrossAxisAlignment.center
-                      : CrossAxisAlignment.start,
-                  children: [
-                    if (widget.prefixIcon != null)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: StudioSpacing.medium,
-                          top: oneLine ? 0 : StudioSpacing.medium,
-                        ),
-                        child: widget.prefixIcon,
-                      ),
-                    Expanded(
-                      child: Padding(
-                        padding:
-                            layered.padding(Directionality.of(context)) ??
-                            const EdgeInsets.symmetric(
-                              horizontal: StudioSpacing.medium + 2,
-                            ),
-                        child: oneLine
-                            ? RawCapCenter(
-                                capHeightFactor: theme.capHeightFactor,
-                                child: entry,
-                              )
-                            : entry,
-                      ),
-                    ),
-                    if (widget.suffix != null)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: StudioSpacing.medium,
-                        ),
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.secondary,
-                          child: widget.suffix!,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (framed) {
-      return StudioFieldFrame(
-        labelText: widget.labelText,
-        helperText: widget.helperText,
-        errorText: error,
-        label: widget.label,
-        helper: widget.helper,
-        error: widget.error,
-        enabled: widget.enabled,
-        focusNode: _focus,
-        child: box,
-      );
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        box,
-        StudioFieldMessage(error: studioTextOr(widget.error, error)),
-      ],
     );
   }
 }

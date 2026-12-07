@@ -424,7 +424,10 @@ class _TermTextFieldState extends State<TermTextField> {
         : hint == null
         ? null
         : Text(hint, style: fieldStyle.merge(theme.dimStyle));
-    Widget control = RawTextField(
+    // The label, the frame and its help are the field's builder: a tap or a
+    // long press anywhere in them reaches the field, as on Flutter's text
+    // field's decoration, the space over and under the words too.
+    return RawTextField(
       mouseCursor: termStateCursor([
         widget.style,
         TermTheme.of(context).components.textField,
@@ -465,232 +468,233 @@ class _TermTextFieldState extends State<TermTextField> {
       contextMenuBuilder: TermTextContextMenu.editable,
       selectionControls: TermTextSelectionControls.of(defaultTargetPlatform),
       magnifierConfiguration: TermTextMagnifier.configuration,
-      // The words stand on the frame's middle line: the space over and
-      // under them is the field's too, so a tap anywhere in the frame
-      // reaches it.
-      builder: (context, field) => Padding(
-        padding: EdgeInsets.symmetric(vertical: pad),
-        child: hintLine == null
-            ? field.editableText
-            : RawTextFieldHint(field: field, hint: hintLine),
-      ),
-    );
-    if (gap > 0) {
-      control = Transform.translate(offset: Offset(gap, 0), child: control);
-    }
-    // The input of a field that opens a list (a combobox's, a tag input's)
-    // says whether the list is up, as a select says it on its button.
-    final open = TermListOpen.maybeOf(context);
-    if (open != null) control = Semantics(expanded: open, child: control);
-    if (enabled && !widget.readOnly) {
-      control = CustomPaint(
-        painter: _Caret(
-          field: _input,
-          focus: _focus,
-          controller: _controller,
-          on: _caretOn,
-          color: caret,
-          width: grid.cellWidth,
-          height: grid.fontSize * 1.25,
-          stroke: termStrokeWidth(theme, grid),
-          shape: theme.cursor.shape,
-          mark: termCursorMarkWidth(theme, grid),
-          rtl: rtl,
-        ),
-        child: KeyedSubtree(key: _input, child: control),
-      );
-    }
-
-    return RawInputDecorator(
-      labelText: widget.labelText ?? termTextOf(widget.label),
-      helperText: widget.helperText ?? termTextOf(widget.helper),
-      errorText: widget.errorText ?? termTextOf(widget.error),
-      isError: widget.error != null,
-      enabled: enabled,
-      focusNode: _focus,
-      builder: (context, parts) {
-        // The input takes the frame's whole height (its words centred on
-        // the line), so the frame's area is the field's.
-        // An add-on stands on the first line, ruled off from the words; at
-        // most [most] wide, its words cut with an ellipsis, the rule whole.
-        Widget addOn(String text, {required bool before, double? most}) {
-          final rule = Text(
-            before ? ' │' : '│ ',
-            style: theme.textStyle.copyWith(color: theme.rule),
-          );
-          return Align(
-            alignment: multiline
-                ? AlignmentDirectional.topStart
-                : AlignmentDirectional.center,
-            widthFactor: 1,
-            child: Padding(
-              padding: EdgeInsets.only(top: multiline ? pad : 0),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: most ?? double.infinity),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!before) rule,
-                    Flexible(
-                      child: Text(
-                        text,
-                        style: theme.dimStyle,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (before) rule,
-                  ],
-                ),
-              ),
+      builder: (context, field) {
+        Widget control = Padding(
+          padding: EdgeInsets.symmetric(vertical: pad),
+          child: hintLine == null
+              ? field.editableText
+              : RawTextFieldHint(field: field, hint: hintLine),
+        );
+        if (gap > 0) {
+          control = Transform.translate(offset: Offset(gap, 0), child: control);
+        }
+        // The input of a field that opens a list (a combobox's, a tag input's)
+        // says whether the list is up, as a select says it on its button.
+        final open = TermListOpen.maybeOf(context);
+        if (open != null) control = Semantics(expanded: open, child: control);
+        if (enabled && !widget.readOnly) {
+          control = CustomPaint(
+            painter: _Caret(
+              field: _input,
+              focus: _focus,
+              controller: _controller,
+              on: _caretOn,
+              color: caret,
+              width: grid.cellWidth,
+              height: grid.fontSize * 1.25,
+              stroke: termStrokeWidth(theme, grid),
+              shape: theme.cursor.shape,
+              mark: termCursorMarkWidth(theme, grid),
+              rtl: rtl,
             ),
+            child: KeyedSubtree(key: _input, child: control),
           );
         }
 
-        // The add-ons whole while they leave the words [_wordsCols] cells;
-        // past that (larger text on a phone) the longer is cut first, each
-        // to no less than its rule and three cells of words (two letters
-        // and the ellipsis).
-        (double?, double?) addOnWidths(double width) {
-          final before = widget.prefixText;
-          final after = widget.suffixText;
-          if (!width.isFinite || (before == null && after == null)) {
-            return (null, null);
-          }
-          double whole(String? t) =>
-              t == null ? 0 : grid.widthOf(t) + grid.cols(2);
-          final a = whole(before);
-          final b = whole(after);
-          final prompt = widget.prompt;
-          final promptWords = termTextOf(prompt);
-          final room =
-              width -
-              grid.cols(_wordsCols) -
-              (prompt == null
-                  ? 0
-                  : (promptWords == null
-                            ? grid.cols(2)
-                            : grid.widthOf(promptWords)) +
-                        grid.cellWidth) -
-              (before == null ? 0 : grid.cellWidth) -
-              (after == null ? 0 : grid.cellWidth) -
-              (widget.suffix == null ? 0 : grid.cols(4));
-          if (a + b <= room) return (null, null);
-          final least = grid.cols(5);
-          if (before == null) return (null, math.max(least, room));
-          if (after == null) return (math.max(least, room), null);
-          final half = room / 2;
-          if (a <= half) return (null, math.max(least, room - a));
-          if (b <= half) return (math.max(least, room - b), null);
-          return (math.max(least, half), math.max(least, half));
-        }
-
-        Widget rowIn(double width) {
-          final (mostBefore, mostAfter) = addOnWidths(width);
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.prompt != null) ...[
-                Align(
-                  widthFactor: 1,
-                  alignment: multiline
-                      ? AlignmentDirectional.topStart
-                      : AlignmentDirectional.center,
-                  child: Padding(
-                    padding: EdgeInsets.only(top: multiline ? pad : 0),
-                    child: ExcludeSemantics(
-                      child: termLabel(
-                        context,
-                        widget.prompt!,
-                        style: theme.dimStyle,
-                      ),
+        return RawInputDecorator(
+          labelText: widget.labelText ?? termTextOf(widget.label),
+          helperText: widget.helperText ?? termTextOf(widget.helper),
+          errorText: widget.errorText ?? termTextOf(widget.error),
+          isError: widget.error != null,
+          enabled: enabled,
+          focusNode: _focus,
+          builder: (context, parts) {
+            // The input takes the frame's whole height (its words centred on
+            // the line), so the frame's area is the field's.
+            // An add-on stands on the first line, ruled off from the words; at
+            // most [most] wide, its words cut with an ellipsis, the rule whole.
+            Widget addOn(String text, {required bool before, double? most}) {
+              final rule = Text(
+                before ? ' │' : '│ ',
+                style: theme.textStyle.copyWith(color: theme.rule),
+              );
+              return Align(
+                alignment: multiline
+                    ? AlignmentDirectional.topStart
+                    : AlignmentDirectional.center,
+                widthFactor: 1,
+                child: Padding(
+                  padding: EdgeInsets.only(top: multiline ? pad : 0),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: most ?? double.infinity,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!before) rule,
+                        Flexible(
+                          child: Text(
+                            text,
+                            style: theme.dimStyle,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (before) rule,
+                      ],
                     ),
                   ),
                 ),
-                SizedBox(width: grid.cellWidth),
-              ],
-              if (widget.prefixText != null) ...[
-                addOn(widget.prefixText!, before: true, most: mostBefore),
-                SizedBox(width: grid.cellWidth),
-              ],
-              Expanded(
-                child: multiline || widget.obscureText
-                    ? parts.control
-                    : _EndMark(
-                        controller: _controller,
-                        focus: _focus,
-                        child: parts.control,
-                      ),
-              ),
-              if (widget.suffixText != null) ...[
-                SizedBox(width: grid.cellWidth),
-                addOn(widget.suffixText!, before: false, most: mostAfter),
-              ],
-              if (widget.suffix != null) ...[
-                SizedBox(width: grid.cellWidth),
-                Center(widthFactor: 1, child: widget.suffix),
-              ],
-            ],
-          );
-        }
+              );
+            }
 
-        final Widget row =
-            widget.prefixText == null && widget.suffixText == null
-            ? rowIn(double.infinity)
-            : LayoutBuilder(builder: (context, box) => rowIn(box.maxWidth));
-        // A field whose words run their own way (code, a path in a
-        // right-to-left app) lays its prompt and words out that way too, so
-        // the prompt stands before its words: `/ token`, not `token … /`.
-        final textDirection = widget.textDirection;
-        final line = textDirection == null
-            ? row
-            : Directionality(textDirection: textDirection, child: row);
-        final Widget field;
-        if (!widget.framed) {
-          field = SizedBox(height: tall, child: line);
-        } else if (widget.inline) {
-          field = TermFieldLine(
-            parts: parts,
-            active: parts.focused,
-            edge: own.sideColor,
-            style: own,
-            labelCols: widget.labelCols,
-            label: widget.label,
-            helper: widget.helper,
-            error: widget.error,
-            child: line,
-          );
-        } else {
-          field = TermFieldFrame(
-            parts: parts,
-            active: parts.focused,
-            edge: own.sideColor,
-            style: own,
-            lines: widget.lines,
-            label: widget.label,
-            helper: widget.helper,
-            error: widget.error,
-            child: line,
-          );
-        }
-        if (widget.prefixText == null &&
-            widget.suffixText == null &&
-            widget.suffix == null) {
-          return field;
-        }
-        // With add-ons the frame is one control: a tap on an add-on puts
-        // the caret in the words, and the frame is focused while anything
-        // in it is.
-        return RawInputGroup(
-          focusNode: _focus,
-          enabled: enabled,
-          isError: hasError,
-          builder: (context, states, child) => child,
-          child: field,
+            // The add-ons whole while they leave the words [_wordsCols] cells;
+            // past that (larger text on a phone) the longer is cut first, each
+            // to no less than its rule and three cells of words (two letters
+            // and the ellipsis).
+            (double?, double?) addOnWidths(double width) {
+              final before = widget.prefixText;
+              final after = widget.suffixText;
+              if (!width.isFinite || (before == null && after == null)) {
+                return (null, null);
+              }
+              double whole(String? t) =>
+                  t == null ? 0 : grid.widthOf(t) + grid.cols(2);
+              final a = whole(before);
+              final b = whole(after);
+              final prompt = widget.prompt;
+              final promptWords = termTextOf(prompt);
+              final room =
+                  width -
+                  grid.cols(_wordsCols) -
+                  (prompt == null
+                      ? 0
+                      : (promptWords == null
+                                ? grid.cols(2)
+                                : grid.widthOf(promptWords)) +
+                            grid.cellWidth) -
+                  (before == null ? 0 : grid.cellWidth) -
+                  (after == null ? 0 : grid.cellWidth) -
+                  (widget.suffix == null ? 0 : grid.cols(4));
+              if (a + b <= room) return (null, null);
+              final least = grid.cols(5);
+              if (before == null) return (null, math.max(least, room));
+              if (after == null) return (math.max(least, room), null);
+              final half = room / 2;
+              if (a <= half) return (null, math.max(least, room - a));
+              if (b <= half) return (math.max(least, room - b), null);
+              return (math.max(least, half), math.max(least, half));
+            }
+
+            Widget rowIn(double width) {
+              final (mostBefore, mostAfter) = addOnWidths(width);
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.prompt != null) ...[
+                    Align(
+                      widthFactor: 1,
+                      alignment: multiline
+                          ? AlignmentDirectional.topStart
+                          : AlignmentDirectional.center,
+                      child: Padding(
+                        padding: EdgeInsets.only(top: multiline ? pad : 0),
+                        child: ExcludeSemantics(
+                          child: termLabel(
+                            context,
+                            widget.prompt!,
+                            style: theme.dimStyle,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: grid.cellWidth),
+                  ],
+                  if (widget.prefixText != null) ...[
+                    addOn(widget.prefixText!, before: true, most: mostBefore),
+                    SizedBox(width: grid.cellWidth),
+                  ],
+                  Expanded(
+                    child: multiline || widget.obscureText
+                        ? parts.control
+                        : _EndMark(
+                            controller: _controller,
+                            focus: _focus,
+                            child: parts.control,
+                          ),
+                  ),
+                  if (widget.suffixText != null) ...[
+                    SizedBox(width: grid.cellWidth),
+                    addOn(widget.suffixText!, before: false, most: mostAfter),
+                  ],
+                  if (widget.suffix != null) ...[
+                    SizedBox(width: grid.cellWidth),
+                    Center(widthFactor: 1, child: widget.suffix),
+                  ],
+                ],
+              );
+            }
+
+            final Widget row =
+                widget.prefixText == null && widget.suffixText == null
+                ? rowIn(double.infinity)
+                : LayoutBuilder(builder: (context, box) => rowIn(box.maxWidth));
+            // A field whose words run their own way (code, a path in a
+            // right-to-left app) lays its prompt and words out that way too, so
+            // the prompt stands before its words: `/ token`, not `token … /`.
+            final textDirection = widget.textDirection;
+            final line = textDirection == null
+                ? row
+                : Directionality(textDirection: textDirection, child: row);
+            final Widget field;
+            if (!widget.framed) {
+              field = SizedBox(height: tall, child: line);
+            } else if (widget.inline) {
+              field = TermFieldLine(
+                parts: parts,
+                active: parts.focused,
+                edge: own.sideColor,
+                style: own,
+                labelCols: widget.labelCols,
+                label: widget.label,
+                helper: widget.helper,
+                error: widget.error,
+                child: line,
+              );
+            } else {
+              field = TermFieldFrame(
+                parts: parts,
+                active: parts.focused,
+                edge: own.sideColor,
+                style: own,
+                lines: widget.lines,
+                label: widget.label,
+                helper: widget.helper,
+                error: widget.error,
+                child: line,
+              );
+            }
+            if (widget.prefixText == null &&
+                widget.suffixText == null &&
+                widget.suffix == null) {
+              return field;
+            }
+            // With add-ons the frame is one control: a tap on an add-on puts
+            // the caret in the words, and the frame is focused while anything
+            // in it is.
+            return RawInputGroup(
+              focusNode: _focus,
+              enabled: enabled,
+              isError: hasError,
+              builder: (context, states, child) => child,
+              child: field,
+            );
+          },
+          child: control,
         );
       },
-      child: control,
     );
   }
 }
