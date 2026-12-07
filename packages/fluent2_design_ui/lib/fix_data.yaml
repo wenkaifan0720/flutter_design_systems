@@ -1253,7 +1253,7 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'fluent2SharedDark'
-  # 4.1.0: plain names (generated from the lane W4 rename table)
+  # 4.1.0: plain names
   - title: "Rename to 'tintedBackground'"
     date: 2026-12-07
     element:

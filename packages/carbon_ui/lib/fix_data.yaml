@@ -2,7 +2,7 @@
 # their before and after (`dart fix --compare-to-golden test_fixes`).
 version: 1
 transforms:
-  # 4.1.0: plain names (generated from the lane W4 rename table)
+  # 0.2.1: plain names
   - title: "Rename to 'overlayColor'"
     date: 2026-12-07
     element:

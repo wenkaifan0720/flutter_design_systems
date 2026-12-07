@@ -1768,7 +1768,7 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'face'
         newName: 'decoration'
-  # 4.1.0: plain names (generated from the lane W4 rename table)
+  # 4.1.0: plain names
   - title: "Rename to 'borderPadding'"
     date: 2026-12-07
     element:
