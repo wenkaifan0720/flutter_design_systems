@@ -62,9 +62,7 @@ void main() {
     expect(packaged.text.body.fontFamilyFallback, [arabic]);
   });
 
-  testWidgets("Flutter's own text under Civic falls back the same", (
-    tester,
-  ) async {
+  testWidgets('text and fields under Civic fall back the same', (tester) async {
     late BuildContext page;
     await tester.pumpWidget(
       MaterialApp(
@@ -78,7 +76,7 @@ void main() {
         home: Builder(
           builder: (context) {
             page = context;
-            return const SizedBox();
+            return const SizedBox(width: 300, child: CivicTextField());
           },
         ),
       ),
@@ -88,7 +86,10 @@ void main() {
       'NotoSansJP',
     ]);
     expect(
-      Theme.of(page).textTheme.bodyLarge!.fontFamilyFallback,
+      tester
+          .widget<EditableText>(find.byType(EditableText))
+          .style
+          .fontFamilyFallback,
       contains('NotoSansJP'),
     );
   });

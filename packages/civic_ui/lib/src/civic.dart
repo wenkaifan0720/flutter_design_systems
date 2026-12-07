@@ -84,6 +84,7 @@ export 'civic/components/tabs/tabs.dart';
 export 'civic/components/tag/tag.dart';
 export 'civic/components/text-area/text_area.dart';
 export 'civic/components/text-field/text_field.dart';
+export 'civic/components/text-field/text_selection.dart';
 export 'civic/components/timeline/timeline.dart';
 export 'civic/components/toast/toast.dart';
 export 'civic/components/toggle-group/toggle_group.dart';

@@ -220,8 +220,7 @@ const Map<TargetPlatform, PageTransitionsBuilder> civicPageTransitions = {
 
 /// Civic's page change as a widgets-level [PageTransitionsBuilder], so a
 /// plain Material route changes as a [CivicPageRoute] does
-/// ([civicPageTransitions] puts it on every platform). [CivicHost] puts
-/// [civicPageTransitions] in the Material theme it builds.
+/// ([civicPageTransitions] puts it on every platform).
 class CivicPageTransitions extends PageTransitionsBuilder {
   /// Civic's page change.
   const CivicPageTransitions();

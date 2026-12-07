@@ -429,9 +429,7 @@ void main() {
       expect(size.height, greaterThanOrEqualTo(48));
     });
 
-    testWidgets("the face reaches Flutter's own widgets under Civic", (
-      tester,
-    ) async {
+    testWidgets("the face reaches Civic's fields", (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: CivicTheme(
@@ -439,15 +437,14 @@ void main() {
               brightness: Brightness.light,
               typeface: const RawTypeface(family: 'Serif'),
             ),
-            child: Builder(
-              builder: (context) => Text(
-                Theme.of(context).textTheme.bodyMedium?.fontFamily ?? '',
-              ),
-            ),
+            child: const SizedBox(width: 300, child: CivicTextField()),
           ),
         ),
       );
-      expect(find.text('Serif'), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).style.fontFamily,
+        'Serif',
+      );
     });
   });
 

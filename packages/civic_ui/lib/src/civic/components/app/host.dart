@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show PageTransitionsTheme, Theme;
+import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -10,8 +10,7 @@ import 'routes.dart';
 
 /// Civic over a whole app: the theme for the brightness in force ([theme]
 /// in light mode, [darkTheme] in dark mode), the page's background, words and glyphs, the
-/// status bar's polarity, Civic's page change on every platform
-/// ([CivicPageTransitions]) and a [CivicToaster] for `CivicToast.show`. A
+/// status bar's polarity and a [CivicToaster] for `CivicToast.show`. A
 /// change of theme (day to night, another palette) blends over 200 ms, as
 /// Material's `AnimatedTheme` does. It never clamps the text scale: a
 /// reader at 200% gets 200%, and Civic's parts grow to hold it.
@@ -24,8 +23,9 @@ import 'routes.dart';
 ///
 /// Mount it once, above the app's Navigator, so every page, dialog and menu
 /// stands inside it: [CivicApp] does, and an app on another app widget puts
-/// it in that widget's `builder:`. Behaviour (scrolling, selection, the way
-/// back) follows the app's platform, or [platform] when given.
+/// it in that widget's `builder:`. Civic's own routes change pages Civic's
+/// way on every platform; a `MaterialPageRoute` does when the app's
+/// `ThemeData` names [civicPageTransitions].
 ///
 /// ```dart
 /// WidgetsApp.router(
@@ -63,10 +63,10 @@ class CivicHost extends StatelessWidget {
   /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows (scrolling, selection, the
-  /// way back), as `ThemeData.platform` does; null keeps the app's own. A
-  /// preview that draws one platform's screen on another device passes the
-  /// platform it draws.
+  /// The platform an app's own Material widgets under it follow, as
+  /// `ThemeData.platform` does; null keeps the app's own. A preview that
+  /// draws one platform's screen on another device passes the platform it
+  /// draws.
   final TargetPlatform? platform;
 
   // Civic's own themes, made once; an app's own palette's are made as it is
@@ -91,8 +91,7 @@ class CivicHost extends StatelessWidget {
     final t = wanted == Brightness.dark
         ? darkTheme ?? _themeFor(palette, Brightness.dark)
         : theme ?? _themeFor(palette, Brightness.light);
-    // The platform behaved as: [platform] when given (a preview's), else the
-    final platform = this.platform ?? Theme.of(context).platform;
+    final platform = this.platform;
     return AnimatedCivicTheme(
       data: t,
       child: CivicToaster(
@@ -102,21 +101,16 @@ class CivicHost extends StatelessWidget {
               : SystemUiOverlayStyle.dark,
           // The ground blends with the theme.
           child: _Ground(
-            // Read under CivicTheme: the Material theme Civic puts there (a
-            // text field's caret, selection and handles in Civic's colours),
-            // not the app's from round the host.
-            child: Builder(
-              builder: (context) => Theme(
-                data: Theme.of(context).copyWith(
-                  // Civic's page change, on every platform.
-                  pageTransitionsTheme: const PageTransitionsTheme(
-                    builders: civicPageTransitions,
+            // A given platform (a preview's) is the one an app's own
+            // Material widgets behave as.
+            child: platform == null
+                ? child
+                : Builder(
+                    builder: (context) => Theme(
+                      data: Theme.of(context).copyWith(platform: platform),
+                      child: child,
+                    ),
                   ),
-                  platform: platform,
-                ),
-                child: child,
-              ),
-            ),
           ),
         ),
       ),

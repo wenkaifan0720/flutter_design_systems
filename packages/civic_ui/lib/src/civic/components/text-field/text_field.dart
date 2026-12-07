@@ -1,6 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -12,7 +10,9 @@ import '../../parts/list_open.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
+import '../../parts/field_text.dart';
 import '../../theme.dart';
+import 'text_selection.dart';
 
 /// A box to write in: square, on the page's white, inside a 2-point text colour
 /// edge, 48 tall, its [labelText] above it in bold, its [helperText] under
@@ -543,30 +543,33 @@ class _CivicTextFieldState extends State<CivicTextField> {
     final editable = Semantics(
       // A combobox's input says whether its list is open.
       expanded: CivicListOpen.maybeOf(context),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          decoration: null,
-          style: words,
-          cursorColor: t.textPrimary,
-          cursorWidth: 2,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          obscureText: widget.obscureText,
-          autofocus: widget.autofocus,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          inputFormatters: widget.inputFormatters,
-          autofillHints: widget.autofillHints,
-          maxLines: widget.obscureText ? 1 : widget.maxLines,
-          minLines: widget.minLines,
-          onChanged: widget.onChanged,
-          onSubmitted: widget.onSubmitted,
-          onEditingComplete: widget.onEditingComplete,
+      child: RawTextField(
+        controller: _controller,
+        focusNode: _focus,
+        style: civicFieldBaseStyle(t).merge(words),
+        cursorColor: t.textPrimary,
+        cursorWidth: 2,
+        enabled: widget.enabled,
+        readOnly: widget.readOnly,
+        obscureText: widget.obscureText,
+        autofocus: widget.autofocus,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        textCapitalization: widget.textCapitalization,
+        inputFormatters: widget.inputFormatters,
+        autofillHints: widget.autofillHints,
+        maxLines: widget.obscureText ? 1 : widget.maxLines,
+        minLines: widget.minLines,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        onEditingComplete: widget.onEditingComplete,
+        selectionColor: t.action.withValues(alpha: 0.28),
+        keyboardAppearance: t.brightness,
+        contextMenuBuilder: CivicTextSelectionMenu.editable,
+        selectionControls: CivicTextSelectionControls.forPlatform(
+          defaultTargetPlatform,
         ),
+        magnifierConfiguration: CivicTextMagnifier.configuration,
       ),
     );
     final hint = widget.hintText ?? civicTextOf(widget.hint);

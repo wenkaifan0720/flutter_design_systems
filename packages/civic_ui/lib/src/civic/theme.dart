@@ -2318,9 +2318,8 @@ class CivicTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget under = child;
-    // Civic's text field asks for the words of the Material library it is
-    // built on, and a field's menu on iOS for Cupertino's. An app with none
-    // gets Civic's own (parts/platform_words.dart), never a throw; an app
+    // Material's and Cupertino's words, for an app's own Material and
+    // Cupertino widgets under it. An app with none gets Civic's own (parts/platform_words.dart), never a throw; an app
     // that has them keeps its own. The app's own direction is kept.
     final missing = Localizations.maybeLocaleOf(context) == null
         ? const <LocalizationsDelegate<Object?>>[]
@@ -2352,15 +2351,6 @@ class CivicTheme extends StatelessWidget {
     // theme above this one, not [data].
     final width = MediaQuery.maybeSizeOf(context)?.width ?? 1024;
     final text = width < CivicLayout.medium ? data.compactText : data.text;
-    // The app's page change, from the Material theme round Civic (an app
-    // puts civicPageTransitions there): the theme Civic puts under its parts
-    // is the one a MaterialPageRoute under them reads.
-    final transitions = Theme.of(context).pageTransitionsTheme;
-    var bridge = _bridges[data];
-    if (bridge == null || bridge.pageTransitionsTheme != transitions) {
-      bridge = _bridges[data] = _materialUnder(data)
-          .copyWith(pageTransitionsTheme: transitions);
-    }
     under = RawTypefaceScope.merge(typefaces: [data.typeface], child: under);
     return _CivicScope(
       data: data,
@@ -2368,10 +2358,9 @@ class CivicTheme extends StatelessWidget {
         targets: data.tapTargets,
         child: RawSpacingScope(
           spacing: data.spacing,
-          child: Theme(
-            data: bridge,
-            // Civic's own bar on a desktop, never Material's or Flutter's
-            // grey one, whatever app widget hosts it.
+          child: DefaultSelectionStyle(
+            cursorColor: data.textPrimary,
+            selectionColor: data.action.withValues(alpha: 0.28),
             child: ScrollConfiguration(
               behavior: CivicScrollBehavior(data.textSecondary),
               child: IconTheme.merge(
@@ -2384,47 +2373,6 @@ class CivicTheme extends StatelessWidget {
       ),
     );
   }
-
-  static final Expando<ThemeData> _bridges = Expando<ThemeData>('civic');
-
-  /// What Flutter's own widgets under Civic read (a text field's caret and
-  /// selection, a route's background), in Civic's colours, with no text colour, splash or
-  /// highlight, and Material's density pinned to standard (a route's page
-  /// change is the app's own, put in by [build]). Private: no Material type
-  /// is in Civic's API, and no Civic part reads a token from it.
-  static ThemeData _materialUnder(CivicThemeData t) => ThemeData(
-    useMaterial3: true,
-    brightness: t.brightness,
-    fontFamily: t.text.body.fontFamily,
-    fontFamilyFallback: t.text.body.fontFamilyFallback,
-    scaffoldBackgroundColor: t.scaffoldBackground,
-    canvasColor: t.background,
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: const Color(0x00000000),
-    hoverColor: const Color(0x00000000),
-    splashColor: const Color(0x00000000),
-    focusColor: const Color(0x00000000),
-    visualDensity: VisualDensity.standard,
-    materialTapTargetSize: MaterialTapTargetSize.padded,
-    textSelectionTheme: TextSelectionThemeData(
-      cursorColor: t.textPrimary,
-      selectionColor: t.action.withValues(alpha: 0.28),
-      selectionHandleColor: t.action,
-    ),
-    colorScheme: ColorScheme(
-      brightness: t.brightness,
-      primary: t.action,
-      onPrimary: t.onAction,
-      secondary: t.textPrimary,
-      onSecondary: t.background,
-      error: t.danger,
-      onError: t.onDanger,
-      surface: t.background,
-      onSurface: t.textPrimary,
-      outline: t.border,
-      outlineVariant: t.rule,
-    ),
-  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
