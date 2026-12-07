@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'select.dart';
 import 'theme.dart';
+import 'glyphs.dart';
 
 /// The menu over a selection in a Studio field: Cut, Copy, Paste, Select
 /// All and what else the platform offers, as rows in a glass list framed by its metal bezel
@@ -68,14 +69,16 @@ class StudioTextContextMenu extends StatelessWidget {
         ),
     ];
     final Widget items = bar
-        // One line of words on a phone, each as wide as its words.
-        ? IntrinsicHeight(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final entry in entries) IntrinsicWidth(child: entry),
-              ],
-            ),
+        // One line of words on a phone, each as wide as its words; what doesn't
+        // fit goes to further pages, turned by a chevron at the bar's ends.
+        ? RawTextSelectionMenuBar(
+            previousBuilder: (context, onPressed) =>
+                _turn(context, onPressed, forward: false),
+            nextBuilder: (context, onPressed) =>
+                _turn(context, onPressed, forward: true),
+            children: [
+              for (final entry in entries) IntrinsicWidth(child: entry),
+            ],
           )
         : ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 200, maxWidth: 320),
@@ -88,6 +91,27 @@ class StudioTextContextMenu extends StatelessWidget {
             ),
           );
     return StudioListBezel(child: items);
+  }
+
+  // A turn of the bar's page, at its start or its end: a row as the menu's,
+  // reading a chevron toward the page it shows.
+  static Widget _turn(
+    BuildContext context,
+    VoidCallback onPressed, {
+    required bool forward,
+  }) {
+    final words = RawWidgetsLocalizations.of(context);
+    final name = forward ? words.nextPageTooltip : words.previousPageTooltip;
+    return IntrinsicWidth(
+      child: RawButton(
+        onPressed: onPressed,
+        mouseCursor: SystemMouseCursors.basic,
+        semanticLabel: name,
+        excludeSemantics: true,
+        builder: (context, states, child) =>
+            StudioMenuRow(label: _chevron(forward), states: states),
+      ),
+    );
   }
 
   @override
@@ -281,3 +305,16 @@ abstract final class StudioTextMagnifier {
         },
       );
 }
+
+// A bar's page turn: the chevron toward the page it shows, in the row's text
+// colour and a little over its text's size.
+Widget _chevron(bool forward) => Builder(
+  builder: (context) {
+    final text = DefaultTextStyle.of(context).style;
+    return StudioGlyph(
+      forward ? RawGlyph.chevronEnd : RawGlyph.chevronStart,
+      size: (text.fontSize ?? 14) + 4,
+      color: text.color,
+    );
+  },
+);

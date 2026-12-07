@@ -26,8 +26,11 @@ your code to the new one.
   localizations under its parts: the menu's words come from ui_core's `RawWidgetsLocalizations`. Studio's own routes
   (`StudioApp`, `StudioPageRoute`) change pages as before; an app on `MaterialApp` whose `MaterialPageRoute`s should
   too gives its `ThemeData` `studioPageTransitions`.
-- **ui_core and Lucide alone.** studio_ui depends on ui_core ^3.2.0 and lucide_icons_flutter, no longer on material_ui
-  or cupertino_ui.
+- **`StudioApp` keeps Material's and Cupertino's words until 5.0.** As in 4.0.0, `StudioApp` gives an app's own
+  Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops installing them: an app that uses
+  Material or Cupertino widgets adds their delegates itself.
+- **material_ui and cupertino_ui until 5.0.** studio_ui depends on ui_core ^3.2.0 and lucide_icons_flutter, and on
+  material_ui and cupertino_ui only for the words `StudioApp` gives.
 
 ## 4.0.0
 

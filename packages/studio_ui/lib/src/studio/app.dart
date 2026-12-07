@@ -23,6 +23,11 @@ import 'transitions.dart';
 import 'words.dart';
 import 'lettering.dart';
 
+import 'package:material_ui/material_ui.dart'
+    show DefaultMaterialLocalizations, MaterialLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoLocalizations, DefaultCupertinoLocalizations;
+
 /// An app in Studio on Flutter's widgets layer, as `CupertinoApp` is an app
 /// in Cupertino: it installs everything an app needs from the look, so
 /// nothing else is set up.
@@ -38,8 +43,10 @@ import 'lettering.dart';
 /// - **Words.** ui_core's text ([RawWidgetsLocalizations]) and Studio's own
 ///   ([StudioLocalizations]) in the app's [locale], its reading direction
 ///   (right to left in Arabic, Hebrew, Persian, Urdu and the other languages
-///   written so), and the text a text field's selection menu says. A
-///   delegate in [localizationsDelegates] wins over these.
+///   written so), and the text a text field's selection menu says;
+///   until 5.0, Material's and Cupertino's English words for the app's own
+///   Material or Cupertino widgets (5.0 leaves them to the app's
+///   delegates). A delegate in [localizationsDelegates] wins over these.
 ///
 /// [StudioApp.router] takes a [RouterConfig] (go_router's, say), or a
 /// [Router]'s delegates, in place of the navigator's routes; a router's
@@ -288,6 +295,14 @@ class _StudioAppState extends State<StudioApp> {
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
+    // Material's and Cupertino's English words, for the app's own Material
+    // or Cupertino widgets: given until 5.0, which leaves them to the app.
+    const _EveryLocale<MaterialLocalizations>(
+      DefaultMaterialLocalizations.load,
+    ),
+    const _EveryLocale<CupertinoLocalizations>(
+      DefaultCupertinoLocalizations.load,
+    ),
     StudioLocalizations.delegate,
     const _ReadingDirection(),
   ];
@@ -1375,4 +1390,20 @@ class StudioErrorState extends StatelessWidget {
         ),
       );
   }
+}
+
+// A delegate for every language, loading with [_load].
+class _EveryLocale<T> extends LocalizationsDelegate<T> {
+  const _EveryLocale(this._load);
+
+  final Future<T> Function(Locale locale) _load;
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<T> load(Locale locale) => _load(locale);
+
+  @override
+  bool shouldReload(_EveryLocale<T> old) => false;
 }
