@@ -570,7 +570,7 @@ class _SheetPlace extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final most = MediaQuery.sizeOf(context).height * .9;
+    final most = MediaQuery.heightOf(context) * .9;
     return SafeArea(
       top: false,
       bottom: false,

@@ -61,7 +61,7 @@ class KeycapToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style, theme.toolbarStyle], const {});
-    final wide = expand ?? MediaQuery.sizeOf(context).width < 600;
+    final wide = expand ?? MediaQuery.widthOf(context) < 600;
     final plate = layered.backgroundColor;
     final pad = layered.padding(Directionality.of(context));
     Widget row = Row(

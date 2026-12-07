@@ -343,7 +343,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
     // the card under the title's rule (a tablet's 640 sheet, not 416 of it).
     final measured =
         widget.presentation != LedgerDatePickerPresentation.compact &&
-        MediaQuery.sizeOf(context).width >= LedgerLayout.measuredFrom &&
+        MediaQuery.widthOf(context) >= LedgerLayout.measuredFrom &&
         !LedgerSheetShell.around(context);
     return Opacity(
       opacity: live ? 1 : LedgerChromeMetrics.disabledOpacity,

@@ -153,7 +153,7 @@ class KeycapMenu extends StatelessWidget {
     // It keeps inside the page's margin, as the page's own rows do.
     placement: RawPopoverPlacement(
       gap: KeycapSpacing.tight + 2,
-      margin: KeycapSpacing.pageMargin(MediaQuery.sizeOf(context).width),
+      margin: KeycapSpacing.pageMargin(MediaQuery.widthOf(context)),
       matchAnchorWidth: false,
       maxWidth: 320,
     ),
@@ -682,7 +682,7 @@ class KeycapPopover extends StatelessWidget {
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       gap: KeycapSpacing.small,
-      margin: KeycapSpacing.pageMargin(MediaQuery.sizeOf(context).width),
+      margin: KeycapSpacing.pageMargin(MediaQuery.widthOf(context)),
       matchAnchorWidth: false,
       maxWidth: width,
       preferredExtent: 240,
@@ -800,7 +800,7 @@ class KeycapHoverCard extends StatelessWidget {
     focusOnOpen: false,
     placement: RawPopoverPlacement(
       gap: KeycapSpacing.small,
-      margin: KeycapSpacing.pageMargin(MediaQuery.sizeOf(context).width),
+      margin: KeycapSpacing.pageMargin(MediaQuery.widthOf(context)),
       matchAnchorWidth: false,
       maxWidth: width,
     ),

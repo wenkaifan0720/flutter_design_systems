@@ -700,7 +700,7 @@ class KeycapBanner extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.bannerStyle], const {});
     final (icon, ink) = _toneOf(tone, c);
-    final wide = MediaQuery.sizeOf(context).width >= 600;
+    final wide = MediaQuery.widthOf(context) >= 600;
     final words = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

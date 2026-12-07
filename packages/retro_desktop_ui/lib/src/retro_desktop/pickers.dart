@@ -272,7 +272,7 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
           give = 0;
           short = over;
         }
-        if (MediaQuery.sizeOf(context).width >= 600 && over < 0) {
+        if (MediaQuery.widthOf(context) >= 600 && over < 0) {
           return Align(
             alignment: AlignmentDirectional.topStart,
             widthFactor: 1,

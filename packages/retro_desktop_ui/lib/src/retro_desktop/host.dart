@@ -168,7 +168,7 @@ class RetroDesktopSheetPage<T> extends Page<T> {
     final t = RetroDesktopTheme.of(context);
     // Read as it builds: a window that grows takes the sheet with it.
     double most(BuildContext sheetContext) =>
-        MediaQuery.sizeOf(sheetContext).height * .9;
+        MediaQuery.heightOf(sheetContext) * .9;
     Widget current(BuildContext sheetContext) {
       final page = ModalRoute.of(sheetContext)?.settings;
       return page is RetroDesktopSheetPage ? page.child : child;

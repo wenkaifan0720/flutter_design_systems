@@ -1380,7 +1380,7 @@ class _ConnectedSegments<T> extends StatelessWidget {
     assert(segments.isNotEmpty, 'a segmented button has segments');
     final fill =
         expand ??
-        MediaQuery.sizeOf(context).width <
+        MediaQuery.widthOf(context) <
             ExpressiveChromeMetrics.railMinWindowWidth;
     final connected = _ConnectedMetrics.of(size);
     final count = segments.length;

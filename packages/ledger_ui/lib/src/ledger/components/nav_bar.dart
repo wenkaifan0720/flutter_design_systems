@@ -225,7 +225,7 @@ class LedgerNavBar extends StatelessWidget {
         : _names(
             context,
             labels,
-            ((width ?? MediaQuery.sizeOf(context).width) -
+            ((width ?? MediaQuery.widthOf(context)) -
                     2 * LedgerChromeMetrics.tabBarSide) /
                 cells,
           );

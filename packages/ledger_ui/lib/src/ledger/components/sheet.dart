@@ -203,7 +203,7 @@ class LedgerSheetShell extends StatelessWidget {
           gap: LedgerChromeMetrics.buttonRowGap,
           children: acts,
         );
-        if (MediaQuery.sizeOf(context).width < LedgerLayout.measuredFrom) {
+        if (MediaQuery.widthOf(context) < LedgerLayout.measuredFrom) {
           return row;
         }
         return Align(
@@ -402,7 +402,7 @@ abstract final class LedgerSheet {
   /// The tallest a sheet stands on the screen [context] reads: 90% of it on a
   /// phone, 84% at desktop width.
   static double maxHeight(BuildContext context) {
-    final screen = MediaQuery.sizeOf(context).height;
+    final screen = MediaQuery.heightOf(context);
     return screen *
         (LedgerLayout.isWide(context)
             ? LedgerChromeMetrics.dialogMaxShare

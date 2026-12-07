@@ -192,7 +192,7 @@ class ExpressiveAppShell extends StatelessWidget {
     builder: (context, room) => _frame(
       context,
       modeFor(
-        room.hasBoundedWidth ? room.maxWidth : MediaQuery.sizeOf(context).width,
+        room.hasBoundedWidth ? room.maxWidth : MediaQuery.widthOf(context),
       ),
     ),
   );

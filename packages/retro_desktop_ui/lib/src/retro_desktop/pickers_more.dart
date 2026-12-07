@@ -514,7 +514,7 @@ class RetroDesktopColorPicker extends StatelessWidget {
     );
     // From 600 up the shade field keeps a month's width at its column's
     // start, as the calendar beside it does.
-    if (MediaQuery.sizeOf(context).width < 600) return picker;
+    if (MediaQuery.widthOf(context) < 600) return picker;
     return Align(
       alignment: AlignmentDirectional.topStart,
       widthFactor: 1,
@@ -965,7 +965,7 @@ class RetroDesktopCalendar extends StatelessWidget {
     );
     // From 600 up a month keeps its own width (seven days), at its column's
     // start, rather than its column's.
-    if (MediaQuery.sizeOf(context).width < 600) return box;
+    if (MediaQuery.widthOf(context) < 600) return box;
     final rim = retroDesktopEdgeWidth(t);
     return Align(
       alignment: AlignmentDirectional.topStart,

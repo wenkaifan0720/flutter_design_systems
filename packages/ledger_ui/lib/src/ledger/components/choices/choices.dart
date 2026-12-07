@@ -794,7 +794,7 @@ class LedgerIconPicker extends StatelessWidget {
     // From 600 the rounds stand 16 apart from the column's start; a phone's
     // spread across it.
     final packed =
-        MediaQuery.sizeOf(context).width >= LedgerLayout.measuredFrom &&
+        MediaQuery.widthOf(context) >= LedgerLayout.measuredFrom &&
         !LedgerNarrowScope.isIn(context);
     final so = LedgerStyleOf([style, t.components.toggleGroup], const {});
     final cell = so.sized(BoxConstraints.tight(const Size.square(_round)));
@@ -983,7 +983,7 @@ class LedgerWays extends StatelessWidget {
     // most, from the column's start: a wide column never draws them as
     // banners. A phone's share its width.
     final measured =
-        MediaQuery.sizeOf(context).width >= LedgerLayout.measuredFrom &&
+        MediaQuery.widthOf(context) >= LedgerLayout.measuredFrom &&
         !LedgerNarrowScope.isIn(context);
     return Semantics(
       container: true,

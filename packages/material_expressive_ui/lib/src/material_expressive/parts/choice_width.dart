@@ -23,7 +23,7 @@ Widget expressiveWidestOption(
   List<String> labels,
   Widget field,
 ) {
-  if (MediaQuery.sizeOf(context).width < ExpressiveSelect.wideFrom ||
+  if (MediaQuery.widthOf(context) < ExpressiveSelect.wideFrom ||
       labels.isEmpty) {
     return field;
   }

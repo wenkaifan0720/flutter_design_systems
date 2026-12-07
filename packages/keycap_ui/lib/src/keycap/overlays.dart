@@ -57,7 +57,7 @@ class KeycapDialog extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
-    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final narrow = MediaQuery.widthOf(context) < 600;
     // In its route (showKeycapDialog) the dialog stands within the screen, so
     // words taller than the room scroll between the title and the keys; shown
     // at rest in a page it takes its words' height.

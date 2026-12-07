@@ -3663,7 +3663,7 @@ class _TabBarState extends State<RetroDesktopTabBar>
                           constraints: BoxConstraints(
                             maxWidth: math.max(
                               0,
-                              (room ?? MediaQuery.sizeOf(context).width) - 32,
+                              (room ?? MediaQuery.widthOf(context)) - 32,
                             ),
                           ),
                           child: row,

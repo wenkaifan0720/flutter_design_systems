@@ -124,7 +124,7 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
               NeumorphicPanel(
                 style: style,
                 semanticLabel: neumorphicStringOf(title),
-                maxHeight: MediaQuery.sizeOf(context).height * .6,
+                maxHeight: MediaQuery.heightOf(context) * .6,
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

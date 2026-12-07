@@ -663,7 +663,7 @@ class KeycapDescriptionList extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tableStyle], const {});
-    final wide = MediaQuery.sizeOf(context).width >= 600;
+    final wide = MediaQuery.widthOf(context) >= 600;
     final termStyle = theme.textTheme.secondary.copyWith(color: c.textMuted);
     final valueStyle = theme.textTheme.body
         .merge(layered.textStyle)

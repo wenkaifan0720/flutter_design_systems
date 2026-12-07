@@ -266,7 +266,7 @@ class LacquerDialog extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
-    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final narrow = MediaQuery.widthOf(context) < 600;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // How far toward the end the words stand: -1 the start, 0 the middle.
     final x = switch (alignment) {

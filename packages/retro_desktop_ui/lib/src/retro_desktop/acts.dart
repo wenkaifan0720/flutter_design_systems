@@ -370,7 +370,7 @@ class _DefaultButton extends StatelessWidget {
                       ? 300
                       : math.min(
                           300,
-                          math.max(160, MediaQuery.sizeOf(context).width / 2),
+                          math.max(160, MediaQuery.widthOf(context) / 2),
                         ),
                 ),
         ),
@@ -561,7 +561,7 @@ class _PlainButton extends StatelessWidget {
                       ? 280
                       : math.min(
                           280,
-                          math.max(160, MediaQuery.sizeOf(context).width / 2),
+                          math.max(160, MediaQuery.widthOf(context) / 2),
                         ),
                 ),
         ),

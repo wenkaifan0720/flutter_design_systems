@@ -131,7 +131,7 @@ class LedgerActionBar extends StatelessWidget {
     final summary = summaryContent ?? _summary(context, so);
     final stacked =
         MediaQuery.textScalerOf(context).scale(1) >= _bigText ||
-        MediaQuery.sizeOf(context).width < stackBelow;
+        MediaQuery.widthOf(context) < stackBelow;
     final button =
         action ??
         LedgerButton.filled(

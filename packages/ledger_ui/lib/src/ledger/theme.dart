@@ -314,7 +314,7 @@ abstract final class LedgerLayout {
   /// [field] at its measure from [measuredFrom] (at the start of its slot,
   /// at most [fieldMeasure] across); across its column under it.
   static Widget measured(BuildContext context, Widget field) =>
-      MediaQuery.sizeOf(context).width < measuredFrom
+      MediaQuery.widthOf(context) < measuredFrom
       ? field
       : Align(
           alignment: AlignmentDirectional.topStart,
@@ -332,7 +332,7 @@ abstract final class LedgerLayout {
   /// it they span their column, as a phone's block action does, and so do a
   /// sheet's and a dialog's actions at any width (the card is their measure).
   static bool keepsMeasure(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= measuredFrom &&
+      MediaQuery.widthOf(context) >= measuredFrom &&
       !LedgerNarrowScope.isIn(context) &&
       !LedgerCardActsScope.isIn(context);
 
@@ -357,8 +357,7 @@ abstract final class LedgerLayout {
 
   /// Whether the window is the desktop one.
   static bool isWide(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= wide &&
-      !LedgerNarrowScope.isIn(context);
+      MediaQuery.widthOf(context) >= wide && !LedgerNarrowScope.isIn(context);
 
   /// The page gutter at [context]: 24 on a phone, 56 on the desktop.
   static double gutter(BuildContext context) =>

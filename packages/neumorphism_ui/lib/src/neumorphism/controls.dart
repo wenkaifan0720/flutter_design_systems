@@ -5065,7 +5065,7 @@ class NeumorphicChoices extends StatelessWidget {
         final w = box.hasBoundedWidth ? box.maxWidth : 390.0;
         // From 600 up a tile keeps to its words and note (at most 240), the row starting on the column's edge; below,
         // the tiles share the column.
-        final wide = MediaQuery.sizeOf(context).width >= 600;
+        final wide = MediaQuery.widthOf(context) >= 600;
         if (wide) {
           for (final o in options) {
             if (o.note == null) continue;

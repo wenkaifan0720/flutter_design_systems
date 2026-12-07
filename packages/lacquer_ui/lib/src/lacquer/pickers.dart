@@ -855,7 +855,7 @@ class LacquerDateRangePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
-    final wide = MediaQuery.sizeOf(context).width >= 760;
+    final wide = MediaQuery.widthOf(context) >= 760;
     return LacquerField(
       labelText: labelText,
       helperText: helperText,

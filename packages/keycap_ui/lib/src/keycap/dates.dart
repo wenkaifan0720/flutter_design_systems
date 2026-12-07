@@ -544,7 +544,7 @@ class _PickerKeyState extends State<_PickerKey> {
 
     final Widget box = !enabled
         ? key()
-        : MediaQuery.sizeOf(context).width < 600
+        : MediaQuery.widthOf(context) < 600
         ? key(onPressed: _openSheet, open: _sheetOpen)
         : RawPopover(
             motion: RawMotion.spring(
@@ -611,7 +611,7 @@ class _CalendarPanelState extends State<_CalendarPanel> {
     );
     // A popover's month is seven days at the floor; a phone's sheet gives it
     // the sheet's width.
-    return MediaQuery.sizeOf(context).width < 600
+    return MediaQuery.widthOf(context) < 600
         ? calendar
         : SizedBox(width: 7 * _dayExtent(context), child: calendar);
   }
@@ -1105,7 +1105,7 @@ class _TimePanelState extends State<_TimePanel> {
     // A popover's wheels stand at their own width; a phone's sheet gives
     // them the sheet's width, as it gives the month.
     return SizedBox(
-      width: MediaQuery.sizeOf(context).width < 600 ? null : (h24 ? 200 : 240),
+      width: MediaQuery.widthOf(context) < 600 ? null : (h24 ? 200 : 240),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

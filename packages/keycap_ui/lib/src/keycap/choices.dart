@@ -782,7 +782,7 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
-    final wide = expand ?? MediaQuery.sizeOf(context).width < 600;
+    final wide = expand ?? MediaQuery.widthOf(context) < 600;
     String labelOf(T v) {
       final s = segments.firstWhere((s) => s.value == v);
       return s.semanticLabel ?? keycapTextOf(s.label) ?? '';
@@ -1135,7 +1135,7 @@ class KeycapTabBar<T> extends StatelessWidget {
       onChanged: onChanged,
       semanticLabel: semanticLabel,
       style: style,
-      hug: MediaQuery.sizeOf(context).width >= 600,
+      hug: MediaQuery.widthOf(context) >= 600,
     );
   }
 

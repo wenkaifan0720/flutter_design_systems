@@ -66,7 +66,7 @@ class KeycapBreadcrumb extends StatelessWidget {
     final c = theme.colors;
     assert(crumbs.isNotEmpty, 'A breadcrumb needs at least its current place.');
     if (crumbs.isEmpty) return const SizedBox.shrink();
-    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final narrow = MediaQuery.widthOf(context) < 600;
     final sep = keycapGlyph(
       context,
       RawGlyph.chevronEnd,
@@ -302,7 +302,7 @@ class KeycapPagination extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
-    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final narrow = MediaQuery.widthOf(context) < 600;
     final go = onPageChanged;
     final sized = RawStyleOf([style, theme.paginationStyle], const {});
     final key = keycapControlSize(sized, const Size.square(keySide));
@@ -519,7 +519,7 @@ class KeycapStepProgress extends StatelessWidget {
       currentStep >= 0 && currentStep <= steps.length,
       'current is a step (or steps.length when all are done).',
     );
-    final wide = MediaQuery.sizeOf(context).width >= 600;
+    final wide = MediaQuery.widthOf(context) >= 600;
     final layered = RawStyleOf([style, theme.stepProgressStyle], const {});
     final face = keycapControlSize(
       layered,

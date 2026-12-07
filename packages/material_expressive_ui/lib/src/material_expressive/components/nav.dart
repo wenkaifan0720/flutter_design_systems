@@ -2118,8 +2118,7 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
     _scrollable = scrollable;
     // From 600, fixed tabs keep to their labels from the start edge.
     final start =
-        !scrollable &&
-        MediaQuery.sizeOf(context).width >= ExpressiveSelect.wideFrom;
+        !scrollable && MediaQuery.widthOf(context) >= ExpressiveSelect.wideFrom;
     final primary = widget.variant == ExpressiveTabBarVariant.primary;
     final selectedColor = t.colors.role(
       primary
