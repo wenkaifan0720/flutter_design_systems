@@ -209,9 +209,9 @@ other brightness.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. carbon_ui depends on ui_core ^3.1.0 and
-re-exports the ui_core types its parts take; it builds on material_ui and cupertino_ui for the text field's selection menu and its words (an app
-imports neither).
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. carbon_ui depends on ui_core ^3.2.0 and
+re-exports the ui_core types its parts take; it builds on material_ui and cupertino_ui only for the English words `CarbonApp` and `CarbonTheme` give an app's
+own Material and Cupertino widgets until 0.3.0 (an app imports neither).
 
 ## Licence and notices
 

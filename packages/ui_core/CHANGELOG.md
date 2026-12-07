@@ -1,79 +1,42 @@
-## 3.2.0-dev.5
+## 3.2.0
 
-### Added
-
-- `RawWidgetsLocalizations` says the rest of the `MaterialLocalizations` words design systems read, under Material's
-  names and with Material's translations in every language ui_core speaks, so none needs Material's localizations for
-  them: a date range picker's (`dateRangePickerHelpText`, `dateRangeStartLabel`, `dateRangeEndLabel`,
-  `invalidDateRangeLabel`), a date picker's (`unspecifiedDate`, `selectYearSemanticsLabel`,
-  `calendarModeButtonLabel`, `inputDateModeButtonLabel`), a time picker's (`timePickerInputHelpText`,
-  `timePickerHourModeAnnouncement`, `timePickerMinuteModeAnnouncement`, `dialModeButtonLabel`,
-  `inputTimeModeButtonLabel`), `popupMenuLabel`, `scrimLabel`, `closeButtonTooltip`, and `formatNarrowWeekday`, a
-  month's column headers (S M T W T F S), as `MaterialLocalizations.narrowWeekdays`. Each has its English in
-  `RawWidgetsLocalizations` itself, so a class that extends it keeps working.
-
-### Fixed
-
-- British English and the English of Australia, Ireland, India, New Zealand, Singapore and South Africa say Material's
-  words where they differ from American English's: "Dialogue", "Bottom sheet", "Look up" (the menu's entry on every
-  platform), "Pop-up menu", "Start date", "End date".
-
-## 3.2.0-dev.4
-
-### Added
-
-- `RawTextSelectionMenuBar`: the default menu's paging bar, public, for a design system's own menu: it shows as
-  many of its children as fit and pages the rest as Cupertino's toolbar does, with the previous and next controls
-  the design system builds (`RawTextSelectionMenuBarControlBuilder`). Every child takes the tallest one's height; only
-  the page shown paints, takes taps and reaches semantics; a horizontal fling turns the page (mirrored right to left);
-  Tab goes through every child in order and the bar turns to the page of the one it reaches; a page turns on
-  `motion` (Cupertino's 125 ms by default). `RawTextSelectionMenu.defaultBuilder`'s bar is built on it.
-
-## 3.2.0-dev.3
-
-### Changed
-
-- The text selection menu's words follow the platform as Material's text field does: on iOS and macOS
-  `CupertinoLocalizations`' words ("Select All", "Share...", German "Teilen…"), elsewhere `MaterialLocalizations`'
-  ("Select all", "Share"), in every language ui_core speaks. `RawWidgetsLocalizations.selectAllButtonLabel` and
-  `shareButtonLabel` say the platform's English.
-- The default menu's bar (`RawTextSelectionMenu.defaultBuilder` on phones) keeps one row: entries that don't fit go
-  to further pages, with buttons to turn them ("Next page", "Previous page"), as Cupertino's toolbar pages its own, so
-  the bar stays above the selection instead of wrapping over the text below.
-
-## 3.2.0-dev.2
-
-### Added
-
-- `RawTextFieldHint`: for a `RawTextField`'s builder, the typed text with its hint laid as Material's
-  `InputDecorator` lays it: on the text's baseline, at its start, faded while there is text.
-
-### Changed
-
-- The default menu's rows (`RawTextSelectionMenu.defaultBuilder`) take focus and keys, as Material's rows do.
-
-## 3.2.0-dev.1
-
-A pre-release of 3.2.0: a text field of ui_core's own, so a design system needs neither Material's `TextField` nor
-Material's or Cupertino's localizations for one. Nothing breaks.
+A text field of ui_core's own: a design system needs neither Material's `TextField` nor Material's or Cupertino's
+localizations for one. Nothing breaks.
 
 ### Added
 
 - `RawTextField`: a text field on `EditableText` that behaves as Material's `TextField` (selection gestures, menu,
   handles and magnifier per platform, iOS's system menu, spell check, max length, autofill, restoration, semantics)
   and draws no decoration: its `builder` lays out the frame from the field's states (`RawTextFieldDetails`).
-- `RawTextFormField`: a `RawTextField` in a form, as `TextFormField`.
+  `RawTextFieldHint` lays a hint as Material's `InputDecorator` does.
+- `RawTextFormField`: a `RawTextField` in a form, as `TextFormField`; and `RawFormField.restorationId`.
 - `RawTextSelectionControls`, `RawTextSelectionMenu` and `RawTextMagnifier`: plain handles, menu and magnifier,
-  placed as Material's and Cupertino's are; a design system draws its own through them.
-- `RawWidgetsLocalizations`: the menu's words (`cutButtonLabel`, `copyButtonLabel`, `pasteButtonLabel`,
-  `selectAllButtonLabel`, `lookUpButtonLabel`, `searchWebButtonLabel`, `shareButtonLabel`, `scanTextButtonLabel`,
-  `noSpellCheckReplacementsLabel`) and `remainingTextFieldCharacterCount`, in its 30 languages. Each has an English
-  body, so a class that extends `RawWidgetsLocalizations` keeps compiling.
-- `RawFormField.restorationId`.
+  placed as Material's and Cupertino's are. A design system draws its own through them.
+- `RawTextSelectionMenuBar`: the bar of the default menu on a phone, for a design system's own menu. It keeps one
+  row and pages what doesn't fit, as Cupertino's toolbar does, with the previous and next controls you build.
+- `RawWidgetsLocalizations`, in its 30 languages:
+  - the menu's words (cut, copy, paste, select all, look up, search web, share, scan text, no replacements found):
+    Cupertino's on iOS and macOS, Material's elsewhere, as Material's text field says them;
+  - `remainingTextFieldCharacterCount`;
+  - the other `MaterialLocalizations` words design systems read, under Material's names: the date range, date and
+    time pickers' words, `popupMenuLabel`, `scrimLabel`, `closeButtonTooltip`, and `formatNarrowWeekday` (a
+    month's column headers, Material's `narrowWeekdays`). Material's `formatShortDate` is `formatMediumDate`.
+
+### Fixed
+
+- British English, and the English of Australia, Ireland, India, New Zealand, Singapore and South Africa, say
+  Material's words where they differ from American English's: "Dialogue", "Bottom sheet", "Look up", "Pop-up menu",
+  "Start date", "End date".
+
+### Moving to 3.2
+
+Raise the constraint to `ui_core: ^3.2.0`. A class that extends `RawWidgetsLocalizations` gets the new words in
+English; one that implements it adds them. To move a field off Material's `TextField`, build it on `RawTextField`
+and draw its frame in the `builder`; ui_core's plain handles, menu and magnifier serve until you draw your own.
 
 ## 3.1.0
 
-A pre-release of 3.1.0. Nothing breaks: old names keep working, deprecated, until 4.0.0; `dart fix --apply` moves
+Nothing breaks: old names keep working, deprecated, until 4.0.0; `dart fix --apply` moves
 your code. [Migrating](doc/migrating.md#moving-from-30-to-31) has every change and what to write instead.
 
 ### Added

@@ -6,6 +6,12 @@ name keeps working, deprecated, until the next major removes it, and `dart fix -
 its own libraries in its own fix data, as `dart fix` follows no re-export. The [release policy](release_policy.md)
 says what each kind of release may change.
 
+## Moving from 3.1 to 3.2
+
+Raise the constraint to `ui_core: ^3.2.0`. Nothing is renamed or deprecated. `RawWidgetsLocalizations` has new
+words (the text selection menu's, `remainingTextFieldCharacterCount`, and Material's picker, menu and scrim words):
+a class that extends it gets them in English, and one that implements it adds them.
+
 ## Moving from 3.0 to 3.1
 
 Raise the constraint to `ui_core: ^3.1.0` and run `dart fix --apply`. The deprecated names stay until 4.0.0.
