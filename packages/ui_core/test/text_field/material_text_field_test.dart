@@ -18660,6 +18660,179 @@ void main() {
     },
     skip: kIsWeb, // [intended] SystemContextMenu is not supported on web.
   );
+
+  testWidgets('When clipboard empty, no semantics paste option', (
+    WidgetTester tester,
+  ) async {
+    const textInTextField = 'Hello';
+
+    final semantics = SemanticsTester(tester);
+    final SemanticsOwner semanticsOwner =
+        tester.binding.pipelineOwner.semanticsOwner!;
+    final TextEditingController controller = _textEditingController()
+      ..text = textInTextField;
+    final Key key = UniqueKey();
+
+    // Clear the clipboard.
+    await Clipboard.setData(const ClipboardData(text: ''));
+
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(
+          builder: materialFrame,
+          key: key,
+          controller: controller,
+        ),
+      ),
+    );
+
+    const inputFieldId = 2;
+
+    expect(
+      semantics,
+      hasSemantics(
+        TestSemantics.root(
+          children: <TestSemantics>[
+            TestSemantics.rootChild(
+              id: 1,
+              children: <TestSemantics>[
+                TestSemantics(
+                  id: inputFieldId,
+                  flags: <SemanticsFlag>[
+                    SemanticsFlag.isTextField,
+                    SemanticsFlag.isFocusable,
+                    SemanticsFlag.hasEnabledState,
+                    SemanticsFlag.isEnabled,
+                  ],
+                  actions: <SemanticsAction>[
+                    SemanticsAction.tap,
+                    SemanticsAction.focus,
+                  ],
+                  value: textInTextField,
+                  inputType: ui.SemanticsInputType.text,
+                  currentValueLength: 5,
+                  textDirection: TextDirection.ltr,
+                ),
+              ],
+            ),
+          ],
+        ),
+        ignoreRect: true,
+        ignoreTransform: true,
+      ),
+    );
+
+    semanticsOwner.performAction(inputFieldId, SemanticsAction.tap);
+    await tester.pump();
+
+    expect(
+      semantics,
+      hasSemantics(
+        TestSemantics.root(
+          children: <TestSemantics>[
+            TestSemantics.rootChild(
+              id: 1,
+              children: <TestSemantics>[
+                TestSemantics(
+                  id: inputFieldId,
+                  flags: <SemanticsFlag>[
+                    SemanticsFlag.isTextField,
+                    SemanticsFlag.isFocusable,
+                    SemanticsFlag.hasEnabledState,
+                    SemanticsFlag.isEnabled,
+                    SemanticsFlag.isFocused,
+                  ],
+                  actions: <SemanticsAction>[
+                    SemanticsAction.tap,
+                    SemanticsAction.focus,
+                    SemanticsAction.moveCursorBackwardByCharacter,
+                    SemanticsAction.moveCursorBackwardByWord,
+                    SemanticsAction.setSelection,
+                    SemanticsAction.setText,
+                    // No paste option.
+                  ],
+                  value: textInTextField,
+                  inputType: ui.SemanticsInputType.text,
+                  currentValueLength: 5,
+                  textDirection: TextDirection.ltr,
+                  textSelection: const TextSelection(
+                    baseOffset: textInTextField.length,
+                    extentOffset: textInTextField.length,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        ignoreRect: true,
+        ignoreTransform: true,
+      ),
+    );
+
+    semantics.dispose();
+
+    // On web, we don't check for pasteability because that triggers a
+    // permission dialog in the browser.
+    // https://github.com/flutter/flutter/pull/57139#issuecomment-629048058
+  }, skip: isBrowser); // [intended] see above.
+
+  testWidgets(
+    'create selection overlay if none exists when toggleToolbar is called',
+    (WidgetTester tester) async {
+      // Regression test for https://github.com/flutter/flutter/issues/111660
+      // Material's test opens an AppBar's PopupMenuButton; a dismissible
+      // widgets-layer route (showGeneralDialog) stands in for its menu.
+      await tester.pumpWidget(
+        TestApp(
+          home: TestScaffold(
+            body: Column(
+              children: <Widget>[
+                Builder(
+                  builder: (BuildContext context) => GestureDetector(
+                    onTap: () => showGeneralDialog<void>(
+                      context: context,
+                      barrierDismissible: true,
+                      barrierLabel: 'Dismiss',
+                      pageBuilder: (_, _, _) =>
+                          const Center(child: Text('About')),
+                    ),
+                    child: const Text('Menu'),
+                  ),
+                ),
+                const RawTextField(builder: materialFrame),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      // Tap on RawTextField.
+      final Offset textFieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
+      final TestGesture gesture = await tester.startGesture(textFieldStart);
+      await tester.pump(const Duration(milliseconds: 300));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Open the menu.
+      await tester.tap(find.text('Menu'));
+      await tester.pumpAndSettle();
+
+      // Tap on RawTextField.
+      await gesture.down(textFieldStart);
+      await tester.pump(const Duration(milliseconds: 300));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Tap on RawTextField again.
+      await tester.tapAt(textFieldStart);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
+  );
 }
 
 /// A Simple widget for testing the obscure text.

@@ -2024,4 +2024,89 @@ void main() {
 
     expect(controller.text, 'Initial Value');
   });
+
+  testWidgets('spellCheckConfiguration passes through to EditableText', (
+    WidgetTester tester,
+  ) async {
+    // Material's test passes TextField.materialMisspelledTextStyle; any style
+    // stands in for it.
+    final mySpellCheckConfiguration = SpellCheckConfiguration(
+      spellCheckService: DefaultSpellCheckService(),
+      misspelledTextStyle: const TextStyle(
+        decoration: TextDecoration.underline,
+        decorationColor: Color(0xFFF44336),
+        decorationStyle: TextDecorationStyle.wavy,
+      ),
+    );
+
+    await tester.pumpWidget(
+      TestApp(
+        home: TestScaffold(
+          body: RawTextFormField(
+            builder: materialFrame,
+            spellCheckConfiguration: mySpellCheckConfiguration,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(EditableText), findsOneWidget);
+
+    final EditableText editableText = tester.widget(find.byType(EditableText));
+
+    // Can't do equality comparison on spellCheckConfiguration itself because it
+    // will have been copied.
+    expect(
+      editableText.spellCheckConfiguration?.spellCheckService,
+      equals(mySpellCheckConfiguration.spellCheckService),
+    );
+    expect(
+      editableText.spellCheckConfiguration?.misspelledTextStyle,
+      equals(mySpellCheckConfiguration.misspelledTextStyle),
+    );
+  });
+
+  testWidgets('Error color for cursor while validating', (
+    WidgetTester tester,
+  ) async {
+    // Material's caret falls back to its error style's colour, then its
+    // theme's error colour; the design system draws the error here, so with no
+    // cursorErrorColor the caret keeps its own colour.
+    const cursorColor = Color(0xff333333);
+    const cursorErrorColor = Color(0xffbbbbbb);
+
+    Widget buildWidget({Color? cursorErrorColor}) {
+      return TestApp(
+        home: TestMaterial(
+          child: Center(
+            child: RawTextFormField(
+              builder: materialFrame,
+              autovalidateMode: AutovalidateMode.always,
+              cursorColor: cursorColor,
+              cursorErrorColor: cursorErrorColor,
+              validator: (String? value) {
+                return 'Please enter value';
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
+    Future<void> runTest(Widget widget, {required Color expectedColor}) async {
+      await tester.pumpWidget(widget);
+      await tester.enterText(find.byType(RawTextField), 'a');
+      await tester.pump();
+      final EditableText textField = tester.widget(
+        find.byType(EditableText).first,
+      );
+      expect(textField.cursorColor, expectedColor);
+    }
+
+    await runTest(buildWidget(), expectedColor: cursorColor);
+    await runTest(
+      buildWidget(cursorErrorColor: cursorErrorColor),
+      expectedColor: cursorErrorColor,
+    );
+  });
 }
