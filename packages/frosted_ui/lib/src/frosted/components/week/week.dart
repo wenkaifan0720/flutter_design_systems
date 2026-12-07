@@ -32,10 +32,10 @@ enum FrostedDayStatus {
 
 /// A week as seven days in a row: a bead 36 across with the weekday's
 /// letters under it, so the state never rests on colour alone. A kept day
-/// is a round of the hue's light wearing a check in the hue's deep ink; a
-/// missed one prints its date on the wash in a hairline; today prints its
+/// is a round of the hue's light wearing a check in the hue's deep text colour; a
+/// missed one prints its date on the tint in a hairline; today prints its
 /// date on white in the strip's ring of the hue; a day to come prints its
-/// date on the wash, faint. With [onChanged] the days that have happened are
+/// date on the tint, faint. With [onChanged] the days that have happened are
 /// controls (kept ones toggled); the days to come never are, since a day
 /// that has not happened cannot be kept. [start] is the first day (a
 /// Monday, as a rule), [days] the seven states from it and [hue] the light
@@ -70,8 +70,8 @@ class FrostedWeekStrip extends StatelessWidget {
   final FrostedHue? hue;
 
   /// This part's style, over the theme's `components.calendar`: a plate round
-  /// the part, its words and glyphs ([FrostedStyled]); the day beads keep their
-  /// own faces, which say each day's state.
+  /// the part, its text and glyphs ([FrostedStyled]); the day beads keep their
+  /// own surfaces, which say each day's state.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -118,7 +118,7 @@ class FrostedWeekStrip extends StatelessWidget {
       final Widget bead;
       switch (state) {
         case FrostedDayStatus.complete:
-          bead = FrostedFace(
+          bead = FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(beadSize / 2),
             gradients: [light.dot],
@@ -126,7 +126,7 @@ class FrostedWeekStrip extends StatelessWidget {
               child: FrostedGlyph(
                 RawGlyph.check,
                 size: FrostedChromeMetrics.checkGlyph,
-                color: light.inkDeep,
+                color: light.foregroundDeep,
               ),
             ),
           );
@@ -148,10 +148,10 @@ class FrostedWeekStrip extends StatelessWidget {
             ),
           );
         case FrostedDayStatus.missed:
-          bead = FrostedFace(
+          bead = FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(beadSize / 2),
-            color: t.glass.wash,
+            color: t.glass.tint,
             ring: t.colorScheme.border,
             child: Center(
               child: _date(
@@ -161,10 +161,10 @@ class FrostedWeekStrip extends StatelessWidget {
             ),
           );
         case FrostedDayStatus.upcoming:
-          bead = FrostedFace(
+          bead = FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(beadSize / 2),
-            color: t.glass.wash.withValues(alpha: t.glass.wash.a * 0.5),
+            color: t.glass.tint.withValues(alpha: t.glass.tint.a * 0.5),
             child: Center(
               child: _date(
                 date,

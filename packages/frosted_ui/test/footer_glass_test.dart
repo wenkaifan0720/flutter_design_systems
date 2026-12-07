@@ -41,7 +41,7 @@ Future<void> _pump(
 Finder _glass(Finder of) => find.ancestor(
   of: of,
   matching: find.byWidgetPredicate(
-    (w) => w is FrostedFace && w.material == FrostedMaterial.bar,
+    (w) => w is FrostedGlass && w.material == FrostedMaterial.bar,
   ),
 );
 
@@ -103,7 +103,7 @@ void main() {
         _size(t, window);
         await _pump(t, _form(), brightness: brightness);
         expect(_glass(_save()), findsOneWidget);
-        final face = t.widget<FrostedFace>(_glass(_save()));
+        final face = t.widget<FrostedGlass>(_glass(_save()));
         // Edged on top only, by the lit hairline, as the phone's bar is at
         // its foot.
         expect(face.edges, const EdgeInsets.only(top: FrostedStrokes.regular));

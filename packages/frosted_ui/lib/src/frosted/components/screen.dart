@@ -46,7 +46,7 @@ import '../parts/styled.dart';
 /// Bottom contract. The body keeps clear of what stands over the bottom
 /// edge: the safe-area inset, or a tab bar laid over a root page.
 /// [FrostedAppShell] lays its pages out above its tab bar, so they keep
-/// clear of the inset alone. In scroll mode the room is scroll padding; with
+/// clear of the inset alone. In scroll mode the space is scroll padding; with
 /// `scroll: false` it is published as MediaQuery bottom padding for the
 /// page's own scrollable. A [footer] on a page that owns the window's foot
 /// (a phone's pushed page, a sheet, a shell-free page) stands on a band of
@@ -54,7 +54,7 @@ import '../parts/styled.dart';
 /// the tab bar's glass: 8 over [FrostedAppShell]'s tab bar on a root page,
 /// and at desktop width the column's width, 12 over the window's foot.
 ///
-/// On a sheet's card the page is the sheet: no light, the card's room, the
+/// On a sheet's card the page is the sheet: no light, the card's space, the
 /// grabber on a phone, its bar as the head, the body 12 under it and the
 /// footer 12 under that.
 ///
@@ -91,12 +91,12 @@ class FrostedScaffold extends StatefulWidget {
   /// Wrap the page in a scroll view.
   final bool scroll;
 
-  /// Override the page's room round its content (scroll mode only).
+  /// Override the page's space round its content (scroll mode only).
   final EdgeInsetsGeometry? padding;
 
   /// Whether the theme's backdrop ([FrostedThemeData.backdrop]) stands
   /// still behind the page for its glass to show; false leaves the plain
-  /// ground.
+  /// background.
   final bool lights;
 
   /// The widest the page's column grows, its padding included, on its start
@@ -114,7 +114,7 @@ class FrostedScaffold extends StatefulWidget {
   );
 
   /// This part's style, over the theme's `components.scaffold`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -314,7 +314,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
                   page(
                     // A strip run on under the gutters (the chips, the
                     // tabs) takes a tap there.
-                    FrostedBleedRoom(
+                    FrostedBleedArea(
                       // The page's content holds its cards to the page's
                       // margins; the shared keyline check reads it.
                       child: Padding(
@@ -343,7 +343,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
         children: [
           Positioned.fill(
             child: page(
-              FrostedBleedRoom(
+              FrostedBleedArea(
                 child: Padding(
                   padding: EdgeInsets.only(
                     top: barRoom + room.top + (pinned ? barGap : 0),
@@ -431,7 +431,9 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
         if (widget.lights) const FrostedBackdropView(),
         // Words straight on the backdrop take the ink that reads on it.
         BackdropGroup(
-          child: widget.lights ? FrostedPageInk(child: content) : content,
+          child: widget.lights
+              ? FrostedPageForeground(child: content)
+              : content,
         ),
         if (pinned) pinnedBar(),
         if (footer != null) floats ? footSlab(footer) : footBand(footer),
@@ -458,7 +460,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     );
   }
 
-  /// The page as a sheet: the card's room, the grabber on a phone, the bar
+  /// The page as a sheet: the card's space, the grabber on a phone, the bar
   /// as the head, the body 12 under it, the footer 12 under that, scrolling
   /// as one once it outgrows the card.
   Widget _onCard(BuildContext context, Widget? bar) {
@@ -497,7 +499,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
   }
 }
 
-/// The glass a phone's bar is pinned on: the status bar's room over the bar,
+/// The glass a phone's bar is pinned on: the status bar's space over the bar,
 /// both on the bar's glass, edged at its foot by a hairline. The page passes
 /// under it, blurred; nothing fades it out. Plumbing of the screen.
 class _FrostBar extends StatelessWidget {
@@ -509,7 +511,7 @@ class _FrostBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
-    return FrostedFace(
+    return FrostedGlass(
       material: FrostedMaterial.bar,
       radius: BorderRadius.zero,
       edge: frostedLitEdge(t, t.colorScheme.border),

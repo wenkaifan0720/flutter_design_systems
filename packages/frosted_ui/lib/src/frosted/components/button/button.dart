@@ -63,7 +63,7 @@ const LinearGradient _shadedLight = LinearGradient(
 /// FrostedButton.destructive(icon: Icon(FrostedGlyphs.delete), onPressed: delete, child: Text('Delete task'))
 /// ```
 class FrostedButton extends StatelessWidget {
-  /// Creates the page's or the sheet's one act: the word on the ink with a
+  /// Creates the page's or the sheet's one act: the word on the text colour with a
   /// light along its top edge, standing in its own lift (Move money, Review
   /// transfer, Add \$250).
   const FrostedButton({
@@ -80,7 +80,7 @@ class FrostedButton extends StatelessWidget {
   }) : _face = _Face.ink;
 
   /// Creates a lesser act: the brighter glass with its rim of light and
-  /// hairline edge, the word in the ink (Clear filters, Cancel).
+  /// hairline edge, the word in the text colour (Clear filters, Cancel).
   const FrostedButton.glass({
     required this.child,
     required this.onPressed,
@@ -96,7 +96,7 @@ class FrostedButton extends StatelessWidget {
 
   /// Creates an act that destroys or cannot be undone (Delete, Remove):
   /// glass tinted with the theme's danger hue, its word and glyph in the
-  /// danger ink.
+  /// danger text colour.
   const FrostedButton.destructive({
     required this.child,
     required this.onPressed,
@@ -110,7 +110,7 @@ class FrostedButton extends StatelessWidget {
     super.key,
   }) : _face = _Face.danger;
 
-  /// The words: a [Text] is set in the label type, its capitals on the
+  /// The text: a [Text] is set in the label type, its capitals on the
   /// pill's middle; any other widget is laid out as given.
   final Widget child;
 
@@ -140,14 +140,14 @@ class FrostedButton extends StatelessWidget {
   final FrostedButtonSize size;
 
   /// This button's own style, over `FrostedThemeData.components.button`:
-  /// its fill (a flat colour in place of the ink's gradient), foreground,
+  /// its fill (a flat colour in place of the text colour's gradient), foreground,
   /// edge or side, overlay, shape, padding, size (its fixedSize, else its
   /// minimumSize sets the pill's height, 44 by default, as Flutter's
   /// ButtonStyle does; maximumSize caps it), text style, icon size and
   /// shadows, each per state. Its tap target stays at least 40 tall however
   /// small the pill.
   ///
-  /// Every variant takes any shape, the ink act too: a pill unless a style
+  /// Every variant takes any shape, the text colour act too: a pill unless a style
   /// cuts it.
   ///
   /// ```dart
@@ -198,9 +198,9 @@ class FrostedButton extends StatelessWidget {
       ),
       t.textTheme.labelLarge.at(
         small
-            ? FrostedChromeMetrics.buttonSmallWord
+            ? FrostedChromeMetrics.buttonSmallFontSize
             : wide
-            ? FrostedChromeMetrics.buttonWideWord
+            ? FrostedChromeMetrics.buttonWideFontSize
             : t.textTheme.labelLarge.fontSize!,
       ),
     );
@@ -245,19 +245,19 @@ class FrostedButton extends StatelessWidget {
                 });
       final plain = small
           ? t.textTheme.labelLarge
-                .at(FrostedChromeMetrics.buttonSmallWord)
+                .at(FrostedChromeMetrics.buttonSmallFontSize)
                 .c(ink)
           : wide
           ? t.textTheme.labelLarge
-                .at(FrostedChromeMetrics.buttonWideWord)
+                .at(FrostedChromeMetrics.buttonWideFontSize)
                 .c(ink)
           : t.textTheme.labelLarge.c(ink);
       // The ink act's word reads at its neighbours' weight by night.
-      final own = s.words(plain);
+      final own = s.resolveTextStyle(plain);
       final words = _face == _Face.ink
-          ? s.words(frostedInkWord(t, plain))
+          ? s.resolveTextStyle(frostedInkWord(t, plain))
           : own;
-      Widget word = frostedWords(
+      Widget word = frostedText(
         context,
         child,
         words,
@@ -266,7 +266,7 @@ class FrostedButton extends StatelessWidget {
         textAlign: TextAlign.center,
         cap: true,
       );
-      final plainWords = frostedPlainWords(child);
+      final plainWords = frostedPlainText(child);
       // A pill that hugs its word keeps the width the word takes at its own
       // weight: the heavier night cut set wider, and a caption beside the act
       // that fit by day wrapped by night.
@@ -334,12 +334,12 @@ class FrostedButton extends StatelessWidget {
               Positioned.fill(
                 child: FrostedDim(
                   off: true,
-                  child: FrostedFace(
+                  child: FrostedGlass(
                     material: FrostedMaterial.pane,
                     radius: radius,
                     shape: cut,
                     color: fill,
-                    wash: s.overlay,
+                    overlayColor: s.overlay,
                     edge: edge,
                     edges: edges,
                   ),
@@ -347,23 +347,23 @@ class FrostedButton extends StatelessWidget {
               ),
               // The word stands on the pane: the glass's ink where the
               // page's takes the backdrop's (FrostedPageInk).
-              FrostedPageInkScope.onFill(context, content),
+              FrostedPageForegroundScope.onFill(context, content),
             ],
           ),
           // Glass stained with the danger hue, its rim of light kept.
-          _Face.danger => FrostedFace(
+          _Face.danger => FrostedGlass(
             material: FrostedMaterial.pane,
             radius: radius,
             shape: cut,
             color: fill ?? tint,
-            wash: s.overlay,
+            overlayColor: s.overlay,
             edge: edge,
             edges: edges,
             sheen: t.glass.rim,
             shadows: s.lift(const <BoxShadow>[]),
             child: content,
           ),
-          _Face.ink => FrostedFace(
+          _Face.ink => FrostedGlass(
             material: FrostedMaterial.paint,
             radius: radius,
             shape: cut,
@@ -371,7 +371,7 @@ class FrostedButton extends StatelessWidget {
             gradients: fill == null
                 ? [t.colorScheme.buttonFill]
                 : const <Gradient>[],
-            wash: s.overlay,
+            overlayColor: s.overlay,
             edge: edge,
             edges: edges,
             sheen: t.colorScheme.buttonSheen,
@@ -384,7 +384,7 @@ class FrostedButton extends StatelessWidget {
           // than the glass it stands on). No light ring round it: on a white
           // slab it would melt into the slab, and the pill would read a size
           // smaller than the act beside it.
-          _Face.glass when shaded => FrostedFace(
+          _Face.glass when shaded => FrostedGlass(
             material: FrostedMaterial.paint,
             radius: radius,
             shape: cut,
@@ -398,7 +398,7 @@ class FrostedButton extends StatelessWidget {
             gradients: fill == null && !t.isDark
                 ? const [_shadedLight]
                 : const <Gradient>[],
-            wash: s.overlay,
+            overlayColor: s.overlay,
             edge: edge,
             edges: edges,
             sheen: t.glass.rim,
@@ -407,7 +407,7 @@ class FrostedButton extends StatelessWidget {
           ),
           // By night dark glass over a dark page reads as the page: a light
           // step (the ink's share) parts the capsule from it.
-          _Face.glass => FrostedFace(
+          _Face.glass => FrostedGlass(
             material: FrostedMaterial.pane,
             radius: radius,
             shape: cut,
@@ -418,7 +418,7 @@ class FrostedButton extends StatelessWidget {
                         alpha: FrostedChromeMetrics.glassStepNight,
                       )
                     : null),
-            wash: s.overlay,
+            overlayColor: s.overlay,
             edge: edge,
             edges: edges,
             sheen: t.glass.rim,
@@ -439,7 +439,7 @@ class FrostedButton extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: semanticLabel ?? frostedPlainWords(child),
+      semanticLabel: semanticLabel ?? frostedPlainText(child),
       radius: FrostedStyleLayers.radiusOf(cut, height, height / 2),
       shape: cut,
       builder: (context, states, _) => draw(states),
@@ -491,9 +491,9 @@ class FrostedButton extends StatelessWidget {
 }
 
 /// A button's glyph and word, [inset] either side while they fit; handed
-/// less (half a button row), they eat into that room, still centred, on one
+/// less (half a button row), they eat into that space, still centred, on one
 /// line; only past the button's whole width does the word narrow. Its intrinsic widths keep the whole inset.
-/// The spill stops where the face's [round] corner would cut the words: a
+/// The spill stops where the surface's [round] corner would cut the text: a
 /// line as tall as large text makes it (200%) stays inside the pill's ends.
 class _Spill extends SingleChildRenderObjectWidget {
   const _Spill({
@@ -506,14 +506,14 @@ class _Spill extends SingleChildRenderObjectWidget {
 
   final double inset;
 
-  /// How far the words draw past their laid-out width, either side (a
+  /// How far the text draw past their laid-out width, either side (a
   /// heavier cut set as wide as the lighter one, [_SetAsWide]).
   final double overhang;
 
-  /// The face's corner radius.
+  /// The surface's corner radius.
   final double round;
 
-  /// The face's height.
+  /// The surface's height.
   final double height;
 
   @override
@@ -591,11 +591,11 @@ class _RenderSpill extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  /// The least room either side: where the corner's curve stands at the
-  /// content's top and foot (centred in the face), so no word crosses it,
+  /// The least space either side: where the corner's curve stands at the
+  /// content's top and foot (centred in the surface), so no word crosses it,
   /// and never under a label's breath (4); a heavier word's [overhang] on
-  /// top, so its ink keeps that room too (at 200% "Transfer $500.00" stood
-  /// 3.6 from the pill's end by day, 1.8 by night).
+  /// top, so its text colour keeps that space too (at 200% "Transfer $500.00" stood
+  /// 3.6 from the pill's end in light mode, 1.8 in dark mode).
   double get _floor => math.max(_curve, _breath) + _overhang;
 
   double get _curve {
@@ -611,11 +611,11 @@ class _RenderSpill extends RenderShiftedBox {
     return r - math.sqrt(r * r - d * d);
   }
 
-  /// The room above and below in [width]: once the words wrap (large
-  /// text), one line's room from the face's top and foot, as a single line
-  /// stands centred in it, so the first and last lines keep off the face's
+  /// The space above and below in [width]: once the text wraps (large
+  /// text), one line's space from the surface's top and foot, as a single line
+  /// stands centred in it, so the first and last lines keep off the surface's
   /// edge and clear of its round ends (they touched both at 200%). A line
-  /// that does not wrap is centred in the face as it always was.
+  /// that does not wrap is centred in the surface as it always was.
   double _rise(double width) {
     final c = child;
     if (c == null || !_faceHeight.isFinite || !width.isFinite) return 0;
@@ -631,10 +631,10 @@ class _RenderSpill extends RenderShiftedBox {
     return math.max(0, (_faceHeight - line) / 2);
   }
 
-  /// The room either side in [width]: the whole inset while the content's
+  /// The space either side in [width]: the whole inset while the content's
   /// own width fits beside it, less (to the [_floor]) as it does not; and
   /// the whole inset again once the word must narrow anyway, as CSS's
-  /// ellipsis keeps its padding (spilled to the floor, a cut word stood on
+  /// ellipsis keeps its padding (spilled to the base, a cut word stood on
   /// the pill's rim, "Remind me Thurs…" at 200%).
   double _side(double width) {
     final c = child;
@@ -712,11 +712,11 @@ class _RenderSpill extends RenderShiftedBox {
 /// do not fit, all narrow in proportion). [columns] cuts the line into that
 /// many shares however many buttons stand in it, so a lone act keeps its half
 /// at the line's start; null gives each button a
-/// share. In a screen's or a sheet's footer the room the acts leave goes
+/// share. In a screen's or a sheet's footer the space the acts leave goes
 /// before them: from 600 wide, where each keeps a button's measure, they
 /// stand at the column's end, as the action bar's one act does. Give it [FrostedButton]s without `expand`: each takes the width it is
 /// handed. Every button in it shows the size the largest asks for, so the row
-/// shows one top and one bottom: the glass and the ink differ in their fill,
+/// shows one top and one bottom: the glass and the text colour differ in their fill,
 /// never in their height.
 ///
 /// ```dart
@@ -742,7 +742,7 @@ class FrostedButtonRow extends StatelessWidget {
   final int? columns;
 
   /// This part's style, over the theme's `components.buttonGroup`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -815,7 +815,7 @@ class _RenderButtonRow extends RenderBox
     this._atEnd,
   );
 
-  /// Whether the acts stand at the line's end when they leave room (a
+  /// Whether the acts stand at the line's end when they leave space (a
   /// footer's), rather than at its start.
   bool _atEnd;
   set atEnd(bool value) {
@@ -992,8 +992,8 @@ class _RenderButtonRow extends RenderBox
 }
 
 /// A line in the meta type with one run of it a link (the search summary's merchant, the alerts' foot): the line in the quieter
-/// ink, and [link], the first place its words stand in [text], in the working
-/// ink over a hairline of the page ink at 20%, hung just under the letters' own
+/// text colour, and [link], the first place its text stands in [text], in the working
+/// text colour over a hairline of the page text colour at 20%, hung just under the letters' own
 /// box (the line keeps its height). The
 /// link is its own link node and tap target, keyed by [linkKey]; a null
 /// [onPressed] leaves it inert. The link keeps to one line, as a word does.
@@ -1022,7 +1022,7 @@ class FrostedLink extends StatelessWidget {
   /// The whole line, the link's words among it.
   final String text;
 
-  /// The words of [text] that are the link.
+  /// The text of [text] that are the link.
   final String link;
 
   /// Where the link leads; null leaves it inert.
@@ -1037,11 +1037,11 @@ class FrostedLink extends StatelessWidget {
   /// A key for the link, where a tap lands: an app's walk names it by it.
   final Key? linkKey;
 
-  /// How the words align across their lines.
+  /// How the text aligns across their lines.
   final TextAlign textAlign;
 
   /// This part's style, over the theme's `components.link`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1157,10 +1157,10 @@ class _Hairline extends CustomPainter {
   bool shouldRepaint(_Hairline oldDelegate) => oldDelegate.color != color;
 }
 
-/// [child], a word drawn a cut heavier than [style] (the ink act's word by
-/// night, [frostedInkWord]), set as wide as [text] sets in [style]: the
+/// [child], a word drawn a cut heavier than [style] (the text colour act's word in
+/// dark mode, [frostedInkWord]), set as wide as [text] sets in [style]: the
 /// heavier word is centred on that width, a pixel or two of it in the pill's
-/// inset, so the pill and all beside it stand where they stand by day. One
+/// inset, so the pill and all beside it stand where they stand in light mode. One
 /// line.
 class _SetAsWide extends SingleChildRenderObjectWidget {
   const _SetAsWide({

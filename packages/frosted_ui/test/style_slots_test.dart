@@ -55,7 +55,10 @@ Future<void> _show(
 
 // The faces drawn under [of] (the part when null), in tree order.
 List<Element> _faces([Finder? of]) => find
-    .descendant(of: of ?? find.byKey(_part), matching: find.byType(FrostedFace))
+    .descendant(
+      of: of ?? find.byKey(_part),
+      matching: find.byType(FrostedGlass),
+    )
     .evaluate()
     .toList();
 
@@ -63,7 +66,7 @@ Size _sizeOf(Element e) => (e.renderObject! as RenderBox).size;
 
 Size _firstFace(WidgetTester tester, [Finder? of]) => _sizeOf(_faces(of).first);
 
-FrostedFace _face([Finder? of]) => _faces(of).first.widget as FrostedFace;
+FrostedGlass _face([Finder? of]) => _faces(of).first.widget as FrostedGlass;
 
 FrostedStyle _style({
   Size? fixedSize,
@@ -248,9 +251,9 @@ void main() {
       );
       // The tag's face takes them (the face it is drawn on, re-drawn).
       expect(
-        _faces().map((e) => e.widget as FrostedFace),
+        _faces().map((e) => e.widget as FrostedGlass),
         contains(
-          isA<FrostedFace>()
+          isA<FrostedGlass>()
               .having((f) => f.shape, 'shape', _rounded12)
               .having((f) => f.color, 'color', fill),
         ),
@@ -285,9 +288,9 @@ void main() {
     // The bar's own face is cut and edged as asked (the face re-drawn in
     // the style), with no plate round it.
     expect(
-      _faces().map((e) => e.widget as FrostedFace),
+      _faces().map((e) => e.widget as FrostedGlass),
       contains(
-        isA<FrostedFace>()
+        isA<FrostedGlass>()
             .having((f) => f.shape, 'shape', _rounded12)
             .having((f) => f.edge, 'edge', edge.color)
             .having((f) => f.edges, 'edges', const EdgeInsets.all(2)),

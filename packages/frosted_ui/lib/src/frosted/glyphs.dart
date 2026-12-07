@@ -43,10 +43,10 @@ class FrostedGlyph extends StatelessWidget {
     // Over a backdrop whose page takes another ink (FrostedPageInk), a glyph
     // takes the ink of where it stands.
     var ink = color;
-    if (FrostedPageInkScope.maybeOf(context) != null) {
+    if (FrostedPageForegroundScope.maybeOf(context) != null) {
       final given = color ?? IconTheme.of(context).color;
       if (given != null) {
-        final here = FrostedPageInkScope.reinkColor(context, given);
+        final here = FrostedPageForegroundScope.reinkColor(context, given);
         if (here != given) ink = here;
       }
     }

@@ -108,7 +108,7 @@ class _HandlePainter extends CustomPainter {
 
 /// The menu over a selection: Cut, Copy, Paste, Select all and what else
 /// the platform offers, on a pane of frosted glass: a row of words over the
-/// selection on a phone, a column of rows by a desktop's pointer. Its words
+/// selection on a phone, a column of rows by a desktop's pointer. Its text
 /// are [FrostedLocalizations]'.
 ///
 /// ```dart
@@ -123,7 +123,7 @@ class FrostedTextContextMenu extends StatelessWidget {
   });
 
   /// Where the selection is: the menu stands above it, or below when there
-  /// is no room.
+  /// is no space.
   final TextSelectionToolbarAnchors anchors;
 
   /// What the menu offers.
@@ -136,7 +136,7 @@ class FrostedTextContextMenu extends StatelessWidget {
         buttonItems: state.contextMenuButtonItems,
       );
 
-  /// The words for [item]: its own label, else its kind's word in the
+  /// The text for [item]: its own label, else its kind's word in the
   /// app's language: Material's (Cut, Copy, Paste, Select all, Look up,
   /// Search the web, Share, Scan text), ui_core's for Delete.
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {

@@ -29,8 +29,8 @@ class FrostedBreadcrumbItem {
 }
 
 /// Where the page stands in the app's tree: each step from the root as a
-/// link in the quiet ink, a chevron between (mirrored right to left), the
-/// last step (the page) in the ink and not a link. The steps wrap onto a
+/// link in the quiet text colour, a chevron between (mirrored right to left), the
+/// last step (the page) in the text colour and not a link. The steps wrap onto a
 /// second line rather than cut. Read aloud as a navigation list, the last
 /// step said to be the current page.
 ///
@@ -53,7 +53,7 @@ class FrostedBreadcrumb extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.breadcrumb`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -82,7 +82,7 @@ class FrostedBreadcrumb extends StatelessWidget {
           ),
         );
       }
-      final word = frostedWords(
+      final word = frostedText(
         context,
         item.label,
         last
@@ -94,7 +94,7 @@ class FrostedBreadcrumb extends StatelessWidget {
             ? Semantics(
                 key: item.key,
                 selected: last,
-                label: frostedPlainWords(item.label),
+                label: frostedPlainText(item.label),
                 excludeSemantics: true,
                 // A step that is not a link stands as tall as the links'
                 // targets, so a line holding only the page steps from the
@@ -109,7 +109,7 @@ class FrostedBreadcrumb extends StatelessWidget {
             : FrostedPressable(
                 key: item.key,
                 onPressed: item.onPressed,
-                semanticLabel: frostedPlainWords(item.label),
+                semanticLabel: frostedPlainText(item.label),
                 role: FrostedPressRole.link,
                 radius: FrostedSpacing.s4,
                 child: word,
@@ -145,7 +145,7 @@ class FrostedBreadcrumb extends StatelessWidget {
 
 /// Pages of a long list, one at a time: the previous and next glyph
 /// buttons either side of the page numbers, the selected page on the
-/// brighter glass in the ink, the rest in the quiet ink; past seven pages
+/// brighter glass in the text colour, the rest in the quiet text colour; past seven pages
 /// the middle folds into an ellipsis round the selected one (past five
 /// where seven touch targets do not fit the width, as on a phone). Each
 /// number is a button that says its page and whether it is selected; the
@@ -209,7 +209,7 @@ class FrostedPagination extends StatelessWidget {
   static const double _fold = 27;
 
   /// This part's style, over the theme's `components.pagination`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -309,7 +309,7 @@ class FrostedPagination extends StatelessWidget {
                 radius: d / 2,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: d, minHeight: d),
-                  child: FrostedFace(
+                  child: FrostedGlass(
                     material: FrostedMaterial.paint,
                     radius: BorderRadius.circular(d / 2),
                     color: page == selectedIndex ? t.glass.fillHigh : null,
@@ -401,7 +401,7 @@ class FrostedStepProgress extends StatelessWidget {
   final Widget? phase;
 
   /// This part's style, over the theme's `components.stepProgress`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -425,7 +425,7 @@ class FrostedStepProgress extends StatelessWidget {
     return Semantics(
       container: true,
       label:
-          '${frostedPlainWords(place) ?? ''}, ${frostedPlainWords(name) ?? ''}',
+          '${frostedPlainText(place) ?? ''}, ${frostedPlainText(name) ?? ''}',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,7 +439,7 @@ class FrostedStepProgress extends StatelessWidget {
                 Expanded(
                   child: SizedBox(
                     height: h,
-                    child: FrostedFace(
+                    child: FrostedGlass(
                       material: FrostedMaterial.paint,
                       radius: const BorderRadius.all(end),
                       color: t.glass.track,
@@ -449,7 +449,7 @@ class FrostedStepProgress extends StatelessWidget {
                         opacity: i <= currentStep ? 1 : 0,
                         duration: motion.base,
                         curve: motion.curve,
-                        child: FrostedFace(
+                        child: FrostedGlass(
                           material: FrostedMaterial.paint,
                           radius: const BorderRadius.all(end),
                           gradients: [t.hues.iris.band],
@@ -493,8 +493,8 @@ class FrostedStepProgress extends StatelessWidget {
 }
 
 /// Which of a few pages is shown: [pageCount] dots, the selected one a short
-/// capsule in the ink, the rest small rounds of the strong hairline. With
-/// [onChanged] each dot takes a press (in a target of the floor, 40) and
+/// capsule in the text colour, the rest small rounds of the strong hairline. With
+/// [onChanged] each dot takes a press (in a target of the base, 40) and
 /// the arrow keys move along them; read aloud as [semanticLabel] and the page's
 /// place. Given a [position], the capsule moves with the pages as they
 /// slide.
@@ -538,7 +538,7 @@ class FrostedPageDots extends StatelessWidget {
   final ValueListenable<double>? position;
 
   /// This part's style, over the theme's `components.pageDots`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,

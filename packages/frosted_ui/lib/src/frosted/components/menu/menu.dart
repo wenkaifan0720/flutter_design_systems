@@ -26,7 +26,7 @@ import '../../parts/words.dart';
 /// light) or [lead] mark, the [label] in the body type, a quiet [trailing] note
 /// (an amount), and at the end the round check, 24 across: a ring while
 /// unchosen, and when [selected] the same ring round a little clearer glass
-/// with its tick printed in the ink, the chosen one's label semibold. At least
+/// with its tick printed in the text colour, the chosen one's label semibold. At least
 /// 52 tall, 6 over and under, its parts 12 apart, a hairline between two. A
 /// null [onPressed] leaves it inert.
 ///
@@ -74,7 +74,7 @@ class FrostedOption extends StatelessWidget {
 
   /// This option's own style, over `FrostedThemeData.components.option`:
   /// the check's fill (selected when chosen), its tick (foreground) and its
-  /// ring at rest (edge), the words' style and the row's padding.
+  /// ring at rest (edge), the text's style and the row's padding.
   ///
   /// ```dart
   /// FrostedOption(
@@ -111,7 +111,7 @@ class FrostedOption extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: frostedPlainWords(label),
+      semanticLabel: frostedPlainText(label),
       selected: selected,
       radius: t.corner(RawCorner.small, FrostedCorners.r10),
       // An app's corners for the row's plate (its press and its focus), and
@@ -121,7 +121,7 @@ class FrostedOption extends StatelessWidget {
         own: t.corner(RawCorner.small, FrostedCorners.r10),
       ),
       child: ConstrainedBox(
-        constraints: s.roomOr(
+        constraints: s.constraintsOr(
           frostedRowHeight(context, FrostedChromeMetrics.option),
         ),
         child: Padding(
@@ -141,10 +141,10 @@ class FrostedOption extends StatelessWidget {
               else if (swatch != null)
                 FrostedHueDot(swatch),
               Expanded(
-                child: frostedWords(
+                child: frostedText(
                   context,
                   label,
-                  s.words(
+                  s.resolveTextStyle(
                     selected
                         ? t.textTheme.titleMedium.semibold
                         : t.textTheme.titleMedium,
@@ -170,14 +170,14 @@ class FrostedOption extends StatelessWidget {
                 // hairline by day and the night glass's rim by night, never a
                 // dark line. Chosen, it takes a little more frost and its tick
                 // is printed in the ink, never a fill of ink.
-                child: FrostedFace(
+                child: FrostedGlass(
                   material: fill == null
                       ? FrostedMaterial.well
                       : FrostedMaterial.paint,
                   radius: BorderRadius.circular(check / 2),
                   shape: s.given(FrostedCorners.full, own: check / 2),
                   color: fill,
-                  wash: selected ? t.glass.wash : null,
+                  overlayColor: selected ? t.glass.tint : null,
                   ring: s.side != null
                       ? null
                       : s.edge ?? frostedLitEdge(t, t.controlEdge),
@@ -241,7 +241,7 @@ class FrostedHueDot extends StatelessWidget {
   final Color color;
 
   /// This part's style, over the theme's `components.mark`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -276,7 +276,7 @@ class FrostedHueDot extends StatelessWidget {
 /// One choice of a [FrostedMenu]: its [value], its [label], an optional
 /// [hue] swatch and quiet [trailing] note, the check when [checked], whether
 /// it can be chosen ([enabled]; a disabled one stands faded and inert),
-/// whether it is a loss ([isDestructiveAction], its words in the over ink, as the
+/// whether it is a loss ([isDestructiveAction], its text in the over text colour, as the
 /// action sheet sets one), and the walkthrough [key] set on its row.
 @immutable
 class FrostedMenuItem<T> {
@@ -298,7 +298,7 @@ class FrostedMenuItem<T> {
   /// The item's words.
   final Widget label;
 
-  /// A dot of this colour before the words.
+  /// A dot of this colour before the text.
   final Color? hue;
 
   /// What stands at the item's end.
@@ -310,8 +310,8 @@ class FrostedMenuItem<T> {
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether choosing it loses something (Delete): its words stand in the
-  /// over ink.
+  /// Whether choosing it loses something (Delete): its text stands in the
+  /// over text colour.
   final bool isDestructiveAction;
 
   /// The walkthrough key set on its row.
@@ -321,7 +321,7 @@ class FrostedMenuItem<T> {
 /// A menu dropping from the control that opened it: a white card 288 wide, 6 inside, its corners at 16, a hairline round
 /// it and a deep soft shadow, its [title] in the caption type over the [items]:
 /// each a row 40 tall with its corners at 10, the check's column 16 wide before
-/// the label, the chosen one on the wash with its label in the ink. It stands 8
+/// the label, the chosen one on the tint with its label in the text colour. It stands 8
 /// under the control, centred on it on a phone and with its end on the
 /// control's end at desktop width, and drops no scrim. [show] opens it and
 /// completes with the chosen value, or null when it is dismissed (a tap
@@ -465,7 +465,7 @@ class FrostedMenu<T> extends StatelessWidget {
   };
 
   /// [base] grown with the text, as far as the window's gutters: a menu's
-  /// names keep their room at 200% rather than cutting off beside amounts
+  /// names keep their space at 200% rather than cutting off beside amounts
   /// that stay whole.
   static double _grown(BuildContext context, double base) {
     final grow = MediaQuery.textScalerOf(context).scale(16) / 16;
@@ -476,7 +476,7 @@ class FrostedMenu<T> extends StatelessWidget {
   }
 
   /// This part's style, over the theme's `components.menuList`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -523,12 +523,12 @@ class FrostedMenu<T> extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: semanticLabel ?? frostedPlainWords(head),
+      label: semanticLabel ?? frostedPlainText(head),
       child: Material(
         type: MaterialType.transparency,
         child: SizedBox(
           width: _grown(context, width ?? FrostedChromeMetrics.menuWidth),
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.slab,
             radius: BorderRadius.circular(corner),
             shape: cut,
@@ -557,7 +557,7 @@ class FrostedMenu<T> extends StatelessWidget {
                       place: _place,
                       focusNode: _rows?[i],
                       autofocus: i == _focused,
-                      label: frostedPlainWords(item.label) ?? '',
+                      label: frostedPlainText(item.label) ?? '',
                       outline: rowCut(i),
                       hue: item.hue,
                       end: item.trailing,
@@ -580,7 +580,7 @@ class FrostedMenu<T> extends StatelessWidget {
                           FrostedChromeMetrics.menuHeadBottom,
                         ),
                         // `.cap.menu-h`: 12 on .cap's 15.6 line (12px/1.3).
-                        child: frostedWords(
+                        child: frostedText(
                           context,
                           head,
                           t.textTheme.labelMedium.line(15.6),
@@ -619,10 +619,10 @@ class FrostedMenu<T> extends StatelessWidget {
 
 /// A menu's row: 40 tall, 10 in, corners 10; the check's
 /// column 16 wide, then the label in the link type, then the end note; the
-/// chosen one on the chosen plate, its label in the ink and semibold; a loss
-/// sets its label in the over ink, lit or not. The
+/// chosen one on the chosen plate, its label in the text colour and semibold; a loss
+/// sets its label in the over text colour, lit or not. The
 /// row the keys or a moving pointer last went to lights with the quieter
-/// wash (the row a press would pick), never the plate, so it never
+/// tint (the row a press would pick), never the plate, so it never
 /// reads as a second choice; one row at a time. The keyboard's ring stands
 /// inside the row, concentric with the menu, never against its edge.
 // The rows of a menu with less height than they need: they scroll under the
@@ -797,11 +797,11 @@ class _MenuRow extends StatelessWidget {
                         padding: inset,
                         child: row(lit),
                       )
-                    : FrostedFace(
+                    : FrostedGlass(
                         material: FrostedMaterial.paint,
                         radius: corner,
                         shape: outline,
-                        color: pressed ? t.glass.wash : null,
+                        color: pressed ? t.glass.tint : null,
                         padding: inset,
                         child: row(lit),
                       ),
@@ -871,7 +871,7 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
   // Each row's node; the row the keys move to becomes the place.
   List<FocusNode> _nodes() => [
     for (final (i, item) in widget.items.indexed)
-      FocusNode(debugLabel: frostedPlainWords(item.label))
+      FocusNode(debugLabel: frostedPlainText(item.label))
         ..addListener(() => _focused(i)),
   ];
 
@@ -1020,7 +1020,7 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
       for (var k = 0; k < n; k++) {
         final i = ((start + k) % n + n) % n;
         if (_on(i) &&
-            (frostedPlainWords(widget.items[i].label) ?? '')
+            (frostedPlainText(widget.items[i].label) ?? '')
                 .toLowerCase()
                 .startsWith(typed)) {
           return i;

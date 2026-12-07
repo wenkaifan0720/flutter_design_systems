@@ -90,7 +90,7 @@ void main() {
           find
               .descendant(
                 of: find.byWidget(chip.widget),
-                matching: find.byType(FrostedFace),
+                matching: find.byType(FrostedGlass),
               )
               .evaluate()
               .first,

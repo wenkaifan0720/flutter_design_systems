@@ -3,13 +3,13 @@ import 'package:flutter/widgets.dart';
 
 import 'dim.dart';
 
-/// The face's opacity under a finger, as `FrostedPressable` draws its own.
+/// The surface's opacity under a finger, as `FrostedPressable` draws its own.
 const double _pressedOpacity = 0.7;
 
 /// Where a press on a control with no `FrostedPressable` of its own (a check
 /// or a switch, whose node says more than a button's can) is felt: everything
 /// inside it, as wide as the control's touch target, while its
-/// [FrostedPressedFace] draws the press on the face alone. Plumbing of the
+/// [FrostedPressedSurface] draws the press on the surface alone. Plumbing of the
 /// components; pages never place one.
 class FrostedPressArea extends StatefulWidget {
   /// Creates a [FrostedPressArea].
@@ -26,7 +26,7 @@ class FrostedPressArea extends StatefulWidget {
   final Widget child;
 
   /// Whether a finger is down on the [FrostedPressArea] above [context], for
-  /// a face that draws its press past the fade (an empty check fills).
+  /// a surface that draws its press past the fade (an empty check fills).
   static bool isDown(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<_PressScope>()
@@ -74,13 +74,19 @@ class _PressScope extends InheritedNotifier<ValueNotifier<bool>> {
   const _PressScope({required super.notifier, required super.child});
 }
 
-/// The face a [FrostedPressArea] above it presses: it eases to the pressed
+/// The surface a [FrostedPressArea] above it presses: it eases to the pressed
 /// opacity and back.
+typedef FrostedPressedSurface = FrostedPressedFace;
+
+/// The same as [FrostedPressedSurface], under its old name.
+@Deprecated(
+  'Use FrostedPressedSurface. This was deprecated in frosted_ui 4.1.0.',
+)
 class FrostedPressedFace extends StatelessWidget {
-  /// Creates a [FrostedPressedFace].
+  /// Creates a [FrostedPressedSurface].
   const FrostedPressedFace({required this.child, super.key});
 
-  /// The face as drawn.
+  /// The surface as drawn.
   final Widget child;
 
   @override

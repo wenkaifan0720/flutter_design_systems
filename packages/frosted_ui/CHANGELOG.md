@@ -1,3 +1,48 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated): `FrostedHue.ink` is `foreground`, `FrostedHue.inkDeep` is
+  `foregroundDeep`, `FrostedHue.inkQuiet` is `foregroundQuiet`, `FrostedHue.inkNote` is `foregroundNote`,
+  `FrostedGlassColors.wash` is `tint`, `FrostedSheens.frostWash` is `frostTint`, `FrostedFacedCard.face` is `variant`,
+  `FrostedFace.wash` is `overlayColor`, `FrostedFieldWords.labelWords` is `labelPlainText`,
+  `FrostedFieldWords.helperWords` is `helperPlainText`, `FrostedFieldWords.errorWords` is `errorPlainText`,
+  `FrostedPartInk.words` is `textStyle`, `FrostedPageInkScope.ground` is `background`, `FrostedDaysAxis.words` is
+  `labels`, `FrostedSegmentLabel.ink` is `color`, `FrostedDueLine.ink` is `color`, `FrostedMoney.ink` is `color`,
+  `FrostedAmount.ink` is `color`, `FrostedPercent.ink` is `color`, `FrostedStyled.face` is `isSurface`,
+  `FrostedThemeData.face` is `displayFontFamily`, `FrostedThemeData.textFace` is `textFontFamily`,
+  `FrostedChromeMetrics.movePillRoom` is `movePillPadding`, `FrostedChromeMetrics.buttonSmallWord` is
+  `buttonSmallFontSize`, `FrostedChromeMetrics.buttonWideWord` is `buttonWideFontSize`,
+  `FrostedChromeMetrics.paneFloorGap` is `paneFooterGap`, `FrostedChromeMetrics.actionWordGap` is `actionLabelGap`,
+  `FrostedChromeMetrics.emptyWordsWidth` is `emptyTextWidth`, `FrostedChromeMetrics.emptyWordsWidthWide` is
+  `emptyTextWidthWide`, `FrostedChromeMetrics.emptyWordsGap` is `emptyTextGap`, `FrostedChromeMetrics.dialogWordsGap`
+  is `dialogContentGap`, `FrostedChromeMetrics.heroHeaderRoom` is `heroHeaderClearance`,
+  `FrostedMaterialRecipe.groundOver` is `backgroundOver`, `FrostedThemeData.flowInk` is `flowColor`,
+  `FrostedThemeData.toneInk` is `toneTextColor`, `FrostedChosenPlate.inkOf` is `foregroundOf`, `FrostedEase.words` is
+  `textStyle`, `FrostedEase.inkAndWords` is `colorAndTextStyle`, `FrostedStyleLayers.words` is `resolveTextStyle`,
+  `FrostedStyleLayers.roomOr` is `constraintsOr`, `FrostedPartInk.wordsOf` is `textStyleOf`,
+  `FrostedSheens.on(ground:)` is `background:`, `FrostedSheens.on(ink:)` is `text:`, `frostedPaintEndDot(ink:)` is
+  `color:`, `frostedPaneQuiet(ink:)` is `color:`, `FrostedPageInk` is `FrostedPageForeground`, `FrostedPageInkScope`
+  is `FrostedPageForegroundScope`, `FrostedLightWash` is `FrostedLightGlow`, `FrostedFacedCard` is
+  `FrostedVariantCard`, `FrostedChartInks` is `FrostedChartColors`, `FrostedBleedRoom` is `FrostedBleedArea`,
+  `FrostedAxisWord` is `FrostedAxisLabel`, `FrostedChartAxisRoom` is `FrostedChartAxisSpace`, `FrostedFace` is
+  `FrostedGlass`, `FrostedFieldWords` is `FrostedFieldLabels`, `FrostedFieldRoom` is `FrostedFieldLineBox`,
+  `FrostedPressedFace` is `FrostedPressedSurface`, `FrostedSharedWords` is `FrostedSharedLocalizations`,
+  `FrostedPartInk` is `FrostedPartContentStyle`, `FrostedPartFace` is `FrostedPartSurface`, `FrostedErrorWords` is
+  `FrostedErrorText`, `FrostedLabelInk` is `FrostedLabelText`, `FrostedMediaGround` is `FrostedMediaBackground`,
+  `FrostedCardFace` is `FrostedCardVariant`, `frostedIconButtonFace` is `frostedIconButtonSurface`,
+  `frostedPressableFace` is `frostedPressableSurface`, `frostedInkOn` is `frostedForegroundOn`, `frostedWords` is
+  `frostedText`, `frostedPlainWords` is `frostedPlainText`, `FrostedPageInkScope.pageOf(ground:)` is `background:` and
+  `FrostedPageInkScope.carries(wash:)` is `tint:`.
+- `FrostedStyled.face` is `FrostedStyled.surface` (the old constructor is deprecated).
+- **Deprecated, going in 5.0:** `frostedMaterialWords` and `frostedCupertinoWords`. `FrostedApp` and `FrostedTheme`
+  install what Frosted's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- A full-screen `FrostedSheetPage` pushes a `FrostedPageRoute`, the route `FrostedApp` pushes for every page, in place
+  of a `MaterialPageRoute`.
+- The API docs use plain Flutter words: background, foreground, text colour, tint, overlay, padding. The glass keeps
+  its own: a rim of light, lit, the ink act.
+
 ## 4.0.0
 
 Frosted on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

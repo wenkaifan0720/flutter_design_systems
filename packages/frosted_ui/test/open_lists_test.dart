@@ -78,8 +78,10 @@ Finder _plate(String label) => find.ancestor(
   matching: find.byType(FrostedChosenPlate),
 );
 
-FrostedFace _face(WidgetTester tester, String label) => tester.widget(
-  find.ancestor(of: find.text(label), matching: find.byType(FrostedFace)).first,
+FrostedGlass _face(WidgetTester tester, String label) => tester.widget(
+  find
+      .ancestor(of: find.text(label), matching: find.byType(FrostedGlass))
+      .first,
 );
 
 /// Whether [label]'s row is lit: the frost under it cleared (held by the

@@ -15,13 +15,13 @@ import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
 /// The page's persistent footer: a [summary] figure with its [detail] under
-/// it at the start and the one act ([label], a [FrostedButton] in the ink) at
+/// it at the start and the one act ([label], a [FrostedButton] in the text colour) at
 /// the end, standing in the footer band a screen carries (the canvas, the
 /// page fading into it above; the Review page's "Transfer $500.00").
 /// Placed outside a screen's footer it draws that band itself: the canvas,
 /// 16 in at the sides, 12 over the act and the safe area under it. Floating
 /// it stands off the edges on a tile of the high glass. Once the text is
-/// large (1.2) or the room narrow (under 320) the summary stands over the
+/// large (1.2) or the space narrow (under 320) the summary stands over the
 /// act. While [busy] the act reads "Working…" and takes no press, announced
 /// as it changes. Without a summary the act takes the whole width.
 ///
@@ -59,9 +59,9 @@ class FrostedActionBar extends StatelessWidget {
   /// Whether the bar stands off the edges on a tile.
   final bool floating;
 
-  /// This part's style, over the theme's `components.actionBar`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.actionBar`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -69,7 +69,7 @@ class FrostedActionBar extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.actionBar],
     child: _buildPart(context),
   );
@@ -105,7 +105,7 @@ class FrostedActionBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              frostedWords(
+              frostedText(
                 context,
                 summary!,
                 t.textTheme.amount.tabular,
@@ -113,7 +113,7 @@ class FrostedActionBar extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               if (detail != null)
-                frostedWords(context, detail!, t.textTheme.bodyMedium),
+                frostedText(context, detail!, t.textTheme.bodyMedium),
             ],
           );
     final content = LayoutBuilder(
@@ -155,7 +155,7 @@ class FrostedActionBar extends StatelessWidget {
             FrostedChromeMetrics.tabBarSide,
             math.max(FrostedChromeMetrics.tabBarBottom, inset),
           ),
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.bar,
             radius: BorderRadius.circular(
               t.corner(RawCorner.extraLarge, FrostedCorners.r22),

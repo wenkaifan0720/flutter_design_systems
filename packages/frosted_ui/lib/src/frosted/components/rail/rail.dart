@@ -12,7 +12,7 @@ import '../../parts/words.dart';
 /// window too wide for the tab bar and too narrow for the sidebar: 80 wide
 /// in the sidebar's translucent white with its hairline at the end, each
 /// destination its glyph in a 56 by 32 pill over its word, the selected
-/// one's pill on the brighter glass with its glyph in the ink. [leading]
+/// one's pill on the brighter glass with its glyph in the text colour. [leading]
 /// stands over the destinations (the main act), [trailing] at the foot.
 /// Each destination is a link that says whether it is selected; the arrow
 /// keys and Tab move between them.
@@ -55,7 +55,7 @@ class FrostedNavigationRail extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.navigationRail`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -126,7 +126,7 @@ class FrostedNavigationRail extends StatelessWidget {
     );
     // Its places stand on the rail's glass: the glass's ink where the
     // page's takes the backdrop's (FrostedPageInk).
-    return FrostedPageInkScope.onFill(context, rail);
+    return FrostedPageForegroundScope.onFill(context, rail);
   }
 
   @override
@@ -169,7 +169,7 @@ class _RailDestination extends StatelessWidget {
       child: FrostedPressable(
         key: item.key,
         onPressed: onPressed,
-        semanticLabel: frostedPlainWords(item.label),
+        semanticLabel: frostedPlainText(item.label),
         role: FrostedPressRole.link,
         selected: selected,
         radius: pill.height / 2,
@@ -213,7 +213,7 @@ class _RailDestination extends StatelessWidget {
                       : item.icon,
                 ),
               ),
-              frostedWords(
+              frostedText(
                 context,
                 item.label,
                 selected

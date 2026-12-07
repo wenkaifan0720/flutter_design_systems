@@ -41,7 +41,7 @@ RawCorner frostedStepOf(OutlinedBorder border) {
   return best.$1;
 }
 
-/// The corner [border] rounds to, as a [BorderRadius], for a face drawn by
+/// The corner [border] rounds to, as a [BorderRadius], for a surface drawn by
 /// radius ([frostedCornerOf]; a stadium or circle at half [height]).
 BorderRadius frostedRadiusOf(OutlinedBorder border, {double height = 0}) =>
     BorderRadius.circular(frostedCornerOf(border, height: height) ?? 0);

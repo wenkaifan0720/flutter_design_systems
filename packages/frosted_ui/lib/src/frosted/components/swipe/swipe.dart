@@ -9,14 +9,14 @@ import '../../theme.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
-/// What a [FrostedSwipeAction] is lit as: [quiet] the wash in a hairline,
-/// [accent] the ink act of something worth doing (Pin, Pay), [destructive] the
+/// What a [FrostedSwipeAction] is highlighted as: [quiet] the tint in a hairline,
+/// [accent] the text colour act of something worth doing (Pin, Pay), [destructive] the
 /// danger fill of a loss (Delete).
 enum FrostedSwipeTone {
-  /// The wash in a hairline.
+  /// The tint in a hairline.
   quiet,
 
-  /// The ink act: something worth doing.
+  /// The text colour act: something worth doing.
   accent,
 
   /// The danger fill: a loss.
@@ -44,7 +44,7 @@ class FrostedSwipeAction {
   /// What the action does.
   final VoidCallback onPressed;
 
-  /// How its tile is lit.
+  /// How its tile is highlighted.
   final FrostedSwipeTone tone;
 }
 
@@ -95,14 +95,14 @@ class FrostedSwipeActions extends StatelessWidget {
   final bool initiallyOpen;
 
   static RawSwipeAction _behind(FrostedSwipeAction a) => RawSwipeAction(
-    label: frostedPlainWords(a.label) ?? '',
+    label: frostedPlainText(a.label) ?? '',
     onPressed: a.onPressed,
     isDestructiveAction: a.tone == FrostedSwipeTone.destructive,
     data: a,
   );
 
   /// This part's style, over the theme's `components.swipeActions`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -120,7 +120,7 @@ class FrostedSwipeActions extends StatelessWidget {
     for (final action in [...leading, ...trailing]) {
       final text = TextPainter(
         text: TextSpan(
-          text: frostedPlainWords(action.label)?.toUpperCase() ?? '',
+          text: frostedPlainText(action.label)?.toUpperCase() ?? '',
           style: context.frostedTheme.textTheme.overline,
         ),
         textDirection: Directionality.of(context),
@@ -221,8 +221,8 @@ class _Lane extends CustomClipper<Rect> {
   bool shouldReclip(_Lane old) => old.reach != reach;
 }
 
-/// One revealed tile: the glyph over the word on its tone's face, a gap of
-/// 8 toward the row; its face dims while pressed and wears the focus ring
+/// One revealed tile: the glyph over the word on its tone's typeface, a gap of
+/// 8 toward the row; its surface dims while pressed and wears the focus ring
 /// from the keyboard.
 class _Tile extends StatelessWidget {
   const _Tile(this.action, this.states, this.direction);
@@ -232,7 +232,7 @@ class _Tile extends StatelessWidget {
 
   /// The page's direction. ui_core lays the end side's tiles out reversed
   /// (its first nearest the edge), which the gap toward the row follows;
-  /// the face's words read in the page's own direction, so a word cut at
+  /// the surface's words read in the page's own direction, so a word cut at
   /// large text loses its end, not its start.
   final TextDirection direction;
 
@@ -249,7 +249,7 @@ class _Tile extends StatelessWidget {
     ) = switch (action.tone) {
       FrostedSwipeTone.quiet => (
         t.colorScheme.textPrimary,
-        t.glass.wash,
+        t.glass.tint,
         const <Gradient>[],
         t.colorScheme.border,
         null,
@@ -274,7 +274,7 @@ class _Tile extends StatelessWidget {
         const <BoxShadow>[],
       ),
     };
-    final face = FrostedFace(
+    final face = FrostedGlass(
       material: FrostedMaterial.paint,
       radius: BorderRadius.circular(
         t.corner(RawCorner.medium, FrostedCorners.r14),
@@ -292,7 +292,7 @@ class _Tile extends StatelessWidget {
             data: IconThemeData(size: FrostedIconSize.i20, color: ink),
             child: action.icon,
           ),
-          frostedWords(
+          frostedText(
             context,
             frostedUpper(action.label),
             t.textTheme.overline.c(ink),

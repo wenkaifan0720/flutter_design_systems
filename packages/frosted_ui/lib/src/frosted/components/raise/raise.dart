@@ -114,7 +114,7 @@ void showFrostedSnackBar(
 
 /// One act of a [FrostedActionSheet]: its [label], what it does
 /// ([onPressed], after the sheet closes with [value]), and whether it is a
-/// loss ([isDestructiveAction], set in the over ink).
+/// loss ([isDestructiveAction], set in the over text colour).
 class FrostedActionSheetAction<T> {
   /// An act named [label].
   const FrostedActionSheetAction(
@@ -144,7 +144,7 @@ class FrostedActionSheetAction<T> {
 /// A short list of acts for one thing, as iOS raises one: a glass card
 /// with a quiet [title] and [message] over the acts, each a row 56 tall
 /// with its word centred, a hairline between each two, a loss in the over
-/// ink; under it, apart, the cancel on its own card in the ink, semibold.
+/// text colour; under it, apart, the cancel on its own card in the text colour, semibold.
 /// A press closes the sheet (popping its route with the act's value), then
 /// runs the act. [showFrostedActionSheet] raises it.
 ///
@@ -175,8 +175,8 @@ class FrostedActionSheet<T> extends StatelessWidget {
   final Widget? cancelLabel;
 
   /// This part's style, over the theme's `components.actionSheet`: its own
-  /// face's fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// surface's fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -185,7 +185,7 @@ class FrostedActionSheet<T> extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.actionSheet],
     child: _buildPart(context),
   );
@@ -199,7 +199,7 @@ class FrostedActionSheet<T> extends StatelessWidget {
       color: t.colorScheme.border,
       width: FrostedStrokes.hairline,
     );
-    Widget card(Widget child) => FrostedFace(
+    Widget card(Widget child) => FrostedGlass(
       material: FrostedMaterial.slab,
       radius: radius,
       edge: t.glass.sheetEdge,
@@ -216,7 +216,7 @@ class FrostedActionSheet<T> extends StatelessWidget {
     }) => FrostedPressable(
       key: key,
       onPressed: onPressed,
-      semanticLabel: frostedPlainWords(label),
+      semanticLabel: frostedPlainText(label),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Center(
@@ -225,7 +225,7 @@ class FrostedActionSheet<T> extends StatelessWidget {
               horizontal: FrostedSpacing.s16,
               vertical: FrostedSpacing.s12,
             ),
-            child: frostedWords(
+            child: frostedText(
               context,
               label,
               style,
@@ -244,7 +244,7 @@ class FrostedActionSheet<T> extends StatelessWidget {
       if (title case final title?)
         Semantics(
           header: true,
-          child: frostedWords(
+          child: frostedText(
             context,
             title,
             t.textTheme.labelMedium.semibold.c(t.colorScheme.textSecondary),
@@ -252,7 +252,7 @@ class FrostedActionSheet<T> extends StatelessWidget {
           ),
         ),
       if (message case final message?)
-        frostedWords(
+        frostedText(
           context,
           message,
           t.textTheme.bodySmall,
@@ -263,7 +263,7 @@ class FrostedActionSheet<T> extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: frostedPlainWords(title),
+      label: frostedPlainText(title),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -400,9 +400,9 @@ Future<T?> showFrostedActionSheet<T>(
   );
 }
 
-/// A few words about [child], raised over it: the toast's ink slab, 8
+/// A few words about [child], raised over it: the toast's text colour slab, 8
 /// round, the [message] in the inverse caption, standing 8 over the child
-/// (under it when there is no room above). Flutter's [RawTooltip] runs it,
+/// (under it when there is no space above). Flutter's [RawTooltip] runs it,
 /// with ui_core's [RawTooltipFocusTrigger] and [RawTooltipPlacement]: it shows
 /// while a pointer rests on the child (and on the tip itself), after a long
 /// press (for a moment past the lift), and while the keyboard's focus is on
@@ -426,7 +426,7 @@ class FrostedTooltip extends StatelessWidget {
     super.key,
   });
 
-  /// The words.
+  /// The text.
   final String message;
 
   /// What they are about.
@@ -439,7 +439,7 @@ class FrostedTooltip extends StatelessWidget {
   final Duration showDuration;
 
   /// This tooltip's own style, over `FrostedThemeData.components.tooltip`:
-  /// its fill, the words' colour and style, its shape
+  /// its fill, the text's colour and style, its shape
   /// ([FrostedCorners.medium] by default) and its padding.
   ///
   /// ```dart
@@ -495,7 +495,7 @@ class FrostedTooltip extends StatelessWidget {
             presence: animation,
             message: message,
             slab: bubble.fill ?? t.colorScheme.surfaceInverse,
-            style: bubble.words(
+            style: bubble.resolveTextStyle(
               t.textTheme.labelMedium.c(t.colorScheme.textInverse),
             ),
             shadows: bubble.lift(t.shadows.menu),
@@ -537,7 +537,7 @@ class FrostedTooltip extends StatelessWidget {
   }
 }
 
-/// Merges a tooltip's control and its words into one node, as
+/// Merges a tooltip's control and its text into one node, as
 /// [MergeSemantics] does, and drops the tooltip when it says the merged label
 /// again: "Back" heard once, not "Back, Back".
 class _SaidOnce extends SingleChildRenderObjectWidget {
@@ -583,7 +583,7 @@ class _RenderSaidOnce extends RenderMergeSemantics {
   }
 }
 
-/// The tip's paint: the ink slab and its words, fading with [presence].
+/// The tip's paint: the text colour slab and its text, fading with [presence].
 class _TooltipBubble extends StatelessWidget {
   const _TooltipBubble({
     required this.presence,

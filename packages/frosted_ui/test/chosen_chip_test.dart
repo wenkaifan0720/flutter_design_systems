@@ -6,9 +6,9 @@ import 'package:frosted_ui/src/frosted/parts/face.dart';
 // The chosen chip stands on Frosted's chosen plate, as the chosen tab and
 // segment do: brighter glass raised off its neighbours, by day and by night,
 // so it reads apart at a glance and not by its check alone.
-FrostedFace _face(WidgetTester t, Key key) => t.widget<FrostedFace>(
+FrostedGlass _face(WidgetTester t, Key key) => t.widget<FrostedGlass>(
   find
-      .descendant(of: find.byKey(key), matching: find.byType(FrostedFace))
+      .descendant(of: find.byKey(key), matching: find.byType(FrostedGlass))
       .first,
 );
 

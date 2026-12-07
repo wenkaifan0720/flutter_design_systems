@@ -140,7 +140,7 @@ void main() {
               in find
                   .descendant(
                     of: find.byType(FrostedNumberField),
-                    matching: find.byType(FrostedFace),
+                    matching: find.byType(FrostedGlass),
                   )
                   .evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),

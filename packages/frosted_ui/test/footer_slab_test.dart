@@ -4,7 +4,7 @@
 // band along the foot.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_parts.dart'
-    show FrostedFace, FrostedFootGlass, FrostedFootSlab;
+    show FrostedGlass, FrostedFootGlass, FrostedFootSlab;
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -83,7 +83,7 @@ void main() {
     expect(slab.height, FrostedChromeMetrics.slabHeight);
     // The tab bar's slab: the bar's other face 64 tall, under the footer's.
     final bar = find
-        .byType(FrostedFace)
+        .byType(FrostedGlass)
         .evaluate()
         .map((e) => tester.getRect(find.byElementPredicate((x) => x == e)))
         .where((r) => r.height == FrostedChromeMetrics.slabHeight)

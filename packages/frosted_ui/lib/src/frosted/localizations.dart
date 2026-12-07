@@ -6,9 +6,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The words Frosted's own parts say when the caller gives none (a card's
+/// The strings Frosted's own parts say when the caller gives none (a card's
 /// number and CVC, the composer's Send, the text menu's Cut and Copy), as
-/// Material's `MaterialLocalizations` are. The words every design system
+/// Material's `MaterialLocalizations` are. The strings every design system
 /// shares (Close, Back, Cancel, Today) are ui_core's `RawWidgetsLocalizations`.
 /// English ships ([FrostedLocalizationsEn]); another language is a subclass
 /// and a delegate that loads it. ui_core speaks the shared words in 30
@@ -33,7 +33,7 @@ abstract class FrostedLocalizations {
   /// Const constructor, for subclasses.
   const FrostedLocalizations();
 
-  /// The words in force at [context]: the installed delegate's, else
+  /// The strings in force at [context]: the installed delegate's, else
   /// English.
   static FrostedLocalizations of(BuildContext context) =>
       Localizations.of<FrostedLocalizations>(context, FrostedLocalizations) ??

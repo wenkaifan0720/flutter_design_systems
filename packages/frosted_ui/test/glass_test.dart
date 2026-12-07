@@ -143,8 +143,8 @@ void main() {
       for (final brightness in Brightness.values) {
         final m = testTheme(id, brightness).materials;
         for (final glass in [m.sheer, m.pane, m.bar]) {
-          final red = glass.groundOver(const Color(0xFFFF0000));
-          final blue = glass.groundOver(const Color(0xFF0000FF));
+          final red = glass.backgroundOver(const Color(0xFFFF0000));
+          final blue = glass.backgroundOver(const Color(0xFF0000FF));
           expect(
             apart(red, blue),
             greaterThan(.15),

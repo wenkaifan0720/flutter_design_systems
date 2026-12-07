@@ -15,7 +15,7 @@ import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
 /// A hairline across the width (or, [FrostedDivider.vertical], down the
-/// height) in the theme's hairline ink, standing in [height] of room with
+/// height) in the theme's hairline text colour, standing in [height] of space with
 /// [indent] off its start and [endIndent] off its end. Decoration: it says
 /// nothing.
 ///
@@ -42,7 +42,7 @@ class FrostedDivider extends StatelessWidget {
     super.key,
   }) : axis = Axis.horizontal;
 
-  /// A rule down, standing in [width] of room.
+  /// A rule down, standing in [width] of space.
   const FrostedDivider.vertical({
     double width = 1,
     this.thickness,
@@ -57,7 +57,7 @@ class FrostedDivider extends StatelessWidget {
   /// Which way it runs.
   final Axis axis;
 
-  /// The room it stands in, across its run; the line sits in its middle.
+  /// The space it stands in, across its run; the line sits in its middle.
   final double height;
 
   /// The line's width; null is the theme's hairline stroke.
@@ -66,14 +66,14 @@ class FrostedDivider extends StatelessWidget {
   /// The gap before the line starts and after it ends.
   final double indent;
 
-  /// The room left at the line's end.
+  /// The space left at the line's end.
   final double endIndent;
 
-  /// The line's colour; null is the theme's hairline ink.
+  /// The line's colour; null is the theme's hairline text colour.
   final Color? color;
 
   /// This part's style, over the theme's `components.divider`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -263,11 +263,11 @@ class FrostedBadge extends StatelessWidget {
       // Words that read best on the fill the badge wears: the danger's own
       // words, white or the day's ink (the danger's words were chosen for
       // the danger fill; white on the unread dot's salmon read faintly).
-      final wordsStyle = s.words(
+      final wordsStyle = s.resolveTextStyle(
         t.textTheme.labelSmall.tabular.c(
           s.fill == null
               ? t.onUnreadDot
-              : frostedInkOn(t, fill, preferred: t.colorScheme.onDanger),
+              : frostedForegroundOn(t, fill, preferred: t.colorScheme.onDanger),
         ),
       );
       final painter = TextPainter(
@@ -431,7 +431,7 @@ class FrostedDisclosure extends StatefulWidget {
   final bool autofocus;
 
   /// This part's style, over the theme's `components.disclosure`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -511,13 +511,13 @@ class _FrostedDisclosureState extends State<FrostedDisclosure> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  frostedWords(
+                  frostedText(
                     context,
                     widget.title,
                     t.textTheme.titleMedium.semibold,
                   ),
                   if (widget.meta case final meta?)
-                    frostedWords(context, meta, t.textTheme.bodySmall),
+                    frostedText(context, meta, t.textTheme.bodySmall),
                 ],
               ),
             ),
@@ -543,8 +543,8 @@ class _FrostedDisclosureState extends State<FrostedDisclosure> {
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
           onPressed: _toggle,
-          semanticLabel: frostedPlainWords(widget.title),
-          value: frostedPlainWords(widget.meta),
+          semanticLabel: frostedPlainText(widget.title),
+          value: frostedPlainText(widget.meta),
           expanded: open,
           radius: t.corner(RawCorner.medium, FrostedCorners.r12),
           child: head,
@@ -614,7 +614,7 @@ class FrostedTimeline extends StatelessWidget {
   final List<FrostedTimelineEntry> entries;
 
   /// This part's style, over the theme's `components.timeline`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -639,9 +639,9 @@ class FrostedTimeline extends StatelessWidget {
           Semantics(
             container: true,
             label: [
-              ?frostedPlainWords(e.title),
-              ?frostedPlainWords(e.meta),
-              ?frostedPlainWords(e.time),
+              ?frostedPlainText(e.title),
+              ?frostedPlainText(e.meta),
+              ?frostedPlainText(e.time),
             ].join(', '),
             selected: e.current,
             excludeSemantics: true,
@@ -697,7 +697,7 @@ class FrostedTimeline extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          frostedWords(
+                          frostedText(
                             context,
                             e.title,
                             e.current
@@ -705,14 +705,14 @@ class FrostedTimeline extends StatelessWidget {
                                 : t.textTheme.titleMedium,
                           ),
                           if (e.meta case final meta?)
-                            frostedWords(context, meta, t.textTheme.bodySmall),
+                            frostedText(context, meta, t.textTheme.bodySmall),
                         ],
                       ),
                     ),
                   ),
                   if (e.time case final time?) ...[
                     const SizedBox(width: FrostedSpacing.s12),
-                    frostedWords(context, time, t.textTheme.bodySmall.tabular),
+                    frostedText(context, time, t.textTheme.bodySmall.tabular),
                   ],
                 ],
               ),
@@ -823,9 +823,9 @@ class FrostedTable extends StatelessWidget {
   /// What a screen reader calls the table.
   final String? semanticsLabel;
 
-  /// This part's style, over the theme's `components.table`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.table`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -834,7 +834,7 @@ class FrostedTable extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.table],
     child: _buildPart(context),
   );
@@ -878,7 +878,7 @@ class FrostedTable extends StatelessWidget {
     return Semantics(
       label: semanticsLabel,
       container: true,
-      child: FrostedFace(
+      child: FrostedGlass(
         material: FrostedMaterial.paint,
         radius: radius,
         color: t.glass.fill,
@@ -943,7 +943,7 @@ class FrostedTable extends StatelessWidget {
                               spacing: FrostedSpacing.s12,
                               children: [
                                 Expanded(
-                                  child: frostedWords(
+                                  child: frostedText(
                                     context,
                                     c.label,
                                     t.textTheme.labelMedium.c(

@@ -53,7 +53,7 @@ void main() {
       final first = t.getRect(find.widgetWithText(FrostedPressable, 'All'));
       final face = t.getRect(
         find
-            .ancestor(of: find.text('All'), matching: find.byType(FrostedFace))
+            .ancestor(of: find.text('All'), matching: find.byType(FrostedGlass))
             .first,
       );
       expect(rtl ? 390 - face.right : face.left, gutter);

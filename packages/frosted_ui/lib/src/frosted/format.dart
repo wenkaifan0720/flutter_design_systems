@@ -114,7 +114,7 @@ abstract final class FrostedFormat {
     return short ? name.substring(0, 3) : name;
   }
 
-  /// The clock on its twelve-hour face: "8:12 AM", no leading zero.
+  /// The clock on its twelve-hour surface: "8:12 AM", no leading zero.
   ///
   /// English words in Western digits, as all of [FrostedFormat]; a time in
   /// the app's language and digits is `RawWidgetsLocalizations`'

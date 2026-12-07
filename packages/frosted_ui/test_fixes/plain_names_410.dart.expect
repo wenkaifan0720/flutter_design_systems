@@ -1,0 +1,131 @@
+// The names frosted_ui 4.1.0 says in plain words: ink is foreground or text, ground the background, a wash a tint or
+// overlay, room padding or space, words text or labels, a face the glass, surface or variant it names.
+// plain_names_410.dart calls them as before `dart fix --apply`, plain_names_410.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:frosted_ui/frosted_parts.dart';
+
+void calls(
+  FrostedHue a0,
+  FrostedGlassColors a1,
+  FrostedSheens a2,
+  FrostedVariantCard a3,
+  FrostedGlass a4,
+  FrostedFieldLabels a5,
+  FrostedPartContentStyle a6,
+  FrostedPageForegroundScope a7,
+  FrostedDaysAxis a8,
+  FrostedSegmentLabel a9,
+  FrostedDueLine a10,
+  FrostedMoney a11,
+  FrostedAmount a12,
+  FrostedPercent a13,
+  FrostedStyled a14,
+  FrostedMaterialRecipe a15,
+  FrostedThemeData a16,
+  FrostedStyleLayers a17,
+  BuildContext a18,
+  Color a19,
+  Widget a20,
+) {
+  print(a0.foreground);
+  print(a0.copyWith(foreground: a0.foreground));
+  print(FrostedHue(foreground: a0.foreground));
+  print(a0.foregroundDeep);
+  print(a0.copyWith(foregroundDeep: a0.foregroundDeep));
+  print(FrostedHue(foregroundDeep: a0.foregroundDeep));
+  print(a0.foregroundQuiet);
+  print(a0.copyWith(foregroundQuiet: a0.foregroundQuiet));
+  print(FrostedHue(foregroundQuiet: a0.foregroundQuiet));
+  print(a0.foregroundNote);
+  print(a0.copyWith(foregroundNote: a0.foregroundNote));
+  print(FrostedHue(foregroundNote: a0.foregroundNote));
+  print(a1.tint);
+  print(a1.copyWith(tint: a1.tint));
+  print(FrostedGlassColors(tint: a1.tint));
+  print(a2.frostTint);
+  print(a2.copyWith(frostTint: a2.frostTint));
+  print(FrostedSheens(frostTint: a2.frostTint));
+  print(a3.variant);
+  print(FrostedVariantCard(variant: a3.variant));
+  print(a4.overlayColor);
+  print(FrostedGlass(overlayColor: a4.overlayColor));
+  print(a5.labelPlainText);
+  print(a5.helperPlainText);
+  print(a5.errorPlainText);
+  print(a6.textStyle);
+  print(FrostedPartContentStyle(textStyle: a6.textStyle));
+  print(a7.background);
+  print(a8.labels);
+  print(FrostedDaysAxis(labels: a8.labels));
+  print(a9.color);
+  print(FrostedSegmentLabel(color: a9.color));
+  print(a10.color);
+  print(FrostedDueLine(color: a10.color));
+  print(a11.color);
+  print(FrostedMoney(color: a11.color));
+  print(a12.color);
+  print(FrostedAmount(color: a12.color));
+  print(a13.color);
+  print(FrostedPercent(color: a13.color));
+  print(a14.isSurface);
+  print(FrostedThemeData.displayFontFamily);
+  print(FrostedThemeData.textFontFamily);
+  print(FrostedChromeMetrics.movePillPadding);
+  print(FrostedChromeMetrics.buttonSmallFontSize);
+  print(FrostedChromeMetrics.buttonWideFontSize);
+  print(FrostedChromeMetrics.paneFooterGap);
+  print(FrostedChromeMetrics.actionLabelGap);
+  print(FrostedChromeMetrics.emptyTextWidth);
+  print(FrostedChromeMetrics.emptyTextWidthWide);
+  print(FrostedChromeMetrics.emptyTextGap);
+  print(FrostedChromeMetrics.dialogContentGap);
+  print(FrostedChromeMetrics.heroHeaderClearance);
+  final m0 = a15.backgroundOver;
+  final m1 = a16.flowColor;
+  final m2 = a16.toneTextColor;
+  final s1 = FrostedChosenPlate.foregroundOf;
+  final s2 = FrostedEase.textStyle;
+  final s3 = FrostedEase.colorAndTextStyle;
+  final m3 = a17.resolveTextStyle;
+  final m4 = a17.constraintsOr;
+  final s4 = FrostedPartContentStyle.textStyleOf;
+  print(a2.on(background: null));
+  print(a2.on(text: null));
+  frostedPaintEndDot(color: null);
+  print(frostedPaneQuiet(color: null));
+  FrostedPageForeground? t5;
+  FrostedPageForegroundScope? t6;
+  FrostedLightGlow? t7;
+  FrostedVariantCard? t8;
+  FrostedChartColors? t9;
+  FrostedBleedArea? t10;
+  FrostedAxisLabel? t11;
+  FrostedChartAxisSpace? t12;
+  FrostedGlass? t13;
+  FrostedFieldLabels? t14;
+  FrostedFieldLineBox? t15;
+  FrostedPressedSurface? t16;
+  FrostedSharedLocalizations? t17;
+  FrostedPartContentStyle? t18;
+  FrostedPartSurface? t19;
+  FrostedErrorText? t20;
+  FrostedLabelText? t21;
+  FrostedMediaBackground? t22;
+  FrostedCardVariant? t23;
+  final f24 = frostedIconButtonSurface;
+  final f25 = frostedPressableSurface;
+  final f26 = frostedForegroundOn;
+  final f27 = frostedText;
+  final f28 = frostedPlainText;
+  print(
+    FrostedPageForegroundScope.pageOf(
+      a18,
+      base: a16,
+      other: a16,
+      background: a19,
+      child: a20,
+    ),
+  );
+  print(a7.carries(null, const [], tint: null));
+  print(FrostedStyled.surface(layers: const [], child: a20));
+}

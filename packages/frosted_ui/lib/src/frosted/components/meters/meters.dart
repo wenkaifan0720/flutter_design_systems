@@ -59,7 +59,7 @@ const double _looseWidth = 320;
 // a three-across legend's entries per row (`.legend--3`).
 const int _legendRows = 4;
 
-/// The room over and under an allocation's legend row on the desktop.
+/// The space over and under an allocation's legend row on the desktop.
 const double _allocationRowInset = 10;
 
 /// An allocation legend's name size (medium, on a 1.2 line).
@@ -92,7 +92,7 @@ Widget _lineOf(
   Widget words,
   TextStyle style, {
   TextAlign? align,
-}) => frostedWords(
+}) => frostedText(
   context,
   words,
   style,
@@ -162,7 +162,7 @@ enum FrostedBandVariant {
   /// merchant.
   part,
 
-  /// What is left of a whole, in the wash: a goal's room.
+  /// What is left of a whole, in the tint: a goal's space.
   left,
 
   /// What came in and stayed, in the money-in tint.
@@ -186,7 +186,7 @@ enum FrostedSegmentAlign {
 
 /// One band of a [FrostedTrack]: its [weight] (the amount it stands for, the
 /// track dividing its width by the weights), its [hue], what it is made of
-/// and the words a screen reader says for it.
+/// and the text a screen reader says for it.
 ///
 /// ```dart
 /// FrostedBand(412.36, hue: t.hues.orchid, name: 'Groceries')
@@ -223,8 +223,8 @@ final class FrostedBand {
   final Key? key;
 }
 
-/// The words inside a band of a [FrostedTrack]: a name 500 12 over an amount
-/// 600 14 in the display face, in the band's deep ink.
+/// The text inside a band of a [FrostedTrack]: a name 500 12 over an amount
+/// 600 14 in the display style, in the band's deep text colour.
 ///
 /// ```dart
 /// FrostedSegmentLabel('You', '\$14.00')
@@ -235,10 +235,12 @@ class FrostedSegmentLabel extends StatelessWidget {
     this.name,
     this.amount, {
     this.align = FrostedSegmentAlign.start,
-    this.ink,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
+    Color? ink,
     this.style,
     super.key,
-  });
+  }) : color = color ?? ink;
 
   /// The share's name.
   final String name;
@@ -246,14 +248,18 @@ class FrostedSegmentLabel extends StatelessWidget {
   /// The share's amount, already formatted.
   final String amount;
 
-  /// Which end of the band the words sit at.
+  /// Which end of the band the text sits at.
   final FrostedSegmentAlign align;
 
-  /// The words' ink; the band's deep ink when null.
-  final Color? ink;
+  /// The text colour; the band's deep text colour when null.
+  final Color? color;
+
+  /// The same as [color].
+  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
+  Color? get ink => color;
 
   /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -269,7 +275,7 @@ class FrostedSegmentLabel extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
     final color =
-        ink ??
+        this.color ??
         DefaultTextStyle.of(context).style.color ??
         t.colorScheme.textPrimary;
     final start = align == FrostedSegmentAlign.start;
@@ -320,11 +326,11 @@ class FrostedSegmentLabel extends StatelessWidget {
           defaultValue: FrostedSegmentAlign.start,
         ),
       )
-      ..add(ColorProperty('ink', ink, defaultValue: null));
+      ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
 
-/// The pace tick across a track or a tube: a 1.5 wide line of the pace ink in a
+/// The pace tick across a track or a tube: a 1.5 wide line of the pace text colour in a
 /// 1.5 ring of the track's white, reaching past both edges.
 ///
 /// ```dart
@@ -338,7 +344,7 @@ class FrostedPaceTick extends StatelessWidget {
   final double? height;
 
   /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -414,7 +420,7 @@ class FrostedScale extends StatelessWidget {
   final String? paceLabel;
 
   /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -649,7 +655,7 @@ class FrostedTrack extends StatelessWidget {
   /// The caption at the scale's end.
   final Widget? scaleEnd;
 
-  /// The room between the track and its scale: 10, 8 in Activity's flow.
+  /// The space between the track and its scale: 10, 8 in Activity's flow.
   final double scaleGap;
 
   /// What a screen reader says; the named bands and their shares when
@@ -674,7 +680,7 @@ class FrostedTrack extends StatelessWidget {
   }
 
   /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -913,13 +919,13 @@ class _BandBox extends StatelessWidget {
               : FrostedChromeMetrics.frostedLabelInset,
         ),
         child: DefaultTextStyle.merge(
-          style: TextStyle(color: hue.inkDeep),
+          style: TextStyle(color: hue.foregroundDeep),
           child: band.label!,
         ),
       );
     }
     return switch (band.variant) {
-      FrostedBandVariant.hue => FrostedFace(
+      FrostedBandVariant.hue => FrostedGlass(
         material: FrostedMaterial.paint,
         radius: radius,
         shape: cut,
@@ -930,7 +936,7 @@ class _BandBox extends StatelessWidget {
         clipChild: true,
         child: child,
       ),
-      FrostedBandVariant.part => FrostedFace(
+      FrostedBandVariant.part => FrostedGlass(
         material: FrostedMaterial.paint,
         radius: radius,
         shape: cut,
@@ -939,15 +945,15 @@ class _BandBox extends StatelessWidget {
         clipChild: true,
         child: child,
       ),
-      FrostedBandVariant.left => FrostedFace(
+      FrostedBandVariant.left => FrostedGlass(
         material: FrostedMaterial.paint,
         radius: radius,
         shape: cut,
-        color: t.glass.wash,
+        color: t.glass.tint,
         clipChild: true,
         child: child,
       ),
-      FrostedBandVariant.kept => FrostedFace(
+      FrostedBandVariant.kept => FrostedGlass(
         material: FrostedMaterial.paint,
         radius: radius,
         shape: cut,
@@ -958,7 +964,7 @@ class _BandBox extends StatelessWidget {
         clipChild: true,
         child: child,
       ),
-      FrostedBandVariant.leave => FrostedFace(
+      FrostedBandVariant.leave => FrostedGlass(
         material: FrostedMaterial.paint,
         radius: radius,
         shape: cut,
@@ -967,7 +973,7 @@ class _BandBox extends StatelessWidget {
         clipChild: true,
         child: child,
       ),
-      FrostedBandVariant.arrive => FrostedFace(
+      FrostedBandVariant.arrive => FrostedGlass(
         material: FrostedMaterial.paint,
         radius: radius,
         shape: cut,
@@ -1000,7 +1006,7 @@ enum FrostedLegendVariant {
   rows,
 
   /// Three across on a phone; on the desktop, rows with hairlines between in a
-  /// side column, the name in the page ink and the amount at the end: where the
+  /// side column, the name in the page text colour and the amount at the end: where the
   /// year's saving went.
   allocation,
 }
@@ -1056,7 +1062,7 @@ class FrostedLegendEntry extends StatelessWidget {
   /// Whether the swatch is the part tint.
   final bool part;
 
-  /// Whether the entry is the record's own: its words in the primary ink.
+  /// Whether the entry is the record's own: its text in the primary text colour.
   final bool current;
 
   String get _words => [
@@ -1066,7 +1072,7 @@ class FrostedLegendEntry extends StatelessWidget {
   ].join(', ');
 
   /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1131,7 +1137,7 @@ class FrostedLegendEntry extends StatelessWidget {
               size: allocationRows
                   ? FrostedAmountSize.regular
                   : FrostedAmountSize.small,
-              ink: t.colorScheme.textPrimary,
+              color: t.colorScheme.textPrimary,
             ),
         ],
       );
@@ -1217,7 +1223,7 @@ class FrostedLegend extends StatelessWidget {
   final FrostedLegendVariant variant;
 
   /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1302,7 +1308,7 @@ class FrostedLegend extends StatelessWidget {
   }
 
   /// Three across, spread between the ends: each entry at its own width
-  /// and the free room shared between them, never under
+  /// and the free space shared between them, never under
   /// [FrostedChromeMetrics.legendColumnGap]. Three that cannot fit in a row
   /// break onto the next; every
   /// row of three is 12 under the one before.
@@ -1352,13 +1358,13 @@ class FrostedLegend extends StatelessWidget {
 
 /// What a [FrostedBar] is drawn as.
 enum FrostedBarVariant {
-  /// 6 tall on the wash: a merchant's share.
+  /// 6 tall on the tint: a merchant's share.
   bar,
 
-  /// 4 tall on the wash: a merchant's share in a row.
+  /// 4 tall on the tint: a merchant's share in a row.
   thin,
 
-  /// 8 tall, the track's glass with a lit top edge: a goal's, a month's against
+  /// 8 tall, the track's glass with a highlighted top edge: a goal's, a month's against
   /// the one before.
   tube,
 
@@ -1423,7 +1429,7 @@ class FrostedBar extends StatelessWidget {
   final String? label;
 
   /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1446,7 +1452,7 @@ class FrostedBar extends StatelessWidget {
     final full = BorderRadius.circular(FrostedCorners.rFull);
     final track = DecoratedBox(
       decoration: BoxDecoration(
-        color: variant._glass ? t.glass.track : t.glass.wash,
+        color: variant._glass ? t.glass.track : t.glass.tint,
         borderRadius: full,
         boxShadow: variant._glass
             ? [
@@ -1461,7 +1467,7 @@ class FrostedBar extends StatelessWidget {
     final fill = FractionallySizedBox(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: f,
-      child: FrostedFace(
+      child: FrostedGlass(
         material: FrostedMaterial.paint,
         radius: full,
         gradients: [
@@ -1611,7 +1617,7 @@ class FrostedMeter extends StatelessWidget {
   final String? label;
 
   /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1735,7 +1741,7 @@ class FrostedMeter extends StatelessWidget {
 // The statement timeline, the visit strip, the due line
 // ---------------------------------------------------------------------------
 
-/// The month between two due days on a pane's floor: a rule in the pane's ink
+/// The month between two due days on a pane's minimum: a rule in the pane's text colour
 /// from a dot of the hue (paid) to a white dot ringed in it (due next), their
 /// words under each end.
 ///
@@ -1748,26 +1754,32 @@ class FrostedDueLine extends StatelessWidget {
     required this.hue,
     required this.start,
     required this.end,
-    this.ink,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
+    Color? ink,
     this.style,
     super.key,
-  });
+  }) : color = color ?? ink;
 
   /// The pane's hue.
   final FrostedHue hue;
 
-  /// The words under the first dot.
+  /// The text under the first dot.
   final Widget start;
 
-  /// The words under the second dot.
+  /// The text under the second dot.
   final Widget end;
 
-  /// The rule's and the words' ink; the surrounding text's, else the
-  /// hue's ink, when null.
-  final Color? ink;
+  /// The rule's and the text colour; the surrounding text's, else the
+  /// hue's text colour, when null.
+  final Color? color;
+
+  /// The same as [color].
+  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
+  Color? get ink => color;
 
   /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1782,17 +1794,20 @@ class FrostedDueLine extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
-    final color = ink ?? DefaultTextStyle.of(context).style.color ?? hue.ink;
+    final color =
+        this.color ??
+        DefaultTextStyle.of(context).style.color ??
+        hue.foreground;
     final words = t.textTheme.labelSmall
         .line(15)
-        .c(frostedPaneQuiet(hue, ink: color, note: true));
+        .c(frostedPaneQuiet(hue, color: color, note: true));
     const bead = FrostedChromeMetrics.dueBead;
     return Semantics(
-      label: [?frostedPlainWords(start), ?frostedPlainWords(end)].join(', '),
+      label: [?frostedPlainText(start), ?frostedPlainText(end)].join(', '),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: FrostedChromeMetrics.paneFloorGap,
+        spacing: FrostedChromeMetrics.paneFooterGap,
         children: [
           SizedBox(
             height: FrostedChromeMetrics.dueLine,
@@ -1864,7 +1879,7 @@ class FrostedDueLine extends StatelessWidget {
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
       ..add(DiagnosticsProperty<Widget>('start', start))
       ..add(DiagnosticsProperty<Widget>('end', end))
-      ..add(ColorProperty('ink', ink, defaultValue: null));
+      ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
 
@@ -1877,8 +1892,8 @@ class FrostedDueLine extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 /// The mark at the head of a finished flow's page: four rings of the spectrum
-/// fading outward over a soft glow, the check on the ink act in a white halo in
-/// the middle; 200 across, pulled 12 into the head above and 4 into the words
+/// fading outward over a soft glow, the check on the text colour act in a white halo in
+/// the middle; 200 across, pulled 12 into the head above and 4 into the text
 /// below.
 ///
 /// ```dart
@@ -1900,7 +1915,7 @@ class FrostedDoneMark extends StatelessWidget {
   final String? label;
 
   /// This part's style, over the theme's `components.mark`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1914,7 +1929,7 @@ class FrostedDoneMark extends StatelessWidget {
   );
 
   Widget _buildPart(BuildContext context) {
-    final label = this.label ?? FrostedSharedWords.of(context).done;
+    final label = this.label ?? FrostedSharedLocalizations.of(context).done;
     final t = FrostedTheme.pageOf(context);
     const art = FrostedChromeMetrics.doneArt;
     const pull =

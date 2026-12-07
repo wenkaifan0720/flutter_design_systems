@@ -6,9 +6,9 @@ import 'package:flutter/widgets.dart';
 /// scales or turns it (its baseline is already whole: RawCapCenter). A
 /// small label (12 px in DM Sans at 500) laid at a fractional x draws stems
 /// of under two device pixels that cover no pixel whole on a screen without
-/// stem darkening (FreeType on Linux), so its words read as their edge's
-/// shade, not their ink; laid on the grid, more of its stems keep pixels of
-/// full ink. Plumbing of the filter chips' and the segments' words; hit
+/// stem darkening (FreeType on Linux), so its text reads as their edge's
+/// shade, not their text colour; laid on the grid, more of its stems keep pixels of
+/// full text colour. Plumbing of the filter chips' and the segments' words; hit
 /// testing follows the shift.
 class FrostedPixelSnap extends SingleChildRenderObjectWidget {
   /// Snaps [child]'s left edge to the grid.

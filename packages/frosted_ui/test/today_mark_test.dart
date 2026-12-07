@@ -133,7 +133,7 @@ void main() {
           find
               .ancestor(
                 of: find.text('18').last,
-                matching: find.byType(FrostedFace),
+                matching: find.byType(FrostedGlass),
               )
               .first,
         );
@@ -167,7 +167,7 @@ void main() {
           find
               .ancestor(
                 of: find.text('18').last,
-                matching: find.byType(FrostedFace),
+                matching: find.byType(FrostedGlass),
               )
               .first,
         );

@@ -11,10 +11,10 @@ import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 Iterable<FrostedMaterial> _faces(WidgetTester tester, Type part) => tester
-    .widgetList<FrostedFace>(
+    .widgetList<FrostedGlass>(
       find.descendant(
         of: find.byType(part),
-        matching: find.byType(FrostedFace),
+        matching: find.byType(FrostedGlass),
       ),
     )
     .map((f) => f.material);

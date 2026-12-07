@@ -17,7 +17,7 @@ class FrostedProviderMark extends StatelessWidget {
   /// `apple` or `google`.
   final String provider;
 
-  /// A one-colour mark's ink.
+  /// A one-colour mark's text colour.
   final Color color;
 
   /// The mark's square.

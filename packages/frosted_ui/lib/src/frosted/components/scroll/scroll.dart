@@ -17,7 +17,7 @@ import '../../parts/styled.dart';
 // ---------------------------------------------------------------------------
 
 /// A scrolling region with the look's own scrollbar (shadcn's ScrollArea,
-/// Material's Scrollbar): a slim rounded bar in the quiet ink at the
+/// Material's Scrollbar): a slim rounded bar in the quiet text colour at the
 /// [child]'s edge that shows while it scrolls or a pointer is near and
 /// fades after, widening under the pointer to be dragged; a press on the
 /// track pages. The area is a Tab stop of its own when [focusable], ringed
@@ -68,7 +68,7 @@ class FrostedScrollArea extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.scrollArea`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -108,10 +108,10 @@ class FrostedScrollArea extends StatelessWidget {
         duration: motion.fast,
         child: Padding(
           padding: const EdgeInsets.all(FrostedSpacing.s2),
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(4),
-            color: t.glass.wash,
+            color: t.glass.tint,
           ),
         ),
       ),
@@ -187,7 +187,7 @@ class FrostedScrollArea extends StatelessWidget {
 // Resizable
 // ---------------------------------------------------------------------------
 
-/// Two panes and the hairline between them, dragged to share the room
+/// Two panes and the hairline between them, dragged to share the space
 /// (shadcn's Resizable): the hairline lights in the accent with its grip
 /// under the pointer or while dragged; the arrows move it from the
 /// keyboard and Return folds the first pane away and back. [minFirst] and
@@ -257,7 +257,7 @@ class FrostedResizable extends StatelessWidget {
   final double minSecond;
 
   /// This part's style, over the theme's `components.scrollArea`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -305,7 +305,7 @@ class FrostedResizable extends StatelessWidget {
               OverflowBox(
                 maxWidth: across ? 14 : 28,
                 maxHeight: across ? 28 : 14,
-                child: FrostedFace(
+                child: FrostedGlass(
                   material: FrostedMaterial.paint,
                   radius: BorderRadius.circular(7),
                   color: t.glass.plane,
@@ -454,7 +454,7 @@ class FrostedCarouselView extends StatelessWidget {
   final bool autofocus;
 
   /// This part's style, over the theme's `components.carousel`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -700,11 +700,11 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
   /// The list's scroll controller.
   final ScrollController? controller;
 
-  /// The room round the rows.
+  /// The space round the rows.
   final EdgeInsetsGeometry? padding;
 
   /// This part's style, over the theme's `components.listSection`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -844,7 +844,7 @@ class _Lifted extends InheritedWidget {
   bool updateShouldNotify(_Lifted oldWidget) => false;
 }
 
-/// A row's face whose glass is chosen by whether the row is lifted.
+/// A row's surface whose glass is chosen by whether the row is lifted.
 class _LiftedFace extends StatelessWidget {
   const _LiftedFace({
     required this.material,
@@ -861,7 +861,7 @@ class _LiftedFace extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => FrostedFace(
+  Widget build(BuildContext context) => FrostedGlass(
     material: material(_Lifted.of(context)),
     radius: radius,
     ring: ring,
@@ -898,9 +898,9 @@ class FrostedRefreshIndicator extends StatelessWidget {
   /// The scroll view.
   final Widget child;
 
-  /// This part's style, over the theme's `components.progress`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.progress`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -909,7 +909,7 @@ class FrostedRefreshIndicator extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.progress],
     child: _buildPart(context),
   );
@@ -929,7 +929,7 @@ class FrostedRefreshIndicator extends StatelessWidget {
             opacity: state.progress.clamp(0.0, 1.0),
             child: SizedBox.square(
               dimension: 40,
-              child: FrostedFace(
+              child: FrostedGlass(
                 material: FrostedMaterial.paint,
                 radius: BorderRadius.circular(20),
                 color: t.glass.plane,

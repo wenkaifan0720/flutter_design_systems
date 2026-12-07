@@ -163,7 +163,7 @@ void main() {
       Brightness.light,
     );
     Future<ui.Color> edgePixel() {
-      final face = t.getRect(find.byType(FrostedFace).first);
+      final face = t.getRect(find.byType(FrostedGlass).first);
       // The middle of the face's top edge, half a pixel in.
       return _pixel(t, Offset(face.center.dx, face.top.ceilToDouble()));
     }
@@ -207,7 +207,7 @@ void main() {
         );
         // Under the middle of the part's foot, a few pixels out.
         Future<double> under() {
-          final face = t.getRect(find.byType(FrostedFace).first);
+          final face = t.getRect(find.byType(FrostedGlass).first);
           return _pixel(
             t,
             Offset(face.center.dx, face.bottom + 4),
@@ -216,7 +216,7 @@ void main() {
 
         // Well clear of the foot: a lift that reaches here is a smudge.
         Future<double> clear() {
-          final face = t.getRect(find.byType(FrostedFace).first);
+          final face = t.getRect(find.byType(FrostedGlass).first);
           return _pixel(
             t,
             Offset(face.center.dx, face.bottom + 24),

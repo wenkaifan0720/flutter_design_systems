@@ -4,27 +4,27 @@ import 'package:ui_core/ui_core.dart';
 import '../internal/pixel_snap.dart';
 
 /// DM Sans' capitals over its em (its OS/2 `sCapHeight` over `unitsPerEm`):
-/// the face every control's label is set in.
+/// the surface every control's label is set in.
 const double frostedSansCap = .700;
 
-/// Bricolage Grotesque's: the display face of the titles.
+/// Bricolage Grotesque's: the display style of the titles.
 const double frostedDisplayCap = .660;
 
-/// [label], one line of words on a face, drawn with its capitals on its
-/// box's middle (ui_core's RawCapCenter), by the cap height of the face
-/// its style names: the theme's faces ([FrostedThemeData.typeface],
+/// [label], one line of words on a surface, drawn with its capitals on its
+/// box's middle (ui_core's RawCapCenter), by the cap height of the surface
+/// its style names: the theme's typefaces ([FrostedThemeData.typeface],
 /// [FrostedThemeData.displayTypeface]) give theirs through the
 /// RawTypefaceScope the theme sets, an app's own scope below wins, and a
-/// face neither names takes DM Sans' measure. A line box centred on a face
+/// typeface neither names takes DM Sans' measure. A line box centred on a typeface
 /// leaves the capitals up to three device pixels off its middle; the box
 /// still centres as before. Plumbing of the components: an icon is never
 /// wrapped, nor page code.
 Widget frostedCapCentred(Text label) =>
     RawCapCenter(capHeightFactor: frostedSansCap, child: label);
 
-/// [label] cap-centred as [frostedCapCentred], its words painted on the
+/// [label] cap-centred as [frostedCapCentred], its text painted on the
 /// device-pixel grid (`FrostedPixelSnap`): the 12 px words of a filter chip
-/// or a segment, so their stems keep pixels of full ink where a screen does
+/// or a segment, so their stems keep pixels of full text colour where a screen does
 /// not darken stems.
 Widget frostedCapCentredSnapped(Text label) => RawCapCenter(
   capHeightFactor: frostedSansCap,
@@ -33,7 +33,7 @@ Widget frostedCapCentredSnapped(Text label) => RawCapCenter(
 
 /// [field], a one-line `TextField` with its decoration collapsed, its typed
 /// text and its hint drawn with their capitals on its box's middle, by the
-/// cap height of the face [style] names (as [frostedCapCentred] finds it);
+/// cap height of the surface [style] names (as [frostedCapCentred] finds it);
 /// the caret, the selection and taps
 /// move with them. A field beside a button then holds their capitals on one
 /// line. A field of more than one line is returned as it is.
@@ -43,9 +43,9 @@ Widget frostedCapCentredEntry(
   bool one = true,
 }) => one ? RawCapCenter(capHeightFactor: frostedSansCap, child: field) : field;
 
-/// [height] grown by the line its words in [style] gain as the reader's text
+/// [height] grown by the line its text in [style] gain as the reader's text
 /// grows: the same at 1x, and at 200% a pill, a plate or a keycap is as much
-/// taller as its line is, so the words never fill it to the rim or lose their
+/// taller as its line is, so the text never fill it to the rim or lose their
 /// foot. Plumbing of the components.
 double frostedGrownHeight(
   BuildContext context,

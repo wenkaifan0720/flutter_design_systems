@@ -10,7 +10,7 @@ import 'structure.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
-/// A section of rows of one kind on the glass: a tile in its list face (room
+/// A section of rows of one kind on the glass: a tile in its list surface (space
 /// for rows at its top and foot) holding a [FrostedRowGroup] of the [rows],
 /// under a [FrostedCardHeader] saying the [title] when it has one (its
 /// [aside] or [trailing] at the head's end); or,
@@ -61,8 +61,8 @@ class FrostedListSection extends StatelessWidget {
   final String? label;
 
   /// This part's style, over the theme's `components.listSection`: its
-  /// tile's fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), and its words and glyphs; a chosen row's plate
+  /// tile's fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), and its text and glyphs; a chosen row's plate
   /// runs concentric inside the outline.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -72,7 +72,7 @@ class FrostedListSection extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.listSection],
     child: Builder(builder: _buildPart),
   );
@@ -92,7 +92,7 @@ class FrostedListSection extends StatelessWidget {
     // inside it, by the room before the plate (it bleeds past its row) and
     // the tile's side less.
     Widget inTile(EdgeInsets room) {
-      final offered = FrostedPartFace.offeredTo(context);
+      final offered = FrostedPartSurface.offeredTo(context);
       final given = offered?.outlineIn(t);
       if (given == null) return rowGroup;
       final inset = offered?.padding ?? room;
@@ -117,8 +117,8 @@ class FrostedListSection extends StatelessWidget {
     );
     final title = this.title;
     if (title == null) {
-      return FrostedFacedCard(
-        face: FrostedCardFace.list,
+      return FrostedVariantCard(
+        variant: FrostedCardVariant.list,
         semanticLabel: label,
         child: inTile(listRoom),
       );
@@ -128,11 +128,11 @@ class FrostedListSection extends StatelessWidget {
       // var(--pad) } and padding-bottom 12 on the desktop.
       final asideText = aside == null
           ? null
-          : frostedWords(context, aside, t.textTheme.labelMedium, maxLines: 1);
+          : frostedText(context, aside, t.textTheme.labelMedium, maxLines: 1);
       // As much under the last row's content as over the head:
       // the room the last row leaves under its words is given back.
-      return FrostedFacedCard(
-        face: FrostedCardFace.list,
+      return FrostedVariantCard(
+        variant: FrostedCardVariant.list,
         semanticLabel: label,
         padding: EdgeInsets.all(pad),
         child: FrostedFlushEnd(
@@ -164,8 +164,8 @@ class FrostedListSection extends StatelessWidget {
       spacing: FrostedBreakpoints.gap(context),
       children: [
         FrostedSectionHeader(title, aside: aside, trailing: trailing),
-        FrostedFacedCard(
-          face: FrostedCardFace.list,
+        FrostedVariantCard(
+          variant: FrostedCardVariant.list,
           semanticLabel: label,
           child: inTile(listRoom),
         ),

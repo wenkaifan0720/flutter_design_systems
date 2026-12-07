@@ -12,7 +12,7 @@ import '../../parts/styled.dart';
 import '../../theme.dart';
 
 /// A slider: a value along a glass tube 6 tall (the prism bar's track in its
-/// hairline), filled to the value in accent ink, under a
+/// hairline), filled to the value in accent text colour, under a
 /// white knob 22 across in the toggle's shadow. Drag it or press where it
 /// should stand; the arrow keys move it a step. With [divisions] it stands
 /// only on the beads along the tube. Read aloud as an adjustable value named
@@ -82,7 +82,7 @@ class FrostedSlider extends StatelessWidget {
   /// one.
   final int? divisions;
 
-  /// The words for a value, as a screen reader reads it; null says the
+  /// The text for a value, as a screen reader reads it; null says the
   /// share of the way. Flutter's `Slider` takes it under this name.
   final String Function(double value)? semanticFormatterCallback;
 
@@ -216,7 +216,7 @@ class FrostedSlider extends StatelessWidget {
                     bottom: trackTop,
                     child: FrostedClearing(
                       level: 0,
-                      child: FrostedFace(
+                      child: FrostedGlass(
                         material: FrostedMaterial.paint,
                         radius: const BorderRadius.all(end),
                         color: t.glass.track,
@@ -231,7 +231,7 @@ class FrostedSlider extends StatelessWidget {
                     height: FrostedChromeMetrics.sliderTrack,
                     child: FrostedClearing(
                       level: 0,
-                      child: FrostedFace(
+                      child: FrostedGlass(
                         material: FrostedMaterial.paint,
                         radius: const BorderRadius.all(end),
                         color: active,
@@ -267,7 +267,7 @@ class FrostedSlider extends StatelessWidget {
                       cursor: cursorOf(thumb: true),
                       child: SizedBox.square(
                         dimension: knob,
-                        child: FrostedFace(
+                        child: FrostedGlass(
                           material: FrostedMaterial.paint,
                           radius: BorderRadius.circular(
                             FrostedStyleLayers.radiusOf(cut, knob, knob / 2),

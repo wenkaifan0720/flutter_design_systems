@@ -345,7 +345,7 @@ void main() {
         // the line's end; a day head's net 12 in the text face.
         final own = _span(t, FrostedAmount, 0).style!;
         expect(own.fontSize, 16);
-        expect(own.fontFamily, FrostedThemeData.face);
+        expect(own.fontFamily, FrostedThemeData.displayFontFamily);
         expect(own.letterSpacing, closeTo(-0.08, 0.001));
         expect(own.fontFeatures, contains(const FontFeature.tabularFigures()));
         // Figures set left to right, so the line's end (left to right here)
@@ -353,7 +353,7 @@ void main() {
         expect(_rich(t, FrostedAmount, 0).textAlign, TextAlign.right);
         final micro = _span(t, FrostedAmount, 2).style!;
         expect(micro.fontSize, 12);
-        expect(micro.fontFamily, FrostedThemeData.textFace);
+        expect(micro.fontFamily, FrostedThemeData.textFontFamily);
         expect(find.bySemanticsLabel('−\$12.40'), findsOneWidget);
         // On `.amt`'s 1.2 line: 19.2 at 16, 16.8 at 14 (the engine lays
         // either on a whole pixel).
@@ -401,7 +401,7 @@ void main() {
         final num = _style(t, '4,000');
         expect(num.fontSize, th.textTheme.bodyMedium.fontSize);
         expect(num.color, th.textTheme.bodyMedium.color);
-        expect(num.fontFamily, FrostedThemeData.face);
+        expect(num.fontFamily, FrostedThemeData.displayFontFamily);
         expect(num.fontWeight, FontWeight.w500);
         expect(num.fontFeatures, contains(const FontFeature.tabularFigures()));
         // The percentage: 20 in the secondary ink, its % 12 in the quiet ink.
@@ -667,7 +667,7 @@ void main() {
         // Beside the words that name it, an unlabelled monogram is
         // decoration: a screen reader passes it by.
         expect(find.bySemanticsLabel('Blue Fern Café'), findsNothing);
-        expect(_style(t, 'BF').color, th.hues.coral.ink);
+        expect(_style(t, 'BF').color, th.hues.coral.foreground);
         expect(_style(t, 'BF').fontSize, 13);
         expect(_style(t, 'BF').fontWeight, FontWeight.w600);
         expect(_style(t, 'JR').color, th.colorScheme.textTertiary);
@@ -732,7 +732,7 @@ void main() {
         isNull,
       );
       Icon icon(IconData data) => _drawnIcon(t, find.byIcon(data));
-      expect(icon(LucideIcons.wallet).color, th.hues.cyan.ink);
+      expect(icon(LucideIcons.wallet).color, th.hues.cyan.foreground);
       expect(icon(LucideIcons.wallet).size, 18);
       expect(icon(LucideIcons.house).color, th.colorScheme.textTertiary);
       expect(icon(LucideIcons.repeat).size, 16);
@@ -777,10 +777,10 @@ void main() {
         expect(day.top - month.bottom, FrostedChromeMetrics.dateGap);
         expect(_style(t, '12').fontSize, 16);
         expect(_style(t, '12').color, th.colorScheme.textPrimary);
-        expect(_style(t, '1').color, th.hues.periwinkle.ink);
+        expect(_style(t, '1').color, th.hues.periwinkle.foreground);
         expect(
           t.widget<Text>(find.text('Nov').last).style!.color,
-          th.hues.periwinkle.ink.withValues(alpha: 0.75),
+          th.hues.periwinkle.foreground.withValues(alpha: 0.75),
         );
       },
     );
@@ -824,7 +824,7 @@ void main() {
         expect(_style(t, 'Frozen').color, th.colorScheme.cold);
         expect(_drawnIcon(t, find.byIcon(LucideIcons.snowflake)).size, 14);
         expect(_style(t, '13').fontSize, 14);
-        expect(_style(t, '13').fontFamily, FrostedThemeData.face);
+        expect(_style(t, '13').fontFamily, FrostedThemeData.displayFontFamily);
         expect(_style(t, 'Credit').color, th.pearl.textSecondary);
         // The glyph sits 4 before the words.
         expect(
@@ -861,7 +861,10 @@ void main() {
         isSemantics(label: '\$1,259.82 · 0.53%'),
       );
       expect(_style(t, '+\$73.42').fontSize, 14);
-      expect(_style(t, '+\$73.42').fontFamily, FrostedThemeData.face);
+      expect(
+        _style(t, '+\$73.42').fontFamily,
+        FrostedThemeData.displayFontFamily,
+      );
       expect(_style(t, 'interest').fontSize, 12);
       final glyph = t.getRect(find.byIcon(LucideIcons.arrowUpRight));
       final lead = t.getRect(find.text('+\$73.42'));

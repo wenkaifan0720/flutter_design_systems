@@ -38,15 +38,15 @@ class FrostedSurface extends StatelessWidget {
   /// Its outline, in place of [borderRadius].
   final OutlinedBorder? shape;
 
-  /// The room round [child].
+  /// The space round [child].
   final EdgeInsetsGeometry padding;
 
   /// What stands on it.
   final Widget? child;
 
-  /// This part's style, over the theme's `components.surface`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.surface`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -54,12 +54,12 @@ class FrostedSurface extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.surface],
     child: _buildPart(context),
   );
 
-  Widget _buildPart(BuildContext context) => FrostedFace(
+  Widget _buildPart(BuildContext context) => FrostedGlass(
     material: material,
     radius: borderRadius.resolve(Directionality.maybeOf(context)),
     shape: shape,
@@ -162,40 +162,46 @@ class FrostedBackdropView extends StatelessWidget {
 
 /// Where words stand straight on [backdrop] (the theme's when null): a page's
 /// own words, a heading, a field's label, a bare row, a tab bar's other tabs.
-/// They take the ink of the appearance that reads on it: over the night sky,
-/// a dark picture or a dark decoration by day, the night's light ink; over a
-/// light one by night, the day's dark ink. Words on a face with a fill (glass,
+/// They take the text colour of the appearance that reads on it: over the night sky,
+/// a dark picture or a dark decoration in light mode, the night's light text colour; over a
+/// light one in dark mode, the day's dark text colour. Words on a surface with a fill (glass,
 /// a chosen plate) keep the theme's own, and a backdrop of the theme's own
 /// appearance keeps the theme's own throughout. [FrostedScaffold] puts it
 /// round its page; an app that paints a [FrostedBackdropView] of its own puts
 /// it round what stands on it.
 ///
 /// A picture is measured once it is decoded, its colours over the theme's
-/// ground; until then, and for a picture neither clearly light nor clearly
-/// dark (its words read about as well in either ink), the theme's ink stands.
+/// background; until then, and for a picture neither clearly light nor clearly
+/// dark (its text reads about as well in either text colour), the theme's text colour stands.
 /// `FrostedBackdrop.image(picture, brightness: Brightness.dark)` says which
 /// it is.
 ///
 /// ```dart
-/// Stack(children: [const Positioned.fill(child: FrostedBackdropView()), FrostedPageInk(child: Center(child: Text('Recent')))])
+/// Stack(children: [const Positioned.fill(child: FrostedBackdropView()), FrostedPageForeground(child: Center(child: Text('Recent')))])
 /// ```
+typedef FrostedPageForeground = FrostedPageInk;
+
+/// The same as [FrostedPageForeground], under its old name.
+@Deprecated(
+  'Use FrostedPageForeground. This was deprecated in frosted_ui 4.1.0.',
+)
 class FrostedPageInk extends StatefulWidget {
-  /// [child]'s words straight on [backdrop] in the ink that reads on it.
+  /// [child]'s words straight on [backdrop] in the text colour that reads on it.
   const FrostedPageInk({this.backdrop, required this.child, super.key});
 
-  /// What the words stand on; null is the theme's.
+  /// What the text stands on; null is the theme's.
   final FrostedBackdrop? backdrop;
 
   /// What stands on it.
   final Widget child;
 
-  /// How much better the other appearance's ink must read on a measured
-  /// backdrop before the words take it: a picture of mixed light keeps the
+  /// How much better the other appearance's text colour must read on a measured
+  /// backdrop before the text takes it: a picture of mixed light keeps the
   /// theme's.
   static const double clearly = 1.25;
 
   @override
-  State<FrostedPageInk> createState() => _FrostedPageInkState();
+  State<FrostedPageForeground> createState() => _FrostedPageForegroundState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -210,7 +216,7 @@ class FrostedPageInk extends StatefulWidget {
   }
 }
 
-class _FrostedPageInkState extends State<FrostedPageInk> {
+class _FrostedPageForegroundState extends State<FrostedPageForeground> {
   // Each picture as measured: its colours at 16 by 16, straight RGBA. A few
   // at most; pages over one backdrop share its measure.
   static final Map<ImageProvider, Uint8List> _measured = {};
@@ -291,10 +297,10 @@ class _FrostedPageInkState extends State<FrostedPageInk> {
   }
 
   /// The backdrop's light, as relative luminance: its colours' geometric
-  /// mean (so a dark half and a light half meet in the middle, as the words'
-  /// contrast does), over the theme's [ground]. Null where it is not known.
-  static double? _toneOf(FrostedBackdrop b, Color ground) {
-    double over(Color c) => Color.alphaBlend(c, ground).computeLuminance();
+  /// mean (so a dark half and a light half meet in the middle, as the text's
+  /// contrast does), over the theme's [background]. Null where it is not known.
+  static double? _toneOf(FrostedBackdrop b, Color background) {
+    double over(Color c) => Color.alphaBlend(c, background).computeLuminance();
     double mean(Iterable<double> tones) {
       var (sum, n) = (0.0, 0);
       for (final l in tones) {
@@ -308,8 +314,8 @@ class _FrostedPageInkState extends State<FrostedPageInk> {
     final pixels = picture == null ? null : _measured[picture];
     if (pixels != null) {
       final under = switch (b.decoration) {
-        BoxDecoration(:final color?) => Color.alphaBlend(color, ground),
-        _ => ground,
+        BoxDecoration(:final color?) => Color.alphaBlend(color, background),
+        _ => background,
       };
       return mean([
         for (var i = 0; i + 3 < pixels.length; i += 4)
@@ -343,7 +349,7 @@ class _FrostedPageInkState extends State<FrostedPageInk> {
   /// The night sky's middle: its deep blue lit by its glows.
   static const Color _night = Color(0xFF26407E);
 
-  /// [b]'s colour as the words see it: a plain one's own, the night sky's
+  /// [b]'s colour as the text see it: a plain one's own, the night sky's
   /// middle, else a grey as light as its measure (as given: the far end).
   static Color _groundOf(FrostedBackdrop b, Color ground) {
     if (b.kind == FrostedBackdropKind.night) return _night;
@@ -362,7 +368,7 @@ class _FrostedPageInkState extends State<FrostedPageInk> {
     return Color.from(alpha: 1, red: v, green: v, blue: v);
   }
 
-  /// Whether the words straight on [b] take [other]'s ink over [base]'s.
+  /// Whether the text straight on [b] take [other]'s text colour over [base]'s.
   static bool _takesOther(
     FrostedThemeData base,
     FrostedThemeData other,
@@ -390,7 +396,7 @@ class _FrostedPageInkState extends State<FrostedPageInk> {
     }
 
     return reads(other.colorScheme.textPrimary) >=
-        FrostedPageInk.clearly * reads(base.colorScheme.textPrimary);
+        FrostedPageForeground.clearly * reads(base.colorScheme.textPrimary);
   }
 
   @override
@@ -406,23 +412,23 @@ class _FrostedPageInkState extends State<FrostedPageInk> {
       other = base.isDark ? base.lightTwin : base.darkTwin;
     }
     if (_takesOther(base, other, backdrop)) {
-      return FrostedPageInkScope.pageOf(
+      return FrostedPageForegroundScope.pageOf(
         context,
         base: base,
         other: other,
-        ground: _groundOf(backdrop, base.colorScheme.background),
+        background: _groundOf(backdrop, base.colorScheme.background),
         child: widget.child,
       );
     }
     // A page over the theme's own backdrop inside one over another keeps the
     // theme's ink.
-    return FrostedPageInkScope.maybeOf(context) == null
+    return FrostedPageForegroundScope.maybeOf(context) == null
         ? widget.child
-        : FrostedPageInkScope.own(base: base, child: widget.child);
+        : FrostedPageForegroundScope.own(base: base, child: widget.child);
   }
 }
 
-/// The preset's dawn, the whole screen through: its ground, then three
+/// The preset's dawn, the whole screen through: its background, then three
 /// broad glows of its lilac, rose and peach (top start, middle end, low
 /// start), each a radial gradient to nothing.
 class _LightBackdropPainter extends CustomPainter {
@@ -579,7 +585,7 @@ class _NightBackdropPainter extends CustomPainter {
   bool shouldRepaint(_NightBackdropPainter old) => false;
 }
 
-/// Marks a subtree that stands on glass: a glass face inside it is raised a
+/// Marks a subtree that stands on glass: a glass surface inside it is raised a
 /// step rather than blurring a second time. With [on] false it marks a
 /// subtree that stands off the glass around it (a panel raised over the
 /// page from a field on a card): its glass reads what is behind it itself.

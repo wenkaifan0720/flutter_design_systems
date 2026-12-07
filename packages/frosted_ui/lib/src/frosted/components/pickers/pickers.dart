@@ -60,9 +60,10 @@ class FrostedTime {
       FrostedTime(hour: hour ?? this.hour, minute: minute ?? this.minute);
 
   /// The time in the installed words: 9:30 AM, or 09:30 where the platform
-  /// or the words keep the 24-hour clock.
+  /// or the text keeps the 24-hour clock.
   String format(BuildContext context) =>
-      FrostedSharedWords.of(context).time(hour, minute, use24: _use24(context));
+      FrostedSharedLocalizations.of(context)
+          .time(hour, minute, use24: _use24(context));
 
   @override
   bool operator ==(Object other) =>
@@ -134,7 +135,7 @@ class FrostedWheelPicker<T> extends StatelessWidget {
   final double? width;
 
   /// This part's style, over the theme's `components.wheelPicker`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -162,7 +163,7 @@ class FrostedWheelPicker<T> extends StatelessWidget {
             columns: [
               RawPickerColumn(
                 itemCount: options.length,
-                itemLabel: (i) => frostedPlainWords(options[i].label) ?? '',
+                itemLabel: (i) => frostedPlainText(options[i].label) ?? '',
                 semanticLabel: semanticLabel,
                 isItemEnabled: (i) => options[i].enabled,
                 looping: looping,
@@ -231,7 +232,7 @@ class _WheelBand extends StatelessWidget {
             own: t.corner(RawCorner.medium, FrostedCorners.r12),
           );
           final (edge, edges) = s.edgeOf(t.glass.edge, FrostedStrokes.regular);
-          return FrostedFace(
+          return FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(
               FrostedStyleLayers.radiusOf(
@@ -256,7 +257,7 @@ class _WheelBand extends StatelessWidget {
 /// Frosted's wheels on ui_core's [RawPicker] (the turning, its
 /// settling and its spring, the keys, a screen reader's steps, the haptic
 /// tick): [columns] standing on [selection], each row in the body type (the
-/// chosen one in the 600 ink), the rows above and below receding and fading
+/// chosen one in the 600 text colour), the rows above and below receding and fading
 /// to nothing on Frosted's drum, a column's focus ring at the band's
 /// radius. [align] places a column's rows (centred when null); [layout]
 /// lays the columns out (a row of equal ones when null). Inert, and dimmed,
@@ -643,7 +644,7 @@ Future<FrostedTime?> showFrostedTimePicker(
   return showFrostedDialog<FrostedTime>(
     context,
     builder: (dialogContext) => _PickerCard(
-      title: title ?? FrostedSharedWords.of(dialogContext).selectTime,
+      title: title ?? FrostedSharedLocalizations.of(dialogContext).selectTime,
       onDone: () => Navigator.of(dialogContext).pop(chosen),
       child: StatefulBuilder(
         builder: (context, setState) => FrostedTimePicker(
@@ -678,8 +679,8 @@ bool _sameDay(DateTime a, DateTime b) =>
 
 /// A month of days to choose one from (`CalendarDatePicker`): the month's
 /// name between a step back and a step on, the weekdays' two letters in the
-/// quiet caption, then the days in rows of seven from the words' first day
-/// of the week. The chosen day stands on the ink act's light, today in a
+/// quiet caption, then the days in rows of seven from the text's first day
+/// of the week. The chosen day stands on the text colour act's light, today in a
 /// hairline ring (inside the disc when it is the day chosen), a day outside
 /// [firstDate] to [lastDate] faded and inert. Each day
 /// is a button read as its full date; the month's name is announced as it
@@ -707,7 +708,7 @@ class FrostedDatePicker extends StatefulWidget {
   /// Hands over the day pressed; null leaves the days inert.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The earliest day that can be chosen; null sets no floor.
+  /// The earliest day that can be chosen; null sets no minimum.
   final DateTime? firstDate;
 
   /// The latest day that can be chosen; null sets no ceiling.
@@ -845,7 +846,7 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
     final lead =
         (_month.weekday - RawWidgetsLocalizations.of(context).firstDayOfWeek) %
         7;
-    final shared = FrostedSharedWords.of(context);
+    final shared = FrostedSharedLocalizations.of(context);
     final title = shared.monthYear(_month);
     final digits = RawWidgetsLocalizations.of(context);
 
@@ -967,7 +968,7 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
         final side = s.side;
         Widget face = SizedBox.fromSize(
           size: dayBox,
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(dayCorner),
             shape: dayCut,
@@ -975,7 +976,7 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
             gradients: chosen && fill == null
                 ? [t.colorScheme.buttonFill]
                 : const [],
-            wash: s.overlay,
+            overlayColor: s.overlay,
             edge: side?.color,
             edges: EdgeInsets.all(side?.width ?? FrostedStrokes.regular),
             sheen: chosen ? t.colorScheme.buttonSheen : null,
@@ -987,7 +988,7 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
                 // In the reader's digits (Arabic's ٢٠), as its head's year
                 // and a calendar's days are.
                 digits.formatDecimal(n),
-                style: s.words(() {
+                style: s.resolveTextStyle(() {
                   final figure =
                       (chosen
                               ? t.textTheme.labelLarge.semibold
@@ -1136,7 +1137,9 @@ Future<DateTime?> showFrostedDatePicker(
           child: _HugWeeks(
             child: _PickerCard(
               month: true,
-              title: title ?? FrostedSharedWords.of(dialogContext).selectDate,
+              title:
+                  title ??
+                  FrostedSharedLocalizations.of(dialogContext).selectDate,
               onDone: chosen == null
                   ? null
                   : () => Navigator.of(dialogContext).pop(chosen),
@@ -1156,7 +1159,7 @@ Future<DateTime?> showFrostedDatePicker(
   );
 }
 
-/// The card a picker is raised in: the dialog's face, 360 at most, the
+/// The card a picker is raised in: the dialog's surface, 360 at most, the
 /// [title] over the picker (none when null, the card then named a dialog),
 /// Cancel and OK at its foot, on the dialog's own inset and acts so a picker
 /// reads as one family with a confirm.
@@ -1212,7 +1215,7 @@ class _PickerCard extends StatelessWidget {
   }
 
   Widget _face(BuildContext context, FrostedThemeData t, double inset) =>
-      FrostedFace(
+      FrostedGlass(
         material: FrostedMaterial.slab,
         radius: BorderRadius.circular(
           t.corner(RawCorner.extraLarge, FrostedChromeMetrics.sheetWideRadius),

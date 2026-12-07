@@ -28,8 +28,8 @@ abstract final class FrostedStrokes {
 /// -4 (tightest) to 4 (roomiest) as Flutter's are, or any step past them. A field's well keeps its line's
 /// height. As Flutter names them, [comfortable] is one step tighter than
 /// [standard] and [compact] two. `FrostedHost.density` sets it for both
-/// appearances. The touch target does not move: the floor (40), whatever
-/// the density, so a compact face stands in the same target with room
+/// appearances. The touch target does not move: the base (40), whatever
+/// the density, so a compact surface stands in the same target with space
 /// around it.
 ///
 /// ```dart

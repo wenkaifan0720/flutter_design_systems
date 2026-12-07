@@ -70,12 +70,12 @@ Future<void> _show(
 }
 
 Iterable<Element> _faces() => find
-    .descendant(of: find.byKey(_shotKey), matching: find.byType(FrostedFace))
+    .descendant(of: find.byKey(_shotKey), matching: find.byType(FrostedGlass))
     .evaluate();
 
 // The outline a face, a press or a painted box is drawn to.
 OutlinedBorder? _shapeOf(Element e) => switch (e.widget) {
-  final FrostedFace face => face.shape,
+  final FrostedGlass face => face.shape,
   final FrostedPressable press => press.shape,
   DecoratedBox(decoration: ShapeDecoration(:final OutlinedBorder shape)) =>
     shape,
@@ -90,7 +90,7 @@ List<Element> _given() => [
             of: find.byKey(_shotKey),
             matching: find.byWidgetPredicate(
               (w) =>
-                  w is FrostedFace ||
+                  w is FrostedGlass ||
                   w is FrostedPressable ||
                   w is DecoratedBox,
             ),
@@ -102,7 +102,7 @@ List<Element> _given() => [
 // The faces alone drawn to an app's corners.
 List<Element> _faceGiven() => [
   for (final e in _given())
-    if (e.widget is FrostedFace) e,
+    if (e.widget is FrostedGlass) e,
 ];
 
 Rect _rectOf(Element e) {
@@ -406,7 +406,7 @@ void main() {
       find
           .descendant(
             of: find.byKey(_shotKey),
-            matching: find.byType(FrostedFace),
+            matching: find.byType(FrostedGlass),
           )
           .evaluate()
           .first,
@@ -482,7 +482,7 @@ void main() {
       theme: theme,
     );
     final border =
-        _shapeOf(_given().firstWhere((e) => e.widget is FrostedFace))!
+        _shapeOf(_given().firstWhere((e) => e.widget is FrostedGlass))!
             as RawCornerBorder;
     expect(
       border.borderRadius.resolve(TextDirection.ltr).topLeft,
@@ -766,7 +766,7 @@ void main() {
             shapeScheme: RawShapeScheme(corners: scale),
           ),
         );
-        final face = _faces().first.widget as FrostedFace;
+        final face = _faces().first.widget as FrostedGlass;
         expect(face.radius.topLeft, Radius.circular(large));
       });
     }

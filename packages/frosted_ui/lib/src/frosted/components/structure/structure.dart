@@ -1,5 +1,5 @@
 /// Frosted's structure: the frosted glass tile every surface stands on
-/// ([FrostedCard] in its faces, headed by a [FrostedCardHeader]), a section's
+/// ([FrostedCard] in its surfaces, headed by a [FrostedCardHeader]), a section's
 /// head on the canvas ([FrostedSectionHeader]), the list row and what it holds
 /// ([FrostedListTile], [FrostedRowEnd], [FrostedNote]), the groups and month
 /// dividers that hold rows ([FrostedRowGroup], [FrostedMonthDivider]), a
@@ -64,14 +64,18 @@ const double _recordTint = 0.04;
 // --- the faces -------------------------------------------------------------
 
 /// How a card is drawn (kept back from the barrel: [FrostedCard] names its
-/// faces by constructor, and the parts that hold a face of their own draw it
-/// with [FrostedFacedCard]): [plain] the glass with its light along the top;
+/// surfaces by constructor, and the parts that hold a surface of their own draw it
+/// with [FrostedVariantCard]): [plain] the glass with its light along the top;
 /// [rim] the spectrum rim 1px along the top instead; [record] the rim over a
-/// wash of the hue from the top start corner; [hero] the rim over a wash from
+/// tint of the hue from the top start corner; [hero] the rim over a tint from
 /// the top centre, its content centred; [account] the glass washed from the top
-/// end corner; [insight] the hue's wash down the glass in its own edge; [ghost]
+/// end corner; [insight] the hue's tint down the glass in its own edge; [ghost]
 /// the faint white of something not yet real; [list] the glass with the rows'
-/// room top and bottom.
+/// space top and bottom.
+typedef FrostedCardVariant = FrostedCardFace;
+
+/// The same as [FrostedCardVariant], under its old name.
+@Deprecated('Use FrostedCardVariant. This was deprecated in frosted_ui 4.1.0.')
 enum FrostedCardFace {
   /// The glass with its light along the top.
   plain,
@@ -79,31 +83,31 @@ enum FrostedCardFace {
   /// The spectrum rim, 1 along the top, in place of the light.
   rim,
 
-  /// The rim over the hue's wash from the top start corner.
+  /// The rim over the hue's tint from the top start corner.
   record,
 
-  /// The rim over the hue's wash from the top centre, the content centred.
+  /// The rim over the hue's tint from the top centre, the content centred.
   hero,
 
   /// The glass washed with the hue from the top end corner.
   account,
 
-  /// The hue's wash down the glass, in the hue's own edge.
+  /// The hue's tint down the glass, in the hue's own edge.
   insight,
 
   /// The faint white of something not yet real.
   ghost,
 
-  /// The glass with room for rows at its top and foot.
+  /// The glass with space for rows at its top and foot.
   list,
 }
 
 /// The frosted glass tile every Frosted surface stands on: the translucent
 /// glass over the canvas (no blur: the frost is the chrome's), its corners at the page's tile radius, its [padding] the page's
 /// inset, its light along the top, the hairline edge round it and the lift
-/// under it. Its faces are its constructors: the plain tile, [FrostedCard.rim]
+/// under it. Its surfaces are its constructors: the plain tile, [FrostedCard.rim]
 /// (the spectrum rim along the top), [FrostedCard.record] and
-/// [FrostedCard.hero] (the rim over a wash of [hue]) and [FrostedCard.ghost]
+/// [FrostedCard.hero] (the rim over a tint of [hue]) and [FrostedCard.ghost]
 /// (the faint outline of something not yet real). With [onPressed] the whole tile is one link,
 /// [semanticLabel] its spoken name (without a tap, [semanticLabel] names the group).
 ///
@@ -126,7 +130,7 @@ class FrostedCard extends StatelessWidget {
     this.autofocus = false,
     super.key,
   }) : hue = null,
-       _face = FrostedCardFace.plain;
+       _face = FrostedCardVariant.plain;
 
   /// The spectrum rim, 1 along the top, in place of the light.
   const FrostedCard.rim({
@@ -139,9 +143,9 @@ class FrostedCard extends StatelessWidget {
     this.autofocus = false,
     super.key,
   }) : hue = null,
-       _face = FrostedCardFace.rim;
+       _face = FrostedCardVariant.rim;
 
-  /// The rim over a wash of [hue] from the top start corner: a record's or a
+  /// The rim over a tint of [hue] from the top start corner: a record's or a
   /// category's head tile.
   const FrostedCard.record({
     required this.child,
@@ -153,9 +157,9 @@ class FrostedCard extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     super.key,
-  }) : _face = FrostedCardFace.record;
+  }) : _face = FrostedCardVariant.record;
 
-  /// The rim over a wash of [hue] from the top centre, the content centred.
+  /// The rim over a tint of [hue] from the top centre, the content centred.
   const FrostedCard.hero({
     required this.child,
     this.hue,
@@ -166,7 +170,7 @@ class FrostedCard extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     super.key,
-  }) : _face = FrostedCardFace.hero;
+  }) : _face = FrostedCardVariant.hero;
 
   /// The faint white of something not yet real.
   const FrostedCard.ghost({
@@ -179,17 +183,17 @@ class FrostedCard extends StatelessWidget {
     this.autofocus = false,
     super.key,
   }) : hue = null,
-       _face = FrostedCardFace.ghost;
+       _face = FrostedCardVariant.ghost;
 
-  final FrostedCardFace _face;
+  final FrostedCardVariant _face;
 
   /// What stands on the tile.
   final Widget child;
 
-  /// The hue the record and hero faces are washed in.
+  /// The hue the record and hero surfaces are washed in.
   final FrostedHue? hue;
 
-  /// The room inside the face; null for the face's own.
+  /// The space inside the surface; null for the surface's own.
   final EdgeInsetsGeometry? padding;
 
   /// Opens what the tile stands for; null for a tile that is not a link.
@@ -205,8 +209,8 @@ class FrostedCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// This card's own style, over `FrostedThemeData.components.card`: its
-  /// fill, the words' colour and style, the edge's colour or a whole side
-  /// (drawn inside the face in place of the hairline ring outside it), an
+  /// fill, the text's colour and style, the edge's colour or a whole side
+  /// (drawn inside the surface in place of the hairline ring outside it), an
   /// overlay, its shape ([FrostedCorners.medium] by default), its
   /// padding (under [padding]) and its least size, each per state (hovered,
   /// focused and pressed when it is a link).
@@ -226,10 +230,10 @@ class FrostedCard extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedFacedCard(
+  Widget build(BuildContext context) => FrostedVariantCard(
     focusNode: focusNode,
     autofocus: autofocus,
-    face: _face,
+    variant: _face,
     hue: hue,
     padding: padding,
     onPressed: onPressed,
@@ -242,7 +246,7 @@ class FrostedCard extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(EnumProperty<FrostedCardFace>('face', _face))
+      ..add(EnumProperty<FrostedCardVariant>('face', _face))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue, defaultValue: null))
       ..add(
         DiagnosticsProperty<EdgeInsetsGeometry>(
@@ -267,15 +271,21 @@ class FrostedCard extends StatelessWidget {
   }
 }
 
-/// A card in any of [FrostedCardFace]'s faces: [FrostedCard]'s drawing,
-/// kept back from the barrel for the parts that hold a face of their own (a
+/// A card in any of [FrostedCardVariant]'s surfaces: [FrostedCard]'s drawing,
+/// kept back from the barrel for the parts that hold a surface of their own (a
 /// list section's rows, an account, a goal, an insight). Plumbing of the
 /// components; pages use [FrostedCard].
+typedef FrostedVariantCard = FrostedFacedCard;
+
+/// The same as [FrostedVariantCard], under its old name.
+@Deprecated('Use FrostedVariantCard. This was deprecated in frosted_ui 4.1.0.')
 class FrostedFacedCard extends StatelessWidget {
-  /// A tile of glass holding [child], drawn as [face].
+  /// A tile of glass holding [child], drawn as [variant].
   const FrostedFacedCard({
     required this.child,
-    required this.face,
+    FrostedCardVariant? variant,
+    @Deprecated('Use variant. This was deprecated in frosted_ui 4.1.0.')
+    FrostedCardVariant? face,
     this.hue,
     this.padding,
     this.onPressed,
@@ -284,18 +294,23 @@ class FrostedFacedCard extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     super.key,
-  });
+  }) : assert((variant ?? face) != null, 'FrostedVariantCard needs variant.'),
+       variant = variant ?? face ?? FrostedCardVariant.plain;
 
   /// What stands on the tile.
   final Widget child;
 
-  /// Which face the tile wears.
-  final FrostedCardFace face;
+  /// Which surface the tile wears.
+  final FrostedCardVariant variant;
 
-  /// The hue the record, hero, account and insight faces are washed in.
+  /// The same as [variant].
+  @Deprecated('Use variant. This was deprecated in frosted_ui 4.1.0.')
+  FrostedCardVariant get face => variant;
+
+  /// The hue the record, hero, account and insight surfaces are washed in.
   final FrostedHue? hue;
 
-  /// The room inside the face; null for the face's own.
+  /// The space inside the surface; null for the surface's own.
   final EdgeInsetsGeometry? padding;
 
   /// Opens what the tile stands for; null for a tile that is not a link.
@@ -332,7 +347,7 @@ class FrostedFacedCard extends StatelessWidget {
     // FrostedCorners.medium is a card's corner on a phone; the
     // desktop rounds it 2 further, as the look does (18 and 20 in opal).
     const knob = FrostedCorners.medium;
-    final own = face == FrostedCardFace.ghost
+    final own = variant == FrostedCardVariant.ghost
         ? t.corner(RawCorner.medium, FrostedChromeMetrics.ghostRadius)
         : t.corner(
             RawCorner.large,
@@ -340,7 +355,7 @@ class FrostedFacedCard extends StatelessWidget {
           );
     OutlinedBorder? cutOf(FrostedStyleLayers s) =>
         s.given(knob, own: own) ??
-        (face == FrostedCardFace.ghost || knob is RoundedRectangleBorder
+        (variant == FrostedCardVariant.ghost || knob is RoundedRectangleBorder
             ? null
             : knob);
     double radiusOf(OutlinedBorder? cut) => cut != null
@@ -350,24 +365,24 @@ class FrostedFacedCard extends StatelessWidget {
             t.corner(RawCorner.large, FrostedCorners.r18),
           )
         : own;
-    final lookInset = switch (face) {
-      FrostedCardFace.ghost => const EdgeInsets.all(
+    final lookInset = switch (variant) {
+      FrostedCardVariant.ghost => const EdgeInsets.all(
         FrostedChromeMetrics.ghostInset,
       ),
       // .list-tile { padding-top: 8px; padding-bottom: 8px }
-      FrostedCardFace.list => EdgeInsets.symmetric(
+      FrostedCardVariant.list => EdgeInsets.symmetric(
         horizontal: pad,
         vertical: FrostedChromeMetrics.listInset,
       ),
       // .txn-hero { padding-top: 28px; padding-bottom: 24px }
-      FrostedCardFace.hero => EdgeInsets.fromLTRB(
+      FrostedCardVariant.hero => EdgeInsets.fromLTRB(
         pad,
         FrostedChromeMetrics.transactionTop,
         pad,
         FrostedChromeMetrics.transactionBottom,
       ),
       // .acct { padding: 14px } and 18px 20px on the desktop.
-      FrostedCardFace.account =>
+      FrostedCardVariant.account =>
         wide
             ? FrostedChromeMetrics.accountInsetWide
             : const EdgeInsets.all(FrostedChromeMetrics.accountInset),
@@ -393,10 +408,10 @@ class FrostedFacedCard extends StatelessWidget {
         Color? ring,
         List<BoxShadow> shadows,
         bool rim,
-      ) = switch (face) {
+      ) = switch (variant) {
         // .tile { background: var(--glass); box-shadow: var(--rim), var(--edge),
         // var(--lift) }
-        FrostedCardFace.plain || FrostedCardFace.list => (
+        FrostedCardVariant.plain || FrostedCardVariant.list => (
           t.glass.fill,
           const <Gradient>[],
           t.glass.rim,
@@ -406,7 +421,7 @@ class FrostedFacedCard extends StatelessWidget {
         ),
         // .glass-tile { background: <spectrum> top / 100% 1px, var(--glass);
         // box-shadow: var(--edge), var(--lift) }
-        FrostedCardFace.rim => (
+        FrostedCardVariant.rim => (
           t.glass.fill,
           const <Gradient>[],
           null,
@@ -416,7 +431,7 @@ class FrostedFacedCard extends StatelessWidget {
         ),
         // .rec-hero { background: <rim>, radial-gradient(90% 60% at 0% 0%,
         // var(--t2) 0%, transparent 70%), var(--glass) }
-        FrostedCardFace.record => (
+        FrostedCardVariant.record => (
           t.glass.fill,
           <Gradient>[_radial(tint, rx: 0.9, ry: 0.6, cx: 0, cy: 0, to: 0.7)],
           null,
@@ -426,7 +441,7 @@ class FrostedFacedCard extends StatelessWidget {
         ),
         // .txn-hero { background: <rim>, radial-gradient(70% 55% at 50% 0%,
         // var(--t2) 0%, transparent 100%), var(--glass) }
-        FrostedCardFace.hero => (
+        FrostedCardVariant.hero => (
           t.glass.fill,
           <Gradient>[_radial(tint, rx: 0.7, ry: 0.55, cx: 0.5, cy: 0, to: 1)],
           null,
@@ -436,7 +451,7 @@ class FrostedFacedCard extends StatelessWidget {
         ),
         // .acct { background: radial-gradient(100% 80% at 100% 0%, var(--t) 0%,
         // transparent 70%), var(--glass) }
-        FrostedCardFace.account => (
+        FrostedCardVariant.account => (
           t.glass.fill,
           <Gradient>[
             if (hue != null)
@@ -450,7 +465,7 @@ class FrostedFacedCard extends StatelessWidget {
         // .insight { background: linear-gradient(160deg, var(--t2) 0%, var(--t)
         // 45%, transparent 100%), var(--glass); box-shadow: inset 0 0 0 1px
         // var(--e), var(--lift) }
-        FrostedCardFace.insight => (
+        FrostedCardVariant.insight => (
           t.glass.fill,
           <Gradient>[_insightWash(hue ?? t.hues.iris)],
           null,
@@ -460,7 +475,7 @@ class FrostedFacedCard extends StatelessWidget {
         ),
         // .goal-card--ghost { background: rgba(255,255,255,.45); box-shadow:
         // inset 0 0 0 1px rgba(21,21,45,.08) }
-        FrostedCardFace.ghost => (
+        FrostedCardVariant.ghost => (
           t.glass.plane.withValues(alpha: _ghostFill),
           const <Gradient>[],
           null,
@@ -473,7 +488,7 @@ class FrostedFacedCard extends StatelessWidget {
       // reads this region against the card's face.
       Widget inside = Padding(
         padding: padding ?? s.padding ?? lookInset,
-        child: face == FrostedCardFace.hero
+        child: variant == FrostedCardVariant.hero
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -509,22 +524,22 @@ class FrostedFacedCard extends StatelessWidget {
       }
       if (s.foreground != null || s.textStyle != null) {
         inside = DefaultTextStyle.merge(
-          style: s.words(const TextStyle()),
+          style: s.resolveTextStyle(const TextStyle()),
           child: inside,
         );
       }
       return s.sized(
         // A card is the thinnest glass: the backdrop shows through it. The
         // ghost is the one card of paint, an outline waiting to be filled.
-        FrostedFace(
-          material: face == FrostedCardFace.ghost
+        FrostedGlass(
+          material: variant == FrostedCardVariant.ghost
               ? FrostedMaterial.paint
               : FrostedMaterial.sheer,
           radius: radius,
           shape: cut,
-          color: s.fill ?? (face == FrostedCardFace.ghost ? fill : null),
+          color: s.fill ?? (variant == FrostedCardVariant.ghost ? fill : null),
           gradients: gradients,
-          wash: s.overlay,
+          overlayColor: s.overlay,
           edge: side?.color,
           edges: side == null
               ? const EdgeInsets.all(FrostedChromeMetrics.outline)
@@ -574,7 +589,7 @@ class FrostedFacedCard extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(EnumProperty<FrostedCardFace>('face', face))
+      ..add(EnumProperty<FrostedCardVariant>('variant', variant))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue, defaultValue: null))
       ..add(
         DiagnosticsProperty<EdgeInsetsGeometry>(
@@ -620,7 +635,7 @@ RadialGradient _radial(
   );
 }
 
-/// `.insight`'s wash: `linear-gradient(160deg, var(--t2) 0%, var(--t) 45%,
+/// `.insight`'s tint: `linear-gradient(160deg, var(--t2) 0%, var(--t) 45%,
 /// rgba(255,255,255,0) 100%)`, mixed as CSS mixes it.
 LinearGradient _insightWash(FrostedHue hue) {
   final mixed = frostedCssStops(
@@ -664,7 +679,7 @@ class _Lined extends StatelessWidget {
   );
 }
 
-/// A tile's head: its title in the display face with an [trailing] at the far
+/// A tile's head: its title in the display style with an [trailing] at the far
 /// end (a caption, a small button, a segmented control), 12 under it.
 ///
 /// ```dart
@@ -681,7 +696,7 @@ class FrostedCardHeader extends StatelessWidget {
   final Widget? trailing;
 
   /// This part's style, over the theme's `components.sectionHeader`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -713,7 +728,7 @@ class FrostedCardHeader extends StatelessWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: frostedWords(context, title, t.textTheme.titleLarge),
+                child: frostedText(context, title, t.textTheme.titleLarge),
               ),
             ),
             ?trailing,
@@ -733,7 +748,7 @@ class FrostedCardHeader extends StatelessWidget {
   }
 }
 
-/// A section's head on the canvas: its title in the display face with an
+/// A section's head on the canvas: its title in the display style with an
 /// [aside] (a count, a sum) or an [trailing] at the far end on the same
 /// baseline; from 1024 wide it draws none, the tiles carrying their own
 /// heads.
@@ -754,14 +769,14 @@ class FrostedSectionHeader extends StatelessWidget {
   /// The head's words.
   final Widget title;
 
-  /// The words at the head's end.
+  /// The text at the head's end.
   final Widget? aside;
 
   /// What stands at the head's end after the aside.
   final Widget? trailing;
 
   /// This part's style, over the theme's `components.sectionHeader`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -796,11 +811,11 @@ class FrostedSectionHeader extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: frostedWords(context, title, t.textTheme.titleLarge),
+              child: frostedText(context, title, t.textTheme.titleLarge),
             ),
           ),
           if (aside != null)
-            frostedWords(context, aside, t.textTheme.bodyMedium),
+            frostedText(context, aside, t.textTheme.bodyMedium),
           ?trailing,
         ],
       ),
@@ -822,7 +837,7 @@ class FrostedSectionHeader extends StatelessWidget {
 // --- rows ------------------------------------------------------------------
 
 /// One row of a list: its [leading] (a mark, a date block), its [title] over
-/// its [meta] taking the room, a [mid] column the desktop adds, and its
+/// its [meta] taking the space, a [mid] column the desktop adds, and its
 /// [trailing] (an amount, a chevron, a [FrostedRowEnd]); 52 tall at least. With
 /// [onPressed] the row is one link that says its title, its meta line and
 /// its trailing words. [current] marks the row the page is about among its neighbours.
@@ -849,7 +864,7 @@ class FrostedListTile extends StatelessWidget {
     super.key,
   });
 
-  /// What stands before the words (a mark, an avatar).
+  /// What stands before the text (a mark, an avatar).
   final Widget? leading;
 
   /// The row's words.
@@ -861,12 +876,12 @@ class FrostedListTile extends StatelessWidget {
   /// What stands at the row's end (a value, a chevron).
   final Widget? trailing;
 
-  /// A column between the words and the end (the desktop's account).
+  /// A column between the text and the end (the desktop's account).
   final Widget? mid;
 
   /// A control after the row's end (a row's menu button): it stands on the
   /// chosen row's plate, but is its own target and its own node, apart from
-  /// the row's press and the words read with it.
+  /// the row's press and the text reads with it.
   ///
   /// ```dart
   /// FrostedListTile(
@@ -937,7 +952,7 @@ class FrostedListTile extends StatelessWidget {
     Widget row = ConstrainedBox(
       // At the theme's density, as Material's list tile; a style's size
       // in its place.
-      constraints: s.roomOr(
+      constraints: s.constraintsOr(
         frostedRowHeight(context, FrostedChromeMetrics.row),
       ),
       child: Padding(
@@ -957,10 +972,10 @@ class FrostedListTile extends StatelessWidget {
                     spacing: FrostedChromeMetrics.rowLineGap,
                     children: [
                       // .row-t { font: 500 16px/1.25 }
-                      frostedWords(
+                      frostedText(
                         context,
                         title,
-                        s.words(t.textTheme.titleMedium),
+                        s.resolveTextStyle(t.textTheme.titleMedium),
                         maxLines: titleLines,
                         overflow: TextOverflow.ellipsis,
                         cap: true,
@@ -968,7 +983,7 @@ class FrostedListTile extends StatelessWidget {
                       // .row-s { font: 400 14px/1.3; color: var(--ink-2);
                       // white-space: nowrap; text-overflow: ellipsis }
                       if (meta != null)
-                        frostedWords(
+                        frostedText(
                           context,
                           meta,
                           t.textTheme.bodyMedium.line(18.2),
@@ -1055,14 +1070,14 @@ class FrostedListTile extends StatelessWidget {
           end: -FrostedChromeMetrics.rowMarkBleed,
           top: 0,
           bottom: 0,
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(
               FrostedStyleLayers.radiusOf(plate, 0, plateCorner),
             ),
             shape: plate,
             color: s.fill ?? t.glass.plane.withValues(alpha: _markFill),
-            wash: s.overlay,
+            overlayColor: s.overlay,
             ring: s.side != null
                 ? null
                 : s.edge ?? frostedLitEdge(t, t.colorScheme.border),
@@ -1140,7 +1155,7 @@ class FrostedListTile extends StatelessWidget {
 }
 
 /// A row's end: the [amount] over a 12 point [note] (Pending with its
-/// clock, a due date), the note in [noteTone]'s ink when it has one.
+/// clock, a due date), the note in [noteTone]'s text colour when it has one.
 ///
 /// ```dart
 /// FrostedRowEnd(amount: const FrostedAmount(-6.75), note: Text('Pending'), noteIcon: Icon(FrostedGlyphs.clock))
@@ -1165,11 +1180,11 @@ class FrostedRowEnd extends StatelessWidget {
   /// A glyph before the note.
   final Widget? noteIcon;
 
-  /// The note's tone; null for the quiet ink.
+  /// The note's tone; null for the quiet text colour.
   final FrostedTone? noteTone;
 
   /// This part's style, over the theme's `components.row`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1187,7 +1202,9 @@ class FrostedRowEnd extends StatelessWidget {
     final note = this.note;
     final noteIcon = this.noteIcon;
     final tone = noteTone;
-    final ink = tone == null ? t.colorScheme.textTertiary : t.toneInk(tone);
+    final ink = tone == null
+        ? t.colorScheme.textTertiary
+        : t.toneTextColor(tone);
     // .row-end { flex-direction: column; align-items: flex-end; gap: 3px }
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1210,7 +1227,7 @@ class FrostedRowEnd extends StatelessWidget {
                   child: noteIcon,
                 ),
               Flexible(
-                child: frostedWords(
+                child: frostedText(
                   context,
                   note,
                   t.textTheme.labelSmall.c(ink),
@@ -1273,7 +1290,7 @@ class FrostedRowGroup extends StatelessWidget {
 
   /// This part's style, over the theme's `components.listSection` (not
   /// in a [FrostedListSection], whose tile takes that): a plate round the
-  /// part, its words and glyphs ([FrostedStyled]).
+  /// part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1340,7 +1357,7 @@ class FrostedRowGroup extends StatelessWidget {
 }
 
 /// A month's divider in a long list: its name small and bold under a
-/// hairline, 10 of room above.
+/// hairline, 10 of space above.
 ///
 /// ```dart
 /// FrostedMonthDivider(Text('September 2026'))
@@ -1353,7 +1370,7 @@ class FrostedMonthDivider extends StatelessWidget {
   final Widget label;
 
   /// This part's style, over the theme's `components.sectionHeader`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1379,7 +1396,7 @@ class FrostedMonthDivider extends StatelessWidget {
           ),
           child: Semantics(
             header: true,
-            child: frostedWords(
+            child: frostedText(
               context,
               label,
               t.textTheme.labelSmall.semibold.c(t.colorScheme.textSecondary),
@@ -1402,7 +1419,7 @@ class FrostedMonthDivider extends StatelessWidget {
 
 // --- facts -----------------------------------------------------------------
 
-/// One fact of a [FrostedDescriptionList]: its [label] in the quiet ink at the
+/// One fact of a [FrostedDescriptionList]: its [label] in the quiet text colour at the
 /// start, its [value] (or a [valueWidget], an amount or a hue dot with its
 /// name) at the end with a [subtitle] under it, an [trailing] (a small act) after,
 /// and a chevron when the fact [onPressed] opens something, the whole row then
@@ -1451,7 +1468,7 @@ class FrostedKeyValue extends StatelessWidget {
   final Widget? trailing;
 
   /// This part's style, over the theme's `components.keyValue`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1527,7 +1544,7 @@ class _KeyValueLine extends StatelessWidget {
     // .kv--grid .kv-v { text-align: left; white-space: normal }
     final value =
         valueWidget ??
-        frostedWords(
+        frostedText(
           context,
           row.value!,
           t.textTheme.titleMedium.line(20.8),
@@ -1546,7 +1563,7 @@ class _KeyValueLine extends StatelessWidget {
       children: [
         value,
         if (sub != null)
-          frostedWords(
+          frostedText(
             context,
             sub,
             t.textTheme.bodySmall.c(t.colorScheme.textTertiary).line(15.6),
@@ -1576,7 +1593,7 @@ class _KeyValueLine extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: FrostedChromeMetrics.keyValueGridLineGap,
               children: [
-                frostedWords(context, row.label, t.textTheme.labelMedium),
+                frostedText(context, row.label, t.textTheme.labelMedium),
                 Row(
                   spacing: FrostedChromeMetrics.keyValuePartsGap,
                   children: [
@@ -1617,7 +1634,7 @@ class _KeyValueLine extends StatelessWidget {
           child: Row(
             spacing: FrostedChromeMetrics.keyValueGap,
             children: [
-              frostedWords(
+              frostedText(
                 context,
                 row.label,
                 t.textTheme.bodyMedium.line(18.2),
@@ -1677,7 +1694,7 @@ class FrostedDescriptionList extends StatelessWidget {
   final bool grid;
 
   /// This part's style, over the theme's `components.keyValue`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1754,8 +1771,8 @@ class FrostedDescriptionList extends StatelessWidget {
 
 // --- cards and alerts ------------------------------------------------------
 
-/// A sheet's suggestion: a white mark with the [icon] in the hue's ink,
-/// the [title] bold in that ink over its [subtitle], on a card washed in [hue]
+/// A sheet's suggestion: a white mark with the [icon] in the hue's text colour,
+/// the [title] bold in that text colour over its [subtitle], on a card washed in [hue]
 /// from its top start corner; an [trailing] act after them (Use), or the whole
 /// a button when it [onPressed] takes the suggestion.
 ///
@@ -1801,9 +1818,9 @@ class FrostedSuggestion extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// This part's style, over the theme's `components.note`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.note`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1811,7 +1828,7 @@ class FrostedSuggestion extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.note],
     child: _buildPart(context),
   );
@@ -1826,7 +1843,7 @@ class FrostedSuggestion extends StatelessWidget {
     // .suggest-i { 36px; border-radius: 11px; background: #fff; color:
     // var(--k); box-shadow: inset 0 0 0 1px var(--e) } .suggest-i .i { 18px }
     // .suggest .row-t { color: var(--k); font-weight: 600 }
-    final face = FrostedFace(
+    final face = FrostedGlass(
       material: FrostedMaterial.paint,
       radius: BorderRadius.circular(
         t.corner(RawCorner.medium, FrostedChromeMetrics.suggestRadius),
@@ -1841,7 +1858,7 @@ class FrostedSuggestion extends StatelessWidget {
         child: Row(
           spacing: FrostedChromeMetrics.suggestGap,
           children: [
-            FrostedFace(
+            FrostedGlass(
               material: FrostedMaterial.paint,
               radius: BorderRadius.circular(
                 t.corner(
@@ -1857,7 +1874,7 @@ class FrostedSuggestion extends StatelessWidget {
                 child: IconTheme.merge(
                   data: IconThemeData(
                     size: FrostedChromeMetrics.suggestMarkGlyph,
-                    color: hue.ink,
+                    color: hue.foreground,
                   ),
                   child: icon,
                 ),
@@ -1869,12 +1886,12 @@ class FrostedSuggestion extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: FrostedChromeMetrics.rowLineGap,
                 children: [
-                  frostedWords(
+                  frostedText(
                     context,
                     title,
-                    t.textTheme.titleMedium.semibold.c(hue.ink),
+                    t.textTheme.titleMedium.semibold.c(hue.foreground),
                   ),
-                  frostedWords(
+                  frostedText(
                     context,
                     subtitle,
                     t.textTheme.bodyMedium.line(18.2),
@@ -1947,7 +1964,7 @@ class _UnreadDot extends StatelessWidget {
 
 /// A notification in the list: its [lead] at the top start, its [title]
 /// over its [body] (which wraps) and the caption saying [when], the unread
-/// dot and the chevron centred at its end; 12 of room above and below, a
+/// dot and the chevron centred at its end; 12 of space above and below, a
 /// hairline between two in a [FrostedRowGroup] with `hairlines`. The whole
 /// is one link when it [onPressed] opens what it is about.
 ///
@@ -1994,7 +2011,7 @@ class FrostedNote extends StatelessWidget {
   final bool autofocus;
 
   /// This part's style, over the theme's `components.note`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -2034,12 +2051,8 @@ class FrostedNote extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: FrostedChromeMetrics.rowLineGap,
                 children: [
-                  frostedWords(context, title, t.textTheme.titleMedium),
-                  frostedWords(
-                    context,
-                    body,
-                    t.textTheme.bodyMedium.line(18.2),
-                  ),
+                  frostedText(context, title, t.textTheme.titleMedium),
+                  frostedText(context, body, t.textTheme.bodyMedium.line(18.2)),
                   // .note-r .cap { margin-top: 4px } on top of the
                   // words' own 1 (`.row-main { gap: 1px }`), on .cap's
                   // 15.6 line (12px/1.3).
@@ -2048,7 +2061,7 @@ class FrostedNote extends StatelessWidget {
                       padding: const EdgeInsets.only(
                         top: FrostedChromeMetrics.noteWhenGap,
                       ),
-                      child: frostedWords(
+                      child: frostedText(
                         context,
                         when,
                         t.textTheme.labelMedium.line(15.6),
@@ -2109,7 +2122,7 @@ class FrostedNote extends StatelessWidget {
 
 /// What is new, in its own tile: the unread dot and the caption saying
 /// [when] (New · Today · 9:00 AM), the large [mark] beside the [title] in
-/// the display face over the [body], and the [action] as a link line at
+/// the display style over the [body], and the [action] as a link line at
 /// the foot; the tile rimmed and washed in [hue] from its top start
 /// corner, the whole a link when it [onPressed] opens what it is about.
 ///
@@ -2167,9 +2180,9 @@ class FrostedNoteHero extends StatelessWidget {
   /// What a screen reader calls it.
   final String? label;
 
-  /// This part's style, over the theme's `components.note`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.note`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -2177,7 +2190,7 @@ class FrostedNoteHero extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.note],
     child: _buildPart(context),
   );
@@ -2205,7 +2218,7 @@ class FrostedNoteHero extends StatelessWidget {
             children: [
               if (unread) const _UnreadDot(),
               Expanded(
-                child: frostedWords(context, when, t.textTheme.labelMedium),
+                child: frostedText(context, when, t.textTheme.labelMedium),
               ),
             ],
           ),
@@ -2222,13 +2235,13 @@ class FrostedNoteHero extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: frostedWords(
+                      child: frostedText(
                         context,
                         title,
                         t.textTheme.headlineMedium,
                       ),
                     ),
-                    frostedWords(context, body, t.textTheme.bodyMedium),
+                    frostedText(context, body, t.textTheme.bodyMedium),
                   ],
                 ),
               ),
@@ -2239,9 +2252,7 @@ class FrostedNoteHero extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: _linkGap,
               children: [
-                Flexible(
-                  child: frostedWords(context, action, t.textTheme.link),
-                ),
+                Flexible(child: frostedText(context, action, t.textTheme.link)),
                 FrostedGlyph(
                   RawGlyph.chevronEnd,
                   size: FrostedIconSize.i16,
@@ -2280,7 +2291,7 @@ class FrostedNoteHero extends StatelessWidget {
   }
 }
 
-/// A line that nudges: a white round mark with the [icon] in the warm ink
+/// A line that nudges: a white round mark with the [icon] in the warm text colour
 /// before the [text], the line washed warm in its own ring; [ok] says all
 /// is well in the green of money in instead. An [action] (a small button)
 /// stands at the end.
@@ -2310,15 +2321,15 @@ class FrostedNudge extends StatelessWidget {
   /// check when [ok].
   final Widget? icon;
 
-  /// Whether it is good news (the calm ink, not the warm one).
+  /// Whether it is good news (the calm text colour, not the warm one).
   final bool ok;
 
   /// An act at its end.
   final Widget? action;
 
-  /// This part's style, over the theme's `components.note`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.note`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -2326,7 +2337,7 @@ class FrostedNudge extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.note],
     child: _buildPart(context),
   );
@@ -2341,7 +2352,7 @@ class FrostedNudge extends StatelessWidget {
     // inset 0 0 0 1px rgba(64,168,116,.2) } .nudge-i { 28px round; #fff;
     // color: var(--warn) } .nudge-i .i { 16px } .nudge .sub { color: var(--ink) }
     const inset = FrostedChromeMetrics.nudgeInset;
-    return FrostedFace(
+    return FrostedGlass(
       material: FrostedMaterial.paint,
       radius: BorderRadius.circular(
         t.corner(RawCorner.medium, FrostedChromeMetrics.nudgeRadius),
@@ -2372,7 +2383,7 @@ class FrostedNudge extends StatelessWidget {
                 height: FrostedChromeMetrics.nudgeMark,
                 // The mark stands on its own white disc: the glass's ink
                 // where the page's takes the backdrop's (FrostedPageInk).
-                child: FrostedPageInkScope.onFill(
+                child: FrostedPageForegroundScope.onFill(
                   context,
                   IconTheme.merge(
                     data: IconThemeData(
@@ -2387,7 +2398,7 @@ class FrostedNudge extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: frostedWords(
+              child: frostedText(
                 context,
                 text,
                 t.textTheme.bodyMedium.c(t.colorScheme.textPrimary),
@@ -2413,7 +2424,7 @@ class FrostedNudge extends StatelessWidget {
   }
 }
 
-/// A standing notice in the cold ink: a white round mark with the [icon]
+/// A standing notice in the cold text colour: a white round mark with the [icon]
 /// before the [title] bold and the [body] wrapping under it, the whole
 /// washed in the cold tint on white in the cold edge with the tile's lift
 /// (a frozen card's).
@@ -2441,13 +2452,13 @@ class FrostedBanner extends StatelessWidget {
   /// The banner's words.
   final Widget body;
 
-  /// The inset round the mark and the words; 14 16 when null. A page that sets
+  /// The inset round the mark and the text; 14 16 when null. A page that sets
   /// its own (14 20 for a banner across a desktop page) hands it here.
   final EdgeInsetsGeometry? padding;
 
-  /// This part's style, over the theme's `components.banner`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.banner`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -2456,7 +2467,7 @@ class FrostedBanner extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.banner],
     child: _buildPart(context),
   );
@@ -2469,7 +2480,7 @@ class FrostedBanner extends StatelessWidget {
     // var(--cold-e), var(--lift) } .banner-i { 36px round; #fff; color:
     // var(--cold) } .banner-i .i { 18px } .banner .row-t { font-weight: 600;
     // color: var(--cold) } .banner-s { white-space: normal; color: var(--ink) }
-    return FrostedFace(
+    return FrostedGlass(
       material: FrostedMaterial.paint,
       radius: BorderRadius.circular(FrostedBreakpoints.tileRadius(context)),
       color: t.glass.plane.withValues(alpha: _bannerFill),
@@ -2513,12 +2524,12 @@ class FrostedBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: FrostedChromeMetrics.rowLineGap,
               children: [
-                frostedWords(
+                frostedText(
                   context,
                   title,
                   t.textTheme.titleMedium.semibold.c(t.colorScheme.cold),
                 ),
-                frostedWords(
+                frostedText(
                   context,
                   body,
                   t.textTheme.bodyMedium

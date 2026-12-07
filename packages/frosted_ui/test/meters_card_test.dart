@@ -516,7 +516,7 @@ void main() {
       Rect fill() => t.getRect(
         find.descendant(
           of: find.byType(FractionallySizedBox),
-          matching: find.byType(FrostedFace),
+          matching: find.byType(FrostedGlass),
         ),
       );
       await _pump(t, bar(FrostedBarVariant.tube));

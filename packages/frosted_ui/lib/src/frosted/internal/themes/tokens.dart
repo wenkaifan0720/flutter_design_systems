@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart';
 
-/// One text slot of a baked catalog theme: the face it names, its size,
+/// One text slot of a baked catalog theme: the surface it names, its size,
 /// weight (100..900), line height as a multiple and tracking in points.
 @immutable
 final class FrostedTokenType {
@@ -47,10 +47,10 @@ final class FrostedTokenShadow {
   /// How soft it is.
   final double blur;
 
-  /// How far below the face it falls.
+  /// How far below the surface it falls.
   final double offsetY;
 
-  /// How far past the face it reaches.
+  /// How far past the surface it reaches.
   final double spread;
 
   /// This layer as a Flutter shadow.
@@ -101,13 +101,13 @@ final class FrostedTokenColors {
   /// The canvas every page stands on.
   final Color background;
 
-  /// A tile's ground.
+  /// A tile's background.
   final Color surface;
 
-  /// A quieter ground: a well, a wash.
+  /// A quieter background: a well, a tint.
   final Color surfaceAlt;
 
-  /// The ink slab's ground (a toast, the act).
+  /// The text colour slab's background (a toast, the act).
   final Color surfaceInverse;
 
   /// The hairline.
@@ -116,7 +116,7 @@ final class FrostedTokenColors {
   /// A heavier rule.
   final Color borderStrong;
 
-  /// The words.
+  /// The text.
   final Color textPrimary;
 
   /// The second line's words.
@@ -134,7 +134,7 @@ final class FrostedTokenColors {
   /// Words and glyphs on [accent].
   final Color onAccent;
 
-  /// The accent's wash (a chosen row).
+  /// The accent's tint (a chosen row).
   final Color accentSubtle;
 
   /// Good news.
@@ -143,13 +143,13 @@ final class FrostedTokenColors {
   /// Words and glyphs on [success].
   final Color onSuccess;
 
-  /// Good news's wash.
+  /// Good news's tint.
   final Color successSubtle;
 
   /// A warning.
   final Color warning;
 
-  /// A warning's wash.
+  /// A warning's tint.
   final Color warningSubtle;
 
   /// A loss or an error.
@@ -158,7 +158,7 @@ final class FrostedTokenColors {
   /// Words and glyphs on [danger].
   final Color onDanger;
 
-  /// An error's wash.
+  /// An error's tint.
   final Color dangerSubtle;
 
   /// The scrim under a sheet or a dialog.
@@ -167,7 +167,7 @@ final class FrostedTokenColors {
   /// The accent set as words on the canvas.
   final Color accentText;
 
-  /// The ink act's fill.
+  /// The text colour act's fill.
   final Color emphasis;
 
   /// Words and glyphs on [emphasis].

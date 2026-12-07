@@ -19,10 +19,10 @@ import '../parts/words.dart';
 /// One destination of the tab bar and the sidebar, as generated apps
 /// declare a tab: its [icon], the [label] printed under it (and spoken) and
 /// the walkthrough [key] set on its hit target, positionally. While selected
-/// it wears its [selectedIcon] (null wears [icon] in the ink). Its glyphs are
-/// widgets (an [Icon], an SVG, a painted mark), sized and inked through
-/// [IconTheme]. As the app's main act (the ink pill in the tab
-/// bar's middle), the sidebar's ink button prints its [actionLabel]
+/// it wears its [selectedIcon] (null wears [icon] in the text colour). Its glyphs are
+/// widgets (an [Icon], an SVG, a painted mark), sized and coloured through
+/// [IconTheme]. As the app's main act (the text colour pill in the tab
+/// bar's middle), the sidebar's text colour button prints its [actionLabel]
 /// ([FrostedNavItem.action]).
 ///
 /// ```dart
@@ -34,7 +34,7 @@ class FrostedNavItem {
   const FrostedNavItem(this.icon, this.label, {this.key, this.selectedIcon})
     : actionLabel = null;
 
-  /// The app's main act as a tab (the ink pill on a phone), whose ink
+  /// The app's main act as a tab (the text colour pill on a phone), whose text colour
   /// button in the sidebar says [actionLabel]: "Move money" where the pill is
   /// "Move".
   ///
@@ -60,7 +60,7 @@ class FrostedNavItem {
   /// A key for its tab.
   final Key? key;
 
-  /// The words the sidebar's ink button prints when this tab is the app's
+  /// The text the sidebar's text colour button prints when this tab is the app's
   /// main act: "Move money" where the pill is called "Move". Null prints
   /// [label].
   final Widget? actionLabel;
@@ -72,11 +72,11 @@ class FrostedNavItem {
 /// into the canvas (12 under it, or the system's inset where that is more). The
 /// chosen tab's plate stands 4 inside the slab on every side, its corners
 /// concentric with the slab's. The tabs share its width evenly, each its glyph
-/// 4 over its word in the faint ink, the selected one in the ink with its word
-/// semibold. The middle of five tabs, or the shell's [action], is the ink pill:
-/// the app's main act printing its glyph and its word on the ink, ringed while
+/// 4 over its word in the faint text colour, the selected one in the text colour with its word
+/// semibold. The middle of five tabs, or the shell's [action], is the text colour pill:
+/// the app's main act printing its glyph and its word on the text colour, ringed while
 /// its page is shown. An [accessory] stands 8 over the slab. On the media
-/// ground ([solid]) the band is the solid ground and nothing blurs. From a
+/// background ([solid]) the band is the solid background and nothing blurs. From a
 /// tablet's width ([FrostedBreakpoints.medium]) the slab hugs its tabs
 /// ([FrostedChromeMetrics.tabBarTabMedium] each) in the middle of the foot
 /// rather than spanning the window, as wide as an [accessory] needs at least.
@@ -115,7 +115,7 @@ class FrostedNavigationBar extends StatelessWidget {
   /// What rides over the slab (a now-playing strip).
   final Widget? accessory;
 
-  /// Paint the solid ground and blur nothing (the media ground).
+  /// Paint the solid background and blur nothing (the media background).
   final bool solid;
 
   /// This bar's own style, over `FrostedThemeData.components.navigationBar`:
@@ -135,7 +135,7 @@ class FrostedNavigationBar extends StatelessWidget {
   /// `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
-  /// Where the ink pill stands among [count] tabs: the middle one of five
+  /// Where the text colour pill stands among [count] tabs: the middle one of five
   /// (Frosted's Move) when the shell has no act of its own; none otherwise.
   static int? actTab(int count, {required bool action}) =>
       !action && count == 5 ? 2 : null;
@@ -144,7 +144,7 @@ class FrostedNavigationBar extends StatelessWidget {
   /// slab's middle, before the tab at the returned index.
   static int actIndex(int count) => count ~/ 2;
 
-  /// The bar's height over a bottom [inset]: the slab and the room under
+  /// The bar's height over a bottom [inset]: the slab and the space under
   /// it.
   static double heightIn(double inset) =>
       FrostedChromeMetrics.slabHeight +
@@ -219,7 +219,7 @@ class FrostedNavigationBar extends StatelessWidget {
       height: height,
       // The bar's glass: the page passes under it, blurred, over the fade
       // that dissolves it into the canvas (the build's foot).
-      child: FrostedFace(
+      child: FrostedGlass(
         material: solid ? FrostedMaterial.paint : FrostedMaterial.bar,
         radius: BorderRadius.circular(radius),
         shape: cut,
@@ -325,7 +325,7 @@ class FrostedNavigationBar extends StatelessWidget {
 
 /// The tabs' row with the selection under them: a brighter pill of glass
 /// that slides from the tab left to the tab chosen (at once under Reduce
-/// Motion). The act's cell ([act]) never takes the pill: the ink pill is
+/// Motion). The act's cell ([act]) never takes the pill: the text colour pill is
 /// its own.
 class _SlidingSelection extends StatelessWidget {
   const _SlidingSelection({
@@ -338,7 +338,7 @@ class _SlidingSelection extends StatelessWidget {
     required this.children,
   });
 
-  /// On the media ground: the pill is painted, blurring nothing, as the
+  /// On the media background: the pill is painted, blurring nothing, as the
   /// band under it is.
   final bool solid;
 
@@ -386,7 +386,7 @@ class _SlidingSelection extends StatelessWidget {
   }
 }
 
-/// The slab's middle column: as wide as the pill, 6 of room either side.
+/// The slab's middle column: as wide as the pill, 6 of space either side.
 class _ActCell extends StatelessWidget {
   const _ActCell({required this.child});
 
@@ -395,7 +395,7 @@ class _ActCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(
-      horizontal: FrostedChromeMetrics.movePillRoom,
+      horizontal: FrostedChromeMetrics.movePillPadding,
     ),
     child: Center(child: child),
   );
@@ -428,7 +428,7 @@ class _Tab extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: frostedPlainWords(item.label),
+      label: frostedPlainText(item.label),
       excludeSemantics: true,
       onTap: tap,
       // Tab reaches each destination; Enter or Space goes there. The ring
@@ -461,7 +461,7 @@ class _Tab extends StatelessWidget {
                         : t.textTheme.tab.c(ink))
                     .merge(textStyle),
               ),
-              lerp: FrostedEase.inkAndWords,
+              lerp: FrostedEase.colorAndTextStyle,
               builder: (context, shown) => _tabFace(
                 context,
                 t,
@@ -506,7 +506,7 @@ class _Tab extends StatelessWidget {
               ),
             ),
           ),
-          frostedWords(
+          frostedText(
             context,
             item.label,
             words,
@@ -520,10 +520,10 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// The ink pill in the tab bar's middle: the app's main act, 40 tall, its glyph
-/// 5 before its word on the ink with a light along its top and its own lift;
-/// ringed in white and ink while [current]. Unlit ([lit] false) it is a pill of
-/// the brighter glass with its glyph and word in the ink. Read as a button
+/// The text colour pill in the tab bar's middle: the app's main act, 40 tall, its glyph
+/// 5 before its word on the text colour with a light along its top and its own lift;
+/// ringed in white and text colour while [current]. Unlit ([lit] false) it is a pill of
+/// the brighter glass with its glyph and word in the text colour. Read as a button
 /// named [label]. The tab bar stands its middle tab or the shell's act as one.
 ///
 /// ```dart
@@ -561,12 +561,12 @@ class FrostedNavAction extends StatelessWidget {
   /// Whether the pill's page is the one shown.
   final bool selected;
 
-  /// The ink pill, or the glass one of a quieter act.
+  /// The text colour pill, or the glass one of a quieter act.
   final bool lit;
 
-  /// This part's style, over the theme's `components.appBar`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.appBar`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -574,7 +574,7 @@ class FrostedNavAction extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.appBar],
     child: _buildPart(context),
   );
@@ -606,7 +606,7 @@ class FrostedNavAction extends StatelessWidget {
           ),
           child: icon,
         ),
-        frostedWords(
+        frostedText(
           context,
           label,
           t.textTheme.tab.semibold.c(ink),
@@ -623,7 +623,7 @@ class FrostedNavAction extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: frostedPlainWords(label),
+      label: frostedPlainText(label),
       excludeSemantics: true,
       onTap: press,
       // Tab reaches the act; Enter or Space presses it.
@@ -660,7 +660,7 @@ class FrostedNavAction extends StatelessWidget {
   ) => SizedBox(
     height: h,
     child: lit
-        ? FrostedFace(
+        ? FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(h / 2),
             gradients: [t.colorScheme.buttonFill],
@@ -677,7 +677,7 @@ class FrostedNavAction extends StatelessWidget {
             padding: padding,
             child: words,
           )
-        : FrostedFace(
+        : FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(h / 2),
             color: t.glass.fillHigh,

@@ -5,13 +5,13 @@ import 'cap.dart';
 import 'styled.dart';
 
 /// [words], a part's words given as a widget, set in [look] (the part's own
-/// type and ink) with what a styled part above asks of them
-/// ([FrostedPartInk]) over it. A [Text] keeps its own style over [look] and
+/// type and text colour) with what a styled part above asks of them
+/// ([FrostedPartContentStyle]) over it. A [Text] keeps its own style over [look] and
 /// its own lines, overflow and alignment over the part's, and with [cap] its
 /// capitals stand on its box's middle ([frostedCapCentred]); any other widget
 /// is laid out as given in a [DefaultTextStyle] of [look]. Plumbing of the
 /// components.
-Widget frostedWords(
+Widget frostedText(
   BuildContext context,
   Widget words,
   TextStyle look, {
@@ -22,14 +22,14 @@ Widget frostedWords(
   bool cap = false,
   bool snapped = false,
 }) {
-  final style = FrostedPartInk.wordsOf(context, look);
+  final style = FrostedPartContentStyle.textStyleOf(context, look);
   // Where a page's words take the backdrop's ink (FrostedPageInk), the words
   // take the ink of where they stand: the page's, or a fill's own.
-  if (FrostedPageInkScope.maybeOf(context) != null) {
+  if (FrostedPageForegroundScope.maybeOf(context) != null) {
     return Builder(
       builder: (here) => _set(
         words,
-        FrostedPageInkScope.reink(here, style),
+        FrostedPageForegroundScope.reink(here, style),
         maxLines: maxLines,
         overflow: overflow,
         textAlign: textAlign,
@@ -50,6 +50,30 @@ Widget frostedWords(
     snapped: snapped,
   );
 }
+
+/// The same as [frostedText].
+@Deprecated('Use frostedText. This was deprecated in frosted_ui 4.1.0.')
+Widget frostedWords(
+  BuildContext context,
+  Widget words,
+  TextStyle look, {
+  int? maxLines,
+  TextOverflow? overflow,
+  TextAlign? textAlign,
+  bool? softWrap,
+  bool cap = false,
+  bool snapped = false,
+}) => frostedText(
+  context,
+  words,
+  look,
+  maxLines: maxLines,
+  overflow: overflow,
+  textAlign: textAlign,
+  softWrap: softWrap,
+  cap: cap,
+  snapped: snapped,
+);
 
 Widget _set(
   Widget words,
@@ -114,13 +138,17 @@ Widget _set(
   );
 }
 
-/// The words of [words] when it is a [Text] of plain words (for a screen
+/// The text of [words] when it is a [Text] of plain words (for a screen
 /// reader, a search, a measure), else null. Plumbing of the components.
-String? frostedPlainWords(Widget? words) => switch (words) {
+String? frostedPlainText(Widget? words) => switch (words) {
   Text(:final data?) => data,
   Text(:final textSpan?) => textSpan.toPlainText(),
   _ => null,
 };
+
+/// The same as [frostedPlainText].
+@Deprecated('Use frostedPlainText. This was deprecated in frosted_ui 4.1.0.')
+String? frostedPlainWords(Widget? words) => frostedPlainText(words);
 
 /// [words] in capitals: a [Text]'s own string upper-cased, any other widget
 /// as given.

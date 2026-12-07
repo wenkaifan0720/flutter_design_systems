@@ -10,7 +10,7 @@ import '../../parts/styled.dart';
 /// (`showPopover`, shadcn's Popover): [builder] paints the control and
 /// calls the [MenuController]'s `open`, `close` or `toggle`; [content] is
 /// what the panel holds (a short form, a filter, details). The panel takes
-/// the side with room ([placement], below by default), grows in on a
+/// the side with space ([placement], below by default), grows in on a
 /// spring, holds Tab inside it, and closes on Escape or a tap outside,
 /// focus going back to the control. ui_core's [RawPopover] is
 /// the behaviour; this paints it.
@@ -64,7 +64,7 @@ class FrostedPopover extends StatelessWidget {
   final ValueChanged<bool>? onOpenChanged;
 
   /// This part's style, over the theme's `components.popover`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -173,7 +173,7 @@ class FrostedHoverCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.hoverCard`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,

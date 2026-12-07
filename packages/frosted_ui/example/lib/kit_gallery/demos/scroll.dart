@@ -121,12 +121,12 @@ class _Pane extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tint == null
-            ? t.glass.wash
+            ? t.glass.tint
             // By night a light tint lifts the slide toward its word: at the
             // day's 0.4 the word sat on a mid-tone under 4.5:1.
             : Color.alphaBlend(
                 tint.withValues(alpha: t.isDark ? 0.16 : 0.4),
-                t.glass.wash,
+                t.glass.tint,
               ),
         borderRadius: round ? BorderRadius.circular(FrostedCorners.r18) : null,
       ),

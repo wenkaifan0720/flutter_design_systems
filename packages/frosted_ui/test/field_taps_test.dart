@@ -72,7 +72,7 @@ void main() {
               await _pump(t, build(), width: width, direction: direction);
               expect(_focused(t), isFalse);
               final room = _global(
-                t.renderObject<RenderBox>(find.byType(FrostedFieldRoom)),
+                t.renderObject<RenderBox>(find.byType(FrostedFieldLineBox)),
               );
               final line = _global(
                 t.renderObject<RenderBox>(find.byType(FrostedFieldTarget)),
@@ -101,7 +101,7 @@ void main() {
             final handle = t.ensureSemantics();
             await _pump(t, build(), width: width, direction: direction);
             final room = t.renderObject<RenderBox>(
-              find.byType(FrostedFieldRoom),
+              find.byType(FrostedFieldLineBox),
             );
             final node = t.getSemantics(find.byType(FrostedFieldTarget));
             expect(node.rect.height, closeTo(room.size.height, 0.01));

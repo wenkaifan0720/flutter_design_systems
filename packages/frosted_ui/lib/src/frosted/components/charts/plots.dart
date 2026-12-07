@@ -25,7 +25,7 @@ class FrostedChartSeries {
   /// Its values, first to last; null is a gap.
   final List<double?> values;
 
-  /// Its ink; null for the chart's own.
+  /// Its text colour; null for the chart's own.
   final Color? color;
 
   @override
@@ -83,7 +83,7 @@ enum _Kind { line, area, bar }
 
 /// A run of values over time or order as a line (Material's place has no
 /// chart; this is the shape every charting library draws): gridlines in
-/// the grid ink on a nice step, their values in the quiet note at the end,
+/// the grid text colour on a nice step, their values in the quiet note at the end,
 /// the [labels] along the foot (as many as fit), each series a smooth line
 /// 2.5 wide that never overshoots its points. A lone series runs in the
 /// look's spectrum with the light under it fading to nothing and the end
@@ -116,7 +116,7 @@ class FrostedLineChart extends StatelessWidget {
   /// The lines, in legend order.
   final List<FrostedChartSeries> series;
 
-  /// The words along the foot, one per point.
+  /// The text along the foot, one per point.
   final List<String> labels;
 
   /// How a value is printed on the axis and read aloud; null prints 1.2k.
@@ -132,7 +132,7 @@ class FrostedLineChart extends StatelessWidget {
   final double height;
 
   /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -181,8 +181,8 @@ class FrostedLineChart extends StatelessWidget {
   }
 }
 
-/// A [FrostedLineChart] with the light under each line filled to the floor:
-/// a share of a whole that grows or shrinks. The floor is zero; a lone
+/// A [FrostedLineChart] with the light under each line filled to the base:
+/// a share of a whole that grows or shrinks. The base is zero; a lone
 /// series' area is the look's spectrum fading to nothing, several series'
 /// each their hue at a fifth fading out, drawn in legend order.
 ///
@@ -209,7 +209,7 @@ class FrostedAreaChart extends StatelessWidget {
   /// The areas, in legend order.
   final List<FrostedChartSeries> series;
 
-  /// The words along the foot, one per point.
+  /// The text along the foot, one per point.
   final List<String> labels;
 
   /// How a value is printed on the axis and read aloud; null prints 1.2k.
@@ -225,7 +225,7 @@ class FrostedAreaChart extends StatelessWidget {
   final double height;
 
   /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -303,7 +303,7 @@ class FrostedBarChart extends StatelessWidget {
   /// The bars of each slot, in legend order.
   final List<FrostedChartSeries> series;
 
-  /// The words along the foot, one per slot.
+  /// The text along the foot, one per slot.
   final List<String> labels;
 
   /// How a value is printed on the axis and read aloud; null prints 1.2k.
@@ -316,7 +316,7 @@ class FrostedBarChart extends StatelessWidget {
   final double height;
 
   /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -398,7 +398,7 @@ class _XYChart extends StatelessWidget {
     // A series in its hue's ink by day; by night in its pastel mark, as the
     // ink is lifted toward white for words there and every series read the
     // same near-white.
-    Color seriesInk(FrostedHue hue) => t.isDark ? hue.a : hue.ink;
+    Color seriesInk(FrostedHue hue) => t.isDark ? hue.a : hue.foreground;
     final inks = <Color?>[
       for (final (i, s) in series.indexed)
         s.color ?? (lone && kind != _Kind.bar ? null : seriesInk(hues[i])),
@@ -446,7 +446,7 @@ class _XYChart extends StatelessWidget {
   }
 }
 
-/// The chart's key: a dot of each series' ink before its name; a name
+/// The chart's key: a dot of each series' text colour before its name; a name
 /// wider than the key wraps.
 class _Legend extends StatelessWidget {
   const _Legend({required this.entries});
@@ -511,7 +511,7 @@ class _XYPainter extends CustomPainter {
   final int? current;
   final bool curved;
   final String Function(double) format;
-  final FrostedChartInks chart;
+  final FrostedChartColors chart;
   final TextStyle note;
   final Color now;
 
@@ -677,7 +677,7 @@ class _XYPainter extends CustomPainter {
           canvas,
           Offset(x(index), y(v)),
           chart,
-          ink: ink,
+          color: ink,
           halo: series.length == 1,
         );
       }
@@ -768,7 +768,7 @@ class FrostedPieSlice {
   /// Its worth.
   final double value;
 
-  /// Its ink; null for its place's hue.
+  /// Its text colour; null for its place's hue.
   final Color? color;
 
   @override
@@ -823,7 +823,7 @@ class FrostedPieChart extends StatelessWidget {
   final bool showLegend;
 
   /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1014,7 +1014,7 @@ class FrostedSparkline extends StatelessWidget {
   /// What a screen reader calls it.
   final String label;
 
-  /// Its ink; null for the look's spectrum.
+  /// Its text colour; null for the look's spectrum.
   final Color? color;
 
   /// Whether the light under it shows.
@@ -1030,7 +1030,7 @@ class FrostedSparkline extends StatelessWidget {
   final String Function(double value)? format;
 
   /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1099,7 +1099,7 @@ class _SparkPainter extends CustomPainter {
   final List<double?> values;
   final Color? ink;
   final bool area;
-  final FrostedChartInks chart;
+  final FrostedChartColors chart;
 
   @override
   void paint(Canvas canvas, Size size) {

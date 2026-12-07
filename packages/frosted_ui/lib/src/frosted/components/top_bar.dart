@@ -57,7 +57,7 @@ class FrostedBack extends StatelessWidget {
   final bool close;
 
   /// This part's style, over the theme's `components.appBar`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -291,7 +291,7 @@ class FrostedAppBar extends StatelessWidget {
   }
 
   /// This part's style, over the theme's `components.appBar`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -373,7 +373,7 @@ class FrostedAppBar extends StatelessWidget {
             : FrostedChromeMetrics.captionGap,
         children: [
           if (caption != null)
-            frostedWords(
+            frostedText(
               context,
               caption!,
               t.textTheme.labelMedium,
@@ -382,7 +382,7 @@ class FrostedAppBar extends StatelessWidget {
             ),
           Semantics(
             header: true,
-            child: frostedWords(
+            child: frostedText(
               context,
               title ?? const SizedBox.shrink(),
               wide ? t.textTheme.headlineMedium : t.textTheme.headlineSmall,
@@ -432,7 +432,7 @@ class FrostedAppBar extends StatelessWidget {
                     if (title != null)
                       Semantics(
                         header: true,
-                        child: frostedWords(
+                        child: frostedText(
                           context,
                           title!,
                           t.textTheme.headlineMedium,
@@ -491,7 +491,7 @@ class FrostedAppBar extends StatelessWidget {
                   ? const SizedBox.shrink()
                   : Semantics(
                       header: true,
-                      child: frostedWords(
+                      child: frostedText(
                         context,
                         title!,
                         t.textTheme.titleLarge,

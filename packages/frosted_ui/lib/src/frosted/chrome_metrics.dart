@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart' show Color, EdgeInsets, Size;
 
 /// The bars, bands and parts of Frosted's chrome, in points.
 abstract final class FrostedChromeMetrics {
-  /// The lit hairline round a pane of light glass: white at 85%.
+  /// The highlighted hairline round a pane of light glass: white at 85%.
   static const Color litEdge = Color(0xD9FFFFFF);
 
   /// The page gutter on a phone.
@@ -16,10 +16,10 @@ abstract final class FrostedChromeMetrics {
   /// The page gutter on the desktop (`0 32px 40px`).
   static const double gutterWide = 32;
 
-  /// The room under a page's last tile on a phone.
+  /// The space under a page's last tile on a phone.
   static const double pageBottom = 20;
 
-  /// The room under a page's last tile on the desktop.
+  /// The space under a page's last tile on the desktop.
   static const double pageBottomWide = 40;
 
   /// The gap between tiles in a column on a phone.
@@ -30,7 +30,7 @@ abstract final class FrostedChromeMetrics {
 
   // --- top bars ---------------------------------------------------------------
 
-  /// The room over and under a phone top bar's parts.
+  /// The space over and under a phone top bar's parts.
   static const double barInset = 10;
 
   /// The gap between a phone top bar's two sides.
@@ -42,10 +42,10 @@ abstract final class FrostedChromeMetrics {
   /// A phone top bar's control, the least height of the bar.
   static const double barControl = 40;
 
-  /// The room over the desktop bar's words, in the page.
+  /// The space over the desktop bar's words, in the page.
   static const double barTopWide = 32;
 
-  /// The room under the desktop bar's words.
+  /// The space under the desktop bar's words.
   static const double barBottomWide = 8;
 
   /// The gap between a caption and the title under it on a phone.
@@ -173,7 +173,7 @@ abstract final class FrostedChromeMetrics {
   /// the edge's 1 and these 4: 17).
   static const double selectionInset = 4;
 
-  /// The slab's own room at its ends: none, so a plate at either end stands
+  /// The slab's own space at its ends: none, so a plate at either end stands
   /// [selectionInset] from the slab's side as from its top.
   static const double slabInset = 0;
 
@@ -200,10 +200,10 @@ abstract final class FrostedChromeMetrics {
   /// The Move pill's height, in the slab's middle.
   static const double movePill = 40;
 
-  /// The Move pill's room at its start.
+  /// The Move pill's space at its start.
   static const double movePillInsetStart = 12;
 
-  /// The Move pill's room at its end.
+  /// The Move pill's space at its end.
   static const double movePillInsetEnd = 12;
 
   /// The gap between the Move pill's glyph and its word.
@@ -212,13 +212,17 @@ abstract final class FrostedChromeMetrics {
   /// The Move pill's glyph.
   static const double movePillGlyph = 16;
 
-  /// The room either side of the Move pill.
-  static const double movePillRoom = 6;
+  /// The space either side of the Move pill.
+  static const double movePillPadding = 6;
+
+  /// The same as [movePillPadding].
+  @Deprecated('Use movePillPadding. This was deprecated in frosted_ui 4.1.0.')
+  static const double movePillRoom = movePillPadding;
 
   /// The white ring round the Move pill when it shows.
   static const double movePillRingInner = 2;
 
-  /// The reach of the ink ring past the Move pill's white ring.
+  /// The reach of the text colour ring past the Move pill's white ring.
   static const double movePillRingOuter = 3.5;
 
   /// An accessory stands 8 over the slab.
@@ -235,16 +239,16 @@ abstract final class FrostedChromeMetrics {
   /// The sidebar's width.
   static const double sideWidth = 240;
 
-  /// The room above the sidebar's wordmark.
+  /// The space above the sidebar's wordmark.
   static const double sideTop = 28;
 
-  /// The sidebar's room at its start.
+  /// The sidebar's space at its start.
   static const double sideStart = 20;
 
-  /// The sidebar's room at its end.
+  /// The sidebar's space at its end.
   static const double sideEnd = 16;
 
-  /// The sidebar's room at its foot.
+  /// The sidebar's space at its foot.
   static const double sideBottom = 24;
 
   /// The gap between the sidebar's parts.
@@ -253,7 +257,7 @@ abstract final class FrostedChromeMetrics {
   /// The wordmark's height.
   static const double brandHeight = 40;
 
-  /// The wordmark's mark on the links' keyline: where a link's glyph's ink
+  /// The wordmark's mark on the links' keyline: where a link's glyph's text colour
   /// starts ([navLinkInset], the pill's 1 edge and the glyph's own 2 side
   /// bearing).
   static const double brandInset = navLinkInset + 3;
@@ -282,7 +286,7 @@ abstract final class FrostedChromeMetrics {
   /// A nav link's height.
   static const double navLink = 40;
 
-  /// A nav link's room at its sides.
+  /// A nav link's space at its sides.
   static const double navLinkInset = 14;
 
   /// The gap between a nav link's glyph and its word.
@@ -294,14 +298,14 @@ abstract final class FrostedChromeMetrics {
   /// The gap between nav links.
   static const double navGap = 2;
 
-  /// The sidebar foot's room at its start, its avatar on the links' keyline
-  /// (where the links' glyph ink starts).
+  /// The sidebar foot's space at its start, its avatar on the links' keyline
+  /// (where the links' glyph text colour starts).
   static const double footInsetStart = navLinkInset + 2;
 
-  /// The sidebar foot's room at its end.
+  /// The sidebar foot's space at its end.
   static const double footInsetEnd = 8;
 
-  /// The sidebar foot's room over and under its parts.
+  /// The sidebar foot's space over and under its parts.
   static const double footInsetVertical = 8;
 
   /// The gap between the sidebar foot's avatar and the name.
@@ -315,7 +319,7 @@ abstract final class FrostedChromeMetrics {
   /// A button's height.
   static const double buttonHeight = 44;
 
-  /// A button's room at its sides.
+  /// A button's space at its sides.
   static const double buttonInset = 20;
 
   /// The gap between a button's glyph and its word.
@@ -327,7 +331,7 @@ abstract final class FrostedChromeMetrics {
   /// A small button's height.
   static const double buttonSmallHeight = 32;
 
-  /// A small button's room at its sides.
+  /// A small button's space at its sides.
   static const double buttonSmallInset = 14;
 
   /// The gap between a small button's glyph and its word.
@@ -337,30 +341,42 @@ abstract final class FrostedChromeMetrics {
   static const double buttonSmallGlyph = 14;
 
   /// A small button's word.
-  static const double buttonSmallWord = 12;
+  static const double buttonSmallFontSize = 12;
+
+  /// The same as [buttonSmallFontSize].
+  @Deprecated(
+    'Use buttonSmallFontSize. This was deprecated in frosted_ui 4.1.0.',
+  )
+  static const double buttonSmallWord = buttonSmallFontSize;
 
   /// A wide button's height, across its line.
   static const double buttonWideHeight = 48;
 
   /// A wide button's word.
-  static const double buttonWideWord = 16;
+  static const double buttonWideFontSize = 16;
 
-  /// The share of the page's ink a glass button on another glass (a sheet,
+  /// The same as [buttonWideFontSize].
+  @Deprecated(
+    'Use buttonWideFontSize. This was deprecated in frosted_ui 4.1.0.',
+  )
+  static const double buttonWideWord = buttonWideFontSize;
+
+  /// The share of the page's text colour a glass button on another glass (a sheet,
   /// a dialog, a card) is shaded by in a light theme: the capsule parts from
   /// the glass it stands on, whatever that glass shows.
   static const double glassStepDay = .07;
 
-  /// An empty opening's step by day (an unchosen radio, an unchecked box, a
-  /// switch turned off): the ink at 16% over its well, so the opening
+  /// An empty opening's step in light mode (an unchosen radio, an unchecked box, a
+  /// switch turned off): the text colour at 16% over its well, so the opening
   /// reads on a pale canvas.
   static const double openingStepDay = .16;
 
-  /// A disabled empty opening's step by day: the ink at 8% over paint, then
+  /// A disabled empty opening's step in light mode: the text colour at 8% over paint, then
   /// drawn at [disabledOpacity] as every part that takes no input, so it
   /// stands fainter than a live empty opening and the live one reads first.
   static const double openingStepOffDay = .08;
 
-  /// [glassStepDay] in a dark theme, the ink being light.
+  /// [glassStepDay] in a dark theme, the text colour being light.
   static const double glassStepNight = .12;
 
   /// What cannot be used is drawn at this share, once: a control alone, or a row that is off as one thing, its
@@ -410,10 +426,10 @@ abstract final class FrostedChromeMetrics {
   /// in ems.
   static const double moneyDropFigureSmall = 0.06;
 
-  /// The room the hung `$` keeps before the dollars, in ems.
+  /// The space the hung `$` keeps before the dollars, in ems.
   static const double moneyCurrencyGap = 0.05;
 
-  /// The room the stepped-down cents keep after the dollars, in ems.
+  /// The space the stepped-down cents keep after the dollars, in ems.
   static const double moneyCentsGap = 0.03;
 
   /// The gap between the home figure and its head.
@@ -427,10 +443,10 @@ abstract final class FrostedChromeMetrics {
 
   // --- the light ------------------------------------------------------------------
 
-  /// The field of washes of light over the top of every page on a phone.
+  /// The field of glows of light over the top of every page on a phone.
   static const double lightField = 560;
 
-  /// The field of washes of light over the top of every page on the desktop.
+  /// The field of glows of light over the top of every page on the desktop.
   static const double lightFieldWide = 640;
 
   /// The blur of each disc of light on a phone.
@@ -441,13 +457,13 @@ abstract final class FrostedChromeMetrics {
 
   // --- sheets, menus, toasts -----------------------------------------------
 
-  /// The room above a phone sheet's grabber.
+  /// The space above a phone sheet's grabber.
   static const double sheetTop = 8;
 
-  /// A phone sheet's room at its sides.
+  /// A phone sheet's space at its sides.
   static const double sheetSide = 16;
 
-  /// The room under a phone sheet's last part.
+  /// The space under a phone sheet's last part.
   static const double sheetBottom = 24;
 
   /// The gap between a phone sheet's parts.
@@ -465,13 +481,13 @@ abstract final class FrostedChromeMetrics {
   /// How far short of the window's height a desktop dialog stops at most.
   static const double sheetWideMargin = 64;
 
-  /// The room above a desktop dialog's head.
+  /// The space above a desktop dialog's head.
   static const double sheetWideTop = 20;
 
-  /// A desktop dialog's room at its sides.
+  /// A desktop dialog's space at its sides.
   static const double sheetWideSide = 24;
 
-  /// A desktop dialog's room at its foot.
+  /// A desktop dialog's space at its foot.
   static const double sheetWideBottom = 24;
 
   /// A side sheet's width ([FrostedSheet.showSide]): the screen less 56
@@ -511,10 +527,10 @@ abstract final class FrostedChromeMetrics {
   /// An option's least height, a hairline between two.
   static const double option = 52;
 
-  /// An option's room over and under its parts.
+  /// An option's space over and under its parts.
   static const double optionInset = 6;
 
-  /// An option's room at its end.
+  /// An option's space at its end.
   static const double optionInsetEnd = 4;
 
   /// The gap between an option's parts.
@@ -529,7 +545,7 @@ abstract final class FrostedChromeMetrics {
   /// A menu's width.
   static const double menuWidth = 288;
 
-  /// A menu's room inside.
+  /// A menu's space inside.
   static const double menuInset = 6;
 
   /// A menu's corners.
@@ -545,19 +561,19 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a menu's items.
   static const double menuItemsGap = 2;
 
-  /// The room above a menu's head.
+  /// The space above a menu's head.
   static const double menuHeadTop = 8;
 
-  /// A menu's head's room at its sides.
+  /// A menu's head's space at its sides.
   static const double menuHeadSide = 10;
 
-  /// The room under a menu's head.
+  /// The space under a menu's head.
   static const double menuHeadBottom = 6;
 
   /// A menu item's height.
   static const double menuItem = 40;
 
-  /// A menu item's room at its sides.
+  /// A menu item's space at its sides.
   static const double menuItemInset = 10;
 
   /// A menu item's corners.
@@ -572,10 +588,10 @@ abstract final class FrostedChromeMetrics {
   /// A toast's least height.
   static const double toastHeight = 52;
 
-  /// A toast's room inside.
+  /// A toast's space inside.
   static const double toastInset = 8;
 
-  /// A toast's room at its start.
+  /// A toast's space at its start.
   static const double toastInsetStart = 12;
 
   /// A toast's corners.
@@ -593,7 +609,7 @@ abstract final class FrostedChromeMetrics {
   /// A toast's act's height.
   static const double toastAct = 36;
 
-  /// A toast's act's room at its sides.
+  /// A toast's act's space at its sides.
   static const double toastActInset = 14;
 
   /// A toast in from the screen's sides.
@@ -612,7 +628,7 @@ abstract final class FrostedChromeMetrics {
   /// How far a toast rises as it comes in.
   static const double toastRise = 16;
 
-  /// How long a toast stays: 4 seconds, Material's snack bar's, the floor
+  /// How long a toast stays: 4 seconds, Material's snack bar's, the base
   /// for reading a line.
   static const Duration toastDwell = Duration(seconds: 4);
 
@@ -658,13 +674,13 @@ abstract final class FrostedChromeMetrics {
   /// A ticket's monogram's letters.
   static const double markSmallType = 12;
 
-  /// The ink mark across.
+  /// The text colour mark across.
   static const double inkMark = 28;
 
-  /// The ink mark's corners.
+  /// The text colour mark's corners.
   static const double inkMarkRadius = 9;
 
-  /// The ink mark's glyph.
+  /// The text colour mark's glyph.
   static const double inkMarkGlyph = 18;
 
   /// A date block's size.
@@ -679,7 +695,7 @@ abstract final class FrostedChromeMetrics {
   /// A chip's height.
   static const double chipHeight = 24;
 
-  /// A chip's room at its sides.
+  /// A chip's space at its sides.
   static const double chipInset = 10;
 
   /// The gap between a chip's glyph and its word.
@@ -691,7 +707,7 @@ abstract final class FrostedChromeMetrics {
   /// The height of a glass pill on the card.
   static const double glassPillHeight = 24;
 
-  /// A glass pill's room at its sides.
+  /// A glass pill's space at its sides.
   static const double glassPillInset = 10;
 
   /// A glass pill's glyph.
@@ -700,7 +716,7 @@ abstract final class FrostedChromeMetrics {
   /// The blur behind a glass pill.
   static const double glassPillBlur = 8;
 
-  /// The segmented control's room inside; the strip stays 32 tall, as iOS's
+  /// The segmented control's space inside; the strip stays 32 tall, as iOS's
   /// does.
   static const double segmentsInset = 2;
 
@@ -713,7 +729,7 @@ abstract final class FrostedChromeMetrics {
   /// A segment's least width.
   static const double segmentMinWidth = 36;
 
-  /// A segment's room at its sides.
+  /// A segment's space at its sides.
   static const double segmentInset = 10;
 
   /// A segment's height where the control fills a field's line, its word 14.
@@ -733,10 +749,10 @@ abstract final class FrostedChromeMetrics {
 
   // --- structure -------------------------------------------------------------------
 
-  /// A tile's room inside on a phone.
+  /// A tile's space inside on a phone.
   static const double tileInset = 16;
 
-  /// A tile's room inside on the desktop.
+  /// A tile's space inside on the desktop.
   static const double tileInsetWide = 20;
 
   /// The least height of a tile's head.
@@ -748,23 +764,23 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a tile head's two sides.
   static const double tileHeadRowGap = 12;
 
-  /// The room over a section head's words.
+  /// The space over a section head's words.
   static const double sectionHeadTop = 10;
 
-  /// A section head's room at its sides.
+  /// A section head's space at its sides.
   static const double sectionHeadInset = 2;
 
-  /// The room a list tile keeps over and under its rows.
+  /// The space a list tile keeps over and under its rows.
   static const double listInset = 8;
 
-  /// The room under the rows of a list with its own head on the desktop; it
+  /// The space under the rows of a list with its own head on the desktop; it
   /// keeps the tile's inset over them.
   static const double listBottomWide = 12;
 
   /// A row's least height.
   static const double row = 52;
 
-  /// A row's room over and under its parts.
+  /// A row's space over and under its parts.
   static const double rowInset = 6;
 
   /// The gap between a row's parts.
@@ -794,19 +810,19 @@ abstract final class FrostedChromeMetrics {
   /// The least width of a row's amount on the desktop.
   static const double rowAmountWide = 96;
 
-  /// The room over a day's head in a list.
+  /// The space over a day's head in a list.
   static const double dayTop = 14;
 
-  /// The room over a day's head that leads its list.
+  /// The space over a day's head that leads its list.
   static const double dayTopFirst = 2;
 
-  /// The room under a day's head in a list.
+  /// The space under a day's head in a list.
   static const double dayBottom = 4;
 
-  /// The room over a month divider's hairline in a list.
+  /// The space over a month divider's hairline in a list.
   static const double monthDividerTop = 10;
 
-  /// The room under a month divider's hairline in a list.
+  /// The space under a month divider's hairline in a list.
   static const double monthDividerBottom = 16;
 
   /// How far a marked row's mark runs past the rows either side.
@@ -818,7 +834,7 @@ abstract final class FrostedChromeMetrics {
   /// The least height of a key and its value's line.
   static const double keyValue = 52;
 
-  /// A key and value line's room over and under.
+  /// A key and value line's space over and under.
   static const double keyValueInset = 8;
 
   /// The gap between a key and value line's two sides.
@@ -836,7 +852,7 @@ abstract final class FrostedChromeMetrics {
   /// The gap between keys and values set as a grid on the desktop.
   static const double keyValueGridGap = 16;
 
-  /// A grid key and value's room over and under.
+  /// A grid key and value's space over and under.
   static const double keyValueGridInset = 12;
 
   /// The gap between a grid key's label and its value.
@@ -848,7 +864,7 @@ abstract final class FrostedChromeMetrics {
   /// How many keys and values stand to a row in the grid.
   static const int keyValueGridColumns = 3;
 
-  /// A stat's room over and under on a phone, under a figure.
+  /// A stat's space over and under on a phone, under a figure.
   static const double statInset = 10;
 
   /// The gap between a stat's two sides on a phone.
@@ -861,13 +877,13 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a stat's word and its figure under it on the desktop.
   static const double statLineGapWide = 6;
 
-  /// The room under the stats' line on the desktop.
+  /// The space under the stats' line on the desktop.
   static const double statsBottomWide = 4;
 
   /// The gap between a record's hero's parts.
   static const double recordGap = 16;
 
-  /// The gap between a record's hero's mark and its words.
+  /// The gap between a record's hero's mark and its text.
   static const double recordMarkGap = 12;
 
   /// The gap between a record's hero's figure and its comparison.
@@ -876,22 +892,22 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a record's hero's chips.
   static const double recordChipsGap = 8;
 
-  /// How far a record's hero's chips are pulled up toward its words.
+  /// How far a record's hero's chips are pulled up toward its text.
   static const double recordChipsPull = 6;
 
-  /// The room over a transaction's hero's mark.
+  /// The space over a transaction's hero's mark.
   static const double transactionTop = 28;
 
-  /// The room under a transaction's hero's last line.
+  /// The space under a transaction's hero's last line.
   static const double transactionBottom = 24;
 
   /// The gap between a transaction's hero's parts.
   static const double transactionGap = 6;
 
-  /// The room over a transaction's hero's figure.
+  /// The space over a transaction's hero's figure.
   static const double transactionFigureTop = 14;
 
-  /// The room under a transaction's hero's figure.
+  /// The space under a transaction's hero's figure.
   static const double transactionFigureBottom = 12;
 
   /// The gap under a transaction's hero's mark.
@@ -900,26 +916,26 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a transaction's hero's facts.
   static const double transactionMetaGap = 8;
 
-  /// The room over a review's hero.
+  /// The space over a review's hero.
   static const double reviewTop = 24;
 
-  /// The room under a review's hero.
+  /// The space under a review's hero.
   static const double reviewBottom = 24;
 
   /// The gap between a review's hero's parts.
   static const double reviewGap = 8;
 
-  /// The room over a review's hero's figure.
+  /// The space over a review's hero's figure.
   static const double reviewFigureTop = 8;
 
-  /// The room under a review's hero's figure.
+  /// The space under a review's hero's figure.
   static const double reviewFigureBottom = 4;
 
   /// The rim of light along a hero's top: 1 tall, nothing at 4%, its stops
   /// at 18, 38, 56 and 76%, nothing at 96%.
   static const double heroRim = 1;
 
-  /// A notification's room over and under.
+  /// A notification's space over and under.
   static const double noteInset = 12;
 
   /// The gap between a notification's parts.
@@ -940,7 +956,7 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the newest notification's title's lines.
   static const double noteNewLineGap = 6;
 
-  /// The room over the profile's avatar.
+  /// The space over the profile's avatar.
   static const double profileTop = 28;
 
   /// The gap between the profile's avatar and the name.
@@ -949,16 +965,16 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the profile hero's lines.
   static const double profileGap = 6;
 
-  /// The room over the profile's facts.
+  /// The space over the profile's facts.
   static const double profileFactsGap = 10;
 
   /// The corners of a ticket on the rent band.
   static const double ticketRadius = 10;
 
-  /// A ticket's room inside.
+  /// A ticket's space inside.
   static const double ticketInset = 8;
 
-  /// A ticket's room at its end.
+  /// A ticket's space at its end.
   static const double ticketInsetEnd = 12;
 
   /// The gap between a ticket's parts.
@@ -1062,10 +1078,10 @@ abstract final class FrostedChromeMetrics {
   /// The gap between an over bar and its scale.
   static const double overBarScaleGap = 8;
 
-  /// The height of a meter on a pane's floor.
+  /// The height of a meter on a pane's minimum.
   static const double meter = 4;
 
-  /// The height of a meter on a small pane's floor.
+  /// The height of a meter on a small pane's minimum.
   static const double meterSmall = 3;
 
   /// The gap between a meter's parts.
@@ -1084,7 +1100,7 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the legend's entries.
   static const double legendRowGap = 12;
 
-  /// The gap between a legend entry's swatch and its words.
+  /// The gap between a legend entry's swatch and its text.
   static const double legendSwatchGap = 8;
 
   /// The gap between a legend entry's lines.
@@ -1102,7 +1118,7 @@ abstract final class FrostedChromeMetrics {
   /// The gap between keys in a chart's head.
   static const double keysGapHead = 12;
 
-  /// A merchant line's room over and under.
+  /// A merchant line's space over and under.
   static const double merchantInset = 6;
 
   /// The gap between a merchant line's columns.
@@ -1111,7 +1127,7 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a merchant line and its bar.
   static const double merchantBarGap = 6;
 
-  /// A merchant card's room inside on the desktop, where four stand across.
+  /// A merchant card's space inside on the desktop, where four stand across.
   static const double merchantCardInset = 16;
 
   /// The gap between a merchant card's rows.
@@ -1123,7 +1139,7 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a share's parts.
   static const double partGap = 10;
 
-  /// The room between a figure and the shares' line under it.
+  /// The space between a figure and the shares' line under it.
   static const double partsTop = 14;
 
   /// The gap between a share's word and the next.
@@ -1140,22 +1156,26 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the spend mosaic's panes.
   static const double mosaicGap = 6;
 
-  /// A pane's room inside on a phone.
+  /// A pane's space inside on a phone.
   static const double paneInset = 10;
 
-  /// A pane's room inside on the desktop.
+  /// A pane's space inside on the desktop.
   static const double paneInsetWide = 12;
 
   /// The gap between a pane's parts.
   static const double paneGap = 6;
 
-  /// The gap between the parts on a pane's floor.
-  static const double paneFloorGap = 8;
+  /// The gap between the parts on a pane's minimum.
+  static const double paneFooterGap = 8;
 
-  /// A small pane's room inside on a phone.
+  /// The same as [paneFooterGap].
+  @Deprecated('Use paneFooterGap. This was deprecated in frosted_ui 4.1.0.')
+  static const double paneFloorGap = paneFooterGap;
+
+  /// A small pane's space inside on a phone.
   static const double paneSmallInset = 8;
 
-  /// A small pane's room inside on the desktop.
+  /// A small pane's space inside on the desktop.
   static const EdgeInsets paneSmallInsetWide = EdgeInsets.symmetric(
     vertical: 10,
     horizontal: 12,
@@ -1167,7 +1187,7 @@ abstract final class FrostedChromeMetrics {
   /// A group's basis in the spend mosaic.
   static const double mosaicBasis = 24;
 
-  /// The room inside the tile round the spend mosaic.
+  /// The space inside the tile round the spend mosaic.
   static const double mosaicTileInset = 8;
 
   /// How far in the spend mosaic's head stands on a phone.
@@ -1202,10 +1222,10 @@ abstract final class FrostedChromeMetrics {
   /// How far the pearl credit card is turned on the desktop, in degrees.
   static const double cardTurnWide = -4;
 
-  /// The pearl credit card's room inside on a phone.
+  /// The pearl credit card's space inside on a phone.
   static const double cardInset = 18;
 
-  /// The pearl credit card's room inside on the desktop.
+  /// The pearl credit card's space inside on the desktop.
   static const double cardInsetWide = 20;
 
   /// The blur of the pearl credit card's frost.
@@ -1245,34 +1265,34 @@ abstract final class FrostedChromeMetrics {
   /// Where the pearl credit card's orbits stand from its top (over it).
   static const double cardOrbitsTop = -140;
 
-  /// The pearl credit card's room in its stage on the desktop.
+  /// The pearl credit card's space in its stage on the desktop.
   static const EdgeInsets cardStageWide = EdgeInsets.fromLTRB(28, 16, 28, 4);
 
-  /// The pearl credit card's room in its stage on the Cards page.
+  /// The pearl credit card's space in its stage on the Cards page.
   static const EdgeInsets cardStageCards = EdgeInsets.fromLTRB(8, 12, 8, 8);
 
   /// The pearl credit card's width on the Cards page.
   static const double cardStageWidth = 300;
 
-  /// The size of a debit card's small face.
+  /// The size of a debit card's small surface.
   static const Size debitCard = Size(92, 58);
 
-  /// The corners of a debit card's small face.
+  /// The corners of a debit card's small surface.
   static const double debitCardRadius = 9;
 
-  /// The room inside a debit card's small face.
+  /// The space inside a debit card's small surface.
   static const double debitCardInset = 8;
 
-  /// The mark on a debit card's small face across.
+  /// The mark on a debit card's small surface across.
   static const double debitCardMark = 18;
 
-  /// The corners of the mark on a debit card's small face.
+  /// The corners of the mark on a debit card's small surface.
   static const double debitCardMarkRadius = 6;
 
-  /// The glyph of the mark on a debit card's small face.
+  /// The glyph of the mark on a debit card's small typeface.
   static const double debitCardMarkGlyph = 12;
 
-  /// The gap between a debit card's small face and its words.
+  /// The gap between a debit card's small surface and its text.
   static const double debitCardGap = 14;
 
   /// The gap either side of the hairline between the card's three figures.
@@ -1281,13 +1301,13 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a card figure's lines.
   static const double cardFigureLineGap = 4;
 
-  /// The room over and under the card's figures' lines on the desktop.
+  /// The space over and under the card's figures' lines on the desktop.
   static const double cardFigureInsetWide = 10;
 
-  /// The room over the card's limit bar.
+  /// The space over the card's limit bar.
   static const double limitTop = 4;
 
-  /// The room under the card's limit bar.
+  /// The space under the card's limit bar.
   static const double limitBottom = 2;
 
   /// The gap between the card's limit bar and its scale.
@@ -1311,10 +1331,10 @@ abstract final class FrostedChromeMetrics {
   /// The frozen banner's mark's glyph.
   static const double bannerMarkGlyph = 18;
 
-  /// The gap between the frozen banner's mark and its words.
+  /// The gap between the frozen banner's mark and its text.
   static const double bannerGap = 12;
 
-  /// The frozen banner's room inside.
+  /// The frozen banner's space inside.
   static const EdgeInsets bannerInset = EdgeInsets.symmetric(
     vertical: 14,
     horizontal: 16,
@@ -1329,7 +1349,7 @@ abstract final class FrostedChromeMetrics {
   /// The statement line's height.
   static const double statementLine = 12;
 
-  /// The room over the statement line, collapsing into a head's room above it.
+  /// The space over the statement line, collapsing into a head's space above it.
   static const double statementLineTop = 2;
 
   /// How far in the statement line stands.
@@ -1344,7 +1364,7 @@ abstract final class FrostedChromeMetrics {
   /// The height of the statement line's words.
   static const double statementLabels = 42;
 
-  /// The room over and under the statement line's words.
+  /// The space over and under the statement line's words.
   static const double statementLabelsGap = 10;
 
   /// The gap between the statement line's words' lines.
@@ -1353,7 +1373,7 @@ abstract final class FrostedChromeMetrics {
   /// The corners of the card number's well.
   static const double numberRadius = 14;
 
-  /// The room inside the card number's well.
+  /// The space inside the card number's well.
   static const EdgeInsets numberInset = EdgeInsets.symmetric(
     vertical: 14,
     horizontal: 16,
@@ -1376,7 +1396,7 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the quick actions.
   static const double actionGap = 4;
 
-  /// The quick actions' room.
+  /// The quick actions' space.
   static const EdgeInsets actionsInset = EdgeInsets.symmetric(
     vertical: 14,
     horizontal: 8,
@@ -1389,15 +1409,19 @@ abstract final class FrostedChromeMetrics {
   static const double actionGlyph = 18;
 
   /// The gap between a quick action's disc and its word.
-  static const double actionWordGap = 8;
+  static const double actionLabelGap = 8;
+
+  /// The same as [actionLabelGap].
+  @Deprecated('Use actionLabelGap. This was deprecated in frosted_ui 4.1.0.')
+  static const double actionWordGap = actionLabelGap;
 
   /// The corners of a way to move money.
   static const double moveActRadius = 14;
 
-  /// A way to move money's room inside on a phone.
+  /// A way to move money's space inside on a phone.
   static const double moveActInset = 10;
 
-  /// A way to move money's room inside on the desktop.
+  /// A way to move money's space inside on the desktop.
   static const double moveActInsetWide = 16;
 
   /// A way to move money's disc across on a phone.
@@ -1412,10 +1436,10 @@ abstract final class FrostedChromeMetrics {
   /// A way to move money's glyph on the desktop.
   static const double moveActGlyphWide = 18;
 
-  /// The gap between a way to move money's disc and its words on a phone.
+  /// The gap between a way to move money's disc and its text on a phone.
   static const double moveActGap = 10;
 
-  /// The gap between a way to move money's disc and its words on the desktop.
+  /// The gap between a way to move money's disc and its text on the desktop.
   static const double moveActGapWide = 14;
 
   /// The gap between a way to move money's lines on a phone.
@@ -1427,10 +1451,10 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the ways to move money, two across.
   static const double moveActsGap = 8;
 
-  /// An account card's room inside on a phone, where two stand across.
+  /// An account card's space inside on a phone, where two stand across.
   static const double accountInset = 14;
 
-  /// An account card's room inside on the desktop, where four stand across.
+  /// An account card's space inside on the desktop, where four stand across.
   static const EdgeInsets accountInsetWide = EdgeInsets.symmetric(
     vertical: 18,
     horizontal: 20,
@@ -1442,7 +1466,7 @@ abstract final class FrostedChromeMetrics {
   /// The gap between an account card and its note.
   static const double accountNoteGap = 6;
 
-  /// A goal's room over and under.
+  /// A goal's space over and under.
   static const double goalInset = 10;
 
   /// The gap between a goal's parts.
@@ -1469,7 +1493,7 @@ abstract final class FrostedChromeMetrics {
   /// The least width of a goal card's share.
   static const double goalCardShare = 40;
 
-  /// A ghost card's room inside.
+  /// A ghost card's space inside.
   static const double ghostInset = 16;
 
   /// A ghost card's corners.
@@ -1496,7 +1520,7 @@ abstract final class FrostedChromeMetrics {
   /// A nudge's corners.
   static const double nudgeRadius = 14;
 
-  /// A nudge's room inside.
+  /// A nudge's space inside.
   static const EdgeInsets nudgeInset = EdgeInsets.fromLTRB(12, 10, 10, 10);
 
   /// A nudge's mark across.
@@ -1505,7 +1529,7 @@ abstract final class FrostedChromeMetrics {
   /// A nudge's mark's glyph.
   static const double nudgeMarkGlyph = 16;
 
-  /// The gap between a nudge's mark and its words.
+  /// The gap between a nudge's mark and its text.
   static const double nudgeGap = 12;
 
   /// The gap between the quick amounts, three across.
@@ -1514,7 +1538,7 @@ abstract final class FrostedChromeMetrics {
   /// A quick amount's corners.
   static const double quickAmountRadius = 12;
 
-  /// A quick amount's room inside.
+  /// A quick amount's space inside.
   static const EdgeInsets quickAmountInset = EdgeInsets.symmetric(
     vertical: 10,
     horizontal: 6,
@@ -1526,7 +1550,7 @@ abstract final class FrostedChromeMetrics {
   /// A suggestion's corners.
   static const double suggestRadius = 14;
 
-  /// A suggestion's room inside.
+  /// A suggestion's space inside.
   static const double suggestInset = 12;
 
   /// A suggestion's mark across.
@@ -1538,22 +1562,22 @@ abstract final class FrostedChromeMetrics {
   /// A suggestion's mark's glyph.
   static const double suggestMarkGlyph = 18;
 
-  /// The gap between a suggestion's mark and its words.
+  /// The gap between a suggestion's mark and its text.
   static const double suggestGap = 12;
 
   /// A browse card's corners.
   static const double browseRadius = 12;
 
-  /// A browse card's room inside.
+  /// A browse card's space inside.
   static const double browseInset = 10;
 
-  /// The gap between a browse card's token and its words.
+  /// The gap between a browse card's token and its text.
   static const double browseGap = 10;
 
   /// The gap between browse cards, two across.
   static const double browseCardsGap = 8;
 
-  /// The month switch's room inside.
+  /// The month switch's space inside.
   static const double monthSwitchInset = 2;
 
   /// The gap between the month switch's parts.
@@ -1586,10 +1610,10 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the spending head and the track.
   static const double monthHeadBottom = 16;
 
-  /// The room over the spending foot.
+  /// The space over the spending foot.
   static const double monthFootTop = 14;
 
-  /// The room under the spending foot.
+  /// The space under the spending foot.
   static const double monthFootBottom = 16;
 
   /// The gap between the spending foot's parts.
@@ -1639,7 +1663,7 @@ abstract final class FrostedChromeMetrics {
 
   // --- charts ---------------------------------------------------------------------
 
-  /// The room between a chart and what is above it.
+  /// The space between a chart and what is above it.
   static const double chartTop = 16;
 
   /// The gap between a chart and its month labels.
@@ -1716,7 +1740,7 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the parts of a move's route.
   static const double routeGap = 12;
 
-  /// The gap between a move's route and its words.
+  /// The gap between a move's route and its text.
   static const double routeBottom = 8;
 
   /// The gap between the parts of a route's line.
@@ -1749,10 +1773,10 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a change's parts.
   static const double changeGap = 10;
 
-  /// The room over a change.
+  /// The space over a change.
   static const double changeTop = 4;
 
-  /// The room under a change, the next standing over it.
+  /// The space under a change, the next standing over it.
   static const double changeBottom = 14;
 
   /// The gap between a change's head's parts.
@@ -1766,10 +1790,10 @@ abstract final class FrostedChromeMetrics {
   /// The search field's height.
   static const double search = 44;
 
-  /// The search field's room at its sides.
+  /// The search field's space at its sides.
   static const double searchInset = 16;
 
-  /// The gap between the search field's glyph and its words.
+  /// The gap between the search field's glyph and its text.
   static const double searchGap = 10;
 
   /// The search field's glyph.
@@ -1787,7 +1811,7 @@ abstract final class FrostedChromeMetrics {
   /// A filter chip's height.
   static const double filterChip = 32;
 
-  /// A filter chip's room at its sides.
+  /// A filter chip's space at its sides.
   static const double filterChipInset = 10;
 
   /// The gap between filter chips.
@@ -1803,7 +1827,7 @@ abstract final class FrostedChromeMetrics {
   static const double timelineDotTop = 7;
 
   /// A count badge's words stand 4 in from its ends: "9+" in an 18-tall
-  /// badge keeps a round-ended pill with its words centred. Optical.
+  /// badge keeps a round-ended pill with its text centred. Optical.
   static const double badgeInset = 4;
 
   /// The colour picker's knob wears a 3-wide rim of the glass's plane, as
@@ -1827,7 +1851,7 @@ abstract final class FrostedChromeMetrics {
   /// A field's well's height.
   static const double field = 48;
 
-  /// A field's well's room at its sides.
+  /// A field's well's space at its sides.
   static const double fieldInset = 14;
 
   /// A field's well's corners.
@@ -1843,10 +1867,10 @@ abstract final class FrostedChromeMetrics {
   /// An amount well's height.
   static const double amountWell = 64;
 
-  /// The room over an amount well's figure.
+  /// The space over an amount well's figure.
   static const double amountWellTop = 12;
 
-  /// An amount well's room at its sides.
+  /// An amount well's space at its sides.
   static const double amountWellInset = 16;
 
   /// An amount well's corners.
@@ -1867,7 +1891,7 @@ abstract final class FrostedChromeMetrics {
   /// A small amount well's height.
   static const double amountWellSmall = 48;
 
-  /// A small amount well's room at its sides.
+  /// A small amount well's space at its sides.
   static const double amountWellSmallInset = 14;
 
   /// A small amount well's corners.
@@ -1876,7 +1900,7 @@ abstract final class FrostedChromeMetrics {
   /// A picker's least height.
   static const double picker = 60;
 
-  /// A picker's room inside.
+  /// A picker's space inside.
   static const EdgeInsets pickerInset = EdgeInsets.fromLTRB(10, 10, 14, 10);
 
   /// A picker's corners.
@@ -1927,7 +1951,7 @@ abstract final class FrostedChromeMetrics {
   /// A settings row's least height; an off row stands at 0.45.
   static const double settingRow = 52;
 
-  /// A settings row's room over and under.
+  /// A settings row's space over and under.
   static const double settingInset = 8;
 
   /// The gap between a settings row's parts.
@@ -1952,7 +1976,7 @@ abstract final class FrostedChromeMetrics {
   /// The toggle's track's height.
   static const double toggleHeight = 26;
 
-  /// The room between the toggle's knob and its track.
+  /// The space between the toggle's knob and its track.
   static const double toggleInset = 2;
 
   /// The toggle's knob across.
@@ -1967,21 +1991,21 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a person's pearl and the name.
   static const double personGap = 8;
 
-  /// The opacity of a pearl not chosen; its name keeps its ink.
+  /// The opacity of a pearl not chosen; its name keeps its text colour.
   static const double personDimOpacity = 0.55;
 
   /// The white ring round a chosen person's pearl.
   static const double personRingInner = 2;
 
-  /// The reach of the ink ring past a chosen person's white ring.
+  /// The reach of the text colour ring past a chosen person's white ring.
   static const double personRingOuter = 3.5;
 
   // --- states --------------------------------------------------------------------
 
-  /// An empty state's room on a phone.
+  /// An empty state's space on a phone.
   static const EdgeInsets emptyInset = EdgeInsets.fromLTRB(20, 24, 20, 24);
 
-  /// An empty state's room on the desktop.
+  /// An empty state's space on the desktop.
   static const EdgeInsets emptyInsetWide = EdgeInsets.fromLTRB(32, 40, 32, 44);
 
   /// The gap between an empty state's parts on a phone.
@@ -1996,20 +2020,34 @@ abstract final class FrostedChromeMetrics {
   /// The size of an empty state's art on the desktop.
   static const Size emptyArtWide = Size(330, 180);
 
-  /// The room under an empty state's art on a phone.
+  /// The space under an empty state's art on a phone.
   static const double emptyArtGap = 6;
 
-  /// The room under an empty state's art on the desktop.
+  /// The space under an empty state's art on the desktop.
   static const double emptyArtGapWide = 8;
 
   /// The widest an empty state's words stand on a phone.
-  static const double emptyWordsWidth = 300;
+  static const double emptyTextWidth = 300;
+
+  /// The same as [emptyTextWidth].
+  @Deprecated('Use emptyTextWidth. This was deprecated in frosted_ui 4.1.0.')
+  static const double emptyWordsWidth = emptyTextWidth;
 
   /// The widest an empty state's words stand on the desktop.
-  static const double emptyWordsWidthWide = 420;
+  static const double emptyTextWidthWide = 420;
 
-  /// The room under an empty state's words.
-  static const double emptyWordsGap = 10;
+  /// The same as [emptyTextWidthWide].
+  @Deprecated(
+    'Use emptyTextWidthWide. This was deprecated in frosted_ui 4.1.0.',
+  )
+  static const double emptyWordsWidthWide = emptyTextWidthWide;
+
+  /// The space under an empty state's words.
+  static const double emptyTextGap = 10;
+
+  /// The same as [emptyTextGap].
+  @Deprecated('Use emptyTextGap. This was deprecated in frosted_ui 4.1.0.')
+  static const double emptyWordsGap = emptyTextGap;
 
   /// The loading state's ring across.
   static const double loadingRing = 40;
@@ -2051,23 +2089,23 @@ abstract final class FrostedChromeMetrics {
   /// A stepped slider's bead across.
   static const double sliderBead = 4;
 
-  /// A tab's height in a line of tabs, the chosen one on the lit pill.
+  /// A tab's height in a line of tabs, the chosen one on the highlighted pill.
   static const double tabHeight = 40;
 
-  /// A tab's room at each side of its word, the nav link's.
+  /// A tab's space at each side of its word, the nav link's.
   static const double tabInset = 14;
 
   /// A form row's least height, the settings row's.
   static const double formRow = 52;
 
-  /// A form row's room over and under.
+  /// A form row's space over and under.
   static const double formRowInset = 8;
 
   /// The gap between a form row's parts.
   static const double formRowGap = 12;
 
-  /// A form row's control under its words, when large text leaves it no
-  /// room beside them: as far below them as a field stands below its label.
+  /// A form row's control under its text, when large text leaves it no
+  /// space beside them: as far below them as a field stands below its label.
   static const double formRowUnder = 8;
 
   /// The round a form row's leading glyph stands on, across.
@@ -2076,10 +2114,10 @@ abstract final class FrostedChromeMetrics {
   /// The gap between groups of rows.
   static const double rowGroupGap = 10;
 
-  /// The action bar's room at its sides.
+  /// The action bar's space at its sides.
   static const double actionBarSide = 16;
 
-  /// The room over the action bar's act.
+  /// The space over the action bar's act.
   static const double actionBarTop = 12;
 
   /// The gap between the action bar's summary and its act.
@@ -2095,21 +2133,25 @@ abstract final class FrostedChromeMetrics {
   /// The composer's line height, the well's.
   static const double composer = 48;
 
-  /// The room round the composer's parts.
+  /// The space round the composer's parts.
   static const double composerInset = 4;
 
-  /// The room over and under the composer's text.
+  /// The space over and under the composer's text.
   static const double composerText = 10;
 
   /// The widest the dialog stands on a phone.
   static const double dialogWidth = 320;
 
-  /// The dialog's least room from the screen's edge.
+  /// The dialog's least space from the screen's edge.
   static const double dialogEdge = 24;
 
-  /// The gap between the dialog's head and its words, the sheet's own insets
+  /// The gap between the dialog's head and its text, the sheet's own insets
   /// round them.
-  static const double dialogWordsGap = 24;
+  static const double dialogContentGap = 24;
+
+  /// The same as [dialogContentGap].
+  @Deprecated('Use dialogContentGap. This was deprecated in frosted_ui 4.1.0.')
+  static const double dialogWordsGap = dialogContentGap;
 
   /// The gap between the dialog's words and its acts.
   static const double dialogActsGap = 20;
@@ -2139,9 +2181,15 @@ abstract final class FrostedChromeMetrics {
   /// A day of the week strip: a bead 36 across (the mark's).
   static const double weekBead = 36;
 
-  /// A lead's header room: a cover running up under a header keeps 56
+  /// A lead's header space: a cover running up under a header keeps 56
   /// clear under the status bar for it.
-  static const double heroHeaderRoom = 56;
+  static const double heroHeaderClearance = 56;
+
+  /// The same as [heroHeaderClearance].
+  @Deprecated(
+    'Use heroHeaderClearance. This was deprecated in frosted_ui 4.1.0.',
+  )
+  static const double heroHeaderRoom = heroHeaderClearance;
 
   /// A page head: at least 40 tall (the bar's control).
   static const double headMinHeight = 40;
@@ -2149,10 +2197,10 @@ abstract final class FrostedChromeMetrics {
   // --- focus ---------------------------------------------------------------------
 
   /// The gap between the keyboard focus ring and the control, filled with the
-  /// page's ground so the ring reads on a face filled in the ink too.
+  /// page's background so the ring reads on a surface filled in the text colour too.
   static const double focusRingGap = 2;
 
-  /// The keyboard focus ring's width (the theme's heavy stroke), in the ink.
+  /// The keyboard focus ring's width (the theme's heavy stroke), in the text colour.
   static const double focusRingWidth = 2;
 
   /// The one outline width.

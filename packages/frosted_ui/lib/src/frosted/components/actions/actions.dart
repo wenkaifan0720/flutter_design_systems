@@ -28,7 +28,7 @@ class FrostedButtonGroupItem {
   /// The act's words.
   final Widget label;
 
-  /// Its glyph, before the words.
+  /// Its glyph, before the text.
   final Widget? icon;
 
   /// What a press does; null makes this act inert.
@@ -37,7 +37,7 @@ class FrostedButtonGroupItem {
   /// Whether it stands chosen; null for a plain act.
   final bool? selected;
 
-  /// Whether the words are printed (an icon-only act keeps them spoken).
+  /// Whether the text is printed (an icon-only act keeps them spoken).
   final bool showLabel;
 
   /// A key for its target.
@@ -47,8 +47,8 @@ class FrostedButtonGroupItem {
 /// Acts that belong together on one glass capsule (a toolbar's undo and
 /// redo, a zoom out and in, bold, italic and underline): the brighter
 /// glass with its rim of light and hairline edge round all of them, a
-/// hairline between each two, each act its glyph and word in the ink, 44
-/// tall, the chosen one on the wash. Each act is its own target; Tab moves
+/// hairline between each two, each act its glyph and word in the text colour, 44
+/// tall, the chosen one on the tint. Each act is its own target; Tab moves
 /// between them.
 ///
 /// ```dart
@@ -70,8 +70,8 @@ class FrostedButtonGroup extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.buttonGroup`: its own
-  /// face's fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// surface's fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -80,7 +80,7 @@ class FrostedButtonGroup extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.buttonGroup],
     child: _buildPart(context),
   );
@@ -122,7 +122,7 @@ class FrostedButtonGroup extends StatelessWidget {
         decoration: item.selected == true
             ? ShapeDecoration(
                 shape: plate ?? FrostedCorners.full,
-                color: t.glass.wash,
+                color: t.glass.tint,
               )
             : null,
         child: Row(
@@ -139,7 +139,7 @@ class FrostedButtonGroup extends StatelessWidget {
                 child: icon,
               ),
             if (item.showLabel || item.icon == null)
-              frostedWords(
+              frostedText(
                 context,
                 item.label,
                 t.textTheme.labelLarge.c(ink),
@@ -153,7 +153,7 @@ class FrostedButtonGroup extends StatelessWidget {
         FrostedPressable(
           key: item.key,
           onPressed: item.onPressed,
-          semanticLabel: frostedPlainWords(item.label),
+          semanticLabel: frostedPlainText(item.label),
           selected: item.selected,
           radius: FrostedStyleLayers.radiusOf(plate, h, h / 2),
           shape: plate,
@@ -166,7 +166,7 @@ class FrostedButtonGroup extends StatelessWidget {
       label: semanticLabel,
       explicitChildNodes: true,
       child: FocusTraversalGroup(
-        child: FrostedFace(
+        child: FrostedGlass(
           material: FrostedMaterial.paint,
           radius: BorderRadius.circular(h / 2),
           color: t.glass.fillHigh,
@@ -230,7 +230,7 @@ class FrostedKbd extends StatelessWidget {
   final String? semanticsLabel;
 
   /// This part's style, over the theme's `components.kbd`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -268,7 +268,7 @@ class FrostedKbd extends StatelessWidget {
         // offered the whole width, and an aligned box would take it. Its
         // word stands on the cap's glass: the glass's ink where the page's
         // takes the backdrop's (FrostedPageInk).
-        child: FrostedPageInkScope.onFill(
+        child: FrostedPageForegroundScope.onFill(
           context,
           Center(
             widthFactor: 1,

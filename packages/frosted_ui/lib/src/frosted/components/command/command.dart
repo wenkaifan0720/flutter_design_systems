@@ -81,9 +81,9 @@ class FrostedMenuBar extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.menuBar`: the bar's own
-  /// face's fill, edge or side, outline, shadows and depth
-  /// ([FrostedStyled.face]), the room round its items, its size, and its words
-  /// and glyphs; each item keeps its own face.
+  /// surface's fill, edge or side, outline, shadows and depth
+  /// ([FrostedStyled.isSurface]), the space round its items, its size, and its text
+  /// and glyphs; each item keeps its own typeface.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -92,7 +92,7 @@ class FrostedMenuBar extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.menuBar],
     child: _buildPart(context),
   );
@@ -138,7 +138,7 @@ class FrostedMenuBar extends StatelessWidget {
             Positioned.fill(
               top: (reach - item) / 2 - inset,
               bottom: (reach - item) / 2 - inset,
-              child: FrostedFace(
+              child: FrostedGlass(
                 material: FrostedMaterial.paint,
                 radius: BorderRadius.circular(
                   t.corner(RawCorner.medium, FrostedCorners.r12),
@@ -149,7 +149,7 @@ class FrostedMenuBar extends StatelessWidget {
             ),
             // Its items stand on the bar's glass: the glass's ink where the
             // page's takes the backdrop's (FrostedPageInk).
-            FrostedPageInkScope.onFill(
+            FrostedPageForegroundScope.onFill(
               context,
               Padding(
                 padding: room,
@@ -171,11 +171,11 @@ class FrostedMenuBar extends StatelessWidget {
               states.contains(WidgetState.pressed);
           final face = SizedBox(
             height: item,
-            child: FrostedFace(
+            child: FrostedGlass(
               material: FrostedMaterial.paint,
               radius: BorderRadius.circular(itemRadius),
               shape: itemCut,
-              color: on ? t.glass.wash : null,
+              color: on ? t.glass.tint : null,
               padding: const EdgeInsets.symmetric(
                 horizontal: FrostedSpacing.s10,
               ),
@@ -199,7 +199,7 @@ class FrostedMenuBar extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minWidth: target),
                 // The bar's style is its face's alone: an item keeps its own.
-                child: FrostedPartFace.taken(
+                child: FrostedPartSurface.taken(
                   child: frostedRingFor(
                     states,
                     face,
@@ -270,7 +270,7 @@ Widget _menuDivider(BuildContext context) => Padding(
   ),
 );
 
-/// A Frosted menu's panel round its [items], scrolling them when the room
+/// A Frosted menu's panel round its [items], scrolling them when the space
 /// is short.
 Widget _menuSurface(
   BuildContext context,
@@ -335,7 +335,7 @@ class FrostedContextMenu extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.contextMenu`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -484,7 +484,7 @@ class FrostedCommand extends StatelessWidget {
             horizontal: FrostedChromeMetrics.fieldInset,
           ),
           // The line answers taps from the field's top to its bottom.
-          child: FrostedFieldRoom(
+          child: FrostedFieldLineBox(
             child: Row(
               spacing: FrostedSpacing.s10,
               children: [
@@ -557,9 +557,9 @@ class FrostedCommand extends StatelessWidget {
     );
   }
 
-  /// This part's style, over the theme's `components.command`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs; its rows run
+  /// This part's style, over the theme's `components.command`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs; its rows run
   /// concentric inside the outline.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -569,7 +569,7 @@ class FrostedCommand extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.command],
     child: _buildPart(context),
   );

@@ -9,12 +9,12 @@ import 'package:flutter/widgets.dart';
 import 'theme.dart';
 
 /// One of an app's palettes (a [RawNamedPalette]) as a settings choice draws it beside the palette's name: one disc split
-/// between the palette's colours, its act on top, as they show by day or by
-/// night.
+/// between the palette's colours, its act on top, as they show in light mode or in
+/// dark mode.
 ///
-/// It is ringed in the theme's quieter ink ([FrostedColorScheme.textSecondary],
-/// the ink of the words beside it), so it keeps its edge on every ground it
-/// stands on (the canvas, a glass tile, a menu's pane), by day and by night,
+/// It is ringed in the theme's quieter text colour ([FrostedColorScheme.textSecondary],
+/// the text colour of the text beside it), so it keeps its edge on every background it
+/// stands on (the canvas, a glass tile, a menu's pane), in light and dark mode,
 /// whatever its own colours: a pale canvas on a pale page, a dark act on a
 /// dark one. It takes the size of an icon where it stands (the ambient
 /// [IconTheme], else 24), so it goes where an icon or a radio's

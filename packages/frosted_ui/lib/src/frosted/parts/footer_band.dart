@@ -39,7 +39,7 @@ class FrostedBottomStand extends StatelessWidget {
 }
 
 /// The glass a footer stands on (a screen's, a docked action bar's): the
-/// bar's glass, edged on top by the lit hairline as a phone's bar is at its
+/// bar's glass, edged on top by the highlighted hairline as a phone's bar is at its
 /// foot, the hairline inside [padding]'s top. The page passes under it,
 /// blurred; nothing fades it out and no band of the canvas hides it.
 /// Plumbing of the components; pages never place one.
@@ -51,7 +51,7 @@ class FrostedFootGlass extends StatelessWidget {
     super.key,
   });
 
-  /// The room round [child], the hairline counted in its top.
+  /// The space round [child], the hairline counted in its top.
   final EdgeInsets padding;
 
   /// What stands on the glass.
@@ -60,7 +60,7 @@ class FrostedFootGlass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
-    return FrostedFace(
+    return FrostedGlass(
       material: FrostedMaterial.bar,
       radius: BorderRadius.zero,
       edge: frostedLitEdge(t, t.colorScheme.border),
@@ -133,7 +133,7 @@ class FrostedFootSlab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
-    return FrostedFace(
+    return FrostedGlass(
       material: FrostedMaterial.bar,
       radius: BorderRadius.circular(
         t.corner(RawCorner.extraLarge, FrostedChromeMetrics.slabRadius),

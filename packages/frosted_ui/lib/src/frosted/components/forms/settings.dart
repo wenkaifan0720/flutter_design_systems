@@ -41,7 +41,7 @@ class _TileHead extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: Semantics(
             header: true,
-            child: frostedWords(context, title, t.textTheme.titleLarge),
+            child: frostedText(context, title, t.textTheme.titleLarge),
           ),
         ),
       ),
@@ -80,7 +80,7 @@ class _SetRow extends StatelessWidget {
   final Widget? sub;
   final List<Widget> end;
 
-  /// Whether the words stay out of the semantics tree: a switch row reads
+  /// Whether the text stays out of the semantics tree: a switch row reads
   /// them through its switch's one node.
   final bool excludeWords;
 
@@ -95,9 +95,9 @@ class _SetRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: FrostedChromeMetrics.settingLineGap,
       children: [
-        frostedWords(context, title, t.textTheme.titleMedium, cap: true),
+        frostedText(context, title, t.textTheme.titleMedium, cap: true),
         if (sub case final sub?)
-          frostedWords(context, sub, t.textTheme.bodySmall.line(15.6)),
+          frostedText(context, sub, t.textTheme.bodySmall.line(15.6)),
       ],
     );
     // At least 52 with its hairline (a row under another), 8 inside it.
@@ -187,7 +187,7 @@ class FrostedSwitchRow extends StatelessWidget {
   final bool readOnly;
 
   /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -215,7 +215,7 @@ class FrostedSwitchRow extends StatelessWidget {
             autofocus: autofocus,
             value: value,
             onChanged: onChanged,
-            semanticLabel: frostedPlainWords(label) ?? '',
+            semanticLabel: frostedPlainText(label) ?? '',
             readOnly: readOnly,
           ),
         ],
@@ -225,7 +225,7 @@ class FrostedSwitchRow extends StatelessWidget {
     // does; the words merge into the switch's one node, off with it.
     return MergeSemantics(
       child: Semantics(
-        hint: frostedPlainWords(note),
+        hint: frostedPlainText(note),
         enabled: live || readOnly ? null : false,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -264,7 +264,7 @@ class FrostedSwitchRow extends StatelessWidget {
 
 /// A setting that opens a page: the
 /// title in the body over a quiet 12 line, its current [value] in the secondary
-/// ink at the end (Monthly spending limit, $2,000) before a 16 chevron. A null
+/// text colour at the end (Monthly spending limit, $2,000) before a 16 chevron. A null
 /// [onPressed] leaves it inert; [enabled] false dims the whole row to the
 /// disabled share, a limit the frozen card cannot change. Stands in a
 /// [FrostedSettingsGroup]. A screen reader hears a link named [title] with
@@ -309,7 +309,7 @@ class FrostedValueRow extends StatelessWidget {
   final bool enabled;
 
   /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -333,7 +333,7 @@ class FrostedValueRow extends StatelessWidget {
         //   words (.set-m { flex: 1 }) take the rest, so a title wraps only
         //   when the value leaves it no room.
         if (value case final value?)
-          frostedWords(
+          frostedText(
             context,
             value,
             t.textTheme.bodyMedium.line(18.2),
@@ -350,8 +350,8 @@ class FrostedValueRow extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: enabled ? onPressed : null,
-      semanticLabel: frostedPlainWords(title),
-      value: frostedPlainWords(value),
+      semanticLabel: frostedPlainText(title),
+      value: frostedPlainText(value),
       role: FrostedPressRole.link,
       radius: t.corner(RawCorner.medium, FrostedCorners.r14),
       // A row lights from inside its edge, its plate bleeding past the row
@@ -414,7 +414,7 @@ class FrostedSettingsGroup extends StatelessWidget {
   final Widget? title;
 
   /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -462,9 +462,9 @@ class FrostedSettingsGroup extends StatelessWidget {
 /// A labelled row of a form: the label in the body over a quiet [detail], at
 /// least 52 tall with 8 above and below, 12 between its parts; before them an
 /// optional [leading] glyph on a 32 quiet token, after them the setting's
-/// [value] in the secondary ink or a [trailing] control (a [FrostedSwitch]),
+/// [value] in the secondary text colour or a [trailing] control (a [FrostedSwitch]),
 /// and a 16 chevron when [onPressed] opens a page. A row with a control reads
-/// as its words and the control; one without reads as one line, or one link
+/// as its text and the control; one without reads as one line, or one link
 /// when it opens.
 ///
 /// ```dart
@@ -510,7 +510,7 @@ class FrostedFormRow extends StatelessWidget {
   final bool autofocus;
 
   /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -533,9 +533,9 @@ class FrostedFormRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: FrostedChromeMetrics.settingLineGap,
       children: [
-        frostedWords(context, label, t.textTheme.titleMedium, cap: true),
+        frostedText(context, label, t.textTheme.titleMedium, cap: true),
         if (detail case final detail?)
-          frostedWords(context, detail, t.textTheme.bodySmall.line(15.6)),
+          frostedText(context, detail, t.textTheme.bodySmall.line(15.6)),
       ],
     );
     final row = ConstrainedBox(
@@ -571,7 +571,7 @@ class FrostedFormRow extends StatelessWidget {
               // The value keeps its own width (nowrap); the words take the
               // rest.
               if (value case final value?)
-                frostedWords(
+                frostedText(
                   context,
                   value,
                   t.textTheme.bodyMedium.line(18.2),
@@ -591,8 +591,8 @@ class FrostedFormRow extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         onPressed: onPressed,
-        semanticLabel: frostedPlainWords(label),
-        value: frostedPlainWords(value),
+        semanticLabel: frostedPlainText(label),
+        value: frostedPlainText(value),
         role: FrostedPressRole.link,
         radius: t.corner(RawCorner.medium, FrostedCorners.r14),
         // Lit from inside, as a settings row is.
@@ -647,7 +647,7 @@ class FrostedFieldPair extends StatelessWidget {
   final Widget second;
 
   /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -704,8 +704,8 @@ class FrostedFormSection extends StatelessWidget {
   final bool bare;
 
   /// This part's style, over the theme's `components.form`: its tile's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs; a [bare]
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs; a [bare]
   /// form, with no tile, takes it on a plate round it ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -719,7 +719,7 @@ class FrostedFormSection extends StatelessWidget {
           layers: [style, FrostedTheme.of(context).components.form],
           child: _buildPart(context),
         )
-      : FrostedStyled.face(
+      : FrostedStyled.surface(
           layers: [style, FrostedTheme.of(context).components.form],
           child: _buildPart(context),
         );
@@ -753,8 +753,8 @@ class FrostedFormSection extends StatelessWidget {
   }
 }
 
-/// A row's chevron with its ink on the group's trailing keyline (a
-/// trailing glyph's ink ends on the keyline, its box may hang past it).
+/// A row's chevron with its text colour on the group's trailing keyline (a
+/// trailing glyph's text colour ends on the keyline, its box may hang past it).
 /// Lucide draws the chevron in the middle third of its box, so the box lays
 /// out two thirds wide and the glyph overhangs its end by the last third,
 /// mirrored in a right-to-left language.
@@ -781,9 +781,9 @@ class _Chevron extends StatelessWidget {
   }
 }
 
-/// A row's words and its control: the control at the end beside the words,
-/// both on the row's middle, while the words keep room for their longest
-/// word beside it; else the control under the words at the start, [under]
+/// A row's words and its control: the control at the end beside the text,
+/// both on the row's middle, while the text keeps space for their longest
+/// word beside it; else the control under the text at the start, [under]
 /// below them (a segmented strip at 200% text). Right to left, mirrored.
 class _BesideOrUnder extends MultiChildRenderObjectWidget {
   const _BesideOrUnder({

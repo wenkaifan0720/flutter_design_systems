@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 /// sheet's, a form's) it stands at its own size at the line's start and
 /// centred across, rather than drawn out to the column's width. Under loose
 /// constraints it is [child] as it is. A press goes straight to [child],
-/// whose touch target may reach past its face. With [maxWidth] a control
+/// whose touch target may reach past its surface. With [maxWidth] a control
 /// that takes all the width it is given (a wide button) takes at most that,
 /// standing at [along] in what it is given: -1 its start, 0 its middle, 1
 /// its end. Plumbing of the components.

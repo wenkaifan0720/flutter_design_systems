@@ -217,7 +217,7 @@ class _OwnRoles extends StatelessWidget {
         _Swatches([
           ('textQuiet', t.colorScheme.textTertiary),
           ('hairline', t.colorScheme.border),
-          ('wash', t.glass.wash),
+          ('wash', t.glass.tint),
           ('glass', t.glass.fill),
           ('glassHi', t.glass.fillHigh),
           ('glassEdge', t.glass.edge),
@@ -359,7 +359,7 @@ class _Spectrum extends StatelessWidget {
                     child: Center(
                       child: Text(
                         _names[i],
-                        style: t.textTheme.monoSmall.c(hues[i].ink),
+                        style: t.textTheme.monoSmall.c(hues[i].foreground),
                       ),
                     ),
                   ),

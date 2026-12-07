@@ -31,15 +31,15 @@ export 'knobs.dart';
 ///
 /// Fixed scales (spacing, corners, icon size, motion) are compile-time
 /// consts. Theme-dependent tokens (colour, the glass, the spectrum, the
-/// washes of light, shadow, type, the shape roles) live on [FrostedThemeData],
+/// glows of light, shadow, type, the shape roles) live on [FrostedThemeData],
 /// a
 /// plain value the app mounts once through `FrostedHost` as a [FrostedTheme]
 /// (an `InheritedTheme`) and every widget reads via `context.frostedTheme`.
 /// Pages never write raw numbers, hex colours or TextStyles; everything
 /// routes through this file's names.
 ///
-/// The look's own theme is `opal` ([FrostedThemeData.opal]), by day and by
-/// night (its values written in `_Source` at the end of this file, its night
+/// The look's own theme is `opal` ([FrostedThemeData.opal]), in light and
+/// dark mode (its values written in `_Source` at the end of this file, its night
 /// in `_Night`); [FrostedThemeData.from] dresses the same roles from any
 /// colour, on the platinum tokens in `internal/themes/`.
 
@@ -359,7 +359,7 @@ abstract final class FrostedInsets {
   /// A tile's padding on the desktop: 20 all round.
   static const EdgeInsets tileWide = EdgeInsets.all(FrostedSpacing.s20);
 
-  /// A page's room round its content on a phone: the 16 gutter at its
+  /// A page's space round its content on a phone: the 16 gutter at its
   /// sides, 20 under its last tile (the top bar brings its own 10 above).
   static const EdgeInsets screen = EdgeInsets.fromLTRB(
     FrostedSpacing.s16,
@@ -368,7 +368,7 @@ abstract final class FrostedInsets {
     FrostedSpacing.s20,
   );
 
-  /// A page's room on the desktop: the 32 gutter at its sides, 40 under
+  /// A page's space on the desktop: the 32 gutter at its sides, 40 under
   /// (the top band brings its 32 above).
   static const EdgeInsets screenWide = EdgeInsets.fromLTRB(
     FrostedSpacing.s32,
@@ -393,7 +393,7 @@ abstract final class FrostedBreakpoints {
   /// stands as the centred card it is on the desktop.
   static const double medium = 600;
 
-  /// The floor a target answers on [context]'s platform, from the floors in
+  /// The base a target answers on [context]'s platform, from the minimums in
   /// force there (an app's own `RawTapTargetScope`, else the theme's
   /// [FrostedThemeData.tapTargets]): the finger's on Android, iOS and
   /// Fuchsia, the pointer's on the desktop.
@@ -402,7 +402,7 @@ abstract final class FrostedBreakpoints {
           .sizeOn(Theme.of(context).platform)
           .shortestSide;
 
-  /// The finger's floor in force at [context] on every platform: what an
+  /// The finger's minimum in force at [context] on every platform: what an
   /// entry (a composer, a search pill) keeps under a pointer too, so it has
   /// one size wherever it is used.
   static double touchTargetOf(BuildContext context) =>
@@ -457,28 +457,28 @@ abstract final class FrostedBreakpoints {
       );
 }
 
-/// Which way money moved: how a figure is inked and an amount is signed.
+/// Which way money moved: how a figure is coloured and an amount is signed.
 enum FrostedMoneyFlow {
-  /// A standing figure: a balance, a net worth, a goal's savings. Ink; an
+  /// A standing figure: a balance, a net worth, a goal's savings. Text colour; an
   /// amount carries no plus.
   balance,
 
-  /// Money spent: a purchase, a month's spending. Ink; an amount carries
+  /// Money spent: a purchase, a month's spending. Text colour; an amount carries
   /// its true minus.
   outflow,
 
   /// Money in: pay, a refund. The green of money in, with its plus.
   inflow,
 
-  /// A move between the owner's own accounts: the quiet ink, no sign.
+  /// A move between the owner's own accounts: the quiet text colour, no sign.
   transfer,
 }
 
-/// The tone a chip, a nudge, a note or a snack bar wears, each an ink on
-/// its own tint: the quiet wash, information's cool blue, success's green,
+/// The tone a chip, a nudge, a note or a snack bar wears, each a text colour on
+/// its own tint: the quiet tint, information's cool blue, success's green,
 /// a warning's amber or danger's red.
 enum FrostedTone {
-  /// Nothing to say beyond the words: the wash and the secondary ink.
+  /// Nothing to say beyond the text: the tint and the secondary text colour.
   quiet,
 
   /// Information: the cool blue.
@@ -495,30 +495,46 @@ enum FrostedTone {
 }
 
 /// One hue of the spectrum: two close
-/// stops ([a], [b]) for its marks, a dark ink of the same hue ([ink]) for words
-/// and figures on its tint, a deeper ink ([inkDeep]) for labels set on the
+/// stops ([a], [b]) for its marks, a dark text colour of the same hue ([foreground]) for words
+/// and figures on its tint, a deeper text colour ([foregroundDeep]) for labels set on the
 /// marks themselves, three alphas of its hue: [tint] (fills), [tintSolid]
 /// (small solids) and [edge] (hairlines), and the quieter words on its pane
-/// ([inkQuiet], [inkNote]).
+/// ([foregroundQuiet], [foregroundNote]).
 @immutable
 final class FrostedHue {
-  /// A hue of its stops, inks and alphas.
+  /// A hue of its stops, text colours and alphas.
   const FrostedHue({
     required this.a,
     required this.b,
-    required this.ink,
-    required this.inkDeep,
+    Color? foreground,
+    @Deprecated('Use foreground. This was deprecated in frosted_ui 4.1.0.')
+    Color? ink,
+    Color? foregroundDeep,
+    @Deprecated('Use foregroundDeep. This was deprecated in frosted_ui 4.1.0.')
+    Color? inkDeep,
     required this.tint,
     required this.tintSolid,
     required this.edge,
-    this.inkQuiet,
-    this.inkNote,
-  });
+    Color? foregroundQuiet,
+    @Deprecated('Use foregroundQuiet. This was deprecated in frosted_ui 4.1.0.')
+    Color? inkQuiet,
+    Color? foregroundNote,
+    @Deprecated('Use foregroundNote. This was deprecated in frosted_ui 4.1.0.')
+    Color? inkNote,
+  }) : assert((foreground ?? ink) != null, 'FrostedHue needs foreground.'),
+       foreground = foreground ?? ink ?? const Color(0x00000000),
+       foregroundNote = foregroundNote ?? inkNote,
+       foregroundQuiet = foregroundQuiet ?? inkQuiet,
+       assert(
+         (foregroundDeep ?? inkDeep) != null,
+         'FrostedHue needs foregroundDeep.',
+       ),
+       foregroundDeep = foregroundDeep ?? inkDeep ?? const Color(0x00000000);
 
   /// A hue of the spectrum turned to [degrees] on the wheel, at Frosted's
   /// pastel lightness, for a record that names no spectrum: its marks at 74%
-  /// and 72% lightness fifteen degrees apart, its ink at 36% (80% when
-  /// [dark]), its deep ink (on the marks themselves, a share's plate) at 24%.
+  /// and 72% lightness fifteen degrees apart, its text colour at 36% (80% when
+  /// [dark]), its deep text colour (on the marks themselves, a share's plate) at 24%.
   factory FrostedHue.turned(
     double degrees,
     double saturation, {
@@ -532,34 +548,34 @@ final class FrostedHue {
     return FrostedHue(
       a: a,
       b: b,
-      ink: hsl(degrees, saturation, dark ? 0.8 : 0.36),
-      inkDeep: hsl(degrees, saturation, 0.24),
+      foreground: hsl(degrees, saturation, dark ? 0.8 : 0.36),
+      foregroundDeep: hsl(degrees, saturation, 0.24),
       tint: tint,
       tintSolid: a.withValues(alpha: 0.26),
       edge: a.withValues(alpha: 0.34),
     );
   }
 
-  /// This hue on a dark ground: the marks and the deep ink kept (the marks
-  /// are pastel, the deep ink reads on them), the ink the first mark eased
-  /// 45% of the way toward [toward] (the page's light ink).
+  /// This hue on a dark background: the marks and the deep text colour kept (the marks
+  /// are pastel, the deep text colour reads on them), the text colour the first mark eased
+  /// 45% of the way toward [toward] (the page's light text colour).
   FrostedHue onDark({required Color toward}) => FrostedHue(
     a: a,
     b: b,
-    ink: Color.lerp(a, toward, 0.45)!,
-    inkDeep: inkDeep,
+    foreground: Color.lerp(a, toward, 0.45)!,
+    foregroundDeep: foregroundDeep,
     tint: tint,
     tintSolid: tintSolid,
     edge: edge,
   );
 
-  /// This hue lit from within on a dark ground, the designed night's rule:
-  /// the marks and the deep ink kept (the marks are pastel and glow on the
-  /// dark; the deep ink reads on them), the fill, the small solid and the
+  /// This hue lit from within on a dark background, the designed night's rule:
+  /// the marks and the deep text colour kept (the marks are pastel and glow on the
+  /// dark; the deep text colour reads on them), the fill, the small solid and the
   /// hairline a step stronger ([glow], the hairline half that) so a tinted
-  /// pane holds its light, a fill of the ink turned to white at its alpha,
-  /// and the ink the first mark eased 35% of the way toward [toward] (the
-  /// page's light ink).
+  /// pane holds its light, a fill of the text colour turned to white at its alpha,
+  /// and the text colour the first mark eased 35% of the way toward [toward] (the
+  /// page's light text colour).
   FrostedHue lit({required Color toward, double glow = 1.35}) {
     Color up(Color c, double by) {
       final base = c.computeLuminance() < 0.1
@@ -573,8 +589,8 @@ final class FrostedHue {
     return FrostedHue(
       a: a,
       b: b,
-      ink: Color.lerp(a, toward, 0.35)!,
-      inkDeep: inkDeep,
+      foreground: Color.lerp(a, toward, 0.35)!,
+      foregroundDeep: foregroundDeep,
       tint: fill,
       tintSolid: solid,
       edge: up(edge, 1 + (glow - 1) / 2),
@@ -587,11 +603,19 @@ final class FrostedHue {
   /// The second stop of the hue's marks.
   final Color b;
 
-  /// The hue's ink for words and figures on its tint.
-  final Color ink;
+  /// The hue's text colour for words and figures on its tint.
+  final Color foreground;
 
-  /// The deeper ink for labels set on the marks themselves.
-  final Color inkDeep;
+  /// The same as [foreground].
+  @Deprecated('Use foreground. This was deprecated in frosted_ui 4.1.0.')
+  Color get ink => foreground;
+
+  /// The deeper text colour for labels set on the marks themselves.
+  final Color foregroundDeep;
+
+  /// The same as [foregroundDeep].
+  @Deprecated('Use foregroundDeep. This was deprecated in frosted_ui 4.1.0.')
+  Color get inkDeep => foregroundDeep;
 
   /// The hue's fill.
   final Color tint;
@@ -602,13 +626,21 @@ final class FrostedHue {
   /// The hue's hairline.
   final Color edge;
 
-  /// A share's figures on the hue's pane, quieter than [ink]. Null draws
-  /// [ink] at 72% ([quiet]).
-  final Color? inkQuiet;
+  /// A share's figures on the hue's pane, quieter than [foreground]. Null draws
+  /// [foreground] at 72% ([quiet]).
+  final Color? foregroundQuiet;
 
-  /// A note or a due day on the hue's pane. Null draws [ink] at 80%
+  /// The same as [foregroundQuiet].
+  @Deprecated('Use foregroundQuiet. This was deprecated in frosted_ui 4.1.0.')
+  Color? get inkQuiet => foregroundQuiet;
+
+  /// A note or a due day on the hue's pane. Null draws [foreground] at 80%
   /// ([note]).
-  final Color? inkNote;
+  final Color? foregroundNote;
+
+  /// The same as [foregroundNote].
+  @Deprecated('Use foregroundNote. This was deprecated in frosted_ui 4.1.0.')
+  Color? get inkNote => foregroundNote;
 
   /// A band's light, left to right (`linear-gradient(90deg, a, b)`).
   LinearGradient get band => LinearGradient(colors: [a, b]);
@@ -620,20 +652,22 @@ final class FrostedHue {
     colors: [a, b],
   );
 
-  /// [inkQuiet], or where it is null [ink] at 72%: a share's figures on
+  /// [foregroundQuiet], or where it is null [foreground] at 72%: a share's figures on
   /// the hue's pane.
-  Color get quiet => inkQuiet ?? ink.withValues(alpha: ink.a * .72);
+  Color get quiet =>
+      foregroundQuiet ?? foreground.withValues(alpha: foreground.a * .72);
 
-  /// [inkNote], or where it is null [ink] at 80%: a note or a due day on the
+  /// [foregroundNote], or where it is null [foreground] at 80%: a note or a due day on the
   /// hue's pane.
-  Color get note => inkNote ?? ink.withValues(alpha: ink.a * .8);
+  Color get note =>
+      foregroundNote ?? foreground.withValues(alpha: foreground.a * .8);
 
-  /// The hue with its ink swapped, for a tone that keeps the marks.
-  FrostedHue inked(Color ink) => FrostedHue(
+  /// The hue with its text colour swapped, for a tone that keeps the marks.
+  FrostedHue inked(Color foreground) => FrostedHue(
     a: a,
     b: b,
-    ink: ink,
-    inkDeep: inkDeep,
+    foreground: foreground,
+    foregroundDeep: foregroundDeep,
     tint: tint,
     tintSolid: tintSolid,
     edge: edge,
@@ -643,23 +677,31 @@ final class FrostedHue {
   FrostedHue copyWith({
     Color? a,
     Color? b,
+    Color? foreground,
+    @Deprecated('Use foreground. This was deprecated in frosted_ui 4.1.0.')
     Color? ink,
+    Color? foregroundDeep,
+    @Deprecated('Use foregroundDeep. This was deprecated in frosted_ui 4.1.0.')
     Color? inkDeep,
     Color? tint,
     Color? tintSolid,
     Color? edge,
+    Color? foregroundQuiet,
+    @Deprecated('Use foregroundQuiet. This was deprecated in frosted_ui 4.1.0.')
     Color? inkQuiet,
+    Color? foregroundNote,
+    @Deprecated('Use foregroundNote. This was deprecated in frosted_ui 4.1.0.')
     Color? inkNote,
   }) => FrostedHue(
     a: a ?? this.a,
     b: b ?? this.b,
-    ink: ink ?? this.ink,
-    inkDeep: inkDeep ?? this.inkDeep,
+    foreground: foreground ?? ink ?? this.foreground,
+    foregroundDeep: foregroundDeep ?? inkDeep ?? this.foregroundDeep,
     tint: tint ?? this.tint,
     tintSolid: tintSolid ?? this.tintSolid,
     edge: edge ?? this.edge,
-    inkQuiet: inkQuiet ?? this.inkQuiet,
-    inkNote: inkNote ?? this.inkNote,
+    foregroundQuiet: foregroundQuiet ?? inkQuiet ?? this.foregroundQuiet,
+    foregroundNote: foregroundNote ?? inkNote ?? this.foregroundNote,
   );
 
   /// Between [a] and [b], value by value.
@@ -669,15 +711,15 @@ final class FrostedHue {
     return FrostedHue(
       a: Color.lerp(a.a, b.a, t)!,
       b: Color.lerp(a.b, b.b, t)!,
-      ink: Color.lerp(a.ink, b.ink, t)!,
-      inkDeep: Color.lerp(a.inkDeep, b.inkDeep, t)!,
+      foreground: Color.lerp(a.foreground, b.foreground, t)!,
+      foregroundDeep: Color.lerp(a.foregroundDeep, b.foregroundDeep, t)!,
       tint: Color.lerp(a.tint, b.tint, t)!,
       tintSolid: Color.lerp(a.tintSolid, b.tintSolid, t)!,
       edge: Color.lerp(a.edge, b.edge, t)!,
-      inkQuiet: a.inkQuiet == null && b.inkQuiet == null
+      foregroundQuiet: a.foregroundQuiet == null && b.foregroundQuiet == null
           ? null
           : Color.lerp(a.quiet, b.quiet, t),
-      inkNote: a.inkNote == null && b.inkNote == null
+      foregroundNote: a.foregroundNote == null && b.foregroundNote == null
           ? null
           : Color.lerp(a.note, b.note, t),
     );
@@ -689,25 +731,25 @@ final class FrostedHue {
       other is FrostedHue &&
           other.a == a &&
           other.b == b &&
-          other.ink == ink &&
-          other.inkDeep == inkDeep &&
+          other.foreground == foreground &&
+          other.foregroundDeep == foregroundDeep &&
           other.tint == tint &&
           other.tintSolid == tintSolid &&
           other.edge == edge &&
-          other.inkQuiet == inkQuiet &&
-          other.inkNote == inkNote;
+          other.foregroundQuiet == foregroundQuiet &&
+          other.foregroundNote == foregroundNote;
 
   @override
   int get hashCode => Object.hashAll([
     a,
     b,
-    ink,
-    inkDeep,
+    foreground,
+    foregroundDeep,
     tint,
     tintSolid,
     edge,
-    inkQuiet,
-    inkNote,
+    foregroundQuiet,
+    foregroundNote,
   ]);
 }
 
@@ -800,7 +842,7 @@ final class FrostedHues {
   final FrostedHue lavender;
 
   /// Iris, lavender into rose: the look's own hue, the
-  /// credit card's face unless a brand is given.
+  /// credit card's surface unless a brand is given.
   final FrostedHue iris;
 
   /// Silver, a pale grey.
@@ -823,7 +865,7 @@ final class FrostedHues {
   /// projects): cyan, seafoam, sunset, lagoon, azure and lime.
   List<FrostedHue> get objects => [cyan, seafoam, sunset, lagoon, azure, lime];
 
-  /// Every hue lit from within on a dark ground (see [FrostedHue.lit]).
+  /// Every hue lit from within on a dark background (see [FrostedHue.lit]).
   FrostedHues lit({required Color toward}) {
     FrostedHue d(FrostedHue h) => h.lit(toward: toward);
     return FrostedHues(
@@ -850,7 +892,7 @@ final class FrostedHues {
     );
   }
 
-  /// Every hue on a dark ground (see [FrostedHue.onDark]).
+  /// Every hue on a dark background (see [FrostedHue.onDark]).
   FrostedHues onDark({required Color toward}) {
     FrostedHue d(FrostedHue h) => h.onDark(toward: toward);
     return FrostedHues(
@@ -1000,11 +1042,11 @@ final class FrostedHues {
   ]);
 }
 
-/// The light behind the glass: three faint washes at the top of every screen,
+/// The light behind the glass: three faint glows at the top of every screen,
 /// each a blurred disc of one colour, drawn at [strength].
 @immutable
 final class FrostedLights {
-  /// Three washes of light at [strength].
+  /// Three glows of light at [strength].
   const FrostedLights({
     required this.lilac,
     required this.rose,
@@ -1012,7 +1054,7 @@ final class FrostedLights {
     required this.strength,
   });
 
-  /// The first wash, lilac, left of the page.
+  /// The first glow, lilac, left of the page.
   final Color lilac;
 
   /// The second, rose, over the middle.
@@ -1021,31 +1063,31 @@ final class FrostedLights {
   /// The third, peach, at the right lower down.
   final Color peach;
 
-  /// How strongly the washes are drawn, 0..1 (Frosted's opacities are
+  /// How strongly the glows are drawn, 0..1 (Frosted's opacities are
   /// multiplied by it).
   final double strength;
 
-  /// Each wash's opacity at its peak before [strength]: lilac, rose, peach.
+  /// Each glow's opacity at its peak before [strength]: lilac, rose, peach.
   static const List<double> peaks = [0.85, 0.78, 0.75];
 
-  /// Each wash's share of its colour at its peak as the backdrop
+  /// Each glow's share of its colour at its peak as the backdrop
   /// ([FrostedBackdrop.dawn]) paints it, before [strength] and
   /// [backdropBoost]: lilac, rose, peach.
   static const List<double> backdropShares = [0.95, 0.85, 0.85];
 
-  /// How much more strongly the backdrop draws its washes than [strength]
-  /// says: by day, and by [night].
+  /// How much more strongly the backdrop draws its glows than [strength]
+  /// says: in light mode, and by [night].
   static double backdropBoost({required bool night}) => night ? 1.1 : 1.35;
 
-  /// How much of a wash reaches into another's peak: its tail there.
+  /// How much of a glow reaches into another's peak: its tail there.
   static const double _crossing = 0.25;
 
-  /// [ground] under each wash at its peak, as the page's washes and the
+  /// [background] under each glow at its peak, as the page's glows and the
   /// backdrop draw it (whichever is deeper), and under that peak with
-  /// another wash's tail crossing it: the deepest colours a word on the page
-  /// can stand on, and what the inks are held to. [night] is the backdrop's
+  /// another glow's tail crossing it: the deepest colours a word on the page
+  /// can stand on, and what the text colours are held to. [night] is the backdrop's
   /// night drawing.
-  List<Color> peaksOver(Color ground, {bool night = false}) {
+  List<Color> peaksOver(Color background, {bool night = false}) {
     final washes = [lilac, rose, peach];
     Color at(int i, double share) {
       final w = washes[i];
@@ -1058,12 +1100,12 @@ final class FrostedLights {
 
     return [
       for (var i = 0; i < 3; i++) ...[
-        Color.alphaBlend(at(i, 1), ground),
+        Color.alphaBlend(at(i, 1), background),
         for (var j = 0; j < 3; j++)
           if (j != i)
             Color.alphaBlend(
               at(j, _crossing),
-              Color.alphaBlend(at(i, 1), ground),
+              Color.alphaBlend(at(i, 1), background),
             ),
       ],
     ];
@@ -1107,12 +1149,16 @@ final class FrostedLights {
   int get hashCode => Object.hashAll([lilac, rose, peach, strength]);
 }
 
-/// The inks the charts are drawn in (`charts.py`): the line's three stops,
-/// the gridlines, the area under a line, the annotation ink, the pace
+/// The text colours the charts are drawn in (`charts.py`): the line's three stops,
+/// the gridlines, the area under a line, the annotation text colour, the pace
 /// dashes and the projection dashes.
+typedef FrostedChartColors = FrostedChartInks;
+
+/// The same as [FrostedChartColors], under its old name.
+@Deprecated('Use FrostedChartColors. This was deprecated in frosted_ui 4.1.0.')
 @immutable
 final class FrostedChartInks {
-  /// The charts' inks.
+  /// The charts' text colours.
   const FrostedChartInks({
     required this.line,
     required this.grid,
@@ -1127,7 +1173,7 @@ final class FrostedChartInks {
   /// The line's light, left to right (stops at 0, 0.55, 1).
   final List<Color> line;
 
-  /// The gridlines and a chart's floor.
+  /// The gridlines and a chart's minimum.
   final Color grid;
 
   /// The light under a line where it meets the line, fading down to [areaTo].
@@ -1160,7 +1206,7 @@ final class FrostedChartInks {
   );
 
   /// This with the named values replaced.
-  FrostedChartInks copyWith({
+  FrostedChartColors copyWith({
     List<Color>? line,
     Color? grid,
     Color? areaFrom,
@@ -1169,7 +1215,7 @@ final class FrostedChartInks {
     Color? pace,
     Color? endDot,
     Color? endRing,
-  }) => FrostedChartInks(
+  }) => FrostedChartColors(
     line: line ?? this.line,
     grid: grid ?? this.grid,
     areaFrom: areaFrom ?? this.areaFrom,
@@ -1181,14 +1227,14 @@ final class FrostedChartInks {
   );
 
   /// Between [a] and [b], value by value.
-  static FrostedChartInks lerp(
-    FrostedChartInks a,
-    FrostedChartInks b,
+  static FrostedChartColors lerp(
+    FrostedChartColors a,
+    FrostedChartColors b,
     double t,
   ) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
-    return FrostedChartInks(
+    return FrostedChartColors(
       line: _lerpColors(a.line, b.line, t),
       grid: Color.lerp(a.grid, b.grid, t)!,
       areaFrom: Color.lerp(a.areaFrom, b.areaFrom, t)!,
@@ -1203,7 +1249,7 @@ final class FrostedChartInks {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is FrostedChartInks &&
+      other is FrostedChartColors &&
           listEquals(other.line, line) &&
           other.grid == grid &&
           other.areaFrom == areaFrom &&
@@ -1230,14 +1276,14 @@ final class FrostedChartInks {
 /// and a tube, the rules and beads of a statement and a visit strip, the
 /// specular bands, hazes and rims of the cards and the mosaic's panes, the
 /// debit card's blue, the frost of a frozen card and the glass pill on a card.
-/// [day] is opal's by day (white at its alphas, the ink at its alphas);
+/// [day] is opal's in light mode (white at its alphas, the text colour at its alphas);
 /// [night] is the dark appearance's, designed for light through dark glass: the
-/// sheens dimmed so a pastel mark glows instead of chalking, the ink's
+/// sheens dimmed so a pastel mark glows instead of chalking, the text colour's
 /// hairlines turned to white at the same weight, the cards and the frost
 /// smoked.
 @immutable
 final class FrostedSheens {
-  /// The sheens, rims and washes of the glass.
+  /// The sheens, rims and tints of the glass.
   const FrostedSheens({
     required this.bandSheen,
     required this.bandLight,
@@ -1270,7 +1316,9 @@ final class FrostedSheens {
     required this.frozenShade,
     required this.frostStreak,
     required this.frostHaze,
-    required this.frostWash,
+    List<Color>? frostTint,
+    @Deprecated('Use frostTint. This was deprecated in frosted_ui 4.1.0.')
+    List<Color>? frostWash,
     required this.frostGlow,
     required this.frostRing,
     required this.frostMarkFill,
@@ -1279,59 +1327,73 @@ final class FrostedSheens {
     required this.pillFill,
     required this.pillRing,
     required this.pillEdge,
-  });
+  }) : assert(
+         (frostTint ?? frostWash) != null,
+         'FrostedSheens needs frostTint.',
+       ),
+       frostTint = frostTint ?? frostWash ?? const [];
 
   /// These sheens on another night: the halo round a bead in the canvas
-  /// [ground], a merchant's card in the [glass], the statement's bead the
-  /// solid [bead], a struck-out figure in the [ink], each at this set's
+  /// [background], a merchant's card in the [glass], the statement's bead the
+  /// solid [bead], a struck-out figure in the [text], each at this set's
   /// alpha; the white lights and the smoked cards kept.
   FrostedSheens on({
-    required Color ground,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in frosted_ui 4.1.0.')
+    Color? ground,
     required Color glass,
     required Color bead,
-    required Color ink,
-  }) => FrostedSheens(
-    bandSheen: bandSheen,
-    bandLight: bandLight,
-    bandShade: bandShade,
-    leaveFill: leaveFill,
-    arriveSheen: arriveSheen,
-    arriveRing: arriveRing,
-    tubeSheen: tubeSheen,
-    tubeLight: tubeLight,
-    tubeRing: tubeRing,
-    rule: rule,
-    beadRing: beadRing,
-    stripRule: stripRule,
-    stripTick: stripTick,
-    struck: ink.withValues(alpha: struck.a),
-    halo: ground.withValues(alpha: halo.a),
-    merchantCard: glass.withValues(alpha: merchantCard.a),
-    bead: bead,
-    cardSheen: cardSheen,
-    specular: specular,
-    debitSpecular: debitSpecular,
-    paneSpecular: paneSpecular,
-    paneHaze: paneHaze,
-    newGoalFill: newGoalFill,
-    newGoalRing: newGoalRing,
-    ghostEdge: ghostEdge,
-    debitFrom: debitFrom,
-    debitTo: debitTo,
-    debitShade: debitShade,
-    frozenShade: frozenShade,
-    frostStreak: frostStreak,
-    frostHaze: frostHaze,
-    frostWash: frostWash,
-    frostGlow: frostGlow,
-    frostRing: frostRing,
-    frostMarkFill: frostMarkFill,
-    frostMarkRing: frostMarkRing,
-    frostMarkShade: frostMarkShade,
-    pillFill: pillFill,
-    pillRing: pillRing,
-    pillEdge: pillEdge,
-  );
+    Color? text,
+    @Deprecated('Use text. This was deprecated in frosted_ui 4.1.0.')
+    Color? ink,
+  }) {
+    assert(text != null || ink != null);
+    text ??= ink!;
+    assert(background != null || ground != null);
+    background ??= ground!;
+    return FrostedSheens(
+      bandSheen: bandSheen,
+      bandLight: bandLight,
+      bandShade: bandShade,
+      leaveFill: leaveFill,
+      arriveSheen: arriveSheen,
+      arriveRing: arriveRing,
+      tubeSheen: tubeSheen,
+      tubeLight: tubeLight,
+      tubeRing: tubeRing,
+      rule: rule,
+      beadRing: beadRing,
+      stripRule: stripRule,
+      stripTick: stripTick,
+      struck: text.withValues(alpha: struck.a),
+      halo: background.withValues(alpha: halo.a),
+      merchantCard: glass.withValues(alpha: merchantCard.a),
+      bead: bead,
+      cardSheen: cardSheen,
+      specular: specular,
+      debitSpecular: debitSpecular,
+      paneSpecular: paneSpecular,
+      paneHaze: paneHaze,
+      newGoalFill: newGoalFill,
+      newGoalRing: newGoalRing,
+      ghostEdge: ghostEdge,
+      debitFrom: debitFrom,
+      debitTo: debitTo,
+      debitShade: debitShade,
+      frozenShade: frozenShade,
+      frostStreak: frostStreak,
+      frostHaze: frostHaze,
+      frostTint: frostTint,
+      frostGlow: frostGlow,
+      frostRing: frostRing,
+      frostMarkFill: frostMarkFill,
+      frostMarkRing: frostMarkRing,
+      frostMarkShade: frostMarkShade,
+      pillFill: pillFill,
+      pillRing: pillRing,
+      pillEdge: pillEdge,
+    );
+  }
 
   /// A band's top sheen, fading out at 55%.
   final Color bandSheen;
@@ -1381,7 +1443,7 @@ final class FrostedSheens {
   /// A merchant card's fill on the desktop.
   final Color merchantCard;
 
-  /// A bead's face: a closed or due statement bead, the strip's own day.
+  /// A bead's surface: a closed or due statement bead, the strip's own day.
   final Color bead;
 
   /// A card's inset top light.
@@ -1426,8 +1488,12 @@ final class FrostedSheens {
   /// The haze of the frost over a frozen card.
   final Color frostHaze;
 
-  /// The wash of the frost over a frozen card: three stops at 160deg.
-  final List<Color> frostWash;
+  /// The tint of the frost over a frozen card: three stops at 160deg.
+  final List<Color> frostTint;
+
+  /// The same as [frostTint].
+  @Deprecated('Use frostTint. This was deprecated in frosted_ui 4.1.0.')
+  List<Color> get frostWash => frostTint;
 
   /// The inner glow of the frost over a frozen card.
   final Color frostGlow;
@@ -1453,7 +1519,7 @@ final class FrostedSheens {
   /// The hairline outside the glass pill on a card.
   final Color pillEdge;
 
-  /// Opal's by day: white at its alphas, the ink at its alphas.
+  /// Opal's in light mode: white at its alphas, the text colour at its alphas.
   static const FrostedSheens day = FrostedSheens(
     bandSheen: Color(0x66FFFFFF),
     bandLight: Color(0x73FFFFFF),
@@ -1486,7 +1552,7 @@ final class FrostedSheens {
     frozenShade: Color(0x73285A96),
     frostStreak: Color(0x4DFFFFFF),
     frostHaze: Color(0x80FFFFFF),
-    frostWash: [Color(0xBDF8FBFF), Color(0x99D6E5F8), Color(0xB8ECF2FC)],
+    frostTint: [Color(0xBDF8FBFF), Color(0x99D6E5F8), Color(0xB8ECF2FC)],
     frostGlow: Color(0x668CB4EB),
     frostRing: Color(0xCCFFFFFF),
     frostMarkFill: Color(0xE0FFFFFF),
@@ -1532,7 +1598,7 @@ final class FrostedSheens {
     frozenShade: Color(0x80000000),
     frostStreak: Color(0x1AFFFFFF),
     frostHaze: Color(0x0FFFFFFF),
-    frostWash: [Color(0xB31C2A40), Color(0x8C22324D), Color(0xA61A2638)],
+    frostTint: [Color(0xB31C2A40), Color(0x8C22324D), Color(0xA61A2638)],
     frostGlow: Color(0x4778AAE6),
     frostRing: Color(0x38FFFFFF),
     frostMarkFill: Color(0xE62A3A55),
@@ -1576,6 +1642,8 @@ final class FrostedSheens {
     Color? frozenShade,
     Color? frostStreak,
     Color? frostHaze,
+    List<Color>? frostTint,
+    @Deprecated('Use frostTint. This was deprecated in frosted_ui 4.1.0.')
     List<Color>? frostWash,
     Color? frostGlow,
     Color? frostRing,
@@ -1617,7 +1685,7 @@ final class FrostedSheens {
     frozenShade: frozenShade ?? this.frozenShade,
     frostStreak: frostStreak ?? this.frostStreak,
     frostHaze: frostHaze ?? this.frostHaze,
-    frostWash: frostWash ?? this.frostWash,
+    frostTint: frostTint ?? frostWash ?? this.frostTint,
     frostGlow: frostGlow ?? this.frostGlow,
     frostRing: frostRing ?? this.frostRing,
     frostMarkFill: frostMarkFill ?? this.frostMarkFill,
@@ -1664,7 +1732,7 @@ final class FrostedSheens {
       frozenShade: Color.lerp(a.frozenShade, b.frozenShade, t)!,
       frostStreak: Color.lerp(a.frostStreak, b.frostStreak, t)!,
       frostHaze: Color.lerp(a.frostHaze, b.frostHaze, t)!,
-      frostWash: _lerpColors(a.frostWash, b.frostWash, t),
+      frostTint: _lerpColors(a.frostTint, b.frostTint, t),
       frostGlow: Color.lerp(a.frostGlow, b.frostGlow, t)!,
       frostRing: Color.lerp(a.frostRing, b.frostRing, t)!,
       frostMarkFill: Color.lerp(a.frostMarkFill, b.frostMarkFill, t)!,
@@ -1711,7 +1779,7 @@ final class FrostedSheens {
           other.frozenShade == frozenShade &&
           other.frostStreak == frostStreak &&
           other.frostHaze == frostHaze &&
-          listEquals(other.frostWash, frostWash) &&
+          listEquals(other.frostTint, frostTint) &&
           other.frostGlow == frostGlow &&
           other.frostRing == frostRing &&
           other.frostMarkFill == frostMarkFill &&
@@ -1754,7 +1822,7 @@ final class FrostedSheens {
     frozenShade,
     frostStreak,
     frostHaze,
-    ...frostWash,
+    ...frostTint,
     frostGlow,
     frostRing,
     frostMarkFill,
@@ -1776,8 +1844,8 @@ BoxShadow _css(double y, double blur, double spread, Color color) => BoxShadow(
   color: color,
 );
 
-/// Theme-dependent tokens: colour roles, the glass, the inks, the spectrum,
-/// the washes of light, the shadows, the resolved type scale and the corner
+/// Theme-dependent tokens: colour roles, the glass, the text colours, the spectrum,
+/// the glows of light, the shadows, the resolved type scale and the corner
 /// language. Built by [FrostedThemeData]'s constructors with every role materialised:
 /// components read values, they never derive them. A plain value:
 /// [FrostedTheme] carries it down the tree.
@@ -1890,7 +1958,7 @@ class FrostedThemeData with Diagnosticable {
     required Color utilTo,
     required Color utilTrack,
     required List<Color> avatarStops,
-    required FrostedChartInks charts,
+    required FrostedChartColors charts,
     required FrostedSheens sheens,
     required Color topFrost,
     required Color barFill,
@@ -2058,7 +2126,7 @@ class FrostedThemeData with Diagnosticable {
       edge: glassEdge,
       rim: glassRim,
       spectrumStops: rimStops,
-      wash: wash,
+      tint: wash,
       well: well,
       wellEdge: wellEdge,
       plane: plane,
@@ -2117,37 +2185,37 @@ class FrostedThemeData with Diagnosticable {
   ///
   /// - the glass is the set's `surface` at 62% (the high glass at 78%), at
   ///   night the surface a step toward `surfaceAlt`, rimmed in white (at
-  ///   night 18%, a line of light) and edged in the set's `border`; the wash
-  ///   is the page ink at 4.5%, the rule between rows
+  ///   night 18%, a line of light) and edged in the set's `border`; the tint
+  ///   is the page text colour at 4.5%, the rule between rows
   /// ([FrostedColorScheme.border])
   ///   the record's `border` at 60%; a field's
   ///   well is the glass at 82%;
   /// - the act (every button, chip and toggle that is on) wears the set's
   ///   `accent`, from the accent eased 10% to white down to the accent, its
-  ///   ink `onAccent`; its focus ring the surface then the accent; the
+  ///   text colour `onAccent`; its focus ring the surface then the accent; the
   ///   accent's words are the set's `accentText`;
-  /// - the quieter inks (`textSecondary`, `textTertiary`) are the record's;
+  /// - the quieter text colours (`textSecondary`, `textTertiary`) are the record's;
   /// - money in is `success`, over budget `danger`, the warning `warning`
   ///   (turned toward amber until it stands 40 degrees of hue from the
   ///   danger), the cold of a frozen card the accent turned to blue (212
-  ///   degrees), each with its tint (at night 18%, so a chip is lit from
-  ///   within); the four eased apart from each other and from the quiet ink
+  ///   degrees), each with its tint (in dark mode 18%, so a chip is highlighted from
+  ///   within); the four eased apart from each other and from the quiet text colour
   ///   until a reader tells them apart;
   /// - the spectrum is twenty hues turned round the wheel from the accent
   ///   ([FrostedHue.turned], on the light set): the eight categories in
   ///   eighths, the objects in sixths from a third round, money in
-  ///   `success`, a move the quiet ink, the allocation bands and the prism's
-  ///   own hue at the accent; at night the same pastels lit from within
+  ///   `success`, a move the quiet text colour, the allocation bands and the prism's
+  ///   own hue at the accent; in dark mode the same pastels lit from within
   ///   ([FrostedHue.lit]) on the dark set's tile;
-  /// - the washes of light are the accent, `danger` and `warning` each eased
-  ///   60% toward white, at 60% strength; at night the same three hues at
+  /// - the glows of light are the accent, `danger` and `warning` each eased
+  ///   60% toward white, at 60% strength; in dark mode the same three hues at
   ///   the saturated middle of their lightness, at 50%, so they glow;
   /// - the rim of light is the five pastel stops of the categories at 0, 2,
-  ///   3, 5 and 7; the pearl (a card) is the accent's palest tint by day and
-  ///   at night a smoked pearl, the well deepened 18% toward the accent with
-  ///   the night's blush and glow; its words the page's inks; its rim the
+  ///   3, 5 and 7; the pearl (a card) is the accent's palest tint in light mode and
+  ///   in dark mode a smoked pearl, the well deepened 18% toward the accent with
+  ///   the night's blush and glow; its text the page's text colours; its rim the
   ///   same stops; an avatar's pearl the
-  ///   subtle washes of the accent, `danger` and `warning` (at night the
+  ///   subtle tints of the accent, `danger` and `warning` (in dark mode the
   ///   well lit 30% toward their glow);
   /// - the charts' line runs from the accent through its mix with `danger`
   ///   to `danger`; the grid is the `border` at half; the area the accent at
@@ -2155,13 +2223,13 @@ class FrostedThemeData with Diagnosticable {
   /// - the bars, the sheet, the menu and the sidebar are the `surface`
   ///   (the sheet eased 3% toward the background at its foot), edged in the
   ///   `border`; the toast is `surfaceInverse` with `textInverse` words by
-  ///   day and a raised dark glass with the page ink at night, so the act
-  ///   stays the one light face; their shadows are the set's `shadowLg` (a
+  ///   day and a raised dark glass with the page text colour in dark mode, so the act
+  ///   stays the one light surface; their shadows are the set's `shadowLg` (a
   ///   tile's and the bar's `shadowMd`); the cards' own shadows are the
-  ///   ink's shade by day and black at night;
-  /// - the sheens ([FrostedSheens]) are opal's by day and the night's at
+  ///   text colour's shade in light mode and black in dark mode;
+  /// - the sheens ([FrostedSheens]) are opal's in light mode and the night's at
   ///   night, its halo, merchant card, bead and struck figure on the set's
-  ///   own canvas, glass, well and ink ([FrostedSheens.on]);
+  ///   own canvas, glass, well and text colour ([FrostedSheens.on]);
   /// - the corners are the record's, but the small corner rounds no
   ///   further than the card's (a pill small corner would clip a
   ///   picture's rank and tag in its corners);
@@ -2175,7 +2243,7 @@ class FrostedThemeData with Diagnosticable {
   /// `bodyLarge` and
   ///   `body` at 16; [FrostedTextTheme.bodyMedium] its `bodySmall` at 14;
   /// [FrostedTextTheme.amount] its `body` in
-  ///   the display face, tabular; [FrostedTextTheme.labelMedium] and
+  ///   the display style, tabular; [FrostedTextTheme.labelMedium] and
   /// [FrostedTextTheme.bodySmall] its `caption` at 12;
   ///   [FrostedTextTheme.labelLarge] and [FrostedTextTheme.labelSmall] its
   /// `label` at 14 and 12; [FrostedTextTheme.link] and [FrostedTextTheme.tab]
@@ -2188,7 +2256,7 @@ class FrostedThemeData with Diagnosticable {
   /// [FrostedTextTheme.wordmark] its `h2` at 24 in
   ///   600.
   ///
-  /// The faces a record names stand in as the bundled Bricolage Grotesque
+  /// The surfaces a record names stand in as the bundled Bricolage Grotesque
   /// (the display slots) and DM Sans (the text slots); a record's mono is
   /// Bricolage with tabular figures.
   // Opal's strengths for its lines by day (`_Source`), as alphas of the ink,
@@ -2238,7 +2306,7 @@ class FrostedThemeData with Diagnosticable {
       bool display = false,
       bool tabular = false,
     }) => _type(
-      face: display ? face : textFace,
+      face: display ? displayFontFamily : textFontFamily,
       size: size,
       line: line,
       weight: weight ?? t.weight,
@@ -2328,8 +2396,8 @@ class FrostedThemeData with Diagnosticable {
       FrostedHue(
         a: Color.lerp(c.success, white, 0.35)!,
         b: Color.lerp(c.success, white, 0.45)!,
-        ink: c.success,
-        inkDeep: Color.lerp(c.success, c.textPrimary, 0.4)!,
+        foreground: c.success,
+        foregroundDeep: Color.lerp(c.success, c.textPrimary, 0.4)!,
         tint: a(c.success, 0.13),
         tintSolid: a(c.success, 0.16),
         edge: a(c.success, 0.3),
@@ -2339,8 +2407,8 @@ class FrostedThemeData with Diagnosticable {
       FrostedHue(
         a: Color.lerp(c.textTertiary, white, 0.3)!,
         b: c.textTertiary,
-        ink: c.textSecondary,
-        inkDeep: c.textPrimary,
+        foreground: c.textSecondary,
+        foregroundDeep: c.textPrimary,
         tint: a(c.textPrimary, 0.045),
         tintSolid: a(c.textPrimary, 0.05),
         edge: a(c.textPrimary, 0.08),
@@ -2395,10 +2463,10 @@ class FrostedThemeData with Diagnosticable {
         : a(Color.lerp(c.danger, white, 0.6)!, 0.55);
     final sheens = dark
         ? FrostedSheens.night.on(
-            ground: c.background,
+            background: c.background,
             glass: glassBase,
             bead: c.surfaceAlt,
-            ink: c.textPrimary,
+            text: c.textPrimary,
           )
         : FrostedSheens.day;
     // The night's toast: a raised dark glass, so the act stays the one light
@@ -2518,7 +2586,7 @@ class FrostedThemeData with Diagnosticable {
               Color.lerp(c.warning, white, 0.82)!,
             ],
       sheens: sheens,
-      charts: FrostedChartInks(
+      charts: FrostedChartColors(
         line: [c.accent, Color.lerp(c.accent, c.danger, 0.5)!, c.danger],
         grid: a(c.border, 0.5),
         areaFrom: a(c.accent, dark ? 0.2 : 0.16),
@@ -2724,7 +2792,7 @@ class FrostedThemeData with Diagnosticable {
     FrostedToastColors? toast,
     FrostedHues? hues,
     FrostedLights? lights,
-    FrostedChartInks? charts,
+    FrostedChartColors? charts,
     FrostedSheens? sheens,
     FrostedDensity? density,
     RawTypeface? typeface,
@@ -2773,7 +2841,7 @@ class FrostedThemeData with Diagnosticable {
   );
 
   /// Opal, the default: the look as it was drawn, a pale canvas under
-  /// three washes of light, glass tiles and one ink act.
+  /// three glows of light, glass tiles and one text colour act.
   factory FrostedThemeData.opal([Brightness brightness = Brightness.light]) =>
       _preset('opal', brightness);
 
@@ -2782,13 +2850,13 @@ class FrostedThemeData with Diagnosticable {
   /// and [success], [danger] and [warning] money in, over and a warning,
   /// each the quartz palette's when null. Every role is then dressed the
   /// way the presets are (`FrostedThemeData._fromTokens`): the spectrum
-  /// turned round the wheel from [accent], the washes of light its tints.
+  /// turned round the wheel from [accent], the glows of light its tints.
   /// The colours are used as given; the act's words, as Material pairs a
-  /// primary and its on-primary, are white or the day's ink, whichever reads
+  /// primary and its on-primary, are white or the day's text colour, whichever reads
   /// better on [accent]. Only colour changes: the type is Opal's, the look's
   /// own
-  /// (its faces, sizes, weights and tracking), each style in this theme's
-  /// inks, so a seeded theme sets every word as the default does.
+  /// (its surfaces, sizes, weights and tracking), each style in this theme's
+  /// text colours, so a seeded theme sets every word as the default does.
   ///
   /// ```dart
   /// final theme = FrostedThemeData.from(accent: const Color(0xFF0A7CFF));
@@ -2871,7 +2939,7 @@ class FrostedThemeData with Diagnosticable {
 
   /// This theme's dark appearance, wearing this theme's knobs: itself when
   /// it is dark, else its own theme's dark one (opal's for a theme
-  /// [FrostedThemeData.from] made). What a media ground (a full-bleed photograph or video)
+  /// [FrostedThemeData.from] made). What a media background (a full-bleed photograph or video)
   /// draws its chrome in when [FrostedTheme] names no dark theme.
   FrostedThemeData get darkTwin {
     if (isDark) return this;
@@ -2900,8 +2968,8 @@ class FrostedThemeData with Diagnosticable {
 
   /// This theme's light appearance, wearing this theme's knobs: itself when
   /// it is light, else its own theme's light one (opal's for a theme
-  /// [FrostedThemeData.from] made). What the words straight on a light
-  /// backdrop take by night ([FrostedPageInk]) when [FrostedTheme] names no
+  /// [FrostedThemeData.from] made). What the text straight on a light
+  /// backdrop take in dark mode ([FrostedPageForeground]) when [FrostedTheme] names no
   /// light theme.
   FrostedThemeData get lightTwin {
     if (!isDark) return this;
@@ -2927,8 +2995,8 @@ class FrostedThemeData with Diagnosticable {
   static final Expando<FrostedThemeData> _lightTwins =
       Expando<FrostedThemeData>('frosted light');
 
-  /// This theme with [other]'s inks for its words (the text inks, the
-  /// accent's word, money in, over and cold, and every type style's ink):
+  /// This theme with [other]'s text colours for its text (the text colours, the
+  /// accent's word, money in, over and cold, and every type style's text colour):
   /// what words straight on a backdrop of [other]'s appearance take.
   FrostedThemeData _pagedAs(FrostedThemeData other) {
     final hit = _paged[this];
@@ -2971,24 +3039,32 @@ class FrostedThemeData with Diagnosticable {
   static final FrostedThemeData _frostedLight = _opal(Brightness.light);
   static final FrostedThemeData _frostedDark = _opal(Brightness.dark);
 
-  /// The bundled display face every title and figure is set in: Bricolage
+  /// The bundled display style every title and figure is set in: Bricolage
   /// Grotesque, one variable file whose weight and optical-size axes every
   /// style sets (Frosted's `--font-d`).
-  static const String face = frostedFontPackage == null
+  static const String displayFontFamily = frostedFontPackage == null
       ? 'BricolageGrotesque'
       : 'packages/$frostedFontPackage/BricolageGrotesque';
 
-  /// The bundled text face: DM Sans, the running copy, the labels and the chips
+  /// The same as [displayFontFamily].
+  @Deprecated('Use displayFontFamily. This was deprecated in frosted_ui 4.1.0.')
+  static const String face = displayFontFamily;
+
+  /// The bundled text typeface: DM Sans, the running copy, the labels and the chips
   /// (Frosted's `--font-t`).
-  static const String textFace = frostedFontPackage == null
+  static const String textFontFamily = frostedFontPackage == null
       ? 'DMSans'
       : 'packages/$frostedFontPackage/DMSans';
 
+  /// The same as [textFontFamily].
+  @Deprecated('Use textFontFamily. This was deprecated in frosted_ui 4.1.0.')
+  static const String textFace = textFontFamily;
+
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
-  /// A style on one of the two faces: its weight set as a [FontWeight] and
-  /// as the face's `wght` axis, its optical size as the `opsz` axis (Chrome
-  /// sets it automatically; Flutter does not), clamped to the face's axis
+  /// A style on one of the two typefaces: its weight set as a [FontWeight] and
+  /// as the typeface's `wght` axis, its optical size as the `opsz` axis (Chrome
+  /// sets it automatically; Flutter does not), clamped to the surface's axis
   /// (Bricolage 12..96, DM Sans 9..40).
   static TextStyle _type({
     required String face,
@@ -2999,14 +3075,14 @@ class FrostedThemeData with Diagnosticable {
     double trackingEm = 0,
     bool tabular = false,
   }) {
-    final display = face == FrostedThemeData.face;
+    final display = face == FrostedThemeData.displayFontFamily;
     final opsz = display ? size.clamp(12.0, 96.0) : size.clamp(9.0, 40.0);
     return TextStyle(
       fontFamily: face,
       // A glyph the display face lacks comes from the text face, then the
       // platform's own fonts (Noto on the web): Arabic, Hebrew, Chinese,
       // Japanese, Devanagari and Thai never show as boxes.
-      fontFamilyFallback: display ? const [textFace] : null,
+      fontFamilyFallback: display ? const [textFontFamily] : null,
       fontSize: size,
       fontWeight: FontWeight(weight),
       fontVariations: [
@@ -3023,8 +3099,8 @@ class FrostedThemeData with Diagnosticable {
 
   // --- opal --------------------------------------------------------------------
 
-  /// Opal, the first palette: by day the values of `_Source`, role for role;
-  /// by night `_Night`, light through dark glass.
+  /// Opal, the first palette: in light mode the values of `_Source`, role for role;
+  /// in dark mode `_Night`, light through dark glass.
 
   static FrostedThemeData _opal(Brightness brightness) {
     final dark = brightness == Brightness.dark;
@@ -3064,7 +3140,7 @@ class FrostedThemeData with Diagnosticable {
       bool display = false,
       bool tabular = false,
     }) => _type(
-      face: display ? face : textFace,
+      face: display ? displayFontFamily : textFontFamily,
       size: size,
       line: line,
       weight: weight,
@@ -3337,8 +3413,8 @@ class FrostedThemeData with Diagnosticable {
   /// Which appearance this theme is.
   final Brightness brightness;
 
-  /// The theme's colours by role: the page, its words, the accent, the tones,
-  /// money's inks and the controls' own.
+  /// The theme's colours by role: the page, its text, the accent, the tones,
+  /// money's text colours and the controls' own.
   final FrostedColorScheme colorScheme;
 
   /// The theme's text styles: Material's `TextTheme` slots, by role and size,
@@ -3346,18 +3422,18 @@ class FrostedThemeData with Diagnosticable {
   /// width, a monogram, the wordmark).
   final FrostedTextTheme textTheme;
 
-  /// The shadows the theme's faces cast.
+  /// The shadows the theme's surfaces cast.
   final FrostedShadows shadows;
 
   /// The glass's colours: a tile's frosted fill, its edge and rim, a field's
   /// well, the bars, the sidebar, a sheet, a menu and the prism bar's tube.
   final FrostedGlassColors glass;
 
-  /// The pearl's colours: the pale credit card, its words and its usage bar,
+  /// The pearl's colours: the pale credit card, its text and its usage bar,
   /// and an avatar's pearl.
   final FrostedPearlColors pearl;
 
-  /// The toast's colours: its slab, the words and the light on it, its mark and
+  /// The toast's colours: its slab, the text and the light on it, its mark and
   /// its action.
   final FrostedToastColors toast;
 
@@ -3365,11 +3441,11 @@ class FrostedThemeData with Diagnosticable {
   /// a move, the allocation bands.
   final FrostedHues hues;
 
-  /// The washes of light behind the glass.
+  /// The glows of light behind the glass.
   final FrostedLights lights;
 
-  /// The inks the charts are drawn in.
-  final FrostedChartInks charts;
+  /// The text colours the charts are drawn in.
+  final FrostedChartColors charts;
 
   /// The light laid on the marks and the objects (see [FrostedSheens]).
   final FrostedSheens sheens;
@@ -3388,32 +3464,32 @@ class FrostedThemeData with Diagnosticable {
 
   final FrostedDensity? _density;
 
-  /// The face everything read is set in (the look's DM Sans), with its cap
+  /// The typeface everything read is set in (the look's DM Sans), with its cap
   /// height: every label centres its capitals by it. Set through [copyWith],
-  /// which sets every text slot of [textTheme] in the new face.
+  /// which sets every text slot of [textTheme] in the new surface.
   ///
   /// ```dart
   /// FrostedThemeData.opal().copyWith(typeface: const RawTypeface(family: 'Inter', capHeight: 0.728))
   /// ```
   final RawTypeface typeface;
 
-  /// The face the heads and figures are set in (the look's Bricolage
+  /// The surface the heads and figures are set in (the look's Bricolage
   /// Grotesque), with its cap height. Set through [copyWith], which sets
-  /// every display slot of [textTheme] in the new face.
+  /// every display slot of [textTheme] in the new surface.
   ///
   /// ```dart
   /// FrostedThemeData.opal().copyWith(displayTypeface: const RawTypeface(family: 'Fraunces', capHeight: 0.7))
   /// ```
   final RawTypeface displayTypeface;
 
-  /// DM Sans, bundled: the face of [typeface] by default.
+  /// DM Sans, bundled: the typeface of [typeface] by default.
   static const RawTypeface defaultTypeface = RawTypeface(
     family: 'DMSans',
     package: frostedFontPackage,
     capHeight: frostedSansCap,
   );
 
-  /// Bricolage Grotesque, bundled: the face of [displayTypeface] by default.
+  /// Bricolage Grotesque, bundled: the surface of [displayTypeface] by default.
   static const RawTypeface defaultDisplayTypeface = RawTypeface(
     family: 'BricolageGrotesque',
     package: frostedFontPackage,
@@ -3440,7 +3516,7 @@ class FrostedThemeData with Diagnosticable {
   /// scope wins. Frosted's: 40 for both.
   final RawTapTargets tapTargets;
 
-  /// Frosted's floors: 40 for a finger and for a pointer (a mouse or a
+  /// Frosted's minimums: 40 for a finger and for a pointer (a mouse or a
   /// trackpad), as Material's desktop density keeps its targets 40.
   static const RawTapTargets defaultTapTargets = RawTapTargets(
     pointer: Size.square(40),
@@ -3480,9 +3556,9 @@ class FrostedThemeData with Diagnosticable {
   /// reports high contrast.
   final bool opaqueMaterials;
 
-  /// Families every text style falls back on, after Frosted's own faces,
+  /// Families every text style falls back on, after Frosted's own surfaces,
   /// for the glyphs they lack: as Material's `ThemeData.fontFamilyFallback`
-  /// reaches every style. On the web a face loaded at run time (a Noto Sans
+  /// reaches every style. On the web a typeface loaded at run time (a Noto Sans
   /// JP subset, so Japanese shows Japanese forms rather than the engine's
   /// Chinese ones) is only drawn where a style names it. Empty by default.
   ///
@@ -3560,15 +3636,15 @@ class FrostedThemeData with Diagnosticable {
   /// nothing else shows them: an off switch's track and knob, an empty check
   /// or radio, a field's edge, the chosen segment, chip, tab or link:
   /// [FrostedColorScheme.controlEdge], or where that is null the strong
-  /// hairline three quarters of the way to the quiet ink.
+  /// hairline three quarters of the way to the quiet text colour.
   Color get controlEdge => _controlEdgeOf(colorScheme);
 
-  /// The words on the plate under a chosen tab or link:
-  /// [FrostedColorScheme.onChosen], or the page's ink where that is null.
+  /// The text on the plate under a chosen tab or link:
+  /// [FrostedColorScheme.onChosen], or the page's text colour where that is null.
   Color get onChosen => _onChosenOf(colorScheme);
 
   /// [FrostedColorScheme.onUnreadDot], or where that is null whichever of
-  /// `onDanger`, white and the page's dark ink reads best on the unread dot.
+  /// `onDanger`, white and the page's dark text colour reads best on the unread dot.
   Color get onUnreadDot => _onUnreadDotOf(colorScheme);
 
   /// Whether this theme is a dark appearance.
@@ -3580,16 +3656,20 @@ class FrostedThemeData with Diagnosticable {
     return categories[index % categories.length];
   }
 
-  /// The ink of a figure of [flow]: money in's green, else the page ink (a
-  /// move the quiet ink).
-  Color flowInk(FrostedMoneyFlow flow) => switch (flow) {
+  /// The text colour of a figure of [flow]: money in's green, else the page text colour (a
+  /// move the quiet text colour).
+  Color flowColor(FrostedMoneyFlow flow) => switch (flow) {
     FrostedMoneyFlow.inflow => colorScheme.moneyIn,
     FrostedMoneyFlow.transfer => colorScheme.textSecondary,
     _ => colorScheme.textPrimary,
   };
 
-  /// The ink a tone's words wear.
-  Color toneInk(FrostedTone tone) => switch (tone) {
+  /// The same as [flowColor].
+  @Deprecated('Use flowColor. This was deprecated in frosted_ui 4.1.0.')
+  Color flowInk(FrostedMoneyFlow flow) => flowColor(flow);
+
+  /// The text colour a tone's words wear.
+  Color toneTextColor(FrostedTone tone) => switch (tone) {
     FrostedTone.quiet => colorScheme.textSecondary,
     FrostedTone.success => colorScheme.moneyIn,
     FrostedTone.danger => colorScheme.over,
@@ -3597,9 +3677,13 @@ class FrostedThemeData with Diagnosticable {
     FrostedTone.info => colorScheme.cold,
   };
 
+  /// The same as [toneTextColor].
+  @Deprecated('Use toneTextColor. This was deprecated in frosted_ui 4.1.0.')
+  Color toneInk(FrostedTone tone) => toneTextColor(tone);
+
   /// The tint a tone stands on.
   Color toneTint(FrostedTone tone) => switch (tone) {
-    FrostedTone.quiet => glass.wash,
+    FrostedTone.quiet => glass.tint,
     FrostedTone.success => colorScheme.moneyInTint,
     FrostedTone.danger => colorScheme.overTint,
     FrostedTone.warning => colorScheme.warningSubtle,
@@ -3611,7 +3695,7 @@ class FrostedThemeData with Diagnosticable {
   /// little as it takes: each eases toward the most colour its hue holds at
   /// the middle tone, a tenth of the way at a time, all together.
   /// Then every two stand apart as a reader sees them too (CIEDE2000):
-  /// an ink still too near eases on alone, and last turns its hue.
+  /// a text colour still too near eases on alone, and last turns its hue.
   static List<Color> _spreadTones(
     Color quiet,
     List<Color> inks, {
@@ -3770,15 +3854,15 @@ class FrostedThemeData with Diagnosticable {
     return math.min(gap, 360 - gap) >= 15;
   }
 
-  /// The WCAG contrast ratio of [ink] on [ground], 1..21, as it is seen:
-  /// a translucent ink is laid over the ground first. [ground] is read as
+  /// The WCAG contrast ratio of [foreground] on [background], 1..21, as it is seen:
+  /// a translucent text colour is laid over the background first. [background] is read as
   /// opaque. ui_core's `RawPalette.contrastRatio`.
-  static double contrast(Color ink, Color ground) =>
-      RawPalette.contrastRatio(ink, ground);
+  static double contrast(Color foreground, Color background) =>
+      RawPalette.contrastRatio(foreground, background);
 
   /// This theme with the named values replaced, as Material's
   /// `ThemeData.copyWith`. A new [typeface] or [displayTypeface] sets every
-  /// style of [textTheme] in its face, unless a [textTheme] is given too.
+  /// style of [textTheme] in its surface, unless a [textTheme] is given too.
   /// Every value is drawn as given: a shadow, a glass colour, a sheen or a
   /// material of an app's own as well as a colour.
   ///
@@ -3799,7 +3883,7 @@ class FrostedThemeData with Diagnosticable {
     FrostedToastColors? toast,
     FrostedHues? hues,
     FrostedLights? lights,
-    FrostedChartInks? charts,
+    FrostedChartColors? charts,
     FrostedSheens? sheens,
     FrostedDensity? density,
     RawTypeface? typeface,
@@ -3874,7 +3958,7 @@ class FrostedThemeData with Diagnosticable {
     );
   }
 
-  /// [style] falling back on [to] after its own faces, in place of [was].
+  /// [style] falling back on [to] after its own surfaces, in place of [was].
   static TextStyle _fallingBack(
     TextStyle style,
     List<String> was,
@@ -3906,7 +3990,7 @@ class FrostedThemeData with Diagnosticable {
       toast: FrostedToastColors.lerp(a.toast, b.toast, t),
       hues: FrostedHues.lerp(a.hues, b.hues, t),
       lights: FrostedLights.lerp(a.lights, b.lights, t),
-      charts: FrostedChartInks.lerp(a.charts, b.charts, t),
+      charts: FrostedChartColors.lerp(a.charts, b.charts, t),
       sheens: FrostedSheens.lerp(a.sheens, b.sheens, t),
       density: a._density == null && b._density == null
           ? null
@@ -4001,7 +4085,7 @@ class FrostedThemeData with Diagnosticable {
         ),
       )
       ..add(
-        DiagnosticsProperty<FrostedChartInks>(
+        DiagnosticsProperty<FrostedChartColors>(
           'charts',
           charts,
           level: DiagnosticLevel.debug,
@@ -4061,8 +4145,8 @@ class FrostedThemeData with Diagnosticable {
   }
 
   /// [style] set in [toText] and [toDisplay], from [fromText] and
-  /// [fromDisplay]: a display style in the display face (falling back on
-  /// the text face), the rest in the text face.
+  /// [fromDisplay]: a display style in the display style (falling back on
+  /// the text surface), the rest in the text surface.
   static TextStyle _retyped(
     TextStyle style,
     RawTypeface fromText,
@@ -4094,8 +4178,8 @@ class FrostedThemeData with Diagnosticable {
   }
 }
 
-/// The theme's colours by role: the page, its words, the accent, the tones,
-/// money's inks and the controls' own.
+/// The theme's colours by role: the page, its text, the accent, the tones,
+/// money's text colours and the controls' own.
 ///
 /// One of [FrostedThemeData]'s groups ([FrostedThemeData.colorScheme]); every
 /// preset fills it; [FrostedThemeData.copyWith] takes a new one, and
@@ -4151,17 +4235,17 @@ class FrostedColorScheme with Diagnosticable {
     this.onUnreadDot,
   });
 
-  /// The canvas the page stands on, under the washes of light.
+  /// The canvas the page stands on, under the glows of light.
   final Color background;
 
-  /// A glass tile's face as it reads over the canvas, made opaque: the
+  /// A glass tile's surface as it reads over the canvas, made opaque: the
   /// stand-in for a card, a list or a field where glass cannot be drawn.
   final Color surface;
 
-  /// The quieter face inside a tile: the wash over the surface.
+  /// The quieter surface inside a tile: the tint over the surface.
   final Color surfaceAlt;
 
-  /// The ink as a face: the act's pill, the toast's slab.
+  /// The text colour as a surface: the act's pill, the toast's slab.
   final Color surfaceInverse;
 
   /// The rule between rows, settings and facts, and down the sidebar's edge.
@@ -4176,47 +4260,47 @@ class FrostedColorScheme with Diagnosticable {
   /// Quieter words: a row's second line, a label, a link.
   final Color textSecondary;
 
-  /// The caption ink: a cap, a tab at rest, a note, an axis label.
+  /// The caption text colour: a cap, a tab at rest, a note, an axis label.
   final Color textTertiary;
 
   /// Words on [surfaceInverse]: a button's, a toast's.
   final Color textInverse;
 
-  /// The one accent: the ink. Frosted has none apart from it; every act is the
-  /// ink pill.
+  /// The one accent: the text colour. Frosted has none apart from it; every act is the
+  /// text colour pill.
   final Color accent;
 
-  /// The ink on an [accent] face.
+  /// The text colour on an [accent] surface.
   final Color onAccent;
 
-  /// The accent's wash: the wash itself.
+  /// The accent's tint: the tint itself.
   final Color accentSubtle;
 
-  /// An accent-coloured WORD: the ink.
+  /// An accent-coloured WORD: the text colour.
   final Color accentText;
 
   /// The good tone: money in, a goal on track, a kept budget.
   final Color success;
 
-  /// The ink on a [success] face.
+  /// The text colour on a [success] surface.
   final Color onSuccess;
 
-  /// The good wash.
+  /// The good tint.
   final Color successSubtle;
 
   /// The warning tone: a budget nearly spent, a nudge.
   final Color warning;
 
-  /// The warning wash.
+  /// The warning tint.
   final Color warningSubtle;
 
   /// The bad tone: over budget, a destructive act.
   final Color danger;
 
-  /// The ink on a [danger] face.
+  /// The text colour on a [danger] surface.
   final Color onDanger;
 
-  /// The bad wash.
+  /// The bad tint.
   final Color dangerSubtle;
 
   /// The scrim under a sheet, a dialog or a menu.
@@ -4231,13 +4315,13 @@ class FrostedColorScheme with Diagnosticable {
   /// The light along the act's top inside edge.
   final Color buttonSheen;
 
-  /// The ink on the act.
+  /// The text colour on the act.
   final Color onButton;
 
-  /// The inner white of the focus ring round a lit act.
+  /// The inner white of the focus ring round a highlighted act.
   final Color ringInner;
 
-  /// The outer ink of the focus ring round a lit act.
+  /// The outer text colour of the focus ring round a highlighted act.
   final Color ringOuter;
 
   /// Money in: an amount that came in, a positive change.
@@ -4252,7 +4336,7 @@ class FrostedColorScheme with Diagnosticable {
   /// Over budget's tint.
   final Color overTint;
 
-  /// The ink of a frozen card's cold.
+  /// The text colour of a frozen card's cold.
   final Color cold;
 
   /// The tint of a frozen card's cold.
@@ -4264,7 +4348,7 @@ class FrostedColorScheme with Diagnosticable {
   /// The unread dot on the bell and the ring round it.
   final Color unreadDot;
 
-  /// The track of a meter on a pane's floor.
+  /// The track of a meter on a pane's minimum.
   final Color meterTrack;
 
   /// The pace tick across a bar.
@@ -4281,17 +4365,17 @@ class FrostedColorScheme with Diagnosticable {
 
   /// The ring a control wears at rest where nothing else says it is there
   /// or what state it is in: an empty check, a radio, a menu's check, an
-  /// empty star, an off switch, a field's edge by night. Null draws the
-  /// strong hairline three quarters of the way to the quiet ink
+  /// empty star, an off switch, a field's edge in dark mode. Null draws the
+  /// strong hairline three quarters of the way to the quiet text colour
   /// ([textTertiary]), over the [surface].
   final Color? controlEdge;
 
-  /// The words on the plate under a chosen tab or link. Null draws them in
+  /// The text on the plate under a chosen tab or link. Null draws them in
   /// [textPrimary].
   final Color? onChosen;
 
   /// A count's words on the unread dot (a badge); null takes whichever of
-  /// [onDanger], white and the page's dark ink reads best on [unreadDot].
+  /// [onDanger], white and the page's dark text colour reads best on [unreadDot].
   final Color? onUnreadDot;
 
   /// The act's fill: [buttonTop] falling to [buttonBottom].
@@ -4633,32 +4717,32 @@ class FrostedTextTheme with Diagnosticable {
   /// fact's value.
   final TextStyle titleMedium;
 
-  /// A small title in the display face (600 14/14): a band's figure, the
+  /// A small title in the display style (600 14/14): a band's figure, the
   /// month switch, a frozen card's word.
   final TextStyle titleSmall;
 
   /// Running copy (400 16/22).
   final TextStyle bodyLarge;
 
-  /// A quiet line in the secondary ink (400 14/19): a row's second line, a
+  /// A quiet line in the secondary text colour (400 14/19): a row's second line, a
   /// fact's label, "of $2,700".
   final TextStyle bodyMedium;
 
-  /// A note in the caption ink (400 12/17): a field's help, a setting's
+  /// A note in the caption text colour (400 12/17): a field's help, a setting's
   /// second line.
   final TextStyle bodySmall;
 
   /// A button's word (600 14/14).
   final TextStyle labelLarge;
 
-  /// A cap in the caption ink (500 12/16): a tile's eyebrow, a field's
+  /// A cap in the caption text colour (500 12/16): a tile's eyebrow, a field's
   /// label.
   final TextStyle labelMedium;
 
   /// A chip's, a tab's and a legend's word (500 12/12).
   final TextStyle labelSmall;
 
-  /// A tracked cap (500 12/16, tracked 0.04em) in the caption ink: a frozen
+  /// A tracked cap (500 12/16, tracked 0.04em) in the caption text colour: a frozen
   /// card's word, a card's kind.
   final TextStyle overline;
 
@@ -4666,17 +4750,17 @@ class FrostedTextTheme with Diagnosticable {
   /// summary figure.
   final TextStyle stat;
 
-  /// An amount in a row (500 16/20, display face, tabular).
+  /// An amount in a row (500 16/20, display style, tabular).
   final TextStyle amount;
 
-  /// A smaller amount (500 14/16, display face, tabular): a part's, a
+  /// A smaller amount (500 14/16, display style, tabular): a part's, a
   /// menu's.
   final TextStyle amountSmall;
 
-  /// A link and a nav item's word (500 14/14) in the secondary ink.
+  /// A link and a nav item's word (500 14/14) in the secondary text colour.
   final TextStyle link;
 
-  /// A tab's word under its glyph (500 12/12) in the caption ink.
+  /// A tab's word under its glyph (500 12/12) in the caption text colour.
   final TextStyle tab;
 
   /// Figures of one width, tracked (500 14, tabular): a card number.
@@ -4685,7 +4769,7 @@ class FrostedTextTheme with Diagnosticable {
   /// Small tracked figures (500 12, tabular): a card's last four.
   final TextStyle monoSmall;
 
-  /// A monogram's or an avatar's letters (600 14/14, display face).
+  /// A monogram's or an avatar's letters (600 14/14, display style).
   final TextStyle monogram;
 
   /// The app's wordmark in the sidebar (600 24/24).
@@ -4914,7 +4998,7 @@ class FrostedTextTheme with Diagnosticable {
   }
 }
 
-/// The shadows the theme's faces cast.
+/// The shadows the theme's surfaces cast.
 ///
 /// One of [FrostedThemeData]'s groups ([FrostedThemeData.shadows]); every
 /// preset fills it; [FrostedThemeData.copyWith] takes a new one, and
@@ -4957,7 +5041,7 @@ class FrostedShadows with Diagnosticable {
   /// The shadow under the act's pill.
   final List<BoxShadow> button;
 
-  /// The shadow under a raised white face: a chosen segment, a swap button.
+  /// The shadow under a raised white surface: a chosen segment, a swap button.
   final List<BoxShadow> raised;
 
   /// The shadow the pearl credit card casts.
@@ -5070,7 +5154,9 @@ class FrostedGlassColors with Diagnosticable {
     required this.edge,
     required this.rim,
     required this.spectrumStops,
-    required this.wash,
+    Color? tint,
+    @Deprecated('Use tint. This was deprecated in frosted_ui 4.1.0.')
+    Color? wash,
     required this.well,
     required this.wellEdge,
     required this.plane,
@@ -5088,7 +5174,8 @@ class FrostedGlassColors with Diagnosticable {
     required this.menuEdge,
     required this.track,
     required this.trackEdge,
-  });
+  }) : assert((tint ?? wash) != null, 'FrostedGlassColors needs tint.'),
+       tint = tint ?? wash ?? const Color(0x00000000);
 
   /// A tile's frosted glass: white at 62%, the canvas blurred behind it.
   final Color fill;
@@ -5106,9 +5193,13 @@ class FrostedGlassColors with Diagnosticable {
   /// in from nothing at 4% and out to nothing at 96%.
   final List<Color> spectrumStops;
 
-  /// The quiet wash a chip, a date block, a segmented control's track and a
+  /// The quiet tint a chip, a date block, a segmented control's track and a
   /// checked option stand on.
-  final Color wash;
+  final Color tint;
+
+  /// The same as [tint].
+  @Deprecated('Use tint. This was deprecated in frosted_ui 4.1.0.')
+  Color get wash => tint;
 
   /// A field's well: white at 82%.
   final Color well;
@@ -5116,7 +5207,7 @@ class FrostedGlassColors with Diagnosticable {
   /// A field well's inset edge.
   final Color wellEdge;
 
-  /// A plain white face: a segmented control's chosen segment, the month
+  /// A plain white surface: a segmented control's chosen segment, the month
   /// switch's arrow, a swap button, a nudge's mark.
   final Color plane;
 
@@ -5135,13 +5226,13 @@ class FrostedGlassColors with Diagnosticable {
   /// The sidebar's right edge.
   final Color sidebarEdge;
 
-  /// The current nav link's face.
+  /// The current nav link's surface.
   final Color navCurrent;
 
-  /// A sheet's face at its top.
+  /// A sheet's surface at its top.
   final Color sheetTop;
 
-  /// A sheet's face at its foot.
+  /// A sheet's surface at its foot.
   final Color sheetBottom;
 
   /// A sheet's edge.
@@ -5150,7 +5241,7 @@ class FrostedGlassColors with Diagnosticable {
   /// The grab handle at a phone sheet's top.
   final Color grabber;
 
-  /// A menu's face.
+  /// A menu's surface.
   final Color menu;
 
   /// A menu's edge.
@@ -5176,7 +5267,7 @@ class FrostedGlassColors with Diagnosticable {
     stops: const [0.04, 0.18, 0.38, 0.56, 0.76, 0.96],
   );
 
-  /// A sheet's face, top to foot.
+  /// A sheet's surface, top to foot.
   LinearGradient get sheetFace => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
@@ -5190,6 +5281,8 @@ class FrostedGlassColors with Diagnosticable {
     Color? edge,
     Color? rim,
     List<Color>? spectrumStops,
+    Color? tint,
+    @Deprecated('Use tint. This was deprecated in frosted_ui 4.1.0.')
     Color? wash,
     Color? well,
     Color? wellEdge,
@@ -5214,7 +5307,7 @@ class FrostedGlassColors with Diagnosticable {
     edge: edge ?? this.edge,
     rim: rim ?? this.rim,
     spectrumStops: spectrumStops ?? this.spectrumStops,
-    wash: wash ?? this.wash,
+    tint: tint ?? wash ?? this.tint,
     well: well ?? this.well,
     wellEdge: wellEdge ?? this.wellEdge,
     plane: plane ?? this.plane,
@@ -5248,7 +5341,7 @@ class FrostedGlassColors with Diagnosticable {
       edge: Color.lerp(a.edge, b.edge, t)!,
       rim: Color.lerp(a.rim, b.rim, t)!,
       spectrumStops: _lerpColors(a.spectrumStops, b.spectrumStops, t),
-      wash: Color.lerp(a.wash, b.wash, t)!,
+      tint: Color.lerp(a.tint, b.tint, t)!,
       well: Color.lerp(a.well, b.well, t)!,
       wellEdge: Color.lerp(a.wellEdge, b.wellEdge, t)!,
       plane: Color.lerp(a.plane, b.plane, t)!,
@@ -5275,7 +5368,7 @@ class FrostedGlassColors with Diagnosticable {
     edge,
     rim,
     spectrumStops,
-    wash,
+    tint,
     well,
     wellEdge,
     plane,
@@ -5312,7 +5405,7 @@ class FrostedGlassColors with Diagnosticable {
       ..add(ColorProperty('edge', edge))
       ..add(ColorProperty('rim', rim))
       ..add(IterableProperty<Color>('spectrumStops', spectrumStops))
-      ..add(ColorProperty('wash', wash))
+      ..add(ColorProperty('tint', tint))
       ..add(ColorProperty('well', well))
       ..add(ColorProperty('wellEdge', wellEdge))
       ..add(ColorProperty('plane', plane))
@@ -5333,7 +5426,7 @@ class FrostedGlassColors with Diagnosticable {
   }
 }
 
-/// The pearl's colours: the pale credit card, its words and its usage bar, and
+/// The pearl's colours: the pale credit card, its text and its usage bar, and
 /// an avatar's pearl.
 ///
 /// One of [FrostedThemeData]'s groups ([FrostedThemeData.pearl]); every
@@ -5372,11 +5465,11 @@ class FrostedPearlColors with Diagnosticable {
   /// The glow the pearl credit card floats on.
   final List<Color> glow;
 
-  /// The ink of the words on the pearl credit card, a pale object in both
+  /// The text colour of the text on the pearl credit card, a pale object in both
   /// appearances.
   final Color text;
 
-  /// The quiet ink of the words on the pearl credit card.
+  /// The quiet text colour of the text on the pearl credit card.
   final Color textSecondary;
 
   /// The card's utilisation bar at its left, running to [usageTo].
@@ -5508,7 +5601,7 @@ class FrostedPearlColors with Diagnosticable {
   }
 }
 
-/// The toast's colours: its slab, the words and the light on it, its mark and
+/// The toast's colours: its slab, the text and the light on it, its mark and
 /// its action.
 ///
 /// One of [FrostedThemeData]'s groups ([FrostedThemeData.toast]); every
@@ -5533,7 +5626,7 @@ class FrostedToastColors with Diagnosticable {
   /// The toast's slab at its foot.
   final Color bottom;
 
-  /// The ink on the toast's slab.
+  /// The text colour on the toast's slab.
   final Color text;
 
   /// The light along the toast's top inside edge.
@@ -5542,10 +5635,10 @@ class FrostedToastColors with Diagnosticable {
   /// The disc of the toast's mark.
   final Color mark;
 
-  /// The ink on the toast's mark.
+  /// The text colour on the toast's mark.
   final Color onMark;
 
-  /// The face of the toast's action.
+  /// The surface of the toast's action.
   final Color action;
 
   /// The toast's slab, top to foot.
@@ -5621,13 +5714,13 @@ class FrostedToastColors with Diagnosticable {
 /// [InheritedTheme] that carries [data] to every Frosted widget under it
 /// (`FrostedTheme.of(context)`, or `context.frostedTheme`), and installs what
 /// the platform's own widgets under it read: the body type and the glyph
-/// ink, Frosted's scroll bar, a quiet Material theme for a text field's
-/// caret and selection (no ink, no splash, no hover wash), and Material's
+/// text colour, Frosted's scroll bar, a quiet Material theme for a text field's
+/// caret and selection (no text colour, no splash, no hover overlay), and Material's
 /// words where the app has none (a `CupertinoApp`'s or a `WidgetsApp`'s
 /// text field asks for them). Put it in the app's builder, above the
 /// navigator, so every route reads it; a nested one re-themes its subtree.
 ///
-/// [darkData] is the dark theme of the same family, which a media ground (a
+/// [darkData] is the dark theme of the same family, which a media background (a
 /// full-bleed photograph or video) draws its chrome in; null is
 /// [FrostedThemeData.darkTwin].
 ///
@@ -5656,19 +5749,19 @@ class FrostedTheme extends StatelessWidget {
   /// The dark theme of the same family; null is [FrostedThemeData.darkTwin].
   final FrostedThemeData? darkData;
 
-  /// The light theme of the same family, whose ink the words straight on a
-  /// light backdrop take by night ([FrostedPageInk]); null is
+  /// The light theme of the same family, whose text colour the text straight on a
+  /// light backdrop take in dark mode ([FrostedPageForeground]); null is
   /// [FrostedThemeData.lightTwin].
   final FrostedThemeData? lightData;
 
   /// What it styles.
   final Widget child;
 
-  /// The theme in scope at [context]; with none, the default preset's, by
-  /// day or by night as the platform is (as `Theme.of` gives Material's
+  /// The theme in scope at [context]; with none, the default preset's, in
+  /// light mode or in dark mode as the platform is (as `Theme.of` gives Material's
   /// default). `context.frostedTheme` is the same; [maybeOf] is null where
   /// there is none.
-  /// Its inks are the ones words on glass take; words straight on the page
+  /// Its text colours are the ones words on glass take; words straight on the page
   /// read [pageOf].
   static FrostedThemeData of(BuildContext context) =>
       maybeOf(context) ??
@@ -5682,9 +5775,9 @@ class FrostedTheme extends StatelessWidget {
       context.dependOnInheritedWidgetOfExactType<_FrostedScope>()?.theme.data;
 
   /// The theme as words that stand straight on the page at [context] read
-  /// it. Over a backdrop that takes the other appearance's ink
-  /// ([FrostedPageInk]: the night sky by day, a light picture by night) its
-  /// inks are that appearance's; inside a face with a fill, and over any
+  /// it. Over a backdrop that takes the other appearance's text colour
+  /// ([FrostedPageForeground]: the night sky in light mode, a light picture in dark mode) its
+  /// text colours are that appearance's; inside a surface with a fill, and over any
   /// other backdrop, it is [of]. A heading of an app's own set straight on
   /// the page takes its style from here; words in a card keep [of]'s.
   ///
@@ -5692,7 +5785,7 @@ class FrostedTheme extends StatelessWidget {
   /// Text('Recent', style: FrostedTheme.pageOf(context).textTheme.titleMedium)
   /// ```
   static FrostedThemeData pageOf(BuildContext context) =>
-      FrostedPageInkScope._over(context, of(context));
+      FrostedPageForegroundScope._over(context, of(context));
 
   /// The dark theme of the family in scope at [context].
   static FrostedThemeData darkOf(BuildContext context) {
@@ -5762,48 +5855,68 @@ class _FrostedScope extends InheritedTheme {
       theme.lightData != oldWidget.theme.lightData;
 }
 
-/// What a [FrostedPageInk] hands the words under it: the theme as given
-/// ([base]), the same theme in the ink that reads on the backdrop ([page]),
-/// and whether the words stand straight on the backdrop ([on]; a face with a
+/// What a [FrostedPageForeground] hands the text under it: the theme as given
+/// ([base]), the same theme in the text colour that reads on the backdrop ([page]),
+/// and whether the text stands straight on the backdrop ([on]; a surface with a
 /// fill turns it off for its own words). Plumbing of the components.
+typedef FrostedPageForegroundScope = FrostedPageInkScope;
+
+/// The same as [FrostedPageForegroundScope], under its old name.
+@Deprecated(
+  'Use FrostedPageForegroundScope. This was deprecated in frosted_ui 4.1.0.',
+)
 class FrostedPageInkScope extends InheritedWidget {
   const FrostedPageInkScope._({
     required this.base,
     required this.page,
-    required this.ground,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in frosted_ui 4.1.0.')
+    Color? ground,
     required this.on,
     required super.child,
-  });
+  }) : assert(
+         (background ?? ground) != null,
+         'FrostedPageForegroundScope needs background.',
+       ),
+       background = background ?? ground ?? const Color(0x00000000);
 
   /// The theme as given.
   final FrostedThemeData base;
 
-  /// The backdrop's colour as the words see it: a plain one's own, the
+  /// The backdrop's colour as the text see it: a plain one's own, the
   /// night sky's middle, a grey of a picture's measured light.
-  final Color ground;
+  final Color background;
 
-  /// [base] in the ink of the backdrop's appearance.
+  /// The same as [background].
+  @Deprecated('Use background. This was deprecated in frosted_ui 4.1.0.')
+  Color get ground => background;
+
+  /// [base] in the text colour of the backdrop's appearance.
   final FrostedThemeData page;
 
-  /// Whether the words here stand straight on the backdrop.
+  /// Whether the text here stand straight on the backdrop.
   final bool on;
 
-  /// [child]'s words straight on the backdrop in [other]'s ink, [base]'s on
-  /// any face with a fill: the default type and glyph ink as well.
+  /// [child]'s words straight on the backdrop in [other]'s text colour, [base]'s on
+  /// any typeface with a fill: the default type and glyph text colour as well.
   static Widget pageOf(
     BuildContext context, {
     required FrostedThemeData base,
     required FrostedThemeData other,
-    required Color ground,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in frosted_ui 4.1.0.')
+    Color? ground,
     required Widget child,
   }) {
+    assert(background != null || ground != null);
+    background ??= ground!;
     final page = base._pagedAs(other);
     final words = DefaultTextStyle.of(context);
     final glyphs = IconTheme.of(context);
-    return FrostedPageInkScope._(
+    return FrostedPageForegroundScope._(
       base: base,
       page: page,
-      ground: ground,
+      background: background,
       on: true,
       child: _defaults(
         words,
@@ -5847,20 +5960,20 @@ class FrostedPageInkScope extends InheritedWidget {
     );
   }
 
-  /// [child]'s words in [base]'s own ink, under a page whose words take
+  /// [child]'s words in [base]'s own text colour, under a page whose words take
   /// another's: a page over a backdrop of the theme's own appearance.
   static Widget own({required FrostedThemeData base, required Widget child}) =>
-      FrostedPageInkScope._(
+      FrostedPageForegroundScope._(
         base: base,
         page: base,
-        ground: base.colorScheme.background,
+        background: base.colorScheme.background,
         on: false,
         child: child,
       );
 
   /// The scope over [context], if any.
-  static FrostedPageInkScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<FrostedPageInkScope>();
+  static FrostedPageForegroundScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FrostedPageForegroundScope>();
 
   static FrostedThemeData _over(BuildContext context, FrostedThemeData data) {
     final scope = maybeOf(context);
@@ -5869,10 +5982,10 @@ class FrostedPageInkScope extends InheritedWidget {
         : data;
   }
 
-  /// [child] as the words on a face with a fill stand: the theme's own ink
-  /// for [FrostedTheme.pageOf], and the default type and glyph ink the page
+  /// [child] as the text on a surface with a fill stand: the theme's own text colour
+  /// for [FrostedTheme.pageOf], and the default type and glyph text colour the page
   /// set turned back to the theme's. [child] as it is where no page above
-  /// takes another ink.
+  /// takes another text colour.
   static Widget onFill(BuildContext context, Widget child) {
     final scope = maybeOf(context);
     if (scope == null || !scope.on) return child;
@@ -5894,10 +6007,10 @@ class FrostedPageInkScope extends InheritedWidget {
     if (words is DefaultTextStyle && words.key == _wordsKey) {
       out = _defaults(words, IconTheme.of(context), back, out);
     }
-    return FrostedPageInkScope._(
+    return FrostedPageForegroundScope._(
       base: scope.base,
       page: scope.page,
-      ground: scope.ground,
+      background: scope.background,
       on: false,
       child: out,
     );
@@ -5905,7 +6018,7 @@ class FrostedPageInkScope extends InheritedWidget {
 
   /// [hue] (an app's, from the theme as given) as a mark straight on the
   /// page at [context] wears it: the same hue of the page's appearance over
-  /// a backdrop that takes another ink, as it is anywhere else.
+  /// a backdrop that takes another text colour, as it is anywhere else.
   static FrostedHue hueOf(BuildContext context, FrostedHue hue) {
     final scope = maybeOf(context);
     if (scope == null || !scope.on) return hue;
@@ -5941,12 +6054,19 @@ class FrostedPageInkScope extends InheritedWidget {
   ];
 
   /// Whether a paint of [fill] and [gradients] over the backdrop carries
-  /// the theme's own ink (its words read at least as well in it as in the
+  /// the theme's own text colour (its text reads at least as well in it as in the
   /// page's): a plate of white over the night sky does, a faint tint
   /// doesn't.
-  bool carries(Color? fill, List<Gradient> gradients, {Color? wash}) {
-    if (fill == null && gradients.isEmpty && wash == null) return false;
-    var under = ground;
+  bool carries(
+    Color? fill,
+    List<Gradient> gradients, {
+    Color? tint,
+    @Deprecated('Use tint. This was deprecated in frosted_ui 4.1.0.')
+    Color? wash,
+  }) {
+    tint ??= wash;
+    if (fill == null && gradients.isEmpty && tint == null) return false;
+    var under = background;
     if (fill != null) under = Color.alphaBlend(fill, under);
     for (final g in gradients) {
       if (g.colors.isEmpty) continue;
@@ -5963,13 +6083,13 @@ class FrostedPageInkScope extends InheritedWidget {
         under,
       );
     }
-    if (wash != null) under = Color.alphaBlend(wash, under);
+    if (tint != null) under = Color.alphaBlend(tint, under);
     return FrostedThemeData.contrast(base.colorScheme.textPrimary, under) >=
         FrostedThemeData.contrast(page.colorScheme.textPrimary, under);
   }
 
-  /// [style] as it reads where [context] stands: the theme's ink turned to
-  /// the page's straight on a backdrop that takes another ink, as it is on a
+  /// [style] as it reads where [context] stands: the theme's text colour turned to
+  /// the page's straight on a backdrop that takes another text colour, as it is on a
   /// fill.
   static TextStyle reink(BuildContext context, TextStyle style) {
     final color = style.color;
@@ -5986,7 +6106,7 @@ class FrostedPageInkScope extends InheritedWidget {
     return _swap(color, scope.base, scope.page);
   }
 
-  /// [color] as it is in [to] when it is one of [from]'s inks.
+  /// [color] as it is in [to] when it is one of [from]'s text colours.
   static Color _swap(Color color, FrostedThemeData from, FrostedThemeData to) {
     if (identical(from, to)) return color;
     final (f, t) = (from.colorScheme, to.colorScheme);
@@ -6008,10 +6128,10 @@ class FrostedPageInkScope extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(FrostedPageInkScope oldWidget) =>
+  bool updateShouldNotify(FrostedPageForegroundScope oldWidget) =>
       !identical(base, oldWidget.base) ||
       !identical(page, oldWidget.page) ||
-      ground != oldWidget.ground ||
+      background != oldWidget.background ||
       on != oldWidget.on;
 
   @override
@@ -6028,7 +6148,7 @@ class FrostedPageInkScope extends InheritedWidget {
       )
       ..add(DiagnosticsProperty<FrostedThemeData>('base', base))
       ..add(DiagnosticsProperty<FrostedThemeData>('page', page))
-      ..add(ColorProperty('ground', ground));
+      ..add(ColorProperty('background', background));
   }
 }
 
@@ -6118,8 +6238,8 @@ final Map<TargetPlatform, Expando<ThemeData>> _materialThemes = {
 };
 
 /// What Flutter's own widgets under Frosted read (a text field's caret,
-/// selection and handles, a route's ground and its page motion), in
-/// Frosted's colours, with no ink, splash, highlight or hover wash. Not in the package's barrel: an app
+/// selection and handles, a route's background and its page motion), in
+/// Frosted's colours, with no text colour, splash, highlight or hover overlay. Not in the package's barrel: an app
 /// never meets a Material type in Frosted's API.
 ThemeData _materialUnder(FrostedThemeData t, TargetPlatform platform) =>
     _materialThemes[platform]![t] ??= ThemeData(
@@ -6251,7 +6371,7 @@ class FrostedThemeDataTween extends Tween<FrostedThemeData> {
   FrostedThemeData lerp(double t) => begin!.lerp(end, t);
 }
 
-/// How a scroll looks under Frosted: a thin bar of quiet ink on a desktop,
+/// How a scroll looks under Frosted: a thin bar of quiet text colour on a desktop,
 /// the stretch on Android, nothing of Material's; everything else (the
 /// physics, the drag devices, the platform) the [parent]'s, the behaviour
 /// in force above the theme. [FrostedTheme] installs it.
@@ -6354,12 +6474,12 @@ extension FrostedTextStyle on TextStyle {
   TextStyle get tabular =>
       copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
-  /// The same style in the display face (Bricolage Grotesque): a strong
+  /// The same style in the display style (Bricolage Grotesque): a strong
   /// figure inside running copy.
-  TextStyle get display => _faced(FrostedThemeData.face);
+  TextStyle get display => _faced(FrostedThemeData.displayFontFamily);
 
-  /// The same style in the text face (DM Sans).
-  TextStyle get text => _faced(FrostedThemeData.textFace);
+  /// The same style in the text typeface (DM Sans).
+  TextStyle get text => _faced(FrostedThemeData.textFontFamily);
 
   /// Set on a line [px] tall: `t.textTheme.bodySmall.line(20)`.
   TextStyle line(double px) => copyWith(height: px / fontSize!);
@@ -6387,8 +6507,10 @@ extension FrostedTextStyle on TextStyle {
     // The text face first, then whatever the style fell back on (the
     // theme's [FrostedThemeData.fontFamilyFallback]).
     fontFamilyFallback: [
-      FrostedThemeData.textFace,
-      ...?fontFamilyFallback?.where((f) => f != FrostedThemeData.textFace),
+      FrostedThemeData.textFontFamily,
+      ...?fontFamilyFallback?.where(
+        (f) => f != FrostedThemeData.textFontFamily,
+      ),
     ],
     fontVariations: _variations(fontVariations, size: fontSize, face: face),
   );
@@ -6401,7 +6523,7 @@ extension FrostedTextStyle on TextStyle {
     String? face,
   }) {
     if (variations == null) return null;
-    final display = (face ?? fontFamily) == FrostedThemeData.face;
+    final display = (face ?? fontFamily) == FrostedThemeData.displayFontFamily;
     return [
       for (final v in variations)
         switch (v.axis) {
@@ -6416,7 +6538,7 @@ extension FrostedTextStyle on TextStyle {
 }
 
 /// The day values the opal preset is written in, each under its own name
-/// (`_Source.ink2` is the secondary ink), and the colours the parts set
+/// (`_Source.ink2` is the secondary text colour), and the colours the parts set
 /// directly.
 ///
 /// How the roles take them:
@@ -6424,31 +6546,31 @@ extension FrostedTextStyle on TextStyle {
 /// - `background` is the canvas. `surface` is the glass tile as it reads
 ///   over the canvas, made opaque (`#FAFAFC`): the tile itself is drawn from
 ///   the glass roles, and `surface` stands in where glass cannot be drawn,
-///   so a part that needs a face (and the contrast tests) reads a real
-///   colour. `surfaceAlt` is the wash over that (`#F0F0F3`).
+///   so a part that needs a surface (and the contrast tests) reads a real
+///   colour. `surfaceAlt` is the tint over that (`#F0F0F3`).
 /// - `border` is the rule between rows (7%); `borderStrong` the grabber's
-///   14%. The glass's `edge` (5.5%) and `wash` (4.5%) stay translucent.
+///   14%. The glass's `edge` (5.5%) and `tint` (4.5%) stay translucent.
 /// - `textPrimary`, `textSecondary` and `textTertiary` are the page's three
-///   inks, opaque, with a quieter one for a figure's cents: the secondary and
-///   the third a step deeper, so they read where a wash is strongest.
-/// - `accent`, `accentText` and `surfaceInverse` are the ink: every act is
-///   the ink pill (a primary button, a chosen filter chip, a pressed option,
+///   text colours, opaque, with a quieter one for a figure's cents: the secondary and
+///   the third a step deeper, so they read where a tint is strongest.
+/// - `accent`, `accentText` and `surfaceInverse` are the text colour: every act is
+///   the text colour pill (a primary button, a chosen filter chip, a pressed option,
 ///   a move button), its fill running `buttonTop` to `buttonBottom`.
 ///   `onAccent` and `textInverse` are white.
 /// - `success` and `moneyIn`, `danger` and `over`, `warning` and `warn`
-///   each come with a tint for their wash. `cold` is the frozen card's blue
+///   each come with a tint for their tint. `cold` is the frozen card's blue
 ///   with its tint and edge.
 /// - `overlay` is the scrim, rgba(30, 28, 50, .3).
 /// - The hues each have seven values.
-/// - The three washes of light, the glass rim's hairline gradient, the pearl
-///   card's layers and glow, the avatar's gradient and the charts' inks are
+/// - The three glows of light, the glass rim's hairline gradient, the pearl
+///   card's layers and glow, the avatar's gradient and the charts' text colours are
 ///   written here as they are drawn.
-/// - The chrome's faces (the top bar, the tab bar, the sidebar, a chosen
+/// - The chrome's surfaces (the top bar, the tab bar, the sidebar, a chosen
 ///   place, a sheet and its grabber, a menu, a toast, the unread dot, the
 ///   prism track, the meter, the pace tick, the switch) take their shadows
 ///   from here; the parts draw their inset rims.
 ///
-/// Type: the display face is Bricolage Grotesque, the text face DM Sans.
+/// Type: the display style is Bricolage Grotesque, the text typeface DM Sans.
 /// Amounts in rows, stats and card numbers are tabular; the hero money keeps
 /// proportional numerals.
 ///
@@ -6467,7 +6589,7 @@ abstract final class _Source {
   static const Color line = Color(0x1215152D);
   static const Color wash = Color(0x0B15152D);
 
-  /// The lit hairline round a pane of light glass (white at 85%), where
+  /// The highlighted hairline round a pane of light glass (white at 85%), where
   /// Frosted's `--edge` drew a dark one.
   static const Color litEdge = Color(0xD9FFFFFF);
   static const Color borderStrong = Color(0x2415152D);
@@ -6577,7 +6699,7 @@ abstract final class _Source {
     Color(0xFFF8E1EC),
     Color(0xFFFBEBD9),
   ];
-  static const FrostedChartInks charts = FrostedChartInks(
+  static const FrostedChartColors charts = FrostedChartColors(
     line: [Color(0xFF747BD9), Color(0xFFA968BC), Color(0xFFD76A88)],
     grid: Color(0x1215152D),
     areaFrom: Color(0x298F86E0),
@@ -6591,8 +6713,8 @@ abstract final class _Source {
     periwinkle: FrostedHue(
       a: Color(0xFF8D96EB),
       b: Color(0xFFA08FE5),
-      ink: Color(0xFF4D4496),
-      inkDeep: Color(0xFF342972),
+      foreground: Color(0xFF4D4496),
+      foregroundDeep: Color(0xFF342972),
       tint: Color(0x339792E9),
       tintSolid: Color(0x429792E9),
       edge: Color(0x579792E9),
@@ -6600,8 +6722,8 @@ abstract final class _Source {
     orchid: FrostedHue(
       a: Color(0xFFC58BD7),
       b: Color(0xFFD486C5),
-      ink: Color(0xFF79377B),
-      inkDeep: Color(0xFF561A58),
+      foreground: Color(0xFF79377B),
+      foregroundDeep: Color(0xFF561A58),
       tint: Color(0x33CD88CE),
       tintSolid: Color(0x42CD88CE),
       edge: Color(0x57CD88CE),
@@ -6609,8 +6731,8 @@ abstract final class _Source {
     coral: FrostedHue(
       a: Color(0xFFEF8893),
       b: Color(0xFFEF8B7B),
-      ink: Color(0xFF99393B),
-      inkDeep: Color(0xFF681119),
+      foreground: Color(0xFF99393B),
+      foregroundDeep: Color(0xFF681119),
       tint: Color(0x33EF8987),
       tintSolid: Color(0x42EF8987),
       edge: Color(0x57EF8987),
@@ -6618,8 +6740,8 @@ abstract final class _Source {
     apricot: FrostedHue(
       a: Color(0xFFF6AA73),
       b: Color(0xFFEDB067),
-      ink: Color(0xFF8B551B),
-      inkDeep: Color(0xFF5A2800),
+      foreground: Color(0xFF8B551B),
+      foregroundDeep: Color(0xFF5A2800),
       tint: Color(0x33F2AD6C),
       tintSolid: Color(0x42F2AD6C),
       edge: Color(0x57F2AD6C),
@@ -6627,8 +6749,8 @@ abstract final class _Source {
     lemon: FrostedHue(
       a: Color(0xFFF7D471),
       b: Color(0xFFDFDE78),
-      ink: Color(0xFF7B5F06),
-      inkDeep: Color(0xFF4D3300),
+      foreground: Color(0xFF7B5F06),
+      foregroundDeep: Color(0xFF4D3300),
       tint: Color(0x33ECD973),
       tintSolid: Color(0x42ECD973),
       edge: Color(0x57ECD973),
@@ -6636,8 +6758,8 @@ abstract final class _Source {
     mint: FrostedHue(
       a: Color(0xFF82CF98),
       b: Color(0xFF6BD1AD),
-      ink: Color(0xFF256D4C),
-      inkDeep: Color(0xFF004527),
+      foreground: Color(0xFF256D4C),
+      foregroundDeep: Color(0xFF004527),
       tint: Color(0x3377D0A2),
       tintSolid: Color(0x4277D0A2),
       edge: Color(0x5777D0A2),
@@ -6645,8 +6767,8 @@ abstract final class _Source {
     teal: FrostedHue(
       a: Color(0xFF64CACD),
       b: Color(0xFF68C7DC),
-      ink: Color(0xFF026771),
-      inkDeep: Color(0xFF00434C),
+      foreground: Color(0xFF026771),
+      foregroundDeep: Color(0xFF00434C),
       tint: Color(0x3365C9D5),
       tintSolid: Color(0x4265C9D5),
       edge: Color(0x5765C9D5),
@@ -6654,8 +6776,8 @@ abstract final class _Source {
     sky: FrostedHue(
       a: Color(0xFF6AB2EB),
       b: Color(0xFF7FACF0),
-      ink: Color(0xFF165A98),
-      inkDeep: Color(0xFF003773),
+      foreground: Color(0xFF165A98),
+      foregroundDeep: Color(0xFF003773),
       tint: Color(0x3375AFEE),
       tintSolid: Color(0x4275AFEE),
       edge: Color(0x5775AFEE),
@@ -6663,8 +6785,8 @@ abstract final class _Source {
     cyan: FrostedHue(
       a: Color(0xFF60BFDF),
       b: Color(0xFF89B3F1),
-      ink: Color(0xFF005B8B),
-      inkDeep: Color(0xFF003A5C),
+      foreground: Color(0xFF005B8B),
+      foregroundDeep: Color(0xFF003A5C),
       tint: Color(0x3373BAEA),
       tintSolid: Color(0x4273BAEA),
       edge: Color(0x5773BAEA),
@@ -6672,8 +6794,8 @@ abstract final class _Source {
     seafoam: FrostedHue(
       a: Color(0xFF7FD2B0),
       b: Color(0xFF6BD1D2),
-      ink: Color(0xFF0B665B),
-      inkDeep: Color(0xFF00453C),
+      foreground: Color(0xFF0B665B),
+      foregroundDeep: Color(0xFF00453C),
       tint: Color(0x3372D2C1),
       tintSolid: Color(0x4272D2C1),
       edge: Color(0x5772D2C1),
@@ -6681,8 +6803,8 @@ abstract final class _Source {
     sunset: FrostedHue(
       a: Color(0xFFEDB06D),
       b: Color(0xFFFDA0A3),
-      ink: Color(0xFF9C4438),
-      inkDeep: Color(0xFF6A2718),
+      foreground: Color(0xFF9C4438),
+      foregroundDeep: Color(0xFF6A2718),
       tint: Color(0x33FAA684),
       tintSolid: Color(0x42FAA684),
       edge: Color(0x57FAA684),
@@ -6690,8 +6812,8 @@ abstract final class _Source {
     lagoon: FrostedHue(
       a: Color(0xFF57C5C6),
       b: Color(0xFFA7A9EF),
-      ink: Color(0xFF325392),
-      inkDeep: Color(0xFF1C3564),
+      foreground: Color(0xFF325392),
+      foregroundDeep: Color(0xFF1C3564),
       tint: Color(0x3372BAEA),
       tintSolid: Color(0x4272BAEA),
       edge: Color(0x5772BAEA),
@@ -6699,8 +6821,8 @@ abstract final class _Source {
     azure: FrostedHue(
       a: Color(0xFF60BFDF),
       b: Color(0xFF89B3F1),
-      ink: Color(0xFF005B8B),
-      inkDeep: Color(0xFF003A5C),
+      foreground: Color(0xFF005B8B),
+      foregroundDeep: Color(0xFF003A5C),
       tint: Color(0x3373BAEA),
       tintSolid: Color(0x4273BAEA),
       edge: Color(0x5773BAEA),
@@ -6708,8 +6830,8 @@ abstract final class _Source {
     lime: FrostedHue(
       a: Color(0xFFBBD786),
       b: Color(0xFF81E1B7),
-      ink: Color(0xFF3C6B3C),
-      inkDeep: Color(0xFF214821),
+      foreground: Color(0xFF3C6B3C),
+      foregroundDeep: Color(0xFF214821),
       tint: Color(0x339EDE9D),
       tintSolid: Color(0x429EDE9D),
       edge: Color(0x579EDE9D),
@@ -6717,8 +6839,8 @@ abstract final class _Source {
     emerald: FrostedHue(
       a: Color(0xFF6FCB98),
       b: Color(0xFF57C2A0),
-      ink: Color(0xFF257B51),
-      inkDeep: Color(0xFF0F5634),
+      foreground: Color(0xFF257B51),
+      foregroundDeep: Color(0xFF0F5634),
       tint: Color(0x2140A874),
       tintSolid: Color(0x2940A874),
       edge: Color(0x4D40A874),
@@ -6726,8 +6848,8 @@ abstract final class _Source {
     slate: FrostedHue(
       a: Color(0xFFA3A3B4),
       b: Color(0xFF8E8EA3),
-      ink: Color(0xFF5C5D68),
-      inkDeep: Color(0xFF15151D),
+      foreground: Color(0xFF5C5D68),
+      foregroundDeep: Color(0xFF15151D),
       tint: Color(0x0B15152D),
       tintSolid: Color(0x0D15152D),
       edge: Color(0x1415152D),
@@ -6735,8 +6857,8 @@ abstract final class _Source {
     turquoise: FrostedHue(
       a: Color(0xFF57C5C6),
       b: Color(0xFF7FB4EC),
-      ink: Color(0xFF0E5F78),
-      inkDeep: Color(0xFF003C4E),
+      foreground: Color(0xFF0E5F78),
+      foregroundDeep: Color(0xFF003C4E),
       tint: Color(0x3366BEDC),
       tintSolid: Color(0x4266BEDC),
       edge: Color(0x5766BEDC),
@@ -6744,8 +6866,8 @@ abstract final class _Source {
     lavender: FrostedHue(
       a: Color(0xFFA7A9EF),
       b: Color(0xFFC7A3E8),
-      ink: Color(0xFF4F4B97),
-      inkDeep: Color(0xFF342972),
+      foreground: Color(0xFF4F4B97),
+      foregroundDeep: Color(0xFF342972),
       tint: Color(0x33B4A8EE),
       tintSolid: Color(0x42B4A8EE),
       edge: Color(0x57B4A8EE),
@@ -6753,8 +6875,8 @@ abstract final class _Source {
     iris: FrostedHue(
       a: Color(0xFFA9AEF0),
       b: Color(0xFFE2A6CF),
-      ink: Color(0xFF4F4B97),
-      inkDeep: Color(0xFF342972),
+      foreground: Color(0xFF4F4B97),
+      foregroundDeep: Color(0xFF342972),
       tint: Color(0x29B2AAEC),
       tintSolid: Color(0x38B2AAEC),
       edge: Color(0x4DB2AAEC),
@@ -6762,8 +6884,8 @@ abstract final class _Source {
     silver: FrostedHue(
       a: Color(0xFFC3C5D3),
       b: Color(0xFFAEB0C2),
-      ink: Color(0xFF5C5D68),
-      inkDeep: Color(0xFF15151D),
+      foreground: Color(0xFF5C5D68),
+      foregroundDeep: Color(0xFF15151D),
       tint: Color(0x0D15152D),
       tintSolid: Color(0x0F15152D),
       edge: Color(0x1A15152D),
@@ -6771,23 +6893,23 @@ abstract final class _Source {
   );
 }
 
-/// Opal by night: light through glass, written as its own appearance rather
+/// Opal in dark mode: light through glass, written as its own appearance rather
 /// than inverted from the day:
 ///
 /// - a deep canvas, a blue-black with violet in it (#0E0D15), under the same
-///   three washes lit from within: lilac, rose and peach turned to the
-///   saturated middle of their hues, so at night they glow rather than haze;
+///   three glows lit from within: lilac, rose and peach turned to the
+///   saturated middle of their hues, so in dark mode they glow rather than haze;
 /// - tiles of frosted dark glass (a violet-grey at the day glass's 62%, 78%
 ///   for a control) edged in white at 7% and rimmed along the top with a
 ///   line of light (white at 18%), so a tile reads by its edge and the light
 ///   it holds, as the day's does;
-/// - the inks pale and cool on the same ladder as the day's, the quietest
+/// - the text colours pale and cool on the same ladder as the day's, the quietest
 ///   for a glyph and the hung cents only;
 /// - the spectrum's marks the day's own pastels, which glow on the dark;
-///   their tints a step stronger so a pane is lit from within, their inks
-///   lifted toward the page's light ink;
-/// - the one act a pale pearl pill with the ink's words, the only light
-///   face on the page; the toast a raised dark glass, so nothing competes
+///   their tints a step stronger so a pane is highlighted from within, their text colours
+///   lifted toward the page's light text colour;
+/// - the one act a pale pearl pill with the text colour's words, the only light
+///   surface on the page; the toast a raised dark glass, so nothing competes
 ///   with it;
 /// - the pearl credit card and the avatars a smoked pearl (a deep lavender with its
 ///   blush and its spectrum rim), so the page's pale words read on them as
@@ -6908,7 +7030,7 @@ abstract final class _Night {
     Color(0xFF4B3C33),
   ];
   static final FrostedHues hues = _Source.hues.lit(toward: ink);
-  static const FrostedChartInks charts = FrostedChartInks(
+  static const FrostedChartColors charts = FrostedChartColors(
     line: [Color(0xFF8F95E8), Color(0xFFBB82CF), Color(0xFFE88AA3)],
     grid: Color(0x14FFFFFF),
     areaFrom: Color(0x338F86E0),
@@ -6972,7 +7094,7 @@ Color _onUnreadDotOf(FrostedColorScheme c) {
   return best;
 }
 
-/// [h] with each hue's ink and its pane's quieter inks set from [inks], in
+/// [h] with each hue's text colour and its pane's quieter text colours set from [inks], in
 /// the order [FrostedHues] names them in.
 FrostedHues _settledHues(FrostedHues h, List<(Color, Color?, Color?)> inks) {
   var i = 0;
@@ -6981,13 +7103,13 @@ FrostedHues _settledHues(FrostedHues h, List<(Color, Color?, Color?)> inks) {
     return FrostedHue(
       a: hue.a,
       b: hue.b,
-      ink: ink,
-      inkDeep: hue.inkDeep,
+      foreground: ink,
+      foregroundDeep: hue.foregroundDeep,
       tint: hue.tint,
       tintSolid: hue.tintSolid,
       edge: hue.edge,
-      inkQuiet: quiet,
-      inkNote: note,
+      foregroundQuiet: quiet,
+      foregroundNote: note,
     );
   }
 

@@ -9,16 +9,16 @@ import '../../theme.dart';
 import '../host.dart';
 import '../../parts/styled.dart';
 
-/// A picture: a photo ([image]) fading in over a ground of the system's own
-/// making, in a hairline frame of the glass edge with corners of 14. The ground
+/// A picture: a photo ([image]) fading in over a background of the system's own
+/// making, in a hairline frame of the glass edge with corners of 14. The background
 /// is the night the system keeps over media: the dark canvas under its three
-/// washes of light and a ribbon of the prism's band, each placed from the
-/// [seed] alone (a title, an id), so the same words give the same ground and a
+/// glows of light and a ribbon of the prism's band, each placed from the
+/// [seed] alone (a title, an id), so the same words give the same background and a
 /// list of pictures that have not loaded, or never will, still reads as a set.
-/// Without a photo the ground stands as the picture. It takes the width it is
+/// Without a photo the background stands as the picture. It takes the width it is
 /// given; with [aspect] (width over height) it sets its own height, else it
 /// fills the height given. [child] is the media slot, laid over the picture in
-/// the night's ink ([FrostedMediaGround]: a duration, a tag, a play mark). With
+/// the night's text colour ([FrostedMediaBackground]: a duration, a tag, a play mark). With
 /// [label] it is read as an image; without, as decoration.
 ///
 /// ```dart
@@ -42,10 +42,10 @@ class FrostedMedia extends StatelessWidget {
     super.key,
   });
 
-  /// The photo; null leaves the ground.
+  /// The photo; null leaves the background.
   final ImageProvider? image;
 
-  /// What the ground is drawn from.
+  /// What the background is drawn from.
   final String seed;
 
   /// The picture's width over its height; null fills the height given.
@@ -60,11 +60,11 @@ class FrostedMedia extends StatelessWidget {
   /// What a screen reader says; null leaves the picture as decoration.
   final String? label;
 
-  /// A part laid over the picture, in the night's ink.
+  /// A part laid over the picture, in the night's text colour.
   final Widget? child;
 
   /// This part's style, over the theme's `components.media`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -131,7 +131,7 @@ class FrostedMedia extends StatelessWidget {
             fit: StackFit.passthrough,
             children: [
               picture,
-              FrostedMediaGround(child: over),
+              FrostedMediaBackground(child: over),
             ],
           );
     final ratio = aspect;
@@ -158,7 +158,7 @@ class FrostedMedia extends StatelessWidget {
   }
 }
 
-/// A picture's ground: the night canvas, its three washes of light and the
+/// A picture's background: the night canvas, its three glows of light and the
 /// ribbon of the prism's band, each placed from [seed] and nothing else.
 class _GroundPainter extends CustomPainter {
   _GroundPainter({required this.seed, required this.night});

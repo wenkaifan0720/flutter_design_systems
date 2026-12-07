@@ -8,16 +8,16 @@ import '../theme.dart';
 
 /// Lays [child] out at least a [target] square, as Material pads its
 /// targets (ui_core's [RawTapTargetPadding]): a 32 point disc stands in a 40
-/// square, the floor in force (`FrostedBreakpoints.hitTargetOf`). Placed
+/// square, the base in force (`FrostedBreakpoints.hitTargetOf`). Placed
 /// inside the control's node and its gesture (a `FrostedPressable` places
-/// its own round its face), the control's layout, the area a tap reaches and
+/// its own round its surface), the control's layout, the area a tap reaches and
 /// the box a screen reader outlines are one, and a neighbour stands past the
 /// target rather than inside it. The square is laid out: what stands round
-/// it makes room.
+/// it makes space.
 ///
-/// The face stands where the nearest [FrostedTargetSide] says, else at
+/// The surface stands where the nearest [FrostedTargetSide] says, else at
 /// [alignment], else centred: on a keyline (a bare check at a column's
-/// start, a field's trailing key at its end) the face stays on the line
+/// start, a field's trailing key at its end) the surface stays on the line
 /// and the target grows away from it, mirrored right to left. Plumbing of
 /// the components; pages never place one.
 class FrostedHitSlop extends StatelessWidget {
@@ -32,10 +32,10 @@ class FrostedHitSlop extends StatelessWidget {
   /// The control the target stands round.
   final Widget child;
 
-  /// The touch target's least side; null for the platform's floor.
+  /// The touch target's least side; null for the platform's minimum.
   final double? target;
 
-  /// Where the face stands in the target when no [FrostedTargetSide] says;
+  /// Where the surface stands in the target when no [FrostedTargetSide] says;
   /// null centres it.
   final AlignmentDirectional? alignment;
 
@@ -58,22 +58,22 @@ class FrostedHitSlop extends StatelessWidget {
   }
 }
 
-/// Where the faces of the controls under it stand in their touch targets
-/// ([FrostedHitSlop]): [AlignmentDirectional.centerStart] keeps a face on
+/// Where the surfaces of the controls under it stand in their touch targets
+/// ([FrostedHitSlop]): [AlignmentDirectional.centerStart] keeps a surface on
 /// the start keyline and grows its target toward the end,
 /// [AlignmentDirectional.centerEnd] the reverse (a field's trailing key, a
 /// settings row's switch). It reaches every control under it, so it
 /// stands round the one control at the keyline. Plumbing of the
 /// components.
 class FrostedTargetSide extends InheritedWidget {
-  /// Stands the faces under [child] at [alignment].
+  /// Stands the surfaces under [child] at [alignment].
   const FrostedTargetSide({
     required this.alignment,
     required super.child,
     super.key,
   });
 
-  /// Where a face stands in its target.
+  /// Where a surface stands in its target.
   final AlignmentDirectional alignment;
 
   /// The nearest side's alignment, or null.
@@ -94,13 +94,13 @@ class FrostedTargetSide extends InheritedWidget {
 }
 
 /// A text field's line, spread over the height of its well (the nearest
-/// [FrostedFieldRoom] round it): a tap anywhere from the well's top to its
+/// [FrostedFieldLineBox] round it): a tap anywhere from the well's top to its
 /// bottom, over the line's width, reaches the editable (at the nearest
 /// point of its line, as Material's padded field takes it), and the
 /// field's one node, named [label], spans the same box, so the box a
 /// screen reader outlines is the box a tap reaches. The editable's words,
 /// flags and actions gather in that node. Nothing lays out differently.
-/// Without a room round it the line answers over its own box. Inside a
+/// Without a space round it the line answers over its own box. Inside a
 /// field that names it (ui_core's `RawInputDecorator`, [ownNode] false) the
 /// line makes no node: the editable joins the field's, which spans the
 /// well and carries its name, help and error. Plumbing of the components.
@@ -145,10 +145,14 @@ class FrostedFieldTarget extends SingleChildRenderObjectWidget {
 /// the field's well, from its top to its bottom. A tap in it that reaches
 /// nothing else (over or under a line that stands centred in a shorter
 /// cell, which hit testing would not enter) goes to the line, at its
-/// middle, so no box between the room and the line need stand as tall as
-/// the room. Plumbing of the components.
+/// middle, so no box between the space and the line need stand as tall as
+/// the space. Plumbing of the components.
+typedef FrostedFieldLineBox = FrostedFieldRoom;
+
+/// The same as [FrostedFieldLineBox], under its old name.
+@Deprecated('Use FrostedFieldLineBox. This was deprecated in frosted_ui 4.1.0.')
 class FrostedFieldRoom extends SingleChildRenderObjectWidget {
-  /// Creates a [FrostedFieldRoom].
+  /// Creates a [FrostedFieldLineBox].
   const FrostedFieldRoom({required Widget child, super.key})
     : super(child: child);
 
@@ -199,7 +203,7 @@ class _RenderFieldRoom extends RenderProxyBox {
 /// child as one at the child's middle row, as Material redirects a padded
 /// chip's margin: a remove key in a 28 tag answers over the lane's whole
 /// height, its node spanning it too ([FrostedLaneKey]). The lane is laid
-/// out: what stands round it makes room. Plumbing of the components (a tag,
+/// out: what stands round it makes space. Plumbing of the components (a tag,
 /// an input chip).
 class FrostedTargetLane extends StatelessWidget {
   /// Stands [child] in its lane.
@@ -344,8 +348,8 @@ class _RenderFieldLine extends RenderProxyBox {
     return null;
   }
 
-  /// The line's width from the room's top to its bottom, in this box's
-  /// units (its own box where it stands in no room).
+  /// The line's width from the space's top to its bottom, in this box's
+  /// units (its own box where it stands in no space).
   Rect get _reach {
     final own = Offset.zero & size;
     final room = _room;
@@ -419,7 +423,7 @@ class _RenderFieldLine extends RenderProxyBox {
   }
 }
 
-/// Its controls stand at a finger's floor on every platform
+/// Its controls stand at a finger's minimum on every platform
 /// ([FrostedBreakpoints.touchTargetOf]), as a text entry's well does: an
 /// entry (a composer) keeps one size under a finger and a pointer. Plumbing
 /// of the components.

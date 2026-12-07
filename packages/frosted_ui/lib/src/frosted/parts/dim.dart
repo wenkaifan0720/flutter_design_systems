@@ -40,7 +40,7 @@ class FrostedFade extends StatelessWidget {
 
 /// The one way Frosted draws what cannot be used: [child] at
 /// [FrostedChromeMetrics.disabledOpacity], once. A row that is off dims as
-/// one thing, its words and its control together, and a control inside it
+/// one thing, its text and its control together, and a control inside it
 /// is then drawn at full strength, so nothing is dimmed twice (a switch in a
 /// settings row that is off reads as the row does). With [off] false it is
 /// [child] at full strength. Turning off or on eases (a [FrostedFade]), and
@@ -88,8 +88,8 @@ class _Dimmed extends InheritedWidget {
 
 /// Builds with [value], easing to a new one over [FrostedMotion.fast] from
 /// the value shown when the change comes (a cut under Reduce Motion), each
-/// frame through [lerp]: a word's style or a glyph's ink following its
-/// part's state, as its face does. Plumbing of the components; pages never
+/// frame through [lerp]: a word's style or a glyph's text colour following its
+/// part's state, as its surface does. Plumbing of the components; pages never
 /// place one.
 class FrostedEase<T extends Object> extends StatelessWidget {
   /// Creates a [FrostedEase].
@@ -110,15 +110,28 @@ class FrostedEase<T extends Object> extends StatelessWidget {
   final Widget Function(BuildContext context, T value) builder;
 
   /// A word's style.
-  static TextStyle words(TextStyle a, TextStyle b, double t) =>
+  static TextStyle textStyle(TextStyle a, TextStyle b, double t) =>
       TextStyle.lerp(a, b, t)!;
 
-  /// A glyph's ink and a word's style together.
-  static (Color, TextStyle) inkAndWords(
+  /// The same as [textStyle].
+  @Deprecated('Use textStyle. This was deprecated in frosted_ui 4.1.0.')
+  static TextStyle words(TextStyle a, TextStyle b, double t) =>
+      textStyle(a, b, t);
+
+  /// A glyph's text colour and a word's style together.
+  static (Color, TextStyle) colorAndTextStyle(
     (Color, TextStyle) a,
     (Color, TextStyle) b,
     double t,
   ) => (Color.lerp(a.$1, b.$1, t)!, TextStyle.lerp(a.$2, b.$2, t)!);
+
+  /// The same as [colorAndTextStyle].
+  @Deprecated('Use colorAndTextStyle. This was deprecated in frosted_ui 4.1.0.')
+  static (Color, TextStyle) inkAndWords(
+    (Color, TextStyle) a,
+    (Color, TextStyle) b,
+    double t,
+  ) => colorAndTextStyle(a, b, t);
 
   @override
   Widget build(BuildContext context) {

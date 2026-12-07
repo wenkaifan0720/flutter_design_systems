@@ -11,7 +11,7 @@ import 'toast.dart';
 /// The one mount of Frosted in an app: picks the theme for the brightness
 /// in force and publishes it as a [FrostedTheme] (which installs what the
 /// platform's widgets under it read; a change of brightness or theme eases
-/// through [AnimatedFrostedTheme]), paints the ground behind the app,
+/// through [AnimatedFrostedTheme]), paints the background behind the app,
 /// carries status-bar polarity, holds the toasts ([FrostedToast.show]) over
 /// the app, and clamps the text scale at [maxTextScale] so a large
 /// accessibility size grows rows rather than breaking them. Every render host
@@ -105,7 +105,7 @@ class FrostedHost extends StatelessWidget {
     return outermost ?? Navigator.of(context);
   }
 
-  /// The status bar's polarity over [theme]'s ground.
+  /// The status bar's polarity over [theme]'s background.
   static SystemUiOverlayStyle systemBarsOf(FrostedThemeData theme) =>
       theme.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
 
@@ -216,18 +216,24 @@ class _HostMark extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// Stands [child] on the media ground: the host's dark tokens under a light
+/// Stands [child] on the media background: the host's dark tokens under a light
 /// status bar, for chrome drawn over a full-bleed photograph or video (the
 /// shell's bar on a media tab). Nothing in it blurs.
 ///
 /// ```dart
-/// FrostedMediaGround(child: FrostedAppBar(title: Text('Clips')))
+/// FrostedMediaBackground(child: FrostedAppBar(title: Text('Clips')))
 /// ```
+typedef FrostedMediaBackground = FrostedMediaGround;
+
+/// The same as [FrostedMediaBackground], under its old name.
+@Deprecated(
+  'Use FrostedMediaBackground. This was deprecated in frosted_ui 4.1.0.',
+)
 class FrostedMediaGround extends StatelessWidget {
-  /// Creates a [FrostedMediaGround].
+  /// Creates a [FrostedMediaBackground].
   const FrostedMediaGround({required this.child, super.key});
 
-  /// What stands on the media ground.
+  /// What stands on the media background.
   final Widget child;
 
   @override

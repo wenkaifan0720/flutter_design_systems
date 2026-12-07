@@ -104,13 +104,13 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
-Iterable<FrostedFace> _faces(WidgetTester tester, Finder of) =>
-    tester.widgetList<FrostedFace>(
-      find.descendant(of: of, matching: find.byType(FrostedFace)),
+Iterable<FrostedGlass> _faces(WidgetTester tester, Finder of) =>
+    tester.widgetList<FrostedGlass>(
+      find.descendant(of: of, matching: find.byType(FrostedGlass)),
     );
 
 final Finder _slab = find.byWidgetPredicate(
-  (w) => w is FrostedFace && w.material == FrostedMaterial.slab,
+  (w) => w is FrostedGlass && w.material == FrostedMaterial.slab,
 );
 
 FontWeight? _weightOf(WidgetTester tester, String text) => tester
@@ -294,7 +294,7 @@ void main() {
                   'hairline all round'}, $when',
         (tester) async {
           await _open(tester, open, dark: dark);
-          final face = tester.widget<FrostedFace>(_slab);
+          final face = tester.widget<FrostedGlass>(_slab);
           expect(face.litFromAbove, dark);
           if (!dark) return;
           final read = await _shot(tester, 390);
@@ -376,7 +376,7 @@ void main() {
           width: width,
         );
         expect(
-          tester.widget<FrostedFace>(_slab).padding,
+          tester.widget<FrostedGlass>(_slab).padding,
           const EdgeInsets.all(FrostedChromeMetrics.dialogEdge),
         );
         await _open(
@@ -390,7 +390,7 @@ void main() {
           ),
           width: width,
         );
-        final face = tester.widget<FrostedFace>(_slab);
+        final face = tester.widget<FrostedGlass>(_slab);
         final target = FrostedBreakpoints.hitTargetOf(tester.element(_slab));
         final card = tester.getRect(_slab).width;
         final inset = face.padding.left;

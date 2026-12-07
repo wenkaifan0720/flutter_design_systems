@@ -21,7 +21,7 @@ export 'package:ui_core/ui_core.dart' show RawDateRange;
 /// A month (or [months] side by side) laid open on the page (shadcn's
 /// Calendar, Material's CalendarDatePicker): the month's name with its
 /// steps back and on, the weekdays, then the days, the chosen one on the
-/// ink act and today ringed. One Tab stop for the grid; the arrows walk
+/// text colour act and today ringed. One Tab stop for the grid; the arrows walk
 /// the days (Page Up and Down the months, Home and End the week), Return
 /// or Space chooses. Days outside [firstDate] to [lastDate], or that
 /// [selectableDayPredicate] refuses, fade and take no press. ui_core's
@@ -66,7 +66,7 @@ class FrostedCalendar extends StatefulWidget {
   final bool Function(DateTime day)? selectableDayPredicate;
 
   /// This part's style, over the theme's `components.calendar`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -163,7 +163,7 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
 /// A range of days chosen on an open calendar (shadcn's Calendar in range
 /// mode, Material's date range picker): the first press sets the start,
 /// the second the end (an earlier day starts over); between the two a band
-/// of the accent's wash joins the ends, each on the ink act, and before
+/// of the accent's tint joins the ends, each on the text colour act, and before
 /// the second press the band follows the pointer or the keyboard as a
 /// paler preview. Two months stand side by side by default. ui_core's
 /// [RawCalendarDatePicker] (range mode) is the behaviour.
@@ -204,7 +204,7 @@ class FrostedDateRangePicker extends StatefulWidget {
   final int months;
 
   /// This part's style, over the theme's `components.calendar`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -368,8 +368,8 @@ class _FrostedMonths extends StatelessWidget {
       // The behaviour gives the day chosen; the choice (a day, or a range
       // in range mode) is the controller's.
       onChanged: onChanged == null ? null : (_) => onChanged!(controller),
-      dayLabel: FrostedSharedWords.of(context).fullDate,
-      monthLabel: FrostedSharedWords.of(context).monthYear,
+      dayLabel: FrostedSharedLocalizations.of(context).fullDate,
+      monthLabel: FrostedSharedLocalizations.of(context).monthYear,
       weekdayLabel: RawWidgetsLocalizations.of(context).formatShortWeekday,
       monthsBuilder: (context, grids) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,10 +440,10 @@ class _FrostedMonths extends StatelessWidget {
         final ink = ends ? t.colorScheme.onButton : t.colorScheme.textSecondary;
         Widget face = SizedBox.square(
           dimension: cell,
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(cell / 2),
-            color: ends ? null : (lit ? t.glass.wash : null),
+            color: ends ? null : (lit ? t.glass.tint : null),
             gradients: ends ? [t.colorScheme.buttonFill] : const <Gradient>[],
             sheen: ends ? t.colorScheme.buttonSheen : null,
             // In a grid choosing is ink in place, not a raised act (law 6):
@@ -496,11 +496,11 @@ class _FrostedMonths extends StatelessWidget {
               )
             : t.colorScheme.accentSubtle;
         final band = between || (inPreview && !ends)
-            ? (between ? subtle : t.glass.wash)
+            ? (between ? subtle : t.glass.tint)
             : (day.inRange && (day.isRangeStart != day.isRangeEnd))
             ? subtle
             : inPreview
-            ? t.glass.wash
+            ? t.glass.tint
             : null;
         final rtl = Directionality.of(context) == TextDirection.rtl;
         final half = day.isRangeStart && !day.isRangeEnd

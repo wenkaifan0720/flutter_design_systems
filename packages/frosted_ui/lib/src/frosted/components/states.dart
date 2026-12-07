@@ -18,7 +18,7 @@ import '../parts/styled.dart';
 import '../parts/words.dart';
 
 /// What a page shows while its content loads: a thin ring of the faint line
-/// with an ink arc turning on it, over [message] in the quiet ink, centred
+/// with a text-coloured arc turning on it, over [message] in the quiet text colour, centred
 /// where the content will stand. Announced to a screen reader as a live region.
 /// The arc holds still under Reduce Motion (`FrostedMotion.of`).
 ///
@@ -29,11 +29,11 @@ class FrostedLoadingState extends StatelessWidget {
   /// Creates a [FrostedLoadingState].
   const FrostedLoadingState({this.message, this.style, super.key});
 
-  /// The words under the ring.
+  /// The text under the ring.
   final Widget? message;
 
   /// This part's style, over the theme's `components.statusView`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -52,7 +52,7 @@ class FrostedLoadingState extends StatelessWidget {
     final t = context.frostedTheme;
     return _Centred(
       mark: const _Ring(),
-      title: frostedWords(
+      title: frostedText(
         context,
         message,
         t.textTheme.titleMedium.c(t.colorScheme.textSecondary),
@@ -103,8 +103,8 @@ class FrostedErrorState extends StatelessWidget {
   final VoidCallback? onRetry;
 
   /// This part's style, over the theme's `components.statusView`: its own
-  /// face's fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// surface's fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -112,7 +112,7 @@ class FrostedErrorState extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.statusView],
     child: _buildPart(context),
   );
@@ -135,7 +135,7 @@ class FrostedErrorState extends StatelessWidget {
             children: [
               _errorMark(t),
               const SizedBox(height: FrostedSpacing.s16),
-              frostedWords(
+              frostedText(
                 context,
                 title,
                 t.textTheme.headlineMedium.tracked(-0.025),
@@ -146,10 +146,10 @@ class FrostedErrorState extends StatelessWidget {
                 ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: wide
-                        ? FrostedChromeMetrics.emptyWordsWidthWide
-                        : FrostedChromeMetrics.emptyWordsWidth,
+                        ? FrostedChromeMetrics.emptyTextWidthWide
+                        : FrostedChromeMetrics.emptyTextWidth,
                   ),
-                  child: frostedWords(
+                  child: frostedText(
                     context,
                     words,
                     t.textTheme.bodyMedium,
@@ -158,11 +158,11 @@ class FrostedErrorState extends StatelessWidget {
                 ),
               ],
               if (onRetry != null) ...[
-                SizedBox(height: gap + FrostedChromeMetrics.emptyWordsGap),
+                SizedBox(height: gap + FrostedChromeMetrics.emptyTextGap),
                 FrostedButton.glass(
                   icon: const Icon(FrostedGlyphs.rotateCw),
                   onPressed: onRetry,
-                  child: Text(FrostedSharedWords.of(context).tryAgain),
+                  child: Text(FrostedSharedLocalizations.of(context).tryAgain),
                 ),
               ],
             ],
@@ -199,7 +199,7 @@ enum FrostedStatus {
 
 /// One view for the three states a page or a panel passes through, centred
 /// where its content stands: [FrostedStatusView.loading] (the ring turning
-/// over its words, as [FrostedLoadingState]), [FrostedStatusView.error]
+/// over its text, as [FrostedLoadingState]), [FrostedStatusView.error]
 /// (the over mark, what went wrong and Try again, as [FrostedErrorState])
 /// and [FrostedStatusView.success] (the money-in green's round with a
 /// check, what is done, and the next act). Each is announced as it appears.
@@ -253,7 +253,7 @@ class FrostedStatusView extends StatelessWidget {
   /// What happened, in a few words (error and success).
   final Widget? title;
 
-  /// One sentence under it; for loading, the words under the ring.
+  /// One sentence under it; for loading, the text under the ring.
   final Widget? message;
 
   /// Retries (error).
@@ -263,7 +263,7 @@ class FrostedStatusView extends StatelessWidget {
   final Widget? action;
 
   /// This part's style, over the theme's `components.statusView`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -284,7 +284,7 @@ class FrostedStatusView extends StatelessWidget {
       case FrostedStatus.error:
         return _Centred(
           mark: _errorMark(t),
-          title: frostedWords(
+          title: frostedText(
             context,
             title!,
             t.textTheme.headlineSmall,
@@ -296,7 +296,7 @@ class FrostedStatusView extends StatelessWidget {
               : FrostedButton.glass(
                   icon: const Icon(FrostedGlyphs.rotateCw),
                   onPressed: onRetry,
-                  child: Text(FrostedSharedWords.of(context).tryAgain),
+                  child: Text(FrostedSharedLocalizations.of(context).tryAgain),
                 ),
         );
       case FrostedStatus.success:
@@ -304,7 +304,7 @@ class FrostedStatusView extends StatelessWidget {
         return _Centred(
           mark: SizedBox.square(
             dimension: d,
-            child: FrostedFace(
+            child: FrostedGlass(
               material: FrostedMaterial.paint,
               radius: BorderRadius.circular(d / 2),
               color: t.colorScheme.moneyInTint,
@@ -317,7 +317,7 @@ class FrostedStatusView extends StatelessWidget {
               ),
             ),
           ),
-          title: frostedWords(
+          title: frostedText(
             context,
             title!,
             t.textTheme.headlineSmall,
@@ -345,9 +345,9 @@ class FrostedStatusView extends StatelessWidget {
 
 /// What a list shows when nothing is in it: a
 /// glass tile with the spectrum along its top edge holding the prism (a beam of
-/// ink meeting a glass prism and leaving it as four fans of colour), the
-/// [title] in the name type, one [body] sentence in the quiet ink at most 300
-/// wide (420 on the desktop), and the one next act ([actionLabel], the ink
+/// text colour meeting a glass prism and leaving it as four fans of colour), the
+/// [title] in the name type, one [body] sentence in the quiet text colour at most 300
+/// wide (420 on the desktop), and the one next act ([actionLabel], the text colour
 /// button with its [actionIcon]).
 ///
 /// ```dart
@@ -386,8 +386,8 @@ class FrostedEmptyState extends StatelessWidget {
   final Key? actionKey;
 
   /// This part's style, over the theme's `components.statusView`: its own
-  /// face's fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// surface's fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -396,7 +396,7 @@ class FrostedEmptyState extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.statusView],
     child: _buildPart(context),
   );
@@ -421,7 +421,7 @@ class FrostedEmptyState extends StatelessWidget {
                   : FrostedChromeMetrics.emptyGap +
                         FrostedChromeMetrics.emptyArtGap,
             ),
-            frostedWords(
+            frostedText(
               context,
               title,
               t.textTheme.headlineMedium.tracked(-0.025),
@@ -436,10 +436,10 @@ class FrostedEmptyState extends StatelessWidget {
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: wide
-                      ? FrostedChromeMetrics.emptyWordsWidthWide
-                      : FrostedChromeMetrics.emptyWordsWidth,
+                      ? FrostedChromeMetrics.emptyTextWidthWide
+                      : FrostedChromeMetrics.emptyTextWidth,
                 ),
-                child: frostedWords(
+                child: frostedText(
                   context,
                   body!,
                   t.textTheme.bodyMedium,
@@ -453,7 +453,7 @@ class FrostedEmptyState extends StatelessWidget {
                     (wide
                         ? FrostedChromeMetrics.emptyGapWide
                         : FrostedChromeMetrics.emptyGap) +
-                    FrostedChromeMetrics.emptyWordsGap,
+                    FrostedChromeMetrics.emptyTextGap,
               ),
               FrostedButton(
                 key: actionKey,
@@ -498,9 +498,9 @@ class FrostedEmptyState extends StatelessWidget {
   }
 }
 
-/// The empty state's art: a beam of the ink from the left meeting a prism of
+/// The empty state's art: a beam of the text colour from the left meeting a prism of
 /// glass edged in the spectrum, and leaving it to the right as four fans of
-/// lilac, rose, peach and mint on a wash of white; 220 by 120 on a phone, 330
+/// lilac, rose, peach and mint on a tint of white; 220 by 120 on a phone, 330
 /// by 180 at desktop width ([wide] pins one), scaled down to the width it is
 /// given. Decoration: it says nothing.
 ///
@@ -693,9 +693,9 @@ class _FrostedPainter extends CustomPainter {
 
 /// The failed tile's rim: the spectrum's band in the over hue, fading in and
 /// out at the same stops. Its colour is the over tint's own, opaque: the
-/// light red the tint is made of, lighter than the over ink, so the edge
-/// reads as light caught in red glass (law 2: by day no edge is a dark
-/// line), not as a line of ink.
+/// light red the tint is made of, lighter than the over text colour, so the edge
+/// reads as light caught in red glass (law 2: in light mode no edge is a dark
+/// line), not as a line of text colour.
 LinearGradient _overRim(FrostedThemeData t) {
   final band = t.colorScheme.overTint.withValues(alpha: 1);
   return LinearGradient(
@@ -705,12 +705,12 @@ LinearGradient _overRim(FrostedThemeData t) {
 }
 
 /// The over mark a failed state stands under: the warning glyph in the over
-/// ink on its tint, round.
+/// text colour on its tint, round.
 Widget _errorMark(FrostedThemeData t) {
   const d = FrostedChromeMetrics.stateMark;
   return SizedBox.square(
     dimension: d,
-    child: FrostedFace(
+    child: FrostedGlass(
       material: FrostedMaterial.paint,
       radius: BorderRadius.circular(d / 2),
       color: t.colorScheme.overTint,
@@ -742,7 +742,7 @@ class _StateTile extends StatelessWidget {
     // .glass-tile { box-shadow: var(--edge), var(--lift) }: the edge a ring
     // just outside the glass, as a tile's, taking no room (a face's edge
     // stood the tile 2 taller, its words 1 low).
-    return FrostedFace(
+    return FrostedGlass(
       material: FrostedMaterial.pane,
       radius: BorderRadius.circular(FrostedBreakpoints.tileRadius(context)),
       shadows: [
@@ -777,7 +777,7 @@ class _StateTile extends StatelessWidget {
   }
 }
 
-/// A state's mark over its words and its act, centred where the content
+/// A state's mark over its text and its act, centred where the content
 /// will stand.
 class _Centred extends StatelessWidget {
   const _Centred({
@@ -811,9 +811,9 @@ class _Centred extends StatelessWidget {
                 const SizedBox(height: FrostedChromeMetrics.emptyGap),
                 ConstrainedBox(
                   constraints: const BoxConstraints(
-                    maxWidth: FrostedChromeMetrics.emptyWordsWidth,
+                    maxWidth: FrostedChromeMetrics.emptyTextWidth,
                   ),
-                  child: frostedWords(
+                  child: frostedText(
                     context,
                     message!,
                     t.textTheme.bodyMedium,
@@ -825,7 +825,7 @@ class _Centred extends StatelessWidget {
                 const SizedBox(
                   height:
                       FrostedChromeMetrics.emptyGap +
-                      FrostedChromeMetrics.emptyWordsGap,
+                      FrostedChromeMetrics.emptyTextGap,
                 ),
                 action!,
               ],
@@ -837,7 +837,7 @@ class _Centred extends StatelessWidget {
   }
 }
 
-/// A thin ring with an ink arc turning on it, once a second; still when
+/// A thin ring with a text-coloured arc turning on it, once a second; still when
 /// animation is off.
 class _Ring extends StatefulWidget {
   const _Ring();

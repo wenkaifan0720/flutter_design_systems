@@ -43,7 +43,7 @@ class FrostedAccount {
   /// The person's name, as the sidebar's foot prints it.
   final Widget name;
 
-  /// One or two letters, the avatar's face.
+  /// One or two letters, the avatar's surface.
   final String initials;
 
   /// The quiet line under the name.
@@ -167,7 +167,7 @@ class FrostedAccountMarks extends StatelessWidget {
   final Key? avatarKey;
 
   /// This part's style, over the theme's `components.appBar`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -250,7 +250,7 @@ class FrostedBell extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// This part's style, over the theme's `components.appBar`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,

@@ -44,17 +44,17 @@ Future<void> _show(
 }
 
 /// The glass of each well on the page, in order.
-List<FrostedFace> _wells() => [
+List<FrostedGlass> _wells() => [
   for (final well in find.byType(FrostedWell).evaluate())
     find
             .descendant(
               of: find.byWidget(well.widget),
-              matching: find.byType(FrostedFace),
+              matching: find.byType(FrostedGlass),
             )
             .evaluate()
             .first
             .widget
-        as FrostedFace,
+        as FrostedGlass,
 ];
 
 FrostedFade _fadeOf(Element well) =>
@@ -88,8 +88,8 @@ void main() {
         expect(well.edge, _grey);
         expect(well.edges, const EdgeInsets.all(2));
       }
-      expect(ok.wash, isNull);
-      expect(wrong.wash, theme.colorScheme.overTint);
+      expect(ok.overlayColor, isNull);
+      expect(wrong.overlayColor, theme.colorScheme.overTint);
     });
 
     testWidgets('${brightness.name}: a wrong select keeps the danger tint', (
@@ -107,7 +107,7 @@ void main() {
       final [wrong] = _wells();
       expect(wrong.edge, _grey);
       expect(wrong.edges, const EdgeInsets.all(2));
-      expect(wrong.wash, theme.colorScheme.overTint);
+      expect(wrong.overlayColor, theme.colorScheme.overTint);
     });
 
     testWidgets('${brightness.name}: a disabled field keeps its fade', (
@@ -126,7 +126,7 @@ void main() {
     testWidgets('${brightness.name}: a disabled radio keeps its opening', (
       tester,
     ) async {
-      Future<FrostedFace> mark(FrostedThemeData theme) async {
+      Future<FrostedGlass> mark(FrostedThemeData theme) async {
         await _show(tester, theme, brightness, [
           FrostedRadioGroup<String>(
             labelText: 'Plan',
@@ -141,12 +141,12 @@ void main() {
         return find
                 .descendant(
                   of: find.byType(FrostedRadio<String>).last,
-                  matching: find.byType(FrostedFace),
+                  matching: find.byType(FrostedGlass),
                 )
                 .evaluate()
                 .first
                 .widget
-            as FrostedFace;
+            as FrostedGlass;
       }
 
       final own = await mark(FrostedThemeData.opal(brightness));
@@ -173,7 +173,7 @@ void main() {
         ),
       ]);
       final [wrong] = _wells();
-      expect(wrong.wash, _green);
+      expect(wrong.overlayColor, _green);
       expect(wrong.edges, const EdgeInsets.all(2));
     });
   }

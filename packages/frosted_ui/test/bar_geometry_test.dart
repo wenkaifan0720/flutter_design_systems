@@ -167,7 +167,7 @@ Rect _rectOf(WidgetTester t, Finder f) {
 Finder get _slab => find.descendant(
   of: find.byType(FrostedNavigationBar),
   matching: find.byWidgetPredicate(
-    (w) => w is FrostedFace && w.material == FrostedMaterial.bar,
+    (w) => w is FrostedGlass && w.material == FrostedMaterial.bar,
   ),
 );
 
@@ -320,7 +320,7 @@ void main() {
                 expect(slab.right - plate.right, inset);
               }
               final plateFace = t.widget<FrostedChosenPlate>(_plate);
-              final slabFace = t.widget<FrostedFace>(_slab);
+              final slabFace = t.widget<FrostedGlass>(_slab);
               expect(
                 plateFace.radius.topLeft.x,
                 slabFace.radius.topLeft.x - inset,

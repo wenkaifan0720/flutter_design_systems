@@ -6,7 +6,7 @@ import 'palette_fixtures.dart';
 
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/components/structure/structure.dart'
-    show FrostedCardFace, FrostedFacedCard;
+    show FrostedCardVariant, FrostedVariantCard;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _phone = Size(390, 844);
@@ -162,9 +162,9 @@ Widget _everything(BuildContext context) {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
     children: [
-      for (final face in FrostedCardFace.values)
-        FrostedFacedCard(
-          face: face,
+      for (final face in FrostedCardVariant.values)
+        FrostedVariantCard(
+          variant: face,
           hue: t.hues.cyan,
           child: Text(face.name, style: t.textTheme.titleMedium),
         ),

@@ -50,7 +50,7 @@ void main() {
           ),
         );
         final plate = find.byWidgetPredicate(
-          (w) => w is FrostedFace && w.material == FrostedMaterial.paint,
+          (w) => w is FrostedGlass && w.material == FrostedMaterial.paint,
         );
         expect(plate, findsOneWidget);
         final button = find.byType(FrostedIconButton);

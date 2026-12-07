@@ -51,7 +51,7 @@ Rect _slab(WidgetTester tester) => tester.getRect(
   find
       .descendant(
         of: find.byType(FrostedNavigationBar),
-        matching: find.byType(FrostedFace),
+        matching: find.byType(FrostedGlass),
       )
       .first,
 );

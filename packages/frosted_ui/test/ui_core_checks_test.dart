@@ -10,7 +10,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosted_ui/frosted_parts.dart' show FrostedFace;
+import 'package:frosted_ui/frosted_parts.dart' show FrostedGlass;
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -343,7 +343,7 @@ void main() {
           await tester.pumpAndSettle();
           const DesignOverlayCheck(
             label: _look,
-            faces: {FrostedFace},
+            faces: {FrostedGlass},
           ).check(tester.element(find.byKey(anchor))).verify();
         });
       }

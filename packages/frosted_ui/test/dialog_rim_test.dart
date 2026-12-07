@@ -91,7 +91,7 @@ final _cards = <(String, String, Future<void> Function(BuildContext))>[
 ];
 
 Rect _face(WidgetTester tester, String title) => tester.getRect(
-  find.ancestor(of: find.text(title), matching: find.byType(FrostedFace)).last,
+  find.ancestor(of: find.text(title), matching: find.byType(FrostedGlass)).last,
 );
 
 void main() {
@@ -177,12 +177,18 @@ void main() {
     await _open(tester, false, _cards.first.$3);
     final cancel = tester.getRect(
       find
-          .ancestor(of: find.text('Cancel'), matching: find.byType(FrostedFace))
+          .ancestor(
+            of: find.text('Cancel'),
+            matching: find.byType(FrostedGlass),
+          )
           .first,
     );
     final act = tester.getRect(
       find
-          .ancestor(of: find.text('Freeze'), matching: find.byType(FrostedFace))
+          .ancestor(
+            of: find.text('Freeze'),
+            matching: find.byType(FrostedGlass),
+          )
           .first,
     );
     final dialog = _face(tester, 'Freeze this card?');
@@ -214,12 +220,18 @@ void main() {
     await _open(tester, false, _cards.first.$3);
     final cancel = tester.getRect(
       find
-          .ancestor(of: find.text('Cancel'), matching: find.byType(FrostedFace))
+          .ancestor(
+            of: find.text('Cancel'),
+            matching: find.byType(FrostedGlass),
+          )
           .first,
     );
     final act = tester.getRect(
       find
-          .ancestor(of: find.text('Freeze'), matching: find.byType(FrostedFace))
+          .ancestor(
+            of: find.text('Freeze'),
+            matching: find.byType(FrostedGlass),
+          )
           .first,
     );
     expect(cancel.top, act.top);

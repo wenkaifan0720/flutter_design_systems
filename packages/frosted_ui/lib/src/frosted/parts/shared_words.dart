@@ -8,18 +8,25 @@ import 'package:ui_core/ui_core.dart';
 
 import '../localizations.dart';
 
-/// The words at a context that Frosted shares with every design system,
+/// The text at a context that Frosted shares with every design system,
 /// each Frosted's own unless it is Frosted's stock English and the reader
 /// reads another language: then `RawWidgetsLocalizations`' word for it.
+typedef FrostedSharedLocalizations = FrostedSharedWords;
+
+/// The same as [FrostedSharedLocalizations], under its old name.
+@Deprecated(
+  'Use FrostedSharedLocalizations. This was deprecated in frosted_ui 4.1.0.',
+)
 class FrostedSharedWords {
   const FrostedSharedWords._(this._own, this._shared, this._english);
 
-  /// The words in force at [context].
-  factory FrostedSharedWords.of(BuildContext context) => FrostedSharedWords._(
-    FrostedLocalizations.of(context),
-    RawWidgetsLocalizations.of(context),
-    (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en',
-  );
+  /// The text in force at [context].
+  factory FrostedSharedWords.of(BuildContext context) =>
+      FrostedSharedLocalizations._(
+        FrostedLocalizations.of(context),
+        RawWidgetsLocalizations.of(context),
+        (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en',
+      );
 
   final FrostedLocalizations _own;
   final RawWidgetsLocalizations _shared;

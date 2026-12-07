@@ -65,7 +65,7 @@ enum FrostedMarkSize {
 }
 
 /// The tinted squircle a monogram or a token sits on: the hue's small
-/// solid with its hairline inside the edge, or the wash with no edge when
+/// solid with its hairline inside the edge, or the tint with no edge when
 /// there is no hue.
 class _Squircle extends StatelessWidget {
   const _Squircle({
@@ -88,12 +88,12 @@ class _Squircle extends StatelessWidget {
     final t = FrostedTheme.pageOf(context);
     return SizedBox.square(
       dimension: size.side * growth,
-      child: FrostedFace(
+      child: FrostedGlass(
         material: FrostedMaterial.paint,
         radius: BorderRadius.circular(
           t.corner(RawCorner.small, size.radius) * growth,
         ),
-        color: hue?.tintSolid ?? t.glass.wash,
+        color: hue?.tintSolid ?? t.glass.tint,
         ring: hue?.edge,
         child: Center(child: child),
       ),
@@ -104,10 +104,10 @@ class _Squircle extends StatelessWidget {
 /// A name's initials on a tinted square, to lead a row or a record (as
 /// Material's `CircleAvatar` with letters).
 ///
-/// The first letters of [name] stand on the [hue]'s tint in its ink, or on
-/// plain glass in the quiet ink when [hue] is null. It is 36 across in a row
+/// The first letters of [name] stand on the [hue]'s tint in its text colour, or on
+/// plain glass in the quiet text colour when [hue] is null. It is 36 across in a row
 /// ([FrostedMarkSize.regular]), 32 small and 56 large, and grows with the
-/// reader's text size. Beside the words that name it (a row's title) it is
+/// reader's text size. Beside the text that name it (a row's title) it is
 /// decoration, which a screen reader passes by; give it a [label] when it
 /// stands alone.
 ///
@@ -128,7 +128,7 @@ class FrostedMonogram extends StatelessWidget {
   /// Whose monogram it is: the merchant's or the payer's name.
   final String name;
 
-  /// The hue it is set in; null is the quiet mark on the wash.
+  /// The hue it is set in; null is the quiet mark on the tint.
   final FrostedHue? hue;
 
   /// How large it stands.
@@ -137,9 +137,9 @@ class FrostedMonogram extends StatelessWidget {
   /// What a screen reader says; null leaves it out as decoration.
   final String? label;
 
-  /// This part's style, over the theme's `components.mark`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.mark`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -147,7 +147,7 @@ class FrostedMonogram extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.mark],
     child: _buildPart(context),
   );
@@ -169,7 +169,7 @@ class FrostedMonogram extends StatelessWidget {
           style: t.textTheme.monogram
               .at(size.type * growth)
               .copyWith(height: 1)
-              .c(hue?.ink ?? t.colorScheme.textTertiary),
+              .c(hue?.foreground ?? t.colorScheme.textTertiary),
         ),
       ),
     );
@@ -206,8 +206,8 @@ class FrostedMonogram extends StatelessWidget {
 
 /// A glyph on a tinted squircle (icon-tile): an account's, a goal's or a
 /// category's mark in its [hue] (the glass of its small solid, its hairline,
-/// the Lucide glyph in its ink), 36 in a row, 32 on a browse card, 56 on a
-/// record. [quiet] is the plain token: the wash, the tertiary ink, no hairline,
+/// the Lucide glyph in its text colour), 36 in a row, 32 on a browse card, 56 on a
+/// record. [quiet] is the plain token: the tint, the tertiary text colour, no hairline,
 /// its glyph 16. Read aloud as [label]; without one it is decoration beside the
 /// words that name it.
 ///
@@ -229,21 +229,21 @@ class FrostedIconMark extends StatelessWidget {
   /// The glyph, from the Lucide set.
   final Widget icon;
 
-  /// The hue it is set in; null is the mark on the wash.
+  /// The hue it is set in; null is the mark on the tint.
   final FrostedHue? hue;
 
   /// How large it stands.
   final FrostedMarkSize size;
 
-  /// The plain token: the wash, the tertiary ink, no hairline.
+  /// The plain token: the tint, the tertiary text colour, no hairline.
   final bool quiet;
 
   /// What a screen reader says; null leaves it out as decoration.
   final String? label;
 
-  /// This part's style, over the theme's `components.mark`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.mark`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -251,7 +251,7 @@ class FrostedIconMark extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.mark],
     child: _buildPart(context),
   );
@@ -269,7 +269,7 @@ class FrostedIconMark extends StatelessWidget {
           size:
               (quiet ? FrostedChromeMetrics.markSmallGlyph : size.glyph) *
               growth,
-          color: tinted?.ink ?? t.colorScheme.textTertiary,
+          color: tinted?.foreground ?? t.colorScheme.textTertiary,
         ),
         child: icon,
       ),
@@ -304,8 +304,8 @@ class FrostedIconMark extends StatelessWidget {
 }
 
 /// A date as a block (date-block): the month over the day on a 40 by 44 round
-/// of the wash, as a bill's row leads. [soon] with its [hue] is a bill due
-/// within days: the hue's small solid, its hairline, its ink for both lines
+/// of the tint, as a bill's row leads. [soon] with its [hue] is a bill due
+/// within days: the hue's small solid, its hairline, its text colour for both lines
 /// (the month at 0.75). Read aloud as the date.
 ///
 /// ```dart
@@ -334,9 +334,9 @@ class FrostedDateBlock extends StatelessWidget {
   /// The hue of what is due; read only when [soon].
   final FrostedHue? hue;
 
-  /// This part's style, over the theme's `components.mark`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.mark`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -344,7 +344,7 @@ class FrostedDateBlock extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.mark],
     child: _buildPart(context),
   );
@@ -361,13 +361,13 @@ class FrostedDateBlock extends StatelessWidget {
       child: ExcludeSemantics(
         child: SizedBox.fromSize(
           size: FrostedChromeMetrics.dateBlock * growth,
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(
               t.corner(RawCorner.small, FrostedChromeMetrics.dateBlockRadius) *
                   growth,
             ),
-            color: lit?.tintSolid ?? t.glass.wash,
+            color: lit?.tintSolid ?? t.glass.tint,
             ring: lit?.edge,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -385,7 +385,7 @@ class FrostedDateBlock extends StatelessWidget {
                       .c(
                         lit == null
                             ? t.colorScheme.textTertiary
-                            : lit.ink.withValues(alpha: 0.75),
+                            : lit.foreground.withValues(alpha: 0.75),
                       ),
                 ),
                 // `.date span`: 500 16/1 in the display face, -.01em.
@@ -397,7 +397,7 @@ class FrostedDateBlock extends StatelessWidget {
                       .at(day.fontSize! * growth)
                       .copyWith(height: 1)
                       .tracked(-0.01)
-                      .c(lit?.ink ?? t.colorScheme.textPrimary),
+                      .c(lit?.foreground ?? t.colorScheme.textPrimary),
                 ),
               ],
             ),
@@ -422,7 +422,7 @@ class FrostedDateBlock extends StatelessWidget {
 
 /// What a [FrostedTag] stands on.
 enum FrostedTagVariant {
-  /// The wash (or its tone's tint) on the page.
+  /// The tint (or its tone's tint) on the page.
   wash,
 
   /// The card's pill: glass with a light ring inside its hairline
@@ -431,14 +431,14 @@ enum FrostedTagVariant {
   glass,
 }
 
-/// A small statement (tag): a 24 pill of words in the text face, 10 in,
-/// with an optional glyph before them; the wash in the secondary ink by
-/// default, or its [tone]'s tint and ink (money in's green, over budget's
+/// A small statement (tag): a 24 pill of words in the text surface, 10 in,
+/// with an optional glyph before them; the tint in the secondary text colour by
+/// default, or its [tone]'s tint and text colour (money in's green, over budget's
 /// red, the warning's amber, a frozen card's cold). [figure] sets figures
-/// after the words at 14 in the display face ("13 results"), [lead]
+/// after the text at 14 in the display style ("13 results"), [lead]
 /// figures before them ("+$73.42 interest in October", or with [figure]
 /// round a dot: "$1,259.82 · 0.53%"), 4 apart.
-/// It states; it does not act. Read aloud as its words.
+/// It states; it does not act. Read aloud as its text.
 ///
 /// ```dart
 /// FrostedTag(Text('On track'), icon: Icon(FrostedGlyphs.check), tone: FrostedTone.success)
@@ -467,24 +467,24 @@ class FrostedTag extends StatelessWidget {
   /// The tag's words.
   final Widget label;
 
-  /// A glyph before the words; null for none.
+  /// A glyph before the text; null for none.
   final Widget? icon;
 
   /// Its tone (info, success, warning, danger).
   final FrostedTone tone;
 
-  /// Its face.
+  /// Its surface.
   final FrostedTagVariant variant;
 
-  /// Figures after the words, in the display face at 14.
+  /// Figures after the text, in the display style at 14.
   final String? figure;
 
-  /// Figures before the words, in the display face at 14.
+  /// Figures before the text, in the display style at 14.
   final String? lead;
 
-  /// This part's style, over the theme's `components.tag`: its own face's fill,
-  /// edge or side, outline, shadows, depth and room ([FrostedStyled.face]), its
-  /// size, and its words and glyphs.
+  /// This part's style, over the theme's `components.tag`: its own surface's fill,
+  /// edge or side, outline, shadows, depth and space ([FrostedStyled.isSurface]), its
+  /// size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -493,7 +493,7 @@ class FrostedTag extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.tag],
     child: _buildPart(context),
   );
@@ -501,7 +501,7 @@ class FrostedTag extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
     final glass = variant == FrostedTagVariant.glass;
-    final ink = glass ? t.pearl.textSecondary : t.toneInk(tone);
+    final ink = glass ? t.pearl.textSecondary : t.toneTextColor(tone);
     // The pill, its words, its figures and its glyph grow together with the
     // reader's text size, so a tag stands as large as the row's words.
     final growth = frostedTextGrowth(context);
@@ -509,11 +509,11 @@ class FrostedTag extends StatelessWidget {
     final words = base.at(base.fontSize! * growth).copyWith(height: 1).c(ink);
     final height = FrostedChromeMetrics.chipHeight * growth;
     return Semantics(
-      label: [?lead, ?frostedPlainWords(label), ?figure].join(' '),
+      label: [?lead, ?frostedPlainText(label), ?figure].join(' '),
       excludeSemantics: true,
       child: SizedBox(
         height: height,
-        child: FrostedFace(
+        child: FrostedGlass(
           material: FrostedMaterial.paint,
           radius: BorderRadius.circular(height / 2),
           color: glass ? t.sheens.pillFill : t.toneTint(tone),
@@ -544,7 +544,7 @@ class FrostedTag extends StatelessWidget {
                   FrostedNumberText(lead!, style: words.at(14 * growth)),
                 // Held to a narrower slot (a row's end), the words give way.
                 Flexible(
-                  child: frostedWords(
+                  child: frostedText(
                     context,
                     label,
                     words,
@@ -619,7 +619,7 @@ class FrostedSwatch extends StatelessWidget {
   final bool part;
 
   /// This part's style, over the theme's `components.mark`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -662,12 +662,12 @@ class FrostedSwatch extends StatelessWidget {
 }
 
 /// A completion check: a 24 round opening in the glass, ringed by the
-/// theme's control edge, with a tick printed in the words' ink once it
+/// theme's control edge, with a tick printed in the text colour once it
 /// is done (a dash when [value] is null, the mixed state of a check over
 /// several) and a little more frost in the opening. With [onChanged] a
 /// press, Enter or Space flips it; without, it is a mark that only reports.
 /// [semanticLabel] is what a screen reader calls it; [error] prints the mark in the
-/// over ink (a "!" in an empty check) and says so, the ring kept neutral.
+/// over text colour (a "!" in an empty check) and says so, the ring kept neutral.
 ///
 /// ```dart
 /// FrostedCheckbox(value: kept, semanticLabel: 'Walk 5,000 steps', onChanged: (v) => setState(() => kept = v!))
@@ -706,14 +706,14 @@ class FrostedCheckbox extends StatelessWidget {
   final String semanticLabel;
 
   /// Whether what it stands for is wrong as it is (a term not agreed to):
-  /// its mark is printed in the over ink, and a screen reader hears it.
+  /// its mark is printed in the over text colour, and a screen reader hears it.
   final bool error;
 
   /// Whether a press may leave it mixed, as `Checkbox(tristate:)` does.
   final bool tristate;
 
   /// This check's own style, over `FrostedThemeData.components.checkbox`:
-  /// its fill (in place of the ink act; selected while done), the tick's
+  /// its fill (in place of the text colour act; selected while done), the tick's
   /// colour and size (foreground, icon size), the ring's colour or whole
   /// side at rest, its shape, each per state, the bead's size (fixedSize,
   /// else the look's 24 square within minimumSize and maximumSize; the tick
@@ -748,7 +748,7 @@ class FrostedCheckbox extends StatelessWidget {
   };
 
   /// The opening's frost: a little more when checked, none under a finger
-  /// on a checked one, the strong hairline's ink under a finger on an empty
+  /// on a checked one, the strong hairline's text colour under a finger on an empty
   /// one.
   static Color? _frost(
     FrostedThemeData t, {
@@ -756,7 +756,7 @@ class FrostedCheckbox extends StatelessWidget {
     required bool down,
   }) => switch ((on, down)) {
     (false, true) => t.colorScheme.borderStrong,
-    (true, false) => t.glass.wash,
+    (true, false) => t.glass.tint,
     _ => null,
   };
 
@@ -793,14 +793,14 @@ class FrostedCheckbox extends StatelessWidget {
     // checked one loses its frost: the press shows on both.
     Widget disc(bool down) => SizedBox.fromSize(
       size: bead,
-      child: FrostedFace(
+      child: FrostedGlass(
         material: fill == null
             ? frostedOpeningMaterial(t, FrostedMaterial.well, enabled: live)
             : FrostedMaterial.paint,
         radius: BorderRadius.circular(round),
         shape: cut,
         color: fill ?? (on ? null : frostedOpening(t, enabled: live)),
-        wash: _frost(t, on: on, down: down),
+        overlayColor: _frost(t, on: on, down: down),
         edge: side?.color,
         edges: side == null
             ? const EdgeInsets.all(FrostedChromeMetrics.outline)
@@ -883,7 +883,7 @@ class FrostedCheckbox extends StatelessWidget {
                       LogicalKeyboardKey.space: flip,
                     },
                   },
-                  child: FrostedPressedFace(
+                  child: FrostedPressedSurface(
                     child: Builder(
                       builder: (context) => FrostedDim(
                         off: !live,
@@ -924,6 +924,6 @@ class FrostedCheckbox extends StatelessWidget {
 }
 
 /// [hue] (an app's) as a mark straight on the page wears it: the page's
-/// appearance's over a backdrop that takes another ink (FrostedPageInk).
+/// appearance's over a backdrop that takes another text colour (FrostedPageForeground).
 FrostedHue? _pageHue(BuildContext context, FrostedHue? hue) =>
-    hue == null ? null : FrostedPageInkScope.hueOf(context, hue);
+    hue == null ? null : FrostedPageForegroundScope.hueOf(context, hue);

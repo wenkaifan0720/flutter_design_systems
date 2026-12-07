@@ -4,10 +4,14 @@ import 'package:ui_core/ui_core.dart';
 import 'words.dart';
 
 /// A field's label, help, error and hint as an app gives them: a widget of
-/// its own ([label], [helper], [error]) drawn in place of the words beside it
-/// ([labelText], [helperText], [errorText]). The words are what a screen
+/// its own ([label], [helper], [error]) drawn in place of the text beside it
+/// ([labelText], [helperText], [errorText]). The text is what a screen
 /// reader hears; with no words beside it, a [Text]'s are. Plumbing of the
 /// components.
+typedef FrostedFieldLabels = FrostedFieldWords;
+
+/// The same as [FrostedFieldLabels], under its old name.
+@Deprecated('Use FrostedFieldLabels. This was deprecated in frosted_ui 4.1.0.')
 @immutable
 class FrostedFieldWords {
   /// A field's words and widgets.
@@ -38,14 +42,26 @@ class FrostedFieldWords {
   /// What is wrong, in words.
   final String? errorText;
 
-  /// The words a screen reader hears for the label.
-  String? get labelWords => labelText ?? frostedPlainWords(label);
+  /// The text a screen reader hears for the label.
+  String? get labelPlainText => labelText ?? frostedPlainText(label);
 
-  /// The words a screen reader hears for the help.
-  String? get helperWords => helperText ?? frostedPlainWords(helper);
+  /// The same as [labelPlainText].
+  @Deprecated('Use labelPlainText. This was deprecated in frosted_ui 4.1.0.')
+  String? get labelWords => labelPlainText;
 
-  /// The words a screen reader hears for what is wrong.
-  String? get errorWords => errorText ?? frostedPlainWords(error);
+  /// The text a screen reader hears for the help.
+  String? get helperPlainText => helperText ?? frostedPlainText(helper);
+
+  /// The same as [helperPlainText].
+  @Deprecated('Use helperPlainText. This was deprecated in frosted_ui 4.1.0.')
+  String? get helperWords => helperPlainText;
+
+  /// The text a screen reader hears for what is wrong.
+  String? get errorPlainText => errorText ?? frostedPlainText(error);
+
+  /// The same as [errorPlainText].
+  @Deprecated('Use errorPlainText. This was deprecated in frosted_ui 4.1.0.')
+  String? get errorWords => errorPlainText;
 
   /// Whether the field is wrong: either error is given.
   bool get hasError => error != null || errorText != null;

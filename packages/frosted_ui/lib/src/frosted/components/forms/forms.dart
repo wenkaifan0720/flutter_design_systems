@@ -65,8 +65,8 @@ const double _searchTypedOpacity = 0.9;
 // ---------------------------------------------------------------------------
 
 /// A line of text in a well: the label 8 over a 48 well, 12
-/// round, 14 in at each side, the text 400 16 in the ink and the placeholder in
-/// the tertiary ink, an optional help line 8 under. The page owns the text
+/// round, 14 in at each side, the text 400 16 in the text colour and the placeholder in
+/// the tertiary text colour, an optional help line 8 under. The page owns the text
 /// through [value] and [onChanged], or hands a [controller]; with neither
 /// callback nor controller the field is read only. A screen reader hears a text
 /// field named [labelText].
@@ -115,11 +115,11 @@ class FrostedTextField extends StatefulWidget {
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
   /// screen reader hears.
   final Widget? label;
 
-  /// The direction the words are typed in; null follows the page. Codes,
+  /// The direction the text is typed in; null follows the page. Codes,
   /// addresses and hex values read left to right in any language
   /// ([TextDirection.ltr]): under a right-to-left page "#FF7A59B3" would
   /// otherwise show as "FF7A59B3#".
@@ -132,12 +132,12 @@ class FrostedTextField extends StatefulWidget {
   /// line, null grows without end ([FrostedTextArea] sets several).
   final int? maxLines;
 
-  /// What is wrong with the text: drawn under the well in the over ink, in
-  /// place of [helperText], with the well's edge in the same ink.
+  /// What is wrong with the text: drawn under the well in the over text colour, in
+  /// place of [helperText], with the well's edge in the same text colour.
   final String? errorText;
 
   /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// over text colour; the field is wrong while either is given, and [errorText] (or
   /// a [Text]'s words) is what a screen reader hears.
   final Widget? error;
 
@@ -191,11 +191,11 @@ class FrostedTextField extends StatefulWidget {
   final String? helperText;
 
   /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
   /// reader hears.
   final Widget? helper;
 
-  /// A glyph or word before the text, drawn in the tertiary ink.
+  /// A glyph or word before the text, drawn in the tertiary text colour.
   final Widget? leading;
 
   /// A control after the text.
@@ -346,7 +346,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
-    final fw = FrostedFieldWords(
+    final fw = FrostedFieldLabels(
       label: widget.label,
       labelText: widget.labelText,
       helper: widget.helper,
@@ -369,7 +369,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
           if (fw.hasError) WidgetState.error,
           if (!widget.enabled) WidgetState.disabled,
         })
-        .words(t.textTheme.bodyLarge.line(19.2));
+        .resolveTextStyle(t.textTheme.bodyLarge.line(19.2));
     final readOnly = widget.onChanged == null && widget.controller == null;
     final multi = widget.maxLines != 1;
     // The well is at least the field's height and grows with larger text;
@@ -378,7 +378,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
     final line =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
         (style.height ?? 1.2);
-    final room = layers.roomOr(FrostedChromeMetrics.field);
+    final room = layers.constraintsOr(FrostedChromeMetrics.field);
     final over = multi
         ? ((room.minHeight - line) / 2).clamp(0.0, double.infinity)
         : 0.0;
@@ -386,9 +386,9 @@ class _FrostedTextFieldState extends State<FrostedTextField>
     // The label, help and error are read on the field's one node; what is
     // drawn of them stays out of the tree.
     return RawInputDecorator(
-      labelText: fw.labelWords,
-      helperText: fw.helperWords,
-      errorText: fw.errorWords,
+      labelText: fw.labelPlainText,
+      helperText: fw.helperPlainText,
+      errorText: fw.errorPlainText,
       isError: fw.hasError,
       enabled: widget.enabled,
       focusNode: fieldFocus,
@@ -405,7 +405,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
             vertical: over,
           ),
           // The line answers taps from the well's top to its bottom.
-          child: FrostedFieldRoom(
+          child: FrostedFieldLineBox(
             child: Row(
               crossAxisAlignment: multi
                   ? CrossAxisAlignment.start
@@ -426,7 +426,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                 ],
                 Expanded(
                   child: FrostedFieldTarget(
-                    label: fw.labelWords,
+                    label: fw.labelPlainText,
                     // The field round it names the node.
                     ownNode: false,
                     child: frostedOpenEntry(
@@ -554,7 +554,7 @@ class FrostedTextArea extends StatelessWidget {
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
   /// screen reader hears.
   final Widget? label;
 
@@ -570,7 +570,7 @@ class FrostedTextArea extends StatelessWidget {
   /// The field's focus, when the page keeps one.
   final FocusNode? focusNode;
 
-  /// The words in the empty well.
+  /// The text in the empty well.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in the empty field in
@@ -581,7 +581,7 @@ class FrostedTextArea extends StatelessWidget {
   final String? helperText;
 
   /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
   /// reader hears.
   final Widget? helper;
 
@@ -589,7 +589,7 @@ class FrostedTextArea extends StatelessWidget {
   final String? errorText;
 
   /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// over text colour; the field is wrong while either is given, and [errorText] (or
   /// a [Text]'s words) is what a screen reader hears.
   final Widget? error;
 
@@ -686,22 +686,22 @@ class FrostedTextArea extends StatelessWidget {
 
 /// How large a [FrostedAmountField] stands.
 enum FrostedAmountFieldSize {
-  /// A 64 well, 14 round, the figure 500 40 in the display face: a page's
+  /// A 64 well, 14 round, the figure 500 40 in the display style: a page's
   /// own amount.
   regular,
 
-  /// A 48 well, 12 round, the figure 400 16 in the text face on the centre
+  /// A 48 well, 12 round, the figure 400 16 in the text surface on the centre
   /// line: an amount among a form's fields.
   small,
 }
 
 /// An amount in a well: the label 8 over a 64 well, 14 round, with the dollar
-/// sign in the quiet ink (500 16 display, dropped 6) before the figure in the
-/// 500 40 display face, tabular and tracked −.03em, 12 under the top; the
-/// placeholder at .22 of the ink. A small [size] is a form's:
-/// a 48 well, 12 round, the figure 400 16 in the text face on the centre line.
+/// sign in the quiet text colour (500 16 display, dropped 6) before the figure in the
+/// 500 40 display style, tabular and tracked −.03em, 12 under the top; the
+/// placeholder at .22 of the text colour. A small [size] is a form's:
+/// a 48 well, 12 round, the figure 400 16 in the text surface on the centre line.
 /// [centered] is a stepper's: the sign and figure together on
-/// the well's centre, the figure given three characters' room. [showLabel]
+/// the well's centre, the figure given three characters' space. [showLabel]
 /// false drops the label, keeping it as the spoken name. Takes digits and one
 /// point; the page owns the text through [value] and [onChanged], or a
 /// [controller]; with neither it is read only. A screen reader hears a text
@@ -743,7 +743,7 @@ class FrostedAmountField extends StatefulWidget {
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
   /// screen reader hears.
   final Widget? label;
 
@@ -775,11 +775,11 @@ class FrostedAmountField extends StatefulWidget {
   /// What the empty well shows after the sign.
   final String hintText;
 
-  /// The currency sign before the figure, in the quiet ink; null, none (a
+  /// The currency sign before the figure, in the quiet text colour; null, none (a
   /// plain number).
   final String? sign;
 
-  /// Words after the figure, in the quiet ink (a unit: "people"); null,
+  /// Words after the figure, in the quiet text colour (a unit: "people"); null,
   /// none.
   final String? suffix;
 
@@ -787,7 +787,7 @@ class FrostedAmountField extends StatefulWidget {
   final String? helperText;
 
   /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
   /// reader hears.
   final Widget? helper;
 
@@ -939,14 +939,14 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
             alpha: _amountPlaceholderOpacity,
           );
     final readOnly = widget.onChanged == null && widget.controller == null;
-    final fw = FrostedFieldWords(
+    final fw = FrostedFieldLabels(
       label: widget.label,
       labelText: widget.labelText,
       helper: widget.helper,
       helperText: widget.helperText,
     );
     Widget input = FrostedFieldTarget(
-      label: fw.labelWords,
+      label: fw.labelPlainText,
       // Under its shown label the decorator names the field, and the line
       // joins that node; with the label hidden, the line names it.
       ownNode: !widget.showLabel,
@@ -1059,7 +1059,7 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
     // and figure stand on its centre line by alignment, which at the
     // figure's own size is the source's 12 under the top.
     final well = ConstrainedBox(
-      constraints: layers.roomOr(
+      constraints: layers.constraintsOr(
         small
             ? FrostedChromeMetrics.amountWellSmall
             : FrostedChromeMetrics.amountWell,
@@ -1081,7 +1081,7 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
         // heightFactor: given room to spare (a dialog, a tile with a
         // ceiling) the well keeps its own height rather than filling it.
         // The figure's line answers a tap anywhere in the well.
-        child: FrostedFieldRoom(
+        child: FrostedFieldLineBox(
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             heightFactor: 1,
@@ -1104,18 +1104,20 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
         ),
       ),
     );
-    if (!widget.showLabel && fw.helperWords == null && widget.helper == null) {
+    if (!widget.showLabel &&
+        fw.helperPlainText == null &&
+        widget.helper == null) {
       return well;
     }
     return RawInputDecorator(
-      labelText: widget.showLabel ? fw.labelWords : null,
-      helperText: fw.helperWords,
+      labelText: widget.showLabel ? fw.labelPlainText : null,
+      helperText: fw.helperPlainText,
       focusNode: fieldFocus,
       builder: (context, parts) => frostedFieldColumn(
         context,
         widget.showLabel
             ? fw.drawn(parts)
-            : FrostedFieldWords(helper: widget.helper).drawn(parts),
+            : FrostedFieldLabels(helper: widget.helper).drawn(parts),
       ),
       child: well,
     );
@@ -1297,9 +1299,9 @@ class _FrostedTextFormFieldState extends FormFieldState<String> {
 // Search
 // ---------------------------------------------------------------------------
 
-/// The search pill's face: 44 tall on the brighter glass with
+/// The search pill's surface: 44 tall on the brighter glass with
 /// its rim and hairline edge, 16 in at each side; once it holds a query,
-/// the plane at .9 and the ink.
+/// the plane at .9 and the text colour.
 class _SearchPill extends StatelessWidget {
   const _SearchPill({
     required this.typed,
@@ -1339,7 +1341,7 @@ class _SearchPill extends StatelessWidget {
     final s = FrostedStyleLayers(style, const FrostedStyle(), {
       if (focused) WidgetState.focused,
     }, t);
-    final room = s.roomOr(FrostedChromeMetrics.search);
+    final room = s.constraintsOr(FrostedChromeMetrics.search);
     final height = math.max(
       room.minHeight,
       FrostedBreakpoints.touchTargetOf(context),
@@ -1355,7 +1357,7 @@ class _SearchPill extends StatelessWidget {
           minHeight: height,
           maxHeight: math.max(height, room.maxHeight),
         ),
-        child: FrostedFace(
+        child: FrostedGlass(
           material: FrostedMaterial.well,
           radius: BorderRadius.circular(round),
           shape: cut,
@@ -1392,7 +1394,7 @@ class _SearchPill extends StatelessWidget {
                       : FrostedChromeMetrics.searchInset,
                 ),
             // The line answers taps from the pill's top to its bottom.
-            child: FrostedFieldRoom(
+            child: FrostedFieldLineBox(
               child: Row(
                 spacing: FrostedChromeMetrics.searchGap,
                 children: [
@@ -1415,8 +1417,8 @@ class _SearchPill extends StatelessWidget {
 }
 
 /// A line of search: the pill with the 18 glass
-/// glyph, the query 400 16 in the ink, the placeholder in the tertiary ink;
-/// once it holds a query the pill brightens and a 28 round of the wash with a
+/// glyph, the query 400 16 in the text colour, the placeholder in the tertiary text colour;
+/// once it holds a query the pill brightens and a 28 round of the tint with a
 /// 14 cross clears it. The page owns the query through [value] and [onChanged],
 /// or hands a [controller]. [onClear] makes the clear a link of the page's
 /// (back to the plain list); without it the clear empties the field. A screen
@@ -1575,10 +1577,10 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
         radius: FrostedChromeMetrics.searchClear / 2,
         child: SizedBox.square(
           dimension: FrostedChromeMetrics.searchClear,
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(FrostedChromeMetrics.searchClear / 2),
-            color: t.glass.wash,
+            color: t.glass.tint,
             child: Center(
               child: FrostedGlyph(
                 RawGlyph.close,
@@ -1643,9 +1645,9 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
   }
 }
 
-/// The search pill as a way in (`<a class="search">`): the same face and
-/// glyph with [hintText] in the tertiary ink, or [value], a query the
-/// page already holds, in the ink on the brightened pill; one link that
+/// The search pill as a way in (`<a class="search">`): the same surface and
+/// glyph with [hintText] in the tertiary text colour, or [value], a query the
+/// page already holds, in the text colour on the brightened pill; one link that
 /// opens the search. A null [onPressed] leaves it inert.
 ///
 /// ```dart
@@ -1677,15 +1679,15 @@ class FrostedSearchLink extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// A query the page already holds, shown in the ink.
+  /// A query the page already holds, shown in the text colour.
   final String? value;
 
   /// The link's spoken name; null speaks [hintText].
   final String? labelText;
 
-  /// This part's style, over the theme's `components.row`: its own face's fill,
-  /// edge or side, outline, shadows, depth and room ([FrostedStyled.face]), its
-  /// size, and its words and glyphs.
+  /// This part's style, over the theme's `components.row`: its own surface's fill,
+  /// edge or side, outline, shadows, depth and space ([FrostedStyled.isSurface]), its
+  /// size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1693,7 +1695,7 @@ class FrostedSearchLink extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.row],
     child: _buildPart(context),
   );
@@ -1795,7 +1797,7 @@ class FrostedPickerRow extends StatelessWidget {
   /// The quiet line under the title (Checking ·· 4821).
   final Widget? subtitle;
 
-  /// The choice's mark, before the words.
+  /// The choice's mark, before the text.
   final Widget? leading;
 
   /// What stands at the end before the chevron: the account's balance.
@@ -1811,7 +1813,7 @@ class FrostedPickerRow extends StatelessWidget {
   final bool autofocus;
 
   /// This part's style, over the theme's `components.row`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1845,7 +1847,7 @@ class FrostedPickerRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: FrostedChromeMetrics.rowLineGap,
                 children: [
-                  frostedWords(
+                  frostedText(
                     context,
                     title,
                     t.textTheme.titleMedium,
@@ -1854,7 +1856,7 @@ class FrostedPickerRow extends StatelessWidget {
                     softWrap: false,
                   ),
                   if (subtitle case final subtitle?)
-                    frostedWords(
+                    frostedText(
                       context,
                       subtitle,
                       t.textTheme.bodyMedium.line(18.2),
@@ -1886,8 +1888,8 @@ class FrostedPickerRow extends StatelessWidget {
           autofocus: autofocus,
           onPressed: onPressed,
           semanticLabel: subtitle == null
-              ? '${frostedPlainWords(label) ?? ''}: ${frostedPlainWords(title) ?? ''}'
-              : '${frostedPlainWords(label) ?? ''}: ${frostedPlainWords(title) ?? ''}, ${frostedPlainWords(subtitle) ?? ''}',
+              ? '${frostedPlainText(label) ?? ''}: ${frostedPlainText(title) ?? ''}'
+              : '${frostedPlainText(label) ?? ''}: ${frostedPlainText(title) ?? ''}, ${frostedPlainText(subtitle) ?? ''}',
           radius: t.corner(RawCorner.medium, FrostedChromeMetrics.pickerRadius),
           child: well,
         ),
@@ -1988,14 +1990,14 @@ class FrostedNumberField extends StatelessWidget {
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
   /// screen reader hears.
   final Widget? label;
 
   /// How far one press moves the value.
   final int step;
 
-  /// The floor the value never goes under.
+  /// The base the value never goes under.
   final int min;
 
   /// The ceiling, if any.
@@ -2004,7 +2006,7 @@ class FrostedNumberField extends StatelessWidget {
   /// The quiet line centred under the stepper (a month).
   final Widget? note;
 
-  /// The words after the figure for a value, in the quiet ink, so a count says
+  /// The text after the figure for a value, in the quiet text colour, so a count says
   /// what it counts (`(n) => n == 1 ? 'person' : 'people'`); read with the
   /// figure. Null, none.
   final String Function(int value)? unit;
@@ -2044,7 +2046,7 @@ class FrostedNumberField extends StatelessWidget {
       fractionDigits: 0,
       focusNode: focusNode,
       autofocus: autofocus,
-      semanticLabel: labelText ?? frostedPlainWords(label),
+      semanticLabel: labelText ?? frostedPlainText(label),
       // Inert, the well dims with its rounds, as a disabled field does, and
       // shows its value alone.
       // The figure is the stepping node's value too. ui_core's field merges
@@ -2097,7 +2099,7 @@ class FrostedNumberField extends StatelessWidget {
       // (_StepperRow), at any text size: 48 rounds beside a 64 well stood at
       // two heights in one row.
       buttonBuilder: (context, button) => LayoutBuilder(
-        builder: (context, box) => frostedIconButtonFace(
+        builder: (context, box) => frostedIconButtonSurface(
           context,
           FrostedGlyph(button.isIncrement ? RawGlyph.add : RawGlyph.remove),
           states: button.states,
@@ -2121,7 +2123,7 @@ class FrostedNumberField extends StatelessWidget {
               FrostedChromeMetrics.formGap -
               FrostedChromeMetrics.stepperNotePull,
         ),
-        frostedWords(
+        frostedText(
           context,
           note!,
           t.textTheme.labelMedium.line(15.6),
@@ -2160,7 +2162,7 @@ class FrostedNumberField extends StatelessWidget {
 }
 
 /// A stepper's figure, whose least width is the three figures it always
-/// shows ([floor]), whatever it holds: its row gives the well that room
+/// shows ([floor]), whatever it holds: its row gives the well that space
 /// beside its rounds, and a longer figure scrolls within it.
 class _FigureFloor extends SingleChildRenderObjectWidget {
   const _FigureFloor({required this.floor, super.child});
@@ -2346,7 +2348,7 @@ class FrostedSelectOption<T> {
   /// What choosing it hands to [FrostedSelect.onChanged].
   final T value;
 
-  /// Its words, in the well once chosen and in the menu.
+  /// Its text, in the well once chosen and in the menu.
   final Widget label;
 
   /// A quiet note at the end of its menu row.
@@ -2358,10 +2360,10 @@ class FrostedSelectOption<T> {
 
 /// One value of a few, chosen from a menu (Material's `DropdownMenu`): the
 /// [labelText] 8 over a 48 well like a text field's, the chosen option's words
-/// in it (or the [hintText] in the tertiary ink) and a 16 chevron down at its
+/// in it (or the [hintText] in the tertiary text colour) and a 16 chevron down at its
 /// end; a press drops a [FrostedMenu] of the [options] from the well, the
 /// chosen one checked. The [helperText] or the [errorText] (the well ringed in the
-/// over ink) stands 8 under, fading out while the list drops over it. A null
+/// over text colour) stands 8 under, fading out while the list drops over it. A null
 /// [onChanged] leaves it faded and inert.
 /// A screen reader hears a button named [labelText] with the chosen words as
 /// its value.
@@ -2404,11 +2406,11 @@ class FrostedSelect<T> extends StatefulWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// The words over the well.
+  /// The text over the well.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
   /// screen reader hears.
   final Widget? label;
 
@@ -2423,7 +2425,7 @@ class FrostedSelect<T> extends StatefulWidget {
   final String? helperText;
 
   /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
   /// reader hears.
   final Widget? helper;
 
@@ -2431,7 +2433,7 @@ class FrostedSelect<T> extends StatefulWidget {
   final String? errorText;
 
   /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// over text colour; the field is wrong while either is given, and [errorText] (or
   /// a [Text]'s words) is what a screen reader hears.
   final Widget? error;
 
@@ -2502,7 +2504,7 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
       const <WidgetState>{},
       context.frostedTheme,
     );
-    final fw = FrostedFieldWords(
+    final fw = FrostedFieldLabels(
       label: widget.label,
       labelText: labelWords,
       helper: widget.helper,
@@ -2510,7 +2512,7 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
       error: widget.error,
       errorText: errorWords,
     );
-    final label = fw.labelWords;
+    final label = fw.labelPlainText;
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
     final chosen = options.where((o) => o.value == value).firstOrNull;
@@ -2531,7 +2533,7 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
               enabled: o.enabled,
               trailing: o.note == null
                   ? null
-                  : frostedWords(context, o.note!, t.textTheme.bodySmall),
+                  : frostedText(context, o.note!, t.textTheme.bodySmall),
             ),
         ],
       );
@@ -2568,10 +2570,10 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
           // a button's own name is not the field's, so both would be read);
           // with no label the press names itself.
           semanticLabel: label == null ? words.select : null,
-          value: frostedPlainWords(chosen?.label),
+          value: frostedPlainText(chosen?.label),
           radius: t.corner(RawCorner.medium, FrostedCorners.r12),
           child: ConstrainedBox(
-            constraints: layers.roomOr(FrostedChromeMetrics.field),
+            constraints: layers.constraintsOr(FrostedChromeMetrics.field),
             child: FrostedWell(
               layers: layers,
               error: fw.hasError,
@@ -2585,7 +2587,7 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
                   Expanded(
                     // The press says the chosen option as its value.
                     child: ExcludeSemantics(
-                      child: frostedWords(
+                      child: frostedText(
                         context,
                         shown,
                         (chosen == null
@@ -2624,8 +2626,8 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
     return FrostedFieldWidth(
       child: RawInputDecorator(
         labelText: label,
-        helperText: fw.helperWords,
-        errorText: fw.errorWords,
+        helperText: fw.helperPlainText,
+        errorText: fw.errorPlainText,
         isError: fw.hasError,
         enabled: change != null,
         focusNode: widget.focusNode,
@@ -2650,7 +2652,7 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
 
 /// A day in a field's well, picked from a calendar: the label over the well,
 /// the day in it as a field shows one, with its year ("Nov 9, 2026"), or the
-/// [hintText] in the tertiary ink while there is none, and a calendar glyph
+/// [hintText] in the tertiary text colour while there is none, and a calendar glyph
 /// at its end. A press raises [showFrostedDatePicker] on the day, between
 /// [firstDate] and [lastDate]; the day chosen comes back through
 /// [onChanged], and a cancel changes nothing. A null [value] is no day yet;
@@ -2684,12 +2686,12 @@ class FrostedDateField extends StatelessWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The words over the well, the field's spoken name and the calendar's
+  /// The text over the well, the field's spoken name and the calendar's
   /// title.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
   /// screen reader hears.
   final Widget? label;
 
@@ -2717,7 +2719,7 @@ class FrostedDateField extends StatelessWidget {
   final String? helperText;
 
   /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
   /// reader hears.
   final Widget? helper;
 
@@ -2725,7 +2727,7 @@ class FrostedDateField extends StatelessWidget {
   final String? errorText;
 
   /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// over text colour; the field is wrong while either is given, and [errorText] (or
   /// a [Text]'s words) is what a screen reader hears.
   final Widget? error;
 
@@ -2750,7 +2752,7 @@ class FrostedDateField extends StatelessWidget {
     final words = FrostedLocalizations.of(context);
     final day = value;
     final change = onChanged;
-    final fw = FrostedFieldWords(
+    final fw = FrostedFieldLabels(
       label: label,
       labelText: labelText,
       helper: helper,
@@ -2771,7 +2773,7 @@ class FrostedDateField extends StatelessWidget {
         initialDate: day,
         first: firstDate,
         last: lastDate,
-        title: fw.labelWords,
+        title: fw.labelPlainText,
       );
       if (picked != null && picked != day) change(picked);
     }
@@ -2784,7 +2786,7 @@ class FrostedDateField extends StatelessWidget {
       value: day == null ? null : words.shortDate(day),
       radius: t.corner(RawCorner.medium, FrostedCorners.r12),
       child: ConstrainedBox(
-        constraints: layers.roomOr(FrostedChromeMetrics.field),
+        constraints: layers.constraintsOr(FrostedChromeMetrics.field),
         child: FrostedWell(
           layers: layers,
           error: fw.hasError,
@@ -2851,9 +2853,9 @@ class FrostedDateField extends StatelessWidget {
     // Its column's width, as a text field's; alone in a row, its content's.
     return FrostedFieldWidth(
       child: RawInputDecorator(
-        labelText: fw.labelWords,
-        helperText: fw.helperWords,
-        errorText: fw.errorWords,
+        labelText: fw.labelPlainText,
+        helperText: fw.helperPlainText,
+        errorText: fw.errorPlainText,
         isError: fw.hasError,
         enabled: change != null,
         focusNode: focusNode,

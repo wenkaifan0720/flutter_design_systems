@@ -1,5 +1,5 @@
 /// Frosted: light through glass. Frosted tiles on a pale canvas lit by three
-/// washes of colour, one ink action, figures in a display face and a spectrum
+/// glows of colour, one ink action, figures in a display style and a spectrum
 /// of pastel hues.
 library;
 

@@ -38,12 +38,12 @@ enum FrostedAvatarSize {
 }
 
 /// The owner as their [initials] on a pearl of light, lilac through rose to
-/// peach, in the display face, with the rim of light along its top and its
+/// peach, in the display style, with the rim of light along its top and its
 /// hairline edge; an [image] (a photo) fills the disc instead, the initials
 /// showing until it loads or when it fails. With [onPressed] it is a link named
 /// [name] (the bar's avatar opening the profile); without, an image of the
 /// person. [dimmed] draws one not chosen at the quieter share and [selected]
-/// one chosen in a ring of white and ink (a row of people).
+/// one chosen in a ring of white and text colour (a row of people).
 ///
 /// ```dart
 /// FrostedAvatar('MH', name: 'Profile and settings', onPressed: () => Navigator.of(context).pushNamed('/profile'))
@@ -90,7 +90,7 @@ class FrostedAvatar extends StatelessWidget {
   /// {@endtemplate}
   final bool autofocus;
 
-  /// A ring of white and ink round it: the person chosen.
+  /// A ring of white and text colour round it: the person chosen.
   final bool selected;
 
   /// Drawn at the quieter share: a person not chosen.
@@ -149,7 +149,7 @@ class FrostedAvatar extends StatelessWidget {
     final box = s.sizeConstraints?.constrain(Size.square(d)) ?? Size.square(d);
     Widget disc = SizedBox.fromSize(
       size: box,
-      child: FrostedFace(
+      child: FrostedGlass(
         material: FrostedMaterial.paint,
         radius: BorderRadius.circular(
           FrostedStyleLayers.radiusOf(
@@ -190,7 +190,7 @@ class FrostedAvatar extends StatelessWidget {
                   initials,
                   maxLines: 1,
                   textScaler: TextScaler.noScaling,
-                  style: s.words(
+                  style: s.resolveTextStyle(
                     t.textTheme.monogram
                         .at(size.fontSize)
                         .c(initialsInk)
@@ -282,7 +282,7 @@ class FrostedProfileCount {
 /// The owner as the profile leads: the [initials] on the profile's
 /// [FrostedAvatar], the [name] in the name type 14 under it, the quiet [meta]
 /// line 6 under (Member since October 2023), the [contact] lines in the quieter
-/// ink, and the [counts] three across over a hairline, each figure over its
+/// text colour, and the [counts] three across over a hairline, each figure over its
 /// caption; all centred. Read as the name, its heading.
 ///
 /// ```dart
@@ -300,7 +300,7 @@ class FrostedProfileHero extends StatelessWidget {
     super.key,
   });
 
-  /// One or two letters, the avatar's face.
+  /// One or two letters, the avatar's surface.
   final String initials;
 
   /// The person's name, under the avatar.
@@ -317,7 +317,7 @@ class FrostedProfileHero extends StatelessWidget {
   final List<FrostedProfileCount> counts;
 
   /// This part's style, over the theme's `components.header`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -347,7 +347,7 @@ class FrostedProfileHero extends StatelessWidget {
         ),
         Semantics(
           header: true,
-          child: frostedWords(
+          child: frostedText(
             context,
             name,
             t.textTheme.headlineLarge.line(31).tracked(-0.025),
@@ -356,7 +356,7 @@ class FrostedProfileHero extends StatelessWidget {
         ),
         if (meta case final line?) ...[
           const SizedBox(height: FrostedChromeMetrics.profileGap),
-          frostedWords(
+          frostedText(
             context,
             line,
             t.textTheme.bodyMedium,
@@ -411,7 +411,7 @@ class FrostedProfileHero extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: frostedPlainWords(name),
+      label: frostedPlainText(name),
       explicitChildNodes: true,
       child: Padding(
         padding: const EdgeInsets.only(top: FrostedChromeMetrics.profileTop),
@@ -450,8 +450,8 @@ class FrostedProfileHero extends StatelessWidget {
 /// Overlapping avatars for the people of a group: each person's initials on
 /// a pearl, [size] across, the next covering 28% of the last and each cut
 /// clear of the next by a 2 px gap, so the glass under the group shows
-/// between them (a gap is cut, never painted in the ground's colour). Past [max] the rest fold into one
-/// round of the wash printing `+N`; [total] says how many there are when
+/// between them (a gap is cut, never painted in the background's colour). Past [max] the rest fold into one
+/// round of the tint printing `+N`; [total] says how many there are when
 /// the page holds only the first few. Read aloud as one image naming who is
 /// shown and how many more.
 ///
@@ -472,17 +472,17 @@ class FrostedAvatarGroup extends StatelessWidget {
   /// The people shown, in order.
   final List<String> names;
 
-  /// Each circle's outer size, its ring of ground included.
+  /// Each circle's outer size, its ring of background included.
   final double size;
 
-  /// How many faces show before the rest fold into `+N`.
+  /// How many surfaces show before the rest fold into `+N`.
   final int max;
 
   /// How many people there are in all, where the page holds only some.
   final int? total;
 
   /// This part's style, over the theme's `components.avatarGroup`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -536,7 +536,7 @@ class FrostedAvatarGroup extends StatelessWidget {
                     top: i == shown.length - 1 && more <= 0,
                     SizedBox.square(
                       dimension: inner,
-                      child: FrostedFace(
+                      child: FrostedGlass(
                         material: FrostedMaterial.paint,
                         radius: BorderRadius.circular(inner / 2),
                         gradients: [t.pearl.avatarGradient],
@@ -565,10 +565,10 @@ class FrostedAvatarGroup extends StatelessWidget {
                     top: true,
                     SizedBox.square(
                       dimension: inner,
-                      child: FrostedFace(
+                      child: FrostedGlass(
                         material: FrostedMaterial.paint,
                         radius: BorderRadius.circular(inner / 2),
-                        color: t.glass.wash,
+                        color: t.glass.tint,
                         edge: t.glass.edge,
                         child: Center(
                           child: Text(

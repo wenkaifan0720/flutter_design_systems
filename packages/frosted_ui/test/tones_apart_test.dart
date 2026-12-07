@@ -99,7 +99,7 @@ void main() {
         const tones = FrostedTone.values;
         for (var i = 0; i < tones.length; i++) {
           for (var j = i + 1; j < tones.length; j++) {
-            final p = t.toneInk(tones[i]), q = t.toneInk(tones[j]);
+            final p = t.toneTextColor(tones[i]), q = t.toneTextColor(tones[j]);
             expect(
               _apart(p, q),
               isTrue,

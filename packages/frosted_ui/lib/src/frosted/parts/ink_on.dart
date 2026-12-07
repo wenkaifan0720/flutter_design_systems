@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The ink act's word ([style], coloured: a button's label, a chosen day's
-/// figure) as it sets on its pill or disc. By night, where the word is dark
+/// The text colour act's word ([style], coloured: a button's label, a chosen day's
+/// figure) as it sets on its pill or disc. In dark mode, where the word is dark
 /// on a light pill, one cut heavier (700 for 600): light words on the night
 /// glass beside it (Cancel's) spread into the dark and read a cut heavier
 /// than a dark word on light, so the act's word read lighter than its
@@ -27,10 +27,10 @@ TextStyle frostedInkWord(FrostedThemeData t, TextStyle style) {
   );
 }
 
-/// The ink on an opaque [fill] (a count's words on the unread dot, a tone's
+/// The text colour on an opaque [fill] (a count's words on the unread dot, a tone's
 /// glyph on its disc): whichever of [preferred], white and the theme's dark
-/// ink reads best on it. Plumbing of the components.
-Color frostedInkOn(FrostedThemeData t, Color fill, {Color? preferred}) {
+/// text colour reads best on it. Plumbing of the components.
+Color frostedForegroundOn(FrostedThemeData t, Color fill, {Color? preferred}) {
   const white = Color(0xFFFFFFFF);
   final dark = t.isDark ? t.colorScheme.background : t.colorScheme.textPrimary;
   var best = preferred ?? white;
@@ -42,3 +42,8 @@ Color frostedInkOn(FrostedThemeData t, Color fill, {Color? preferred}) {
   }
   return best;
 }
+
+/// The same as [frostedForegroundOn].
+@Deprecated('Use frostedForegroundOn. This was deprecated in frosted_ui 4.1.0.')
+Color frostedInkOn(FrostedThemeData t, Color fill, {Color? preferred}) =>
+    frostedForegroundOn(t, fill, preferred: preferred);

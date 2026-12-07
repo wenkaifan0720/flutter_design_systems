@@ -112,7 +112,7 @@ Path frostedDashes(Path path, List<double> pattern) {
   return out;
 }
 
-/// Paints a hairline across [width] at each of [ys], 1 wide in the grid ink. Plumbing of the charts.
+/// Paints a hairline across [width] at each of [ys], 1 wide in the grid text colour. Plumbing of the charts.
 void frostedPaintGrid(Canvas canvas, List<double> ys, double width, Color ink) {
   final paint = Paint()
     ..color = ink
@@ -124,17 +124,19 @@ void frostedPaintGrid(Canvas canvas, List<double> ys, double width, Color ink) {
 }
 
 /// The dot that ends a line: a halo 20 across in the
-/// end ink at 14%, then a ring 9 across in the page ground stroked 2.5 in
-/// the end ink. [halo] false draws the ring alone (a projection's end, in
-/// its goal's [ink]). Plumbing of the charts.
+/// end text colour at 14%, then a ring 9 across in the page background stroked 2.5 in
+/// the end text colour. [halo] false draws the ring alone (a projection's end, in
+/// its goal's [color]). Plumbing of the charts.
 void frostedPaintEndDot(
   Canvas canvas,
   Offset at,
-  FrostedChartInks inks, {
-  Color? ink,
+  FrostedChartColors inks, {
+  Color? color,
+  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.') Color? ink,
   bool halo = true,
 }) {
-  final dot = ink ?? inks.endDot;
+  color ??= ink;
+  final dot = color ?? inks.endDot;
   if (halo) {
     canvas.drawCircle(at, 10, Paint()..color = dot.withValues(alpha: 0.14));
   }
@@ -168,21 +170,21 @@ Paint frostedLinePaint(ui.Shader shader) => Paint()
   ..strokeCap = StrokeCap.round
   ..strokeJoin = StrokeJoin.round;
 
-/// A dashed rule's stroke [width] wide in [ink], round capped. Plumbing of
+/// A dashed rule's stroke [width] wide in [color], round capped. Plumbing of
 /// the charts.
-Paint frostedRulePaint(Color ink, double width) => Paint()
-  ..color = ink
+Paint frostedRulePaint(Color color, double width) => Paint()
+  ..color = color
   ..style = PaintingStyle.stroke
   ..strokeWidth = width
   ..strokeCap = StrokeCap.round;
 
-/// The light under a line: the area ink from
+/// The light under a line: the area text colour from
 /// [top] fading to [to] (nothing, by default) at [foot]. Plumbing of the
 /// charts.
 Paint frostedAreaPaint(
   double top,
   double foot,
-  FrostedChartInks inks, {
+  FrostedChartColors inks, {
   Color? to,
 }) => Paint()
   ..shader = ui.Gradient.linear(Offset(0, top), Offset(0, foot), [
@@ -206,7 +208,7 @@ Paint frostedBarPaint(
 
 /// The grid for [vals]: lines on the nice
 /// step (1, 2, 2.5 or 5 times a power of ten) that wastes the least of the
-/// plot, two to [lines] + 1 of them; the floor a fifth of the span under
+/// plot, two to [lines] + 1 of them; the base a fifth of the span under
 /// the lowest line, or zero when [zero] (then the zero line is left out of
 /// `grid`); a top within 8% of a step of the highest value gets half a step
 /// of headroom for its end dot. Plumbing of the charts.
@@ -357,19 +359,19 @@ class FrostedChartLabel extends StatelessWidget {
     super.key,
   });
 
-  /// The words.
+  /// The text.
   final InlineSpan span;
 
   /// Where they stand.
   final Offset at;
 
-  /// Which point of the words stands at [at].
+  /// Which point of the text stands at [at].
   final FrostedLabelAnchor anchor;
 
-  /// The words' style.
+  /// The text's style.
   final TextStyle style;
 
-  /// The line's slope where the words stand, so they lift clear of it.
+  /// The line's slope where the text stands, so they lift clear of it.
   final double slope;
 
   /// In a box of a fixed height (an axis row): the word keeps its size.
@@ -453,11 +455,15 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
 }
 
 /// One word of a chart's day axis: where it stands as a fraction of the
-/// plot's width, what it says, whether it is now (in the page ink), and how
+/// plot's width, what it says, whether it is now (in the page text colour), and how
 /// it hangs on its point. Plumbing of the charts.
+typedef FrostedAxisLabel = FrostedAxisWord;
+
+/// The same as [FrostedAxisLabel], under its old name.
+@Deprecated('Use FrostedAxisLabel. This was deprecated in frosted_ui 4.1.0.')
 @immutable
 class FrostedAxisWord {
-  /// Creates a [FrostedAxisWord].
+  /// Creates a [FrostedAxisLabel].
   const FrostedAxisWord(
     this.x,
     this.label, {
@@ -471,38 +477,44 @@ class FrostedAxisWord {
   /// The word.
   final String label;
 
-  /// Whether it names now (the page ink).
+  /// Whether it names now (the page text colour).
   final bool current;
 
   /// Which point of the word stands at [x].
   final FrostedLabelAnchor anchor;
 }
 
-/// The room a chart's axis words take under its plot past their own 8
+/// The space a chart's axis words take under its plot past their own 8
 /// ([FrostedChromeMetrics.chartLabelsGap]): [extra] more where the axis is
 /// one item of a column with a gap, as in a record's chart (the gap of 10
 /// over the axis's own margin), none where the
 /// chart stands alone. Plumbing of the charts.
+typedef FrostedChartAxisSpace = FrostedChartAxisRoom;
+
+/// The same as [FrostedChartAxisSpace], under its old name.
+@Deprecated(
+  'Use FrostedChartAxisSpace. This was deprecated in frosted_ui 4.1.0.',
+)
 class FrostedChartAxisRoom extends InheritedWidget {
-  /// Creates a [FrostedChartAxisRoom].
+  /// Creates a [FrostedChartAxisSpace].
   const FrostedChartAxisRoom({
     required this.extra,
     required super.child,
     super.key,
   });
 
-  /// Room past the axis's own.
+  /// Space past the axis's own.
   final double extra;
 
-  /// The [extra] the nearest room gives, 0 outside one.
+  /// The [extra] the nearest space gives, 0 outside one.
   static double of(BuildContext context) =>
       context
-          .dependOnInheritedWidgetOfExactType<FrostedChartAxisRoom>()
+          .dependOnInheritedWidgetOfExactType<FrostedChartAxisSpace>()
           ?.extra ??
       0;
 
   @override
-  bool updateShouldNotify(FrostedChartAxisRoom oldWidget) =>
+  bool updateShouldNotify(FrostedChartAxisSpace oldWidget) =>
       oldWidget.extra != extra;
 
   @override
@@ -513,22 +525,29 @@ class FrostedChartAxisRoom extends InheritedWidget {
 }
 
 /// A chart's row of day words: 16 tall, 8 under the plot (and
-/// a [FrostedChartAxisRoom]'s extra), its
+/// a [FrostedChartAxisSpace]'s extra), its
 /// end inset by [endInset] (the plot's gutter), each word in 12/1 in the
-/// third ink at its fraction of the row, centred, flush at the start (the
-/// first) or the end (the last); the current one in the page ink, semibold. Plumbing of the charts.
+/// third text colour at its fraction of the row, centred, flush at the start (the
+/// first) or the end (the last); the current one in the page text colour, semibold. Plumbing of the charts.
 class FrostedDaysAxis extends StatelessWidget {
   /// Creates a [FrostedDaysAxis].
   const FrostedDaysAxis({
-    required this.words,
+    List<FrostedAxisLabel>? labels,
+    @Deprecated('Use labels. This was deprecated in frosted_ui 4.1.0.')
+    List<FrostedAxisLabel>? words,
     required this.endInset,
     super.key,
-  });
+  }) : assert((labels ?? words) != null, 'FrostedDaysAxis needs labels.'),
+       labels = labels ?? words ?? const [];
 
   /// The days named, in order.
-  final List<FrostedAxisWord> words;
+  final List<FrostedAxisLabel> labels;
 
-  /// The room kept at the axis's end (the gutter).
+  /// The same as [labels].
+  @Deprecated('Use labels. This was deprecated in frosted_ui 4.1.0.')
+  List<FrostedAxisLabel> get words => labels;
+
+  /// The space kept at the axis's end (the gutter).
   final double endInset;
 
   @override
@@ -544,7 +563,7 @@ class FrostedDaysAxis extends StatelessWidget {
         padding: EdgeInsetsDirectional.only(
           top:
               FrostedChromeMetrics.chartLabelsGap +
-              FrostedChartAxisRoom.of(context),
+              FrostedChartAxisSpace.of(context),
           end: endInset,
         ),
         child: SizedBox(
@@ -553,7 +572,7 @@ class FrostedDaysAxis extends StatelessWidget {
             builder: (context, box) => Stack(
               clipBehavior: Clip.none,
               children: [
-                for (final w in words)
+                for (final w in labels)
                   FrostedChartLabel(
                     span: TextSpan(text: w.label),
                     at: Offset(w.x * box.maxWidth, 0),
@@ -573,7 +592,7 @@ class FrostedDaysAxis extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<FrostedAxisWord>('words', words))
+      ..add(IterableProperty<FrostedAxisLabel>('labels', labels))
       ..add(DoubleProperty('endInset', endInset));
   }
 }
@@ -585,10 +604,10 @@ Widget frostedChartAxisDirection(Widget axis) =>
     Directionality(textDirection: TextDirection.ltr, child: axis);
 
 /// A chart's row of month words (`.x12`): a grid of one column per month,
-/// 8 under the plot (and a [FrostedChartAxisRoom]'s extra), its end inset by
-/// [endInset] (the plot's gutter), each word centred in 12/1 in the third ink; on a phone each month's initial,
+/// 8 under the plot (and a [FrostedChartAxisSpace]'s extra), its end inset by
+/// [endInset] (the plot's gutter), each word centred in 12/1 in the third text colour; on a phone each month's initial,
 /// from 1024 its short name (`<b class="desk">`); the [current] month in
-/// the page ink, semibold (`.now`). Plumbing of the charts.
+/// the page text colour, semibold (`.now`). Plumbing of the charts.
 class FrostedMonthsAxis extends StatelessWidget {
   /// Creates a [FrostedMonthsAxis].
   const FrostedMonthsAxis({
@@ -601,7 +620,7 @@ class FrostedMonthsAxis extends StatelessWidget {
   /// The months' names, in order.
   final List<String> months;
 
-  /// The room kept at the axis's end (the gutter).
+  /// The space kept at the axis's end (the gutter).
   final double endInset;
 
   /// The month that is now, from 0.
@@ -620,7 +639,7 @@ class FrostedMonthsAxis extends StatelessWidget {
         padding: EdgeInsetsDirectional.only(
           top:
               FrostedChromeMetrics.chartLabelsGap +
-              FrostedChartAxisRoom.of(context),
+              FrostedChartAxisSpace.of(context),
           end: endInset,
         ),
         child: Row(

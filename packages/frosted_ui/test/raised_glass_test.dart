@@ -44,7 +44,7 @@ void _noop() {}
 Finder _faceOf(Finder text, FrostedMaterial material) => find.ancestor(
   of: text,
   matching: find.byWidgetPredicate(
-    (w) => w is FrostedFace && w.material == material,
+    (w) => w is FrostedGlass && w.material == material,
   ),
 );
 
@@ -185,7 +185,7 @@ void main() {
             ),
           ),
         );
-        final empty = tester.widget<FrostedFace>(
+        final empty = tester.widget<FrostedGlass>(
           _faceOf(find.text('No tasks'), FrostedMaterial.pane),
         );
         final tile = _faceOf(
@@ -193,7 +193,7 @@ void main() {
           FrostedMaterial.pane,
         );
         expect(tile, findsOneWidget, reason: 'the failed list is a tile too');
-        final error = tester.widget<FrostedFace>(tile);
+        final error = tester.widget<FrostedGlass>(tile);
         expect(error.radius, empty.radius);
         expect(error.shadows, empty.shadows);
         // Along its top edge the spectrum's band in the over hue, fading in

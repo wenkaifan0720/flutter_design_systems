@@ -378,12 +378,12 @@ void main() {
         find
             .descendant(
               of: find.widgetWithText(FrostedPressable, word),
-              matching: find.byType(FrostedFace),
+              matching: find.byType(FrostedGlass),
             )
             .first,
       );
       Size band(Finder strip) => t.getSize(
-        find.descendant(of: strip, matching: find.byType(FrostedFace)).first,
+        find.descendant(of: strip, matching: find.byType(FrostedGlass)).first,
       );
       expect(range.height, target);
       expect(range.width, lessThan(358 - 6));
@@ -457,7 +457,7 @@ void main() {
                 find
                     .descendant(
                       of: find.widgetWithText(FrostedPressable, label),
-                      matching: find.byType(FrostedFace),
+                      matching: find.byType(FrostedGlass),
                     )
                     .first,
               )

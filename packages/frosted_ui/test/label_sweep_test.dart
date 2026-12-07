@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'palette_fixtures.dart';
 
-import 'package:frosted_ui/frosted_parts.dart' show FrostedFace;
+import 'package:frosted_ui/frosted_parts.dart' show FrostedGlass;
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -116,7 +116,7 @@ void main() {
                 label: 'Frosted',
                 drawnTolerance: 0.5,
                 // Glass may be the colour of what is behind it: a face is its box.
-                faces: {FrostedFace},
+                faces: {FrostedGlass},
               ).check(
                 tester.element(find.byKey(_screen)),
                 runAsync: tester.runAsync,

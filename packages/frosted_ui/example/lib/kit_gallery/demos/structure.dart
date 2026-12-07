@@ -160,7 +160,7 @@ Widget kitSpecimenTileGhost() => Builder(
           FrostedMoney(
             0,
             size: FrostedMoneySize.small,
-            ink: t.colorScheme.textTertiary,
+            color: t.colorScheme.textTertiary,
           ),
         ],
       ),

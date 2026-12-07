@@ -67,7 +67,7 @@ Finder _wellOf(Finder of) =>
     find.ancestor(of: of, matching: find.byType(FrostedWell)).first;
 
 Finder _faceOf(Finder of) =>
-    find.ancestor(of: of, matching: find.byType(FrostedFace)).first;
+    find.ancestor(of: of, matching: find.byType(FrostedGlass)).first;
 
 /// A one-time code's drawn figure (the real input under the boxes holds
 /// the same text).

@@ -14,7 +14,7 @@ class FrostedSideInset extends InheritedWidget {
     super.key,
   });
 
-  /// The room at each side.
+  /// The space at each side.
   final double inset;
 
   /// The sidebar's reach over [context]'s page: 0 off the desktop, in a

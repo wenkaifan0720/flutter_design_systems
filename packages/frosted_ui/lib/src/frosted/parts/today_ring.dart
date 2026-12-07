@@ -9,16 +9,16 @@ import 'styled.dart';
 const double _quietOnChosen = .5;
 
 /// Today on a month's grid (the calendar's, the date picker's and the range
-/// picker's): one mark, a hairline ring round the day's figure, the same by
-/// day and by night and on any glass. Beside the chosen day it stands at the
-/// day's edge in the quiet ink ([color] when a style sets today's edge); on
-/// the chosen day it stands [inset] inside the ink disc in the disc's own
+/// picker's): one mark, a hairline ring round the day's figure, the same in
+/// light mode and in dark mode and on any glass. Beside the chosen day it stands at the
+/// day's edge in the quiet text colour ([color] when a style sets today's edge); on
+/// the chosen day it stands [inset] inside the text colour disc in the disc's own
 /// words made quiet ([onChosen] half-way to the disc), so today still reads
 /// when it is the day chosen and stays as quiet as it is beside it. It is
 /// paint on the glass, never a glass of its own, and eases between its two
 /// places as the day is chosen (a cut under Reduce Motion).
 class FrostedTodayRing extends StatelessWidget {
-  /// Rings [child], a day's face of [radius] (or cut to [shape]).
+  /// Rings [child], a day's surface of [radius] (or cut to [shape]).
   const FrostedTodayRing({
     required this.chosen,
     required this.radius,
@@ -35,21 +35,21 @@ class FrostedTodayRing extends StatelessWidget {
   /// Whether today is the day chosen (a range's end included).
   final bool chosen;
 
-  /// The day's face's corner radius.
+  /// The day's surface's corner radius.
   final double radius;
 
-  /// The day's face's outline when a style cuts it to one; null draws
+  /// The day's surface's outline when a style cuts it to one; null draws
   /// [radius].
   final OutlinedBorder? shape;
 
-  /// The ring's colour beside the chosen day; null takes the quiet ink.
+  /// The ring's colour beside the chosen day; null takes the quiet text colour.
   final Color? color;
 
   /// The colour of the chosen day's figure: the ring on the chosen day takes
   /// it at half strength over the disc.
   final Color onChosen;
 
-  /// The day's face.
+  /// The day's surface.
   final Widget child;
 
   @override

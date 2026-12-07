@@ -68,7 +68,7 @@ const double _paneHeadLine = 15;
 /// A single line of words that clips instead of wrapping: a [Text] set in
 /// [style], any other widget as given.
 Widget _lineOf(BuildContext context, Widget words, TextStyle style) =>
-    frostedWords(
+    frostedText(
       context,
       words,
       style,
@@ -134,7 +134,7 @@ RadialGradient _radial(
 /// What a [FrostedPane] is in the mosaic.
 enum FrostedPaneVariant {
   /// The band across the top: the rent, its figure 40 over its ticket, the due
-  /// line on its floor.
+  /// line on its base.
   wide,
 
   /// A column's first pane: its figure 28 over a meter.
@@ -150,7 +150,7 @@ enum FrostedPaneVariant {
 }
 
 /// One pane of tinted glass in a budget mosaic: the category's name and its
-/// share of budget on one line, the figure under them in ink, and on its floor
+/// share of budget on one line, the figure under them in the text colour, and on its base
 /// a meter with a note under it (or the rent's due line). A link to the
 /// category when [onPressed].
 ///
@@ -177,7 +177,7 @@ class FrostedPane extends StatelessWidget {
        nextDue = null;
 
   /// The rent band: its one payment as a [ticket] (a FrostedTicket) beside
-  /// the figure, and the month between two due days on its floor.
+  /// the figure, and the month between two due days on its base.
   const FrostedPane.rent({
     required this.name,
     required this.hue,
@@ -210,10 +210,10 @@ class FrostedPane extends StatelessWidget {
   /// What the pane is in the mosaic.
   final FrostedPaneVariant variant;
 
-  /// The note on the floor ("8% less than Sep").
+  /// The note on the base ("8% less than Sep").
   final Widget? meta;
 
-  /// The alert on the floor, in bold ("Over by $36.40"); over [meta].
+  /// The alert on the base, in bold ("Over by $36.40"); over [meta].
   final Widget? alert;
 
   /// Opens the category; null makes the pane inert.
@@ -228,10 +228,10 @@ class FrostedPane extends StatelessWidget {
   /// The rent's ticket, beside its figure.
   final Widget? ticket;
 
-  /// The words under the rent's first due dot.
+  /// The text under the rent's first due dot.
   final Widget? paid;
 
-  /// The words under the rent's second due dot.
+  /// The text under the rent's second due dot.
   final Widget? nextDue;
 
   /// The pane's share of the whole it is laid by.
@@ -250,9 +250,9 @@ class FrostedPane extends StatelessWidget {
               : FrostedChromeMetrics.paneInset,
         );
 
-  /// This part's style, over the theme's `components.pane`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.pane`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -260,7 +260,7 @@ class FrostedPane extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.pane],
     child: _buildPart(context),
   );
@@ -277,15 +277,15 @@ class FrostedPane extends StatelessWidget {
     );
     final floorNote = alert ?? meta;
     final words = [
-      ?frostedPlainWords(name),
+      ?frostedPlainText(name),
       FrostedFormat.money(spent),
       share,
-      ?frostedPlainWords(floorNote),
-      ?frostedPlainWords(paid),
-      ?frostedPlainWords(nextDue),
+      ?frostedPlainText(floorNote),
+      ?frostedPlainText(paid),
+      ?frostedPlainText(nextDue),
     ].join(', ');
     final inset = _inset(wide);
-    final line = t.textTheme.labelSmall.line(_paneHeadLine).c(hue.ink);
+    final line = t.textTheme.labelSmall.line(_paneHeadLine).c(hue.foreground);
     // The name and the share each keep their width (`white-space: nowrap`),
     // spread between the ends; a head wider than the pane runs past its end
     // under the face's clip (`overflow: hidden`), never shrinking a word and
@@ -317,7 +317,7 @@ class FrostedPane extends StatelessWidget {
         ? FrostedMoney(
             spent,
             size: FrostedMoneySize.regular,
-            ink: t.colorScheme.textPrimary,
+            color: t.colorScheme.textPrimary,
           )
         : null;
     final Widget figure;
@@ -348,7 +348,7 @@ class FrostedPane extends StatelessWidget {
         figure = FrostedMoney(
           spent,
           size: FrostedMoneySize.small,
-          ink: t.colorScheme.textPrimary,
+          color: t.colorScheme.textPrimary,
         );
       case FrostedPaneVariant.regular:
         figure = FrostedAmount(
@@ -357,7 +357,7 @@ class FrostedPane extends StatelessWidget {
           size: FrostedAmountSize.large,
           // `.cell-amt`: the stat face at -.015em.
           style: t.textTheme.stat.tracked(-0.015),
-          ink: t.colorScheme.textPrimary,
+          color: t.colorScheme.textPrimary,
           textAlign: TextAlign.start,
         );
       case FrostedPaneVariant.small:
@@ -367,7 +367,7 @@ class FrostedPane extends StatelessWidget {
           size: FrostedAmountSize.large,
           // A small pane's figure: the stat face at 16, -.015em.
           style: t.textTheme.stat.at(16).line(16 * 1.1).tracked(-0.015),
-          ink: t.colorScheme.textPrimary,
+          color: t.colorScheme.textPrimary,
           textAlign: TextAlign.start,
         );
     }
@@ -377,13 +377,13 @@ class FrostedPane extends StatelessWidget {
         hue: hue,
         start: paid ?? const Text(''),
         end: nextDue ?? const Text(''),
-        ink: hue.ink,
+        color: hue.foreground,
       );
     } else {
       floor = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
-        spacing: small ? 0 : FrostedChromeMetrics.paneFloorGap,
+        spacing: small ? 0 : FrostedChromeMetrics.paneFooterGap,
         children: [
           FrostedMeter(
             over
@@ -398,7 +398,7 @@ class FrostedPane extends StatelessWidget {
               context,
               floorNote,
               alert != null
-                  ? t.textTheme.labelSmall.semibold.line(15.6).c(hue.ink)
+                  ? t.textTheme.labelSmall.semibold.line(15.6).c(hue.foreground)
                   : t.textTheme.labelSmall.line(15.6).c(hue.note),
             ),
         ],
@@ -408,7 +408,7 @@ class FrostedPane extends StatelessWidget {
         ? FrostedChromeMetrics.paneSmallGap
         : FrostedChromeMetrics.paneGap;
     final radius = FrostedBreakpoints.innerRadius(context);
-    final face = FrostedFace(
+    final face = FrostedGlass(
       material: FrostedMaterial.paint,
       radius: BorderRadius.circular(radius),
       color: hue.tint,
@@ -428,7 +428,7 @@ class FrostedPane extends StatelessWidget {
       padding: inset,
       clipChild: true,
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: hue.ink),
+        style: TextStyle(color: hue.foreground),
         child: LayoutBuilder(
           builder: (context, constraints) {
             // The head and figure at the top, the floor at the bottom; in a
@@ -535,10 +535,10 @@ class FrostedPane extends StatelessWidget {
 
 enum _RentPart { head, money, ticket, floor }
 
-/// The rent band's parts on the desktop: the head at the top and the floor
+/// The rent band's parts on the desktop: the head at the top and the base
 /// at the bottom, [gap] from what lies between them; there the figure at
 /// the start of the top and the ticket, 340 wide, at the end, centred down
-/// the room (or at its top when the room is shorter than the ticket).
+/// the space (or at its top when the space is shorter than the ticket).
 class _RentBand extends MultiChildLayoutDelegate {
   _RentBand({required this.gap, required this.rtl});
 

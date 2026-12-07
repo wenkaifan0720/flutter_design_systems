@@ -1,16 +1,17 @@
 // The page sheet as a [Page]: what an app's router raises a sheet with.
 // Part of the host layer, exported from the host library, not the main one.
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show RawRoutePresentation, RawRoutePresentationScope;
 
 import '../theme.dart';
+import 'routes.dart' show FrostedPageRoute;
 import 'sheet.dart';
 
 /// The [Page] whose route is Frosted's page sheet, created on the
 /// root navigator so it rises over the shell's bar. [drawer] stands it as
 /// tall as its content; [fullScreen] raises a full-screen cover on the
-/// ground instead, with no barrier, drawn as a pushed page whose exit is
+/// background instead, with no barrier, drawn as a pushed page whose exit is
 /// the close. Either publishes `RawRoutePresentation.sheet` around its child, so
 /// the screen inside derives its close, or with [back] the way back.
 ///
@@ -58,7 +59,7 @@ class FrostedSheetPage<T> extends Page<T> {
     }
 
     if (fullScreen) {
-      return MaterialPageRoute<T>(
+      return FrostedPageRoute<T>(
         settings: this,
         fullscreenDialog: true,
         builder: (sheetContext) => RawRoutePresentationScope(

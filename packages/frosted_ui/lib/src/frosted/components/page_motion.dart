@@ -45,7 +45,7 @@ const Map<TargetPlatform, PageTransitionsBuilder> frostedPageTransitions =
 /// platform.
 ///
 /// A page pushed over another is a pane laid on it: it clears in from
-/// nothing as it settles [travel] toward the end (the way the words run),
+/// nothing as it settles [travel] toward the end (the way the text runs),
 /// over [duration], eased out; the page under it stands still and whole, so
 /// nothing flies and no blank field ever shows. A pop is the reverse, the
 /// pane lifting off the way it came. A full-screen dialog settles the same

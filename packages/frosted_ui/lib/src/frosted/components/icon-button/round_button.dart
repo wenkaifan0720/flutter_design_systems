@@ -35,7 +35,7 @@ enum FrostedIconButtonSize {
   final double glyph;
 }
 
-/// A round button of the brighter glass wearing one glyph in the ink, its rim
+/// A round button of the brighter glass wearing one glyph in the text colour, its rim
 /// of light along the top and its hairline edge: back, close, the bell. A
 /// screen reader hears it as a button named [semanticLabel]; a null [onPressed] draws
 /// it at the disabled share and inert. A toggle (bold, a favourite) says
@@ -136,7 +136,7 @@ class FrostedIconButton extends StatelessWidget {
       selected: selected,
       radius: FrostedStyleLayers.radiusOf(cut, d, d / 2),
       shape: cut,
-      builder: (context, states, _) => frostedIconButtonFace(
+      builder: (context, states, _) => frostedIconButtonSurface(
         context,
         icon,
         states: states,
@@ -187,7 +187,7 @@ class FrostedIconButton extends StatelessWidget {
 /// [style] reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
 /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
 /// `iconSize`, `depth` and `shadows`.
-Widget frostedIconButtonFace(
+Widget frostedIconButtonSurface(
   BuildContext context,
   Widget icon, {
   required Set<WidgetState> states,
@@ -221,12 +221,12 @@ Widget frostedIconButtonFace(
     size: box,
     // A disc of glass; on, it stays glass, a little clearer, with a dot
     // printed under its glyph, never a fill of ink.
-    child: FrostedFace(
+    child: FrostedGlass(
       material: FrostedMaterial.pane,
       radius: BorderRadius.circular(d / 2),
       shape: cut,
       color: fill,
-      wash: s.overlay ?? (on ? t.glass.wash : null),
+      overlayColor: s.overlay ?? (on ? t.glass.tint : null),
       edge: edge,
       edges: edges,
       sheen: t.glass.rim,
@@ -288,6 +288,32 @@ Widget frostedIconButtonFace(
   return disc;
 }
 
+/// The same as [frostedIconButtonSurface].
+@Deprecated(
+  'Use frostedIconButtonSurface. This was deprecated in frosted_ui 4.1.0.',
+)
+Widget frostedIconButtonFace(
+  BuildContext context,
+  Widget icon, {
+  required Set<WidgetState> states,
+  required bool enabled,
+  FrostedIconButtonSize size = FrostedIconButtonSize.regular,
+  double? diameter,
+  bool? selected,
+  bool badge = false,
+  FrostedStyle? style,
+}) => frostedIconButtonSurface(
+  context,
+  icon,
+  states: states,
+  enabled: enabled,
+  size: size,
+  diameter: diameter,
+  selected: selected,
+  badge: badge,
+  style: style,
+);
+
 /// The glyph of a round [diameter] across, its [glyph] box centred, cut clear
 /// of the bell's dot (top 9, 10 in from the end: the right, or the left when
 /// [rtl]) by the dot's ring when [badge].
@@ -334,7 +360,7 @@ class FrostedBadgeDot extends StatelessWidget {
   const FrostedBadgeDot({this.style, super.key});
 
   /// This part's style, over the theme's `components.mark`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,

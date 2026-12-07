@@ -145,7 +145,7 @@ class FrostedRangeSlider extends StatelessWidget {
                     return Stack(
                       children: [
                         Positioned.fill(
-                          child: FrostedFace(
+                          child: FrostedGlass(
                             material: FrostedMaterial.paint,
                             radius: const BorderRadius.all(end),
                             color: t.glass.track,
@@ -157,7 +157,7 @@ class FrostedRangeSlider extends StatelessWidget {
                           width: (to - from).clamp(0, w),
                           top: 0,
                           bottom: 0,
-                          child: FrostedFace(
+                          child: FrostedGlass(
                             material: FrostedMaterial.paint,
                             radius: const BorderRadius.all(end),
                             color: s.fill ?? t.colorScheme.accentText,
@@ -174,7 +174,7 @@ class FrostedRangeSlider extends StatelessWidget {
           thumbBuilder: (context, index, states) {
             final face = SizedBox.square(
               dimension: knob,
-              child: FrostedFace(
+              child: FrostedGlass(
                 material: FrostedMaterial.paint,
                 radius: BorderRadius.circular(knobRadius),
                 shape: cut,

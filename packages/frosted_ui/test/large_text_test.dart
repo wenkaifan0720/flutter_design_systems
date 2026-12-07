@@ -103,7 +103,7 @@ void main() {
     Finder glass() => find
         .descendant(
           of: find.byType(FrostedChip),
-          matching: find.byType(FrostedFace),
+          matching: find.byType(FrostedGlass),
         )
         .first;
     await _pump(t, parts());
@@ -195,7 +195,7 @@ void main() {
     double tall(String word) {
       final face = find.ancestor(
         of: find.text(word),
-        matching: find.byType(FrostedFace),
+        matching: find.byType(FrostedGlass),
       );
       return t.getSize(face.first).height;
     }
@@ -407,7 +407,7 @@ void main() {
     );
     Rect face(String word) => t.getRect(
       find
-          .ancestor(of: find.text(word), matching: find.byType(FrostedFace))
+          .ancestor(of: find.text(word), matching: find.byType(FrostedGlass))
           .first,
     );
     await _pump(t, parts());

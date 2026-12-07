@@ -74,7 +74,7 @@ class FrostedSheetHead extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: frostedWords(
+              child: frostedText(
                 context,
                 title,
                 t.textTheme.headlineSmall.line(24),
@@ -103,7 +103,7 @@ class FrostedSheetHead extends StatelessWidget {
 /// A modal sheet's card, drawn in place: on a phone it rises off the bottom
 /// edge, its top corners at 22 and no edge along its foot, the grabber over the
 /// head; on a tablet or the desktop (from [FrostedBreakpoints.medium]) it
-/// stands centred, 440 wide, every corner at 20 and no grabber. Its face is
+/// stands centred, 440 wide, every corner at 20 and no grabber. Its surface is
 /// Frosted's: white shading to the palest lilac at its foot, a rim of light
 /// along its top, its hairline edge and a soft shadow rising over the scrim.
 /// The head ([FrostedSheetHead]: the [title] and the close), then the body's
@@ -157,7 +157,7 @@ class FrostedSheetShell extends StatelessWidget {
   static bool around(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_OnCard>() != null;
 
-  /// The room inside a card: 8 above, 16 at the sides and 24 under on a
+  /// The space inside a card: 8 above, 16 at the sides and 24 under on a
   /// phone; 20 above, 24 at the sides and under on a tablet or the
   /// desktop.
   static EdgeInsets padding(BuildContext context) =>
@@ -220,7 +220,7 @@ class FrostedSheetShell extends StatelessWidget {
           children: [
             if (!wide) const FrostedGrabber(),
             FrostedSheetHead(
-              title: frostedWords(
+              title: frostedText(
                 context,
                 title,
                 s.textStyle ?? const TextStyle(),
@@ -269,7 +269,7 @@ class FrostedSheetShell extends StatelessWidget {
   }
 }
 
-/// The card a sheet stands on: the sheet's face (on a phone open at its foot,
+/// The card a sheet stands on: the sheet's surface (on a phone open at its foot,
 /// on a tablet or the desktop a whole dialog with its own shadow), its content
 /// clipped to its corners and marked as on a card ([FrostedSheetShell.around]).
 /// Plumbing of the sheets; a page never places one.
@@ -327,7 +327,7 @@ class FrostedSheetCard extends StatelessWidget {
       // the edge is a ring round the face, taking no room of its own (a
       // face's edge stood the whole sheet 1 in from its sides and 1 under its
       // top: every part 1 right, 1 narrower and 1 low).
-      child: FrostedFace(
+      child: FrostedGlass(
         material: FrostedMaterial.slab,
         radius: radius,
         shape: cut,
@@ -395,7 +395,7 @@ class _OnCard extends InheritedWidget {
 
 /// A sheet, and the ways to present one. As a widget, the panel of a side
 /// sheet (shadcn's Sheet): the full height at the screen's [edge], the
-/// sheet's face with its rim and drop, its inner corners on the sheet's
+/// sheet's surface with its rim and drop, its inner corners on the sheet's
 /// radius, the head ([FrostedSheetHead]: [title] and the close) over the
 /// scrolling [children] and the [foot]'s acts. [showSide] raises one
 /// (ui_core's [RawSideSheetRoute]: a scrim, a drag towards its edge, the
@@ -526,7 +526,7 @@ class FrostedSheet extends StatelessWidget {
     return s.sized(
       Material(
         type: MaterialType.transparency,
-        child: FrostedFace(
+        child: FrostedGlass(
           material: FrostedMaterial.slab,
           radius: radius,
           shape: s.given(FrostedCorners.large),
@@ -784,7 +784,7 @@ class FrostedSheet extends StatelessWidget {
   }
 }
 
-/// The card a sheet page stands on: the sheet's face, and the page told it
+/// The card a sheet page stands on: the sheet's surface, and the page told it
 /// has no status bar above it.
 class _PageSheetCard extends StatelessWidget {
   const _PageSheetCard({required this.child});
@@ -808,7 +808,7 @@ class _PageSheetCard extends StatelessWidget {
 }
 
 /// The hairline over an option after another (`.opt + .opt`): painted
-/// over its top pixel, taking no room of its own.
+/// over its top pixel, taking no space of its own.
 class _Ruled extends StatelessWidget {
   const _Ruled({required this.child});
 
@@ -907,8 +907,8 @@ Future<T?> showFrostedBottomSheet<T>(
   required WidgetBuilder builder,
 }) => FrostedSheet.raise<T>(context, builder);
 
-/// A phone sheet's panel in the room ui_core's route gives it (the screen
-/// less the keyboard): at most that room less [gap] (so the card stands at
+/// A phone sheet's panel in the space ui_core's route gives it (the screen
+/// less the keyboard): at most that space less [gap] (so the card stands at
 /// most [FrostedSheet.maxHeight] with the keyboard below it), and all of it
 /// when [fill]; on a transparent Material, as Material's sheet route gave it.
 class _SheetPanel extends StatelessWidget {

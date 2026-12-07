@@ -80,7 +80,7 @@ Future<void> _open(
 }
 
 final Finder _slab = find.byWidgetPredicate(
-  (w) => w is FrostedFace && w.material == FrostedMaterial.slab,
+  (w) => w is FrostedGlass && w.material == FrostedMaterial.slab,
 );
 
 TextStyle? _styleOf(WidgetTester t, String text) => t

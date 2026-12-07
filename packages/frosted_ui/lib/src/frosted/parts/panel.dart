@@ -23,7 +23,7 @@ import 'words.dart';
 /// command palette) stands on it, so they read as one family with
 /// [FrostedMenu]. Raised over the page, it is a slab of its own wherever its
 /// part stands: a list dropping from a field on a card still frosts the card
-/// and the words under it, rather than taking the card's glass as its own.
+/// and the text under it, rather than taking the card's glass as its own.
 /// Built in place ([inPlace], a command palette set in a page) it stands on
 /// the glass it is set in. Plumbing of the components.
 class FrostedPanel extends StatelessWidget {
@@ -46,7 +46,7 @@ class FrostedPanel extends StatelessWidget {
   /// The panel's width; null sizes it to [child].
   final double? width;
 
-  /// The room inside the face.
+  /// The space inside the surface.
   final EdgeInsets padding;
 
   /// ui_core's 0→1 spring as the panel opens: it grows from 96% with it,
@@ -70,7 +70,7 @@ class FrostedPanel extends StatelessWidget {
     final room = s.padding?.resolve(Directionality.of(context)) ?? padding;
     // An app's outline for the panel (its own style, or that of the part it
     // is the face of): its rows run concentric inside it, its inset less.
-    final offered = FrostedPartFace.offeredTo(context);
+    final offered = FrostedPartSurface.offeredTo(context);
     final given = offered?.outlineIn(t);
     final by =
         math.min(
@@ -86,7 +86,7 @@ class FrostedPanel extends StatelessWidget {
             by: by,
           );
     // A menu floats: the thick glass.
-    final face = FrostedFace(
+    final face = FrostedGlass(
       material: FrostedMaterial.slab,
       radius: BorderRadius.circular(corner),
       shape: cut,
@@ -195,14 +195,14 @@ class _RenderDrawn extends RenderProxyBox {
 /// outlines and no neighbour's; 10 in, corners 10; the check's column 16 wide when [checkable], then the
 /// [label] in the link type, then [trailing]. The chosen row (`selected`)
 /// stands on the chosen plate, the brighter glass every chosen chip, segment
-/// and link stands on, with the check and its words in the ink,
+/// and link stands on, with the check and its text in the text colour,
 /// semibold; the list's one held row (`focused`: the keys', or the
 /// pointer's where the list moves its highlight with the pointer) and a
-/// press lay the quieter wash under a row that is not chosen, so neither
+/// press lay the quieter tint under a row that is not chosen, so neither
 /// reads as a second choice and a resting pointer never lights a second
 /// row. With [followsPointer] a pointer moving over the row gives it the
 /// focus, for the lists whose highlight is the focus (a menu bar's or a
-/// split button's menu). A [isDestructiveAction] row sets its words in the over
+/// split button's menu). A [isDestructiveAction] row sets its text in the over
 /// tone, as a `FrostedMenuItem`'s loss is. A disabled row fades. Plumbing
 /// of the components.
 class FrostedPanelRow extends StatelessWidget {
@@ -219,7 +219,7 @@ class FrostedPanelRow extends StatelessWidget {
     super.key,
   });
 
-  /// Whether the row destroys something (Delete): its words in the over
+  /// Whether the row destroys something (Delete): its text in the over
   /// tone.
   final bool isDestructiveAction;
 
@@ -288,7 +288,7 @@ class FrostedPanelRow extends StatelessWidget {
                 : leading,
           ),
         Expanded(
-          child: frostedWords(
+          child: frostedText(
             context,
             label,
             chosen
@@ -331,11 +331,11 @@ class FrostedPanelRow extends StatelessWidget {
                 padding: inset,
                 child: content,
               )
-            : FrostedFace(
+            : FrostedGlass(
                 material: FrostedMaterial.paint,
                 radius: corner,
                 shape: nested,
-                color: pressed ? t.glass.wash : null,
+                color: pressed ? t.glass.tint : null,
                 padding: inset,
                 child: content,
               ),

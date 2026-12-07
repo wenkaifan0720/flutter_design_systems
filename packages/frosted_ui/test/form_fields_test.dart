@@ -36,7 +36,7 @@ Future<void> _pump(
 
 /// The union of the faces [f] draws.
 Rect _drawn(WidgetTester t, Finder f) => find
-    .descendant(of: f, matching: find.byType(FrostedFace))
+    .descendant(of: f, matching: find.byType(FrostedGlass))
     .evaluate()
     .map((e) {
       final box = e.renderObject! as RenderBox;
@@ -114,7 +114,7 @@ void main() {
       final track = find
           .descendant(
             of: find.byType(FrostedSlider),
-            matching: find.byType(FrostedFace),
+            matching: find.byType(FrostedGlass),
           )
           .first;
       final r = t.getRect(track);
@@ -191,11 +191,11 @@ void main() {
         ),
         brightness: brightness,
       );
-      FrostedFace well(String key) => t.widget<FrostedFace>(
+      FrostedGlass well(String key) => t.widget<FrostedGlass>(
         find
             .descendant(
               of: find.byKey(Key(key)),
-              matching: find.byType(FrostedFace),
+              matching: find.byType(FrostedGlass),
             )
             .first,
       );
@@ -203,11 +203,11 @@ void main() {
           .element(find.byKey(const Key('wrong')))
           .frostedTheme
           .colorScheme;
-      expect(well('right').wash, isNull);
-      expect(well('wrong').wash, scheme.overTint);
+      expect(well('right').overlayColor, isNull);
+      expect(well('wrong').overlayColor, scheme.overTint);
       // The rim stays the glass's.
       expect(well('wrong').ring, well('right').ring);
-      final words = find.byType(FrostedErrorWords);
+      final words = find.byType(FrostedErrorText);
       expect(words, findsOneWidget);
       final mark = _drawnIcon(
         t,
@@ -275,7 +275,7 @@ void main() {
     expect(form.currentState!.validate(), isFalse);
     await t.pump();
     expect(find.text('Give the book a title'), findsOneWidget);
-    expect(find.byType(FrostedErrorWords), findsOneWidget);
+    expect(find.byType(FrostedErrorText), findsOneWidget);
     await t.enterText(find.byType(TextField), 'Piranesi');
     form.currentState!
       ..validate()

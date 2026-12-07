@@ -44,7 +44,7 @@ class FrostedColorPicker extends StatefulWidget {
   final bool showHex;
 
   /// This part's style, over the theme's `components.colorPicker`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -113,7 +113,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
     Widget knob(Set<WidgetState> states, {Color? fill}) {
       final face = SizedBox.square(
         dimension: 22,
-        child: FrostedFace(
+        child: FrostedGlass(
           material: FrostedMaterial.paint,
           radius: BorderRadius.circular(11),
           // The slider's pearl: a dark knob by night (made for a switch's
@@ -230,7 +230,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
                   dimension: FrostedChromeMetrics.field,
                   child: ListenableBuilder(
                     listenable: _colour,
-                    builder: (context, _) => FrostedFace(
+                    builder: (context, _) => FrostedGlass(
                       material: FrostedMaterial.paint,
                       radius: corner,
                       color: _colour.color,

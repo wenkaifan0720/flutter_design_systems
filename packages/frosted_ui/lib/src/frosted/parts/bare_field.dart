@@ -17,7 +17,7 @@ import 'cap.dart';
 import 'hit_slop.dart';
 
 /// A line of text with no well of its own: the field's type (400 16 in the
-/// ink, the hint in the tertiary ink), the look's selection handles and
+/// text colour, the hint in the tertiary text colour), the look's selection handles and
 /// menu. The parts that draw their own frame round a field (an input
 /// group, a tag input) stand it inside. Plumbing of the components.
 class FrostedBareField extends StatelessWidget {

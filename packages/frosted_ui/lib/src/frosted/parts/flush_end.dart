@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Marks a row's content: the words and controls the row stands at the
+/// Marks a row's content: the text and controls the row stands at the
 /// centre of its minimum height. A [FrostedFlushEnd] above it reads where
 /// the last row's content ends. Plumbing of the components.
 class FrostedRowContent extends SingleChildRenderObjectWidget {
@@ -36,9 +36,9 @@ class _RenderRowContent extends RenderProxyBox {
   }
 }
 
-/// A card's rows with the room under the last row's content given back:
-/// a row keeps its minimum height (its target) with its words at the
-/// centre, so the last one leaves a share of it under its words, and the
+/// A card's rows with the space under the last row's content given back:
+/// a row keeps its minimum height (its target) with its text at the
+/// centre, so the last one leaves a share of it under its text, and the
 /// card's padding under them would outgrow its padding over its head.
 /// Lays out [child] whole, then stands as tall as the last
 /// row's content reaches; the share given back still paints and still
@@ -77,7 +77,7 @@ class _RenderFlushEnd extends RenderProxyBox {
     size = constraints.constrain(Size(box.size.width, box.size.height - slack));
   }
 
-  /// The room under the last row's content: [box]'s height below the
+  /// The space under the last row's content: [box]'s height below the
   /// lowest edge a row's parts reach.
   double _slack(RenderBox box) {
     double? lowest;

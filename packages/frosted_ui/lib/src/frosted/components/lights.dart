@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../chrome_metrics.dart';
 import '../theme.dart';
 
-/// The light behind the glass over the top of every page: three washes of
+/// The light behind the glass over the top of every page: three glows of
 /// colour, each a disc blurred to a soft glow, lilac at the left, rose over the
 /// middle and peach lower at the right, in a field 560 tall on a phone and 640
 /// on the desktop, running on under the sidebar's glass. It is decoration: it
@@ -19,7 +19,7 @@ class FrostedLightField extends StatelessWidget {
   /// Creates a [FrostedLightField].
   const FrostedLightField({this.top = 0, super.key});
 
-  /// Room above the field's own top that its washes run on into: the status bar
+  /// Space above the field's own top that its glows run on into: the status bar
   /// over a page, which Frosted's browser page has none of.
   final double top;
 
@@ -59,12 +59,16 @@ class FrostedLightField extends StatelessWidget {
   }
 }
 
-/// One wash of the light: its disc's diameter, where it stands (from the
+/// One glow of the light: its disc's diameter, where it stands (from the
 /// field's start, or from its end when [fromEnd]) and its share of the
 /// colour.
+typedef FrostedLightGlow = FrostedLightWash;
+
+/// The same as [FrostedLightGlow], under its old name.
+@Deprecated('Use FrostedLightGlow. This was deprecated in frosted_ui 4.1.0.')
 @immutable
 class FrostedLightWash {
-  /// Creates a [FrostedLightWash].
+  /// Creates a [FrostedLightGlow].
   const FrostedLightWash({
     required this.diameter,
     required this.x,
@@ -90,7 +94,7 @@ class FrostedLightWash {
   final bool fromEnd;
 }
 
-/// Paints the three washes: the phone's (260 at -90, 60; 240
+/// Paints the three glows: the phone's (260 at -90, 60; 240
 /// at 170, -40; 200 at 250 down, 20 past the right edge; blurred 56)
 /// or the desktop's (480 at 250, 140; 400 at 700, 40; 360 at 120 down, 40
 /// in from the right; blurred 72), each kept to the field. The field's
@@ -105,7 +109,7 @@ class FrostedLightPainter extends CustomPainter {
     this.textDirection = TextDirection.ltr,
   });
 
-  /// The washes' colours.
+  /// The glows' colours.
   final FrostedLights lights;
 
   /// Whether the field is the desktop's.
@@ -114,14 +118,14 @@ class FrostedLightPainter extends CustomPainter {
   /// How far down the field starts.
   final double top;
 
-  /// The reading direction: right to left, the washes mirror.
+  /// The reading direction: right to left, the glows mirror.
   final TextDirection textDirection;
 
-  /// The phone's washes.
-  static const List<FrostedLightWash> phone = [
-    FrostedLightWash(diameter: 260, x: -90, y: 60, opacity: 0.85),
-    FrostedLightWash(diameter: 240, x: 170, y: -40, opacity: 0.78),
-    FrostedLightWash(
+  /// The phone's glows.
+  static const List<FrostedLightGlow> phone = [
+    FrostedLightGlow(diameter: 260, x: -90, y: 60, opacity: 0.85),
+    FrostedLightGlow(diameter: 240, x: 170, y: -40, opacity: 0.78),
+    FrostedLightGlow(
       diameter: 200,
       x: -20,
       y: 250,
@@ -131,10 +135,10 @@ class FrostedLightPainter extends CustomPainter {
   ];
 
   /// The desktop's.
-  static const List<FrostedLightWash> desktop = [
-    FrostedLightWash(diameter: 480, x: 250, y: 140, opacity: 0.85),
-    FrostedLightWash(diameter: 400, x: 700, y: 40, opacity: 0.78),
-    FrostedLightWash(
+  static const List<FrostedLightGlow> desktop = [
+    FrostedLightGlow(diameter: 480, x: 250, y: 140, opacity: 0.85),
+    FrostedLightGlow(diameter: 400, x: 700, y: 40, opacity: 0.78),
+    FrostedLightGlow(
       diameter: 360,
       x: 40,
       y: 120,

@@ -44,9 +44,9 @@ class FrostedLinearProgressIndicator extends StatefulWidget {
   /// The tube's height.
   final double minHeight;
 
-  /// This part's style, over the theme's `components.progress`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.progress`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -105,7 +105,7 @@ class _FrostedLinearProgressIndicatorState
   }
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [widget.style, FrostedTheme.of(context).components.progress],
     child: _buildPart(context),
   );
@@ -132,7 +132,7 @@ class _FrostedLinearProgressIndicatorState
       by: frostedSideWidth(track.side),
       height: h,
     );
-    final band = FrostedFace(
+    final band = FrostedGlass(
       material: FrostedMaterial.paint,
       radius: BorderRadius.all(end),
       shape: fillCut,
@@ -161,7 +161,7 @@ class _FrostedLinearProgressIndicatorState
           (value == null ? null : '${(value * 100).round()}%'),
       child: SizedBox(
         height: h,
-        child: FrostedFace(
+        child: FrostedGlass(
           material: FrostedMaterial.paint,
           radius: BorderRadius.all(end),
           color: t.glass.track,
@@ -242,7 +242,7 @@ class FrostedCircularProgressIndicator extends StatefulWidget {
   final double strokeWidth;
 
   /// This part's style, over the theme's `components.progress`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -432,7 +432,7 @@ class _ArcPainter extends CustomPainter {
 /// FrostedSkeleton.circle(size: 40)
 /// ```
 class FrostedSkeleton extends StatelessWidget {
-  /// A block [width] by [height] (null width takes the room it is given),
+  /// A block [width] by [height] (null width takes the space it is given),
   /// cut to [shape] (the theme's small corner by default).
   const FrostedSkeleton({
     this.width,
@@ -456,7 +456,7 @@ class FrostedSkeleton extends StatelessWidget {
       shape = const CircleBorder(),
       lines = 0;
 
-  /// The block's width; null takes the room it is given.
+  /// The block's width; null takes the space it is given.
   final double? width;
 
   /// The block's height.
@@ -470,7 +470,7 @@ class FrostedSkeleton extends StatelessWidget {
   final int lines;
 
   /// This part's style, over the theme's `components.skeleton`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,

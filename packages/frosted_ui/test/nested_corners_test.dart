@@ -105,9 +105,9 @@ _Box? _box(Element e) {
   final w = e.widget;
   ShapeBorder? shape;
   var plate = false;
-  if (w is FrostedFace) {
+  if (w is FrostedGlass) {
     var taken = false;
-    e.visitChildren((c) => taken = taken || c.widget is FrostedPartFace);
+    e.visitChildren((c) => taken = taken || c.widget is FrostedPartSurface);
     if (taken) return null;
     shape = w.shape ?? RoundedRectangleBorder(borderRadius: w.radius);
   } else if (w is DecoratedBox) {
@@ -208,10 +208,10 @@ void _expectConcentric() {
 }
 
 // The face of the part that takes its style.
-List<FrostedFace> _faces() => find
-    .descendant(of: find.byKey(_part), matching: find.byType(FrostedFace))
+List<FrostedGlass> _faces() => find
+    .descendant(of: find.byKey(_part), matching: find.byType(FrostedGlass))
     .evaluate()
-    .map((e) => e.widget as FrostedFace)
+    .map((e) => e.widget as FrostedGlass)
     .toList();
 
 bool _isOutline(OutlinedBorder? s) =>
@@ -255,7 +255,7 @@ void main() {
     );
     // The strip, the widest face, takes the outline itself.
     final strip = find
-        .descendant(of: find.byKey(_part), matching: find.byType(FrostedFace))
+        .descendant(of: find.byKey(_part), matching: find.byType(FrostedGlass))
         .evaluate()
         .map(_box)
         .whereType<_Box>()
@@ -384,7 +384,7 @@ void main() {
     );
     // The tile, the widest face, takes the outline itself.
     final tile = find
-        .descendant(of: find.byKey(_part), matching: find.byType(FrostedFace))
+        .descendant(of: find.byKey(_part), matching: find.byType(FrostedGlass))
         .evaluate()
         .map(_box)
         .whereType<_Box>()

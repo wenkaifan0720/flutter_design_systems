@@ -19,10 +19,10 @@ import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
 /// A dialog: a short decision or an acknowledgement on the desktop sheet's
-/// face (its white falling to the canvas, corners of 20, its edge and rim,
+/// surface (its white falling to the canvas, corners of 20, its edge and rim,
 /// the dialog's shadow), centred over the scrim at most 320 wide, 24 in at
 /// every side. Its [title] (the h1) and [message] stand centred; under them
-/// [cancelLabel] (a glass act) and [confirmLabel] (the ink act, or the danger fill
+/// [cancelLabel] (a glass act) and [confirmLabel] (the text colour act, or the danger fill
 /// when the act is [isDestructiveAction]: Delete, Remove) share the row as the
 /// sheet's foot sets them; words too long for half the width, or text set
 /// large, stack them as wide acts instead, the confirm on top. Without a
@@ -57,10 +57,10 @@ class FrostedDialog extends StatelessWidget {
   /// The dialog's head.
   final Widget title;
 
-  /// The words under the title.
+  /// The text under the title.
   final Widget? message;
 
-  /// A part of the page's own between the words and the acts.
+  /// A part of the page's own between the text and the acts.
   final Widget? content;
 
   /// The page's own acts, in place of [cancelLabel] and [confirmLabel].
@@ -82,7 +82,7 @@ class FrostedDialog extends StatelessWidget {
   final bool isDestructiveAction;
 
   /// This dialog's own style, over `FrostedThemeData.components.dialog`: its
-  /// fill (a flat colour in place of the sheet's face), the edge's colour or
+  /// fill (a flat colour in place of the sheet's surface), the edge's colour or
   /// a whole side, its shape ([FrostedCorners.large] by default) and
   /// its padding.
   ///
@@ -183,7 +183,7 @@ class FrostedDialog extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: frostedPlainWords(title),
+      label: frostedPlainText(title),
       child: ConstrainedBox(
         // A style's size in place of the dialog's 340 at most.
         constraints:
@@ -191,7 +191,7 @@ class FrostedDialog extends StatelessWidget {
             const BoxConstraints(maxWidth: FrostedChromeMetrics.dialogWidth),
         child: Material(
           type: MaterialType.transparency,
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.slab,
             radius: BorderRadius.circular(corner),
             shape: cut,
@@ -213,9 +213,9 @@ class FrostedDialog extends StatelessWidget {
                   if (message != null)
                     Padding(
                       padding: const EdgeInsets.only(
-                        top: FrostedChromeMetrics.dialogWordsGap,
+                        top: FrostedChromeMetrics.dialogContentGap,
                       ),
-                      child: frostedWords(
+                      child: frostedText(
                         context,
                         message!,
                         t.textTheme.bodyLarge
@@ -236,7 +236,7 @@ class FrostedDialog extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: frostedWords(
+                      child: frostedText(
                         context,
                         title,
                         t.textTheme.headlineSmall.merge(s.textStyle),
@@ -310,7 +310,7 @@ class FrostedDialog extends StatelessWidget {
 }
 
 /// The confirming act of a loss: the button's shape in the danger fill, its
-/// word in the ink on it; [expand] sets it wide (48, the larger word).
+/// word in the text colour on it; [expand] sets it wide (48, the larger word).
 class _DangerAct extends StatelessWidget implements FrostedSizedAct {
   const _DangerAct(this.label, {required this.onTap, required this.expand});
 
@@ -328,7 +328,7 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
     // As a button: the density's height, and its row's size beside another.
     final wide = FrostedActRow.shown(context, actSize) == FrostedActSize.wide;
     final style = wide
-        ? t.textTheme.labelLarge.at(FrostedChromeMetrics.buttonWideWord)
+        ? t.textTheme.labelLarge.at(FrostedChromeMetrics.buttonWideFontSize)
         : t.textTheme.labelLarge;
     // Grown with large text as a button is (else at 200% Delete stands
     // shorter than Keep beside it).
@@ -344,7 +344,7 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
     final face = SizedBox(
       height: height,
       width: expand ? double.infinity : null,
-      child: FrostedFace(
+      child: FrostedGlass(
         material: FrostedMaterial.paint,
         radius: BorderRadius.circular(height / 2),
         color: t.colorScheme.danger,
@@ -363,7 +363,7 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
           horizontal: FrostedChromeMetrics.buttonInset,
         ),
         child: Center(
-          child: frostedWords(
+          child: frostedText(
             context,
             label,
             style.c(t.colorScheme.onDanger),
@@ -376,7 +376,7 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
     );
     final act = FrostedPressable(
       onPressed: onTap,
-      semanticLabel: frostedPlainWords(label),
+      semanticLabel: frostedPlainText(label),
       radius: height / 2,
       child: FrostedDim(off: onTap == null, child: face),
     );

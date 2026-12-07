@@ -36,3 +36,852 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'frostedPlatinumTokens'
+  # 4.1.0: plain names (generated from the lane W4 rename table)
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'ink'
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'copyWith'
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  - title: "Rename to 'foregroundDeep'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'inkDeep'
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundDeep'
+  - title: "Rename to 'foregroundDeep'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkDeep'
+        newName: 'foregroundDeep'
+  - title: "Rename to 'foregroundDeep'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'copyWith'
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkDeep'
+        newName: 'foregroundDeep'
+  - title: "Rename to 'foregroundQuiet'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'inkQuiet'
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundQuiet'
+  - title: "Rename to 'foregroundQuiet'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkQuiet'
+        newName: 'foregroundQuiet'
+  - title: "Rename to 'foregroundQuiet'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'copyWith'
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkQuiet'
+        newName: 'foregroundQuiet'
+  - title: "Rename to 'foregroundNote'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'inkNote'
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundNote'
+  - title: "Rename to 'foregroundNote'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkNote'
+        newName: 'foregroundNote'
+  - title: "Rename to 'foregroundNote'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'copyWith'
+      inClass: 'FrostedHue'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkNote'
+        newName: 'foregroundNote'
+  - title: "Rename to 'tint'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'wash'
+      inClass: 'FrostedGlassColors'
+    changes:
+      - kind: 'rename'
+        newName: 'tint'
+  - title: "Rename to 'tint'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedGlassColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'tint'
+  - title: "Rename to 'tint'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'copyWith'
+      inClass: 'FrostedGlassColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'tint'
+  - title: "Rename to 'frostTint'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'frostWash'
+      inClass: 'FrostedSheens'
+    changes:
+      - kind: 'rename'
+        newName: 'frostTint'
+  - title: "Rename to 'frostTint'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedSheens'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'frostWash'
+        newName: 'frostTint'
+  - title: "Rename to 'frostTint'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'copyWith'
+      inClass: 'FrostedSheens'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'frostWash'
+        newName: 'frostTint'
+  - title: "Rename to 'variant'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'face'
+      inClass: 'FrostedFacedCard'
+    changes:
+      - kind: 'rename'
+        newName: 'variant'
+  - title: "Rename to 'variant'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedFacedCard'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'variant'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'wash'
+      inClass: 'FrostedFace'
+    changes:
+      - kind: 'rename'
+        newName: 'overlayColor'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'overlayColor'
+  - title: "Rename to 'labelPlainText'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'labelWords'
+      inClass: 'FrostedFieldWords'
+    changes:
+      - kind: 'rename'
+        newName: 'labelPlainText'
+  - title: "Rename to 'helperPlainText'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'helperWords'
+      inClass: 'FrostedFieldWords'
+    changes:
+      - kind: 'rename'
+        newName: 'helperPlainText'
+  - title: "Rename to 'errorPlainText'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'errorWords'
+      inClass: 'FrostedFieldWords'
+    changes:
+      - kind: 'rename'
+        newName: 'errorPlainText'
+  - title: "Rename to 'textStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'words'
+      inClass: 'FrostedPartInk'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyle'
+  - title: "Rename to 'textStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedPartInk'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'words'
+        newName: 'textStyle'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'ground'
+      inClass: 'FrostedPageInkScope'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedPageInkScope'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'labels'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'words'
+      inClass: 'FrostedDaysAxis'
+    changes:
+      - kind: 'rename'
+        newName: 'labels'
+  - title: "Rename to 'labels'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedDaysAxis'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'words'
+        newName: 'labels'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'ink'
+      inClass: 'FrostedSegmentLabel'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedSegmentLabel'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'ink'
+      inClass: 'FrostedDueLine'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedDueLine'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'ink'
+      inClass: 'FrostedMoney'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedMoney'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'ink'
+      inClass: 'FrostedAmount'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedAmount'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'ink'
+      inClass: 'FrostedPercent'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedPercent'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'isSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'face'
+      inClass: 'FrostedStyled'
+    changes:
+      - kind: 'rename'
+        newName: 'isSurface'
+  - title: "Rename to 'displayFontFamily'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'face'
+      inClass: 'FrostedThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'displayFontFamily'
+  - title: "Rename to 'textFontFamily'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'textFace'
+      inClass: 'FrostedThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'textFontFamily'
+  - title: "Rename to 'movePillPadding'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'movePillRoom'
+      inClass: 'FrostedChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'movePillPadding'
+  - title: "Rename to 'buttonSmallFontSize'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'buttonSmallWord'
+      inClass: 'FrostedChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'buttonSmallFontSize'
+  - title: "Rename to 'buttonWideFontSize'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'buttonWideWord'
+      inClass: 'FrostedChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'buttonWideFontSize'
+  - title: "Rename to 'paneFooterGap'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'paneFloorGap'
+      inClass: 'FrostedChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'paneFooterGap'
+  - title: "Rename to 'actionLabelGap'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'actionWordGap'
+      inClass: 'FrostedChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'actionLabelGap'
+  - title: "Rename to 'emptyTextWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'emptyWordsWidth'
+      inClass: 'FrostedChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'emptyTextWidth'
+  - title: "Rename to 'emptyTextWidthWide'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'emptyWordsWidthWide'
+      inClass: 'FrostedChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'emptyTextWidthWide'
+  - title: "Rename to 'emptyTextGap'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'emptyWordsGap'
+      inClass: 'FrostedChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'emptyTextGap'
+  - title: "Rename to 'dialogContentGap'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'dialogWordsGap'
+      inClass: 'FrostedChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'dialogContentGap'
+  - title: "Rename to 'heroHeaderClearance'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      field: 'heroHeaderRoom'
+      inClass: 'FrostedChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'heroHeaderClearance'
+  - title: "Rename to 'backgroundOver'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'groundOver'
+      inClass: 'FrostedMaterialRecipe'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundOver'
+  - title: "Rename to 'flowColor'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'flowInk'
+      inClass: 'FrostedThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'flowColor'
+  - title: "Rename to 'toneTextColor'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'toneInk'
+      inClass: 'FrostedThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'toneTextColor'
+  - title: "Rename to 'foregroundOf'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'inkOf'
+      inClass: 'FrostedChosenPlate'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundOf'
+  - title: "Rename to 'textStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'words'
+      inClass: 'FrostedEase'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyle'
+  - title: "Rename to 'colorAndTextStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'inkAndWords'
+      inClass: 'FrostedEase'
+    changes:
+      - kind: 'rename'
+        newName: 'colorAndTextStyle'
+  - title: "Rename to 'resolveTextStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'words'
+      inClass: 'FrostedStyleLayers'
+    changes:
+      - kind: 'rename'
+        newName: 'resolveTextStyle'
+  - title: "Rename to 'constraintsOr'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'roomOr'
+      inClass: 'FrostedStyleLayers'
+    changes:
+      - kind: 'rename'
+        newName: 'constraintsOr'
+  - title: "Rename to 'textStyleOf'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'wordsOf'
+      inClass: 'FrostedPartInk'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyleOf'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'on'
+      inClass: 'FrostedSheens'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'text'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'on'
+      inClass: 'FrostedSheens'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      function: 'frostedPaintEndDot'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      function: 'frostedPaneQuiet'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'FrostedPageForeground'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedPageInk'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedPageForeground'
+  - title: "Rename to 'FrostedPageForegroundScope'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedPageInkScope'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedPageForegroundScope'
+  - title: "Rename to 'FrostedLightGlow'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedLightWash'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedLightGlow'
+  - title: "Rename to 'FrostedVariantCard'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedFacedCard'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedVariantCard'
+  - title: "Rename to 'FrostedChartColors'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedChartInks'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedChartColors'
+  - title: "Rename to 'FrostedBleedArea'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedBleedRoom'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedBleedArea'
+  - title: "Rename to 'FrostedAxisLabel'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedAxisWord'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedAxisLabel'
+  - title: "Rename to 'FrostedChartAxisSpace'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedChartAxisRoom'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedChartAxisSpace'
+  - title: "Rename to 'FrostedGlass'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedFace'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedGlass'
+  - title: "Rename to 'FrostedFieldLabels'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedFieldWords'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedFieldLabels'
+  - title: "Rename to 'FrostedFieldLineBox'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedFieldRoom'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedFieldLineBox'
+  - title: "Rename to 'FrostedPressedSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedPressedFace'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedPressedSurface'
+  - title: "Rename to 'FrostedSharedLocalizations'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedSharedWords'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedSharedLocalizations'
+  - title: "Rename to 'FrostedPartContentStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedPartInk'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedPartContentStyle'
+  - title: "Rename to 'FrostedPartSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedPartFace'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedPartSurface'
+  - title: "Rename to 'FrostedErrorText'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedErrorWords'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedErrorText'
+  - title: "Rename to 'FrostedLabelText'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedLabelInk'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedLabelText'
+  - title: "Rename to 'FrostedMediaBackground'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      class: 'FrostedMediaGround'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedMediaBackground'
+  - title: "Rename to 'FrostedCardVariant'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      enum: 'FrostedCardFace'
+    changes:
+      - kind: 'rename'
+        newName: 'FrostedCardVariant'
+  - title: "Rename to 'frostedIconButtonSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      function: 'frostedIconButtonFace'
+    changes:
+      - kind: 'rename'
+        newName: 'frostedIconButtonSurface'
+  - title: "Rename to 'frostedPressableSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      function: 'frostedPressableFace'
+    changes:
+      - kind: 'rename'
+        newName: 'frostedPressableSurface'
+  - title: "Rename to 'frostedForegroundOn'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      function: 'frostedInkOn'
+    changes:
+      - kind: 'rename'
+        newName: 'frostedForegroundOn'
+  - title: "Rename to 'frostedText'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      function: 'frostedWords'
+    changes:
+      - kind: 'rename'
+        newName: 'frostedText'
+  - title: "Rename to 'frostedPlainText'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      function: 'frostedPlainWords'
+    changes:
+      - kind: 'rename'
+        newName: 'frostedPlainText'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'pageOf'
+      inClass: 'FrostedPageInkScope'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'tint'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'carries'
+      inClass: 'FrostedPageInkScope'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'tint'
+  - title: "Rename to 'surface'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: 'face'
+      inClass: 'FrostedStyled'
+    changes:
+      - kind: 'rename'
+        newName: 'surface'

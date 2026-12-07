@@ -176,7 +176,7 @@ void main() {
                 matching: find.byType(ColoredBox),
               )
               .evaluate()) {
-        if ((element.widget as ColoredBox).color != t.glass.wash) continue;
+        if ((element.widget as ColoredBox).color != t.glass.tint) continue;
         final box = element.renderObject! as RenderBox;
         final r = box.localToGlobal(Offset.zero) & box.size;
         if (r.top < at.bottom && r.bottom > at.top) {

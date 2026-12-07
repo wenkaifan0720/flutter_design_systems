@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Gives a clipping child (a scroll view) [reach] of room past the top and
+/// Gives a clipping child (a scroll view) [reach] of space past the top and
 /// bottom of the line it stands in, and [across] (else [reach]) past its
 /// start and end: the child is laid out that much larger on each side than
-/// the room this is given and drawn that far out past this box's edges,
+/// the space this is given and drawn that far out past this box's edges,
 /// while this box stands at the child's size less that reach. The child pads
 /// its content by the same, so the content stands where it would without
 /// this; what the content throws past its line (a chosen plate's lift and
@@ -15,11 +15,11 @@ import 'package:flutter/widgets.dart';
 /// to the screen's edges, clipping there.
 ///
 /// Hit testing stops at a box's edge, so a part scrolled out past this box
-/// takes a tap only through the nearest [FrostedBleedRoom] round it (every
+/// takes a tap only through the nearest [FrostedBleedArea] round it (every
 /// `FrostedScaffold` page is one): what is drawn there is tappable there.
 /// Plumbing of the components (a tab strip, the chip strip).
 class FrostedBleed extends SingleChildRenderObjectWidget {
-  /// Gives [child] [reach] of room past every edge, or [across] past its
+  /// Gives [child] [reach] of space past every edge, or [across] past its
   /// start and end.
   const FrostedBleed({
     required this.reach,
@@ -103,7 +103,7 @@ class _RenderBleed extends RenderShiftedBox {
   );
 
   /// Hit tests the child at [position], in this box's units, past this
-  /// box's own edges too (the room round it asks only there).
+  /// box's own edges too (the space round it asks only there).
   bool _hitTestReach(BoxHitTestResult result, Offset position) {
     final box = child;
     if (box == null || !hasSize || !_drawn.contains(position)) return false;
@@ -178,8 +178,12 @@ class _RenderBleed extends RenderShiftedBox {
 /// gutter), goes to that part, so what is drawn there takes a tap there, as
 /// a strip spanning the screen edge to edge would. Plumbing of the
 /// components (`FrostedScaffold`).
+typedef FrostedBleedArea = FrostedBleedRoom;
+
+/// The same as [FrostedBleedArea], under its old name.
+@Deprecated('Use FrostedBleedArea. This was deprecated in frosted_ui 4.1.0.')
 class FrostedBleedRoom extends SingleChildRenderObjectWidget {
-  /// Creates a [FrostedBleedRoom].
+  /// Creates a [FrostedBleedArea].
   const FrostedBleedRoom({required Widget child, super.key})
     : super(child: child);
 

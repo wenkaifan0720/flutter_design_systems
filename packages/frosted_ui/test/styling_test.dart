@@ -36,8 +36,8 @@ Future<void> _pump(
 }
 
 /// The outermost face drawn under [of].
-FrostedFace _face(WidgetTester t, Finder of) => t.widget<FrostedFace>(
-  find.descendant(of: of, matching: find.byType(FrostedFace)).first,
+FrostedGlass _face(WidgetTester t, Finder of) => t.widget<FrostedGlass>(
+  find.descendant(of: of, matching: find.byType(FrostedGlass)).first,
 );
 
 const _square = RoundedRectangleBorder(
@@ -274,7 +274,7 @@ void main() {
       );
       final face = find.descendant(
         of: find.byType(FrostedButton),
-        matching: find.byType(FrostedFace),
+        matching: find.byType(FrostedGlass),
       );
       expect(t.getSize(face.first).height, 36);
       var pressed = 0;
@@ -322,12 +322,12 @@ void main() {
       );
       final faces = find.descendant(
         of: find.byType(FrostedSegmentedButton<String>),
-        matching: find.byType(FrostedFace),
+        matching: find.byType(FrostedGlass),
       );
       final strip = t.getRect(faces.first);
       final plate = t.getRect(
         find
-            .ancestor(of: find.text('Day'), matching: find.byType(FrostedFace))
+            .ancestor(of: find.text('Day'), matching: find.byType(FrostedGlass))
             .first,
       );
       const inset = 2.0;

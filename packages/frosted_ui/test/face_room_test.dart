@@ -4,7 +4,7 @@
 //   in a row of two; the pill now grows by what the heavier word reaches;
 // - the floating bar's act wrapped "Remind me Thursday" onto a second line 3 px over its foot;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosted_ui/frosted_parts.dart' show FrostedFace;
+import 'package:frosted_ui/frosted_parts.dart' show FrostedGlass;
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -30,7 +30,7 @@ void main() {
         t.takeException();
         final report = await const DesignFaceInsetCheck(
           label: 'Frosted',
-          faces: {FrostedFace},
+          faces: {FrostedGlass},
         ).check(t.binding.rootElement!, runAsync: t.runAsync);
         expect(report.problems, isEmpty);
       });

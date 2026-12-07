@@ -9,9 +9,9 @@ import '../../parts/face.dart';
 import '../../theme.dart';
 import '../../parts/styled.dart';
 
-/// How a [FrostedWordmark] sets the name: beside its [mark] (the ink tile with
+/// How a [FrostedWordmark] sets the name: beside its [mark] (the text colour tile with
 /// the glyph lit by the spectrum), as [type]
-/// alone in the wordmark face, or on a [badge] of the ink.
+/// alone in the wordmark surface, or on a [badge] of the text colour.
 enum FrostedWordmarkForm {
   /// The name beside its mark.
   mark,
@@ -19,14 +19,14 @@ enum FrostedWordmarkForm {
   /// The name alone.
   type,
 
-  /// The name on a badge of the ink.
+  /// The name on a badge of the text colour.
   badge,
 }
 
 /// The app's name as its mark: in the wordmark type as it is given, with
-/// its form's company: the ink mark, or the app's own [logo] in its place. The sidebar heads itself with it, and a nav root's head
+/// its form's company: the text colour mark, or the app's own [logo] in its place. The sidebar heads itself with it, and a nav root's head
 /// takes it where its title would stand (`FrostedPageHeader.wordmark`). It
-/// shrinks to the room it is given rather than overflowing. Read aloud as
+/// shrinks to the space it is given rather than overflowing. Read aloud as
 /// the name alone. One to a page; the page's title still says where it is.
 ///
 /// ```dart
@@ -61,12 +61,12 @@ class FrostedWordmark extends StatelessWidget {
   final Widget glyph;
 
   /// The app's own logo, standing in the mark's place in a 28 square (its
-  /// words beside it); null draws the ink mark with [glyph]. Decoration:
+  /// words beside it); null draws the text colour mark with [glyph]. Decoration:
   /// the wordmark is read as [name].
   final Widget? logo;
 
   /// This part's style, over the theme's `components.mark`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -123,7 +123,7 @@ class FrostedWordmark extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: t.textTheme.wordmark,
       ),
-      FrostedWordmarkForm.badge => FrostedFace(
+      FrostedWordmarkForm.badge => FrostedGlass(
         material: FrostedMaterial.paint,
         radius: BorderRadius.circular(FrostedCorners.rFull),
         gradients: [t.colorScheme.buttonFill],
@@ -170,7 +170,7 @@ class FrostedWordmark extends StatelessWidget {
   }
 }
 
-/// The ink mark: a tile 28 across with its corners at 9 on the ink, a light
+/// The text colour mark: a tile 28 across with its corners at 9 on the text colour, a light
 /// along its top, its [glyph] 18 lit by the spectrum. The wordmark's company; a
 /// sign-in's or an about page's mark on its own.
 ///
@@ -192,9 +192,9 @@ class FrostedMark extends StatelessWidget {
   /// The tile's side; its corner and glyph scale with it.
   final double size;
 
-  /// This part's style, over the theme's `components.mark`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.mark`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -202,7 +202,7 @@ class FrostedMark extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.mark],
     child: _buildPart(context),
   );
@@ -213,7 +213,7 @@ class FrostedMark extends StatelessWidget {
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: size,
-        child: FrostedFace(
+        child: FrostedGlass(
           material: FrostedMaterial.paint,
           radius: BorderRadius.circular(
             t.corner(RawCorner.small, FrostedChromeMetrics.inkMarkRadius) * k,

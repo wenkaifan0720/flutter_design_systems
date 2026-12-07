@@ -10,17 +10,17 @@ import 'routes.dart';
 /// A Frosted app: a [WidgetsApp] with Frosted installed, as `CupertinoApp`
 /// is Cupertino's. One import draws an app, with no Material app around it.
 ///
-/// It mounts a [FrostedHost] over its navigator (the theme by day and by
-/// night, the ground, the toasts, the tap targets, the text scale's cap),
+/// It mounts a [FrostedHost] over its navigator (the theme in light and
+/// dark mode, the background, the toasts, the tap targets, the text scale's cap),
 /// pushes its [routes] and named routes on a [FrostedPageRoute] (Frosted's
 /// page motion), draws Frosted's thin scroll bar on a desktop (the theme's
-/// [FrostedScrollBehavior]), and gives every part its words: ui_core's
+/// [FrostedScrollBehavior]), and gives every part its text: ui_core's
 /// [RawWidgetsLocalizations], Frosted's own [FrostedLocalizations], and the
 /// words a text field's copy and paste menu reads. An app adds its languages
 /// through [localizationsDelegates] and [supportedLocales]
 /// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
 ///
-/// [theme] and [darkTheme] are the themes by day and by night (Frosted's
+/// [theme] and [darkTheme] are the themes in light and dark mode (Frosted's
 /// own, Opal, when null; an app's own from [FrostedThemeData.from]); the
 /// platform's appearance picks one unless [brightness] pins it.
 ///
@@ -184,10 +184,10 @@ class FrostedApp extends StatefulWidget {
   /// theme's brand colour.
   final Color? color;
 
-  /// The theme by day; null is Frosted's own, Opal ([FrostedThemeData.opal]).
+  /// The theme in light mode; null is Frosted's own, Opal ([FrostedThemeData.opal]).
   final FrostedThemeData? theme;
 
-  /// The theme by night; null is [theme]'s night ([FrostedThemeData.darkTwin]),
+  /// The theme in dark mode; null is [theme]'s night ([FrostedThemeData.darkTwin]),
   /// else Opal's.
   final FrostedThemeData? darkTheme;
 

@@ -36,7 +36,7 @@ class FrostedKeyFocus extends StatefulWidget {
   /// How far inside [child]'s box the cleared object stands.
   final EdgeInsets ringInsets;
 
-  /// Whether only what is behind the object clears, not the faces it holds
+  /// Whether only what is behind the object clears, not the surfaces it holds
   /// (a nav bar's tab).
   final bool ringInside;
 

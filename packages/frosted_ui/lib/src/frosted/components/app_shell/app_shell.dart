@@ -64,7 +64,7 @@ class FrostedAppShell extends StatefulWidget {
   /// The app's places, two to five, in order.
   ///
   /// Each is a [FrostedNavItem]: its glyph (any widget: an [Icon], an SVG, a
-  /// painted mark, sized and inked through [IconTheme]), its word and the
+  /// painted mark, sized and coloured through [IconTheme]), its word and the
   /// glyph it wears while chosen.
   final List<FrostedNavItem> destinations;
 
@@ -170,7 +170,7 @@ class _FrostedAppShellState extends State<FrostedAppShell> {
       destinations: [
         for (final item in widget.destinations)
           RawNavigationDestination(
-            label: frostedPlainWords(item.label) ?? '',
+            label: frostedPlainText(item.label) ?? '',
             icon: const SizedBox.shrink(),
             data: item,
           ),
@@ -229,7 +229,7 @@ class _Bar extends StatelessWidget {
         FrostedChromeMetrics.selectionInset + FrostedStrokes.regular;
     final slab = SizedBox(
       height: FrostedChromeMetrics.slabHeight,
-      child: FrostedFace(
+      child: FrostedGlass(
         material: FrostedMaterial.bar,
         radius: BorderRadius.circular(radius),
         edge: t.glass.edge,
@@ -289,8 +289,8 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// A tab: its glyph 4 over its word in the faint ink; the chosen one in the
-/// ink, its word semibold, its glyph the chosen one.
+/// A tab: its glyph 4 over its word in the faint text colour; the chosen one in the
+/// text colour, its word semibold, its glyph the chosen one.
 class _Tab extends StatelessWidget {
   const _Tab({required this.item, required this.states});
 
@@ -317,7 +317,7 @@ class _Tab extends StatelessWidget {
           ink,
           selected ? t.textTheme.tab.semibold.c(ink) : t.textTheme.tab.c(ink),
         ),
-        lerp: FrostedEase.inkAndWords,
+        lerp: FrostedEase.colorAndTextStyle,
         builder: (context, shown) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -339,7 +339,7 @@ class _Tab extends StatelessWidget {
                   ),
                 ),
               ),
-              frostedWords(
+              frostedText(
                 context,
                 item.label,
                 shown.$2,
@@ -377,7 +377,7 @@ class _Sidebar extends StatelessWidget {
     return SizedBox(
       width: width,
       child: _OnLight(
-        child: FrostedFace(
+        child: FrostedGlass(
           material: FrostedMaterial.bar,
           radius: BorderRadius.zero,
           ring: const Color(0x00000000),
@@ -418,7 +418,7 @@ class _Sidebar extends StatelessWidget {
 }
 
 /// A place in the sidebar: its glyph 12 before its word in a pill 40 tall;
-/// the chosen one on the brighter plate, in the ink.
+/// the chosen one on the brighter plate, in the text colour.
 class _Link extends StatelessWidget {
   const _Link({required this.item, required this.states});
 
@@ -437,7 +437,7 @@ class _Link extends StatelessWidget {
             ? t.textTheme.link.semibold.c(t.colorScheme.textPrimary)
             : t.textTheme.link.c(t.colorScheme.textSecondary),
       ),
-      lerp: FrostedEase.inkAndWords,
+      lerp: FrostedEase.colorAndTextStyle,
       builder: (context, shown) => Row(
         spacing: FrostedChromeMetrics.navLinkGap,
         children: [
@@ -449,7 +449,7 @@ class _Link extends StatelessWidget {
             child: selected ? (item.selectedIcon ?? item.icon) : item.icon,
           ),
           Expanded(
-            child: frostedWords(
+            child: frostedText(
               context,
               item.label,
               shown.$2,
@@ -478,7 +478,7 @@ class _Link extends StatelessWidget {
                 padding: padding,
                 child: row,
               )
-            : FrostedFace(
+            : FrostedGlass(
                 material: FrostedMaterial.paint,
                 radius: BorderRadius.circular(h / 2),
                 padding: padding,

@@ -191,7 +191,7 @@ void main() {
               find
                   .ancestor(
                     of: find.text('$day').first,
-                    matching: find.byType(FrostedFace),
+                    matching: find.byType(FrostedGlass),
                   )
                   .first,
             );

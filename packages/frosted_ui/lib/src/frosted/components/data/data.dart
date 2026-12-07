@@ -28,7 +28,7 @@ export 'package:ui_core/ui_core.dart' show RawTreeController;
 /// DataTable, shadcn's data table): the column names over hairline-ruled
 /// rows 52 tall on the glass, a sortable column's name pressed to sort it
 /// (its chevron saying which way), a check at each row's start and one over
-/// them for the whole page, the chosen rows on the accent's wash, the page
+/// them for the whole page, the chosen rows on the accent's tint, the page
 /// numbers under the table once there is more than a page. One Tab stop
 /// for the rows. Narrow tables scroll horizontally, and longer cells wrap.
 /// The arrows walk the rows, Space selects, Shift extends, and Return
@@ -71,8 +71,8 @@ class FrostedDataTable<R> extends StatelessWidget {
   static const double _check = 44;
 
   /// This part's style, over the theme's `components.table`: the table's own
-  /// face's fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs; the pagination
+  /// surface's fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs; the pagination
   /// under it keeps its own.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -82,7 +82,7 @@ class FrostedDataTable<R> extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.table],
     child: _buildPart(context),
   );
@@ -146,7 +146,7 @@ class FrostedDataTable<R> extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final table = FrostedFace(
+        final table = FrostedGlass(
           material: FrostedMaterial.paint,
           radius: BorderRadius.circular(
             t.corner(RawCorner.large, FrostedCorners.r18),
@@ -166,7 +166,7 @@ class FrostedDataTable<R> extends StatelessWidget {
                 // nothing from their height.
                 headerRowBuilder: (context, cells) => Container(
                   height: head0,
-                  color: t.glass.wash,
+                  color: t.glass.tint,
                   foregroundDecoration: BoxDecoration(
                     border: Border(
                       bottom: BorderSide(color: t.colorScheme.border),
@@ -280,7 +280,7 @@ class FrostedDataTable<R> extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: row.selected
                           ? t.colorScheme.accentSubtle
-                          : (lit ? t.glass.wash : null),
+                          : (lit ? t.glass.tint : null),
                     ),
                     // The rule drawn over the row, taking no room: the cells
                     // keep the row's middle.
@@ -329,7 +329,7 @@ class FrostedDataTable<R> extends StatelessWidget {
           children: [
             table,
             // The table's style is its face's: the pages keep their own.
-            FrostedPartFace.taken(
+            FrostedPartSurface.taken(
               child: Center(
                 child: FrostedPagination(
                   pageCount: pages,
@@ -376,7 +376,7 @@ class FrostedDataTable<R> extends StatelessWidget {
 /// Nested rows to open and close (Material's TreeView, a folder list):
 /// each row indented 20 a level, a chevron before a row with children
 /// (turned down while open), its [leadingOf] glyph and [labelOf] words;
-/// the chosen row on the accent's wash. One Tab stop for the tree: Up and
+/// the chosen row on the accent's tint. One Tab stop for the tree: Up and
 /// Down walk the visible rows, Right opens (then steps in), Left closes
 /// (then steps out), Home and End go to the ends, Return opens a row with
 /// [onActivate]. A screen reader hears each row's level and place.
@@ -403,7 +403,7 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
   /// A node's words.
   final String Function(T node) labelOf;
 
-  /// A node's glyph, before its words.
+  /// A node's glyph, before its text.
   final Widget? Function(T node)? leadingOf;
 
   /// Called as Return or a press opens a node.
@@ -413,8 +413,8 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.tree`: a plate round the
-  /// part, its words and glyphs ([FrostedStyled]); its rows keep their own
-  /// faces, which show the chosen row.
+  /// part, its text and glyphs ([FrostedStyled]); its rows keep their own
+  /// surfaces, which show the chosen row.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -454,14 +454,14 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
             FrostedChromeMetrics.menuItem,
             FrostedBreakpoints.hitTargetOf(context),
           ),
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(
               t.corner(RawCorner.large, FrostedChromeMetrics.menuItemRadius),
             ),
             color: item.selected
                 ? t.colorScheme.accentSubtle
-                : (lit ? t.glass.wash : null),
+                : (lit ? t.glass.tint : null),
             padding: EdgeInsetsDirectional.only(
               start:
                   math.max(0.0, FrostedSpacing.s4 - grow) +
@@ -561,7 +561,7 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
   }
 }
 
-/// The width of a data table's checks' column, as its room allows.
+/// The width of a data table's checks' column, as its space allows.
 class _CheckColumn extends InheritedWidget {
   const _CheckColumn({required this.width, required super.child});
 

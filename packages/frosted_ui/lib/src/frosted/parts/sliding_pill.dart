@@ -9,7 +9,7 @@ import '../theme.dart';
 /// when the choice changes the pill slides to it (at once under Reduce
 /// Motion). Null [selected] stands no pill. The selection of the navigation
 /// bar and the segmented control, whose choices share one capsule; separate
-/// things (filter chips) each carry their own chosen face instead. Plumbing
+/// things (filter chips) each carry their own chosen surface instead. Plumbing
 /// of the components.
 class FrostedSlidingPill extends StatefulWidget {
   /// Creates a [FrostedSlidingPill].

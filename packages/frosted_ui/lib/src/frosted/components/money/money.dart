@@ -62,13 +62,13 @@ enum FrostedMoneySize {
 }
 
 /// A figure that stands alone: the whole dollars
-/// carry the weight in the display face; the `$` (with its sign when [sign])
+/// carry the weight in the display style; the `$` (with its sign when [sign])
 /// before it and the cents after step down to the cents size, ride the cap line
 /// and go quiet. Money in ([flow] inflow, or [sign] with a positive amount) is
 /// set in the green of money in, its `$` and cents at 0.72. [unsigned] drops a
 /// negative's minus (a card's balance owed); [cents] false prints whole
-/// dollars; [ink] recolours the dollars (a pane's figure in its own ink); [fit]
-/// shrinks one wider than its room. Read aloud as one amount.
+/// dollars; [color] recolours the dollars (a pane's figure in its own text colour); [fit]
+/// shrinks one wider than its space. Read aloud as one amount.
 ///
 /// ```dart
 /// FrostedMoney(48210.66)
@@ -86,12 +86,14 @@ class FrostedMoney extends StatelessWidget {
     this.sign = false,
     this.cents = true,
     this.fit = true,
-    this.ink,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
+    Color? ink,
     this.unsigned = false,
     this.tabular = false,
     this.style,
     super.key,
-  });
+  }) : color = color ?? ink;
 
   /// The amount in dollars; negative is money out (or owed).
   final num amount;
@@ -108,11 +110,15 @@ class FrostedMoney extends StatelessWidget {
   /// Whether the cents are shown; false rounds to whole dollars.
   final bool cents;
 
-  /// Whether a figure wider than its room shrinks to fit it.
+  /// Whether a figure wider than its space shrinks to fit it.
   final bool fit;
 
-  /// The dollars' colour; null takes the flow's ink.
-  final Color? ink;
+  /// The dollars' colour; null takes the flow's text colour.
+  final Color? color;
+
+  /// The same as [color].
+  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
+  Color? get ink => color;
 
   /// Whether a negative amount drops its minus (a card's balance owed is
   /// printed as what is owed).
@@ -122,7 +128,7 @@ class FrostedMoney extends StatelessWidget {
   final bool tabular;
 
   /// This part's style, over the theme's `components.money`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -151,8 +157,8 @@ class FrostedMoney extends StatelessWidget {
       FrostedMoneySize.regular => t.textTheme.displaySmall,
       FrostedMoneySize.small => t.textTheme.headlineLarge,
     };
-    var whole = base.tracked(s.tracking).c(ink ?? t.flowInk(flow));
-    if (green) whole = whole.c(ink ?? t.colorScheme.moneyIn);
+    var whole = base.tracked(s.tracking).c(color ?? t.flowColor(flow));
+    if (green) whole = whole.c(color ?? t.colorScheme.moneyIn);
     if (tabular) whole = whole.tabular;
     // `.money .cur, .money .cts`: the cents size, on a line of their own
     // height, -.01em, in the quiet ink (the green itself for money in: the
@@ -209,7 +215,7 @@ class FrostedMoney extends StatelessWidget {
       ..add(FlagProperty('sign', value: sign, ifTrue: 'sign'))
       ..add(FlagProperty('cents', value: cents, ifFalse: 'cents: false'))
       ..add(FlagProperty('fit', value: fit, ifFalse: 'fit: false'))
-      ..add(ColorProperty('ink', ink, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null))
       ..add(FlagProperty('unsigned', value: unsigned, ifTrue: 'unsigned'))
       ..add(FlagProperty('tabular', value: tabular, ifTrue: 'tabular'));
   }
@@ -292,7 +298,7 @@ class _Stepped extends StatelessWidget {
 
 /// How large a [FrostedAmount] stands.
 enum FrostedAmountSize {
-  /// 12, in the text face and the quieter ink: a day head's net.
+  /// 12, in the text surface and the quieter text colour: a day head's net.
   extraSmall,
 
   /// 14: a part's or a menu option's amount.
@@ -308,11 +314,11 @@ enum FrostedAmountSize {
   extraLarge,
 }
 
-/// An amount in a column: the display face at 16 in
-/// figures of one width, right-aligned, its cents in the quiet ink. [signed]
+/// An amount in a column: the display style at 16 in
+/// figures of one width, right-aligned, its cents in the quiet text colour. [signed]
 /// (the default) reads its direction: a positive amount is money in, in the
 /// green with its plus; a negative carries a true minus. [signed] false is a
-/// balance or a legend's figure, unsigned. [ink] recolours the dollars; the
+/// balance or a legend's figure, unsigned. [color] recolours the dollars; the
 /// cents stay quiet unless the amount is money in. Read aloud as one amount.
 ///
 /// ```dart
@@ -329,11 +335,13 @@ class FrostedAmount extends StatelessWidget {
     this.signed = true,
     this.size = FrostedAmountSize.regular,
     this.cents = true,
-    this.ink,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
+    Color? ink,
     this.textAlign,
     this.style,
     super.key,
-  });
+  }) : color = color ?? ink;
 
   /// The amount in dollars; negative is money out.
   final num amount;
@@ -348,14 +356,18 @@ class FrostedAmount extends StatelessWidget {
   /// Whether the cents are shown; false rounds to whole dollars.
   final bool cents;
 
-  /// The dollars' colour; null takes the page ink.
-  final Color? ink;
+  /// The dollars' colour; null takes the page text colour.
+  final Color? color;
 
-  /// Where the line sits in its room; null is the end (`text-align: right`).
+  /// The same as [color].
+  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
+  Color? get ink => color;
+
+  /// Where the line sits in its space; null is the end (`text-align: right`).
   final TextAlign? textAlign;
 
   /// The figure's own text style, merged over its [size]'s: a part that
-  /// sets its figure its own way (a pane's, in the stat face at its own
+  /// sets its figure its own way (a pane's, in the stat surface at its own
   /// tracking).
   final TextStyle? style;
 
@@ -416,7 +428,7 @@ class FrostedAmount extends StatelessWidget {
     }.merge(this.style);
     final main = green
         ? t.colorScheme.moneyIn
-        : ink ??
+        : color ??
               (micro ? t.colorScheme.textSecondary : t.colorScheme.textPrimary);
     final centsInk = green
         ? t.colorScheme.moneyIn
@@ -453,13 +465,13 @@ class FrostedAmount extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('cents', value: cents, ifFalse: 'cents: false'))
-      ..add(ColorProperty('ink', ink, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null))
       ..add(EnumProperty<TextAlign>('textAlign', textAlign, defaultValue: null))
       ..add(DiagnosticsProperty<TextStyle>('style', style, defaultValue: null));
   }
 }
 
-/// Figures inside a line of words: the display face at the
+/// Figures inside a line of words: the display style at the
 /// line's own size and colour, medium, in figures of one width ("·· 4821", "of
 /// $4,000 limit", "13 results"). [style] replaces the line's style it would
 /// inherit.
@@ -513,7 +525,7 @@ TextAlign? _figureAlign(BuildContext context, TextAlign? align) {
   };
 }
 
-/// `.pct small { margin-left: 1px }`: the room before the `%`.
+/// `.pct small { margin-left: 1px }`: the space before the `%`.
 const double _percentSignGap = 1;
 
 /// How large a [FrostedPercent] stands.
@@ -527,10 +539,10 @@ enum FrostedPercentSize {
   small,
 }
 
-/// A percentage in the display face's own (proportional) figures, its `%`
-/// small and quiet after the figure (115%, 71%). The regular size stands in the secondary ink as
-/// the category's share does, the small in the page ink as a goal card's;
-/// [ink] sets either. Read aloud as the percentage.
+/// A percentage in the display style's own (proportional) figures, its `%`
+/// small and quiet after the figure (115%, 71%). The regular size stands in the secondary text colour as
+/// the category's share does, the small in the page text colour as a goal card's;
+/// [color] sets either. Read aloud as the percentage.
 ///
 /// ```dart
 /// FrostedPercent(115)
@@ -544,10 +556,12 @@ class FrostedPercent extends StatelessWidget {
   const FrostedPercent(
     this.percent, {
     this.size = FrostedPercentSize.regular,
-    this.ink,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
+    Color? ink,
     this.style,
     super.key,
-  });
+  }) : color = color ?? ink;
 
   /// The whole percentage.
   final int percent;
@@ -555,11 +569,15 @@ class FrostedPercent extends StatelessWidget {
   /// How large the figure stands.
   final FrostedPercentSize size;
 
-  /// The figure's colour; null takes the size's ink.
-  final Color? ink;
+  /// The figure's colour; null takes the size's text colour.
+  final Color? color;
+
+  /// The same as [color].
+  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
+  Color? get ink => color;
 
   /// This part's style, over the theme's `components.money`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -584,7 +602,7 @@ class FrostedPercent extends StatelessWidget {
                 : t.textTheme.stat.copyWith(height: 1).tracked(-0.02))
             .copyWith(fontFeatures: const []);
     final colour =
-        ink ??
+        color ??
         (small ? t.colorScheme.textPrimary : t.colorScheme.textSecondary);
     final digits = '$percent';
     final last = digits.length - 1;
@@ -645,7 +663,7 @@ class FrostedPercent extends StatelessWidget {
           defaultValue: FrostedPercentSize.regular,
         ),
       )
-      ..add(ColorProperty('ink', ink, defaultValue: null));
+      ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
 
@@ -666,8 +684,8 @@ enum FrostedStatVariant {
   cells,
 }
 
-/// One stat: a caption and its figure: the caption in the caption ink over the figure at 20
-/// in the display face, tabular. [flow] inflow sets the figure in the green
+/// One stat: a caption and its figure: the caption in the caption text colour over the figure at 20
+/// in the display style, tabular. [flow] inflow sets the figure in the green
 /// with its plus; [signed] keeps a negative's minus; [value] replaces the
 /// amount with any figure (a percentage, a count); [note] a second caption
 /// under the figure (a card's "of $4,000"). Several share a [FrostedStats].
@@ -697,7 +715,7 @@ class FrostedFigure extends StatelessWidget {
   /// The amount in dollars.
   final num amount;
 
-  /// The words over the figure.
+  /// The text over the figure.
   final Widget caption;
 
   /// Whether the figure carries its direction.
@@ -725,14 +743,14 @@ class FrostedFigure extends StatelessWidget {
         signed: signed || flow == FrostedMoneyFlow.inflow,
         cents: cents,
         size: size,
-        ink: flow == FrostedMoneyFlow.transfer
+        color: flow == FrostedMoneyFlow.transfer
             ? FrostedTheme.pageOf(context).colorScheme.textSecondary
             : null,
         textAlign: TextAlign.start,
       );
 
   /// This part's style, over the theme's `components.money`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -754,10 +772,10 @@ class FrostedFigure extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: FrostedChromeMetrics.figureLineGap,
         children: [
-          frostedWords(context, caption, t.textTheme.labelMedium),
+          frostedText(context, caption, t.textTheme.labelMedium),
           figure(context, size: FrostedAmountSize.large),
           if (note != null)
-            frostedWords(context, note!, t.textTheme.labelMedium),
+            frostedText(context, note!, t.textTheme.labelMedium),
         ],
       ),
     );
@@ -808,7 +826,7 @@ class FrostedStats extends StatelessWidget {
   final FrostedStatVariant variant;
 
   /// This part's style, over the theme's `components.money`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -848,7 +866,7 @@ class FrostedStats extends StatelessWidget {
                     spacing: FrostedChromeMetrics.statGap,
                     children: [
                       Expanded(
-                        child: frostedWords(
+                        child: frostedText(
                           context,
                           f.caption,
                           t.textTheme.bodyMedium,
@@ -896,7 +914,7 @@ class FrostedStats extends StatelessWidget {
                     spacing: FrostedChromeMetrics.statLineGapWide,
                     children: [
                       f.figure(context, size: FrostedAmountSize.extraLarge),
-                      frostedWords(context, f.caption, t.textTheme.labelMedium),
+                      frostedText(context, f.caption, t.textTheme.labelMedium),
                     ],
                   ),
                 ),
@@ -975,7 +993,7 @@ class FrostedStats extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: FrostedChromeMetrics.cardFigureLineGap,
                           children: [
-                            frostedWords(
+                            frostedText(
                               context,
                               f.caption,
                               t.textTheme.labelMedium,
@@ -999,7 +1017,7 @@ class FrostedStats extends StatelessWidget {
                                     ),
                             ),
                             if (f.note != null)
-                              frostedWords(
+                              frostedText(
                                 context,
                                 f.note!,
                                 t.textTheme.labelMedium,
@@ -1033,7 +1051,7 @@ class FrostedStats extends StatelessWidget {
                     spacing: FrostedChromeMetrics.cardFigureGap,
                     children: [
                       Expanded(
-                        child: frostedWords(
+                        child: frostedText(
                           context,
                           f.caption,
                           t.textTheme.bodyMedium,
@@ -1045,7 +1063,7 @@ class FrostedStats extends StatelessWidget {
                         children: [
                           f.figure(context, size: FrostedAmountSize.large),
                           if (f.note != null)
-                            frostedWords(
+                            frostedText(
                               context,
                               f.note!,
                               t.textTheme.labelMedium,
@@ -1116,7 +1134,7 @@ class FrostedCounter extends StatelessWidget {
   final Duration? duration;
 
   /// This part's style, over the theme's `components.money`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,

@@ -23,9 +23,18 @@ void main() {
           // The same preset is the same value, so the scope does not notify
           // on every host rebuild.
           expect(identical(t, testTheme(id, brightness)), isTrue);
-          expect(t.textTheme.titleMedium.fontFamily, FrostedThemeData.textFace);
-          expect(t.textTheme.headlineSmall.fontFamily, FrostedThemeData.face);
-          expect(t.textTheme.displayMedium.fontFamily, FrostedThemeData.face);
+          expect(
+            t.textTheme.titleMedium.fontFamily,
+            FrostedThemeData.textFontFamily,
+          );
+          expect(
+            t.textTheme.headlineSmall.fontFamily,
+            FrostedThemeData.displayFontFamily,
+          );
+          expect(
+            t.textTheme.displayMedium.fontFamily,
+            FrostedThemeData.displayFontFamily,
+          );
           // Every style sets its weight twice: as the FontWeight Flutter
           // reads and as the variable face's wght axis, with its optical
           // size on opsz (Chrome sets it on its own; Flutter does not).
@@ -201,22 +210,26 @@ void main() {
         for (final brightness in Brightness.values) {
           final t = testTheme(id, brightness);
           expect(
-            t.flowInk(FrostedMoneyFlow.inflow),
+            t.flowColor(FrostedMoneyFlow.inflow),
             t.colorScheme.moneyIn,
             reason: id,
           );
           expect(
-            t.flowInk(FrostedMoneyFlow.outflow),
+            t.flowColor(FrostedMoneyFlow.outflow),
             t.colorScheme.textPrimary,
             reason: id,
           );
-          expect(t.toneInk(FrostedTone.danger), t.colorScheme.over, reason: id);
+          expect(
+            t.toneTextColor(FrostedTone.danger),
+            t.colorScheme.over,
+            reason: id,
+          );
           expect(
             t.toneTint(FrostedTone.info),
             t.colorScheme.coldTint,
             reason: id,
           );
-          expect(t.toneTint(FrostedTone.quiet), t.glass.wash, reason: id);
+          expect(t.toneTint(FrostedTone.quiet), t.glass.tint, reason: id);
         }
       }
     });

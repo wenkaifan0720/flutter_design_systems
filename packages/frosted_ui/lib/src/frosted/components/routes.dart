@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 
 /// The [Page] for a route pushed off a root: it stands [child] on the
-/// theme's ground and moves as every page under [FrostedTheme] does, the
+/// theme's background and moves as every page under [FrostedTheme] does, the
 /// same on every platform: it settles in as a pane laid on the page under
 /// it (24 px toward the end as it clears in, 300 ms; that page stands still)
 /// and lifts off the way it came. On iOS a drag from the start edge takes
@@ -12,7 +12,7 @@ import '../theme.dart';
 ///
 /// Its chrome is derived, never authored: an [FrostedScaffold] inside reads the
 /// route's register and draws the glass back button. A router's page builder
-/// returns one, keyed by its route; on a media ground the host stands it in
+/// returns one, keyed by its route; on a media background the host stands it in
 /// the dark tokens under a light status bar.
 ///
 /// ```dart
@@ -43,7 +43,7 @@ class FrostedPage<T> extends Page<T> {
 }
 
 /// A page pushed as Frosted pushes one, for [Navigator.push] and
-/// [FrostedApp]'s named routes: [builder]'s page on the theme's ground,
+/// [FrostedApp]'s named routes: [builder]'s page on the theme's background,
 /// settling in as a pane laid on the page under it and lifting off the way it
 /// came, the same on every platform; on iOS a drag from the start edge takes
 /// it back, under Reduce Motion it is a cut. [FrostedPage] is the same route

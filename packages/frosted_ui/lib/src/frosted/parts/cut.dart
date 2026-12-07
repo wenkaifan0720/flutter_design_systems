@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 /// hole), not `Path.combine`, whose difference the web renderer does not cut
 /// in Flutter 3.47. The field reaches [reach] past the child's box, so only
 /// the hole is taken: the child's shadow and anything drawn past its box
-/// keep their room.
+/// keep their space.
 class FrostedCutClipper extends CustomClipper<Path> {
   /// Clips clear of [hole]; [signature] is what the hole depends on.
   const FrostedCutClipper(this.hole, this.signature);

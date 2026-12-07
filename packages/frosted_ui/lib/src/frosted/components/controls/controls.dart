@@ -71,13 +71,13 @@ Widget _ownWidth(BuildContext context, Widget child) =>
         child: IntrinsicWidth(child: child),
       );
 
-/// A hairline ring just outside a white or glass face, taking no room, as the tiles draw it; [color] in
+/// A hairline ring just outside a white or glass surface, taking no space, as the tiles draw it; [color] in
 /// place of the glass edge, at the theme's regular stroke.
 BoxShadow _edge(FrostedThemeData t, [Color? color]) =>
     frostedShadow(color: color ?? t.glass.edge, spread: FrostedStrokes.regular);
 
 /// A field's label over a choice group a form labels (12 point medium in
-/// the secondary ink), 8 over it.
+/// the secondary text colour), 8 over it.
 class _Labelled extends StatelessWidget {
   const _Labelled(this.label, {required this.child});
 
@@ -158,7 +158,7 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.choiceGroup`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -213,7 +213,7 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
             Positioned.fill(
               child: FrostedFade(
                 opacity: on ? 0 : 1,
-                child: FrostedFace(
+                child: FrostedGlass(
                   material: FrostedMaterial.pane,
                   radius: round,
                   ring: frostedLitEdge(t, t.colorScheme.border),
@@ -228,7 +228,7 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
             ),
             // The chip's box, as the alignment checks read it: the words
             // on its middle.
-            FrostedFace(
+            FrostedGlass(
               material: FrostedMaterial.paint,
               radius: round,
               padding: const EdgeInsets.symmetric(
@@ -242,8 +242,8 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
                           t.colorScheme.textPrimary,
                         )
                       : t.textTheme.labelSmall.c(t.colorScheme.textSecondary),
-                  lerp: FrostedEase.words,
-                  builder: (context, words) => frostedWords(
+                  lerp: FrostedEase.textStyle,
+                  builder: (context, words) => frostedText(
                     context,
                     item.label,
                     words,
@@ -261,10 +261,10 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
       return FrostedPressable(
         key: item.key,
         onPressed: onChanged == null ? null : () => onChanged!(item.value),
-        semanticLabel: frostedPlainWords(item.label),
+        semanticLabel: frostedPlainText(item.label),
         selected: on,
         radius: height / 2,
-        child: FrostedPageInkScope.onFill(context, face),
+        child: FrostedPageForegroundScope.onFill(context, face),
       );
     }
 
@@ -362,9 +362,9 @@ class FrostedButtonSegment<T> {
   final Key? key;
 }
 
-/// One choice among a few words in a pill of the wash (1M, 3M, 1Y, All; Today,
+/// One choice among a few words in a pill of the tint (1M, 3M, 1Y, All; Today,
 /// Tomorrow, Choose a date): each segment 26 tall and at least 36 wide, the
-/// chosen one raised on a white face with its hairline edge and soft shadow;
+/// chosen one raised on a white surface with its hairline edge and soft shadow;
 /// [fill] is a form field's, the segments 36 tall and sharing the field's
 /// width at every size, as a form's other fields take it (without it the pill
 /// keeps to its segments, at the line's start), and [labelled] writes [label]
@@ -404,7 +404,7 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
   /// takes the field's width at every size, as a form's other fields do.
   /// The segments share it equally while each label fits its share, else
   /// each gets its label's width and an equal share of the rest; the
-  /// choices stack when their labels need more room. Without it the pill
+  /// choices stack when their labels need more space. Without it the pill
   /// keeps to its segments.
   final bool fill;
 
@@ -502,9 +502,9 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
         final word = Center(
           widthFactor: share ? null : 1,
           child: FrostedEase<TextStyle>(
-            value: s.words(words),
-            lerp: FrostedEase.words,
-            builder: (context, drawn) => frostedWords(
+            value: s.resolveTextStyle(words),
+            lerp: FrostedEase.textStyle,
+            builder: (context, drawn) => frostedText(
               context,
               item.label,
               drawn,
@@ -526,12 +526,12 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
             maxHeight: height,
           ),
           // The chosen segment's face is the pill sliding under it.
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(plateRadius),
             shape: cutAt(i),
             color: s.fill,
-            wash: s.overlay,
+            overlayColor: s.overlay,
             edge: edge,
             edges: edges,
             shadows: s.lift(const <BoxShadow>[]),
@@ -550,7 +550,7 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
       return FrostedPressable(
         key: item.key,
         onPressed: onChanged == null ? null : () => onChanged!(item.value),
-        semanticLabel: frostedPlainWords(item.label),
+        semanticLabel: frostedPlainText(item.label),
         selected: on,
         radius: plateRadius,
         shape: cutAt(i),
@@ -573,7 +573,7 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
     final pill = _Band(
       reach: reach,
       inset: inset,
-      band: FrostedFace(
+      band: FrostedGlass(
         material: FrostedMaterial.well,
         radius: BorderRadius.circular(height / 2 + inset),
         shape: band,
@@ -619,7 +619,7 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
           // The words stand on the strip's glass: its ink where the page's
           // takes the backdrop's (FrostedPageInk).
           child: FrostedOneChoice(
-            child: FrostedPageInkScope.onFill(context, pill),
+            child: FrostedPageForegroundScope.onFill(context, pill),
           ),
         ),
       ),
@@ -644,8 +644,8 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
 }
 
 /// Arranges segments with a two-point gap. Each segment keeps its label's
-/// natural width; [fill] shares the room equally while every label fits its
-/// share, else shares the extra room equally. When the row would clip a
+/// natural width; [fill] shares the space equally while every label fits its
+/// share, else shares the extra space equally. When the row would clip a
 /// label, the segments stack and fill the available width.
 class _SegmentShares extends MultiChildRenderObjectWidget {
   const _SegmentShares({required this.fill, required super.children});
@@ -817,11 +817,11 @@ class _RenderSegmentShares extends RenderBox
 // The check printed in an on switch's room, at the look's track height.
 const double _toggleCheck = 12;
 
-/// A settings toggle: a 44 by 26 pill, the faint ink track with a white 22 knob
-/// at its start, the ink act under the knob at its end when on. The page owns
+/// A settings toggle: a 44 by 26 pill, the faint text colour track with a white 22 knob
+/// at its start, the text colour act under the knob at its end when on. The page owns
 /// [value]; a null [onChanged] draws it at the disabled share and inert, unless
 /// [readOnly] keeps it at full strength as a setting reported, not taken. Lays
-/// out at its own size and answers taps over the target floor round it, and
+/// out at its own size and answers taps over the target minimum round it, and
 /// Enter and Space from the keyboard. A screen reader hears a switch named
 /// [semanticLabel], on or off.
 ///
@@ -868,7 +868,7 @@ class FrostedSwitch extends StatelessWidget {
   /// `FrostedThemeData.components.switchTheme`: the track's fill (selected
   /// while on), the knob's colour (foreground), the track's edge or side,
   /// overlay and shape (the knob follows it), each per state, and the
-  /// track's size (fixedSize; 44 by 26 by default), the room round the knob
+  /// track's size (fixedSize; 44 by 26 by default), the space round the knob
   /// (padding; 2 all round, the knob as tall as the track inside it), the
   /// knob's shadows and the on check's size (iconSize; 12, growing with the
   /// track). Its tap target stays at least 40 square however small the
@@ -957,7 +957,7 @@ class FrostedSwitch extends StatelessWidget {
             : AlignmentDirectional.centerStart,
         child: SizedBox.square(
           dimension: knobSide,
-          child: FrostedFace(
+          child: FrostedGlass(
             material: FrostedMaterial.pane,
             radius: BorderRadius.circular(knobSide / 2),
             shape: cut == null
@@ -1030,12 +1030,12 @@ class FrostedSwitch extends StatelessWidget {
     final Widget track;
     if (fill != null || edge != null) {
       // A style's own fill or edge: drawn as it sets them.
-      track = FrostedFace(
+      track = FrostedGlass(
         material: fill != null ? FrostedMaterial.paint : FrostedMaterial.well,
         radius: BorderRadius.circular(radius),
         shape: cut,
         color: fill,
-        wash: s.overlay,
+        overlayColor: s.overlay,
         edge: edge,
         edges: edges,
         child: inside,
@@ -1044,7 +1044,7 @@ class FrostedSwitch extends StatelessWidget {
       // The track is a recess in a field's language: a well a step deeper
       // than the glass it stands on, its rim the lit hairline by day and the
       // night glass's rim by night, never a dark line.
-      track = FrostedFace(
+      track = FrostedGlass(
         material: frostedOpeningMaterial(
           t,
           FrostedMaterial.well,
@@ -1054,7 +1054,7 @@ class FrostedSwitch extends StatelessWidget {
         shape: cut,
         // Off, an empty opening: the well a step deeper by day.
         color: value ? null : frostedOpening(t, enabled: shown),
-        wash: s.overlay,
+        overlayColor: s.overlay,
         ring: frostedLitEdge(t, t.controlEdge),
         child: inside,
       );
@@ -1096,7 +1096,7 @@ class FrostedSwitch extends StatelessWidget {
                       LogicalKeyboardKey.space: flip,
                     },
                   },
-                  child: FrostedPressedFace(child: control),
+                  child: FrostedPressedSurface(child: control),
                 ),
               ),
             ),
@@ -1154,7 +1154,7 @@ class FrostedQuickAction {
   /// The glyph in its disc.
   final Widget icon;
 
-  /// The words under it.
+  /// The text under it.
   final Widget label;
 
   /// Where the action goes; null shows it inert.
@@ -1166,7 +1166,7 @@ class FrostedQuickAction {
 
 /// Home's quick actions: a tile 14 by 8 inside holding four ways across, 4
 /// apart, each a 44 round of the brighter glass with its rim and edge wearing
-/// an 18 glyph in the ink, its word 8 under in the secondary ink (Transfer, Pay
+/// an 18 glyph in the text colour, its word 8 under in the secondary text colour (Transfer, Pay
 /// a bill, Add to goal, Split). Each is a link named by its word; [semanticLabel] names
 /// the group.
 ///
@@ -1189,8 +1189,8 @@ class FrostedQuickActions extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.actionTiles`: its own
-  /// face's fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// surface's fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1198,7 +1198,7 @@ class FrostedQuickActions extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.actionTiles],
     child: _buildPart(context),
   );
@@ -1214,16 +1214,16 @@ class FrostedQuickActions extends StatelessWidget {
     Widget action(FrostedQuickAction a) => FrostedPressable(
       key: a.key,
       onPressed: a.onPressed,
-      semanticLabel: frostedPlainWords(a.label),
+      semanticLabel: frostedPlainText(a.label),
       role: FrostedPressRole.link,
       radius: t.corner(RawCorner.medium, FrostedCorners.r12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: FrostedChromeMetrics.actionWordGap,
+        spacing: FrostedChromeMetrics.actionLabelGap,
         children: [
           SizedBox.square(
             dimension: round,
-            child: FrostedFace(
+            child: FrostedGlass(
               material: FrostedMaterial.paint,
               radius: BorderRadius.circular(round / 2),
               color: t.glass.fillHigh,
@@ -1240,7 +1240,7 @@ class FrostedQuickActions extends StatelessWidget {
               ),
             ),
           ),
-          frostedWords(
+          frostedText(
             context,
             a.label,
             t.textTheme.labelMedium.line(14.4).c(t.colorScheme.textSecondary),
@@ -1303,8 +1303,8 @@ class FrostedQuickActions extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 /// [face] with, when [on], the chosen dot printed in its top corner: a 7
-/// disc in the ink, 5 in from the top and the end, inside the glass. The
-/// face keeps the constraints it was given, so a well still fills its cell.
+/// disc in the text colour, 5 in from the top and the end, inside the glass. The
+/// surface keeps the constraints it was given, so a well still fills its cell.
 Widget _chosenDot(FrostedThemeData t, bool on, Widget face) => Stack(
   fit: StackFit.passthrough,
   children: [
@@ -1353,8 +1353,8 @@ class FrostedIconChoice {
 }
 
 /// A goal's icon picker: wells six across, 8 apart, each 44 tall and 12 round
-/// on the white well with its hairline ring, an 18 glyph in the secondary ink;
-/// the chosen one stays glass, a little clearer, its glyph in the ink and a dot
+/// on the white well with its hairline ring, an 18 glyph in the secondary text colour;
+/// the chosen one stays glass, a little clearer, its glyph in the text colour and a dot
 /// printed in its top corner; [labelled] writes [label] over the wells as the
 /// field's label. The page owns [value], a choice's word; a null [onChanged]
 /// leaves them inert. A screen reader hears a group named [label] of radios,
@@ -1391,7 +1391,7 @@ class FrostedIconPicker extends StatelessWidget {
   final bool labelled;
 
   /// This part's style, over the theme's `components.choiceGroup`: a plate
-  /// round the part, its words and glyphs ([FrostedStyled]).
+  /// round the part, its text and glyphs ([FrostedStyled]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1427,13 +1427,13 @@ class FrostedIconPicker extends StatelessWidget {
           child: _chosenDot(
             t,
             on,
-            FrostedFace(
+            FrostedGlass(
               material: FrostedMaterial.paint,
               radius: BorderRadius.circular(
                 t.corner(RawCorner.medium, FrostedChromeMetrics.iconWellRadius),
               ),
               color: t.glass.well,
-              wash: on ? t.glass.wash : null,
+              overlayColor: on ? t.glass.tint : null,
               ring: frostedLitEdge(t, t.glass.wellEdge),
               child: Center(
                 child: IconTheme.merge(
@@ -1489,11 +1489,11 @@ class FrostedIconPicker extends StatelessWidget {
   }
 }
 
-/// A strip whose controls stand in touch targets taller than their faces
+/// A strip whose controls stand in touch targets taller than their surfaces
 /// (a segmented strip, the month switch): [child], the controls, [inset]
 /// from the strip's sides, and [band], the strip as drawn, behind them at
-/// their faces' height and [inset] round them, centred. A control's target
-/// reaches [reach] past its face above and below; where that is more than
+/// their surfaces' height and [inset] round them, centred. A control's target
+/// reaches [reach] past its surface above and below; where that is more than
 /// [inset] the targets stand past the band, else the band holds them.
 class _Band extends StatelessWidget {
   const _Band({

@@ -9,15 +9,15 @@ import 'theme.dart';
 
 /// What a Frosted surface is made of. Every surface but [paint] is glass: what
 /// is behind it comes through blurred and saturated, under a tint whose alpha
-/// is derived from the theme's text so the words on it always read
+/// is derived from the theme's text so the text on it always read
 /// ([FrostedMaterials.derive]). The glasses differ in thickness: how far the
 /// blur reaches, how much tint, how deep the shadow.
 enum FrostedMaterial {
-  /// No glass: the face is its own colours (the primary action's ink, a
+  /// No glass: the surface is its own colours (the primary action's text colour, a
   /// track, a mark, the toast's dark slab).
   paint,
 
-  /// The thinnest glass, a card on the ground: the backdrop shows through
+  /// The thinnest glass, a card on the background: the backdrop shows through
   /// it, blurred.
   sheer,
 
@@ -91,7 +91,7 @@ class FrostedMaterialRecipe {
   /// second time, only raised (or, for a well, lowered) a step.
   final Color raised;
 
-  /// The one-pixel rim just inside the edge, taking no room.
+  /// The one-pixel rim just inside the edge, taking no space.
   final Color rim;
 
   /// The light along the top inside edge.
@@ -122,7 +122,7 @@ class FrostedMaterialRecipe {
 
   /// [filter] with its frost cleared to [level] (0 to 1,
   /// [FrostedClearing]): the blur falls to 30% of its sigma, the colour
-  /// matrix and the range that keep the words stay.
+  /// matrix and the range that keep the text stays.
   ui.ImageFilter clearedFilter(double level) {
     if (level <= 0) return filter;
     final sigma = blur * (1 - .7 * level.clamp(0.0, 1.0));
@@ -157,8 +157,8 @@ class FrostedMaterialRecipe {
   double get _colour => ceiling >= 1 ? 1 : (1 + ceiling) / 2;
 
   /// The colour this glass shows over a flat [behind]: through its matrix,
-  /// lifted by its [floor], under its tint: the ground its words stand on.
-  Color groundOver(Color behind) {
+  /// lifted by its [floor], under its tint: the background its text stands on.
+  Color backgroundOver(Color behind) {
     final m = _matrix;
     double seen(int row) {
       final c =
@@ -173,6 +173,10 @@ class FrostedMaterialRecipe {
       Color.from(alpha: 1, red: seen(0), green: seen(1), blue: seen(2)),
     );
   }
+
+  /// The same as [backgroundOver].
+  @Deprecated('Use backgroundOver. This was deprecated in frosted_ui 4.1.0.')
+  Color groundOver(Color behind) => backgroundOver(behind);
 
   /// This recipe with the named values changed.
   FrostedMaterialRecipe copyWith({
@@ -278,7 +282,7 @@ class FrostedMaterials {
     required this.soften,
   });
 
-  /// A card on the ground.
+  /// A card on the background.
   final FrostedMaterialRecipe sheer;
 
   /// A section, a secondary control.
@@ -379,8 +383,8 @@ class FrostedMaterials {
   List<Color> grounds() => [
     for (final glass in [sheer, pane, well, slab, bar]) ...[
       for (final behind in _behind) ...[
-        glass.groundOver(behind),
-        Color.alphaBlend(glass.raised, glass.groundOver(behind)),
+        glass.backgroundOver(behind),
+        Color.alphaBlend(glass.raised, glass.backgroundOver(behind)),
       ],
       glass.opaque,
     ],
@@ -473,7 +477,7 @@ class FrostedMaterials {
         shadows: shadows,
         opaque: opaque,
       );
-      return at(at(black).groundOver(background));
+      return at(at(black).backgroundOver(background));
     }
 
     Color tint(Color c, double a) => c.withValues(alpha: a);
@@ -555,7 +559,7 @@ class FrostedMaterials {
 }
 
 /// [FrostedMaterials.derive] from the colours it reads: whether the theme is
-/// [dark], its page's [background], its inks [textPrimary], [textSecondary]
+/// [dark], its page's [background], its text colours [textPrimary], [textSecondary]
 /// and [textTertiary], and its glass colour [glassFill].
 /// [FrostedThemeData.materials] keeps it per theme, so a copy of the theme
 /// draws its glass with no theme of the package's. Plumbing of the theme.
@@ -589,32 +593,32 @@ class FrostedBackdrop {
     this.brightness,
   });
 
-  /// The preset's dawn: its three washes over the page's ground, the whole
+  /// The preset's dawn: its three glows over the page's background, the whole
   /// screen through.
   const FrostedBackdrop.dawn() : this._(FrostedBackdropKind.dawn);
 
   /// A night sky: deep blue into violet, two glows of light low over it and
-  /// a scatter of stars. A dark ground: the words that stand straight on it
+  /// a scatter of stars. A dark background: the text that stand straight on it
   /// (a tab bar's other tabs, a field's label, a heading) take the night's
-  /// light ink by day too, and words on glass keep the glass's
-  /// ([FrostedPageInk]). Glass blurs its stars, and a chosen plate on it
+  /// light text colour in light mode too, and words on glass keep the glass's
+  /// ([FrostedPageForeground]). Glass blurs its stars, and a chosen plate on it
   /// softens them, so no star reads as a mark beside a word.
   const FrostedBackdrop.night() : this._(FrostedBackdropKind.night);
 
-  /// A photograph or painting, covering the screen. The words straight on
-  /// it take the ink that reads on it: [brightness] when given, else the
-  /// picture is measured once decoded ([FrostedPageInk]).
+  /// A photograph or painting, covering the screen. The text straight on
+  /// it take the text colour that reads on it: [brightness] when given, else the
+  /// picture is measured once decoded ([FrostedPageForeground]).
   const FrostedBackdrop.image(ImageProvider image, {Brightness? brightness})
     : this._(FrostedBackdropKind.image, image: image, brightness: brightness);
 
-  /// One colour; null takes the theme's ground.
+  /// One colour; null takes the theme's background.
   const FrostedBackdrop.plain([Color? color])
     : this._(FrostedBackdropKind.plain, color: color);
 
   /// Any [Decoration], covering the screen: a gradient, an image with its
-  /// own fit and alignment, a pattern. The words straight on it take the ink
+  /// own fit and alignment, a pattern. The text straight on it take the text colour
   /// that reads on it: [brightness] when given, else its picture or its
-  /// colours are measured ([FrostedPageInk]).
+  /// colours are measured ([FrostedPageForeground]).
   ///
   /// ```dart
   /// FrostedBackdrop.decoration(BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF8EC5FC), Color(0xFFE0C3FC)])))
@@ -642,13 +646,13 @@ class FrostedBackdrop {
 
   /// How light an image's or a decoration's backdrop is where words stand
   /// straight on it, as an app knows it: a dark one takes the night's light
-  /// ink by day, a light one the day's dark ink by night. Null measures it;
+  /// text colour in light mode, a light one the day's dark text colour in dark mode. Null measures it;
   /// the night sky is dark, a plain colour is as light as it is, and the
   /// dawn is the theme's own.
   final Brightness? brightness;
 
   /// Whether the backdrop is dark enough that light glass over it reads as
-  /// a lit pane rather than a page (the night sky).
+  /// a highlighted pane rather than a page (the night sky).
   bool get isDark => kind == FrostedBackdropKind.night;
 
   @override
@@ -669,7 +673,7 @@ class FrostedBackdrop {
 
 /// The kinds of [FrostedBackdrop].
 enum FrostedBackdropKind {
-  /// The preset's dawn: three washes of its light over its ground.
+  /// The preset's dawn: three glows of its light over its background.
   dawn,
 
   /// The night sky.

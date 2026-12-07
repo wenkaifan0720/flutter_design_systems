@@ -33,14 +33,14 @@ const double _pressedScale = 0.97;
 /// The one press machine every Frosted control rides, built on the design
 /// kit's `RawButton`: it takes the press and the long press, the
 /// pointer's click cursor, keyboard focus with Enter and Space, a quiet
-/// pressed read (the face easing to 97% of its size and back, its words at
-/// full strength; no ink), the frost clearing ([FrostedFocusRing]) a little
+/// pressed read (the surface easing to 97% of its size and back, its text at
+/// full strength; no text colour), the frost clearing ([FrostedFocusRing]) a little
 /// under a pointer and in full while the keyboard holds focus,
 /// and the semantics of the
 /// control it makes (a button or a link, enabled or not, selected or
 /// toggled). Plumbing of the components; a page places one only to make a
 /// row or card it composed by hand one target. Under the components' hit
-/// slop it spans the touch target round its face, its face drawn at its own
+/// slop it spans the touch target round its surface, its surface drawn at its own
 /// size in the middle.
 ///
 /// A null [onPressed] makes it inert: the child is drawn as it is, the node
@@ -91,10 +91,10 @@ class FrostedPressable extends StatelessWidget {
   /// What a long press does.
   final VoidCallback? onLongPress;
 
-  /// The face; [builder] draws it instead when given.
+  /// The surface; [builder] draws it instead when given.
   final Widget? child;
 
-  /// Draws the face from the control's states (pressed, hovered, focused,
+  /// Draws the surface from the control's states (pressed, hovered, focused,
   /// selected, disabled), as a styled part resolves its `style:` slots;
   /// [child] is handed through.
   final Widget Function(
@@ -131,22 +131,22 @@ class FrostedPressable extends StatelessWidget {
   /// The corner radius of the focus ring round the child.
   final double radius;
 
-  /// The face's outline, which the focus ring follows; wins over [radius].
+  /// The surface's outline, which the focus ring follows; wins over [radius].
   final OutlinedBorder? shape;
 
-  /// How far inside the child's box the ringed face stands; negative where
-  /// the face bleeds past it (a chosen row's plate).
+  /// How far inside the child's box the ringed surface stands; negative where
+  /// the surface bleeds past it (a chosen row's plate).
   final EdgeInsetsGeometry ringInsets;
 
-  /// Whether the focus light glows inward from the face's edge, kept within
+  /// Whether the focus light glows inward from the surface's edge, kept within
   /// it (a row in a list, a row in a menu), rather than out round it.
   final bool ringInside;
 
   /// Whether the child's own semantics are replaced by [semanticLabel].
   final bool excludeChild;
 
-  /// The opacity of the face while a finger is down: full by default, the
-  /// press read being the face sinking a little.
+  /// The opacity of the surface while a finger is down: full by default, the
+  /// press read being the surface sinking a little.
   final double pressedOpacity;
 
   /// The caller's focus node; null keeps one of its own.
@@ -193,7 +193,7 @@ class FrostedPressable extends StatelessWidget {
     checked: toggled ?? (oneChoice ? selected : checked),
     expanded: expanded,
     excludeSemantics: excludeChild && semanticLabel != null,
-    builder: (context, states, child) => frostedPressableFace(
+    builder: (context, states, child) => frostedPressableSurface(
       context,
       states,
       builder?.call(context, states, child) ?? child!,
@@ -264,7 +264,7 @@ class FrostedPressable extends StatelessWidget {
 }
 
 /// Builds its child knowing whether a pointer rests on it, anywhere in its
-/// box: a face drawn from a [RawRadio]'s states, which shows a hover only
+/// box: a surface drawn from a [RawRadio]'s states, which shows a hover only
 /// while Flutter's highlight mode is traditional, shows one as a
 /// [FrostedPressable] does.
 class FrostedPointerHover extends StatefulWidget {
@@ -306,16 +306,16 @@ class _FrostedPointerHoverState extends State<FrostedPointerHover> {
   );
 }
 
-/// [face] as a [FrostedPressable] draws it in [states]: sinking a little while
+/// [child] as a [FrostedPressable] draws it in [states]: sinking a little while
 /// pressed, faded to [pressedOpacity], its frost cleared under a pointer and
 /// in full while focused ([FrostedFocusRing], by [radius] or [shape], standing
 /// [ringInsets] inside it, glowing inward with [ringInside]), and spanning
 /// the touch target round it. A control whose press and focus come from
-/// elsewhere (a radio's `RawRadio`) draws its face through it as well.
-Widget frostedPressableFace(
+/// elsewhere (a radio's `RawRadio`) draws its surface through it as well.
+Widget frostedPressableSurface(
   BuildContext context,
   Set<WidgetState> states,
-  Widget face, {
+  Widget child, {
   double radius = 0,
   OutlinedBorder? shape,
   EdgeInsetsGeometry ringInsets = EdgeInsets.zero,
@@ -329,43 +329,67 @@ Widget frostedPressableFace(
   // one and took its words under 4.5:1.
   final pressed = states.contains(WidgetState.pressed);
   final motion = FrostedMotion.of(context);
-  face = AnimatedScale(
+  child = AnimatedScale(
     scale: pressed ? _pressedScale : 1,
     duration: motion.fast,
     curve: motion.curve,
-    child: face,
+    child: child,
   );
-  face = FrostedFade(opacity: pressed ? pressedOpacity : 1, child: face);
-  face = FrostedFocusRing(
+  child = FrostedFade(opacity: pressed ? pressedOpacity : 1, child: child);
+  child = FrostedFocusRing(
     shown: states.contains(WidgetState.focused),
     hovered: states.contains(WidgetState.hovered),
     radius: radius,
     shape: shape,
     insets: ringInsets,
     inside: ringInside,
-    child: face,
+    child: child,
   );
   // The control spans the target round its face.
-  return FrostedHitSlop(child: face);
+  return FrostedHitSlop(child: child);
 }
 
-/// The keyboard's focus, said in glass: the frost clears and the rim
+/// The same as [frostedPressableSurface].
+@Deprecated(
+  'Use frostedPressableSurface. This was deprecated in frosted_ui 4.1.0.',
+)
+Widget frostedPressableFace(
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget face, {
+  double radius = 0,
+  OutlinedBorder? shape,
+  EdgeInsetsGeometry ringInsets = EdgeInsets.zero,
+  bool ringInside = false,
+  double pressedOpacity = 1,
+}) => frostedPressableSurface(
+  context,
+  states,
+  face,
+  radius: radius,
+  shape: shape,
+  ringInsets: ringInsets,
+  ringInside: ringInside,
+  pressedOpacity: pressedOpacity,
+);
+
+/// The keyboard's focus, said in glass: the frost clears and the border
 /// catches the light. The part's frost wipes partway clear, so more of the
 /// colour behind comes through (less blur and less milk on its own glass
-/// face), and its own thin rim brightens to white: the rim it already has,
+/// surface), and its own thin rim brightens to white: the rim it already has,
 /// no wider, or a hairline just inside its outline where it has none. No
 /// colour of its own and nothing outside the part. A pointer over the part
 /// ([hovered]) only clears it, less, with no rim light.
 ///
 /// The frost under the part's [radius] (or [shape], which wins), standing
-/// [insets] inside [child]'s box, clears there; the outermost face of
+/// [insets] inside [child]'s box, clears there; the outermost surface of
 /// [child] clears too ([FrostedClearing]). With [inside], for a row in a
 /// list or a cell in a bank, only what is behind the row clears, never the
-/// faces it holds. It eases in and out (a cut under Reduce Motion), and the
+/// surfaces it holds. It eases in and out (a cut under Reduce Motion), and the
 /// words on a cleared part read as they do at rest.
 ///
 /// ```dart
-/// FrostedFocusRing(shown: focused, radius: 12, child: face)
+/// FrostedFocusRing(shown: focused, radius: 12, child: child)
 /// ```
 class FrostedFocusRing extends StatelessWidget {
   /// Clears [child]'s frost while [shown].
@@ -380,7 +404,7 @@ class FrostedFocusRing extends StatelessWidget {
     super.key,
   });
 
-  /// The face.
+  /// The surface.
   final Widget child;
 
   /// Whether the keyboard holds the part: the frost clears in full and the
@@ -390,17 +414,17 @@ class FrostedFocusRing extends StatelessWidget {
   /// Whether a pointer is over the part: the frost clears a little.
   final bool hovered;
 
-  /// The face's corner radius.
+  /// The surface's corner radius.
   final double radius;
 
-  /// The face's outline; the clearing follows it.
+  /// The surface's outline; the clearing follows it.
   final OutlinedBorder? shape;
 
-  /// How far inside [child]'s box the cleared face stands.
+  /// How far inside [child]'s box the cleared surface stands.
   final EdgeInsetsGeometry insets;
 
   /// Whether only what is behind the part clears (a row, a cell), not the
-  /// faces it holds.
+  /// surfaces it holds.
   final bool inside;
 
   @override

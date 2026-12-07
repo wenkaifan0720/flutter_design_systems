@@ -7,7 +7,7 @@ import '../localizations.dart';
 import '../theme.dart';
 
 /// What a Frosted toast carries past the toaster's words: its [tone], its
-/// [icon], and the widgets the slab shows for its words.
+/// [icon], and the widgets the slab shows for its text.
 @immutable
 class FrostedToastLook {
   /// A toast's look.
@@ -19,7 +19,7 @@ class FrostedToastLook {
     this.actionLabel,
   });
 
-  /// The mark's ink and glyph.
+  /// The mark's text colour and glyph.
   final FrostedTone tone;
 
   /// The mark's glyph; null is the tone's.

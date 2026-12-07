@@ -43,7 +43,7 @@ enum FrostedComposerVariant {
 /// the high glass in its rim and edge (the search well's), 4 round its parts.
 /// The text grows with what is written (to five lines, six for an assistant),
 /// an attach button (a glass round) stands before it when [onAttach] is given,
-/// and at its end one seat: send, a round of the ink act once there is text;
+/// and at its end one seat: send, a round of the text colour act once there is text;
 /// stop while a reply is [busy] and [onStop] is given; a microphone (a glass
 /// round) while the box is empty and [onVoice] is given. Send hands [onSend]
 /// the trimmed text and empties the box. A false [enabled] fades it and takes
@@ -108,9 +108,9 @@ class FrostedComposer extends StatefulWidget {
   /// How it stands.
   final FrostedComposerVariant variant;
 
-  /// This part's style, over the theme's `components.composer`: its own face's
-  /// fill, edge or side, outline, shadows, depth and room
-  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  /// This part's style, over the theme's `components.composer`: its own surface's
+  /// fill, edge or side, outline, shadows, depth and space
+  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -181,7 +181,7 @@ class _FrostedComposerState extends State<FrostedComposer>
   }
 
   @override
-  Widget build(BuildContext context) => FrostedStyled.face(
+  Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [widget.style, FrostedTheme.of(context).components.composer],
     child: _buildPart(context),
   );
@@ -322,7 +322,7 @@ class _FrostedComposerState extends State<FrostedComposer>
             spacing: FrostedSpacing.s8 - reach,
             children: [
               // The line answers a tap anywhere over it to the well's rim.
-              FrostedFieldRoom(
+              FrostedFieldLineBox(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
                     FrostedSpacing.s12 + reach,
@@ -351,7 +351,7 @@ class _FrostedComposerState extends State<FrostedComposer>
               ?attach,
               Expanded(
                 // The line answers taps from the seat's top to its bottom.
-                child: FrostedFieldRoom(
+                child: FrostedFieldLineBox(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: FrostedChromeMetrics.roundButton + 2 * reach,
@@ -376,7 +376,7 @@ class _FrostedComposerState extends State<FrostedComposer>
               seat,
             ],
           );
-    final box = FrostedFace(
+    final box = FrostedGlass(
       material: FrostedMaterial.well,
       radius: BorderRadius.circular(
         assistant
@@ -393,8 +393,8 @@ class _FrostedComposerState extends State<FrostedComposer>
   }
 }
 
-/// The composer's one seat: a round of the ink act 40 across wearing a
-/// glyph in the ink on it; a null [onTap] fades it.
+/// The composer's one seat: a round of the text colour act 40 across wearing a
+/// glyph in the text colour on it; a null [onTap] fades it.
 class _Seat extends StatelessWidget {
   const _Seat({
     required this.icon,
@@ -416,7 +416,7 @@ class _Seat extends StatelessWidget {
     const d = FrostedChromeMetrics.roundButton;
     Widget orb = SizedBox.square(
       dimension: d,
-      child: FrostedFace(
+      child: FrostedGlass(
         material: FrostedMaterial.paint,
         radius: BorderRadius.circular(d / 2),
         shape: shape,

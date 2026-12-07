@@ -19,6 +19,10 @@ import 'package:material_ui/material_ui.dart'
 
 /// Material's words in the app's language, English where material_ui has
 /// none for it.
+@Deprecated(
+  'FrostedApp and FrostedTheme install the Material localizations Frosted\'s parts need; an app\'s own Material widgets take '
+  'GlobalMaterialLocalizations.delegate. This was deprecated in frosted_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<MaterialLocalizations> frostedMaterialWords =
     _TranslatedOrEnglish<MaterialLocalizations>(
       GlobalMaterialLocalizations.delegate,
@@ -27,6 +31,10 @@ const LocalizationsDelegate<MaterialLocalizations> frostedMaterialWords =
 
 /// Cupertino's words in the app's language, English where cupertino_ui has
 /// none for it.
+@Deprecated(
+  'FrostedApp and FrostedTheme install the Cupertino localizations Frosted\'s parts need; an app\'s own Cupertino widgets take '
+  'GlobalCupertinoLocalizations.delegate. This was deprecated in frosted_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<CupertinoLocalizations> frostedCupertinoWords =
     _TranslatedOrEnglish<CupertinoLocalizations>(
       GlobalCupertinoLocalizations.delegate,
