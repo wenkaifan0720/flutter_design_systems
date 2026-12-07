@@ -346,12 +346,12 @@ class _Dot extends StatelessWidget {
   );
 }
 
-/// A group of radios, each a round key with its words beside it and, with
-/// [secondaryOf], what shows after the words (a palette's swatches). Tab
+/// A group of radios, each a round key with its text beside it and, with
+/// [secondaryOf], what shows after the text (a palette's swatches). Tab
 /// reaches the group once, at its choice (or its first open option); the
 /// arrows choose the next or the previous, wrap, pass over options that are
 /// off and run the other way right to left. A screen reader hears each row
-/// as a radio named by its words. Built on Flutter's `RadioGroup`, each row
+/// as a radio named by its text. Built on Flutter's `RadioGroup`, each row
 /// a `RawRadio`, with ui_core's `RawRadioGroupTraversal` inside.
 ///
 /// ```dart
@@ -379,11 +379,11 @@ class KeycapRadioGroup<T> extends StatelessWidget {
   /// The chosen one.
   final T? groupValue;
 
-  /// A choice's words: what a screen reader hears, and what each row shows
+  /// A choice's text: what a screen reader hears, and what each row shows
   /// unless [itemBuilder] gives it a widget.
   final String Function(T value) labelOf;
 
-  /// A choice's words as a widget, in place of [labelOf]'s [Text]: set in the
+  /// A choice's text as a widget, in place of [labelOf]'s [Text]: set in the
   /// row's text style.
   final Widget Function(BuildContext context, T value)? itemBuilder;
 
@@ -393,9 +393,9 @@ class KeycapRadioGroup<T> extends StatelessWidget {
   /// Whether a choice can be chosen.
   final bool Function(T value)? isEnabled;
 
-  /// What shows after a choice's words, as `RadioListTile.secondary` does (a
+  /// What shows after a choice's text, as `RadioListTile.secondary` does (a
   /// palette's swatches); null, or null for a choice, shows nothing. A screen
-  /// reader hears the words alone, and a press on it chooses the choice.
+  /// reader hears the text alone, and a press on it chooses the choice.
   final Widget? Function(T value)? secondaryOf;
 
   /// A column of choices, or a row that wraps.
@@ -507,7 +507,7 @@ class KeycapRadioGroup<T> extends StatelessWidget {
 }
 
 /// A switch: a small 1.25u key, its sculpt showing, in a slot cut into the
-/// case. On, the key slides to the slot's end and the slot's floor darkens
+/// case. On, the key slides to the slot's end and the slot's background darkens
 /// to the modifier plastic, as a lit key's housing does. It keeps its own
 /// size in any parent, as Material's `Switch` does: in a wider slot (a
 /// [KeycapField] in a stretching column) it stands at the slot's start.
@@ -1291,7 +1291,7 @@ class KeycapSwitchListTile extends StatelessWidget {
   /// `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
-  /// The row's words: the switch's name.
+  /// The row's text: the switch's name.
   final Widget title;
 
   /// A supporting line.

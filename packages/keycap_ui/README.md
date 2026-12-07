@@ -2,16 +2,16 @@
 
 Keycap is a design system for Flutter that draws an app's controls as keycaps on a mechanical keyboard: sculpted keys
 that travel down when pressed, choices that latch, and lists and fields in wells cut into the case, across a full set
-of navigation, forms, lists, overlays and charts, in Keycap's classic colourway or one of your own, by day and by
-night.
+of navigation, forms, lists, overlays and charts, in Keycap's classic colourway or one of your own, in light and dark
+mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_light.webp" width="72.7%" alt="Keycap on a 1024 × 768 desktop by day: the book list in a well cut into the case beside the open book's form, a cobalt Save key.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_light.webp" width="25.2%" alt="Keycap on a 375 × 812 phone by day: the book list in a well with status tags, above a row of keys for the places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_light.webp" width="72.7%" alt="Keycap on a 1024 × 768 desktop in light mode: the book list in a well cut into the case beside the open book's form, a cobalt Save key.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_light.webp" width="25.2%" alt="Keycap on a 375 × 812 phone in light mode: the book list in a well with status tags, above a row of keys for the places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Keycap on a 1024 × 768 desktop by night: the same list and form on a dark keyboard case, legends lit.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_dark.webp" width="25.2%" alt="Keycap on a 375 × 812 phone by night: the book list and the row of place keys on the dark case.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Keycap on a 1024 × 768 desktop in dark mode: the same list and form on a dark keyboard case, legends lit.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_dark.webp" width="25.2%" alt="Keycap on a 375 × 812 phone in dark mode: the book list and the row of place keys on the dark case.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/) · [Try it in
@@ -39,8 +39,8 @@ void main() => runApp(
 );
 ```
 
-`KeycapApp` is the whole app: Keycap's theme by day and by night, its case, its toasts, its page motion (the iOS swipe
-back included), its words and each language's reading direction, with no other import.
+`KeycapApp` is the whole app: Keycap's theme in light and dark mode, its case, its toasts, its page motion (the iOS swipe
+back included), its localized strings and each language's reading direction, with no other import.
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures.
 
@@ -58,7 +58,7 @@ back included), its words and each language's reading direction, with no other i
 ## Colour
 
 Keycap's own colours are the default: Classic, cool grey alphas (the letter keys), slate modifiers and a cobalt key on
-a pale case by day and the same keyboard in low light by night (`KeycapThemeData.light()` and
+a pale case in light mode and the same keyboard in low light in dark mode (`KeycapThemeData.light()` and
 `KeycapThemeData.dark()`, or `KeycapThemeData.of(brightness)`), which `KeycapApp` and `KeycapHost` use when you give
 no theme.
 
@@ -90,11 +90,11 @@ Every value Keycap draws is open.
 - **Density.** `RawDensity.standard` (48 px keys), `.comfortable` (44) and `.compact` (40); `KeycapDensity` is the
   same type under Keycap's name.
 - **Profile.** `profile:` sets every cap's walls and top.
-- **Legends.** `legend:` prints a key button's words `KeycapLegendPlacement.centred` (the default), `.topStart` (as a
+- **Legends.** `legend:` prints a key button's text `KeycapLegendPlacement.centred` (the default), `.topStart` (as a
   keyboard's letters are) or `.bottomStart` (as its modifiers are).
 - **Finish.** `finish:` sets the plastic on every cap's top: `KeycapFinish.smooth` (the default), `.pbt` (a fine matte
   grain), `.abs` (a gloss across the top) or any `KeycapFinish(sheen:, grain:)`.
-- **Backlight.** `backlight:` lights `KeycapBacklight.accent` (the accent key's foot by night, the default), `.off`,
+- **Backlight.** `backlight:` lights `KeycapBacklight.accent` (the accent key's foot in dark mode, the default), `.off`,
   `.under` (every key's foot) or `.legends` (through every legend), in the colourway's light or any `color`, at any
   `strength`.
 - **Corners.** `shapeScheme:` gives every cap, well and panel its corners.
@@ -125,7 +125,7 @@ Every value Keycap draws is open.
 - **Pages and rows.** A `KeycapScreen` is a top bar, a body in the page's margins as wide as `maxWidth` at most, and
   an optional `footer` of keys on the body's column.
 - **Keys.** `KeycapButton` is a light key for a neutral action, `.modifier` a darker key for a secondary one,
-  `.accent` the coloured key for the screen's main action, `.text` words printed on the case with no key under them,
+  `.accent` the coloured key for the screen's main action, `.text` a label printed on the case with no key under them,
   and `KeycapIconButton` a square key that latches when `isSelected`.
 - **Forms.** Keycap has no form widget of its own: ui_core's `RawForm` checks every field's `validator` on submit, as
   Flutter's `Form` does with `TextFormField`.
@@ -134,8 +134,8 @@ Every value Keycap draws is open.
   and a lit band inside a field's well.
 - **Touch and motion.** Every control takes at least 40 by 40, for a finger and a pointer alike (ui_core's minimum).
 - **Languages and right to left.** In a right-to-left locale keys, menus, charts and the side column read from the
-  right. `KeycapApp` carries ui_core's words and each language's reading direction: give it `supportedLocales:
-  RawWidgetsLocalizations.supportedLocales` for the controls' own words (a pager's "next page", a tag's "remove", a
+  right. `KeycapApp` carries ui_core's localized strings and each language's reading direction: give it `supportedLocales:
+  RawWidgetsLocalizations.supportedLocales` for the controls' own strings (a pager's "next page", a tag's "remove", a
   search's "no results") in ui_core's 30 languages, Arabic and Hebrew right to left, and your own delegates in
   `localizationsDelegates`.
 

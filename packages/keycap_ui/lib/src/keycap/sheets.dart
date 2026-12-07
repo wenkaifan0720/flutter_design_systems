@@ -43,7 +43,7 @@ class KeycapSideSheet extends StatelessWidget {
   /// Its name.
   final Widget? title;
 
-  /// What a screen reader calls it: [title]'s words when it is a [Text].
+  /// What a screen reader calls it: [title]'s text when it is a [Text].
   final String? semanticLabel;
 
   /// Called by its close key; shows one when given.
@@ -239,24 +239,24 @@ class KeycapSheetAction {
     this.semanticLabel,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s words when it is a [Text].
+  /// What a screen reader calls it: [label]'s text when it is a [Text].
   final String? semanticLabel;
 
   /// What it does; the sheet closes first.
   final VoidCallback onPressed;
 
-  /// Whether it destroys something (printed in the danger ink).
+  /// Whether it destroys something (printed in the danger text colour).
   final bool isDestructiveAction;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 }
 
 /// A short list of actions on a panel at the keyboard's front edge (a
-/// note's "Share, Duplicate, Delete"), the one lit row on a plate, and a
+/// note's "Share, Duplicate, Delete"), the one highlighted row on a plate, and a
 /// key under them to cancel. Opened by [showKeycapActionSheet].
 ///
 /// ```dart
@@ -283,10 +283,10 @@ class KeycapActionSheet extends StatelessWidget {
   /// What the actions act on.
   final Widget? title;
 
-  /// More words.
+  /// More text.
   final Widget? message;
 
-  /// The cancel key's words; the kit's "Cancel" when null.
+  /// The cancel key's text; Keycap's "Cancel" when null.
   final Widget? cancelLabel;
 
   /// Overrides, over [KeycapThemeData.dialogStyle].

@@ -1,6 +1,6 @@
 /// Keycap's select: an alpha key that shows its value and, pressed, lays a
 /// panel of the choices over the keyboard. Its list is every open list's:
-/// the one lit row a plate inset in the panel, the chosen row ticked.
+/// the one highlighted row a plate inset in the panel, the chosen row ticked.
 library;
 
 import 'dart:async' show scheduleMicrotask;
@@ -36,10 +36,10 @@ class KeycapSelectItem<T> {
   /// What choosing it gives.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
-  /// What a screen reader and typing ahead read it as: [label]'s words when
+  /// What a screen reader and typing ahead read it as: [label]'s text when
   /// it is a [Text].
   final String? semanticLabel;
 
@@ -54,10 +54,10 @@ class KeycapSelectItem<T> {
   String get labelText => semanticLabel ?? keycapTextOf(label) ?? '';
 }
 
-/// A select: an alpha key showing the chosen [value]'s words, a chevron at
+/// A select: an alpha key showing the chosen [value]'s text, a chevron at
 /// its end. Pressed (or Down, Up, Space or Enter on it) it lays the
 /// [items] over the keyboard, opened on the chosen one; from the keyboard
-/// that row is lit, from a pointer none is until the pointer goes over one.
+/// that row is highlighted, from a pointer none is until the pointer goes over one.
 /// It takes its column's width at every width, as a text field does, so
 /// the fields of a form stand on one edge.
 ///
@@ -93,10 +93,10 @@ class KeycapSelect<T> extends StatefulWidget {
   /// Called with a new choice; null turns the select off.
   final ValueChanged<T>? onChanged;
 
-  /// The words over the select.
+  /// The text over the select.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s words.
+  /// The label as a widget, in place of [labelText]'s text.
   final Widget? label;
 
   /// Help as a widget, in place of [helperText]'s.
@@ -108,10 +108,10 @@ class KeycapSelect<T> extends StatefulWidget {
   /// The select's name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// The words shown while nothing is chosen.
+  /// The text shown while nothing is chosen.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s words.
+  /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
   /// Help under the select.
@@ -413,7 +413,7 @@ class KeycapMenuReveal extends StatelessWidget {
 
 /// The panel every open list stands on (a select's, a menu's): keycap
 /// plastic over the keyboard, its rows inset by [KeycapSpacing.tight] so
-/// the lit row's plate sits concentric with its corners.
+/// the highlighted row's plate sits concentric with its corners.
 ///
 /// ```dart
 /// KeycapMenuPanel(child: Column(children: rows))
@@ -469,7 +469,7 @@ class KeycapMenuPanel extends StatelessWidget {
   }
 }
 
-/// One row of an open list: its words on the panel, the [highlighted] row on a
+/// One row of an open list: its text on the panel, the [highlighted] row on a
 /// plate of modifier plastic inset in it, the [chosen] row in medium weight
 /// with a tick at its end.
 ///
@@ -493,12 +493,12 @@ class KeycapMenuRow extends StatelessWidget {
     this.inset = KeycapSpacing.medium,
   }) : highlighted = lit ?? highlighted;
 
-  /// The row's words.
+  /// The row's text.
   final Widget label;
 
-  /// The room at each end of the row, inside the panel's own inset: words
-  /// in a list a field opens stand on the field's words, so a well's list
-  /// (its words 12 in) takes less than a key's (whose words stand inside
+  /// The space at each end of the row, inside the panel's own inset: text
+  /// in a list a field opens stand on the field's text, so a well's list
+  /// (its text 12 in) takes less than a key's (whose text stands inside
   /// its walls).
   final double inset;
 
@@ -508,7 +508,7 @@ class KeycapMenuRow extends StatelessWidget {
   /// Whether it is the chosen one.
   final bool chosen;
 
-  /// Whether it is the one lit row.
+  /// Whether it is the one highlighted row.
   final bool highlighted;
 
   /// Whether it is the one lit row.
@@ -518,7 +518,7 @@ class KeycapMenuRow extends StatelessWidget {
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? leading;
 
   /// Something at the row's end, before the tick: a shortcut, a chevron to

@@ -4,7 +4,7 @@
 /// function row, each opening its menu), [KeycapCommandPalette] (a search
 /// over every command), [KeycapPopover], [KeycapHoverCard] and
 /// [KeycapTooltip]. Every open list is a [KeycapMenuPanel] of
-/// [KeycapMenuRow]s, the one lit row on a plate inset in it.
+/// [KeycapMenuRow]s, the one highlighted row on a plate inset in it.
 library;
 
 import 'dart:math' as math;
@@ -33,7 +33,7 @@ bool _lit(Set<WidgetState> states) =>
     states.contains(WidgetState.hovered) ||
     states.contains(WidgetState.pressed);
 
-/// A menu entry's row: its words (in the danger ink when the entry
+/// A menu entry's row: its text (in the danger text colour when the entry
 /// destroys something), its shortcut or a chevron to its submenu at the
 /// end, a tick when it is checked.
 Widget _entryRow(
@@ -106,10 +106,10 @@ KeycapStyle? _over(KeycapStyle? style, KeycapStyle? family) =>
 
 /// A key's menu: its actions in a panel laid over the keyboard. [builder]
 /// draws the key (usually a [KeycapIconButton] with a "More" glyph) and
-/// gets the anchor to open it with. The arrows move the lit row; Enter
+/// gets the anchor to open it with. The arrows move the highlighted row; Enter
 /// runs it; Escape closes the menu and gives the key back its focus. An
 /// entry marked [RawMenuEntry.isDestructiveAction] prints in the danger
-/// ink.
+/// text colour.
 ///
 /// ```dart
 /// KeycapMenu(entries: [RawMenuEntry(label: 'Rename', onPressed: rename), const RawMenuEntry.divider(), RawMenuEntry(label: 'Delete', isDestructiveAction: true, onPressed: delete)], builder: (context, anchor) => KeycapIconButton(icon: const Icon(LucideIcons.ellipsis), semanticLabel: 'More', onPressed: anchor.toggle))
@@ -134,8 +134,8 @@ class KeycapMenu extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [KeycapThemeData.menuStyle]: [RawStyle.backgroundColor] the
-  /// panel, [RawStyle.overlayColor] the lit row's plate, [RawStyle.foregroundColor]
-  /// and [RawStyle.textStyle] the rows' words, [RawStyle.padding] the
+  /// panel, [RawStyle.overlayColor] the highlighted row's plate, [RawStyle.foregroundColor]
+  /// and [RawStyle.textStyle] the rows' text, [RawStyle.padding] the
   /// panel's inset.
   ///
   /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
@@ -203,7 +203,7 @@ class KeycapMenu extends StatelessWidget {
 /// A menu that opens where a secondary click or a long press lands on
 /// [child] (a note's row, a folder). Built on ui_core's
 /// `RawContextMenu`. An entry marked [RawMenuEntry.isDestructiveAction]
-/// prints in the danger ink.
+/// prints in the danger text colour.
 ///
 /// ```dart
 /// KeycapContextMenu(entries: [RawMenuEntry(label: 'Pin', onPressed: pin)], child: row)
@@ -282,7 +282,7 @@ class KeycapMenuBar extends StatelessWidget {
   });
 
   /// Overrides for the bar's keys, over [KeycapThemeData.menuBarStyle], as
-  /// a key's: fill (the cap's top), foreground (its words), edge, side,
+  /// a key's: fill (the cap's top), foreground (its text), edge, side,
   /// shape. Its menus take [KeycapThemeData.menuStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -516,7 +516,7 @@ RawCommandPalette _palette({
 );
 
 /// A search over every command: a well to type in over the commands that
-/// fit, grouped, the lit one run by Enter. Inline here; laid over the
+/// fit, grouped, the highlighted one run by Enter. Inline here; laid over the
 /// screen by [showKeycapCommandPalette]. Built on ui_core's
 /// `RawCommandPalette`.
 ///
@@ -537,8 +537,8 @@ class KeycapCommandPalette extends StatelessWidget {
   });
 
   /// Overrides for the rows, over [KeycapThemeData.commandPaletteStyle] and
-  /// [KeycapThemeData.menuStyle]: [RawStyle.overlayColor] the lit row's plate,
-  /// [RawStyle.foregroundColor] and [RawStyle.textStyle] the rows' words.
+  /// [KeycapThemeData.menuStyle]: [RawStyle.overlayColor] the highlighted row's plate,
+  /// [RawStyle.foregroundColor] and [RawStyle.textStyle] the rows' text.
   ///
   /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -550,10 +550,10 @@ class KeycapCommandPalette extends StatelessWidget {
   /// Called with the command run.
   final ValueChanged<RawCommand>? onSelected;
 
-  /// What the empty well says; the kit's "Search" when null.
+  /// What the empty well says; Keycap's "Search" when null.
   final String? hintText;
 
-  /// What the list says when nothing fits; the kit's "No results" when
+  /// What the list says when nothing fits; Keycap's "No results" when
   /// null.
   final Widget? empty;
 
@@ -844,18 +844,18 @@ class KeycapTooltip extends StatelessWidget {
     this.style,
   }) : assert(message != null || richMessage != null);
 
-  /// Its words, and what a screen reader hears.
+  /// Its text, and what a screen reader hears.
   final String? message;
 
-  /// Its words as a widget, shown in place of [message] (a screen reader
-  /// hears [message], or the widget's words when it is a [Text]).
+  /// Its text as a widget, shown in place of [message] (a screen reader
+  /// hears [message], or the widget's text when it is a [Text]).
   final Widget? richMessage;
 
   /// What it names.
   final Widget child;
 
   /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.backgroundColor] the
-  /// tab, [RawStyle.foregroundColor] its words, [RawStyle.fixedSize],
+  /// tab, [RawStyle.foregroundColor] its text, [RawStyle.fixedSize],
   /// [RawStyle.minimumSize] and [RawStyle.maximumSize] its box.
   ///
   /// `depth` doesn't apply: the tab is flat, with no walls to raise.

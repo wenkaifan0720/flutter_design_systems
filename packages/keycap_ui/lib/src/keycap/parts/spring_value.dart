@@ -73,7 +73,7 @@ class _KeycapSpringValueState extends State<KeycapSpringValue>
 }
 
 /// Rebuilds [builder] with a colour moving toward [color]: on [darken] when
-/// the new colour is more opaque (a floor going down under a finger), else on
+/// the new colour is more opaque (a background going down under a finger), else on
 /// [lighten]. An effect: Reduce Motion keeps it, quickened.
 class KeycapSpringColor extends StatefulWidget {
   /// Springs toward [color].

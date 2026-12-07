@@ -14,14 +14,14 @@ import 'theme.dart';
 /// A Keycap app: a [WidgetsApp] with Keycap installed, as `CupertinoApp`
 /// is Cupertino's. One import draws an app, with no Material app around it.
 ///
-/// It mounts a [KeycapHost] over its navigator (the theme by day and by
-/// night, the case under every page, the toasts), pushes its [routes] and
+/// It mounts a [KeycapHost] over its navigator (the theme in light and dark
+/// mode, the case under every page, the toasts), pushes its [routes] and
 /// named routes on a [KeycapPageRoute] (Keycap's page change), and gives every
-/// part its words: ui_core's [RawWidgetsLocalizations]. An app adds its
+/// part its localized strings: ui_core's [RawWidgetsLocalizations]. An app adds its
 /// languages through [localizationsDelegates] and [supportedLocales]
 /// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
 ///
-/// [theme] and [darkTheme] are the themes by day and by night (Keycap's own,
+/// [theme] and [darkTheme] are the themes in light and dark mode (Keycap's own,
 /// classic, when null; an app's own from [KeycapThemeData.from]); the
 /// platform's appearance picks one unless [brightness] pins it.
 ///
@@ -183,10 +183,10 @@ class KeycapApp extends StatefulWidget {
   /// theme's accent key.
   final Color? color;
 
-  /// The theme by day; null is Keycap's own, classic ([KeycapThemeData.light]).
+  /// The theme in light mode; null is Keycap's own, classic ([KeycapThemeData.light]).
   final KeycapThemeData? theme;
 
-  /// The theme by night; null is classic's ([KeycapThemeData.dark]). An app's
+  /// The theme in dark mode; null is classic's ([KeycapThemeData.dark]). An app's
   /// own brand gives both: [KeycapThemeData.from] with each brightness.
   final KeycapThemeData? darkTheme;
 
@@ -199,7 +199,7 @@ class KeycapApp extends StatefulWidget {
   /// The app's language, as [WidgetsApp.locale]; null follows the device.
   final Locale? locale;
 
-  /// The app's own words, before the ones the app adds itself (ui_core's),
+  /// The app's own text, before the ones the app adds itself (ui_core's),
   /// as [WidgetsApp.localizationsDelegates].
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
@@ -571,7 +571,7 @@ class _ReadingDirectionDelegate
 
 /// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
 /// Keycap's theme for the brightness asked for, its toasts, its porcelain page
-/// and the ink an app's own text reads in. [KeycapApp] mounts one; under a
+/// and the text colour an app's own text reads in. [KeycapApp] mounts one; under a
 /// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, give it the app's
 /// `builder:`.
 ///
@@ -580,15 +580,15 @@ class _ReadingDirectionDelegate
 /// ```
 
 /// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
-/// Keycap's theme for the brightness asked for, moving between day and night
+/// Keycap's theme for the brightness asked for, moving between light and dark mode
 /// on a calm spring, its toasts ([KeycapToaster]), the case every page stands
-/// on and the ink an app's own text reads in. [KeycapApp] mounts one; under a
+/// on and the text colour an app's own text reads in. [KeycapApp] mounts one; under a
 /// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, give it the app's
 /// `builder:`.
 ///
-/// Which theme: by day [theme], or, when it is null, Keycap's own
-/// ([KeycapThemeData.light]) at [density]; by night [darkTheme], or Keycap's
-/// own by night. A given [theme] or [darkTheme] is used whole: [density]
+/// Which theme: in light mode [theme], or, when it is null, Keycap's own
+/// ([KeycapThemeData.light]) at [density]; in dark mode [darkTheme], or Keycap's
+/// own in dark mode. A given [theme] or [darkTheme] is used whole: [density]
 /// doesn't change it. The window's width plays no part: a null [density]
 /// follows the platform (compact on a desktop, standard on a phone), as
 /// [KeycapThemeData.density] does.
@@ -610,13 +610,13 @@ class KeycapHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The theme by day; Keycap's own ([KeycapThemeData.light]) when null.
+  /// The theme in light mode; Keycap's own ([KeycapThemeData.light]) when null.
   final KeycapThemeData? theme;
 
-  /// The theme by night; Keycap's own ([KeycapThemeData.dark]) when null.
+  /// The theme in dark mode; Keycap's own ([KeycapThemeData.dark]) when null.
   final KeycapThemeData? darkTheme;
 
-  /// Day or night, whatever the platform says; by the platform when null.
+  /// Light or dark mode, whatever the platform says; by the platform when null.
   final Brightness? brightness;
 
   /// How tight the keys stand in the themes the host builds; by the platform

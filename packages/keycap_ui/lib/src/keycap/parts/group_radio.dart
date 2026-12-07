@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Builds a Keycap group's face from its radio's states.
+/// Builds a Keycap group's surface from its radio's states.
 typedef KeycapRadioBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
@@ -68,8 +68,8 @@ class KeycapGroupRadios<T> extends StatelessWidget {
 
 /// One radio of the [RadioGroup] above it: a [RawRadio] that takes the
 /// focus, the press, the group's keys and the radio's semantics (checked,
-/// one of a group), named [label], its face drawn by [builder] from the
-/// radio's states, the whole face its target. With [toggleable], a press on
+/// one of a group), named [label], its surface drawn by [builder] from the
+/// radio's states, the whole surface its target. With [toggleable], a press on
 /// the chosen radio lets it up. Turned off when [enabled] is false or no
 /// group stands above it.
 class KeycapGroupRadio<T> extends StatefulWidget {
@@ -92,7 +92,7 @@ class KeycapGroupRadio<T> extends StatefulWidget {
   /// What a screen reader calls it.
   final String label;
 
-  /// Draws its face.
+  /// Draws its surface.
   final KeycapRadioBuilder builder;
 
   /// Whether a press on it, chosen, lets it up.

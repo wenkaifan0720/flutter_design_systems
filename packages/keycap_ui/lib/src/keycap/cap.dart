@@ -52,7 +52,7 @@ class KeycapFace with Diagnosticable {
   /// its shadow on the case.
   ///
   /// ```dart
-  /// final face = KeycapFace.of(theme.colors.alpha, theme.colors);
+  /// final face = KeycapCapDecoration.of(theme.colors.alpha, theme.colors);
   /// ```
   factory KeycapFace.of(KeycapCapColors cap, KeycapColors colors) => KeycapFace(
     top: cap.top,
@@ -83,7 +83,7 @@ class KeycapFace with Diagnosticable {
   // The back wall as drawn.
   Color get _backWall => back ?? Color.lerp(top, wall, 0.35)!;
 
-  /// The legend: the words and glyphs printed on the top face.
+  /// The legend: the text and glyphs printed on the top face.
   final Color legend;
 
   /// The fine edge round the cap's foot.
@@ -123,7 +123,7 @@ class KeycapFace with Diagnosticable {
   final double travel;
 
   /// How much of the cap's moulding shows: 1 sculpted, its dish shaded and
-  /// its rim drawn; 0 a level, matte plate, as a key out of use stands.
+  /// its border drawn; 0 a level, matte plate, as a key out of use stands.
   final double sculpt;
 
   /// How tall the cap's walls stand and how far it travels, as a share of
@@ -180,17 +180,17 @@ class KeycapFace with Diagnosticable {
   );
 
   /// This cap off: a level, matte plate of its top's plastic faded toward
-  /// [ground], with no moulding, no shadow and no travel, its legend [ink].
+  /// [background], with no moulding, no shadow and no travel, its legend [text].
   /// It keeps its shape and its size, and is never brighter than a cap in
   /// use.
-  KeycapFace disabled(Color ground, Color ink) {
-    final plate = Color.lerp(top, ground, 0.55)!;
+  KeycapFace disabled(Color background, Color text) {
+    final plate = Color.lerp(top, background, 0.55)!;
     return copyWith(
       top: plate,
       wall: plate,
       front: plate,
       back: back == null ? null : plate,
-      legend: ink,
+      legend: text,
       shadow: shadow.withValues(alpha: 0),
       backlight: backlight.withValues(alpha: 0),
       travel: 0,
@@ -329,7 +329,7 @@ BorderSide? keycapStateSide(
   );
 }
 
-/// Lays a part's `style:` over a face it computed: [RawStyle.backgroundColor]
+/// Lays a part's `style:` over a surface it computed: [RawStyle.backgroundColor]
 /// recolours the cap's plastic (its walls shaded from it),
 /// [RawStyle.overlayColor] tints its top face, [RawStyle.foregroundColor] its legend,
 /// [RawStyle.sideColor] and [RawStyle.side] its edge, [RawStyle.shape] its
@@ -340,14 +340,14 @@ BorderSide? keycapStateSide(
 /// travels ([KeycapCapDecoration.depth]), [RawStyle.shadows] what it casts on the
 /// case ([KeycapCapDecoration.shadows]).
 extension KeycapStyleFace on RawStyleOf {
-  /// [face] with this style's slots laid over it.
+  /// [decoration] with this style's slots laid over it.
   KeycapCapDecoration on(
-    KeycapCapDecoration face, [
+    KeycapCapDecoration decoration, [
     RawCornerScale? scale,
     RawCorner step = RawCorner.small,
   ]) {
     final fill = backgroundColor;
-    var out = face;
+    var out = decoration;
     if (fill != null) {
       final wall = Color.lerp(fill, const Color(0xFF000000), 0.12)!;
       out = out.copyWith(
@@ -363,7 +363,7 @@ extension KeycapStyleFace on RawStyleOf {
     }
     final fg = foregroundColor;
     if (fg != null) out = out.copyWith(legend: fg);
-    final stroke = keycapStateSide(this, errorColor: face.edge);
+    final stroke = keycapStateSide(this, errorColor: decoration.edge);
     if (stroke != null) {
       out = out.copyWith(
         edge: stroke.color,
@@ -404,10 +404,10 @@ extension KeycapStyleFace on RawStyleOf {
 /// the side walls narrow.
 ///
 /// ```dart
-/// KeycapCap(face: KeycapFace.of(colors.alpha, colors), walls: theme.profile.walls(48), child: const Text('Save'))
+/// KeycapCap(decoration: KeycapCapDecoration.of(colors.alpha, colors), walls: theme.profile.walls(48), child: const Text('Save'))
 /// ```
 class KeycapCap extends StatelessWidget {
-  /// A cap at [face], [child] on its top face.
+  /// A cap at [decoration], [child] on its top face.
   const KeycapCap({
     super.key,
     KeycapCapDecoration? decoration,
@@ -487,10 +487,10 @@ KeycapWalls _deep(KeycapWalls walls, double depth) => depth == 1
 /// on the same spring. Reduce Motion damps them all.
 ///
 /// ```dart
-/// AnimatedKeycapCap(face: pressed ? down : up, walls: walls, child: label)
+/// AnimatedKeycapCap(decoration: pressed ? down : up, walls: walls, child: label)
 /// ```
 class AnimatedKeycapCap extends StatefulWidget {
-  /// A cap moving to [face].
+  /// A cap moving to [decoration].
   const AnimatedKeycapCap({
     super.key,
     KeycapCapDecoration? decoration,
@@ -929,9 +929,9 @@ class _CapPainter extends CustomPainter {
 }
 
 /// An opening cut into the case: where a group of rows, a card or a field's
-/// words sit. A small well's floor (a field's, a search's, a track's) is a
-/// shade darker than the case, by day and by night, so it never reads as a
-/// card; a [page] (a large well read or written in) is floored with
+/// text sits. A small well's background (a field's, a search's, a track's) is a
+/// shade darker than the case, in light and dark mode, so it never reads as a
+/// card; a [page] (a large well read or written in) is on
 /// [KeycapColors.page], the lightest surface. The plate's thickness shows as a hard
 /// band along its top inside edge (no soft shadow: a hole in the plate, not
 /// a tray) and its bottom edge catches the light. [backgroundColor] recolours it (a pressed
@@ -972,13 +972,13 @@ class KeycapWell extends StatelessWidget {
   final Widget? child;
 
   /// Whether it is a page: a large well that is read or written in (a
-  /// group of rows, a card, a table, a note's words), floored with
+  /// group of rows, a card, a table, a note's text), on
   /// [KeycapColors.page]. The rows in it press and latch in the page's
   /// colours ([isPage]).
   final bool page;
 
   /// Whether [context] sits in a page ([KeycapWell.page]), for a row to
-  /// take the page's pressed and chosen floors.
+  /// take the page's pressed and chosen backgrounds.
   static bool isPage(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_PageScope>()?.page ?? false;
 
@@ -986,7 +986,7 @@ class KeycapWell extends StatelessWidget {
   /// ([KeycapThemeData.shapeScheme], 12) when null.
   final BorderRadiusGeometry? radius;
 
-  /// The floor's colour; the theme's well when null.
+  /// The background's colour; the theme's well when null.
   final Color? backgroundColor;
 
   /// The floor's colour; the theme's well when null.
@@ -1014,10 +1014,10 @@ class KeycapWell extends StatelessWidget {
   @Deprecated('Use borderWidth. This was deprecated in keycap_ui 4.1.0.')
   double get rimWidth => borderWidth;
 
-  /// The room between the well's edge and [child].
+  /// The space between the well's edge and [child].
   final EdgeInsetsGeometry padding;
 
-  /// Overrides for the well: [RawStyle.backgroundColor] its floor, [RawStyle.sideColor]
+  /// Overrides for the well: [RawStyle.backgroundColor] its background, [RawStyle.sideColor]
   /// and [RawStyle.side] its edge, [RawStyle.shape] its outline, else
   /// [RawStyle.borderRadius] its corners' radii (over [radius]), else
   /// [RawStyle.corners] its corners (steps of the theme's scale).
@@ -1436,19 +1436,19 @@ class KeycapPanel extends StatelessWidget {
 @Deprecated('Use keycapTextOf. This was deprecated in keycap_ui 4.1.0.')
 String? keycapWordsOf(Widget? slot) => keycapTextOf(slot);
 
-/// The words of [slot] when it is a [Text]: its string, or its span's plain
-/// text. Parts read it for a screen reader's label when a slot's words are
+/// The text of [slot] when it is a [Text]: its string, or its span's plain
+/// text. Parts read it for a screen reader's label when a slot's text is
 /// a [Text]; any other widget speaks for itself.
 ///
 /// ```dart
-/// final words = keycapWordsOf(const Text('Save')); // 'Save'
+/// final text = keycapTextOf(const Text('Save')); // 'Save'
 /// ```
 String? keycapTextOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
 
 /// [child] in capitals when it is a [Text] of a string; any other widget
-/// as given. A part that prints capitals names itself with the words as
+/// as given. A part that prints capitals names itself with the text as
 /// written.
 ///
 /// ```dart
@@ -1494,13 +1494,13 @@ Widget keycapWords(
   softWrap: softWrap,
 );
 
-/// [child], a slot's words, set in [style] over the words' style around it,
+/// [child], a slot's text, set in [style] over the text's style around it,
 /// with [maxLines], [overflow], [textAlign] and [softWrap] as its defaults:
 /// a [Text] reads in them, and any other widget lays out as given with them
 /// as the default for the [Text]s inside it.
 ///
 /// ```dart
-/// keycapWords(title, style: theme.textTheme.body, maxLines: 1, overflow: TextOverflow.ellipsis)
+/// keycapText(title, style: theme.textTheme.body, maxLines: 1, overflow: TextOverflow.ellipsis)
 /// ```
 Widget keycapText(
   Widget child, {
@@ -1558,7 +1558,7 @@ KeycapFace keycapKeyFace(
   corner: corner,
 );
 
-/// The face of a [kind] key in [theme] at [states]: pressed, it travels down
+/// The surface of a [kind] key in [theme] at [states]: pressed, it travels down
 /// onto its switch; [latched], it sits part way down and is moulded in the
 /// modifier plastic (an alpha's latch reads as a modifier's); off, it fades
 /// toward the case and casts no shadow (a coloured key goes neutral first:
@@ -1569,7 +1569,7 @@ KeycapFace keycapKeyFace(
 /// finish and corners: [corner]'s step of its shape scheme, or [radius].
 ///
 /// ```dart
-/// final face = keycapKeyFace(theme, KeycapKind.accent, states);
+/// final face = keycapKeyDecoration(theme, KeycapKind.accent, states);
 /// ```
 KeycapCapDecoration keycapKeyDecoration(
   KeycapThemeData theme,
@@ -1757,13 +1757,13 @@ BoxConstraints keycapConstraints(
 Size keycapFaceSize(RawStyleOf style, Size own) =>
     keycapControlSize(style, own);
 
-/// A drawn face's size ([own]: a checkbox's key, a switch's slot, a row
+/// A drawn surface's size ([own]: a checkbox's key, a switch's slot, a row
 /// key's height) as [style] gives it: its `fixedSize` in each direction it
 /// gives, else [own] grown to its `minimumSize`, at most its
 /// `maximumSize`.
 ///
 /// ```dart
-/// keycapFaceSize(RawStyleOf([style], states), const Size.square(24))
+/// keycapControlSize(RawStyleOf([style], states), const Size.square(24))
 /// ```
 Size keycapControlSize(RawStyleOf style, Size own) {
   final fixed = style.fixedSize;
@@ -1928,7 +1928,7 @@ KeycapStyle? keycapWellStyle(RawStyleOf style) {
 }
 
 /// The outline a well an app shapes gives the parts it holds: a fill nested
-/// in it (a chosen row's floor) runs concentric to it, the well's radius
+/// in it (a chosen row's background) runs concentric to it, the well's radius
 /// less the fill's inset, never below 0. Only a shape on the nested part's
 /// own style overrides it.
 ///
@@ -1973,7 +1973,7 @@ Widget keycapLegend(BuildContext context, RawStyleOf style, Widget child) {
   return out;
 }
 
-/// A kit entry's words (a menu entry, a command, a split or swipe action, a
+/// An entry's text (a menu entry, a command, a split or swipe action, a
 /// table column): its [widget] (the entry's `labelWidget`) set in [style]
 /// when given, else [label] as a [Text] in it.
 ///

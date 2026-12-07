@@ -20,7 +20,7 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart' show RawPickerColumn;
 
-/// The width a slider's cap takes to a finger: the touch floor, on every
+/// The width a slider's cap takes to a finger: the minimum touch target, on every
 /// input, so a slider's ends line up with the fields round it.
 double _reach(BuildContext context) => RawTapTargets.of(context).touch.width;
 
@@ -214,7 +214,7 @@ class KeycapSlider extends StatefulWidget {
   /// Its name, for a screen reader.
   final String? semanticLabel;
 
-  /// The value in words, for a screen reader ("16 pt").
+  /// The value as text, for a screen reader ("16 pt").
   final String Function(double value)? valueText;
 
   /// Called as a drag starts.
@@ -468,7 +468,7 @@ class KeycapRangeSlider extends StatelessWidget {
   /// How many steps the slot has; smooth when null.
   final int? divisions;
 
-  /// The least room between the keys.
+  /// The least space between the keys.
   final double minGap;
 
   /// The lower key's name, for a screen reader.
@@ -477,7 +477,7 @@ class KeycapRangeSlider extends StatelessWidget {
   /// The upper key's.
   final String? endLabel;
 
-  /// A value in words, for a screen reader.
+  /// A value as text, for a screen reader.
   final String Function(double value)? valueText;
 
   /// Called as a drag starts.
@@ -554,9 +554,9 @@ class KeycapRangeSlider extends StatelessWidget {
 }
 
 /// A rating: stars printed on the case, the chosen ones filled in the
-/// accent's ink, the rest outlined. A tap sets the star tapped; a drag
+/// accent's colour, the rest outlined. A tap sets the star tapped; a drag
 /// sweeps; the arrows step it; a pointer over them previews, in a lighter
-/// ink, what a tap would set. [readOnly] shows a rating that cannot be
+/// text colour, what a tap would set. [readOnly] shows a rating that cannot be
 /// changed. Built on ui_core's `RawRating`.
 ///
 /// ```dart
@@ -598,7 +598,7 @@ class KeycapRating extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.backgroundColor] the
-  /// filled stars' ink.
+  /// filled stars' colour.
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
   /// `minimumSize`, `maximumSize` and `fixedSize`.
@@ -791,7 +791,7 @@ class KeycapWheelPicker extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.wheelPickerStyle]: [RawStyle.backgroundColor]
   /// the plate across the chosen row; per row state (the chosen row is
-  /// selected) [RawStyle.foregroundColor] its ink and [RawStyle.textStyle] its
+  /// selected) [RawStyle.foregroundColor] its text colour and [RawStyle.textStyle] its
   /// style.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

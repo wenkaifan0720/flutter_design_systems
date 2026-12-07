@@ -1,10 +1,10 @@
-/// Keycap's face, Rubik, and [keycapLoadFonts], which loads it with
+/// Keycap's typeface, Rubik, and [keycapLoadFonts], which loads it with
 /// Lucide's glyphs before the first frame. The package bundles both.
 library;
 
 import 'package:flutter/services.dart';
 
-/// The package that bundles Keycap's face, or null when the app does. Every
+/// The package that bundles Keycap's surface, or null when the app does. Every
 /// Keycap text style passes it as `TextStyle.package`.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? keycapFontPackage = 'keycap_ui';
@@ -27,7 +27,7 @@ const Map<int, String> _weights = {
 
 /// [family] under the name Flutter registers it by: `Rubik` when the app
 /// bundles it, `packages/keycap_ui/Rubik` from the package. A test that loads
-/// the face itself loads it under this name.
+/// the typeface itself loads it under this name.
 ///
 /// ```dart
 /// final loader = FontLoader(keycapRegisteredFamily(keycapFontFamily));
@@ -35,7 +35,7 @@ const Map<int, String> _weights = {
 String keycapRegisteredFamily(String family) =>
     keycapFontPackage == null ? family : 'packages/$keycapFontPackage/$family';
 
-/// Loads the face Keycap bundles and Lucide's glyphs, which its parts draw with
+/// Loads the typeface Keycap bundles and Lucide's glyphs, which its parts draw with
 /// (a select's chevron, a field's clear key, a toast's mark) into a widget
 /// test.
 ///

@@ -199,14 +199,14 @@ class KeycapDestination {
     this.semanticLabel,
   });
 
-  /// Its glyph: an [Icon] (sized and inked by the bar, the rail or the side
+  /// Its glyph: an [Icon] (sized and coloured by the bar, the rail or the side
   /// column), an SVG, a painted mark.
   final Widget icon;
 
   /// Its name: a [Text], or any widget laid out as given.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s words when it is a [Text].
+  /// What a screen reader calls it: [label]'s text when it is a [Text].
   final String? semanticLabel;
 
   /// What a screen reader calls it.
@@ -609,7 +609,7 @@ class KeycapNavigationRail extends StatelessWidget {
   final Widget? action;
 
   /// Overrides, over [KeycapThemeData.navigationRailStyle] and
-  /// [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor] the rail's ground,
+  /// [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor] the rail's background,
   /// [RawStyle.sideColor] the rule at its end.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -771,8 +771,8 @@ class KeycapSideNavigation extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.sideNavigationStyle] and
   /// [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor] the column's
-  /// ground, [RawStyle.sideColor] the rule at its end, [RawStyle.padding] the
-  /// room round its keys.
+  /// background, [RawStyle.sideColor] the rule at its end, [RawStyle.padding] the
+  /// space round its keys.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -985,7 +985,7 @@ class KeycapScaffold extends StatelessWidget {
   /// A square key over the rail's places (600 to 1024): the main action.
   final Widget? action;
 
-  /// The same action as a key with words, under the side column's header
+  /// The same action as a key with text, under the side column's header
   /// (from 1024).
   final Widget? wideAction;
 
@@ -1178,7 +1178,7 @@ class KeycapScreen extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.screenStyle]: [RawStyle.backgroundColor] the
-  /// page's ground, [RawStyle.sideColor] the rules under its bar and over its
+  /// page's background, [RawStyle.sideColor] the rules under its bar and over its
   /// foot.
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: a screen fills its
@@ -1428,7 +1428,7 @@ class KeycapPageTitle extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.pageTitleStyle]: [RawStyle.foregroundColor]
-  /// the title's ink, [RawStyle.textStyle] its style.
+  /// the title's colour, [RawStyle.textStyle] its style.
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.

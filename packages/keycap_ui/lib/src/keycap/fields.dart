@@ -25,7 +25,7 @@ export 'package:ui_core/ui_core.dart' show RawPasswordController;
 export 'package:ui_core/ui_core.dart' show RawOtpController;
 
 /// A search field: a well with a magnifier at its start and, once there are
-/// words in it, a small clear key at its end. A screen reader hears a
+/// text in it, a small clear key at its end. A screen reader hears a
 /// search field.
 ///
 /// ```dart
@@ -47,22 +47,22 @@ class KeycapSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The words; the field keeps its own when null.
+  /// The text; the field keeps its own when null.
   final TextEditingController? controller;
 
   /// The field's focus node.
   final FocusNode? focusNode;
 
-  /// The words in the empty field.
+  /// The text in the empty field.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s words.
+  /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
-  /// The field's name for a screen reader; the kit's "Search" when null.
+  /// The field's name for a screen reader; Keycap's "Search" when null.
   final String? semanticLabel;
 
-  /// Called as the words change (and with '' when cleared).
+  /// Called as the text changes (and with '' when cleared).
   final ValueChanged<String>? onChanged;
 
   /// Called when the reader submits.
@@ -157,7 +157,7 @@ class _KeycapSearchFieldState extends State<KeycapSearchField> {
   }
 }
 
-/// A password field: its words hidden, and a small key at its end that
+/// A password field: its text hidden, and a small key at its end that
 /// shows them while it is latched. Built on ui_core's `RawPasswordReveal`.
 ///
 /// ```dart
@@ -185,19 +185,19 @@ class KeycapPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The words; the field keeps its own when null.
+  /// The text; the field keeps its own when null.
   final TextEditingController? controller;
 
   /// The field's focus node.
   final FocusNode? focusNode;
 
-  /// Whether the words show; the field keeps its own when null.
+  /// Whether the text shows; the field keeps its own when null.
   final RawPasswordController? passwordController;
 
-  /// The words over the field.
+  /// The text over the field.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s words.
+  /// The label as a widget, in place of [labelText]'s text.
   final Widget? label;
 
   /// Help as a widget, in place of [helperText]'s.
@@ -206,10 +206,10 @@ class KeycapPasswordField extends StatelessWidget {
   /// What is wrong as a widget, in place of [errorText]'s.
   final Widget? error;
 
-  /// The words in the empty field.
+  /// The text in the empty field.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s words.
+  /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
   /// Help under the field.
@@ -218,7 +218,7 @@ class KeycapPasswordField extends StatelessWidget {
   /// What is wrong, under the field.
   final String? errorText;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Called when the reader submits.
@@ -279,8 +279,8 @@ class KeycapPasswordField extends StatelessWidget {
   }
 }
 
-/// A field with words printed in its well beside the entry: a unit after
-/// it ("kg", "words"), a prefix before it ("https://"), set off from the
+/// A field with text printed in its well beside the entry: a unit after
+/// it ("kg", "text"), a prefix before it ("https://"), set off from the
 /// entry by a hairline. The whole well takes focus as one field. Built on
 /// ui_core's `RawInputGroup`.
 ///
@@ -312,16 +312,16 @@ class KeycapInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The words; the field keeps its own when null.
+  /// The text; the field keeps its own when null.
   final TextEditingController? controller;
 
   /// The entry's focus node.
   final FocusNode? focusNode;
 
-  /// The words over the field.
+  /// The text over the field.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s words.
+  /// The label as a widget, in place of [labelText]'s text.
   final Widget? label;
 
   /// Help as a widget, in place of [helperText]'s.
@@ -330,10 +330,10 @@ class KeycapInputGroup extends StatefulWidget {
   /// What is wrong as a widget, in place of [errorText]'s.
   final Widget? error;
 
-  /// The words in the empty entry.
+  /// The text in the empty entry.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s words.
+  /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
   /// Help under the field.
@@ -345,13 +345,13 @@ class KeycapInputGroup extends StatefulWidget {
   /// The field's name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Words printed before the entry.
+  /// Text printed before the entry.
   final String? prefixText;
 
-  /// Words printed after it.
+  /// Text printed after it.
   final String? suffixText;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Called when the reader submits.
@@ -659,7 +659,7 @@ class KeycapOtpField extends StatelessWidget {
   /// (`RawWidgetsLocalizations.oneTimeCodeLabel`, One-time code).
   final String? semanticLabel;
 
-  /// Whether the code was wrong: the wells' edges in the danger ink.
+  /// Whether the code was wrong: the wells' edges in the danger text colour.
   final bool invalid;
 
   /// Whether the field is on.
@@ -993,7 +993,7 @@ class KeycapStepper extends StatelessWidget {
 /// stepper. One control takes the label as its name and the error and help
 /// as its hint; a group of controls keeps each its own node, the label
 /// naming the group ([mergeSemantics]). A select or a date picker whose
-/// `semanticLabel` is the label's words is heard saying them once. Built on
+/// `semanticLabel` is the label's text is heard saying them once. Built on
 /// ui_core's `RawInputDecorator`.
 ///
 /// ```dart
@@ -1026,12 +1026,12 @@ class KeycapField extends StatelessWidget {
   /// Help under it.
   final String? helperText;
 
-  /// What is wrong, under it; an empty string marks it wrong without words,
+  /// What is wrong, under it; an empty string marks it wrong without text,
   /// as [invalid] does.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s words: a screen reader
-  /// hears [labelText], or the widget's words when it is a [Text].
+  /// The label as a widget, in place of [labelText]'s text: a screen reader
+  /// hears [labelText], or the widget's text when it is a [Text].
   final Widget? label;
 
   /// Help as a widget, in place of [helperText]'s.
@@ -1041,7 +1041,7 @@ class KeycapField extends StatelessWidget {
   /// reads wrong while it is set.
   final Widget? error;
 
-  /// Whether its value is wrong with no words to say why: a screen reader
+  /// Whether its value is wrong with no text to say why: a screen reader
   /// hears it invalid and the help gives way, as with [errorText].
   final bool invalid;
 

@@ -43,7 +43,7 @@ class KeycapDialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// Overrides, over [KeycapThemeData.dialogStyle]: [RawStyle.backgroundColor] the
-  /// panel, [RawStyle.padding] the room inside it.
+  /// panel, [RawStyle.padding] the space inside it.
   ///
   /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
   /// and `textStyle`.
@@ -546,7 +546,7 @@ class KeycapToaster extends StatelessWidget {
   final Widget child;
 
   /// Overrides, over [KeycapThemeData.toastStyle]: [RawStyle.backgroundColor] the
-  /// panel, [RawStyle.foregroundColor] its words.
+  /// panel, [RawStyle.foregroundColor] its text.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -771,8 +771,8 @@ class _Toast extends StatelessWidget {
 /// with an [actionLabel] key calling [onAction]. It leaves after
 /// [duration]: by default 4 seconds, and 10 with an action key, long enough
 /// to read it and reach the key. [persist] keeps it until it is closed. A
-/// screen reader hears [semanticLabel], or the [Text]s' words; the action
-/// key, [actionSemanticLabel] or its [Text]'s words.
+/// screen reader hears [semanticLabel], or the [Text]s' text; the action
+/// key, [actionSemanticLabel] or its [Text]'s text.
 ///
 /// ```dart
 /// showKeycapToast(context, const Text('Note moved to Work'), actionLabel: const Text('Undo'), onAction: undo)

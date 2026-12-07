@@ -84,7 +84,7 @@ class _BareField extends StatelessWidget {
   final String? semanticLabel;
 
   /// Whether the entry is a node of its own; false where ui_core gives it
-  /// one (a tag input's entry, which carries the field's words).
+  /// one (a tag input's entry, which carries the field's text).
   final bool ownNode;
 
   // The field's words over the body style ([RawStyle.textStyle]).
@@ -160,7 +160,7 @@ Widget _row(
   );
 }
 
-/// Says, in the list's panel, that nothing fits the words typed.
+/// Says, in the list's panel, that nothing fits the text typed.
 Widget _nothing(BuildContext context, Widget words) {
   final theme = KeycapTheme.of(context);
   return SizedBox(
@@ -247,8 +247,8 @@ Widget _failed(BuildContext context, RawSearchError error) {
 }
 
 /// A field that suggests as it is typed in: the [options] that fit the
-/// words (or what [search] finds) open in a panel under it, the lit row a
-/// plate inset in the panel, the chosen one ticked. The arrows move the lit
+/// text (or what [search] finds) open in a panel under it, the highlighted row a
+/// plate inset in the panel, the chosen one ticked. The arrows move the highlighted
 /// row; Enter takes it. It ends in a [KeycapSelect]'s chevron, the sign of
 /// a field that opens a list. Built on ui_core's `RawCombobox`.
 ///
@@ -285,7 +285,7 @@ class KeycapCombobox<T extends Object> extends StatefulWidget {
   /// What can be chosen.
   final List<T> options;
 
-  /// Looks the words up instead of filtering [options].
+  /// Looks the text up instead of filtering [options].
   final RawOptionSearch<T>? search;
 
   /// How long the typing rests before [search] runs; null runs it at once.
@@ -297,13 +297,13 @@ class KeycapCombobox<T extends Object> extends StatefulWidget {
   /// The option chosen, ticked in the list.
   final T? value;
 
-  /// An option's words; `toString` otherwise.
+  /// An option's text; `toString` otherwise.
   final String Function(T option)? displayStringForOption;
 
-  /// The words over the well.
+  /// The text over the well.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s words.
+  /// The label as a widget, in place of [labelText]'s text.
   final Widget? label;
 
   /// Help as a widget, in place of [helperText]'s.
@@ -315,7 +315,7 @@ class KeycapCombobox<T extends Object> extends StatefulWidget {
   /// What the well says while empty.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s words.
+  /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
   /// Help under the well.
@@ -327,17 +327,17 @@ class KeycapCombobox<T extends Object> extends StatefulWidget {
   /// The field's name for a screen reader, when [labelText] is not shown.
   final String? semanticLabel;
 
-  /// What the list says when nothing fits; the kit's "No results" when
+  /// What the list says when nothing fits; Keycap's "No results" when
   /// null.
   final Widget? empty;
 
-  /// Whether leaving the field puts back the chosen option's words.
+  /// Whether leaving the field puts back the chosen option's text.
   final bool requireSelection;
 
-  /// Whether the field takes words.
+  /// Whether the field takes text.
   final bool enabled;
 
-  /// The words' controller; one you give is yours to dispose.
+  /// The text's controller; one you give is yours to dispose.
   final TextEditingController? controller;
 
   /// The field's focus node.
@@ -520,8 +520,8 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
 }
 
 /// Choices set in a well as small caps, each with its own remove key, the
-/// words typed after them. Suggestions open in a panel under it; Enter (or
-/// a comma) takes the lit one, or makes one of the words when [onCreate]
+/// text typed after them. Suggestions open in a panel under it; Enter (or
+/// a comma) takes the highlighted one, or makes one from the text when [onCreate]
 /// does, and the field keeps the focus for the next. Backspace in an empty
 /// field removes the last. Built on ui_core's `RawTagInput`.
 ///
@@ -563,22 +563,22 @@ class KeycapTagInput<T extends Object> extends StatefulWidget {
   /// What can be chosen.
   final List<T> options;
 
-  /// Looks the words up instead of filtering [options].
+  /// Looks the text up instead of filtering [options].
   final RawOptionSearch<T>? search;
 
   /// How long the typing rests before [search] runs.
   final Duration? debounceDuration;
 
-  /// Makes a choice of words that match no option; null: options only.
+  /// Makes a choice of text that match no option; null: options only.
   final T? Function(String text)? onCreate;
 
-  /// An option's words; `toString` otherwise.
+  /// An option's text; `toString` otherwise.
   final String Function(T option)? displayStringForOption;
 
-  /// The words over the well.
+  /// The text over the well.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s words.
+  /// The label as a widget, in place of [labelText]'s text.
   final Widget? label;
 
   /// Help as a widget, in place of [helperText]'s.
@@ -590,7 +590,7 @@ class KeycapTagInput<T extends Object> extends StatefulWidget {
   /// What the well says while empty.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s words.
+  /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
   /// Help under the well.
@@ -602,7 +602,7 @@ class KeycapTagInput<T extends Object> extends StatefulWidget {
   /// The field's name for a screen reader, when [labelText] is not shown.
   final String? semanticLabel;
 
-  /// A remove key's name for a screen reader; the kit's "Delete" when null.
+  /// A remove key's name for a screen reader; Keycap's "Delete" when null.
   final String? deleteLabel;
 
   /// The most choices.
@@ -791,7 +791,7 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
 }
 
 /// A choice made, standing in a tag input's well: a small alpha cap with
-/// its words and a remove glyph that takes it out.
+/// its text and a remove glyph that takes it out.
 class _TagCap extends StatelessWidget {
   const _TagCap({
     required this.label,
@@ -897,10 +897,10 @@ class KeycapChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s words when it is a [Text].
+  /// What a screen reader calls it: [label]'s text when it is a [Text].
   final String? semanticLabel;
 
   /// Whether it is latched.
@@ -915,7 +915,7 @@ class KeycapChip extends StatelessWidget {
   /// The remove key's name for a screen reader.
   final String? deleteLabel;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// Whether it takes presses.
@@ -1083,8 +1083,8 @@ class KeycapChip extends StatelessWidget {
 }
 
 /// A well a file is dropped in: cut deeper than a field, a glyph and the
-/// words saying what goes in it, and a key to choose one instead. While a
-/// file is dragged over it ([active]) its rim lights in the focus band.
+/// text saying what goes in it, and a key to choose one instead. While a
+/// file is dragged over it ([active]) its border lights in the focus band.
 /// It draws the well; the app picks or receives the file (a picker on
 /// [onPressed], a drop target round it).
 ///
@@ -1105,9 +1105,9 @@ class KeycapDropZone extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.dropZoneStyle], per state (a file
-  /// held over it is hovered): [RawStyle.backgroundColor] the well's floor,
-  /// [RawStyle.sideColor] its rim, [RawStyle.foregroundColor] the glyph's ink,
-  /// [RawStyle.textStyle] the words, [RawStyle.padding] the room inside.
+  /// held over it is hovered): [RawStyle.backgroundColor] the well's background,
+  /// [RawStyle.sideColor] its border, [RawStyle.foregroundColor] the glyph's colour,
+  /// [RawStyle.textStyle] the text, [RawStyle.padding] the space inside.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
@@ -1119,11 +1119,11 @@ class KeycapDropZone extends StatelessWidget {
   /// Opens a file picker; null turns it off.
   final VoidCallback? onPressed;
 
-  /// The key's words: what it chooses (Choose a file, Add a photo). Null
-  /// says Choose a file, in English: give the words in the app's language.
+  /// The key's text: what it chooses (Choose a file, Add a photo). Null
+  /// says Choose a file, in English: give the text in the app's language.
   final Widget? buttonLabel;
 
-  /// Smaller words under [label] (the kinds and size it takes).
+  /// Smaller text under [label] (the kinds and size it takes).
   final Widget? hint;
 
   /// The glyph; an upload arrow when null.

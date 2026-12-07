@@ -23,7 +23,7 @@ class KeycapCrumb {
   /// Its name.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s words when it is a [Text].
+  /// What a screen reader calls it: [label]'s text when it is a [Text].
   final String? semanticLabel;
 
   /// Goes there; null for the current place (the last).
@@ -31,7 +31,7 @@ class KeycapCrumb {
 }
 
 /// The way to where the reader is, printed on the case: each place before
-/// it in the muted ink, a link back to it; the current place in the ink,
+/// it in the muted text colour, a link back to it; the current place in the text colour,
 /// last. Below 600 wide only the place above shows, with a back chevron.
 ///
 /// ```dart
@@ -47,7 +47,7 @@ class KeycapBreadcrumb extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.breadcrumbStyle], per state (the
-  /// current place is selected): [RawStyle.foregroundColor] a place's words,
+  /// current place is selected): [RawStyle.foregroundColor] a place's text,
   /// [RawStyle.textStyle] their style.
   ///
   /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
@@ -272,7 +272,7 @@ class KeycapPagination extends StatelessWidget {
 
   /// Overrides for the page keys, over [KeycapThemeData.paginationStyle], as
   /// a key's (the current page is selected): fill (the cap's top),
-  /// foreground (its figure), edge, side, shape; foreground also inks
+  /// foreground (its figure), edge, side, shape; foreground also colours
   /// "Page 3 of 12" below 600 wide.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,

@@ -49,7 +49,7 @@ class KeycapAvatar extends StatelessWidget {
     this.maxTextScale = 2,
   });
 
-  /// The most the reader's text size grows the face, its initials with it.
+  /// The most the reader's text size grows the avatar, its initials with it.
   /// Null lets it grow in full.
   final double? maxTextScale;
 
@@ -178,12 +178,12 @@ class KeycapAvatarGroup extends StatelessWidget {
     this.maxTextScale = 2,
   });
 
-  /// The most the reader's text size grows each face. Null lets them grow
+  /// The most the reader's text size grows each surface. Null lets them grow
   /// in full.
   final double? maxTextScale;
 
-  /// Overrides for each face, over [KeycapThemeData.avatarStyle]: as
-  /// [KeycapAvatar.style]; [RawStyle.sideColor] the ring between faces.
+  /// Overrides for each avatar, over [KeycapThemeData.avatarStyle]: as
+  /// [KeycapAvatar.style]; [RawStyle.sideColor] the ring between avatars.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -423,7 +423,7 @@ class KeycapBadge extends StatelessWidget {
 
 /// A word printed in a small well cut into the case: a note's state
 /// ("Draft", "Shared"), a label on a row. Read, never pressed (a word that
-/// is pressed is a [KeycapChip]). [tone] sets its ink.
+/// is pressed is a [KeycapChip]). [tone] sets its text colour.
 ///
 /// ```dart
 /// const KeycapTag(Text('Draft'))
@@ -435,7 +435,7 @@ class KeycapTag extends StatelessWidget {
   /// Its word: a [Text], or any widget laid out as given.
   final Widget label;
 
-  /// Its ink; the words' ink when null. A warning prints in the words' ink
+  /// Its text colour; the text colour when null. A warning prints in the text colour
   /// too, so it carries the warning glyph when [icon] is null.
   final KeycapTone? tone;
 
@@ -443,7 +443,7 @@ class KeycapTag extends StatelessWidget {
   final Widget? icon;
 
   /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.foregroundColor]
-  /// its ink, [RawStyle.backgroundColor] its floor.
+  /// its text colour, [RawStyle.backgroundColor] its background.
   ///
   /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.
@@ -526,7 +526,7 @@ class KeycapTag extends StatelessWidget {
 }
 
 /// A picture set in a well: the app's [image], inset so its
-/// corners run concentric with the well's; [placeholder] on the floor
+/// corners run concentric with the well's; [placeholder] on the background
 /// until it loads (or when there is none).
 ///
 /// ```dart
@@ -548,7 +548,7 @@ class KeycapMedia extends StatelessWidget {
   final ImageProvider? image;
 
   /// Overrides, over [KeycapThemeData.mediaStyle]: [RawStyle.backgroundColor] the
-  /// well's floor, [RawStyle.sideColor] its rim, [RawStyle.padding] the inset
+  /// well's background, [RawStyle.sideColor] its border, [RawStyle.padding] the inset
   /// round the picture.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -638,7 +638,7 @@ class KeycapMedia extends StatelessWidget {
 }
 
 /// Terms and their values (a note's details: created, edited, words),
-/// each term in the muted ink over its value below 600 wide, beside it
+/// each term in the muted text colour over its value below 600 wide, beside it
 /// from 600, the pairs divided by hairlines. A screen reader hears each
 /// pair as one.
 ///

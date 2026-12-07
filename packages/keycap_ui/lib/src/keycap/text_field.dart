@@ -1,5 +1,5 @@
-/// Keycap's text field: a small well cut into the case, the words set on its
-/// floor. Focus lights a band inside the well's edge; the well stays a well.
+/// Keycap's text field: a small well cut into the case, the text sets on its
+/// background. Focus lights a band inside the well's edge; the well stays a well.
 library;
 
 import 'dart:math' as math;
@@ -16,7 +16,7 @@ import 'fields.dart' show KeycapField;
 import 'parts/small_key.dart';
 import 'theme.dart';
 
-/// The words over a field, printed on the case.
+/// The text over a field, printed on the case.
 ///
 /// ```dart
 /// const KeycapFieldLabel(Text('Title'))
@@ -25,7 +25,7 @@ class KeycapFieldLabel extends StatelessWidget {
   /// A label reading [label].
   const KeycapFieldLabel(this.label, {super.key, this.enabled = true});
 
-  /// The label's words: a [Text], or any widget laid out as given.
+  /// The label's text: a [Text], or any widget laid out as given.
   final Widget label;
 
   /// Whether the field it names is on.
@@ -75,7 +75,7 @@ class KeycapFieldMessage extends StatelessWidget {
   final String? helperText;
 
   /// What is wrong with what was entered; an empty string marks the field
-  /// wrong without words.
+  /// wrong without text.
   final String? errorText;
 
   /// Help as a widget, in place of [helperText].
@@ -147,7 +147,7 @@ class KeycapFieldMessage extends StatelessWidget {
 
 /// A text field: a well cut into the case, as tall as a key, with a
 /// [labelText] over it and a [helperText] or an [errorText] under it. Its
-/// words are centred on their capitals; focus lights a band inside the
+/// text is centred on their capitals; focus lights a band inside the
 /// well's edge (the danger colour while [errorText] is set). With a
 /// [validator] it checks itself in a `RawForm`, as `TextFormField` does.
 ///
@@ -195,16 +195,16 @@ class KeycapTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The words; the field keeps its own when null.
+  /// The text; the field keeps its own when null.
   final TextEditingController? controller;
 
   /// The field's focus node.
   final FocusNode? focusNode;
 
-  /// The words over the field.
+  /// The text over the field.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s words.
+  /// The label as a widget, in place of [labelText]'s text.
   final Widget? label;
 
   /// Help as a widget, in place of [helperText]'s.
@@ -213,10 +213,10 @@ class KeycapTextField extends StatefulWidget {
   /// What is wrong as a widget, in place of [errorText]'s.
   final Widget? error;
 
-  /// The words in an empty field.
+  /// The text in an empty field.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s words.
+  /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
   /// Help under the field.
@@ -234,7 +234,7 @@ class KeycapTextField extends StatefulWidget {
   /// A glyph or a short word at the field's end.
   final Widget? trailing;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Called when the reader submits.
@@ -243,12 +243,12 @@ class KeycapTextField extends StatefulWidget {
   /// Called when the reader finishes editing.
   final VoidCallback? onEditingComplete;
 
-  /// Checks the words in a `RawForm`, as `TextFormField`'s does: the
+  /// Checks the text in a `RawForm`, as `TextFormField`'s does: the
   /// error it returns shows under the field, and the form's submit puts the
   /// focus on the first wrong field. Null: no check.
   final FormFieldValidator<String>? validator;
 
-  /// Called with the words when the form saves.
+  /// Called with the text when the form saves.
   final FormFieldSetter<String>? onSaved;
 
   /// When the [validator] runs by itself: on the form's submit only when
@@ -264,7 +264,7 @@ class KeycapTextField extends StatefulWidget {
   /// How the keyboard capitalises.
   final TextCapitalization textCapitalization;
 
-  /// Whether the words are hidden (a password).
+  /// Whether the text is hidden (a password).
   final bool obscureText;
 
   /// What autofill may offer.
@@ -276,7 +276,7 @@ class KeycapTextField extends StatefulWidget {
   /// Whether the field is on.
   final bool enabled;
 
-  /// Whether the words can be read and selected but not changed.
+  /// Whether the text can be read and selected but not changed.
   final bool readOnly;
 
   /// Whether the field takes focus when it first appears.
@@ -289,7 +289,7 @@ class KeycapTextField extends StatefulWidget {
   final int? minLines;
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle]:
-  /// [RawStyle.backgroundColor] its floor, [RawStyle.foregroundColor] its words,
+  /// [RawStyle.backgroundColor] its background, [RawStyle.foregroundColor] its text,
   /// [RawStyle.textStyle] their style; [RawStyle.fixedSize], else
   /// [RawStyle.minimumSize] (its height the theme's control height) under
   /// [RawStyle.maximumSize], its size, a well drawn under 40 keeping a

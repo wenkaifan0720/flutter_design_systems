@@ -1,12 +1,12 @@
 /// A typed letter in an open list (a select's, a menu's): the keyboard goes
-/// to the next row whose words start with it, after the row it is on and
+/// to the next row whose text starts with it, after the row it is on and
 /// round to the top, as a native select and menu do on every platform.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Round an open list's rows: [labels] are their words and [nodes] their
+/// Round an open list's rows: [labels] are their text and [nodes] their
 /// focus nodes, top to bottom (a null node, a row the keyboard skips: a
 /// disabled one).
 class KeycapTypeAhead extends StatelessWidget {
@@ -18,7 +18,7 @@ class KeycapTypeAhead extends StatelessWidget {
     required this.child,
   }) : assert(labels.length == nodes.length);
 
-  /// The rows' words, top to bottom.
+  /// The rows' text, top to bottom.
   final List<String> labels;
 
   /// The rows' focus nodes, top to bottom; null for a row the keyboard skips.

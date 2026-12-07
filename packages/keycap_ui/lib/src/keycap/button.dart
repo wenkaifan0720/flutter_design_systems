@@ -3,7 +3,7 @@
 /// [KeycapButton.accent] the one coloured key (the screen's main action),
 /// [KeycapButton.text] a legend printed on the case with no cap under it.
 /// [KeycapIconButton] is a square key with a glyph for a legend.
-/// [KeycapLink] is words printed in the accent's ink that go somewhere;
+/// [KeycapLink] is text printed in the accent's colour that goes somewhere;
 /// [KeycapKbd] a small cap naming a key on the keyboard.
 library;
 
@@ -93,8 +93,8 @@ class KeycapButton extends StatelessWidget {
   final _ButtonKind _kind;
 
   /// A style from plain colours and sizes, its states toned the way a
-  /// key's are ([KeycapStateTones]): pressed, the face sinks a shade; a key
-  /// lights nothing on hover; disabled, the face and its words fade. Any slot
+  /// key's are ([KeycapStateTones]): pressed, the surface sinks a shade; a key
+  /// lights nothing on hover; disabled, the surface and its text fade. Any slot
   /// left null keeps the key's own.
   ///
   /// ```dart
@@ -526,7 +526,7 @@ class KeycapIconButton extends StatelessWidget {
   /// The glyph.
   final Widget icon;
 
-  /// What the key does, for a screen reader (and its tooltip's words).
+  /// What the key does, for a screen reader (and its tooltip's text).
   final String semanticLabel;
 
   /// Called when the key is pressed; null turns it off.
@@ -836,7 +836,7 @@ class KeycapShortcut extends StatelessWidget {
   /// widget laid out as given.
   final List<Widget> keys;
 
-  /// The shortcut in words.
+  /// The shortcut as text.
   final String semanticLabel;
 
   /// A key's height.
@@ -911,7 +911,7 @@ class KeycapShortcut extends StatelessWidget {
   }
 }
 
-/// Words that go somewhere: printed on the case in the accent's ink and
+/// Text that goes somewhere: printed on the case in the accent's colour and
 /// underlined, with no cap under them (a link is read, then followed). It
 /// dims as it is pressed and is ringed by the focus band when it holds
 /// focus; a pointer over it changes nothing. A screen reader hears a link.
@@ -933,7 +933,7 @@ class KeycapLink extends StatelessWidget {
   /// Follows the link; null turns it off.
   final VoidCallback? onPressed;
 
-  /// The words: usually a `Text`.
+  /// The text: usually a `Text`.
   final Widget child;
 
   /// Overrides, over [KeycapThemeData.linkStyle].
@@ -945,7 +945,7 @@ class KeycapLink extends StatelessWidget {
   /// The link's focus node.
   final FocusNode? focusNode;
 
-  /// What a screen reader says, when the words are not enough.
+  /// What a screen reader says, when the text is not enough.
   final String? semanticLabel;
 
   @override
@@ -1034,7 +1034,7 @@ class KeycapLink extends StatelessWidget {
 
 /// A small cap naming a key on the keyboard: in running text ("press
 /// Esc"), in a menu row, beside a command. [KeycapKbd.shortcut] prints a
-/// whole shortcut as the caps it is pressed on, in this platform's words
+/// whole shortcut as the caps it is pressed on, in this platform's terms
 /// (Cmd on a Mac, Ctrl elsewhere; never a symbol the font may not hold).
 ///
 /// ```dart
@@ -1103,10 +1103,10 @@ class KeycapKbd extends StatelessWidget {
 }
 
 /// How a key's colours move with its states, for [KeycapButton.styleFrom]:
-/// pressed, the face sinks a shade, as a key's own does when it goes down;
-/// hovered and focused, the face stays (a key lights nothing on hover, and
-/// its focus is its own ring); disabled, the face at 45 % of its alpha (a
-/// key's own disabled plate is 55 % of the way to the case) and its words at
+/// pressed, the surface sinks a shade, as a key's own does when it goes down;
+/// hovered and focused, the surface stays (a key lights nothing on hover, and
+/// its focus is its own ring); disabled, the surface at 45 % of its alpha (a
+/// key's own disabled plate is 55 % of the way to the case) and its text at
 /// 38 %.
 ///
 /// ```dart

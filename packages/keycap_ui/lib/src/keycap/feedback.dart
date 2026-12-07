@@ -390,7 +390,7 @@ class _Ring extends CustomPainter {
       old.stroke != stroke;
 }
 
-/// A known amount out of a whole (storage used, a goal's words): its
+/// A known amount out of a whole (storage used, a goal's text): its
 /// [label] and its figure over a slot filled that far. Past [high] the bar
 /// is moulded in the danger plastic. Unlike a progress bar it is not a job
 /// under way; it does not move.
@@ -413,13 +413,13 @@ class KeycapMeter extends StatelessWidget {
   /// What it measures.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s words when it is a [Text].
+  /// What a screen reader calls it: [label]'s text when it is a [Text].
   final String? semanticLabel;
 
   /// How full, 0 to 1.
   final double value;
 
-  /// The amount in words ("7.2 of 10 GB"); the percentage, in the reader's
+  /// The amount as text ("7.2 of 10 GB"); the percentage, in the reader's
   /// digits, when null.
   final Widget? valueLabel;
 
@@ -506,7 +506,7 @@ class KeycapMeter extends StatelessWidget {
 }
 
 /// A place held while its content loads: a shallow well the shape of what
-/// is coming (a line of words, a row, a picture), its floor breathing
+/// is coming (a line of text, a row, a picture), its background breathing
 /// slowly (still under Reduce Motion). A screen reader passes it by; say
 /// "Loading" once for the whole region.
 ///
@@ -524,7 +524,7 @@ class KeycapSkeleton extends StatelessWidget {
     this.style,
   });
 
-  /// A placeholder for [lines] lines of words, the last one shorter.
+  /// A placeholder for [lines] lines of text, the last one shorter.
   static Widget lines(int lines, {double lineHeight = 16}) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -549,7 +549,7 @@ class KeycapSkeleton extends StatelessWidget {
   final double? radius;
 
   /// Overrides, over [KeycapThemeData.skeletonStyle]: [RawStyle.backgroundColor] the
-  /// floor it breathes from, [RawStyle.sideColor] its rim.
+  /// background it breathes from, [RawStyle.sideColor] its border.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize` and `fixedSize`.
@@ -608,7 +608,7 @@ class KeycapSkeleton extends StatelessWidget {
   }
 }
 
-/// What a [KeycapBanner] or a [KeycapStatusView] says: its glyph and ink.
+/// What a [KeycapBanner] or a [KeycapStatusView] says: its glyph and text colour.
 enum KeycapTone {
   /// Something to know.
   info,
@@ -626,9 +626,9 @@ enum KeycapTone {
   @Deprecated('Use colorIn. This was deprecated in keycap_ui 4.1.0.')
   Color inkIn(KeycapColors colors) => colorIn(colors);
 
-  /// The tone's ink in [colors]: what a banner's glyph and words, a status
-  /// view's glyph and a tag's words print in. The four stay apart in every
-  /// colourway, by day and by night.
+  /// The tone's colour in [colors]: what a banner's glyph and text, a status
+  /// view's glyph and a tag's text prints in. The four stay apart in every
+  /// colourway, in light and dark mode.
   ///
   /// ```dart
   /// KeycapTone.success.inkIn(KeycapTheme.of(context).colors)
@@ -651,8 +651,8 @@ enum KeycapTone {
   tone.colorIn(c),
 );
 
-/// A message on the page, in a well of its own: its glyph and words in the
-/// [tone]'s ink, a [title] over a [message], and its actions printed under
+/// A message on the page, in a well of its own: its glyph and text in the
+/// [tone]'s colour, a [title] over a [message], and its actions printed under
 /// them (or at the end, from 600 wide). [onDismissed] adds a small close
 /// key. Announced as it appears.
 ///
@@ -674,7 +674,7 @@ class KeycapBanner extends StatelessWidget {
   /// Its headline.
   final Widget title;
 
-  /// More words under it.
+  /// More text under it.
   final Widget? message;
 
   /// What kind of news it is.
@@ -688,7 +688,7 @@ class KeycapBanner extends StatelessWidget {
   final VoidCallback? onDismissed;
 
   /// Overrides, over [KeycapThemeData.bannerStyle]: [RawStyle.backgroundColor] its
-  /// floor.
+  /// background.
   ///
   /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
   /// and `textStyle`.
@@ -803,7 +803,7 @@ class KeycapBanner extends StatelessWidget {
 
 /// What a [KeycapStatusView] shows.
 enum KeycapStatus {
-  /// Loading: a spinner over the words.
+  /// Loading: a spinner over the text.
   loading,
 
   /// Nothing here yet.
@@ -817,7 +817,7 @@ enum KeycapStatus {
 }
 
 /// A screen, or a region of one, with nothing to show but its state:
-/// loading, empty, failed, done. A glyph printed on the floor of a small
+/// loading, empty, failed, done. A glyph printed on the background of a small
 /// square well, a [title], a [message], and at most one [action] key
 /// under them, centred. A failure is announced.
 ///
@@ -853,7 +853,7 @@ class KeycapStatusView extends StatelessWidget {
   /// Its headline.
   final Widget title;
 
-  /// More words.
+  /// More text.
   final Widget? message;
 
   /// The glyph; the status's own when null.
@@ -867,7 +867,7 @@ class KeycapStatusView extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.statusViewStyle]: [RawStyle.backgroundColor] the
   /// mark's well, [RawStyle.foregroundColor] its glyph, [RawStyle.textStyle] the
-  /// headline's, [RawStyle.padding] the room round it all.
+  /// headline's, [RawStyle.padding] the space round it all.
   ///
   /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.

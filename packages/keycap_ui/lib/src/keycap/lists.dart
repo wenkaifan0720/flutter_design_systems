@@ -1,6 +1,6 @@
 /// Keycap's lists and cards are wells cut into the case: what is raised is
-/// pressed, what is sunk is read. A group's rows sit on one well's floor,
-/// ruled apart; a pressed row's floor darkens under the finger.
+/// pressed, what is sunk is read. A group's rows sit on one well's background,
+/// ruled apart; a pressed row's background darkens under the finger.
 library;
 
 import 'dart:math' as math;
@@ -31,11 +31,11 @@ class KeycapSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The header's words: a [Text] is printed in capitals; any other widget
+  /// The header's text: a [Text] is printed in capitals; any other widget
   /// is laid out as given.
   final Widget text;
 
-  /// What a screen reader hears: [text]'s words when it is a [Text].
+  /// What a screen reader hears: [text]'s text when it is a [Text].
   final String? semanticLabel;
 
   /// A text key or a count at its end.
@@ -116,10 +116,10 @@ class KeycapDivider extends StatelessWidget {
     this.style,
   });
 
-  /// Room before it.
+  /// Space before it.
   final double indent;
 
-  /// Room after it.
+  /// Space after it.
   final double endIndent;
 
   /// Whether it stands upright, between columns.
@@ -194,7 +194,7 @@ class _RowPlace extends InheritedWidget {
       old.first != first || old.last != last;
 }
 
-/// A group of rows on one well's floor, ruled apart, with a [header]
+/// A group of rows on one well's background, ruled apart, with a [header]
 /// printed over it and a [footer] under it.
 ///
 /// ```dart
@@ -318,9 +318,9 @@ class KeycapListGroup extends StatelessWidget {
   }
 }
 
-/// A row on a well's floor: a [leading] glyph, a [title] and a [subtitle],
+/// A row on a well's background: a [leading] glyph, a [title] and a [subtitle],
 /// and at its end a [trailing] control, [trailingText], or a chevron when it
-/// opens something. Pressed, its floor darkens; [selected], it is lit in
+/// opens something. Pressed, its background darkens; [selected], it is highlighted in
 /// the modifier tint.
 ///
 /// ```dart
@@ -347,7 +347,7 @@ class KeycapListTile extends StatelessWidget {
     this.style,
   });
 
-  /// The row's words.
+  /// The row's text.
   final Widget title;
 
   /// The most lines [title] wraps to; when null, one (cut with an
@@ -392,7 +392,7 @@ class KeycapListTile extends StatelessWidget {
   /// The most lines [subtitle] wraps to.
   final int maxSubtitleLines;
 
-  /// What a screen reader says for the row, when its words are not enough.
+  /// What a screen reader says for the row, when its text is not enough.
   final String? semanticLabel;
 
   /// Overrides, over [KeycapThemeData.listTileStyle].
@@ -684,7 +684,7 @@ class _RowFocus extends CustomPainter {
 }
 
 /// A card: a well cut into the case, holding one thing (a note, a
-/// summary). With [onTap] its floor darkens as it is pressed and a focus
+/// summary). With [onTap] its background darkens as it is pressed and a focus
 /// band lights inside its edge.
 ///
 /// ```dart
@@ -704,7 +704,7 @@ class KeycapCard extends StatelessWidget {
   /// What the card holds.
   final Widget child;
 
-  /// The room round it; [defaultPadding] when null.
+  /// The space round it; [defaultPadding] when null.
   final EdgeInsetsGeometry? padding;
 
   /// Called when the card is pressed.
@@ -719,7 +719,7 @@ class KeycapCard extends StatelessWidget {
   /// `padding` and `mouseCursor`.
   final KeycapStyle? style;
 
-  /// The room inside a card.
+  /// The space inside a card.
   static const EdgeInsets defaultPadding = EdgeInsets.all(
     KeycapSpacing.regular,
   );
@@ -785,7 +785,7 @@ class KeycapValueCap extends StatelessWidget {
   final Widget label;
 
   /// Overrides, over [KeycapThemeData.selectStyle], as a key's: fill (the
-  /// cap's top), foreground (its words), edge, side and shape.
+  /// cap's top), foreground (its text), edge, side and shape.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -884,9 +884,9 @@ class KeycapValueCap extends StatelessWidget {
   }
 }
 
-/// A row's words with its value cap at their end, or under them when the two
+/// A row's text with its value cap at their end, or under them when the two
 /// don't fit side by side without breaking a word (large text on a phone):
-/// beside the cap the words take the room left, never less than their
+/// beside the cap the text takes the space left, never less than their
 /// longest word.
 class _WordsAndValue extends MultiChildRenderObjectWidget {
   _WordsAndValue({required Widget words, required Widget value})

@@ -7,15 +7,15 @@ import 'package:ui_core/ui_core.dart';
 import 'cap.dart';
 import 'theme.dart';
 
-/// A colourway (a [RawNamedPalette]: its keys as swatches, by day and by
-/// night) as a settings choice draws it beside the colourway's name: a
+/// A colourway (a [RawNamedPalette]: its keys as swatches, in light and dark
+/// mode) as a settings choice draws it beside the colourway's name: a
 /// key's square, its corners a key's, banded in the colourway's keys (the
-/// accent, the modifier, the alpha) as they show by day or by night, the
+/// accent, the modifier, the alpha) as they show in light or dark mode, the
 /// accent at the reading start.
 ///
-/// It is edged in the theme's supporting ink ([KeycapColors.textMuted], the
-/// ink of the words beside it), so it keeps its edge on every ground it
-/// stands on (the case, a well, a page, a panel), by day and by night,
+/// It is edged in the theme's supporting text colour ([KeycapColors.textMuted], the
+/// text colour of the text beside it), so it keeps its edge on every background it
+/// stands on (the case, a well, a page, a panel), in light and dark mode,
 /// whatever its own colours: a pale alpha on a pale page, a dark modifier on
 /// a dark case. It takes the size of an icon where it stands (the ambient
 /// [IconTheme], else 24), so it goes in a list row's `leading` or wherever
@@ -48,7 +48,7 @@ class KeycapPaletteSwatch extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.paletteSwatchStyle]: [RawStyle.sideColor]
-  /// the rim's colour, [RawStyle.side] its width.
+  /// the border's colour, [RawStyle.side] its width.
   ///
   /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.

@@ -50,7 +50,7 @@ class KeycapToolbar extends StatelessWidget {
   final Widget? trailing;
 
   /// Overrides, over [KeycapThemeData.toolbarStyle]: [RawStyle.backgroundColor] a
-  /// plate under the keys (none by default), [RawStyle.padding] the room
+  /// plate under the keys (none by default), [RawStyle.padding] the space
   /// round them.
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
@@ -127,7 +127,7 @@ class KeycapToolbar extends StatelessWidget {
   }
 }
 
-/// One key of a [KeycapToggleGroup]: a glyph, words, or both.
+/// One key of a [KeycapToggleGroup]: a glyph, text, or both.
 ///
 /// ```dart
 /// const KeycapToggleOption(value: 'bold', icon: Icon(LucideIcons.bold), semanticLabel: 'Bold')
@@ -149,7 +149,7 @@ class KeycapToggleOption<T> {
   /// Its glyph.
   final Widget? icon;
 
-  /// Its words.
+  /// Its text.
   final Widget? label;
 
   /// What a screen reader says; [label] when null (needed for a glyph
@@ -393,10 +393,10 @@ class KeycapSplitButton extends StatelessWidget {
     this.style,
   });
 
-  /// The main action's words.
+  /// The main action's text.
   final Widget label;
 
-  /// What a screen reader calls the main key: [label]'s words when it is a
+  /// What a screen reader calls the main key: [label]'s text when it is a
   /// [Text].
   final String? semanticLabel;
 

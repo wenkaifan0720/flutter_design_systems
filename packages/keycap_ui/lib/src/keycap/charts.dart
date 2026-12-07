@@ -1,5 +1,5 @@
 /// Keycap's charts: figures to read, so each sits sunk in a well (the
-/// sunk-is-read rule), its marks printed in the case's inks, the scale
+/// sunk-is-read rule), its marks printed in the case's colours, the scale
 /// printed faint behind them. A point picked by pointer or arrow keys gets a
 /// small readout laid over the well as a flat panel.
 ///
@@ -30,7 +30,7 @@ class KeycapChartSeries {
   /// Its values, one per label of the chart.
   final List<double> values;
 
-  /// Its ink; the case's next series ink when null.
+  /// Its colour; the case's next series colour when null.
   final Color? color;
 
   @override
@@ -44,7 +44,7 @@ class KeycapChartSeries {
   int get hashCode => Object.hash(label, Object.hashAll(values), color);
 }
 
-/// The series inks in order: the accent ink, then inks that stay apart from
+/// The series colours in order: the accent colour, then colours that stay apart from
 /// it and each other, each clear on the well.
 List<Color> _inks(KeycapColors c) => c.brightness == Brightness.light
     ? [
@@ -62,7 +62,7 @@ List<Color> _inks(KeycapColors c) => c.brightness == Brightness.light
         c.textMuted,
       ];
 
-/// How a chart writes its figures when the app gives no words for them: in
+/// How a chart writes its figures when the app gives no text for them: in
 /// the reader's digits (Arabic's Arabic-Indic, German's decimal comma), a
 /// scale's ticks at its decimals.
 const _figures = RawChartValueFormat();
@@ -91,7 +91,7 @@ TextStyle _scaleStyle(KeycapThemeData theme) => theme.textTheme.figure.copyWith(
   color: theme.colors.textMuted,
 );
 
-/// The well a chart sits in; its rim lights when the chart has focus.
+/// The well a chart sits in; its border lights when the chart has focus.
 class _Well extends StatelessWidget {
   const _Well({
     required this.height,
@@ -156,7 +156,7 @@ class _Idle extends StatelessWidget {
   }
 }
 
-/// A square of each series' ink and its name.
+/// A square of each series' colour and its name.
 class _Legend extends StatelessWidget {
   const _Legend({required this.entries});
 
@@ -668,11 +668,11 @@ class KeycapLineChart extends StatelessWidget {
   /// Whether its values are on their way (a spinner in the well).
   final bool loading;
 
-  /// What the well says with nothing to show; the kit's "No results" when
+  /// What the well says with nothing to show; Keycap's "No results" when
   /// null.
   final Widget? empty;
 
-  /// Overrides, over [KeycapThemeData.chartStyle]: fill (the well's floor)
+  /// Overrides, over [KeycapThemeData.chartStyle]: fill (the well's background)
   /// and padding.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -702,7 +702,7 @@ class KeycapLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: a [KeycapLineChart] with each series' ground shaded
+/// An area chart: a [KeycapLineChart] with each series' area shaded
 /// under its line, for a total over time.
 ///
 /// ```dart
@@ -774,7 +774,7 @@ class KeycapAreaChart extends StatelessWidget {
 
 /// A bar chart: a bar per label for each series, printed flat in the
 /// well (they are read, not pressed); the picked label's bars stay full
-/// ink, the rest fade.
+/// colour, the rest fade.
 ///
 /// ```dart
 /// KeycapBarChart(semanticLabel: 'Notes by folder', labels: const ['Work', 'Home', 'Ideas'], series: const [KeycapChartSeries('Notes', [14, 9, 21])])
@@ -873,7 +873,7 @@ class KeycapDonutChart extends StatefulWidget {
   /// The well's side.
   final double size;
 
-  /// The words under the total in its middle ("Notes", "Total").
+  /// The text under the total in its middle ("Notes", "Total").
   final String? centerLabel;
 
   /// How a value reads, with its unit ("4 h", "€12"); plain figures in the
@@ -1152,7 +1152,7 @@ class _DonutPainter extends CustomPainter {
   bool shouldRepaint(_DonutPainter old) => true;
 }
 
-/// A sparkline: a small line printed in muted ink, its last value an
+/// A sparkline: a small line printed in muted colour, its last value an
 /// accent dot; for a figure's trend in a row. Not a well of its own: it
 /// sits beside the figure it explains.
 ///

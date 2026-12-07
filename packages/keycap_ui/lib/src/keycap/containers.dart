@@ -32,7 +32,7 @@ export 'package:ui_core/ui_core.dart'
 export 'package:ui_core/ui_core.dart' show RawSwipeAction;
 export 'package:ui_core/ui_core.dart' show RawTreeController;
 
-/// A row's floor in a well (or a page, [KeycapWell.isPage]) for [states]:
+/// A row's background in a well (or a page, [KeycapWell.isPage]) for [states]:
 /// darker while pressed, a plate of modifier plastic while [selected].
 Color _rowFloor(
   BuildContext context,
@@ -100,7 +100,7 @@ class _Hinge extends StatelessWidget {
 
 /// A section that opens and closes: its title on a row in a well, a
 /// chevron turning as its content slides out under it, calmly. Built on
-/// the kit's press; the state is its own unless [expanded] is given.
+/// Keycap's press; the state is its own unless [expanded] is given.
 ///
 /// ```dart
 /// KeycapDisclosure(title: const Text('Advanced export'), child: options)
@@ -120,8 +120,8 @@ class KeycapDisclosure extends StatefulWidget {
   });
 
   /// Overrides, over [KeycapThemeData.disclosureStyle]: [RawStyle.backgroundColor] the
-  /// well's floor, [RawStyle.foregroundColor] the title's ink and the hinge's,
-  /// [RawStyle.textStyle] the title's style, [RawStyle.padding] the room
+  /// well's background, [RawStyle.foregroundColor] the title's colour and the hinge's,
+  /// [RawStyle.textStyle] the title's style, [RawStyle.padding] the space
   /// round what opens.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -132,10 +132,10 @@ class KeycapDisclosure extends StatefulWidget {
   /// Its title.
   final Widget title;
 
-  /// Words under the title.
+  /// Text under the title.
   final Widget? subtitle;
 
-  /// What a screen reader calls it: [title]'s words when it is a [Text].
+  /// What a screen reader calls it: [title]'s text when it is a [Text].
   final String? semanticLabel;
 
   /// What opens.
@@ -331,7 +331,7 @@ Widget _cell(
   );
 }
 
-/// Rows of words under headings, in a well: the headings in the legend's
+/// Rows of text under headings, in a well: the headings in the legend's
 /// small capitals, the rows divided by hairlines, figures set to the end.
 /// Read, never pressed.
 ///
@@ -355,7 +355,7 @@ class KeycapTable extends StatelessWidget {
   final List<List<Widget>> rows;
 
   /// Overrides, over [KeycapThemeData.tableStyle]: [RawStyle.backgroundColor] the
-  /// well's floor.
+  /// well's background.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding` and `textStyle`.
@@ -467,8 +467,8 @@ class _SortPainter extends CustomPainter {
 }
 
 /// A table that sorts, selects and opens: a sortable heading is pressed
-/// to sort by it (its arrow in the accent's ink), each row has a checkbox
-/// key when [selectable], a pressed row's floor darkens, a chosen row
+/// to sort by it (its arrow in the accent's colour), each row has a checkbox
+/// key when [selectable], a pressed row's background darkens, a chosen row
 /// stands on a plate of modifier plastic. The arrows move between rows;
 /// Space chooses, Enter opens ([onActivate]). Built on ui_core's
 /// `RawDataTable`.
@@ -491,7 +491,7 @@ class KeycapDataTable<R> extends StatelessWidget {
   /// The columns, rows, sort and selection.
   final RawDataTableController<R> controller;
 
-  /// A cell's words.
+  /// A cell's text.
   final String Function(R row, RawDataColumn<R> column) cellText;
 
   /// Whether rows can be chosen.
@@ -682,7 +682,7 @@ class KeycapScrollArea extends StatelessWidget {
   /// Overrides for the bar's cap, over [KeycapThemeData.scrollAreaStyle],
   /// per state, as a key's: fill (its top), edge, side, shape.
   ///
-  /// `textStyle` and `iconSize` don't apply: the bar has no words or glyph.
+  /// `textStyle` and `iconSize` don't apply: the bar has no text or glyph.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `depth` and `shadows`.
@@ -930,7 +930,7 @@ class KeycapCarousel extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.carouselStyle]: [RawStyle.backgroundColor] the
-  /// well's floor, [RawStyle.sideColor] its rim.
+  /// well's background, [RawStyle.sideColor] its border.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
@@ -1118,8 +1118,8 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.reorderableListStyle]: [RawStyle.backgroundColor]
-  /// the well's floor, [RawStyle.sideColor] the rules between rows,
-  /// [RawStyle.foregroundColor] and [RawStyle.textStyle] a row's words.
+  /// the well's background, [RawStyle.sideColor] the rules between rows,
+  /// [RawStyle.foregroundColor] and [RawStyle.textStyle] a row's text.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -1129,15 +1129,15 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
   /// The rows.
   final List<T> items;
 
-  /// A row's words: what a screen reader hears, and what the row shows
+  /// A row's text: what a screen reader hears, and what the row shows
   /// unless [itemBuilder] gives it a widget.
   final String Function(T item) title;
 
-  /// A row's words as a widget, in place of [title]'s and [subtitle]'s: set
+  /// A row's text as a widget, in place of [title]'s and [subtitle]'s: set
   /// in the row's text style.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// Words under a row's.
+  /// Text under a row's.
   final String? Function(T item)? subtitle;
 
   /// Called to move a row from one place to another.
@@ -1223,7 +1223,7 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
 
 /// A row with actions under it, uncovered by a swipe: each action a slab
 /// of key plastic as tall as the row (the danger plastic for one that
-/// destroys), its words printed on it; a full swipe runs the first. Built
+/// destroys), its text printed on it; a full swipe runs the first. Built
 /// on ui_core's `RawSwipeActions`.
 ///
 /// ```dart
@@ -1242,7 +1242,7 @@ class KeycapSwipeActions extends StatelessWidget {
   /// Overrides for the action keys, over
   /// [KeycapThemeData.swipeActionsStyle], per state (a destructive action
   /// is in error): [RawStyle.backgroundColor] the key's top, [RawStyle.foregroundColor] its
-  /// words, [RawStyle.textStyle] their style.
+  /// text, [RawStyle.textStyle] their style.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners` and `textStyle`.
@@ -1405,7 +1405,7 @@ class KeycapRefresh extends StatelessWidget {
 
 /// Nested rows in a well that open and close (folders in folders): a
 /// chevron turning beside each row with rows under it, a pressed row's
-/// floor darkening, the chosen row on a plate of modifier plastic. The
+/// background darkening, the chosen row on a plate of modifier plastic. The
 /// arrows move, open and close. Built on ui_core's `RawTree`.
 ///
 /// ```dart
@@ -1427,7 +1427,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
   /// The rows and which are open and chosen.
   final RawTreeController<T> controller;
 
-  /// A row's words.
+  /// A row's text.
   final String Function(T node) labelOf;
 
   /// Opens a row.
@@ -1439,13 +1439,13 @@ class KeycapTree<T extends Object> extends StatelessWidget {
   /// A row's glyph.
   final Widget Function(T node, bool expanded)? iconOf;
 
-  /// A row's words as a widget, in place of [labelOf]'s (which a screen
+  /// A row's text as a widget, in place of [labelOf]'s (which a screen
   /// reader and the type-ahead still read), set in the row's text style.
   final Widget Function(BuildContext context, T node)? itemBuilder;
 
   /// Overrides, over [KeycapThemeData.treeStyle]: [RawStyle.backgroundColor] the
-  /// well's floor; per row state (a chosen row is selected)
-  /// [RawStyle.foregroundColor] the words' ink and [RawStyle.textStyle] their
+  /// well's background; per row state (a chosen row is selected)
+  /// [RawStyle.foregroundColor] the text colour and [RawStyle.textStyle] their
   /// style.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1603,7 +1603,7 @@ class KeycapTimelineEntry {
   /// When.
   final Widget? time;
 
-  /// What a screen reader hears of it before its state: its [Text]s' words
+  /// What a screen reader hears of it before its state: its [Text]s' text
   /// when null.
   final String? semanticLabel;
 

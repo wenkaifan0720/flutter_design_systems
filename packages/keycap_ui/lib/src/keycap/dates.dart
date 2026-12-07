@@ -64,12 +64,12 @@ abstract final class KeycapFormat {
       _dateLabel(RawWidgetsLocalizations.of(context), date);
 }
 
-/// A day's least width and height: the touch floor, on every input (as
+/// A day's least width and height: the minimum touch target, on every input (as
 /// Material's day grid keeps its cells on a desk), so a month keeps one shape.
 double _dayExtent(BuildContext context) =>
     RawTapTargets.of(context).touch.height;
 
-/// A day's cell height: the touch floor (so a bordered grid closes up), or
+/// A day's cell height: the minimum touch target (so a bordered grid closes up), or
 /// taller as the text grows.
 double _dayHeightOf(BuildContext context) {
   final theme = KeycapTheme.of(context);
@@ -138,7 +138,7 @@ Widget _weekday(BuildContext context, int weekday, String label) {
 
 /// A day: printed on the case; the chosen day (a range's ends) a small
 /// accent key, the days between them a well the keys stand in; today
-/// underlined in the accent's ink. A pointer over a day changes nothing; a
+/// underlined in the accent's colour. A pointer over a day changes nothing; a
 /// press dims its figure.
 Widget _day(
   BuildContext context,
@@ -169,7 +169,7 @@ Widget _day(
   final ink = !day.enabled
       ? c.textDisabled
       // A neighbouring month's day takes a tap: its figure stands in a quiet
-      // tone of its own ([KeycapColors.inkOutside]).
+      // tone of its own ([KeycapColors.textOutsideMonth]).
       : !day.inMonth
       ? c.textOutsideMonth
       : pressed
@@ -658,10 +658,10 @@ class KeycapDatePicker extends StatelessWidget {
   /// The last.
   final DateTime lastDate;
 
-  /// The words over the key.
+  /// The text over the key.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s words.
+  /// The label as a widget, in place of [labelText]'s text.
   final Widget? label;
 
   /// Help as a widget, in place of [helperText]'s.
@@ -793,10 +793,10 @@ class KeycapDateRangePicker extends StatelessWidget {
   /// The last.
   final DateTime lastDate;
 
-  /// The words over the key.
+  /// The text over the key.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s words.
+  /// The label as a widget, in place of [labelText]'s text.
   final Widget? label;
 
   /// Help as a widget, in place of [helperText]'s.
@@ -932,10 +932,10 @@ class KeycapTimePicker extends StatelessWidget {
   /// Called with the time set; null turns it off.
   final ValueChanged<RawTimeOfDay>? onChanged;
 
-  /// The words over the key.
+  /// The text over the key.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s words.
+  /// The label as a widget, in place of [labelText]'s text.
   final Widget? label;
 
   /// Help as a widget, in place of [helperText]'s.
