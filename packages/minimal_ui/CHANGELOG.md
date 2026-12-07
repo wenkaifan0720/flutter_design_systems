@@ -1,3 +1,32 @@
+## 4.1.0
+
+Plain names, plain docs, tidier runtime. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated):
+  - `MinimalColors` and `MinimalThemeData`: `primaryInk`, `successInk`, `warningInk` and `destructiveInk`
+    are `primaryText`, `successText`, `warningText` and `destructiveText`; `rim` is `borderWidth`.
+    `MinimalTextTheme.reinked` is `recolored`.
+  - `MinimalGround` is `MinimalBackground`, `MinimalGroundScope` is `MinimalBackgroundScope`, and `ground:`
+    is `background:` on `MinimalPage` and `MinimalNavItem.iconOnly`. `MinimalCard.groundOf` is `backgroundOf`.
+  - In `minimal_parts.dart`: `MinimalTableGround` and `MinimalTableGroundRow` are `MinimalTableBackground` and
+    `MinimalTableBackgroundRow`, `MinimalFace` is `MinimalAnimatedBox`, `MinimalTabFace`, `MinimalRailFace` and
+    `MinimalSidebarFace` are `MinimalTabCell`, `MinimalRailCell` and `MinimalSidebarRow`, `MinimalRingRoom` is
+    `MinimalFocusRingClipper`, `MinimalGroundFill` is `MinimalBackgroundFill`; the helpers `minimalGround`,
+    `minimalTapFloor`, `minimalBandFloor`, `minimalFieldWordsStart`, `minimalWords`, `minimalLineAir`,
+    `minimalPressInk` and `minimalDirectionWords` are `minimalBackgroundColor`, `minimalTapTargetHeight`,
+    `minimalBandTapTargetHeight`, `minimalFieldTextStart`, `minimalText`, `minimalLinePadding`,
+    `minimalPressColor` and `minimalWidgetsLocalizationsDelegate`; `face`, `ink`, `ground` and `wash`
+    parameters are `backgroundColor`, `foregroundColor`, `gapColor` and `overlayColor`.
+- **Deprecated, going in 5.0:** `minimalMissingWords`. `MinimalApp` and `MinimalTheme` install what Minimal's
+  parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- `MinimalThemeData.from` keeps the last 16 themes it built instead of every one ever asked for, so a colour picker
+  driving it no longer grows memory.
+- The reorder grip, the date picker's keyboard day, the rating and the charts show their focus ring as every other
+  part does (ui_core's `RawFocusShown`): after a key, not after a click.
+- `MinimalPageRoute` plays Minimal's own push without reading Material's page transitions theme.
+- The API docs use plain Flutter words: background, text colour, surface, overlay, minimum tap target, border.
+
 ## 4.0.0
 
 Minimal on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

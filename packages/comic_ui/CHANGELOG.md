@@ -1,3 +1,23 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated): `ComicColors.currentUserTint` is `currentUserBackground`,
+  `ComicThemeData.rim()` is `borderWidth()`, `comicRim` and `comicFilledRim` are `comicBorderSide` and
+  `comicFilledBorderSide`, `ComicTrack.rim` and `ComicTrough.rim` are `side`, `wordsAt` on `ComicCaption`,
+  `ComicMenu` and `ComicChoiceBox` is `textStart`, `ComicBeside.minWords` is `minTextWidth`,
+  `comicDisabledRowSide(ink:)` is `color:`, and `comicWidgetsWordsDelegate` is
+  `comicWidgetsLocalizationsDelegate`.
+- **Deprecated, going in 5.0:** `comicMaterialWordsDelegate`, `comicCupertinoWordsDelegate` and
+  `comicMaterialWords`. `ComicApp` and `ComicTheme` install what Comic's parts need; your own Material or
+  Cupertino widgets take flutter_localizations' delegates.
+- **No `intl`.** Dates and times come from ui_core's `RawWidgetsLocalizations`, and the package no longer depends
+  on `intl` or calls `initializeDateFormatting`. A date picker's day is announced as the full date with its weekday
+  ("Sunday, November 1, 2026"), as Material's is.
+- The full-screen sheet opens on a `ComicPageRoute`, so it turns like every other Comic page.
+- The API docs use plain Flutter words: border, space, text, light and dark mode.
+
 ## 4.0.0
 
 Comic on ui_core alone, in plain Flutter terms: pictures from an `ImageProvider`, rows that take their place from
