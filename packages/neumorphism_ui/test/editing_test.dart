@@ -89,44 +89,59 @@ void main() {
               );
               await tester.pumpAndSettle();
               expect(tester.takeException(), isNull);
-              final plate = find
-                  .descendant(
-                    of: find.byType(NeumorphicTextContextMenu),
-                    matching: find.byWidgetPredicate(
-                      (w) =>
-                          w is DecoratedBox && w.decoration is ShapeDecoration,
-                    ),
-                  )
-                  .first;
-              final render = tester.renderObject<RenderBox>(plate);
-              final shape =
-                  (tester.widget<DecoratedBox>(plate).decoration
-                          as ShapeDecoration)
-                      .shape;
-              final path = shape.getOuterPath(Offset.zero & render.size);
-              for (final text in ['Copy', 'Paste']) {
-                final child = tester.renderObject<RenderBox>(find.text(text));
-                final bounds = MatrixUtils.transformRect(
-                  child.getTransformTo(render),
-                  child.paintBounds,
-                ).deflate(1);
-                for (final point in [
-                  bounds.topLeft,
-                  bounds.topCenter,
-                  bounds.topRight,
-                  bounds.centerRight,
-                  bounds.bottomRight,
-                  bounds.bottomCenter,
-                  bounds.bottomLeft,
-                  bounds.centerLeft,
-                ]) {
-                  expect(
-                    path.contains(point),
-                    isTrue,
-                    reason: '$text $point outside ${render.size} $shape',
-                  );
+              // A phone's bar too narrow for both words shows one a page: the
+              // words of each page lie inside the plate.
+              final seen = <String>{};
+              for (var page = 0; page < 3; page++) {
+                final plate = find
+                    .descendant(
+                      of: find.byType(NeumorphicTextContextMenu),
+                      matching: find.byWidgetPredicate(
+                        (w) =>
+                            w is DecoratedBox &&
+                            w.decoration is ShapeDecoration,
+                      ),
+                    )
+                    .first;
+                final render = tester.renderObject<RenderBox>(plate);
+                final shape =
+                    (tester.widget<DecoratedBox>(plate).decoration
+                            as ShapeDecoration)
+                        .shape;
+                final path = shape.getOuterPath(Offset.zero & render.size);
+                for (final text in ['Copy', 'Paste']) {
+                  if (find.text(text).evaluate().isEmpty) continue;
+                  seen.add(text);
+                  final child = tester.renderObject<RenderBox>(find.text(text));
+                  final bounds = MatrixUtils.transformRect(
+                    child.getTransformTo(render),
+                    child.paintBounds,
+                  ).deflate(1);
+                  for (final point in [
+                    bounds.topLeft,
+                    bounds.topCenter,
+                    bounds.topRight,
+                    bounds.centerRight,
+                    bounds.bottomRight,
+                    bounds.bottomCenter,
+                    bounds.bottomLeft,
+                    bounds.centerLeft,
+                  ]) {
+                    expect(
+                      path.contains(point),
+                      isTrue,
+                      reason: '$text $point outside ${render.size} $shape',
+                    );
+                  }
                 }
+                final next = find.byWidgetPredicate(
+                  (w) => w is NeumorphicTap && w.semanticLabel == 'Next page',
+                );
+                if (next.evaluate().isEmpty) break;
+                await tester.tap(next);
+                await tester.pumpAndSettle();
               }
+              expect(seen, {'Copy', 'Paste'});
             },
             tags: everyday.contains((densityName, width, scale))
                 ? null
@@ -165,6 +180,19 @@ void main() {
       await tester.pumpAndSettle();
       for (var i = 0; i < labels.length; i++) {
         final text = find.text(labels[i]);
+        // A phone's bar shows one long action a page: turn to it.
+        for (
+          var turn = 0;
+          turn < labels.length && text.evaluate().isEmpty;
+          turn++
+        ) {
+          await tester.tap(
+            find.byWidgetPredicate(
+              (w) => w is NeumorphicTap && w.semanticLabel == 'Next page',
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
         final paragraph = tester.renderObject<RenderParagraph>(text);
         expect(paragraph.didExceedMaxLines, isFalse);
         await tester.ensureVisible(text);

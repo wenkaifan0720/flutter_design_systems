@@ -6,7 +6,10 @@ import 'package:ui_core/ui_core.dart' show RawShapeScheme;
 
 import 'app_host.dart';
 import 'helpers/platform_words.dart'
-    show neumorphicWidgetsLocalizationsDelegate;
+    show
+        neumorphicCupertinoWords,
+        neumorphicMaterialWords,
+        neumorphicWidgetsLocalizationsDelegate;
 import 'knobs.dart' show NeumorphicDensity;
 import 'localizations.dart';
 import 'theme.dart';
@@ -18,8 +21,9 @@ import 'theme.dart';
 /// It mounts a [NeumorphicHost] (the theme in light and dark mode, the wall,
 /// the toasts) above the app's navigator or router, and with it the look's
 /// scroll bar ([NeumorphicScrollBehavior]), its body style for text that sets
-/// none, and the strings the platform's own parts say (a text field's copy and
-/// paste menu) wherever the app gives none. A page the navigator pushes for
+/// none, and, until 5.0, Material's and Cupertino's words for the app's own
+/// Material or Cupertino widgets, in the app's language where material_ui and
+/// cupertino_ui translate it (5.0 leaves them to the app's delegates). A page the navigator pushes for
 /// [routes], [onGenerateRoute] or [Navigator.push] changes with the look's
 /// page change ([NeumorphicPageRoute]), with iOS's swipe back, and a [Hero]
 /// flies between pages. ui_core's text and Neumorphism's own come in the
@@ -451,14 +455,18 @@ class _NeumorphicAppState extends State<NeumorphicApp> {
 
   // The app's words first, so its own translations win; then ui_core's and
   // Neumorphism's for the look's parts, and Flutter's widgets words, so a
-  // right-to-left locale reads right to left. The platform's own words
-  // (Material's and Cupertino's, for a text field's menu) the theme gives
-  // where the app gives none.
+  // right-to-left locale reads right to left.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
     NeumorphicLocalizations.delegate,
     neumorphicWidgetsLocalizationsDelegate,
+    // Material's and Cupertino's words, for the app's own Material or
+    // Cupertino widgets: given until 5.0, which leaves them to the app.
+    // ignore: deprecated_member_use_from_same_package
+    neumorphicMaterialWords,
+    // ignore: deprecated_member_use_from_same_package
+    neumorphicCupertinoWords,
   ];
 
   // Neumorphism over the app's navigator: the app's own builder under the

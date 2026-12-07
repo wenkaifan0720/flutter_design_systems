@@ -136,8 +136,8 @@ its own `style:`.
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core and
-lucide_icons_flutter, and on material_ui and cupertino_ui for the page route's supertype and the deprecated word
-delegates until 5.0.
+lucide_icons_flutter, and on material_ui and cupertino_ui for the page route's supertype and the word delegates
+`NeumorphicApp` gives until 5.0.
 
 ## Licence and notices
 

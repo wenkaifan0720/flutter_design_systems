@@ -16,6 +16,7 @@ import 'chrome_metrics.dart';
 import 'theme.dart';
 import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
+import 'helpers/icon_slot.dart';
 
 /// Whether [platform] edits by touch: handles and a menu over the selection, rather than a pointer's right-click menu.
 bool _touchEditing(TargetPlatform platform) => switch (platform) {
@@ -253,6 +254,38 @@ class NeumorphicTextContextMenu extends StatelessWidget {
           ),
         ),
     ];
+    // A turn of the bar's page: a press like the menu's rows, reading a chevron
+    // toward the page it shows.
+    Widget turn(
+      BuildContext context,
+      VoidCallback onPressed, {
+      required bool forward,
+    }) {
+      final words = RawWidgetsLocalizations.of(context);
+      return NeumorphicTap(
+        onPressed: onPressed,
+        semanticLabel: forward
+            ? words.nextPageTooltip
+            : words.previousPageTooltip,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: floor.height,
+            minWidth: floor.height,
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: neumorphicGlyph(
+              context,
+              forward ? RawGlyph.chevronEnd : RawGlyph.chevronStart,
+              size: 18,
+              color: look.foregroundColor ?? c.text,
+            ),
+          ),
+        ),
+      );
+    }
+
     final padding = MediaQuery.paddingOf(context);
     if (touch) {
       const gap = 8.0;
@@ -268,7 +301,17 @@ class NeumorphicTextContextMenu extends StatelessWidget {
                 shift +
                 const Offset(0, gap),
           ),
-          child: frame(SingleChildScrollView(child: Wrap(children: items))),
+          // One line on a phone; what doesn't fit goes to further pages,
+          // turned by a chevron at the bar's ends.
+          child: frame(
+            RawTextSelectionMenuBar(
+              previousBuilder: (context, onPressed) =>
+                  turn(context, onPressed, forward: false),
+              nextBuilder: (context, onPressed) =>
+                  turn(context, onPressed, forward: true),
+              children: items,
+            ),
+          ),
         ),
       );
     }

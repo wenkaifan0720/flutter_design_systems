@@ -38,19 +38,23 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   mode.
 - **Text fields on ui_core.** `NeumorphicTextField`, `NeumorphicTextFormField` and every Neumorphism part that takes
   typing are ui_core's `RawTextField`, with Neumorphism's own copy and paste menu (`NeumorphicTextContextMenu`: a
-  raised panel on the wall, as before, one line on a phone, a list on a desktop), selection handles
-  (`NeumorphicTextSelectionControls`: a drop on a stem, as before) and lens (`NeumorphicTextMagnifier`), light and
-  dark. The text, the caret and the well are as before.
+  raised panel on the wall, as before, one line on a phone that pages what doesn't fit, a list on a desktop),
+  selection handles (`NeumorphicTextSelectionControls`: a drop on a stem, as before) and lens
+  (`NeumorphicTextMagnifier`), light and dark. The text, the caret and the well are as before.
 - **No Material under Neumorphism.** `NeumorphicTheme` no longer puts a Material `Theme` or Material's and Cupertino's
   localizations under its parts: the menu's words come from ui_core's `RawWidgetsLocalizations`. Neumorphism's own
   routes (`NeumorphicApp`, `NeumorphicPageRoute`) change pages as before; an app on `MaterialApp` whose
   `MaterialPageRoute`s should too gives its `ThemeData` `neumorphicPageTransitions`.
+- **`NeumorphicApp` keeps Material's and Cupertino's words until 5.0.** As in 4.0.0, `NeumorphicApp` gives an app's
+  own Material or Cupertino widgets Material's and Cupertino's words, in the app's language where material_ui and
+  cupertino_ui translate it. 5.0 stops installing them: an app that uses Material or Cupertino widgets adds their
+  delegates itself.
 - **Neumorphism's routes on their own.** `NeumorphicPageRoute` and the app's pages lay the page down in Neumorphism's
   motion whatever theme stands above them, and `NeumorphicHost` no longer puts a Material under the app's pages. A
   field's lens is new: `NeumorphicTextMagnifier`, a raised round-cornered lens on a phone and none on a desktop.
 - **material_ui and cupertino_ui until 5.0.** neumorphism_ui depends on ui_core ^3.2.0, material_ui (the page route's
   `MaterialRouteTransitionMixin` and the deprecated `neumorphicMaterialWords`) and cupertino_ui (the deprecated
-  `neumorphicCupertinoWords`).
+  `neumorphicCupertinoWords`), the two delegates `NeumorphicApp` gives.
 
 ## 4.0.0
 
