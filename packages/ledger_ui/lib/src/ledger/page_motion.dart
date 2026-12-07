@@ -12,8 +12,7 @@ import 'theme.dart';
 ///
 /// Ledger's own routes (a `LedgerPage`'s, `LedgerPageRoute`) take it
 /// whatever theme stands above them. A `MaterialPageRoute` reads the app's
-/// `ThemeData`: give it [ledgerPageTransitions] there, as the README's
-/// install does. On iOS it replaces Cupertino's slide,
+/// `ThemeData`: give it [ledgerPageTransitions] there. On iOS it replaces Cupertino's slide,
 /// and with it the edge swipe back, which is that slide's own:
 /// [ledgerPageTransitions] puts the swipe back round it there (ui_core's
 /// `SwipeBackPageTransitionsBuilder`).
