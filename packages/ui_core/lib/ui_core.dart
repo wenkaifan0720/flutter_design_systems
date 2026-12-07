@@ -72,6 +72,8 @@ export 'src/swipe_actions.dart';
 export 'src/tabs.dart';
 export 'src/tag_input.dart';
 export 'src/tap_target.dart';
+export 'src/text_field.dart';
+export 'src/text_selection.dart';
 export 'src/theme_extensions.dart';
 export 'src/toast.dart';
 export 'src/toggle_group.dart';

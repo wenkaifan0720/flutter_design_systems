@@ -64,6 +64,16 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'tagInputDeleteLabel': (l) => l.tagInputDeleteLabel,
   'toasterRegionLabel': (l) => l.toasterRegionLabel,
   'treeLevelHint': (l) => l.treeLevelHint(3, 2, 5),
+  // A text field's menus (RawTextSelectionMenu, RawTextField).
+  'cutButtonLabel': (l) => l.cutButtonLabel,
+  'copyButtonLabel': (l) => l.copyButtonLabel,
+  'pasteButtonLabel': (l) => l.pasteButtonLabel,
+  'selectAllButtonLabel': (l) => l.selectAllButtonLabel,
+  'lookUpButtonLabel': (l) => l.lookUpButtonLabel,
+  'searchWebButtonLabel': (l) => l.searchWebButtonLabel,
+  'shareButtonLabel': (l) => l.shareButtonLabel,
+  'scanTextButtonLabel': (l) => l.scanTextButtonLabel,
+  'noSpellCheckReplacementsLabel': (l) => l.noSpellCheckReplacementsLabel,
   // A shortcut's keys (rawShortcutKeys).
   'keyboardKeyAlt': (l) => l.keyboardKeyAlt,
   'keyboardKeyControl': (l) => l.keyboardKeyControl,
@@ -175,6 +185,8 @@ final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
       'chartSeriesCountLabel': (l, n) => l.chartSeriesCountLabel(n),
       'chartPointCountLabel': (l, n) => l.chartPointCountLabel(n),
       'chartSliceCountLabel': (l, n) => l.chartSliceCountLabel(n),
+      'remainingTextFieldCharacterCount': (l, n) =>
+          l.remainingTextFieldCharacterCount(n),
     };
 
 String _key(Locale l) => l.countryCode == null

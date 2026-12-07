@@ -489,6 +489,7 @@ class RawFormField<T> extends FormField<T> {
     super.autovalidateMode,
     super.enabled,
     super.forceErrorText,
+    super.restorationId,
   }) : super(
          builder: (field) => _Registered(
            field: field,

@@ -23,6 +23,56 @@ T _own<T extends ChangeNotifier>(T value) {
 }
 
 final Map<String, DocExample> _examples = {
+  'RawTextField': (context) {
+    final controller = _own(TextEditingController());
+    return RawTextField(
+      controller: controller,
+      hintText: 'Search',
+      builder: (context, field) => Stack(
+        children: [
+          if (field.isEmpty) ExcludeSemantics(child: Text(field.hintText!)),
+          field.editableText,
+        ],
+      ),
+    );
+  },
+  'RawTextFormField': (context) => RawTextFormField(
+    validator: (value) => (value ?? '').isEmpty ? 'Required' : null,
+    builder: (context, field) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        field.editableText,
+        if (field.errorText != null) Text(field.errorText!),
+      ],
+    ),
+  ),
+  'RawTextSelectionControls': (context) => RawTextSelectionControls(
+    handleSize: (lineHeight) => const Size(16, 16),
+    handleBuilder: (context, type, lineHeight) => const DecoratedBox(
+      decoration: BoxDecoration(
+        color: Color(0xFF1B6EF3),
+        shape: BoxShape.circle,
+      ),
+    ),
+  ),
+  'RawTextSelectionMenu': (context) => RawTextField(
+    contextMenuBuilder: (context, editableTextState) =>
+        RawTextSelectionMenu.editable(
+          context,
+          editableTextState,
+          builder: (context, menu) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final item in menu.items)
+                GestureDetector(onTap: item.onPressed, child: Text(item.label)),
+            ],
+          ),
+        ),
+  ),
+  'RawTextMagnifier': (context) => TextMagnifierConfiguration(
+    magnifierBuilder: (context, controller, magnifierInfo) =>
+        RawTextMagnifier(magnifierInfo: magnifierInfo, controller: controller),
+  ),
   'RawSegmentedButton.layoutBuilder': (context) => RawSegmentedButton<String>(
     options: const ['day', 'week', 'month'],
     selected: const {'week'},

@@ -601,6 +601,54 @@ abstract class RawWidgetsLocalizations {
     bool alwaysUse24HourFormat = false,
     bool showSeconds = false,
   });
+
+  // The words of a text field's menus and counter, added in 3.2.0. Each has
+  // its English here too, so a class that extends this one keeps working.
+
+  /// The text selection menu entry that cuts the selection ("Cut"), as
+  /// `MaterialLocalizations.cutButtonLabel`.
+  String get cutButtonLabel => 'Cut';
+
+  /// The text selection menu entry that copies the selection ("Copy").
+  String get copyButtonLabel => 'Copy';
+
+  /// The text selection menu entry that pastes ("Paste").
+  String get pasteButtonLabel => 'Paste';
+
+  /// The text selection menu entry that selects all the text ("Select all").
+  String get selectAllButtonLabel => 'Select all';
+
+  /// The text selection menu entry that shows the selection in the
+  /// dictionary ("Look Up"), on iOS.
+  String get lookUpButtonLabel => 'Look Up';
+
+  /// The text selection menu entry that searches the web for the selection
+  /// ("Search Web"), on iOS and Android.
+  String get searchWebButtonLabel => 'Search Web';
+
+  /// The text selection menu entry that shares the selection ("Share"), on iOS
+  /// and Android.
+  String get shareButtonLabel => 'Share';
+
+  /// The text selection menu entry that types text the camera reads ("Scan
+  /// text"), iOS's Live Text.
+  String get scanTextButtonLabel => 'Scan text';
+
+  /// The spell check menu's entry for a misspelled word with no suggestion ("No
+  /// Replacements Found"), on iOS and macOS, as
+  /// `CupertinoLocalizations.noSpellCheckReplacementsLabel`.
+  String get noSpellCheckReplacementsLabel => 'No Replacements Found';
+
+  /// What a screen reader hears of a text field's counter: how many more
+  /// characters the field takes ("No characters remaining", "1 character
+  /// remaining", "7 characters remaining"), as
+  /// `MaterialLocalizations.remainingTextFieldCharacterCount`
+  /// (`RawTextFieldDetails.semanticCounterText`).
+  String remainingTextFieldCharacterCount(int remaining) => switch (remaining) {
+    0 => 'No characters remaining',
+    1 => '1 character remaining',
+    _ => '$remaining characters remaining',
+  };
 }
 
 /// The text in English, with no localizations package: American English's
@@ -781,6 +829,40 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get requiredHint => 'required';
+
+  @override
+  String get cutButtonLabel => 'Cut';
+
+  @override
+  String get copyButtonLabel => 'Copy';
+
+  @override
+  String get pasteButtonLabel => 'Paste';
+
+  @override
+  String get selectAllButtonLabel => 'Select all';
+
+  @override
+  String get lookUpButtonLabel => 'Look Up';
+
+  @override
+  String get searchWebButtonLabel => 'Search Web';
+
+  @override
+  String get shareButtonLabel => 'Share';
+
+  @override
+  String get scanTextButtonLabel => 'Scan text';
+
+  @override
+  String get noSpellCheckReplacementsLabel => 'No Replacements Found';
+
+  @override
+  String remainingTextFieldCharacterCount(int remaining) => switch (remaining) {
+    0 => 'No characters remaining',
+    1 => '1 character remaining',
+    _ => '$remaining characters remaining',
+  };
 
   @override
   String formProblemsMessage(int count) =>
@@ -1443,6 +1525,49 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get requiredHint => _word('requiredHint', super.requiredHint);
+
+  @override
+  String get cutButtonLabel => _word('cutButtonLabel', super.cutButtonLabel);
+
+  @override
+  String get copyButtonLabel => _word('copyButtonLabel', super.copyButtonLabel);
+
+  @override
+  String get pasteButtonLabel =>
+      _word('pasteButtonLabel', super.pasteButtonLabel);
+
+  @override
+  String get selectAllButtonLabel =>
+      _word('selectAllButtonLabel', super.selectAllButtonLabel);
+
+  @override
+  String get lookUpButtonLabel =>
+      _word('lookUpButtonLabel', super.lookUpButtonLabel);
+
+  @override
+  String get searchWebButtonLabel =>
+      _word('searchWebButtonLabel', super.searchWebButtonLabel);
+
+  @override
+  String get shareButtonLabel =>
+      _word('shareButtonLabel', super.shareButtonLabel);
+
+  @override
+  String get scanTextButtonLabel =>
+      _word('scanTextButtonLabel', super.scanTextButtonLabel);
+
+  @override
+  String get noSpellCheckReplacementsLabel => _word(
+    'noSpellCheckReplacementsLabel',
+    super.noSpellCheckReplacementsLabel,
+  );
+
+  @override
+  String remainingTextFieldCharacterCount(int remaining) => _plural(
+    'remainingTextFieldCharacterCount',
+    remaining,
+    super.remainingTextFieldCharacterCount(remaining),
+  );
 
   @override
   String formProblemsMessage(int count) =>
