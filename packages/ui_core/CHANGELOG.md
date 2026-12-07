@@ -6,6 +6,8 @@ Fixed; nothing breaks.
   `InputDecorator`. A `RawInputDecorator`'s label and a `RawInputGroup` in the builder asked for focus instead: a
   focused field lost focus as a mouse went down on the label, and on a desktop or the web the tap selected all the
   text. A `RawInputDecorator` in the builder names the field's own node, where it made a second node round it.
+- A `RawTextField` with a `builder` listens to its focus node and controller once, not again at each build. Built
+  once more as its route left, its controller already disposed by the code that awaited the route, it failed.
 - `RawTextSelectionMenu` stays on the screen: where its bar fits neither above nor below the selection (a short view,
   a large text size), it takes the side with more room and moves in as far as it must.
 

@@ -54,9 +54,7 @@ Widget _app(TextEditingController controller, FocusNode node) => WidgetsApp(
               child: Container(
                 key: const ValueKey('frame'),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: const Color(0xFF000000)),
-                ),
+                decoration: BoxDecoration(border: Border.all()),
                 child: field.editableText,
               ),
             ),
@@ -165,4 +163,48 @@ void main() {
       },
     );
   }
+
+  // Code that awaits a dialog often disposes the dialog's controller when the
+  // dialog's future completes, while the field is still built as the dialog
+  // leaves. The frame listens to the focus node and the controller once, not
+  // again at each build, so that last build does not touch the controller.
+  testWidgets('a frame built again after its controller is disposed, as its '
+      'route leaves, does not listen to the controller again', (tester) async {
+    final controller = TextEditingController(text: 'Ada Lovelace');
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        supportedLocales: RawWidgetsLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          RawWidgetsLocalizations.delegate,
+          DefaultWidgetsLocalizations.delegate,
+        ],
+        pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+            PageRouteBuilder<T>(
+              settings: settings,
+              pageBuilder: (context, _, _) => builder(context),
+            ),
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            rebuild = setState;
+            return RawTextField(
+              controller: controller,
+              focusNode: node,
+              builder: (context, field) => Padding(
+                padding: const EdgeInsets.all(12),
+                child: field.editableText,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    controller.dispose();
+    rebuild(() {});
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -1253,6 +1253,29 @@ class _RawTextFieldState extends State<RawTextField>
   late _RawTextFieldSelectionGestureDetectorBuilder
   _selectionGestureDetectorBuilder;
 
+  // What a builder's frame follows: the focus and the text. Made again only
+  // when the focus node or the controller is another one, not at each build:
+  // a listenable made at each build listens again each time, and a field
+  // built once more as its route leaves, its controller already disposed by
+  // the code that awaited the route, would fail.
+  Listenable? _frameListenable;
+  FocusNode? _frameFocusNode;
+  TextEditingController? _frameController;
+
+  Listenable _frameListenableOf(
+    FocusNode focusNode,
+    TextEditingController controller,
+  ) {
+    if (_frameListenable == null ||
+        !identical(focusNode, _frameFocusNode) ||
+        !identical(controller, _frameController)) {
+      _frameFocusNode = focusNode;
+      _frameController = controller;
+      _frameListenable = Listenable.merge(<Listenable>[focusNode, controller]);
+    }
+    return _frameListenable!;
+  }
+
   @override
   late bool forcePressEnabled;
 
@@ -1786,7 +1809,7 @@ class _RawTextFieldState extends State<RawTextField>
     final builder = widget.builder;
     if (builder != null) {
       child = AnimatedBuilder(
-        animation: Listenable.merge(<Listenable>[focusNode, controller]),
+        animation: _frameListenableOf(focusNode, controller),
         builder: (context, child) => TextFieldDecorationScope(
           child: builder(
             context,
