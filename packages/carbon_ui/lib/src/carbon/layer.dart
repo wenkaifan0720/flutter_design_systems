@@ -139,6 +139,8 @@ class CarbonLine {
 typedef CarbonDecoration = CarbonInk;
 
 /// The same as [CarbonDecoration], under its old name.
+///
+/// {@category Theme}
 @Deprecated('Use CarbonDecoration. This was deprecated in carbon_ui 0.2.1.')
 @immutable
 class CarbonInk {
@@ -316,6 +318,8 @@ Path carbonDecorationOutline(
 }
 
 /// The same as [carbonDecorationOutline].
+///
+/// {@category Theme}
 @Deprecated(
   'Use carbonDecorationOutline. This was deprecated in carbon_ui 0.2.1.',
 )
@@ -331,6 +335,8 @@ Path carbonInkOutline(
 typedef CarbonDecorationPainter = CarbonInkPainter;
 
 /// The same as [CarbonDecorationPainter], under its old name.
+///
+/// {@category Theme}
 @Deprecated(
   'Use CarbonDecorationPainter. This was deprecated in carbon_ui 0.2.1.',
 )

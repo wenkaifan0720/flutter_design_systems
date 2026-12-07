@@ -20,6 +20,10 @@ String _docOver(List<String> lines, int line) {
   var j = line - 1;
   while (j >= 0 &&
       (lines[j].startsWith('@') ||
+          // A long annotation's argument and close, `@Deprecated(` split
+          // over lines by the formatter.
+          lines[j].startsWith("  '") ||
+          lines[j] == ')' ||
           (lines[j].startsWith('//') && !lines[j].startsWith('///')))) {
     j--;
   }
