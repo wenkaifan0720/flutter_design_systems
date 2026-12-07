@@ -287,11 +287,14 @@ abstract final class SketchTextMagnifier {
                     borderRadius: const BorderRadius.all(Radius.circular(10)),
                     side: BorderSide(color: c.pencil, width: theme.stroke),
                   ),
-                  // Paper lifted off the page: a hard shadow, down and right.
+                  // Paper lifted off the page: a hard shadow, down and right,
+                  // outside the lens only, so none of it darkens what it shows.
                   shadows: [
                     BoxShadow(
                       color: c.pencil.withValues(alpha: 0.22),
                       offset: const Offset(2, 3),
+                      blurRadius: 0.5,
+                      blurStyle: BlurStyle.outer,
                     ),
                   ],
                 ),
