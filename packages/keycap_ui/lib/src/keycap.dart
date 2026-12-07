@@ -28,6 +28,7 @@ export 'keycap/choices.dart' hide KeycapRowKey, KeycapToggleKey;
 export 'keycap/containers.dart';
 export 'keycap/dates.dart';
 export 'keycap/display.dart';
+export 'keycap/editing.dart';
 export 'keycap/feedback.dart';
 export 'keycap/fields.dart';
 export 'keycap/fonts.dart'

@@ -7,12 +7,11 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'editing.dart';
 import 'cap.dart';
 import 'dates.dart' show KeycapDatePicker;
 import 'parts/small_key.dart';
@@ -563,21 +562,29 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
                                       overflow: TextOverflow.ellipsis,
                                       style: words.copyWith(color: c.textMuted),
                                     ),
-                              child: Material(
-                                type: MaterialType.transparency,
-                                child: TextField(
-                                  controller: _controller,
-                                  focusNode: _focus,
-                                  decoration: null,
-                                  style: words.copyWith(color: ink),
-                                  cursorColor: c.accent.top,
-                                  cursorWidth: 2,
-                                  keyboardType: widget.keyboardType,
-                                  inputFormatters: widget.inputFormatters,
-                                  onChanged: widget.onChanged,
-                                  onSubmitted: widget.onSubmitted,
-                                  enabled: widget.enabled,
+                              child: RawTextField(
+                                controller: _controller,
+                                focusNode: _focus,
+                                // What Material's field laid under the look's words, the words winning.
+                                style: _materialBody.merge(
+                                  words.copyWith(color: ink),
                                 ),
+                                cursorColor: c.accent.top,
+                                cursorWidth: 2,
+                                keyboardType: widget.keyboardType,
+                                inputFormatters: widget.inputFormatters,
+                                onChanged: widget.onChanged,
+                                onSubmitted: widget.onSubmitted,
+                                enabled: widget.enabled,
+                                keyboardAppearance: c.brightness,
+                                contextMenuBuilder:
+                                    KeycapTextContextMenu.editable,
+                                selectionControls:
+                                    KeycapTextSelectionControls.of(
+                                      defaultTargetPlatform,
+                                    ),
+                                magnifierConfiguration:
+                                    KeycapTextMagnifier.configuration,
                               ),
                             ),
                           ),
@@ -899,26 +906,32 @@ class KeycapStepper extends StatelessWidget {
                           listenable: d.controller,
                           builder: (context, child) =>
                               Semantics(value: d.controller.text, child: child),
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: TextField(
-                              controller: d.controller,
-                              focusNode: d.focusNode,
-                              keyboardType: d.keyboardType,
-                              inputFormatters: d.inputFormatters,
-                              onEditingComplete: d.onEditingComplete,
-                              enabled: enabled,
-                              decoration: null,
-                              textAlign: TextAlign.center,
-                              cursorColor: c.accent.top,
-                              cursorWidth: 2,
-                              style: theme.textTheme.figure
+                          child: RawTextField(
+                            controller: d.controller,
+                            focusNode: d.focusNode,
+                            keyboardType: d.keyboardType,
+                            inputFormatters: d.inputFormatters,
+                            onEditingComplete: d.onEditingComplete,
+                            enabled: enabled,
+                            textAlign: TextAlign.center,
+                            cursorColor: c.accent.top,
+                            cursorWidth: 2,
+                            // What Material's field laid under the look's words, the words winning.
+                            style: _materialBody.merge(
+                              theme.textTheme.figure
                                   .copyWith(fontSize: 16)
                                   .merge(layered.textStyle)
                                   .copyWith(
                                     color: enabled ? c.text : c.textDisabled,
                                   ),
                             ),
+                            keyboardAppearance: c.brightness,
+                            contextMenuBuilder: KeycapTextContextMenu.editable,
+                            selectionControls: KeycapTextSelectionControls.of(
+                              defaultTargetPlatform,
+                            ),
+                            magnifierConfiguration:
+                                KeycapTextMagnifier.configuration,
                           ),
                         ),
                       ),
@@ -1182,3 +1195,16 @@ class KeycapField extends StatelessWidget {
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

@@ -440,9 +440,8 @@ class _KeycapAppState extends State<KeycapApp> {
 
   // The app's words first, so its own override ui_core's; then
   // each language's reading direction (Flutter's widget words are English
-  // alone, and read left to right in any language). The platform's own
-  // words, for a text field's copy and paste menu, the theme gives where the
-  // app gives none.
+  // alone, and read left to right in any language). ui_core's words the
+  // copy and paste menu in the app's language.
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,

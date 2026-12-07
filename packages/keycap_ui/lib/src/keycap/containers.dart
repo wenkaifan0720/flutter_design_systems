@@ -9,7 +9,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -562,7 +561,7 @@ class KeycapDataTable<R> extends StatelessWidget {
                     tristate: true,
                     semanticLabel: _english(context)
                         ? 'Select every row on the page'
-                        : MaterialLocalizations.of(context)
+                        : RawWidgetsLocalizations.of(context)
                               .selectAllButtonLabel,
                     onChanged: (_) => controller.togglePage(),
                   ),

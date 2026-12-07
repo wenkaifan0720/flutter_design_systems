@@ -219,8 +219,7 @@ class KeycapPage<T> extends Page<T> {
 }
 
 /// A page pushed in Keycap's way ([KeycapPageTransitionsBuilder]): an opaque
-/// page on the case, with iOS's swipe back from the leading edge on iOS,
-/// whatever an app's Material theme says. [KeycapApp] pushes every page on
+/// page on the case, with iOS's swipe back from the leading edge on iOS. [KeycapApp] pushes every page on
 /// one; [KeycapPage] is the router's.
 ///
 /// ```dart

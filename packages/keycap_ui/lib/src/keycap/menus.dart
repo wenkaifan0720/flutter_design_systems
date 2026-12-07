@@ -7,11 +7,11 @@
 /// [KeycapMenuRow]s, the one highlighted row on a plate inset in it.
 library;
 
+import 'editing.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -432,17 +432,20 @@ class _PaletteWell extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: words.copyWith(color: c.textMuted),
                     ),
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: TextField(
-                        controller: field.controller,
-                        focusNode: field.focusNode,
-                        decoration: null,
-                        style: words,
-                        cursorColor: c.accent.top,
-                        cursorWidth: 2,
-                        onEditingComplete: field.submit,
+                    child: RawTextField(
+                      controller: field.controller,
+                      focusNode: field.focusNode,
+                      // What Material's field laid under the look's words, the words winning.
+                      style: _materialBody.merge(words),
+                      cursorColor: c.accent.top,
+                      cursorWidth: 2,
+                      onEditingComplete: field.submit,
+                      keyboardAppearance: c.brightness,
+                      contextMenuBuilder: KeycapTextContextMenu.editable,
+                      selectionControls: KeycapTextSelectionControls.of(
+                        defaultTargetPlatform,
                       ),
+                      magnifierConfiguration: KeycapTextMagnifier.configuration,
                     ),
                   ),
                 ),
@@ -1055,3 +1058,16 @@ class _TooltipsHeld extends InheritedWidget {
   @override
   bool updateShouldNotify(_TooltipsHeld oldWidget) => held != oldWidget.held;
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

@@ -856,8 +856,11 @@ class KeycapDateRangePicker extends StatelessWidget {
             ? hintText ??
                   (_english(context)
                       ? 'Choose the days'
-                      : MaterialLocalizations.of(context)
-                            .dateRangePickerHelpText)
+                      : Localizations.of<MaterialLocalizations>(
+                              context,
+                              MaterialLocalizations,
+                            )?.dateRangePickerHelpText ??
+                            'Choose the days')
             : rangeText(range),
         empty: range == null,
         enabled: enabled,

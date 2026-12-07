@@ -2,11 +2,11 @@
 /// background. Focus lights a band inside the well's edge; the well stays a well.
 library;
 
+import 'editing.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -422,30 +422,33 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
                 color: widget.enabled ? c.textMuted : c.textDisabled,
               ),
             ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          decoration: null,
-          style: words,
-          cursorColor: c.accent.top,
-          cursorWidth: 2,
-          obscureText: widget.obscureText,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          autofillHints: widget.autofillHints,
-          inputFormatters: widget.inputFormatters,
-          onChanged: onChanged,
-          onSubmitted: widget.onSubmitted,
-          onEditingComplete: widget.onEditingComplete,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          maxLines: widget.maxLines,
-          minLines: widget.minLines,
+      child: RawTextField(
+        controller: _controller,
+        focusNode: _focus,
+        // What Material's field laid under the look's words, the words winning.
+        style: _materialBody.merge(words),
+        cursorColor: c.accent.top,
+        cursorWidth: 2,
+        obscureText: widget.obscureText,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        textCapitalization: widget.textCapitalization,
+        autofillHints: widget.autofillHints,
+        inputFormatters: widget.inputFormatters,
+        onChanged: onChanged,
+        onSubmitted: widget.onSubmitted,
+        onEditingComplete: widget.onEditingComplete,
+        enabled: widget.enabled,
+        readOnly: widget.readOnly,
+        autofocus: widget.autofocus,
+        maxLines: widget.maxLines,
+        minLines: widget.minLines,
+        keyboardAppearance: c.brightness,
+        contextMenuBuilder: KeycapTextContextMenu.editable,
+        selectionControls: KeycapTextSelectionControls.of(
+          defaultTargetPlatform,
         ),
+        magnifierConfiguration: KeycapTextMagnifier.configuration,
       ),
     );
     // The entry is the field's node: its KeycapField names it and gives it
@@ -564,3 +567,16 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
     );
   }
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

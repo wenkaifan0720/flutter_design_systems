@@ -4,11 +4,11 @@
 /// [KeycapDropZone] (a well a file is dropped in) and [KeycapColorPicker].
 library;
 
+import 'editing.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -111,18 +111,21 @@ class _BareField extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: words.copyWith(color: c.textMuted),
               ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: TextField(
-            controller: controller,
-            focusNode: focusNode,
-            decoration: null,
-            style: words,
-            cursorColor: c.accent.top,
-            cursorWidth: 2,
-            enabled: enabled,
-            onEditingComplete: onEditingComplete,
+        child: RawTextField(
+          controller: controller,
+          focusNode: focusNode,
+          // What Material's field laid under the look's words, the words winning.
+          style: _materialBody.merge(words),
+          cursorColor: c.accent.top,
+          cursorWidth: 2,
+          enabled: enabled,
+          onEditingComplete: onEditingComplete,
+          keyboardAppearance: c.brightness,
+          contextMenuBuilder: KeycapTextContextMenu.editable,
+          selectionControls: KeycapTextSelectionControls.of(
+            defaultTargetPlatform,
           ),
+          magnifierConfiguration: KeycapTextMagnifier.configuration,
         ),
       ),
     );
@@ -1422,3 +1425,16 @@ class _ChannelPainter extends CustomPainter {
   bool shouldRepaint(_ChannelPainter old) =>
       old.channel != channel || old.color != color || old.rtl != rtl;
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

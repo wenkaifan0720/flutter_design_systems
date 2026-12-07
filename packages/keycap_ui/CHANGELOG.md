@@ -16,6 +16,16 @@ moves your code to the new one.
     `keycapControlSize`, `keycapTextOf` and `keycapText`.
 - The API docs use plain Flutter words: background, text colour, border, decoration, highlighted, light and dark
   mode.
+- **Text fields on ui_core.** `KeycapTextField` and every Keycap part that takes typing are ui_core's `RawTextField`,
+  with Keycap's own copy and paste menu (`KeycapTextContextMenu`: menu rows on a keycap plastic panel, one line on a
+  phone, a list on a desktop), selection handles (`KeycapTextSelectionControls`: a small accent key on a stem) and
+  lens (`KeycapTextMagnifier`), light and dark. The text, the caret and the well are as before.
+- **No Material under Keycap.** `KeycapTheme` no longer puts a Material `Theme` or Material's and Cupertino's
+  localizations under its parts: the menu's words come from ui_core's `RawWidgetsLocalizations`. Keycap's own routes
+  (`KeycapApp`, `KeycapPageRoute`) change pages as before; an app on `MaterialApp` whose `MaterialPageRoute`s should
+  too gives its `ThemeData` `keycapPageTransitions`.
+- **No cupertino_ui.** keycap_ui depends on ui_core ^3.2.0, material_ui (for one word of a date range field in
+  languages other than English, until ui_core has it) and lucide_icons_flutter.
 
 ## 4.0.0
 

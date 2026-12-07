@@ -6,15 +6,12 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
-import 'page_transitions.dart';
 
 /// How one part of Keycap looks, as Material's `ButtonStyle` is: every slot a
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
@@ -2637,9 +2634,7 @@ class KeycapThemeData with Diagnosticable {
 ///
 /// It sets the text, the glyphs and the text selection in the look's colour,
 /// declares the look's 4 px grid ([RawSpacingScope]) and its minimum tap targets
-/// ([KeycapThemeData.tapTargets]), and lays a Material theme under the look (its density
-/// pinned, its text colour off, its page change Keycap's) so the Material parts it
-/// draws with never show.
+/// ([KeycapThemeData.tapTargets]).
 ///
 /// ```dart
 /// KeycapTheme(data: KeycapThemeData.dark(), child: const NotesHome())
@@ -2670,34 +2665,22 @@ class KeycapTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    final bridge = _bridges[data] ??= _materialUnder(data);
-    // Over the app's navigator, the routes change pages by this theme:
-    // Keycap's, unless the app's own theme chose another.
-    final outer = Theme.of(context).pageTransitionsTheme;
-    final material =
-        outer == const PageTransitionsTheme() ||
-            outer == bridge.pageTransitionsTheme
-        ? bridge
-        : bridge.copyWith(pageTransitionsTheme: outer);
     Widget under = _InheritedKeycapTheme(
       theme: this,
-      child: Theme(
-        data: material,
-        child: RawSpacingScope(
-          spacing: RawSpacing.fallback,
-          child: RawTapTargetScope(
-            targets: data.tapTargets,
-            child: DefaultSelectionStyle(
-              cursorColor: colors.accent.top,
-              selectionColor: colors.accent.top.withValues(alpha: 0.28),
-              child: IconTheme(
-                data: IconThemeData(color: colors.text, size: 20),
-                child: DefaultTextStyle(
-                  style: data.textTheme.body,
-                  child: RawTypefaceScope.merge(
-                    typefaces: [data.textTheme.typeface],
-                    child: child,
-                  ),
+      child: RawSpacingScope(
+        spacing: RawSpacing.fallback,
+        child: RawTapTargetScope(
+          targets: data.tapTargets,
+          child: DefaultSelectionStyle(
+            cursorColor: colors.accent.top,
+            selectionColor: colors.accent.top.withValues(alpha: 0.28),
+            child: IconTheme(
+              data: IconThemeData(color: colors.text, size: 20),
+              child: DefaultTextStyle(
+                style: data.textTheme.body,
+                child: RawTypefaceScope.merge(
+                  typefaces: [data.textTheme.typeface],
+                  child: child,
                 ),
               ),
             ),
@@ -2705,73 +2688,7 @@ class KeycapTheme extends StatelessWidget {
         ),
       ),
     );
-    // The text field's menu asks for the words of the Material library the
-    // look is built on, and on iOS for Cupertino's: an app with none gets
-    // English, never a throw; an app that has them keeps its own.
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              const _MaterialWords(),
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              const _CupertinoWords(),
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
     return under;
-  }
-
-  static final Expando<ThemeData> _bridges = Expando('KeycapTheme bridges');
-
-  static ThemeData _materialUnder(KeycapThemeData data) {
-    final colors = data.colors;
-    return ThemeData(
-      brightness: colors.brightness,
-      fontFamily: data.textTheme.body.fontFamily,
-      useMaterial3: true,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: keycapPageTransitions,
-      ),
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: const Color(0x00000000),
-      splashColor: const Color(0x00000000),
-      hoverColor: const Color(0x00000000),
-      focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.background,
-      canvasColor: colors.panel,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: colors.accent.top,
-        brightness: colors.brightness,
-        primary: colors.accent.top,
-        onPrimary: colors.accent.legend,
-        surface: colors.panel,
-        onSurface: colors.text,
-        error: colors.dangerText,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: colors.accent.top,
-        selectionColor: colors.accent.top.withValues(alpha: 0.28),
-        selectionHandleColor: colors.accent.top,
-      ),
-    );
   }
 
   @override
@@ -2867,34 +2784,4 @@ class _AnimatedKeycapThemeState extends State<AnimatedKeycapTheme>
 extension KeycapThemeContext on BuildContext {
   /// [KeycapTheme.of] this context.
   KeycapThemeData get keycapTheme => KeycapTheme.of(this);
-}
-
-// The words of the Material and Cupertino libraries Keycap is built on,
-// which KeycapTheme gives its parts when the app gives none: English.
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
 }
