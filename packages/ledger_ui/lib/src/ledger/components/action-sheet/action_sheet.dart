@@ -16,12 +16,17 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
-/// One act of a [LedgerActionSheet]: its [label], the [value] it answers
-/// with, a glyph, and whether it cannot be taken back.
+/// One action of a [LedgerActionSheet]: its [label], the [value] it answers
+/// with, an icon, and whether it cannot be taken back.
+// ignore: deprecated_member_use_from_same_package
+typedef LedgerSheetAction<T> = LedgerSheetAct<T>;
+
+/// The same as [LedgerSheetAction].
+@Deprecated('Use LedgerSheetAction. This was deprecated in ledger_ui 4.1.0.')
 @immutable
-class LedgerSheetAction<T> {
+class LedgerSheetAct<T> {
   /// An action labelled [label] answering [value].
-  const LedgerSheetAction(
+  const LedgerSheetAct(
     this.label, {
     required this.value,
     this.icon,
@@ -41,18 +46,6 @@ class LedgerSheetAction<T> {
   final bool isDestructiveAction;
 }
 
-/// The same as [LedgerSheetAction].
-@Deprecated('Use LedgerSheetAction. This was deprecated in ledger_ui 4.1.0.')
-class LedgerSheetAct<T> extends LedgerSheetAction<T> {
-  /// The same as [LedgerSheetAction.new].
-  const LedgerSheetAct(
-    super.label, {
-    required super.value,
-    super.icon,
-    super.isDestructiveAction,
-  });
-}
-
 /// The acts of an action sheet (what to do with a receipt: Replace the
 /// photo, Download, Delete), drawn in place: [message] in the second ink
 /// over them, then each act a line 52 tall under a hairline, its glyph and
@@ -62,20 +55,27 @@ class LedgerSheetAct<T> extends LedgerSheetAction<T> {
 /// its foot.
 ///
 /// ```dart
-/// LedgerActionSheet<String>(acts: const [LedgerSheetAct('Download', value: 'download')], onSelected: (v) {})
+/// LedgerActionSheet<String>(actions: const [LedgerSheetAction('Download', value: 'download')], onSelected: (v) {})
 /// ```
 class LedgerActionSheet<T> extends StatelessWidget {
-  /// The [acts], each answering [onSelected].
+  /// The [actions], each answering [onSelected].
   const LedgerActionSheet({
-    required this.acts,
+    List<LedgerSheetAction<T>>? actions,
+    @Deprecated('Use actions. This was deprecated in ledger_ui 4.1.0.')
+    List<LedgerSheetAction<T>>? acts,
     required this.onSelected,
     this.message,
     this.style,
     super.key,
-  });
+  }) : assert(actions != null || acts != null, 'actions is required'),
+       actions = (actions ?? acts) as List<LedgerSheetAction<T>>;
 
-  /// The acts, in order; the one that cannot be taken back last.
-  final List<LedgerSheetAction<T>> acts;
+  /// The actions, in order; the one that cannot be taken back last.
+  final List<LedgerSheetAction<T>> actions;
+
+  /// The same as [actions].
+  @Deprecated('Use actions. This was deprecated in ledger_ui 4.1.0.')
+  List<LedgerSheetAction<T>> get acts => actions;
 
   /// Called with the act chosen.
   final ValueChanged<T> onSelected;
@@ -94,7 +94,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<LedgerSheetAction<T>>('acts', acts))
+      ..add(IterableProperty<LedgerSheetAction<T>>('actions', actions))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
       ..add(ledgerSlotProperty('message', message, defaultValue: null));
     properties.add(
@@ -120,7 +120,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
               ], const {}).textStyleOver(t.bodySmall.colored(t.textSecondary)),
             ),
           ),
-        for (final a in acts)
+        for (final a in actions)
           LedgerPressable(
             onTap: () => onSelected(a.value),
             semanticLabel: a.label,
@@ -185,17 +185,19 @@ class LedgerActionSheet<T> extends StatelessWidget {
 
   static const double _line = 52;
 
-  /// Raises [acts] on a sheet titled [title] (on a phone off the bottom edge,
+  /// Raises [actions] on a sheet titled [title] (on a phone off the bottom edge,
   /// at desktop width as a dialog) with Cancel at its foot. Completes with the
   /// value of the act chosen; null when it is cancelled or dismissed.
   ///
   /// ```dart
-  /// final act = await LedgerActionSheet.show<String>(context, title: 'Receipt', acts: const [LedgerSheetAct('Delete', value: 'delete', isDestructiveAction: true)]);
+  /// final act = await LedgerActionSheet.show<String>(context, title: 'Receipt', actions: const [LedgerSheetAction('Delete', value: 'delete', isDestructiveAction: true)]);
   /// ```
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,
-    required List<LedgerSheetAction<T>> acts,
+    List<LedgerSheetAction<T>>? actions,
+    @Deprecated('Use actions. This was deprecated in ledger_ui 4.1.0.')
+    List<LedgerSheetAction<T>>? acts,
     String? message,
     String? cancelLabel,
   }) => LedgerSheet.show<T>(
@@ -204,7 +206,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
     close: false,
     builder: (sheetContext) => [
       LedgerActionSheet<T>(
-        acts: acts,
+        actions: (actions ?? acts)!,
         message: message == null ? null : Text(message),
         onSelected: (v) => Navigator.of(sheetContext).pop(v),
       ),

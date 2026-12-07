@@ -56,7 +56,7 @@ class _RaisedState extends State<_Raised> {
       context,
       title: 'Receipt',
       message: 'Corner Market, Oct 27, \$64.18',
-      acts: const [
+      actions: const [
         LedgerSheetAction(
           'Replace the photo',
           value: 'Replaced',

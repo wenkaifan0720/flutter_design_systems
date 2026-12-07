@@ -50,6 +50,19 @@ void theme(LedgerThemeData t, RawStyleOf style, Canvas canvas) {
   final delegates = [ledgerWidgetsWords];
 }
 
+Future<void> sheet(BuildContext context) async {
+  final sheet = LedgerActionSheet<int>(
+    acts: const [LedgerSheetAct('Delete', value: 1)],
+    onSelected: (v) {},
+  );
+  print(sheet.acts);
+  await LedgerActionSheet.show<int>(
+    context,
+    title: 'Receipt',
+    acts: const [LedgerSheetAct('Delete', value: 1)],
+  );
+}
+
 void parts(LedgerThemeData t) {
   const stamp = LedgerStamp(ink: Color(0xFF1F6B4A));
   print(stamp.ink);

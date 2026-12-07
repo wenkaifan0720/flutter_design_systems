@@ -321,7 +321,7 @@ void main() {
           onPressed: () => LedgerActionSheet.show<String>(
             context,
             title: 'This photo',
-            acts: const [
+            actions: const [
               LedgerSheetAction('Share', value: 'share'),
               LedgerSheetAction(
                 'Delete',

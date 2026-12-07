@@ -1929,6 +1929,35 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'washes'
         newName: 'showsOverlay'
+  - title: "Rename to 'actions'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerActionSheet'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'acts'
+        newName: 'actions'
+  - title: "Rename to 'actions'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'acts'
+      inClass: 'LedgerActionSheet'
+    changes:
+      - kind: 'rename'
+        newName: 'actions'
+  - title: "Rename to 'actions'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      method: 'show'
+      inClass: 'LedgerActionSheet'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'acts'
+        newName: 'actions'
   - title: "Rename to 'action'"
     date: 2026-12-06
     element:
