@@ -12,18 +12,20 @@ import 'package:ui_core/ui_core.dart';
 
 import '../elevation.dart';
 import '../glyphs.dart';
-import '../internal/tokens/keys.g.dart';
 import '../states.dart';
 import '../theme.dart';
+import '../internal/tokens/tokens.g.dart';
 
 /// The menu over a selection in an Expressive field: Cut, Copy, Paste,
 /// Select all and what else the platform offers, in the platform's words.
 ///
-/// On a phone it is Material 3's toolbar: a pill 44 high on the `surface`
-/// role at elevation 1, one line of words in `onSurface` over the selection
-/// (under it where there is no room above); what doesn't fit goes to
-/// further pages, turned by a chevron at the pill's ends. On a desktop it is
-/// a card 222 wide at the pointer, one row 36 high per entry. ui_core's
+/// It stands on the theme's menu container (the `surfaceContainer` role at
+/// elevation 2, as [ExpressiveMenu] does). On a phone it is Material 3's
+/// toolbar: a pill 44 high, one line of words in `onSurface` over the
+/// selection (under it where there is no room above); what doesn't fit goes
+/// to further pages, turned by a chevron at the pill's ends. On a desktop it
+/// is a card 222 wide at the pointer in the menu's corners, one row 36 high
+/// per entry. ui_core's
 /// [RawTextSelectionMenu] places it.
 ///
 /// ```dart
@@ -60,9 +62,8 @@ class ExpressiveTextContextMenu extends StatelessWidget {
   static const double _barEnd = 5;
   static const double _barGap = 9.5;
 
-  // Material's desktop menu: its width and corners, and its rows.
+  // Material's desktop menu: its width, and its rows.
   static const double _cardWidth = 222;
-  static const double _cardRadius = 7;
   static const double _rowHeight = 36;
 
   @override
@@ -97,7 +98,7 @@ class ExpressiveTextContextMenu extends StatelessWidget {
     if (menu.layout == RawTextSelectionMenuLayout.bar) {
       return _surface(
         context,
-        radius: _barHeight / 2,
+        shape: const StadiumBorder(),
         child: SizedBox(
           height: _barHeight,
           child: Padding(
@@ -126,7 +127,7 @@ class ExpressiveTextContextMenu extends StatelessWidget {
       width: _cardWidth,
       child: _surface(
         context,
-        radius: _cardRadius,
+        shape: t.shapes.of(ExpressiveMenuTokens.containerShape),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -153,14 +154,13 @@ class ExpressiveTextContextMenu extends StatelessWidget {
 
   static Widget _surface(
     BuildContext context, {
-    required double radius,
+    required ShapeBorder shape,
     required Widget child,
   }) => ExpressiveSurface(
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(radius)),
-    ),
-    color: ExpressiveTheme.of(context).colors.surface,
-    shadowElevation: ExpressiveElevationLevel.level1,
+    shape: shape,
+    color: ExpressiveTheme.of(context).colors
+        .role(ExpressiveMenuTokens.containerColor),
+    shadowElevation: ExpressiveMenuTokens.containerElevation,
     child: child,
   );
 
