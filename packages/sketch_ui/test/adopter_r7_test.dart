@@ -21,6 +21,9 @@ String _docOver(List<String> lines, int line) {
   var j = line - 1;
   while (j >= 0 &&
       (lines[j].startsWith('@') ||
+          // A long annotation's message and its closing parenthesis.
+          lines[j].startsWith('  ') ||
+          lines[j] == ')' ||
           (lines[j].startsWith('//') && !lines[j].startsWith('///')))) {
     j--;
   }

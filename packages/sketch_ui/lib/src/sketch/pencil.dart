@@ -917,6 +917,8 @@ abstract final class SketchPencil {
 typedef SketchDecoration = SketchInk;
 
 /// The same as [SketchDecoration].
+///
+/// {@category Theme}
 @Deprecated('Use SketchDecoration. This was deprecated in sketch_ui 4.1.0.')
 @immutable
 class SketchInk {
@@ -1510,6 +1512,8 @@ class SketchDecorationPainter extends CustomPainter {
 }
 
 /// The same as [SketchDecorationPainter].
+///
+/// {@category Theme}
 @Deprecated(
   'Use SketchDecorationPainter. This was deprecated in sketch_ui 4.1.0.',
 )
