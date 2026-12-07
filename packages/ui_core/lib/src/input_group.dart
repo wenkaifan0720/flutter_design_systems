@@ -12,6 +12,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/text_field_scope.dart';
 import 'localizations.dart';
 
 /// Builds the group's frame around [child] (the field and its add-ons) for
@@ -132,14 +133,17 @@ class _RawInputGroupState extends State<RawInputGroup> {
       onFocusChange: (focused) => setState(() => _focused = focused),
       child: group,
     );
-    group = GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      excludeFromSemantics: true,
-      // A tap the add-ons do not take (their own buttons win the arena)
-      // puts the caret in the field.
-      onTap: widget.enabled ? widget.focusNode.requestFocus : null,
-      child: group,
-    );
+    // A tap the add-ons do not take (their own buttons win the arena) puts
+    // the caret in the field. In a text field's builder the field takes it,
+    // placing the caret where the tap is, as a tap on the text does.
+    if (!TextFieldDecorationScope.isIn(context)) {
+      group = GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
+        onTap: widget.enabled ? widget.focusNode.requestFocus : null,
+        child: group,
+      );
+    }
     group = MouseRegion(
       cursor: widget.enabled ? widget.mouseCursor : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
