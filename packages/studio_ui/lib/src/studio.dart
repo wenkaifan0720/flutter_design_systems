@@ -20,6 +20,7 @@ export 'studio/choices.dart';
 export 'studio/collections.dart';
 export 'studio/component_themes.dart';
 export 'studio/controls.dart';
+export 'studio/editing.dart';
 export 'studio/display.dart';
 export 'studio/entry.dart';
 export 'studio/feedback.dart';

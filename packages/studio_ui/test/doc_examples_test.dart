@@ -3,6 +3,7 @@ import 'package:studio_ui/studio_parts.dart';
 
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, PageTransitionsTheme, ThemeData;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -1277,6 +1278,13 @@ final Map<String, DocExample> _examples = {
       labelOf: (path) => path.split('/').last,
     );
   },
+  'StudioTextContextMenu': (context) =>
+      const RawTextField(contextMenuBuilder: StudioTextContextMenu.editable),
+  'StudioTextSelectionControls': (context) => RawTextField(
+    selectionControls: StudioTextSelectionControls.of(defaultTargetPlatform),
+  ),
+  'StudioTextMagnifier': (context) =>
+      RawTextField(magnifierConfiguration: StudioTextMagnifier.configuration),
 };
 
 /// The bare app each example runs in: the look's host above the navigator,

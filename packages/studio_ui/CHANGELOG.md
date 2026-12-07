@@ -18,6 +18,16 @@ your code to the new one.
   width alone, so other changes to the window don't rebuild them.
 - The API docs use plain Flutter words: text, colour, surface, decoration, edge, light and dark mode. Studio's lamps,
   legends and lit keys keep their names: they are the gear the look draws.
+- **Text fields on ui_core.** `StudioTextField` and every Studio part that takes typing are ui_core's `RawTextField`,
+  with Studio's own copy and paste menu (`StudioTextContextMenu`: rows on a glass list in its metal bezel, one line on
+  a phone, a list on a desktop), selection handles (`StudioTextSelectionControls`: a lit lamp on a stem) and lens
+  (`StudioTextMagnifier`), light and dark. The text, the caret and the window are as before.
+- **No Material under Studio.** `StudioTheme` no longer puts a Material `Theme` or Material's and Cupertino's
+  localizations under its parts: the menu's words come from ui_core's `RawWidgetsLocalizations`. Studio's own routes
+  (`StudioApp`, `StudioPageRoute`) change pages as before; an app on `MaterialApp` whose `MaterialPageRoute`s should
+  too gives its `ThemeData` `studioPageTransitions`.
+- **ui_core and Lucide alone.** studio_ui depends on ui_core ^3.2.0 and lucide_icons_flutter, no longer on material_ui
+  or cupertino_ui.
 
 ## 4.0.0
 

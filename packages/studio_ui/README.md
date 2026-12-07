@@ -160,8 +160,8 @@ StudioKnob(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.1.0 and
-builds on material_ui, cupertino_ui and lucide_icons_flutter.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core and
+lucide_icons_flutter, with no material_ui or cupertino_ui.
 
 ## Licence and notices
 

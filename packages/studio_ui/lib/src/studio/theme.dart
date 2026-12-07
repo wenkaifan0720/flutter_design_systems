@@ -5,17 +5,14 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'glyphs.dart';
 import 'signature.dart';
 import 'parts/fonts.dart';
-import 'transitions.dart' show studioPageTransitions;
 
 // Below this chroma an indicator is a white or a grey: a light with no hue of
 // its own, which keeps the set it lights hue-free.
@@ -1648,7 +1645,8 @@ class StudioThemeData with Diagnosticable {
 }
 
 /// Studio for [child]: the theme, the grid its spacing stands on, the minimum
-/// tap targets its controls stand at, and the Material theme under its parts.
+/// tap targets its controls stand at, the default text, icons and selection
+/// colours.
 /// Install it once, in an app's `builder:`.
 ///
 /// ```dart
@@ -1680,39 +1678,26 @@ class StudioTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    final bridge = _bridges[data] ??= _materialUnder(colors, data.typeface);
-    // The Theme stands over the app's navigator when StudioTheme is in the
-    // app's builder, so its routes change pages by this theme: Studio's,
-    // unless the app's own theme chose another.
-    final outer = Theme.of(context).pageTransitionsTheme;
-    final material =
-        outer == const PageTransitionsTheme() ||
-            outer == bridge.pageTransitionsTheme
-        ? bridge
-        : bridge.copyWith(pageTransitionsTheme: outer);
     // The face in use, so a label in it centres by its own capitals; an app's own faces above stay below it.
     Widget under = RawTypefaceScope.merge(
       typefaces: [data.typeface],
       child: _InheritedStudioTheme(
         theme: this,
-        child: Theme(
-          data: material,
-          child: RawSpacingScope(
-            spacing: RawSpacing.fallback,
-            child: RawTapTargetScope(
-              targets:
-                  data.tapTargets ??
-                  RawTapTargets.maybeOf(context) ??
-                  RawTapTargets.fallback,
-              child: DefaultSelectionStyle(
-                cursorColor: colors.indicator,
-                selectionColor: colors.indicator.withValues(alpha: 0.35),
-                child: IconTheme(
-                  data: IconThemeData(color: colors.legend, size: 20),
-                  child: DefaultTextStyle(
-                    style: data.textTheme.body,
-                    child: child,
-                  ),
+        child: RawSpacingScope(
+          spacing: RawSpacing.fallback,
+          child: RawTapTargetScope(
+            targets:
+                data.tapTargets ??
+                RawTapTargets.maybeOf(context) ??
+                RawTapTargets.fallback,
+            child: DefaultSelectionStyle(
+              cursorColor: colors.indicator,
+              selectionColor: colors.indicator.withValues(alpha: 0.35),
+              child: IconTheme(
+                data: IconThemeData(color: colors.legend, size: 20),
+                child: DefaultTextStyle(
+                  style: data.textTheme.body,
+                  child: child,
                 ),
               ),
             ),
@@ -1720,76 +1705,8 @@ class StudioTheme extends StatelessWidget {
         ),
       ),
     );
-    // Studio's text field asks for the words of the Material library Studio
-    // is built on, and its menu on iOS for Cupertino's. An app with none of
-    // either gets Studio's own English, never a throw; an app that has them
-    // keeps its own. The app's direction is kept.
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              const _MaterialWords(),
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              const _CupertinoWords(),
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
     return under;
   }
-
-  static final Expando<ThemeData> _bridges = Expando('StudioTheme bridges');
-
-  static ThemeData _materialUnder(StudioColors colors, RawTypeface typeface) =>
-      ThemeData(
-        brightness: colors.brightness,
-        fontFamily: typeface.fontFamily,
-        fontFamilyFallback: typeface.fallback.isEmpty
-            ? null
-            : typeface.fallback,
-        useMaterial3: true,
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: studioPageTransitions,
-        ),
-        visualDensity: VisualDensity.standard,
-        materialTapTargetSize: MaterialTapTargetSize.padded,
-        splashFactory: NoSplash.splashFactory,
-        highlightColor: const Color(0x00000000),
-        splashColor: const Color(0x00000000),
-        hoverColor: const Color(0x00000000),
-        focusColor: const Color(0x00000000),
-        scaffoldBackgroundColor: colors.chassis,
-        canvasColor: colors.chassis,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: colors.indicator,
-          brightness: colors.brightness,
-          primary: colors.indicator,
-          onPrimary: colors.onIndicator,
-          surface: colors.panel,
-          onSurface: colors.legend,
-          error: colors.danger,
-        ),
-        textSelectionTheme: TextSelectionThemeData(
-          cursorColor: colors.indicator,
-          selectionColor: colors.indicator.withValues(alpha: 0.35),
-          selectionHandleColor: colors.indicator,
-        ),
-      );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1878,33 +1795,6 @@ extension StudioThemeContext on BuildContext {
 
 // The words of the Material and Cupertino libraries Studio is built on, which
 // StudioTheme gives its parts when the app gives none: English in any locale.
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
-}
 
 /// [colors] behind [display]: its readout glass and figures replaced where the display sets them. Kept here, beside
 /// the theme that calls it, so a copy of this file that owns [StudioColors] reads the display's tokens as given.

@@ -4,8 +4,8 @@
 /// the leading edge stays round it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:flutter/widgets.dart';
 
 import 'parts/curved.dart';
 

@@ -4,10 +4,11 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:flutter/widgets.dart';
 
+import 'editing.dart';
 import 'lettering.dart';
 import 'parts/field_frame.dart';
 import 'surface.dart';
@@ -355,30 +356,40 @@ class _StudioTextFieldState extends State<StudioTextField> {
         ),
         _ => null,
       },
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          decoration: null,
-          style: words,
-          cursorColor: c.indicator,
-          cursorWidth: 2,
-          obscureText: widget.obscureText,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          autofillHints: widget.autofillHints,
-          inputFormatters: widget.inputFormatters,
-          onChanged: widget.onChanged,
-          onSubmitted: widget.onSubmitted,
-          onEditingComplete: widget.onEditingComplete,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          maxLines: widget.maxLines,
-          minLines: widget.minLines,
+      child: RawTextField(
+        controller: _controller,
+        focusNode: _focus,
+        // What Material's field laid under the look's words, the words winning.
+        style: _materialBody
+            .copyWith(
+              fontFamily: theme.typeface.fontFamily,
+              fontFamilyFallback: theme.typeface.fallback.isEmpty
+                  ? null
+                  : theme.typeface.fallback,
+            )
+            .merge(words),
+        cursorColor: c.indicator,
+        cursorWidth: 2,
+        obscureText: widget.obscureText,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        textCapitalization: widget.textCapitalization,
+        autofillHints: widget.autofillHints,
+        inputFormatters: widget.inputFormatters,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        onEditingComplete: widget.onEditingComplete,
+        enabled: widget.enabled,
+        readOnly: widget.readOnly,
+        autofocus: widget.autofocus,
+        maxLines: widget.maxLines,
+        minLines: widget.minLines,
+        keyboardAppearance: c.brightness,
+        contextMenuBuilder: StudioTextContextMenu.editable,
+        selectionControls: StudioTextSelectionControls.of(
+          defaultTargetPlatform,
         ),
+        magnifierConfiguration: StudioTextMagnifier.configuration,
       ),
     );
     // A field with words of its own is framed: the frame reads them on the
@@ -498,3 +509,16 @@ class _StudioTextFieldState extends State<StudioTextField> {
     );
   }
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);
