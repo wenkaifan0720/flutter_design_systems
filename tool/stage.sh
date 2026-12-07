@@ -19,6 +19,10 @@
 # through a pubspec_overrides.yaml, as it will resolve once the release has published it. The stage itself carries no
 # override. <dir> defaults to $TMPDIR/fds-stage, outside the repository, so no analysis_options.yaml of the repository's
 # reaches a stage.
+#
+# pub.dev counts as having a version once the package's listing (/api/packages/<package>) has it, and the cached
+# listings of the repository's packages are dropped before each resolve, so a stage never resolves from a listing
+# older than an upload. With STAGE_PUB_CACHE=<dir> the stage's resolves use that pub cache instead of PUB_CACHE.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
@@ -60,8 +64,34 @@ fail() {
 
 version_of() { sed -n 's/^version: *//p' "$1/pubspec.yaml"; }
 
-# Whether pub.dev serves version $2 of package $1.
-on_pub_dev() { curl -fsS -o /dev/null "$hosted/api/packages/$1/versions/$2" 2>/dev/null; }
+# Whether pub.dev lists version $2 of package $1: in the package's listing (/api/packages/$1), which pub get reads.
+# pub.dev serves /api/packages/$1/versions/$2 before the listing has the version.
+on_pub_dev() {
+  local listing
+  listing="$(curl -fsS -H 'Accept: application/vnd.pub.v2+json' "$hosted/api/packages/$1" 2>/dev/null)" || return 1
+  grep -qF "\"version\":\"$2\"" <<<"$listing"
+}
+
+# pub keeps each package's version listing in its cache ($PUB_CACHE/hosted/<host>/.cache/<package>-versions.json) and
+# can answer from it after an upload has changed it, so a resolve misses a version published minutes before. A
+# listing dropped is fetched again.
+if [[ -n "${STAGE_PUB_CACHE:-}" ]]; then
+  export PUB_CACHE="$STAGE_PUB_CACHE"
+fi
+pub_cache="${PUB_CACHE:-$HOME/.pub-cache}"
+host_dir="${hosted#*://}"
+host_dir="${host_dir%/}"
+host_dir="${host_dir//\//%47}"
+host_dir="${host_dir//:/%58}"
+forget_listing() { rm -f "${pub_cache:?}/hosted/${host_dir:?}/.cache/${1:?}-versions.json"; }
+
+# Drops the cached listings of this repository's packages that the pubspec.yaml files in $@ name.
+forget_repo_listings() {
+  local dep
+  for dep in $(for d in "$@"; do deps_of "$d"; done | sort -u); do
+    if in_repo "$dep"; then forget_listing "$dep"; fi
+  done
+}
 
 # The names under dependencies: and dev_dependencies: in the pubspec.yaml in $1, if there is one.
 deps_of() {
@@ -106,6 +136,7 @@ stage() {
 
   # 1. The dry run.
   local dry
+  forget_repo_listings "$dir" "$dir/example"
   dry="$(dart pub publish --dry-run --directory="$dir" 2>&1)" || {
     echo "$dry"
     fail "$name: the dry run failed"
@@ -161,6 +192,7 @@ stage() {
     printf 'dependency_overrides:\n%s' "$overrides" >"$check/pubspec_overrides.yaml"
     [[ ! -d "$check/example" ]] || cp "$check/pubspec_overrides.yaml" "$check/example/pubspec_overrides.yaml"
   fi
+  forget_repo_listings "$check" "$check/example"
   flutter pub get --directory="$check" >"$out/.check/$name.pub.log" 2>&1 || {
     cat "$out/.check/$name.pub.log"
     fail "$name: the stage does not resolve from pub.dev"

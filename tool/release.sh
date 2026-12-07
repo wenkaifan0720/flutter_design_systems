@@ -9,7 +9,8 @@
 #               commit; nothing is published, tagged or pushed.
 #   <package>   release only these (in the order above); by default, every published package of the workspace.
 #
-# A package whose version pub.dev has already, or whose tag exists, is skipped. Publishing needs `dart pub` signed in to
+# A package whose version pub.dev lists already, or whose tag exists, is skipped; a package waits until pub.dev's listing
+# has each one published before it, and its cached listing is dropped once it is published. Publishing needs `dart pub` signed in to
 # an uploader of each package and `gh` signed in to this repository. With RELEASE_LOCK=<file> the run holds that lock
 # (lockf, or flock on Linux) for its whole length, so other release jobs on the machine wait for it.
 set -euo pipefail
@@ -44,7 +45,23 @@ fail() {
   exit 1
 }
 
-on_pub_dev() { curl -fsS -o /dev/null "$hosted/api/packages/$1/versions/$2" 2>/dev/null; }
+# Whether pub.dev lists version $2 of package $1: in the package's listing (/api/packages/$1), which pub get reads.
+# pub.dev serves /api/packages/$1/versions/$2 before the listing has the version.
+on_pub_dev() {
+  local listing
+  listing="$(curl -fsS -H 'Accept: application/vnd.pub.v2+json' "$hosted/api/packages/$1" 2>/dev/null)" || return 1
+  grep -qF "\"version\":\"$2\"" <<<"$listing"
+}
+
+# pub keeps each package's version listing in its cache ($PUB_CACHE/hosted/<host>/.cache/<package>-versions.json) and
+# can answer from it after an upload has changed it, so a resolve misses a version published minutes before. A
+# listing dropped is fetched again.
+pub_cache="${PUB_CACHE:-$HOME/.pub-cache}"
+host_dir="${hosted#*://}"
+host_dir="${host_dir%/}"
+host_dir="${host_dir//\//%47}"
+host_dir="${host_dir//:/%58}"
+forget_listing() { rm -f "${pub_cache:?}/hosted/${host_dir:?}/.cache/${1:?}-versions.json"; }
 
 # The workspace's published packages: ui_core, ui_core_test, then the rest by name.
 members() {
@@ -132,6 +149,7 @@ for package in "${release[@]}"; do
   version="$(sed -n 's/^version: *//p' "$root/packages/$package/pubspec.yaml")"
   echo "== publishing $package $version"
   dart pub publish --force --directory="$out/$package"
+  forget_listing "$package"
   git -C "$root" tag -a "$package-v$version" -m "$package $version" "$sha"
   git -C "$root" push -q origin "refs/tags/$package-v$version"
   echo "$package $version published and tagged $package-v$version"
