@@ -44,5 +44,6 @@ void calls(
   final f4 = applianceTextOf;
   final f5 = applianceFieldText;
   print(applianceWidgetsLocalizationsDelegate);
+  print(applianceFocusLight(color: null));
   ApplianceSurfaceDecoration? t6;
 }

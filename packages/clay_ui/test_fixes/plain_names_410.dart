@@ -44,6 +44,9 @@ void calls(
   print(ClaySurface(face: a3.decoration));
   print(a4.face);
   print(AnimatedClaySurface(face: a4.decoration));
+  print(claySignalSide(ground: null));
+  print(claySignalFace(ground: null));
+  print(clayScalerToFit(room: null));
   final f1 = claySignalFace;
   final f2 = clayStyledFace;
   final f3 = clayEntryFace;
@@ -54,4 +57,16 @@ void calls(
   ClayButtonFace? t7;
   ClayFace? t8;
   print(ClayTextTheme.from(ink: a5, secondaryInk: a5));
+  print(ClayTextTheme.from(secondaryInk: null));
+  print(claySignalDecoration(ground: null));
+  print(ClayColors(chosenInkSecondary: null));
+  print(a0.copyWith(chosenInkSecondary: null));
+  print(ClayColors(risenInkSecondary: null));
+  print(a0.copyWith(risenInkSecondary: null));
+  print(ClayColors(inkQuiet: null));
+  print(a0.copyWith(inkQuiet: null));
+  print(ClayColors(wellAccentInk: null));
+  print(a0.copyWith(wellAccentInk: null));
+  print(ClayColors(tagInks: null));
+  print(a0.copyWith(tagInks: null));
 }
