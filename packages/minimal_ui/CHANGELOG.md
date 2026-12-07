@@ -22,8 +22,8 @@ Plain names, plain docs, tidier runtime. Nothing breaks: every old name still wo
   (`MinimalTextSelectionControls`) and lens (`MinimalTextMagnifier`), where 4.0.0 showed Material's and Cupertino's. The
   menu's words are ui_core's, in the app's language.
 - **`MinimalTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
-  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Minimal's colours
-  and `minimalPageTransitions` if you want them.
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Minimal's colours and
+  a `PageTransitionsTheme(builders: minimalPageTransitions)` if you want them.
 - **Deprecated, going in 5.0:** `minimalMissingWords`. `MinimalApp` and `MinimalTheme` still install Material's
   and Cupertino's words; 5.0 stops, and an app with Material or Cupertino widgets adds flutter_localizations'
   delegates itself.

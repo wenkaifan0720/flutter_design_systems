@@ -31,8 +31,8 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   pages, where 4.0.0 wrapped it onto a second line.
 - A `FrostedPage` and a `FrostedPageRoute` move Frosted's way whatever the app's `ThemeData` names.
 - **`FrostedTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
-  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Frosted's colours
-  and `frostedPageTransitions` if you want them.
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Frosted's colours and
+  a `PageTransitionsTheme(builders: frostedPageTransitions)` if you want them.
 - **Deprecated, going in 5.0:** `frostedMaterialWords` and `frostedCupertinoWords`. `FrostedApp` and `FrostedTheme`
   still install Material's and Cupertino's words; 5.0 stops, and an app with Material or Cupertino widgets adds
   flutter_localizations' delegates itself.

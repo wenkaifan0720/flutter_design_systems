@@ -44,9 +44,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
 - **No Material under Retro Desktop.** `RetroDesktopTheme` no longer puts a Material `Theme` under its parts: a field's
   caret and selection take the look's colours from `DefaultSelectionStyle`, and the menu's words come from ui_core's
   `RawWidgetsLocalizations`. Retro Desktop's own routes (`RetroDesktopApp`, `RetroDesktopPageRoute`) change pages as
-  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData`
-  `retroDesktopPageTransitions`. A `Scaffold` under the theme takes Material's background, no longer the desktop's
-  colour.
+  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` a
+  `PageTransitionsTheme(builders: retroDesktopPageTransitions)`. A `Scaffold` under the theme takes Material's
+  background, no longer the desktop's colour.
 - **Platforms.** A part's reach and the menu's layout follow the host's platform (`RetroDesktopHost.platform`, else the
   app's scrolling platform, which a `MaterialApp`'s theme sets), as before. A text field's gestures, handles and lens
   follow the device's platform, as ui_core's `RawTextField` does.

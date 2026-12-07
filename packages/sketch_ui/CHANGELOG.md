@@ -28,8 +28,9 @@ your code to the new one.
   before, and the caret's handle still leaves the text round it its taps. On Android Flutter already gave a handle
   that box.
 - **No Material under Sketch.** `SketchTheme` no longer puts a Material `Theme` under its parts: the menu's words come
-  from ui_core's `RawWidgetsLocalizations`. Sketch's own routes (`SketchApp`, `SketchPageRoute`) change pages as
-  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` `sketchPageTransitions`.
+  from ui_core's `RawWidgetsLocalizations`. Sketch's own routes (`SketchApp`, `SketchPageRoute`) change pages as before;
+  an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` a
+  `PageTransitionsTheme(builders: sketchPageTransitions)`.
 - **`SketchApp` and `SketchTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the app gives
   none, they give an app's own Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops giving
   them: an app that uses Material or Cupertino widgets adds their delegates itself.

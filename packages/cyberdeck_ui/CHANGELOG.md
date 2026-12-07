@@ -19,8 +19,8 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   handles (`CyberdeckTextSelectionControls`) and lens (`CyberdeckTextMagnifier`), where 4.0.0 showed Material's and
   Cupertino's. The menu speaks the app's language (ui_core's words), where 4.0.0 said English.
 - **`CyberdeckTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
-  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData`
-  `cyberdeckPageTransitions` if you want Cyberdeck's.
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` a
+  `PageTransitionsTheme(builders: cyberdeckPageTransitions)` if you want Cyberdeck's.
 - `CyberdeckApp`, `CyberdeckHost` and `CyberdeckTheme` still install Material's and Cupertino's words for your own
   Material and Cupertino widgets; 5.0 stops, and an app with them adds flutter_localizations' delegates itself.
 

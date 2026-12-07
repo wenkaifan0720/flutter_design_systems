@@ -30,8 +30,8 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   ui_core's words in a language Fluent 2 has none of its own for.
 - A `Fluent2Page` moves Fluent 2's way whatever the app's `ThemeData` names, as a `Fluent2PageRoute` does.
 - **`Fluent2Theme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
-  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Fluent 2's colours
-  and `fluent2PageTransitions` if you want them.
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Fluent 2's colours and
+  a `PageTransitionsTheme(builders: fluent2PageTransitions)` if you want them.
 - **Deprecated, going in 5.0:** `fluent2MaterialWords` and `fluent2CupertinoWords`. `Fluent2App` and `Fluent2Theme`
   still install Material's and Cupertino's words; 5.0 stops, and an app with Material or Cupertino widgets adds
   flutter_localizations' delegates itself.

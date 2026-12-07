@@ -39,9 +39,10 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   before, and the caret's handle still leaves the text round it its taps. On Android Flutter already gave a handle
   that box.
 - **No Material under Ledger.** `LedgerTheme` no longer puts a Material `Theme` under its parts: the menu's words, and
-  the count a screen reader hears under a text area ("12 characters remaining", the real count in every language),
-  come from ui_core's `RawWidgetsLocalizations`. Ledger's own routes (`LedgerApp`, `LedgerPageRoute`) change pages as
-  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` `ledgerPageTransitions`.
+  the count a screen reader hears under a text area ("12 characters remaining", the real count in every language), come
+  from ui_core's `RawWidgetsLocalizations`. Ledger's own routes (`LedgerApp`, `LedgerPageRoute`) change pages as before;
+  an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` a
+  `PageTransitionsTheme(builders: ledgerPageTransitions)`.
 - **`LedgerApp` and `LedgerTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the app gives
   none, they give an app's own Material or Cupertino widgets Material's and Cupertino's words, in the app's language
   where material_ui and cupertino_ui translate it. 5.0 stops giving them: an app that uses Material or Cupertino widgets
@@ -50,9 +51,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   whatever theme stands above them, and `LedgerHost` no longer puts a Material `Theme` over the app's pages.
   `LedgerHost.platform` still sets a scroll's physics, a page's motion and its back gesture; a text field follows the
   device's platform. Ledger's dialogs, sheets, toasts and screens no longer stand on a Material.
-- **material_ui and cupertino_ui until 5.0.** ledger_ui depends on ui_core ^3.2.0, material_ui (the page routes'
-  `MaterialRouteTransitionMixin` and the deprecated `ledgerMaterialWords`) and cupertino_ui (the deprecated `ledgerCupertinoWords`), the two delegates `LedgerApp` and `LedgerTheme`
-  give.
+- **material_ui and cupertino_ui until 5.0.** ledger_ui depends on ui_core ^3.2.0, lucide_icons_flutter, intl (money,
+  above), material_ui (the page routes' `MaterialRouteTransitionMixin` and the deprecated `ledgerMaterialWords`) and
+  cupertino_ui (the deprecated `ledgerCupertinoWords`), the two delegates `LedgerApp` and `LedgerTheme` give.
 
 ## 4.0.0
 

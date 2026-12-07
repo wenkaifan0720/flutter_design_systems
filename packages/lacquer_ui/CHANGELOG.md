@@ -26,10 +26,10 @@ moves your code to the new one.
   left the selection as it was. The handle now stands in that box and the whole box takes the finger; it is drawn as
   before, and the caret's handle still leaves the text round it its taps. On Android Flutter already gave a handle
   that box.
-- **No Material under Lacquer.** `LacquerTheme` no longer puts a Material `Theme` under its parts: the menu's words
-  come from ui_core's `RawWidgetsLocalizations`. Lacquer's own routes (`LacquerApp`, `LacquerPageRoute`) change pages
-  as before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData`
-  `lacquerPageTransitions`.
+- **No Material under Lacquer.** `LacquerTheme` no longer puts a Material `Theme` under its parts: the menu's words come
+  from ui_core's `RawWidgetsLocalizations`. Lacquer's own routes (`LacquerApp`, `LacquerPageRoute`) change pages as
+  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` a
+  `PageTransitionsTheme(builders: lacquerPageTransitions)`.
 - **`LacquerApp` and `LacquerTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the app gives
   none, they give an app's own Material or Cupertino widgets Material's and Cupertino's English words. 5.0 stops giving
   them: an app that uses Material or Cupertino widgets adds their delegates itself.

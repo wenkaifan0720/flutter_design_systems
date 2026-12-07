@@ -28,8 +28,8 @@ your code to the new one.
   that box.
 - **No Material under Terminal.** `TermTheme` no longer puts a Material `Theme` under its parts: the menu's words come
   from ui_core's `RawWidgetsLocalizations`, in 30 languages. Terminal's own routes (`TermApp`, `TermPageRoute`) change
-  screens as before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData`
-  `termPageTransitions`, as the docs show.
+  screens as before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData` a
+  `PageTransitionsTheme(builders: termPageTransitions)`, as the docs show.
 - **`TermApp` and `TermTheme` keep Material's words until 5.0.** As in 4.0.0, `TermApp` gives an app's own Material or
   Cupertino widgets Material's and Cupertino's English words, and `TermTheme` gives Material's where the app gives
   none. 5.0 stops giving them: an app that uses Material or Cupertino widgets adds their delegates itself.

@@ -14,10 +14,11 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
 - **Text fields on ui_core's `RawTextField`**, with Civic's own selection menu (`CivicTextSelectionMenu`), handles
   (`CivicTextSelectionControls`) and lens (`CivicTextMagnifier`), where 4.0.0 showed Material's and Cupertino's. The
   menu's words are ui_core's, in the app's language.
-- **`CivicTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
-  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Civic's colours
-  and `civicPageTransitions` if you want them. `CivicHost` no longer puts Civic's page change in the app's theme, and
-  its `platform` now reaches the app's own Material widgets only: Civic's fields follow the device's platform.
+- **`CivicTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's default
+  colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Civic's colours and a
+  `PageTransitionsTheme(builders: civicPageTransitions)` if you want them. `CivicHost` no longer puts Civic's page
+  change in the app's theme, and its `platform` now reaches the app's own Material widgets only: Civic's fields follow
+  the device's platform.
 - **Deprecated, going in 5.0:** `civicMaterialWords` and `civicCupertinoWords`. `CivicApp` and `CivicTheme` still
   install Material's and Cupertino's words; 5.0 stops, and an app with Material or Cupertino widgets adds
   flutter_localizations' delegates itself.

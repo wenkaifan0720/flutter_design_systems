@@ -18,7 +18,7 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   Cupertino's. The menu's words are ui_core's, in the app's language.
 - **`ApplianceTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
   default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Appliance's colours
-  and `appliancePageTransitions` if you want them.
+  and a `PageTransitionsTheme(builders: appliancePageTransitions)` if you want them.
 - **Deprecated, going in 5.0:** `applianceMaterialWords` and `applianceCupertinoWords`. `ApplianceApp` and
   `ApplianceTheme` still install Material's and Cupertino's words; 5.0 stops, and an app with Material or Cupertino
   widgets adds flutter_localizations' delegates itself.

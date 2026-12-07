@@ -22,9 +22,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   caption, its words readable in dark mode, and the new `ComicTextMagnifier` is Comic's lens on Android and iOS. The
   menu's words are ui_core's, in the app's language. A bar too wide for the screen pages, where 4.0.0 wrapped it onto a
   second line.
-- **`ComicTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
-  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Comic's colours
-  and `comicPageTransitions` if you want them.
+- **`ComicTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's default
+  colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Comic's colours and a
+  `PageTransitionsTheme(builders: comicPageTransitions)` if you want them.
 - **Deprecated, going in 5.0:** `comicMaterialWordsDelegate`, `comicCupertinoWordsDelegate` and
   `comicMaterialWords`. `ComicApp` and `ComicTheme` still install Material's and Cupertino's words; 5.0 stops, and
   an app with Material or Cupertino widgets adds flutter_localizations' delegates itself.
