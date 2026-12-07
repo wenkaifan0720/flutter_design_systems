@@ -379,6 +379,33 @@ void main() {
     }, variant: TargetPlatformVariant.all());
   });
 
+  testWidgets(
+    'the plain bar keeps one row on a narrow phone, so it fits above',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 220);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(RawTextField(controller: _controller('hello world'))),
+      );
+      final field = find.byType(EditableText);
+      final at = tester.getTopLeft(field) + const Offset(10, 5);
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(at);
+      await tester.pumpAndSettle();
+      final labels = ['Cut', 'Copy', 'Paste', 'Look Up', 'Search Web', 'Share'];
+      final tops = {for (final l in labels) tester.getTopLeft(find.text(l)).dy};
+      expect(tops, hasLength(1));
+      expect(
+        tester.getBottomLeft(find.text('Cut')).dy,
+        lessThan(tester.getTopLeft(field).dy),
+      );
+      expect(find.byType(SingleChildScrollView), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('the menu speaks the app\'s language', (tester) async {
     await tester.pumpWidget(
       _app(

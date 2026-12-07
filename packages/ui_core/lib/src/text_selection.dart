@@ -917,8 +917,14 @@ class _PlainMenu extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(4),
+        // A bar too wide for the screen scrolls in its one row (Material's and
+        // Cupertino's page theirs behind an overflow button), so it stays a
+        // row high and keeps its place above the selection.
         child: bar
-            ? Wrap(children: entries)
+            ? SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(mainAxisSize: MainAxisSize.min, children: entries),
+              )
             : IntrinsicWidth(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
