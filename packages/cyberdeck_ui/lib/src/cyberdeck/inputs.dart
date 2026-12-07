@@ -140,7 +140,7 @@ class _CyberdeckSearchFieldState extends State<CyberdeckSearchField> {
         context,
         RawGlyph.search,
         size: 18,
-        color: c.inkMuted,
+        color: c.textMuted,
       ),
       trailing: _controller.text.isNotEmpty && widget.enabled
           ? CyberdeckIconButton(
@@ -410,14 +410,14 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
           color: isError ? c.danger : c.focus,
           border: border,
           spec: CyberdeckPipSpec.cut(defaultCut),
-          child: CyberdeckFace(
+          child: CyberdeckSurface(
             style: layered,
             fill:
                 layered.backgroundColor ??
                 (widget.enabled ? c.well : c.disabled),
             edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
             width: rim,
-            foreground: widget.enabled ? c.ink : c.inkFaint,
+            foreground: widget.enabled ? c.text : c.textFaint,
             border: border,
             builder: (context, _) => cyberdeckInside(
               context,
@@ -442,7 +442,7 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
                           child: Center(
                             child: DefaultTextStyle(
                               style: theme.textTheme.mono.copyWith(
-                                color: c.inkMuted,
+                                color: c.textMuted,
                               ),
                               child: widget.prefix!,
                             ),
@@ -465,7 +465,7 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
                           child: Center(
                             child: DefaultTextStyle(
                               style: theme.textTheme.mono.copyWith(
-                                color: c.inkMuted,
+                                color: c.textMuted,
                               ),
                               child: widget.suffix!,
                             ),
@@ -498,11 +498,11 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
                     .copyWith(
                       color:
                           entry.foregroundColor ??
-                          (widget.enabled ? c.ink : c.inkFaint),
+                          (widget.enabled ? c.text : c.textFaint),
                     ),
                 decoration: InputDecoration.collapsed(
                   hintText: widget.hintText,
-                  hintStyle: theme.textTheme.body.copyWith(color: c.inkFaint),
+                  hintStyle: theme.textTheme.body.copyWith(color: c.textFaint),
                 ),
               ),
             ),
@@ -574,7 +574,7 @@ class CyberdeckOtpField extends StatelessWidget {
   /// Whether input is enabled.
   final bool enabled;
 
-  /// Marks all cells in the danger ink.
+  /// Marks all cells in the danger text colour.
   final bool isError;
 
   /// Hides entered characters with bullets.
@@ -645,7 +645,7 @@ class CyberdeckOtpField extends StatelessWidget {
           color: slot.isError ? c.danger : c.focus,
           border: border,
           spec: CyberdeckPipSpec.cut(defaultCut),
-          child: CyberdeckFace(
+          child: CyberdeckSurface(
             style: layered,
             fill:
                 layered.backgroundColor ?? (slot.enabled ? c.well : c.disabled),
@@ -654,11 +654,11 @@ class CyberdeckOtpField extends StatelessWidget {
                 layered.side?.width ??
                 theme.stroke * (slot.active || slot.isError ? 1.5 : 1),
             foreground: slot.enabled
-                ? layered.foregroundColor ?? c.ink
-                : c.inkFaint,
+                ? layered.foregroundColor ?? c.text
+                : c.textFaint,
             border: border,
             builder: (context, fg) => SizedBox.fromSize(
-              size: cyberdeckFaceSize(
+              size: cyberdeckIndicatorSize(
                 layered,
                 Size(
                   layered.minimumSize?.width ?? 44,
@@ -770,14 +770,15 @@ class CyberdeckNumberField extends StatelessWidget {
       max: max,
       step: step,
       fractionDigits: fractionDigits,
-      semanticLabel: semanticLabel ?? labelText ?? cyberdeckWordsOf(label),
+      semanticLabel:
+          semanticLabel ?? labelText ?? cyberdeckSemanticLabelOf(label),
       layoutBuilder: (context, entry, dec, inc) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           dec,
           const SizedBox(width: CyberdeckSpacing.tight),
           SizedBox(
-            width: cyberdeckFaceSize(
+            width: cyberdeckIndicatorSize(
               base,
               Size(base.minimumSize?.width ?? 96, 0),
             ).width,
@@ -803,7 +804,7 @@ class CyberdeckNumberField extends StatelessWidget {
             color: c.focus,
             border: border,
             spec: const CyberdeckPipSpec.cut(6),
-            child: CyberdeckFace(
+            child: CyberdeckSurface(
               fill: off
                   ? c.disabled
                   : overlay != null
@@ -821,10 +822,10 @@ class CyberdeckNumberField extends StatelessWidget {
               ),
               width: own.side?.width ?? 1,
               foreground: off
-                  ? c.inkFaint
+                  ? c.textFaint
                   : pressed && overlay == null
                   ? c.onFill
-                  : c.ink,
+                  : c.text,
               border: border,
               builder: (context, fg) => SizedBox(
                 width: theme.controlHeight,
@@ -853,7 +854,7 @@ class CyberdeckNumberField extends StatelessWidget {
           color: c.focus,
           border: border,
           spec: const CyberdeckPipSpec.cut(6),
-          child: CyberdeckFace(
+          child: CyberdeckSurface(
             style: own,
             fill: off ? c.disabled : own.backgroundColor ?? c.well,
             edge: cyberdeckStateEdge(
@@ -865,7 +866,7 @@ class CyberdeckNumberField extends StatelessWidget {
                   : c.edge,
             ),
             width: own.side?.width ?? theme.stroke * (focused ? 1.5 : 1),
-            foreground: off ? c.inkFaint : own.foregroundColor ?? c.ink,
+            foreground: off ? c.textFaint : own.foregroundColor ?? c.text,
             border: border,
             builder: (context, fg) => RawTextEntryBox(
               minHeight: theme.controlHeight,
@@ -931,7 +932,7 @@ class CyberdeckSelectItem<T> {
   /// Underlying value.
   final T value;
 
-  /// Visible label: any widget, set in the body face.
+  /// Visible label: any widget, set in the body style.
   final Widget label;
 
   /// What a screen reader calls it: [label]'s words when null.
@@ -940,8 +941,15 @@ class CyberdeckSelectItem<T> {
   /// Before the label, in the menu and the closed select: an icon, a swatch.
   final Widget? leading;
 
-  /// The words a screen reader hears for it.
-  String get words => semanticLabel ?? cyberdeckWordsOf(label) ?? '';
+  /// The text a screen reader hears for it.
+  String get effectiveSemanticLabel =>
+      semanticLabel ?? cyberdeckSemanticLabelOf(label) ?? '';
+
+  /// The same as [effectiveSemanticLabel].
+  @Deprecated(
+    'Use effectiveSemanticLabel. This was deprecated in cyberdeck_ui 4.1.0.',
+  )
+  String get words => effectiveSemanticLabel;
 }
 
 /// A cut dropdown select control on ui_core's [RawPopover], matching the
@@ -981,7 +989,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
   /// Optional label above the select box.
   final String? labelText;
 
-  /// The words shown while [value] is null; null for none, as Material's
+  /// The text shown while [value] is null; null for none, as Material's
   /// DropdownMenu shows none.
   final String? hintText;
 
@@ -998,7 +1006,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
   final Widget? error;
 
   /// Builds an option's row content in the menu, in the row's states (its
-  /// fill and ink stay the look's); null: its [CyberdeckSelectItem.leading]
+  /// fill and text colour stay the look's); null: its [CyberdeckSelectItem.leading]
   /// and label, with a check when chosen.
   final Widget Function(
     BuildContext context,
@@ -1029,8 +1037,8 @@ class CyberdeckSelect<T> extends StatelessWidget {
     final enabled = onChanged != null;
     final isError = errorText != null || error != null;
     final chosen = items.where((i) => i.value == value).firstOrNull;
-    final hintWords = hintText ?? cyberdeckWordsOf(hint);
-    final named = labelText ?? cyberdeckWordsOf(label) ?? hintWords;
+    final hintWords = hintText ?? cyberdeckSemanticLabelOf(hint);
+    final named = labelText ?? cyberdeckSemanticLabelOf(label) ?? hintWords;
     final shownHint = hint ?? (hintText == null ? null : Text(hintText!));
     final select = RawPopover(
       arrowKeyNavigation: true,
@@ -1043,7 +1051,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
         mouseCursor: cyberdeckCursor([style, theme.selectStyle]),
         onPressed: enabled ? anchor.toggle : null,
         semanticLabel: named,
-        semanticValue: chosen?.words ?? hintWords,
+        semanticValue: chosen?.effectiveSemanticLabel ?? hintWords,
         // The field's words are its value: heard once, from the value.
         excludeSemantics: true,
         builder: (context, states, _) {
@@ -1072,7 +1080,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
               color: isError ? c.danger : c.focus,
               border: border,
               spec: CyberdeckPipSpec.cut(defaultCut),
-              child: CyberdeckFace(
+              child: CyberdeckSurface(
                 style: layered,
                 fill:
                     layered.backgroundColor ?? (enabled ? c.well : c.disabled),
@@ -1081,8 +1089,8 @@ class CyberdeckSelect<T> extends StatelessWidget {
                     layered.side?.width ??
                     theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
                 foreground: !enabled || chosen == null
-                    ? c.inkFaint
-                    : layered.foregroundColor ?? c.ink,
+                    ? c.textFaint
+                    : layered.foregroundColor ?? c.text,
                 border: border,
                 builder: (context, fg) => cyberdeckSized(
                   layered,
@@ -1108,7 +1116,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
                             const SizedBox(width: CyberdeckSpacing.small),
                           ],
                           Expanded(
-                            child: cyberdeckWords(
+                            child: cyberdeckText(
                               context,
                               chosen?.label ?? shownHint ?? const Text(''),
                               overflow: TextOverflow.ellipsis,
@@ -1125,7 +1133,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
                                 ? RawGlyph.collapse
                                 : RawGlyph.dropdown,
                             size: layered.iconSize ?? 16,
-                            color: enabled ? c.inkMuted : c.inkFaint,
+                            color: enabled ? c.textMuted : c.textFaint,
                           ),
                         ],
                       ),
@@ -1193,7 +1201,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
                             ]),
                             selected: item.value == value,
                             semanticSelected: item.value == value,
-                            semanticLabel: item.words,
+                            semanticLabel: item.effectiveSemanticLabel,
                             onPressed: () {
                               info.close();
                               onChanged?.call(item.value);
@@ -1230,7 +1238,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
                                     );
                               final ink = sel || (hi && !overlaid)
                                   ? c.onFill
-                                  : row.foregroundColor ?? c.ink;
+                                  : row.foregroundColor ?? c.text;
                               return ConstrainedBox(
                                 constraints: cyberdeckConstraints(
                                   row,
@@ -1283,7 +1291,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
                                               ),
                                             ],
                                             Expanded(
-                                              child: cyberdeckWords(
+                                              child: cyberdeckText(
                                                 context,
                                                 item.label,
                                                 style: cyberdeckTextOf(
@@ -1393,7 +1401,7 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
   /// The placeholder, any widget, in place of [hintText].
   final Widget? hint;
 
-  /// Builds an option's row content, in the row's states (its fill and ink
+  /// Builds an option's row content, in the row's states (its fill and text colour
   /// stay the look's); null: [displayStringForOption]'s words.
   final Widget Function(
     BuildContext context,
@@ -1429,9 +1437,9 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
       displayStringForOption: displayStringForOption,
       semanticLabel:
           labelText ??
-          cyberdeckWordsOf(label) ??
+          cyberdeckSemanticLabelOf(label) ??
           hintWords ??
-          cyberdeckWordsOf(hint),
+          cyberdeckSemanticLabelOf(hint),
       fieldBuilder: (context, field) => CyberdeckTextField(
         controller: field.controller,
         focusNode: field.focusNode,
@@ -1444,7 +1452,7 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
           context,
           field.isOpen ? RawGlyph.collapse : RawGlyph.dropdown,
           size: 16,
-          color: c.inkMuted,
+          color: c.textMuted,
         ),
         onSubmitted: (_) => field.submit(),
       ),
@@ -1522,7 +1530,7 @@ Widget _listRow(
   final row = RawStyleOf([style, theme.menuStyle], states);
   final ground = row.backgroundColor ?? c.raised;
   final overlaid = row.overlayColor?.resolve(states) != null;
-  final ink = active && !overlaid ? c.onFill : row.foregroundColor ?? c.ink;
+  final ink = active && !overlaid ? c.onFill : row.foregroundColor ?? c.text;
   return ConstrainedBox(
     constraints: cyberdeckConstraints(row, minHeight: 40),
     child: ColoredBox(
@@ -1543,7 +1551,7 @@ Widget _listRow(
           alignment: AlignmentDirectional.centerStart,
           child: IconTheme.merge(
             data: IconThemeData(size: row.iconSize ?? 16, color: ink),
-            child: cyberdeckWords(
+            child: cyberdeckText(
               context,
               child,
               style: cyberdeckTextOf(
@@ -1610,7 +1618,7 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
   final Widget? hint;
 
   /// Builds a suggestion's row content, in the row's states (its fill and
-  /// ink stay the look's); null: [displayStringForOption]'s words.
+  /// text colour stay the look's); null: [displayStringForOption]'s words.
   final Widget Function(
     BuildContext context,
     T option,
@@ -1654,9 +1662,9 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
       onCreate: onCreate,
       semanticLabel:
           labelText ??
-          cyberdeckWordsOf(label) ??
+          cyberdeckSemanticLabelOf(label) ??
           hintText ??
-          cyberdeckWordsOf(hint),
+          cyberdeckSemanticLabelOf(hint),
       layoutBuilder: (context, tags, field) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1704,7 +1712,7 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
                     theme.textTheme.caption.copyWith(
                       color: tag.focused
                           ? c.onFill
-                          : chips.foregroundColor ?? c.ink,
+                          : chips.foregroundColor ?? c.text,
                     ),
                   ),
                   chips.textStyle,
@@ -1721,7 +1729,7 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
                   context,
                   RawGlyph.close,
                   size: chips.iconSize ?? 14,
-                  color: tag.focused ? c.onFill : c.inkMuted,
+                  color: tag.focused ? c.onFill : c.textMuted,
                 ),
               ),
             ],
@@ -1789,7 +1797,7 @@ class CyberdeckFileUpload extends StatelessWidget {
   /// button's child is.
   final Widget buttonLabel;
 
-  /// The files chosen, a line each, in the read-out face.
+  /// The files chosen, a line each, in the read-out surface.
   final List<Widget> files;
 
   /// Callback to open a file picker; null disables the zone.
@@ -1850,7 +1858,7 @@ class CyberdeckFileUpload extends StatelessWidget {
                   color: cyberdeckRailColor(c),
                 ),
                 const SizedBox(height: CyberdeckSpacing.small),
-                cyberdeckWords(
+                cyberdeckText(
                   context,
                   title,
                   caps: true,
@@ -1862,7 +1870,7 @@ class CyberdeckFileUpload extends StatelessWidget {
                 ),
                 if (subtitle case final detail?) ...[
                   const SizedBox(height: CyberdeckSpacing.tight),
-                  cyberdeckWords(
+                  cyberdeckText(
                     context,
                     detail,
                     style: theme.textTheme.secondary,
@@ -1877,10 +1885,10 @@ class CyberdeckFileUpload extends StatelessWidget {
                       padding: const EdgeInsets.only(
                         top: CyberdeckSpacing.tight,
                       ),
-                      child: cyberdeckWords(
+                      child: cyberdeckText(
                         context,
                         f,
-                        style: theme.textTheme.mono.copyWith(color: c.lineInk),
+                        style: theme.textTheme.mono.copyWith(color: c.lineText),
                       ),
                     ),
                 ],
@@ -1964,7 +1972,7 @@ class CyberdeckFormField extends StatelessWidget {
   /// Helper copy displayed below [child].
   final String? helperText;
 
-  /// Validation error displayed below [child] in danger ink.
+  /// Validation error displayed below [child] in danger text colour.
   final String? errorText;
 
   /// The label, any widget, in place of [labelText]; a screen reader hears
@@ -1985,10 +1993,11 @@ class CyberdeckFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawInputDecorator(
-    labelText: labelText ?? cyberdeckWordsOf(label),
-    helperText: helperText ?? cyberdeckWordsOf(helper),
+    labelText: labelText ?? cyberdeckSemanticLabelOf(label),
+    helperText: helperText ?? cyberdeckSemanticLabelOf(helper),
     errorText:
-        errorText ?? (error == null ? null : cyberdeckWordsOf(error) ?? ''),
+        errorText ??
+        (error == null ? null : cyberdeckSemanticLabelOf(error) ?? ''),
     required: required,
     enabled: enabled,
     builder: (context, parts) => Column(

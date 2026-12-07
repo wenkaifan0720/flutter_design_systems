@@ -1,6 +1,6 @@
 /// Cyberdeck's sliders and meters: [CyberdeckSlider], a tick ruler with a
 /// bar for a thumb, and [CyberdeckProgressBar], a run of segments that fill
-/// with the fill ink.
+/// with the fill text colour.
 library;
 
 import 'dart:math' as math;
@@ -21,7 +21,7 @@ String _plain(double v) =>
     v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
 
 /// A slider: a ruler, its centre line ticked every tenth, filled from its
-/// start to the value with a 4 px bar of the fill ink, the value held by a
+/// start to the value with a 4 px bar of the fill text colour, the value held by a
 /// 10 by 26 bar. Drag it, tap the ruler, or use the arrows once it has the
 /// focus, which fills the thumb's corners with pips. Reads
 /// [CyberdeckThemeData.sliderStyle] (`fill` for the bar and the thumb,
@@ -72,8 +72,8 @@ class CyberdeckSlider extends StatefulWidget {
   final String Function(double value)? valueText;
 
   /// The value as it shows over the thumb while the thumb is held (dragged
-  /// or pressed), as Material's `Slider.label`: a plate of the fill ink,
-  /// any widget, set in the read-out face. Null shows none. A screen reader
+  /// or pressed), as Material's `Slider.label`: a plate of the fill text colour,
+  /// any widget, set in the read-out surface. Null shows none. A screen reader
   /// hears [valueText] instead.
   ///
   /// ```dart
@@ -213,7 +213,7 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
         ? c.edge
         : layered.backgroundColor ?? (night ? c.fill : c.fillEdge);
     final trackLine = cyberdeckStateEdge(layered, enabled ? c.edge : c.rule);
-    final sliderHeight = cyberdeckFaceSize(
+    final sliderHeight = cyberdeckIndicatorSize(
       layered,
       Size(
         0,
@@ -385,7 +385,7 @@ class _ValuePlate extends StatelessWidget {
             horizontal: CyberdeckSpacing.small,
             vertical: 3,
           ),
-          child: cyberdeckWords(
+          child: cyberdeckText(
             context,
             label,
             maxLines: 1,
@@ -437,7 +437,7 @@ class _Thumb extends StatelessWidget {
     final hovered = states.contains(WidgetState.hovered);
     final disabled = states.contains(WidgetState.disabled);
     final outer = hovered && !held && !disabled
-        ? cyberdeckMix(color, c.ink, 0.16)
+        ? cyberdeckMix(color, c.text, 0.16)
         : color;
     final duration = RawMotion.durationOf(CyberdeckMotion.of(context).state);
     final curve = RawMotion.curveOf(CyberdeckMotion.of(context).state);
@@ -464,7 +464,7 @@ class _Thumb extends StatelessWidget {
                   builder: (context, t, _) => CustomPaint(
                     painter: _DiamondThumbPainter(
                       outer: outer,
-                      core: c.ground,
+                      core: c.background,
                       solidProgress: t,
                     ),
                   ),
@@ -580,7 +580,7 @@ class _RulerPainter extends CustomPainter {
 }
 
 /// A progress bar: a run of 6 px segments 2 px apart, 8 high, the done part
-/// in the fill ink. A screen reader hears it as a percentage. Reads
+/// in the fill text colour. A screen reader hears it as a percentage. Reads
 /// [CyberdeckThemeData.progressStyle] (`fill` for the done segments,
 /// `edge` for the rest).
 ///
@@ -603,7 +603,7 @@ class CyberdeckProgressBar extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// The done segments' ink, in place of the fill ink (a status's).
+  /// The done segments' text colour, in place of the fill text colour (a status's).
   final Color? color;
 
   /// Overrides, over [CyberdeckThemeData.progressStyle]: `fill` for the
@@ -627,7 +627,7 @@ class CyberdeckProgressBar extends StatelessWidget {
       child: cyberdeckSized(
         layered,
         SizedBox(
-          height: cyberdeckFaceSize(
+          height: cyberdeckIndicatorSize(
             layered,
             Size(
               0,
@@ -797,7 +797,7 @@ class CyberdeckRangeSlider extends StatelessWidget {
     return cyberdeckSized(
       layered,
       SizedBox(
-        height: cyberdeckFaceSize(
+        height: cyberdeckIndicatorSize(
           layered,
           Size(0, layered.minimumSize?.height ?? 44),
         ).height,
@@ -964,7 +964,7 @@ class CyberdeckRating extends StatelessWidget {
     final fillInk =
         layered.backgroundColor ??
         (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
-    final mark = cyberdeckFaceSize(
+    final mark = cyberdeckIndicatorSize(
       layered,
       layered.minimumSize ?? const Size.square(24),
     );
@@ -1068,9 +1068,9 @@ class _RatingDiamondPainter extends CustomPainter {
 /// warning/danger thresholds. Reads [CyberdeckThemeData.progressStyle].
 ///
 /// It reads "more is worse", as storage does: the gauge turns to the warning
-/// ink at [warningAt] (0.7) and the danger ink at [dangerAt] (0.9). For a goal
+/// text colour at [warningAt] (0.7) and the danger text colour at [dangerAt] (0.9). For a goal
 /// where more is better use [CyberdeckProgressBar], or keep the meter in the
-/// fill ink with thresholds past 1 (`warningAt: 2, dangerAt: 2`).
+/// fill text colour with thresholds past 1 (`warningAt: 2, dangerAt: 2`).
 ///
 /// ```dart
 /// const CyberdeckMeter(label: Text('Storage'), value: 0.72, valueText: '72%')
@@ -1134,7 +1134,7 @@ class CyberdeckMeter extends StatelessWidget {
             children: [
               if (label case final words?)
                 Expanded(
-                  child: cyberdeckWords(
+                  child: cyberdeckText(
                     context,
                     words,
                     caps: true,
@@ -1142,7 +1142,7 @@ class CyberdeckMeter extends StatelessWidget {
                     style: cyberdeckLabelStyle(
                       context,
                       theme.textTheme.caption.copyWith(
-                        color: layered.foregroundColor ?? c.inkMuted,
+                        color: layered.foregroundColor ?? c.textMuted,
                       ),
                     ),
                   ),
@@ -1152,7 +1152,7 @@ class CyberdeckMeter extends StatelessWidget {
                 style: cyberdeckTextOf(
                   theme.textTheme.mono.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: c.ink,
+                    color: c.text,
                   ),
                   layered.textStyle,
                 ),
@@ -1164,7 +1164,7 @@ class CyberdeckMeter extends StatelessWidget {
         CyberdeckProgressBar(
           value: v,
           color: ink,
-          semanticLabel: switch (cyberdeckWordsOf(label)) {
+          semanticLabel: switch (cyberdeckSemanticLabelOf(label)) {
             final words? => '$words: $readout',
             null => readout,
           },

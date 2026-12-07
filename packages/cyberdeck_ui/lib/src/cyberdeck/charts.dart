@@ -15,7 +15,7 @@ import 'theme.dart';
 
 List<Color> _seriesPalette(CyberdeckColors c) => [
   c.brightness == Brightness.dark ? c.fill : c.fillEdge,
-  c.lineInk,
+  c.lineText,
   c.mark,
   c.info,
   c.success,
@@ -79,7 +79,7 @@ class CyberdeckLineChart extends StatelessWidget {
   }
 }
 
-/// A flat bar chart on ui_core's [RawChart] using Cyberdeck's palette inks.
+/// A flat bar chart on ui_core's [RawChart] using Cyberdeck's palette text colours.
 ///
 /// ```dart
 /// const CyberdeckBarChart(semanticLabel: 'Pages per month', series: [RawChartSeries(label: 'Pages', points: [RawChartPoint(0, 120), RawChartPoint(1, 240)])])
@@ -284,7 +284,7 @@ class CyberdeckSparkline extends StatelessWidget {
 }
 
 /// A flat segmented donut chart on ui_core's [RawPieChart] with a crisp mono
-/// center total and palette inks.
+/// center total and palette text colours.
 ///
 /// ```dart
 /// const CyberdeckDonutChart(semanticLabel: 'Shelf breakdown', slices: [RawPieSlice(label: 'Finished', value: 12), RawPieSlice(label: 'Reading', value: 5)])
@@ -314,7 +314,7 @@ class CyberdeckDonutChart extends StatelessWidget {
   /// Inner hole radius fraction (`0` for solid pie, `0.56` default donut).
   final double holeRadius;
 
-  /// Optional center read-out, any widget, set in the read-out face;
+  /// Optional center read-out, any widget, set in the read-out surface;
   /// defaults to the total value.
   final Widget? centerLabel;
 
@@ -322,7 +322,7 @@ class CyberdeckDonutChart extends StatelessWidget {
   final bool showLegend;
 
   /// Overrides, over [CyberdeckThemeData.chartStyle]: `fill` for the
-  /// donut's ground, `edge` for the slices' seams, `foreground` and
+  /// donut's background, `edge` for the slices' seams, `foreground` and
   /// `textStyle` for the read-outs, `padding`.
   ///
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: a donut is a
@@ -349,7 +349,7 @@ class CyberdeckDonutChart extends StatelessWidget {
     final words = cyberdeckTextOf(
       theme.textTheme.mono.copyWith(
         fontWeight: FontWeight.w700,
-        color: layered.foregroundColor ?? c.ink,
+        color: layered.foregroundColor ?? c.text,
       ),
       layered.textStyle,
     );
@@ -380,7 +380,7 @@ class CyberdeckDonutChart extends StatelessWidget {
                 ),
               ),
               if (holeRadius > 0.35)
-                cyberdeckWords(context, label, style: words),
+                cyberdeckText(context, label, style: words),
             ],
           );
         },
@@ -422,7 +422,7 @@ class CyberdeckDonutChart extends StatelessWidget {
                         style: cyberdeckTextOf(
                           theme.textTheme.mono.copyWith(
                             fontSize: 12,
-                            color: layered.foregroundColor ?? c.ink,
+                            color: layered.foregroundColor ?? c.text,
                           ),
                           layered.textStyle,
                         ),
@@ -525,7 +525,7 @@ class _DeckCartesianChart extends StatelessWidget {
                 labelStyle: cyberdeckTextOf(
                   theme.textTheme.mono.copyWith(
                     fontSize: 11,
-                    color: layered.foregroundColor ?? c.inkMuted,
+                    color: layered.foregroundColor ?? c.textMuted,
                   ),
                   layered.textStyle,
                 ),

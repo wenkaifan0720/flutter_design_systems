@@ -8,7 +8,7 @@ import 'theme.dart';
 /// [child] in capitals when it is a [Text] of a string and the theme's
 /// lettering sets capitals ([CyberdeckLettering.capitals]), in either reading
 /// direction (a script without capitals, as Arabic and Hebrew, keeps its
-/// letters); a screen reader still hears the words as written. Any other
+/// letters); a screen reader still hears the text as written. Any other
 /// widget is laid out as given.
 Widget cyberdeckCaps(BuildContext context, Widget child) {
   if (child is! Text || child.data == null) return child;
@@ -42,9 +42,9 @@ Widget cyberdeckEntryLabel(String label, Widget? own, {TextStyle? style}) =>
 /// [child] set in [style]: a [Text] of a string in the look's lettering
 /// (capitals when [caps] and [CyberdeckLettering.capitals]); any other widget
 /// laid out as given, [style] the default for any [Text] inside it. The
-/// other values are the words' defaults, as a [DefaultTextStyle]'s: over
+/// other values are the text's defaults, as a [DefaultTextStyle]'s: over
 /// the ones around when [inherit], in their place when not.
-Widget cyberdeckWords(
+Widget cyberdeckText(
   BuildContext context,
   Widget child, {
   required TextStyle style,
@@ -76,10 +76,40 @@ Widget cyberdeckWords(
   );
 }
 
-/// The words of [slot] when it is a [Text], for a screen reader's label.
-String? cyberdeckWordsOf(Widget? slot) => slot is Text
+/// The same as [cyberdeckText].
+@Deprecated('Use cyberdeckText. This was deprecated in cyberdeck_ui 4.1.0.')
+Widget cyberdeckWords(
+  BuildContext context,
+  Widget child, {
+  required TextStyle style,
+  bool caps = false,
+  bool inherit = true,
+  int? maxLines,
+  TextOverflow? overflow,
+  TextAlign? textAlign,
+  bool? softWrap,
+}) => cyberdeckText(
+  context,
+  child,
+  style: style,
+  caps: caps,
+  inherit: inherit,
+  maxLines: maxLines,
+  overflow: overflow,
+  textAlign: textAlign,
+  softWrap: softWrap,
+);
+
+/// The text of [slot] when it is a [Text], for a screen reader's label.
+String? cyberdeckSemanticLabelOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
+
+/// The same as [cyberdeckSemanticLabelOf].
+@Deprecated(
+  'Use cyberdeckSemanticLabelOf. This was deprecated in cyberdeck_ui 4.1.0.',
+)
+String? cyberdeckWordsOf(Widget? slot) => cyberdeckSemanticLabelOf(slot);
 
 /// [base] with a part's own text style over it ([RawStyle.textStyle]).
 TextStyle cyberdeckTextOf(TextStyle base, TextStyle? own) =>
@@ -92,7 +122,7 @@ TextStyle cyberdeckLabelStyle(BuildContext context, TextStyle style) =>
     : style;
 
 /// A glyph and words in [color], set in [style] (in capitals when [caps]),
-/// centred on the words' capitals.
+/// centred on the text's capitals.
 class CyberdeckLabel extends StatelessWidget {
   /// [child] in [color] and [style].
   const CyberdeckLabel({
@@ -108,13 +138,13 @@ class CyberdeckLabel extends StatelessWidget {
     this.caps = true,
   });
 
-  /// The words' and glyph's ink.
+  /// The text's and glyph's text colour.
   final Color color;
 
-  /// The words' style.
+  /// The text's style.
   final TextStyle style;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   /// A glyph before them.
@@ -126,13 +156,13 @@ class CyberdeckLabel extends StatelessWidget {
   /// The glyphs' size.
   final double iconSize;
 
-  /// The glyphs' ink; null: [color].
+  /// The glyphs' text colour; null: [color].
   final Color? iconColor;
 
   /// The space between glyph and words.
   final double gap;
 
-  /// Whether the words are set in capitals.
+  /// Whether the text is set in capitals.
   final bool caps;
 
   @override

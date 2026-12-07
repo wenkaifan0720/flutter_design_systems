@@ -1,7 +1,7 @@
 /// Cyberdeck's buttons: flat cut blocks. [CyberdeckButton.primary] is the
-/// screen's one filled action (in the danger ink when it confirms a loss),
-/// [CyberdeckButton] an outlined one in the line ink, [CyberdeckButton.text]
-/// words in the line ink with no block. [CyberdeckIconButton] is a square
+/// screen's one filled action (in the danger text colour when it confirms a loss),
+/// [CyberdeckButton] an outlined one in the line text colour, [CyberdeckButton.text]
+/// words in the line text colour with no block. [CyberdeckIconButton] is a square
 /// block with a glyph.
 library;
 
@@ -18,8 +18,8 @@ import 'theme.dart';
 enum _Kind { outlined, primary, text }
 
 /// A button: a block 44 high with its corners cut at 45 degrees, its label
-/// in condensed capitals. Hover lifts the block's ink, a press darkens a
-/// filled one or inverts an outlined one into the focus ink, and the block
+/// in condensed capitals. Hover lifts the block's text colour, a press darkens a
+/// filled one or inverts an outlined one into the focus text colour, and the block
 /// drops a pixel. The keyboard's focus fills its cut corners with pips.
 ///
 /// Each kind has its own constructor and component theme on
@@ -35,7 +35,7 @@ enum _Kind { outlined, primary, text }
 /// single values.
 ///
 /// [isDestructiveAction] makes it a button that destroys: a primary one is
-/// filled in the danger ink, the others take the danger ink for their words
+/// filled in the danger text colour, the others take the danger text colour for their words
 /// and line.
 ///
 /// ```dart
@@ -73,7 +73,7 @@ class CyberdeckButton extends StatelessWidget {
     this.statesController,
   }) : _kind = _Kind.primary;
 
-  /// Words in the line ink with no block: the least of a screen's actions.
+  /// Words in the line text colour with no block: the least of a screen's actions.
   const CyberdeckButton.text({
     super.key,
     required this.onPressed,
@@ -209,7 +209,7 @@ class CyberdeckButton extends StatelessWidget {
       statesController: statesController,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, _themed(theme)], states);
-        final face = cyberdeckButtonFace(
+        final face = cyberdeckButtonColors(
           theme,
           states,
           primary: _kind == _Kind.primary,
@@ -245,7 +245,7 @@ class CyberdeckButton extends StatelessWidget {
                   ? c.surface
                   : isPrimary
                   ? (isDestructiveAction ? c.danger : c.fill)
-                  : c.ground.withValues(alpha: 0),
+                  : c.background.withValues(alpha: 0),
               stated: isOutlined && !disabled && !pressed
                   ? (states.contains(WidgetState.hovered)
                         ? cyberdeckOver(c.surface, face.edge, 0.14)
@@ -259,7 +259,7 @@ class CyberdeckButton extends StatelessWidget {
             ? cyberdeckRailColor(c, destructive: isDestructiveAction)
             : (isOutlined
                   ? resolvedEdge.withValues(alpha: 0.65)
-                  : c.ground.withValues(alpha: 0));
+                  : c.background.withValues(alpha: 0));
         final pressDrop = isPrimary || isOutlined ? 3.5 : 1.0;
 
         Widget block = cyberdeckSized(
@@ -269,14 +269,14 @@ class CyberdeckButton extends StatelessWidget {
               minHeight: height,
               minWidth: layered.minimumSize?.width ?? 64,
             ),
-            child: CyberdeckFace(
+            child: CyberdeckSurface(
               style: layered,
               border: border,
               fill: resolvedFill,
               edge: disabled && !isPrimary && isOutlined
-                  ? c.ground.withValues(alpha: 0)
+                  ? c.background.withValues(alpha: 0)
                   : (disabled && isPrimary
-                        ? c.ground.withValues(alpha: 0)
+                        ? c.background.withValues(alpha: 0)
                         : resolvedEdge),
               width:
                   disabled &&
@@ -313,7 +313,7 @@ class CyberdeckButton extends StatelessWidget {
                   inner = CustomPaint(
                     foregroundPainter: CyberdeckDashedBevelPainter(
                       border: border,
-                      color: cyberdeckStateEdge(layered, c.inkFaint),
+                      color: cyberdeckStateEdge(layered, c.textFaint),
                       strokeWidth: layered.side?.style == BorderStyle.none
                           ? 0
                           : layered.side?.width ?? 1,
@@ -423,7 +423,7 @@ class CyberdeckButton extends StatelessWidget {
 
 /// A square block with a glyph: a top bar's back and its actions. Quiet at
 /// rest, washed on hover, inverted on a press; with [isSelected] it stays
-/// filled in the fill ink until pressed again. Reads
+/// filled in the fill text colour until pressed again. Reads
 /// [CyberdeckThemeData.iconButtonStyle].
 ///
 /// ```dart
@@ -456,7 +456,7 @@ class CyberdeckIconButton extends StatelessWidget {
   /// Whether it is latched on; null for a button that does not latch.
   final bool? isSelected;
 
-  /// Whether it is outlined in the line ink, as [CyberdeckButton] is.
+  /// Whether it is outlined in the line text colour, as [CyberdeckButton] is.
   final bool outlined;
 
   /// Overrides for this button, over [CyberdeckThemeData.iconButtonStyle].
@@ -493,7 +493,7 @@ class CyberdeckIconButton extends StatelessWidget {
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.iconButtonStyle], states);
         final selected = states.contains(WidgetState.selected);
-        var face = cyberdeckButtonFace(
+        var face = cyberdeckButtonColors(
           theme,
           states,
           text: !outlined && !selected,
@@ -513,7 +513,7 @@ class CyberdeckIconButton extends StatelessWidget {
                 : face.fill,
             edge: face.edge,
             width: 0,
-            foreground: onFill ? c.onFill : c.ink,
+            foreground: onFill ? c.onFill : c.text,
           );
         }
         final (:border, :defaultCut) = cyberdeckCut(
@@ -534,13 +534,13 @@ class CyberdeckIconButton extends StatelessWidget {
           minSize: layered.tapTargetSize ?? theme.tapTargets.touch,
           child: CyberdeckPips(
             shown: states.contains(WidgetState.focused),
-            color: onFill ? cyberdeckFocusOnFace(c, c.fill) : c.focus,
+            color: onFill ? cyberdeckFocusColorOn(c, c.fill) : c.focus,
             border: border,
             spec: CyberdeckPipSpec.cut(defaultCut),
             child: SizedBox(
               width: sized(fixed?.width, most?.width),
               height: sized(fixed?.height, most?.height),
-              child: CyberdeckFace(
+              child: CyberdeckSurface(
                 style: layered,
                 border: border,
                 fill:
@@ -550,7 +550,7 @@ class CyberdeckIconButton extends StatelessWidget {
                       states,
                       rest: outlined
                           ? c.surface
-                          : c.ground.withValues(alpha: 0),
+                          : c.background.withValues(alpha: 0),
                       stated: face.fill,
                     ),
                 edge: cyberdeckStateEdge(layered, face.edge),
@@ -617,8 +617,8 @@ class CyberdeckIconButton extends StatelessWidget {
 /// ([CyberdeckButton.styleFrom], `RawStyle.from`): a block's fill lifts
 /// toward white on a hover and sinks toward black on a press, by more on a
 /// dark fill than a light one, as Cyberdeck's own blocks do; focus is the
-/// corner pips, so it tints nothing; the ink is as given. Disabled, both
-/// fade to 38 %. No wash goes over the face.
+/// corner pips, so it tints nothing; the text colour is as given. Disabled, both
+/// fade to 38 %. No overlay goes over the surface.
 ///
 /// ```dart
 /// RawStyle.from(backgroundColor: const Color(0xFF00E5FF), tones: const CyberdeckStateTones())

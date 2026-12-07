@@ -1,3 +1,21 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated): `CyberdeckColors.ground` is `background`, `CyberdeckColors.ink` is
+  `text`, `CyberdeckColors.inkMuted` is `textMuted`, `CyberdeckColors.inkFaint` is `textFaint`,
+  `CyberdeckColors.lineInk` is `lineText`, `CyberdeckInsideClipper.rim` is `borderWidth`, `CyberdeckPipSpec.faceInset`
+  is `surfaceInset`, `CyberdeckPips.onFaceColor` is `onSurfaceColor`, `CyberdeckSelectItem.words` is
+  `effectiveSemanticLabel`, `cyberdeckChosen(restInk:)` is `restColor:`, `cyberdeckStateEdge(ground:)` is
+  `background:`, `cyberdeckStateSide(ground:)` is `background:`, `cyberdeckAppRim` is `cyberdeckAppBorder`,
+  `cyberdeckFaceSize` is `cyberdeckIndicatorSize`, `cyberdeckFocusOnFace` is `cyberdeckFocusColorOn`,
+  `cyberdeckButtonFace` is `cyberdeckButtonColors`, `cyberdeckWords` is `cyberdeckText`, `cyberdeckWordsOf` is
+  `cyberdeckSemanticLabelOf`, `CyberdeckCheckFace` is `CyberdeckCheckIndicator`, `CyberdeckRadioFace` is
+  `CyberdeckRadioIndicator`, `CyberdeckSwitchFace` is `CyberdeckSwitchIndicator`, `CyberdeckTabFace` is
+  `CyberdeckTabSurface`, `CyberdeckFace` is `CyberdeckSurface` and `CyberdeckButtonFace` is `CyberdeckButtonColors`.
+- The API docs use plain Flutter words: background, text colour, surface, indicator, overlay.
+
 ## 4.0.0
 
 Cyberdeck on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

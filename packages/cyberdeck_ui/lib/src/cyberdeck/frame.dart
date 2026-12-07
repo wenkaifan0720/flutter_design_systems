@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'theme.dart';
 
 /// Marks the rows of a `CyberdeckDataFrame`. The frame has no padding of its
-/// own, so a row in it stands [rowInset] in from both its sides, its words and
+/// own, so a row in it stands [rowInset] in from both its sides, its text and
 /// its control clear of the edge and the corner clamps, and its trailing
 /// column takes [trailingWidth].
 class CyberdeckDataFrameScope extends InheritedWidget {

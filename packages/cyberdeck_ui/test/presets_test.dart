@@ -431,7 +431,7 @@ void main() {
                       child: RepaintBoundary(
                         key: key,
                         child: ColoredBox(
-                          color: themed(b).colors.ground,
+                          color: themed(b).colors.background,
                           child: part(chosen),
                         ),
                       ),

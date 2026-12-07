@@ -1,6 +1,6 @@
 /// How Cyberdeck changes pages: the new page is cut in from the reading
 /// end as a block with its leading top corner cut, sliding a short way as
-/// it comes, a line of the fill ink along its leading edge; back reverses it.
+/// it comes, a line of the fill text colour along its leading edge; back reverses it.
 /// A full-screen dialog is cut in from below. Under Reduce Motion it is a
 /// plain fade.
 library;

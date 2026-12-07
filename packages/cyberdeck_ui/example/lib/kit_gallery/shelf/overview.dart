@@ -36,7 +36,7 @@ class OverviewPage extends StatelessWidget {
             children: [
               SizedBox(
                 width: 40,
-                child: Text(n, style: t.mono.copyWith(color: c.lineInk)),
+                child: Text(n, style: t.mono.copyWith(color: c.lineText)),
               ),
               Expanded(
                 child: Column(
@@ -91,7 +91,7 @@ class OverviewPage extends StatelessWidget {
           child: Text(l10n.heroHeadline, style: l10n.style(context, t.display)),
         ),
         const SizedBox(height: CyberdeckSpacing.small),
-        Text(l10n.heroBody, style: t.body.copyWith(color: c.inkMuted)),
+        Text(l10n.heroBody, style: t.body.copyWith(color: c.textMuted)),
       ],
     );
 

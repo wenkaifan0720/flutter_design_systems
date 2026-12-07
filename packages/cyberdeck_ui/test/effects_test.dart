@@ -633,7 +633,7 @@ void main() {
             }
 
             // Identity core stays on even in plain: beveled CyberdeckFace + CyberdeckPips present
-            expect(find.byType(CyberdeckFace), findsWidgets);
+            expect(find.byType(CyberdeckSurface), findsWidgets);
             expect(find.byType(CyberdeckPips), findsWidgets);
           }
         }

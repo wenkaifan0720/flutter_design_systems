@@ -1,4 +1,4 @@
-/// Cyberdeck's theme: the inks, the type, the cut and the motion every part
+/// Cyberdeck's theme: the text colours, the type, the cut and the motion every part
 /// reads. [CyberdeckTheme] installs a [CyberdeckThemeData]; parts read it with
 /// [CyberdeckTheme.of] (or `context.cyberdeckTheme`).
 library;
@@ -35,15 +35,15 @@ import 'page_transitions.dart';
 typedef CyberdeckStyle = RawStyle;
 
 /// How tight Cyberdeck's controls stand: ui_core's [RawDensity]. A step takes
-/// height off a control's face, never its tap target.
+/// height off a control's surface, never its tap target.
 typedef CyberdeckDensity = RawDensity;
 
-/// Cyberdeck's inks, by night or by day. Each has one job.
+/// Cyberdeck's text colours, in dark mode or in light mode. Each has one job.
 ///
-/// The ground and its surfaces are flat: [ground] the page, [surface] a card,
+/// The background and its surfaces are flat: [background] the page, [surface] a card,
 /// [raised] what lies over the page (a dialog, a sheet, a menu, a toast),
-/// [well] a field's or a track's floor. [rule] divides, [edge] outlines a
-/// control. Three inks with fixed jobs: [fill] for the primary action, a
+/// [well] a field's or a track's minimum. [rule] divides, [edge] outlines a
+/// control. Three text colours with fixed jobs: [fill] for the primary action, a
 /// selection and a section's label tab, with [onFill] on it; [line] for an
 /// outline that acts and for the focus; [mark] for a chart's second series.
 ///
@@ -52,25 +52,35 @@ typedef CyberdeckDensity = RawDensity;
 /// ```
 @immutable
 class CyberdeckColors with Diagnosticable {
-  /// Every ink given.
+  /// Every text colour given.
   const CyberdeckColors({
     required this.brightness,
-    required this.ground,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in cyberdeck_ui 4.1.0.')
+    Color? ground,
     required this.surface,
     required this.raised,
     required this.well,
     required this.rule,
     required this.edge,
-    required this.ink,
-    required this.inkMuted,
-    required this.inkFaint,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in cyberdeck_ui 4.1.0.')
+    Color? ink,
+    Color? textMuted,
+    @Deprecated('Use textMuted. This was deprecated in cyberdeck_ui 4.1.0.')
+    Color? inkMuted,
+    Color? textFaint,
+    @Deprecated('Use textFaint. This was deprecated in cyberdeck_ui 4.1.0.')
+    Color? inkFaint,
     required this.disabled,
     required this.scrim,
     required this.fill,
     required this.onFill,
     required this.fillEdge,
     required this.line,
-    required this.lineInk,
+    Color? lineText,
+    @Deprecated('Use lineText. This was deprecated in cyberdeck_ui 4.1.0.')
+    Color? lineInk,
     required this.mark,
     required this.focus,
     required this.info,
@@ -81,17 +91,48 @@ class CyberdeckColors with Diagnosticable {
     Color? focusMark,
     Color? focusOnFill,
     Color? onFocus,
-  }) : focusMark = focusMark ?? (brightness == Brightness.dark ? ink : focus),
+  }) : assert((lineText ?? lineInk) != null, 'CyberdeckColors needs lineText.'),
+       lineText = lineText ?? lineInk ?? const Color(0x00000000),
+       assert((text ?? ink) != null, 'CyberdeckColors needs text.'),
+       text = text ?? ink ?? const Color(0x00000000),
+       assert(
+         (textFaint ?? inkFaint) != null,
+         'CyberdeckColors needs textFaint.',
+       ),
+       textFaint = textFaint ?? inkFaint ?? const Color(0x00000000),
+       assert(
+         (textMuted ?? inkMuted) != null,
+         'CyberdeckColors needs textMuted.',
+       ),
+       textMuted = textMuted ?? inkMuted ?? const Color(0x00000000),
+       assert(
+         (background ?? ground) != null,
+         'CyberdeckColors needs background.',
+       ),
+       background = background ?? ground ?? const Color(0x00000000),
+       focusMark =
+           focusMark ??
+           (brightness == Brightness.dark
+               ? (text ?? ink ?? const Color(0x00000000))
+               : focus),
        focusOnFill =
            focusOnFill ??
            (brightness == Brightness.dark ? onFill : (focusMark ?? focus)),
-       onFocus = onFocus ?? (brightness == Brightness.dark ? ground : raised);
+       onFocus =
+           onFocus ??
+           (brightness == Brightness.dark
+               ? (background ?? ground ?? const Color(0x00000000))
+               : raised);
 
   /// Night or day.
   final Brightness brightness;
 
   /// The page.
-  final Color ground;
+  final Color background;
+
+  /// The same as [background].
+  @Deprecated('Use background. This was deprecated in cyberdeck_ui 4.1.0.')
+  Color get ground => background;
 
   /// A card or a panel on the page.
   final Color surface;
@@ -99,7 +140,7 @@ class CyberdeckColors with Diagnosticable {
   /// What lies over the page: a dialog, a sheet, a menu, a toast.
   final Color raised;
 
-  /// A field's floor, a switch's track.
+  /// A field's base, a switch's track.
   final Color well;
 
   /// A divider between rows, and round a quiet card.
@@ -108,58 +149,74 @@ class CyberdeckColors with Diagnosticable {
   /// A control's outline: a field, a chip, a switch's track.
   final Color edge;
 
-  /// The words.
-  final Color ink;
+  /// The text.
+  final Color text;
+
+  /// The same as [text].
+  @Deprecated('Use text. This was deprecated in cyberdeck_ui 4.1.0.')
+  Color get ink => text;
 
   /// Supporting words: a row's second line, a field's label.
-  final Color inkMuted;
+  final Color textMuted;
+
+  /// The same as [textMuted].
+  @Deprecated('Use textMuted. This was deprecated in cyberdeck_ui 4.1.0.')
+  Color get inkMuted => textMuted;
 
   /// Words that step back: a hint, a disabled part's words.
-  final Color inkFaint;
+  final Color textFaint;
 
-  /// A disabled part's face.
+  /// The same as [textFaint].
+  @Deprecated('Use textFaint. This was deprecated in cyberdeck_ui 4.1.0.')
+  Color get inkFaint => textFaint;
+
+  /// A disabled part's surface.
   final Color disabled;
 
   /// The veil under a dialog or a sheet.
   final Color scrim;
 
-  /// The fill ink: the primary action, a selection, a label tab.
+  /// The fill text colour: the primary action, a selection, a label tab.
   final Color fill;
 
   /// Words and marks on [fill].
   final Color onFill;
 
   /// A filled part's edge, and the rule under a label tab or a tab bar: the
-  /// fill ink by night; by day, where a light fill would vanish on paper,
-  /// the ink that holds it.
+  /// fill text colour in dark mode; in light mode, where a light fill would vanish on paper,
+  /// the text colour that holds it.
   final Color fillEdge;
 
-  /// The line ink: a secondary action's outline, a text field's caret.
+  /// The line text colour: a secondary action's outline, a text field's caret.
   final Color line;
 
-  /// The line ink as words: a text button, a link.
-  final Color lineInk;
+  /// The line text colour as words: a text button, a link.
+  final Color lineText;
 
-  /// The mark ink: a chart's second series.
+  /// The same as [lineText].
+  @Deprecated('Use lineText. This was deprecated in cyberdeck_ui 4.1.0.')
+  Color get lineInk => lineText;
+
+  /// The mark text colour: a chart's second series.
   final Color mark;
 
   /// The keyboard's focus as a block: an outlined button or a chip while
-  /// pressed. By day, the focus marks' ink too.
+  /// pressed. In light mode, the focus marks' text colour too.
   final Color focus;
 
   /// The keyboard focus's marks: the pips, the outline or the brackets
-  /// ([CyberdeckThemeData.focusIndicator]). When not given: the words' ink by
-  /// night (the line ink is the one controls' corners carry at rest), [focus]
-  /// by day.
+  /// ([CyberdeckThemeData.focusIndicator]). When not given: the text colour in
+  /// dark mode (the line text colour is the one controls' corners carry at rest), [focus]
+  /// in light mode.
   final Color focusMark;
 
-  /// The focus marks where they fall on a block of the fill ink (a chosen
-  /// row, a part on one). When not given: [onFill] by night, [focusMark] by
-  /// day.
+  /// The focus marks where they fall on a block of the fill text colour (a chosen
+  /// row, a part on one). When not given: [onFill] in dark mode, [focusMark] in
+  /// light mode.
   final Color focusOnFill;
 
-  /// Words and marks on a [focus] block. When not given: [ground] by night,
-  /// [raised] by day.
+  /// Words and marks on a [focus] block. When not given: [background] in dark mode,
+  /// [raised] in light mode.
   final Color onFocus;
 
   /// Information.
@@ -177,21 +234,21 @@ class CyberdeckColors with Diagnosticable {
   /// Words on [danger].
   final Color onDanger;
 
-  /// The night inks of the default palette, acid.
+  /// The night text colours of the default palette, acid.
   static final CyberdeckColors night = _palettes['acid']!.build(
     Brightness.dark,
   );
 
-  /// The day inks of the default palette, acid.
+  /// The day text colours of the default palette, acid.
   static final CyberdeckColors day = _palettes['acid']!.build(Brightness.light);
 
-  /// A brand's inks over the default palette: its [fill] for the primary
+  /// A brand's text colours over the default palette: its [fill] for the primary
   /// action and a selection, its [line] for outlines and the focus, both
-  /// drawn as given. The words on the fill take the page's ink or the
-  /// ground's, whichever stands further from it. By day a light fill's edge
-  /// takes the page's ink, so the block keeps its outline on paper; the
-  /// line's words take the line's hue at a fixed tone (70 by night, 40 by
-  /// day, or the line's own where it is already there). Any ink can be set
+  /// drawn as given. The text on the fill take the page's text colour or the
+  /// background's, whichever stands further from it. In light mode a light fill's edge
+  /// takes the page's text colour, so the block keeps its outline on paper; the
+  /// line's words take the line's hue at a fixed tone (70 in dark mode, 40 in
+  /// light mode, or the line's own where it is already there). Any text colour can be set
   /// afterwards with [copyWith].
   ///
   /// ```dart
@@ -208,41 +265,49 @@ class CyberdeckColors with Diagnosticable {
     final f = fill ?? base.fill;
     final l = line ?? base.line;
     final onFill =
-        RawPalette.contrastRatio(base.ink, f) >=
-            RawPalette.contrastRatio(base.ground, f)
-        ? base.ink
-        : base.ground;
+        RawPalette.contrastRatio(base.text, f) >=
+            RawPalette.contrastRatio(base.background, f)
+        ? base.text
+        : base.background;
     final night = brightness == Brightness.dark;
-    final fillEdge = night || RawHct.fromColor(f).tone < 60 ? f : base.ink;
+    final fillEdge = night || RawHct.fromColor(f).tone < 60 ? f : base.text;
     final lineHct = RawHct.fromColor(l);
-    final lineInk = night
+    final lineText = night
         ? (lineHct.tone >= 70 ? l : lineHct.withTone(70).toColor())
         : (lineHct.tone <= 40 ? l : lineHct.withTone(40).toColor());
-    final focus = night ? l : Color.lerp(base.ground, fillEdge, 0.88)!;
-    final focusMark = night ? base.ink : focus;
+    final focus = night ? l : Color.lerp(base.background, fillEdge, 0.88)!;
+    final focusMark = night ? base.text : focus;
     return base.copyWith(
       fill: f,
       onFill: onFill,
       fillEdge: fillEdge,
       line: l,
-      lineInk: lineInk,
+      lineText: lineText,
       focus: focus,
       focusMark: focusMark,
       focusOnFill: night ? onFill : focusMark,
     );
   }
 
-  /// This with the given inks changed.
+  /// This with the given text colours changed.
   CyberdeckColors copyWith({
     Brightness? brightness,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in cyberdeck_ui 4.1.0.')
     Color? ground,
     Color? surface,
     Color? raised,
     Color? well,
     Color? rule,
     Color? edge,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in cyberdeck_ui 4.1.0.')
     Color? ink,
+    Color? textMuted,
+    @Deprecated('Use textMuted. This was deprecated in cyberdeck_ui 4.1.0.')
     Color? inkMuted,
+    Color? textFaint,
+    @Deprecated('Use textFaint. This was deprecated in cyberdeck_ui 4.1.0.')
     Color? inkFaint,
     Color? disabled,
     Color? scrim,
@@ -250,6 +315,8 @@ class CyberdeckColors with Diagnosticable {
     Color? onFill,
     Color? fillEdge,
     Color? line,
+    Color? lineText,
+    @Deprecated('Use lineText. This was deprecated in cyberdeck_ui 4.1.0.')
     Color? lineInk,
     Color? mark,
     Color? focus,
@@ -263,22 +330,22 @@ class CyberdeckColors with Diagnosticable {
     Color? onFocus,
   }) => CyberdeckColors(
     brightness: brightness ?? this.brightness,
-    ground: ground ?? this.ground,
+    background: background ?? ground ?? this.background,
     surface: surface ?? this.surface,
     raised: raised ?? this.raised,
     well: well ?? this.well,
     rule: rule ?? this.rule,
     edge: edge ?? this.edge,
-    ink: ink ?? this.ink,
-    inkMuted: inkMuted ?? this.inkMuted,
-    inkFaint: inkFaint ?? this.inkFaint,
+    text: text ?? ink ?? this.text,
+    textMuted: textMuted ?? inkMuted ?? this.textMuted,
+    textFaint: textFaint ?? inkFaint ?? this.textFaint,
     disabled: disabled ?? this.disabled,
     scrim: scrim ?? this.scrim,
     fill: fill ?? this.fill,
     onFill: onFill ?? this.onFill,
     fillEdge: fillEdge ?? this.fillEdge,
     line: line ?? this.line,
-    lineInk: lineInk ?? this.lineInk,
+    lineText: lineText ?? lineInk ?? this.lineText,
     mark: mark ?? this.mark,
     focus: focus ?? this.focus,
     info: info ?? this.info,
@@ -292,22 +359,22 @@ class CyberdeckColors with Diagnosticable {
   );
 
   List<Color> get _inks => [
-    ground,
+    background,
     surface,
     raised,
     well,
     rule,
     edge,
-    ink,
-    inkMuted,
-    inkFaint,
+    text,
+    textMuted,
+    textFaint,
     disabled,
     scrim,
     fill,
     onFill,
     fillEdge,
     line,
-    lineInk,
+    lineText,
     mark,
     focus,
     info,
@@ -320,7 +387,7 @@ class CyberdeckColors with Diagnosticable {
     onFocus,
   ];
 
-  /// Between [a] and [b] by [t], ink by ink.
+  /// Between [a] and [b] by [t], text colour by text colour.
   static CyberdeckColors lerp(CyberdeckColors a, CyberdeckColors b, double t) {
     if (identical(a, b)) return a;
     final x = a._inks;
@@ -328,22 +395,22 @@ class CyberdeckColors with Diagnosticable {
     Color at(int i) => Color.lerp(x[i], y[i], t)!;
     return CyberdeckColors(
       brightness: t < 0.5 ? a.brightness : b.brightness,
-      ground: at(0),
+      background: at(0),
       surface: at(1),
       raised: at(2),
       well: at(3),
       rule: at(4),
       edge: at(5),
-      ink: at(6),
-      inkMuted: at(7),
-      inkFaint: at(8),
+      text: at(6),
+      textMuted: at(7),
+      textFaint: at(8),
       disabled: at(9),
       scrim: at(10),
       fill: at(11),
       onFill: at(12),
       fillEdge: at(13),
       line: at(14),
-      lineInk: at(15),
+      lineText: at(15),
       mark: at(16),
       focus: at(17),
       info: at(18),
@@ -371,8 +438,8 @@ class CyberdeckColors with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<Brightness>('brightness', brightness))
-      ..add(ColorProperty('ground', ground))
-      ..add(ColorProperty('ink', ink))
+      ..add(ColorProperty('background', background))
+      ..add(ColorProperty('text', text))
       ..add(ColorProperty('fill', fill))
       ..add(ColorProperty('line', line))
       ..add(ColorProperty('mark', mark))
@@ -411,22 +478,22 @@ class _Palette {
     final edge = Color(fillEdge);
     return CyberdeckColors(
       brightness: brightness,
-      ground: ground,
+      background: ground,
       surface: dark ? const Color(0xFF13101D) : const Color(0xFFF8F7F2),
       raised: dark ? const Color(0xFF191526) : const Color(0xFFFFFFFF),
       well: dark ? const Color(0xFF0E0B17) : const Color(0xFFF4F3EE),
       rule: dark ? const Color(0xFF2C2640) : const Color(0xFFCFCDC3),
       edge: dark ? const Color(0xFF8B84A6) : const Color(0xFF5F5B70),
-      ink: dark ? const Color(0xFFF4F2FB) : const Color(0xFF0B0912),
-      inkMuted: dark ? const Color(0xFFB3ADC8) : const Color(0xFF45415A),
-      inkFaint: dark ? const Color(0xFF8A84A2) : const Color(0xFF605C73),
+      text: dark ? const Color(0xFFF4F2FB) : const Color(0xFF0B0912),
+      textMuted: dark ? const Color(0xFFB3ADC8) : const Color(0xFF45415A),
+      textFaint: dark ? const Color(0xFF8A84A2) : const Color(0xFF605C73),
       disabled: dark ? const Color(0xFF1F1A2E) : const Color(0xFFDEDCD3),
       scrim: dark ? const Color(0xCC030208) : const Color(0x800B0912),
       fill: Color(fill),
       onFill: Color(onFill),
       fillEdge: edge,
       line: Color(line),
-      lineInk: Color(lineInk),
+      lineText: Color(lineInk),
       mark: Color(mark),
       focus: focus != null
           ? Color(focus)
@@ -497,13 +564,13 @@ class CyberdeckLettering with Diagnosticable {
   static const CyberdeckLettering standard = CyberdeckLettering();
 
   /// Whether the parts set their labels in capitals. A screen reader hears
-  /// the words as written either way, and a script without capitals keeps
+  /// the text as written either way, and a script without capitals keeps
   /// its letters.
   final bool capitals;
 
   /// How far the width axis condenses the capitals' styles: 1 is
-  /// Cyberdeck's (labels at 78, titles at 62 on Saira's axis), 0 the face's
-  /// normal width, past 1 narrower still. A face without the axis keeps its
+  /// Cyberdeck's (labels at 78, titles at 62 on Saira's axis), 0 the surface's
+  /// normal width, past 1 narrower still. A surface without the axis keeps its
   /// width.
   final double condensed;
 
@@ -587,9 +654,9 @@ class CyberdeckTextTheme with Diagnosticable {
     this.lettering = CyberdeckLettering.standard,
   });
 
-  /// Cyberdeck's face: Saira, bundled, its capitals 0.688 of its size (its
+  /// Cyberdeck's surface: Saira, bundled, its capitals 0.688 of its size (its
   /// OS/2 cap height, 688, over its 1000 units per em), falling back to
-  /// Cyberdeck's Arabic face.
+  /// Cyberdeck's Arabic surface.
   static const RawTypeface saira = RawTypeface(
     family: cyberdeckFontFamily,
     package: cyberdeckFontPackage,
@@ -597,16 +664,16 @@ class CyberdeckTextTheme with Diagnosticable {
     capHeight: 0.688,
   );
 
-  /// Cyberdeck's type in [colors]' inks, set in [typeface] (Saira when
+  /// Cyberdeck's type in [colors]' text colours, set in [typeface] (Saira when
   /// null).
   ///
-  /// An app's face takes the width axis as Saira does, so a variable face
-  /// with one condenses the capitals as far as its axis goes (a face without
+  /// An app's typeface takes the width axis as Saira does, so a variable typeface
+  /// with one condenses the capitals as far as its axis goes (a surface without
   /// one sets them at its own width); its `capHeight` (its OS/2 cap height
   /// over its units per em) centres labels on their capitals, and
   /// [CyberdeckTheme] puts it in a `RawTypefaceScope`. Its letters fall back
   /// to its `fallback` (names as Flutter registers them), then to
-  /// Cyberdeck's Arabic face.
+  /// Cyberdeck's Arabic surface.
   ///
   /// [lettering] sets the capitals' styles: in capitals or as written, how
   /// condensed, how tracked.
@@ -655,7 +722,7 @@ class CyberdeckTextTheme with Diagnosticable {
         ),
       ],
       letterSpacing: tracking * lettering.tracking * size,
-      color: color ?? colors.ink,
+      color: color ?? colors.text,
       fontFeatures: features,
       textBaseline: TextBaseline.alphabetic,
       leadingDistribution: TextLeadingDistribution.even,
@@ -670,7 +737,7 @@ class CyberdeckTextTheme with Diagnosticable {
       heading: face(17, 24, weight: 700),
       body: face(15, 22),
       bodyStrong: face(15, 22, weight: 600),
-      secondary: face(13.5, 19, color: colors.inkMuted),
+      secondary: face(13.5, 19, color: colors.textMuted),
       label: face(15, 20, weight: 700, width: 78, tracking: 0.08),
       labelSmall: face(13.5, 18, weight: 700, width: 78, tracking: 0.08),
       tab: face(14, 18, weight: 700, width: 78, tracking: 0.07),
@@ -680,7 +747,7 @@ class CyberdeckTextTheme with Diagnosticable {
         weight: 700,
         width: 78,
         tracking: 0.12,
-        color: colors.inkMuted,
+        color: colors.textMuted,
       ),
       tag: face(12, 16, weight: 700, width: 78, tracking: 0.08),
       nav: face(
@@ -689,7 +756,7 @@ class CyberdeckTextTheme with Diagnosticable {
         weight: 700,
         width: 78,
         tracking: 0.1,
-        color: colors.inkMuted,
+        color: colors.textMuted,
       ),
       mono: TextStyle(
         inherit: false,
@@ -698,7 +765,7 @@ class CyberdeckTextTheme with Diagnosticable {
         fontFamilyFallback: fallback,
         fontSize: 13.5,
         height: 19 / 13.5,
-        color: colors.inkMuted,
+        color: colors.textMuted,
         fontFeatures: figures,
         textBaseline: TextBaseline.alphabetic,
         leadingDistribution: TextLeadingDistribution.even,
@@ -713,7 +780,7 @@ class CyberdeckTextTheme with Diagnosticable {
   /// tells the parts whether to case their labels.
   final CyberdeckLettering lettering;
 
-  /// The face the styles are set in ([saira] by default): its family, its
+  /// The surface the styles are set in ([saira] by default): its family, its
   /// fallbacks, and its capitals' height, which `RawCapCenter` centres a
   /// label by.
   final RawTypeface typeface;
@@ -833,16 +900,16 @@ class CyberdeckTextTheme with Diagnosticable {
 
 /// The sizes Cyberdeck's parts stand at.
 abstract final class CyberdeckMetrics {
-  /// A button's, a field's and a select's face.
+  /// A button's, a field's and a select's surface.
   static const double controlHeight = 44;
 
-  /// A chip's face; its tap target is the floor.
+  /// A chip's surface; its tap target is the base.
   static const double chipHeight = 32;
 
-  /// A tag's face.
+  /// A tag's surface.
   static const double tagHeight = 22;
 
-  /// A tab's face.
+  /// A tab's surface.
   static const double tabHeight = 40;
 
   /// A list row's least height.
@@ -861,7 +928,7 @@ abstract final class CyberdeckMetrics {
   /// its track, a segment's block in its strip.
   static const double inset = 3;
 
-  /// The fill-ink bar at a toast's start.
+  /// The fill-text colour bar at a toast's start.
   static const double toastBar = 6;
 
   /// A switch's thumb: a cut block with three grip ticks.
@@ -1154,7 +1221,7 @@ enum CyberdeckGridKind {
   /// A mesh of hexagons a pitch across.
   hex,
 
-  /// No grid: the page rests on [CyberdeckColors.ground].
+  /// No grid: the page rests on [CyberdeckColors.background].
   none,
 }
 
@@ -1213,7 +1280,7 @@ class CyberdeckGrid with Diagnosticable {
   /// grid, its rail and its ruler.
   final bool bay;
 
-  /// Whether fine horizontal scanlines lie on the page's ground, as on a
+  /// Whether fine horizontal scanlines lie on the page's background, as on a
   /// display, under its parts.
   final bool scanlines;
 
@@ -1291,7 +1358,7 @@ class CyberdeckStripes with Diagnosticable {
     this.under,
   }) : assert(angle > 0 && angle < 180);
 
-  /// Cyberdeck's own: 7 px bands 7 px apart at 45 degrees in the fill ink.
+  /// Cyberdeck's own: 7 px bands 7 px apart at 45 degrees in the fill text colour.
   static const CyberdeckStripes standard = CyberdeckStripes();
 
   /// The bands' rise from the horizontal, in degrees.
@@ -1303,11 +1370,11 @@ class CyberdeckStripes with Diagnosticable {
   /// The space between two bands, across them.
   final double gap;
 
-  /// The bands' ink; null: the fill ink.
+  /// The bands' text colour; null: the fill text colour.
   final Color? color;
 
-  /// What lies under the bands; null: nothing by night, by day the ink or
-  /// the paper the fill ink stands out on.
+  /// What lies under the bands; null: nothing in dark mode, in light mode the text colour or
+  /// the paper the fill text colour stands out on.
   final Color? under;
 
   /// This with the given settings changed.
@@ -1382,13 +1449,13 @@ enum CyberdeckFocus {
 /// How a chosen tab, segment, row or destination shows
 /// ([CyberdeckThemeData.selection]).
 enum CyberdeckSelection {
-  /// The part inverts to a block of the fill ink: Cyberdeck's own.
+  /// The part inverts to a block of the fill text colour: Cyberdeck's own.
   invert,
 
-  /// A bar of the fill ink under the words, which keep their ink.
+  /// A bar of the fill text colour under the text, which keep their text colour.
   underline,
 
-  /// Corner brackets in the fill ink round the part.
+  /// Corner brackets in the fill text colour round the part.
   bracket,
 }
 
@@ -1422,7 +1489,7 @@ enum CyberdeckCuts {
 /// How Cyberdeck draws a part's edge ([CyberdeckThemeData.lineStyle],
 /// [CyberdeckCutBorder.line]): at the side's width (the theme's stroke,
 /// [CyberdeckThemeData.stroke], unless a style gives one), in the part's own
-/// ink, following its cut.
+/// text colour, following its cut.
 ///
 /// ```dart
 /// CyberdeckThemeData.night().copyWith(lineStyle: CyberdeckLineStyle.dashed)
@@ -1448,7 +1515,7 @@ enum CyberdeckLineStyle {
   /// start.
   rail,
 
-  /// The outline with a bloom in its own ink round it, as a lit tube.
+  /// The outline with a bloom in its own text colour round it, as a highlighted tube.
   glow,
 }
 
@@ -1665,7 +1732,7 @@ class CyberdeckEffects with Diagnosticable {
   }
 }
 
-/// Cyberdeck's theme: its inks, type, density, shape scheme, [effects], its
+/// Cyberdeck's theme: its text colours, type, density, shape scheme, [effects], its
 /// options and the component themes of every part.
 ///
 /// Nothing here is held to a range: a scheme, a corner, a stroke or a size
@@ -1892,7 +1959,7 @@ class CyberdeckThemeData with Diagnosticable {
     required this.chartStyle,
   });
 
-  /// The default palette, acid, by night: Cyberdeck's first theme.
+  /// The default palette, acid, in dark mode: Cyberdeck's first theme.
   factory CyberdeckThemeData.night({
     RawDensity? density,
     CyberdeckEffects effects = CyberdeckEffects.full,
@@ -1902,7 +1969,7 @@ class CyberdeckThemeData with Diagnosticable {
     effects: effects,
   );
 
-  /// The default palette, acid, by day.
+  /// The default palette, acid, in light mode.
   factory CyberdeckThemeData.day({
     RawDensity? density,
     CyberdeckEffects effects = CyberdeckEffects.full,
@@ -1924,7 +1991,7 @@ class CyberdeckThemeData with Diagnosticable {
 
   /// Cyberdeck's own palette, acid, as ui_core's [RawNamedPalette], for an
   /// app's palette picker beside its own: its swatches are the fill, line
-  /// and mark inks, by day and by night. [CyberdeckThemeData.fromPalette]
+  /// and mark text colours, in light and dark mode. [CyberdeckThemeData.fromPalette]
   /// gives its theme, as [CyberdeckThemeData.of] does.
   static const RawNamedPalette defaultPalette = RawNamedPalette(
     id: 'acid',
@@ -1936,8 +2003,8 @@ class CyberdeckThemeData with Diagnosticable {
   /// [palette]'s theme for [brightness]. [defaultPalette] is Cyberdeck's
   /// own; an app's own palette gives its first swatch the fill's job (the
   /// primary action, a selection), its second the line's (outlines, the
-  /// focus) and its third the mark's (a chart's second series), each by day
-  /// and by night, its edges and words derived as [CyberdeckColors.from]
+  /// focus) and its third the mark's (a chart's second series), each in light
+  /// and dark mode, its edges and words derived as [CyberdeckColors.from]
   /// derives a brand's.
   ///
   /// ```dart
@@ -1979,7 +2046,7 @@ class CyberdeckThemeData with Diagnosticable {
     );
   }
 
-  /// A brand's Cyberdeck: its [fill] and [line] inks ([CyberdeckColors.from]),
+  /// A brand's Cyberdeck: its [fill] and [line] text colours ([CyberdeckColors.from]),
   /// set in [typeface] when given ([CyberdeckTextTheme.from] says how it is
   /// read), its corners cut in
   /// [cutStyle] on [cuts] and its edges drawn in [lineStyle].
@@ -2022,7 +2089,7 @@ class CyberdeckThemeData with Diagnosticable {
     );
   }
 
-  /// The inks.
+  /// The text colours.
   final CyberdeckColors colors;
 
   /// The type.
@@ -2229,7 +2296,7 @@ class CyberdeckThemeData with Diagnosticable {
   /// `CyberdeckDivider`.
   final CyberdeckStyle? dividerStyle;
 
-  /// `CyberdeckHazard`: its `fill` is the stripes' ink.
+  /// `CyberdeckHazard`: its `fill` is the stripes' text colour.
   final CyberdeckStyle? hazardStyle;
 
   /// `CyberdeckDisclosure`.
@@ -2283,7 +2350,7 @@ class CyberdeckThemeData with Diagnosticable {
   /// `CyberdeckScaffold`: the frame round its body.
   final CyberdeckStyle? scaffoldStyle;
 
-  /// `CyberdeckScreen`: its ground, margin and footer.
+  /// `CyberdeckScreen`: its background, margin and footer.
   final CyberdeckStyle? screenStyle;
 
   /// `CyberdeckStatusStrip`.
@@ -2350,7 +2417,7 @@ class CyberdeckThemeData with Diagnosticable {
   /// much again, a rule's twice).
   double get stroke => shapeScheme.stroke ?? 1;
 
-  /// A control's face height at this theme's density.
+  /// A control's surface height at this theme's density.
   double get controlHeight =>
       math.max(0, CyberdeckMetrics.controlHeight + density.heightDelta);
 
@@ -2623,7 +2690,7 @@ class CyberdeckThemeData with Diagnosticable {
     chartStyle: chartStyle ?? this.chartStyle,
   );
 
-  /// Between [a] and [b] by [t], as `ThemeData.lerp`: inks, type, density,
+  /// Between [a] and [b] by [t], as `ThemeData.lerp`: text colours, type, density,
   /// scheme, effects and part styles blend; the options switch halfway.
   static CyberdeckThemeData lerp(
     CyberdeckThemeData a,
@@ -2837,9 +2904,9 @@ class CyberdeckThemeData with Diagnosticable {
 /// Cyberdeck for [child]: the one widget an app installs, in its
 /// `builder:` (`MaterialApp(builder: (context, child) => CyberdeckTheme(data: ..., child: child!))`).
 ///
-/// It sets the words, the glyphs and the text selection in the look's inks,
-/// declares the look's 4 px grid ([RawSpacingScope]) and its tap floors
-/// ([CyberdeckThemeData.tapTargets]), and lays a Material theme under the look (its ink off,
+/// It sets the text, the glyphs and the text selection in the look's text colours,
+/// declares the look's 4 px grid ([RawSpacingScope]) and its minimum tap targets
+/// ([CyberdeckThemeData.tapTargets]), and lays a Material theme under the look (its text colour off,
 /// its page change Cyberdeck's) so the Material parts it draws with never
 /// show.
 ///
@@ -2858,7 +2925,7 @@ class CyberdeckTheme extends StatelessWidget {
 
   static final CyberdeckThemeData _fallback = CyberdeckThemeData.night();
 
-  /// The theme above [context], or the look by night when there is none, as
+  /// The theme above [context], or the look in dark mode when there is none, as
   /// `Theme.of` falls back to its default.
   static CyberdeckThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
@@ -2893,7 +2960,7 @@ class CyberdeckTheme extends StatelessWidget {
               cursorColor: colors.line,
               selectionColor: colors.line.withValues(alpha: 0.32),
               child: IconTheme(
-                data: IconThemeData(color: colors.ink, size: 20),
+                data: IconThemeData(color: colors.text, size: 20),
                 child: DefaultTextStyle(
                   style: data.textTheme.body,
                   child: RawTypefaceScope.merge(
@@ -2957,7 +3024,7 @@ class CyberdeckTheme extends StatelessWidget {
       splashColor: const Color(0x00000000),
       hoverColor: const Color(0x00000000),
       focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.ground,
+      scaffoldBackgroundColor: colors.background,
       canvasColor: colors.raised,
       colorScheme: ColorScheme.fromSeed(
         seedColor: colors.fill,
@@ -2966,7 +3033,7 @@ class CyberdeckTheme extends StatelessWidget {
         onPrimary: colors.onFill,
         secondary: colors.line,
         surface: colors.surface,
-        onSurface: colors.ink,
+        onSurface: colors.text,
         error: colors.danger,
       ),
       textSelectionTheme: TextSelectionThemeData(

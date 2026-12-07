@@ -102,7 +102,7 @@ void main() {
             brightness: brightness,
             home: Builder(
               builder: (context) => ColoredBox(
-                color: colors.ground,
+                color: colors.background,
                 child: Wrap(
                   children: [
                     for (final corners in RawCornerStyle.values)

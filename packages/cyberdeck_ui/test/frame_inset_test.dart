@@ -6,7 +6,10 @@
 import 'dart:math' as math;
 
 import 'package:cyberdeck_ui/cyberdeck_parts.dart'
-    show CyberdeckSwitchFace, CyberdeckCheckFace, CyberdeckRadioFace;
+    show
+        CyberdeckSwitchIndicator,
+        CyberdeckCheckIndicator,
+        CyberdeckRadioIndicator;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -127,9 +130,9 @@ void main() {
           final edge = t.getRect(frame);
           final parts = [
             for (final w in _words) find.text(w),
-            find.byType(CyberdeckSwitchFace),
-            find.byType(CyberdeckCheckFace),
-            find.byType(CyberdeckRadioFace),
+            find.byType(CyberdeckSwitchIndicator),
+            find.byType(CyberdeckCheckIndicator),
+            find.byType(CyberdeckRadioIndicator),
             find.byType(CyberdeckTextField),
           ].map((f) => find.descendant(of: frame, matching: f));
           var seen = 0;
@@ -180,6 +183,6 @@ void main() {
       ),
     );
     expect(t.getTopLeft(find.text('Reminder')).dx, 20);
-    expect(t.getTopRight(find.byType(CyberdeckSwitchFace)).dx, 340);
+    expect(t.getTopRight(find.byType(CyberdeckSwitchIndicator)).dx, 340);
   });
 }

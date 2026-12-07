@@ -16,10 +16,10 @@ import 'frame.dart';
 import 'label.dart';
 import 'theme.dart';
 
-/// The hazard stripes' inks on [colors] in [stripes]: their own or [ink]
-/// or the fill ink's bands; under them their own, else nothing by night or
-/// for an ink given, and the words' ink by day, which the fill ink stands
-/// out on.
+/// The hazard stripes' colours on [colors] in [stripes]: their own or [ink]
+/// or the fill colour for the bands; under them their own, else nothing in
+/// dark mode or when a colour is given, and the text colour in light mode,
+/// which the fill colour stands out on.
 ({Color stripe, Color under}) _hazard(
   CyberdeckColors colors,
   CyberdeckStripes stripes,
@@ -32,8 +32,8 @@ import 'theme.dart';
     under:
         stripes.under ??
         (night || ink != null || stripes.color != null
-            ? colors.ground.withValues(alpha: 0)
-            : colors.ink),
+            ? colors.background.withValues(alpha: 0)
+            : colors.text),
   );
 }
 
@@ -44,15 +44,15 @@ import 'theme.dart';
 /// const SizedBox(height: 9, child: CyberdeckHazard())
 /// ```
 class CyberdeckHazard extends StatelessWidget {
-  /// Stripes in the fill ink, or in [color].
+  /// Stripes in the fill text colour, or in [color].
   const CyberdeckHazard({super.key, this.color, this.style});
 
-  /// The stripes' ink: the style's `fill`, then the theme's stripes' own,
-  /// then the fill ink, when null.
+  /// The stripes' text colour: the style's `fill`, then the theme's stripes' own,
+  /// then the fill text colour, when null.
   final Color? color;
 
   /// Overrides for this band, over [CyberdeckThemeData.hazardStyle]: its
-  /// `fill` is the stripes' ink.
+  /// `fill` is the stripes' text colour.
   ///
   /// Reads only `fill`.
   final CyberdeckStyle? style;
@@ -80,7 +80,7 @@ class CyberdeckHazard extends StatelessWidget {
 }
 
 /// A card: a flat panel with its corners cut 16, on a 1 px rule. With
-/// [hero], the screen's lead panel: its line in the fill ink, half as heavy
+/// [hero], the screen's lead panel: its line in the fill text colour, half as heavy
 /// again, a strip of hazard stripes at its top end. With [onTap] the whole
 /// card is one button, and the keyboard's focus fills its corners with
 /// pips. Reads [CyberdeckThemeData.cardStyle] (`fill`, `edge`, `shape`
@@ -145,9 +145,9 @@ class CyberdeckCard extends StatelessWidget {
       states,
       rest: base,
       stated: pressed
-          ? cyberdeckOver(base, c.ink, 0.12)
+          ? cyberdeckOver(base, c.text, 0.12)
           : hovered
-          ? cyberdeckOver(base, c.ink, 0.05)
+          ? cyberdeckOver(base, c.text, 0.05)
           : base,
     );
     final edge =
@@ -165,13 +165,13 @@ class CyberdeckCard extends StatelessWidget {
           CyberdeckSpacing.regular,
           CyberdeckSpacing.regular,
         );
-    final body = CyberdeckFace(
+    final body = CyberdeckSurface(
       style: layered,
       border: border,
       fill: fill,
       edge: edge,
       width: layered.side?.width ?? (hero ? theme.stroke * 1.5 : theme.stroke),
-      foreground: layered.foregroundColor ?? c.ink,
+      foreground: layered.foregroundColor ?? c.text,
       duration: RawMotion.durationOf(
         CyberdeckMotion.of(context, own: layered.motion).state,
       ),
@@ -273,12 +273,12 @@ class CyberdeckCard extends StatelessWidget {
   }
 }
 
-/// A section's head: a commanding chamfered label bar of the fill ink (with an
+/// A section's head: a commanding chamfered label bar of the fill text colour (with an
 /// optional inverted [index] code like `01`) standing on a heavy 3 px ruled
 /// track with telemetry tail blocks, plugging into [CyberdeckScreen]'s
 /// start-edge bus line. [trailing] (a text button) stands at the rule's end.
 /// Reads [CyberdeckThemeData.sectionHeaderStyle] (`fill` for the bar and the
-/// rule, `foreground` for its words).
+/// rule, `foreground` for its text).
 ///
 /// ```dart
 /// CyberdeckSectionHeader(index: const Text('01'), title: const Text('Appearance'))
@@ -298,7 +298,7 @@ class CyberdeckSectionHeader extends StatelessWidget {
   final Widget title;
 
   /// Optional short index or code (`01`, `02`, `SEC-A`) in a contrasting
-  /// block, in the monospace face.
+  /// block, in the monospace surface.
   final Widget? index;
 
   /// An action at the rule's end.
@@ -337,10 +337,10 @@ class CyberdeckSectionHeader extends StatelessWidget {
     // box takes the paper.
     final darkTab =
         !night &&
-        RawPalette.contrastRatio(c.ink, tab) <
-            RawPalette.contrastRatio(c.ground, tab);
-    final idxBg = night ? c.surface : (darkTab ? c.raised : c.ink);
-    final idxFg = night ? tab : (darkTab ? c.lineInk : c.ground);
+        RawPalette.contrastRatio(c.text, tab) <
+            RawPalette.contrastRatio(c.background, tab);
+    final idxBg = night ? c.surface : (darkTab ? c.raised : c.text);
+    final idxFg = night ? tab : (darkTab ? c.lineText : c.background);
     final showIndex = index != null && fx.sectionIndices;
     const ruleWidth = 3.0;
     const tickBand = 4.0;
@@ -437,7 +437,7 @@ class CyberdeckSectionHeader extends StatelessWidget {
                                       vertical: 6,
                                     ),
                                     alignment: Alignment.center,
-                                    child: cyberdeckWords(
+                                    child: cyberdeckText(
                                       context,
                                       index!,
                                       style: theme.textTheme.mono.copyWith(
@@ -473,7 +473,7 @@ class CyberdeckSectionHeader extends StatelessWidget {
                                           ),
                                         ],
                                         Flexible(
-                                          child: cyberdeckWords(
+                                          child: cyberdeckText(
                                             context,
                                             title,
                                             caps: true,
@@ -598,7 +598,7 @@ class CyberdeckListHeader extends StatelessWidget {
       cyberdeckLabelStyle(
         context,
         theme.textTheme.caption.copyWith(
-          color: layered.foregroundColor ?? c.inkMuted,
+          color: layered.foregroundColor ?? c.textMuted,
         ),
       ),
       layered.textStyle,
@@ -840,7 +840,7 @@ class CyberdeckDataFrame extends StatelessWidget {
 /// A row: an optional ruled [index] column, a [title], a [subtitle] under it,
 /// a [leading] glyph or thumbnail and a [trailing] mark, over a 1 px rule.
 /// With [onTap] the row is one button; [selected] inverts it into a symmetric
-/// 4-corner cut block of the fill ink. A control of the row's own (its menu
+/// 4-corner cut block of the fill text colour. A control of the row's own (its menu
 /// key) goes in [action], after the row's end, where it keeps its own press
 /// and its own node. Reads [CyberdeckThemeData.listTileStyle] for its fill,
 /// foreground, padding and corners.
@@ -872,7 +872,7 @@ class CyberdeckListTile extends StatelessWidget {
   final Widget? subtitle;
 
   /// Optional short index (`01`, `02`) set in a ruled tabular monospace
-  /// column: a [Text] takes the monospace face; any other widget is laid out
+  /// column: a [Text] takes the monospace surface; any other widget is laid out
   /// as given.
   final Widget? index;
 
@@ -887,7 +887,7 @@ class CyberdeckListTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   /// Whether the row is the chosen one: marked as
-  /// [CyberdeckThemeData.selection] says (inverted into the fill ink by
+  /// [CyberdeckThemeData.selection] says (inverted into the fill text colour by
   /// default).
   final bool selected;
 
@@ -909,8 +909,8 @@ class CyberdeckListTile extends StatelessWidget {
   final WidgetStatesController? statesController;
 
   /// A control after the row's end (its menu key, a `CyberdeckIconButton`).
-  /// It stands on the row's fill, a chosen row's block of the fill ink
-  /// included, where a plain icon button takes the ink on the fill; but it is
+  /// It stands on the row's fill, a chosen row's block of the fill text colour
+  /// included, where a plain icon button takes the text colour on the fill; but it is
   /// its own target and its own node, apart from the row's press and the
   /// words read with it. In a [CyberdeckDataFrame] give every row an action
   /// or none, so the trailing column lines up.
@@ -941,7 +941,7 @@ class CyberdeckListTile extends StatelessWidget {
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
     final focused = states.contains(WidgetState.focused);
-    final clear = c.ground.withValues(alpha: 0);
+    final clear = c.background.withValues(alpha: 0);
     final marked = cyberdeckMarkedFill(theme, mark != null, clear);
     final fill =
         layered.backgroundColor ??
@@ -952,15 +952,15 @@ class CyberdeckListTile extends StatelessWidget {
           stated: on
               ? c.fill
               : pressed
-              ? Color.alphaBlend(c.ink.withValues(alpha: 0.1), marked)
+              ? Color.alphaBlend(c.text.withValues(alpha: 0.1), marked)
               : hovered
-              ? Color.alphaBlend(c.ink.withValues(alpha: 0.05), marked)
+              ? Color.alphaBlend(c.text.withValues(alpha: 0.05), marked)
               : focused
               ? Color.alphaBlend(c.focus.withValues(alpha: 0.09), marked)
               : marked,
         );
-    final ink = layered.foregroundColor ?? (on ? c.onFill : c.ink);
-    final muted = on ? c.onFill.withValues(alpha: 0.92) : c.inkMuted;
+    final ink = layered.foregroundColor ?? (on ? c.onFill : c.text);
+    final muted = on ? c.onFill.withValues(alpha: 0.92) : c.textMuted;
     final colDivider = on ? c.onFill.withValues(alpha: 0.35) : c.rule;
     final direction = Directionality.of(context);
     // In a frame an app shapes, the row runs concentric inside it: its block
@@ -1027,7 +1027,7 @@ class CyberdeckListTile extends StatelessWidget {
                 )),
       child: IconTheme.merge(
         data: IconThemeData(
-          color: layered.iconColor ?? (on ? c.onFill : c.inkMuted),
+          color: layered.iconColor ?? (on ? c.onFill : c.textMuted),
           size: layered.iconSize ?? 20,
         ),
         child: IntrinsicHeight(
@@ -1038,11 +1038,11 @@ class CyberdeckListTile extends StatelessWidget {
                   constraints: BoxConstraints(minWidth: indexW),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: cyberdeckWords(
+                    child: cyberdeckText(
                       context,
                       index!,
                       style: theme.textTheme.mono.copyWith(
-                        color: on ? c.onFill : c.inkMuted,
+                        color: on ? c.onFill : c.textMuted,
                         fontWeight: on ? FontWeight.w700 : FontWeight.w400,
                       ),
                     ),
@@ -1124,7 +1124,7 @@ class CyberdeckListTile extends StatelessWidget {
         ),
       ),
     );
-    final rowHeight = cyberdeckFaceSize(
+    final rowHeight = cyberdeckIndicatorSize(
       layered,
       Size(0, layered.minimumSize?.height ?? CyberdeckMetrics.rowHeight),
     ).height;
@@ -1132,7 +1132,7 @@ class CyberdeckListTile extends StatelessWidget {
     final inset = on ? 2 * CyberdeckSpacing.tight : 0.0;
     final minHeight = rowHeight - inset;
     // The style's fixedSize or maximumSize caps the row.
-    final cap = cyberdeckFaceSize(layered, Size.infinite);
+    final cap = cyberdeckIndicatorSize(layered, Size.infinite);
     // With an action the row's press takes its words, the action stands
     // after them on the same fill: two controls, two nodes.
     final body = control == null
@@ -1206,7 +1206,7 @@ class CyberdeckListTile extends StatelessWidget {
           color: c.focus,
           border: border,
           spec: CyberdeckPipSpec.row,
-          onFaceColor: cyberdeckFocusOnFace(c, fill),
+          onSurfaceColor: cyberdeckFocusColorOn(c, fill),
           child: ClipPath(
             clipper: ShapeBorderClipper(
               shape: border,
@@ -1302,7 +1302,7 @@ class _ActionListTileState extends State<_ActionListTile> {
   }
 }
 
-/// What a [CyberdeckTag] says: its ink and its mark.
+/// What a [CyberdeckTag] says: its text colour and its mark.
 enum CyberdeckTagTone {
   /// A plain fact: a dash.
   neutral,
@@ -1319,14 +1319,14 @@ enum CyberdeckTagTone {
   /// Failed, overdue: a hollow diamond.
   danger,
 
-  /// Chosen or new: a block of the fill ink.
+  /// Chosen or new: a block of the fill text colour.
   fill,
 }
 
-/// A tag: a 22 high cut outline in its [tone]'s ink, a small mark and a
+/// A tag: a 22 high cut outline in its [tone]'s text colour, a small mark and a
 /// word in small capitals; [CyberdeckTagTone.fill] fills it with the fill
-/// ink. The mark says the tone without its colour. Reads
-/// [CyberdeckThemeData.tagStyle] (`foreground` for its ink).
+/// text colour. The mark says the tone without its colour. Reads
+/// [CyberdeckThemeData.tagStyle] (`foreground` for its text colour).
 ///
 /// ```dart
 /// const CyberdeckTag(label: Text('Overdue'), tone: CyberdeckTagTone.danger)
@@ -1340,7 +1340,7 @@ class CyberdeckTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its word: a [Text] is set in the tag face's capitals; any other widget
+  /// Its word: a [Text] is set in the tag surface's capitals; any other widget
   /// is laid out as given.
   final Widget label;
 
@@ -1370,7 +1370,7 @@ class CyberdeckTag extends StatelessWidget {
       ink =
           layered.foregroundColor ??
           switch (tone) {
-            CyberdeckTagTone.neutral => c.inkMuted,
+            CyberdeckTagTone.neutral => c.textMuted,
             CyberdeckTagTone.info => c.info,
             CyberdeckTagTone.success => c.success,
             CyberdeckTagTone.warning => c.warning,

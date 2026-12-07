@@ -153,7 +153,7 @@ class _BooksPageState extends State<BooksPage> {
                       text: l10n.ofGoalBooks(goal),
                       style: l10n
                           .style(context, t.label)
-                          .copyWith(color: theme.colors.inkMuted),
+                          .copyWith(color: theme.colors.textMuted),
                     ),
                   ],
                 ),

@@ -39,3 +39,328 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'paintCyberdeckDiamond'
+  # 4.1.0: plain names (generated from the lane W4 rename table)
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      getter: 'ground'
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      constructor: ''
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      method: 'copyWith'
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'text'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      getter: 'ink'
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'rename'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      constructor: ''
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      method: 'copyWith'
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      getter: 'inkMuted'
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textMuted'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      constructor: ''
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkMuted'
+        newName: 'textMuted'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      method: 'copyWith'
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkMuted'
+        newName: 'textMuted'
+  - title: "Rename to 'textFaint'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      getter: 'inkFaint'
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textFaint'
+  - title: "Rename to 'textFaint'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      constructor: ''
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkFaint'
+        newName: 'textFaint'
+  - title: "Rename to 'textFaint'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      method: 'copyWith'
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkFaint'
+        newName: 'textFaint'
+  - title: "Rename to 'lineText'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      getter: 'lineInk'
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'rename'
+        newName: 'lineText'
+  - title: "Rename to 'lineText'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      constructor: ''
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lineInk'
+        newName: 'lineText'
+  - title: "Rename to 'lineText'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      method: 'copyWith'
+      inClass: 'CyberdeckColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lineInk'
+        newName: 'lineText'
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      getter: 'rim'
+      inClass: 'CyberdeckInsideClipper'
+    changes:
+      - kind: 'rename'
+        newName: 'borderWidth'
+  - title: "Rename to 'surfaceInset'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      getter: 'faceInset'
+      inClass: 'CyberdeckPipSpec'
+    changes:
+      - kind: 'rename'
+        newName: 'surfaceInset'
+  - title: "Rename to 'surfaceInset'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      constructor: ''
+      inClass: 'CyberdeckPipSpec'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceInset'
+        newName: 'surfaceInset'
+  - title: "Rename to 'onSurfaceColor'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      getter: 'onFaceColor'
+      inClass: 'CyberdeckPips'
+    changes:
+      - kind: 'rename'
+        newName: 'onSurfaceColor'
+  - title: "Rename to 'onSurfaceColor'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      constructor: ''
+      inClass: 'CyberdeckPips'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'onFaceColor'
+        newName: 'onSurfaceColor'
+  - title: "Rename to 'effectiveSemanticLabel'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      getter: 'words'
+      inClass: 'CyberdeckSelectItem'
+    changes:
+      - kind: 'rename'
+        newName: 'effectiveSemanticLabel'
+  - title: "Rename to 'restColor'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      function: 'cyberdeckChosen'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'restInk'
+        newName: 'restColor'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      function: 'cyberdeckStateEdge'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      function: 'cyberdeckStateSide'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'cyberdeckAppBorder'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      function: 'cyberdeckAppRim'
+    changes:
+      - kind: 'rename'
+        newName: 'cyberdeckAppBorder'
+  - title: "Rename to 'cyberdeckIndicatorSize'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      function: 'cyberdeckFaceSize'
+    changes:
+      - kind: 'rename'
+        newName: 'cyberdeckIndicatorSize'
+  - title: "Rename to 'cyberdeckFocusColorOn'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      function: 'cyberdeckFocusOnFace'
+    changes:
+      - kind: 'rename'
+        newName: 'cyberdeckFocusColorOn'
+  - title: "Rename to 'cyberdeckButtonColors'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      function: 'cyberdeckButtonFace'
+    changes:
+      - kind: 'rename'
+        newName: 'cyberdeckButtonColors'
+  - title: "Rename to 'cyberdeckText'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      function: 'cyberdeckWords'
+    changes:
+      - kind: 'rename'
+        newName: 'cyberdeckText'
+  - title: "Rename to 'cyberdeckSemanticLabelOf'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      function: 'cyberdeckWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'cyberdeckSemanticLabelOf'
+  - title: "Rename to 'CyberdeckCheckIndicator'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      class: 'CyberdeckCheckFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CyberdeckCheckIndicator'
+  - title: "Rename to 'CyberdeckRadioIndicator'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      class: 'CyberdeckRadioFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CyberdeckRadioIndicator'
+  - title: "Rename to 'CyberdeckSwitchIndicator'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      class: 'CyberdeckSwitchFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CyberdeckSwitchIndicator'
+  - title: "Rename to 'CyberdeckTabSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      class: 'CyberdeckTabFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CyberdeckTabSurface'
+  - title: "Rename to 'CyberdeckSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      class: 'CyberdeckFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CyberdeckSurface'
+  - title: "Rename to 'CyberdeckButtonColors'"
+    date: 2026-12-07
+    element:
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      typedef: 'CyberdeckButtonFace'
+    changes:
+      - kind: 'rename'
+        newName: 'CyberdeckButtonColors'

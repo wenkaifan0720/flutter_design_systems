@@ -19,13 +19,13 @@ enum CyberdeckStatusKind {
   /// Work in progress, showing a [CyberdeckSpinner].
   loading,
 
-  /// Something failed, in the danger ink with an optional retry action.
+  /// Something failed, in the danger text colour with an optional retry action.
   error,
 
-  /// Action succeeded, in the success ink.
+  /// Action succeeded, in the success text colour.
   success,
 
-  /// Nothing to display yet, in neutral inks.
+  /// Nothing to display yet, in neutral text colours.
   empty,
 }
 
@@ -157,7 +157,7 @@ class CyberdeckBanner extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 if (title != null)
-                                  cyberdeckWords(
+                                  cyberdeckText(
                                     context,
                                     title!,
                                     caps: true,
@@ -166,19 +166,20 @@ class CyberdeckBanner extends StatelessWidget {
                                       cyberdeckLabelStyle(
                                         context,
                                         theme.textTheme.label.copyWith(
-                                          color: c.ink,
+                                          color: c.text,
                                         ),
                                       ),
                                       own,
                                     ),
                                   ),
-                                cyberdeckWords(
+                                cyberdeckText(
                                   context,
                                   message,
                                   style: cyberdeckTextOf(
                                     theme.textTheme.body.copyWith(
                                       color:
-                                          layered.foregroundColor ?? c.inkMuted,
+                                          layered.foregroundColor ??
+                                          c.textMuted,
                                     ),
                                     own,
                                   ),
@@ -245,7 +246,7 @@ class CyberdeckEmptyState extends StatelessWidget {
   /// Supporting explanation.
   final Widget? message;
 
-  /// The schematic icon above the title: any widget, sized and inked by
+  /// The schematic icon above the title: any widget, sized and coloured by
   /// the state's `IconTheme`.
   final Widget? icon;
 
@@ -314,7 +315,7 @@ class CyberdeckEmptyState extends StatelessWidget {
                 const SizedBox(height: CyberdeckSpacing.medium),
                 Semantics(
                   header: true,
-                  child: cyberdeckWords(
+                  child: cyberdeckText(
                     context,
                     title,
                     caps: true,
@@ -330,7 +331,7 @@ class CyberdeckEmptyState extends StatelessWidget {
                   const SizedBox(height: CyberdeckSpacing.small),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 360),
-                    child: cyberdeckWords(
+                    child: cyberdeckText(
                       context,
                       message!,
                       textAlign: TextAlign.center,
@@ -377,8 +378,8 @@ class CyberdeckSpinner extends StatefulWidget {
   /// Outer square side in logical pixels.
   final double size;
 
-  /// Segment ink; defaults to [CyberdeckColors.fill] in night or
-  /// [CyberdeckColors.fillEdge] by day.
+  /// Segment text colour; defaults to [CyberdeckColors.fill] in night or
+  /// [CyberdeckColors.fillEdge] in light mode.
   final Color? color;
 
   /// Screen-reader label; defaults to localized loading text.
@@ -645,7 +646,7 @@ class CyberdeckStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// Status variant controlling icon/spinner and accent ink.
+  /// Status variant controlling icon/spinner and accent text colour.
   final CyberdeckStatusKind kind;
 
   /// Headline summarizing the state: a [Text] is set in the heading's
@@ -708,7 +709,7 @@ class CyberdeckStatusView extends StatelessWidget {
         context,
         CyberdeckGlyph.empty,
         size: glyph,
-        color: layered.foregroundColor ?? c.inkMuted,
+        color: layered.foregroundColor ?? c.textMuted,
       ),
     };
     return cyberdeckSized(
@@ -735,7 +736,7 @@ class CyberdeckStatusView extends StatelessWidget {
               const SizedBox(height: CyberdeckSpacing.medium),
               Semantics(
                 header: true,
-                child: cyberdeckWords(
+                child: cyberdeckText(
                   context,
                   title,
                   caps: true,
@@ -749,7 +750,7 @@ class CyberdeckStatusView extends StatelessWidget {
               ),
               if (message != null) ...[
                 const SizedBox(height: CyberdeckSpacing.small),
-                cyberdeckWords(
+                cyberdeckText(
                   context,
                   message!,
                   textAlign: TextAlign.center,

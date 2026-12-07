@@ -14,7 +14,7 @@ import 'text_field.dart';
 import 'theme.dart';
 
 /// An inline cut-grid calendar built on ui_core's [RawCalendarDatePicker].
-/// Chosen days invert into the fill ink; keyboard focus draws corner pips.
+/// Chosen days invert into the fill text colour; keyboard focus draws corner pips.
 ///
 /// ```dart
 /// CyberdeckCalendar(firstDate: DateTime(2025), lastDate: DateTime(2027), selectedDate: DateTime(2026, 11, 23), onChanged: (_) {})
@@ -183,7 +183,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 label.toUpperCase(),
                 style: theme.textTheme.mono.copyWith(
                   fontSize: 11,
-                  color: c.inkMuted,
+                  color: c.textMuted,
                 ),
               ),
             ),
@@ -205,19 +205,19 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 ? c.fill.withValues(alpha: 0.22)
                 : cyberdeckStateFill(own, states, rest: rest, stated: rest);
             final ink = !day.enabled
-                ? c.inkFaint
+                ? c.textFaint
                 : chosen
                 ? c.onFill
                 : day.inMonth
-                ? c.ink
-                : c.inkFaint;
+                ? c.text
+                : c.textFaint;
             return RawTapTargetPadding(
               child: CyberdeckPips(
                 shown: day.focused,
                 color: c.focus,
                 border: dayBorder,
                 spec: const CyberdeckPipSpec.cut(4),
-                child: CyberdeckFace(
+                child: CyberdeckSurface(
                   style: layered,
                   fill: fill,
                   edge: chosen
@@ -231,7 +231,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                   builder: (context, fg) => CustomPaint(
                     foregroundPainter: mark,
                     child: SizedBox(
-                      height: cyberdeckFaceSize(
+                      height: cyberdeckIndicatorSize(
                         own,
                         Size(0, own.minimumSize?.height ?? 36),
                       ).height,
@@ -302,7 +302,7 @@ class CyberdeckDatePicker extends StatelessWidget {
   /// Optional label above the field.
   final String? labelText;
 
-  /// The words shown while [value] is null.
+  /// The text shown while [value] is null.
   ///
   /// Null: the reader's word for it ([RawPickerWords.datePickerHelpText]),
   /// in any of ui_core's languages; a string is shown as given.
@@ -340,8 +340,8 @@ class CyberdeckDatePicker extends StatelessWidget {
     final enabled = onChanged != null;
     final isError = errorText != null || error != null;
     final hintWords =
-        hintText ?? cyberdeckWordsOf(hint) ?? words.datePickerHelpText;
-    final named = labelText ?? cyberdeckWordsOf(label) ?? hintWords;
+        hintText ?? cyberdeckSemanticLabelOf(hint) ?? words.datePickerHelpText;
+    final named = labelText ?? cyberdeckSemanticLabelOf(label) ?? hintWords;
     final shownLabel = label ?? (labelText == null ? null : Text(labelText!));
     final formatted = value == null ? null : words.formatMediumDate(value!);
     final picker = RawPopover(
@@ -401,7 +401,7 @@ class CyberdeckDatePicker extends StatelessWidget {
                   color: isError ? c.danger : c.focus,
                   border: border,
                   spec: CyberdeckPipSpec.cut(defaultCut),
-                  child: CyberdeckFace(
+                  child: CyberdeckSurface(
                     style: layered,
                     fill:
                         layered.backgroundColor ??
@@ -415,8 +415,8 @@ class CyberdeckDatePicker extends StatelessWidget {
                         layered.side?.width ??
                         theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
                     foreground: !enabled || formatted == null
-                        ? c.inkFaint
-                        : layered.foregroundColor ?? c.ink,
+                        ? c.textFaint
+                        : layered.foregroundColor ?? c.text,
                     border: border,
                     builder: (context, fg) => cyberdeckSized(
                       layered,
@@ -432,7 +432,7 @@ class CyberdeckDatePicker extends StatelessWidget {
                           child: Row(
                             children: [
                               Expanded(
-                                child: cyberdeckWords(
+                                child: cyberdeckText(
                                   context,
                                   formatted == null
                                       ? hint ?? Text(hintWords)
@@ -449,7 +449,7 @@ class CyberdeckDatePicker extends StatelessWidget {
                                 context,
                                 RawGlyph.calendar,
                                 size: layered.iconSize ?? 16,
-                                color: enabled ? c.inkMuted : c.inkFaint,
+                                color: enabled ? c.textMuted : c.textFaint,
                               ),
                             ],
                           ),
@@ -529,7 +529,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
   /// Optional label above the field.
   final String? labelText;
 
-  /// The words shown while [value] is null; null for none.
+  /// The text shown while [value] is null; null for none.
   final String? hintText;
 
   /// The label above the field, any widget, in place of [labelText].
@@ -556,8 +556,8 @@ class CyberdeckDateRangePicker extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
-    final hintWords = hintText ?? cyberdeckWordsOf(hint);
-    final named = labelText ?? cyberdeckWordsOf(label) ?? hintWords;
+    final hintWords = hintText ?? cyberdeckSemanticLabelOf(hint);
+    final named = labelText ?? cyberdeckSemanticLabelOf(label) ?? hintWords;
     final shownLabel = label ?? (labelText == null ? null : Text(labelText!));
     final shownHint = hint ?? (hintText == null ? null : Text(hintText!));
     final formatted = value == null
@@ -609,7 +609,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                   color: c.focus,
                   border: border,
                   spec: CyberdeckPipSpec.cut(defaultCut),
-                  child: CyberdeckFace(
+                  child: CyberdeckSurface(
                     style: layered,
                     fill:
                         layered.backgroundColor ??
@@ -622,8 +622,8 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                         layered.side?.width ??
                         theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
                     foreground: !enabled || formatted == null
-                        ? c.inkFaint
-                        : layered.foregroundColor ?? c.ink,
+                        ? c.textFaint
+                        : layered.foregroundColor ?? c.text,
                     border: border,
                     builder: (context, fg) => cyberdeckSized(
                       layered,
@@ -639,7 +639,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                           child: Row(
                             children: [
                               Expanded(
-                                child: cyberdeckWords(
+                                child: cyberdeckText(
                                   context,
                                   formatted == null
                                       ? shownHint ?? const Text('')
@@ -656,7 +656,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                                 context,
                                 CyberdeckGlyph.dateRange,
                                 size: layered.iconSize ?? 16,
-                                color: enabled ? c.inkMuted : c.inkFaint,
+                                color: enabled ? c.textMuted : c.textFaint,
                               ),
                             ],
                           ),
@@ -759,7 +759,7 @@ class CyberdeckTimePicker extends StatelessWidget {
       alwaysUse24HourFormat: alwaysUse24HourFormat,
       semanticLabel:
           labelText ??
-          cyberdeckWordsOf(label) ??
+          cyberdeckSemanticLabelOf(label) ??
           RawWidgetsLocalizations.of(context).timePickerDialHelpText,
       frameBuilder: (context, states, segments) {
         final focused = states.contains(WidgetState.focused);
@@ -768,7 +768,7 @@ class CyberdeckTimePicker extends StatelessWidget {
           color: c.focus,
           border: border,
           spec: const CyberdeckPipSpec.cut(10),
-          child: CyberdeckFace(
+          child: CyberdeckSurface(
             style: layered,
             fill: enabled ? layered.backgroundColor ?? c.well : c.disabled,
             edge: cyberdeckStateEdge(
@@ -780,7 +780,7 @@ class CyberdeckTimePicker extends StatelessWidget {
                   : c.edge,
             ),
             width: layered.side?.width ?? theme.stroke * (focused ? 1.5 : 1),
-            foreground: enabled ? c.ink : c.inkFaint,
+            foreground: enabled ? c.text : c.textFaint,
             border: border,
             builder: (context, _) => Padding(
               padding:
@@ -797,7 +797,7 @@ class CyberdeckTimePicker extends StatelessWidget {
                     context,
                     RawGlyph.clock,
                     size: layered.iconSize ?? 16,
-                    color: enabled ? c.inkMuted : c.inkFaint,
+                    color: enabled ? c.textMuted : c.textFaint,
                   ),
                 ],
               ),
@@ -806,7 +806,7 @@ class CyberdeckTimePicker extends StatelessWidget {
         );
       },
       literalBuilder: (context, literal) =>
-          Text(literal, style: digits.copyWith(color: c.inkMuted)),
+          Text(literal, style: digits.copyWith(color: c.textMuted)),
       segmentBuilder: (context, seg) {
         final focused = seg.states.contains(WidgetState.focused);
         return RawTapTargetPadding(
@@ -827,8 +827,8 @@ class CyberdeckTimePicker extends StatelessWidget {
                   color: focused
                       ? c.onFill
                       : seg.isPlaceholder
-                      ? c.inkFaint
-                      : layered.foregroundColor ?? c.ink,
+                      ? c.textFaint
+                      : layered.foregroundColor ?? c.text,
                 ),
               ),
             ),
@@ -869,7 +869,7 @@ class CyberdeckWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// Each wheel row: any widget, set in the read-out face; a screen reader
+  /// Each wheel row: any widget, set in the read-out surface; a screen reader
   /// hears a [Text]'s words.
   final List<Widget> items;
 
@@ -914,7 +914,7 @@ class CyberdeckWheelPicker extends StatelessWidget {
         ),
       ),
       child: SizedBox(
-        height: cyberdeckFaceSize(
+        height: cyberdeckIndicatorSize(
           layered,
           Size(0, layered.minimumSize?.height ?? 168),
         ).height,
@@ -926,7 +926,8 @@ class CyberdeckWheelPicker extends StatelessWidget {
           columns: (_) => [
             RawPickerColumn(
               itemCount: items.length,
-              itemLabel: (i) => cyberdeckWordsOf(items[i]) ?? '${i + 1}',
+              itemLabel: (i) =>
+                  cyberdeckSemanticLabelOf(items[i]) ?? '${i + 1}',
             ),
           ],
           onChanged: onChanged == null ? null : (sel) => onChanged!(sel.first),
@@ -954,15 +955,15 @@ class CyberdeckWheelPicker extends StatelessWidget {
             ],
           ),
           itemBuilder: (context, item) => Center(
-            child: cyberdeckWords(
+            child: cyberdeckText(
               context,
               items[item.index],
               style: cyberdeckTextOf(
                 theme.textTheme.mono.copyWith(
                   fontWeight: item.selected ? FontWeight.w700 : FontWeight.w400,
                   color: item.selected
-                      ? layered.foregroundColor ?? c.ink
-                      : c.inkMuted,
+                      ? layered.foregroundColor ?? c.text
+                      : c.textMuted,
                 ),
                 layered.textStyle,
               ),
@@ -1163,14 +1164,14 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
                             ),
                           ),
                         ),
-                        thumbBuilder: (context, states) => CyberdeckFace(
+                        thumbBuilder: (context, states) => CyberdeckSurface(
                           style: layered,
                           fill: c.raised,
                           edge: states.contains(WidgetState.focused)
                               ? c.focus
                               : c.fillEdge,
                           width: 2,
-                          foreground: c.ink,
+                          foreground: c.text,
                           border: cyberdeckBorder(theme, RawCorner.extraSmall),
                           builder: (context, _) =>
                               const SizedBox(width: 14, height: 22),

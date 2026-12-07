@@ -90,7 +90,7 @@ enum _Part {
       style: style,
     ),
     toggle => CyberdeckSwitch(value: true, onChanged: _change, style: style),
-    tab => CyberdeckTabFace(
+    tab => CyberdeckTabSurface(
       label: const Text('Notes'),
       states: const {WidgetState.focused},
       selected: true,
@@ -311,7 +311,7 @@ void main() {
               ).computeMetrics(),
               isEmpty,
             );
-            expect(pip.onFaceColor, isNull);
+            expect(pip.onSurfaceColor, isNull);
           }
         }
       });

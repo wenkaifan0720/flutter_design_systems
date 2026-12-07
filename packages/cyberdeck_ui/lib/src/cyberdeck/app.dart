@@ -1,5 +1,5 @@
 /// [CyberdeckApp], an app on Cyberdeck alone, and [CyberdeckHost], Cyberdeck
-/// installed in one widget under another app, by day or by night.
+/// installed in one widget under another app, in light or dark mode.
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
@@ -15,8 +15,8 @@ import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
 
-/// Cyberdeck for [child] in the room's light: [theme] by day, [darkTheme]
-/// by night (the platform's, a preview frame's, or [brightness] when
+/// Cyberdeck for [child] in the space's light: [theme] in light mode, [darkTheme]
+/// in dark mode (the platform's, a preview frame's, or [brightness] when
 /// given), each [palette]'s when not given, moving between them in a short
 /// linear blend, with a [CyberdeckToaster] over it. [CyberdeckApp] mounts
 /// it; under another app put it in the app's `builder:`.
@@ -44,10 +44,10 @@ class CyberdeckHost extends StatelessWidget {
   /// [CyberdeckThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// The theme by day; [palette]'s by day when null.
+  /// The theme in light mode; [palette]'s in light mode when null.
   final CyberdeckThemeData? theme;
 
-  /// The theme by night; [palette]'s by night when null.
+  /// The theme in dark mode; [palette]'s in dark mode when null.
   final CyberdeckThemeData? darkTheme;
 
   /// Day or night, whatever the platform says; by the platform when null.
@@ -74,7 +74,7 @@ class CyberdeckHost extends StatelessWidget {
       // black.
       child: Builder(
         builder: (context) => ColoredBox(
-          color: CyberdeckTheme.of(context).colors.ground,
+          color: CyberdeckTheme.of(context).colors.background,
           child: CyberdeckToaster(child: child),
         ),
       ),
@@ -113,8 +113,8 @@ class CyberdeckHost extends StatelessWidget {
 /// it, as `CupertinoApp` is Cupertino's. It is all an app needs from
 /// Cyberdeck, with no Material in the app's code:
 ///
-/// * [CyberdeckHost] over every page, dialog and menu, with the theme by day
-///   ([theme]) and by night ([darkTheme]), or a [palette]'s, in the
+/// * [CyberdeckHost] over every page, dialog and menu, with the theme in light mode
+///   ([theme]) and in dark mode ([darkTheme]), or a [palette]'s, in the
 ///   [brightness] asked for or the platform's;
 /// * Cyberdeck's page change ([CyberdeckPageRoute]) for [home] and every page
 ///   pushed by name;
@@ -132,9 +132,9 @@ class CyberdeckHost extends StatelessWidget {
 /// [supportedLocales]; Flutter resolves the device's language to one of
 /// them.
 ///
-/// Load the bundled faces with [cyberdeckLoadFonts] after
+/// Load the bundled surfaces with [cyberdeckLoadFonts] after
 /// `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so
-/// nothing is measured in a fallback face.
+/// nothing is measured in a fallback surface.
 ///
 /// ```dart
 /// CyberdeckApp(title: 'Shelf', home: const Text('Shelf'))
@@ -265,16 +265,16 @@ class CyberdeckApp extends StatefulWidget {
   final GenerateAppTitle? onGenerateTitle;
 
   /// The app's colour in the platform's task switcher; null is the theme's
-  /// fill ink.
+  /// fill text colour.
   final Color? color;
 
-  /// The theme by day; null is [palette]'s by day.
+  /// The theme in light mode; null is [palette]'s in light mode.
   final CyberdeckThemeData? theme;
 
-  /// The theme by night; null is [palette]'s by night.
+  /// The theme in dark mode; null is [palette]'s in dark mode.
   final CyberdeckThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null
   /// ([CyberdeckThemeData.fromPalette]); null is Cyberdeck's own,
   /// [CyberdeckThemeData.defaultPalette].
   final RawNamedPalette? palette;

@@ -1,0 +1,51 @@
+// The names cyberdeck_ui 4.1.0 says in plain words: ink is text, ground is the background, a face is a surface or an
+// indicator. plain_names_410.dart calls them as before `dart fix --apply`, plain_names_410.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:cyberdeck_ui/cyberdeck_parts.dart';
+
+void calls(
+  CyberdeckColors a0,
+  CyberdeckInsideClipper a1,
+  CyberdeckPipSpec a2,
+  CyberdeckPips a3,
+  CyberdeckSelectItem a4,
+  CyberdeckThemeData a5,
+  Color a6,
+) {
+  print(a0.background);
+  print(a0.copyWith(background: a0.background));
+  print(CyberdeckColors(background: a0.background));
+  print(a0.text);
+  print(a0.copyWith(text: a0.text));
+  print(CyberdeckColors(text: a0.text));
+  print(a0.textMuted);
+  print(a0.copyWith(textMuted: a0.textMuted));
+  print(CyberdeckColors(textMuted: a0.textMuted));
+  print(a0.textFaint);
+  print(a0.copyWith(textFaint: a0.textFaint));
+  print(CyberdeckColors(textFaint: a0.textFaint));
+  print(a0.lineText);
+  print(a0.copyWith(lineText: a0.lineText));
+  print(CyberdeckColors(lineText: a0.lineText));
+  print(a1.borderWidth);
+  print(a2.surfaceInset);
+  print(CyberdeckPipSpec(surfaceInset: a2.surfaceInset));
+  print(a3.onSurfaceColor);
+  print(CyberdeckPips(onSurfaceColor: a3.onSurfaceColor));
+  print(a4.effectiveSemanticLabel);
+  print(cyberdeckChosen(a5, rest: a6, restColor: a6));
+  print(cyberdeckStateEdge(background: null));
+  print(cyberdeckStateSide(background: null));
+  final f0 = cyberdeckAppBorder;
+  final f1 = cyberdeckIndicatorSize;
+  final f2 = cyberdeckFocusColorOn;
+  final f3 = cyberdeckButtonColors;
+  final f4 = cyberdeckText;
+  final f5 = cyberdeckSemanticLabelOf;
+  CyberdeckCheckIndicator? t6;
+  CyberdeckRadioIndicator? t7;
+  CyberdeckSwitchIndicator? t8;
+  CyberdeckTabSurface? t9;
+  CyberdeckSurface? t10;
+  CyberdeckButtonColors? t11;
+}

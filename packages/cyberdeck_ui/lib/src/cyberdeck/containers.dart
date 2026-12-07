@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
-import 'choices.dart' show CyberdeckCheckFace;
+import 'choices.dart' show CyberdeckCheckIndicator;
 import 'feedback.dart' show CyberdeckSpinner;
 import 'cut.dart';
 import 'label.dart';
@@ -105,7 +105,8 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
               ]),
               onPressed: () => setState(() => _open = !_open),
               semanticLabel:
-                  widget.semanticLabel ?? cyberdeckWordsOf(widget.title),
+                  widget.semanticLabel ??
+                  cyberdeckSemanticLabelOf(widget.title),
               semanticSelected: _open,
               builder: (context, states, _) {
                 final focused = states.contains(WidgetState.focused);
@@ -121,7 +122,7 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
                         layered,
                         states,
                         hovered
-                            ? c.ink.withValues(alpha: 0.06)
+                            ? c.text.withValues(alpha: 0.06)
                             : c.surface.withValues(alpha: 0),
                       ),
                       child: Padding(
@@ -137,11 +138,11 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
                               context,
                               _open ? RawGlyph.expand : RawGlyph.chevronEnd,
                               size: layered.iconSize ?? 16,
-                              color: fg ?? c.lineInk,
+                              color: fg ?? c.lineText,
                             ),
                             const SizedBox(width: CyberdeckSpacing.small),
                             Expanded(
-                              child: cyberdeckWords(
+                              child: cyberdeckText(
                                 context,
                                 widget.title,
                                 caps: true,
@@ -199,7 +200,7 @@ class CyberdeckTable extends StatelessWidget {
   /// widget is laid out as given.
   final List<Widget> columns;
 
-  /// Rows of cells matching [columns]: a [Text] is set in the body face, one
+  /// Rows of cells matching [columns]: a [Text] is set in the body style, one
   /// line; any other widget is laid out as given.
   final List<List<Widget>> rows;
 
@@ -268,14 +269,16 @@ class CyberdeckTable extends StatelessWidget {
                   children: [
                     for (final col in columns)
                       Expanded(
-                        child: cyberdeckWords(
+                        child: cyberdeckText(
                           context,
                           col,
                           caps: true,
                           inherit: false,
                           style: cyberdeckLabelStyle(
                             context,
-                            theme.textTheme.caption.copyWith(color: c.inkMuted),
+                            theme.textTheme.caption.copyWith(
+                              color: c.textMuted,
+                            ),
                           ),
                         ),
                       ),
@@ -296,7 +299,7 @@ class CyberdeckTable extends StatelessWidget {
                     children: [
                       for (final cell in row)
                         Expanded(
-                          child: cyberdeckWords(
+                          child: cyberdeckText(
                             context,
                             cell,
                             style: cyberdeckTextOf(
@@ -429,7 +432,7 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                       style: cyberdeckLabelStyle(
                         context,
                         theme.textTheme.caption.copyWith(
-                          color: sort != null ? c.ink : c.inkMuted,
+                          color: sort != null ? c.text : c.textMuted,
                         ),
                       ),
                       child: cyberdeckCaps(
@@ -446,7 +449,7 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                           ? RawGlyph.sortAscending
                           : RawGlyph.sortDescending,
                       size: 14,
-                      color: c.lineInk,
+                      color: c.lineText,
                     ),
                   ],
                 ],
@@ -456,7 +459,7 @@ class CyberdeckDataTable<R> extends StatelessWidget {
             rowBuilder: (context, row, cells) {
               final sel = row.selected;
               final fill = sel ? c.fill : c.surface;
-              final ink = sel ? c.onFill : c.ink;
+              final ink = sel ? c.onFill : c.text;
               return DecoratedBox(
                 decoration: BoxDecoration(
                   color: fill,
@@ -481,7 +484,7 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                             width: 36,
                             child: Align(
                               alignment: AlignmentDirectional.centerStart,
-                              child: CyberdeckCheckFace(
+                              child: CyberdeckCheckIndicator(
                                 value: sel,
                                 states: row.states,
                               ),
@@ -516,7 +519,7 @@ class CyberdeckDivider extends StatelessWidget {
   final Widget? label;
 
   /// Overrides, over [CyberdeckThemeData.dividerStyle]: `edge` or `side`
-  /// is the rule's ink (`side`'s width its weight), `foreground` the
+  /// is the rule's text colour (`side`'s width its weight), `foreground` the
   /// label's, `fill` the end diamonds', `padding` round the label.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
@@ -562,7 +565,7 @@ class CyberdeckDivider extends StatelessWidget {
             padding:
                 layered.padding(Directionality.of(context)) ??
                 const EdgeInsets.symmetric(horizontal: CyberdeckSpacing.small),
-            child: cyberdeckWords(
+            child: cyberdeckText(
               context,
               label!,
               caps: true,
@@ -571,7 +574,7 @@ class CyberdeckDivider extends StatelessWidget {
                 cyberdeckLabelStyle(
                   context,
                   theme.textTheme.caption.copyWith(
-                    color: layered.foregroundColor ?? c.inkMuted,
+                    color: layered.foregroundColor ?? c.textMuted,
                   ),
                 ),
                 layered.textStyle,
@@ -765,7 +768,7 @@ class CyberdeckSplitView extends StatelessWidget {
       axis: axis,
       initialFraction: initialFraction,
       onChanged: onChanged,
-      dividerThickness: cyberdeckFaceSize(
+      dividerThickness: cyberdeckIndicatorSize(
         layered,
         Size.square(layered.minimumSize?.shortestSide ?? 6),
       ).shortestSide,
@@ -953,7 +956,7 @@ class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
   final String Function(T item) labelOf;
 
   /// Builds a row's content beside its grip; [labelOf]'s words in the body
-  /// face when null.
+  /// surface when null.
   final Widget Function(BuildContext context, T item, Set<WidgetState> states)?
   itemBuilder;
 
@@ -962,7 +965,7 @@ class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.reorderableListStyle]: each row's
   /// fill, rule (`edge` or `side`), padding, minimum size and words; the
-  /// grip's ink (`foreground`) and size (`iconSize`).
+  /// grip's text colour (`foreground`) and size (`iconSize`).
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: its rows lie flat, edge
   /// to edge, in the list.
@@ -1010,7 +1013,7 @@ class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
                       size: layered.iconSize ?? 18,
                       color: states.contains(WidgetState.focused)
                           ? c.focus
-                          : layered.foregroundColor ?? c.inkMuted,
+                          : layered.foregroundColor ?? c.textMuted,
                     ),
                   ),
                 ),
@@ -1061,7 +1064,7 @@ class CyberdeckSwipeActions extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.swipeActionsStyle]: a revealed
   /// action's `fill`, words' `foreground` and `textStyle` (a destructive
-  /// one keeps the danger inks).
+  /// one keeps the danger text colours).
   ///
   /// Reads only `fill`, `foreground` and `textStyle`.
   final CyberdeckStyle? style;
@@ -1180,7 +1183,7 @@ class CyberdeckTreeView<T extends Object> extends StatelessWidget {
   final String Function(T node) labelOf;
 
   /// Builds a row's content after its chevron; [labelOf]'s words in the
-  /// body face when null.
+  /// body style when null.
   final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
   itemBuilder;
 
@@ -1217,12 +1220,12 @@ class CyberdeckTreeView<T extends Object> extends StatelessWidget {
         final surface = layered.backgroundColor ?? c.surface;
         // A wash over the row's own surface, never see-through.
         final rest = focused
-            ? Color.alphaBlend(c.ink.withValues(alpha: 0.08), surface)
+            ? Color.alphaBlend(c.text.withValues(alpha: 0.08), surface)
             : hovered
-            ? Color.alphaBlend(c.ink.withValues(alpha: 0.05), surface)
+            ? Color.alphaBlend(c.text.withValues(alpha: 0.05), surface)
             : surface;
-        final restInk = layered.foregroundColor ?? c.ink;
-        final chosen = cyberdeckChosen(theme, rest: rest, restInk: restInk);
+        final restInk = layered.foregroundColor ?? c.text;
+        final chosen = cyberdeckChosen(theme, rest: rest, restColor: restInk);
         final fill = cyberdeckOverlay(
           layered,
           states,
@@ -1254,7 +1257,7 @@ class CyberdeckTreeView<T extends Object> extends StatelessWidget {
                           context,
                           item.expanded ? RawGlyph.expand : RawGlyph.chevronEnd,
                           size: layered.iconSize ?? 16,
-                          color: sel ? ink : c.lineInk,
+                          color: sel ? ink : c.lineText,
                         ),
                       )
                     else
@@ -1296,17 +1299,17 @@ class CyberdeckTimelineItem {
     this.active = false,
   });
 
-  /// Event heading: a [Text] is set in the strong body face; any other
+  /// Event heading: a [Text] is set in the strong body style; any other
   /// widget is laid out as given.
   final Widget title;
 
-  /// Optional timestamp, in the monospace face.
+  /// Optional timestamp, in the monospace surface.
   final Widget? time;
 
   /// Optional supporting body line.
   final Widget? detail;
 
-  /// Highlights the node diamond in the fill ink.
+  /// Highlights the node diamond in the fill text colour.
   final bool active;
 }
 
@@ -1380,7 +1383,7 @@ class CyberdeckTimeline extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: cyberdeckWords(
+                                child: cyberdeckText(
                                   context,
                                   item.title,
                                   style: cyberdeckTextOf(
@@ -1390,19 +1393,19 @@ class CyberdeckTimeline extends StatelessWidget {
                                 ),
                               ),
                               if (item.time != null)
-                                cyberdeckWords(
+                                cyberdeckText(
                                   context,
                                   item.time!,
                                   style: theme.textTheme.mono.copyWith(
                                     fontSize: 11,
-                                    color: c.inkMuted,
+                                    color: c.textMuted,
                                   ),
                                 ),
                             ],
                           ),
                           if (item.detail != null) ...[
                             const SizedBox(height: CyberdeckSpacing.tight),
-                            cyberdeckWords(
+                            cyberdeckText(
                               context,
                               item.detail!,
                               style: theme.textTheme.secondary,
@@ -1547,7 +1550,7 @@ class CyberdeckAvatar extends StatelessWidget {
                           // and 18 px; a text style's size as given.
                           fontSize: (size * 0.35).clamp(11.0, 18.0),
                           fontWeight: FontWeight.w700,
-                          color: layered.foregroundColor ?? c.ink,
+                          color: layered.foregroundColor ?? c.text,
                         ),
                         layered.textStyle,
                       ),
@@ -1627,7 +1630,7 @@ class CyberdeckBadge extends StatelessWidget {
   final int? count;
 
   /// Optional custom short content in place of [count]: a [Text] is set in
-  /// the monospace face; any other widget is laid out as given.
+  /// the monospace surface; any other widget is laid out as given.
   final Widget? label;
 
   /// Semantic color tone.
@@ -1663,7 +1666,7 @@ class CyberdeckBadge extends StatelessWidget {
       CyberdeckTagTone.info => (c.surface, c.info, c.info),
       CyberdeckTagTone.success => (c.surface, c.success, c.success),
       CyberdeckTagTone.warning => (c.surface, c.warning, c.warning),
-      CyberdeckTagTone.neutral => (c.surface, c.ink, c.edge),
+      CyberdeckTagTone.neutral => (c.surface, c.text, c.edge),
     };
     final text = label ?? Text('${count ?? 0}');
     return cyberdeckSized(
@@ -1685,7 +1688,7 @@ class CyberdeckBadge extends StatelessWidget {
                 horizontal: CyberdeckSpacing.small,
                 vertical: CyberdeckSpacing.tight,
               ),
-          child: cyberdeckWords(
+          child: cyberdeckText(
             context,
             text,
             style: cyberdeckTextOf(
@@ -1769,7 +1772,7 @@ class CyberdeckMedia extends StatelessWidget {
               context,
               CyberdeckGlyph.image,
               size: layered.iconSize ?? 24,
-              color: c.inkFaint,
+              color: c.textFaint,
             ),
             const SizedBox(height: CyberdeckSpacing.tight),
             Text(
@@ -1779,7 +1782,7 @@ class CyberdeckMedia extends StatelessWidget {
               style: cyberdeckTextOf(
                 theme.textTheme.mono.copyWith(
                   fontSize: 11,
-                  color: layered.foregroundColor ?? c.inkMuted,
+                  color: layered.foregroundColor ?? c.textMuted,
                 ),
                 layered.textStyle,
               ),
@@ -1835,7 +1838,7 @@ class CyberdeckDescriptionEntry {
   /// other widget is laid out as given.
   final Widget term;
 
-  /// Right-hand value readout, in the monospace face.
+  /// Right-hand value readout, in the monospace surface.
   final Widget value;
 }
 
@@ -1913,25 +1916,27 @@ class CyberdeckDescriptionList extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: cyberdeckWords(
+                        child: cyberdeckText(
                           context,
                           entry.term,
                           caps: true,
                           inherit: false,
                           style: cyberdeckLabelStyle(
                             context,
-                            theme.textTheme.caption.copyWith(color: c.inkMuted),
+                            theme.textTheme.caption.copyWith(
+                              color: c.textMuted,
+                            ),
                           ),
                         ),
                       ),
                       const SizedBox(width: CyberdeckSpacing.medium),
-                      cyberdeckWords(
+                      cyberdeckText(
                         context,
                         entry.value,
                         style: cyberdeckTextOf(
                           theme.textTheme.mono.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: layered.foregroundColor ?? c.ink,
+                            color: layered.foregroundColor ?? c.text,
                           ),
                           layered.textStyle,
                         ),

@@ -100,7 +100,7 @@ class CyberdeckButtonGroup extends StatelessWidget {
 
 /// A multi- or single-select group of flat cut toggle buttons on ui_core's
 /// [RawSegmentedButton]. Chosen options are marked as
-/// [CyberdeckThemeData.selection] says (inverted into the fill ink by
+/// [CyberdeckThemeData.selection] says (inverted into the fill text colour by
 /// default); keyboard focus draws corner pips on the active option. Reads
 /// [CyberdeckThemeData.toggleGroupStyle] and
 /// [CyberdeckThemeData.segmentedButtonStyle].
@@ -142,7 +142,7 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
   final Widget Function(BuildContext context, T value, Set<WidgetState> states)?
   itemBuilder;
 
-  /// An option's leading icon, any widget, sized and inked by the option's
+  /// An option's leading icon, any widget, sized and coloured by the option's
   /// `IconTheme`; null for none.
   final Widget? Function(T value)? iconOf;
 
@@ -204,17 +204,17 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
         final fill = off
             ? c.disabled
             : on
-            ? (pressed ? cyberdeckMix(c.fill, c.ground, 0.14) : c.fill)
+            ? (pressed ? cyberdeckMix(c.fill, c.background, 0.14) : c.fill)
             : pressed
-            ? Color.alphaBlend(c.ink.withValues(alpha: 0.16), surface)
+            ? Color.alphaBlend(c.text.withValues(alpha: 0.16), surface)
             : hovered
-            ? Color.alphaBlend(c.ink.withValues(alpha: 0.08), surface)
+            ? Color.alphaBlend(c.text.withValues(alpha: 0.08), surface)
             : surface;
         final ink = off
-            ? c.inkFaint
+            ? c.textFaint
             : on
             ? c.onFill
-            : c.ink;
+            : c.text;
         final edge = off
             ? c.rule
             : on
@@ -231,7 +231,7 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
             color: c.focus,
             border: border,
             spec: CyberdeckPipSpec.cut(defaultCut),
-            child: CyberdeckFace(
+            child: CyberdeckSurface(
               style: layered,
               fill:
                   layered.backgroundColor ??
@@ -273,7 +273,7 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
                           ],
                           RawCapCenter(
                             capHeightFactor: theme.textTheme.typeface.capHeight,
-                            child: cyberdeckWords(
+                            child: cyberdeckText(
                               context,
                               words,
                               caps: true,
@@ -379,7 +379,7 @@ class CyberdeckSplitButton extends StatelessWidget {
         theme.splitButtonStyle,
         theme.primaryButtonStyle,
       ]),
-      label: semanticLabel ?? cyberdeckWordsOf(label) ?? '',
+      label: semanticLabel ?? cyberdeckSemanticLabelOf(label) ?? '',
       onPressed: onPressed,
       actions: actions,
       menuLabel: menuLabel,
@@ -415,20 +415,20 @@ class CyberdeckSplitButton extends StatelessWidget {
             ? c.disabled
             : isMain
             ? (pressed
-                  ? cyberdeckMix(c.fill, c.ground, 0.14)
+                  ? cyberdeckMix(c.fill, c.background, 0.14)
                   : hovered
-                  ? cyberdeckOver(c.fill, c.ink, 0.08)
+                  ? cyberdeckOver(c.fill, c.text, 0.08)
                   : c.fill)
             : (open || pressed
                   ? c.fill
                   : hovered
-                  ? c.ink.withValues(alpha: 0.12)
+                  ? c.text.withValues(alpha: 0.12)
                   : c.surface);
         final ink = off
-            ? c.inkFaint
+            ? c.textFaint
             : (isMain || open || pressed)
             ? c.onFill
-            : c.ink;
+            : c.text;
         final edge = off
             ? c.rule
             : (isMain || open || pressed)
@@ -440,7 +440,7 @@ class CyberdeckSplitButton extends StatelessWidget {
             color: c.focus,
             border: border,
             spec: CyberdeckPipSpec.cut(defaultCut),
-            child: CyberdeckFace(
+            child: CyberdeckSurface(
               style: layered,
               fill:
                   layered.backgroundColor ??
@@ -469,7 +469,7 @@ class CyberdeckSplitButton extends StatelessWidget {
                     child: isMain
                         ? RawCapCenter(
                             capHeightFactor: theme.textTheme.typeface.capHeight,
-                            child: cyberdeckWords(
+                            child: cyberdeckText(
                               context,
                               label,
                               caps: true,
@@ -547,10 +547,10 @@ class CyberdeckSplitButton extends StatelessWidget {
             states.contains(WidgetState.pressed);
         final fill = active && !off ? c.fill : c.raised;
         final ink = off
-            ? c.inkFaint
+            ? c.textFaint
             : active
             ? c.onFill
-            : c.ink;
+            : c.text;
         return ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40),
           child: ColoredBox(
@@ -584,7 +584,7 @@ class CyberdeckSplitButton extends StatelessWidget {
   }
 }
 
-/// An inline action link in Cyberdeck's high-contrast [CyberdeckColors.lineInk]
+/// An inline action link in Cyberdeck's high-contrast [CyberdeckColors.lineText]
 /// with a crisp 1 px underline and keyboard-only corner focus pips. Reads
 /// [CyberdeckThemeData.linkStyle] and [CyberdeckThemeData.textButtonStyle].
 ///
@@ -604,7 +604,7 @@ class CyberdeckLink extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Visible link words: a [Text] is set in the body face, underlined; any
+  /// Visible link words: a [Text] is set in the body style, underlined; any
   /// other widget is laid out as given.
   final Widget label;
 
@@ -614,7 +614,7 @@ class CyberdeckLink extends StatelessWidget {
   /// Called when activated; null disables the link.
   final VoidCallback? onPressed;
 
-  /// A trailing icon, any widget, sized and inked as the link's words.
+  /// A trailing icon, any widget, sized and coloured as the link's words.
   final Widget? icon;
 
   /// Overrides, over [CyberdeckThemeData.linkStyle] and
@@ -647,7 +647,7 @@ class CyberdeckLink extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         role: RawButtonRole.link,
-        semanticLabel: semanticLabel ?? cyberdeckWordsOf(label),
+        semanticLabel: semanticLabel ?? cyberdeckSemanticLabelOf(label),
         builder: (context, states, _) {
           final off = states.contains(WidgetState.disabled);
           final pressed = states.contains(WidgetState.pressed);
@@ -666,15 +666,15 @@ class CyberdeckLink extends StatelessWidget {
             borderRadius: layered.borderRadius,
           );
           final ink = off
-              ? c.inkFaint
+              ? c.textFaint
               : pressed
               ? c.onFill
-              : (layered.foregroundColor ?? c.lineInk);
+              : (layered.foregroundColor ?? c.lineText);
           final fill = pressed
               ? c.fill
               : hovered
-              ? c.ink.withValues(alpha: 0.08)
-              : c.ground.withValues(alpha: 0);
+              ? c.text.withValues(alpha: 0.08)
+              : c.background.withValues(alpha: 0);
           return RawTapTargetPadding(
             child: CyberdeckPips(
               shown: focused,
@@ -688,10 +688,10 @@ class CyberdeckLink extends StatelessWidget {
                       cyberdeckStateFill(
                         layered,
                         states,
-                        rest: c.ground.withValues(alpha: 0),
+                        rest: c.background.withValues(alpha: 0),
                         stated: fill,
                       ),
-                  shape: cyberdeckAppRim(border, layered, theme.stroke),
+                  shape: cyberdeckAppBorder(border, layered, theme.stroke),
                 ),
                 child: Padding(
                   padding:
@@ -703,7 +703,7 @@ class CyberdeckLink extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      cyberdeckWords(
+                      cyberdeckText(
                         context,
                         label,
                         style: cyberdeckTextOf(
@@ -814,7 +814,7 @@ class CyberdeckKbd extends StatelessWidget {
                       theme.textTheme.mono.copyWith(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: layered.foregroundColor ?? c.ink,
+                        color: layered.foregroundColor ?? c.text,
                       ),
                       layered.textStyle,
                     ),

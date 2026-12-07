@@ -34,22 +34,22 @@ class _Palette {
     final edge = Color(fillEdge);
     return CyberdeckColors(
       brightness: brightness,
-      ground: ground,
+      background: ground,
       surface: dark ? const Color(0xFF13101D) : const Color(0xFFF8F7F2),
       raised: dark ? const Color(0xFF191526) : const Color(0xFFFFFFFF),
       well: dark ? const Color(0xFF0E0B17) : const Color(0xFFF4F3EE),
       rule: dark ? const Color(0xFF2C2640) : const Color(0xFFCFCDC3),
       edge: dark ? const Color(0xFF8B84A6) : const Color(0xFF5F5B70),
-      ink: dark ? const Color(0xFFF4F2FB) : const Color(0xFF0B0912),
-      inkMuted: dark ? const Color(0xFFB3ADC8) : const Color(0xFF45415A),
-      inkFaint: dark ? const Color(0xFF8A84A2) : const Color(0xFF605C73),
+      text: dark ? const Color(0xFFF4F2FB) : const Color(0xFF0B0912),
+      textMuted: dark ? const Color(0xFFB3ADC8) : const Color(0xFF45415A),
+      textFaint: dark ? const Color(0xFF8A84A2) : const Color(0xFF605C73),
       disabled: dark ? const Color(0xFF1F1A2E) : const Color(0xFFDEDCD3),
       scrim: dark ? const Color(0xCC030208) : const Color(0x800B0912),
       fill: Color(fill),
       onFill: Color(onFill),
       fillEdge: edge,
       line: Color(line),
-      lineInk: Color(lineInk),
+      lineText: Color(lineInk),
       mark: Color(mark),
       focus: focus != null
           ? Color(focus)

@@ -201,15 +201,15 @@ CyberdeckColors blueprintPalette(Brightness brightness) {
     fill: ink,
     line: ink,
   ).copyWith(
-    ground: night ? const Color(0xFF0C2A5B) : const Color(0xFFEEF3FA),
+    background: night ? const Color(0xFF0C2A5B) : const Color(0xFFEEF3FA),
     surface: night ? const Color(0xFF103266) : const Color(0xFFF7FAFD),
     raised: night ? const Color(0xFF153B73) : const Color(0xFFFFFFFF),
     well: night ? const Color(0xFF0A2350) : const Color(0xFFE3EBF6),
     rule: night ? const Color(0xFF2F5A93) : const Color(0xFFBCCDE6),
     edge: night ? const Color(0xFF6E9AD0) : const Color(0xFF5C83BF),
-    ink: night ? const Color(0xFFF2F7FF) : const Color(0xFF0E2D5E),
-    inkMuted: night ? const Color(0xFFB9CCE8) : const Color(0xFF3B5784),
-    inkFaint: night ? const Color(0xFF7F9BC4) : const Color(0xFF6F86AD),
+    text: night ? const Color(0xFFF2F7FF) : const Color(0xFF0E2D5E),
+    textMuted: night ? const Color(0xFFB9CCE8) : const Color(0xFF3B5784),
+    textFaint: night ? const Color(0xFF7F9BC4) : const Color(0xFF6F86AD),
   );
 }
 
@@ -304,7 +304,7 @@ CyberdeckColors neonLinePalette(Brightness brightness) {
   );
   return night
       ? inks.copyWith(
-          ground: const Color(0xFF09050F),
+          background: const Color(0xFF09050F),
           surface: const Color(0xFF120A1E),
         )
       : inks;

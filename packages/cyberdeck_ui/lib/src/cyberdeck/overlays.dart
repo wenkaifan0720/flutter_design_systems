@@ -1,7 +1,7 @@
 /// Cyberdeck's overlays: [CyberdeckDialog], a cut panel with a band of
-/// hazard stripes at its top (in the danger ink when it confirms a loss);
+/// hazard stripes at its top (in the danger text colour when it confirms a loss);
 /// [CyberdeckSheet], a panel from the foot with its top corners cut; and a
-/// toast ([showCyberdeckToast]) with a bar of the fill ink at its start.
+/// toast ([showCyberdeckToast]) with a bar of the fill text colour at its start.
 library;
 
 import 'dart:math' as math;
@@ -19,11 +19,11 @@ import 'label.dart';
 import 'lists.dart' show CyberdeckHazard;
 import 'theme.dart';
 
-/// A dialog: a panel cut 18 on a line of the fill ink, a 10 px band of
+/// A dialog: a panel cut 18 on a line of the fill text colour, a 10 px band of
 /// hazard stripes across its top, its [title] in condensed capitals, its
 /// [content], and its [actions] at its foot (the main one last). An [icon]
 /// stands in for the diamond before the title. With
-/// [isDestructiveAction] the band and the line take the danger ink: kept for a
+/// [isDestructiveAction] the band and the line take the danger text colour: kept for a
 /// dialog that confirms a loss. Reads [CyberdeckThemeData.dialogStyle]
 /// (`fill`, `edge`, `shape`).
 ///
@@ -51,12 +51,12 @@ class CyberdeckDialog extends StatelessWidget {
   final String? semanticLabel;
 
   /// Before the title in place of the diamond, any widget, sized 20 and
-  /// inked as the diamond (the danger ink with [isDestructiveAction]).
+  /// coloured as the diamond (the danger text colour with [isDestructiveAction]).
   final Widget? icon;
 
   /// More: a sentence, a field.
   ///
-  /// It shrinks to the room the dialog has under its title and over its
+  /// It shrinks to the space the dialog has under its title and over its
   /// actions; content that may run longer goes in a scroll view
   /// (`SingleChildScrollView`, a `ListView`), which then scrolls there.
   final Widget? content;
@@ -65,7 +65,7 @@ class CyberdeckDialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// Whether it confirms a loss: the hazard band and the line in the danger
-  /// ink.
+  /// text colour.
   final bool isDestructiveAction;
 
   /// Overrides, over [CyberdeckThemeData.dialogStyle]: `fill`, `edge` or
@@ -116,7 +116,7 @@ class CyberdeckDialog extends StatelessWidget {
         scopesRoute: true,
         namesRoute: true,
         explicitChildNodes: true,
-        label: semanticLabel ?? cyberdeckWordsOf(title),
+        label: semanticLabel ?? cyberdeckSemanticLabelOf(title),
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: layered.backgroundColor ?? c.raised,
@@ -187,7 +187,9 @@ class CyberdeckDialog extends StatelessWidget {
                                     top:
                                         ((_titleLineHeight(
                                                       context,
-                                                      cyberdeckWordsOf(title) ??
+                                                      cyberdeckSemanticLabelOf(
+                                                            title,
+                                                          ) ??
                                                           '',
                                                       titleStyle,
                                                     ) -
@@ -227,7 +229,7 @@ class CyberdeckDialog extends StatelessWidget {
                               Expanded(
                                 child: Semantics(
                                   header: true,
-                                  child: cyberdeckWords(
+                                  child: cyberdeckText(
                                     context,
                                     title,
                                     caps: true,
@@ -243,7 +245,7 @@ class CyberdeckDialog extends StatelessWidget {
                             Flexible(
                               child: DefaultTextStyle(
                                 style: theme.textTheme.body.copyWith(
-                                  color: c.inkMuted,
+                                  color: c.textMuted,
                                 ),
                                 child: content!,
                               ),
@@ -388,7 +390,7 @@ class _CutDown extends StatelessWidget {
   );
 }
 
-/// A sheet's panel: its top corners cut 18 on a line of the fill ink, its
+/// A sheet's panel: its top corners cut 18 on a line of the fill text colour, its
 /// [title], a close button, its [child] and [footer] buttons. Reads
 /// [CyberdeckThemeData.sheetStyle]: `fill`, `edge` or `side`,
 /// `padding`, `minimumSize` (its width widens the 640 the sheet stands at
@@ -487,7 +489,7 @@ class CyberdeckSheet extends StatelessWidget {
                         null => const SizedBox.shrink(),
                         final words => Semantics(
                           header: true,
-                          child: cyberdeckWords(
+                          child: cyberdeckText(
                             context,
                             words,
                             caps: true,
@@ -582,7 +584,7 @@ Future<T?> showCyberdeckBottomSheet<T>({
       motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1000),
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
-      semanticLabel: semanticLabel ?? cyberdeckWordsOf(title),
+      semanticLabel: semanticLabel ?? cyberdeckSemanticLabelOf(title),
       snapSizes: snapSizes,
       initialSize: initialSize,
       sheetController: sheetController,
@@ -743,18 +745,18 @@ class _Toast extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   if (shown.title case final title?)
-                                    cyberdeckWords(
+                                    cyberdeckText(
                                       context,
                                       title,
                                       style: theme.textTheme.bodyStrong,
                                     ),
-                                  cyberdeckWords(
+                                  cyberdeckText(
                                     context,
                                     shown.message,
                                     style: theme.textTheme.body
                                         .copyWith(
                                           color:
-                                              layered.foregroundColor ?? c.ink,
+                                              layered.foregroundColor ?? c.text,
                                         )
                                         .merge(layered.textStyle),
                                   ),
@@ -813,11 +815,11 @@ RawToastController showCyberdeckToast(
   bool persist = false,
 }) => RawToaster.of(context).show(
   RawToast(
-    message: semanticLabel ?? cyberdeckWordsOf(message) ?? '',
-    title: cyberdeckWordsOf(title),
+    message: semanticLabel ?? cyberdeckSemanticLabelOf(message) ?? '',
+    title: cyberdeckSemanticLabelOf(title),
     actionLabel: actionLabel == null
         ? null
-        : cyberdeckWordsOf(actionLabel) ?? '',
+        : cyberdeckSemanticLabelOf(actionLabel) ?? '',
     onAction: onAction,
     duration: persist
         ? null
@@ -1005,7 +1007,7 @@ class CyberdeckSideSheet extends StatelessWidget {
                         null => const SizedBox.shrink(),
                         final words => Semantics(
                           header: true,
-                          child: cyberdeckWords(
+                          child: cyberdeckText(
                             context,
                             words,
                             caps: true,
@@ -1071,7 +1073,7 @@ Future<T?> showCyberdeckSideSheet<T>({
       width: width,
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
-      semanticLabel: semanticLabel ?? cyberdeckWordsOf(title),
+      semanticLabel: semanticLabel ?? cyberdeckSemanticLabelOf(title),
       builder: (context, details) => CyberdeckTheme(
         data: theme,
         child: CyberdeckSideSheet(
@@ -1104,7 +1106,7 @@ class CyberdeckActionSheetItem {
   /// Callback invoked when selected.
   final VoidCallback onPressed;
 
-  /// A leading icon, any widget, sized and inked by the row's `IconTheme`.
+  /// A leading icon, any widget, sized and coloured by the row's `IconTheme`.
   final Widget? icon;
 
   /// Whether the action confirms a destructive change.
@@ -1473,7 +1475,7 @@ class CyberdeckTooltip extends StatelessWidget {
                           ),
                           child: DecoratedBox(
                             decoration: ShapeDecoration(
-                              color: layered.backgroundColor ?? c.ink,
+                              color: layered.backgroundColor ?? c.text,
                               shape: border.copyWith(
                                 side:
                                     layered.side ??
@@ -1494,7 +1496,8 @@ class CyberdeckTooltip extends StatelessWidget {
                                 richMessage ?? TextSpan(text: message),
                                 style: cyberdeckTextOf(
                                   theme.textTheme.caption.copyWith(
-                                    color: layered.foregroundColor ?? c.ground,
+                                    color:
+                                        layered.foregroundColor ?? c.background,
                                   ),
                                   layered.textStyle,
                                 ),
@@ -1650,7 +1653,7 @@ class CyberdeckMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// What it does: any widget, set in the menu's body face.
+  /// What it does: any widget, set in the menu's body style.
   final Widget label;
 
   /// What a screen reader calls it: [label]'s words when null.
@@ -1659,11 +1662,11 @@ class CyberdeckMenuItem {
   /// Action invoked when selected; null disables the item.
   final VoidCallback? onPressed;
 
-  /// A leading icon, any widget, sized and inked by the row's `IconTheme`.
+  /// A leading icon, any widget, sized and coloured by the row's `IconTheme`.
   final Widget? icon;
 
   /// Optional keyboard shortcut hint (e.g. `Text('Ctrl+D')`), in the
-  /// read-out face.
+  /// read-out surface.
   final Widget? shortcut;
 
   /// Whether the item represents a destructive action.
@@ -1671,7 +1674,7 @@ class CyberdeckMenuItem {
 }
 
 /// A flat cut dropdown menu panel triggered by [anchorBuilder]. Uses
-/// [RawPopover] with keyboard arrow navigation and inverted fill-ink active
+/// [RawPopover] with keyboard arrow navigation and inverted fill-text colour active
 /// rows. Reads [CyberdeckThemeData.menuStyle].
 ///
 /// ```dart
@@ -1820,10 +1823,10 @@ BorderSide _menuSide(CyberdeckThemeData theme, RawStyleOf layered) =>
   );
   final overlaid = layered.overlayColor?.resolve(states) != null;
   final ink = off
-      ? c.inkFaint
+      ? c.textFaint
       : active && !overlaid
       ? (loss ? c.onDanger : c.onFill)
-      : (loss ? c.danger : layered.foregroundColor ?? c.ink);
+      : (loss ? c.danger : layered.foregroundColor ?? c.text);
   return (fill: fill, ink: ink, active: active);
 }
 
@@ -1845,7 +1848,7 @@ class _DeckMenuRow extends StatelessWidget {
     return RawButton(
       mouseCursor: cyberdeckCursor([style, theme.menuStyle]),
       onPressed: item.onPressed == null ? null : onSelected,
-      semanticLabel: item.semanticLabel ?? cyberdeckWordsOf(item.label),
+      semanticLabel: item.semanticLabel ?? cyberdeckSemanticLabelOf(item.label),
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.menuStyle], states);
         final (:fill, :ink, :active) = _menuRowInks(
@@ -1877,7 +1880,7 @@ class _DeckMenuRow extends StatelessWidget {
                     const SizedBox(width: CyberdeckSpacing.small),
                   ],
                   Expanded(
-                    child: cyberdeckWords(
+                    child: cyberdeckText(
                       context,
                       item.label,
                       style: cyberdeckTextOf(
@@ -1888,12 +1891,12 @@ class _DeckMenuRow extends StatelessWidget {
                   ),
                   if (item.shortcut case final keys?) ...[
                     const SizedBox(width: CyberdeckSpacing.medium),
-                    cyberdeckWords(
+                    cyberdeckText(
                       context,
                       keys,
                       style: theme.textTheme.mono.copyWith(
                         fontSize: 11,
-                        color: active ? ink : c.inkMuted,
+                        color: active ? ink : c.textMuted,
                       ),
                     ),
                   ],
@@ -2035,7 +2038,7 @@ class CyberdeckContextMenu extends StatelessWidget {
                       entry.shortcut!,
                       style: theme.textTheme.mono.copyWith(
                         fontSize: 11,
-                        color: active ? ink : c.inkMuted,
+                        color: active ? ink : c.textMuted,
                       ),
                     ),
                   ],

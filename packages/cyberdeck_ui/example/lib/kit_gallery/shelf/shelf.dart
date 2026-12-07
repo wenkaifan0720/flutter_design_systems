@@ -486,7 +486,7 @@ class ShelfFrameState extends State<ShelfFrame> {
                       child: Text(
                         l10n.pageOf(pagesRead, total),
                         style: theme.textTheme.mono.copyWith(
-                          color: theme.colors.ink,
+                          color: theme.colors.text,
                         ),
                       ),
                     ),

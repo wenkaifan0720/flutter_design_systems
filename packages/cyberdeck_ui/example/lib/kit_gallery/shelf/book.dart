@@ -154,7 +154,7 @@ class _BookDetailContentState extends State<BookDetailContent> {
                       const SizedBox(height: CyberdeckSpacing.tight),
                       Text(
                         l10n.bookAuthor(book),
-                        style: t.heading.copyWith(color: c.inkMuted),
+                        style: t.heading.copyWith(color: c.textMuted),
                       ),
                       const SizedBox(height: CyberdeckSpacing.small),
                       CyberdeckTag(
@@ -178,7 +178,7 @@ class _BookDetailContentState extends State<BookDetailContent> {
         ] else ...[
           Text(
             l10n.bookAuthor(book),
-            style: t.heading.copyWith(color: c.inkMuted),
+            style: t.heading.copyWith(color: c.textMuted),
           ),
           const SizedBox(height: CyberdeckSpacing.small),
           Align(
@@ -201,7 +201,7 @@ class _BookDetailContentState extends State<BookDetailContent> {
                   Expanded(
                     child: Text(
                       l10n.pageOf(book.read, book.pages),
-                      style: t.mono.copyWith(color: c.ink),
+                      style: t.mono.copyWith(color: c.text),
                     ),
                   ),
                   Text(

@@ -154,8 +154,8 @@ void main() {
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await tester.pumpWidget(const CyberdeckApp(home: Text('home')));
     expect(
-      _theme(tester, find.text('home')).colors.ground,
-      CyberdeckColors.night.ground,
+      _theme(tester, find.text('home')).colors.background,
+      CyberdeckColors.night.background,
     );
 
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;

@@ -54,7 +54,7 @@ class CyberdeckBreadcrumb extends StatelessWidget {
   /// Ordered trail from root to current location.
   final List<CyberdeckBreadcrumbItem> items;
 
-  /// Between the items, in place of the chevron; inked and sized by an
+  /// Between the items, in place of the chevron; coloured and sized by an
   /// `IconTheme`.
   final Widget? separator;
 
@@ -104,7 +104,7 @@ class CyberdeckBreadcrumb extends StatelessWidget {
               child: IconTheme.merge(
                 data: IconThemeData(
                   size: layered.iconSize ?? 14,
-                  color: layered.iconColor ?? c.inkFaint,
+                  color: layered.iconColor ?? c.textFaint,
                 ),
                 child:
                     separator ?? cyberdeckGlyph(context, RawGlyph.chevronEnd),
@@ -113,19 +113,20 @@ class CyberdeckBreadcrumb extends StatelessWidget {
           if (item.onPressed == null || i == items.length - 1)
             Padding(
               padding: pad,
-              child: cyberdeckWords(
+              child: cyberdeckText(
                 context,
                 item.label,
                 caps: true,
                 inherit: false,
-                style: words(c.ink),
+                style: words(c.text),
               ),
             )
           else
             RawButton(
               mouseCursor: cyberdeckCursor([style, theme.paginationStyle]),
               onPressed: item.onPressed,
-              semanticLabel: item.semanticLabel ?? cyberdeckWordsOf(item.label),
+              semanticLabel:
+                  item.semanticLabel ?? cyberdeckSemanticLabelOf(item.label),
               builder: (context, states, _) {
                 final focused = states.contains(WidgetState.focused);
                 final hovered = states.contains(WidgetState.hovered);
@@ -137,15 +138,15 @@ class CyberdeckBreadcrumb extends StatelessWidget {
                     spec: const CyberdeckPipSpec.cut(4),
                     child: Padding(
                       padding: pad,
-                      child: cyberdeckWords(
+                      child: cyberdeckText(
                         context,
                         item.label,
                         caps: true,
                         inherit: false,
                         style: words(
                           hovered
-                              ? c.ink
-                              : layered.foregroundColor ?? c.lineInk,
+                              ? c.text
+                              : layered.foregroundColor ?? c.lineText,
                         ),
                       ),
                     ),
@@ -159,7 +160,7 @@ class CyberdeckBreadcrumb extends StatelessWidget {
   }
 }
 
-/// Cut mono page-number pagination bar with inverted fill-ink active page and
+/// Cut mono page-number pagination bar with inverted fill-text colour active page and
 /// previous/next controls.
 ///
 /// ```dart
@@ -244,7 +245,7 @@ class CyberdeckPagination extends StatelessWidget {
                 mark != null,
                 layered.backgroundColor ?? c.surface,
               );
-              final size = cyberdeckFaceSize(
+              final size = cyberdeckIndicatorSize(
                 layered,
                 layered.minimumSize ?? const Size.square(36),
               );
@@ -254,7 +255,7 @@ class CyberdeckPagination extends StatelessWidget {
                   color: c.focus,
                   border: border,
                   spec: const CyberdeckPipSpec.cut(6),
-                  child: CyberdeckFace(
+                  child: CyberdeckSurface(
                     style: layered,
                     fill: active
                         ? c.fill
@@ -263,7 +264,7 @@ class CyberdeckPagination extends StatelessWidget {
                             states,
                             rest: rest,
                             stated: hovered
-                                ? c.ink.withValues(alpha: 0.10)
+                                ? c.text.withValues(alpha: 0.10)
                                 : rest,
                           ),
                     edge: cyberdeckStateEdge(
@@ -275,7 +276,7 @@ class CyberdeckPagination extends StatelessWidget {
                         (active ? theme.stroke * 1.5 : theme.stroke),
                     foreground: active
                         ? c.onFill
-                        : layered.foregroundColor ?? c.ink,
+                        : layered.foregroundColor ?? c.text,
                     border: border,
                     builder: (context, fg) => CustomPaint(
                       foregroundPainter: mark,
@@ -370,7 +371,7 @@ class CyberdeckStepProgress extends StatelessWidget {
       borderRadius: layered.borderRadius,
     );
     final reached = layered.backgroundColor ?? c.fill;
-    final size = cyberdeckFaceSize(
+    final size = cyberdeckIndicatorSize(
       layered,
       layered.minimumSize ?? const Size.square(28),
     );
@@ -417,7 +418,7 @@ class CyberdeckStepProgress extends StatelessWidget {
                             style: theme.textTheme.mono.copyWith(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: i == currentStep ? c.onFill : c.inkMuted,
+                              color: i == currentStep ? c.onFill : c.textMuted,
                             ),
                           ),
                   ),
@@ -428,7 +429,7 @@ class CyberdeckStepProgress extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  cyberdeckWords(
+                  cyberdeckText(
                     context,
                     step.label,
                     caps: true,
@@ -437,14 +438,14 @@ class CyberdeckStepProgress extends StatelessWidget {
                       cyberdeckLabelStyle(
                         context,
                         theme.textTheme.caption.copyWith(
-                          color: i <= currentStep ? c.ink : c.inkMuted,
+                          color: i <= currentStep ? c.text : c.textMuted,
                         ),
                       ),
                       layered.textStyle,
                     ),
                   ),
                   if (step.subtitle case final detail?)
-                    cyberdeckWords(
+                    cyberdeckText(
                       context,
                       detail,
                       style: theme.textTheme.secondary,
@@ -506,7 +507,7 @@ class CyberdeckPageDots extends StatelessWidget {
     final activeInk =
         layered.backgroundColor ??
         (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
-    final size = cyberdeckFaceSize(
+    final size = cyberdeckIndicatorSize(
       layered,
       layered.minimumSize ?? const Size(20, 8),
     );
@@ -545,7 +546,7 @@ class CyberdeckPageDots extends StatelessWidget {
                           layered.at(states),
                           i == selectedIndex ? c.fillEdge : c.edge,
                           1,
-                          ground: i == selectedIndex ? c.ground : null,
+                          background: i == selectedIndex ? c.background : null,
                         ),
                       ),
                     ),
@@ -710,13 +711,13 @@ class CyberdeckMenuBar extends StatelessWidget {
         );
         final overlaid = own.overlayColor?.resolve(states) != null;
         final ink = off
-            ? c.inkFaint
+            ? c.textFaint
             : active && !overlaid
             ? c.onFill
-            : own.foregroundColor ?? c.ink;
+            : own.foregroundColor ?? c.text;
         if (top) {
           return RawTapTargetPadding(
-            child: CyberdeckFace(
+            child: CyberdeckSurface(
               fill: fill,
               edge: active && !overlaid ? c.fillEdge : rest,
               foreground: ink,
@@ -771,7 +772,7 @@ class CyberdeckMenuBar extends StatelessWidget {
                       entry.shortcut!,
                       style: theme.textTheme.mono.copyWith(
                         fontSize: 11,
-                        color: active ? ink : c.inkMuted,
+                        color: active ? ink : c.textMuted,
                       ),
                     ),
                 ],
@@ -880,7 +881,7 @@ class CyberdeckCommandPalette extends StatelessWidget {
                 context,
                 RawGlyph.search,
                 size: 18,
-                color: c.inkMuted,
+                color: c.textMuted,
               ),
               onSubmitted: (_) => field.submit(),
             ),
@@ -894,14 +895,14 @@ class CyberdeckCommandPalette extends StatelessWidget {
               child: DefaultTextStyle(
                 style: cyberdeckLabelStyle(
                   context,
-                  theme.textTheme.caption.copyWith(color: c.inkMuted),
+                  theme.textTheme.caption.copyWith(color: c.textMuted),
                 ),
                 child: cyberdeckCaps(context, Text(group)),
               ),
             ),
             emptyBuilder: (context) => Padding(
               padding: const EdgeInsets.all(CyberdeckSpacing.large),
-              child: cyberdeckWords(
+              child: cyberdeckText(
                 context,
                 empty ??
                     Text(RawWidgetsLocalizations.of(context).noResultsLabel),
@@ -926,7 +927,7 @@ class CyberdeckCommandPalette extends StatelessWidget {
               final overlaid = row.overlayColor?.resolve(states) != null;
               final ink = active && !overlaid
                   ? c.onFill
-                  : row.foregroundColor ?? c.ink;
+                  : row.foregroundColor ?? c.text;
               return ConstrainedBox(
                 constraints: cyberdeckConstraints(row, minHeight: 40),
                 child: ColoredBox(

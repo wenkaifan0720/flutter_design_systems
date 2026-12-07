@@ -4,6 +4,6 @@
 import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 
 void calls(CyberdeckColors colors) {
-  final ratio = RawPalette.contrastRatio(colors.ink, colors.ground);
+  final ratio = RawPalette.contrastRatio(colors.text, colors.background);
   final floors = RawTapTargets.fallback;
 }
