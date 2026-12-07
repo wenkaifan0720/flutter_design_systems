@@ -1,4 +1,4 @@
-/// How Sketch sets the words and glyphs an app hands a part as widgets: a
+/// How Sketch sets the text and glyphs an app hands a part as widgets: a
 /// [Text] takes the part's hand, lines and overflow through the
 /// `DefaultTextStyle` round it; an [Icon] whose glyph Sketch draws is
 /// redrawn in pencil.
@@ -8,10 +8,28 @@ import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
 
-/// [child] set as the part sets its words: a [Text] with no style of its
+/// The same as [sketchSlotText].
+@Deprecated('Use sketchSlotText. This was deprecated in sketch_ui 4.1.0.')
+Widget sketchWords(
+  Widget child, {
+  TextStyle? style,
+  int? maxLines,
+  TextOverflow? overflow,
+  TextAlign? textAlign,
+  bool? softWrap,
+}) => sketchSlotText(
+  child,
+  style: style,
+  maxLines: maxLines,
+  overflow: overflow,
+  textAlign: textAlign,
+  softWrap: softWrap,
+);
+
+/// [child] set as the part sets its text: a [Text] with no style of its
 /// own takes [style], [maxLines], [overflow] and [textAlign]; a [Text] with
 /// its own keeps what it sets; another widget is laid out as given.
-Widget sketchWords(
+Widget sketchSlotText(
   Widget child, {
   TextStyle? style,
   int? maxLines,
@@ -27,10 +45,14 @@ Widget sketchWords(
   child: child,
 );
 
-/// The words [slot] holds when it is a [Text] (its data, or its span as
+/// The same as [sketchStringOf].
+@Deprecated('Use sketchStringOf. This was deprecated in sketch_ui 4.1.0.')
+String? sketchWordsOf(Widget? slot) => sketchStringOf(slot);
+
+/// The text [slot] holds when it is a [Text] (its data, or its span as
 /// plain text), else null: what seeds a part's line, or names it to a
-/// screen reader when the part speaks for its words.
-String? sketchWordsOf(Widget? slot) => slot is Text
+/// screen reader when the part speaks for its text.
+String? sketchStringOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
 

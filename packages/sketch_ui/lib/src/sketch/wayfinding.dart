@@ -42,8 +42,8 @@ class SketchCrumb {
 }
 
 /// A breadcrumb trail: the places above the reader's as underlined links,
-/// a short pencil slash between them, the current place last in plain ink
-/// (said as the current one). It wraps where it runs out of room.
+/// a short pencil slash between them, the current place last in plain colour
+/// (said as the current one). It wraps where it runs out of space.
 ///
 /// ```dart
 /// SketchBreadcrumb(crumbs: [SketchCrumb(label: 'Library', onPressed: goLibrary), SketchCrumb(label: 'Middlemarch')])
@@ -58,11 +58,11 @@ class SketchBreadcrumb extends StatelessWidget {
   final List<SketchCrumb> crumbs;
 
   /// Overrides, over [SketchThemeData.breadcrumbStyle]: the current place's
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the slash between
-  /// places ([RawStyle.side], else [RawStyle.sideColor]) and the trail's room
+  /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]), the slash between
+  /// places ([RawStyle.side], else [RawStyle.sideColor]) and the trail's space
   /// ([RawStyle.padding]). The places above are links, as
   /// [SketchThemeData.linkStyle] draws them. `fill`, `overlay`, `shape`,
-  /// `borderRadius`, `corners` and `shadows` don't apply: a trail is words
+  /// `borderRadius`, `corners` and `shadows` don't apply: a trail is text
   /// on the page.
   ///
   /// Reads only `foreground`, `edge`, `side`, `padding` and `textStyle`.
@@ -90,7 +90,7 @@ class SketchBreadcrumb extends StatelessWidget {
                   painter: _SlashPainter(
                     color: side?.style == BorderStyle.none
                         ? const Color(0x00000000)
-                        : side?.color ?? layered.sideColor ?? c.inkFaint,
+                        : side?.color ?? layered.sideColor ?? c.disabledLine,
                     width: side?.width ?? 1.3,
                     seed: i,
                     roughness: theme.effects.line,
@@ -106,7 +106,7 @@ class SketchBreadcrumb extends StatelessWidget {
                   crumb.label,
                   style: theme.textTheme.strong
                       .merge(layered.textStyle)
-                      .copyWith(color: layered.foregroundColor ?? c.ink),
+                      .copyWith(color: layered.foregroundColor ?? c.text),
                 ),
               ),
           ],
@@ -190,7 +190,7 @@ List<int?> _pagesShown(int page, int count, {required int siblings}) {
 
 /// Page keys: back and on, the first and last pages and those round the
 /// current one as figures, a run left out as an ellipsis. The current
-/// page is circled in the ink and said as the current one; a narrow row
+/// page is circled in the accent and said as the current one; a narrow row
 /// shows fewer keys.
 ///
 /// ```dart
@@ -220,12 +220,12 @@ class SketchPagination extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.paginationStyle], for each page key's
   /// state (selected for the current page, hovered, pressed, focused,
-  /// disabled): its paper ([RawStyle.backgroundColor]; the ink on the current page of
+  /// disabled): its paper ([RawStyle.backgroundColor]; the colour on the current page of
   /// its own), its line ([RawStyle.side], else [RawStyle.sideColor]), its outline
   /// (a circle unless [RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners] give another), [RawStyle.shadows], its wash
+  /// [RawStyle.corners] give another), [RawStyle.shadows], its overlay
   /// ([RawStyle.overlayColor]), its figure ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the room round its circle ([RawStyle.padding]),
+  /// [RawStyle.textStyle]), the space round its circle ([RawStyle.padding]),
   /// its size (40 square of its own) and its pointer
   /// ([RawStyle.mouseCursor]); the glyphs of the keys back and on
   /// ([RawStyle.iconColor], [RawStyle.iconSize]).
@@ -243,7 +243,7 @@ class SketchPagination extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final layers = [style, theme.paginationStyle];
     final rest = RawStyleOf(layers, const {});
-    final key = sketchFaceSize(rest, const Size.square(_key));
+    final key = sketchControlSize(rest, const Size.square(_key));
     Widget turn(bool next) {
       final to = next ? page + 1 : page - 1;
       final can = to >= 1 && to <= pageCount && onPageChanged != null;
@@ -291,7 +291,7 @@ class SketchPagination extends StatelessWidget {
                                 child: Text(
                                   '…',
                                   style: theme.textTheme.body.copyWith(
-                                    color: c.inkMuted,
+                                    color: c.textMuted,
                                   ),
                                 ),
                               ),
@@ -364,30 +364,30 @@ class _PageKey extends StatelessWidget {
       builder: (context, given, _) {
         final states = {...given, if (current) WidgetState.selected};
         final layered = RawStyleOf(layers, states);
-        final face = sketchFaceSize(layered, const Size.square(_key));
+        final face = sketchControlSize(layered, const Size.square(_key));
         final ink = states.contains(WidgetState.disabled) && !current
-            ? c.inkDisabled
-            : layered.foregroundColor ?? (current ? c.onAccent : c.ink);
+            ? c.disabledText
+            : layered.foregroundColor ?? (current ? c.onAccent : c.text);
         return SizedBox.fromSize(
           size: face,
-          child: SketchStateWash(
-            wash:
+          child: SketchStateLayer(
+            color:
                 layered.overlayColor?.resolve(states) ??
                 (current
                     ? null
                     : states.contains(WidgetState.pressed)
-                    ? c.pressWash
+                    ? c.pressOverlay
                     : states.contains(WidgetState.hovered)
-                    ? c.hoverWash
+                    ? c.hoverOverlay
                     : null),
             child: Padding(
               padding: sketchPadding(layered, context, const EdgeInsets.all(3)),
               child: SketchFrame(
                 seed: sketchSeed('page$label'),
-                ink: sketchInk(
+                decoration: sketchDecoration(
                   theme,
                   layered,
-                  SketchInk(
+                  SketchDecoration(
                     round: true,
                     fill: current ? c.accent : null,
                     edge: current ? c.accent : null,
@@ -419,7 +419,7 @@ class _PageKey extends StatelessWidget {
 }
 
 /// A step line: each step a pencil circle on one line, the steps done
-/// ticked in the ink, the current one inked in, those to come in pencil;
+/// ticked in the accent, the current one inked in, those to come in pencil;
 /// each name under its circle. A screen reader hears "Step 2 of 4" with
 /// the name, and which is the current one.
 ///
@@ -449,9 +449,9 @@ class SketchStepProgress extends StatelessWidget {
   /// ([RawStyle.backgroundColor]), line ([RawStyle.side], else [RawStyle.sideColor]),
   /// outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]; a circle of its own), [RawStyle.shadows] and size
-  /// (28 square of its own); the ink of what is done, the tick and the line
+  /// (28 square of its own); the colour of what is done, the tick and the line
   /// ([RawStyle.iconColor]); the names ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and the room round it all ([RawStyle.padding]).
+  /// [RawStyle.textStyle]) and the space round it all ([RawStyle.padding]).
   /// `overlay` doesn't apply: a step takes no press.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -466,7 +466,7 @@ class SketchStepProgress extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final layers = [style, theme.stepProgressStyle];
     final rest = RawStyleOf(layers, const {});
-    final face = sketchFaceSize(rest, const Size.square(28));
+    final face = sketchControlSize(rest, const Size.square(28));
     final dot = face.height;
     final done = rest.iconColor ?? c.accent;
     final room = rest.padding(Directionality.of(context));
@@ -486,7 +486,7 @@ class SketchStepProgress extends StatelessWidget {
                 Expanded(
                   child: Semantics(
                     label: [
-                      ?sketchWordsOf(step),
+                      ?sketchStringOf(step),
                       words.positionLabel(i + 1, steps.length),
                     ].join(', '),
                     selected: i == currentStep,
@@ -496,7 +496,7 @@ class SketchStepProgress extends StatelessWidget {
                         final layered = RawStyleOf(layers, {
                           if (i == currentStep) WidgetState.selected,
                         });
-                        final own = sketchFaceSize(layered, face);
+                        final own = sketchControlSize(layered, face);
                         return Column(
                           children: [
                             SizedBox(
@@ -521,10 +521,10 @@ class SketchStepProgress extends StatelessWidget {
                                     size: own,
                                     child: SketchFrame(
                                       seed: sketchSeed('step$i'),
-                                      ink: sketchInk(
+                                      decoration: sketchDecoration(
                                         theme,
                                         layered,
-                                        SketchInk(
+                                        SketchDecoration(
                                           round: true,
                                           fill: i == currentStep
                                               ? c.accent
@@ -559,7 +559,7 @@ class SketchStepProgress extends StatelessWidget {
                                                     .copyWith(
                                                       color: i == currentStep
                                                           ? c.onAccent
-                                                          : c.inkMuted,
+                                                          : c.textMuted,
                                                     ),
                                               ),
                                       ),
@@ -576,7 +576,7 @@ class SketchStepProgress extends StatelessWidget {
                               child: MediaQuery(
                                 data: MediaQuery.of(context)
                                     .copyWith(textScaler: names),
-                                child: sketchWords(
+                                child: sketchSlotText(
                                   step,
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.bodySmall
@@ -585,8 +585,8 @@ class SketchStepProgress extends StatelessWidget {
                                         color:
                                             layered.foregroundColor ??
                                             (i == currentStep
-                                                ? c.ink
-                                                : c.inkMuted),
+                                                ? c.text
+                                                : c.textMuted),
                                         fontWeight: i == currentStep
                                             ? FontWeight.w600
                                             : null,
@@ -623,7 +623,7 @@ class SketchStepProgress extends StatelessWidget {
     final direction = Directionality.of(context);
     var widest = 0.0;
     for (final (i, step) in steps.indexed) {
-      final name = sketchWordsOf(step);
+      final name = sketchStringOf(step);
       if (name == null) continue;
       final style = theme.textTheme.bodySmall
           .merge(rest.textStyle)
@@ -650,7 +650,7 @@ class SketchStepProgress extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String?>('steps', steps.map(sketchWordsOf)))
+      ..add(IterableProperty<String?>('steps', steps.map(sketchStringOf)))
       ..add(IntProperty('currentStep', currentStep));
   }
 }
@@ -790,10 +790,10 @@ class SketchPageDots extends StatelessWidget {
       builder: (context, t, _) {
         final off = RawStyleOf(layers, states);
         final on = RawStyleOf(layers, {...states, WidgetState.selected});
-        final small = sketchFaceSize(off, const Size.square(8)).width;
+        final small = sketchControlSize(off, const Size.square(8)).width;
         final side =
             small +
-            (sketchFaceSize(on, const Size.square(12)).width - small) * t;
+            (sketchControlSize(on, const Size.square(12)).width - small) * t;
         final shaped = t < 0.5 ? off : on;
         return SizedBox.square(
           dimension: math.max(20, side + 8),
@@ -805,11 +805,11 @@ class SketchPageDots extends StatelessWidget {
                 dimension: side,
                 child: SketchFrame(
                   seed: sketchSeed('dot$i'),
-                  ink:
-                      sketchInk(
+                  decoration:
+                      sketchDecoration(
                         theme,
                         shaped,
-                        SketchInk(round: true, stroke: theme.stroke),
+                        SketchDecoration(round: true, stroke: theme.stroke),
                         corners: const RawCorners.all(RawCorner.full),
                         size: Size.square(side),
                       ).copyWith(
@@ -886,7 +886,7 @@ class SketchMenuBarMenu {
 }
 
 /// The desktop's menu bar: a strip of paper ruled in pencil under it, each
-/// menu's name in the hand; the open one washed, its menu on a sheet under
+/// menu's name in the hand; the open one shaded, its menu on a sheet under
 /// it. The arrows walk the bar and its menus.
 ///
 /// ```dart
@@ -913,9 +913,9 @@ class SketchMenuBar extends StatelessWidget {
   /// Overrides, over [SketchThemeData.menuBarStyle]: the strip's paper
   /// ([RawStyle.backgroundColor]) and the pencil rule under it ([RawStyle.side], else
   /// [RawStyle.sideColor]); each menu's name on it, for its state (selected while
-  /// its menu is open, hovered, pressed, focused): its wash
-  /// ([RawStyle.overlayColor]) and corners ([RawStyle.borderRadius]), its words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its room
+  /// its menu is open, hovered, pressed, focused): its overlay
+  /// ([RawStyle.overlayColor]) and corners ([RawStyle.borderRadius]), its text
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its space
   /// ([RawStyle.padding]), its height ([RawStyle.minimumSize]; never under
   /// a finger's) and its pointer ([RawStyle.mouseCursor]). `shape`,
   /// `corners` and `shadows` don't apply: the bar is a ruled strip of the
@@ -1003,9 +1003,9 @@ class SketchMenuBar extends StatelessWidget {
         final wash =
             layered.overlayColor?.resolve(states) ??
             (open
-                ? c.pressWash
+                ? c.pressOverlay
                 : states.contains(WidgetState.hovered)
-                ? c.hoverWash
+                ? c.hoverOverlay
                 : null);
         return DecoratedBox(
           decoration: BoxDecoration(
@@ -1033,7 +1033,7 @@ class SketchMenuBar extends StatelessWidget {
                       .copyWith(
                         color:
                             layered.foregroundColor ??
-                            (open ? c.accent : c.ink),
+                            (open ? c.accent : c.text),
                       ),
                 ),
               ),
@@ -1103,7 +1103,7 @@ class SketchCommand {
   /// Its keys, as the reader's keyboard writes them (⌘N).
   final String? shortcut;
 
-  /// Other words it is found by.
+  /// Other text it is found by.
   final List<String> keywords;
 
   @override
@@ -1112,7 +1112,7 @@ class SketchCommand {
 
 /// A command palette: a search box over the commands it finds, grouped
 /// under hand-lettered headings, on a sheet of paper. Up and Down walk
-/// the list (the lit row washed); Enter runs it.
+/// the list (the highlighted row shaded); Enter runs it.
 /// [showSketchCommandPalette] opens it over the page.
 ///
 /// ```dart
@@ -1152,10 +1152,10 @@ class SketchCommandPalette extends StatelessWidget {
   /// paper ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
   /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows],
-  /// its room ([RawStyle.padding]) and its size (560 wide at most of its
+  /// its space ([RawStyle.padding]) and its size (560 wide at most of its
   /// own); and each command's row, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
+  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its height ([RawStyle.minimumSize]) and its
   /// pointer ([RawStyle.mouseCursor]).
@@ -1167,8 +1167,8 @@ class SketchCommandPalette extends StatelessWidget {
   final SketchStyle? style;
 
   /// Overrides for the search box, over [SketchThemeData.textFieldStyle]:
-  /// its paper, wash, line, outline, shadows, room and size, as a text
-  /// field reads them; the typed words ([RawStyle.foregroundColor],
+  /// its paper, overlay, line, outline, shadows, space and size, as a text
+  /// field reads them; the typed text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and the glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]).
   final SketchStyle? fieldStyle;
@@ -1215,7 +1215,7 @@ class SketchCommandPalette extends StatelessWidget {
                   context,
                   RawGlyph.search,
                   size: typed.iconSize ?? 18,
-                  color: typed.iconColor ?? c.inkMuted,
+                  color: typed.iconColor ?? c.textMuted,
                 ),
                 const SizedBox(width: SketchSpacing.small),
                 Expanded(
@@ -1248,7 +1248,7 @@ class SketchCommandPalette extends StatelessWidget {
             leading: given.icon == null ? null : sketchIconSlot(given.icon!),
             trailing: given.shortcut == null ? null : Text(given.shortcut!),
             focused: shown,
-            lit: highlighted || states.contains(WidgetState.pressed),
+            highlighted: highlighted || states.contains(WidgetState.pressed),
             hovered: states.contains(WidgetState.hovered),
           ),
         );
@@ -1264,7 +1264,7 @@ class SketchCommandPalette extends StatelessWidget {
           header: true,
           child: Text(
             group,
-            style: theme.textTheme.labelSmall.copyWith(color: c.inkMuted),
+            style: theme.textTheme.labelSmall.copyWith(color: c.textMuted),
           ),
         ),
       ),
@@ -1272,7 +1272,7 @@ class SketchCommandPalette extends StatelessWidget {
         padding: const EdgeInsets.all(SketchSpacing.medium),
         child: Text(
           emptyText ?? words.noResultsLabel,
-          style: theme.textTheme.bodySmall.copyWith(color: c.inkMuted),
+          style: theme.textTheme.bodySmall.copyWith(color: c.textMuted),
         ),
       ),
       layoutBuilder: (context, field, results) => Column(

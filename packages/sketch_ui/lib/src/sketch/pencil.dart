@@ -29,8 +29,8 @@ import 'pen.dart';
 import 'shadow.dart';
 import 'theme.dart';
 
-/// The seed a part's lines are drawn from: FNV-1a over [key]'s words, so
-/// a key with the same words draws the same line on every platform.
+/// The seed a part's lines are drawn from: FNV-1a over [key]'s text, so
+/// a key with the same text draws the same line on every platform.
 ///
 /// ```dart
 /// final seed = sketchSeed('Save');
@@ -337,7 +337,7 @@ abstract final class SketchPencil {
     );
   }
 
-  /// The paper or ink inside a hand-drawn circle round [oval] of the same
+  /// The paper or colour inside a hand-drawn circle round [oval] of the same
   /// [seed]: the circle's own shape, laid a little off its line, as a quick
   /// fill misses it.
   static Path disc(int seed, Rect oval, {required double wobble}) {
@@ -645,7 +645,7 @@ abstract final class SketchPencil {
   });
 
   /// A scribbled zigzag filling [band] from its start in [direction]: the
-  /// focus mark under a part's words.
+  /// focus mark under a part's text.
   static Path zigzag(
     int seed,
     Rect band,
@@ -897,7 +897,7 @@ abstract final class SketchPencil {
 }
 
 /// What the pencil draws for one part: the paper inside ([fill], a regular
-/// shape, with a [wash] over it under a pointer or a finger), [hatch]ing
+/// shape, with an [overlay] over it under a pointer or a finger), [hatch]ing
 /// (over the whole shape, or a band [hatchBand] wide at its inline start),
 /// a lighter [focus] hatch inside the line on the other diagonal (the
 /// keyboard's focus on a small control), the line in [edge], and a second
@@ -909,19 +909,26 @@ abstract final class SketchPencil {
 /// under it.
 ///
 /// ```dart
-/// const SketchInk(fill: Color(0xFFFCFBF7), edge: Color(0xFF625E56))
+/// const SketchDecoration(fill: Color(0xFFFCFBF7), edge: Color(0xFF625E56))
 /// ```
 ///
 /// {@category Theme}
+// ignore: deprecated_member_use_from_same_package
+typedef SketchDecoration = SketchInk;
+
+/// The same as [SketchDecoration].
+@Deprecated('Use SketchDecoration. This was deprecated in sketch_ui 4.1.0.')
 @immutable
 class SketchInk {
-  /// A part's ink.
+  /// A part's colour.
   const SketchInk({
     this.fill,
     this.edge,
     this.stroke = 1.5,
     this.emphasis = 0,
-    this.wash,
+    Color? overlay,
+    @Deprecated('Use overlay. This was deprecated in sketch_ui 4.1.0.')
+    Color? wash,
     this.hatch,
     this.hatchBand,
     this.focus,
@@ -931,7 +938,7 @@ class SketchInk {
     this.shape,
     this.shadows,
     this.drawnShadow,
-  });
+  }) : overlay = overlay ?? wash;
 
   /// The paper inside the line.
   final Color? fill;
@@ -945,8 +952,12 @@ class SketchInk {
   /// How much of the second pass shows, 0 to 1.
   final double emphasis;
 
-  /// A wash over the fill: a pointer's, a finger's.
-  final Color? wash;
+  /// An overlay over the fill: a pointer's, a finger's.
+  final Color? overlay;
+
+  /// The same as [overlay].
+  @Deprecated('Use overlay. This was deprecated in sketch_ui 4.1.0.')
+  Color? get wash => overlay;
 
   /// The hatching's colour; null hatches nothing.
   final Color? hatch;
@@ -983,12 +994,14 @@ class SketchInk {
   /// raised part's shadow ([SketchThemeData.shadow]); null draws none.
   final SketchShadow? drawnShadow;
 
-  /// This ink with the given values replaced.
+  /// This colour with the given values replaced.
   SketchInk copyWith({
     Color? fill,
     Color? edge,
     double? stroke,
     double? emphasis,
+    Color? overlay,
+    @Deprecated('Use overlay. This was deprecated in sketch_ui 4.1.0.')
     Color? wash,
     Color? hatch,
     double? hatchBand,
@@ -1004,7 +1017,7 @@ class SketchInk {
     edge: edge ?? this.edge,
     stroke: stroke ?? this.stroke,
     emphasis: emphasis ?? this.emphasis,
-    wash: wash ?? this.wash,
+    overlay: overlay ?? wash ?? this.overlay,
     hatch: hatch ?? this.hatch,
     hatchBand: hatchBand ?? this.hatchBand,
     focus: focus ?? this.focus,
@@ -1084,22 +1097,29 @@ class SketchInk {
   );
 }
 
-/// Paints a [SketchInk] round its box, from [seed], with [effects] and its
+/// Paints a [SketchDecoration] round its box, from [seed], with [effects] and its
 /// line in [pen].
 ///
 /// {@category Theme}
-class SketchInkPainter extends CustomPainter {
-  /// A painter for [ink].
-  const SketchInkPainter({
-    required this.ink,
+class SketchDecorationPainter extends CustomPainter {
+  /// A painter for [decoration].
+  const SketchDecorationPainter({
+    SketchDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
+    SketchInk? ink,
     required this.seed,
     required this.textDirection,
     this.effects = SketchEffects.full,
     this.pen = SketchPen.pencil,
-  });
+  }) : assert(decoration != null || ink != null, 'decoration is required'),
+       decoration = (decoration ?? ink) as SketchDecoration;
 
   /// What to draw.
-  final SketchInk ink;
+  final SketchDecoration decoration;
+
+  /// What to draw.
+  @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
+  SketchInk get ink => decoration;
 
   /// The seed its lines are drawn from.
   final int seed;
@@ -1123,17 +1143,17 @@ class SketchInkPainter extends CustomPainter {
     final short = size.shortestSide;
     final wobble =
         math.min(
-          SketchMetrics.maxWobble * ink.wobbleScale,
+          SketchMetrics.maxWobble * decoration.wobbleScale,
           SketchMetrics.wobble(size),
         ) *
         roughness;
     final over = SketchMetrics.overshootFor(size, past);
-    final shape = ink.shape;
+    final shape = decoration.shape;
     // A shape a style gives wins over the part's own round.
-    final round = ink.round && shape == null;
+    final round = decoration.round && shape == null;
     final radii = round
         ? BorderRadius.circular(short / 2)
-        : ink.radii.resolve(textDirection);
+        : decoration.radii.resolve(textDirection);
     final rrect = radii.toRRect(rect);
     final looped = round || radii != BorderRadius.zero;
     Path outlineOf(Rect r) =>
@@ -1143,10 +1163,10 @@ class SketchInkPainter extends CustomPainter {
     // centred on the box's edge straddles two rows of half-tone); the drawn
     // hand's line straddles the edge.
     final steady = (1 - roughness).clamp(0.0, 1.0);
-    final inset = ink.stroke / 2 * steady;
+    final inset = decoration.stroke / 2 * steady;
     final lineRect = rect.deflate(inset);
     final lineRRect = rrect.deflate(inset);
-    final edge = ink.edge;
+    final edge = decoration.edge;
     final lined = edge != null && edge.a > 0;
     // The line, and the closed edge it bows along: the paper and the wash
     // follow it, so nothing shows between them (a dialog over the dim).
@@ -1216,7 +1236,7 @@ class SketchInkPainter extends CustomPainter {
       }
       return f;
     }();
-    final shadows = ink.shadows;
+    final shadows = decoration.shadows;
     if (shadows != null) {
       for (final s in shadows) {
         final grown = rect.inflate(s.spreadRadius);
@@ -1233,8 +1253,8 @@ class SketchInkPainter extends CustomPainter {
         canvas.drawPath(cast.shift(s.offset), s.toPaint());
       }
     }
-    final drawn = ink.drawnShadow;
-    final drawnInk = drawn?.color ?? edge ?? ink.fill;
+    final drawn = decoration.drawnShadow;
+    final drawnInk = drawn?.color ?? edge ?? decoration.fill;
     if (drawn != null && drawnInk != null && drawnInk.a > 0) {
       // The part's own outline again, toward the inline end and down.
       final o = drawn.offset;
@@ -1266,11 +1286,11 @@ class SketchInkPainter extends CustomPainter {
         canvas.restore();
       }
     }
-    final emphasis = ink.emphasis.clamp(0.0, 1.0);
+    final emphasis = decoration.emphasis.clamp(0.0, 1.0);
     final pass = effects.secondPass;
     // With no second pass the one line is drawn heavier for emphasis.
     final weight =
-        ink.stroke *
+        decoration.stroke *
         (pass == SketchSecondPass.off ? 1 + heavierShare * emphasis : 1);
     // A dot whose fill is its line's ink (a chosen day, a step done) is
     // filled to the line itself: an offset fill would show the paper in a
@@ -1290,13 +1310,13 @@ class SketchInkPainter extends CustomPainter {
             Paint()..color = color,
           )
         : canvas.drawPath(handPaper(), Paint()..color = color);
-    final fill = ink.fill;
+    final fill = decoration.fill;
     if (fill != null && fill.a > 0) paper(fill);
-    final wash = ink.wash;
+    final wash = decoration.overlay;
     if (wash != null && wash.a > 0) paper(wash);
-    final hatch = ink.hatch;
+    final hatch = decoration.hatch;
     if (hatch != null && hatch.a > 0) {
-      final band = ink.hatchBand;
+      final band = decoration.hatchBand;
       canvas.save();
       if (shape != null) {
         canvas.clipPath(outlineOf(rect));
@@ -1331,7 +1351,7 @@ class SketchInkPainter extends CustomPainter {
         );
       }
       canvas.restore();
-      if (band != null && ink.edge != null) {
+      if (band != null && decoration.edge != null) {
         final x = textDirection == TextDirection.rtl
             ? size.width - band - 0.5
             : band + 0.5;
@@ -1347,19 +1367,19 @@ class SketchInkPainter extends CustomPainter {
         canvas.drawPath(
           p,
           Paint()
-            ..color = ink.edge!
+            ..color = decoration.edge!
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1,
         );
       }
     }
-    final focus = ink.focus;
+    final focus = decoration.focus;
     if (focus != null && focus.a > 0) {
-      final inside = rrect.deflate(ink.stroke / 2 + 1.4);
+      final inside = rrect.deflate(decoration.stroke / 2 + 1.4);
       if (!inside.isEmpty) {
         canvas.save();
         if (shape != null) {
-          canvas.clipPath(outlineOf(rect.deflate(ink.stroke / 2 + 1.4)));
+          canvas.clipPath(outlineOf(rect.deflate(decoration.stroke / 2 + 1.4)));
         } else {
           canvas.clipRRect(inside);
         }
@@ -1411,11 +1431,11 @@ class SketchInkPainter extends CustomPainter {
         final second = (seed * 31 + 0x9E3779B9) & 0xFFFFFFFF;
         pen.draw(
           canvas,
-          round(second, apart, ink.stroke * 0.8),
+          round(second, apart, decoration.stroke * 0.8),
           brush
-            ..strokeWidth = ink.stroke * 0.8
+            ..strokeWidth = decoration.stroke * 0.8
             ..color = edge.withValues(
-              alpha: edge.a * 0.8 * ink.emphasis.clamp(0.0, 1.0),
+              alpha: edge.a * 0.8 * decoration.emphasis.clamp(0.0, 1.0),
             ),
           seed: second,
         );
@@ -1461,16 +1481,16 @@ class SketchInkPainter extends CustomPainter {
                 bowing: bowing,
               ),
         brush
-          ..strokeWidth = ink.stroke * 0.8
+          ..strokeWidth = decoration.stroke * 0.8
           ..color = edge.withValues(
-            alpha: edge.a * 0.8 * ink.emphasis.clamp(0.0, 1.0),
+            alpha: edge.a * 0.8 * decoration.emphasis.clamp(0.0, 1.0),
           ),
         seed: second,
       );
     }
   }
 
-  /// A flat hatch's tint: the hatch's ink at half its strength.
+  /// A flat hatch's tint: the hatch's colour at half its strength.
   static const double flatShare = 0.5;
 
   /// A flat focus hatch's tint inside a small control.
@@ -1481,24 +1501,50 @@ class SketchInkPainter extends CustomPainter {
   static const double heavierShare = 0.6;
 
   @override
-  bool shouldRepaint(SketchInkPainter old) =>
-      old.ink != ink ||
+  bool shouldRepaint(SketchDecorationPainter old) =>
+      old.decoration != decoration ||
       old.seed != seed ||
       old.textDirection != textDirection ||
       old.effects != effects ||
       old.pen != pen;
 }
 
+/// The same as [SketchDecorationPainter].
+@Deprecated(
+  'Use SketchDecorationPainter. This was deprecated in sketch_ui 4.1.0.',
+)
+class SketchInkPainter extends SketchDecorationPainter {
+  /// The same as [SketchDecorationPainter.new].
+  const SketchInkPainter({
+    super.decoration,
+    @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
+    super.ink,
+    required super.seed,
+    required super.textDirection,
+    super.effects = SketchEffects.full,
+    super.pen = SketchPen.pencil,
+  });
+
+  /// The same as [SketchDecorationPainter.flatShare].
+  static const double flatShare = SketchDecorationPainter.flatShare;
+
+  /// The same as [SketchDecorationPainter.flatFocusShare].
+  static const double flatFocusShare = SketchDecorationPainter.flatFocusShare;
+
+  /// The same as [SketchDecorationPainter.heavierShare].
+  static const double heavierShare = SketchDecorationPainter.heavierShare;
+}
+
 int _nextSeed = 0x2453;
 
-/// A part's frame: [child] inside a pencil line drawn as [ink] says. A new
-/// [ink] (a press, a hover, a choice) moves on a calm spring; at once under
+/// A part's frame: [child] inside a pencil line drawn as [decoration] says. A new
+/// [decoration] (a press, a hover, a choice) moves on a calm spring; at once under
 /// Reduce Motion, and at once when the theme moved with it (a new palette,
-/// day to night), so the part keeps the page's timing. Without a [seed]
+/// light to dark), so the part keeps the page's timing. Without a [seed]
 /// each frame takes its own, kept while it stands.
 ///
 /// ```dart
-/// SketchFrame(ink: SketchInk(fill: colors.surface, edge: colors.pencil), child: Padding(padding: const EdgeInsets.all(16), child: content))
+/// SketchFrame(decoration: SketchDecoration(fill: colors.surface, edge: colors.pencil), child: Padding(padding: const EdgeInsets.all(16), child: content))
 /// ```
 ///
 /// {@category Lists and data}
@@ -1506,14 +1552,21 @@ class SketchFrame extends StatefulWidget {
   /// A frame drawn round [child].
   const SketchFrame({
     super.key,
-    required this.ink,
+    SketchDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
+    SketchInk? ink,
     this.child,
     this.seed,
     this.spring,
-  });
+  }) : assert(decoration != null || ink != null, 'decoration is required'),
+       decoration = (decoration ?? ink) as SketchDecoration;
 
   /// What to draw.
-  final SketchInk ink;
+  final SketchDecoration decoration;
+
+  /// What to draw.
+  @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
+  SketchInk get ink => decoration;
 
   /// What stands inside.
   final Widget? child;
@@ -1521,7 +1574,7 @@ class SketchFrame extends StatefulWidget {
   /// The seed its lines are drawn from; its own when null.
   final int? seed;
 
-  /// The spring a change of [ink] runs on; [SketchMotion.state] when null.
+  /// The spring a change of [decoration] runs on; [SketchMotion.state] when null.
   final ({double dampingRatio, double stiffness})? spring;
 
   @override
@@ -1536,8 +1589,8 @@ class _SketchFrameState extends State<SketchFrame>
     vsync: this,
     value: 1,
   );
-  late SketchInk _from = widget.ink;
-  late SketchInk _to = widget.ink;
+  late SketchDecoration _from = widget.decoration;
+  late SketchDecoration _to = widget.decoration;
   // The theme the ink was last drawn in: a new ink that comes with a new
   // theme follows the theme's own move, frame by frame, with no spring of
   // its own behind it.
@@ -1546,9 +1599,9 @@ class _SketchFrameState extends State<SketchFrame>
   @override
   void didUpdateWidget(SketchFrame old) {
     super.didUpdateWidget(old);
-    if (widget.ink == _to) return;
-    _from = SketchInk.lerp(_from, _to, _t.value);
-    _to = widget.ink;
+    if (widget.decoration == _to) return;
+    _from = SketchDecoration.lerp(_from, _to, _t.value);
+    _to = widget.decoration;
     final theme = SketchTheme.of(context);
     final themed =
         _theme != null && !identical(theme, _theme) && theme != _theme;
@@ -1584,8 +1637,10 @@ class _SketchFrameState extends State<SketchFrame>
       animation: _t,
       child: widget.child,
       builder: (context, child) => CustomPaint(
-        painter: SketchInkPainter(
-          ink: _t.value >= 1 ? _to : SketchInk.lerp(_from, _to, _t.value),
+        painter: SketchDecorationPainter(
+          decoration: _t.value >= 1
+              ? _to
+              : SketchDecoration.lerp(_from, _to, _t.value),
           seed: seed,
           textDirection: direction,
           effects: theme.effects,
@@ -1750,8 +1805,8 @@ class _RulePainter extends CustomPainter {
       old.pen != pen;
 }
 
-/// Sketch's focus for a part with words: a zigzag scribbled in [color]
-/// under [child] (its words), drawn on from their start in about 150 ms
+/// Sketch's focus for a part with text: a zigzag scribbled in [color]
+/// under [child] (its text), drawn on from their start in about 150 ms
 /// when [shown] (whole at once without [SketchEffects.drawOn]), fading when
 /// not. Never a ring; never the chosen tab's
 /// smooth double rule.
@@ -1777,7 +1832,7 @@ class SketchScribble extends StatefulWidget {
   /// Whether the part shows its focus.
   final bool shown;
 
-  /// The words it runs under.
+  /// The text it runs under.
   final Widget child;
 
   /// Its colour; the theme's accent when null.
@@ -1786,13 +1841,13 @@ class SketchScribble extends StatefulWidget {
   /// The seed it is drawn from.
   final int? seed;
 
-  /// How far under the words' box it runs.
+  /// How far under the text's box it runs.
   final double gap;
 
   /// How tall its zigzag is.
   final double band;
 
-  /// Its length; the words' width when null.
+  /// Its length; the text's width when null.
   final double? width;
 
   @override
@@ -1897,7 +1952,7 @@ class _ScribbleInk extends SingleChildRenderObjectWidget {
 class _RenderScribbleInk extends RenderProxyBox {
   _RenderScribbleInk(this._painter);
 
-  /// How far round the words' ink the zigzag breaks.
+  /// How far round the text colour the zigzag breaks.
   static const double clearance = 1.6;
 
   _ScribblePainter? _painter;
@@ -1968,7 +2023,7 @@ class _ScribblePainter extends CustomPainter {
   final double? width;
   final TextDirection direction;
 
-  /// Where the zigzag runs, under words of [size].
+  /// Where the zigzag runs, under text of [size].
   Rect lane(Size size) {
     final w = math.max(12.0, width ?? size.width);
     final left = direction == TextDirection.rtl ? size.width - w : 0.0;

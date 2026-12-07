@@ -1,6 +1,6 @@
 /// Sketch's pen: the tool every drawn line is made with, a pencil by
 /// default. A pen sets the line's weight, how its ends taper as pressure
-/// eases, the paper's grain breaking it, its ink's strength, a ragged
+/// eases, the paper's grain breaking it, its colour's strength, a ragged
 /// second edge and its dashes.
 library;
 
@@ -15,7 +15,7 @@ import 'pencil.dart';
 /// rule. Its [weight] scales every width the parts give (the shape
 /// scheme's stroke, a style's side), [taper] thins a stroke's ends as a
 /// hand eases off, [grain] breaks the line where the paper's tooth shows
-/// through, [opacity] is the ink's strength, [jitter] draws a ragged
+/// through, [opacity] is the colour's strength, [jitter] draws a ragged
 /// second edge beside the line, [cap] ends each stroke, and [dash] breaks
 /// it into dashes. [pencil] (the default) is Sketch's own.
 ///
@@ -56,7 +56,7 @@ class SketchPen with Diagnosticable {
     opacity: 0.92,
   );
 
-  /// A felt marker: a broad line, the ink a little see-through.
+  /// A felt marker: a broad line, the colour a little see-through.
   static const SketchPen marker = SketchPen(weight: 1.9, opacity: 0.86);
 
   /// Charcoal: a broad, soft line broken by the paper's tooth, a ragged edge
@@ -105,7 +105,7 @@ class SketchPen with Diagnosticable {
   /// line.
   final double grain;
 
-  /// The ink's strength, 0 to 1: 1 solid.
+  /// The colour's strength, 0 to 1: 1 solid.
   final double opacity;
 
   /// How far a ragged second edge runs beside the line, in pixels: 0 none.

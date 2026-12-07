@@ -1,5 +1,5 @@
 /// A group's frame with its paper and its line laid apart and its rows
-/// between them: [SketchInkPainter] draws each layer, and the line's
+/// between them: [SketchDecorationPainter] draws each layer, and the line's
 /// outline clips what the rows and the paper draw (not where the rows are
 /// tapped).
 library;
@@ -19,7 +19,7 @@ import '../theme.dart';
 // rows and its paper to.
 Path _outline(
   Size size, {
-  required SketchInk ink,
+  required SketchDecoration ink,
   required int seed,
   required TextDirection textDirection,
   required SketchEffects effects,
@@ -127,19 +127,26 @@ Path _outline(
 
 /// A group's frame: its paper behind [child], [child] clipped to the line's
 /// edge, and the line drawn over it, so a row that slides (a swipe) or
-/// takes a wash stays inside the wall, and the line runs whole past every
+/// takes an overlay stays inside the wall, and the line runs whole past every
 /// row.
 class SketchWallFrame extends StatelessWidget {
-  /// A frame of [ink] round [child].
+  /// A frame of [decoration] round [child].
   const SketchWallFrame({
     super.key,
-    required this.ink,
+    SketchDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
+    SketchInk? ink,
     required this.seed,
     required this.child,
-  });
+  }) : assert(decoration != null || ink != null, 'decoration is required'),
+       decoration = (decoration ?? ink) as SketchDecoration;
 
   /// What to draw.
-  final SketchInk ink;
+  final SketchDecoration decoration;
+
+  /// What to draw.
+  @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
+  SketchInk get ink => decoration;
 
   /// The seed its lines are drawn from.
   final int seed;
@@ -154,9 +161,9 @@ class SketchWallFrame extends StatelessWidget {
     final pen = theme.pen;
     final direction = Directionality.of(context);
     return CustomPaint(
-      painter: _Layer(ink, seed, direction, effects, pen, paper: true),
+      painter: _Layer(decoration, seed, direction, effects, pen, paper: true),
       foregroundPainter: _Layer(
-        ink,
+        decoration,
         seed,
         direction,
         effects,
@@ -164,7 +171,7 @@ class SketchWallFrame extends StatelessWidget {
         paper: false,
       ),
       child: _DrawnClip(
-        clipper: _Wall(ink, seed, direction, effects),
+        clipper: _Wall(decoration, seed, direction, effects),
         child: child,
       ),
     );
@@ -183,7 +190,7 @@ class _Layer extends CustomPainter {
     required this.paper,
   });
 
-  final SketchInk ink;
+  final SketchDecoration ink;
   final int seed;
   final TextDirection textDirection;
   final SketchEffects effects;
@@ -194,8 +201,8 @@ class _Layer extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (paper) {
       if (ink.shadows != null || ink.drawnShadow != null) {
-        SketchInkPainter(
-          ink: SketchInk(
+        SketchDecorationPainter(
+          decoration: SketchDecoration(
             shadows: ink.shadows,
             // The line's ink for a shadow that takes it, with no line drawn.
             drawnShadow: ink.drawnShadow?.color == null
@@ -221,10 +228,10 @@ class _Layer extends CustomPainter {
           effects: effects,
         ),
       );
-      SketchInkPainter(
-        ink: SketchInk(
+      SketchDecorationPainter(
+        decoration: SketchDecoration(
           fill: ink.fill,
-          wash: ink.wash,
+          overlay: ink.overlay,
           hatch: ink.hatch,
           hatchBand: ink.hatchBand,
           focus: ink.focus,
@@ -240,8 +247,8 @@ class _Layer extends CustomPainter {
       ).paint(canvas, size);
       canvas.restore();
     } else {
-      SketchInkPainter(
-        ink: SketchInk(
+      SketchDecorationPainter(
+        decoration: SketchDecoration(
           edge: ink.edge,
           stroke: ink.stroke,
           emphasis: ink.emphasis,
@@ -296,7 +303,7 @@ class _RenderDrawnClip extends RenderClipPath {
 class _Wall extends CustomClipper<Path> {
   const _Wall(this.ink, this.seed, this.textDirection, this.effects);
 
-  final SketchInk ink;
+  final SketchDecoration ink;
   final int seed;
   final TextDirection textDirection;
   final SketchEffects effects;
@@ -318,12 +325,12 @@ class _Wall extends CustomClipper<Path> {
       old.effects != effects;
 }
 
-/// A wash laid by hand behind [child]: [color] (none when null) on paper
+/// An overlay laid by hand behind [child]: [color] (none when null) on paper
 /// whose edge is the pencil's, never ruled: a row's hover or choice, a
 /// chosen cell's tint.
-class SketchHandWash extends StatelessWidget {
-  /// A wash of [color] behind [child].
-  const SketchHandWash({
+class SketchHandHighlight extends StatelessWidget {
+  /// An overlay of [color] behind [child].
+  const SketchHandHighlight({
     super.key,
     required this.color,
     required this.child,
@@ -332,7 +339,7 @@ class SketchHandWash extends StatelessWidget {
     this.bleed = EdgeInsets.zero,
   });
 
-  /// The wash; null or clear: none.
+  /// The overlay; null or clear: none.
   final Color? color;
 
   /// What stands on it.
@@ -354,8 +361,8 @@ class SketchHandWash extends StatelessWidget {
     final wash = color;
     final painter = wash == null || wash.a == 0
         ? null
-        : SketchInkPainter(
-            ink: SketchInk(
+        : SketchDecorationPainter(
+            decoration: SketchDecoration(
               fill: wash,
               radii: BorderRadiusDirectional.all(Radius.circular(radius)),
             ),
@@ -381,4 +388,18 @@ class SketchHandWash extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The same as [SketchHandHighlight].
+@Deprecated('Use SketchHandHighlight. This was deprecated in sketch_ui 4.1.0.')
+class SketchHandWash extends SketchHandHighlight {
+  /// The same as [SketchHandHighlight.new].
+  const SketchHandWash({
+    super.key,
+    required super.color,
+    required super.child,
+    super.seed = 0x7768,
+    super.radius = 0,
+    super.bleed = EdgeInsets.zero,
+  });
 }

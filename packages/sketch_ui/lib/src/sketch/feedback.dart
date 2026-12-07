@@ -1,4 +1,4 @@
-/// Sketch's status: tags (a small box of handwritten words, a hatched band
+/// Sketch's status: tags (a small box of handwritten text, a hatched band
 /// at its start and a pip in its tone's shape) and a progress bar (a thin
 /// box hatched up to its value).
 library;
@@ -36,7 +36,7 @@ enum SketchTone {
   danger,
 }
 
-/// A tag: a status in a small box of handwritten words. A tone other than
+/// A tag: a status in a small box of handwritten text. A tone other than
 /// neutral hatches a band at its inline start and draws it in its colour.
 ///
 /// ```dart
@@ -54,10 +54,10 @@ class SketchTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its words, in the small hand on one line (a [Text] takes it).
+  /// Its text, in the small hand on one line (a [Text] takes it).
   final Widget label;
 
-  /// Its name to a screen reader; null: [label]'s words.
+  /// Its name to a screen reader; null: [label]'s text.
   final String? semanticLabel;
 
   /// What it says about its thing.
@@ -66,9 +66,9 @@ class SketchTag extends StatelessWidget {
   /// Overrides, over [SketchThemeData.tagStyle]: its paper
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its words
+  /// [RawStyle.corners]), [RawStyle.shadows], its text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its pip
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the space inside
   /// ([RawStyle.padding]), its size ([RawStyle.minimumSize],
   /// [RawStyle.maximumSize], [RawStyle.fixedSize]) and what stands under
   /// and over it ([RawStyle.backgroundBuilder],
@@ -88,7 +88,7 @@ class SketchTag extends StatelessWidget {
     final layered = RawStyleOf([style, theme.tagStyle], const {});
     final neutral = tone == SketchTone.neutral;
     final hue = switch (tone) {
-      SketchTone.neutral => c.inkMuted,
+      SketchTone.neutral => c.textMuted,
       SketchTone.info => c.info,
       SketchTone.success => c.success,
       SketchTone.warning => c.warning,
@@ -97,8 +97,8 @@ class SketchTag extends StatelessWidget {
     // Its words in its tone.
     final words = layered.foregroundColor ?? hue;
     const band = 8.0;
-    final said = sketchWordsOf(label);
-    final own = SketchInk(
+    final said = sketchStringOf(label);
+    final own = SketchDecoration(
       fill: neutral ? c.surface : SketchColors.mix(hue, 0.13, c.surface),
       edge: neutral ? c.pencil : hue,
       stroke: 1.2,
@@ -119,7 +119,7 @@ class SketchTag extends StatelessWidget {
             const {},
             SketchFrame(
               seed: sketchSeed('tag$said'),
-              ink: sketchInk(
+              decoration: sketchDecoration(
                 theme,
                 layered,
                 own,
@@ -143,7 +143,7 @@ class SketchTag extends StatelessWidget {
                       painter: _PipPainter(
                         tone: tone,
                         color:
-                            layered.iconColor ?? (neutral ? c.inkMuted : hue),
+                            layered.iconColor ?? (neutral ? c.textMuted : hue),
                         seed: sketchSeed('pip$said'),
                         roughness: theme.effects.line,
                       ),
@@ -151,7 +151,7 @@ class SketchTag extends StatelessWidget {
                     const SizedBox(width: 5),
                     RawCapCenter(
                       capHeightFactor: theme.textTheme.handCapHeightFactor,
-                      child: sketchWords(
+                      child: sketchSlotText(
                         label,
                         maxLines: 1,
                         style: theme.textTheme.labelSmall
@@ -173,7 +173,7 @@ class SketchTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', sketchWordsOf(label)))
+      ..add(StringProperty('label', sketchStringOf(label)))
       ..add(EnumProperty<SketchTone>('tone', tone));
   }
 }
@@ -249,7 +249,7 @@ class _PipPainter extends CustomPainter {
       old.roughness != roughness;
 }
 
-/// A progress bar: a thin box drawn on paper pressed in, hatched in the ink
+/// A progress bar: a thin box drawn on paper pressed in, hatched in the accent
 /// from its start up to [value], 0 to 1; the hatching grows on a calm
 /// spring.
 ///
@@ -280,7 +280,7 @@ class SketchProgressBar extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.progressStyle]: the paper pressed in
   /// ([RawStyle.backgroundColor]), the box's line ([RawStyle.side] colour, else
-  /// [RawStyle.sideColor]), the hatching's ink ([RawStyle.foregroundColor]), its
+  /// [RawStyle.sideColor]), the hatching's colour ([RawStyle.foregroundColor]), its
   /// height and width ([RawStyle.fixedSize], [RawStyle.minimumSize],
   /// [RawStyle.maximumSize]; 9 tall of its own) and the spring the hatching
   /// grows on ([RawStyle.motion]). `overlay`, `shape`, `borderRadius`,

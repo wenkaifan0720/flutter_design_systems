@@ -1,4 +1,4 @@
-/// The wash a pointer or a finger lays round a small control.
+/// The overlay a pointer or a finger lays round a small control.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -6,25 +6,31 @@ import 'package:flutter/widgets.dart';
 import '../pencil.dart';
 import '../theme.dart';
 
-/// A [wash] in a circle [diameter] wide round [child]'s middle, where
+/// A [color] in a circle [diameter] wide round [child]'s middle, where
 /// Material's state layer stands: a pointer's or a finger's, under 3:1.
 /// The keyboard's focus is never drawn here; it lives inside the part.
-class SketchStateWash extends StatelessWidget {
-  /// A wash round [child].
-  const SketchStateWash({
+class SketchStateLayer extends StatelessWidget {
+  /// An overlay round [child].
+  const SketchStateLayer({
     super.key,
-    required this.wash,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in sketch_ui 4.1.0.')
+    Color? wash,
     required this.child,
     this.diameter,
-  });
+  }) : color = color ?? wash;
 
-  /// The wash; null draws none.
-  final Color? wash;
+  /// The overlay; null draws none.
+  final Color? color;
+
+  /// The same as [color].
+  @Deprecated('Use color. This was deprecated in sketch_ui 4.1.0.')
+  Color? get wash => color;
 
   /// The control.
   final Widget child;
 
-  /// The wash's diameter; [SketchMetrics.stateWash] when null.
+  /// The overlay's diameter; [SketchMetrics.stateLayerSize] when null.
   final double? diameter;
 
   @override
@@ -32,13 +38,27 @@ class SketchStateWash extends StatelessWidget {
     final theme = SketchTheme.of(context);
     return CustomPaint(
       painter: _WashPainter(
-        wash,
-        diameter ?? theme.metrics.stateWash,
+        color,
+        diameter ?? theme.metrics.stateLayerSize,
         theme.effects.line,
       ),
       child: child,
     );
   }
+}
+
+/// The same as [SketchStateLayer].
+@Deprecated('Use SketchStateLayer. This was deprecated in sketch_ui 4.1.0.')
+class SketchStateWash extends SketchStateLayer {
+  /// The same as [SketchStateLayer.new].
+  const SketchStateWash({
+    super.key,
+    super.color,
+    @Deprecated('Use color. This was deprecated in sketch_ui 4.1.0.')
+    super.wash,
+    required super.child,
+    super.diameter,
+  });
 }
 
 class _WashPainter extends CustomPainter {

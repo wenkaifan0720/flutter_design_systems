@@ -62,7 +62,7 @@ class _ShelfBookDetailState extends State<ShelfBookDetail> {
         Semantics(header: true, child: Text(b.title, style: t.headline)),
         Text(
           l10n.byAuthor(b.author),
-          style: t.body.copyWith(color: c.inkMuted),
+          style: t.body.copyWith(color: c.textMuted),
         ),
         const SizedBox(height: SketchSpacing.medium),
         Wrap(
@@ -91,7 +91,7 @@ class _ShelfBookDetailState extends State<ShelfBookDetail> {
         const SizedBox(height: SketchSpacing.small),
         Text(
           l10n.pageOfPercent(b.read, b.pages, (b.progress * 100).round()),
-          style: t.figure.copyWith(color: c.inkMuted),
+          style: t.figure.copyWith(color: c.textMuted),
         ),
         const SizedBox(height: SketchSpacing.large),
         SketchTabBar<String>(
@@ -113,7 +113,7 @@ class _ShelfBookDetailState extends State<ShelfBookDetail> {
         if (lines.isEmpty)
           Text(
             _tab == 'notes' ? l10n.noNotesYet : l10n.noQuotesYet,
-            style: t.body.copyWith(color: c.inkMuted),
+            style: t.body.copyWith(color: c.textMuted),
           )
         else
           for (final (i, line) in lines.indexed) ...[

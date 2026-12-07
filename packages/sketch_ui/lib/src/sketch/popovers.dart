@@ -31,19 +31,19 @@ class SketchMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before the words.
+  /// Its glyph, before the text.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘D), after the words.
+  /// Its keys, as the reader's keyboard writes them (⌘D), after the text.
   final String? shortcut;
 
-  /// Whether it destroys something: its words in the danger ink.
+  /// Whether it destroys something: its text in the danger colour.
   final bool isDestructiveAction;
 
   @override
@@ -51,7 +51,7 @@ class SketchMenuItem {
 }
 
 /// A menu that floats under the key [builder] makes: a sheet of paper, its
-/// items as rows washed under the pointer and the keys. Down on the key
+/// items as rows shaded under the pointer and the keys. Down on the key
 /// opens it; the arrows walk it; Escape closes it.
 ///
 /// ```dart
@@ -90,10 +90,10 @@ class SketchMenu extends StatelessWidget {
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
   /// 360 tall at most of its own) and the spring it opens on
   /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
+  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its height
+  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its height
   /// ([RawStyle.minimumSize]) and its pointer ([RawStyle.mouseCursor]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -180,7 +180,7 @@ class SketchMenu extends StatelessWidget {
                             ? null
                             : Text(item.shortcut!),
                         focused: states.contains(WidgetState.focused),
-                        lit:
+                        highlighted:
                             states.contains(WidgetState.focused) ||
                             states.contains(WidgetState.hovered) ||
                             states.contains(WidgetState.pressed),
@@ -238,10 +238,10 @@ class SketchContextMenu extends StatelessWidget {
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
   /// 420 tall at most of its own) and the spring it opens on
   /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
+  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its room ([RawStyle.padding]) and its height
+  /// [RawStyle.iconSize]), its space ([RawStyle.padding]) and its height
   /// ([RawStyle.minimumSize]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -330,7 +330,7 @@ class _Card extends StatelessWidget {
         child: DefaultTextStyle(
           style: theme.textTheme.body
               .merge(style.textStyle)
-              .copyWith(color: style.foregroundColor ?? theme.colors.ink),
+              .copyWith(color: style.foregroundColor ?? theme.colors.text),
           child: child,
         ),
       ),
@@ -377,8 +377,8 @@ class SketchPopover extends StatelessWidget {
   /// Overrides, over [SketchThemeData.popoverStyle]: the sheet's paper
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its room
-  /// ([RawStyle.padding]), its size, the words in it
+  /// [RawStyle.corners]), [RawStyle.shadows], its space
+  /// ([RawStyle.padding]), its size, the text in it
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
   /// opens on ([RawStyle.motion]). `overlay` doesn't apply: a sheet of paper
   /// takes no press.
@@ -466,8 +466,8 @@ class SketchHoverCard extends StatelessWidget {
   /// Overrides, over [SketchThemeData.popoverStyle]: the sheet's paper
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its room
-  /// ([RawStyle.padding]), its size, the words in it
+  /// [RawStyle.corners]), [RawStyle.shadows], its space
+  /// ([RawStyle.padding]), its size, the text in it
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
   /// floats in on ([RawStyle.motion]). `overlay` doesn't apply: a sheet of paper
   /// takes no press.
@@ -548,7 +548,7 @@ class SketchTooltip extends StatelessWidget {
   final String message;
 
   /// What the note shows instead of [message] (a [Text] takes the small
-  /// reading hand): rich words, a key's shortcut beside them.
+  /// reading hand): rich text, a key's shortcut beside them.
   final Widget? content;
 
   /// What it is the tooltip of.
@@ -557,9 +557,9 @@ class SketchTooltip extends StatelessWidget {
   /// Overrides, over [SketchThemeData.tooltipStyle]: the note's paper
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its room
+  /// [RawStyle.corners]), [RawStyle.shadows], its space
   /// ([RawStyle.padding]), its size (260 wide at most of its own) and its
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]). `overlay` and
+  /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]). `overlay` and
   /// `motion` don't apply: the note takes no press, and fades.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -745,12 +745,12 @@ class _Tip extends StatelessWidget {
       constraints: sketchConstraints(style, maxWidth: 260),
       child: SketchFrame(
         seed: sketchSeed('tip$message'),
-        ink: sketchInk(
+        decoration: sketchDecoration(
           theme,
           style,
-          SketchInk(
+          SketchDecoration(
             fill: c.raised,
-            edge: c.inkMuted,
+            edge: c.textMuted,
             stroke: 1.2,
             wobbleScale: 0.8,
           ),
@@ -766,11 +766,11 @@ class _Tip extends StatelessWidget {
               vertical: SketchSpacing.tight + 2,
             ),
           ),
-          child: sketchWords(
+          child: sketchSlotText(
             content ?? Text(message),
             style: theme.textTheme.bodySmall
                 .merge(style.textStyle)
-                .copyWith(color: style.foregroundColor ?? c.ink),
+                .copyWith(color: style.foregroundColor ?? c.text),
           ),
         ),
       ),

@@ -2,7 +2,7 @@
 // button, the link and the key cap; and what a mouse over a key shows.
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sketch_ui/sketch_parts.dart' show SketchHandWash;
+import 'package:sketch_ui/sketch_parts.dart' show SketchHandHighlight;
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -44,7 +44,7 @@ void main() {
                 )
                 .first,
           )
-          .ink
+          .decoration
           .fill;
       final c = SketchTheme.of(tester.element(find.text('Save'))).colors;
       expect(fill(), c.accent);
@@ -67,11 +67,11 @@ void main() {
         ),
       );
       Color? tint() => tester
-          .widget<SketchHandWash>(
+          .widget<SketchHandHighlight>(
             find
                 .ancestor(
                   of: find.text('Week'),
-                  matching: find.byType(SketchHandWash),
+                  matching: find.byType(SketchHandHighlight),
                 )
                 .first,
           )

@@ -34,12 +34,12 @@ class SketchSectionHeader extends StatelessWidget {
   /// A key at its end ("See all").
   final Widget? trailing;
 
-  /// Overrides, over [SketchThemeData.sectionHeaderStyle]: the name's words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the rule's ink and
-  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the room under it
+  /// Overrides, over [SketchThemeData.sectionHeaderStyle]: the name's text
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the rule's colour and
+  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the space under it
   /// ([RawStyle.padding]), its box's size and where the name stands in it
   /// ([RawStyle.alignment]). `fill`, `shape`, `borderRadius`, `corners`,
-  /// `depth` and `shadows` don't apply: a heading has no face of its own.
+  /// `depth` and `shadows` don't apply: a heading has no surface of its own.
   ///
   /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize`, `alignment` and `textStyle`.
@@ -58,14 +58,14 @@ class SketchSectionHeader extends StatelessWidget {
               ? const Color(0x00000000)
               : rule?.color ?? layered.sideColor ?? theme.colors.pencil,
           width: rule?.width ?? 1.2,
-          seed: sketchSeed('head${sketchWordsOf(title)}'),
+          seed: sketchSeed('head${sketchStringOf(title)}'),
           rtl: Directionality.of(context) == TextDirection.rtl,
           effects: theme.effects,
         ),
         // Room under the words for the rule, clear of their descenders.
         child: Padding(
           padding: const EdgeInsets.only(bottom: 4),
-          child: sketchWords(
+          child: sketchSlotText(
             title,
             style: theme.textTheme.section
                 .merge(layered.textStyle)
@@ -177,11 +177,11 @@ class SketchDivider extends StatelessWidget {
   /// index, so no two lines match.
   final int? seed;
 
-  /// Overrides, over [SketchThemeData.dividerStyle]: the line's ink and
-  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the room at its ends
+  /// Overrides, over [SketchThemeData.dividerStyle]: the line's colour and
+  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the space at its ends
   /// ([RawStyle.padding], when no [indent] or [endIndent] is given) and its
   /// box's height. `fill`, `shape`, `borderRadius`, `corners`, `depth`
-  /// and `shadows` don't apply: a rule has no face.
+  /// and `shadows` don't apply: a rule has no surface.
   ///
   /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
@@ -256,8 +256,8 @@ class SketchListGroup extends StatelessWidget {
   /// Overrides, over [SketchThemeData.listGroupStyle]: its paper
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], the room round its rows
-  /// ([RawStyle.padding]), its size, and its note's words
+  /// [RawStyle.corners]), [RawStyle.shadows], the space round its rows
+  /// ([RawStyle.padding]), its size, and its note's text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -279,12 +279,12 @@ class SketchListGroup extends StatelessWidget {
           layered,
           SketchWallFrame(
             seed: sketchSeed(
-              'group${sketchWordsOf(header) ?? children.length}',
+              'group${sketchStringOf(header) ?? children.length}',
             ),
-            ink: sketchInk(
+            decoration: sketchDecoration(
               theme,
               layered,
-              SketchInk(
+              SketchDecoration(
                 fill: c.surface,
                 edge: c.pencil,
                 stroke: theme.stroke,
@@ -325,7 +325,7 @@ class SketchListGroup extends StatelessWidget {
               start: SketchSpacing.regular,
               top: SketchSpacing.small,
             ),
-            child: sketchWords(
+            child: sketchSlotText(
               footer!,
               style: theme.textTheme.bodySmall
                   .merge(layered.textStyle)
@@ -369,10 +369,10 @@ class _Divided extends StatelessWidget {
 }
 
 /// A row: an optional [leading] glyph, its [title] and [subtitle], and a
-/// [trailing] widget or [value] words at its end. With [onTap] the whole
+/// [trailing] widget or [value] text at its end. With [onTap] the whole
 /// row is a key, a chevron at its end (unless [trailing] stands there);
-/// focus after a key scribbles a zigzag under its title. [selected] washes
-/// it in the ink.
+/// focus after a key scribbles a zigzag under its title. [selected] overlays
+/// it in the accent.
 ///
 /// ```dart
 /// SketchListTile(leading: const SketchIcon(SketchIcons.bookOpen), title: const Text('The Overstory'), subtitle: const Text('Richard Powers'), onTap: open)
@@ -428,10 +428,10 @@ class SketchListTile extends StatelessWidget {
   final bool? showChevron;
 
   /// Overrides, over [SketchThemeData.listTileStyle]: the row's paper
-  /// ([RawStyle.backgroundColor]) and its wash under a pointer, a press or a choice
-  /// ([RawStyle.overlayColor]), the title's words ([RawStyle.foregroundColor],
+  /// ([RawStyle.backgroundColor]) and its overlay under a pointer, a press or a choice
+  /// ([RawStyle.overlayColor]), the title's text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the leading glyph and the chevron
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside it, its
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the space inside it, its
   /// size, its cursor and the layers under and over it. `side`, `shape`,
   /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a row
   /// has no line of its own (its group's wall draws it).
@@ -446,7 +446,7 @@ class SketchListTile extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.listTileStyle], states);
     final off = states.contains(WidgetState.disabled);
-    final words = layered.foregroundColor ?? (off ? c.inkDisabled : c.ink);
+    final words = layered.foregroundColor ?? (off ? c.disabledText : c.text);
     final chevron = showChevron ?? (onTap != null && trailing == null);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final wash =
@@ -454,9 +454,9 @@ class SketchListTile extends StatelessWidget {
         (off
             ? null
             : states.contains(WidgetState.pressed)
-            ? c.pressWash
+            ? c.pressOverlay
             : states.contains(WidgetState.hovered)
-            ? c.hoverWash
+            ? c.hoverOverlay
             : selected
             ? c.accent.withValues(alpha: 0.14)
             : null);
@@ -504,10 +504,10 @@ class SketchListTile extends StatelessWidget {
                           color:
                               layered.iconColor ??
                               (off
-                                  ? c.inkDisabled
+                                  ? c.disabledText
                                   : selected
                                   ? c.accent
-                                  : c.inkMuted),
+                                  : c.textMuted),
                         ),
                         child: leading!,
                       ),
@@ -532,7 +532,7 @@ class SketchListTile extends StatelessWidget {
                                 padding: const EdgeInsets.only(top: 2),
                                 child: DefaultTextStyle(
                                   style: theme.textTheme.bodySmall.copyWith(
-                                    color: off ? c.inkDisabled : null,
+                                    color: off ? c.disabledText : null,
                                   ),
                                   child: subtitle!,
                                 ),
@@ -570,7 +570,7 @@ class SketchListTile extends StatelessWidget {
                             size: layered.iconSize ?? 18,
                             color:
                                 layered.iconColor ??
-                                (off ? c.inkDisabled : c.inkMuted),
+                                (off ? c.disabledText : c.textMuted),
                           ),
                         ),
                       ),
@@ -652,10 +652,10 @@ class SketchSwitchListTile extends StatelessWidget {
   final Widget? leading;
 
   /// Overrides, over [SketchThemeData.listTileStyle]: the row's paper
-  /// ([RawStyle.backgroundColor]) and its wash under a pointer or a press
-  /// ([RawStyle.overlayColor]), the title's words ([RawStyle.foregroundColor],
+  /// ([RawStyle.backgroundColor]) and its overlay under a pointer or a press
+  /// ([RawStyle.overlayColor]), the title's text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the leading glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the room inside it, its size, its cursor and the
+  /// [RawStyle.iconSize]), the space inside it, its size, its cursor and the
   /// layers under and over it. The switch at its end takes [switchStyle].
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
   /// don't apply: a row has no line of its own.
@@ -667,7 +667,7 @@ class SketchSwitchListTile extends StatelessWidget {
   final SketchStyle? style;
 
   /// Overrides for the switch at its end, over
-  /// [SketchThemeData.switchStyle], as [SketchSwitchFace.style] reads them.
+  /// [SketchThemeData.switchStyle], as [SketchSwitchIndicator.style] reads them.
   final SketchStyle? switchStyle;
 
   @override
@@ -689,9 +689,9 @@ class SketchSwitchListTile extends StatelessWidget {
             (off
                 ? null
                 : states.contains(WidgetState.pressed)
-                ? c.pressWash
+                ? c.pressOverlay
                 : states.contains(WidgetState.hovered)
-                ? c.hoverWash
+                ? c.hoverOverlay
                 : null);
         final paper = layered.backgroundColor;
         return sketchLayers(
@@ -730,7 +730,7 @@ class SketchSwitchListTile extends StatelessWidget {
                           size: layered.iconSize ?? 20,
                           color:
                               layered.iconColor ??
-                              (off ? c.inkDisabled : c.inkMuted),
+                              (off ? c.disabledText : c.textMuted),
                         ),
                         child: leading!,
                       ),
@@ -749,7 +749,7 @@ class SketchSwitchListTile extends StatelessWidget {
                                   .copyWith(
                                     color:
                                         layered.foregroundColor ??
-                                        (off ? c.inkDisabled : c.ink),
+                                        (off ? c.disabledText : c.text),
                                   ),
                               child: title,
                             ),
@@ -769,7 +769,7 @@ class SketchSwitchListTile extends StatelessWidget {
                     // The row is the target; the face shows its state and the
                     // title's zigzag the focus.
                     ExcludeSemantics(
-                      child: SketchSwitchFace(
+                      child: SketchSwitchIndicator(
                         states: states,
                         value: value,
                         showsFocus: false,
@@ -799,7 +799,7 @@ class SketchSwitchListTile extends StatelessWidget {
 }
 
 /// A card: a box drawn round its [child] on raised paper. [featured]
-/// draws it in a darker pencil, twice. With [onTap] it is a key: a wash
+/// draws it in a darker pencil, twice. With [onTap] it is a key: an overlay
 /// under a pointer or a finger, and after a key a zigzag along its foot
 /// from its start.
 ///
@@ -823,7 +823,7 @@ class SketchCard extends StatelessWidget {
   /// What it holds.
   final Widget child;
 
-  /// The room inside its line; [RawStyle.padding], else 16 on each side,
+  /// The space inside its line; [RawStyle.padding], else 16 on each side,
   /// when null.
   final EdgeInsetsGeometry? padding;
 
@@ -837,12 +837,12 @@ class SketchCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.cardStyle]: its paper
-  /// ([RawStyle.backgroundColor]) and its wash under a pointer or a press
+  /// ([RawStyle.backgroundColor]) and its overlay under a pointer or a press
   /// ([RawStyle.overlayColor]), its line ([RawStyle.side], else
   /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius],
   /// or [RawStyle.corners], each corner's step: the two top corners rounder
-  /// than the foot, say), [RawStyle.shadows], the words and glyphs in it,
-  /// the room inside its line, its size, its cursor, the spring its wash
+  /// than the foot, say), [RawStyle.shadows], the text and glyphs in it,
+  /// the space inside its line, its size, its cursor, the spring its overlay
   /// runs on and the layers under and over it.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -859,9 +859,9 @@ class SketchCard extends StatelessWidget {
     final wash =
         layered.overlayColor?.resolve(states) ??
         (states.contains(WidgetState.pressed)
-            ? c.pressWash
+            ? c.pressOverlay
             : states.contains(WidgetState.hovered)
-            ? c.hoverWash
+            ? c.hoverOverlay
             : null);
     return SketchScribble(
       shown: states.contains(WidgetState.focused),
@@ -876,15 +876,15 @@ class SketchCard extends StatelessWidget {
           SketchFrame(
             seed: sketchSeed('card${semanticLabel ?? featured}'),
             spring: sketchSpring(layered),
-            ink: sketchInk(
+            decoration: sketchDecoration(
               theme,
               layered,
-              SketchInk(
+              SketchDecoration(
                 fill: c.raised,
-                edge: featured ? c.inkMuted : c.pencil,
+                edge: featured ? c.textMuted : c.pencil,
                 stroke: theme.stroke,
                 emphasis: featured ? 1 : 0,
-                wash: wash,
+                overlay: wash,
                 wobbleScale: 1.1,
                 drawnShadow: theme.shadow,
                 radii: theme.radiiFor(
@@ -964,8 +964,8 @@ class SketchStat extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.statStyle] (then
   /// [SketchThemeData.cardStyle]): its card's paper, line, outline,
-  /// shadows, room and size, as [SketchCard.style] reads them, and the
-  /// figure's words ([RawStyle.foregroundColor], [RawStyle.textStyle]).
+  /// shadows, space and size, as [SketchCard.style] reads them, and the
+  /// figure's text ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -986,16 +986,16 @@ class SketchStat extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            sketchWords(
+            sketchSlotText(
               label,
               style: theme.textTheme.label.copyWith(
-                color: theme.colors.inkMuted,
+                color: theme.colors.textMuted,
               ),
             ),
             const SizedBox(height: SketchSpacing.tight),
             RawCapCenter(
               capHeightFactor: theme.textTheme.textCapHeightFactor,
-              child: sketchWords(
+              child: sketchSlotText(
                 value,
                 style: theme.textTheme.figure
                     .copyWith(
@@ -1009,7 +1009,7 @@ class SketchStat extends StatelessWidget {
             ),
             if (note != null) ...[
               const SizedBox(height: SketchSpacing.tight),
-              sketchWords(note!, style: theme.textTheme.bodySmall),
+              sketchSlotText(note!, style: theme.textTheme.bodySmall),
             ],
           ],
         ),
@@ -1018,7 +1018,7 @@ class SketchStat extends StatelessWidget {
   }
 }
 
-/// A row's lines of words, the focus zigzag under the last one and as wide
+/// A row's lines of text, the focus zigzag under the last one and as wide
 /// as it: clear of the lines above, and under no empty space.
 List<Widget> _underLast(List<Widget> lines, {required bool shown, int? seed}) =>
     [

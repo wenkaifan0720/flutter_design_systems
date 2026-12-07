@@ -1,17 +1,17 @@
 # sketch_ui
 
 Sketch is a design system for Flutter drawn in pencil on calm paper: every line, circle and icon drawn by a steady
-hand (each frame round a regular shape: a box, a pill or a circle, never a blob), titles and keys hand-lettered, words
+hand (each frame round a regular shape: a box, a pill or a circle, never a blob), titles and keys hand-lettered, text
 and numbers in a calm print, the main action, an error and the chosen option drawn twice, across navigation, forms,
-lists, overlays and charts, by day and by night.
+lists, overlays and charts, in light and dark mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/desktop_light.webp" width="72.7%" alt="Sketch on a 1024 × 768 desktop by day: the book list in pencil-drawn boxes on paper beside the open book, hand-lettered headings, a blue Read button.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/phone_light.webp" width="25.2%" alt="Sketch on a 375 × 812 phone by day: the book list drawn in pencil on paper, with hatched status tags, above a row of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/desktop_light.webp" width="72.7%" alt="Sketch on a 1024 × 768 desktop in light mode: the book list in pencil-drawn boxes on paper beside the open book, hand-lettered headings, a blue Read button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/phone_light.webp" width="25.2%" alt="Sketch on a 375 × 812 phone in light mode: the book list drawn in pencil on paper, with hatched status tags, above a row of places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Sketch on a 1024 × 768 desktop by night: the same list and open book drawn in light pencil on dark paper.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/phone_dark.webp" width="25.2%" alt="Sketch on a 375 × 812 phone by night: the pencil-drawn book list and its row of places on dark paper.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Sketch on a 1024 × 768 desktop in dark mode: the same list and open book drawn in light pencil on dark paper.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/phone_dark.webp" width="25.2%" alt="Sketch on a 375 × 812 phone in dark mode: the pencil-drawn book list and its row of places on dark paper.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/) · [Try it in
@@ -47,9 +47,9 @@ void main() => runApp(
 );
 ```
 
-`SketchApp` is an app on Flutter's widgets layer, as `CupertinoApp` is: it lays Sketch's theme by day and by night,
+`SketchApp` is an app on Flutter's widgets layer, as `CupertinoApp` is: it lays Sketch's light and dark themes,
 its page change for `home`, `routes` and named routes (push a `SketchPageRoute` for any other page), its scroll
-behaviour, the toasts, and ui_core's words in the app's language (right to left in Arabic and Hebrew).
+behaviour, the toasts, and ui_core's localizations in the app's language (right to left in Arabic and Hebrew).
 
 `example/lib/main.dart` grows this into Shelf, a reading list in one file to copy as the start of an app.
 
@@ -66,7 +66,7 @@ behaviour, the toasts, and ui_core's words in the app's language (right to left 
 
 ## Colour
 
-Sketch ships one palette, its own, by day and by night: warm paper, a graphite pencil and a blue pen
+Sketch ships one palette, its own, in light and dark mode: warm paper, a graphite pencil and a blue pen
 (`SketchColors.light` and `SketchColors.dark`, which `SketchThemeData.light()` and `.dark()` wear and `SketchApp` uses
 when it is given no theme).
 
@@ -109,7 +109,7 @@ Start from a preset below, or from Sketch's own theme, and change what you need.
   high fields, a 20 checkbox, a 50 by 28 switch...), each taken as given, and `density` moves the controls together.
 - **Icons.** `SketchIcon` is an `Icon` that draws one of `SketchIcons` with the pencil (a line a little off its
   course, a circle not quite closed).
-- **The pencil.** `SketchFrame` draws any widget's frame from a `SketchInk` (its paper, its line, a second pass, a
+- **The pencil.** `SketchFrame` draws any widget's frame from a `SketchDecoration` (its paper, its line, a second pass, a
   tint, hatching and a drawn shadow), and `SketchRule` one line along a side.
 - **Presets.** `example/lib/presets/sketch_presets.dart` builds five from the public API, as code to copy: Marker,
   Draftsman, Print hand, Notebook and Blueprint.

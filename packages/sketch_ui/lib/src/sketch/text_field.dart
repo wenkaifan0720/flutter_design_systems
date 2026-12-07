@@ -1,7 +1,7 @@
-/// Sketch's fields: a box drawn round the words on paper pressed in, its
+/// Sketch's fields: a box drawn round the text on paper pressed in, its
 /// handwritten label over it, help or an error under it. A field with focus
-/// draws its box in the ink, twice after a key; an error draws it in the
-/// danger ink, twice.
+/// draws its box in the accent, twice after a key; an error draws it in the
+/// danger colour, twice.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -60,7 +60,7 @@ class SketchField extends StatelessWidget {
 
   /// What the control is, drawn over it in place of [labelText] (a [Text]
   /// takes the label hand); a screen reader hears [labelText], else its
-  /// words.
+  /// text.
   final Widget? label;
 
   /// Help under it.
@@ -69,7 +69,7 @@ class SketchField extends StatelessWidget {
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it; an empty string marks it wrong without words.
+  /// What is wrong, under it; an empty string marks it wrong without text.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
@@ -96,12 +96,12 @@ class SketchField extends StatelessWidget {
   // What is wrong in words: [errorText], else [error]'s ('' when it says
   // none).
   String? get _wrong =>
-      errorText ?? (error == null ? null : sketchWordsOf(error) ?? '');
+      errorText ?? (error == null ? null : sketchStringOf(error) ?? '');
 
   @override
   Widget build(BuildContext context) => RawInputDecorator(
-    labelText: labelText ?? sketchWordsOf(label),
-    helperText: helperText ?? sketchWordsOf(helper),
+    labelText: labelText ?? sketchStringOf(label),
+    helperText: helperText ?? sketchStringOf(helper),
     errorText: _wrong == '' ? null : _wrong,
     isError: _wrong == '',
     required: required,
@@ -131,7 +131,7 @@ class SketchField extends StatelessWidget {
                     focused: parts.focused,
                     forced: focused,
                     seed: sketchSeed(named),
-                    child: sketchWords(
+                    child: sketchSlotText(
                       label == null
                           ? Text(parts.required ? '$named *' : named!)
                           : parts.required
@@ -141,7 +141,7 @@ class SketchField extends StatelessWidget {
                             )
                           : label!,
                       style: theme.textTheme.label.copyWith(
-                        color: parts.enabled ? c.ink : c.inkDisabled,
+                        color: parts.enabled ? c.text : c.disabledText,
                       ),
                     ),
                   ),
@@ -283,12 +283,12 @@ class _LabelScribbleState extends State<_LabelScribble> {
   );
 }
 
-/// A text field: a box drawn round the words on paper pressed in, as tall
+/// A text field: a box drawn round the text on paper pressed in, as tall
 /// as a finger's reach (48), its [labelText] over it in the hand and a
 /// [helperText] or an [errorText] under it. With focus its box is drawn in
-/// the ink, and twice after a key (a click or a tap: once, with the caret).
-/// An error draws the box in the danger ink, twice. An empty field's
-/// [hintText] reads lighter than words typed; word it as an
+/// the accent, and twice after a key (a click or a tap: once, with the caret).
+/// An error draws the box in the danger colour, twice. An empty field's
+/// [hintText] reads lighter than text typed; word it as an
 /// example ("e.g. The Salt Orchard"). With a [validator] it checks itself in a
 /// `RawForm`, as `TextFormField` does.
 ///
@@ -333,19 +333,19 @@ class SketchTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The words; the field keeps its own when null.
+  /// The text; the field keeps its own when null.
   final TextEditingController? controller;
 
   /// The field's focus node.
   final FocusNode? focusNode;
 
-  /// The words over the field.
+  /// The text over the field.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// The words in an empty field.
+  /// The text in an empty field.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
@@ -373,17 +373,17 @@ class SketchTextField extends StatefulWidget {
   /// A glyph or a short word at the field's end.
   final Widget? trailing;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Called when the reader submits.
   final ValueChanged<String>? onSubmitted;
 
-  /// Checks the words in a `RawForm`; the error it returns shows under the
+  /// Checks the text in a `RawForm`; the error it returns shows under the
   /// field.
   final FormFieldValidator<String>? validator;
 
-  /// Called with the words when the form saves.
+  /// Called with the text when the form saves.
   final FormFieldSetter<String>? onSaved;
 
   /// When the [validator] runs by itself.
@@ -398,7 +398,7 @@ class SketchTextField extends StatefulWidget {
   /// How the keyboard capitalises.
   final TextCapitalization textCapitalization;
 
-  /// Whether the words are hidden (a password).
+  /// Whether the text is hidden (a password).
   final bool obscureText;
 
   /// What autofill may offer.
@@ -410,7 +410,7 @@ class SketchTextField extends StatefulWidget {
   /// Whether the field is on.
   final bool enabled;
 
-  /// Whether the words can be read and selected but not changed.
+  /// Whether the text can be read and selected but not changed.
   final bool readOnly;
 
   /// Whether the field takes focus when it first appears.
@@ -424,12 +424,12 @@ class SketchTextField extends StatefulWidget {
 
   /// Overrides, over [SketchThemeData.textFieldStyle], for its state
   /// (disabled, focused, hovered, error): the paper inside
-  /// ([RawStyle.backgroundColor]) and its wash ([RawStyle.overlayColor]), the line
+  /// ([RawStyle.backgroundColor]) and its overlay ([RawStyle.overlayColor]), the line
   /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius], or [RawStyle.corners], one step per corner),
-  /// [RawStyle.shadows], the words ([RawStyle.foregroundColor],
+  /// [RawStyle.shadows], the text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the glyphs at its ends ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the room round the words ([RawStyle.padding]),
+  /// [RawStyle.iconSize]), the space round the text ([RawStyle.padding]),
   /// its size ([RawStyle.minimumSize] its height), its cursor, the spring
   /// its line moves on and the layers under and over it.
   ///
@@ -541,7 +541,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
         .copyWith(
           color:
               layered.foregroundColor ??
-              (widget.enabled ? c.ink : c.inkDisabled),
+              (widget.enabled ? c.text : c.disabledText),
         );
     final oneLine = widget.maxLines == 1;
     final height = layered.minimumSize?.height ?? theme.fieldHeight;
@@ -550,11 +550,11 @@ class _SketchTextFieldState extends State<SketchTextField> {
       controller: _controller,
       maxLines: widget.maxLines,
       hint: widget.hint != null
-          ? sketchWords(
+          ? sketchSlotText(
               widget.hint!,
               maxLines: oneLine ? 1 : widget.maxLines,
               overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
-              style: words.copyWith(color: c.inkDisabled),
+              style: words.copyWith(color: c.disabledText),
             )
           : widget.hintText == null
           ? null
@@ -563,7 +563,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
               maxLines: oneLine ? 1 : widget.maxLines,
               overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
               // Lighter than typed words: a placeholder.
-              style: words.copyWith(color: c.inkDisabled),
+              style: words.copyWith(color: c.disabledText),
             ),
       child: Material(
         type: MaterialType.transparency,
@@ -592,7 +592,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
     );
     final named = Semantics(
       label: widget.semanticLabel ?? widget.labelText,
-      hint: widget.hintText ?? sketchWordsOf(widget.hint),
+      hint: widget.hintText ?? sketchStringOf(widget.hint),
       child: editable,
     );
     const pad = 14.0;
@@ -617,16 +617,16 @@ class _SketchTextFieldState extends State<SketchTextField> {
                 widget.labelText ??
                     widget.semanticLabel ??
                     widget.hintText ??
-                    sketchWordsOf(widget.hint),
+                    sketchStringOf(widget.hint),
               ),
               spring: sketchSpring(layered),
-              ink: sketchInk(
+              decoration: sketchDecoration(
                 theme,
                 layered,
-                SketchInk(
+                SketchDecoration(
                   fill: widget.enabled ? c.sunk : c.disabledFill,
                   edge: !widget.enabled
-                      ? c.inkFaint
+                      ? c.disabledLine
                       : wrong
                       ? c.danger
                       : _focus.hasFocus
@@ -635,10 +635,10 @@ class _SketchTextFieldState extends State<SketchTextField> {
                   stroke: theme.stroke,
                   // The second pass: an error, or the focus after a key.
                   emphasis: widget.enabled && (wrong || _shown) ? 1 : 0,
-                  wash:
+                  overlay:
                       layered.overlayColor?.resolve(states) ??
                       (widget.enabled && _hovered && !_focus.hasFocus
-                          ? c.hoverWash
+                          ? c.hoverOverlay
                           : null),
                   radii: theme.radiiFor(
                     const RawCorners.all(RawCorner.small),
@@ -664,7 +664,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
                           size: layered.iconSize ?? 20,
                           color:
                               layered.iconColor ??
-                              (widget.enabled ? c.inkMuted : c.inkDisabled),
+                              (widget.enabled ? c.textMuted : c.disabledText),
                         ),
                         child: widget.leading!,
                       ),
@@ -696,7 +696,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
                         child: IconTheme.merge(
                           data: IconThemeData(
                             size: layered.iconSize ?? 20,
-                            color: layered.iconColor ?? c.inkMuted,
+                            color: layered.iconColor ?? c.textMuted,
                           ),
                           child: widget.trailing!,
                         ),

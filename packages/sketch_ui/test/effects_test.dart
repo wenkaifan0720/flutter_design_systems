@@ -484,7 +484,9 @@ void main() {
           final c = inkColors(id, b);
           final hatch = c.accent.withValues(alpha: c.accent.a * 0.75);
           final track = Color.alphaBlend(
-            hatch.withValues(alpha: hatch.a * SketchInkPainter.flatShare),
+            hatch.withValues(
+              alpha: hatch.a * SketchDecorationPainter.flatShare,
+            ),
             c.surface,
           );
           expect(

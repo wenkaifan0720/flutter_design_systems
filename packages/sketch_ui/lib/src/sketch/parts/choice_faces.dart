@@ -1,5 +1,5 @@
-/// The faces of Sketch's small choices, for a part built from them: a
-/// radio's and a switch's face, the pencil tick, the wash under a pointer
+/// The surfaces of Sketch's small choices, for a part built from them: a
+/// radio's and a switch's surface, the pencil tick, the overlay under a pointer
 /// and the keyline a small control's box stands on.
 library;
 
@@ -15,15 +15,20 @@ import 'spring.dart';
 import 'state_wash.dart';
 import 'styled.dart';
 
-/// The wash a choice's face takes under a pointer: the press's, then the
-/// hover's; none when disabled.
+/// The same as [sketchChoiceOverlay].
+@Deprecated('Use sketchChoiceOverlay. This was deprecated in sketch_ui 4.1.0.')
 Color? sketchChoiceWash(SketchColors c, Set<WidgetState> states) =>
+    sketchChoiceOverlay(c, states);
+
+/// The overlay a choice's surface takes under a pointer: the press's, then the
+/// hover's; none when disabled.
+Color? sketchChoiceOverlay(SketchColors c, Set<WidgetState> states) =>
     states.contains(WidgetState.disabled)
     ? null
     : states.contains(WidgetState.pressed)
-    ? c.pressWash
+    ? c.pressOverlay
     : states.contains(WidgetState.hovered)
-    ? c.hoverWash
+    ? c.hoverOverlay
     : null;
 
 /// A pencil tick (or a dash for mixed), drawn on as it appears.
@@ -41,7 +46,7 @@ class SketchChoiceTick extends StatelessWidget {
   /// Ticked, mixed (null) or not.
   final bool? value;
 
-  /// Its ink.
+  /// Its colour.
   final Color color;
 
   /// The seed its stroke is drawn from.
@@ -177,15 +182,15 @@ class _TickPainter extends CustomPainter {
       old.seed != seed;
 }
 
-/// A small control's 40 px face beside its words, laid out as wide as its
+/// A small control's 40 px surface beside its text, laid out as wide as its
 /// drawn box, so the box stands on the row's start edge (a column's keyline,
-/// where a field's box and label start); the wash round it reaches past the
+/// where a field's box and label start); the overlay round it reaches past the
 /// edge outward and the row is the target.
 class SketchOnKeyline extends StatelessWidget {
   /// [child] on the keyline.
   const SketchOnKeyline({super.key, required this.child});
 
-  /// The control's face.
+  /// The control's surface.
   final Widget child;
 
   @override
@@ -200,13 +205,13 @@ class SketchOnKeyline extends StatelessWidget {
   );
 }
 
-/// A radio's face for [states]: a circle drawn round, an inked dot drawn
+/// A radio's surface for [states]: a circle drawn round, an inked dot drawn
 /// in when chosen; after a key, with [showsFocus], a light hatch inside the
 /// circle under the dot. What [SketchRadioGroup] draws beside each
-/// option's words, whose zigzag shows the focus there instead.
-class SketchRadioFace extends StatelessWidget {
-  /// The face.
-  const SketchRadioFace({
+/// option's text, whose zigzag shows the focus there instead.
+class SketchRadioIndicator extends StatelessWidget {
+  /// The surface.
+  const SketchRadioIndicator({
     super.key,
     required this.states,
     this.seed = 0x4ad1,
@@ -220,7 +225,7 @@ class SketchRadioFace extends StatelessWidget {
   /// The seed its lines are drawn from.
   final int seed;
 
-  /// Whether the face shows the keyboard's focus; false where words beside
+  /// Whether the surface shows the keyboard's focus; false where text beside
   /// it show it.
   final bool showsFocus;
 
@@ -228,8 +233,8 @@ class SketchRadioFace extends StatelessWidget {
   /// line ([RawStyle.side], else [RawStyle.sideColor]), outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
   /// size ([RawStyle.fixedSize], at most [RawStyle.maximumSize]; a row
-  /// beside it takes [RawStyle.minimumSize]); the wash ([RawStyle.overlayColor]); the dot's
-  /// ink and side ([RawStyle.iconColor], [RawStyle.iconSize]) and the spring
+  /// beside it takes [RawStyle.minimumSize]); the overlay ([RawStyle.overlayColor]); the dot's
+  /// colour and side ([RawStyle.iconColor], [RawStyle.iconSize]) and the spring
   /// it is drawn in on ([RawStyle.motion]).
   final RawStyleOf? style;
 
@@ -242,32 +247,32 @@ class SketchRadioFace extends StatelessWidget {
     final on = states.contains(WidgetState.selected);
     final fill = layered.backgroundColor ?? (off ? c.disabledFill : c.sunk);
     final hatched = showsFocus && states.contains(WidgetState.focused);
-    final face = sketchFaceSize(
+    final face = sketchControlSize(
       layered,
       Size.square(SketchMetrics.of(context).checkSide),
       least: false,
     );
-    final ink = off ? c.inkDisabled : layered.iconColor ?? c.accent;
+    final ink = off ? c.disabledText : layered.iconColor ?? c.accent;
     final side = layered.iconSize ?? 10;
     return SizedBox.square(
       dimension: 40,
-      child: SketchStateWash(
-        wash:
+      child: SketchStateLayer(
+        color:
             layered.overlayColor?.resolve(states) ??
-            sketchChoiceWash(c, states),
+            sketchChoiceOverlay(c, states),
         child: Center(
           child: SizedBox.fromSize(
             size: face,
             child: SketchFrame(
               seed: seed,
-              ink: sketchInk(
+              decoration: sketchDecoration(
                 theme,
                 layered,
-                SketchInk(
+                SketchDecoration(
                   round: true,
                   fill: fill,
                   edge: off
-                      ? c.inkFaint
+                      ? c.disabledLine
                       : on
                       ? c.accent
                       : c.pencil,
@@ -290,7 +295,7 @@ class SketchRadioFace extends StatelessWidget {
                           ? null
                           : SketchFrame(
                               seed: seed ^ 0x3c,
-                              ink: SketchInk(
+                              decoration: SketchDecoration(
                                 round: true,
                                 fill: ink,
                                 edge: ink,
@@ -303,7 +308,7 @@ class SketchRadioFace extends StatelessWidget {
                     // face's fill, so no stroke of the hatch runs into it.
                     return SketchFrame(
                       seed: seed ^ 0x68,
-                      ink: SketchInk(round: true, fill: fill),
+                      decoration: SketchDecoration(round: true, fill: fill),
                       child: Padding(
                         padding: const EdgeInsets.all(2.5),
                         child: dot,
@@ -320,12 +325,25 @@ class SketchRadioFace extends StatelessWidget {
   }
 }
 
-/// A switch's face for [states], on when [value]: what [SketchSwitch] and
+/// The same as [SketchRadioIndicator].
+@Deprecated('Use SketchRadioIndicator. This was deprecated in sketch_ui 4.1.0.')
+class SketchRadioFace extends SketchRadioIndicator {
+  /// The same as [SketchRadioIndicator.new].
+  const SketchRadioFace({
+    super.key,
+    required super.states,
+    super.seed = 0x4ad1,
+    super.showsFocus = true,
+    super.style,
+  });
+}
+
+/// A switch's surface for [states], on when [value]: what [SketchSwitch] and
 /// a settings row draw. With [showsFocus], a light hatch inside the thumb
-/// after a key; a settings row underlines its words instead.
-class SketchSwitchFace extends StatelessWidget {
-  /// The face.
-  const SketchSwitchFace({
+/// after a key; a settings row underlines its text instead.
+class SketchSwitchIndicator extends StatelessWidget {
+  /// The surface.
+  const SketchSwitchIndicator({
     super.key,
     required this.states,
     required this.value,
@@ -349,10 +367,10 @@ class SketchSwitchFace extends StatelessWidget {
   /// [RawStyle.sideColor]), outline (round unless [RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners] give another),
   /// [RawStyle.shadows] and size ([RawStyle.fixedSize],
-  /// [RawStyle.minimumSize], [RawStyle.maximumSize]); the thumb's ink
-  /// ([RawStyle.iconColor]) and side ([RawStyle.iconSize]); the wash on it
+  /// [RawStyle.minimumSize], [RawStyle.maximumSize]); the thumb's colour
+  /// ([RawStyle.iconColor]) and side ([RawStyle.iconSize]); the overlay on it
   /// ([RawStyle.overlayColor]); the spring it slides on ([RawStyle.motion]); and
-  /// what stands under and over the face ([RawStyle.backgroundBuilder],
+  /// what stands under and over the surface ([RawStyle.backgroundBuilder],
   /// [RawStyle.foregroundBuilder]).
   ///
   /// Reads only `fill`, `iconColor`, `edge`, `overlay`, `side`, `shape`,
@@ -361,7 +379,7 @@ class SketchSwitchFace extends StatelessWidget {
   /// `foregroundBuilder`.
   final SketchStyle? style;
 
-  /// Whether the face shows the keyboard's focus; false where words beside
+  /// Whether the surface shows the keyboard's focus; false where text beside
   /// it show it.
   final bool showsFocus;
 
@@ -376,14 +394,14 @@ class SketchSwitchFace extends StatelessWidget {
       theme.toggleStyle,
     ], given);
     final off = states.contains(WidgetState.disabled);
-    final size = sketchFaceSize(layered, theme.metrics.switchSize);
+    final size = sketchControlSize(layered, theme.metrics.switchSize);
     final thumb = layered.iconSize ?? theme.metrics.switchThumb;
     final inset = (size.height - thumb) / 2;
     final knob = off ? null : layered.iconColor;
-    final track = sketchInk(
+    final track = sketchDecoration(
       theme,
       layered,
-      SketchInk(
+      SketchDecoration(
         round: true,
         fill: off
             ? c.disabledFill
@@ -391,7 +409,7 @@ class SketchSwitchFace extends StatelessWidget {
             ? c.surface
             : c.sunk,
         edge: off
-            ? c.inkFaint
+            ? c.disabledLine
             : value
             ? c.accent
             : c.pencil,
@@ -419,7 +437,7 @@ class SketchSwitchFace extends StatelessWidget {
               SizedBox(
                 width: size.width,
                 height: size.height,
-                child: SketchFrame(seed: seed, ink: track),
+                child: SketchFrame(seed: seed, decoration: track),
               ),
               PositionedDirectional(
                 // From the pill's start end (off) to its far end (on).
@@ -428,19 +446,19 @@ class SketchSwitchFace extends StatelessWidget {
                     (size.width - thumb - 2 * inset) * t.clamp(0.0, 1.0),
                 width: thumb,
                 height: thumb,
-                child: SketchStateWash(
-                  wash:
+                child: SketchStateLayer(
+                  color:
                       layered.overlayColor?.resolve(given) ??
-                      sketchChoiceWash(c, states),
+                      sketchChoiceOverlay(c, states),
                   child: SketchFrame(
                     seed: seed ^ 0x77,
-                    ink: SketchInk(
+                    decoration: SketchDecoration(
                       round: true,
                       fill: off
                           ? c.disabledFill
                           : knob ?? (value ? c.accent : c.raised),
                       edge: off
-                          ? c.inkFaint
+                          ? c.disabledLine
                           : value
                           ? knob ?? c.accent
                           : c.pencil,
@@ -458,4 +476,20 @@ class SketchSwitchFace extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The same as [SketchSwitchIndicator].
+@Deprecated(
+  'Use SketchSwitchIndicator. This was deprecated in sketch_ui 4.1.0.',
+)
+class SketchSwitchFace extends SketchSwitchIndicator {
+  /// The same as [SketchSwitchIndicator.new].
+  const SketchSwitchFace({
+    super.key,
+    required super.states,
+    required super.value,
+    super.seed = 0x5317,
+    super.style,
+    super.showsFocus = true,
+  });
 }

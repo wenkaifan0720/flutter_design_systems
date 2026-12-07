@@ -1,4 +1,4 @@
-/// The box Sketch's fields draw, shared by every part that takes words or
+/// The box Sketch's fields draw, shared by every part that takes text or
 /// shows a choice in a field: a select, a combobox, a date, a number.
 library;
 
@@ -16,7 +16,7 @@ import 'styled.dart';
 import 'words.dart';
 
 /// A field's box: paper pressed in, a pencil line round it; the line in the
-/// ink with focus, twice after a key ([focusShown]); in the danger ink,
+/// accent with focus, twice after a key ([focusShown]); in the danger colour,
 /// twice, when wrong.
 class SketchFieldBox extends StatelessWidget {
   /// A box round [child].
@@ -41,16 +41,16 @@ class SketchFieldBox extends StatelessWidget {
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether it holds the focus: the line in the ink.
+  /// Whether it holds the focus: the line in the accent.
   final bool focused;
 
   /// Whether the focus came from a key: the line drawn twice.
   final bool focusShown;
 
-  /// Whether a pointer rests on it: a light wash.
+  /// Whether a pointer rests on it: a light overlay.
   final bool hovered;
 
-  /// Whether its value is wrong: the line in the danger ink, twice.
+  /// Whether its value is wrong: the line in the danger colour, twice.
   final bool isError;
 
   /// Its least height; the theme's field height when null.
@@ -62,11 +62,11 @@ class SketchFieldBox extends StatelessWidget {
   /// An app's corners for it, over its own.
   final RawCorners? corners;
 
-  /// The room inside its line; [RawStyle.padding] wins over it.
+  /// The space inside its line; [RawStyle.padding] wins over it.
   final EdgeInsetsGeometry padding;
 
   /// The part's style, resolved for this box's state: its paper, line,
-  /// outline, shadows, wash ([RawStyle.overlayColor]), room, size and the layers
+  /// outline, shadows, overlay ([RawStyle.overlayColor]), space, size and the layers
   /// under and over it.
   final RawStyleOf? style;
 
@@ -91,13 +91,13 @@ class SketchFieldBox extends StatelessWidget {
         SketchFrame(
           seed: seed,
           spring: sketchSpring(layered),
-          ink: sketchInk(
+          decoration: sketchDecoration(
             theme,
             layered,
-            SketchInk(
+            SketchDecoration(
               fill: enabled ? c.sunk : c.disabledFill,
               edge: !enabled
-                  ? c.inkFaint
+                  ? c.disabledLine
                   : isError
                   ? c.danger
                   : focused
@@ -105,9 +105,9 @@ class SketchFieldBox extends StatelessWidget {
                   : c.pencil,
               stroke: theme.stroke,
               emphasis: enabled && (isError || focusShown) ? 1 : 0,
-              wash:
+              overlay:
                   layered.overlayColor?.resolve(states) ??
-                  (enabled && hovered && !focused ? c.hoverWash : null),
+                  (enabled && hovered && !focused ? c.hoverOverlay : null),
               radii: theme.radiiFor(
                 const RawCorners.all(RawCorner.small),
                 Size(64, height),
@@ -127,7 +127,7 @@ class SketchFieldBox extends StatelessWidget {
   }
 }
 
-/// A field that opens a choice when pressed (a select, a date): its words
+/// A field that opens a choice when pressed (a select, a date): its text
 /// or a lighter [hint], a glyph at its end, in a [SketchFieldBox]. A
 /// screen reader hears a button named [semanticLabel] with [text] as its
 /// value ([spoken] when given).
@@ -162,7 +162,7 @@ class SketchPickerBox extends StatelessWidget {
   /// What a screen reader hears for [text].
   final String? spoken;
 
-  /// Words shown while it holds nothing.
+  /// Text shown while it holds nothing.
   final String? hint;
 
   /// Shown while it holds nothing, in place of [hint].
@@ -171,7 +171,7 @@ class SketchPickerBox extends StatelessWidget {
   /// Whether its value is wrong.
   final bool isError;
 
-  /// Whether its choice is open: the line in the ink.
+  /// Whether its choice is open: the line in the accent.
   final bool open;
 
   /// Its name for a screen reader.
@@ -187,10 +187,10 @@ class SketchPickerBox extends StatelessWidget {
   final RawCorners? corners;
 
   /// The part's style layers, first over last: the box's paper, line,
-  /// outline, shadows, wash, room and size, the words
+  /// outline, shadows, overlay, space and size, the text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the glyph at its end
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
-  /// target ([RawStyle.tapTargetSize], which raises the touch floor only).
+  /// target ([RawStyle.tapTargetSize], which raises the minimum touch target only).
   final List<RawStyle?> styles;
 
   @override
@@ -201,7 +201,7 @@ class SketchPickerBox extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       semanticLabel: semanticLabel,
-      semanticValue: spoken ?? text ?? hint ?? sketchWordsOf(hintWidget),
+      semanticValue: spoken ?? text ?? hint ?? sketchStringOf(hintWidget),
       excludeSemantics: true,
       expanded: open,
       mouseCursor: sketchCursor(styles),
@@ -237,7 +237,7 @@ class SketchPickerBox extends StatelessWidget {
             isError: isError,
             seed:
                 seed ??
-                sketchSeed(semanticLabel ?? hint ?? sketchWordsOf(hintWidget)),
+                sketchSeed(semanticLabel ?? hint ?? sketchStringOf(hintWidget)),
             corners: corners,
             padding: EdgeInsetsDirectional.fromSTEB(
               14,
@@ -251,11 +251,11 @@ class SketchPickerBox extends StatelessWidget {
                   child: RawCapCenter(
                     capHeightFactor: theme.textTheme.textCapHeightFactor,
                     child: text == null && hintWidget != null
-                        ? sketchWords(
+                        ? sketchSlotText(
                             hintWidget!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: words.copyWith(color: c.inkDisabled),
+                            style: words.copyWith(color: c.disabledText),
                           )
                         : Text(
                             text ?? hint ?? '',
@@ -263,8 +263,8 @@ class SketchPickerBox extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: words.copyWith(
                               color: !enabled || text == null
-                                  ? c.inkDisabled
-                                  : layered.foregroundColor ?? c.ink,
+                                  ? c.disabledText
+                                  : layered.foregroundColor ?? c.text,
                             ),
                           ),
                   ),
@@ -275,7 +275,7 @@ class SketchPickerBox extends StatelessWidget {
                     size: layered.iconSize ?? 20,
                     color:
                         layered.iconColor ??
-                        (enabled ? c.inkMuted : c.inkDisabled),
+                        (enabled ? c.textMuted : c.disabledText),
                   ),
                   child: icon,
                 ),
@@ -313,13 +313,13 @@ class SketchEditable extends StatelessWidget {
     this.color,
   });
 
-  /// The words.
+  /// The text.
   final TextEditingController controller;
 
   /// Its focus node.
   final FocusNode focusNode;
 
-  /// Words shown while it is empty.
+  /// Text shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
@@ -334,7 +334,7 @@ class SketchEditable extends StatelessWidget {
   /// Rules for what may be entered.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// How the words align.
+  /// How the text aligns.
   final TextAlign textAlign;
 
   /// Called when the reader finishes.
@@ -343,10 +343,10 @@ class SketchEditable extends StatelessWidget {
   /// Called when the reader submits.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Whether the words are hidden.
+  /// Whether the text is hidden.
   final bool obscureText;
 
   /// Whether it takes focus when it first appears.
@@ -358,10 +358,10 @@ class SketchEditable extends StatelessWidget {
   /// Its least height.
   final double minHeight;
 
-  /// A style merged over the body hand the words take.
+  /// A style merged over the body hand the text takes.
   final TextStyle? textStyle;
 
-  /// The words' ink while it takes input; the ink when null.
+  /// The text colour while it takes input; the colour when null.
   final Color? color;
 
   @override
@@ -370,17 +370,17 @@ class SketchEditable extends StatelessWidget {
     final c = theme.colors;
     final words = theme.textTheme.body
         .merge(textStyle)
-        .copyWith(color: enabled ? color ?? c.ink : c.inkDisabled);
+        .copyWith(color: enabled ? color ?? c.text : c.disabledText);
     return RawTextEntryBox(
       minHeight: minHeight,
       controller: controller,
       hint: hint != null
-          ? sketchWords(
+          ? sketchSlotText(
               hint!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: textAlign,
-              style: words.copyWith(color: c.inkDisabled),
+              style: words.copyWith(color: c.disabledText),
             )
           : hintText == null
           ? null
@@ -389,7 +389,7 @@ class SketchEditable extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: textAlign,
-              style: words.copyWith(color: c.inkDisabled),
+              style: words.copyWith(color: c.disabledText),
             ),
       child: Material(
         type: MaterialType.transparency,

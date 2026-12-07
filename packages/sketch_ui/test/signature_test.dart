@@ -63,8 +63,11 @@ void main() {
     Future<void> frame(SketchPen pen) => tester.pumpWidget(
       CustomPaint(
         size: const Size(120, 48),
-        painter: SketchInkPainter(
-          ink: const SketchInk(edge: Color(0xFF000000), stroke: 1.5),
+        painter: SketchDecorationPainter(
+          decoration: const SketchDecoration(
+            edge: Color(0xFF000000),
+            stroke: 1.5,
+          ),
           seed: 3,
           textDirection: TextDirection.ltr,
           pen: pen,
@@ -94,7 +97,7 @@ void main() {
           ),
         )
         .map((p) => p.painter)
-        .whereType<SketchInkPainter>();
+        .whereType<SketchDecorationPainter>();
     expect(painters, isNotEmpty);
     expect(painters.every((p) => p.pen == SketchPen.marker), isTrue);
   });

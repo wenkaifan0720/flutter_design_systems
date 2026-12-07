@@ -1,5 +1,5 @@
-/// Sketch's faces: Caveat for the words you scan, Shantell Sans for the
-/// words you read, Noto Sans Arabic for Arabic, all bundled (OFL).
+/// Sketch's typefaces: Caveat for the text you scan, Shantell Sans for the
+/// text you read, Noto Sans Arabic for Arabic, all bundled (OFL).
 library;
 
 import 'package:flutter/services.dart';
@@ -18,7 +18,7 @@ const Map<String, Map<int, String>> _faces = {
   },
 };
 
-/// Loads the faces Sketch bundles into a widget test.
+/// Loads the typefaces Sketch bundles into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and
 /// on the web before the first frame. `flutter_test` doesn't, and draws text in

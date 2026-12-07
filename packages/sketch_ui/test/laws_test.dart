@@ -19,7 +19,7 @@ import 'package:sketch_ui/sketch_parts.dart'
     show
         RawWidgetsLocalizations,
         SketchPickerBox,
-        SketchRadioFace,
+        SketchRadioIndicator,
         sketchArabicFamily,
         sketchRegisteredFamily;
 import 'package:sketch_ui/sketch_ui.dart';
@@ -285,7 +285,7 @@ void main() {
       _size(tester, 400);
       Future<(ByteData, Size)> shoot(Set<WidgetState> states) async {
         await tester.pumpWidget(
-          _part(SketchThemeData.light(), SketchRadioFace(states: states)),
+          _part(SketchThemeData.light(), SketchRadioIndicator(states: states)),
         );
         await tester.pumpAndSettle();
         return _pixels(tester);
@@ -355,7 +355,7 @@ void main() {
         final c = theme().colors;
         Future<(ByteData, Size)> shoot(Set<WidgetState> states) async {
           await tester.pumpWidget(
-            _part(theme(), SketchRadioFace(states: states)),
+            _part(theme(), SketchRadioIndicator(states: states)),
           );
           await tester.pumpAndSettle();
           return _pixels(tester);

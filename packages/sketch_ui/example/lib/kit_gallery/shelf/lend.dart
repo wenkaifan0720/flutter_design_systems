@@ -88,7 +88,7 @@ class _ShelfLendPageState extends State<ShelfLendPage> {
           Text(
             book.author,
             style: theme.textTheme.bodySmall.copyWith(
-              color: theme.colors.inkMuted,
+              color: theme.colors.textMuted,
             ),
           ),
           gap,

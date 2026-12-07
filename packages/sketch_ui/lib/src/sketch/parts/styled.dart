@@ -104,16 +104,21 @@ Widget sketchSized(
         child: child,
       );
 
-/// A drawn face's size ([own]: a checkbox's box, a switch's track, a
+/// The same as [sketchControlSize].
+@Deprecated('Use sketchControlSize. This was deprecated in sketch_ui 4.1.0.')
+Size sketchFaceSize(RawStyleOf style, Size own, {bool least = true}) =>
+    sketchControlSize(style, own, least: least);
+
+/// A drawn surface's size ([own]: a checkbox's box, a switch's track, a
 /// radio's circle, an avatar) as [style] gives it: its `fixedSize` in each
 /// direction it gives, else [own]; at least its `minimumSize` (unless
 /// [least] is false, where the part's row takes it) and at most its
 /// `maximumSize`.
 ///
 /// ```dart
-/// sketchFaceSize(RawStyleOf([style], states), const Size.square(22))
+/// sketchControlSize(RawStyleOf([style], states), const Size.square(22))
 /// ```
-Size sketchFaceSize(RawStyleOf style, Size own, {bool least = true}) {
+Size sketchControlSize(RawStyleOf style, Size own, {bool least = true}) {
   final fixed = style.fixedSize;
   final lowest = least ? style.minimumSize : null;
   final most = style.maximumSize;
@@ -129,25 +134,42 @@ Size sketchFaceSize(RawStyleOf style, Size own, {bool least = true}) {
   );
 }
 
-/// The edge [ink] draws, as a path round [rect]: its shape's, else its
+/// The same as [sketchDecorationOutline].
+@Deprecated(
+  'Use sketchDecorationOutline. This was deprecated in sketch_ui 4.1.0.',
+)
+Path sketchInkOutline(SketchInk ink, Rect rect, TextDirection direction) =>
+    sketchDecorationOutline(ink, rect, direction);
+
+/// The edge [decoration] draws, as a path round [rect]: its shape's, else its
 /// radii's rounded box (a circle when round). What a picture inside a
 /// framed part is cut to.
-Path sketchInkOutline(SketchInk ink, Rect rect, TextDirection direction) {
-  final shape = ink.shape;
+Path sketchDecorationOutline(
+  SketchDecoration decoration,
+  Rect rect,
+  TextDirection direction,
+) {
+  final shape = decoration.shape;
   if (shape != null) return shape.getOuterPath(rect, textDirection: direction);
-  if (ink.round) return Path()..addOval(rect);
-  return Path()..addRRect(ink.radii.resolve(direction).toRRect(rect));
+  if (decoration.round) return Path()..addOval(rect);
+  return Path()..addRRect(decoration.radii.resolve(direction).toRRect(rect));
 }
 
-/// [ink] for what stands [inset] inside it: its radii each less [inset]
+/// [decoration] for what stands [inset] inside it: its radii each less [inset]
 /// (none under zero), so a picture's corners in a framed part run with
 /// the frame's.
-SketchInk sketchNested(SketchInk ink, double inset, TextDirection direction) {
-  if (ink.round || ink.shape != null || inset == 0) return ink;
-  final r = ink.radii.resolve(direction);
+SketchDecoration sketchNested(
+  SketchDecoration decoration,
+  double inset,
+  TextDirection direction,
+) {
+  if (decoration.round || decoration.shape != null || inset == 0) {
+    return decoration;
+  }
+  final r = decoration.radii.resolve(direction);
   Radius less(Radius c) =>
       Radius.elliptical(math.max(0, c.x - inset), math.max(0, c.y - inset));
-  return ink.copyWith(
+  return decoration.copyWith(
     radii: BorderRadius.only(
       topLeft: less(r.topLeft),
       topRight: less(r.topRight),
@@ -157,29 +179,42 @@ SketchInk sketchNested(SketchInk ink, double inset, TextDirection direction) {
   );
 }
 
-/// A clip of [ink]'s outline ([sketchInkOutline]).
-class SketchInkClipper extends CustomClipper<Path> {
-  /// A clip of [ink]'s outline, read in [direction].
-  const SketchInkClipper(this.ink, this.direction);
+/// A clip of [decoration]'s outline ([sketchDecorationOutline]).
+class SketchDecorationClipper extends CustomClipper<Path> {
+  /// A clip of [decoration]'s outline, read in [direction].
+  const SketchDecorationClipper(this.decoration, this.direction);
 
   /// What is drawn round the clip.
-  final SketchInk ink;
+  final SketchDecoration decoration;
+
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
+  SketchInk get ink => decoration;
 
   /// Which way the radii read.
   final TextDirection direction;
 
   @override
   Path getClip(Size size) =>
-      sketchInkOutline(ink, Offset.zero & size, direction);
+      sketchDecorationOutline(decoration, Offset.zero & size, direction);
 
   @override
-  bool shouldReclip(SketchInkClipper old) =>
-      old.ink != ink || old.direction != direction;
+  bool shouldReclip(SketchDecorationClipper old) =>
+      old.decoration != decoration || old.direction != direction;
 }
 
-/// [child], a control's face, in a target at least the touch floor, which
+/// The same as [SketchDecorationClipper].
+@Deprecated(
+  'Use SketchDecorationClipper. This was deprecated in sketch_ui 4.1.0.',
+)
+class SketchInkClipper extends SketchDecorationClipper {
+  /// The same as [SketchDecorationClipper.new].
+  const SketchInkClipper(super.decoration, super.direction);
+}
+
+/// [child], a control's surface, in a target at least the minimum touch target, which
 /// [RawStyle.tapTargetSize] may raise (never lower); with no target size
-/// given and a face [style] leaves unsized, [child] itself.
+/// given and a surface [style] leaves unsized, [child] itself.
 ///
 /// ```dart
 /// sketchTarget(RawStyleOf([style], states), face)
@@ -226,7 +261,7 @@ const Set<WidgetState> _ownLineStates = {
 /// The colour of a part's line as [style] gives it over [own], the part's
 /// own for its states: [RawStyle.side]'s colour, else [RawStyle.sideColor], else
 /// [own]. Wrong ([WidgetState.error]) or off ([WidgetState.disabled]), the
-/// part keeps [own] (the danger ink, the faint line) on the side's width and
+/// part keeps [own] (the danger colour, the faint line) on the side's width and
 /// shape, unless the style gives that state a colour of its own (a value
 /// that changes with it). A side of [BorderStyle.none] is the caller's.
 ///
@@ -244,7 +279,17 @@ Color? sketchLineColor(RawStyleOf style, Color? own) {
   return own;
 }
 
-/// [own], a part's ink, as [style] gives it: its paper
+/// The same as [sketchDecoration].
+@Deprecated('Use sketchDecoration. This was deprecated in sketch_ui 4.1.0.')
+SketchInk sketchInk(
+  SketchThemeData theme,
+  RawStyleOf style,
+  SketchInk own, {
+  RawCorners? corners,
+  Size size = const Size(120, 48),
+}) => sketchDecoration(theme, style, own, corners: corners, size: size);
+
+/// [own], a part's colour, as [style] gives it: its paper
 /// ([RawStyle.backgroundColor]), its line (the colour of [RawStyle.side], else
 /// [RawStyle.sideColor], as [sketchLineColor] reads them, so a wrong or an off
 /// part keeps its own colour; the side's width its weight, a side of
@@ -254,12 +299,12 @@ Color? sketchLineColor(RawStyleOf style, Color? own) {
 /// and its [RawStyle.shadows].
 ///
 /// ```dart
-/// sketchInk(theme, layered, SketchInk(fill: c.raised, edge: c.pencil), corners: const RawCorners.all(RawCorner.medium))
+/// sketchDecoration(theme, layered, SketchDecoration(fill: c.raised, edge: c.pencil), corners: const RawCorners.all(RawCorner.medium))
 /// ```
-SketchInk sketchInk(
+SketchDecoration sketchDecoration(
   SketchThemeData theme,
   RawStyleOf style,
-  SketchInk own, {
+  SketchDecoration own, {
   RawCorners? corners,
   Size size = const Size(120, 48),
 }) {
@@ -268,12 +313,12 @@ SketchInk sketchInk(
   final shape = style.shape;
   final radius = style.borderRadius;
   final steps = style.corners;
-  return SketchInk(
+  return SketchDecoration(
     fill: style.backgroundColor ?? own.fill,
     edge: none ? null : sketchLineColor(style, own.edge),
     stroke: none ? own.stroke : side?.width ?? own.stroke,
     emphasis: own.emphasis,
-    wash: own.wash,
+    overlay: own.overlay,
     hatch: own.hatch,
     hatchBand: own.hatchBand,
     focus: own.focus,
@@ -295,22 +340,22 @@ SketchInk sketchInk(
 /// [corners] at [size]; and [RawStyle.shadows]. Its paper and its line stay
 /// [own]'s: for a mark inside a part whose paper and line the same style
 /// gives the part (the loop round a bar's current place).
-SketchInk sketchOutline(
+SketchDecoration sketchOutline(
   SketchThemeData theme,
   RawStyleOf style,
-  SketchInk own, {
+  SketchDecoration own, {
   RawCorners? corners,
   Size size = const Size(120, 48),
 }) {
   final shape = style.shape;
   final radius = style.borderRadius;
   final steps = style.corners;
-  return SketchInk(
+  return SketchDecoration(
     fill: own.fill,
     edge: own.edge,
     stroke: own.stroke,
     emphasis: own.emphasis,
-    wash: own.wash,
+    overlay: own.overlay,
     hatch: own.hatch,
     hatchBand: own.hatchBand,
     focus: own.focus,
@@ -327,13 +372,13 @@ SketchInk sketchOutline(
   );
 }
 
-/// [child] in the words and glyphs [style] gives over the part's own:
+/// [child] in the text and glyphs [style] gives over the part's own:
 /// [text] merged with [RawStyle.textStyle], coloured [RawStyle.foregroundColor]
 /// (else [foreground]); glyphs [RawStyle.iconSize] (else [iconSize]) in
-/// [RawStyle.iconColor] (else the words' colour, else [iconColor]).
+/// [RawStyle.iconColor] (else the text's colour, else [iconColor]).
 ///
 /// ```dart
-/// sketchContent(layered, text: theme.textTheme.body, foreground: c.ink, iconSize: 18, child: row)
+/// sketchContent(layered, text: theme.textTheme.body, foreground: c.text, iconSize: 18, child: row)
 /// ```
 Widget sketchContent(
   RawStyleOf style, {
@@ -370,20 +415,20 @@ Widget sketchContent(
   );
 }
 
-/// [face] with [style]'s layers: [RawStyle.backgroundBuilder] under it and
+/// [child] with [style]'s layers: [RawStyle.backgroundBuilder] under it and
 /// [RawStyle.foregroundBuilder] over it, for [states]; with neither,
-/// [face] itself.
+/// [child] itself.
 ///
 /// ```dart
-/// sketchLayers(layered, states, face)
+/// sketchLayers(layered, states, child)
 /// ```
-Widget sketchLayers(RawStyleOf style, Set<WidgetState> states, Widget face) {
+Widget sketchLayers(RawStyleOf style, Set<WidgetState> states, Widget child) {
   final under = style.backgroundBuilder;
   final over = style.foregroundBuilder;
-  if (under == null && over == null) return face;
+  if (under == null && over == null) return child;
   return Builder(
     builder: (context) {
-      var shown = face;
+      var shown = child;
       if (under != null) {
         shown = Stack(
           fit: StackFit.passthrough,
@@ -416,7 +461,7 @@ Widget sketchAligned(RawStyleOf style, Widget child) {
 /// for the theme's.
 ///
 /// ```dart
-/// SketchFrame(ink: ink, spring: sketchSpring(layered), child: label)
+/// SketchFrame(decoration: decoration, spring: sketchSpring(layered), child: label)
 /// ```
 ({double dampingRatio, double stiffness})? sketchSpring(RawStyleOf style) {
   final motion = style.motion;

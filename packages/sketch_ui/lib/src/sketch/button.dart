@@ -1,7 +1,7 @@
-/// Sketch's keys: a key is a box drawn round its handwritten words. The
-/// main action is filled with the ink and drawn twice; a loss to confirm
-/// is filled with the danger ink, drawn twice; every other action is a
-/// pencil box on the paper, or words alone.
+/// Sketch's keys: a key is a box drawn round its handwritten text. The
+/// main action is filled with the colour and drawn twice; a loss to confirm
+/// is filled with the danger colour, drawn twice; every other action is a
+/// pencil box on the paper, or text alone.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,13 +16,13 @@ import 'theme.dart';
 
 enum _Kind { plain, primary, text }
 
-/// A key: [child] (its words, an icon beside them with [icon]) in a box
+/// A key: [child] (its text, an icon beside them with [icon]) in a box
 /// drawn on the paper. [SketchButton.primary] is the main action, filled
-/// with the ink and drawn twice; [SketchButton.text] is words alone. With
-/// [isDestructiveAction] it confirms a loss: in the danger ink, as the
-/// primary filled with it, and with the bin glyph before its words (unless
+/// with the colour and drawn twice; [SketchButton.text] is text alone. With
+/// [isDestructiveAction] it confirms a loss: in the danger colour, as the
+/// primary filled with it, and with the bin glyph before its text (unless
 /// [icon] gives another), so Remove never looks like Save. Focus after a
-/// key scribbles a zigzag under its words.
+/// key scribbles a zigzag under its text.
 ///
 /// ```dart
 /// SketchButton.primary(onPressed: save, child: const Text('Save'))
@@ -45,7 +45,7 @@ class SketchButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.plain;
 
-  /// The screen's main action: filled with the ink, drawn twice.
+  /// The screen's main action: filled with the colour, drawn twice.
   const SketchButton.primary({
     super.key,
     required this.onPressed,
@@ -60,7 +60,7 @@ class SketchButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// Words alone, in the ink: a quiet action in a row or a toast.
+  /// Words alone, in the accent: a quiet action in a row or a toast.
   const SketchButton.text({
     super.key,
     required this.onPressed,
@@ -80,14 +80,14 @@ class SketchButton extends StatelessWidget {
   /// Called on a press; null turns the key off.
   final VoidCallback? onPressed;
 
-  /// Its words.
+  /// Its text.
   final Widget child;
 
-  /// A glyph before its words; the bin by default with
+  /// A glyph before its text; the bin by default with
   /// [isDestructiveAction].
   final Widget? icon;
 
-  /// Whether it confirms a loss: in the danger ink, the bin before its words.
+  /// Whether it confirms a loss: in the danger colour, the bin before its text.
   final bool isDestructiveAction;
 
   /// A small key (36 high) for a row or a card's foot.
@@ -102,7 +102,7 @@ class SketchButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its name for a screen reader, when its words are not.
+  /// Its name for a screen reader, when its text is not.
   final String? semanticLabel;
 
   /// Overrides, over the theme's style for its kind
@@ -110,12 +110,12 @@ class SketchButton extends StatelessWidget {
   /// [SketchThemeData.textButtonStyle]), for its state: its paper
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners], each corner's step), [RawStyle.shadows], its wash
-  /// ([RawStyle.overlayColor]), its words ([RawStyle.foregroundColor],
+  /// [RawStyle.corners], each corner's step), [RawStyle.shadows], its overlay
+  /// ([RawStyle.overlayColor]), its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its size
+  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
-  /// where its face stands in it ([RawStyle.alignment]), its target
+  /// where its surface stands in it ([RawStyle.alignment]), its target
   /// ([RawStyle.tapTargetSize], never under a finger's), its pointer
   /// ([RawStyle.mouseCursor]), the spring it presses on ([RawStyle.motion])
   /// and what stands under and over it ([RawStyle.backgroundBuilder],
@@ -171,8 +171,8 @@ class SketchButton extends StatelessWidget {
     ) = switch (_kind) {
       _ when off => (
         _kind == _Kind.text ? null : c.disabledFill,
-        _kind == _Kind.text ? null : c.inkFaint,
-        c.inkDisabled,
+        _kind == _Kind.text ? null : c.disabledLine,
+        c.disabledText,
         0.0,
       ),
       _Kind.primary => (
@@ -188,7 +188,7 @@ class SketchButton extends StatelessWidget {
       _Kind.plain => (
         c.surface,
         danger ? SketchColors.mix(c.danger, 0.7, c.surface) : c.pencil,
-        danger ? c.danger : c.ink,
+        danger ? c.danger : c.text,
         0.0,
       ),
       _Kind.text => (null, null, ink, 0.0),
@@ -198,9 +198,9 @@ class SketchButton extends StatelessWidget {
         (off || _kind == _Kind.primary
             ? null
             : pressed
-            ? c.pressWash
+            ? c.pressOverlay
             : hovered
-            ? c.hoverWash
+            ? c.hoverOverlay
             : null);
     final height =
         layered.minimumSize?.height ??
@@ -292,15 +292,15 @@ class SketchButton extends StatelessWidget {
               (pressed
                   ? SketchMotion.of(context).pressSpring
                   : SketchMotion.of(context).releaseSpring),
-          ink: sketchInk(
+          decoration: sketchDecoration(
             theme,
             layered,
-            SketchInk(
+            SketchDecoration(
               fill: fill,
               edge: edge,
               stroke: theme.stroke,
               emphasis: emphasis,
-              wash: wash,
+              overlay: wash,
               radii: theme.radiiFor(const RawCorners.all(RawCorner.small), box),
             ),
             corners: const RawCorners.all(RawCorner.small),
@@ -347,9 +347,9 @@ class SketchButton extends StatelessWidget {
   }
 }
 
-/// A glyph alone as a key: no line at rest, a wash under a pointer or a
+/// A glyph alone as a key: no line at rest, an overlay under a pointer or a
 /// finger, and a short pencil zigzag under the glyph after a key. With [selected] it
-/// is drawn round in the ink, held down.
+/// is drawn round in the accent, held down.
 ///
 /// ```dart
 /// SketchIconButton(icon: const SketchIcon(SketchIcons.share2), semanticLabel: 'Share', onPressed: share)
@@ -387,7 +387,7 @@ class SketchIconButton extends StatelessWidget {
   /// (selected while held down): its paper ([RawStyle.backgroundColor]), its line
   /// ([RawStyle.side], else [RawStyle.sideColor]), its outline (a circle unless
   /// [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners] give
-  /// another), [RawStyle.shadows], its wash ([RawStyle.overlayColor]), the
+  /// another), [RawStyle.shadows], its overlay ([RawStyle.overlayColor]), the
   /// glyph's colour ([RawStyle.iconColor], else [RawStyle.foregroundColor]) and
   /// size ([RawStyle.iconSize]), its side ([RawStyle.minimumSize]'s
   /// shortest, 40 of its own; [RawStyle.fixedSize], [RawStyle.maximumSize]),
@@ -425,22 +425,22 @@ class SketchIconButton extends StatelessWidget {
         final side = layered.minimumSize?.shortestSide ?? 40.0;
         final face = layered.fixedSize == null && layered.maximumSize == null
             ? Size.square(side)
-            : sketchFaceSize(layered, Size.square(side));
+            : sketchControlSize(layered, Size.square(side));
         final fg =
             layered.foregroundColor ??
             (off
-                ? c.inkDisabled
+                ? c.disabledText
                 : on
                 ? c.accent
-                : c.ink);
+                : c.text);
         final wash =
             layered.overlayColor?.resolve(states) ??
             (off
                 ? null
                 : states.contains(WidgetState.pressed)
-                ? c.pressWash
+                ? c.pressOverlay
                 : states.contains(WidgetState.hovered)
-                ? c.hoverWash
+                ? c.hoverOverlay
                 : null);
         final key = SizedBox.fromSize(
           size: face,
@@ -450,15 +450,15 @@ class SketchIconButton extends StatelessWidget {
             SketchFrame(
               seed: sketchSeed(semanticLabel),
               spring: sketchSpring(layered),
-              ink: sketchInk(
+              decoration: sketchDecoration(
                 theme,
                 layered,
-                SketchInk(
+                SketchDecoration(
                   round: true,
                   fill: on ? SketchColors.mix(c.accent, 0.12, c.surface) : null,
                   edge: on ? c.accent : null,
                   stroke: theme.stroke,
-                  wash: wash,
+                  overlay: wash,
                 ),
                 corners: const RawCorners.all(RawCorner.full),
                 size: face,

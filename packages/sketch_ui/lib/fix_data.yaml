@@ -1,0 +1,406 @@
+# Data-driven fixes for `dart fix`: what moves callers off the names a release renames; test_fixes/ holds
+# each fix's before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+
+  # 4.1.0: plain names for coined ones (the old names are deprecated).
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      method: 'copyWith'
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'ink'
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'rename'
+        newName: 'text'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkMuted'
+        newName: 'textMuted'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      method: 'copyWith'
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkMuted'
+        newName: 'textMuted'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'inkMuted'
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textMuted'
+  - title: "Rename to 'disabledLine'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkFaint'
+        newName: 'disabledLine'
+  - title: "Rename to 'disabledLine'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      method: 'copyWith'
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkFaint'
+        newName: 'disabledLine'
+  - title: "Rename to 'disabledLine'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'inkFaint'
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'rename'
+        newName: 'disabledLine'
+  - title: "Rename to 'disabledText'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkDisabled'
+        newName: 'disabledText'
+  - title: "Rename to 'disabledText'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      method: 'copyWith'
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkDisabled'
+        newName: 'disabledText'
+  - title: "Rename to 'disabledText'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'inkDisabled'
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'rename'
+        newName: 'disabledText'
+  - title: "Rename to 'hoverOverlay'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'hoverWash'
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'rename'
+        newName: 'hoverOverlay'
+  - title: "Rename to 'pressOverlay'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'pressWash'
+      inClass: 'SketchColors'
+    changes:
+      - kind: 'rename'
+        newName: 'pressOverlay'
+  - title: "Rename to 'stateLayerSize'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchMetrics'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stateWash'
+        newName: 'stateLayerSize'
+  - title: "Rename to 'stateLayerSize'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      method: 'copyWith'
+      inClass: 'SketchMetrics'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stateWash'
+        newName: 'stateLayerSize'
+  - title: "Rename to 'stateLayerSize'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'stateWash'
+      inClass: 'SketchMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'stateLayerSize'
+  - title: "Rename to 'overlay'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchInk'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'overlay'
+  - title: "Rename to 'overlay'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      method: 'copyWith'
+      inClass: 'SketchInk'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'overlay'
+  - title: "Rename to 'overlay'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'wash'
+      inClass: 'SketchInk'
+    changes:
+      - kind: 'rename'
+        newName: 'overlay'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchInkPainter'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'ink'
+      inClass: 'SketchInkPainter'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchFrame'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'ink'
+      inClass: 'SketchFrame'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchWallFrame'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'ink'
+      inClass: 'SketchWallFrame'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'ink'
+      inClass: 'SketchInkClipper'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchStateWash'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'wash'
+      inClass: 'SketchStateWash'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      constructor: ''
+      inClass: 'SketchMenuRow'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'highlighted'
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      getter: 'lit'
+      inClass: 'SketchMenuRow'
+    changes:
+      - kind: 'rename'
+        newName: 'highlighted'
+  - title: "Rename to 'SketchDecorationPainter'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      class: 'SketchInkPainter'
+    changes:
+      - kind: 'rename'
+        newName: 'SketchDecorationPainter'
+  - title: "Rename to 'SketchDecorationClipper'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      class: 'SketchInkClipper'
+    changes:
+      - kind: 'rename'
+        newName: 'SketchDecorationClipper'
+  - title: "Rename to 'SketchHandHighlight'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      class: 'SketchHandWash'
+    changes:
+      - kind: 'rename'
+        newName: 'SketchHandHighlight'
+  - title: "Rename to 'SketchStateLayer'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      class: 'SketchStateWash'
+    changes:
+      - kind: 'rename'
+        newName: 'SketchStateLayer'
+  - title: "Rename to 'SketchRadioIndicator'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      class: 'SketchRadioFace'
+    changes:
+      - kind: 'rename'
+        newName: 'SketchRadioIndicator'
+  - title: "Rename to 'SketchSwitchIndicator'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      class: 'SketchSwitchFace'
+    changes:
+      - kind: 'rename'
+        newName: 'SketchSwitchIndicator'
+  - title: "Rename to 'sketchChoiceOverlay'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      function: 'sketchChoiceWash'
+    changes:
+      - kind: 'rename'
+        newName: 'sketchChoiceOverlay'
+  - title: "Rename to 'sketchControlSize'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      function: 'sketchFaceSize'
+    changes:
+      - kind: 'rename'
+        newName: 'sketchControlSize'
+  - title: "Rename to 'sketchDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      function: 'sketchInk'
+    changes:
+      - kind: 'rename'
+        newName: 'sketchDecoration'
+  - title: "Rename to 'sketchDecorationOutline'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      function: 'sketchInkOutline'
+    changes:
+      - kind: 'rename'
+        newName: 'sketchDecorationOutline'
+  - title: "Rename to 'sketchSlotText'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      function: 'sketchWords'
+    changes:
+      - kind: 'rename'
+        newName: 'sketchSlotText'
+  - title: "Rename to 'sketchStringOf'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      function: 'sketchWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'sketchStringOf'
+  - title: "Rename to 'SketchDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['sketch_parts.dart', 'sketch_ui.dart']
+      class: 'SketchInk'
+    changes:
+      - kind: 'rename'
+        newName: 'SketchDecoration'

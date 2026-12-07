@@ -3,9 +3,9 @@
 /// [SketchEffects.quiet] keeps the hand with the loud layers off;
 /// [SketchEffects.plain] keeps the type and the palette with the wobble
 /// gone: straight lines, true circles and Lucide's exact icons. Whatever the
-/// effects, a part keeps its line on a regular shape, paper and ink
+/// effects, a part keeps its line on a regular shape, paper and colour
 /// surfaces, its handwritten labels apart from the reading text, and every
-/// law: the 40 dp touch floor, symmetric shapes, nothing behind words, focus
+/// law: the 40 dp minimum touch target, symmetric shapes, nothing behind text, focus
 /// inside the look's material, and mirroring right to left.
 library;
 

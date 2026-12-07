@@ -55,7 +55,7 @@ class ShelfBooks extends StatelessWidget {
             child: Text(
               l10n.noBooksYet,
               style: theme.textTheme.body.copyWith(
-                color: theme.colors.inkMuted,
+                color: theme.colors.textMuted,
               ),
             ),
           )
@@ -149,7 +149,7 @@ class ShelfBooks extends StatelessWidget {
                         ? Text(
                             l10n.noBookOpen,
                             style: theme.textTheme.body.copyWith(
-                              color: theme.colors.inkMuted,
+                              color: theme.colors.textMuted,
                             ),
                           )
                         : ShelfBookDetail(

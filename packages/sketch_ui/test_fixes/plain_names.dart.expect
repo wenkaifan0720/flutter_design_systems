@@ -1,0 +1,54 @@
+// Each name sketch_ui 4.1.0 renamed, used once; dart fix renames it (plain_names.dart.expect).
+import 'package:sketch_ui/sketch_parts.dart';
+
+dynamic any;
+
+void constructors(SketchThemeData theme, SketchColors c) {
+  const SketchDecoration(fill: Color(0xFFFCFBF7), overlay: Color(0x11000000));
+  SketchFrame(decoration: any);
+  SketchWallFrame(decoration: any, seed: 1, child: any);
+  SketchDecorationPainter(decoration: any, seed: 1, textDirection: TextDirection.ltr);
+  SketchDecorationClipper(any, TextDirection.ltr);
+  SketchHandHighlight(color: any, child: any);
+  SketchStateLayer(color: any, child: any);
+  SketchMenuRow(label: any, highlighted: true);
+  SketchRadioIndicator(states: any);
+  SketchSwitchIndicator(states: any, value: true);
+  sketchChoiceOverlay(c, any);
+  sketchControlSize(any, const Size.square(22));
+  sketchDecoration(theme, any, any);
+  sketchDecorationOutline(any, Rect.zero, TextDirection.ltr);
+  sketchSlotText(any);
+  sketchStringOf(any);
+  SketchDecorationPainter.flatShare;
+}
+
+void members(
+  SketchColors c,
+  SketchMetrics m,
+  SketchDecoration ink,
+  SketchFrame frame,
+  SketchWallFrame wall,
+  SketchDecorationPainter painter,
+  SketchDecorationClipper clipper,
+  SketchStateLayer state,
+  SketchMenuRow row,
+) {
+  c.text;
+  c.textMuted;
+  c.disabledLine;
+  c.disabledText;
+  c.hoverOverlay;
+  c.pressOverlay;
+  c.copyWith(text: any, textMuted: any, disabledLine: any, disabledText: any);
+  m.stateLayerSize;
+  m.copyWith(stateLayerSize: 40);
+  ink.overlay;
+  ink.copyWith(overlay: any);
+  frame.decoration;
+  wall.decoration;
+  painter.decoration;
+  clipper.decoration;
+  state.color;
+  row.highlighted;
+}

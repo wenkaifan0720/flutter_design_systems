@@ -66,7 +66,7 @@ class _Palettes extends StatelessWidget {
                   child: SizedBox.square(
                     dimension: 28,
                     child: SketchFrame(
-                      ink: SketchInk(
+                      decoration: SketchDecoration(
                         fill: c,
                         edge: SketchTheme.of(context).colors.pencil,
                         stroke: 1.2,
@@ -90,12 +90,12 @@ class _Pencil extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SketchTheme.of(context).colors;
     final t = SketchTheme.of(context).textTheme;
-    Widget shape(String name, SketchInk ink, Size size) => Column(
+    Widget shape(String name, SketchDecoration ink, Size size) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox.fromSize(
           size: size,
-          child: SketchFrame(ink: ink),
+          child: SketchFrame(decoration: ink),
         ),
         const SizedBox(height: SketchSpacing.small),
         Text(name, style: t.bodySmall),
@@ -111,27 +111,27 @@ class _Pencil extends StatelessWidget {
           children: [
             shape(
               'Box',
-              SketchInk(fill: c.surface, edge: c.pencil),
+              SketchDecoration(fill: c.surface, edge: c.pencil),
               const Size(96, 56),
             ),
             shape(
               'Pill',
-              SketchInk(round: true, fill: c.surface, edge: c.pencil),
+              SketchDecoration(round: true, fill: c.surface, edge: c.pencil),
               const Size(96, 40),
             ),
             shape(
               'Circle',
-              SketchInk(round: true, fill: c.surface, edge: c.pencil),
+              SketchDecoration(round: true, fill: c.surface, edge: c.pencil),
               const Size(48, 48),
             ),
             shape(
               'Twice',
-              SketchInk(fill: c.surface, edge: c.accent, emphasis: 1),
+              SketchDecoration(fill: c.surface, edge: c.accent, emphasis: 1),
               const Size(96, 56),
             ),
             shape(
               'Hatched',
-              SketchInk(
+              SketchDecoration(
                 round: true,
                 fill: c.surface,
                 edge: c.accent,

@@ -159,7 +159,7 @@ void main() {
                 final wash = tester.getRect(
                   find.ancestor(
                     of: words,
-                    matching: find.byType(SketchHandWash),
+                    matching: find.byType(SketchHandHighlight),
                   ),
                 );
                 final text = tester.getRect(words);

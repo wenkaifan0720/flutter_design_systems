@@ -66,7 +66,7 @@ class ShelfOverview extends StatelessWidget {
             paused,
             log.minutesLeft(prefs.goal),
           ),
-          style: t.body.copyWith(color: theme.colors.inkMuted),
+          style: t.body.copyWith(color: theme.colors.textMuted),
         ),
         shelfGroupGap,
         SketchSectionHeader(
@@ -119,7 +119,7 @@ class ShelfOverview extends StatelessWidget {
                     l10n.pageOf(b.read, b.pages),
                     style: t.figure.copyWith(
                       fontSize: 14,
-                      color: theme.colors.inkMuted,
+                      color: theme.colors.textMuted,
                     ),
                   ),
                 ],
@@ -232,7 +232,7 @@ class _StatSheet extends StatelessWidget {
                         children: [
                           DefaultTextStyle.merge(
                             style: theme.textTheme.label.copyWith(
-                              color: theme.colors.inkMuted,
+                              color: theme.colors.textMuted,
                             ),
                             child: s.label,
                           ),
@@ -311,7 +311,7 @@ class _OwnCorners extends StatelessWidget {
             const SizedBox(height: SketchSpacing.tight),
             Text(
               l10n.ownCornersNote,
-              style: t.bodySmall.copyWith(color: theme.colors.inkMuted),
+              style: t.bodySmall.copyWith(color: theme.colors.textMuted),
             ),
             const SizedBox(height: SketchSpacing.regular),
             SketchButton.primary(

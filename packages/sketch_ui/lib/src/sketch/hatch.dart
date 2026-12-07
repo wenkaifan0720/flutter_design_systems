@@ -30,7 +30,7 @@ enum SketchHatchPattern {
   /// Parallel strokes, each broken into dashes.
   dashed,
 
-  /// A flat tint of the hatch's ink, no strokes.
+  /// A flat tint of the hatch's colour, no strokes.
   solid,
 }
 
@@ -60,7 +60,7 @@ class SketchHatch with Diagnosticable {
   /// Strokes twice as far apart.
   static const SketchHatch sparse = SketchHatch(spacing: 2);
 
-  /// A flat tint of the hatch's ink, no strokes.
+  /// A flat tint of the hatch's colour, no strokes.
   static const SketchHatch flat = SketchHatch(
     pattern: SketchHatchPattern.solid,
   );

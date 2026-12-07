@@ -1,4 +1,4 @@
-/// Sketch's theme: its paper and inks, its two hands, its measures, its
+/// Sketch's theme: its paper and colours, its two hands, its measures, its
 /// motion, its pencil (the shape scheme and how rough the line runs), and
 /// the [SketchTheme] every app installs once in its `builder:`.
 library;
@@ -23,7 +23,7 @@ import 'shadow.dart';
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
 /// component theme on [SketchThemeData], then from the look's own default.
 /// [RawStyle.backgroundColor] is the paper inside the line, [RawStyle.sideColor] the
-/// line's colour, [RawStyle.foregroundColor] the words.
+/// line's colour, [RawStyle.foregroundColor] the text.
 ///
 /// ```dart
 /// final wide = SketchStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
@@ -34,21 +34,21 @@ typedef SketchStyle = RawStyle;
 
 /// How tight Sketch's controls stand: ui_core's [RawDensity] under Sketch's
 /// name. [RawDensity.standard] (a 44 px key), [RawDensity.comfortable] (40)
-/// or [RawDensity.compact] (36). A control's tap target stays at the floor
+/// or [RawDensity.compact] (36). A control's tap target stays at the minimum
 /// whatever the density.
 ///
 /// {@category Theme}
 typedef SketchDensity = RawDensity;
 
-/// Sketch's paper and inks for one appearance.
+/// Sketch's paper and colours for one appearance.
 ///
-/// By day: warm paper, a graphite pencil for every line, one ink (the
-/// accent) for the main action, the focus scribble and what is chosen. By
-/// night: soft dark paper under a lamp, pale pencil lines, a light ink.
+/// In light mode: warm paper, a graphite pencil for every line, one accent colour (the
+/// accent) for the main action, the focus scribble and what is chosen. In
+/// dark mode: soft dark paper under a lamp, pale pencil lines, a light accent.
 /// Night is designed, not inverted: its paper is warm grey, never black,
 /// and its accents are re-mixed to read on it.
 ///
-/// [SketchColors.light] and [SketchColors.dark] are Sketch's own inks (a
+/// [SketchColors.light] and [SketchColors.dark] are Sketch's own colours (a
 /// blue one); an app's own palette starts from either with [copyWith].
 ///
 /// ```dart
@@ -58,7 +58,7 @@ typedef SketchDensity = RawDensity;
 /// {@category Theme}
 @immutable
 class SketchColors with Diagnosticable {
-  /// Every ink given.
+  /// Every colour given.
   const SketchColors({
     required this.brightness,
     required this.paper,
@@ -67,10 +67,17 @@ class SketchColors with Diagnosticable {
     required this.sunk,
     required this.hairline,
     required this.pencil,
-    required this.ink,
-    required this.inkMuted,
-    required this.inkFaint,
-    required this.inkDisabled,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in sketch_ui 4.1.0.') Color? ink,
+    Color? textMuted,
+    @Deprecated('Use textMuted. This was deprecated in sketch_ui 4.1.0.')
+    Color? inkMuted,
+    Color? disabledLine,
+    @Deprecated('Use disabledLine. This was deprecated in sketch_ui 4.1.0.')
+    Color? inkFaint,
+    Color? disabledText,
+    @Deprecated('Use disabledText. This was deprecated in sketch_ui 4.1.0.')
+    Color? inkDisabled,
     required this.disabledFill,
     required this.scrim,
     required this.accent,
@@ -80,9 +87,22 @@ class SketchColors with Diagnosticable {
     required this.danger,
     required this.onDanger,
     required this.info,
-  });
+  }) : assert(
+         disabledText != null || inkDisabled != null,
+         'disabledText is required',
+       ),
+       disabledText = (disabledText ?? inkDisabled) as Color,
+       assert(
+         disabledLine != null || inkFaint != null,
+         'disabledLine is required',
+       ),
+       disabledLine = (disabledLine ?? inkFaint) as Color,
+       assert(textMuted != null || inkMuted != null, 'textMuted is required'),
+       textMuted = (textMuted ?? inkMuted) as Color,
+       assert(text != null || ink != null, 'text is required'),
+       text = (text ?? ink) as Color;
 
-  /// Day or night.
+  /// Light or dark.
   final Brightness brightness;
 
   /// The page's paper.
@@ -94,7 +114,7 @@ class SketchColors with Diagnosticable {
   /// The brightest sheet: a switch's thumb, a menu.
   final Color raised;
 
-  /// Paper pressed in: a field's floor, a segmented row's track.
+  /// Paper pressed in: a field's minimum, a segmented row's track.
   final Color sunk;
 
   /// The light hairline between rows and under tabs, drawn by hand: data
@@ -104,19 +124,37 @@ class SketchColors with Diagnosticable {
   /// The pencil: every drawn outline at rest.
   final Color pencil;
 
+  /// The text.
+  final Color text;
+
   /// The words.
-  final Color ink;
+  @Deprecated('Use text. This was deprecated in sketch_ui 4.1.0.')
+  Color get ink => text;
 
   /// Words that step back: a row's second line, a section's name.
-  final Color inkMuted;
+  final Color textMuted;
+
+  /// Words that step back: a row's second line, a section's name.
+  @Deprecated('Use textMuted. This was deprecated in sketch_ui 4.1.0.')
+  Color get inkMuted => textMuted;
+
+  /// The line of a part that is off: under its text, as faint as a
+  /// pencil line held back.
+  final Color disabledLine;
 
   /// The line of a part that is off: under its words, as faint as a
   /// pencil line held back.
-  final Color inkFaint;
+  @Deprecated('Use disabledLine. This was deprecated in sketch_ui 4.1.0.')
+  Color get inkFaint => disabledLine;
 
   /// Words and marks of a part that is off, on [disabledFill] and on every
   /// paper: the state told by the muted fill and the single faint line.
-  final Color inkDisabled;
+  final Color disabledText;
+
+  /// Words and marks of a part that is off, on [disabledFill] and on every
+  /// paper: the state told by the muted fill and the single faint line.
+  @Deprecated('Use disabledText. This was deprecated in sketch_ui 4.1.0.')
+  Color get inkDisabled => disabledText;
 
   /// The paper inside a part that is off.
   final Color disabledFill;
@@ -124,10 +162,10 @@ class SketchColors with Diagnosticable {
   /// What dims the page under a dialog or a sheet.
   final Color scrim;
 
-  /// The one ink: the main action, the focus scribble, what is chosen.
+  /// The one accent colour: the main action, the focus scribble, what is chosen.
   final Color accent;
 
-  /// Words on the accent.
+  /// Text on the accent.
   final Color onAccent;
 
   /// Done, saved, read.
@@ -139,13 +177,13 @@ class SketchColors with Diagnosticable {
   /// A loss, an error.
   final Color danger;
 
-  /// Words on [danger].
+  /// Text on [danger].
   final Color onDanger;
 
   /// A note, for information.
   final Color info;
 
-  /// The accent under a finger: darker by day, toward [onAccent] by night.
+  /// The accent under a finger: darker in light mode, toward [onAccent] in dark mode.
   Color get accentPressed => brightness == Brightness.light
       ? Color.lerp(accent, const Color(0xFF000000), 0.38)!
       : Color.lerp(accent, onAccent, 0.28)!;
@@ -161,35 +199,43 @@ class SketchColors with Diagnosticable {
   /// [danger] under a pointer: halfway to [dangerPressed].
   Color get dangerHovered => mix(dangerPressed, 0.5, danger);
 
-  /// The faint graphite wash under a pointer: under 3:1 on purpose, as a
-  /// state layer is; the part's own line still marks it.
-  Color get hoverWash => pencil.withValues(alpha: 0.07);
+  /// The same as [hoverOverlay].
+  @Deprecated('Use hoverOverlay. This was deprecated in sketch_ui 4.1.0.')
+  Color get hoverWash => hoverOverlay;
 
-  /// The deeper wash under a finger.
-  Color get pressWash => pencil.withValues(alpha: 0.14);
+  /// The faint graphite overlay under a pointer: under 3:1 on purpose, as a
+  /// state layer is; the part's own line still marks it.
+  Color get hoverOverlay => pencil.withValues(alpha: 0.07);
+
+  /// The same as [pressOverlay].
+  @Deprecated('Use pressOverlay. This was deprecated in sketch_ui 4.1.0.')
+  Color get pressWash => pressOverlay;
+
+  /// The deeper overlay under a finger.
+  Color get pressOverlay => pencil.withValues(alpha: 0.14);
 
   /// [tone] mixed [share] over [under], as CSS's `color-mix`.
   static Color mix(Color tone, double share, Color under) =>
       Color.lerp(under, tone, share)!;
 
-  /// Sketch's own inks by day: warm paper, a graphite pencil, a blue ink.
-  /// An app's own palette starts here: [copyWith] the inks it changes.
+  /// Sketch's own colours in light mode: warm paper, a graphite pencil, a blue accent.
+  /// An app's own palette starts here: [copyWith] the colours it changes.
   ///
   /// ```dart
   /// SketchThemeData(colors: SketchColors.light.copyWith(accent: const Color(0xFF0F766E)))
   /// ```
   static const SketchColors light = _day;
 
-  /// Sketch's own inks by night: soft dark paper, a pale pencil, a light
-  /// blue ink.
+  /// Sketch's own colours in dark mode: soft dark paper, a pale pencil, a light
+  /// blue accent.
   ///
   /// ```dart
   /// SketchThemeData(colors: SketchColors.dark.copyWith(accent: const Color(0xFF6FD1C4), onAccent: const Color(0xFF07211E)))
   /// ```
   static const SketchColors dark = _night;
 
-  /// A brand's Sketch: the paper and pencil of the look, the main ink in
-  /// [accent] (words on it in [onAccent], else white or near-black, which
+  /// A brand's Sketch: the paper and pencil of the look, the accent colour in
+  /// [accent] (text on it in [onAccent], else white or near-black, which
   /// reads better).
   ///
   /// ```dart
@@ -219,10 +265,10 @@ class SketchColors with Diagnosticable {
     sunk: Color(0xFFFBFAF6),
     hairline: Color(0xFFD9D5CB),
     pencil: Color(0xFF625E56),
-    ink: Color(0xFF202124),
-    inkMuted: Color(0xFF57544D),
-    inkFaint: Color(0xFF9C978C),
-    inkDisabled: Color(0xFF6A6762),
+    text: Color(0xFF202124),
+    textMuted: Color(0xFF57544D),
+    disabledLine: Color(0xFF9C978C),
+    disabledText: Color(0xFF6A6762),
     disabledFill: Color(0xFFEBE8E1),
     scrim: Color(0x661E1C18),
     accent: Color(0xFF2453C0),
@@ -242,10 +288,10 @@ class SketchColors with Diagnosticable {
     sunk: Color(0xFF1F2023),
     hairline: Color(0xFF3A3B40),
     pencil: Color(0xFFB7B4AC),
-    ink: Color(0xFFECEBE6),
-    inkMuted: Color(0xFFAEACA4),
-    inkFaint: Color(0xFF6E6D68),
-    inkDisabled: Color(0xFF95948F),
+    text: Color(0xFFECEBE6),
+    textMuted: Color(0xFFAEACA4),
+    disabledLine: Color(0xFF6E6D68),
+    disabledText: Color(0xFF95948F),
     disabledFill: Color(0xFF2A2B2F),
     scrim: Color(0x99000000),
     accent: Color(0xFF94B5FF),
@@ -257,7 +303,7 @@ class SketchColors with Diagnosticable {
     info: Color(0xFF6FD2E6),
   );
 
-  /// This with the inks given.
+  /// This with the colours given.
   SketchColors copyWith({
     Brightness? brightness,
     Color? paper,
@@ -266,9 +312,16 @@ class SketchColors with Diagnosticable {
     Color? sunk,
     Color? hairline,
     Color? pencil,
-    Color? ink,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in sketch_ui 4.1.0.') Color? ink,
+    Color? textMuted,
+    @Deprecated('Use textMuted. This was deprecated in sketch_ui 4.1.0.')
     Color? inkMuted,
+    Color? disabledLine,
+    @Deprecated('Use disabledLine. This was deprecated in sketch_ui 4.1.0.')
     Color? inkFaint,
+    Color? disabledText,
+    @Deprecated('Use disabledText. This was deprecated in sketch_ui 4.1.0.')
     Color? inkDisabled,
     Color? disabledFill,
     Color? scrim,
@@ -287,10 +340,10 @@ class SketchColors with Diagnosticable {
     sunk: sunk ?? this.sunk,
     hairline: hairline ?? this.hairline,
     pencil: pencil ?? this.pencil,
-    ink: ink ?? this.ink,
-    inkMuted: inkMuted ?? this.inkMuted,
-    inkFaint: inkFaint ?? this.inkFaint,
-    inkDisabled: inkDisabled ?? this.inkDisabled,
+    text: text ?? ink ?? this.text,
+    textMuted: textMuted ?? inkMuted ?? this.textMuted,
+    disabledLine: disabledLine ?? inkFaint ?? this.disabledLine,
+    disabledText: disabledText ?? inkDisabled ?? this.disabledText,
     disabledFill: disabledFill ?? this.disabledFill,
     scrim: scrim ?? this.scrim,
     accent: accent ?? this.accent,
@@ -314,10 +367,10 @@ class SketchColors with Diagnosticable {
       sunk: l(a.sunk, b.sunk),
       hairline: l(a.hairline, b.hairline),
       pencil: l(a.pencil, b.pencil),
-      ink: l(a.ink, b.ink),
-      inkMuted: l(a.inkMuted, b.inkMuted),
-      inkFaint: l(a.inkFaint, b.inkFaint),
-      inkDisabled: l(a.inkDisabled, b.inkDisabled),
+      text: l(a.text, b.text),
+      textMuted: l(a.textMuted, b.textMuted),
+      disabledLine: l(a.disabledLine, b.disabledLine),
+      disabledText: l(a.disabledText, b.disabledText),
       disabledFill: l(a.disabledFill, b.disabledFill),
       scrim: l(a.scrim, b.scrim),
       accent: l(a.accent, b.accent),
@@ -338,10 +391,10 @@ class SketchColors with Diagnosticable {
     sunk,
     hairline,
     pencil,
-    ink,
-    inkMuted,
-    inkFaint,
-    inkDisabled,
+    text,
+    textMuted,
+    disabledLine,
+    disabledText,
     disabledFill,
     scrim,
     accent,
@@ -400,7 +453,7 @@ class SketchTextTheme with Diagnosticable {
     this.typeface = shantellSans,
   });
 
-  /// Sketch's hand for the words you scan: Caveat Bold, bundled, falling
+  /// Sketch's hand for the text you scan: Caveat Bold, bundled, falling
   /// back to [shantellSans] and then Noto Sans Arabic for the letters it
   /// lacks.
   static const RawTypeface caveat = RawTypeface(
@@ -410,7 +463,7 @@ class SketchTextTheme with Diagnosticable {
     capHeight: sketchHandCapHeightFactor,
   );
 
-  /// Sketch's hand for the words you read: Shantell Sans at its calm
+  /// Sketch's hand for the text you read: Shantell Sans at its calm
   /// instance, bundled, falling back to Noto Sans Arabic.
   static const RawTypeface shantellSans = RawTypeface(
     family: sketchTextFamily,
@@ -428,13 +481,13 @@ class SketchTextTheme with Diagnosticable {
 
   /// The look's two hands in [colors]: [caveat] and [shantellSans], or an
   /// app's own [typeface] for reading and [handTypeface] for scanning. Each
-  /// is set apart: [typeface] alone changes the words to read and keeps
+  /// is set apart: [typeface] alone changes the text to read and keeps
   /// Caveat on the labels, which are the look's hand (Caveat then falls back
-  /// to the app's face). [fontFamilyFallback] (as a `TextStyle` names the
-  /// faces) follows both hands after their own fallbacks, for the scripts
+  /// to the app's typeface). [fontFamilyFallback] (as a `TextStyle` names the
+  /// surfaces) follows both hands after their own fallbacks, for the scripts
   /// neither draws (Chinese, Japanese, Thai...). A label is set
   /// [handSizeAdjust] times its nominal size: 1.325 for Caveat, whose
-  /// x-height is small, 1 for another face. A face's capitals centre by its
+  /// x-height is small, 1 for another surface. A surface's capitals centre by its
   /// [RawTypeface.capHeight].
   ///
   /// ```dart
@@ -497,19 +550,19 @@ class SketchTextTheme with Diagnosticable {
       leadingDistribution: TextLeadingDistribution.even,
     );
     return SketchTextTheme(
-      display: scan(32, 48, colors.ink),
-      headline: scan(24, 36, colors.ink),
-      title: scan(20, 30, colors.ink),
-      section: scan(17, 26, colors.inkMuted),
-      label: scan(15, 24, colors.ink),
-      labelSmall: scan(12.5, 20, colors.ink),
-      body: read(16, 24, colors.ink),
-      bodySmall: read(14, 20, colors.inkMuted),
-      strong: read(16, 24, colors.ink, FontWeight.w700),
+      display: scan(32, 48, colors.text),
+      headline: scan(24, 36, colors.text),
+      title: scan(20, 30, colors.text),
+      section: scan(17, 26, colors.textMuted),
+      label: scan(15, 24, colors.text),
+      labelSmall: scan(12.5, 20, colors.text),
+      body: read(16, 24, colors.text),
+      bodySmall: read(14, 20, colors.textMuted),
+      strong: read(16, 24, colors.text, FontWeight.w700),
       figure: read(
         16,
         24,
-        colors.ink,
+        colors.text,
       ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
       handTypeface: hand,
       typeface: text,
@@ -525,19 +578,19 @@ class SketchTextTheme with Diagnosticable {
   /// A card's, a dialog's or a top bar's name.
   final TextStyle title;
 
-  /// A section's name over a group of rows, in the muted ink.
+  /// A section's name over a group of rows, in the muted text colour.
   final TextStyle section;
 
-  /// A key's, a tab's, a place's or a field's words.
+  /// A key's, a tab's, a place's or a field's text.
   final TextStyle label;
 
-  /// A tag's or a phone bar's place's words.
+  /// A tag's or a phone bar's place's text.
   final TextStyle labelSmall;
 
   /// Words to read.
   final TextStyle body;
 
-  /// A second line, help under a field, in the muted ink.
+  /// A second line, help under a field, in the muted text colour.
   final TextStyle bodySmall;
 
   /// Words to read, bold.
@@ -546,11 +599,11 @@ class SketchTextTheme with Diagnosticable {
   /// Numbers, tabular, so columns align.
   final TextStyle figure;
 
-  /// The hand the words you scan are set in ([caveat] by default): its
+  /// The hand the text you scan are set in ([caveat] by default): its
   /// family, fallbacks and cap height.
   final RawTypeface handTypeface;
 
-  /// The hand the words you read are set in ([shantellSans] by default).
+  /// The hand the text you read are set in ([shantellSans] by default).
   final RawTypeface typeface;
 
   /// The scanning hand's capitals over its size, for `RawCapCenter`: its
@@ -563,12 +616,12 @@ class SketchTextTheme with Diagnosticable {
   double get textCapHeightFactor =>
       typeface.capHeight ?? sketchTextCapHeightFactor;
 
-  /// The two hands, each with the capitals it centres by: the faces
+  /// The two hands, each with the capitals it centres by: the surfaces
   /// [SketchTheme] lists in its `RawTypefaceScope`, so a label in either
   /// centres as Sketch measured it.
   List<RawTypeface> get typefaces => [handTypeface, typeface];
 
-  /// Between [a] and [b] at [t]; a face does not blend.
+  /// Between [a] and [b] at [t]; a surface does not blend.
   static SketchTextTheme lerp(SketchTextTheme a, SketchTextTheme b, double t) {
     if (identical(a, b)) return a;
     TextStyle l(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
@@ -622,7 +675,7 @@ class SketchTextTheme with Diagnosticable {
 /// Sketch's spacing, on a 4 px grid: [tight] 4, [small] 8, [medium] 12,
 /// [regular] 16, [large] 24, [huge] 32 and [section] 48.
 ///
-/// Where Sketch's own pages use each: [tight] between a glyph and its words
+/// Where Sketch's own pages use each: [tight] between a glyph and its text
 /// and between the swatches of a palette; [small] between a field's label
 /// and its box, and between the lines of a footer's keys when they wrap;
 /// [medium] between keys side by side, such as a [SketchScreen.footer]'s;
@@ -689,8 +742,10 @@ class SketchMetrics with Diagnosticable {
     this.labelInset = 6,
     this.chipHeight = 36,
     this.tabHeight = 48,
-    this.stateWash = 40,
-  });
+    double stateLayerSize = 40,
+    @Deprecated('Use stateLayerSize. This was deprecated in sketch_ui 4.1.0.')
+    double? stateWash,
+  }) : stateLayerSize = stateWash ?? stateLayerSize;
 
   /// Sketch's own measures.
   static const SketchMetrics standard = SketchMetrics();
@@ -726,21 +781,25 @@ class SketchMetrics with Diagnosticable {
   /// A segmented row's height (40).
   final double segmentedHeight;
 
-  /// The least room above and below a key's words inside its face (a key,
-  /// a segment, a chip, a tab, a picker's box), 6: at twice the text the face
-  /// grows round the words instead of touching them.
+  /// The least space above and below a key's text inside its surface (a key,
+  /// a segment, a chip, a tab, a picker's box), 6: at twice the text the surface
+  /// grows round the text instead of touching them.
   final double labelInset;
 
   /// A chip's height at the standard density (36; its touch target is 48).
   final double chipHeight;
 
-  /// A tab's height (48), as Material's: room for the words, the focus
+  /// A tab's height (48), as Material's: space for the text, the focus
   /// scribble under them and the chosen tab's double rule, apart.
   final double tabHeight;
 
-  /// The wash round a small control under a pointer or a finger (40
+  /// The overlay round a small control under a pointer or a finger (40
   /// across), as Material's state layer.
-  final double stateWash;
+  final double stateLayerSize;
+
+  /// The same as [stateLayerSize].
+  @Deprecated('Use stateLayerSize. This was deprecated in sketch_ui 4.1.0.')
+  double get stateWash => stateLayerSize;
 
   /// A copy with the given measures replaced.
   SketchMetrics copyWith({
@@ -756,6 +815,8 @@ class SketchMetrics with Diagnosticable {
     double? labelInset,
     double? chipHeight,
     double? tabHeight,
+    double? stateLayerSize,
+    @Deprecated('Use stateLayerSize. This was deprecated in sketch_ui 4.1.0.')
     double? stateWash,
   }) => SketchMetrics(
     buttonHeight: buttonHeight ?? this.buttonHeight,
@@ -770,7 +831,7 @@ class SketchMetrics with Diagnosticable {
     labelInset: labelInset ?? this.labelInset,
     chipHeight: chipHeight ?? this.chipHeight,
     tabHeight: tabHeight ?? this.tabHeight,
-    stateWash: stateWash ?? this.stateWash,
+    stateLayerSize: stateLayerSize ?? stateWash ?? this.stateLayerSize,
   );
 
   /// Between [a] and [b] at [t].
@@ -790,7 +851,7 @@ class SketchMetrics with Diagnosticable {
       labelInset: l(a.labelInset, b.labelInset),
       chipHeight: l(a.chipHeight, b.chipHeight),
       tabHeight: l(a.tabHeight, b.tabHeight),
-      stateWash: l(a.stateWash, b.stateWash),
+      stateLayerSize: l(a.stateLayerSize, b.stateLayerSize),
     );
   }
 
@@ -807,7 +868,7 @@ class SketchMetrics with Diagnosticable {
     labelInset,
     chipHeight,
     tabHeight,
-    stateWash,
+    stateLayerSize,
   ];
 
   @override
@@ -868,7 +929,13 @@ class SketchMetrics with Diagnosticable {
         DoubleProperty('chipHeight', chipHeight, defaultValue: d.chipHeight),
       )
       ..add(DoubleProperty('tabHeight', tabHeight, defaultValue: d.tabHeight))
-      ..add(DoubleProperty('stateWash', stateWash, defaultValue: d.stateWash));
+      ..add(
+        DoubleProperty(
+          'stateLayerSize',
+          stateLayerSize,
+          defaultValue: d.stateLayerSize,
+        ),
+      );
   }
 
   /// The most a line wobbles at [SketchEffects.wobble] 1, in pixels.
@@ -948,11 +1015,11 @@ class SketchMotion with Diagnosticable {
   /// A key coming back: settled in about 150 ms.
   final RawMotion release;
 
-  /// A state changing: a wash, a fill, a line's colour, a thumb sliding;
+  /// A state changing: an overlay, a fill, a line's colour, a thumb sliding;
   /// settled in about 150 ms, so a control answers as quickly as a key.
   final RawMotion state;
 
-  /// The focus scribble drawn on from the words' start: about 150 ms.
+  /// The focus scribble drawn on from the text's start: about 150 ms.
   final RawMotion scribble;
 
   /// A dialog, a menu, a toast.
@@ -962,7 +1029,7 @@ class SketchMotion with Diagnosticable {
   final RawMotion sheet;
 
   /// The theme changing (another palette), as [AnimatedSketchTheme] runs it;
-  /// day to night turns on one frame.
+  /// light to dark turns on one frame.
   final RawMotion theme;
 
   /// [motion] as a spring: a spring as it is, a timed token as a critically
@@ -1132,16 +1199,16 @@ abstract final class SketchShapes {
   );
 }
 
-/// Sketch's whole theme: the inks, the hands, the density, the pencil (the
+/// Sketch's whole theme: the colours, the hands, the density, the pencil (the
 /// shape scheme), the [effects] an app may turn down, the [paper] a page is
 /// drawn on, the [pen] its lines are drawn with, a raised part's drawn
 /// [shadow], and a style for each part.
 ///
-/// [SketchThemeData.light] and [SketchThemeData.dark] are Sketch's own inks
+/// [SketchThemeData.light] and [SketchThemeData.dark] are Sketch's own colours
 /// (a blue one). An app's own palette is a [SketchThemeData] on its own
 /// [SketchColors] (from [SketchColors.light] or [SketchColors.dark] with
 /// `copyWith`); [SketchThemeData.from] recolours the accent alone and sets
-/// an app's own faces.
+/// an app's own surfaces.
 ///
 /// ```dart
 /// SketchTheme(data: SketchThemeData.light(), child: child)
@@ -1244,26 +1311,26 @@ class SketchThemeData with Diagnosticable {
   }) : textTheme = textTheme ?? SketchTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity;
 
-  /// Sketch's own inks by day ([SketchColors.light]).
+  /// Sketch's own colours in light mode ([SketchColors.light]).
   factory SketchThemeData.light({RawDensity? density}) =>
       SketchThemeData(colors: SketchColors.light, density: density);
 
-  /// Sketch's own inks by night ([SketchColors.dark]).
+  /// Sketch's own colours in dark mode ([SketchColors.dark]).
   factory SketchThemeData.dark({RawDensity? density}) =>
       SketchThemeData(colors: SketchColors.dark, density: density);
 
-  /// [brightness]'s theme in Sketch's own inks.
+  /// [brightness]'s theme in Sketch's own colours.
   factory SketchThemeData.of(Brightness brightness, {RawDensity? density}) =>
       brightness == Brightness.light
       ? SketchThemeData.light(density: density)
       : SketchThemeData.dark(density: density);
 
-  /// A brand's Sketch: its main ink in [accent], set in the app's own
+  /// A brand's Sketch: its accent colour in [accent], set in the app's own
   /// [typeface] (for reading) and [handTypeface] (for scanning) when given,
   /// each apart: [typeface] alone keeps the handwritten labels.
   /// [fontFamilyFallback] follows both hands, for the scripts they do not
   /// draw. The drawn lines, the second pass and the hatching stay the look's
-  /// whatever the faces.
+  /// whatever the surfaces.
   ///
   /// ```dart
   /// SketchThemeData.from(brightness: Brightness.light, accent: const Color(0xFF0F766E), typeface: const RawTypeface(family: 'Inter', capHeight: 0.728))
@@ -1297,7 +1364,7 @@ class SketchThemeData with Diagnosticable {
     );
   }
 
-  /// The inks.
+  /// The colours.
   final SketchColors colors;
 
   /// The hands.
@@ -1355,10 +1422,10 @@ class SketchThemeData with Diagnosticable {
   /// [SketchButton]: a drawn key on the paper.
   final SketchStyle? buttonStyle;
 
-  /// [SketchButton.primary]: the main action, filled with the ink.
+  /// [SketchButton.primary]: the main action, filled with the colour.
   final SketchStyle? primaryButtonStyle;
 
-  /// [SketchButton.text]: words alone.
+  /// [SketchButton.text]: text alone.
   final SketchStyle? textButtonStyle;
 
   /// [SketchIconButton].
@@ -1580,7 +1647,7 @@ class SketchThemeData with Diagnosticable {
   /// [showSketchActionSheet].
   final SketchStyle? actionSheetStyle;
 
-  /// The charts' frames and words.
+  /// The charts' frames and text.
   final SketchStyle? chartStyle;
 
   /// The line's width.
@@ -1802,7 +1869,7 @@ class SketchThemeData with Diagnosticable {
     chartStyle: chartStyle ?? this.chartStyle,
   );
 
-  /// Between [a] and [b] at [t]: the inks, the hands, the density, the
+  /// Between [a] and [b] at [t]: the colours, the hands, the density, the
   /// pencil, the effects, the paper, the pen, the shadow, the measures; the
   /// motion and each part's style are [a]'s to the middle, then [b]'s.
   static SketchThemeData lerp(SketchThemeData a, SketchThemeData b, double t) {
@@ -1970,7 +2037,7 @@ class SketchThemeData with Diagnosticable {
 }
 
 /// Installs [data] for [child], as Material's `Theme` does, with ui_core's
-/// spacing and tap floors, the default words and icons, and a Material
+/// spacing and minimum tap targets, the default text and icons, and a Material
 /// theme under it (no splash, Sketch's page change) for any Material part
 /// an app keeps.
 ///
@@ -1989,13 +2056,13 @@ class SketchTheme extends StatelessWidget {
   /// What wears it.
   final Widget child;
 
-  /// Sketch's tap floors: 40 by 40 for a finger, 24 by 24 for a pointer, as
+  /// Sketch's minimum tap targets: 40 by 40 for a finger, 24 by 24 for a pointer, as
   /// ui_core's defaults.
   static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   static final SketchThemeData _fallback = SketchThemeData.light();
 
-  /// The theme above [context], or the look by day when there is none.
+  /// The theme above [context], or the look in light mode when there is none.
   static SketchThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
@@ -2027,7 +2094,7 @@ class SketchTheme extends StatelessWidget {
               cursorColor: colors.accent,
               selectionColor: colors.accent.withValues(alpha: 0.26),
               child: IconTheme(
-                data: IconThemeData(color: colors.ink, size: 20),
+                data: IconThemeData(color: colors.text, size: 20),
                 child: DefaultTextStyle(
                   style: data.textTheme.body,
                   child: RawTypefaceScope.merge(
@@ -2096,7 +2163,7 @@ class SketchTheme extends StatelessWidget {
         primary: colors.accent,
         onPrimary: colors.onAccent,
         surface: colors.surface,
-        onSurface: colors.ink,
+        onSurface: colors.text,
         error: colors.danger,
       ),
       textSelectionTheme: TextSelectionThemeData(
@@ -2130,9 +2197,9 @@ class _InheritedSketchTheme extends InheritedTheme {
 
 /// [SketchTheme] that moves to a new [data] (one palette to another, a new
 /// density or effects) on a calm spring, the page and every part on it on
-/// the one timing; at once under Reduce Motion. Day to night, and night to
-/// day, change on one frame: paper and ink cross on the way, and no frame
-/// shows words on a paper of their own grey.
+/// the one timing; at once under Reduce Motion. Light to dark, and dark to
+/// light, change on one frame: paper and colour cross on the way, and no frame
+/// shows text on a paper of their own grey.
 ///
 /// ```dart
 /// AnimatedSketchTheme(data: night ? SketchThemeData.dark() : SketchThemeData.light(), child: page)

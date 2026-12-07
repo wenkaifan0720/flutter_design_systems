@@ -35,7 +35,7 @@ class SketchShadow with Diagnosticable {
   /// The hatching that fills it; null fills it solid.
   final SketchHatch? hatch;
 
-  /// Its ink; null takes the part's line.
+  /// Its colour; null takes the part's line.
   final Color? color;
 
   /// This shadow with the given values replaced.

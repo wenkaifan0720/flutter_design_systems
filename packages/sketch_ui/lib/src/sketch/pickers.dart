@@ -65,8 +65,8 @@ typedef SketchTime = RawTimeOfDay;
 
 /// A month calendar on paper: the month in the hand and two keys that turn
 /// it, the weekdays, the days as figures. The chosen day is inked in a
-/// drawn circle; today's figure is in the ink, circled in pencil; a range
-/// runs as a pale wash between its two inked ends. The arrows walk the
+/// drawn circle; today's figure is in the accent, circled in pencil; a range
+/// runs as a pale overlay between its two inked ends. The arrows walk the
 /// days (the zigzag under the one the keys are on); Enter chooses.
 ///
 /// ```dart
@@ -139,13 +139,13 @@ class SketchCalendar extends StatefulWidget {
 
   /// Overrides, over [SketchThemeData.calendarStyle], for each day's state
   /// (selected for a chosen day or a span's end, hovered, pressed, focused,
-  /// disabled): its paper ([RawStyle.backgroundColor]; the ink on a chosen day of its
+  /// disabled): its paper ([RawStyle.backgroundColor]; the colour on a chosen day of its
   /// own), its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]), its
   /// line ([RawStyle.side], else [RawStyle.sideColor]), its outline (a circle
   /// unless [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners]
-  /// give another), [RawStyle.shadows], its wash ([RawStyle.overlayColor]) and
+  /// give another), [RawStyle.shadows], its overlay ([RawStyle.overlayColor]) and
   /// its size; the month keys' glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]) and the room round it all ([RawStyle.padding]).
+  /// [RawStyle.iconSize]) and the space round it all ([RawStyle.padding]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -264,7 +264,7 @@ class _SketchCalendarState extends State<SketchCalendar> {
                   ),
                   child: Text(
                     header.label,
-                    style: theme.textTheme.label.copyWith(color: c.ink),
+                    style: theme.textTheme.label.copyWith(color: c.text),
                   ),
                 ),
               ),
@@ -296,7 +296,7 @@ class _SketchCalendarState extends State<SketchCalendar> {
           child: Center(
             child: Text(
               label,
-              style: theme.textTheme.bodySmall.copyWith(color: c.inkMuted),
+              style: theme.textTheme.bodySmall.copyWith(color: c.textMuted),
             ),
           ),
         ),
@@ -322,14 +322,14 @@ class _SketchCalendarState extends State<SketchCalendar> {
           final bandFrom = day.isRangeStart && (finished || day.inPreview);
           final bandTo = (day.isRangeEnd && finished) || day.isPreviewEnd;
           final figure = !day.enabled
-              ? c.inkDisabled
+              ? c.disabledText
               : chosen
               ? c.onAccent
               : !day.inMonth
-              ? c.inkMuted
+              ? c.textMuted
               : day.isToday
               ? c.accent
-              : c.ink;
+              : c.text;
           final hover =
               day.enabled &&
               !chosen &&
@@ -337,7 +337,7 @@ class _SketchCalendarState extends State<SketchCalendar> {
                   states.contains(WidgetState.pressed));
           final dayStates = {...states, if (chosen) WidgetState.selected};
           final layered = RawStyleOf(layers, dayStates);
-          final face = sketchFaceSize(
+          final face = sketchControlSize(
             layered,
             Size.square(math.min(dayHeight - 4, 40)),
           );
@@ -359,16 +359,16 @@ class _SketchCalendarState extends State<SketchCalendar> {
                 Center(
                   child: SizedBox.fromSize(
                     size: face,
-                    child: SketchStateWash(
-                      wash:
+                    child: SketchStateLayer(
+                      color:
                           layered.overlayColor?.resolve(dayStates) ??
-                          (hover ? c.hoverWash : null),
+                          (hover ? c.hoverOverlay : null),
                       child: SketchFrame(
                         seed: day.date.day * 31 + day.date.month,
-                        ink: sketchInk(
+                        decoration: sketchDecoration(
                           theme,
                           layered,
-                          SketchInk(
+                          SketchDecoration(
                             round: true,
                             fill: chosen && day.enabled ? c.accent : null,
                             edge: chosen
@@ -518,7 +518,7 @@ class SketchDatePicker extends StatelessWidget {
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// Words shown while no day is chosen.
+  /// Text shown while no day is chosen.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
@@ -591,7 +591,7 @@ class SketchDatePicker extends StatelessWidget {
             open: anchor.isOpen,
             // The field's own label names it; the hint only when it has none.
             semanticLabel: labelText == null && label == null
-                ? hintText ?? sketchWordsOf(hint)
+                ? hintText ?? sketchStringOf(hint)
                 : null,
           ),
           overlayBuilder: (context, info) => _calendarPanel(
@@ -634,7 +634,7 @@ class SketchDatePicker extends StatelessWidget {
 }
 
 /// A date-range field: its two ends as the app's locale writes them; it
-/// opens a range calendar (two months side by side where there is room),
+/// opens a range calendar (two months side by side where there is space),
 /// and a first day and a last close it and give the span to [onChanged].
 /// With [clearable] a span can be taken back: while one is chosen a Clear
 /// key stands under the calendar, at its end, and pressing it closes the
@@ -690,7 +690,7 @@ class SketchDateRangePicker extends StatelessWidget {
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// Words shown while no span is chosen.
+  /// Text shown while no span is chosen.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
@@ -732,7 +732,7 @@ class SketchDateRangePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final theme = SketchTheme.of(context);
     final enabled = onChanged != null;
-    final wide = MediaQuery.sizeOf(context).width >= 760;
+    final wide = MediaQuery.widthOf(context) >= 760;
     final span = value;
     return SketchField(
       labelText: labelText,
@@ -768,7 +768,7 @@ class SketchDateRangePicker extends StatelessWidget {
             open: anchor.isOpen,
             // The field's own label names it; the hint only when it has none.
             semanticLabel: labelText == null && label == null
-                ? hintText ?? sketchWordsOf(hint)
+                ? hintText ?? sketchStringOf(hint)
                 : null,
           ),
           overlayBuilder: (context, info) => _calendarPanel(
@@ -810,8 +810,8 @@ class SketchDateRangePicker extends StatelessWidget {
 
 /// A time typed in a pencil box: the hour, the minute (and the half of the
 /// day where the locale's clock has one) as segments, written as the
-/// reader's clock writes them. The segment the keys are on is washed in
-/// the ink; Up and Down step it; typing fills it and moves on.
+/// reader's clock writes them. The segment the keys are on is shaded in
+/// the accent; Up and Down step it; typing fills it and moves on.
 ///
 /// ```dart
 /// SketchTimeField(labelText: 'Remind me at', value: const SketchTime(hour: 20, minute: 30), onChanged: setTime)
@@ -841,7 +841,7 @@ class SketchTimeField extends StatelessWidget {
   /// Called with the new time; null turns it off.
   final ValueChanged<SketchTime?>? onChanged;
 
-  /// The words over it.
+  /// The text over it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
@@ -868,9 +868,9 @@ class SketchTimeField extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.timeFieldStyle] (then
   /// [SketchThemeData.textFieldStyle]), for its state: the box's paper,
-  /// wash, line, outline, shadows, room and size, as
+  /// overlay, line, outline, shadows, space and size, as
   /// [SketchTextField.style] reads them; the figures ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and the wash on the segment the keys are on
+  /// [RawStyle.textStyle]) and the overlay on the segment the keys are on
   /// ([RawStyle.overlayColor], focused); the clock glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]).
   ///
@@ -928,13 +928,15 @@ class SketchTimeField extends StatelessWidget {
                   context,
                   RawGlyph.clock,
                   size: rest.iconSize ?? 20,
-                  color: enabled ? rest.iconColor ?? c.inkMuted : c.inkDisabled,
+                  color: enabled
+                      ? rest.iconColor ?? c.textMuted
+                      : c.disabledText,
                 ),
               ],
             ),
           ),
           literalBuilder: (context, literal) =>
-              Text(literal, style: figures.copyWith(color: c.inkMuted)),
+              Text(literal, style: figures.copyWith(color: c.textMuted)),
           segmentBuilder: (context, segment) {
             final on = segment.states.contains(WidgetState.focused);
             final touch = RawTapTargets.of(context).touch;
@@ -964,8 +966,8 @@ class SketchTimeField extends StatelessWidget {
                       segment.text,
                       style: figures.copyWith(
                         color: !enabled || segment.isPlaceholder
-                            ? c.inkDisabled
-                            : rest.foregroundColor ?? c.ink,
+                            ? c.disabledText
+                            : rest.foregroundColor ?? c.text,
                       ),
                     ),
                   ),
@@ -990,8 +992,8 @@ class SketchTimeField extends StatelessWidget {
 /// {@category Forms}
 typedef SketchWheelColumn = RawPickerColumn;
 
-/// A wheel: columns of words that turn under a fixed band, the chosen row
-/// between two pencil lines in the ink. A drag or a fling turns a column;
+/// A wheel: columns of text that turn under a fixed band, the chosen row
+/// between two pencil lines in the accent. A drag or a fling turns a column;
 /// Up and Down step the one the keys are on.
 ///
 /// ```dart
@@ -1027,13 +1029,13 @@ class SketchWheelPicker extends StatelessWidget {
   final int visibleItemCount;
 
   /// Overrides, over [SketchThemeData.wheelPickerStyle]: the chosen row's
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]; the others take
+  /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]; the others take
   /// the style in the pencil's grey), each row's least height
   /// ([RawStyle.minimumSize], 40 of its own), the band's lines
   /// ([RawStyle.side], else [RawStyle.sideColor], for a column's state:
   /// focused), the spring a column settles on ([RawStyle.motion]) and the
   /// wheel's size. `fill`, `shape`, `borderRadius`, `corners`, `depth`,
-  /// `shadows` and `padding` don't apply: a wheel is words under a band.
+  /// `shadows` and `padding` don't apply: a wheel is text under a band.
   ///
   /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `motion`.
@@ -1069,11 +1071,11 @@ class SketchWheelPicker extends StatelessWidget {
             style: item.selected
                 ? theme.textTheme.strong
                       .merge(rest.textStyle)
-                      .copyWith(color: rest.foregroundColor ?? c.ink)
+                      .copyWith(color: rest.foregroundColor ?? c.text)
                 : theme.textTheme.body
                       .merge(rest.textStyle)
                       .copyWith(
-                        color: item.enabled ? c.inkMuted : c.inkDisabled,
+                        color: item.enabled ? c.textMuted : c.disabledText,
                       ),
           ),
         ),
@@ -1205,9 +1207,9 @@ class SketchColorPicker extends StatefulWidget {
   /// round the field, the strips and the swatch ([RawStyle.side], else
   /// [RawStyle.sideColor]), the swatch's outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and
-  /// [RawStyle.shadows], the wash on a thumb for its state
+  /// [RawStyle.shadows], the overlay on a thumb for its state
   /// ([RawStyle.overlayColor]), the hex code ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the room round it all ([RawStyle.padding]) and
+  /// [RawStyle.textStyle]), the space round it all ([RawStyle.padding]) and
   /// its size (360 wide at most of its own). `fill` doesn't apply: the
   /// swatch is the colour.
   ///
@@ -1268,23 +1270,23 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
         : side?.color ?? rest.sideColor ?? own;
     final room = rest.padding(Directionality.of(context));
     Widget thumb(Set<WidgetState> states, Color fill) => Center(
-      child: SketchStateWash(
-        wash:
+      child: SketchStateLayer(
+        color:
             RawStyleOf(layers, states).overlayColor?.resolve(states) ??
             (states.contains(WidgetState.hovered) ||
                     states.contains(WidgetState.pressed)
-                ? c.hoverWash
+                ? c.hoverOverlay
                 : null),
         child: SizedBox.square(
           dimension: SketchMetrics.of(context).sliderThumb + 2,
           child: SketchFrame(
             seed: 0x7468,
-            ink: SketchInk(
+            decoration: SketchDecoration(
               round: true,
               fill: fill,
-              edge: c.ink,
+              edge: c.text,
               stroke: 2,
-              focus: states.contains(WidgetState.focused) ? c.ink : null,
+              focus: states.contains(WidgetState.focused) ? c.text : null,
             ),
           ),
         ),
@@ -1297,7 +1299,7 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
         showAlpha: widget.showAlpha,
         areaBuilder: (context, area) => SketchFrame(
           seed: 0x6172,
-          ink: SketchInk(
+          decoration: SketchDecoration(
             edge: line(c.pencil),
             stroke: side?.width ?? theme.stroke,
           ),
@@ -1331,7 +1333,10 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
           height: 14,
           child: SketchFrame(
             seed: channel.index + 0x7472,
-            ink: SketchInk(edge: line(c.pencil), stroke: side?.width ?? 1.2),
+            decoration: SketchDecoration(
+              edge: line(c.pencil),
+              stroke: side?.width ?? 1.2,
+            ),
             child: Padding(
               padding: const EdgeInsets.all(1.2),
               child: DecoratedBox(
@@ -1371,10 +1376,10 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
                   dimension: 28,
                   child: SketchFrame(
                     seed: 0x7377,
-                    ink: sketchInk(
+                    decoration: sketchDecoration(
                       theme,
                       rest,
-                      SketchInk(
+                      SketchDecoration(
                         fill: _controller.color,
                         edge: c.pencil,
                         stroke: theme.stroke,
@@ -1389,7 +1394,7 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
                   _controller.hex,
                   style: theme.textTheme.figure
                       .merge(rest.textStyle)
-                      .copyWith(color: rest.foregroundColor ?? c.ink),
+                      .copyWith(color: rest.foregroundColor ?? c.text),
                 ),
               ],
             ),
@@ -1401,7 +1406,7 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
   }
 }
 
-/// A rating: [itemCount] stars drawn in pencil, filled in the ink up to
+/// A rating: [itemCount] stars drawn in pencil, filled in the accent up to
 /// [value] (halves with [allowHalf]). A press or the arrows set it; under a
 /// pointer it previews; after a key the star at the value carries a light
 /// hatch inside its line. With [onChanged] null it only shows the value.
@@ -1443,7 +1448,7 @@ class SketchRating extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.ratingStyle], for each star's state
-  /// (selected while it is filled, hovered, focused, disabled): the ink it
+  /// (selected while it is filled, hovered, focused, disabled): the colour it
   /// fills with ([RawStyle.iconColor]; a preview in a lighter one), its
   /// side ([RawStyle.iconSize], 24 of its own; [RawStyle.fixedSize], at
   /// least [RawStyle.minimumSize], at most [RawStyle.maximumSize]) and its
@@ -1464,7 +1469,8 @@ class SketchRating extends StatelessWidget {
     final layers = [style, theme.ratingStyle];
     final still = RawStyleOf(layers, const {});
     final side =
-        size ?? sketchFaceSize(still, Size.square(still.iconSize ?? 24)).width;
+        size ??
+        sketchControlSize(still, Size.square(still.iconSize ?? 24)).width;
     final at = value <= 0 ? 0 : (value.ceil() - 1).clamp(0, itemCount - 1);
     return RawRating(
       value: value,
@@ -1482,7 +1488,7 @@ class SketchRating extends StatelessWidget {
         final pen = layered.side;
         final star =
             size ??
-            sketchFaceSize(
+            sketchControlSize(
               layered,
               Size.square(layered.iconSize ?? side),
             ).width;

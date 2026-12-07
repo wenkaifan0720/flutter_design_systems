@@ -1,7 +1,7 @@
 name: sketch_ui
 description: >-
   Flutter controls drawn in pencil on calm paper: every line, circle and icon by hand, hand-lettered labels, a default blue ink, and your own colours in a few lines.
-version: 4.0.0
+version: 4.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/sketch/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/sketch_ui

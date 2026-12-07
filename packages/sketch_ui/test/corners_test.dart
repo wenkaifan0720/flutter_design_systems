@@ -66,7 +66,7 @@ Future<BorderRadius> _radiiOf(
             )
             .first,
       )
-      .ink
+      .decoration
       .radii
       .resolve(direction);
 }

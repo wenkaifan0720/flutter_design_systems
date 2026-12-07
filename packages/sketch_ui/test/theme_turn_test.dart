@@ -32,18 +32,18 @@ SketchThemeData _theme(WidgetTester tester) =>
     SketchTheme.of(tester.element(find.text('Reading now')));
 
 // The ink the card's frame draws this frame.
-SketchInk _card(WidgetTester tester) {
+SketchDecoration _card(WidgetTester tester) {
   final paint = tester.widget<CustomPaint>(
     find
         .descendant(
           of: find.byType(SketchCard),
           matching: find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter is SketchInkPainter,
+            (w) => w is CustomPaint && w.painter is SketchDecorationPainter,
           ),
         )
         .first,
   );
-  return (paint.painter! as SketchInkPainter).ink;
+  return (paint.painter! as SketchDecorationPainter).decoration;
 }
 
 void main() {
@@ -59,7 +59,7 @@ void main() {
       await tester.pumpWidget(_app(from, blue));
       await tester.pumpAndSettle();
       await tester.pumpWidget(_app(to, blue));
-      final frames = <(SketchColors, SketchInk)>[];
+      final frames = <(SketchColors, SketchDecoration)>[];
       for (var frame = 0; frame < 40; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
         frames.add((_theme(tester).colors, _card(tester)));
@@ -70,7 +70,7 @@ void main() {
       expect(want.brightness, to);
       for (final (frame, (colors, ink)) in frames.indexed) {
         expect(colors.paper, want.paper, reason: 'the paper at frame $frame');
-        expect(colors.ink, want.ink, reason: 'the words at frame $frame');
+        expect(colors.text, want.text, reason: 'the words at frame $frame');
         expect(ink.fill, card.fill, reason: 'the card at frame $frame');
         expect(ink.edge, card.edge, reason: 'its line at frame $frame');
       }

@@ -30,15 +30,15 @@ final _stated = RawStyle(
 );
 
 // The frames [part] draws.
-List<SketchInk> _inks(WidgetTester tester, Finder part) => [
+List<SketchDecoration> _inks(WidgetTester tester, Finder part) => [
   for (final frame in tester.widgetList<SketchFrame>(
     find.descendant(of: part, matching: find.byType(SketchFrame)),
   ))
-    frame.ink,
+    frame.decoration,
 ];
 
 // The frame [part] draws with a 2 px line.
-SketchInk _wide(WidgetTester tester, Finder part) =>
+SketchDecoration _wide(WidgetTester tester, Finder part) =>
     _inks(tester, part).singleWhere((ink) => ink.stroke == 2);
 
 SketchColors _colors(WidgetTester tester, Finder part) =>
@@ -116,7 +116,7 @@ void main() {
       style: style,
     );
     await pumpSketch(tester, segmented(_plain));
-    expect(_wide(tester, row).edge, _colors(tester, row).inkFaint);
+    expect(_wide(tester, row).edge, _colors(tester, row).disabledLine);
     expect(row, isNot(paints..line(color: _blue)));
     await pumpSketch(tester, segmented(_stated));
     expect(_wide(tester, row).edge, _green);

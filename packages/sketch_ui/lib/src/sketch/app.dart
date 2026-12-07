@@ -1,5 +1,5 @@
 /// [SketchApp]: an app in Sketch on Flutter's widgets layer; [SketchHost]:
-/// Sketch installed in one widget, by day or by night.
+/// Sketch installed in one widget, in light or dark mode.
 library;
 
 import 'dart:math' as math;
@@ -18,17 +18,17 @@ import 'theme.dart';
 /// in Cupertino: it installs everything an app needs from the look, so
 /// nothing else is set up.
 ///
-/// - **The look.** A [SketchHost] under the navigator: [theme] by day and
-///   [darkTheme] by night (Sketch's own inks when null), picked by
+/// - **The look.** A [SketchHost] under the navigator: [theme] in light mode and
+///   [darkTheme] in dark mode (Sketch's own colours when null), picked by
 ///   [brightness] or the device, moving between them on a calm spring,
-///   [effects] over either, the paper, the words' style and colour, and
+///   [effects] over either, the paper, the text's style and colour, and
 ///   the toasts.
 /// - **Pages.** [home], [routes] and named routes change in Sketch's way
 ///   ([SketchPageRoute], iOS's edge swipe included).
 /// - **Scrolling.** [SketchScrollBehavior], unless [scrollBehavior] is given.
-/// - **Words.** ui_core's words ([RawWidgetsLocalizations]) in the app's
+/// - **Labels.** ui_core's localizations ([RawWidgetsLocalizations]) in the app's
 ///   [locale], its reading direction (right to left in Arabic, Hebrew,
-///   Persian, Urdu and the other languages written so), and the words a
+///   Persian, Urdu and the other languages written so), and the text a
 ///   text field's selection menu says. A delegate in
 ///   [localizationsDelegates] wins over these.
 ///
@@ -128,13 +128,13 @@ class SketchApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The theme by day; Sketch's own ([SketchThemeData.light]) when null.
+  /// The theme in light mode; Sketch's own ([SketchThemeData.light]) when null.
   final SketchThemeData? theme;
 
-  /// The theme by night; Sketch's own ([SketchThemeData.dark]) when null.
+  /// The theme in dark mode; Sketch's own ([SketchThemeData.dark]) when null.
   final SketchThemeData? darkTheme;
 
-  /// Day or night, whatever the device says; the device's when null.
+  /// Light or dark, whatever the device says; the device's when null.
   final Brightness? brightness;
 
   /// The look's effects ([SketchEffects.quiet], [SketchEffects.plain], a
@@ -190,7 +190,7 @@ class SketchApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the platform's task switcher; the day theme's
+  /// The app's colour in the platform's task switcher; the light theme's
   /// accent when null.
   final Color? color;
 
@@ -453,7 +453,7 @@ class SketchScrollBehavior extends ScrollBehavior {
           // sheet's): the line and its wobble take about 3 px.
           mainAxisMargin: 4,
           crossAxisMargin: 4,
-          thumbColor: theme.colors.inkFaint,
+          thumbColor: theme.colors.disabledLine,
           shape: _HandThumb(theme.effects.line),
           child: child,
         );
@@ -532,9 +532,9 @@ class _HandThumb extends OutlinedBorder {
   int get hashCode => roughness.hashCode;
 }
 
-/// Sketch for [child] by the light it is read in: [theme] by day,
-/// [darkTheme] by night (the platform's, a preview frame's, or
-/// [brightness] when given), each Sketch's own inks when left out, moving
+/// Sketch for [child] by the light it is read in: [theme] in light mode,
+/// [darkTheme] in dark mode (the platform's, a preview frame's, or
+/// [brightness] when given), each Sketch's own colours when left out, moving
 /// between them on a calm spring, with a [SketchToaster] over it;
 /// [effects], when given, over either theme's. [SketchApp] puts it under
 /// its navigator; an app on `MaterialApp`, `CupertinoApp` or
@@ -559,13 +559,13 @@ class SketchHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The theme by day; Sketch's own ([SketchThemeData.light]) when null.
+  /// The theme in light mode; Sketch's own ([SketchThemeData.light]) when null.
   final SketchThemeData? theme;
 
-  /// The theme by night; Sketch's own ([SketchThemeData.dark]) when null.
+  /// The theme in dark mode; Sketch's own ([SketchThemeData.dark]) when null.
   final SketchThemeData? darkTheme;
 
-  /// Day or night, whatever the platform says; by the platform when null.
+  /// Light or dark, whatever the platform says; by the platform when null.
   final Brightness? brightness;
 
   /// The look's effects ([SketchEffects.quiet], [SketchEffects.plain], a

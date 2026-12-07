@@ -1,7 +1,7 @@
 /// How Sketch changes pages: through plain paper. A fresh sheet is laid
-/// over the page, then its words come up as it settles a short way from
-/// the reading end; back fades the words to plain paper, then lifts the
-/// sheet. Two pages' words never print on one sheet. A full-screen dialog
+/// over the page, then its text comes up as it settles a short way from
+/// the reading end; back fades the text to plain paper, then lifts the
+/// sheet. Two pages' text never print on one sheet. A full-screen dialog
 /// rises from the foot.
 library;
 
@@ -15,9 +15,9 @@ import 'theme.dart';
 
 /// Sketch's page change, for a `PageTransitionsTheme`: through plain
 /// paper. Over the first [paperShare] of the run the new page's sheet (the
-/// theme's paper) covers the old one; then its words fade in as it comes
+/// theme's paper) covers the old one; then its text fades in as it comes
 /// [travel] pixels in from the reading end and settles without a bounce.
-/// Back runs it the other way: words to plain paper, then the sheet away.
+/// Back runs it the other way: text to plain paper, then the sheet away.
 /// The page beneath never moves. Under Reduce Motion the same fade with
 /// no travel.
 ///
@@ -33,7 +33,7 @@ class SketchPageTransitionsBuilder extends PageTransitionsBuilder {
   /// How far the new page comes in.
   static const double travel = 24;
 
-  /// The share of the run the plain sheet takes before the words show.
+  /// The share of the run the plain sheet takes before the text shows.
   static const double paperShare = 0.35;
 
   @override

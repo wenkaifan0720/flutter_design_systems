@@ -47,8 +47,8 @@ class SketchDialog extends StatelessWidget {
   /// Overrides, over [SketchThemeData.dialogStyle]: its paper
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners], each corner's step), [RawStyle.shadows], the room
-  /// inside ([RawStyle.padding]), the title's words ([RawStyle.foregroundColor],
+  /// [RawStyle.corners], each corner's step), [RawStyle.shadows], the space
+  /// inside ([RawStyle.padding]), the title's text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its size ([RawStyle.minimumSize],
   /// [RawStyle.maximumSize], [RawStyle.fixedSize]; [maxWidth] at most of
   /// its own) and what stands under and over it
@@ -70,7 +70,7 @@ class SketchDialog extends StatelessWidget {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
-    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final narrow = MediaQuery.widthOf(context) < 600;
     const box = Size(400, 240);
     return ConstrainedBox(
       constraints: sketchConstraints(layered, maxWidth: maxWidth),
@@ -85,13 +85,13 @@ class SketchDialog extends StatelessWidget {
           layered,
           const {},
           SketchFrame(
-            seed: sketchSeed('dialog${sketchWordsOf(title) ?? ''}'),
-            ink: sketchInk(
+            seed: sketchSeed('dialog${sketchStringOf(title) ?? ''}'),
+            decoration: sketchDecoration(
               theme,
               layered,
-              SketchInk(
+              SketchDecoration(
                 fill: c.raised,
-                edge: c.inkMuted,
+                edge: c.textMuted,
                 stroke: theme.stroke,
                 wobbleScale: 1.1,
                 drawnShadow: theme.shadow,
@@ -120,7 +120,7 @@ class SketchDialog extends StatelessWidget {
                     Semantics(
                       header: true,
                       namesRoute: true,
-                      child: sketchWords(
+                      child: sketchSlotText(
                         title!,
                         style: theme.textTheme.title
                             .merge(layered.textStyle)
@@ -136,7 +136,7 @@ class SketchDialog extends StatelessWidget {
                       child: SingleChildScrollView(
                         child: DefaultTextStyle.merge(
                           style: theme.textTheme.body.copyWith(
-                            color: c.inkMuted,
+                            color: c.textMuted,
                           ),
                           child: content!,
                         ),
@@ -335,8 +335,8 @@ class SketchSheet extends StatelessWidget {
   /// [SketchThemeData.dialogStyle]): its paper ([RawStyle.backgroundColor]), its line
   /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners] over its own, the top two
-  /// large and the foot square), [RawStyle.shadows], the room round what it
-  /// holds ([RawStyle.padding]), the title's words ([RawStyle.foregroundColor],
+  /// large and the foot square), [RawStyle.shadows], the space round what it
+  /// holds ([RawStyle.padding]), the title's text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its size ([RawStyle.minimumSize],
   /// [RawStyle.maximumSize], [RawStyle.fixedSize]; [maxWidth] wide and nine
   /// tenths of the screen high at most of its own) and what stands under
@@ -387,13 +387,13 @@ class SketchSheet extends StatelessWidget {
             layered,
             const {},
             SketchFrame(
-              seed: sketchSeed('sheet${sketchWordsOf(title) ?? ''}'),
-              ink: sketchInk(
+              seed: sketchSeed('sheet${sketchStringOf(title) ?? ''}'),
+              decoration: sketchDecoration(
                 theme,
                 layered,
-                SketchInk(
+                SketchDecoration(
                   fill: c.raised,
-                  edge: c.inkMuted,
+                  edge: c.textMuted,
                   stroke: theme.stroke,
                   wobbleScale: 1.1,
                   drawnShadow: theme.shadow,
@@ -429,7 +429,7 @@ class SketchSheet extends StatelessWidget {
                                       ? const SizedBox()
                                       : Semantics(
                                           header: true,
-                                          child: sketchWords(
+                                          child: sketchSlotText(
                                             title!,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -509,7 +509,7 @@ class SketchSheet extends StatelessWidget {
                                       height: 5,
                                       child: CustomPaint(
                                         painter: _GripPainter(
-                                          color: c.inkMuted,
+                                          color: c.textMuted,
                                         ),
                                       ),
                                     ),
@@ -641,7 +641,7 @@ Future<T?> showSketchBottomSheet<T>({
   bool barrierDismissible = true,
   bool dialogOnDesk = true,
 }) {
-  if (dialogOnDesk && MediaQuery.sizeOf(context).width >= sketchDeskWidth) {
+  if (dialogOnDesk && MediaQuery.widthOf(context) >= sketchDeskWidth) {
     return showSketchDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
@@ -664,7 +664,7 @@ Future<T?> showSketchBottomSheet<T>({
   return _showSheet<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    semanticLabel: sketchWordsOf(title),
+    semanticLabel: sketchStringOf(title),
     builder: (context) => SketchSheet(
       title: title,
       footer: footer,
@@ -713,7 +713,7 @@ Future<T?> showSketchSideSheet<T>({
       width: width,
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
-      semanticLabel: sketchWordsOf(title),
+      semanticLabel: sketchStringOf(title),
       builder: (context, details) => SketchTheme(
         data: theme,
         child: _SidePanel(
@@ -757,7 +757,7 @@ class _SidePanel extends StatelessWidget {
         child: SketchRule(
           color: pen?.style == BorderStyle.none
               ? const Color(0x00000000)
-              : pen?.color ?? layered.sideColor ?? c.inkMuted,
+              : pen?.color ?? layered.sideColor ?? c.textMuted,
           width: pen?.width ?? theme.stroke,
           side: details.side == AxisDirection.left
               ? AxisDirection.right
@@ -777,12 +777,13 @@ class _SidePanel extends StatelessWidget {
                             ? const SizedBox.shrink()
                             : Semantics(
                                 header: true,
-                                child: sketchWords(
+                                child: sketchSlotText(
                                   title!,
                                   style: theme.textTheme.title
                                       .merge(layered.textStyle)
                                       .copyWith(
-                                        color: layered.foregroundColor ?? c.ink,
+                                        color:
+                                            layered.foregroundColor ?? c.text,
                                       ),
                                 ),
                               ),
@@ -808,7 +809,7 @@ class _SidePanel extends StatelessWidget {
                       const EdgeInsets.all(SketchSpacing.large),
                     ),
                     child: DefaultTextStyle(
-                      style: theme.textTheme.body.copyWith(color: c.ink),
+                      style: theme.textTheme.body.copyWith(color: c.text),
                       child: Builder(builder: builder),
                     ),
                   ),
@@ -852,16 +853,16 @@ class SketchSheetAction<T> {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What choosing it gives back.
   final T value;
 
-  /// Its glyph, before the words (an [Icon] is redrawn in pencil).
+  /// Its glyph, before the text (an [Icon] is redrawn in pencil).
   final Widget? icon;
 
-  /// Whether it destroys something: its key in the danger ink.
+  /// Whether it destroys something: its key in the danger colour.
   final bool isDestructiveAction;
 
   /// Whether it can be chosen.
@@ -872,7 +873,7 @@ class SketchSheetAction<T> {
 /// in the hand, its [message], a key for each action and Cancel under a
 /// pencil line. Gives back the chosen action's value, or null. [style]
 /// overrides, over [SketchThemeData.actionSheetStyle], what
-/// [SketchSheet.style] reads, and the title's words ([RawStyle.foregroundColor],
+/// [SketchSheet.style] reads, and the title's text ([RawStyle.foregroundColor],
 /// [RawStyle.textStyle]).
 ///
 /// ```dart
@@ -896,7 +897,7 @@ Future<T?> showSketchActionSheet<T>({
   final words = RawWidgetsLocalizations.of(context);
   return _showSheet<T>(
     context: context,
-    semanticLabel: sketchWordsOf(title),
+    semanticLabel: sketchStringOf(title),
     builder: (context) => _ActionSheet<T>(
       title: title,
       message: message,
@@ -938,20 +939,20 @@ class _ActionSheet<T> extends StatelessWidget {
           if (title != null)
             Semantics(
               header: true,
-              child: sketchWords(
+              child: sketchSlotText(
                 title!,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.title
                     .merge(layered.textStyle)
-                    .copyWith(color: layered.foregroundColor ?? c.ink),
+                    .copyWith(color: layered.foregroundColor ?? c.text),
               ),
             ),
           if (message != null) ...[
             const SizedBox(height: SketchSpacing.small),
-            sketchWords(
+            sketchSlotText(
               message!,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall.copyWith(color: c.inkMuted),
+              style: theme.textTheme.bodySmall.copyWith(color: c.textMuted),
             ),
           ],
           if (title != null || message != null)
@@ -1003,14 +1004,14 @@ class SketchToaster extends StatelessWidget {
   /// paper ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
   /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows], its words ([RawStyle.foregroundColor],
+  /// [RawStyle.shadows], its text ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its close glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the room inside ([RawStyle.padding]), its size
+  /// [RawStyle.iconSize]), the space inside ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize];
   /// 440 wide at most of its own), the spring it comes and goes on
   /// ([RawStyle.motion]) and what stands under and over it
   /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
-  /// `overlay` doesn't apply: the note is not a key (its keys wash on
+  /// `overlay` doesn't apply: the note is not a key (its keys overlay on
   /// their own).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -1053,7 +1054,7 @@ class _Toast extends StatelessWidget {
     final c = theme.colors;
     final t = details.toast;
     final layered = RawStyleOf([style, theme.toastStyle], const {});
-    final ink = layered.foregroundColor ?? c.ink;
+    final ink = layered.foregroundColor ?? c.text;
     const box = Size(400, 56);
     final words = RawWidgetsLocalizations.of(context);
     final action = c.accent;
@@ -1078,12 +1079,12 @@ class _Toast extends StatelessWidget {
               const {},
               SketchFrame(
                 seed: sketchSeed('toast${t.message}'),
-                ink: sketchInk(
+                decoration: sketchDecoration(
                   theme,
                   layered,
-                  SketchInk(
+                  SketchDecoration(
                     fill: c.raised,
-                    edge: c.inkMuted,
+                    edge: c.textMuted,
                     stroke: theme.stroke,
                     wobbleScale: 1.1,
                     drawnShadow: theme.shadow,

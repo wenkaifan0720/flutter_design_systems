@@ -1,6 +1,6 @@
 /// Sketch: an app drawn by a steady hand on calm paper. Every frame is a
 /// pencil line round a regular shape; titles and labels in the hand
-/// (Caveat), words and numbers in a calm print (Shantell Sans).
+/// (Caveat), text and numbers in a calm print (Shantell Sans).
 library;
 
 export 'sketch/actions.dart';
