@@ -149,7 +149,7 @@ ApplianceColors toyColors(Brightness brightness) {
   return colors.copyWith(
     housingTop: at(colors.housingTop),
     housingBottom: at(colors.housingBottom),
-    face: at(colors.face),
+    surface: at(colors.surface),
     well: at(colors.well),
     trough: at(colors.trough),
     keyTop: at(colors.keyTop),

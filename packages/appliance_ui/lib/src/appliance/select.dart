@@ -35,11 +35,11 @@ class ApplianceSelectItem<T> {
   final T value;
 
   /// What it says: a [Text] in a menu row's print and, when chosen, on the
-  /// key (its words also said to a screen reader and typed ahead to), or any
+  /// key (its text also said to a screen reader and typed ahead to), or any
   /// widget as given.
   final Widget label;
 
-  /// A glyph before [label], in the row's ink at 18: in the open list and,
+  /// A glyph before [label], in the row's text colour at 18: in the open list and,
   /// when it is chosen, on the key.
   final Widget? leading;
 
@@ -53,12 +53,12 @@ class ApplianceSelectItem<T> {
 ///
 /// Its list rises on a faceplate under the key, as wide as the key (wider
 /// only as far as its longest option needs). Down the list's start runs a
-/// column of lamps: the chosen option's is lit and its words stand in medium
+/// column of lamps: the chosen option's is highlighted and its text stands in medium
 /// weight. The one row the pointer or the keyboard is on sits down as a
 /// pressed key, inset from the faceplate's edge by the same 4 px on every
 /// side, its corners concentric with the faceplate's.
 ///
-/// The lit row follows the pointer (`highlightFollowsPointer`), as in a
+/// The highlighted row follows the pointer (`highlightFollowsPointer`), as in a
 /// desktop's own menus, and the keys go on from wherever it is. Opened by a
 /// press, the list lights no row until the pointer or a key moves; opened
 /// from the keyboard (Enter, Space, Down or Up), it lights the chosen
@@ -109,7 +109,7 @@ class ApplianceSelect<T> extends StatefulWidget {
   /// Called with the value chosen; null disables the select.
   final ValueChanged<T>? onChanged;
 
-  /// The words over the key.
+  /// The text over the key.
   final String? labelText;
 
   /// The select's name for a screen reader when [labelText] is not shown.
@@ -249,7 +249,7 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
           focusNode: _focus,
           expanded: anchor?.isOpen,
           // The field names the key (its label, or the semantic label).
-          semanticValue: applianceWordsOf(chosen?.label),
+          semanticValue: applianceTextOf(chosen?.label),
           excludeSemantics: true,
           builder: (context, states, _) {
             final layered = RawStyleOf(
@@ -262,11 +262,14 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
             final disabled = !enabled;
             final down = states.contains(WidgetState.pressed) || open;
             final base = disabled
-                ? ApplianceFace.key(c, radius: theme.radiusKey).asDisabled(c)
+                ? ApplianceSurfaceDecoration.key(
+                    c,
+                    radius: theme.radiusKey,
+                  ).asDisabled(c)
                 : down
-                ? ApplianceFace.keyDown(c, radius: theme.radiusKey)
-                : ApplianceFace.key(c, radius: theme.radiusKey);
-            final ink = disabled ? c.printDisabled : c.print;
+                ? ApplianceSurfaceDecoration.keyDown(c, radius: theme.radiusKey)
+                : ApplianceSurfaceDecoration.key(c, radius: theme.radiusKey);
+            final ink = disabled ? c.textDisabled : c.text;
             final f = layered.on(
               base.copyWith(
                 foreground: ink,
@@ -290,7 +293,7 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
                     : null,
                 height: box.height,
                 child: AnimatedApplianceSurface(
-                  face: f,
+                  decoration: f,
                   child: Padding(
                     padding:
                         layered.padding(Directionality.of(context)) ??
@@ -316,9 +319,9 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
                             layered.text(
                               theme.textTheme.body.copyWith(
                                 color: disabled
-                                    ? c.printDisabled
+                                    ? c.textDisabled
                                     : chosen == null
-                                    ? c.printMuted
+                                    ? c.textMuted
                                     : f.foreground,
                               ),
                             ),
@@ -340,7 +343,7 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
                           context,
                           RawGlyph.dropdown,
                           size: 16,
-                          color: disabled ? c.printDisabled : c.printMuted,
+                          color: disabled ? c.textDisabled : c.textMuted,
                         ),
                       ],
                     ),
@@ -366,7 +369,7 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
             ),
             arrowKeyNavigation: true,
             semanticLabel:
-                widget.semanticLabel ?? labelText ?? applianceWordsOf(label),
+                widget.semanticLabel ?? labelText ?? applianceTextOf(label),
             placement: const RawPopoverPlacement(
               gap: ApplianceSpacing.tight + 2,
               margin: ApplianceSpacing.small,
@@ -516,12 +519,12 @@ class ApplianceMenuPlate extends StatelessWidget {
     final own = BorderRadius.circular(theme.radiusTrough);
     final face = panel
         .on(
-          ApplianceFace(
+          ApplianceSurfaceDecoration(
             top: theme.colors.keyTop,
-            bottom: theme.colors.face,
+            bottom: theme.colors.surface,
             lift: 1,
             radius: own,
-            foreground: theme.colors.print,
+            foreground: theme.colors.text,
           ),
           corners: false,
         )
@@ -560,7 +563,7 @@ class ApplianceMenuPlate extends StatelessWidget {
               ],
         ),
         child: ApplianceSurface(
-          face: face,
+          decoration: face,
           child: ConstrainedBox(
             constraints: panel.boxOf(
               BoxConstraints(maxHeight: maxHeight ?? double.infinity),
@@ -622,7 +625,7 @@ class _SelectList<T> extends StatefulWidget {
 class _SelectListState<T> extends State<_SelectList<T>> {
   late final List<FocusNode> _nodes = [
     for (final item in widget.items)
-      FocusNode(debugLabel: applianceWordsOf(item.label)),
+      FocusNode(debugLabel: applianceTextOf(item.label)),
   ];
 
   // The one lit row: where the pointer or the keyboard last went.
@@ -679,7 +682,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     return ApplianceMenuPlate(
       maxHeight: widget.maxHeight,
       child: ApplianceTypeAhead(
-        labels: [for (final item in items) applianceWordsOf(item.label) ?? ''],
+        labels: [for (final item in items) applianceTextOf(item.label) ?? ''],
         nodes: [
           for (final (i, item) in items.indexed)
             item.enabled ? _nodes[i] : null,
@@ -704,8 +707,8 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                   focusNode: _nodes[i],
                   selected: item.value == widget.value,
                   semanticSelected: item.value == widget.value,
-                  semanticLabel: applianceWordsOf(item.label),
-                  excludeSemantics: applianceWordsOf(item.label) != null,
+                  semanticLabel: applianceTextOf(item.label),
+                  excludeSemantics: applianceTextOf(item.label) != null,
                   builder: (context, states, _) {
                     final row = RawStyleOf([theme.menuStyle], states);
                     final chosen = item.value == widget.value;
@@ -714,8 +717,8 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                         (_lit == i || states.contains(WidgetState.pressed));
                     final words =
                         row.foregroundColor ??
-                        (item.enabled ? c.print : c.printDisabled);
-                    final face = ApplianceFace(
+                        (item.enabled ? c.text : c.textDisabled);
+                    final face = ApplianceSurfaceDecoration(
                       top: lit
                           ? c.keyDownTop
                           : c.keyDownTop.withValues(alpha: 0),
@@ -733,7 +736,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                     return SizedBox(
                       height: rowHeight,
                       child: AnimatedApplianceSurface(
-                        face: row.backgroundColor == null
+                        decoration: row.backgroundColor == null
                             ? face
                             : row.on(face, colors: c),
                         child: Padding(

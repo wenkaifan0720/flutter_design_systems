@@ -20,7 +20,7 @@ import 'theme.dart';
 // The ui_core types this part's API takes, through the look's barrel.
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 
-/// The width a fader cap's touch takes: the touch floor on every input
+/// The width a fader cap's touch takes: the minimum touch target on every input
 /// (40, or the app's [RawTapTargetScope]), so a finger finds it on a
 /// pointer device too.
 double _capReachOf(BuildContext context) =>
@@ -74,13 +74,13 @@ class _SlotPainter extends CustomPainter {
       Offset(math.min(a, b), y),
       Offset(math.max(a, b), y),
       Paint()
-        ..color = enabled ? colors.signal : colors.printDisabled
+        ..color = enabled ? colors.signal : colors.textDisabled
         ..strokeWidth = 2
         ..strokeCap = StrokeCap.round,
     );
     if (ticks > 0) {
       final tick = Paint()
-        ..color = enabled ? colors.printMuted : colors.printDisabled
+        ..color = enabled ? colors.textMuted : colors.textDisabled
         ..strokeWidth = 1;
       for (var i = 0; i <= ticks; i++) {
         final x = size.width * i / ticks;
@@ -129,11 +129,14 @@ class _Cap extends StatelessWidget {
       },
     );
     final face = layered.on(
-      ApplianceFace.key(c, radius: ApplianceSpacing.tight).copyWith(
+      ApplianceSurfaceDecoration.key(
+        c,
+        radius: ApplianceSpacing.tight,
+      ).copyWith(
         lift: !enabled ? 0.35 : (held ? 0.6 : 1),
         foreground: enabled
             ? Color.lerp(
-                c.print,
+                c.text,
                 c.signal,
                 focused
                     ? 0.85
@@ -141,7 +144,7 @@ class _Cap extends StatelessWidget {
                     ? 0.14
                     : 0,
               )
-            : c.printDisabled,
+            : c.textDisabled,
       ),
       colors: c,
     );
@@ -149,7 +152,7 @@ class _Cap extends StatelessWidget {
     return SizedBox.fromSize(
       size: layered.sizeOf(_capSize),
       child: AnimatedApplianceSurface(
-        face: face,
+        decoration: face,
         child: Center(
           child: Container(width: 2, height: 14, color: face.foreground),
         ),
@@ -430,7 +433,7 @@ class _ApplianceSliderState extends State<ApplianceSlider> {
   }
 }
 
-/// A range: two fader caps in one slot, the slot lit between them. Each cap
+/// A range: two fader caps in one slot, the slot filled between them. Each cap
 /// is its own stop for the keys and the screen reader; they never pass.
 ///
 /// ```dart
@@ -650,7 +653,7 @@ class _KnobPainter extends CustomPainter {
     );
     final d = Offset(math.sin(angle), -math.cos(angle));
     final mark = Paint()
-      ..color = enabled ? colors.signal : colors.printDisabled
+      ..color = enabled ? colors.signal : colors.textDisabled
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     switch (knob.mark) {
@@ -832,10 +835,10 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                               .text(theme.textTheme.secondary)
                               .copyWith(
                                 color: !enabled
-                                    ? c.printDisabled
+                                    ? c.textDisabled
                                     : i == _index
-                                    ? look.foregroundColor ?? c.print
-                                    : c.printMuted,
+                                    ? look.foregroundColor ?? c.text
+                                    : c.textMuted,
                                 fontWeight: i == _index
                                     ? FontWeight.w600
                                     : null,
@@ -880,7 +883,7 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                 axis: Axis.vertical,
                 semanticLabel: widget.semanticLabel,
                 semanticFormatterCallback: (v) =>
-                    applianceWordsOf(widget.options[v.round()].label) ??
+                    applianceTextOf(widget.options[v.round()].label) ??
                     '${widget.options[v.round()].value}',
                 focusNode: widget.focusNode,
                 minimumSize: Size.square(d),
@@ -995,7 +998,7 @@ class ApplianceRating extends StatefulWidget {
     this.style,
   });
 
-  /// How many stars are lit (in part, for a shown average).
+  /// How many stars are highlighted (in part, for a shown average).
   final double value;
 
   /// Called with the stars chosen, a whole number of them, as the [value]

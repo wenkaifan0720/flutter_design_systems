@@ -316,7 +316,7 @@ void main() {
     // Focus and hover light a menu row's legend; only a held press sinks it.
     testWidgets('selected list and held menu row at $width', (t) async {
       final pressed = keys.copyWith(
-        face: _outer,
+        surface: _outer,
         keyDownTop: _inner,
         keyDownBottom: _inner,
       );
@@ -380,7 +380,7 @@ void main() {
             ),
           ),
         ),
-        keys.copyWith(keyTop: _outer, face: _outer, display: _inner),
+        keys.copyWith(keyTop: _outer, surface: _outer, display: _inner),
       );
       final toast = showApplianceToast(page, 'Saved', persist: true);
       await t.pumpAndSettle();
@@ -406,7 +406,7 @@ void main() {
         ),
         keys.copyWith(
           keyTop: const Color(0xFF333333),
-          face: const Color(0xFF333333),
+          surface: const Color(0xFF333333),
           display: _outer,
           signalTop: const Color(0xFFEEEEEE),
           onDisplay: _inner,

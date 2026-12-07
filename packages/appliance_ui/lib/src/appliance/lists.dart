@@ -49,7 +49,7 @@ class AppliancePanel extends StatelessWidget {
   /// What it holds.
   final Widget child;
 
-  /// The room round [child]; 16 on every side when null.
+  /// The space round [child]; 16 on every side when null.
   final EdgeInsetsGeometry? padding;
 
   /// What a press does; null: a plate that only holds.
@@ -67,7 +67,7 @@ class AppliancePanel extends StatelessWidget {
   /// `corners`, `padding`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
-  /// The room a plate leaves round its content.
+  /// The space a plate leaves round its content.
   static const EdgeInsets defaultPadding = EdgeInsets.all(
     ApplianceSpacing.regular,
   );
@@ -80,9 +80,9 @@ class AppliancePanel extends StatelessWidget {
       final layered = RawStyleOf([style, theme.panelStyle], states);
       final pressed = states.contains(WidgetState.pressed);
       final face = layered.on(
-        ApplianceFace.plate(c, radius: theme.radiusPanel).copyWith(
-          top: pressed ? Color.lerp(c.face, c.keyDownTop, 0.5) : null,
-          bottom: pressed ? Color.lerp(c.face, c.keyDownBottom, 0.5) : null,
+        ApplianceSurfaceDecoration.plate(c, radius: theme.radiusPanel).copyWith(
+          top: pressed ? Color.lerp(c.surface, c.keyDownTop, 0.5) : null,
+          bottom: pressed ? Color.lerp(c.surface, c.keyDownBottom, 0.5) : null,
           lift: pressed ? -0.3 : 0,
           travel: pressed ? 0.5 : 0,
           focus: c.signal.withValues(alpha: applianceControlLight(states)),
@@ -107,7 +107,7 @@ class AppliancePanel extends StatelessWidget {
           child: inner,
         );
       }
-      return AnimatedApplianceSurface(face: face, child: inner);
+      return AnimatedApplianceSurface(decoration: face, child: inner);
     }
 
     if (onTap == null) return plate(const {});
@@ -155,7 +155,7 @@ class ApplianceSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The words: a [Text] set in capitals as printed (a screen reader hears
+  /// The text: a [Text] set in capitals as printed (a screen reader hears
   /// them as written), or any widget as given.
   final Widget text;
 
@@ -173,7 +173,7 @@ class ApplianceSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final layered = RawStyleOf([style, theme.sectionHeaderStyle], const {});
-    final words = applianceWordsOf(text);
+    final words = applianceTextOf(text);
     final legend = Semantics(
       header: true,
       label: words,
@@ -351,10 +351,10 @@ class ApplianceDivider extends StatelessWidget {
     this.style,
   });
 
-  /// The room before it.
+  /// The space before it.
   final double indent;
 
-  /// The room after it.
+  /// The space after it.
   final double endIndent;
 
   /// Whether it runs down instead of across.
@@ -376,7 +376,7 @@ class ApplianceDivider extends StatelessWidget {
     ], const {});
     final c = ApplianceTheme.of(context).colors;
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final dark = look.foregroundColor ?? (contrast ? c.printMuted : c.hairline);
+    final dark = look.foregroundColor ?? (contrast ? c.textMuted : c.hairline);
     Widget line(Color color) => vertical
         ? SizedBox(width: 1, child: ColoredBox(color: color))
         : SizedBox(height: 1, child: ColoredBox(color: color));
@@ -426,7 +426,7 @@ class _UnderWords extends StatelessWidget {
         );
 }
 
-/// Holds the states of a row's key that lies under its words, so the face
+/// Holds the states of a row's key that lies under its text, so the surface
 /// round both follows them.
 class _KeyedRow extends StatefulWidget {
   const _KeyedRow({required this.builder});
@@ -522,7 +522,7 @@ class ApplianceListTile extends StatelessWidget {
   /// Whether it can be pressed.
   final bool enabled;
 
-  /// The row's name for a screen reader, in place of its words.
+  /// The row's name for a screen reader, in place of its text.
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.listTileStyle].
@@ -543,11 +543,11 @@ class ApplianceListTile extends StatelessWidget {
     // A tag at the end is words, part of the row's name; anything else
     // there is a control with a press and a node of its own.
     final value = trailing is Text ? trailing : null;
-    final valueWords = applianceWordsOf(value);
+    final valueWords = applianceTextOf(value);
     final control =
         trailing != null && trailing is! ApplianceTag && value == null;
-    final titleWords = applianceWordsOf(title);
-    final subtitleWords = applianceWordsOf(subtitle);
+    final titleWords = applianceTextOf(title);
+    final subtitleWords = applianceTextOf(subtitle);
     // An avatar of the title's own name would say it twice.
     final echo = switch (leading) {
       ApplianceAvatar(:final name) => titleWords?.contains(name) ?? false,
@@ -571,22 +571,22 @@ class ApplianceListTile extends StatelessWidget {
       final ink =
           layered.foregroundColor ??
           (disabled
-              ? c.printDisabled
+              ? c.textDisabled
               : isDestructiveAction
               ? c.danger
               : Color.lerp(
-                  c.print,
-                  c.signalInk,
+                  c.text,
+                  c.signalText,
                   applianceControlLight(states),
                 )!);
-      final muted = disabled ? c.printDisabled : c.printMuted;
+      final muted = disabled ? c.textDisabled : c.textMuted;
       final chevron = showChevron ?? (onTap != null && !control);
       // In a list group, concentric with the plate's corners.
-      final face = applianceNestedFace(
+      final face = applianceNestedDecoration(
         context,
         ApplianceNested.listRow,
         layered,
-        ApplianceFace(
+        ApplianceSurfaceDecoration(
           top: down ? c.keyDownTop : _none(c.keyDownTop),
           bottom: down ? c.keyDownBottom : _none(c.keyDownBottom),
           lift: down ? -0.6 : 0,
@@ -603,7 +603,7 @@ class ApplianceListTile extends StatelessWidget {
         // Room for the bezel inside the row.
         padding: const EdgeInsets.all(keyInset),
         child: AnimatedApplianceSurface(
-          face: face,
+          decoration: face,
           child: _UnderWords(
             under: under,
             child: ConstrainedBox(
@@ -640,9 +640,7 @@ class ApplianceListTile extends StatelessWidget {
                               data: IconThemeData(
                                 size: MediaQuery.textScalerOf(context)
                                     .scale(layered.iconSize ?? 20),
-                                color: disabled
-                                    ? c.printDisabled
-                                    : c.printMuted,
+                                color: disabled ? c.textDisabled : c.textMuted,
                               ),
                               child: SizedBox.square(
                                 dimension: MediaQuery.textScalerOf(context)
@@ -752,7 +750,7 @@ class ApplianceListTile extends StatelessWidget {
                           context,
                           RawGlyph.chevronEnd,
                           size: 16,
-                          color: disabled ? c.printDisabled : c.printMuted,
+                          color: disabled ? c.textDisabled : c.textMuted,
                         ),
                       ],
                     ],

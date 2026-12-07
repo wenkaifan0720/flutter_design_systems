@@ -33,7 +33,7 @@ Widget applianceMenuEntryRow(
     selected: entry.checked,
     isDestructiveAction: entry.isDestructiveAction,
     trailing: entry.isSubmenu
-        ? _MenuChevron(color: c.printMuted)
+        ? _MenuChevron(color: c.textMuted)
         : entry.shortcut == null
         ? null
         : ApplianceMenuShortcut(entry.shortcut!),
@@ -41,7 +41,7 @@ Widget applianceMenuEntryRow(
 }
 
 /// A menu's plate round its [items], rising from its anchor on [info]'s
-/// animation; at least [minWidth] wide, its rows scrolling when the room
+/// animation; at least [minWidth] wide, its rows scrolling when the space
 /// ([RawPopoverInfo.maxSize]) is short.
 Widget applianceMenuPanel(
   RawPopoverInfo info,
@@ -80,7 +80,7 @@ class _MenuChevron extends StatelessWidget {
   /// A chevron in [color].
   const _MenuChevron({required this.color});
 
-  /// Its ink.
+  /// Its text colour.
   final Color color;
 
   @override

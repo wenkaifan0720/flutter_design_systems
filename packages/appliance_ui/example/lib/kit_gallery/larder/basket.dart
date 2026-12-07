@@ -376,7 +376,11 @@ class LarderTotals extends StatelessWidget {
             value: larderPrice(subtotal + delivery),
             excludeSemantics: true,
             child: ApplianceSurface(
-              face: ApplianceFace.well(c, fill: c.display, radius: 8),
+              decoration: ApplianceSurfaceDecoration.well(
+                c,
+                fill: c.display,
+                radius: 8,
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: ApplianceSpacing.regular,

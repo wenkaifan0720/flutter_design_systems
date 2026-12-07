@@ -1,12 +1,12 @@
-/// Where Appliance's face comes from. The `appliance_ui` package bundles
+/// Where Appliance's typeface comes from. The `appliance_ui` package bundles
 /// Barlow and sets [applianceFontPackage] to its own name; a host app that
-/// bundles the face itself leaves it null.
+/// bundles the typeface itself leaves it null.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// The package that bundles Appliance's face, or null when the app does.
+/// The package that bundles Appliance's typeface, or null when the app does.
 /// Every Appliance text style passes it as `TextStyle.package`.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? applianceFontPackage = 'appliance_ui';
@@ -28,7 +28,7 @@ const Map<int, String> _weights = {
 
 /// [family] under the name Flutter registers it by: `Barlow` when the app
 /// bundles it, `packages/appliance_ui/Barlow` from the package. A test that
-/// loads the face itself loads it under this name.
+/// loads the typeface itself loads it under this name.
 ///
 /// ```dart
 /// final loader = FontLoader(applianceRegisteredFamily(applianceFontFamily));
@@ -37,7 +37,7 @@ String applianceRegisteredFamily(String family) => applianceFontPackage == null
     ? family
     : 'packages/$applianceFontPackage/$family';
 
-/// Loads the face Appliance bundles and Lucide, the glyphs its parts draw
+/// Loads the typeface Appliance bundles and Lucide, the glyphs its parts draw
 /// ([LucideIcons]) into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and

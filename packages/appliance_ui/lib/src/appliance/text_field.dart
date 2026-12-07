@@ -18,7 +18,7 @@ import 'shared/field_frame.dart';
 import 'shared/slot.dart';
 import 'shared/message_reveal.dart';
 
-/// The words over a field: printed on the panel, 14 px medium, 8 px above
+/// The text over a field: printed on the panel, 14 px medium, 8 px above
 /// the well.
 ///
 /// ```dart
@@ -33,7 +33,7 @@ class ApplianceFieldLabel extends StatelessWidget {
     this.style,
   });
 
-  /// The words: a [Text] in the label's print, or any widget as given.
+  /// The text: a [Text] in the label's print, or any widget as given.
   final Widget text;
 
   /// Whether the field is live; a disabled field's label greys.
@@ -64,8 +64,8 @@ class ApplianceFieldLabel extends StatelessWidget {
             )
             .copyWith(
               color: enabled
-                  ? look.foregroundColor ?? theme.colors.print
-                  : theme.colors.printDisabled,
+                  ? look.foregroundColor ?? theme.colors.text
+                  : theme.colors.textDisabled,
             ),
         (words, style) => Text(words, style: style),
       ),
@@ -107,7 +107,7 @@ class ApplianceFieldMessage extends StatelessWidget {
   /// its danger red).
   ///
   /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the line takes
-  /// the field's width and its words' height.
+  /// the field's width and its text's height.
   ///
   /// Reads only `foreground`, `padding` and `textStyle`.
   final ApplianceStyle? style;
@@ -133,7 +133,7 @@ class ApplianceFieldMessage extends StatelessWidget {
     final style = look.foregroundColor == null
         ? base
         : base.copyWith(color: look.foregroundColor);
-    final error = applianceFieldWords(this.error, parts.error);
+    final error = applianceFieldText(this.error, parts.error);
     if (parts.errorText != null) {
       if ((parts.errorText!.isEmpty && this.error == null) || error == null) {
         return const SizedBox.shrink();
@@ -163,7 +163,7 @@ class ApplianceFieldMessage extends StatelessWidget {
         ),
       );
     }
-    final helper = applianceFieldWords(this.helper, parts.helper);
+    final helper = applianceFieldText(this.helper, parts.helper);
     if (helper != null) {
       return Padding(
         padding:
@@ -184,16 +184,16 @@ class ApplianceFieldMessage extends StatelessWidget {
   }
 }
 
-/// A text field: a sunken well in the panel, the words printed in it, the
+/// A text field: a sunken well in the panel, the text printed in it, the
 /// caret in signal orange. Focused, the well keeps its own fill and an
-/// orange bezel lights round it; with an [errorText], its rim and the message
+/// orange bezel lights round it; with an [errorText], its border and the message
 /// under it turn red.
 ///
 /// It is a bare `TextField` (no decoration) in the look's own box, one line
 /// centred by its capitals, so it stands level with a key or a select
 /// beside it at every density and on every platform.
 ///
-/// A tap anywhere in the well focuses the words. [enabled] false greys it
+/// A tap anywhere in the well focuses the text. [enabled] false greys it
 /// and takes it out of the focus order.
 ///
 /// Reads [style]'s `fill`, `foreground`, `edge`, `minimumSize` (the well's
@@ -237,14 +237,14 @@ class ApplianceTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The words' controller; without one the field keeps its own. One you
+  /// The text's controller; without one the field keeps its own. One you
   /// give is yours to dispose.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The words over the well.
+  /// The text over the well.
   final String? labelText;
 
   /// What the well says while it is empty: a format, never the label.
@@ -283,10 +283,10 @@ class ApplianceTextField extends StatefulWidget {
   /// What stands at the well's end (a unit, a clear key).
   final Widget? trailing;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key submits the words.
+  /// Called when the keyboard's action key submits the text.
   final ValueChanged<String>? onSubmitted;
 
   /// Called when editing completes.
@@ -301,7 +301,7 @@ class ApplianceTextField extends StatefulWidget {
   /// Whether the keyboard starts words or sentences in capitals.
   final TextCapitalization textCapitalization;
 
-  /// Whether the words are hidden (a password).
+  /// Whether the text is hidden (a password).
   final bool obscureText;
 
   /// What the platform may fill in.
@@ -313,7 +313,7 @@ class ApplianceTextField extends StatefulWidget {
   /// Whether the field takes words.
   final bool enabled;
 
-  /// Whether the words can be selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
   /// {@macro design.autofocus}
@@ -402,11 +402,11 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
         .copyWith(
           color:
               layered.foregroundColor ??
-              (widget.enabled ? c.print : c.printDisabled),
+              (widget.enabled ? c.text : c.textDisabled),
         );
     final oneLine = widget.maxLines == 1;
     final face = layered.on(
-      ApplianceFace.well(c, radius: theme.radiusWell).copyWith(
+      ApplianceSurfaceDecoration.well(c, radius: theme.radiusWell).copyWith(
         lift: widget.enabled ? -1 : -0.5,
         foreground: words.color,
         edge: (widget.errorText != null || widget.error != null)
@@ -428,7 +428,7 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       hint: applianceHint(
         widget.hint,
         widget.hintText,
-        words.copyWith(color: c.printMuted),
+        words.copyWith(color: c.textMuted),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -462,8 +462,8 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       label:
           widget.semanticLabel ??
           widget.labelText ??
-          applianceWordsOf(widget.label),
-      hint: widget.hintText ?? applianceWordsOf(widget.hint),
+          applianceTextOf(widget.label),
+      hint: widget.hintText ?? applianceTextOf(widget.hint),
       child: editable,
     );
     // A style's sizes hold the well, as a button's hold its face.
@@ -479,7 +479,7 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
           excludeFromSemantics: true,
           onTap: widget.enabled ? _focus.requestFocus : null,
           child: AnimatedApplianceSurface(
-            face: face,
+            decoration: face,
             child: Row(
               crossAxisAlignment: oneLine
                   ? CrossAxisAlignment.center
@@ -494,7 +494,7 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
                     child: IconTheme.merge(
                       data: IconThemeData(
                         size: layered.iconSize ?? 20,
-                        color: widget.enabled ? c.printMuted : c.printDisabled,
+                        color: widget.enabled ? c.textMuted : c.textDisabled,
                       ),
                       child: widget.leading!,
                     ),
@@ -525,7 +525,7 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
                       child: IconTheme.merge(
                         data: IconThemeData(
                           size: layered.iconSize ?? 20,
-                          color: c.printMuted,
+                          color: c.textMuted,
                         ),
                         child: widget.trailing!,
                       ),

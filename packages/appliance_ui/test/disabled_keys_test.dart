@@ -18,22 +18,23 @@ Future<void> _show(WidgetTester tester, Widget part, Brightness b) async {
   await tester.pumpAndSettle();
 }
 
-List<ApplianceFace> _faces(WidgetTester tester, Type part) => [
+List<ApplianceSurfaceDecoration> _faces(WidgetTester tester, Type part) => [
   for (final s in tester.widgetList<AnimatedApplianceSurface>(
     find.descendant(
       of: find.byWidgetPredicate((w) => w.runtimeType == part),
       matching: find.byType(AnimatedApplianceSurface),
     ),
   ))
-    s.face,
+    s.decoration,
 ];
 
-Matcher get _level => predicate<ApplianceFace>(
+Matcher get _level => predicate<ApplianceSurfaceDecoration>(
   (f) => f.lift == 0 && f.top == f.bottom,
   'level and matte',
 );
 
-Matcher get _raised => predicate<ApplianceFace>((f) => f.lift > 0, 'raised');
+Matcher get _raised =>
+    predicate<ApplianceSurfaceDecoration>((f) => f.lift > 0, 'raised');
 
 void main() {
   setUpAll(applianceLoadFonts);
@@ -99,7 +100,7 @@ void main() {
         b,
       );
       final [live, off] = _faces(tester, ApplianceButton);
-      double tone(ApplianceFace f) =>
+      double tone(ApplianceSurfaceDecoration f) =>
           Color.lerp(f.top, f.bottom, .5)!.computeLuminance();
       expect(tone(off), lessThanOrEqualTo(tone(live)));
     });

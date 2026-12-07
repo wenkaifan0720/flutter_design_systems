@@ -1,7 +1,7 @@
 /// Appliance's other actions: [ApplianceToolbar] (keys set in one moulded
 /// strip), [ApplianceToggleGroup] (keys that latch down), [ApplianceSplitButton]
 /// (a key with its own menu key moulded beside it), [ApplianceLink] (words
-/// printed in the signal's ink) and [ApplianceKbd] (a small key cap naming a
+/// printed in the signal's text colour) and [ApplianceKbd] (a small key cap naming a
 /// key on the keyboard).
 library;
 
@@ -21,21 +21,22 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart' show RawSplitAction;
 
 /// The trough a strip of keys is set in: sunk into the panel, the keys
-/// standing in it [ApplianceMetrics.capInset] from its rim, concentric.
-ApplianceFace _strip(ApplianceThemeData theme) => ApplianceFace.well(
-  theme.colors,
-  radius: theme.radiusTrough,
-  fill: theme.colors.trough,
-);
+/// standing in it [ApplianceMetrics.capInset] from its border, concentric.
+ApplianceSurfaceDecoration _strip(ApplianceThemeData theme) =>
+    ApplianceSurfaceDecoration.well(
+      theme.colors,
+      radius: theme.radiusTrough,
+      fill: theme.colors.trough,
+    );
 
-/// A key's corner inside the strip: the trough's, less the room between.
+/// A key's corner inside the strip: the trough's, less the space between.
 double _keyInStrip(ApplianceThemeData theme) =>
     theme.radiusTrough - ApplianceMetrics.capInset;
 
 /// A toolbar: keys set side by side in one moulded strip, as the controls of
 /// a device sit in one recess. Each child is a key ([ApplianceIconButton],
 /// [ApplianceButton]); the strip holds them [ApplianceMetrics.capInset] from
-/// its rim.
+/// its border.
 ///
 /// It is one group to a screen reader, named by [semanticLabel].
 ///
@@ -93,8 +94,8 @@ class ApplianceToolbar extends StatelessWidget {
         ApplianceSurface(
           // A style's corners shape the strip; the keys in it stand
           // concentric with them unless their own style gives them a shape.
-          face: look
-              .rimOn(_strip(theme))
+          decoration: look
+              .borderOn(_strip(theme))
               .copyWith(
                 radius: BorderRadius.circular(
                   theme.radiusKey + ApplianceMetrics.capInset,
@@ -242,7 +243,7 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
       Directionality.of(context),
     );
     return ApplianceSurface(
-      face: _strip(theme).copyWith(borderRadius: outer),
+      decoration: _strip(theme).copyWith(borderRadius: outer),
       // Each key reaches over the strip's inset above and below it: the
       // strip's whole height is its target.
       child: Padding(
@@ -256,7 +257,7 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
           multiSelectionEnabled: multiSelectionEnabled,
           emptySelectionAllowed: emptySelectionAllowed,
           isEnabled: (v) => byValue[v]?.enabled ?? false,
-          labelOf: (v) => applianceWordsOf(byValue[v]?.label) ?? '$v',
+          labelOf: (v) => applianceTextOf(byValue[v]?.label) ?? '$v',
           semanticLabel: semanticLabel,
           minimumSize: Size(height, theme.controlHeight),
           // One row while the keys fit; with large words, a second row of
@@ -277,11 +278,11 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
             final held = states.contains(WidgetState.pressed);
             final own = _keyInStrip(theme);
             final base = down || held
-                ? ApplianceFace.keyDown(c, radius: own)
-                : ApplianceFace.key(c, radius: own);
+                ? ApplianceSurfaceDecoration.keyDown(c, radius: own)
+                : ApplianceSurfaceDecoration.key(c, radius: own);
             final face = layered.on(
               (disabled && !down ? base.asDisabled(c) : base).copyWith(
-                foreground: disabled ? c.printDisabled : c.print,
+                foreground: disabled ? c.textDisabled : c.text,
                 focus: states.contains(WidgetState.focused)
                     ? c.focus
                     : c.focus.withValues(alpha: 0),
@@ -303,7 +304,7 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: layered.boxOf(BoxConstraints(minHeight: height)),
                 child: AnimatedApplianceSurface(
-                  face: face,
+                  decoration: face,
                   child: Padding(
                     padding:
                         layered.padding(Directionality.of(context)) ??
@@ -319,7 +320,7 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
                         ApplianceLamp(
                           lit: down,
                           size: theme.lamp.size - 2,
-                          color: disabled ? c.printDisabled : null,
+                          color: disabled ? c.textDisabled : null,
                         ),
                         if (option.icon != null) ...[
                           const SizedBox(width: ApplianceSpacing.small),
@@ -399,7 +400,7 @@ class ApplianceSplitButton extends StatelessWidget {
     this.style,
   });
 
-  /// The main half's legend: a [Text] in Appliance's lettering (its words
+  /// The main half's legend: a [Text] in Appliance's lettering (its text
   /// said to a screen reader), or any widget as given.
   final Widget label;
 
@@ -440,7 +441,7 @@ class ApplianceSplitButton extends StatelessWidget {
       Directionality.of(context),
     );
     return RawSplitButton(
-      label: applianceWordsOf(label) ?? '',
+      label: applianceTextOf(label) ?? '',
       labelWidget: label,
       onPressed: onPressed,
       actions: actions,
@@ -467,8 +468,8 @@ class ApplianceSplitButton extends StatelessWidget {
             : BorderRadiusDirectional.horizontal(end: r);
         final face = look
             .at(states)
-            .rimOn(
-              applianceKeyFace(
+            .borderOn(
+              applianceKeyDecoration(
                 c,
                 filled: filled,
                 down: down,
@@ -505,7 +506,7 @@ class ApplianceSplitButton extends StatelessWidget {
                 ? (wide ? box.width : null)
                 : box.height - ApplianceSpacing.small,
             child: AnimatedApplianceSurface(
-              face: face,
+              decoration: face,
               child: main
                   ? Padding(
                       padding:
@@ -579,10 +580,10 @@ class ApplianceSplitButton extends StatelessWidget {
   }
 }
 
-/// A key's face as Appliance draws it in a state: the plain key or the
+/// A key's surface as Appliance draws it in a state: the plain key or the
 /// signal key ([filled]), [down] when held or latched, level, matte and
-/// greyed when [disabled], its rim backlit when [focused].
-ApplianceFace applianceKeyFace(
+/// greyed when [disabled], its border backlit when [focused].
+ApplianceSurfaceDecoration applianceKeyDecoration(
   ApplianceColors c, {
   bool filled = false,
   bool down = false,
@@ -592,18 +593,18 @@ ApplianceFace applianceKeyFace(
 }) {
   final focus = focused ? c.focus : c.focus.withValues(alpha: 0);
   if (disabled) {
-    return ApplianceFace.key(
+    return ApplianceSurfaceDecoration.key(
       c,
       radius: radius,
     ).asDisabled(c).copyWith(focus: focus);
   }
   if (!filled) {
     return (down
-            ? ApplianceFace.keyDown(c, radius: radius)
-            : ApplianceFace.key(c, radius: radius))
+            ? ApplianceSurfaceDecoration.keyDown(c, radius: radius)
+            : ApplianceSurfaceDecoration.key(c, radius: radius))
         .copyWith(focus: focus);
   }
-  return ApplianceFace(
+  return ApplianceSurfaceDecoration(
     top: down ? Color.lerp(c.signalBottom, c.shade, 0.08)! : c.signalTop,
     bottom: down ? Color.lerp(c.signalTop, c.shade, 0.04)! : c.signalBottom,
     lift: down ? -0.5 : 1,
@@ -614,7 +615,27 @@ ApplianceFace applianceKeyFace(
   );
 }
 
-/// Words that go somewhere: printed in the signal's ink and underlined, the
+/// The same as [applianceKeyDecoration].
+@Deprecated(
+  'Use applianceKeyDecoration. This was deprecated in appliance_ui 4.1.0.',
+)
+ApplianceSurfaceDecoration applianceKeyFace(
+  ApplianceColors c, {
+  bool filled = false,
+  bool down = false,
+  bool disabled = false,
+  bool focused = false,
+  double radius = 10,
+}) => applianceKeyDecoration(
+  c,
+  filled: filled,
+  down: down,
+  disabled: disabled,
+  focused: focused,
+  radius: radius,
+);
+
+/// Words that go somewhere: printed in the signal's text colour and underlined, the
 /// pointer a hand over them. A press darkens them to the print; the focus
 /// bezel rings them for the keyboard.
 ///
@@ -633,7 +654,7 @@ class ApplianceLink extends StatelessWidget {
     this.focusNode,
   });
 
-  /// The words: a [Text] printed as a link, or any widget as given.
+  /// The text: a [Text] printed as a link, or any widget as given.
   final Widget label;
 
   /// Where it goes; null disables it.
@@ -642,7 +663,7 @@ class ApplianceLink extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.linkStyle].
   ///
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
-  /// apply: a link is printed words, with no face to shape or raise.
+  /// apply: a link is printed words, with no surface to shape or raise.
   ///
   /// Reads only `foreground`, `textStyle` and `tapTargetSize`.
   final ApplianceStyle? style;
@@ -657,8 +678,8 @@ class ApplianceLink extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
-      semanticLabel: applianceWordsOf(label),
-      excludeSemantics: applianceWordsOf(label) != null,
+      semanticLabel: applianceTextOf(label),
+      excludeSemantics: applianceTextOf(label) != null,
       role: RawButtonRole.link,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.linkStyle], states);
@@ -666,17 +687,17 @@ class ApplianceLink extends StatelessWidget {
         final ink =
             layered.foregroundColor ??
             (disabled
-                ? c.printDisabled
+                ? c.textDisabled
                 : states.contains(WidgetState.pressed)
-                ? c.print
-                : c.signalInk);
+                ? c.text
+                : c.signalText);
         return applianceTapTarget(
           context,
           layered,
           child: AnimatedApplianceSurface(
-            face: ApplianceFace(
-              top: c.face.withValues(alpha: 0),
-              bottom: c.face.withValues(alpha: 0),
+            decoration: ApplianceSurfaceDecoration(
+              top: c.surface.withValues(alpha: 0),
+              bottom: c.surface.withValues(alpha: 0),
               radius: BorderRadius.circular(ApplianceSpacing.tight),
               foreground: ink,
               focus: states.contains(WidgetState.focused)
@@ -788,9 +809,9 @@ class ApplianceKbd extends StatelessWidget {
       child: ApplianceSurface(
         // A keycap's corner, two under a small key's; a style's corners
         // shape it.
-        face: look.rimOn(
+        decoration: look.borderOn(
           applianceCornersOn(
-            ApplianceFace.key(
+            ApplianceSurfaceDecoration.key(
               theme.colors,
               radius: theme.radiusSmallKey - 2,
             ).copyWith(lift: 0.6),
@@ -813,7 +834,7 @@ class ApplianceKbd extends StatelessWidget {
                 look
                     .text(t.legend)
                     .copyWith(
-                      color: look.foregroundColor ?? theme.colors.print,
+                      color: look.foregroundColor ?? theme.colors.text,
                       letterSpacing: 0,
                     ),
                 (words, style) => Text(words, style: style),

@@ -10,6 +10,10 @@ import 'package:material_ui/material_ui.dart';
 /// Material's words for any locale: English.
 ///
 /// Typed as any delegate, so Appliance's API names no Material type.
+@Deprecated(
+  'ApplianceApp and ApplianceTheme install the Material localizations Appliance\'s parts need; an app\'s own Material widgets take '
+  'GlobalMaterialLocalizations.delegate. This was deprecated in appliance_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<Object?> applianceMaterialWords = _MaterialWords();
 
 class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
@@ -30,6 +34,10 @@ class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
 /// reads them.
 ///
 /// Typed as any delegate, so Appliance's API names no Cupertino type.
+@Deprecated(
+  'ApplianceApp and ApplianceTheme install the Cupertino localizations Appliance\'s parts need; an app\'s own Cupertino widgets take '
+  'GlobalCupertinoLocalizations.delegate. This was deprecated in appliance_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<Object?> applianceCupertinoWords =
     _CupertinoWords();
 
@@ -52,7 +60,15 @@ class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
 /// and the like), so a [ApplianceApp] in such a language lays out from the right
 /// without the app adding Flutter's own translations. An app's own
 /// `WidgetsLocalizations` delegate comes before it and wins.
-const LocalizationsDelegate<Object?> applianceWidgetsWords = _WidgetsWords();
+const LocalizationsDelegate<Object?> applianceWidgetsLocalizationsDelegate =
+    _WidgetsWords();
+
+/// The same as [applianceWidgetsLocalizationsDelegate].
+@Deprecated(
+  'Use applianceWidgetsLocalizationsDelegate. This was deprecated in appliance_ui 4.1.0.',
+)
+const LocalizationsDelegate<Object?> applianceWidgetsWords =
+    applianceWidgetsLocalizationsDelegate;
 
 class _WidgetsWords extends LocalizationsDelegate<WidgetsLocalizations> {
   const _WidgetsWords();

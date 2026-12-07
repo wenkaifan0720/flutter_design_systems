@@ -14,7 +14,7 @@ import 'theme.dart';
 
 /// The app's host, mounted once over its navigator (`WidgetsApp.builder`).
 /// It installs Appliance's theme in [palette] for the brightness asked for
-/// (the platform's when null). It moves between day and night, and from one
+/// (the platform's when null). It moves between in light and dark mode, and from one
 /// palette to the next, on the lamp's spring. It holds the toasts.
 ///
 /// A [light] or a [dark] given stands in for that brightness's palette
@@ -46,10 +46,10 @@ class ApplianceHost extends StatelessWidget {
   /// ([ApplianceThemeData.defaultPalette]).
   final RawNamedPalette? palette;
 
-  /// The theme by day; null builds [palette]'s.
+  /// The theme in light mode; null builds [palette]'s.
   final ApplianceThemeData? light;
 
-  /// The theme by night; null builds [palette]'s.
+  /// The theme in dark mode; null builds [palette]'s.
   final ApplianceThemeData? dark;
 
   /// Day or night; a preview frame's, else the platform's, when null.
@@ -114,7 +114,7 @@ class ApplianceHost extends StatelessWidget {
 /// Cupertino words a text field's selection menu reads. An app needs no
 /// other app widget and no Material import.
 ///
-/// [theme] and [darkTheme] are the themes by day and by night; either left
+/// [theme] and [darkTheme] are the themes in light and dark mode; either left
 /// out is [palette] in that brightness (Appliance's own, warm, when [palette]
 /// is null). [brightness] pins one; null follows the device. [density], when
 /// given, stands over both.
@@ -268,23 +268,23 @@ class ApplianceApp extends StatefulWidget {
   final GenerateAppTitle? onGenerateTitle;
 
   /// The app's colour in the operating system's task switcher; null, the
-  /// accent by day.
+  /// accent in light mode.
   final Color? color;
 
-  /// The theme by day; null, [palette] by day.
+  /// The theme in light mode; null, [palette] in light mode.
   final ApplianceThemeData? theme;
 
-  /// The theme by night; null, [palette] by night.
+  /// The theme in dark mode; null, [palette] in dark mode.
   final ApplianceThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
   /// the app's own (built with `RawNamedPalette`); null, Appliance's own.
   final RawNamedPalette? palette;
 
   /// The brightness to draw in; null follows the device.
   final Brightness? brightness;
 
-  /// How tight the controls stand, by day and by night; null keeps the
+  /// How tight the controls stand, in light and dark mode; null keeps the
   /// theme's own.
   final RawDensity? density;
 
@@ -390,7 +390,7 @@ class _ApplianceAppState extends State<ApplianceApp> {
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
-    applianceWidgetsWords,
+    applianceWidgetsLocalizationsDelegate,
     applianceMaterialWords,
     applianceCupertinoWords,
   ];
@@ -488,7 +488,7 @@ class _ApplianceAppState extends State<ApplianceApp> {
       behavior:
           widget.scrollBehavior ??
           ApplianceScrollBehavior(
-            (widget.theme?.colors ?? ApplianceColors.light).printMuted,
+            (widget.theme?.colors ?? ApplianceColors.light).textMuted,
           ),
       child: HeroControllerScope(controller: _heroes, child: app),
     );

@@ -94,7 +94,7 @@ void main() {
         final c = paletteNamed(p.id).theme(b).colors;
         for (final (name, signal) in [
           ('signal', c.signal),
-          ('signal words', c.signalInk),
+          ('signal words', c.signalText),
         ]) {
           expect(
             _apart(c.danger, signal),

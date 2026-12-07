@@ -1,5 +1,5 @@
 /// Appliance: a calm household device. Matte warm-white moulded plastic (a
-/// warm grey by night) in three depths under one light from the top, crisp
+/// warm grey in dark mode) in three depths under one light from the top, crisp
 /// parting lines, one signal orange, lamps that say what is on, and
 /// mechanical selectors: keys that latch, slide switches, a slide selector.
 ///
@@ -12,7 +12,7 @@ library;
 // The glyphs Appliance draws with, so an app's own glyphs match them.
 export 'package:lucide_icons_flutter/lucide_icons.dart' show LucideIcons;
 
-export 'appliance/actions.dart' hide applianceKeyFace;
+export 'appliance/actions.dart' hide applianceKeyDecoration;
 export 'appliance/app.dart';
 export 'appliance/button.dart';
 export 'appliance/charts.dart';
@@ -26,7 +26,8 @@ export 'appliance/fields.dart';
 export 'appliance/fonts.dart' hide applianceRegisteredFamily;
 export 'appliance/form.dart';
 export 'appliance/lists.dart' hide ApplianceChevronPainter;
-export 'appliance/material.dart' hide applianceFocusLight, paintApplianceFace;
+export 'appliance/material.dart'
+    hide applianceFocusLight, paintApplianceSurface;
 export 'appliance/menus.dart';
 export 'appliance/navigation.dart';
 export 'appliance/overlays.dart';

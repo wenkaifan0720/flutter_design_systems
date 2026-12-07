@@ -1,6 +1,6 @@
 /// Appliance's other fields, all wells in the panel like
 /// [ApplianceTextField]: [ApplianceSearchField] (a lens and a clear key),
-/// [AppliancePasswordField] (a key that shows the words), [ApplianceInputGroup]
+/// [AppliancePasswordField] (a key that shows the text), [ApplianceInputGroup]
 /// (a well with its units moulded at its ends), [ApplianceOtpField] (a code in
 /// display-window cells) and [ApplianceField] (any control with its label,
 /// help and error).
@@ -25,7 +25,7 @@ import 'text_field.dart';
 import 'theme.dart';
 
 /// A small key standing inside a well's end: a search's clear key, a
-/// password's eye. Its target reaches the floor round it.
+/// password's eye. Its target reaches the base round it.
 class _WellKey extends StatelessWidget {
   const _WellKey({
     this.style,
@@ -56,17 +56,17 @@ class _WellKey extends StatelessWidget {
         final disabled = states.contains(WidgetState.disabled);
         final face =
             (down
-                    ? ApplianceFace.keyDown(
+                    ? ApplianceSurfaceDecoration.keyDown(
                         c,
                         radius: ApplianceTheme.of(context).radiusSmallKey,
                       )
-                    : ApplianceFace.key(
+                    : ApplianceSurfaceDecoration.key(
                         c,
                         radius: ApplianceTheme.of(context).radiusSmallKey,
                       ))
                 .copyWith(
                   lift: disabled ? 0.3 : null,
-                  foreground: disabled ? c.printDisabled : c.printMuted,
+                  foreground: disabled ? c.textDisabled : c.textMuted,
                   focus: states.contains(WidgetState.focused)
                       ? c.focus
                       : c.focus.withValues(alpha: 0),
@@ -80,7 +80,7 @@ class _WellKey extends StatelessWidget {
           child: SizedBox.square(
             dimension: 28,
             child: AnimatedApplianceSurface(
-              face: face,
+              decoration: face,
               child: Center(
                 child: IconTheme.merge(
                   data: IconThemeData(size: 16, color: face.foreground),
@@ -100,7 +100,7 @@ class _WellKey extends StatelessWidget {
 /// "Search".
 ///
 /// [onSubmitted] runs the search (the keyboard's key, Enter); [onChanged]
-/// as the words change, for a search as you type.
+/// as the text changes, for a search as you type.
 ///
 /// ```dart
 /// ApplianceSearchField(hintText: 'Search the shop', onSubmitted: (words) {})
@@ -121,7 +121,7 @@ class ApplianceSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The words' controller; one you give is yours to dispose.
+  /// The text's controller; one you give is yours to dispose.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -138,7 +138,7 @@ class ApplianceSearchField extends StatefulWidget {
   /// ("Clear").
   final String? clearLabel;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Runs the search.
@@ -240,7 +240,7 @@ class _ApplianceSearchFieldState extends State<ApplianceSearchField> {
   );
 }
 
-/// A password field: the words hidden, and a small key at the well's end
+/// A password field: the text hidden, and a small key at the well's end
 /// that shows them while it is latched down (and hides them again).
 ///
 /// [hideOnBlur] hides them again when the field loses the focus.
@@ -269,13 +269,13 @@ class AppliancePasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The words' controller; one you give is yours to dispose.
+  /// The text's controller; one you give is yours to dispose.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The words over the well, which a screen reader names the field by;
+  /// The text over the well, which a screen reader names the field by;
   /// null says [ApplianceLocalizations.passwordLabel] ("Password").
   final String? labelText;
 
@@ -299,10 +299,10 @@ class AppliancePasswordField extends StatelessWidget {
   /// [Text]'s words.
   final Widget? error;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key submits the words.
+  /// Called when the keyboard's action key submits the text.
   final ValueChanged<String>? onSubmitted;
 
   /// The keyboard's action key.
@@ -311,7 +311,7 @@ class AppliancePasswordField extends StatelessWidget {
   /// What the platform's password manager may fill in.
   final Iterable<String> autofillHints;
 
-  /// Whether the words hide again when the field loses the focus.
+  /// Whether the text hide again when the field loses the focus.
   final bool hideOnBlur;
 
   /// Whether the field takes words.
@@ -373,10 +373,10 @@ class AppliancePasswordField extends StatelessWidget {
 
 /// A text field with a prefix or a suffix, such as a currency or a unit.
 ///
-/// A well with what the words are counted in moulded at its ends: a
+/// A well with what the text is counted in moulded at its ends: a
 /// currency before them, a unit after ("£" … ".00", … "kg"). The add-ons are
 /// the panel's plastic, standing flush at a parting line inside the well;
-/// one bezel lights round the whole while the words have the focus.
+/// one bezel lights round the whole while the text has the focus.
 ///
 /// ```dart
 /// ApplianceInputGroup(labelText: 'Weight', suffix: 'kg', keyboardType: TextInputType.number)
@@ -406,13 +406,13 @@ class ApplianceInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The words' controller; one you give is yours to dispose.
+  /// The text's controller; one you give is yours to dispose.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The words over the well.
+  /// The text over the well.
   final String? labelText;
 
   /// What the well says while it is empty.
@@ -445,16 +445,16 @@ class ApplianceInputGroup extends StatefulWidget {
   /// The field's name for a screen reader, when [labelText] is not shown.
   final String? semanticLabel;
 
-  /// What stands before the words ("£", "https://").
+  /// What stands before the text ("£", "https://").
   final String? prefix;
 
   /// What stands after them ("kg", ".00").
   final String? suffix;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key submits the words.
+  /// Called when the keyboard's action key submits the text.
   final ValueChanged<String>? onSubmitted;
 
   /// The keyboard to show.
@@ -519,7 +519,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
       final side = BorderSide(color: c.seamShade, width: 1);
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: c.face,
+          color: c.surface,
           border: BorderDirectional(
             end: start ? side : BorderSide.none,
             start: start ? BorderSide.none : side,
@@ -536,7 +536,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
               child: Text(
                 words,
                 style: theme.textTheme.body.copyWith(
-                  color: widget.enabled ? c.printMuted : c.printDisabled,
+                  color: widget.enabled ? c.textMuted : c.textDisabled,
                 ),
               ),
             ),
@@ -564,7 +564,10 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
             theme.textFieldStyle,
           ], states);
           final face = layered.on(
-            ApplianceFace.well(c, radius: theme.radiusWell).copyWith(
+            ApplianceSurfaceDecoration.well(
+              c,
+              radius: theme.radiusWell,
+            ).copyWith(
               lift: widget.enabled ? -1 : -0.5,
               edge: error ? c.danger : null,
               focus: states.contains(WidgetState.focused)
@@ -578,7 +581,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
           final direction = Directionality.of(context);
           final drawn = face.resolveCorners(theme, direction).borderRadius;
           return AnimatedApplianceSurface(
-            face: face,
+            decoration: face,
             child: ClipRRect(
               borderRadius: face.radius,
               clipper: drawn == null
@@ -608,7 +611,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
                       label:
                           widget.semanticLabel ??
                           widget.labelText ??
-                          applianceWordsOf(widget.label),
+                          applianceTextOf(widget.label),
                       child: RawTextEntryBox(
                         minHeight: theme.controlHeight,
                         controller: _controller,
@@ -616,7 +619,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
                         hint: applianceHint(
                           widget.hint,
                           widget.hintText,
-                          theme.textTheme.body.copyWith(color: c.printMuted),
+                          theme.textTheme.body.copyWith(color: c.textMuted),
                         ),
                         child: Material(
                           type: MaterialType.transparency,
@@ -626,9 +629,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
                             decoration: null,
                             style: look.text(
                               theme.textTheme.body.copyWith(
-                                color: widget.enabled
-                                    ? c.print
-                                    : c.printDisabled,
+                                color: widget.enabled ? c.text : c.textDisabled,
                               ),
                             ),
                             cursorColor: c.signal,
@@ -658,7 +659,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
 ///
 /// A code typed into a display window: each character in a cell of smoked
 /// glass, lit in the display's figure; the cell the next character goes in
-/// shows a lit bar. Six cells stand in two threes.
+/// shows a highlighted bar. Six cells stand in two threes.
 ///
 /// [onCompleted] runs when every cell is full. The whole is one text field to
 /// a screen reader, and takes a pasted code.
@@ -702,7 +703,7 @@ class ApplianceOtpField extends StatelessWidget {
   /// ("One-time code").
   final String? semanticLabel;
 
-  /// Whether the code is wrong: the cells' rims turn red.
+  /// Whether the code is wrong: the cells' borders turn red.
   final bool isError;
 
   /// Whether the field takes a code.
@@ -759,15 +760,15 @@ class ApplianceOtpField extends StatelessWidget {
         };
         final layered = RawStyleOf([style, theme.displayStyle], states);
         final face = layered.on(
-          applianceWindowFace(
+          applianceWindowDecoration(
             theme,
-            ApplianceFace.well(
+            ApplianceSurfaceDecoration.well(
               c,
               radius: theme.radiusSmallKey,
               fill: c.display,
             ).copyWith(
               lift: slot.enabled ? -1 : -0.5,
-              foreground: slot.enabled ? c.onDisplay : c.printDisabled,
+              foreground: slot.enabled ? c.onDisplay : c.textDisabled,
               edge: slot.isError ? c.danger : null,
               focus: slot.focused && slot.active
                   ? (slot.isError ? c.danger : c.focus)
@@ -784,7 +785,7 @@ class ApplianceOtpField extends StatelessWidget {
           child: applianceWindowFigures(
             theme,
             AnimatedApplianceSurface(
-              face: face,
+              decoration: face,
               child: Stack(
                 alignment: Alignment.center,
                 children: [

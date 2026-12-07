@@ -22,7 +22,7 @@ import 'theme.dart';
 bool _still(BuildContext context) => MediaQuery.disableAnimationsOf(context);
 
 /// A progress bar: a dark slot cut in the panel, lit in the signal colour
-/// as far as the work has gone. With no [value] a lit run sweeps along it
+/// as far as the work has gone. With no [value] a highlighted run sweeps along it
 /// (it stands still, half lit, under Reduce Motion).
 ///
 /// ```dart
@@ -202,7 +202,7 @@ class _SlotBarPainter extends CustomPainter {
 }
 
 /// A progress ring: a dial's dark ring, lit round in the signal colour as
-/// far as the work has gone; with no [value] a lit arc turns in it (still,
+/// far as the work has gone; with no [value] a highlighted arc turns in it (still,
 /// a quarter lit, under Reduce Motion).
 ///
 /// ```dart
@@ -476,10 +476,10 @@ class _ApplianceSkeletonState extends State<ApplianceSkeleton>
 
 /// What an [ApplianceStatusView] reports.
 enum ApplianceStatus {
-  /// It worked: the lamp lit green.
+  /// It worked: the lamp in green.
   success,
 
-  /// It failed: the lamp lit red.
+  /// It failed: the lamp in red.
   error,
 
   /// Something to know: the lamp lit in the signal colour.
@@ -510,7 +510,7 @@ class ApplianceStatusView extends StatelessWidget {
   /// What it reports.
   final ApplianceStatus status;
 
-  /// The heading: a [Text] in Appliance's heading face, or any widget as
+  /// The heading: a [Text] in Appliance's heading surface, or any widget as
   /// given.
   final Widget title;
 
@@ -553,8 +553,8 @@ class ApplianceStatusView extends StatelessWidget {
           SizedBox.square(
             dimension: side,
             child: ApplianceSurface(
-              face: layered.on(
-                ApplianceFace.well(
+              decoration: layered.on(
+                ApplianceSurfaceDecoration.well(
                   c,
                   fill: layered.backgroundColor ?? c.trough,
                   radius: theme.radiusWell,
@@ -581,7 +581,7 @@ class ApplianceStatusView extends StatelessWidget {
             header: true,
             child: applianceSlot(
               title,
-              layered.text(t.heading.copyWith(color: c.print)),
+              layered.text(t.heading.copyWith(color: c.text)),
               (words, style) =>
                   Text(words, textAlign: TextAlign.center, style: style),
             ),
@@ -594,7 +594,7 @@ class ApplianceStatusView extends StatelessWidget {
               ),
               child: applianceSlot(
                 message,
-                t.body.copyWith(color: c.printMuted),
+                t.body.copyWith(color: c.textMuted),
                 (words, style) =>
                     Text(words, textAlign: TextAlign.center, style: style),
               ),
@@ -673,7 +673,7 @@ class ApplianceMeter extends StatelessWidget {
     final t = theme.textTheme;
     final words = valueText ?? '${(value * 100).round()}%';
     final layered = RawStyleOf([style, theme.displayStyle], const {});
-    final named = applianceWordsOf(label);
+    final named = applianceTextOf(label);
     return Semantics(
       label: named,
       value: words,
@@ -685,9 +685,9 @@ class ApplianceMeter extends StatelessWidget {
             SizedBox.fromSize(
               size: layered.sizeOf(Size(width, width * 0.58)),
               child: ApplianceSurface(
-                face: layered.rimOn(
+                decoration: layered.borderOn(
                   applianceCornersOn(
-                    ApplianceFace.well(
+                    ApplianceSurfaceDecoration.well(
                       c,
                       fill: layered.backgroundColor ?? c.well,
                       radius: theme.radiusWell,
@@ -708,8 +708,8 @@ class ApplianceMeter extends StatelessWidget {
                       painter: _GaugePainter(
                         value: v,
                         high: high,
-                        print: c.print,
-                        muted: c.printMuted,
+                        print: c.text,
+                        muted: c.textMuted,
                         danger: c.danger,
                         needle: layered.foregroundColor ?? c.signal,
                         hub: c.metalDark,
@@ -723,10 +723,10 @@ class ApplianceMeter extends StatelessWidget {
             const SizedBox(height: ApplianceSpacing.small),
             applianceSlot(
               label,
-              t.legend.copyWith(color: c.printMuted),
+              t.legend.copyWith(color: c.textMuted),
               (words, style) => Text(words, style: style),
             ),
-            Text(words, style: layered.text(t.figure.copyWith(color: c.print))),
+            Text(words, style: layered.text(t.figure.copyWith(color: c.text))),
           ],
         ),
       ),

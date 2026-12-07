@@ -595,7 +595,7 @@ class LarderBrand extends StatelessWidget {
     final mark = SizedBox.square(
       dimension: 36,
       child: ApplianceSurface(
-        face: ApplianceFace.key(colors, radius: 9),
+        decoration: ApplianceSurfaceDecoration.key(colors, radius: 9),
         child: const Center(child: ApplianceLamp(lit: true, size: 9)),
       ),
     );
@@ -698,9 +698,9 @@ class LarderPicture extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: ApplianceSurface(
-          face: ApplianceFace.well(c, fill: c.trough),
+          decoration: ApplianceSurfaceDecoration.well(c, fill: c.trough),
           child: Center(
-            child: Icon(product.icon, size: height * 0.38, color: c.printMuted),
+            child: Icon(product.icon, size: height * 0.38, color: c.textMuted),
           ),
         ),
       ),

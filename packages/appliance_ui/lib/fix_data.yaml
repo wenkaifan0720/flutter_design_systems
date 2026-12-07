@@ -150,8 +150,10 @@ transforms:
       uris: *uris
       class: 'ApplianceTime'
     changes:
-      - kind: 'rename'
-        newName: 'RawTimeOfDay'
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['appliance_parts.dart']
+          class: 'RawTimeOfDay'
   - title: "Migrate to 'RawTimeOfDay'"
     date: 2026-11-23
     element:
@@ -253,3 +255,336 @@ transforms:
     changes:
       - kind: 'removeParameter'
         name: 'control'
+  # 4.1.0: plain names (generated from the lane W4 rename table)
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      getter: 'rimWidth'
+      inClass: 'ApplianceFace'
+    changes:
+      - kind: 'rename'
+        newName: 'borderWidth'
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      constructor: ''
+      inClass: 'ApplianceFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rimWidth'
+        newName: 'borderWidth'
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      method: 'copyWith'
+      inClass: 'ApplianceFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rimWidth'
+        newName: 'borderWidth'
+  - title: "Rename to 'surface'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      getter: 'face'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'rename'
+        newName: 'surface'
+  - title: "Rename to 'surface'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      constructor: ''
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'surface'
+  - title: "Rename to 'surface'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      method: 'copyWith'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'surface'
+  - title: "Rename to 'text'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      getter: 'print'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'rename'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      constructor: ''
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'print'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      method: 'copyWith'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'print'
+        newName: 'text'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      getter: 'printMuted'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textMuted'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      constructor: ''
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'printMuted'
+        newName: 'textMuted'
+  - title: "Rename to 'textMuted'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      method: 'copyWith'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'printMuted'
+        newName: 'textMuted'
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      getter: 'printDisabled'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textDisabled'
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      constructor: ''
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'printDisabled'
+        newName: 'textDisabled'
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      method: 'copyWith'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'printDisabled'
+        newName: 'textDisabled'
+  - title: "Rename to 'textQuiet'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      getter: 'printQuiet'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textQuiet'
+  - title: "Rename to 'textQuiet'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      constructor: ''
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'printQuiet'
+        newName: 'textQuiet'
+  - title: "Rename to 'textQuiet'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      method: 'copyWith'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'printQuiet'
+        newName: 'textQuiet'
+  - title: "Rename to 'signalText'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      getter: 'signalInk'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'rename'
+        newName: 'signalText'
+  - title: "Rename to 'signalText'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      constructor: ''
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'signalInk'
+        newName: 'signalText'
+  - title: "Rename to 'signalText'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      method: 'copyWith'
+      inClass: 'ApplianceColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'signalInk'
+        newName: 'signalText'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      getter: 'face'
+      inClass: 'ApplianceSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      constructor: ''
+      inClass: 'ApplianceSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      getter: 'face'
+      inClass: 'AnimatedApplianceSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      constructor: ''
+      inClass: 'AnimatedApplianceSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'borderOn'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      method: 'rimOn'
+      inExtension: 'ApplianceStyleFace'
+    changes:
+      - kind: 'rename'
+        newName: 'borderOn'
+  - title: "Rename to 'borderOn'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      method: 'rimOn'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'borderOn'
+  - title: "Rename to 'applianceKeyDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      function: 'applianceKeyFace'
+    changes:
+      - kind: 'rename'
+        newName: 'applianceKeyDecoration'
+  - title: "Rename to 'paintApplianceSurface'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      function: 'paintApplianceFace'
+    changes:
+      - kind: 'rename'
+        newName: 'paintApplianceSurface'
+  - title: "Rename to 'applianceNestedDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      function: 'applianceNestedFace'
+    changes:
+      - kind: 'rename'
+        newName: 'applianceNestedDecoration'
+  - title: "Rename to 'applianceWindowDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      function: 'applianceWindowFace'
+    changes:
+      - kind: 'rename'
+        newName: 'applianceWindowDecoration'
+  - title: "Rename to 'applianceTextOf'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      function: 'applianceWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'applianceTextOf'
+  - title: "Rename to 'applianceFieldText'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      function: 'applianceFieldWords'
+    changes:
+      - kind: 'rename'
+        newName: 'applianceFieldText'
+  - title: "Rename to 'applianceWidgetsLocalizationsDelegate'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      variable: 'applianceWidgetsWords'
+    changes:
+      - kind: 'rename'
+        newName: 'applianceWidgetsLocalizationsDelegate'
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      function: 'applianceFocusLight'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'ApplianceSurfaceDecoration'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      class: 'ApplianceFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ApplianceSurfaceDecoration'

@@ -48,7 +48,7 @@ class LarderHome extends StatelessWidget {
               Text(
                 'New this season: a pour-over set, an enamel stock pot, and '
                 'tins that close with a click.',
-                style: t.body.copyWith(color: c.printMuted),
+                style: t.body.copyWith(color: c.textMuted),
               ),
               const SizedBox(height: ApplianceSpacing.large),
               Wrap(
@@ -106,7 +106,11 @@ class _Display extends StatelessWidget {
     final theme = context.applianceTheme;
     final c = theme.colors;
     return ApplianceSurface(
-      face: ApplianceFace.well(c, fill: c.display, radius: 8),
+      decoration: ApplianceSurfaceDecoration.well(
+        c,
+        fill: c.display,
+        radius: 8,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(

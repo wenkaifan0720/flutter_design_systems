@@ -66,8 +66,8 @@ class ApplianceButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _ButtonKind.filled;
 
-  /// A quiet action: its legend printed on the panel in the signal's ink,
-  /// with no key. Its words stand on the line its neighbours start on.
+  /// A quiet action: its legend printed on the panel in the signal's text colour,
+  /// with no key. Its text stands on the line its neighbours start on.
   const ApplianceButton.text({
     super.key,
     required this.onPressed,
@@ -80,7 +80,7 @@ class ApplianceButton extends StatelessWidget {
   }) : _kind = _ButtonKind.text;
 
   /// The legend: a [Text] in Appliance's lettering (cap-centred, up to two
-  /// lines centred, then an ellipsis; its words said to a screen reader), or
+  /// lines centred, then an ellipsis; its text said to a screen reader), or
   /// any widget as given, centred on the key.
   final Widget child;
 
@@ -114,7 +114,7 @@ class ApplianceButton extends StatelessWidget {
   /// `ElevatedButton.styleFrom`, for [style] or a part theme: [fill] and
   /// [foreground] hold in every state, as Appliance answers a press, a
   /// hover and focus with the key's travel, depth and backlight rather than a
-  /// tint; disabled, its words fade unless [disabledForeground] says
+  /// tint; disabled, its text fades unless [disabledForeground] says
   /// otherwise. [depth] is how far the key stands out (1 raised, 0 level, -1
   /// sunken), [shadows] are cast in place of its moulded shade, [side] draws
   /// an edge at its width, [shape] moulds the key to any border; the rest
@@ -185,13 +185,13 @@ class ApplianceButton extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
-      semanticLabel: applianceWordsOf(child),
-      excludeSemantics: applianceWordsOf(child) != null,
+      semanticLabel: applianceTextOf(child),
+      excludeSemantics: applianceTextOf(child) != null,
       builder: (context, states, _) {
         final layered = RawStyleOf(layers, states);
         // In a toolbar's strip, concentric with the corners its style
         // gives it.
-        final face = applianceNestedFace(
+        final face = applianceNestedDecoration(
           context,
           ApplianceNested.key,
           layered,
@@ -248,7 +248,7 @@ class ApplianceButton extends StatelessWidget {
               ),
             ),
             child: AnimatedApplianceSurface(
-              face: face,
+              decoration: face,
               child: Padding(
                 padding: padding,
                 child: Center(
@@ -303,11 +303,11 @@ class ApplianceButton extends StatelessWidget {
   }
 }
 
-/// A key's face in [states].
-/// The pale lamp-light a filled key's rim glows with when it has the focus.
+/// A key's surface in [states].
+/// The pale lamp-light a filled key's border glows with when it has the focus.
 const Color _litRim = Color(0xFFFFE8BD);
 
-ApplianceFace _keyFace(
+ApplianceSurfaceDecoration _keyFace(
   ApplianceThemeData theme,
   Set<WidgetState> states,
   _ButtonKind kind,
@@ -317,17 +317,17 @@ ApplianceFace _keyFace(
   final disabled = states.contains(WidgetState.disabled);
   final pressed = states.contains(WidgetState.pressed);
   final focus = c.focus.withValues(alpha: applianceControlLight(states));
-  final disabledInk = Color.lerp(c.printDisabled, c.print, 0.5)!;
+  final disabledInk = Color.lerp(c.textDisabled, c.text, 0.5)!;
   final legend = disabled
       ? disabledInk
       : destructive
       ? c.danger
-      : c.print;
+      : c.text;
   switch (kind) {
     case _ButtonKind.text:
-      return ApplianceFace(
-        top: c.face.withValues(alpha: 0),
-        bottom: c.face.withValues(alpha: 0),
+      return ApplianceSurfaceDecoration(
+        top: c.surface.withValues(alpha: 0),
+        bottom: c.surface.withValues(alpha: 0),
         radius: BorderRadius.circular(theme.radiusSmallKey),
         travel: pressed ? 0.7 : 0,
         foreground: disabled
@@ -335,25 +335,25 @@ ApplianceFace _keyFace(
             : destructive
             ? c.danger
             : pressed
-            ? c.print
-            : c.signalInk,
+            ? c.text
+            : c.signalText,
         focus: focus,
         focusReach: ApplianceSpacing.tight + theme.moulding.focusWidth,
       );
     case _ButtonKind.key:
       if (disabled) {
-        return ApplianceFace.key(
+        return ApplianceSurfaceDecoration.key(
           c,
           radius: theme.radiusKey,
         ).asDisabled(c).copyWith(foreground: legend, focus: focus);
       }
       return (pressed
-              ? ApplianceFace.keyDown(c, radius: theme.radiusKey)
-              : ApplianceFace.key(c, radius: theme.radiusKey))
+              ? ApplianceSurfaceDecoration.keyDown(c, radius: theme.radiusKey)
+              : ApplianceSurfaceDecoration.key(c, radius: theme.radiusKey))
           .copyWith(foreground: legend, focus: focus);
     case _ButtonKind.filled:
       if (disabled) {
-        return ApplianceFace.key(
+        return ApplianceSurfaceDecoration.key(
           c,
           radius: theme.radiusKey,
         ).asDisabled(c).copyWith(foreground: legend, focus: focus);
@@ -366,7 +366,7 @@ ApplianceFace _keyFace(
       // Focused, the lit key's rim glows a pale lamp-light from inside, as
       // another key's rim lights: the signal's own colour would not show on
       // it, and a line under the words would read as a link.
-      return ApplianceFace(
+      return ApplianceSurfaceDecoration(
         top: pressed ? Color.lerp(bottom, c.shade, 0.08)! : top,
         bottom: pressed ? Color.lerp(top, c.shade, 0.04)! : bottom,
         lift: pressed ? -0.5 : 1,
@@ -435,7 +435,7 @@ class ApplianceIconButton extends StatelessWidget {
   /// `ElevatedButton.styleFrom`, for [style] or a part theme: [fill] and
   /// [foreground] hold in every state, as Appliance answers a press, a
   /// hover and focus with the key's travel, depth and backlight rather than a
-  /// tint; disabled, its words fade unless [disabledForeground] says
+  /// tint; disabled, its text fades unless [disabledForeground] says
   /// otherwise. [depth] is how far the key stands out (1 raised, 0 level, -1
   /// sunken), [shadows] are cast in place of its moulded shade, [side] draws
   /// an edge at its width, [shape] moulds the key to any border; the rest
@@ -515,7 +515,7 @@ class ApplianceIconButton extends StatelessWidget {
         );
         // In a toolbar's strip, concentric with the corners its style
         // gives it.
-        face = applianceNestedFace(
+        face = applianceNestedDecoration(
           context,
           ApplianceNested.key,
           layered,
@@ -532,7 +532,7 @@ class ApplianceIconButton extends StatelessWidget {
           child: SizedBox.square(
             dimension: side,
             child: AnimatedApplianceSurface(
-              face: face,
+              decoration: face,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -574,28 +574,32 @@ class ApplianceIconButton extends StatelessWidget {
   }
 }
 
-/// How round a key's top end corner is: its shape's, else its face's.
-double _endCornerRadius(ApplianceFace face, double side, TextDirection dir) {
-  if (face.circle) return side / 2;
-  final BorderRadius radius = switch (face.shape) {
+/// How round a key's top end corner is: its shape's, else its surface's.
+double _endCornerRadius(
+  ApplianceSurfaceDecoration decoration,
+  double side,
+  TextDirection dir,
+) {
+  if (decoration.circle) return side / 2;
+  final BorderRadius radius = switch (decoration.shape) {
     CircleBorder() || StadiumBorder() => BorderRadius.circular(side / 2),
     RoundedRectangleBorder(:final borderRadius) => borderRadius.resolve(dir),
-    _ => (face.borderRadius ?? face.radius).resolve(dir),
+    _ => (decoration.borderRadius ?? decoration.radius).resolve(dir),
   };
   return dir == TextDirection.rtl ? radius.topLeft.x : radius.topRight.x;
 }
 
 /// A latching key's lamp. A round or square lamp stands in the key's top end
 /// corner, beside the glyph. A pill or a bar is too long for that corner,
-/// and a corner rounded past the lamp leaves it outside the face: then it
+/// and a corner rounded past the lamp leaves it outside the surface: then it
 /// lies centred over the glyph in the band above it, a third of the band
-/// high (at most the lamp's size), as clear of the glyph as of the rim.
+/// high (at most the lamp's size), as clear of the glyph as of the border.
 Widget _latchLamp(
   BuildContext context, {
   required bool lit,
   required double side,
   required double glyph,
-  required ApplianceFace face,
+  required ApplianceSurfaceDecoration face,
 }) {
   final lamp = ApplianceTheme.of(context).lamp;
   final size = lamp.size - 2;

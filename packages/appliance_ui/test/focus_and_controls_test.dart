@@ -42,7 +42,7 @@ Future<void> _show(
             key: _frame,
             child: Builder(
               builder: (context) => ColoredBox(
-                color: ApplianceTheme.of(context).colors.face,
+                color: ApplianceTheme.of(context).colors.surface,
                 child: Padding(padding: const EdgeInsets.all(16), child: child),
               ),
             ),
@@ -126,8 +126,8 @@ Finder _focusedFace() => find.descendant(
   of: find.byKey(_frame),
   matching: find.byWidgetPredicate(
     (w) =>
-        (w is AnimatedApplianceSurface && w.face.focus.a > 0) ||
-        (w is ApplianceSurface && w.face.focus.a > 0),
+        (w is AnimatedApplianceSurface && w.decoration.focus.a > 0) ||
+        (w is ApplianceSurface && w.decoration.focus.a > 0),
   ),
 );
 
@@ -639,7 +639,7 @@ void main() {
                 )
                 .first,
           )
-          .face
+          .decoration
           .top;
       await _show(
         tester,
@@ -660,7 +660,7 @@ void main() {
         c.focus,
         c.signal,
         bottom: Color.lerp(c.signal, c.signalBottom, 0.5),
-        ink: c.onSignal,
+        color: c.onSignal,
       );
       expect(
         light.r,
@@ -690,7 +690,7 @@ void main() {
             .widget<AnimatedApplianceSurface>(
               find.byType(AnimatedApplianceSurface),
             )
-            .face
+            .decoration
             .lift;
         await show({});
         final (idle, _) = await _pixels(tester);

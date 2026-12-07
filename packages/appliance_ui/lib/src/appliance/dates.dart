@@ -66,7 +66,7 @@ abstract final class ApplianceFormat {
 /// A day cell's height at 1x text.
 const double _dayHeight = 44;
 
-/// A day cell's height: 44, or the floor when an app sets one above it, or
+/// A day cell's height: 44, or the base when an app sets one above it, or
 /// taller as the text grows so its key holds a two-figure day whole.
 double _dayHeightOf(BuildContext context) {
   final theme = ApplianceTheme.of(context);
@@ -128,7 +128,7 @@ class _SmallKey extends StatelessWidget {
       semanticLabel: semanticLabel,
       excludeSemantics: true,
       builder: (context, states, _) {
-        final face = applianceKeyFace(
+        final face = applianceKeyDecoration(
           c,
           down: states.contains(WidgetState.pressed),
           disabled: onPressed == null,
@@ -141,7 +141,7 @@ class _SmallKey extends StatelessWidget {
           child: SizedBox.square(
             dimension: size,
             child: AnimatedApplianceSurface(
-              face: face,
+              decoration: face,
               child: Center(child: glyph(face.foreground)),
             ),
           ),
@@ -173,7 +173,7 @@ Widget _header(
           child: Text(
             header.label,
             textAlign: TextAlign.center,
-            style: theme.textTheme.label.copyWith(color: theme.colors.print),
+            style: theme.textTheme.label.copyWith(color: theme.colors.text),
           ),
         ),
         _SmallKey(
@@ -190,7 +190,7 @@ Widget _header(
 /// A weekday's heading, in the legend's small capitals.
 Widget _weekday(BuildContext context, int weekday, String label) {
   final theme = ApplianceTheme.of(context);
-  final style = theme.textTheme.legend.copyWith(color: theme.colors.printMuted);
+  final style = theme.textTheme.legend.copyWith(color: theme.colors.textMuted);
   final painter = TextPainter(
     text: TextSpan(text: label, style: style),
     textDirection: Directionality.of(context),
@@ -220,7 +220,7 @@ Widget _weekday(BuildContext context, int weekday, String label) {
   );
 }
 
-/// A day, painted for its [states]: chosen days (a range's ends) are lit
+/// A day, painted for its [states]: chosen days (a range's ends) are highlighted
 /// signal keys, the days between them a trough the keys stand in, today
 /// marked by a small lit lamp. Hovering changes nothing; a press sinks a
 /// key into the panel.
@@ -242,18 +242,18 @@ Widget _day(
   final end = day.selected || day.isRangeStart || day.isRangeEnd || previewEnd;
   final band = day.inMonth && (day.inRange || day.inPreview);
   final radius = theme.radiusSmallKey;
-  final ApplianceFace face;
+  final ApplianceSurfaceDecoration face;
   if (!day.enabled) {
-    face = ApplianceFace(
+    face = ApplianceSurfaceDecoration(
       top: c.keyTop.withValues(alpha: 0),
       bottom: c.keyBottom.withValues(alpha: 0),
       lift: 0,
       radius: BorderRadius.circular(radius),
-      foreground: c.printDisabled,
+      foreground: c.textDisabled,
       focus: c.focus.withValues(alpha: 0),
     );
   } else if (end) {
-    face = applianceKeyFace(
+    face = applianceKeyDecoration(
       c,
       filled: true,
       down: pressed,
@@ -261,14 +261,19 @@ Widget _day(
       radius: radius,
     );
   } else if (pressed) {
-    face = applianceKeyFace(c, down: true, focused: focused, radius: radius);
+    face = applianceKeyDecoration(
+      c,
+      down: true,
+      focused: focused,
+      radius: radius,
+    );
   } else {
-    face = ApplianceFace(
+    face = ApplianceSurfaceDecoration(
       top: c.keyTop.withValues(alpha: 0),
       bottom: c.keyBottom.withValues(alpha: 0),
       lift: 0,
       radius: BorderRadius.circular(radius),
-      foreground: day.inMonth ? c.print : c.printQuiet,
+      foreground: day.inMonth ? c.text : c.textQuiet,
       focus: focused ? c.focus : c.focus.withValues(alpha: 0),
     );
   }
@@ -303,7 +308,7 @@ Widget _day(
           _DayKey(
             side: height - 2 * ApplianceSpacing.tight,
             child: AnimatedApplianceSurface(
-              face: layered.on(face, colors: c),
+              decoration: layered.on(face, colors: c),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -372,7 +377,7 @@ class _DayKey extends StatelessWidget {
 }
 
 /// A calendar: a month of days on the panel, with keys to turn it. The day
-/// chosen (a range's ends) is a lit signal key, the days between them a
+/// chosen (a range's ends) is a highlighted signal key, the days between them a
 /// trough; today carries a small lit lamp. The arrows walk the days, Page
 /// Up and Down the months; Enter or Space chooses. Its days grow with the
 /// text up to twice their size, as Material's calendar's do, their keys
@@ -517,7 +522,7 @@ class _PickerKey extends StatefulWidget {
     this.focusNode,
   });
 
-  /// The words over the key, drawn with it: a plate that opens above stands
+  /// The text over the key, drawn with it: a plate that opens above stands
   /// over them rather than on them.
   final String? labelText;
 
@@ -604,13 +609,16 @@ class _PickerKeyState extends State<_PickerKey> {
           );
           final down = states.contains(WidgetState.pressed) || open;
           final base = !enabled
-              ? ApplianceFace.key(c, radius: theme.radiusKey).asDisabled(c)
+              ? ApplianceSurfaceDecoration.key(
+                  c,
+                  radius: theme.radiusKey,
+                ).asDisabled(c)
               : down
-              ? ApplianceFace.keyDown(c, radius: theme.radiusKey)
-              : ApplianceFace.key(c, radius: theme.radiusKey);
+              ? ApplianceSurfaceDecoration.keyDown(c, radius: theme.radiusKey)
+              : ApplianceSurfaceDecoration.key(c, radius: theme.radiusKey);
           final f = layered.on(
             base.copyWith(
-              foreground: enabled ? c.print : c.printDisabled,
+              foreground: enabled ? c.text : c.textDisabled,
               edge: error ? c.danger : null,
               focus: states.contains(WidgetState.focused) && !open
                   ? (error ? c.danger : c.focus)
@@ -628,7 +636,7 @@ class _PickerKeyState extends State<_PickerKey> {
                 BoxConstraints(minHeight: theme.controlHeight),
               ),
               child: AnimatedApplianceSurface(
-                face: f,
+                decoration: f,
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??
@@ -648,9 +656,9 @@ class _PickerKeyState extends State<_PickerKey> {
                             layered.text(
                               theme.textTheme.body.copyWith(
                                 color: !enabled
-                                    ? c.printDisabled
+                                    ? c.textDisabled
                                     : empty
-                                    ? c.printMuted
+                                    ? c.textMuted
                                     : f.foreground,
                               ),
                             ),
@@ -662,7 +670,7 @@ class _PickerKeyState extends State<_PickerKey> {
                       CustomPaint(
                         size: const Size(16, 16),
                         painter: _CalendarGlyph(
-                          enabled ? c.printMuted : c.printDisabled,
+                          enabled ? c.textMuted : c.textDisabled,
                         ),
                       ),
                     ],
@@ -840,7 +848,7 @@ class ApplianceDatePicker extends StatelessWidget {
   /// The latest day it offers.
   final DateTime lastDate;
 
-  /// The words over the key.
+  /// The text over the key.
   final String? labelText;
 
   /// What the key says before a day is chosen; null reads the reader's
@@ -899,7 +907,7 @@ class ApplianceDatePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     return applianceFieldFrame(
       // The key draws the label: the plate opens from both.
-      semanticLabel: semanticLabel ?? labelText ?? applianceWordsOf(label),
+      semanticLabel: semanticLabel ?? labelText ?? applianceTextOf(label),
       helperText: helperText,
       errorText: errorText,
       helper: helper,
@@ -915,7 +923,7 @@ class ApplianceDatePicker extends StatelessWidget {
         empty: chosen == null,
         enabled: enabled,
         error: (errorText != null || error != null),
-        semanticLabel: semanticLabel ?? labelText ?? applianceWordsOf(label),
+        semanticLabel: semanticLabel ?? labelText ?? applianceTextOf(label),
         semanticValue: chosen == null ? null : words.formatFullDate(chosen),
         style: style,
         focusNode: focusNode,
@@ -995,7 +1003,7 @@ class ApplianceDateRangePicker extends StatelessWidget {
   /// The latest day it offers.
   final DateTime lastDate;
 
-  /// The words over the key.
+  /// The text over the key.
   final String? labelText;
 
   /// What the key says before the days are chosen; null reads the reader's
@@ -1055,7 +1063,7 @@ class ApplianceDateRangePicker extends StatelessWidget {
 
     return applianceFieldFrame(
       // The key draws the label: the plate opens from both.
-      semanticLabel: semanticLabel ?? labelText ?? applianceWordsOf(label),
+      semanticLabel: semanticLabel ?? labelText ?? applianceTextOf(label),
       helperText: helperText,
       errorText: errorText,
       helper: helper,
@@ -1071,7 +1079,7 @@ class ApplianceDateRangePicker extends StatelessWidget {
         empty: range == null,
         enabled: enabled,
         error: (errorText != null || error != null),
-        semanticLabel: semanticLabel ?? labelText ?? applianceWordsOf(label),
+        semanticLabel: semanticLabel ?? labelText ?? applianceTextOf(label),
         semanticValue: range == null
             ? null
             : end == null
@@ -1214,7 +1222,7 @@ class _TimeDigits extends StatelessWidget {
           builder: (context, states) => SizedBox.fromSize(
             size: cell,
             child: AnimatedApplianceSurface(
-              face: ApplianceFace(
+              decoration: ApplianceSurfaceDecoration(
                 top: fill,
                 bottom: fill,
                 radius: BorderRadius.circular(ApplianceSpacing.tight),
@@ -1316,10 +1324,10 @@ class ApplianceTimePicker extends StatelessWidget {
         : words.formatDecimal(n);
     final window = look.constrain(
       ApplianceSurface(
-        face: applianceWindowFace(
+        decoration: applianceWindowDecoration(
           theme,
           look.on(
-            ApplianceFace.well(
+            ApplianceSurfaceDecoration.well(
               c,
               fill: look.backgroundColor ?? c.display,
               radius: theme.radiusWell,
@@ -1448,7 +1456,7 @@ class _Meridiem extends StatelessWidget {
         semanticLabel: label,
         excludeSemantics: true,
         builder: (context, states, _) {
-          final face = applianceKeyFace(
+          final face = applianceKeyDecoration(
             c,
             down: on || states.contains(WidgetState.pressed),
             disabled: change == null,
@@ -1461,7 +1469,7 @@ class _Meridiem extends StatelessWidget {
             child: SizedBox.fromSize(
               size: look.sizeOf(const Size(56, 36)),
               child: AnimatedApplianceSurface(
-                face: face,
+                decoration: face,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -1470,7 +1478,7 @@ class _Meridiem extends StatelessWidget {
                     ApplianceLamp(
                       lit: on,
                       size: ApplianceTheme.of(context).lamp.size - 2,
-                      color: change == null ? c.printDisabled : null,
+                      color: change == null ? c.textDisabled : null,
                     ),
                     const SizedBox(width: ApplianceSpacing.tight + 2),
                     Text(

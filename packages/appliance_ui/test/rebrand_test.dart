@@ -58,7 +58,7 @@ ApplianceThemeData harbour(Brightness brightness) {
     ),
     lamp: const ApplianceLampStyle(form: ApplianceLampForm.square),
     buttonStyle: ApplianceButton.styleFrom(
-      side: BorderSide(color: base.colors.print.withValues(alpha: 0.3)),
+      side: BorderSide(color: base.colors.text.withValues(alpha: 0.3)),
     ),
     filledButtonStyle: ApplianceButton.styleFrom(
       depth: 0.4,

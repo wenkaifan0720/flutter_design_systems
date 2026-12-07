@@ -1,7 +1,7 @@
 /// Appliance's anchored surfaces: [AppliancePopover] and [ApplianceHoverCard]
 /// (a small plate lifted beside what opened it), [ApplianceTooltip] (a
 /// word lit in a smoked window), [ApplianceMenu] and [ApplianceContextMenu]
-/// (a plate of rows), and [ApplianceBanner] (a lit strip across a page).
+/// (a plate of rows), and [ApplianceBanner] (a highlighted strip across a page).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -23,7 +23,7 @@ import 'theme.dart';
 // The ui_core types this part's API takes, through the look's barrel.
 export 'package:ui_core/ui_core.dart' show RawOverlayAnchor;
 
-/// A plate lifted off the panel, holding [child] with room round it.
+/// A plate lifted off the panel, holding [child] with space round it.
 class _Plate extends StatelessWidget {
   const _Plate({required this.child, required this.style, this.maxHeight});
 
@@ -39,13 +39,13 @@ class _Plate extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: ApplianceSpacing.tight),
       child: ApplianceSurface(
-        face: layered.on(
-          ApplianceFace(
+        decoration: layered.on(
+          ApplianceSurfaceDecoration(
             top: c.keyTop,
-            bottom: c.face,
+            bottom: c.surface,
             lift: 1.4,
             radius: BorderRadius.circular(theme.radiusTrough),
-            foreground: c.print,
+            foreground: c.text,
           ),
         ),
         child: ConstrainedBox(
@@ -57,9 +57,7 @@ class _Plate extends StatelessWidget {
                 layered.padding(Directionality.of(context)) ??
                 const EdgeInsets.all(ApplianceSpacing.regular),
             child: DefaultTextStyle.merge(
-              style: layered.text(
-                theme.textTheme.body.copyWith(color: c.print),
-              ),
+              style: layered.text(theme.textTheme.body.copyWith(color: c.text)),
               child: child,
             ),
           ),
@@ -214,7 +212,7 @@ class ApplianceHoverCard extends StatelessWidget {
 ///
 /// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (above [child],
-/// below where there is no room); Appliance paints the window, fading it
+/// below where there is no space); Appliance paints the window, fading it
 /// in and out with the tooltip.
 ///
 /// ```dart
@@ -633,8 +631,8 @@ class ApplianceBanner extends StatelessWidget {
       liveRegion: tone == ApplianceBannerTone.danger,
       child: layered.constrain(
         ApplianceSurface(
-          face: layered.on(
-            ApplianceFace.well(
+          decoration: layered.on(
+            ApplianceSurfaceDecoration.well(
               c,
               radius: theme.radiusTrough,
               fill: c.trough,
@@ -672,7 +670,7 @@ class ApplianceBanner extends StatelessWidget {
                         title,
                         layered.text(
                           t.body.copyWith(
-                            color: c.print,
+                            color: c.text,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -681,7 +679,7 @@ class ApplianceBanner extends StatelessWidget {
                       if (message case final message?)
                         applianceSlot(
                           message,
-                          t.secondary.copyWith(color: c.printMuted),
+                          t.secondary.copyWith(color: c.textMuted),
                           (words, style) => Text(words, style: style),
                         ),
                       if (action != null) ...[
@@ -701,7 +699,7 @@ class ApplianceBanner extends StatelessWidget {
                     builder: (context, states, _) {
                       final pressed = states.contains(WidgetState.pressed);
                       return AnimatedApplianceSurface(
-                        face: ApplianceFace(
+                        decoration: ApplianceSurfaceDecoration(
                           top: pressed
                               ? c.keyDownTop
                               : c.keyDownTop.withValues(alpha: 0),
@@ -727,8 +725,8 @@ class ApplianceBanner extends StatelessWidget {
                                 RawGlyph.clear,
                                 size: 16,
                                 color: states.contains(WidgetState.pressed)
-                                    ? c.print
-                                    : c.printMuted,
+                                    ? c.text
+                                    : c.textMuted,
                               ),
                             ),
                           ),

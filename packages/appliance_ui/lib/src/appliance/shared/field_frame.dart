@@ -33,12 +33,11 @@ Widget applianceFieldFrame({
 }) => RawInputDecorator(
   labelText: labelSaid
       ? null
-      : semanticLabel ?? labelText ?? applianceWordsOf(label),
+      : semanticLabel ?? labelText ?? applianceTextOf(label),
   // A widget's words, else none: the field still shows it, and is in error.
   helperText:
-      helperText ?? applianceWordsOf(helper) ?? (helper == null ? null : ''),
-  errorText:
-      errorText ?? applianceWordsOf(error) ?? (error == null ? null : ''),
+      helperText ?? applianceTextOf(helper) ?? (helper == null ? null : ''),
+  errorText: errorText ?? applianceTextOf(error) ?? (error == null ? null : ''),
   required: required,
   enabled: enabled,
   focusNode: focusNode,

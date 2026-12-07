@@ -72,14 +72,14 @@ void main() {
         for (final (part, pick) in <(String, _Pick)>[
           ('housing top', (p) => p.housingTop),
           ('housing bottom', (p) => p.housingBottom),
-          ('faceplate', (p) => p.face),
+          ('faceplate', (p) => p.surface),
           ('well', (p) => p.well),
           ('trough', (p) => p.trough),
           ('key top', (p) => p.keyTop),
           ('key bottom', (p) => p.keyBottom),
           ('latched key', (p) => p.keyDownTop),
-          ('print', (p) => p.print),
-          ('muted print', (p) => p.printMuted),
+          ('print', (p) => p.text),
+          ('muted print', (p) => p.textMuted),
         ]) {
           expect(
             RawHct.fromColor(pick(c)).tone,

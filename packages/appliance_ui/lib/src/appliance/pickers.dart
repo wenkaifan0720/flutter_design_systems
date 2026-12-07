@@ -28,15 +28,15 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart' show RawOptionSearch;
 
-/// A well's face in [states], as a text field draws it.
-ApplianceFace _wellFace(
+/// A well's surface in [states], as a text field draws it.
+ApplianceSurfaceDecoration _wellFace(
   ApplianceThemeData theme,
   Set<WidgetState> states, {
   bool error = false,
 }) {
   final c = theme.colors;
   final disabled = states.contains(WidgetState.disabled);
-  return ApplianceFace.well(c, radius: theme.radiusWell).copyWith(
+  return ApplianceSurfaceDecoration.well(c, radius: theme.radiusWell).copyWith(
     lift: disabled ? -0.5 : -1,
     edge: error ? c.danger : null,
     focus: states.contains(WidgetState.focused)
@@ -49,7 +49,7 @@ ApplianceFace _wellFace(
 Widget _plate(BuildContext context, Widget list) =>
     ApplianceMenuPlate(scroll: false, child: list);
 
-/// A suggestion's row with its words on the field's: the plate's inset and
+/// A suggestion's row with its text on the field's: the plate's inset and
 /// the row's padding come to the well's ([ApplianceSpacing.medium]).
 const ApplianceStyle _onTheWords = ApplianceStyle(
   padding: WidgetStatePropertyAll(
@@ -59,7 +59,7 @@ const ApplianceStyle _onTheWords = ApplianceStyle(
   ),
 );
 
-/// Says, in the list's own plate, that nothing fits the words typed.
+/// Says, in the list's own plate, that nothing fits the text typed.
 Widget _nothing(BuildContext context, String words) {
   final theme = ApplianceTheme.of(context);
   return SizedBox(
@@ -70,7 +70,7 @@ Widget _nothing(BuildContext context, String words) {
         alignment: AlignmentDirectional.centerStart,
         child: Text(
           words,
-          style: theme.textTheme.body.copyWith(color: theme.colors.printMuted),
+          style: theme.textTheme.body.copyWith(color: theme.colors.textMuted),
         ),
       ),
     ),
@@ -78,7 +78,7 @@ Widget _nothing(BuildContext context, String words) {
 }
 
 /// Says, in the list's plate, that a search is looking: a small ring
-/// turning beside the words. ui_core reads it as the loading word.
+/// turning beside the text. ui_core reads it as the loading word.
 Widget _looking(BuildContext context) {
   final theme = ApplianceTheme.of(context);
   return SizedBox(
@@ -94,9 +94,7 @@ Widget _looking(BuildContext context) {
           const SizedBox(width: ApplianceSpacing.small),
           Text(
             RawWidgetsLocalizations.of(context).loadingLabel,
-            style: theme.textTheme.body.copyWith(
-              color: theme.colors.printMuted,
-            ),
+            style: theme.textTheme.body.copyWith(color: theme.colors.textMuted),
           ),
         ],
       ),
@@ -136,7 +134,7 @@ Widget _failed(BuildContext context, RawSearchError error) {
 /// chosen with its lamp lit; the pointer and the arrows light the same row;
 /// Enter takes it and the field keeps the focus.
 ///
-/// [options] are filtered by the words; [search] looks them up instead (it
+/// [options] are filtered by the text; [search] looks them up instead (it
 /// may be async: [debounceDuration] lets the typing rest first; while it
 /// looks the plate says so, and when it fails the plate says that with a
 /// row to try again). [requireSelection] puts back the chosen option's words
@@ -175,7 +173,7 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
   /// What can be chosen.
   final List<T> options;
 
-  /// Looks the words up instead of filtering [options].
+  /// Looks the text up instead of filtering [options].
   final RawOptionSearch<T>? search;
 
   /// How long the typing rests before [search] runs; null runs it at once.
@@ -190,7 +188,7 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
   /// An option's words; `toString` otherwise.
   final String Function(T option)? displayStringForOption;
 
-  /// The words over the well.
+  /// The text over the well.
   final String? labelText;
 
   /// What the well says while it is empty.
@@ -223,7 +221,7 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
   /// The field's name for a screen reader, when [labelText] is not shown.
   final String? semanticLabel;
 
-  /// What the list says when nothing fits the words; null reads the reader's
+  /// What the list says when nothing fits the text; null reads the reader's
   /// words ("No results").
   final String? emptyLabel;
 
@@ -233,7 +231,7 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
   /// Whether the field takes words.
   final bool enabled;
 
-  /// The words' controller; one you give is yours to dispose.
+  /// The text's controller; one you give is yours to dispose.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -322,7 +320,7 @@ class _ApplianceComboboxState<T extends Object>
         semanticLabel:
             widget.semanticLabel ??
             widget.labelText ??
-            applianceWordsOf(widget.label),
+            applianceTextOf(widget.label),
         surfaceBuilder: _plate,
         emptyBuilder: (context) => _nothing(
           context,
@@ -358,7 +356,7 @@ class _ApplianceComboboxState<T extends Object>
               // A style's sizes hold the well, as a text field's.
               child: layered.constrain(
                 AnimatedApplianceSurface(
-                  face: layered.on(
+                  decoration: layered.on(
                     _wellFace(theme, states, error: error),
                     colors: theme.colors,
                   ),
@@ -383,7 +381,7 @@ class _ApplianceComboboxState<T extends Object>
                               semanticLabel:
                                   widget.semanticLabel ??
                                   widget.labelText ??
-                                  applianceWordsOf(widget.label),
+                                  applianceTextOf(widget.label),
                               expanded: field.isOpen,
                               enabled: widget.enabled,
                               onEditingComplete: field.submit,
@@ -406,7 +404,7 @@ class _ApplianceComboboxState<T extends Object>
 
 /// The select's up-and-down legend at the end of a combobox's well: it says
 /// the well opens a list, and a press on it opens the list as a press on
-/// the words does. The well's own node is the one a screen reader uses.
+/// the text does. The well's own node is the one a screen reader uses.
 class _ListLegend extends StatelessWidget {
   const _ListLegend({required this.field, required this.enabled});
 
@@ -438,7 +436,7 @@ class _ListLegend extends StatelessWidget {
             context,
             RawGlyph.dropdown,
             size: 16,
-            color: enabled ? c.printMuted : c.printDisabled,
+            color: enabled ? c.textMuted : c.textDisabled,
           ),
         ),
       ),
@@ -447,8 +445,8 @@ class _ListLegend extends StatelessWidget {
 }
 
 /// A tag input: the choices made stand in the well as small keys, each with
-/// its own remove key, the words typed after them. Suggestions open on a
-/// plate under it; Enter (or a comma) takes the lit one, or what was typed
+/// its own remove key, the text typed after them. Suggestions open on a
+/// plate under it; Enter (or a comma) takes the highlighted one, or what was typed
 /// when [onCreate] makes one of it, and the field keeps the focus for the
 /// next. Backspace in an empty field removes the last.
 ///
@@ -489,7 +487,7 @@ class ApplianceTagInput<T extends Object> extends StatefulWidget {
   /// What can be chosen.
   final List<T> options;
 
-  /// Looks the words up instead of filtering [options].
+  /// Looks the text up instead of filtering [options].
   final RawOptionSearch<T>? search;
 
   /// How long the typing rests before [search] runs; null runs it at once.
@@ -501,7 +499,7 @@ class ApplianceTagInput<T extends Object> extends StatefulWidget {
   /// An option's words; `toString` otherwise.
   final String Function(T option)? displayStringForOption;
 
-  /// The words over the well.
+  /// The text over the well.
   final String? labelText;
 
   /// What the well says while it is empty.
@@ -619,7 +617,7 @@ class _ApplianceTagInputState<T extends Object>
           semanticLabel:
               widget.semanticLabel ??
               widget.labelText ??
-              applianceWordsOf(widget.label),
+              applianceTextOf(widget.label),
           deleteLabel: widget.deleteLabel,
           surfaceBuilder: _plate,
           optionBuilder: (context, option, states) => ApplianceMenuRow(
@@ -639,7 +637,7 @@ class _ApplianceTagInputState<T extends Object>
                   ? SystemMouseCursors.text
                   : SystemMouseCursors.basic,
               child: AnimatedApplianceSurface(
-                face: layered.on(
+                decoration: layered.on(
                   _wellFace(theme, states, error: error),
                   colors: theme.colors,
                 ),
@@ -705,7 +703,7 @@ class _ApplianceTagInputState<T extends Object>
             semanticLabel:
                 widget.semanticLabel ??
                 widget.labelText ??
-                applianceWordsOf(widget.label),
+                applianceTextOf(widget.label),
             expanded: field.isOpen,
             enabled: _enabled,
             onEditingComplete: field.submit,
@@ -717,14 +715,14 @@ class _ApplianceTagInputState<T extends Object>
 }
 
 /// A run of tags' height: the field's row (its height less a hairline pair
-/// above and below), never under the touch floor, so a tag's remove key
+/// above and below), never under the minimum touch target, so a tag's remove key
 /// reaches a finger's whole run.
 double _tagRow(BuildContext context, ApplianceThemeData theme) => math.max(
   theme.controlHeight - 2 * ApplianceSpacing.nudge,
   RawTapTargets.of(context).touch.height,
 );
 
-/// A choice latched into a tag input's well: a small key with its words and
+/// A choice latched into a tag input's well: a small key with its text and
 /// a remove key.
 class _TagKey extends StatelessWidget {
   const _TagKey({
@@ -748,13 +746,13 @@ class _TagKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    final key = ApplianceFace.key(
+    final key = ApplianceSurfaceDecoration.key(
       c,
       radius: theme.radiusWell - ApplianceSpacing.small,
     );
     final face = (enabled ? key.copyWith(lift: 0.8) : key.asDisabled(c))
         .copyWith(
-          foreground: enabled ? c.print : c.printDisabled,
+          foreground: enabled ? c.text : c.textDisabled,
           focus: focused ? c.focus : c.focus.withValues(alpha: 0),
         );
     // The key is drawn in the run's middle, as far in from the well's top as
@@ -770,7 +768,7 @@ class _TagKey extends StatelessWidget {
             top: inset,
             bottom: inset,
             child: AnimatedApplianceSurface(
-              face: face,
+              decoration: face,
               child: const SizedBox.expand(),
             ),
           ),
@@ -808,10 +806,10 @@ class _TagKey extends StatelessWidget {
                         RawGlyph.clear,
                         size: 24,
                         color: states.contains(WidgetState.pressed)
-                            ? c.print
+                            ? c.text
                             : enabled
-                            ? c.printMuted
-                            : c.printDisabled,
+                            ? c.textMuted
+                            : c.textDisabled,
                       ),
                     ),
                   ),
@@ -848,7 +846,7 @@ class ApplianceChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its words: a [Text] in the chip's print, cap-centred on one line (said
+  /// Its text: a [Text] in the chip's print, cap-centred on one line (said
   /// to a screen reader), or any widget as given.
   final Widget label;
 
@@ -868,7 +866,7 @@ class ApplianceChip extends StatelessWidget {
   /// ([RawWidgetsLocalizations.tagInputDeleteLabel], "Remove") and [label].
   final String? deleteLabel;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 
   /// Its style, over [ApplianceThemeData.chipStyle].
@@ -883,7 +881,7 @@ class ApplianceChip extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     // A chip's face holds its words whole as the text grows.
-    final named = applianceWordsOf(label);
+    final named = applianceTextOf(label);
     final words = TextPainter(
       text: TextSpan(
         text: named ?? '',
@@ -918,11 +916,11 @@ class ApplianceChip extends StatelessWidget {
           (latches && selected) || states.contains(WidgetState.pressed);
       final disabled = states.contains(WidgetState.disabled);
       final base = down
-          ? ApplianceFace.keyDown(c, radius: h / 2)
-          : ApplianceFace.key(c, radius: h / 2);
+          ? ApplianceSurfaceDecoration.keyDown(c, radius: h / 2)
+          : ApplianceSurfaceDecoration.key(c, radius: h / 2);
       final face = layered.on(
         (disabled && !down ? base.asDisabled(c) : base).copyWith(
-          foreground: disabled ? c.printDisabled : c.print,
+          foreground: disabled ? c.textDisabled : c.text,
           // Focus lights a latching chip's bezel, selected or not: the
           // lamp means selected, and a half-lit lamp would read as half
           // selected.
@@ -949,7 +947,7 @@ class ApplianceChip extends StatelessWidget {
                 lit: selected,
                 states: states.difference(const {WidgetState.focused}),
                 size: ApplianceTheme.of(context).lamp.size - 2,
-                color: disabled ? c.printDisabled : null,
+                color: disabled ? c.textDisabled : null,
               ),
               const SizedBox(width: ApplianceSpacing.small),
             ],
@@ -995,8 +993,8 @@ class ApplianceChip extends StatelessWidget {
                       RawGlyph.clear,
                       size: 24,
                       color: s.contains(WidgetState.pressed)
-                          ? c.print
-                          : c.printMuted,
+                          ? c.text
+                          : c.textMuted,
                     ),
                   ),
                 ),
@@ -1009,7 +1007,7 @@ class ApplianceChip extends StatelessWidget {
         return SizedBox(
           width: width,
           height: h,
-          child: AnimatedApplianceSurface(face: face, child: content),
+          child: AnimatedApplianceSurface(decoration: face, child: content),
         );
       }
       // A remove key reaches a finger's height: the chip stands in a row that
@@ -1026,7 +1024,7 @@ class ApplianceChip extends StatelessWidget {
               top: inset,
               bottom: inset,
               child: AnimatedApplianceSurface(
-                face: face,
+                decoration: face,
                 child: const SizedBox.expand(),
               ),
             ),
@@ -1081,7 +1079,7 @@ class ApplianceChip extends StatelessWidget {
 ///
 /// A tray a file is dropped in: sunk deep into the panel, a glyph and the
 /// words saying what goes in it, and a key to choose one instead. While a
-/// file is dragged over it ([active]) its lamp lights and its rim glows in
+/// file is dragged over it ([active]) its lamp lights and its border glows in
 /// the signal colour.
 ///
 /// It draws the tray; the app picks or receives the file (a file picker on
@@ -1116,7 +1114,7 @@ class ApplianceDropZone extends StatelessWidget {
   /// What it takes ("PNG or JPG, up to 10 MB").
   final Widget? hint;
 
-  /// A glyph over the words.
+  /// A glyph over the text.
   final Widget? icon;
 
   /// Whether a file is being dragged over it.
@@ -1143,10 +1141,10 @@ class ApplianceDropZone extends StatelessWidget {
     return look.constrain(
       ApplianceSurface(
         // A style's corners shape the well; its key keeps its own.
-        face: applianceCornersOn(
+        decoration: applianceCornersOn(
           look
-              .rimOn(
-                ApplianceFace.well(
+              .borderOn(
+                ApplianceSurfaceDecoration.well(
                   c,
                   radius: theme.radiusPanel,
                   fill: look.backgroundColor ?? c.trough,
@@ -1176,7 +1174,7 @@ class ApplianceDropZone extends StatelessWidget {
                     IconTheme.merge(
                       data: IconThemeData(
                         size: look.iconSize ?? 24,
-                        color: enabled ? c.printMuted : c.printDisabled,
+                        color: enabled ? c.textMuted : c.textDisabled,
                       ),
                       child: icon!,
                     ),
@@ -1187,7 +1185,7 @@ class ApplianceDropZone extends StatelessWidget {
               applianceSlot(
                 label,
                 look.text(
-                  t.body.copyWith(color: enabled ? c.print : c.printDisabled),
+                  t.body.copyWith(color: enabled ? c.text : c.textDisabled),
                 ),
                 (words, style) =>
                     Text(words, textAlign: TextAlign.center, style: style),
@@ -1197,7 +1195,7 @@ class ApplianceDropZone extends StatelessWidget {
                 applianceSlot(
                   hint,
                   t.secondary.copyWith(
-                    color: enabled ? c.printMuted : c.printDisabled,
+                    color: enabled ? c.textMuted : c.textDisabled,
                   ),
                   (words, style) =>
                       Text(words, textAlign: TextAlign.center, style: style),
@@ -1212,12 +1210,12 @@ class ApplianceDropZone extends StatelessWidget {
                 excludeSemantics: true,
                 builder: (context, states, _) {
                   final pressed = states.contains(WidgetState.pressed);
-                  final key = ApplianceFace.key(
+                  final key = ApplianceSurfaceDecoration.key(
                     c,
                     radius: theme.radiusKey,
                   ).copyWith(lift: pressed ? -0.7 : 1, travel: pressed ? 1 : 0);
                   final face = (enabled ? key : key.asDisabled(c)).copyWith(
-                    foreground: enabled ? c.print : c.printDisabled,
+                    foreground: enabled ? c.text : c.textDisabled,
                     focus: states.contains(WidgetState.focused)
                         ? c.focus
                         : c.focus.withValues(alpha: 0),
@@ -1228,7 +1226,7 @@ class ApplianceDropZone extends StatelessWidget {
                     child: SizedBox(
                       height: theme.controlHeight,
                       child: AnimatedApplianceSurface(
-                        face: face,
+                        decoration: face,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: ApplianceSpacing.large,
@@ -1473,9 +1471,9 @@ class _ApplianceColorPickerState extends State<ApplianceColorPicker> {
         ],
       ),
       areaBuilder: (context, area) => ApplianceSurface(
-        face: look
-            .rimOn(
-              ApplianceFace.well(
+        decoration: look
+            .borderOn(
+              ApplianceSurfaceDecoration.well(
                 c,
                 radius: theme.radiusWell,
                 fill: look.backgroundColor ?? c.display,
@@ -1534,12 +1532,16 @@ class _ApplianceColorPickerState extends State<ApplianceColorPicker> {
           width: 20,
           height: 28,
           child: ApplianceSurface(
-            face: ApplianceFace.key(c, radius: ApplianceSpacing.tight).copyWith(
-              lift: states.contains(WidgetState.pressed) ? 0.6 : 1,
-              focus: focused ? c.focus : c.focus.withValues(alpha: 0),
-            ),
+            decoration:
+                ApplianceSurfaceDecoration.key(
+                  c,
+                  radius: ApplianceSpacing.tight,
+                ).copyWith(
+                  lift: states.contains(WidgetState.pressed) ? 0.6 : 1,
+                  focus: focused ? c.focus : c.focus.withValues(alpha: 0),
+                ),
             child: Center(
-              child: Container(width: 2, height: 12, color: c.print),
+              child: Container(width: 2, height: 12, color: c.text),
             ),
           ),
         );

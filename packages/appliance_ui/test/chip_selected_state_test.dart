@@ -21,7 +21,7 @@ Future<void> _show(WidgetTester tester, List<Widget> chips) async {
   await tester.pumpAndSettle();
 }
 
-ApplianceFace _face(WidgetTester tester, Key chip) => tester
+ApplianceSurfaceDecoration _face(WidgetTester tester, Key chip) => tester
     .widget<AnimatedApplianceSurface>(
       find
           .descendant(
@@ -30,7 +30,7 @@ ApplianceFace _face(WidgetTester tester, Key chip) => tester
           )
           .first,
     )
-    .face;
+    .decoration;
 
 // How far a chip's key stands out (lift) and has travelled in (travel).
 ({double lift, double travel}) _sunk(WidgetTester tester, Key chip) {

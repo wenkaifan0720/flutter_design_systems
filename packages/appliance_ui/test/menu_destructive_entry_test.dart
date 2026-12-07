@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
     final c = ApplianceTheme.of(tester.element(find.text('Delete'))).colors;
     expect(_ink(tester, 'Delete'), c.danger);
-    expect(_ink(tester, 'Rename'), c.print);
+    expect(_ink(tester, 'Rename'), c.text);
   });
 
   testWidgets('a menu bar\'s menu prints Delete in the danger ink', (
@@ -71,6 +71,6 @@ void main() {
     await tester.pumpAndSettle();
     final c = ApplianceTheme.of(tester.element(find.text('Delete'))).colors;
     expect(_ink(tester, 'Delete'), c.danger);
-    expect(_ink(tester, 'Rename'), c.print);
+    expect(_ink(tester, 'Rename'), c.text);
   });
 }

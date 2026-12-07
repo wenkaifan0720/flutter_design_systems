@@ -16,8 +16,8 @@ import 'theme.dart';
 /// One row of an open menu, painted for its [states]. A command is a key:
 /// under the pointer or the keys its legend lights, and it sinks into the
 /// plate only while held. A choice (a [selected] row) the pointer or the keys
-/// are on sits down as a pressed key, as a select's lit row does, so every
-/// list of options in a form marks its lit row one way.
+/// are on sits down as a pressed key, as a select's highlighted row does, so every
+/// list of options in a form marks its highlighted row one way.
 /// [selected] lights its lamp at the row's end. A row that does nothing stands
 /// greyed.
 ///
@@ -40,7 +40,7 @@ class ApplianceMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// The words: a [Text] in the row's print, cap-centred on one line, or any
+  /// The text: a [Text] in the row's print, cap-centred on one line, or any
   /// widget as given.
   final Widget label;
 
@@ -57,7 +57,7 @@ class ApplianceMenuRow extends StatelessWidget {
   /// Whether the action destroys something: printed in the danger colour.
   final bool isDestructiveAction;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? leading;
 
   /// What stands at the row's end (a shortcut's key caps).
@@ -86,11 +86,11 @@ class ApplianceMenuRow extends StatelessWidget {
     final words =
         row.foregroundColor ??
         (!on
-            ? c.printDisabled
+            ? c.textDisabled
             : isDestructiveAction
             ? c.danger
-            : c.print);
-    final face = ApplianceFace(
+            : c.text);
+    final face = ApplianceSurfaceDecoration(
       top: down ? c.keyDownTop : c.keyDownTop.withValues(alpha: 0),
       bottom: down ? c.keyDownBottom : c.keyDownBottom.withValues(alpha: 0),
       lift: down ? -0.6 : 0,
@@ -106,7 +106,7 @@ class ApplianceMenuRow extends StatelessWidget {
         // In a menu's plate, concentric with the plate's corners. The menu
         // style dresses the row where it gives it a fill; else only the
         // row's own style does.
-        face: applianceNestedFace(
+        decoration: applianceNestedDecoration(
           context,
           ApplianceNested.menuRow,
           row.backgroundColor == null ? RawStyleOf(const [], states) : row,
@@ -163,7 +163,7 @@ class ApplianceMenuRow extends StatelessWidget {
                 const SizedBox(width: ApplianceSpacing.medium),
                 DefaultTextStyle.merge(
                   style: theme.textTheme.secondary.copyWith(
-                    color: on ? c.printMuted : c.printDisabled,
+                    color: on ? c.textMuted : c.textDisabled,
                   ),
                   child: trailing!,
                 ),

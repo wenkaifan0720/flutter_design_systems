@@ -61,11 +61,11 @@ class ApplianceForm extends StatelessWidget {
 /// Flutter's `TextFormField` wraps its `TextField`: [validator] checks the
 /// words when the form submits (and after a failed submit, as they are
 /// edited), its message shows under the well beside the red lamp, and
-/// [onSaved] gets the words when every field is fine. A failed submit moves
+/// [onSaved] gets the text when every field is fine. A failed submit moves
 /// focus to the first field that is wrong; [ApplianceForm.reset] puts the
 /// words back.
 ///
-/// The words are [controller]'s when given, else the field keeps its own,
+/// The text is [controller]'s when given, else the field keeps its own,
 /// starting at [initialValue]. With a controller, the field's initial value
 /// is the controller's text when it was last built; reset() restores it. To
 /// empty a form, call reset() and then clear the controllers. The rest is
@@ -115,7 +115,7 @@ class ApplianceTextFormField extends StatefulWidget {
          'the words come from initialValue or from controller, not both',
        );
 
-  /// The words; null keeps its own, starting at [initialValue]. One you
+  /// The text; null keeps its own, starting at [initialValue]. One you
   /// give is yours to dispose.
   final TextEditingController? controller;
 
@@ -126,23 +126,23 @@ class ApplianceTextFormField extends StatefulWidget {
   /// first that is wrong; null keeps its own.
   final FocusNode? focusNode;
 
-  /// Says what is wrong with the words, or null when they are fine.
+  /// Says what is wrong with the text, or null when they are fine.
   final FormFieldValidator<String>? validator;
 
-  /// Gets the words when the form submits and every field is fine.
+  /// Gets the text when the form submits and every field is fine.
   final FormFieldSetter<String>? onSaved;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key submits the words.
+  /// Called when the keyboard's action key submits the text.
   final ValueChanged<String>? onFieldSubmitted;
 
   /// When the field checks itself before a submit does; after a failed
   /// submit the form checks every field as it is edited, whatever this says.
   final AutovalidateMode autovalidateMode;
 
-  /// The words over the well.
+  /// The text over the well.
   final String? labelText;
 
   /// What the well says while it is empty: a format, never the label.
@@ -179,7 +179,7 @@ class ApplianceTextFormField extends StatefulWidget {
   /// Whether the keyboard starts words or sentences in capitals.
   final TextCapitalization textCapitalization;
 
-  /// Whether the words are hidden (a password).
+  /// Whether the text is hidden (a password).
   final bool obscureText;
 
   /// What the platform may fill in.
@@ -191,7 +191,7 @@ class ApplianceTextFormField extends StatefulWidget {
   /// Whether the field takes words.
   final bool enabled;
 
-  /// Whether the words can be selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
   /// Whether it takes focus when it first shows.

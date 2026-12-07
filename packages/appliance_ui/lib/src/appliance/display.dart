@@ -36,7 +36,7 @@ String _initials(String name) {
 
 /// An avatar: a round porthole sunk in the panel, the person's picture
 /// behind it or, until it comes (or when there is none), their initials
-/// printed on the porthole's floor.
+/// printed on the porthole's minimum.
 ///
 /// ```dart
 /// const ApplianceAvatar(name: 'Ada Brook')
@@ -87,7 +87,7 @@ class ApplianceAvatar extends StatelessWidget {
         textScaler: TextScaler.noScaling,
         style: layered.text(
           theme.textTheme.label.copyWith(
-            color: c.printMuted,
+            color: c.textMuted,
             fontSize: side * 0.36,
             height: 1,
           ),
@@ -108,8 +108,8 @@ class ApplianceAvatar extends StatelessWidget {
         child: SizedBox.square(
           dimension: side,
           child: ApplianceSurface(
-            face: layered.on(
-              ApplianceFace.well(
+            decoration: layered.on(
+              ApplianceSurfaceDecoration.well(
                 c,
                 fill: c.trough,
                 radius: theme.radiusWell,
@@ -152,7 +152,7 @@ class ApplianceAvatar extends StatelessWidget {
 }
 
 /// An avatar group: portholes overlapping in a row, each ringed in the
-/// panel's face; past [max], a last one counts the rest.
+/// panel's surface; past [max], a last one counts the rest.
 ///
 /// ```dart
 /// const ApplianceAvatarGroup(names: ['Ada Brook', 'Sam Lee', 'Kit Ward'])
@@ -220,11 +220,11 @@ class ApplianceAvatarGroup extends StatelessWidget {
       padding: const EdgeInsets.all(ApplianceSpacing.nudge),
       decoration: outer == null
           ? BoxDecoration(
-              color: look.backgroundColor ?? c.face,
+              color: look.backgroundColor ?? c.surface,
               shape: BoxShape.circle,
             )
           : ShapeDecoration(
-              color: look.backgroundColor ?? c.face,
+              color: look.backgroundColor ?? c.surface,
               shape: ApplianceCornerShape(
                 applianceNestedCorners(outer, inset: -ApplianceSpacing.nudge),
               ),
@@ -253,12 +253,14 @@ class ApplianceAvatarGroup extends StatelessWidget {
                     SizedBox.square(
                       dimension: size,
                       child: ApplianceSurface(
-                        face: member.on(ApplianceFace.key(c, circle: true)),
+                        decoration: member.on(
+                          ApplianceSurfaceDecoration.key(c, circle: true),
+                        ),
                         child: Center(
                           child: Text(
                             '+$rest',
                             style: member.text(
-                              theme.textTheme.legend.copyWith(color: c.print),
+                              theme.textTheme.legend.copyWith(color: c.text),
                             ),
                           ),
                         ),
@@ -287,17 +289,17 @@ enum ApplianceTagTone {
   /// Plain: printed on the plate.
   neutral,
 
-  /// Worth noticing: the signal's ink, its lamp lit.
+  /// Worth noticing: the signal's text colour, its lamp lit.
   signal,
 
   /// All well: the ready lamp lit.
   ready,
 
-  /// Wrong or gone: the danger colour, its lamp lit red.
+  /// Wrong or gone: the danger colour, its lamp in red.
   danger,
 }
 
-/// A tag: a small label plate stuck to the panel, its words in small
+/// A tag: a small label plate stuck to the panel, its text in small
 /// capitals; a tone other than [ApplianceTagTone.neutral] lights a lamp
 /// on it. It only shows (a chip is the one you press).
 ///
@@ -313,7 +315,7 @@ class ApplianceTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its words: a [Text] printed as a legend, in capitals (said as written),
+  /// Its text: a [Text] printed as a legend, in capitals (said as written),
   /// or any widget as given.
   final Widget label;
 
@@ -334,14 +336,14 @@ class ApplianceTag extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
     final (ink, lamp) = switch (tone) {
-      ApplianceTagTone.neutral => (c.printMuted, null),
-      ApplianceTagTone.signal => (c.signalInk, c.signal),
-      ApplianceTagTone.ready => (c.print, c.ready),
+      ApplianceTagTone.neutral => (c.textMuted, null),
+      ApplianceTagTone.signal => (c.signalText, c.signal),
+      ApplianceTagTone.ready => (c.text, c.ready),
       ApplianceTagTone.danger => (c.danger, c.danger),
     };
     // Said as written: printed capitals would be spelt out letter by
     // letter. Short of room, the words end in an ellipsis.
-    final words = applianceWordsOf(label);
+    final words = applianceTextOf(label);
     final rule = layered.side ?? BorderSide(color: c.hairline);
     return Semantics(
       label: words,
@@ -421,7 +423,7 @@ class ApplianceTag extends StatelessWidget {
 ///
 /// A picture behind a window: sunk in the panel with a thin frame, the
 /// picture ([image]) filling it; until it comes, the
-/// window's floor and [placeholder] (a glyph) stand in.
+/// window's minimum and [placeholder] (a glyph) stand in.
 ///
 /// ```dart
 /// const ApplianceMedia(image: AssetImage('assets/kettle.jpg'), semanticLabel: 'A cream kettle', aspectRatio: 4 / 3, placeholder: Icon(LucideIcons.cookingPot))
@@ -438,7 +440,7 @@ class ApplianceMedia extends StatelessWidget {
   });
 
   /// The picture (a `NetworkImage`, an `AssetImage`); null, the window's
-  /// floor and [placeholder] stand alone.
+  /// minimum and [placeholder] stand alone.
   final ImageProvider? image;
 
   /// What it shows, for a screen reader.
@@ -480,10 +482,7 @@ class ApplianceMedia extends StatelessWidget {
       color: c.trough,
       child: Center(
         child: IconTheme.merge(
-          data: IconThemeData(
-            size: look.iconSize ?? 32,
-            color: c.printDisabled,
-          ),
+          data: IconThemeData(size: look.iconSize ?? 32, color: c.textDisabled),
           child: placeholder ?? const SizedBox.shrink(),
         ),
       ),
@@ -495,9 +494,9 @@ class ApplianceMedia extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: aspectRatio,
           child: ApplianceSurface(
-            face: look
-                .rimOn(
-                  ApplianceFace.well(
+            decoration: look
+                .borderOn(
+                  ApplianceSurfaceDecoration.well(
                     c,
                     fill: look.backgroundColor ?? c.trough,
                     radius: theme.radiusWell,
@@ -563,7 +562,7 @@ class ApplianceEmptyState extends StatelessWidget {
     this.style,
   });
 
-  /// The heading: a [Text] in Appliance's heading face, or any widget as
+  /// The heading: a [Text] in Appliance's heading surface, or any widget as
   /// given.
   final Widget title;
 
@@ -603,7 +602,7 @@ class ApplianceEmptyState extends StatelessWidget {
 }
 
 /// A description list: each term in small capitals over its value, ruled
-/// apart, as a rating plate reads; side by side where there is room.
+/// apart, as a rating plate reads; side by side where there is space.
 ///
 /// It stands on the housing as it is, as a page's details do, or on an
 /// [AppliancePanel] among other faceplates.
@@ -620,7 +619,7 @@ class ApplianceDescriptionList extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.listTileStyle]: foreground, textStyle (values).
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: the list has no face,
+  /// `shape`, `borderRadius` and `corners` don't apply: the list has no surface,
   /// only rules between its rows.
   ///
   /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`,
@@ -642,7 +641,7 @@ class ApplianceDescriptionList extends StatelessWidget {
         final rule = look.side ?? BorderSide(color: c.hairline);
         final valueStyle = look
             .text(t.body)
-            .copyWith(color: look.foregroundColor ?? c.print);
+            .copyWith(color: look.foregroundColor ?? c.text);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -669,7 +668,7 @@ class ApplianceDescriptionList extends StatelessWidget {
                         width: wide ? 180 : null,
                         child: Text(
                           term.toUpperCase(),
-                          style: t.legend.copyWith(color: c.printMuted),
+                          style: t.legend.copyWith(color: c.textMuted),
                         ),
                       ),
                       if (!wide) const SizedBox(height: ApplianceSpacing.nudge),

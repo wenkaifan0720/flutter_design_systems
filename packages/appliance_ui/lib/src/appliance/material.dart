@@ -26,10 +26,16 @@ const Color _clear = Color(0x00000000);
 /// ([lift], 1 raised, 0 level, -1 sunken), whether it is seated at a parting
 /// line ([seam]), how far a press has carried it in ([travel]), its corners
 /// and its focus backlight. Every value lerps, so a press, a latch or a focus
-/// moves continuously from one face to the next.
+/// moves continuously from one surface to the next.
+typedef ApplianceSurfaceDecoration = ApplianceFace;
+
+/// The same as [ApplianceSurfaceDecoration], under its old name.
+@Deprecated(
+  'Use ApplianceSurfaceDecoration. This was deprecated in appliance_ui 4.1.0.',
+)
 @immutable
 class ApplianceFace with Diagnosticable {
-  /// A face.
+  /// A surface.
   const ApplianceFace({
     required this.top,
     required this.bottom,
@@ -45,23 +51,25 @@ class ApplianceFace with Diagnosticable {
     this.focusReach = 0,
     this.edge = _clear,
     this.edgeWidth = 1.5,
-    this.rimWidth,
+    double? borderWidth,
+    @Deprecated('Use borderWidth. This was deprecated in appliance_ui 4.1.0.')
+    double? rimWidth,
     this.shape,
     this.shadows,
-  });
+  }) : borderWidth = borderWidth ?? rimWidth;
 
-  /// A raised key's face in [colors]: the key plastic, standing out.
+  /// A raised key's surface in [colors]: the key plastic, standing out.
   factory ApplianceFace.key(
     ApplianceColors colors, {
     double radius = 10,
     bool circle = false,
-  }) => ApplianceFace(
+  }) => ApplianceSurfaceDecoration(
     top: colors.keyTop,
     bottom: colors.keyBottom,
     lift: 1,
     radius: BorderRadius.circular(radius),
     circle: circle,
-    foreground: colors.print,
+    foreground: colors.text,
   );
 
   /// The same key held or latched down: in shade, sunk into the panel.
@@ -69,14 +77,14 @@ class ApplianceFace with Diagnosticable {
     ApplianceColors colors, {
     double radius = 10,
     bool circle = false,
-  }) => ApplianceFace(
+  }) => ApplianceSurfaceDecoration(
     top: colors.keyDownTop,
     bottom: colors.keyDownBottom,
     lift: -0.7,
     travel: 1,
     radius: BorderRadius.circular(radius),
     circle: circle,
-    foreground: colors.print,
+    foreground: colors.text,
   );
 
   /// A sunken well in [colors]: a field, a display window.
@@ -84,22 +92,22 @@ class ApplianceFace with Diagnosticable {
     ApplianceColors colors, {
     double radius = 10,
     Color? fill,
-  }) => ApplianceFace(
+  }) => ApplianceSurfaceDecoration(
     top: fill ?? colors.well,
     bottom: fill ?? colors.well,
     lift: -1,
     radius: BorderRadius.circular(radius),
-    foreground: colors.print,
+    foreground: colors.text,
   );
 
   /// A faceplate seated in the housing at a parting line, flush.
   factory ApplianceFace.plate(ApplianceColors colors, {double radius = 14}) =>
-      ApplianceFace(
-        top: colors.face,
-        bottom: colors.face,
+      ApplianceSurfaceDecoration(
+        top: colors.surface,
+        bottom: colors.surface,
         seam: 1,
         radius: BorderRadius.circular(radius),
-        foreground: colors.print,
+        foreground: colors.text,
       );
 
   /// The plastic at the top.
@@ -109,22 +117,22 @@ class ApplianceFace with Diagnosticable {
   final Color bottom;
 
   /// 1 raised (a highlight on the top edge, a shade under), 0 level, -1
-  /// sunken (a shade along the top inside edge, a lit lip under).
+  /// sunken (a shade along the top inside edge, a highlighted lip under).
   final double lift;
 
-  /// 1 when the face is seated at a parting line (a faceplate), 0 when not.
+  /// 1 when the surface is seated at a parting line (a faceplate), 0 when not.
   final double seam;
 
-  /// How far a press has carried the face (and its legend) into the panel,
+  /// How far a press has carried the surface (and its legend) into the panel,
   /// 0 to 1 of [ApplianceMoulding.travel].
   final double travel;
 
-  /// The corners Appliance draws the face with: the theme's step for the
+  /// The corners Appliance draws the surface with: the theme's step for the
   /// part ([ApplianceThemeData.radiusKey] and the rest).
   final BorderRadius radius;
 
   /// The step each corner takes when a part's style names its own
-  /// (`RawStyle.corners`), drawn at the theme's [ApplianceThemeData.shapeScheme] where the face is
+  /// (`RawStyle.corners`), drawn at the theme's [ApplianceThemeData.shapeScheme] where the surface is
   /// drawn ([resolveCorners]); a corner left null keeps [radius]'s. Null:
   /// every corner [radius]'s.
   final RawCorners? corners;
@@ -132,71 +140,75 @@ class ApplianceFace with Diagnosticable {
   /// Each corner's own radius, outside Appliance's bands: what a part's
   /// style's `shape` gives (as Material's `ButtonStyle.shape` takes any
   /// border), or what [corners] resolve to. It wins over [corners] and
-  /// [radius]; a radius past half the face's shorter side stands at that
+  /// [radius]; a radius past half the surface's shorter side stands at that
   /// half, so a corner of `double.infinity` is a full round end. A [circle]
   /// stays round.
   final BorderRadiusGeometry? borderRadius;
 
-  /// Whether the face is round (a radio key, a knob): [radius] is ignored.
+  /// Whether the surface is round (a radio key, a knob): [radius] is ignored.
   final bool circle;
 
-  /// The legend's colour on this face.
+  /// The legend's colour on this surface.
   final Color foreground;
 
-  /// The light a focused part's rim is lit with from inside; clear when
+  /// The light a focused part's border is highlighted with from inside; clear when
   /// unfocused. The bezel carries the color of its emitter.
   final Color focus;
 
-  /// How far beyond the face its focus light stands: zero for a part with a
-  /// rim of its own to light. A part with no face (a printed legend, a link)
-  /// lights a plate this far beyond its words instead, so the light crosses
+  /// How far beyond the surface its focus light stands: zero for a part with a
+  /// border of its own to light. A part with no surface (a printed legend, a link)
+  /// lights a plate this far beyond its text instead, so the light crosses
   /// no letter.
   final double focusReach;
 
-  /// A fine edge drawn over the face's rim (an error, high contrast); clear
+  /// A fine edge drawn over the surface's border (an error, high contrast); clear
   /// by default.
   final Color edge;
 
-  /// [edge]'s width, inside the face's outline: 1.5 unless a style's `side`
+  /// [edge]'s width, inside the surface's outline: 1.5 unless a style's `side`
   /// gives its own.
   final double edgeWidth;
 
-  /// Width of the moulded rim when a disabled part receives an app side.
+  /// Width of the moulded border when a disabled part receives an app side.
   /// A null width retains the material's ordinary relief and placement.
-  final double? rimWidth;
+  final double? borderWidth;
 
-  /// An outline of the app's own the face is moulded to (a bevelled, notched
-  /// or star border), its light and shade, rim, edge and focus light all
+  /// The same as [borderWidth].
+  @Deprecated('Use borderWidth. This was deprecated in appliance_ui 4.1.0.')
+  double? get rimWidth => borderWidth;
+
+  /// An outline of the app's own the surface is moulded to (a bevelled, notched
+  /// or star border), its light and shade, border, edge and focus light all
   /// following the border's path; it wins over [radius] and [borderRadius].
   /// A [circle] stays round. Null: the rounded corners Appliance draws.
   final OutlinedBorder? shape;
 
-  /// Shadows an app casts under the face in place of a raised part's
+  /// Shadows an app casts under the surface in place of a raised part's
   /// moulded shade; null keeps the moulded one.
   final List<BoxShadow>? shadows;
 
   /// The same part out of use: level with its panel and matte, seated at a
-  /// faint parting line, its legend [ApplianceColors.printDisabled]: nothing
+  /// faint parting line, its legend [ApplianceColors.textDisabled]: nothing
   /// left to press. Its plastic is the darker of a key's middle tone and the
   /// faceplate's, so it never stands brighter than a key in use (a brighter
-  /// flat face read as an outlined key, lit).
-  ApplianceFace asDisabled(ApplianceColors colors) {
+  /// flat surface read as an outlined key, lit).
+  ApplianceSurfaceDecoration asDisabled(ApplianceColors colors) {
     final mid = Color.lerp(colors.keyTop, colors.keyBottom, .5)!;
-    final matte = mid.computeLuminance() < colors.face.computeLuminance()
+    final matte = mid.computeLuminance() < colors.surface.computeLuminance()
         ? mid
-        : colors.face;
+        : colors.surface;
     return copyWith(
       top: matte,
       bottom: matte,
       lift: 0,
       seam: .6,
       travel: 0,
-      foreground: colors.printDisabled,
+      foreground: colors.textDisabled,
     );
   }
 
   /// A copy with the given values replaced.
-  ApplianceFace copyWith({
+  ApplianceSurfaceDecoration copyWith({
     Color? top,
     Color? bottom,
     double? lift,
@@ -211,10 +223,12 @@ class ApplianceFace with Diagnosticable {
     double? focusReach,
     Color? edge,
     double? edgeWidth,
+    double? borderWidth,
+    @Deprecated('Use borderWidth. This was deprecated in appliance_ui 4.1.0.')
     double? rimWidth,
     OutlinedBorder? shape,
     List<BoxShadow>? shadows,
-  }) => ApplianceFace(
+  }) => ApplianceSurfaceDecoration(
     top: top ?? this.top,
     bottom: bottom ?? this.bottom,
     lift: lift ?? this.lift,
@@ -229,7 +243,7 @@ class ApplianceFace with Diagnosticable {
     focusReach: focusReach ?? this.focusReach,
     edge: edge ?? this.edge,
     edgeWidth: edgeWidth ?? this.edgeWidth,
-    rimWidth: rimWidth ?? this.rimWidth,
+    borderWidth: borderWidth ?? rimWidth ?? this.borderWidth,
     shape: shape ?? this.shape,
     shadows: shadows ?? this.shadows,
   );
@@ -261,12 +275,12 @@ class ApplianceFace with Diagnosticable {
 
   static const double _roundEnd = 1000;
 
-  /// This face with its [corners] drawn at [theme]'s, laid in [direction]:
+  /// This surface with its [corners] drawn at [theme]'s, laid in [direction]:
   /// each step set at [ApplianceThemeData.shapeScheme]'s radius, as
-  /// [borderRadius]. A face with no [corners], or one whose
+  /// [borderRadius]. A surface with no [corners], or one whose
   /// [borderRadius] is given, is itself. [ApplianceSurface] calls it, so a
   /// part only names the steps.
-  ApplianceFace resolveCorners(
+  ApplianceSurfaceDecoration resolveCorners(
     ApplianceThemeData theme, [
     TextDirection direction = TextDirection.ltr,
   ]) {
@@ -302,31 +316,36 @@ class ApplianceFace with Diagnosticable {
     );
   }
 
-  ApplianceFace _withCorners(BorderRadiusGeometry? radii) => ApplianceFace(
-    top: top,
-    bottom: bottom,
-    lift: lift,
-    seam: seam,
-    travel: travel,
-    radius: radius,
-    borderRadius: radii,
-    circle: circle,
-    foreground: foreground,
-    focus: focus,
-    focusReach: focusReach,
-    edge: edge,
-    edgeWidth: edgeWidth,
-    rimWidth: rimWidth,
-    shape: shape,
-    shadows: shadows,
-  );
+  ApplianceSurfaceDecoration _withCorners(BorderRadiusGeometry? radii) =>
+      ApplianceSurfaceDecoration(
+        top: top,
+        bottom: bottom,
+        lift: lift,
+        seam: seam,
+        travel: travel,
+        radius: radius,
+        borderRadius: radii,
+        circle: circle,
+        foreground: foreground,
+        focus: focus,
+        focusReach: focusReach,
+        edge: edge,
+        edgeWidth: edgeWidth,
+        borderWidth: borderWidth,
+        shape: shape,
+        shadows: shadows,
+      );
 
   /// Between [a] and [b] by [t].
-  static ApplianceFace lerp(ApplianceFace a, ApplianceFace b, double t) {
+  static ApplianceSurfaceDecoration lerp(
+    ApplianceSurfaceDecoration a,
+    ApplianceSurfaceDecoration b,
+    double t,
+  ) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
     double at(double x, double y) => x + (y - x) * t;
-    return ApplianceFace(
+    return ApplianceSurfaceDecoration(
       top: Color.lerp(a.top, b.top, t)!,
       bottom: Color.lerp(a.bottom, b.bottom, t)!,
       lift: at(a.lift, b.lift),
@@ -343,9 +362,9 @@ class ApplianceFace with Diagnosticable {
       focusReach: at(a.focusReach, b.focusReach),
       edge: Color.lerp(a.edge, b.edge, t)!,
       edgeWidth: at(a.edgeWidth, b.edgeWidth),
-      rimWidth: a.rimWidth == null && b.rimWidth == null
+      borderWidth: a.borderWidth == null && b.borderWidth == null
           ? null
-          : at(a.rimWidth ?? 1, b.rimWidth ?? 1),
+          : at(a.borderWidth ?? 1, b.borderWidth ?? 1),
       shape: a.shape == null || b.shape == null
           ? (t < 0.5 ? a.shape : b.shape)
           : ShapeBorder.lerp(a.shape, b.shape, t) as OutlinedBorder?,
@@ -357,7 +376,7 @@ class ApplianceFace with Diagnosticable {
 
   @override
   bool operator ==(Object other) =>
-      other is ApplianceFace &&
+      other is ApplianceSurfaceDecoration &&
       other.top == top &&
       other.bottom == bottom &&
       other.lift == lift &&
@@ -372,7 +391,7 @@ class ApplianceFace with Diagnosticable {
       other.focusReach == focusReach &&
       other.edge == edge &&
       other.edgeWidth == edgeWidth &&
-      other.rimWidth == rimWidth &&
+      other.borderWidth == borderWidth &&
       other.shape == shape &&
       listEquals(other.shadows, shadows);
 
@@ -392,7 +411,7 @@ class ApplianceFace with Diagnosticable {
     focusReach,
     edge,
     edgeWidth,
-    rimWidth,
+    borderWidth,
     shape,
     shadows == null ? null : Object.hashAll(shadows!),
   );
@@ -419,7 +438,7 @@ class ApplianceFace with Diagnosticable {
         ),
       )
       ..add(DoubleProperty('edgeWidth', edgeWidth, defaultValue: 1.5))
-      ..add(DoubleProperty('rimWidth', rimWidth, defaultValue: null))
+      ..add(DoubleProperty('borderWidth', borderWidth, defaultValue: null))
       ..add(
         DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
       )
@@ -429,22 +448,42 @@ class ApplianceFace with Diagnosticable {
   }
 }
 
-/// A box that draws [child] on a part's surface, [face].
+/// A box that draws [child] on a part's surface, [decoration].
 ///
-/// [child] on a moulded [face]: the plastic, its depth's light and shade,
+/// [child] on a moulded [decoration]: the plastic, its depth's light and shade,
 /// its parting line, its focus backlight. The legend moves with a press.
 ///
 /// ```dart
-/// ApplianceSurface(face: ApplianceFace.key(colors), child: const Text('Start'))
+/// ApplianceSurface(decoration: ApplianceSurfaceDecoration.key(colors), child: const Text('Start'))
 /// ```
 class ApplianceSurface extends StatelessWidget {
-  /// [child] on [face].
-  const ApplianceSurface({super.key, required this.face, this.child});
+  /// [child] on [decoration].
+  const ApplianceSurface({
+    super.key,
+    ApplianceSurfaceDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in appliance_ui 4.1.0.')
+    ApplianceSurfaceDecoration? face,
+    this.child,
+  }) : assert(
+         (decoration ?? face) != null,
+         'ApplianceSurface needs decoration.',
+       ),
+       decoration =
+           decoration ??
+           face ??
+           const ApplianceSurfaceDecoration(
+             top: Color(0x00000000),
+             bottom: Color(0x00000000),
+           );
 
   /// How the part looks now.
-  final ApplianceFace face;
+  final ApplianceSurfaceDecoration decoration;
 
-  /// What stands on the face.
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in appliance_ui 4.1.0.')
+  ApplianceSurfaceDecoration get face => decoration;
+
+  /// What stands on the surface.
   final Widget? child;
 
   @override
@@ -452,7 +491,7 @@ class ApplianceSurface extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
     final face = applianceCornerStyled(
-      this.face.resolveCorners(theme, direction),
+      decoration.resolveCorners(theme, direction),
       theme,
     );
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
@@ -485,7 +524,9 @@ class ApplianceSurface extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<ApplianceFace>('face', face));
+    properties.add(
+      DiagnosticsProperty<ApplianceSurfaceDecoration>('decoration', decoration),
+    );
   }
 }
 
@@ -498,7 +539,7 @@ class _FacePainter extends CustomPainter {
     this.moulding,
   );
 
-  final ApplianceFace face;
+  final ApplianceSurfaceDecoration face;
   final ApplianceColors colors;
   final bool contrast;
   final TextDirection direction;
@@ -506,7 +547,7 @@ class _FacePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    paintApplianceFace(
+    paintApplianceSurface(
       canvas,
       Offset.zero & size,
       face,
@@ -526,65 +567,65 @@ class _FacePainter extends CustomPainter {
       old.moulding != moulding;
 }
 
-/// Paints [face] filling [rect] on [canvas] in [colors]: what
+/// Paints [decoration] filling [rect] on [canvas] in [colors]: what
 /// [ApplianceSurface] draws, for a part that paints its own (a switch's cap,
-/// a selector's block). Under high [contrast] the edges darken. A face's own
-/// corners ([ApplianceFace.borderRadius]) are laid in [textDirection]: a
+/// a selector's block). Under high [contrast] the edges darken. A surface's own
+/// corners ([ApplianceSurfaceDecoration.borderRadius]) are laid in [textDirection]: a
 /// start corner is the left one in left-to-right text. [moulding] sets how
-/// strongly its light and shade read and how wide a focused rim is.
-void paintApplianceFace(
+/// strongly its light and shade read and how wide a focused border is.
+void paintApplianceSurface(
   Canvas canvas,
   Rect rect,
-  ApplianceFace face,
+  ApplianceSurfaceDecoration decoration,
   ApplianceColors colors, [
   bool contrast = false,
   TextDirection textDirection = TextDirection.ltr,
   ApplianceMoulding moulding = ApplianceMoulding.standard,
 ]) {
-  if (face.shape case final shape? when !face.circle) {
+  if (decoration.shape case final shape? when !decoration.circle) {
     return _paintShapedFace(
       canvas,
       shape.getOuterPath(rect, textDirection: textDirection),
       rect,
-      face,
+      decoration,
       colors,
       contrast,
       moulding,
     );
   }
-  final own = face.borderRadius;
-  final r = face.circle
+  final own = decoration.borderRadius;
+  final r = decoration.circle
       ? RRect.fromRectAndRadius(rect, Radius.circular(rect.shortestSide / 2))
       : own != null
       ? applianceCornerRect(rect, own, textDirection)
-      : face.radius.toRRect(rect);
+      : decoration.radius.toRRect(rect);
   final night = colors.brightness == Brightness.dark;
   final shade = colors.shade;
-  final raised = math.max(face.lift, 0.0) * moulding.light;
-  final sunk = math.max(-face.lift, 0.0) * moulding.light;
+  final raised = math.max(decoration.lift, 0.0) * moulding.light;
+  final sunk = math.max(-decoration.lift, 0.0) * moulding.light;
 
   // A faceplate's parting line: a shaded groove round it and a lit lip
   // under the groove.
-  if (face.seam > 0) {
+  if (decoration.seam > 0) {
     final groove = r.inflate(1.5);
     canvas.drawDRRect(
       groove.shift(const Offset(0, 1)),
       groove,
-      Paint()..color = _scaled(colors.seamLight, face.seam),
+      Paint()..color = _scaled(colors.seamLight, decoration.seam),
     );
     canvas.drawDRRect(
       groove,
       r,
       Paint()
         ..color = _scaled(
-          contrast ? colors.printMuted : colors.seamShade,
-          face.seam,
+          contrast ? colors.textMuted : colors.seamShade,
+          decoration.seam,
         ),
     );
   }
 
   // A raised part's shade on the panel under it, or the app's shadows.
-  if (face.shadows case final shadows?) {
+  if (decoration.shadows case final shadows?) {
     for (final s in shadows) {
       canvas.drawRRect(r.shift(s.offset).inflate(s.spreadRadius), s.toPaint());
     }
@@ -617,13 +658,13 @@ void paintApplianceFace(
   canvas.drawRRect(
     r,
     Paint()
-      ..shader = face.top == face.bottom
+      ..shader = decoration.top == decoration.bottom
           ? null
           : ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
-              face.top,
-              face.bottom,
+              decoration.top,
+              decoration.bottom,
             ])
-      ..color = face.top,
+      ..color = decoration.top,
   );
 
   canvas
@@ -654,23 +695,26 @@ void paintApplianceFace(
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
     );
   }
-  if (face.seam > 0) {
+  if (decoration.seam > 0) {
     // A faceplate's moulded top edge catches the light.
     canvas.drawDRRect(
       r,
       r.shift(const Offset(0, 1)),
       Paint()
-        ..color = _scaled(colors.highlight, face.seam * (night ? 0.5 : 0.75)),
+        ..color = _scaled(
+          colors.highlight,
+          decoration.seam * (night ? 0.5 : 0.75),
+        ),
     );
   }
   canvas.restore();
 
   // The rim: a fine edge round a raised or sunken part, so plastic on
   // plastic still has an outline.
-  final rim = _rimInk(face, colors, contrast, raised, sunk);
+  final rim = _rimInk(decoration, colors, contrast, raised, sunk);
   if (rim != null) {
-    final width = face.rimWidth ?? 1;
-    final outline = face.rimWidth != null || sunk > raised
+    final width = decoration.borderWidth ?? 1;
+    final outline = decoration.borderWidth != null || sunk > raised
         ? r.deflate(width / 2)
         : r.inflate(0.5);
     canvas.drawRRect(
@@ -681,26 +725,28 @@ void paintApplianceFace(
         ..color = rim,
     );
   }
-  if (face.edge.a > 0 && face.edgeWidth > 0) {
+  if (decoration.edge.a > 0 && decoration.edgeWidth > 0) {
     canvas.drawRRect(
-      r.deflate(face.edgeWidth / 2),
+      r.deflate(decoration.edgeWidth / 2),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = face.edgeWidth
-        ..color = face.edge,
+        ..strokeWidth = decoration.edgeWidth
+        ..color = decoration.edge,
     );
   }
 
   // The fitted bezel catches one warm line of light along its inside edge.
-  if (face.focus.a > 0) {
+  if (decoration.focus.a > 0) {
     final light = applianceFocusLight(
-      face.focus,
-      face.top,
-      bottom: face.bottom,
-      ink: face.foreground,
+      decoration.focus,
+      decoration.top,
+      bottom: decoration.bottom,
+      color: decoration.foreground,
     );
     final w = moulding.focusWidth;
-    final plate = face.focusReach > 0 ? r.inflate(face.focusReach) : r;
+    final plate = decoration.focusReach > 0
+        ? r.inflate(decoration.focusReach)
+        : r;
     canvas.drawRRect(
       plate.deflate(w / 2),
       Paint()
@@ -711,6 +757,28 @@ void paintApplianceFace(
   }
 }
 
+/// The same as [paintApplianceSurface].
+@Deprecated(
+  'Use paintApplianceSurface. This was deprecated in appliance_ui 4.1.0.',
+)
+void paintApplianceFace(
+  Canvas canvas,
+  Rect rect,
+  ApplianceSurfaceDecoration decoration,
+  ApplianceColors colors, [
+  bool contrast = false,
+  TextDirection textDirection = TextDirection.ltr,
+  ApplianceMoulding moulding = ApplianceMoulding.standard,
+]) => paintApplianceSurface(
+  canvas,
+  rect,
+  decoration,
+  colors,
+  contrast,
+  textDirection,
+  moulding,
+);
+
 // [paintApplianceFace] along [outline], an app's own border: the same
 // plastic, light, shade, parting line, rim, edge and focus light, each laid
 // along the border's path.
@@ -718,15 +786,15 @@ void _paintShapedFace(
   Canvas canvas,
   Path outline,
   Rect rect,
-  ApplianceFace face,
+  ApplianceSurfaceDecoration decoration,
   ApplianceColors colors,
   bool contrast,
   ApplianceMoulding moulding,
 ) {
   final night = colors.brightness == Brightness.dark;
   final shade = colors.shade;
-  final raised = math.max(face.lift, 0.0) * moulding.light;
-  final sunk = math.max(-face.lift, 0.0) * moulding.light;
+  final raised = math.max(decoration.lift, 0.0) * moulding.light;
+  final sunk = math.max(-decoration.lift, 0.0) * moulding.light;
   Path shifted(double dy) => outline.shift(Offset(0, dy));
   // What lies in one of [a] and [b] and not both, filled even-odd: inside
   // the outline's clip, [a] less [b] (no path combining, which a browser
@@ -740,18 +808,21 @@ void _paintShapedFace(
     ..strokeWidth = width
     ..color = color;
 
-  if (face.seam > 0) {
+  if (decoration.seam > 0) {
     canvas
-      ..drawPath(outline, stroke(_scaled(colors.seamLight, face.seam), 3))
+      ..drawPath(outline, stroke(_scaled(colors.seamLight, decoration.seam), 3))
       ..drawPath(
         outline,
         stroke(
-          _scaled(contrast ? colors.printMuted : colors.seamShade, face.seam),
+          _scaled(
+            contrast ? colors.textMuted : colors.seamShade,
+            decoration.seam,
+          ),
           1.5,
         ),
       );
   }
-  if (face.shadows case final shadows?) {
+  if (decoration.shadows case final shadows?) {
     for (final s in shadows) {
       canvas.drawPath(outline.shift(s.offset), s.toPaint());
     }
@@ -779,13 +850,13 @@ void _paintShapedFace(
   canvas.drawPath(
     outline,
     Paint()
-      ..shader = face.top == face.bottom
+      ..shader = decoration.top == decoration.bottom
           ? null
           : ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
-              face.top,
-              face.bottom,
+              decoration.top,
+              decoration.bottom,
             ])
-      ..color = face.top,
+      ..color = decoration.top,
   );
   canvas
     ..save()
@@ -809,17 +880,20 @@ void _paintShapedFace(
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
     );
   }
-  if (face.seam > 0) {
+  if (decoration.seam > 0) {
     canvas.drawPath(
       minus(outline, shifted(1)),
       Paint()
-        ..color = _scaled(colors.highlight, face.seam * (night ? 0.5 : 0.75)),
+        ..color = _scaled(
+          colors.highlight,
+          decoration.seam * (night ? 0.5 : 0.75),
+        ),
     );
   }
   canvas.restore();
-  final rim = _rimInk(face, colors, contrast, raised, sunk);
+  final rim = _rimInk(decoration, colors, contrast, raised, sunk);
   if (rim != null) {
-    final width = face.rimWidth;
+    final width = decoration.borderWidth;
     if (width == null) {
       canvas.drawPath(outline, stroke(rim, 1));
     } else {
@@ -830,20 +904,20 @@ void _paintShapedFace(
         ..restore();
     }
   }
-  if (face.edge.a > 0 && face.edgeWidth > 0) {
+  if (decoration.edge.a > 0 && decoration.edgeWidth > 0) {
     // Inside the outline, as a rounded face's edge is.
     canvas
       ..save()
       ..clipPath(outline)
-      ..drawPath(outline, stroke(face.edge, face.edgeWidth * 2))
+      ..drawPath(outline, stroke(decoration.edge, decoration.edgeWidth * 2))
       ..restore();
   }
-  if (face.focus.a > 0) {
+  if (decoration.focus.a > 0) {
     final light = applianceFocusLight(
-      face.focus,
-      face.top,
-      bottom: face.bottom,
-      ink: face.foreground,
+      decoration.focus,
+      decoration.top,
+      bottom: decoration.bottom,
+      color: decoration.foreground,
     );
     canvas
       ..save()
@@ -853,37 +927,42 @@ void _paintShapedFace(
   }
 }
 
-/// [face] in [theme]'s corner style ([RawShapeScheme.corners]' `style`): a
-/// rounded face as it is; a bevelled, notched or other style moulds the face
-/// along that border at the face's own radii. A round face, or one with an
-/// app's [ApplianceFace.shape], keeps its own.
-ApplianceFace applianceCornerStyled(
-  ApplianceFace face,
+/// [decoration] in [theme]'s corner style ([RawShapeScheme.corners]' `style`): a
+/// rounded surface as it is; a bevelled, notched or other style moulds the surface
+/// along that border at the surface's own radii. A round surface, or one with an
+/// app's [ApplianceSurfaceDecoration.shape], keeps its own.
+ApplianceSurfaceDecoration applianceCornerStyled(
+  ApplianceSurfaceDecoration decoration,
   ApplianceThemeData theme,
 ) {
   final style = theme.shapeScheme.corners.style;
-  if (style == RawCornerStyle.round || face.circle || face.shape != null) {
-    return face;
+  if (style == RawCornerStyle.round ||
+      decoration.circle ||
+      decoration.shape != null) {
+    return decoration;
   }
-  return face.copyWith(
+  return decoration.copyWith(
     shape: RawCornerBorder(
       style: style,
-      borderRadius: face.borderRadius ?? face.radius,
+      borderRadius: decoration.borderRadius ?? decoration.radius,
     ),
   );
 }
 
-/// The emitted light over a face running from [fill] to [bottom].
-/// When the face or its legend [ink] is already bright, the emitter catches
+/// The emitted light over a surface running from [fill] to [bottom].
+/// When the surface or its legend [color] is already bright, the emitter catches
 /// a little more white light. The opacity of [focus] controls its intensity.
 Color applianceFocusLight(
   Color focus,
   Color fill, {
   Color? bottom,
+  Color? color,
+  @Deprecated('Use color. This was deprecated in appliance_ui 4.1.0.')
   Color? ink,
 }) {
+  color ??= ink;
   final face = Color.lerp(fill, bottom ?? fill, 0.5)!;
-  final bright = ink != null && ink.computeLuminance() > 0.8;
+  final bright = color != null && color.computeLuminance() > 0.8;
   final warmth = face.computeLuminance() > 0.45 || bright ? 0.4 : 0.22;
   return Color.lerp(
     focus,
@@ -894,47 +973,67 @@ Color applianceFocusLight(
 
 // The native relief or, on a level disabled face, the key's parting-line ink.
 Color? _rimInk(
-  ApplianceFace face,
+  ApplianceSurfaceDecoration decoration,
   ApplianceColors colors,
   bool contrast,
   double raised,
   double sunk,
 ) {
-  if (face.rimWidth == 0) return null;
+  if (decoration.borderWidth == 0) return null;
   final night = colors.brightness == Brightness.dark;
   final alpha = raised * (night ? 0.5 : 0.26) + sunk * (night ? 0.4 : 0.24);
   if (alpha > 0) {
     return contrast
-        ? colors.printMuted
+        ? colors.textMuted
         : colors.shade.withValues(alpha: math.min(alpha, 1));
   }
-  if (face.rimWidth == null) return null;
+  if (decoration.borderWidth == null) return null;
   return _scaled(
-    contrast ? colors.printMuted : colors.seamShade,
-    face.seam > 0 ? face.seam : 0.6,
+    contrast ? colors.textMuted : colors.seamShade,
+    decoration.seam > 0 ? decoration.seam : 0.6,
   );
 }
 
 Color _scaled(Color c, double by) =>
     c.withValues(alpha: c.a * by.clamp(0.0, 1.0));
 
-/// [ApplianceSurface] that moves to each new [face] on a spring, from
+/// [ApplianceSurface] that moves to each new [decoration] on a spring, from
 /// wherever it stands: a key going down firmly ([ApplianceMotion.press]),
 /// coming back up with a little give ([ApplianceMotion.release]); a focus or
 /// a change of plastic on the lamp's spring. Under Reduce Motion every
 /// spring is critically damped.
 ///
 /// ```dart
-/// AnimatedApplianceSurface(face: pressed ? ApplianceFace.keyDown(colors) : ApplianceFace.key(colors), child: const Text('Start'))
+/// AnimatedApplianceSurface(decoration: pressed ? ApplianceSurfaceDecoration.keyDown(colors) : ApplianceSurfaceDecoration.key(colors), child: const Text('Start'))
 /// ```
 class AnimatedApplianceSurface extends StatefulWidget {
-  /// [child] on a face that moves to [face].
-  const AnimatedApplianceSurface({super.key, required this.face, this.child});
+  /// [child] on a surface that moves to [decoration].
+  const AnimatedApplianceSurface({
+    super.key,
+    ApplianceSurfaceDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in appliance_ui 4.1.0.')
+    ApplianceSurfaceDecoration? face,
+    this.child,
+  }) : assert(
+         (decoration ?? face) != null,
+         'AnimatedApplianceSurface needs decoration.',
+       ),
+       decoration =
+           decoration ??
+           face ??
+           const ApplianceSurfaceDecoration(
+             top: Color(0x00000000),
+             bottom: Color(0x00000000),
+           );
 
-  /// The face to arrive at.
-  final ApplianceFace face;
+  /// The surface to arrive at.
+  final ApplianceSurfaceDecoration decoration;
 
-  /// What stands on the face.
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in appliance_ui 4.1.0.')
+  ApplianceSurfaceDecoration get face => decoration;
+
+  /// What stands on the surface.
   final Widget? child;
 
   @override
@@ -944,7 +1043,9 @@ class AnimatedApplianceSurface extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<ApplianceFace>('face', face));
+    properties.add(
+      DiagnosticsProperty<ApplianceSurfaceDecoration>('decoration', decoration),
+    );
   }
 }
 
@@ -954,23 +1055,25 @@ class _AnimatedApplianceSurfaceState extends State<AnimatedApplianceSurface>
     vsync: this,
     value: 1,
   );
-  late ApplianceFace _from = widget.face;
-  late ApplianceFace _to = widget.face;
+  late ApplianceSurfaceDecoration _from = widget.decoration;
+  late ApplianceSurfaceDecoration _to = widget.decoration;
 
   // Both ends drawn at the theme's corners, so a part's own corners ease
   // with the rest of the face and follow a change of shapeScheme.
-  ApplianceFace _now(ApplianceThemeData theme, TextDirection direction) =>
-      ApplianceFace.lerp(
-        _from.resolveCorners(theme, direction),
-        _to.resolveCorners(theme, direction),
-        _t.value,
-      );
+  ApplianceSurfaceDecoration _now(
+    ApplianceThemeData theme,
+    TextDirection direction,
+  ) => ApplianceSurfaceDecoration.lerp(
+    _from.resolveCorners(theme, direction),
+    _to.resolveCorners(theme, direction),
+    _t.value,
+  );
 
   @override
   void didUpdateWidget(AnimatedApplianceSurface old) {
     super.didUpdateWidget(old);
-    if (widget.face == _to) return;
-    final going = widget.face;
+    if (widget.decoration == _to) return;
+    final going = widget.decoration;
     final down = going.lift < _to.lift || going.travel > _to.travel;
     final up = going.lift > _to.lift || going.travel < _to.travel;
     _from = _now(
@@ -1011,7 +1114,7 @@ class _AnimatedApplianceSurfaceState extends State<AnimatedApplianceSurface>
     animation: _t,
     builder: (context, child) {
       final surface = ApplianceSurface(
-        face: _now(
+        decoration: _now(
           ApplianceTheme.of(context),
           Directionality.maybeOf(context) ?? TextDirection.ltr,
         ),
@@ -1154,7 +1257,7 @@ class _Seam {
     final edge = this.edge;
     if (edge == null || width <= 0) return;
     final dark = Paint()
-      ..color = contrast ? colors.printMuted : colors.seamShade;
+      ..color = contrast ? colors.textMuted : colors.seamShade;
     final lit = Paint()..color = colors.seamLight;
     final half = width / 2;
     switch (edge) {
@@ -1384,8 +1487,8 @@ ui.Image _draw() {
   return image;
 }
 
-/// A small indicator lamp: lit in the signal colour (it glows, more so by
-/// night) or out (a dark lens). It warms up and cools down on
+/// A small indicator lamp: lit in the signal colour (it glows, more so in
+/// dark mode) or out (a dark lens). It warms up and cools down on
 /// [ApplianceMotion.lamp]'s spring. A lamp says nothing to a screen reader:
 /// the part it belongs to says what it means.
 ///
@@ -1443,18 +1546,18 @@ Size applianceLampBox(ApplianceLampForm form, double size) => switch (form) {
   _ => Size.square(size),
 };
 
-/// The size a lamp of [form] is drawn at to keep within [room] along its
+/// The size a lamp of [form] is drawn at to keep within [maxLength] along its
 /// length: [size] while it fits, else smaller in its own proportions. A part
-/// gives a pill or a bar the room it has (a corner short of its glyph, a
+/// gives a pill or a bar the space it has (a corner short of its glyph, a
 /// key's lens, the space between a cap's ribs) so the lamp keeps clear of
 /// what is beside it; a round or square lamp is as long as it is high.
 ///
 /// ```dart
 /// ApplianceLamp(lit: on, size: applianceLampFit(theme.lamp.form, 7, 12))
 /// ```
-double applianceLampFit(ApplianceLampForm form, double size, double room) {
+double applianceLampFit(ApplianceLampForm form, double size, double maxLength) {
   final length = applianceLampBox(form, size).width;
-  return length <= room ? size : size * math.max(0.0, room) / length;
+  return length <= maxLength ? size : size * math.max(0.0, maxLength) / length;
 }
 
 /// The outline of a lamp of [form]: what its lens fills and its light
@@ -1653,14 +1756,17 @@ class _LampPainter extends CustomPainter {
       old.glow != glow;
 }
 
-/// A part's style layers put on an [ApplianceFace]: the style's `fill` (the
+/// A part's style layers put on an [ApplianceSurfaceDecoration]: the style's `fill` (the
 /// plastic, top and bottom), its `foreground` (the legend), its `edge` or
-/// its `side`'s colour (a fine edge over the rim). The depth, the light and
+/// its `side`'s colour (a fine edge over the border). The depth, the light and
 /// the corners stay the look's.
 extension ApplianceStyleFace on RawStyleOf {
   // A plain colour keeps the error or disabled ink, including on a face
   // that normally has only moulded relief.
-  (Color?, double?) _rule(ApplianceFace face, ApplianceColors? colors) {
+  (Color?, double?) _rule(
+    ApplianceSurfaceDecoration decoration,
+    ApplianceColors? colors,
+  ) {
     final line = side?.color;
     final rim = sideColor;
     if (line == null && rim == null) return (null, null);
@@ -1679,30 +1785,30 @@ extension ApplianceStyleFace on RawStyleOf {
     if (error) return (colors.danger, null);
     final width = side?.style == BorderStyle.none
         ? 0.0
-        : side?.width ?? face.edgeWidth;
+        : side?.width ?? decoration.edgeWidth;
     return (_clear, width);
   }
 
-  /// [face] in these layers' colours. With [colors], its error or disabled
+  /// [decoration] in these layers' colours. With [colors], its error or disabled
   /// rule keeps the theme colour under a plain app side.
   ///
   /// A `corners` names each corner's step (drawn at the theme's scale where
-  /// the face is drawn, [ApplianceFace.resolveCorners]); a `shape` gives
+  /// the surface is drawn, [ApplianceSurfaceDecoration.resolveCorners]); a `shape` gives
   /// the corners as they are and wins.
   ///
-  /// A round face (a radio key, a switch cap, an avatar) takes a style's
+  /// A round surface (a radio key, a switch cap, an avatar) takes a style's
   /// `shape`, `borderRadius` or `corners` as given. A key whose corners
   /// mean something else (one inside a composite whose outer corners take
   /// the style's) passes [corners] false.
-  ApplianceFace on(
-    ApplianceFace face, {
+  ApplianceSurfaceDecoration on(
+    ApplianceSurfaceDecoration decoration, {
     bool corners = true,
     ApplianceColors? colors,
   }) {
     final fill = backgroundColor;
     final foreground = foregroundColor;
     final side = this.side;
-    final (edge, rimWidth) = _rule(face, colors);
+    final (edge, rimWidth) = _rule(decoration, colors);
     final own = corners ? this.corners : null;
     final shape = corners ? this.shape : null;
     // A shape's radii win; else a style's borderRadius.
@@ -1719,20 +1825,21 @@ extension ApplianceStyleFace on RawStyleOf {
         outline == null &&
         depth == null &&
         shadows == null) {
-      return face;
+      return decoration;
     }
-    return face.copyWith(
+    return decoration.copyWith(
       top: fill,
       bottom: fill,
       foreground: foreground,
       edge: edge,
       edgeWidth: side?.style == BorderStyle.none ? 0 : side?.width,
-      rimWidth: rimWidth,
+      borderWidth: rimWidth,
       corners: own,
       borderRadius: radii,
       shape: outline,
       // A round part (a radio key, a knob) takes an app's outline as given.
-      circle: face.circle && (own != null || radii != null || outline != null)
+      circle:
+          decoration.circle && (own != null || radii != null || outline != null)
           ? false
           : null,
       lift: depth,
@@ -1743,26 +1850,36 @@ extension ApplianceStyleFace on RawStyleOf {
   /// [base] with these layers' `textStyle` over it.
   TextStyle text(TextStyle base) => base.merge(textStyle);
 
-  /// [face] with these layers' rim and relief only: `side` (or `edge`),
+  /// [decoration] with these layers' border and relief only: `side` (or `edge`),
   /// `depth` and `shadows`; its colours and corners stay as they are. For a
   /// key inside a part whose `fill` and corners mean the part's own (a
   /// stepper's window, a toolbar's frame).
-  ApplianceFace rimOn(ApplianceFace face, {ApplianceColors? colors}) {
+  ApplianceSurfaceDecoration borderOn(
+    ApplianceSurfaceDecoration decoration, {
+    ApplianceColors? colors,
+  }) {
     final side = this.side;
-    final (edge, rimWidth) = _rule(face, colors);
+    final (edge, rimWidth) = _rule(decoration, colors);
     final depth = this.depth;
     final shadows = this.shadows;
     if (edge == null && side == null && depth == null && shadows == null) {
-      return face;
+      return decoration;
     }
-    return face.copyWith(
+    return decoration.copyWith(
       edge: edge,
       edgeWidth: side?.style == BorderStyle.none ? 0 : side?.width,
-      rimWidth: rimWidth,
+      borderWidth: rimWidth,
       lift: depth,
       shadows: shadows,
     );
   }
+
+  /// The same as [borderOn].
+  @Deprecated('Use borderOn. This was deprecated in appliance_ui 4.1.0.')
+  ApplianceSurfaceDecoration rimOn(
+    ApplianceSurfaceDecoration decoration, {
+    ApplianceColors? colors,
+  }) => borderOn(decoration, colors: colors);
 
   /// A part's [base] size as these layers set it, as Material's buttons do:
   /// `fixedSize` (a side it leaves infinite keeps [base]'s), held within
@@ -1853,9 +1970,9 @@ extension ApplianceStyleFace on RawStyleOf {
   }
 }
 
-/// [child] in its tap target: the floor for what reaches it (40 for a
+/// [child] in its tap target: the base for what reaches it (40 for a
 /// finger, 24 for a pointer), raised to [layered]'s `tapTargetSize` where
-/// that is larger. A style never takes it under the floor.
+/// that is larger. A style never takes it under the base.
 Widget applianceTapTarget(
   BuildContext context,
   RawStyleOf? layered, {

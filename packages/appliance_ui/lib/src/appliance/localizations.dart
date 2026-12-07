@@ -5,7 +5,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-/// The words Appliance's parts speak that ui_core's
+/// The strings Appliance's parts speak that ui_core's
 /// `RawWidgetsLocalizations` does not carry.
 ///
 /// The class is English. An app in another language subclasses it and gives

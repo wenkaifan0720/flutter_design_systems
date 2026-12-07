@@ -272,14 +272,14 @@ class ApplianceDestination {
 void _ignore(int _) {}
 
 /// A destination's name in words, for a screen reader and the keys' width.
-String _named(ApplianceDestination d) => applianceWordsOf(d.label) ?? '';
+String _named(ApplianceDestination d) => applianceTextOf(d.label) ?? '';
 
 // ui_core's destination icon, which Appliance's key never draws: the key
 // draws the destination's own glyph.
 const Widget _drawnByTheKey = SizedBox.shrink();
 
-/// A navigation key's face: raised, or latched down when current.
-ApplianceFace _navFace(
+/// A navigation key's surface: raised, or latched down when current.
+ApplianceSurfaceDecoration _navFace(
   ApplianceThemeData theme,
   Set<WidgetState> states,
   bool current,
@@ -288,10 +288,10 @@ ApplianceFace _navFace(
   final c = theme.colors;
   final down = current || states.contains(WidgetState.pressed);
   return (down
-          ? ApplianceFace.keyDown(c, radius: radius)
-          : ApplianceFace.key(c, radius: radius))
+          ? ApplianceSurfaceDecoration.keyDown(c, radius: radius)
+          : ApplianceSurfaceDecoration.key(c, radius: radius))
       .copyWith(
-        foreground: current ? c.print : c.printMuted,
+        foreground: current ? c.text : c.textMuted,
         focus: states.contains(WidgetState.focused) ? c.focus : _none(c.focus),
       );
 }
@@ -325,10 +325,10 @@ class ApplianceBadge extends StatelessWidget {
     final c = theme.colors;
     return look.constrain(
       ApplianceSurface(
-        face: applianceWindowFace(
+        decoration: applianceWindowDecoration(
           theme,
           look.on(
-            ApplianceFace.well(
+            ApplianceSurfaceDecoration.well(
               c,
               fill: look.backgroundColor ?? c.display,
               radius: 5,
@@ -529,7 +529,7 @@ class _ActKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = action.label;
-    final words = applianceWordsOf(label);
+    final words = applianceTextOf(label);
     void press() => action.onPressed(context);
     if (wide && label != null && words != '') {
       final icon = action.icon;
@@ -548,7 +548,7 @@ class _ActKey extends StatelessWidget {
         semanticLabel: words,
         excludeSemantics: true,
         builder: (context, states, _) {
-          final face = applianceKeyFace(
+          final face = applianceKeyDecoration(
             theme.colors,
             filled: action.accent,
             down: states.contains(WidgetState.pressed),
@@ -560,7 +560,7 @@ class _ActKey extends StatelessWidget {
               width: 64,
               height: ApplianceNavigationBar.keyHeight,
               child: AnimatedApplianceSurface(
-                face: face,
+                decoration: face,
                 child: Center(
                   child: IconTheme.merge(
                     data: IconThemeData(size: 22, color: face.foreground),
@@ -578,7 +578,7 @@ class _ActKey extends StatelessWidget {
 
 typedef _KeyContent = Widget Function(
   BuildContext context,
-  ApplianceFace face,
+  ApplianceSurfaceDecoration decoration,
   RawStyleOf layered,
 );
 
@@ -639,7 +639,7 @@ Widget _navKeyPaint(
     context,
     layered,
     child: AnimatedApplianceSurface(
-      face: face,
+      decoration: face,
       child: content(context, face, layered),
     ),
   );
@@ -683,13 +683,13 @@ Widget _stackedKey(
   BuildContext context,
   ApplianceDestination d,
   bool current,
-  ApplianceFace face,
+  ApplianceSurfaceDecoration decoration,
   RawStyleOf layered, {
   bool rail = false,
 }) {
   final name = applianceSlot(
     d.label,
-    _navLabel(context, layered).copyWith(color: face.foreground),
+    _navLabel(context, layered).copyWith(color: decoration.foreground),
     (words, style) => Text(words, textAlign: TextAlign.center, style: style),
   );
   // A key's name and badge grow with the text up to 1.3x, as Material's
@@ -697,18 +697,26 @@ Widget _stackedKey(
   // badge stays on its glyph.
   return MediaQuery.withClampedTextScaling(
     maxScaleFactor: _navigationTextScale,
-    child: _stackedFace(context, d, current, face, layered, name, rail: rail),
+    child: _stackedFace(
+      context,
+      d,
+      current,
+      decoration,
+      layered,
+      name,
+      rail: rail,
+    ),
   );
 }
 
-/// How far a strip's or a rail's key lets its words grow.
+/// How far a strip's or a rail's key lets its text grows.
 const double _navigationTextScale = 1.3;
 
 Widget _stackedFace(
   BuildContext context,
   ApplianceDestination d,
   bool current,
-  ApplianceFace face,
+  ApplianceSurfaceDecoration decoration,
   RawStyleOf layered,
   Widget name, {
   required bool rail,
@@ -727,7 +735,7 @@ Widget _stackedFace(
               _BadgedIcon(
                 icon: current ? d.selectedIcon ?? d.icon : d.icon,
                 size: layered.iconSize ?? 20,
-                color: face.foreground,
+                color: decoration.foreground,
                 badge: d.badge,
               ),
               const SizedBox(height: ApplianceSpacing.tight),
@@ -750,7 +758,7 @@ Widget _stackedFace(
 }
 
 /// A stacked key's lamp in its top start corner. A round or square lamp
-/// stands at the corner's inset. A pill or a bar keeps to the room the
+/// stands at the corner's inset. A pill or a bar keeps to the space the
 /// corner has, from that inset to [ApplianceSpacing.tight] short of the
 /// glyph, drawn smaller in its own proportions where it would reach it, on
 /// the same centre line.
@@ -798,7 +806,7 @@ Widget _rowKey(
   BuildContext context,
   ApplianceDestination d,
   bool current,
-  ApplianceFace face,
+  ApplianceSurfaceDecoration decoration,
   RawStyleOf layered,
 ) {
   final theme = ApplianceTheme.of(context);
@@ -815,7 +823,7 @@ Widget _rowKey(
           IconTheme.merge(
             data: IconThemeData(
               size: layered.iconSize ?? 18,
-              color: face.foreground,
+              color: decoration.foreground,
             ),
             child: current ? d.selectedIcon ?? d.icon : d.icon,
           ),
@@ -827,7 +835,7 @@ Widget _rowKey(
                 theme.textTheme.body.copyWith(
                   fontSize: 15,
                   fontWeight: current ? FontWeight.w600 : FontWeight.w500,
-                  color: face.foreground,
+                  color: decoration.foreground,
                 ),
               ),
               (words, style) => RawCapCenter(

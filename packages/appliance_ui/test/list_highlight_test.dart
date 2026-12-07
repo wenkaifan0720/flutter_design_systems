@@ -33,7 +33,7 @@ Finder _row(String words) => find.descendant(
   matching: find.text(words),
 );
 
-ApplianceFace _face(WidgetTester tester, String words) => tester
+ApplianceSurfaceDecoration _face(WidgetTester tester, String words) => tester
     .widget<AnimatedApplianceSurface>(
       find
           .ancestor(
@@ -42,7 +42,7 @@ ApplianceFace _face(WidgetTester tester, String words) => tester
           )
           .first,
     )
-    .face;
+    .decoration;
 
 TextStyle _style(WidgetTester tester, String words) =>
     tester.widget<Text>(_row(words)).style!;

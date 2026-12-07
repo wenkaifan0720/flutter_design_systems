@@ -29,21 +29,21 @@ class ApplianceStatePlate extends StatelessWidget {
   /// What the window reads.
   final String reading;
 
-  /// Whether the reading is lit at full strength (a code), rather than dim
+  /// Whether the reading is highlighted at full strength (a code), rather than dim
   /// (the dashes of nothing to show).
   final bool lit;
 
   /// The light of the lamp lit beside the heading; null: no lamp.
   final Color? lamp;
 
-  /// The heading: a [Text] in Appliance's heading face, or any widget as
+  /// The heading: a [Text] in Appliance's heading surface, or any widget as
   /// given.
   final Widget title;
 
   /// The line under it.
   final Widget? message;
 
-  /// The key under the words.
+  /// The key under the text.
   final Widget? action;
 
   /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window),
@@ -65,7 +65,7 @@ class ApplianceStatePlate extends StatelessWidget {
     final t = theme.textTheme;
     final heading = applianceSlot(
       title,
-      look.text(t.heading).copyWith(color: look.foregroundColor ?? c.print),
+      look.text(t.heading).copyWith(color: look.foregroundColor ?? c.text),
       (words, style) => Text(words, textAlign: TextAlign.center, style: style),
     );
     return AppliancePanel(
@@ -79,10 +79,10 @@ class ApplianceStatePlate extends StatelessWidget {
               ),
               child: ApplianceSurface(
                 // The style's face is the display window's.
-                face: applianceWindowFace(
+                decoration: applianceWindowDecoration(
                   theme,
                   look.on(
-                    ApplianceFace.well(
+                    ApplianceSurfaceDecoration.well(
                       c,
                       fill: look.backgroundColor ?? c.display,
                       radius: theme.radiusWell,
@@ -134,7 +134,7 @@ class ApplianceStatePlate extends StatelessWidget {
               ),
               child: applianceSlot(
                 message,
-                t.body.copyWith(color: c.printMuted),
+                t.body.copyWith(color: c.textMuted),
                 (words, style) =>
                     Text(words, textAlign: TextAlign.center, style: style),
               ),

@@ -429,7 +429,7 @@ class LarderProductCard extends StatelessWidget {
                           children: [
                             ApplianceLamp(
                               lit: product.isNew,
-                              color: product.inStock ? null : c.printDisabled,
+                              color: product.inStock ? null : c.textDisabled,
                             ),
                             const SizedBox(width: 6),
                             Flexible(
@@ -504,7 +504,7 @@ class _LarderProductPageState extends State<LarderProductPage> {
         if (!LarderPrefs.pricesWithTax(context))
           Text('Price excludes tax', style: t.secondary),
         const SizedBox(height: ApplianceSpacing.regular),
-        Text(p.blurb, style: t.body.copyWith(color: c.printMuted)),
+        Text(p.blurb, style: t.body.copyWith(color: c.textMuted)),
         const SizedBox(height: ApplianceSpacing.large),
         const ApplianceFieldLabel(Text('Finish')),
         ApplianceSegmentedButton<String>(

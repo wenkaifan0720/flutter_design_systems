@@ -37,7 +37,7 @@ Color _windowRing(WidgetTester tester, Finder chart) => tester
     .widget<ApplianceSurface>(
       find.descendant(of: chart, matching: find.byType(ApplianceSurface)).first,
     )
-    .face
+    .decoration
     .focus;
 
 // Whether the primary focus is in [part].

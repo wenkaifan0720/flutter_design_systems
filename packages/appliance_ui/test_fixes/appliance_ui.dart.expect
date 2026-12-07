@@ -1,7 +1,7 @@
 // Each name appliance_ui renamed or moved since 0.3.0, used once; dart fix makes the change
 // (appliance_ui.dart.expect). 0.3.0's label, hint, helper and error on the fields are not here: from 2.0.0 those
 // names are the fields' widget slots.
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_parts.dart';
 
 dynamic any;
 
@@ -15,7 +15,7 @@ void constructors() {
   // 1.0.0: ApplianceForm is RawForm, whose onSubmit is onSubmitted.
   ApplianceForm(onSubmitted: any, child: any);
   // 4.0.0: control marked a face for layout checks the package no longer has.
-  AnimatedApplianceSurface(face: any);
+  AnimatedApplianceSurface(decoration: any);
 }
 
 void fields(
@@ -37,7 +37,7 @@ void fields(
 
 void moves(ApplianceColors colors) {
   const time = RawTimeOfDay(hour: 9, minute: 30);
-  time.copyWith(hour: 10);
+  time.replacing(hour: 10);
   ApplianceThemeData.from(brightness: Brightness.dark, density: any);
   ApplianceTextTheme.from(colors);
   // 2.0.0: the tap floors are the theme's.

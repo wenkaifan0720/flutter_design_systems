@@ -39,7 +39,7 @@ ApplianceStyle _app(ApplianceColors c, {double? height}) => ApplianceStyle(
   shape: const WidgetStatePropertyAll(
     RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
   ),
-  side: WidgetStatePropertyAll(BorderSide(color: c.printMuted, width: 2)),
+  side: WidgetStatePropertyAll(BorderSide(color: c.textMuted, width: 2)),
   fixedSize: height == null
       ? null
       : WidgetStatePropertyAll(Size.fromHeight(height)),

@@ -19,9 +19,13 @@ class _Depths extends StatelessWidget {
     final theme = context.applianceTheme;
     final c = theme.colors;
     final t = theme.textTheme;
-    Widget sample(String name, ApplianceFace face) => Column(
+    Widget sample(String name, ApplianceSurfaceDecoration face) => Column(
       children: [
-        SizedBox(width: 88, height: 56, child: ApplianceSurface(face: face)),
+        SizedBox(
+          width: 88,
+          height: 56,
+          child: ApplianceSurface(decoration: face),
+        ),
         const SizedBox(height: ApplianceSpacing.small),
         Text(name, style: t.secondary),
       ],
@@ -32,12 +36,21 @@ class _Depths extends StatelessWidget {
       children: [
         KitRow(
           children: [
-            sample('Sunken', ApplianceFace.well(c, radius: theme.radiusWell)),
-            sample('Level', ApplianceFace.plate(c, radius: theme.radiusPanel)),
-            sample('Raised', ApplianceFace.key(c, radius: theme.radiusKey)),
+            sample(
+              'Sunken',
+              ApplianceSurfaceDecoration.well(c, radius: theme.radiusWell),
+            ),
+            sample(
+              'Level',
+              ApplianceSurfaceDecoration.plate(c, radius: theme.radiusPanel),
+            ),
+            sample(
+              'Raised',
+              ApplianceSurfaceDecoration.key(c, radius: theme.radiusKey),
+            ),
             sample(
               'Latched',
-              ApplianceFace.keyDown(c, radius: theme.radiusKey),
+              ApplianceSurfaceDecoration.keyDown(c, radius: theme.radiusKey),
             ),
           ],
         ),
@@ -92,7 +105,11 @@ class _Colours extends StatelessWidget {
             width: double.infinity,
             height: 40,
             child: ApplianceSurface(
-              face: ApplianceFace.well(c, fill: colour, radius: 6),
+              decoration: ApplianceSurfaceDecoration.well(
+                c,
+                fill: colour,
+                radius: 6,
+              ),
             ),
           ),
           const SizedBox(height: 4),
@@ -106,10 +123,10 @@ class _Colours extends StatelessWidget {
         KitRow(
           children: [
             chip('Housing', c.housingBottom),
-            chip('Face', c.face),
+            chip('Face', c.surface),
             chip('Well', c.well),
             chip('Key', c.keyBottom),
-            chip('Print', c.print),
+            chip('Print', c.text),
             chip('Signal', c.signal),
             chip('Display', c.display),
             chip('Danger', c.danger),
@@ -148,11 +165,15 @@ class _OwnColour extends StatelessWidget {
   Widget build(BuildContext context) {
     final page = context.applianceTheme;
     final brightness = page.colors.brightness;
-    Widget key(ApplianceFace face, String legend, TextStyle style) => Expanded(
+    Widget key(
+      ApplianceSurfaceDecoration face,
+      String legend,
+      TextStyle style,
+    ) => Expanded(
       child: SizedBox(
         height: 32,
         child: ApplianceSurface(
-          face: face,
+          decoration: face,
           child: Center(
             child: Text(
               legend,
@@ -205,19 +226,25 @@ class _OwnColour extends StatelessWidget {
                               child: Row(
                                 children: [
                                   key(
-                                    ApplianceFace.key(c, radius: 6),
+                                    ApplianceSurfaceDecoration.key(
+                                      c,
+                                      radius: 6,
+                                    ),
                                     'Off',
                                     s,
                                   ),
                                   const SizedBox(width: 4),
                                   key(
-                                    ApplianceFace.keyDown(c, radius: 6),
+                                    ApplianceSurfaceDecoration.keyDown(
+                                      c,
+                                      radius: 6,
+                                    ),
                                     'Eco',
                                     s,
                                   ),
                                   const SizedBox(width: 4),
                                   key(
-                                    ApplianceFace(
+                                    ApplianceSurfaceDecoration(
                                       top: c.signalTop,
                                       bottom: c.signalBottom,
                                       lift: 1,

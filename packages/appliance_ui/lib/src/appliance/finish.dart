@@ -282,8 +282,8 @@ class ApplianceTexture with Diagnosticable {
 
 /// How Appliance's plastic is moulded: how far a key travels into the
 /// panel when pressed ([travel]), how wide a parting line is ([seamWidth]),
-/// how wide a focused part's lit rim is ([focusWidth]) and how strong the
-/// light from above reads on every face ([light]: 1 is Appliance's, 0 flat,
+/// how wide a focused part's glowing border is ([focusWidth]) and how strong the
+/// light from above reads on every surface ([light]: 1 is Appliance's, 0 flat,
 /// above 1 deeper).
 ///
 /// ```dart
@@ -305,13 +305,13 @@ class ApplianceMoulding with Diagnosticable {
   /// How far a pressed key travels into the panel.
   final double travel;
 
-  /// A parting line's width: half a shaded line, half a lit one.
+  /// A parting line's width: half a shaded line, half a highlighted one.
   final double seamWidth;
 
-  /// The width of a focused part's lit rim, inside its edge.
+  /// The width of a focused part's glowing border, inside its edge.
   final double focusWidth;
 
-  /// How strong a face's highlight and shade read: 1 is Appliance's.
+  /// How strong a surface's highlight and shade read: 1 is Appliance's.
   final double light;
 
   /// A copy with the given settings replaced.
@@ -374,7 +374,7 @@ enum ApplianceLampForm {
   /// A short pill, lying across.
   pill,
 
-  /// A lit ring round a dark centre.
+  /// A highlighted ring round a dark centre.
   ring,
 
   /// A square LED.
@@ -464,7 +464,7 @@ enum ApplianceKnobForm {
   /// A knurled metal ring under a moulded cap: Appliance's own.
   knurled,
 
-  /// Fluted: broad grooves round its rim.
+  /// Fluted: broad grooves round its border.
   fluted,
 
   /// A smooth moulded cap, no ring.
@@ -473,10 +473,10 @@ enum ApplianceKnobForm {
 
 /// How a knob shows where it points.
 enum ApplianceKnobMark {
-  /// A line from the centre to the rim: Appliance's own.
+  /// A line from the centre to the border: Appliance's own.
   line,
 
-  /// A dot near the rim.
+  /// A dot near the border.
   dot,
 }
 
@@ -525,18 +525,18 @@ class ApplianceKnobStyle with Diagnosticable {
 }
 
 /// What a readout window is: its colours stay [ApplianceColors.display] and
-/// [ApplianceColors.onDisplay]; the kind sets how its figures are lit.
+/// [ApplianceColors.onDisplay]; the kind sets how its figures are highlighted.
 enum ApplianceDisplayKind {
-  /// A liquid-crystal window: flat dark figures by day, lit ones by night.
+  /// A liquid-crystal window: flat dark figures in light mode, lit ones in dark mode.
   /// Appliance's own.
   lcd,
 
   /// A vacuum-fluorescent window: figures that glow in their own colour,
-  /// day and night. The glow reads on dark glass: give it a dark
-  /// [ApplianceColors.display] and bright [ApplianceColors.onDisplay] by day
+  /// in light and dark mode. The glow reads on dark glass: give it a dark
+  /// [ApplianceColors.display] and bright [ApplianceColors.onDisplay] in light mode
   /// too (`colors.copyWith(display: ..., onDisplay: ...)`).
   vfd,
 
-  /// An e-ink window: flat figures, no glow, no glass.
+  /// An e-text colour window: flat figures, no glow, no glass.
   eInk,
 }

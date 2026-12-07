@@ -4,13 +4,17 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-/// The words a [slot] says, when it is a [Text]: what a screen reader, a
+/// The text a [slot] says, when it is a [Text]: what a screen reader, a
 /// type-ahead or a part's own semantics read. Null for any other widget.
-String? applianceWordsOf(Widget? slot) => switch (slot) {
+String? applianceTextOf(Widget? slot) => switch (slot) {
   Text(:final String data) => data,
   Text(:final InlineSpan textSpan) => textSpan.toPlainText(),
   _ => null,
 };
+
+/// The same as [applianceTextOf].
+@Deprecated('Use applianceTextOf. This was deprecated in appliance_ui 4.1.0.')
+String? applianceWordsOf(Widget? slot) => applianceTextOf(slot);
 
 /// [slot] in a part's words: a [Text] of plain words is drawn by [words] in
 /// [style] (its own style merged over it), so it takes Appliance's lettering
@@ -39,11 +43,11 @@ Widget applianceSlot(
   );
 }
 
-/// What a field draws for one of its words: [part], the words a decorator
+/// What a field draws for one of its text: [part], the text a decorator
 /// made from the slot's text (a screen reader hears them), when [slot] is a
 /// [Text] (its own style merged over); any other [slot] as given; [part]
 /// when there is no slot.
-Widget? applianceFieldWords(Widget? slot, Widget? part) => switch (slot) {
+Widget? applianceFieldText(Widget? slot, Widget? part) => switch (slot) {
   null => part,
   Text(:final style?) when part != null => DefaultTextStyle.merge(
     style: style,
@@ -52,6 +56,13 @@ Widget? applianceFieldWords(Widget? slot, Widget? part) => switch (slot) {
   Text() when part != null => part,
   _ => slot,
 };
+
+/// The same as [applianceFieldText].
+@Deprecated(
+  'Use applianceFieldText. This was deprecated in appliance_ui 4.1.0.',
+)
+Widget? applianceFieldWords(Widget? slot, Widget? part) =>
+    applianceFieldText(slot, part);
 
 /// A field's hint: [hint] (a [Text] one line in [style], ellipsed; any other
 /// widget as given) or [hintText] in [style]; null with neither.

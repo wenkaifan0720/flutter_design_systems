@@ -69,7 +69,7 @@ Widget _host(bool night, RawStyle? s, Widget child) {
         );
   return ApplianceTheme(
     data: theme,
-    child: ColoredBox(color: base.colors.face, child: child),
+    child: ColoredBox(color: base.colors.surface, child: child),
   );
 }
 

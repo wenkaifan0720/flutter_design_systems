@@ -32,7 +32,7 @@ class ApplianceBareField extends StatelessWidget {
     this.textStyle,
   });
 
-  /// The words.
+  /// The text.
   final TextEditingController controller;
 
   /// Its focus.
@@ -57,7 +57,7 @@ class ApplianceBareField extends StatelessWidget {
   /// Whether it takes words.
   final bool enabled;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Takes Enter, keeping the focus (no `onSubmitted`: on the web a field
@@ -73,7 +73,7 @@ class ApplianceBareField extends StatelessWidget {
   /// Formatters run on every change.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// The words' style over the body's (a part's style's `textStyle`).
+  /// The text's style over the body's (a part's style's `textStyle`).
   final TextStyle? textStyle;
 
   @override
@@ -81,7 +81,7 @@ class ApplianceBareField extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final words = theme.textTheme.body
-        .copyWith(color: enabled ? c.print : c.printDisabled)
+        .copyWith(color: enabled ? c.text : c.textDisabled)
         .merge(textStyle);
     // A node of its own: the words' render object is no semantics boundary,
     // so without one the entry's flags and name land on whatever node holds
@@ -98,7 +98,7 @@ class ApplianceBareField extends StatelessWidget {
           hint: applianceHint(
             hintWidget,
             hint,
-            words.copyWith(color: c.printMuted),
+            words.copyWith(color: c.textMuted),
           ),
           child: Material(
             type: MaterialType.transparency,

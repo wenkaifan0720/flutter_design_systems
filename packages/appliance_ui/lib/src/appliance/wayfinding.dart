@@ -51,7 +51,7 @@ class ApplianceCrumb {
   /// A step reading [label]; [onPressed] goes back to it.
   const ApplianceCrumb(this.label, {this.onPressed});
 
-  /// Its words: a [Text] in the trail's print (said to a screen reader), or
+  /// Its text: a [Text] in the trail's print (said to a screen reader), or
   /// any widget as given.
   final Widget label;
 
@@ -86,7 +86,7 @@ class ApplianceBreadcrumb extends StatelessWidget {
   /// The steps' style, over [ApplianceThemeData.linkStyle].
   ///
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
-  /// apply: a crumb is printed words, with no face to shape or raise.
+  /// apply: a crumb is printed words, with no surface to shape or raise.
   ///
   /// Reads only `foreground`, `padding`, `textStyle` and `tapTargetSize`.
   final ApplianceStyle? style;
@@ -114,20 +114,20 @@ class ApplianceBreadcrumb extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: ApplianceSpacing.tight,
                   ),
-                  child: _Chevron(color: c.printDisabled),
+                  child: _Chevron(color: c.textDisabled),
                 ),
               ),
             if (i == last || crumb.onPressed == null)
               Semantics(
-                label: applianceWordsOf(crumb.label),
+                label: applianceTextOf(crumb.label),
                 // The page you are on.
                 selected: i == last,
                 child: ExcludeSemantics(
-                  excluding: applianceWordsOf(crumb.label) != null,
+                  excluding: applianceTextOf(crumb.label) != null,
                   child: applianceSlot(
                     crumb.label,
                     t.secondary.copyWith(
-                      color: c.print,
+                      color: c.text,
                       fontWeight: FontWeight.w600,
                     ),
                     (words, style) => Text(words, style: style),
@@ -138,22 +138,22 @@ class ApplianceBreadcrumb extends StatelessWidget {
               RawButton(
                 onPressed: crumb.onPressed,
                 role: RawButtonRole.link,
-                semanticLabel: applianceWordsOf(crumb.label),
-                excludeSemantics: applianceWordsOf(crumb.label) != null,
+                semanticLabel: applianceTextOf(crumb.label),
+                excludeSemantics: applianceTextOf(crumb.label) != null,
                 builder: (context, states, _) {
                   final layered = RawStyleOf([style, theme.linkStyle], states);
                   final ink =
                       layered.foregroundColor ??
                       (states.contains(WidgetState.pressed)
-                          ? c.print
-                          : c.printMuted);
+                          ? c.text
+                          : c.textMuted);
                   return applianceTapTarget(
                     context,
                     layered,
                     child: AnimatedApplianceSurface(
-                      face: ApplianceFace(
-                        top: c.face.withValues(alpha: 0),
-                        bottom: c.face.withValues(alpha: 0),
+                      decoration: ApplianceSurfaceDecoration(
+                        top: c.surface.withValues(alpha: 0),
+                        bottom: c.surface.withValues(alpha: 0),
                         lift: 0,
                         radius: BorderRadius.circular(ApplianceSpacing.tight),
                         foreground: ink,
@@ -234,7 +234,7 @@ class _PageKey extends StatelessWidget {
       builder: (context, states, _) {
         final layered = RawStyleOf(layers, states);
         final face = layered.on(
-          applianceKeyFace(
+          applianceKeyDecoration(
             c,
             down: current || states.contains(WidgetState.pressed),
             disabled: onPressed == null && !current,
@@ -251,7 +251,7 @@ class _PageKey extends StatelessWidget {
               const BoxConstraints(minWidth: 36, minHeight: 36, maxHeight: 36),
             ),
             child: AnimatedApplianceSurface(
-              face: face,
+              decoration: face,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -385,7 +385,7 @@ class AppliancePagination extends StatelessWidget {
                   child: Text(
                     '${words.formatDecimal(page)} / ${words.formatDecimal(pageCount)}',
                     style: figure.copyWith(
-                      color: c.print,
+                      color: c.text,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -401,7 +401,7 @@ class AppliancePagination extends StatelessWidget {
                         child: Text(
                           '…',
                           textAlign: TextAlign.center,
-                          style: figure.copyWith(color: c.printMuted),
+                          style: figure.copyWith(color: c.textMuted),
                         ),
                       ),
                     )
@@ -461,7 +461,7 @@ class AppliancePagination extends StatelessWidget {
 }
 
 /// Step progress: a lamp for each step on one seam across the panel. The
-/// steps done are lit, the current one lit in a ring with its words in the
+/// steps done are highlighted, the current one lit in a ring with its text in the
 /// print, the steps to come out.
 ///
 /// ```dart
@@ -487,7 +487,7 @@ class ApplianceStepProgress extends StatelessWidget {
   static const double _lamp = 12;
   static const double _ring = 22;
 
-  /// Its style, over [ApplianceThemeData.progressStyle]: foreground (the lit seam).
+  /// Its style, over [ApplianceThemeData.progressStyle]: foreground (the highlighted seam).
   ///
   /// `padding`, `depth` and `shadows` don't apply: its rings are printed on the
   /// panel, the steps sharing its width.
@@ -510,7 +510,7 @@ class ApplianceStepProgress extends StatelessWidget {
       container: true,
       label: [
         'Step ${current + 1} of $n',
-        ?applianceWordsOf(steps[current]),
+        ?applianceTextOf(steps[current]),
       ].join(', '),
       child: ExcludeSemantics(
         child: LayoutBuilder(
@@ -518,7 +518,7 @@ class ApplianceStepProgress extends StatelessWidget {
             final cell = box.maxWidth / n;
             TextStyle labelStyle(int i) => look.text(
               theme.textTheme.secondary.copyWith(
-                color: i == current ? c.print : c.printMuted,
+                color: i == current ? c.text : c.textMuted,
                 fontWeight: i == current ? FontWeight.w600 : FontWeight.w400,
               ),
             );
@@ -538,7 +538,7 @@ class ApplianceStepProgress extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: outer == null ? BoxShape.circle : BoxShape.rectangle,
                   borderRadius: outer,
-                  color: c.face,
+                  color: c.surface,
                   border: Border.fromBorderSide(
                     i == current
                         ? rim
@@ -562,7 +562,7 @@ class ApplianceStepProgress extends StatelessWidget {
               (step) =>
                   applianceLabelSize(
                         context,
-                        applianceWordsOf(step.$2) ?? '',
+                        applianceTextOf(step.$2) ?? '',
                         labelStyle(step.$1),
                       ).width +
                       4 >
@@ -807,8 +807,8 @@ class ApplianceMenuBar extends StatelessWidget {
       semanticLabel: semanticLabel,
       barBuilder: (context, items) => ApplianceSurface(
         // A style's corners shape the bar's well; its keys keep their own.
-        face: applianceCornersOn(
-          ApplianceFace.well(
+        decoration: applianceCornersOn(
+          ApplianceSurfaceDecoration.well(
             c,
             radius: theme.radiusTrough,
             fill: look.backgroundColor ?? c.trough,
@@ -841,7 +841,7 @@ class ApplianceMenuBar extends StatelessWidget {
         final down = open || states.contains(WidgetState.pressed);
         // The bar's keys: their height, room and words as the style gives.
         final key = RawStyleOf([style, theme.menuStyle], states);
-        final face = ApplianceFace(
+        final face = ApplianceSurfaceDecoration(
           top: down ? c.keyDownTop : c.keyTop.withValues(alpha: 0),
           bottom: down ? c.keyDownBottom : c.keyBottom.withValues(alpha: 0),
           lift: down ? -0.6 : 0,
@@ -849,7 +849,7 @@ class ApplianceMenuBar extends StatelessWidget {
           radius: BorderRadius.circular(
             theme.radiusTrough - ApplianceMetrics.capInset,
           ),
-          foreground: entry.enabled ? c.print : c.printDisabled,
+          foreground: entry.enabled ? c.text : c.textDisabled,
           focus: states.contains(WidgetState.focused)
               ? c.focus
               : c.focus.withValues(alpha: 0),
@@ -863,7 +863,7 @@ class ApplianceMenuBar extends StatelessWidget {
                 key.sizeOf(Size(0, theme.controlHeight)).height -
                 2 * ApplianceMetrics.capInset,
             child: AnimatedApplianceSurface(
-              face: face,
+              decoration: face,
               child: Padding(
                 padding:
                     key.padding(Directionality.of(context)) ??
@@ -975,7 +975,7 @@ class ApplianceCommandPalette extends StatelessWidget {
         ),
         child: Text(
           group.toUpperCase(),
-          style: theme.textTheme.legend.copyWith(color: c.printMuted),
+          style: theme.textTheme.legend.copyWith(color: c.textMuted),
         ),
       ),
       emptyBuilder: (context) => SizedBox(
@@ -983,7 +983,7 @@ class ApplianceCommandPalette extends StatelessWidget {
         child: Center(
           child: Text(
             emptyLabel ?? RawWidgetsLocalizations.of(context).noResultsLabel,
-            style: theme.textTheme.body.copyWith(color: c.printMuted),
+            style: theme.textTheme.body.copyWith(color: c.textMuted),
           ),
         ),
       ),
@@ -1006,7 +1006,7 @@ class ApplianceCommandPalette extends StatelessWidget {
   }
 }
 
-/// The palette's search well: a lens, then the words. Enter runs the
+/// The palette's search well: a lens, then the text. Enter runs the
 /// highlighted command from onEditingComplete, so the well keeps its focus
 /// (and its typing, on the web) when the palette stays open.
 class _PaletteWell extends StatelessWidget {
@@ -1030,7 +1030,7 @@ class _PaletteWell extends StatelessWidget {
         excludeFromSemantics: true,
         onTap: field.focusNode.requestFocus,
         child: AnimatedApplianceSurface(
-          face: ApplianceFace.well(
+          decoration: ApplianceSurfaceDecoration.well(
             c,
             radius: theme.radiusWell,
           ).copyWith(focus: focused ? c.focus : c.focus.withValues(alpha: 0)),
@@ -1045,7 +1045,7 @@ class _PaletteWell extends StatelessWidget {
                   context,
                   RawGlyph.search,
                   size: 20,
-                  color: c.printMuted,
+                  color: c.textMuted,
                 ),
                 const SizedBox(width: ApplianceSpacing.small),
                 Expanded(
@@ -1113,7 +1113,7 @@ Future<void> showApplianceCommandPalette({
           child: Text(
             group.toUpperCase(),
             style: theme.textTheme.legend.copyWith(
-              color: theme.colors.printMuted,
+              color: theme.colors.textMuted,
             ),
           ),
         );
@@ -1135,7 +1135,7 @@ Future<void> showApplianceCommandPalette({
           horizontal: ApplianceSpacing.regular,
         ),
         child: ApplianceSurface(
-          face: ApplianceFace.plate(
+          decoration: ApplianceSurfaceDecoration.plate(
             ApplianceTheme.of(context).colors,
             radius: ApplianceTheme.of(context).radiusPanel,
           ),

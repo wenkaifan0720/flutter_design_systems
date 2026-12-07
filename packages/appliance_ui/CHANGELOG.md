@@ -1,3 +1,24 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated): `ApplianceFace.rimWidth` is `borderWidth`, `ApplianceColors.face` is
+  `surface`, `ApplianceColors.print` is `text`, `ApplianceColors.printMuted` is `textMuted`,
+  `ApplianceColors.printDisabled` is `textDisabled`, `ApplianceColors.printQuiet` is `textQuiet`,
+  `ApplianceColors.signalInk` is `signalText`, `ApplianceSurface.face` is `decoration`,
+  `AnimatedApplianceSurface.face` is `decoration`, `ApplianceStyleFace.rimOn` is `borderOn`, `applianceKeyFace` is
+  `applianceKeyDecoration`, `paintApplianceFace` is `paintApplianceSurface`, `applianceNestedFace` is
+  `applianceNestedDecoration`, `applianceWindowFace` is `applianceWindowDecoration`, `applianceWordsOf` is
+  `applianceTextOf`, `applianceFieldWords` is `applianceFieldText`, `applianceWidgetsWords` is
+  `applianceWidgetsLocalizationsDelegate`, `applianceFocusLight(ink:)` is `color:` and `ApplianceFace` is
+  `ApplianceSurfaceDecoration`.
+- **Deprecated, going in 5.0:** `applianceMaterialWords` and `applianceCupertinoWords`. `ApplianceApp` and
+  `ApplianceTheme` install what Appliance's parts need; your own Material or Cupertino widgets take
+  flutter_localizations' delegates.
+- The 0.3.0 `ApplianceTime(…).copyWith` fix completes again: `dart fix` now moves it to `RawTimeOfDay(…).replacing`.
+- The API docs use plain Flutter words: surface, decoration, text colour, border, highlighted.
+
 ## 4.0.0
 
 Appliance on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

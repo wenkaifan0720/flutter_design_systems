@@ -80,7 +80,7 @@ void main() {
               )
               .first,
         )
-        .face
+        .decoration
         .focus;
     await tester.pumpAndSettle();
     expect(rim().a, 0);

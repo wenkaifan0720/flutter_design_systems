@@ -29,7 +29,7 @@ List<ApplianceLamp> _lamps(WidgetTester tester) =>
 Color _disabledPrint(WidgetTester tester) =>
     ApplianceTheme.of(tester.element(find.byType(ApplianceLamp).first))
         .colors
-        .printDisabled;
+        .textDisabled;
 
 void main() {
   for (final brightness in Brightness.values) {

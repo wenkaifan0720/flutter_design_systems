@@ -33,7 +33,7 @@ double _faceRadius(WidgetTester tester, Finder part) => tester
       find.descendant(of: part, matching: find.byType(ApplianceSurface)),
     )
     .first
-    .face
+    .decoration
     .radius
     .topLeft
     .x;

@@ -1,6 +1,6 @@
 /// Appliance's charts, read as an energy monitor's display: traces on its
-/// glass in a window sunk in the panel (dark inks on a pale LCD by day, lit
-/// traces on smoked glass by night), the scale printed faint on the glass, the legend's lamps on the panel under it. [ApplianceLineChart],
+/// glass in a window sunk in the panel (dark text colours on a pale LCD in light mode, lit
+/// traces on smoked glass in dark mode), the scale printed faint on the glass, the legend's lamps on the panel under it. [ApplianceLineChart],
 /// [ApplianceAreaChart], [ApplianceBarChart], [ApplianceDonutChart] and the
 /// small [ApplianceSparkline].
 ///
@@ -44,7 +44,7 @@ bool _lcd(ApplianceColors c) => c.display.computeLuminance() > 0.4;
 
 /// The display's traces, in order: the signal on the glass
 /// ([ApplianceColors.displaySignal]), then colours that stay apart from it
-/// and from each other: inks on the day's LCD, lights on the night's glass.
+/// and from each other: text colours on the day's LCD, lights on the night's glass.
 List<Color> _traces(ApplianceColors c) => _lcd(c)
     ? [
         c.displaySignal,
@@ -96,10 +96,10 @@ class _Window extends StatelessWidget {
       width: (layered.fixedSize?.width.isFinite ?? false) ? box.width : null,
       height: box.height,
       child: ApplianceSurface(
-        face: layered.on(
-          applianceWindowFace(
+        decoration: layered.on(
+          applianceWindowDecoration(
             theme,
-            ApplianceFace.well(
+            ApplianceSurfaceDecoration.well(
               c,
               fill: c.display,
               radius: theme.radiusWell,
@@ -194,7 +194,7 @@ class _Legend extends StatelessWidget {
                 Text(
                   label,
                   style: theme.textTheme.secondary
-                      .copyWith(color: theme.colors.printMuted)
+                      .copyWith(color: theme.colors.textMuted)
                       .merge(textStyle),
                 ),
               ],
@@ -685,7 +685,7 @@ class _SeriesPainter extends CustomPainter {
   bool shouldRepaint(_SeriesPainter old) => true;
 }
 
-/// A line chart: each series a lit trace across the display's glass, the
+/// A line chart: each series a highlighted trace across the display's glass, the
 /// scale printed faint behind it, the legend's lamps under the window.
 ///
 /// ```dart
@@ -817,7 +817,7 @@ class ApplianceAreaChart extends StatelessWidget {
   );
 }
 
-/// A bar chart: a lit bar for each series at each label, grouped; the
+/// A bar chart: a highlighted bar for each series at each label, grouped; the
 /// readout's group stays bright while the rest dim.
 ///
 /// ```dart
@@ -881,7 +881,7 @@ class ApplianceBarChart extends StatelessWidget {
 }
 
 /// A donut chart: a ring of lit arcs on the glass, a share for each slice;
-/// the readout's slice stands out and its share is lit in the ring's
+/// the readout's slice stands out and its share is highlighted in the ring's
 /// middle. The legend beside it gives each share.
 ///
 /// ```dart
@@ -1076,7 +1076,7 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
                           label,
                           style: look.text(
                             t.secondary.copyWith(
-                              color: c.print,
+                              color: c.text,
                               fontWeight: at == i ? FontWeight.w600 : null,
                             ),
                           ),
@@ -1086,7 +1086,7 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
                           '${_text(value)} · ${_share(value)}',
                           style: look.text(
                             t.secondary.copyWith(
-                              color: c.printMuted,
+                              color: c.textMuted,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
                               ],
@@ -1202,7 +1202,7 @@ class ApplianceSparkline extends StatelessWidget {
           child: CustomPaint(
             painter: _SparkPainter(
               values: values,
-              line: look.foregroundColor ?? c.printMuted,
+              line: look.foregroundColor ?? c.textMuted,
               lamp: c.signal,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),

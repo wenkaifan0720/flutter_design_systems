@@ -11,9 +11,9 @@ import 'package:ui_core/ui_core.dart';
 import '../material.dart';
 import '../theme.dart';
 
-/// The radii [shape] gives a face: a rounded rectangle's, a stadium's or a
-/// circle's (half the shorter side); null for any other border, which a face
-/// is moulded along ([ApplianceFace.shape]).
+/// The radii [shape] gives a surface: a rounded rectangle's, a stadium's or a
+/// circle's (half the shorter side); null for any other border, which a surface
+/// is moulded along ([ApplianceSurfaceDecoration.shape]).
 BorderRadiusGeometry? applianceRadiiOf(ShapeBorder? shape) => switch (shape) {
   StadiumBorder() || CircleBorder() => _full,
   // A rounded corner border; a bevelled or notched one is moulded along its
@@ -53,7 +53,7 @@ BorderRadiusDirectional? applianceOuterCorners(
   if (radii != null) return _directional(radii, direction);
   final corners = frame.corners;
   if (corners == null) return null;
-  final face = ApplianceFace(
+  final face = ApplianceSurfaceDecoration(
     top: const Color(0x00000000),
     bottom: const Color(0x00000000),
     radius: BorderRadius.circular(radius),
@@ -101,7 +101,7 @@ enum ApplianceNested {
 
 /// The outer corners a group's style gives it, for the [fills] nested in
 /// it. A fill inside draws its corners concentric with the group's
-/// ([applianceNestedFace]) unless its own `style:` gives it a shape.
+/// ([applianceNestedDecoration]) unless its own `style:` gives it a shape.
 class ApplianceNest extends InheritedWidget {
   /// The group's [outer] corners, its [fills] [inset] in from its edge.
   const ApplianceNest({
@@ -135,29 +135,29 @@ class ApplianceNest extends InheritedWidget {
       oldWidget.inset != inset;
 }
 
-/// [face] in [layered]'s colours, rim and relief for a [fill] nested in a
+/// [decoration] in [layered]'s colours, border and relief for a [fill] nested in a
 /// group: inside an [ApplianceNest] of its kind its corners are the group's
 /// outer corners drawn [inset] further in than the group's fills, concentric,
 /// unless [own] (the row's own `style:`) gives a `shape`, `borderRadius`
 /// or `corners`; a shape from the theme's row style gives way to the
 /// group's. Outside a group, [layered]'s corners as given.
-ApplianceFace applianceNestedFace(
+ApplianceSurfaceDecoration applianceNestedDecoration(
   BuildContext context,
   ApplianceNested fill,
   RawStyleOf layered,
-  ApplianceFace face, {
+  ApplianceSurfaceDecoration decoration, {
   RawStyle? own,
   Set<WidgetState> states = const {},
   double inset = 0,
 }) {
   final colors = ApplianceTheme.of(context).colors;
   final nest = ApplianceNest.maybeOf(context, fill);
-  if (nest == null) return layered.on(face, colors: colors);
+  if (nest == null) return layered.on(decoration, colors: colors);
   final mine = RawStyleOf([own], states);
   if (mine.shape != null || mine.borderRadius != null || mine.corners != null) {
-    return layered.on(face, colors: colors);
+    return layered.on(decoration, colors: colors);
   }
-  final drawn = layered.on(face, corners: false, colors: colors);
+  final drawn = layered.on(decoration, corners: false, colors: colors);
   final outer = nest.outer;
   return outer == null
       ? drawn
@@ -168,6 +168,28 @@ ApplianceFace applianceNestedFace(
           ),
         );
 }
+
+/// The same as [applianceNestedDecoration].
+@Deprecated(
+  'Use applianceNestedDecoration. This was deprecated in appliance_ui 4.1.0.',
+)
+ApplianceSurfaceDecoration applianceNestedFace(
+  BuildContext context,
+  ApplianceNested fill,
+  RawStyleOf layered,
+  ApplianceSurfaceDecoration decoration, {
+  RawStyle? own,
+  Set<WidgetState> states = const {},
+  double inset = 0,
+}) => applianceNestedDecoration(
+  context,
+  fill,
+  layered,
+  decoration,
+  own: own,
+  states: states,
+  inset: inset,
+);
 
 /// The clip of what a well holds [inset] in from its edge (a picture, a
 /// carousel's slides, a colour area) when an app gave the well [outer]:
@@ -185,16 +207,18 @@ CustomClipper<RRect>? applianceWindowClip(
         direction,
       );
 
-/// [face] with [look]'s corners: the steps its `corners` name, or the
-/// radii its `shape` gives. A part whose style colours the face its own
+/// [decoration] with [look]'s corners: the steps its `corners` name, or the
+/// radii its `shape` gives. A part whose style colours the surface its own
 /// way takes only the corners from it.
-ApplianceFace applianceCornersOn(ApplianceFace face, RawStyleOf look) =>
-    face.copyWith(
-      corners: look.corners,
-      borderRadius: applianceRadiiOf(look.shape) ?? look.borderRadius,
-    );
+ApplianceSurfaceDecoration applianceCornersOn(
+  ApplianceSurfaceDecoration decoration,
+  RawStyleOf look,
+) => decoration.copyWith(
+  corners: look.corners,
+  borderRadius: applianceRadiiOf(look.shape) ?? look.borderRadius,
+);
 
-/// [radii] as a face draws them: a corner past half the shorter side stands
+/// [radii] as a surface draws them: a corner past half the shorter side stands
 /// at the half. A part's shadow, cast by the corners an app gave it, and its
 /// [side] (a tag's rule) drawn round them.
 class ApplianceCornerShape extends ShapeBorder {
@@ -276,7 +300,7 @@ Decoration applianceShadowed({
         shadows: shadows,
       );
 
-/// Clips to [radii] as a face is drawn with them: a corner past half the
+/// Clips to [radii] as a surface is drawn with them: a corner past half the
 /// shorter side stands at the half. What a part holds (a dialog's body, a
 /// list on its glass) stays inside the corners an app gave it.
 class ApplianceCornerClipper extends CustomClipper<RRect> {

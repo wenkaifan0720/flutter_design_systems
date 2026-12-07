@@ -90,7 +90,7 @@ void main() {
             matching: find.byType(AnimatedApplianceSurface),
           ),
         )
-        .where((s) => s.face.lift < 0);
+        .where((s) => s.decoration.lift < 0);
     expect(key, isNotEmpty, reason: 'the latched row holds the control');
   });
 }

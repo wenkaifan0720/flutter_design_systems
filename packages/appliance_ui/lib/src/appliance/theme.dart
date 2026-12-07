@@ -28,7 +28,7 @@ typedef ApplianceStyle = RawStyle;
 
 /// How tight Appliance's controls stand: [RawDensity.standard] (a 48 px
 /// key), [RawDensity.comfortable] (44) or [RawDensity.compact] (40).
-/// A control's tap target stays at the floor for the input whatever the
+/// A control's tap target stays at the minimum for the input whatever the
 /// density. [ApplianceThemeData.density] defaults to
 /// [RawDensity.adaptivePlatformDensity]: compact on a desktop, standard
 /// on a phone.
@@ -51,10 +51,10 @@ enum ApplianceDepth {
 }
 
 /// The look's fixed measures. A key's travel, a parting line's width and a
-/// focus rim's are the theme's [ApplianceThemeData.moulding]; a lamp's size
+/// focus border's are the theme's [ApplianceThemeData.moulding]; a lamp's size
 /// is its [ApplianceThemeData.lamp].
 abstract final class ApplianceMetrics {
-  /// The room between a trough's wall and its block, on every side.
+  /// The space between a trough's wall and its block, on every side.
   static const double troughInset = 4;
 
   /// A key's height at [RawDensity.standard], before density.
@@ -63,10 +63,10 @@ abstract final class ApplianceMetrics {
   /// How far a key's lamp stands in from its top and start corner.
   static const double lampInset = 8;
 
-  /// The room between a slide switch's slot and its cap, each side.
+  /// The space between a slide switch's slot and its cap, each side.
   static const double capInset = 3;
 
-  /// The room round a display window's words, each side.
+  /// The space round a display window's words, each side.
   static const double windowInset = 4;
 
   /// The widest a form, a dialog or a reading column stands.
@@ -78,7 +78,7 @@ abstract final class ApplianceSpacing {
   /// The grid every gap, inset and offset stands on.
   static const double grid = 4;
 
-  /// Inside a control: a lamp and its words.
+  /// Inside a control: a lamp and its text.
   static const double tight = 4;
 
   /// A hairline, under the grid: a tree's rows apart, a scroll thumb in its
@@ -118,11 +118,11 @@ abstract final class ApplianceSpacing {
 
 /// Appliance's colours, by role: the plastic (the grained housing, the
 /// smooth faceplates, the keys and wells), the print (the legends), the
-/// signal (the main key, the lamps, the focus backlight) and the display (by
-/// day a pale LCD with dark figures, as on a clock radio; by night smoked
+/// signal (the main key, the lamps, the focus backlight) and the display (in
+/// light mode a pale LCD with dark figures, as on a clock radio; in dark mode smoked
 /// glass with lit ones).
 ///
-/// [ApplianceColors.light] is warm-white plastic in a lit room;
+/// [ApplianceColors.light] is warm-white plastic in a highlighted space;
 /// [ApplianceColors.dark] the same plastic in a dim one, its legends
 /// backlit, its lamps blooming. [ApplianceColors.from] recolours the finish
 /// and the signal, each part at its own tone.
@@ -133,7 +133,9 @@ class ApplianceColors with Diagnosticable {
     required this.brightness,
     required this.housingTop,
     required this.housingBottom,
-    required this.face,
+    Color? surface,
+    @Deprecated('Use surface. This was deprecated in appliance_ui 4.1.0.')
+    Color? face,
     required this.well,
     required this.trough,
     required this.slot,
@@ -141,9 +143,15 @@ class ApplianceColors with Diagnosticable {
     required this.keyBottom,
     required this.keyDownTop,
     required this.keyDownBottom,
-    required this.print,
-    required this.printMuted,
-    required this.printDisabled,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in appliance_ui 4.1.0.')
+    Color? print,
+    Color? textMuted,
+    @Deprecated('Use textMuted. This was deprecated in appliance_ui 4.1.0.')
+    Color? printMuted,
+    Color? textDisabled,
+    @Deprecated('Use textDisabled. This was deprecated in appliance_ui 4.1.0.')
+    Color? printDisabled,
     required this.hairline,
     required this.seamShade,
     required this.seamLight,
@@ -153,7 +161,9 @@ class ApplianceColors with Diagnosticable {
     required this.signalTop,
     required this.signalBottom,
     required this.onSignal,
-    required this.signalInk,
+    Color? signalText,
+    @Deprecated('Use signalText. This was deprecated in appliance_ui 4.1.0.')
+    Color? signalInk,
     required this.focus,
     required this.lampOff,
     required this.danger,
@@ -164,17 +174,43 @@ class ApplianceColors with Diagnosticable {
     required this.metalDark,
     required this.scrim,
     required this.ready,
+    Color? textQuiet,
+    @Deprecated('Use textQuiet. This was deprecated in appliance_ui 4.1.0.')
     Color? printQuiet,
     Color? displaySignal,
-  }) : printQuiet = printQuiet ?? printMuted,
+  }) : assert(
+         (signalText ?? signalInk) != null,
+         'ApplianceColors needs signalText.',
+       ),
+       signalText = signalText ?? signalInk ?? const Color(0x00000000),
+       assert(
+         (textDisabled ?? printDisabled) != null,
+         'ApplianceColors needs textDisabled.',
+       ),
+       textDisabled = textDisabled ?? printDisabled ?? const Color(0x00000000),
+       assert(
+         (textMuted ?? printMuted) != null,
+         'ApplianceColors needs textMuted.',
+       ),
+       textMuted = textMuted ?? printMuted ?? const Color(0x00000000),
+       assert((text ?? print) != null, 'ApplianceColors needs text.'),
+       text = text ?? print ?? const Color(0x00000000),
+       assert((surface ?? face) != null, 'ApplianceColors needs surface.'),
+       surface = surface ?? face ?? const Color(0x00000000),
+       textQuiet =
+           textQuiet ??
+           printQuiet ??
+           textMuted ??
+           printMuted ??
+           const Color(0x00000000),
        displaySignal = displaySignal ?? signal;
 
-  /// Warm-white moulded plastic in a lit room, signal orange.
+  /// Warm-white moulded plastic in a highlighted space, signal orange.
   static const ApplianceColors light = ApplianceColors(
     brightness: Brightness.light,
     housingTop: Color(0xFFC7BFB2),
     housingBottom: Color(0xFFBCB3A5),
-    face: Color(0xFFF7F6F2),
+    surface: Color(0xFFF7F6F2),
     well: Color(0xFFFDFCFA),
     trough: Color(0xFFE1DDD5),
     slot: Color(0xFF3D3B37),
@@ -182,9 +218,9 @@ class ApplianceColors with Diagnosticable {
     keyBottom: Color(0xFFEBE8E2),
     keyDownTop: Color(0xFFD8D3CA),
     keyDownBottom: Color(0xFFDEDAD2),
-    print: Color(0xFF262523),
-    printMuted: Color(0xFF423E39),
-    printDisabled: Color(0xFF8F8A82),
+    text: Color(0xFF262523),
+    textMuted: Color(0xFF423E39),
+    textDisabled: Color(0xFF8F8A82),
     hairline: Color(0x17281E18),
     seamShade: Color(0x4D463A2E),
     seamLight: Color(0xE6FFFFFF),
@@ -194,7 +230,7 @@ class ApplianceColors with Diagnosticable {
     signalTop: Color(0xFFF78A4C),
     signalBottom: Color(0xFFE05E1E),
     onSignal: Color(0xFF1D1A17),
-    signalInk: Color(0xFF802A00),
+    signalText: Color(0xFF802A00),
     focus: Color(0xFFAC3A02),
     lampOff: Color(0xFFC9C4BB),
     // Crimson, a step from Material's error red, so the orange signal's words
@@ -207,17 +243,17 @@ class ApplianceColors with Diagnosticable {
     metalDark: Color(0xFFB9BBBE),
     scrim: Color(0x6626201A),
     ready: Color(0xFF2E8540),
-    printQuiet: Color(0xFF67625B),
+    textQuiet: Color(0xFF67625B),
     displaySignal: Color(0xFFD0550E),
   );
 
-  /// The same plastic in a dim room: the housing warm grey, the legends
+  /// The same plastic in a dim space: the housing warm grey, the legends
   /// backlit, the lamps blooming.
   static const ApplianceColors dark = ApplianceColors(
     brightness: Brightness.dark,
     housingTop: Color(0xFF1E1D1B),
     housingBottom: Color(0xFF191817),
-    face: Color(0xFF383733),
+    surface: Color(0xFF383733),
     well: Color(0xFF1F1E1C),
     trough: Color(0xFF252421),
     slot: Color(0xFF161513),
@@ -225,9 +261,9 @@ class ApplianceColors with Diagnosticable {
     keyBottom: Color(0xFF3E3D39),
     keyDownTop: Color(0xFF2A2926),
     keyDownBottom: Color(0xFF302F2C),
-    print: Color(0xFFF1EBE1),
-    printMuted: Color(0xFFBEB7AB),
-    printDisabled: Color(0xFF8A857C),
+    text: Color(0xFFF1EBE1),
+    textMuted: Color(0xFFBEB7AB),
+    textDisabled: Color(0xFF8A857C),
     hairline: Color(0x12FFF0DC),
     seamShade: Color(0x73000000),
     seamLight: Color(0x0FFFFFFF),
@@ -237,7 +273,7 @@ class ApplianceColors with Diagnosticable {
     signalTop: Color(0xFFF78A4C),
     signalBottom: Color(0xFFE05E1E),
     onSignal: Color(0xFF1D1A17),
-    signalInk: Color(0xFFFEA168),
+    signalText: Color(0xFFFEA168),
     focus: Color(0xFFF2803F),
     lampOff: Color(0xFF4E4C47),
     // Rose, a step from salmon, so the orange signal's words stay apart.
@@ -249,13 +285,13 @@ class ApplianceColors with Diagnosticable {
     metalDark: Color(0xFF5D5F62),
     scrim: Color(0x99000000),
     ready: Color(0xFF63C77A),
-    printQuiet: Color(0xFF8A857C),
+    textQuiet: Color(0xFF8A857C),
     displaySignal: Color(0xFFEE6A26),
   );
 
   /// Appliance by [brightness] with the plastic moulded toward [finish] (its
   /// hue at each part's own tone, a little of its chroma: the tones stay the
-  /// look's, so the print keeps its contrast; by night the plastic holds
+  /// look's, so the print keeps its contrast; in dark mode the plastic holds
   /// little chroma, so a cream finish is a warm graphite, never brown) and
   /// [signal] for the main key, the lamps and the focus backlight, drawn as
   /// given: its legend the print or white, whichever reads better on it; its
@@ -286,7 +322,11 @@ class ApplianceColors with Diagnosticable {
   final Color housingBottom;
 
   /// A faceplate: the smooth plastic every reading surface is.
-  final Color face;
+  final Color surface;
+
+  /// The same as [surface].
+  @Deprecated('Use surface. This was deprecated in appliance_ui 4.1.0.')
+  Color get face => surface;
 
   /// A field's sunken well.
   final Color well;
@@ -310,13 +350,25 @@ class ApplianceColors with Diagnosticable {
   final Color keyDownBottom;
 
   /// The printed legends: titles, words, glyphs.
-  final Color print;
+  final Color text;
+
+  /// The same as [text].
+  @Deprecated('Use text. This was deprecated in appliance_ui 4.1.0.')
+  Color get print => text;
 
   /// Secondary legends: a row's supporting line, a caption, a field's hint.
-  final Color printMuted;
+  final Color textMuted;
+
+  /// The same as [textMuted].
+  @Deprecated('Use textMuted. This was deprecated in appliance_ui 4.1.0.')
+  Color get printMuted => textMuted;
 
   /// A disabled part's legend.
-  final Color printDisabled;
+  final Color textDisabled;
+
+  /// The same as [textDisabled].
+  @Deprecated('Use textDisabled. This was deprecated in appliance_ui 4.1.0.')
+  Color get printDisabled => textDisabled;
 
   /// A hairline seam between rows of one faceplate.
   final Color hairline;
@@ -347,7 +399,11 @@ class ApplianceColors with Diagnosticable {
 
   /// The signal as words (a link, a price you can act on), on the housing, a
   /// faceplate, a well and a key.
-  final Color signalInk;
+  final Color signalText;
+
+  /// The same as [signalText].
+  @Deprecated('Use signalText. This was deprecated in appliance_ui 4.1.0.')
+  Color get signalInk => signalText;
 
   /// The focus backlight round a focused key's foot, on the housing and on a
   /// faceplate.
@@ -362,11 +418,11 @@ class ApplianceColors with Diagnosticable {
   /// Legends on a danger key.
   final Color onDanger;
 
-  /// A display window's glass (a chart's, a readout's, a toast's): by day a
-  /// pale LCD, by night smoked glass.
+  /// A display window's glass (a chart's, a readout's, a toast's): in light mode a
+  /// pale LCD, in dark mode smoked glass.
   final Color display;
 
-  /// A display's figures: dark segments on the day's LCD, a lit legend on
+  /// A display's figures: dark segments on the day's LCD, a highlighted legend on
   /// the night's glass.
   final Color onDisplay;
 
@@ -383,8 +439,12 @@ class ApplianceColors with Diagnosticable {
   final Color ready;
 
   /// Quiet legends that still read apart from a disabled one
-  /// ([printDisabled]): a day outside the month. [printMuted] unless given.
-  final Color printQuiet;
+  /// ([textDisabled]): a day outside the month. [textMuted] unless given.
+  final Color textQuiet;
+
+  /// The same as [textQuiet].
+  @Deprecated('Use textQuiet. This was deprecated in appliance_ui 4.1.0.')
+  Color get printQuiet => textQuiet;
 
   /// The signal on a display's glass: a chart's first trace. [signal]
   /// unless given.
@@ -393,13 +453,15 @@ class ApplianceColors with Diagnosticable {
   /// The print or the faceplate's white, whichever reads better on
   /// [background].
   Color onColor(Color background) =>
-      RawPalette.mostReadable([print, face], on: [background]);
+      RawPalette.mostReadable([text, surface], on: [background]);
 
   /// A copy with the given roles replaced.
   ApplianceColors copyWith({
     Brightness? brightness,
     Color? housingTop,
     Color? housingBottom,
+    Color? surface,
+    @Deprecated('Use surface. This was deprecated in appliance_ui 4.1.0.')
     Color? face,
     Color? well,
     Color? trough,
@@ -408,8 +470,14 @@ class ApplianceColors with Diagnosticable {
     Color? keyBottom,
     Color? keyDownTop,
     Color? keyDownBottom,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in appliance_ui 4.1.0.')
     Color? print,
+    Color? textMuted,
+    @Deprecated('Use textMuted. This was deprecated in appliance_ui 4.1.0.')
     Color? printMuted,
+    Color? textDisabled,
+    @Deprecated('Use textDisabled. This was deprecated in appliance_ui 4.1.0.')
     Color? printDisabled,
     Color? hairline,
     Color? seamShade,
@@ -420,6 +488,8 @@ class ApplianceColors with Diagnosticable {
     Color? signalTop,
     Color? signalBottom,
     Color? onSignal,
+    Color? signalText,
+    @Deprecated('Use signalText. This was deprecated in appliance_ui 4.1.0.')
     Color? signalInk,
     Color? focus,
     Color? lampOff,
@@ -431,13 +501,15 @@ class ApplianceColors with Diagnosticable {
     Color? metalDark,
     Color? scrim,
     Color? ready,
+    Color? textQuiet,
+    @Deprecated('Use textQuiet. This was deprecated in appliance_ui 4.1.0.')
     Color? printQuiet,
     Color? displaySignal,
   }) => ApplianceColors(
     brightness: brightness ?? this.brightness,
     housingTop: housingTop ?? this.housingTop,
     housingBottom: housingBottom ?? this.housingBottom,
-    face: face ?? this.face,
+    surface: surface ?? face ?? this.surface,
     well: well ?? this.well,
     trough: trough ?? this.trough,
     slot: slot ?? this.slot,
@@ -445,9 +517,9 @@ class ApplianceColors with Diagnosticable {
     keyBottom: keyBottom ?? this.keyBottom,
     keyDownTop: keyDownTop ?? this.keyDownTop,
     keyDownBottom: keyDownBottom ?? this.keyDownBottom,
-    print: print ?? this.print,
-    printMuted: printMuted ?? this.printMuted,
-    printDisabled: printDisabled ?? this.printDisabled,
+    text: text ?? print ?? this.text,
+    textMuted: textMuted ?? printMuted ?? this.textMuted,
+    textDisabled: textDisabled ?? printDisabled ?? this.textDisabled,
     hairline: hairline ?? this.hairline,
     seamShade: seamShade ?? this.seamShade,
     seamLight: seamLight ?? this.seamLight,
@@ -457,7 +529,7 @@ class ApplianceColors with Diagnosticable {
     signalTop: signalTop ?? this.signalTop,
     signalBottom: signalBottom ?? this.signalBottom,
     onSignal: onSignal ?? this.onSignal,
-    signalInk: signalInk ?? this.signalInk,
+    signalText: signalText ?? signalInk ?? this.signalText,
     focus: focus ?? this.focus,
     lampOff: lampOff ?? this.lampOff,
     danger: danger ?? this.danger,
@@ -468,14 +540,14 @@ class ApplianceColors with Diagnosticable {
     metalDark: metalDark ?? this.metalDark,
     scrim: scrim ?? this.scrim,
     ready: ready ?? this.ready,
-    printQuiet: printQuiet ?? this.printQuiet,
+    textQuiet: textQuiet ?? printQuiet ?? this.textQuiet,
     displaySignal: displaySignal ?? this.displaySignal,
   );
 
   List<Color> get _all => [
     housingTop,
     housingBottom,
-    face,
+    surface,
     well,
     trough,
     slot,
@@ -483,9 +555,9 @@ class ApplianceColors with Diagnosticable {
     keyBottom,
     keyDownTop,
     keyDownBottom,
-    print,
-    printMuted,
-    printDisabled,
+    text,
+    textMuted,
+    textDisabled,
     hairline,
     seamShade,
     seamLight,
@@ -495,7 +567,7 @@ class ApplianceColors with Diagnosticable {
     signalTop,
     signalBottom,
     onSignal,
-    signalInk,
+    signalText,
     focus,
     lampOff,
     danger,
@@ -506,7 +578,7 @@ class ApplianceColors with Diagnosticable {
     metalDark,
     scrim,
     ready,
-    printQuiet,
+    textQuiet,
     displaySignal,
   ];
 
@@ -520,7 +592,7 @@ class ApplianceColors with Diagnosticable {
       brightness: t < 0.5 ? a.brightness : b.brightness,
       housingTop: at(0),
       housingBottom: at(1),
-      face: at(2),
+      surface: at(2),
       well: at(3),
       trough: at(4),
       slot: at(5),
@@ -528,9 +600,9 @@ class ApplianceColors with Diagnosticable {
       keyBottom: at(7),
       keyDownTop: at(8),
       keyDownBottom: at(9),
-      print: at(10),
-      printMuted: at(11),
-      printDisabled: at(12),
+      text: at(10),
+      textMuted: at(11),
+      textDisabled: at(12),
       hairline: at(13),
       seamShade: at(14),
       seamLight: at(15),
@@ -540,7 +612,7 @@ class ApplianceColors with Diagnosticable {
       signalTop: at(19),
       signalBottom: at(20),
       onSignal: at(21),
-      signalInk: at(22),
+      signalText: at(22),
       focus: at(23),
       lampOff: at(24),
       danger: at(25),
@@ -551,7 +623,7 @@ class ApplianceColors with Diagnosticable {
       metalDark: at(30),
       scrim: at(31),
       ready: at(32),
-      printQuiet: at(33),
+      textQuiet: at(33),
       displaySignal: at(34),
     );
   }
@@ -570,8 +642,8 @@ class ApplianceColors with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<Brightness>('brightness', brightness))
-      ..add(ColorProperty('face', face))
-      ..add(ColorProperty('print', print))
+      ..add(ColorProperty('surface', surface))
+      ..add(ColorProperty('text', text))
       ..add(ColorProperty('signal', signal));
   }
 }
@@ -592,7 +664,7 @@ ApplianceColors _moulded(ApplianceColors base, Color finish) {
   return base.copyWith(
     housingTop: at(base.housingTop),
     housingBottom: at(base.housingBottom),
-    face: at(base.face),
+    surface: at(base.surface),
     well: at(base.well),
     trough: at(base.trough),
     keyTop: at(base.keyTop),
@@ -641,7 +713,7 @@ ApplianceColors _signalled(ApplianceColors base, Color signal) {
       [ApplianceColors.light.onSignal, const Color(0xFFFFFFFF)],
       on: [signal],
     ),
-    signalInk: toneOf(base.signalInk),
+    signalText: toneOf(base.signalText),
     focus: toneOf(base.focus),
     displaySignal: toneOf(base.displaySignal),
   );
@@ -694,18 +766,18 @@ class ApplianceTextTheme with Diagnosticable {
       decoration: TextDecoration.none,
     );
     return ApplianceTextTheme(
-      display: style(30, 36, FontWeight.w600, colors.print, tracking: -0.3),
-      title: style(22, 28, FontWeight.w600, colors.print, tracking: -0.1),
-      heading: style(17, 22, FontWeight.w500, colors.print),
-      body: style(16, 22, FontWeight.w400, colors.print),
-      secondary: style(14, 20, FontWeight.w400, colors.printMuted),
-      label: style(16, 20, FontWeight.w500, colors.print),
-      legend: style(12, 16, FontWeight.w500, colors.printMuted, tracking: 1.4),
+      display: style(30, 36, FontWeight.w600, colors.text, tracking: -0.3),
+      title: style(22, 28, FontWeight.w600, colors.text, tracking: -0.1),
+      heading: style(17, 22, FontWeight.w500, colors.text),
+      body: style(16, 22, FontWeight.w400, colors.text),
+      secondary: style(14, 20, FontWeight.w400, colors.textMuted),
+      label: style(16, 20, FontWeight.w500, colors.text),
+      legend: style(12, 16, FontWeight.w500, colors.textMuted, tracking: 1.4),
       figure: style(
         16,
         22,
         FontWeight.w500,
-        colors.print,
+        colors.text,
       ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
     );
   }
@@ -768,12 +840,12 @@ class ApplianceTextTheme with Diagnosticable {
   );
 
   /// These styles moved from [from] to [to]: a style in [from]'s print or
-  /// muted print takes [to]'s; its face, sizes and any other colour stay.
+  /// muted print takes [to]'s; its surface, sizes and any other colour stay.
   ApplianceTextTheme _recoloured(ApplianceColors from, ApplianceColors to) {
-    TextStyle on(TextStyle style) => style.color == from.print
-        ? style.copyWith(color: to.print)
-        : style.color == from.printMuted
-        ? style.copyWith(color: to.printMuted)
+    TextStyle on(TextStyle style) => style.color == from.text
+        ? style.copyWith(color: to.text)
+        : style.color == from.textMuted
+        ? style.copyWith(color: to.textMuted)
         : style;
     return ApplianceTextTheme(
       display: on(display),
@@ -898,16 +970,16 @@ class ApplianceThemeData with Diagnosticable {
        density = density ?? RawDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
 
-  /// Warm-white plastic by day.
+  /// Warm-white plastic in light mode.
   factory ApplianceThemeData.light({RawDensity? density}) =>
       ApplianceThemeData(colors: ApplianceColors.light, density: density);
 
-  /// The same plastic in a dim room.
+  /// The same plastic in a dim space.
   factory ApplianceThemeData.dark({RawDensity? density}) =>
       ApplianceThemeData(colors: ApplianceColors.dark, density: density);
 
   /// Appliance's own palette, warm: warm-white plastic and an orange
-  /// signal, by day and by night. [ApplianceHost] and [ApplianceApp] take it
+  /// signal, in light and dark mode. [ApplianceHost] and [ApplianceApp] take it
   /// when they are given no palette. An app's own is a [RawNamedPalette] whose
   /// first swatch is its signal and second its plastic
   /// ([ApplianceThemeData.fromPalette]).
@@ -921,7 +993,7 @@ class ApplianceThemeData with Diagnosticable {
   /// [palette] for [brightness]: Appliance's own ([ApplianceThemeData.light]
   /// or [ApplianceThemeData.dark]) for [defaultPalette]; an app's own
   /// [RawNamedPalette] lights the signal in its first swatch and moulds the
-  /// plastic toward its second ([ApplianceThemeData.from]), its words and
+  /// plastic toward its second ([ApplianceThemeData.from]), its text and
   /// focus at the tones that read.
   ///
   /// ```dart
@@ -985,9 +1057,9 @@ class ApplianceThemeData with Diagnosticable {
   /// How tight the controls stand.
   final RawDensity density;
 
-  /// The face every word is set in, with its cap height: Barlow ([barlow])
+  /// The surface every word is set in, with its cap height: Barlow ([barlow])
   /// unless given. Every key's legend, field's words and bar's title is
-  /// centred by its capitals (`RawCapCenter`); a face of the app's own gives
+  /// centred by its capitals (`RawCapCenter`); a surface of the app's own gives
   /// its `capHeight` (or `RawTypeface.fromAsset` reads it from the font),
   /// else Barlow's 0.7 stands.
   ///
@@ -996,7 +1068,7 @@ class ApplianceThemeData with Diagnosticable {
   /// ```
   final RawTypeface typeface;
 
-  /// Appliance's face: Barlow, its capitals 0.7 of its size.
+  /// Appliance's surface: Barlow, its capitals 0.7 of its size.
   static const RawTypeface barlow = RawTypeface(
     family: applianceFontFamily,
     package: applianceFontPackage,
@@ -1020,7 +1092,7 @@ class ApplianceThemeData with Diagnosticable {
   final ApplianceTexture texture;
 
   /// How the plastic is moulded: a key's travel, a parting line's width, a
-  /// focus rim's width and the light's strength
+  /// focus border's width and the light's strength
   /// ([ApplianceMoulding.standard] unless given).
   final ApplianceMoulding moulding;
 
@@ -1148,7 +1220,7 @@ class ApplianceThemeData with Diagnosticable {
   /// A key's corner: 10 by default ([RawCorner.small]).
   double get radiusKey => shapeScheme.corners.small;
 
-  /// A well's corner (a field, a select's face): a key's ([radiusKey]).
+  /// A well's corner (a field, a select's surface): a key's ([radiusKey]).
   double get radiusWell => shapeScheme.corners.small;
 
   /// A selector's trough: 12 by default ([RawCorner.medium]); its block
@@ -1211,7 +1283,7 @@ class ApplianceThemeData with Diagnosticable {
   /// A toast's display window.
   final ApplianceStyle? toastStyle;
 
-  /// [ApplianceLink]: words printed in the signal's ink.
+  /// [ApplianceLink]: words printed in the signal's text colour.
   final ApplianceStyle? linkStyle;
 
   /// [ApplianceChip]: the small keys of a filter or a choice.
@@ -1265,7 +1337,7 @@ class ApplianceThemeData with Diagnosticable {
   /// [ApplianceSectionHeader]'s legend.
   final ApplianceStyle? sectionHeaderStyle;
 
-  /// [ApplianceFieldLabel], the words over a field.
+  /// [ApplianceFieldLabel], the text over a field.
   final ApplianceStyle? fieldLabelStyle;
 
   /// [ApplianceScrollArea]'s thumb.
@@ -1291,7 +1363,7 @@ class ApplianceThemeData with Diagnosticable {
       ApplianceMetrics.controlHeight + density.heightDelta;
 
   /// A copy with the given settings replaced. New [colors] with no
-  /// [textTheme] recolour the text theme, keeping its face and sizes; a new
+  /// [textTheme] recolour the text theme, keeping its surface and sizes; a new
   /// [typeface] with no [textTheme] sets Appliance's text theme in it.
   ApplianceThemeData copyWith({
     ApplianceColors? colors,
@@ -1584,10 +1656,10 @@ class ApplianceThemeData with Diagnosticable {
 /// Appliance for [child]: the one widget an app installs, in its `builder:`
 /// (`MaterialApp(builder: (context, child) => ApplianceTheme(data: ..., child: child!))`).
 ///
-/// It sets the words, the glyphs and the text selection in the look's
+/// It sets the text, the glyphs and the text selection in the look's
 /// print, declares the look's 4 px grid ([RawSpacingScope]) and its tap
-/// floors ([ApplianceThemeData.tapTargets]), and lays a Material theme under the look (its
-/// density pinned, its ink off, its page change Appliance's) so the
+/// minimums ([ApplianceThemeData.tapTargets]), and lays a Material theme under the look (its
+/// density pinned, its text colour off, its page change Appliance's) so the
 /// Material parts it draws with never show.
 ///
 /// ```dart
@@ -1605,7 +1677,7 @@ class ApplianceTheme extends StatelessWidget {
 
   static final ApplianceThemeData _fallback = ApplianceThemeData.light();
 
-  /// The theme above [context], or the look by day when there is none, as
+  /// The theme above [context], or the look in light mode when there is none, as
   /// `Theme.of` falls back to its default.
   static ApplianceThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
@@ -1640,12 +1712,12 @@ class ApplianceTheme extends StatelessWidget {
               cursorColor: colors.signal,
               selectionColor: colors.signal.withValues(alpha: 0.3),
               child: IconTheme(
-                data: IconThemeData(color: colors.print, size: 20),
+                data: IconThemeData(color: colors.text, size: 20),
                 child: DefaultTextStyle(
                   style: data.textTheme.body,
                   // Appliance's bar on a desktop, never Material's.
                   child: ScrollConfiguration(
-                    behavior: ApplianceScrollBehavior(colors.printMuted),
+                    behavior: ApplianceScrollBehavior(colors.textMuted),
                     child: child,
                   ),
                 ),
@@ -1706,14 +1778,14 @@ class ApplianceTheme extends StatelessWidget {
       hoverColor: const Color(0x00000000),
       focusColor: const Color(0x00000000),
       scaffoldBackgroundColor: colors.housingBottom,
-      canvasColor: colors.face,
+      canvasColor: colors.surface,
       colorScheme: ColorScheme.fromSeed(
         seedColor: colors.signal,
         brightness: colors.brightness,
         primary: colors.signal,
         onPrimary: colors.onSignal,
-        surface: colors.face,
-        onSurface: colors.print,
+        surface: colors.surface,
+        onSurface: colors.text,
         error: colors.danger,
       ),
       textSelectionTheme: TextSelectionThemeData(
@@ -1745,7 +1817,7 @@ class _InheritedApplianceTheme extends InheritedTheme {
       theme.data != old.theme.data;
 }
 
-/// [ApplianceTheme] that moves to a new [data] as a room's light changes
+/// [ApplianceTheme] that moves to a new [data] as a space's light changes
 /// (day to night), on the lamp's spring; at once under Reduce Motion.
 ///
 /// ```dart
@@ -1832,7 +1904,7 @@ extension ApplianceThemeContext on BuildContext {
 /// scroll view.
 ///
 /// ```dart
-/// ScrollConfiguration(behavior: ApplianceScrollBehavior(ApplianceTheme.of(context).colors.printMuted), child: ListView(children: const [Text('Kettle')]))
+/// ScrollConfiguration(behavior: ApplianceScrollBehavior(ApplianceTheme.of(context).colors.textMuted), child: ListView(children: const [Text('Kettle')]))
 /// ```
 @immutable
 class ApplianceScrollBehavior extends ScrollBehavior {

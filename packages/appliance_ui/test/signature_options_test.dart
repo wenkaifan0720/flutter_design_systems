@@ -231,7 +231,7 @@ final _options = <_Option>[
     apply: (t) => t.copyWith(
       buttonStyle: ApplianceButton.styleFrom(
         depth: 0,
-        side: BorderSide(color: t.colors.print, width: 2),
+        side: BorderSide(color: t.colors.text, width: 2),
       ),
     ),
   ),

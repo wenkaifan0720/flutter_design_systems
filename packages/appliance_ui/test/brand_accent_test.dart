@@ -50,7 +50,7 @@ void main() {
 
       test("$name: its words, focus and trace at Appliance's own tones", () {
         for (final (role, mine, theirs) in [
-          ('words', c.signalInk, own.signalInk),
+          ('words', c.signalText, own.signalText),
           ('focus', c.focus, own.focus),
           ('trace', c.displaySignal, own.displaySignal),
         ]) {
@@ -72,7 +72,7 @@ void main() {
       );
       for (final (part, mine, theirs) in [
         ('housing', c.housingBottom, own.housingBottom),
-        ('faceplate', c.face, own.face),
+        ('faceplate', c.surface, own.surface),
         ('key', c.keyTop, own.keyTop),
       ]) {
         expect(_tone(mine), closeTo(_tone(theirs), 1), reason: part);
@@ -117,7 +117,7 @@ void main() {
             DefaultTextStyle.of(tester.element(find.text('UNDO'))).style.color!;
         expect(
           words,
-          b == Brightness.dark ? c.signalTop : c.signalInk,
+          b == Brightness.dark ? c.signalTop : c.signalText,
           reason: b.name,
         );
         await tester.pumpAndSettle(const Duration(seconds: 10));

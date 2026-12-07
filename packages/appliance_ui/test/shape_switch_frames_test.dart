@@ -46,7 +46,7 @@ void main() {
                 matching: find.byType(ApplianceSurface),
               ),
             )
-            .face
+            .decoration
             .radius
             .topLeft
             .x;

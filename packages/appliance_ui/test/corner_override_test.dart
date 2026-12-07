@@ -289,7 +289,7 @@ List<_Face> _faces(WidgetTester tester) => [
           )
           .evaluate())
     if (e.renderObject case final RenderBox box
-        when box.hasSize && !(e.widget as ApplianceSurface).face.circle)
+        when box.hasSize && !(e.widget as ApplianceSurface).decoration.circle)
       (
         MatrixUtils.transformRect(
           box.getTransformTo(null),
@@ -297,7 +297,7 @@ List<_Face> _faces(WidgetTester tester) => [
         ),
         () {
           final d = Directionality.of(e);
-          final f = (e.widget as ApplianceSurface).face.resolveCorners(
+          final f = (e.widget as ApplianceSurface).decoration.resolveCorners(
             ApplianceTheme.of(e),
             d,
           );
@@ -531,7 +531,7 @@ void main() {
   test("a corner a style leaves keeps the face's own, where it stands", () {
     // A face rounder on its left: in either direction the steps named land
     // where the part reads them, the rest stay on the side they were on.
-    const face = ApplianceFace(
+    const face = ApplianceSurfaceDecoration(
       top: Color(0xFFEEEEEE),
       bottom: Color(0xFFDDDDDD),
       radius: BorderRadius.horizontal(

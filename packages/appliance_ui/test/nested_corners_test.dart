@@ -38,7 +38,7 @@ Future<void> _show(
 }
 
 // Every face drawn inside the group, outermost first, with its rect.
-List<(ApplianceFace, Rect)> _faces(WidgetTester tester) => [
+List<(ApplianceSurfaceDecoration, Rect)> _faces(WidgetTester tester) => [
   for (final e
       in find
           .descendant(
@@ -50,23 +50,23 @@ List<(ApplianceFace, Rect)> _faces(WidgetTester tester) => [
           .evaluate())
     (
       switch (e.widget) {
-        final ApplianceSurface s => s.face,
-        final AnimatedApplianceSurface s => s.face,
+        final ApplianceSurface s => s.decoration,
+        final AnimatedApplianceSurface s => s.decoration,
         _ => throw StateError('not a face'),
       },
       tester.getRect(find.byWidget(e.widget)),
     ),
 ];
 
-List<Radius> _corners(ApplianceFace face) {
+List<Radius> _corners(ApplianceSurfaceDecoration face) {
   final r = (face.borderRadius ?? face.radius).resolve(TextDirection.ltr);
   return [r.topLeft, r.topRight, r.bottomLeft, r.bottomRight];
 }
 
 // [inner]'s corners are [outer]'s radius less the gap between their tops.
 void _concentric(
-  (ApplianceFace, Rect) outer,
-  (ApplianceFace, Rect) inner,
+  (ApplianceSurfaceDecoration, Rect) outer,
+  (ApplianceSurfaceDecoration, Rect) inner,
   double r,
 ) {
   final inset = inner.$2.top - outer.$2.top;
@@ -195,7 +195,7 @@ void main() {
           .first,
     );
     final theme = ApplianceThemeData.light();
-    for (final c in _corners(key.face)) {
+    for (final c in _corners(key.decoration)) {
       expect(c, Radius.circular(theme.radiusKey));
     }
   });

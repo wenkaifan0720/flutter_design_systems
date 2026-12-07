@@ -33,7 +33,7 @@ void main() {
             .first
             .color!;
         expect(first, c.displaySignal);
-        expect(first, isNot(c.signalInk));
+        expect(first, isNot(c.signalText));
       });
     }
   }

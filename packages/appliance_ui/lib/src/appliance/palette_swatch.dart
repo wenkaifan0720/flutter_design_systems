@@ -14,13 +14,13 @@ import 'theme.dart';
 /// as a settings choice draws it beside the palette's name: a finish sample,
 /// the small moulded chip a maker shows a colourway on. The chip is the
 /// palette's plastic (its last swatch), raised and lit from the top like
-/// every Appliance part, and its signal (its first) is the lit lamp set in
-/// it, as they show by day or by night.
+/// every Appliance part, and its signal (its first) is the highlighted lamp set in
+/// it, as they show in light or dark mode.
 ///
 /// Its parting line and the shade it casts are the theme's
 /// ([ApplianceColors.seamShade], [ApplianceColors.shade]), so it keeps its
-/// edge on every ground it stands on (the housing, a faceplate, a latched
-/// row), by day and by night, however close its plastic is to that ground.
+/// edge on every background it stands on (the housing, a faceplate, a latched
+/// row), in light and dark mode, however close its plastic is to that background.
 /// It takes the size of an icon where it stands (the ambient [IconTheme]; 24
 /// when none is set), so it goes where a glyph goes: after an
 /// `ApplianceRadioGroup` option's words (`secondaryOf`), an
@@ -63,7 +63,7 @@ class AppliancePaletteSwatch extends StatelessWidget {
   /// when none is set.
   final double? size;
 
-  /// Whether it shows the palette by day or by night; null follows the theme
+  /// Whether it shows the palette in light or dark mode; null follows the theme
   /// in scope.
   final Brightness? brightness;
 

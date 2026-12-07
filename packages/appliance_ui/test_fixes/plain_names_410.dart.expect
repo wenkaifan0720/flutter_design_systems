@@ -1,0 +1,48 @@
+// The names appliance_ui 4.1.0 says in plain words: a face is a surface or its decoration, print is text, a rim is a
+// border. plain_names_410.dart calls them as before `dart fix --apply`, plain_names_410.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:appliance_ui/appliance_parts.dart';
+
+void calls(
+  ApplianceSurfaceDecoration a0,
+  ApplianceColors a1,
+  ApplianceSurface a2,
+  AnimatedApplianceSurface a3,
+  RawStyleOf a4,
+  ApplianceSurfaceDecoration a5,
+) {
+  print(a0.borderWidth);
+  print(a0.copyWith(borderWidth: a0.borderWidth));
+  print(ApplianceSurfaceDecoration(borderWidth: a0.borderWidth));
+  print(a1.surface);
+  print(a1.copyWith(surface: a1.surface));
+  print(ApplianceColors(surface: a1.surface));
+  print(a1.text);
+  print(a1.copyWith(text: a1.text));
+  print(ApplianceColors(text: a1.text));
+  print(a1.textMuted);
+  print(a1.copyWith(textMuted: a1.textMuted));
+  print(ApplianceColors(textMuted: a1.textMuted));
+  print(a1.textDisabled);
+  print(a1.copyWith(textDisabled: a1.textDisabled));
+  print(ApplianceColors(textDisabled: a1.textDisabled));
+  print(a1.textQuiet);
+  print(a1.copyWith(textQuiet: a1.textQuiet));
+  print(ApplianceColors(textQuiet: a1.textQuiet));
+  print(a1.signalText);
+  print(a1.copyWith(signalText: a1.signalText));
+  print(ApplianceColors(signalText: a1.signalText));
+  print(a2.decoration);
+  print(ApplianceSurface(decoration: a2.decoration));
+  print(a3.decoration);
+  print(AnimatedApplianceSurface(decoration: a3.decoration));
+  print(a4.borderOn(a5));
+  final f0 = applianceKeyDecoration;
+  final f1 = paintApplianceSurface;
+  final f2 = applianceNestedDecoration;
+  final f3 = applianceWindowDecoration;
+  final f4 = applianceTextOf;
+  final f5 = applianceFieldText;
+  print(applianceWidgetsLocalizationsDelegate);
+  ApplianceSurfaceDecoration? t6;
+}

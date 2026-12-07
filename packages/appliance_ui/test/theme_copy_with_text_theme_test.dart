@@ -16,8 +16,8 @@ void main() {
     expect(night.textTheme.body.fontFamily, 'Inter');
     expect(night.textTheme.title.fontFamily, 'Inter');
     expect(night.textTheme.body.fontSize, branded.textTheme.body.fontSize);
-    expect(night.textTheme.body.color, ApplianceColors.dark.print);
-    expect(night.textTheme.secondary.color, ApplianceColors.dark.printMuted);
+    expect(night.textTheme.body.color, ApplianceColors.dark.text);
+    expect(night.textTheme.secondary.color, ApplianceColors.dark.textMuted);
   });
 
   test('copyWith(colors:) keeps the package a family comes from', () {
@@ -29,7 +29,7 @@ void main() {
     expect(night.textTheme.body.fontFamily, 'packages/brand_fonts/Inter');
     expect(
       night.textTheme.legend,
-      branded.textTheme.legend.copyWith(color: ApplianceColors.dark.printMuted),
+      branded.textTheme.legend.copyWith(color: ApplianceColors.dark.textMuted),
     );
   });
 
