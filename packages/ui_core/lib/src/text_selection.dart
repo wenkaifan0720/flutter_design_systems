@@ -784,15 +784,26 @@ class _BarLayout extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    final fitsAbove = anchorAbove.dy - room >= childSize.height;
-    final anchor = fitsAbove ? anchorAbove : anchorBelow;
+    final roomAbove = anchorAbove.dy - room;
+    final roomBelow = size.height - anchorBelow.dy;
+    // Above the selection where it fits, else below it where it fits. Where
+    // neither side has room (a short view, a large text size), the side with
+    // more, moved in as far as it must to stay inside the overlay.
+    final above =
+        roomAbove >= childSize.height ||
+        (roomBelow < childSize.height && roomAbove > roomBelow);
+    final anchor = above ? anchorAbove : anchorBelow;
     return Offset(
       TextSelectionToolbarLayoutDelegate.centerOn(
         anchor.dx,
         childSize.width,
         size.width,
       ),
-      fitsAbove ? math.max(0.0, anchor.dy - childSize.height) : anchor.dy,
+      clampDouble(
+        above ? anchor.dy - childSize.height : anchor.dy,
+        0,
+        math.max(0.0, size.height - childSize.height),
+      ),
     );
   }
 

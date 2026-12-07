@@ -1,5 +1,7 @@
 // The menu a field shows over a selection, in Fluent 2's menu rows, in place of Material's or Cupertino's toolbar. The
 // field is ui_core's RawTextField, with Flutter's gestures, autofill and semantics.
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -79,7 +81,7 @@ class Fluent2FieldContextMenu extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(gap, padding.top + gap, gap, gap),
       child: CustomSingleChildLayout(
-        delegate: TextSelectionToolbarLayoutDelegate(
+        delegate: _MenuLayout(
           anchorAbove: anchors.primaryAnchor - shift - Offset(0, gap),
           anchorBelow:
               (anchors.secondaryAnchor ?? anchors.primaryAnchor) -
@@ -135,6 +137,47 @@ class Fluent2FieldContextMenu extends StatelessWidget {
       )
       ..add(IterableProperty<ContextMenuButtonItem>('items', items));
   }
+}
+
+// The menu above the selection where it fits, else below it where it fits;
+// where neither side has room (a short view, a large text size), on the side
+// with more, moved in as far as it must to stay inside the overlay.
+class _MenuLayout extends SingleChildLayoutDelegate {
+  _MenuLayout({required this.anchorAbove, required this.anchorBelow});
+
+  final Offset anchorAbove;
+  final Offset anchorBelow;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final roomAbove = anchorAbove.dy;
+    final roomBelow = size.height - anchorBelow.dy;
+    final above =
+        roomAbove >= childSize.height ||
+        (roomBelow < childSize.height && roomAbove > roomBelow);
+    final anchor = above ? anchorAbove : anchorBelow;
+    return Offset(
+      TextSelectionToolbarLayoutDelegate.centerOn(
+        anchor.dx,
+        childSize.width,
+        size.width,
+      ),
+      clampDouble(
+        above ? anchor.dy - childSize.height : anchor.dy,
+        0,
+        math.max(0.0, size.height - childSize.height),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_MenuLayout oldDelegate) =>
+      anchorAbove != oldDelegate.anchorAbove ||
+      anchorBelow != oldDelegate.anchorBelow;
 }
 
 // The menu's plate: Fluent's surface, or on Windows a MenuFlyout's acrylic
