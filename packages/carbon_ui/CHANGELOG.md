@@ -1,3 +1,9 @@
+## 0.2.2
+
+- A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the
+  message under it) focuses it with the caret where it lands, as on Material's `TextField`. It took the focus away,
+  or on a desktop or the web selected all the text (ui_core 3.2.1).
+
 ## 0.2.1
 
 Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and

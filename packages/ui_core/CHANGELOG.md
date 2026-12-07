@@ -1,3 +1,14 @@
+## 3.2.1
+
+Fixed; nothing breaks.
+
+- A tap anywhere in a `RawTextField`'s builder reaches the field and places the caret, as in Material's
+  `InputDecorator`. A `RawInputDecorator`'s label and a `RawInputGroup` in the builder asked for focus instead: a
+  focused field lost focus as a mouse went down on the label, and on a desktop or the web the tap selected all the
+  text. A `RawInputDecorator` in the builder names the field's own node, where it made a second node round it.
+- `RawTextSelectionMenu` stays on the screen: where its bar fits neither above nor below the selection (a short view,
+  a large text size), it takes the side with more room and moves in as far as it must.
+
 ## 3.2.0
 
 A text field of ui_core's own: a design system needs neither Material's `TextField` nor Material's or Cupertino's

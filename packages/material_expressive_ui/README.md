@@ -114,7 +114,7 @@ Each of these is a theme value, set with `copyWith`.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.2.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.2.1 and
 material_color_utilities, on material_ui for its seed scheme, page transitions and ripple, and on cupertino_ui for the iOS page transition. Until 5.0 `ExpressiveTheme` also gives your own Material and
 Cupertino widgets their words where the app gives none.
 
