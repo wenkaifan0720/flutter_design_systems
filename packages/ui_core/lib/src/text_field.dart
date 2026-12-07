@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'form_field.dart';
+import 'internal/text_field_scope.dart';
 import 'localizations.dart';
 import 'text_selection.dart';
 
@@ -1708,32 +1709,6 @@ class _RawTextFieldState extends State<RawTextField>
       ),
     );
 
-    final builder = widget.builder;
-    if (builder != null) {
-      child = AnimatedBuilder(
-        animation: Listenable.merge(<Listenable>[focusNode, controller]),
-        builder: (context, child) => builder(
-          context,
-          RawTextFieldDetails(
-            editableText: child!,
-            states: _states,
-            isEmpty: controller.value.text.isEmpty,
-            currentLength: _currentLength,
-            maxLength: widget.maxLength,
-            hintText: widget.hintText,
-            errorText: widget.errorText,
-            semanticCounterText: _semanticCounterText,
-            obscureText: widget.obscureText,
-          ),
-        ),
-        child: child,
-      );
-    }
-    final effectiveMouseCursor = WidgetStateProperty.resolveAs<MouseCursor>(
-      widget.mouseCursor ?? WidgetStateMouseCursor.textable,
-      states,
-    );
-
     final int? semanticsMaxValueLength;
     if (_effectiveMaxLengthEnforcement != MaxLengthEnforcement.none &&
         widget.maxLength != null &&
@@ -1743,6 +1718,104 @@ class _RawTextFieldState extends State<RawTextField>
       semanticsMaxValueLength = null;
     }
 
+    // The field's node: what it holds and the actions a screen reader (or a
+    // click on the web with semantics on) takes. With a builder it is the
+    // editable's, inside the frame the builder lays out, so a frame that names
+    // the field (a [RawInputDecorator] round the editable) names this node
+    // rather than making a second one round it.
+    Widget announced(Widget child) => AnimatedBuilder(
+      // Changes the current length, and whether the hint shows.
+      animation: controller,
+      builder: (context, child) => Semantics(
+        enabled: _isEnabled,
+        // Said as the field's name while the field is empty, as a
+        // TextField's hint is.
+        label: controller.value.text.isEmpty ? widget.hintText : null,
+        maxValueLength: semanticsMaxValueLength,
+        currentValueLength: _currentLength,
+        onTap: widget.readOnly
+            ? null
+            : () {
+                if (!_effectiveController.selection.isValid) {
+                  _effectiveController.selection = TextSelection.collapsed(
+                    offset: _effectiveController.text.length,
+                  );
+                }
+                _requestKeyboard();
+              },
+        onDidGainAccessibilityFocus: handleDidGainAccessibilityFocus,
+        onDidLoseAccessibilityFocus: handleDidLoseAccessibilityFocus,
+        onFocus: _isEnabled
+            ? () {
+                assert(
+                  _effectiveFocusNode.canRequestFocus,
+                  'Received SemanticsAction.focus from the engine. '
+                  'However, the FocusNode of this text field cannot '
+                  'gain focus. This likely indicates a bug. If this '
+                  'text field cannot be focused (e.g. because it is '
+                  'not enabled), then its corresponding semantics node '
+                  'must be configured such that the assistive '
+                  'technology cannot request focus on it.',
+                );
+                if (_effectiveFocusNode.canRequestFocus &&
+                    !_effectiveFocusNode.hasFocus) {
+                  _effectiveFocusNode.requestFocus();
+                } else if (!widget.readOnly) {
+                  // If the platform requested focus, that means that
+                  // previously the platform believed that the text
+                  // field did not have focus (even though Flutter's
+                  // widget system believed otherwise). This likely
+                  // means that the on-screen keyboard is hidden, or
+                  // more generally, there is no current editing
+                  // session in this field. To correct that, keyboard
+                  // must be requested.
+                  //
+                  // A concrete scenario where this can happen is when
+                  // the user dismisses the keyboard on the web. The
+                  // editing session is closed by the engine, but the
+                  // text field widget stays focused in the framework.
+                  _requestKeyboard();
+                }
+              }
+            : null,
+        child: child,
+      ),
+      child: child,
+    );
+
+    final builder = widget.builder;
+    if (builder != null) {
+      child = AnimatedBuilder(
+        animation: Listenable.merge(<Listenable>[focusNode, controller]),
+        builder: (context, child) => TextFieldDecorationScope(
+          child: builder(
+            context,
+            RawTextFieldDetails(
+              editableText: child!,
+              states: _states,
+              isEmpty: controller.value.text.isEmpty,
+              currentLength: _currentLength,
+              maxLength: widget.maxLength,
+              hintText: widget.hintText,
+              errorText: widget.errorText,
+              semanticCounterText: _semanticCounterText,
+              obscureText: widget.obscureText,
+            ),
+          ),
+        ),
+        child: announced(child),
+      );
+    }
+    final effectiveMouseCursor = WidgetStateProperty.resolveAs<MouseCursor>(
+      widget.mouseCursor ?? WidgetStateMouseCursor.textable,
+      states,
+    );
+
+    final gestures = _selectionGestureDetectorBuilder.buildGestureDetector(
+      behavior: HitTestBehavior.translucent,
+      child: child,
+    );
+
     return MouseRegion(
       cursor: effectiveMouseCursor,
       onEnter: (event) => _handleHover(true),
@@ -1750,69 +1823,9 @@ class _RawTextFieldState extends State<RawTextField>
       child: TextFieldTapRegion(
         child: IgnorePointer(
           ignoring: widget.ignorePointers ?? !_isEnabled,
-          child: AnimatedBuilder(
-            // Changes the current length, and whether the hint shows.
-            animation: controller,
-            builder: (context, child) => Semantics(
-              enabled: _isEnabled,
-              // Said as the field's name while the field is empty, as a
-              // TextField's hint is.
-              label: controller.value.text.isEmpty ? widget.hintText : null,
-              maxValueLength: semanticsMaxValueLength,
-              currentValueLength: _currentLength,
-              onTap: widget.readOnly
-                  ? null
-                  : () {
-                      if (!_effectiveController.selection.isValid) {
-                        _effectiveController.selection =
-                            TextSelection.collapsed(
-                              offset: _effectiveController.text.length,
-                            );
-                      }
-                      _requestKeyboard();
-                    },
-              onDidGainAccessibilityFocus: handleDidGainAccessibilityFocus,
-              onDidLoseAccessibilityFocus: handleDidLoseAccessibilityFocus,
-              onFocus: _isEnabled
-                  ? () {
-                      assert(
-                        _effectiveFocusNode.canRequestFocus,
-                        'Received SemanticsAction.focus from the engine. '
-                        'However, the FocusNode of this text field cannot '
-                        'gain focus. This likely indicates a bug. If this '
-                        'text field cannot be focused (e.g. because it is '
-                        'not enabled), then its corresponding semantics node '
-                        'must be configured such that the assistive '
-                        'technology cannot request focus on it.',
-                      );
-                      if (_effectiveFocusNode.canRequestFocus &&
-                          !_effectiveFocusNode.hasFocus) {
-                        _effectiveFocusNode.requestFocus();
-                      } else if (!widget.readOnly) {
-                        // If the platform requested focus, that means that
-                        // previously the platform believed that the text
-                        // field did not have focus (even though Flutter's
-                        // widget system believed otherwise). This likely
-                        // means that the on-screen keyboard is hidden, or
-                        // more generally, there is no current editing
-                        // session in this field. To correct that, keyboard
-                        // must be requested.
-                        //
-                        // A concrete scenario where this can happen is when
-                        // the user dismisses the keyboard on the web. The
-                        // editing session is closed by the engine, but the
-                        // text field widget stays focused in the framework.
-                        _requestKeyboard();
-                      }
-                    }
-                  : null,
-              child: child,
-            ),
-            child: _selectionGestureDetectorBuilder.buildGestureDetector(
-              behavior: HitTestBehavior.translucent,
-              child: child,
-            ),
-          ),
+          // A tap anywhere in what the builder lays out reaches the field,
+          // as a tap on a TextField's decoration does.
+          child: builder == null ? announced(gestures) : gestures,
         ),
       ),
     );

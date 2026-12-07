@@ -34,6 +34,7 @@ import 'internal/announce.dart';
 import 'internal/field_words.dart';
 import 'localizations.dart';
 import 'internal/semantics_proxy.dart';
+import 'internal/text_field_scope.dart';
 
 /// What a [RawInputDecorator]'s builder lays out.
 ///
@@ -361,7 +362,13 @@ class _RawFieldState extends State<RawInputDecorator> {
       label: label == null
           ? null
           : ExcludeSemantics(
-              child: widget.enabled && node != null
+              // Inside a text field's own decoration (its builder), the
+              // field takes the tap and shows its cursor, as over the rest of
+              // its frame: the caret goes where the tap is.
+              child:
+                  widget.enabled &&
+                      node != null &&
+                      !TextFieldDecorationScope.isIn(context)
                   // A tap on the label focuses the control, and the label
                   // shows the cursor the control shows: a text entry's text
                   // cursor (Material's text field shows it over its label
