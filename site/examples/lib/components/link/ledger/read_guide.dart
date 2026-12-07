@@ -7,8 +7,8 @@ class ReadGuide extends StatelessWidget {
   Widget build(BuildContext context) => LedgerMoreLink(
     Text('Reading guide'),
     onTap: () => Navigator.of(context).push<void>(
-      PageRouteBuilder<void>(
-        pageBuilder: (context, animation, secondaryAnimation) => Padding(
+      LedgerPageRoute<void>(
+        builder: (context) => Padding(
           padding: const EdgeInsets.all(20),
           child: Center(
             child: Column(

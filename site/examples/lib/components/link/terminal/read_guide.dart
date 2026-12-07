@@ -7,8 +7,8 @@ class ReadGuide extends StatelessWidget {
   Widget build(BuildContext context) => TermLink(
     label: Text('Reading guide'),
     onPressed: () => Navigator.of(context).push<void>(
-      PageRouteBuilder<void>(
-        pageBuilder: (context, animation, secondaryAnimation) => Padding(
+      TermPageRoute<void>(
+        builder: (context) => Padding(
           padding: const EdgeInsets.all(20),
           child: Center(
             child: Column(

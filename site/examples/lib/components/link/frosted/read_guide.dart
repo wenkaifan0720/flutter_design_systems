@@ -8,8 +8,8 @@ class ReadGuide extends StatelessWidget {
     'Reading guide',
     link: 'Reading guide',
     onPressed: () => Navigator.of(context).push<void>(
-      PageRouteBuilder<void>(
-        pageBuilder: (context, animation, secondaryAnimation) => Padding(
+      FrostedPageRoute<void>(
+        builder: (context) => Padding(
           padding: const EdgeInsets.all(20),
           child: Center(
             child: Column(

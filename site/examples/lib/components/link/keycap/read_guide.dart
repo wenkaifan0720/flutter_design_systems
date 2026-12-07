@@ -7,8 +7,8 @@ class ReadGuide extends StatelessWidget {
   Widget build(BuildContext context) => KeycapLink(
     child: const Text('Reading guide'),
     onPressed: () => Navigator.of(context).push<void>(
-      PageRouteBuilder<void>(
-        pageBuilder: (context, animation, secondaryAnimation) => Padding(
+      KeycapPageRoute<void>(
+        builder: (context) => Padding(
           padding: const EdgeInsets.all(20),
           child: Center(
             child: Column(
