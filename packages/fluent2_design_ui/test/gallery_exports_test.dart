@@ -33,8 +33,8 @@ Set<String> exportedWidgets() {
   ).allMatches(barrel)) {
     if (export[1]!.startsWith('package:')) continue;
     final clause = export[2]!;
-    final shown = RegExp(r'show ([\w,\s]+)').firstMatch(clause)?[1];
-    final hidden = RegExp(r'hide ([\w,\s]+)').firstMatch(clause)?[1];
+    final shown = RegExp(r'show\s+([\w,\s]+)').firstMatch(clause)?[1];
+    final hidden = RegExp(r'hide\s+([\w,\s]+)').firstMatch(clause)?[1];
     Set<String> names(String? list) =>
         list == null ? {} : list.split(',').map((s) => s.trim()).toSet();
     final file = File('lib/src/${export[1]}');

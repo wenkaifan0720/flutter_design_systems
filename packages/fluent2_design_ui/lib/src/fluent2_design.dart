@@ -7,7 +7,8 @@ export 'fluent2_design/components/accordion/accordion.dart';
 export 'fluent2_design/components/action_bar/action_bar.dart';
 export 'fluent2_design/components/app.dart';
 export 'fluent2_design/components/avatar/avatar.dart' hide fluent2Initials;
-export 'fluent2_design/components/badge/badge.dart' hide Fluent2BadgeColors;
+export 'fluent2_design/components/badge/badge.dart'
+    hide Fluent2BadgeColors, Fluent2BadgeFace;
 export 'fluent2_design/components/beside.dart';
 export 'fluent2_design/components/breadcrumb/breadcrumb.dart';
 export 'fluent2_design/components/button/button.dart'
@@ -15,6 +16,7 @@ export 'fluent2_design/components/button/button.dart'
         Fluent2ActsFill,
         Fluent2ButtonBox,
         Fluent2ButtonColors,
+        Fluent2ButtonFace,
         Fluent2ButtonLook,
         fluent2ButtonThemeOf,
         fluent2OwnWidth;
@@ -48,14 +50,15 @@ export 'fluent2_design/components/list/list_section.dart';
 export 'fluent2_design/components/account.dart';
 export 'fluent2_design/components/acrylic.dart';
 export 'fluent2_design/components/app_shell.dart';
-export 'fluent2_design/components/menu/menu.dart' hide Fluent2MenuRowSurface;
+export 'fluent2_design/components/menu/menu.dart'
+    hide Fluent2MenuRowSurface, Fluent2MenuRowFace;
 export 'fluent2_design/components/message_bar/message_bar.dart';
 export 'fluent2_design/components/nav_bar.dart' hide fluent2BarAllowance;
 export 'fluent2_design/components/nav_pane.dart';
 export 'fluent2_design/components/navigation.dart';
 export 'fluent2_design/components/page_motion.dart';
 export 'fluent2_design/components/popover/popover.dart'
-    hide fluent2FlyoutColors;
+    hide fluent2FlyoutColors, fluent2FlyoutFace;
 export 'fluent2_design/components/pressable/pressable.dart'
     show
         Fluent2FocusRing,
@@ -84,7 +87,8 @@ export 'fluent2_design/components/swipe/swipe.dart';
 export 'fluent2_design/components/switch/switch.dart';
 export 'fluent2_design/components/table/table.dart';
 export 'fluent2_design/components/tabs/tabs.dart';
-export 'fluent2_design/components/tag/tag.dart' hide Fluent2TagColors;
+export 'fluent2_design/components/tag/tag.dart'
+    hide Fluent2TagColors, Fluent2TagFace;
 export 'fluent2_design/components/tag_picker/tag_picker.dart';
 export 'fluent2_design/components/toast.dart';
 export 'fluent2_design/components/toolbar/toolbar.dart';
@@ -100,9 +104,12 @@ export 'fluent2_design/palette_swatch.dart';
 export 'fluent2_design/styled.dart'
     hide
         Fluent2PartContentStyle,
+        Fluent2PartInk,
         fluent2CornerOf,
         fluent2EasedColors,
-        fluent2Border;
+        fluent2EasedInks,
+        fluent2Border,
+        fluent2Rim;
 export 'fluent2_design/theme.dart' hide fluent2CssShadow;
 
 // The shared kit's values the look's parts take and hand back: a range, a
