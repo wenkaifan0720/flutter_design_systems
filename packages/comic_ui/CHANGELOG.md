@@ -18,9 +18,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `RenderComicRowLit` and `ComicRowLights` are `ComicRowHighlight`, `RenderComicRowHighlight` and
   `ComicRowHighlights` (`lit` is `highlighted`, `lights` is `highlights`, also on `ComicRowFrame`, whose `lightsOf` is `highlightsOf`);
   `ComicTrack.lit` is `selectedIndex`.
-- **Text fields on ui_core's `RawTextField`.** The selection menu (`ComicTextContextMenu`) is ui_core's menu in
-  Comic's caption, its words readable in dark mode, and the new `ComicTextMagnifier` is Comic's lens on Android and
-  iOS.
+- **Text fields on ui_core's `RawTextField`.** The selection menu (`ComicTextContextMenu`) is ui_core's menu in Comic's
+  caption, its words readable in dark mode, and the new `ComicTextMagnifier` is Comic's lens on Android and iOS. The
+  menu's words are ui_core's, in the app's language.
 - **`ComicTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
   default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Comic's colours
   and `comicPageTransitions` if you want them.

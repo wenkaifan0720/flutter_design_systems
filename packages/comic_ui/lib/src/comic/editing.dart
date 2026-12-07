@@ -141,8 +141,9 @@ class ComicTextContextMenu extends StatelessWidget {
       item.label == null ? item.copyWith(label: labelOf(context, item)) : item,
   ];
 
-  /// The text for [item]: its own label, else the part's word for its kind: Comic's own where the app installed them
-  /// for its language (or speaks English), else ui_core's, which follow the app's language.
+  /// The text for [item]: its own label, else the part's word for its kind:
+  /// Comic's own where the app installed them for its language (or speaks
+  /// English), else ui_core's, which follow the app's language.
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
     if (item.label != null) return item.label!;
     final own = Localizations.of<ComicLocalizations>(
@@ -256,8 +257,9 @@ class ComicTextContextMenu extends StatelessWidget {
   }
 }
 
-/// Comic's lens over the text under a drag on Android and iOS: a panel in the theme's corners, inked round its edge,
-/// placed and moved as the platform's own.
+/// Comic's lens over the text under a drag on Android and iOS: a panel in the
+/// theme's corners, inked round its edge, placed and moved as the platform's
+/// own.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: ComicTextMagnifier.configuration)
@@ -270,7 +272,8 @@ class ComicTextMagnifier extends StatelessWidget {
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's `magnifierConfiguration`.
+  /// The lens on Android and iOS, none elsewhere: a field's
+  /// `magnifierConfiguration`.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 

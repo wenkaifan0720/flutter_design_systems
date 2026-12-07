@@ -15,9 +15,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `CarbonStateWash` is `CarbonStateLayer`, `CarbonInkClipper` is `CarbonDecorationClipper`, `CarbonInkPainter` is
   `CarbonDecorationPainter`, `CarbonInk` is `CarbonDecoration` and `CarbonNotificationInk` is
   `CarbonNotificationColors`.
-- **Text fields on ui_core's `RawTextField`**, with Carbon's own selection menu (`CarbonTextSelectionMenu`),
-  handles (`CarbonTextSelectionControls`) and lens (`CarbonTextMagnifier`), where 0.2.0 showed Material's and
-  Cupertino's.
+- **Text fields on ui_core's `RawTextField`**, with Carbon's own selection menu (`CarbonTextSelectionMenu`), handles
+  (`CarbonTextSelectionControls`) and lens (`CarbonTextMagnifier`), where 0.2.0 showed Material's and Cupertino's. The
+  menu's words are ui_core's, in the app's language.
 - **`CarbonTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
   default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Carbon's colours
   and `carbonPageTransitions` if you want them.

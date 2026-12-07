@@ -18,9 +18,9 @@ Plain names, plain docs, tidier runtime. Nothing breaks: every old name still wo
     `minimalBandTapTargetHeight`, `minimalFieldTextStart`, `minimalText`, `minimalLinePadding`,
     `minimalPressColor` and `minimalWidgetsLocalizationsDelegate`; `face`, `ink`, `ground` and `wash`
     parameters are `backgroundColor`, `foregroundColor`, `gapColor` and `overlayColor`.
-- **Text fields on ui_core's `RawTextField`**, with Minimal's own selection menu (`MinimalTextSelectionMenu`),
-  handles (`MinimalTextSelectionControls`) and lens (`MinimalTextMagnifier`), where 4.0.0 showed Material's and
-  Cupertino's.
+- **Text fields on ui_core's `RawTextField`**, with Minimal's own selection menu (`MinimalTextSelectionMenu`), handles
+  (`MinimalTextSelectionControls`) and lens (`MinimalTextMagnifier`), where 4.0.0 showed Material's and Cupertino's. The
+  menu's words are ui_core's, in the app's language.
 - **`MinimalTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
   default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Minimal's colours
   and `minimalPageTransitions` if you want them.

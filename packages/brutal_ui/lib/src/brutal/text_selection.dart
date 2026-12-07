@@ -7,8 +7,8 @@ import 'surface.dart';
 import 'theme.dart';
 
 /// Brutal's menu over a selection: Cut, Copy, Paste, Select all and what else
-/// the platform offers, in the app's language. On a phone or a tablet a row of menu
-/// rows above the selection, on a desktop a column of them at the pointer,
+/// the platform offers, in the app's language. On a phone or a tablet a row of
+/// menu rows above the selection, on a desktop a column of them at the pointer,
 /// both on Brutal's ruled menu panel with its hard shadow.
 ///
 /// ```dart
@@ -107,9 +107,9 @@ class BrutalTextSelectionMenu extends StatelessWidget {
   }
 }
 
-/// Brutal's selection handles: a square block in the signal colour,
-/// ruled and shadowed hard, on a stem under each end of the selection. On a desktop there are none, as a
-/// pointer selects by dragging.
+/// Brutal's selection handles: a square block in the signal colour, ruled and
+/// shadowed hard, on a stem under each end of the selection. On a desktop there
+/// are none, as a pointer selects by dragging.
 ///
 /// ```dart
 /// RawTextField(selectionControls: BrutalTextSelectionControls.forPlatform(defaultTargetPlatform))
@@ -185,9 +185,8 @@ class _HandlePainter extends CustomPainter {
       oldDelegate.lean != lean;
 }
 
-/// Brutal's lens over the text under a drag on Android and iOS: square, in the theme's rule and its hard
-/// shadow,
-/// placed and moved as the platform's own.
+/// Brutal's lens over the text under a drag on Android and iOS: square, in the
+/// theme's rule and its hard shadow, placed and moved as the platform's own.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: BrutalTextMagnifier.configuration)

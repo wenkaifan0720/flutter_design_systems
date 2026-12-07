@@ -205,10 +205,11 @@ class AppliancePage<T> extends Page<T> {
   }
 }
 
-/// An Appliance page pushed with `Navigator.push`, as `MaterialPageRoute` is
-/// a Material app's: an opaque page on the housing, changed by Appliance's
-/// page change (with iOS's swipe back from the leading edge on iOS). `ApplianceApp` raises its home and its
-/// named routes in it, and an [AppliancePage] is its page in a router's list.
+/// An Appliance page pushed with `Navigator.push`, as `MaterialPageRoute` is a
+/// Material app's: an opaque page on the housing, changed by Appliance's page
+/// change (with iOS's swipe back from the leading edge on iOS). `ApplianceApp`
+/// raises its home and its named routes in it, and an [AppliancePage] is its
+/// page in a router's list.
 ///
 /// ```dart
 /// Navigator.of(context).push(AppliancePageRoute<void>(builder: (context) => const ApplianceScreen(topBar: ApplianceAppBar(title: Text('Kettle')), body: Text('In stock'))))

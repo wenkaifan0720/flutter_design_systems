@@ -16,9 +16,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `clayFieldText`, `clayWidgetsWords` is `clayWidgetsLocalizationsDelegate`, `ClayButtonFace` is `ClayButtonSurface`,
   `ClayFace` is `ClaySurfaceDecoration`, `ClayTextTheme.from(ink:)` is `color:` and
   `ClayTextTheme.from(secondaryInk:)` is `secondaryColor:`.
-- **Text fields on ui_core's `RawTextField`**, with Clay's own selection menu (`ClayTextSelectionMenu`),
-  handles (`ClayTextSelectionControls`) and lens (`ClayTextMagnifier`), where 4.0.0 showed Material's and
-  Cupertino's.
+- **Text fields on ui_core's `RawTextField`**, with Clay's own selection menu (`ClayTextSelectionMenu`), handles
+  (`ClayTextSelectionControls`) and lens (`ClayTextMagnifier`), where 4.0.0 showed Material's and Cupertino's. The
+  menu's words are ui_core's, in the app's language.
 - **`ClayTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
   default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Clay's colours
   and `clayPageTransitions` if you want them.

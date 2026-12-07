@@ -8,8 +8,8 @@ import '../../parts/paint.dart';
 import '../../theme.dart';
 
 /// Civic's menu over a selection: Cut, Copy, Paste, Select all and what else
-/// the platform offers, in the app's language. On a phone or a tablet a row of menu
-/// rows above the selection, on a desktop a column of them at the pointer,
+/// the platform offers, in the app's language. On a phone or a tablet a row of
+/// menu rows above the selection, on a desktop a column of them at the pointer,
 /// both on Civic's menu panel.
 ///
 /// ```dart
@@ -90,9 +90,9 @@ class CivicTextSelectionMenu extends StatelessWidget {
   }
 }
 
-/// Civic's selection handles: a disc in the action colour, ringed in
-/// the text colour, on a stem under each end of the selection. On a desktop there are none, as a
-/// pointer selects by dragging.
+/// Civic's selection handles: a disc in the action colour, ringed in the text
+/// colour, on a stem under each end of the selection. On a desktop there are
+/// none, as a pointer selects by dragging.
 ///
 /// ```dart
 /// RawTextField(selectionControls: CivicTextSelectionControls.forPlatform(defaultTargetPlatform))
@@ -140,9 +140,8 @@ class _HandlePainter extends CustomPainter {
       oldDelegate.fill != fill || oldDelegate.ring != ring;
 }
 
-/// Civic's lens over the text under a drag on Android and iOS: the menu panel's corners, hairline and
-/// shadow,
-/// placed and moved as the platform's own.
+/// Civic's lens over the text under a drag on Android and iOS: the menu panel's
+/// corners, hairline and shadow, placed and moved as the platform's own.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: CivicTextMagnifier.configuration)

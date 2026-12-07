@@ -127,9 +127,9 @@ class CyberdeckHost extends StatelessWidget {
 ///   Material and Cupertino words for an app's own Material and Cupertino
 ///   widgets in every language.
 ///
-/// An app's own [localizationsDelegates] come first and win. List the languages the app speaks in
-/// [supportedLocales]; Flutter resolves the device's language to one of
-/// them.
+/// An app's own [localizationsDelegates] come first and win. List the languages
+/// the app speaks in [supportedLocales]; Flutter resolves the device's language
+/// to one of them.
 ///
 /// Load the bundled surfaces with [cyberdeckLoadFonts] after
 /// `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so

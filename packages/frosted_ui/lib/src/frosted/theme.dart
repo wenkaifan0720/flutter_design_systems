@@ -5713,15 +5713,16 @@ class FrostedToastColors with Diagnosticable {
   }
 }
 
-/// Frosted's theme in the tree, as Material's `Theme` is: an
-/// [InheritedTheme] that carries [data] to every Frosted widget under it
+/// Frosted's theme in the tree, as Material's `Theme` is: an [InheritedTheme]
+/// that carries [data] to every Frosted widget under it
 /// (`FrostedTheme.of(context)`, or `context.frostedTheme`), and installs what
-/// the platform's own widgets under it read: the body type and the glyph
-/// text colour, Frosted's scroll bar, the caret and selection colours, and
+/// the platform's own widgets under it read: the body type and the glyph text
+/// colour, Frosted's scroll bar, the caret and selection colours, and
 /// Material's words where the app has none (Material widgets under a
 /// `CupertinoApp` or a `WidgetsApp` ask for them). It installs no Material
-/// theme: Material widgets of the app's own under it take the app's. Put it in the app's builder, above the
-/// navigator, so every route reads it; a nested one re-themes its subtree.
+/// theme: Material widgets of the app's own under it take the app's. Put it in
+/// the app's builder, above the navigator, so every route reads it; a nested
+/// one re-themes its subtree.
 ///
 /// [darkData] is the dark theme of the same family, which a media background (a
 /// full-bleed photograph or video) draws its chrome in; null is

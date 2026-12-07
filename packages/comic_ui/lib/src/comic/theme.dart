@@ -2149,11 +2149,15 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
       scene: c.scene,
     );
 
-/// Puts Comic in scope for everything under it, its type set for the window's width, as Material's `Theme` does. It is the
-/// whole install: put one in any app's `builder:`, under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, and every
-/// look installs the same way (`<Look>Theme(data: <Look>ThemeData.fromPalette(...))`). Under it, a text field and the
-/// scroll bar wear Comic's caret, selection and bar. `ComicHost` puts one at the root; another restyles a
-/// part of the tree. An `InheritedTheme`, so what a route or an overlay captures keeps the Comic it was raised in.
+/// Puts Comic in scope for everything under it, its type set for the window's
+/// width, as Material's `Theme` does. It is the whole install: put one in any
+/// app's `builder:`, under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`,
+/// and every look installs the same way
+/// (`<Look>Theme(data: <Look>ThemeData.fromPalette(...))`). Under it, a text
+/// field and the scroll bar wear Comic's caret, selection and bar. `ComicHost`
+/// puts one at the root; another restyles a part of the tree. An
+/// `InheritedTheme`, so what a route or an overlay captures keeps the Comic it
+/// was raised in.
 ///
 /// ```dart
 /// MaterialApp(
@@ -2332,11 +2336,14 @@ ComicThemeData _sizedFor(ComicThemeData data, double width) {
   return _sized[data] = data.atWidth(width);
 }
 
-/// Comic's page change for every platform, a map of the widgets layer's `PageTransitionsBuilder`s: one map fits both
-/// Materials' `PageTransitionsTheme`. Comic's own routes play it without it; an app that pushes Material's
-/// `MaterialPageRoute` under Comic puts it in its own `ThemeData`, as the example does, or that page flies in. See
-/// [ComicPageTransitionsBuilder]. On iOS the wipe stands in ui_core's `SwipeBackPageTransitionsBuilder`, so the swipe
-/// from the screen's leading edge still takes a page back, the wipe following the finger.
+/// Comic's page change for every platform, a map of the widgets layer's
+/// `PageTransitionsBuilder`s: one map fits both Materials'
+/// `PageTransitionsTheme`. Comic's own routes play it without it; an app that
+/// pushes Material's `MaterialPageRoute` under Comic puts it in its own
+/// `ThemeData`, as the example does, or that page flies in. See
+/// [ComicPageTransitionsBuilder]. On iOS the wipe stands in ui_core's
+/// `SwipeBackPageTransitionsBuilder`, so the swipe from the screen's leading
+/// edge still takes a page back, the wipe following the finger.
 ///
 /// ```dart
 /// MaterialApp(

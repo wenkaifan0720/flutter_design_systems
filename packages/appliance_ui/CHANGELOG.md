@@ -15,7 +15,7 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `ApplianceSurfaceDecoration`.
 - **Text fields on ui_core's `RawTextField`**, with Appliance's own selection menu (`ApplianceTextSelectionMenu`),
   handles (`ApplianceTextSelectionControls`) and lens (`ApplianceTextMagnifier`), where 4.0.0 showed Material's and
-  Cupertino's.
+  Cupertino's. The menu's words are ui_core's, in the app's language.
 - **`ApplianceTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
   default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Appliance's colours
   and `appliancePageTransitions` if you want them.

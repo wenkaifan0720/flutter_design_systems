@@ -2643,11 +2643,11 @@ class ClayThemeData with Diagnosticable {
   }
 }
 
-/// Clay's theme for [child] and everything below: its colours, type,
-/// density, minimum tap targets, spacing grid, the look's own selection,
-/// and the text for everything below. It installs no Material theme:
-/// Material widgets of an app's own under it wear Material's defaults. Put it once in an app's `builder:`, above the
-/// navigator, with a `ClayToaster` inside it.
+/// Clay's theme for [child] and everything below: its colours, type, density,
+/// minimum tap targets, spacing grid, the look's own selection, and the text
+/// for everything below. It installs no Material theme: Material widgets of an
+/// app's own under it wear Material's defaults. Put it once in an app's
+/// `builder:`, above the navigator, with a `ClayToaster` inside it.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: clayPageTransitions)), builder: (context, child) => ClayTheme(data: ClayThemeData.clay(Brightness.light), child: ClayToaster(child: child!)), home: const Placeholder())

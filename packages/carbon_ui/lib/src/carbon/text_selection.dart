@@ -6,8 +6,8 @@ import 'parts/menu.dart';
 import 'theme.dart';
 
 /// Carbon's menu over a selection: Cut, Copy, Paste, Select all and what else
-/// the platform offers, in the app's language. On a phone or a tablet a row of menu
-/// rows above the selection, on a desktop a column of them at the pointer,
+/// the platform offers, in the app's language. On a phone or a tablet a row of
+/// menu rows above the selection, on a desktop a column of them at the pointer,
 /// both on Carbon's floating menu plane.
 ///
 /// ```dart
@@ -103,9 +103,9 @@ class CarbonTextSelectionMenu extends StatelessWidget {
   }
 }
 
-/// Carbon's selection handles: a square in the interactive blue on a
-/// stem under each end of the selection, square cornered as every Carbon part. On a desktop there are none, as a
-/// pointer selects by dragging.
+/// Carbon's selection handles: a square in the interactive blue on a stem under
+/// each end of the selection, square cornered as every Carbon part. On a
+/// desktop there are none, as a pointer selects by dragging.
 ///
 /// ```dart
 /// RawTextField(selectionControls: CarbonTextSelectionControls.forPlatform(defaultTargetPlatform))
@@ -160,9 +160,9 @@ class _HandlePainter extends CustomPainter {
   bool shouldRepaint(_HandlePainter oldDelegate) => oldDelegate.fill != fill;
 }
 
-/// Carbon's lens over the text under a drag on Android and iOS: square, edged in border-subtle on Carbon's
-/// drop shadow,
-/// placed and moved as the platform's own.
+/// Carbon's lens over the text under a drag on Android and iOS: square, edged
+/// in border-subtle on Carbon's drop shadow, placed and moved as the platform's
+/// own.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: CarbonTextMagnifier.configuration)

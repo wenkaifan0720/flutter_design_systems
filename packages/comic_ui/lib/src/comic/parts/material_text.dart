@@ -2,8 +2,9 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The text style a transparent Material surface gives what an app puts on it, as Material's body text in Comic's text
-/// face and colour: Comic installs no Material theme for it to read.
+/// The text style a transparent Material surface gives what an app puts on it,
+/// as Material's body text in Comic's text face and colour: Comic installs no
+/// Material theme for it to read.
 TextStyle comicMaterialBody(ComicThemeData t) => TextStyle(
   inherit: false,
   fontFamily: t.typeface.text.family,

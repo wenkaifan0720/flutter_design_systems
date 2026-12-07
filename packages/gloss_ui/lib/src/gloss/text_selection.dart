@@ -7,8 +7,8 @@ import 'popovers.dart';
 import 'theme.dart';
 
 /// Gloss's menu over a selection: Cut, Copy, Paste, Select all and what else
-/// the platform offers, in the app's language. On a phone or a tablet a row of menu
-/// rows above the selection, on a desktop a column of them at the pointer,
+/// the platform offers, in the app's language. On a phone or a tablet a row of
+/// menu rows above the selection, on a desktop a column of them at the pointer,
 /// both on Gloss's menu panel.
 ///
 /// ```dart
@@ -157,8 +157,8 @@ class _HandlePainter extends CustomPainter {
       oldDelegate.glint != glint;
 }
 
-/// Gloss's lens over the text under a drag on Android and iOS: the menu panel's corners on a soft shadow,
-/// placed and moved as the platform's own.
+/// Gloss's lens over the text under a drag on Android and iOS: the menu panel's
+/// corners on a soft shadow, placed and moved as the platform's own.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: GlossTextMagnifier.configuration)

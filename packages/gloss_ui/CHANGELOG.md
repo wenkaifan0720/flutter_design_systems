@@ -6,9 +6,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
 - **Renamed** (the old names are deprecated): `GlossMetrics.rimRoom` is `borderPadding`, `GlossMetrics.frameRim` is
   `frameBorderWidth`, `glossSocketRim` is `glossSocketBorderColor`, `GlossButton.isWordsOnly` is `isTextOnly`,
   `glossRowPlate(lit:)` is `highlighted:` and `glossRowGlaze(lit:)` is `highlight:`.
-- **Text fields on ui_core's `RawTextField`**, with Gloss's own selection menu (`GlossTextSelectionMenu`),
-  handles (`GlossTextSelectionControls`) and lens (`GlossTextMagnifier`), where 4.0.0 showed Material's and
-  Cupertino's.
+- **Text fields on ui_core's `RawTextField`**, with Gloss's own selection menu (`GlossTextSelectionMenu`), handles
+  (`GlossTextSelectionControls`) and lens (`GlossTextMagnifier`), where 4.0.0 showed Material's and Cupertino's. The
+  menu's words are ui_core's, in the app's language.
 - **`GlossTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
   default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Gloss's colours
   and `glossPageTransitions` if you want them.
