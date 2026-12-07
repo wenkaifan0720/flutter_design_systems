@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import 'design/theme.dart';

@@ -28,7 +28,7 @@ extension _Tasks on _WorkspaceState {
                   listBuilder: (_) =>
                       notices.list(sideBySide: sideBySide, child: taskList()),
                   detailRouteBuilder: (builder) =>
-                      MaterialPageRoute<void>(builder: builder),
+                      ClayPageRoute<void>(builder: builder),
                   detailBuilder: (_, id) => notices.detail(
                     sideBySide: sideBySide,
                     child: LayoutBuilder(

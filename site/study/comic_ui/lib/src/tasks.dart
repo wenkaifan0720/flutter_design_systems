@@ -11,7 +11,7 @@ extension _Tasks on _WorkspaceState {
       explicitChildNodes: true,
       child: Navigator(
         key: taskNavigator,
-        onGenerateRoute: (_) => MaterialPageRoute<void>(
+        onGenerateRoute: (_) => ComicPageRoute<void>(
           builder: (_) => ListenableBuilder(
             listenable: c,
             builder: (ctx, _) => RawListDetail<String>(
@@ -22,7 +22,7 @@ extension _Tasks on _WorkspaceState {
               listWidth: 470,
               listBuilder: (_) => taskList(),
               detailRouteBuilder: (builder) =>
-                  MaterialPageRoute<void>(builder: builder),
+                  ComicPageRoute<void>(builder: builder),
               detailBuilder: (_, id) =>
                   _Editor(key: ValueKey(id), studio: this, id: id),
               // The pane keeps its bar with no task open, so the header's rule

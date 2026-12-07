@@ -36,7 +36,7 @@ extension _Jobs on _WorkspaceState {
         listBuilder: (_) =>
             notices.list(sideBySide: sideBySide, child: _list()),
         detailRouteBuilder: (builder) =>
-            MaterialPageRoute<void>(builder: builder),
+            AppliancePageRoute<void>(builder: builder),
         detailBuilder: (_, id) => notices.detail(
           sideBySide: sideBySide,
           child: LayoutBuilder(

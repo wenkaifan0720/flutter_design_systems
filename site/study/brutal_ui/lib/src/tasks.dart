@@ -48,7 +48,7 @@ extension _Tasks on _StudioState {
                         : taskList(),
                   ),
                   detailRouteBuilder: (build) =>
-                      MaterialPageRoute<void>(builder: build),
+                      BrutalPageRoute<void>(builder: build),
                   detailBuilder: (_, id) => notices.detail(
                     sideBySide: sideBySide,
                     child: _Editor(key: ValueKey(id), studio: this, id: id),

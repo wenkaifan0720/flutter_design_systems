@@ -31,7 +31,7 @@ extension _Register on _BookState {
               listWidth: 470,
               listBuilder: (_) => taskRegister(),
               detailRouteBuilder: (build) =>
-                  MaterialPageRoute<void>(builder: build),
+                  LedgerPageRoute<void>(builder: build),
               detailBuilder: (_, id) =>
                   _Record(key: ValueKey(id), book: this, id: id),
               emptyDetailBuilder: (_) => LedgerScreen(

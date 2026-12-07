@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -53,7 +52,7 @@ class _AppState extends State<StintComic> {
     listenable: model.settings,
     builder: (context, _) {
       final prefs = model.settings;
-      Route<void> route() => MaterialPageRoute<void>(
+      Route<void> route() => ComicPageRoute<void>(
         builder: (_) => _Workspace(key: workspace, model: model),
       );
       ComicThemeData themed(Brightness brightness) {

@@ -27,7 +27,7 @@ extension _TaskPages on _WorkspaceState {
               listWidth: 478,
               listBuilder: (_) => list(),
               detailRouteBuilder: (builder) =>
-                  MaterialPageRoute<void>(builder: builder),
+                  FrostedPageRoute<void>(builder: builder),
               detailBuilder: (_, id) => LayoutBuilder(
                 builder: (_, b) => b.maxWidth < 96
                     ? const SizedBox.shrink()

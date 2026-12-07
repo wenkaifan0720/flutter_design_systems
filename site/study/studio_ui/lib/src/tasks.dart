@@ -30,7 +30,7 @@ extension _TaskDesk on _WorkspaceState {
                   listBuilder: (_) =>
                       notices.list(sideBySide: sideBySide, child: taskList()),
                   detailRouteBuilder: (builder) =>
-                      MaterialPageRoute<void>(builder: builder),
+                      StudioPageRoute<void>(builder: builder),
                   detailBuilder: (_, id) => notices.detail(
                     sideBySide: sideBySide,
                     child: LayoutBuilder(
@@ -172,7 +172,7 @@ extension _TaskDesk on _WorkspaceState {
                                     width: 3,
                                     color: selected
                                         ? colors.litLegend
-                                        : Colors.transparent,
+                                        : const Color(0x00000000),
                                   ),
                                 ),
                               ),

@@ -30,7 +30,7 @@ extension _TaskDesk on _WorkspaceState {
                   listBuilder: (_) =>
                       notices.list(sideBySide: sideBySide, child: taskList()),
                   detailRouteBuilder: (page) =>
-                      MaterialPageRoute<void>(builder: page),
+                      NeumorphicPageRoute<void>(builder: page),
                   detailBuilder: (_, id) => notices.detail(
                     sideBySide: sideBySide,
                     child: LayoutBuilder(

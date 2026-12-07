@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import 'design/theme.dart';
@@ -54,7 +53,7 @@ class _AppState extends State<StintMaterialExpressive> {
     listenable: model.settings,
     builder: (context, _) {
       final prefs = model.settings;
-      Route<void> route() => MaterialPageRoute<void>(
+      Route<void> route() => ExpressivePageRoute<void>(
         builder: (_) => _Workspace(key: workspace, model: model),
       );
       ExpressiveThemeData themed(Brightness brightness) {

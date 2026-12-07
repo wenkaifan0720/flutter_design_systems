@@ -13,7 +13,7 @@ extension _TaskList on _WorkspaceState {
       explicitChildNodes: true,
       child: Navigator(
         key: taskNavigator,
-        onGenerateRoute: (_) => MaterialPageRoute<void>(
+        onGenerateRoute: (_) => MinimalPageRoute<void>(
           builder: (ctx) => ListenableBuilder(
             listenable: c,
             builder: (ctx, _) => _panes(ctx),
@@ -36,7 +36,7 @@ extension _TaskList on _WorkspaceState {
         listBuilder: (_) =>
             notices.list(sideBySide: sideBySide, child: _list()),
         detailRouteBuilder: (builder) =>
-            MaterialPageRoute<void>(builder: builder),
+            MinimalPageRoute<void>(builder: builder),
         detailBuilder: (_, id) => notices.detail(
           sideBySide: sideBySide,
           child: _TaskEditor(workspace: this, id: id),

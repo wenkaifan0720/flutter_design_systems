@@ -11,7 +11,7 @@ extension _Tasks on _WorkspaceState {
       explicitChildNodes: true,
       child: Navigator(
         key: taskNavigator,
-        onGenerateRoute: (_) => MaterialPageRoute<void>(
+        onGenerateRoute: (_) => Fluent2PageRoute<void>(
           builder: (_) => ListenableBuilder(
             listenable: c,
             builder: (ctx, _) => RawListDetail<String>(
@@ -22,7 +22,7 @@ extension _Tasks on _WorkspaceState {
               listWidth: 458,
               listBuilder: (_) => taskList(),
               detailRouteBuilder: (build) =>
-                  MaterialPageRoute<void>(builder: build),
+                  Fluent2PageRoute<void>(builder: build),
               detailBuilder: (_, id) =>
                   _Editor(key: ValueKey(id), studio: this, id: id),
               emptyDetailBuilder: (_) => Fluent2Scaffold(
