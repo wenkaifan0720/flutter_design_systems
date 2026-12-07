@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'localizations.dart';
+import 'pressable.dart';
 import 'tap_target.dart';
 
 /// Selection handles a design system draws, for
@@ -946,30 +947,37 @@ class _PlainEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = item.onPressed != null;
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: item.onPressed,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: minSize.width,
-            minHeight: minSize.height,
+    // A button as the menus' own are (Material's TextButton, Cupertino's
+    // desktop row): it takes focus, and a key presses it, as a tap does.
+    return RawButton(
+      onPressed: item.onPressed,
+      minimumSize: minSize,
+      // The pointer keeps its arrow over the menu, as over Material's.
+      mouseCursor: SystemMouseCursors.basic,
+      builder: (context, states, child) => ColoredBox(
+        color: switch (states) {
+          _ when states.contains(WidgetState.pressed) => color.withValues(
+            alpha: 0.1,
           ),
-          child: Align(
-            alignment: alignment,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                item.label,
-                style: DefaultTextStyle.of(context).style.copyWith(
-                  color: enabled ? color : color.withValues(alpha: 0.38),
-                  fontSize: 14,
-                ),
-              ),
+          _
+              when states.contains(WidgetState.hovered) ||
+                  states.contains(WidgetState.focused) =>
+            color.withValues(alpha: 0.08),
+          _ => const Color(0x00000000),
+        },
+        child: child,
+      ),
+      child: Align(
+        alignment: alignment,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            item.label,
+            style: DefaultTextStyle.of(context).style.copyWith(
+              color: enabled ? color : color.withValues(alpha: 0.38),
+              fontSize: 14,
             ),
           ),
         ),
