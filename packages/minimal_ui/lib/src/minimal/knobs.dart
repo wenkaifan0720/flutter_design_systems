@@ -21,10 +21,10 @@ import 'helpers/fonts.dart';
 /// dense: [compact], a desktop's default, is a 28 px control and a 32 px
 /// dense row. Minimal's own type, so the look's API names no Material class.
 ///
-/// The tap target does not move: ui_core's tap floor in force (40 at a
-/// finger, 24 at a pointer), whatever the density, so a compact face stands
-/// in the same target with room around it. A list row that presses is its
-/// own target, so it never stands under the floor; a looser density still
+/// The tap target does not move: ui_core's minimum tap target in force (40 at a
+/// finger, 24 at a pointer), whatever the density, so a compact surface stands
+/// in the same target with space around it. A list row that presses is its
+/// own target, so it never stands under the minimum tap target; a looser density still
 /// grows it.
 ///
 /// ```dart
@@ -141,20 +141,20 @@ class MinimalDensity with Diagnosticable {
 /// MinimalThemeData.standard().copyWith(cardTreatment: MinimalCardTreatment.raised)
 /// ```
 enum MinimalCardTreatment {
-  /// The card fill inside a hairline rim: Minimal's own.
+  /// The card fill inside a hairline border: Minimal's own.
   outlined,
 
-  /// The quiet panel: the muted fill inside the rim, a well for a strip of
+  /// The quiet panel: the muted fill inside the border, a well for a strip of
   /// figures or an aside rather than a sheet of paper.
   flat,
 
-  /// The card fill on the theme's smallest shadow, no rim.
+  /// The card fill on the theme's smallest shadow, no border.
   raised,
 
-  /// The accent's subtle tint, no rim.
+  /// The accent's subtle tint, no border.
   tinted,
 
-  /// The sunken fill inside the rim: set into the page.
+  /// The sunken fill inside the border: set into the page.
   inset,
 }
 
@@ -226,8 +226,8 @@ class MinimalDividers with Diagnosticable {
 /// family, the package that bundles it, the faces a glyph it lacks is
 /// looked for in, and its cap height): [sans] for every word (the look's
 /// Geist) and [mono] for figures, stamps and code (the look's Geist Mono,
-/// tabular). Every one-line label centres its capitals by its face's cap
-/// height, so an app's face sits as the look's does. The look's faces are
+/// tabular). Every one-line label centres its capitals by its typeface's cap
+/// height, so an app's typeface sits as the look's does. The look's typefaces are
 /// the default; an app's own fonts work when it declares them in its pubspec
 /// and loads them before the first frame.
 ///
@@ -238,12 +238,12 @@ class MinimalDividers with Diagnosticable {
 /// ```
 @immutable
 class MinimalTypeface with Diagnosticable {
-  /// The look's faces unless named.
+  /// The look's typefaces unless named.
   const MinimalTypeface({this.sans = geist, this.mono = geistMono});
 
-  /// The app's own faces by family, from its own assets (no package), each
+  /// The app's own typefaces by family, from its own assets (no package), each
   /// drawing what it lacks from [fallback]. Their cap heights are read from
-  /// ui_core's table of known faces; give [RawTypeface]s to the main
+  /// ui_core's table of known typefaces; give [RawTypeface]s to the main
   /// constructor to state them ([RawTypeface.fromAsset] reads them).
   MinimalTypeface.app({
     required String sans,
@@ -252,14 +252,14 @@ class MinimalTypeface with Diagnosticable {
   }) : sans = RawTypeface(family: sans, fallback: fallback),
        mono = RawTypeface(family: mono, fallback: fallback);
 
-  /// Geist, the look's face for words.
+  /// Geist, the look's typeface for words.
   static const RawTypeface geist = RawTypeface(
     family: 'Geist',
     package: minimalFontPackage,
     capHeight: minimalCapHeight,
   );
 
-  /// Geist Mono, the look's face for figures.
+  /// Geist Mono, the look's typeface for figures.
   static const RawTypeface geistMono = RawTypeface(
     family: 'GeistMono',
     package: minimalFontPackage,
@@ -269,18 +269,18 @@ class MinimalTypeface with Diagnosticable {
   /// The look's: Geist and Geist Mono.
   static const MinimalTypeface look = MinimalTypeface();
 
-  /// The face every word is set in.
+  /// The typeface every word is set in.
   final RawTypeface sans;
 
-  /// The face figures, stamps and code are set in: it should have tabular
+  /// The typeface figures, stamps and code are set in: it should have tabular
   /// figures.
   final RawTypeface mono;
 
-  /// This with the named faces changed.
+  /// This with the named typefaces changed.
   MinimalTypeface copyWith({RawTypeface? sans, RawTypeface? mono}) =>
       MinimalTypeface(sans: sans ?? this.sans, mono: mono ?? this.mono);
 
-  /// Both faces drawing a glyph they lack from [fallback], in order, before
+  /// Both typefaces drawing a glyph they lack from [fallback], in order, before
   /// the platform's own (a Noto Sans JP for Japanese, say): every style's
   /// `fontFamilyFallback`, as Material's `ThemeData.fontFamilyFallback`.
   MinimalTypeface withFallback(List<String> fallback) => MinimalTypeface(
@@ -298,7 +298,7 @@ class MinimalTypeface with Diagnosticable {
     ),
   );
 
-  /// Between [a] and [b]: the faces change at the middle.
+  /// Between [a] and [b]: the typefaces change at the middle.
   static MinimalTypeface lerp(MinimalTypeface a, MinimalTypeface b, double t) =>
       t < .5 ? a : b;
 

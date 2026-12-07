@@ -14,16 +14,16 @@ import 'img.dart';
 
 /// A person's circle — 24 in a dense row or a stack, 28 by default, 32
 /// beside a heading. With no imagery it draws deterministic initials in
-/// ink on a quiet neutral fill whose shade steps by the name, so a person
+/// colour on a quiet neutral fill whose shade steps by the name, so a person
 /// is never a blank silhouette, the same person is always the same shade,
-/// and a face never borrows the accent or a status colour: identity is not
+/// and an avatar never borrows the accent or a status colour: identity is not
 /// meaning.
 ///
 /// [photo] shows their photograph; the initials stand while it loads and
-/// if it fails, so a face is never a wrong picture. Announced as an image
+/// if it fails, so an avatar is never a wrong picture. Announced as an image
 /// of [name].
 ///
-/// A disc whatever `shapes` says: a face is round by meaning. [style]
+/// A disc whatever `shapes` says: an avatar is round by meaning. [style]
 /// dresses one, `components.avatar` every one: fill, foreground (the
 /// initials), edge or side, shape (a shaped plate for the initials and the
 /// picture alike) and textStyle.
@@ -55,7 +55,7 @@ class MinimalAvatar extends StatelessWidget {
   /// Their photograph, over the initials once it loads.
   final ImageProvider? photo;
 
-  /// This face's style, over `components.avatar`.
+  /// This avatar's style, over `components.avatar`.
   /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final MinimalStyle? style;
@@ -68,10 +68,10 @@ class MinimalAvatar extends StatelessWidget {
       .map((w) => w.isEmpty ? '' : w[0].toUpperCase())
       .join();
 
-  /// The fill and the ink [name]'s initials wear under [t]. A name picks
+  /// The fill and the text colour [name]'s initials wear under [t]. A name picks
   /// one of [_steps] shades of the preset's own neutral (its muted fill's
-  /// tint, at stepped lightness), so a stack shows distinct faces without a
-  /// colour that would read as meaning; the ink is the foreground, which
+  /// tint, at stepped lightness), so a stack shows distinct avatars without a
+  /// colour that would read as meaning; the text colour is the foreground, which
   /// clears AA on every shade. String.hashCode is not stable across runs,
   /// so the hash is its own arithmetic.
   static ({Color fill, Color ink}) colorsOf(String name, MinimalThemeData t) {
@@ -104,7 +104,7 @@ class MinimalAvatar extends StatelessWidget {
     );
   }
 
-  /// How many shades a face can wear.
+  /// How many shades an avatar can wear.
   static const int _steps = 6;
 
   /// The initials' size: a share of the disc, never under the smallest
@@ -237,10 +237,10 @@ class MinimalAvatar extends StatelessWidget {
 
 /// An overlapping row of avatars with a `+N` overflow disc — the members of
 /// a project, the people on a thread. Each circle stands in a ring of the
-/// ground the stack stands on — the page, or the card around it — and that
-/// ring alone cuts neighbours apart: in a stack a face's own faint rim
-/// takes the ground's colour too, so no grey line runs between two faces.
-/// The first face stands at the start edge and each next one toward the
+/// background the stack stands on — the page, or the card around it — and that
+/// ring alone cuts neighbours apart: in a stack an avatar's own faint border
+/// takes the background's colour too, so no grey line runs between two avatars.
+/// The first avatar stands at the start edge and each next one toward the
 /// end, so right to left the stack reads from the right, as its names do.
 /// Announced as one image listing the names.
 ///
@@ -265,23 +265,23 @@ class MinimalAvatarGroup extends StatelessWidget {
   final double? size;
 
   /// The stack's style, over `components.avatarGroup`: `side` the ring round
-  /// each face (its colour, the ground's unless given, and its width), or
+  /// each avatar (its colour, the background's unless given, and its width), or
   /// `edge` its colour alone; `fill` the overflow disc, `foreground` and
   /// `textStyle` its figure; `shape`, `borderRadius` and `corners` the
-  /// ring's and the disc's outline (each face's own is `components.avatar`'s);
+  /// ring's and the disc's outline (each avatar's own is `components.avatar`'s);
   /// and `minimumSize`, `maximumSize` and `fixedSize` a circle's size. The
-  /// ring is `side`, not room: `padding`, `iconColor`, `iconSize`,
+  /// ring is `side`, not space: `padding`, `iconColor`, `iconSize`,
   /// `shadows` and `depth` do not apply.
   final MinimalStyle? style;
 
-  /// How many faces show before the rest fold into `+N`.
+  /// How many avatars show before the rest fold into `+N`.
   final int max;
 
   /// How much of each circle the next one covers at most: enough to read
   /// as a stack, and less where two initials would be bitten (build).
   static const double _overlapRatio = 0.2;
 
-  /// The ring of ground round each face; the face's own rim, in the ground
+  /// The ring of background round each avatar; the avatar's own border, in the background
   /// too, widens the cut between neighbours by a hairline.
   static const double _ring = 1.5;
 

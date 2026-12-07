@@ -22,7 +22,7 @@ import 'pressable.dart';
 /// swallows taps. A tick that is a picture rather than a control (a row
 /// that is itself the control, a finished line's tick) is a
 /// [MinimalCheckMark]. Give a check that stands without words a [semanticLabel].
-/// The hit area pads out to the tap floor.
+/// The hit area pads out to the minimum tap target.
 ///
 /// [style] dresses one check, `components.checkbox` every one, resolved
 /// with [WidgetState.selected] when ticked: fill, foreground (the tick),
@@ -132,7 +132,7 @@ class MinimalCheckbox extends StatelessWidget {
 /// A checkbox's square and tick as a picture, not a control: a row that is
 /// itself the control (a picker's option, a bulk-select row) shows its
 /// state with one, and so does a finished line's tick. It renders at full
-/// ink, takes no press and no focus, and lets taps through to what holds
+/// colour, takes no press and no focus, and lets taps through to what holds
 /// it; [semanticLabel] announces it. It wears `components.checkbox` as
 /// [MinimalCheckbox] does, so the two read as one part.
 ///

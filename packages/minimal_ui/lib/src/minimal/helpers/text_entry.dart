@@ -9,7 +9,7 @@ import '../theme.dart';
 import 'field.dart';
 
 /// The one way Minimal uses Flutter's `TextField`: the look draws the box
-/// (its rim, fill, ring, side air and a minimum height from a control's
+/// (its border, fill, ring, side space and a minimum height from a control's
 /// height), and the editable inside it is bare, exactly one line of text
 /// tall, placed by alignment. A line then stands where the look put it under
 /// any configuration: the platform's density, Material 2 or 3, larger text,
@@ -60,7 +60,7 @@ class MinimalBareTextField extends StatelessWidget {
   /// The typed text's style.
   final TextStyle? style;
 
-  /// The words shown while the field is empty.
+  /// The text shown while the field is empty.
   final String? hint;
 
   /// The [hint]'s style.

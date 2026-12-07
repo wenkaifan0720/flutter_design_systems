@@ -76,13 +76,13 @@ class MinimalTapBand extends SingleChildRenderObjectWidget {
 
 /// [MinimalTapBand]'s render object.
 class _RenderTapBand extends RenderShiftedBox {
-  /// A band reckoned from a tap floor.
+  /// A band reckoned from a minimum tap target.
   _RenderTapBand(this._floor, this._face, this._across, this._inset)
     : super(null);
 
   double _floor;
 
-  /// Sets the floor.
+  /// Sets the minimum tap target.
   set floor(double v) {
     if (v == _floor) return;
     _floor = v;
@@ -91,7 +91,7 @@ class _RenderTapBand extends RenderShiftedBox {
 
   double? _face;
 
-  /// Sets the face.
+  /// Sets the surface.
   set face(double? v) {
     if (v == _face) return;
     _face = v;
@@ -211,10 +211,10 @@ class _RenderTapBand extends RenderShiftedBox {
 }
 
 /// [child] reached from anywhere its parent lets a tap through: a tap past
-/// its box, or in its air between and round its parts, lands [inset] inside
-/// the nearest part's nearest edge (past its rim). For a run of controls
+/// its box, or in its space between and round its parts, lands [inset] inside
+/// the nearest part's nearest edge (past its border). For a run of controls
 /// smaller than the box they stand in (a field's tags and entry, a short
-/// tag beside a taller entry), so a tap in the box's air above or below
+/// tag beside a taller entry), so a tap in the box's space above or below
 /// them reaches the one under it.
 class MinimalTapReach extends SingleChildRenderObjectWidget {
   /// [child] reached from its parent's whole box.
@@ -303,13 +303,13 @@ class _RenderTapReach extends RenderProxyBox {
   }
 }
 
-/// [child] (the controls inside a compact face: a field's clear glyph, its
-/// password eye) under floors of [height]: each control keeps the floor's
-/// width, laid out, and stands no taller than the face, whose
-/// [MinimalTapBand] gives it the floor's height. Pass the face's height
-/// inside its rim as [height] where a key is shorter than the face (a 28
-/// glyph in a 40 toolbar field), so the face's air above and below the key
-/// is the key's, not the field's. The floors outside stay readable
+/// [child] (the controls inside a compact surface: a field's clear glyph, its
+/// password eye) under minimum tap targets of [height]: each control keeps the minimum tap target's
+/// width, laid out, and stands no taller than the surface, whose
+/// [MinimalTapBand] gives it the minimum tap target's height. Pass the surface's height
+/// inside its border as [height] where a key is shorter than the surface (a 28
+/// glyph in a 40 toolbar field), so the surface's space above and below the key
+/// is the key's, not the field's. The minimum tap targets outside stay readable
 /// ([minimalBandTapTargetHeight]).
 Widget minimalInlineTargets(
   BuildContext context,
@@ -331,7 +331,7 @@ Widget minimalInlineTargets(
 
 /// [target] as its one screen-reader node, as tall as the band it stands
 /// in under [minimalInlineTargets] (a field's clear glyph, its eye): the
-/// band's room reaches it, so the box a screen reader outlines is the one a
+/// band's space reaches it, so the box a screen reader outlines is the one a
 /// tap reaches. Elsewhere [target] as it is.
 Widget minimalInlineNode(BuildContext context, Widget target) {
   if (_BandTargets.maybeOf(context) == null) return target;
@@ -380,8 +380,8 @@ class _RenderBandNode extends RenderProxyBox {
   }
 }
 
-/// The tap floor's height of the band a face stands in: under
-/// [minimalInlineTargets], the floor outside it, else [minimalTapTargetHeight].
+/// The minimum tap target's height of the band a surface stands in: under
+/// [minimalInlineTargets], the minimum tap target outside it, else [minimalTapTargetHeight].
 double minimalBandTapTargetHeight(BuildContext context) =>
     _BandTargets.maybeOf(context)?.sizeOn().height ??
     minimalTapTargetHeight(context);
@@ -399,16 +399,16 @@ class _BandTargets extends InheritedWidget {
       targets != oldWidget.targets;
 }
 
-/// A compact face of several controls (a strip of joined toggles, a field
-/// with its steppers) as one band: its controls keep the floor's width
-/// ([minimalInlineTargets]) and the band round the face gives them the
-/// floor's height ([MinimalTapBand]).
+/// A compact surface of several controls (a strip of joined toggles, a field
+/// with its steppers) as one band: its controls keep the minimum tap target's width
+/// ([minimalInlineTargets]) and the band round the surface gives them the
+/// minimum tap target's height ([MinimalTapBand]).
 Widget minimalTapStrip(BuildContext context, Widget face) =>
     MinimalTapBand(child: minimalInlineTargets(context, face));
 
 /// The gap between two small buttons side by side on an end keyline (a
-/// month's arrows), both faces on their targets' end: none where a finger's
-/// targets already hold the faces apart, [MinimalSpacing.s8] where a
+/// month's arrows), both surfaces on their targets' end: none where a finger's
+/// targets already hold the surfaces apart, [MinimalSpacing.s8] where a
 /// pointer's do not.
 double minimalArrowGap(BuildContext context) => math.max(
   0,
@@ -419,7 +419,7 @@ double minimalArrowGap(BuildContext context) => math.max(
       ),
 );
 
-/// Where the faces of the controls under it stand in their tap targets
+/// Where the surfaces of the controls under it stand in their tap targets
 /// ([MinimalPressable.tapAlignment] for the ones that do not say): a list
 /// row's trailing slot stands its control on the end keyline, a field its
 /// trailing keys. Not exported: the parts set it.
@@ -431,7 +431,7 @@ class MinimalTapAlignment extends InheritedWidget {
     required super.child,
   });
 
-  /// Where a face stands in its target.
+  /// Where a surface stands in its target.
   final AlignmentGeometry alignment;
 
   /// The alignment over [context], or null.

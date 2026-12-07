@@ -26,29 +26,29 @@ enum MinimalIconButtonVariant {
   /// A square button with a neutral fill.
   secondary,
 
-  /// The accent square of the one primary act, as a primary button's face.
+  /// The accent square of the one primary act, as a primary button's surface.
   primary,
 }
 
 /// Minimal's square icon control: a 32 px square (28 or 40 by [size])
 /// holding an 18 px Lucide glyph — the top bar's actions, a row's overflow,
-/// a sheet's close. The hit area pads out to the tap floor.
+/// a sheet's close. The hit area pads out to the minimum tap target.
 ///
 /// The default [variant] is ghost, or outline in a [MinimalAppBar].
 /// Supply a [semanticLabel] so screen readers announce the button's action.
 ///
 /// [selected] makes it an on/off control (a favourite star, a pin): on is
-/// said in ink, as every Minimal choice is (the glyph goes from the muted
-/// ink to the full one in every register, and a square's hairline turns to
-/// the ink), and a screen reader hears a button, selected when on, as
+/// said in colour, as every Minimal choice is (the glyph goes from the muted
+/// colour to the full one in every register, and a square's hairline turns to
+/// the text colour), and a screen reader hears a button, selected when on, as
 /// Flutter's `IconButton(isSelected:)` says it; null is a plain action, its
-/// glyph in the ink.
+/// glyph in the text colour.
 ///
 /// [style] dresses one, `components.iconButton` every one: fill,
 /// foreground, edge or side, overlay, shape (else `shapes.small`),
 /// minimumSize (the square's side) and iconSize, resolved with
 /// [WidgetState.selected] when on. `density` moves the square's side;
-/// `t.borderWidth` is the outline's rim.
+/// `t.borderWidth` is the outline's border.
 ///
 /// ```dart
 /// MinimalAppBar(title: 'Today', actions: [MinimalIconButton(Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: search)])

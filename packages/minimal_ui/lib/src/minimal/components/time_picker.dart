@@ -60,8 +60,8 @@ class MinimalTimePicker extends StatelessWidget {
   final Widget? icon;
 
   /// The value's style, handed to its [MinimalDatePicker] (over
-  /// `components.datePicker`): the value pill's face, rim, outline, lift,
-  /// room, size, ink and type, the row's glyph and the press target.
+  /// `components.datePicker`): the value pill's surface, border, outline, lift,
+  /// space, size, colour and text style, the row's glyph and the press target.
   final MinimalStyle? style;
 
   @override

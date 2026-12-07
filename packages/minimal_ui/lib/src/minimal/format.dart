@@ -73,7 +73,7 @@ abstract final class MinimalFormat {
   static String time(BuildContext context, DateTime d) => clock(context, d);
 
   /// The 12-hour clock: "9:41 AM". No leading zero on the hour — a clock
-  /// face, not a timestamp. The marks and digits are the reader's (Arabic's
+  /// surface, not a timestamp. The marks and digits are the reader's (Arabic's
   /// "٩:٤١ ص").
   static String time12(BuildContext context, DateTime d) {
     final words = MinimalLocalizations.of(context);

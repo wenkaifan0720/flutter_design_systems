@@ -1,4 +1,4 @@
-/// Work in flight and room left: a spinner, skeletons and a meter.
+/// Work in flight and space left: a spinner, skeletons and a meter.
 library;
 
 import 'dart:math' as math;
@@ -48,12 +48,12 @@ class MinimalCircularProgressIndicator extends StatefulWidget {
   /// Its ring's width.
   final double strokeWidth;
 
-  /// Its ink: one of the tones. `primary`, the default, is the full ink (a
+  /// Its colour: one of the tones. `primary`, the default, is the full text colour (a
   /// wait never wears the accent); a status tone its own colour.
   final MinimalTone tone;
 
   /// The ring's style, over `components.spinner`: `fill` is the track (the
-  /// hairline's grey, by night the stronger one, unless given),
+  /// hairline's grey, in dark mode the stronger one, unless given),
   /// `foreground` the arc (the tone's unless given), and `minimumSize`,
   /// `maximumSize` and `fixedSize` the diameter (the shorter side of what
   /// they hold).
@@ -199,10 +199,10 @@ class _RingPainter extends CustomPainter {
 
 /// A placeholder in the shape of what is loading — a line of text, an
 /// avatar, a card — so the page keeps its layout while it waits: the
-/// hairline's grey (by night the stronger hairline's), pulsing gently
+/// hairline's grey (in dark mode the stronger hairline's), pulsing gently
 /// (still under reduced motion). [MinimalSkeleton]
 /// is a block on the `shapes.mark` step; [MinimalSkeleton.text] a run of
-/// lines, the last one shorter; [MinimalSkeleton.circle] a face's circle.
+/// lines, the last one shorter; [MinimalSkeleton.circle] an avatar's circle.
 /// Skeletons are silent to a screen reader: announce the wait once, around
 /// them (a `MinimalLoadingState`, or a Semantics label on their column).
 ///
@@ -254,7 +254,7 @@ class MinimalSkeleton extends StatefulWidget {
   /// The block's style, over `components.skeleton`: `fill` is the grey
   /// (the hairline's unless given), `shape`, `borderRadius` and `corners`
   /// its outline (a [shape] given, or a circle's, wins), `side` (or
-  /// `edge`) a rim round it, `shadows` and `depth` a lift, and
+  /// `edge`) a border round it, `shadows` and `depth` a lift, and
   /// `minimumSize`, `maximumSize` and `fixedSize` a block's size where
   /// [width] and [height] leave it.
   final MinimalStyle? style;
@@ -375,7 +375,7 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
 /// How full something is against its limit — storage used, seats taken, a
 /// budget spent: [label] and the reading ([valueLabel], else the
 /// percentage in mono) over a 6 px bar (`shapes.pill`). The fill is the
-/// ink while all is well, turns the warning colour from [warningAt] and the
+/// colour while all is well, turns the warning colour from [warningAt] and the
 /// danger colour from [destructiveAt], so the bar says when to act. Unlike a
 /// progress bar it is not work in flight: it does not move on its own.
 ///
@@ -425,7 +425,7 @@ class MinimalMeter extends StatelessWidget {
   /// hairline's grey unless given), `foreground` the fill while all is well
   /// (the warning and danger colours still say when to act), `shape`,
   /// `borderRadius` and `corners` the bar's outline, `side` (or `edge`)
-  /// a rim round it, `minimumSize`, `maximumSize` and `fixedSize` its
+  /// a border round it, `minimumSize`, `maximumSize` and `fixedSize` its
   /// height (and width, where finite), and `textStyle` merges over the
   /// label's and the reading's type.
   final MinimalStyle? style;

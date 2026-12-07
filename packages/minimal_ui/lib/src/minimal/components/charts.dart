@@ -1,4 +1,4 @@
-/// Bar charts in the quiet ink with one bar in the full ink, and sparklines.
+/// Bar charts in the quiet text colour with one bar in the full text colour, and sparklines.
 library;
 
 import 'dart:math' as math;
@@ -17,12 +17,12 @@ import 'pressable.dart';
 
 /// A bar chart for a short series — a week of check-ins, a day of orders:
 /// thin square-shouldered bars on a hairline baseline, mono axis labels
-/// under them, and exactly one bar in the full ink, the highest unless
-/// [highlight] names another. Every other bar stays in the quiet ink; a
+/// under them, and exactly one bar in the full text colour, the highest unless
+/// [highlight] names another. Every other bar stays in the quiet text colour; a
 /// zero draws no bar at all.
 ///
-/// With [onBarPressed] each bar is a control (the wash, the focus ring, a
-/// hit column at the tap floor): a page keeps the tapped index and passes it back as
+/// With [onBarPressed] each bar is a control (the overlay, the focus ring, a
+/// hit column at the minimum tap target): a page keeps the tapped index and passes it back as
 /// [highlight] to read one bar out.
 ///
 /// ```dart
@@ -53,17 +53,17 @@ class MinimalBarChart extends StatelessWidget {
   final double? height;
 
   /// The chart's style, over `components.barChart` (`selected` for the bar
-  /// read out): `fill` the bars' ink (the full ink read out, the faint one
+  /// read out): `fill` the bars' colour (the full text colour read out, the faint one
   /// else, unless given), `shape`, `borderRadius` and `corners` a bar's
   /// outline, `side` (or `edge`) the baseline, `foreground` and
-  /// `textStyle` the axis labels' ink and type, `minimumSize`,
+  /// `textStyle` the axis labels' colour and text style, `minimumSize`,
   /// `maximumSize` and `fixedSize` the plot's height, and `tapTargetSize`
   /// a pressable bar's target. A bar is a mark, not a glyph or a card:
   /// `padding`, `iconColor`, `iconSize`, `shadows` and `depth` do not
   /// apply.
   final MinimalStyle? style;
 
-  /// The bar drawn in the full ink; null takes the highest.
+  /// The bar drawn in the full text colour; null takes the highest.
   final int? highlight;
 
   /// Makes every bar a control that reports its index.
@@ -248,7 +248,7 @@ class MinimalSparkline extends StatelessWidget {
   final Color? color;
 
   /// The line's style, over `components.sparkline`: `foreground` the line's
-  /// ink (under [color]) and `minimumSize`, `maximumSize` and `fixedSize`
+  /// colour (under [color]) and `minimumSize`, `maximumSize` and `fixedSize`
   /// its box's height. It draws only the line: `fill`, `edge`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `textStyle`,
   /// `iconColor`, `iconSize`, `shadows` and `depth` do not apply.

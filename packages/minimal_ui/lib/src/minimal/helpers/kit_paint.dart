@@ -154,16 +154,16 @@ Decoration minimalRingFrame(
   width: width,
 );
 
-/// The ground under the parts at [context]: the fill of the card, dialog,
+/// The background under the parts at [context]: the fill of the card, dialog,
 /// sheet, panel, toast or banner they stand in ([MinimalBackgroundFill]), made
-/// opaque over the ground around it; else the page's background. What a
+/// opaque over the background around it; else the page's background. What a
 /// focus ring's gap paints.
 Color minimalBackgroundColor(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_GroundMark>()?.fill ??
     context.minimalTheme.background;
 
-/// Publishes [fill] as the ground the parts in [child] stand on (see
-/// [minimalBackgroundColor]). A translucent fill is laid over the ground around it.
+/// Publishes [fill] as the background the parts in [child] stand on (see
+/// [minimalBackgroundColor]). A translucent fill is laid over the background around it.
 class MinimalBackgroundFill extends StatelessWidget {
   /// Stands [child] on [fill].
   const MinimalBackgroundFill({
@@ -337,7 +337,7 @@ class _RingFramePainter extends BoxPainter {
 }
 
 /// A floating panel (a popover, a menu, a list of options): the surface on
-/// `shapes.medium` with its hairline rim and the menu's shadow, clipped to
+/// `shapes.medium` with its hairline border and the menu's shadow, clipped to
 /// the outline. [style]'s fill, edge or side and shape win.
 class MinimalKitPanel extends StatelessWidget {
   /// A floating panel around [child].
@@ -359,7 +359,7 @@ class MinimalKitPanel extends StatelessWidget {
   /// and `shadows`.
   final MinimalStyle? style;
 
-  /// Space inside its rim.
+  /// Space inside its border.
   final EdgeInsetsGeometry padding;
 
   /// Its width; null sizes it to its content.
@@ -444,7 +444,7 @@ Widget minimalKitPresence(
 /// The outline of a row inside a panel: the panel's own, moved in by the
 /// panel's 4 px padding so the two stay concentric.
 /// Its style reads `shape`, `borderRadius`, `corners` and `padding` (the
-/// panel's room, which the row's corners shrink by).
+/// panel's space, which the row's corners shrink by).
 OutlinedBorder minimalKitRowShape(MinimalThemeData t, [MinimalStyle? style]) {
   final so = RawStyleOf([style, t.components.menu], const {});
   // Moved in by the panel's padding (a style's own, else 4 px), so a row's
@@ -456,13 +456,13 @@ OutlinedBorder minimalKitRowShape(MinimalThemeData t, [MinimalStyle? style]) {
 }
 
 /// One 32 px row of an open list or menu (an option, a menu item, an
-/// action). A chosen value is said as Minimal says a choice: its words in
-/// the full ink at medium weight, with the accent check; in a list that
-/// picks one ([choosing]) the other options stay in the muted ink. The
+/// action). A chosen value is said as Minimal says a choice: its text in
+/// the full text colour at medium weight, with the accent check; in a list that
+/// picks one ([choosing]) the other options stay in the muted text colour. The
 /// active row (the keyboard's, or the pointer's: an open list follows the
 /// pointer) takes the muted fill, a place and not a choice, so it never
 /// reads as a second chosen row; a destructive action the destructive
-/// ink. In a menu ([ring]) the keyboard's row adds the accent focus ring.
+/// colour. In a menu ([ring]) the keyboard's row adds the accent focus ring.
 class MinimalKitRow extends StatelessWidget {
   /// A row of a list a ui_core behaviour drives.
   const MinimalKitRow({
@@ -503,18 +503,18 @@ class MinimalKitRow extends StatelessWidget {
   /// A widget after the label: a shortcut, a count, a chevron.
   final Widget? trailing;
 
-  /// Whether it is chosen: its check, and its words in the full ink at
+  /// Whether it is chosen: its check, and its text in the full text colour at
   /// medium weight.
   final bool checked;
 
-  /// Whether it is one option of a list that picks one: unchosen, its words
-  /// stay in the muted ink, so the chosen one reads at a glance.
+  /// Whether it is one option of a list that picks one: unchosen, its text
+  /// stay in the muted text colour, so the chosen one reads at a glance.
   final bool choosing;
 
-  /// Whether it is destructive, in the destructive ink.
+  /// Whether it is destructive, in the destructive colour.
   final bool destructive;
 
-  /// The air before its glyph or words: 8, or what a select's list sets so
+  /// The space before its glyph or words: 8, or what a select's list sets so
   /// an option's words start where the field's value does.
   final double start;
 

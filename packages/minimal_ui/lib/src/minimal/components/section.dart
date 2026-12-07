@@ -17,7 +17,7 @@ import 'pressable.dart';
 /// and the page's rhythm above it.
 ///
 /// The header IS the Minimal group header ([MinimalSectionHeader]: 14 px of
-/// air above, 6 below, [MinimalThemeData.label] upper-cased, the count in
+/// space above, 6 below, [MinimalThemeData.label] upper-cased, the count in
 /// mono),
 /// so a section and a list's group read as one register — a heading in a
 /// list of facts, not a card. `gutter: true` insets the header to line up
@@ -64,9 +64,9 @@ class MinimalSection extends StatelessWidget {
   final bool gutter;
 
   /// The header's style, handed to its [MinimalSectionHeader] (over
-  /// `components.sectionHeader`): `padding` the band's room (in place of
+  /// `components.sectionHeader`): `padding` the band's space (in place of
   /// the gutter's), `minimumSize`, `maximumSize` and `fixedSize` its
-  /// height, `foreground` and `textStyle` the heading's ink and type,
+  /// height, `foreground` and `textStyle` the heading's colour and text style,
   /// `iconColor` and `iconSize` the chevron, and `tapTargetSize` the
   /// press target. The content is the caller's: the section draws no
   /// surface round it.

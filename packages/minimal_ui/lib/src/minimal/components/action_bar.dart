@@ -13,7 +13,7 @@ import 'button.dart';
 /// A page's persistent commit strip: a summary of what is about to happen
 /// on the leading side (a total, a count, the one line that matters) and
 /// the primary action on the trailing side. In `MinimalScaffold(footer:)` leave
-/// [floating] false — the screen owns the ground, the hairline and the
+/// [floating] false — the screen owns the background, the hairline and the
 /// insets; `floating: true` stands it on its own bordered card for a body
 /// that keeps its edges.
 ///
@@ -71,9 +71,9 @@ class MinimalActionBar extends StatelessWidget {
   final bool floating;
 
   /// The bar's style, over `components.actionBar` (`disabled` when the
-  /// built-in action has nothing to run): `fill` its face, `side` (or
-  /// `edge`) its rim, `shape`, `borderRadius` and `corners` its outline,
-  /// `shadows` and `depth` a lift, `padding` its room, `minimumSize`,
+  /// built-in action has nothing to run): `fill` its surface, `side` (or
+  /// `edge`) its border, `shape`, `borderRadius` and `corners` its outline,
+  /// `shadows` and `depth` a lift, `padding` its space, `minimumSize`,
   /// `maximumSize` and `fixedSize` its size, and `foreground` and
   /// `textStyle` the summary's figure. Floating, they restyle its card; on
   /// the footer band they draw a band of its own only when given. It draws

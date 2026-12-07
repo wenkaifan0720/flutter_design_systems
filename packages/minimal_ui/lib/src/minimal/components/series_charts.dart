@@ -53,12 +53,12 @@ class MinimalChartSlice {
 }
 
 /// The colours a chart gives its series in order: the accent first, then
-/// the ink, then a grey and the tones — so one series is the accent and a
+/// the text colour, then a grey and the tones — so one series is the accent and a
 /// second reads against it in either mode.
 ///
-/// By day the grey is the faint ink. By night the ink is softened a fifth
-/// toward the ground and the grey is the quiet ink: a slice of the full
-/// ink glares on the dark ground, and one of the faint ink all but sinks
+/// In light mode the grey is the faint text colour. In dark mode the text colour is softened a fifth
+/// toward the background and the grey is the quiet text colour: a slice of the full
+/// colour glares on the dark background, and one of the faint text colour all but sinks
 /// into it.
 List<Color> minimalChartPalette(MinimalThemeData t) => [
   t.primary,
@@ -151,11 +151,11 @@ class MinimalLineChart extends StatelessWidget {
 
   /// The chart's style, over `components.lineChart`: `side` (or `edge`) the
   /// rules (colour and width), `foreground` and `textStyle` the scale's and
-  /// the labels' ink and type, `fill` the ground the points stand on (the
+  /// the labels' colour and text style, `fill` the background the points stand on (the
   /// surface unless given: set it on a tinted card), `shape`,
   /// `borderRadius` and `corners` the focus ring's and the skeleton's
   /// outline, `minimumSize`, `maximumSize` and `fixedSize` the plot's
-  /// height, and `padding` the room round the chart (none unless given).
+  /// height, and `padding` the space round the chart (none unless given).
   /// Each series keeps its own colour: `iconColor`, `iconSize`, `shadows`
   /// and `depth` do not apply.
   final MinimalStyle? style;
@@ -207,7 +207,7 @@ class MinimalLineChart extends StatelessWidget {
   }
 }
 
-/// A [MinimalLineChart] with the ground under each line filled with one
+/// A [MinimalLineChart] with the background under each line filled with one
 /// flat, faint tint of its colour: for a
 /// quantity that accumulates or a total over time, where the area itself
 /// says "how much". Everything else — the scale, the labels, the legend,
@@ -242,11 +242,11 @@ class MinimalAreaChart extends StatelessWidget {
 
   /// The chart's style, over `components.areaChart`: `side` (or `edge`) the
   /// rules (colour and width), `foreground` and `textStyle` the scale's and
-  /// the labels' ink and type, `fill` the ground the points stand on (the
+  /// the labels' colour and text style, `fill` the background the points stand on (the
   /// surface unless given: set it on a tinted card), `shape`,
   /// `borderRadius` and `corners` the focus ring's and the skeleton's
   /// outline, `minimumSize`, `maximumSize` and `fixedSize` the plot's
-  /// height, and `padding` the room round the chart (none unless given).
+  /// height, and `padding` the space round the chart (none unless given).
   /// Each series keeps its own colour: `iconColor`, `iconSize`, `shadows`
   /// and `depth` do not apply.
   final MinimalStyle? style;
@@ -350,16 +350,16 @@ class _SeriesChartState extends State<_SeriesChart> {
   /// The scale's least width at the start edge.
   static const double _axis = 36;
 
-  /// The air between a scale figure and the plot.
+  /// The space between a scale figure and the plot.
   static const double _figureGap = 6;
 
-  /// The air between the plot's lowest rule and the labels under it.
+  /// The space between the plot's lowest rule and the labels under it.
   static const double _labelGap = 6;
 
   /// The bands over and under the plot, from the line a scale figure or a
   /// label takes at the text scale: over it ([head]) half that line, so the
   /// top figure, centred on the top rule, stands inside the chart's box;
-  /// under it ([strip]) the labels' line and the air above it.
+  /// under it ([strip]) the labels' line and the space above it.
   ({double head, double strip}) _bands(TextStyle figure, TextScaler scaler) {
     final tp = TextPainter(
       text: TextSpan(text: '0', style: figure),
@@ -766,7 +766,7 @@ class _ReadoutCard extends StatelessWidget {
 }
 
 /// An empty chart's rules: four hairlines a third of its box apart, top to
-/// bottom, as a plot's scale stands, with the words that say why between
+/// bottom, as a plot's scale stands, with the text that say why between
 /// the middle two.
 class _EmptyPlotPainter extends CustomPainter {
   const _EmptyPlotPainter({required this.rule, required this.stroke});
@@ -877,13 +877,13 @@ class _SeriesPainter extends CustomPainter {
   final double end;
   final double figureGap;
 
-  /// The band over the plot: room for the top figure's upper half.
+  /// The band over the plot: space for the top figure's upper half.
   final double head;
 
-  /// The band under the plot: the labels and the air over them.
+  /// The band under the plot: the labels and the space over them.
   final double strip;
 
-  /// The air between the lowest rule and the labels.
+  /// The space between the lowest rule and the labels.
   final double labelGap;
   final bool rtl;
   final TextScaler scaler;
@@ -1089,7 +1089,7 @@ class MinimalPieChart extends StatefulWidget {
   /// The parts.
   final List<MinimalChartSlice> slices;
 
-  /// The words under the figure in the hole ("Hours", "Total").
+  /// The text under the figure in the hole ("Hours", "Total").
   final String? centerLabel;
 
   /// The figure in the hole; null prints the total.
@@ -1120,7 +1120,7 @@ class MinimalPieChart extends StatefulWidget {
   /// track, `fill` the gaps between parts (the surface unless given: set it
   /// on a tinted card), `foreground` and `textStyle` the figure in the
   /// hole, `minimumSize`, `maximumSize` and `fixedSize` the diameter, and
-  /// `padding` the room round the chart (none unless given). Each part
+  /// `padding` the space round the chart (none unless given). Each part
   /// keeps its own colour and the ring stays round: `side`, `shape`,
   /// `borderRadius`, `corners`, `iconColor`, `iconSize`, `shadows` and
   /// `depth` do not apply.

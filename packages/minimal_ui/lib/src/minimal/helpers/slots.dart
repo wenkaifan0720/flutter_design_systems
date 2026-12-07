@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../glyphs.dart';
 import '../theme.dart';
 
-/// The words [slot] says when it is a [Text] (its data, or its span's
+/// The text [slot] says when it is a [Text] (its data, or its span's
 /// plain text), else null: what a part speaks, measures or searches when it
 /// was handed a widget.
 ///
@@ -18,7 +18,7 @@ String? minimalSlotText(Widget? slot) => switch (slot) {
 };
 
 /// [slot] drawn as a part's words, taking [Text]'s parameters. A [Text] is
-/// drawn as the part drew its words before 2.0: in [style] under the Text's
+/// drawn as the part drew its text before 2.0: in [style] under the Text's
 /// own, with the part's settings where the Text gives none. Any other widget
 /// sits under [style] and the settings as its default text style.
 ///

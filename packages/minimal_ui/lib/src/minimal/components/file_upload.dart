@@ -41,7 +41,7 @@ class MinimalUploadFile {
   /// 0..1 while it uploads; null once it is up (or before it starts).
   final double? progress;
 
-  /// Why it failed, printed in the destructive ink.
+  /// Why it failed, printed in the destructive colour.
   final Widget? error;
 }
 
@@ -52,12 +52,12 @@ class MinimalUploadFile {
 /// button.
 ///
 /// The zone is a control: a tap (or Enter) calls [onBrowse], where the app
-/// opens its file picker. [link] names the words in [title] that say so
-/// (`browse`): they print as a [MinimalLink]'s do, in the accent's ink with
+/// opens its file picker. [link] names the text in [title] that say so
+/// (`browse`): they print as a [MinimalLink]'s do, in the accent's colour with
 /// a thin underline, while the whole zone stays the one control. Dropping
 /// is the app's: it wires its platform's drop target and passes [dragOver]
 /// while a drag hovers, and only then the zone's dash and glyph turn to the
-/// full ink, no tint — the zone saying it will take the drop. A hovering
+/// full text colour, no tint — the zone saying it will take the drop. A hovering
 /// pointer alone changes nothing.
 ///
 /// ```dart
@@ -80,7 +80,7 @@ class MinimalFileUpload extends StatelessWidget {
   /// What to drop or choose.
   final String title;
 
-  /// The words in [title] that open the picker (`browse`), marked as a
+  /// The text in [title] that open the picker (`browse`), marked as a
   /// link's while [onBrowse] is set; null, or words [title] does not hold,
   /// mark nothing.
   final String? link;
@@ -102,16 +102,16 @@ class MinimalFileUpload extends StatelessWidget {
 
   /// The zone's style, over `components.fileUpload`, for its state
   /// (`dragged` while [dragOver], `disabled` without [onBrowse]): `side`
-  /// (or `edge`) its dash's colour and width, `fill` its ground, `shape`,
+  /// (or `edge`) its dash's colour and width, `fill` its background, `shape`,
   /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
-  /// lift, `padding` its room, `minimumSize`, `maximumSize` and
-  /// `fixedSize` its size, `foreground` and `textStyle` the title's ink and
-  /// type (the hint keeps the quiet ink), `iconColor` and `iconSize` the
+  /// lift, `padding` its space, `minimumSize`, `maximumSize` and
+  /// `fixedSize` its size, `foreground` and `textStyle` the title's colour and
+  /// type (the hint keeps the quiet text colour), `iconColor` and `iconSize` the
   /// upload glyph, and `overlay` and `tapTargetSize` its press. The file
   /// rows under it keep the look's list rows.
   final MinimalStyle? style;
 
-  /// [title], its [link] words in a link's ink and underline (as
+  /// [title], its [link] words in a link's colour and underline (as
   /// [MinimalLink] draws them) while the zone can browse. Words only: the
   /// zone takes the tap.
   TextSpan _title(MinimalThemeData t) {

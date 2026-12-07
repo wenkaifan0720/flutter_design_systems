@@ -19,14 +19,14 @@ import '../theme.dart';
 import 'tag.dart';
 
 /// One action a [MinimalSwipeActions] row reveals: a square the row's full
-/// height on the muted ground, holding the glyph over a short label in its
-/// [tone]'s ink.
+/// height on the muted background, holding the glyph over a short label in its
+/// [tone]'s colour.
 ///
-/// Destructive actions say `destructive: true` (the destructive ink): a
-/// "Delete" is in the full ink until it says so, as Minimal never reads a
+/// Destructive actions say `destructive: true` (the destructive colour): a
+/// "Delete" is in the full text colour until it says so, as Minimal never reads a
 /// label's words (they are a word in one language only). Every other word
-/// is the full ink, or a status's own ink — `success` for a "done",
-/// `warning` for a snooze — and `neutral` is the quiet ink of a "more".
+/// is the full text colour, or a status's own colour — `success` for a "done",
+/// `warning` for a snooze — and `neutral` is the quiet text colour of a "more".
 ///
 /// ```dart
 /// MinimalSwipeAction('Archive', icon: Icon(LucideIcons.archive), onPressed: archive)
@@ -52,10 +52,10 @@ class MinimalSwipeAction {
   /// A glyph over the label.
   final Widget? icon;
 
-  /// The destructive register: the destructive ink, whatever [tone] says.
+  /// The destructive register: the destructive colour, whatever [tone] says.
   final bool destructive;
 
-  /// The words' ink; null takes the full ink (the destructive ink for
+  /// The text's colour; null takes the full text colour (the destructive colour for
   /// [destructive]).
   final MinimalTone? tone;
 
@@ -65,7 +65,7 @@ class MinimalSwipeAction {
 }
 
 /// Leading and trailing swipe actions for a list row: dragging the row
-/// aside reveals square actions the row's full height on the muted ground,
+/// aside reveals square actions the row's full height on the muted background,
 /// a hairline between each, with no rounding and no gap: the acts are
 /// words, as everything in Minimal is; no block of colour stands behind
 /// them.
@@ -118,11 +118,11 @@ class MinimalSwipeActions extends StatelessWidget {
   final bool initiallyOpen;
 
   /// The revealed squares' style, over `components.swipeActions`, for each
-  /// square's state (`pressed`, `focused`, `hovered`): `fill` its ground,
-  /// `side` (or `edge`) the rule toward the row, `overlay` its wash,
-  /// `foreground` its word's and glyph's ink (over every action's tone),
+  /// square's state (`pressed`, `focused`, `hovered`): `fill` its background,
+  /// `side` (or `edge`) the rule toward the row, `overlay` its overlay,
+  /// `foreground` its word's and glyph's colour (over every action's tone),
   /// `textStyle` the word's type, `iconColor` and `iconSize` the glyph,
-  /// `padding` its room, and `minimumSize`, `maximumSize` and `fixedSize`
+  /// `padding` its space, and `minimumSize`, `maximumSize` and `fixedSize`
   /// the least width of a square (the widest word still widens them). The
   /// squares butt into one strip under the row and take their taps from
   /// ui_core's: `shape`, `borderRadius`, `corners`, `shadows`, `depth`
@@ -135,7 +135,7 @@ class MinimalSwipeActions extends StatelessWidget {
   static const double actionWidth = 64;
 
   /// The squares' width on this row: [actionWidth], or the widest word with
-  /// its square's side air where that is wider.
+  /// its square's side space where that is wider.
   double _extent(BuildContext context) {
     final t = context.minimalTheme;
     final so = RawStyleOf([style, t.components.swipeActions], const {});
@@ -217,10 +217,10 @@ class MinimalSwipeActions extends StatelessWidget {
   }
 }
 
-/// One revealed square: the muted ground with a hairline on its side toward
+/// One revealed square: the muted background with a hairline on its side toward
 /// the row (between two squares, and between the row and the inner one;
 /// none at the row's outer edge), the
-/// glyph over the label in the tone's ink when the row is tall enough to
+/// glyph over the label in the tone's colour when the row is tall enough to
 /// carry both at the current text scale, else the label alone; the word is
 /// what says what the square does.
 class _ActionCell extends StatelessWidget {
@@ -237,18 +237,18 @@ class _ActionCell extends StatelessWidget {
   /// theme's.
   final List<MinimalStyle?> styles;
 
-  /// The cell's air above and below its content, and between the glyph and
+  /// The cell's space above and below its content, and between the glyph and
   /// the label.
   static const double _padV = 3;
   static const double _gap = MinimalSpacing.s2;
   static const double _glyph = MinimalIconSize.i14;
 
-  /// The cell's air at each side of its word: a word that widens the
+  /// The cell's space at each side of its word: a word that widens the
   /// squares (larger text, a longer word) keeps 12 px from the divider and
-  /// the row's end, as a button keeps its words off its edge.
+  /// the row's end, as a button keeps its text off its edge.
   static const double padH = MinimalSpacing.s12;
 
-  /// The label's type, before its ink.
+  /// The label's type, before its colour.
   static TextStyle labelStyleOf(MinimalThemeData t) => t.caption.medium;
 
   @override
@@ -348,7 +348,7 @@ class _ActionCell extends StatelessWidget {
 /// Swipe-to-delete for a list row, pulled from the trailing edge only.
 ///
 /// ONE direction, endToStart: a row that dismisses both ways deletes on a
-/// mis-swipe toward the back gesture. Under the row lies the muted ground,
+/// mis-swipe toward the back gesture. Under the row lies the muted background,
 /// square and full-bleed like the row itself, with the trash glyph and
 /// [label] in [MinimalThemeData.destructiveText] at the trailing gutter, so the
 /// intent is legible before the finger commits. A short swipe holds the
@@ -383,14 +383,14 @@ class MinimalDismissible extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The word on the ground behind the row.
+  /// The word on the background behind the row.
   final String? label;
 
-  /// The ground's style, over `components.dismissible`, for its state
+  /// The background's style, over `components.dismissible`, for its state
   /// (`pressed`, `focused`, `hovered`): `fill` its colour, `overlay` its
-  /// wash, `foreground` and `textStyle` its word's ink and type, `iconColor`
-  /// and `iconSize` the trash glyph, `padding` its room, and `minimumSize`,
-  /// `maximumSize` and `fixedSize` its width held open. The ground is
+  /// overlay, `foreground` and `textStyle` its word's colour and text style, `iconColor`
+  /// and `iconSize` the trash glyph, `padding` its space, and `minimumSize`,
+  /// `maximumSize` and `fixedSize` its width held open. The background is
   /// square and full-bleed under the row, and its tap is ui_core's: `shape`,
   /// `borderRadius`, `corners`, `side`, `edge`, `shadows`, `depth` and
   /// `tapTargetSize` do not apply.

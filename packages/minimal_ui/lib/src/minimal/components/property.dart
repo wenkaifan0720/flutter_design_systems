@@ -20,7 +20,7 @@ import 'pressable.dart';
 import 'tag.dart';
 
 /// The property register's measure: the glyph column, the label column
-/// (scaled with the text so a label never wraps under its value), the air
+/// (scaled with the text so a label never wraps under its value), the space
 /// between them, the status dot, the row's type, and the create-form
 /// pill's corners, side padding and type.
 abstract final class _PropertyMetrics {
@@ -54,10 +54,10 @@ class MinimalDescriptionList extends StatelessWidget {
   final List<MinimalProperty> properties;
 
   /// The list's style, over `components.descriptionList`: `side` (or
-  /// `edge`) the rule over the first row and `padding` the room round the
+  /// `edge`) the rule over the first row and `padding` the space round the
   /// rows (none unless given). `fill`, `shape`, `borderRadius` or
   /// `corners` frame the rows as one group instead, clipped to the outline,
-  /// with `side` (or `edge`) its rim and `shadows` and `depth` its lift.
+  /// with `side` (or `edge`) its border and `shadows` and `depth` its lift.
   final MinimalStyle? style;
 
   @override
@@ -88,13 +88,13 @@ class MinimalDescriptionList extends StatelessWidget {
 }
 
 /// One row of a [MinimalDescriptionList]: the property's glyph, its name in
-/// the quiet ink on a fixed label column, then its value in the ink.
+/// the quiet text colour on a fixed label column, then its value in the text colour.
 ///
 /// [mono] prints the value as data (a time, an id, a date), and the
 /// figures of its [detail] with it; [tone] leads the value with a status
-/// dot; [detail] follows it in the quiet ink after a middle dot (`12d ·
+/// dot; [detail] follows it in the quiet text colour after a middle dot (`12d ·
 /// best 21d`); [child] replaces the value with any widget (an avatar and a
-/// name). A property with no value prints [placeholder] in the quiet ink.
+/// name). A property with no value prints [placeholder] in the quiet text colour.
 /// [onPressed] makes the row the control that edits it; [items] instead opens
 /// the property's choices as a [MinimalMenu] anchored to the row, which is
 /// what a status, a priority or an assignee usually wants.
@@ -135,13 +135,13 @@ class MinimalProperty extends StatelessWidget {
   /// What it is.
   final String label;
 
-  /// The row's style, over `components.property`: `fill` its face (none
+  /// The row's style, over `components.property`: `fill` its surface (none
   /// unless given), `side` (or `edge`) the rule under it, `shape`,
-  /// `borderRadius` and `corners` the face's and the press wash's outline,
-  /// `shadows` and `depth` a lift, `padding` its room (none unless
+  /// `borderRadius` and `corners` the surface's and the pressed overlay's outline,
+  /// `shadows` and `depth` a lift, `padding` its space (none unless
   /// given), `minimumSize`, `maximumSize` and `fixedSize` its height (the
   /// compact row height at least unless given), `foreground` and
-  /// `textStyle` the value's ink and type, `iconColor` and `iconSize` the
+  /// `textStyle` the value's colour and text style, `iconColor` and `iconSize` the
   /// glyph, and `tapTargetSize` the press target.
   final MinimalStyle? style;
 
@@ -454,8 +454,8 @@ class MinimalProperty extends StatelessWidget {
 /// `🔔 21:30` — the control that opens the property's menu or picker.
 ///
 /// Every pill is the same outline. [hasValue] is a property that has a value:
-/// its glyph and value in the ink. An unset one prints the property's name
-/// (`Goal`, `Start date`) and its glyph in the quiet ink. [name] tells a screen reader which property a set pill holds.
+/// its glyph and value in the text colour. An unset one prints the property's name
+/// (`Goal`, `Start date`) and its glyph in the quiet text colour. [name] tells a screen reader which property a set pill holds.
 /// No [onPressed] means disabled. Line several up in a [MinimalPropertyBar].
 ///
 /// ```dart
@@ -485,10 +485,10 @@ class MinimalPropertyPill extends StatelessWidget {
 
   /// The pill's style, over `components.propertyPill`, for its state
   /// (`selected` when [hasValue], `disabled` with nothing to open): `fill`
-  /// its face (none unless given), `side` (or `edge`) its rim, `shape`,
+  /// its surface (none unless given), `side` (or `edge`) its border, `shape`,
   /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
-  /// lift, `padding` its room, `minimumSize`, `maximumSize` and
-  /// `fixedSize` its size, `foreground` and `textStyle` the label's ink and
+  /// lift, `padding` its space, `minimumSize`, `maximumSize` and
+  /// `fixedSize` its size, `foreground` and `textStyle` the label's colour and
   /// type, `iconColor` and `iconSize` the glyph, and `tapTargetSize` the
   /// press target.
   final MinimalStyle? style;
@@ -499,8 +499,8 @@ class MinimalPropertyPill extends StatelessWidget {
   /// The property the pill edits, announced before a set value.
   final String? name;
 
-  /// Whether the property has a value: printed in the ink (else the name
-  /// in the muted ink).
+  /// Whether the property has a value: printed in the text colour (else the name
+  /// in the muted text colour).
   final bool hasValue;
 
   /// Print [label] in mono (a time, a date).
@@ -634,9 +634,9 @@ class MinimalPropertyPill extends StatelessWidget {
 
 /// A create form's row of [MinimalPropertyPill]s, wrapping onto a second
 /// line rather than overflowing: the set properties first, then the ones
-/// still to choose, their faces 6 px apart or as far as their targets
-/// need. Every pill keeps the tap floor, the first and last lines'
-/// included, its target taking the air between the faces.
+/// still to choose, their surfaces 6 px apart or as far as their targets
+/// need. Every pill keeps the minimum tap target, the first and last lines'
+/// included, its target taking the space between the surfaces.
 ///
 /// ```dart
 /// MinimalPropertyBar(pills: [MinimalPropertyPill(icon: Icon(LucideIcons.repeat), label: 'Every evening', hasValue: true, onPressed: pickRepeat), MinimalPropertyPill(icon: Icon(LucideIcons.target), label: 'Goal', onPressed: pickGoal)])

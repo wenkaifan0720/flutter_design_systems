@@ -20,8 +20,8 @@ import 'pressable.dart';
 
 /// Two to four mutually exclusive views of the same content — Week · Month
 /// · Year, List · Board — as a bordered 32 px control (28 with
-/// `small: true`): a hairline track on the ground, and the chosen segment's
-/// hairline in the ink, its words at medium weight, sliding to the chosen
+/// `small: true`): a hairline track on the background, and the chosen segment's
+/// hairline in the text colour, its text at medium weight, sliding to the chosen
 /// segment. Use chips for filters and a picker row
 /// for a longer set of choices.
 ///
@@ -38,9 +38,9 @@ import 'pressable.dart';
 /// of it, checked when chosen, as ui_core's `RawSegmentedButton` says a
 /// single choice. A null [onChanged] dims the whole control,
 /// track and thumb, and the choice keeps only the thumb's hairline, in the
-/// muted ink, its words regular like the rest: a disabled control never
+/// muted text colour, its text regular like the rest: a disabled control never
 /// reads stronger than an enabled one. The hit area pads out
-/// to the tap floor.
+/// to the minimum tap target.
 ///
 /// [style] dresses one control, `components.segmentedButton` every one.
 /// Per segment, resolved with [WidgetState.selected] on the chosen one:
@@ -114,7 +114,7 @@ class MinimalSegmentedButton<T> extends StatefulWidget {
 }
 
 /// One segment of a [MinimalSegmentedButton]: the [value] it stands for, its
-/// [label] and, optionally, a 16 px [icon] before the words.
+/// [label] and, optionally, a 16 px [icon] before the text.
 ///
 /// ```dart
 /// MinimalButtonSegment('board', Text('Board'), icon: Icon(LucideIcons.kanban))
@@ -130,7 +130,7 @@ class MinimalButtonSegment<T> {
   /// The segment's words.
   final Widget label;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 }
 

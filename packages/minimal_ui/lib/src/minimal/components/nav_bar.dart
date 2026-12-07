@@ -13,9 +13,9 @@ import 'pressable.dart';
 import 'nav_item.dart';
 
 /// Minimal's bottom navigation: a slim bar docked on the bottom edge — a
-/// 1 px top hairline over [MinimalChromeMetrics.tabHeight] of the ground, then
+/// 1 px top hairline over [MinimalChromeMetrics.tabHeight] of the background, then
 /// the bottom safe area — with a 20 px glyph over a 10.5 px label per tab.
-/// The current tab is the ink; the rest are the quiet ink. An optional
+/// The current tab is the text colour; the rest are the quiet text colour. An optional
 /// [action] stands as a square at the trailing end: the app's one act
 /// reachable from every root.
 ///
@@ -58,20 +58,20 @@ class MinimalNavigationBar extends StatelessWidget {
   /// What the action does, announced for the icon-only square.
   final String? actionLabel;
 
-  /// Accent-fill the square; otherwise it wears the ink.
+  /// Accent-fill the square; otherwise it wears the text colour.
   final bool actionAccent;
 
   /// A key for the create square, for tests to find it.
   final Key? actionKey;
 
-  /// The bar's style, over `components.navigationBar`: `fill` is its ground
-  /// (the ground unless given), `side` (or `edge`) the rule along its top, `depth` and
-  /// `shadows` lift it, `padding` is its room, and `minimumSize`,
+  /// The bar's style, over `components.navigationBar`: `fill` is its background
+  /// (the background unless given), `side` (or `edge`) the rule along its top, `depth` and
+  /// `shadows` lift it, `padding` is its space, and `minimumSize`,
   /// `maximumSize` and `fixedSize` hold its 56 px band (the bottom safe area comes under it). `shape`,
-  /// `borderRadius` and `corners` outline each tab (the press wash and
+  /// `borderRadius` and `corners` outline each tab (the pressed overlay and
   /// the focus ring). For each place's state (`selected`), `foreground`
-  /// inks it, `iconColor` and `iconSize` set its glyph and `textStyle`
-  /// merges over its label; the current place says itself in ink, never on a
+  /// colours it, `iconColor` and `iconSize` set its glyph and `textStyle`
+  /// merges over its label; the current place says itself in colour, never on a
   /// plate.
   final MinimalStyle? style;
 

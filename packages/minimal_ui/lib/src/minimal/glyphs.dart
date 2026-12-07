@@ -18,7 +18,7 @@ import 'theme.dart';
 abstract final class MinimalGlyphs {
   /// Lucide for each of ui_core's shared roles, re-cut to the theme's
   /// [MinimalThemeData.iconStroke] as [MinimalIcon] draws, in the part's
-  /// icon size and ink: the theme's default.
+  /// icon size and colour: the theme's default.
   static const RawGlyphs lucide = RawGlyphs({
     RawGlyph.back: _back,
     RawGlyph.forward: _forward,
@@ -112,7 +112,7 @@ Widget _lucide(BuildContext context, IconData icon) {
 }
 
 /// The theme's glyph for [role] ([MinimalThemeData.glyphs]), at [size] in
-/// [color] (the quiet ink unless given), as [MinimalIcon] draws an icon, and
+/// [color] (the quiet text colour unless given), as [MinimalIcon] draws an icon, and
 /// named [semanticLabel] for a screen reader (silent when null). What a part
 /// draws where it shows a close, a chevron, a check or a status mark of its
 /// own, so an app's glyph set reaches every part. A role the theme's set
@@ -138,8 +138,8 @@ class MinimalGlyph extends StatelessWidget {
   /// a part's glyph slot (as an [Icon]'s is).
   final double? size;
 
-  /// Null takes [MinimalThemeData.mutedForeground], the glyph ink of a
-  /// Minimal row, or the part's glyph ink in a part's glyph slot.
+  /// Null takes [MinimalThemeData.mutedForeground], the glyph colour of a
+  /// Minimal row, or the part's glyph colour in a part's glyph slot.
   final Color? color;
 
   /// What a screen reader says for it; null for a glyph beside words that

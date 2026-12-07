@@ -19,9 +19,9 @@ import 'button.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialogAction;
 
-/// Minimal's confirm dialog — the kit's only modal question: a compact
+/// Minimal's confirm dialog — Minimal's only modal question: a compact
 /// card centred over the scrim, its title in [MinimalThemeData.h3], the
-/// [message] in the quiet 13 px ink, and small buttons right-aligned in a
+/// [message] in the quiet 13 px colour, and small buttons right-aligned in a
 /// footer under a hairline (stacked, the confirm on top, when they do not
 /// share a line). [showMinimalDialog] raises it; raised, the confirm
 /// answers true and the cancel false (after [onConfirm] or [onCancel], when

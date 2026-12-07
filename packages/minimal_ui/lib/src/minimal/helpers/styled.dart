@@ -52,7 +52,7 @@ extension MinimalStyleReading on RawStyleOf {
     OutlinedBorder own,
   ) => shaped ? outline(t, corner) : own;
 
-  /// The rim: a [side] wins; else an [sideColor] (or the part's [own] colour) at
+  /// The border: a [side] wins; else an [sideColor] (or the part's [own] colour) at
   /// [width]; none when neither says a colour. In the error state a side or
   /// edge the layers give alike with and without the error takes [own], the
   /// part's error colour ([sideIn], [edgeIn]).
@@ -98,14 +98,14 @@ extension MinimalStyleReading on RawStyleOf {
   BorderSide rule(BorderSide own) =>
       side ?? (sideColor == null ? own : own.copyWith(color: sideColor));
 
-  /// The words' style: the look's [own], with a layer's text style merged
+  /// The text's style: the look's [own], with a layer's text style merged
   /// over it and [colour] last.
   TextStyle text(TextStyle own, Color colour) {
     final layered = textStyle;
     return (layered == null ? own : own.merge(layered)).copyWith(color: colour);
   }
 
-  /// The wash, the outline and the tap target of every layer as one style,
+  /// The overlay, the outline and the tap target of every layer as one style,
   /// each state falling through the layers as the part's own slots do: what
   /// its `MinimalPressable` reads. Null when no layer is set.
   RawStyle? get press {
@@ -121,7 +121,7 @@ extension MinimalStyleReading on RawStyleOf {
     );
   }
 
-  /// [press] without the outline: the wash and the tap target of every
+  /// [press] without the outline: the overlay and the tap target of every
   /// layer, for a part whose cells take their outline from a frame (an
   /// action sheet's rows). Null when no layer is set.
   RawStyle? get pressStyle {
@@ -134,10 +134,10 @@ extension MinimalStyleReading on RawStyleOf {
     );
   }
 
-  /// The face's size: the part's [own], each side a layer's `fixedSize`
+  /// The surface's size: the part's [own], each side a layer's `fixedSize`
   /// gives taking it (an infinite side keeps [own]'s), then held between
-  /// `minimumSize` and `maximumSize`. A face this sizes keeps its tap
-  /// target: the press round it grows to the floor whatever the face.
+  /// `minimumSize` and `maximumSize`. A surface this sizes keeps its tap
+  /// target: the press round it grows to the minimum tap target whatever the surface.
   Size boxSize(Size own) {
     final fixed = fixedSize;
     var w = fixed != null && fixed.width.isFinite ? fixed.width : own.width;
@@ -153,9 +153,9 @@ extension MinimalStyleReading on RawStyleOf {
     return Size(w, h);
   }
 
-  /// [own], the part's constraints on its face, with the layers' sizes laid
+  /// [own], the part's constraints on its surface, with the layers' sizes laid
   /// over: `minimumSize` raises the least, `maximumSize` lowers the most,
-  /// and each finite side of `fixedSize` holds the face to it. As given
+  /// and each finite side of `fixedSize` holds the surface to it. As given
   /// when no layer names a size.
   BoxConstraints boxConstraints([BoxConstraints? own]) {
     final least = minimumSize, most = maximumSize, fixed = fixedSize;
@@ -218,9 +218,9 @@ extension MinimalStyleReading on RawStyleOf {
   /// border does, else it is painted over the first row's top edge; or,
   /// when a layer names a `fill` or an
   /// outline (`shape`, `borderRadius`, `corners`), framed as one group at
-  /// [corner]: the face, its rim (`side` or `edge`) and its lift
+  /// [corner]: the surface, its border (`side` or `edge`) and its lift
   /// (`shadows` or `depth`), the rows clipped to its outline so their
-  /// washes keep inside its corners.
+  /// overlays keep inside its corners.
   Widget group(
     BuildContext context,
     MinimalThemeData t,
@@ -310,8 +310,8 @@ RawCorner _ownStep(MinimalThemeData t, RawCorner own) =>
     own == RawCorner.full && t.shapes.square ? RawCorner.none : own;
 
 /// The tap target a part's `tapTargetSize` asks for in [context]: [want]
-/// raised to the floor where it is smaller (a target never falls under the
-/// floor); null, the floor itself.
+/// raised to the minimum tap target where it is smaller (a target never falls under the
+/// minimum tap target); null, the minimum tap target itself.
 Size? minimalRaisedTarget(BuildContext context, Size? want) {
   if (want == null) return null;
   final floor = RawTapTargets.of(context).sizeOn();
@@ -465,12 +465,12 @@ MinimalStyle? minimalLayered(List<MinimalStyle?> layers) {
 }
 
 /// A line [width] wide in [color], or none at all at 0: a theme's hairline,
-/// rim or focus ring set to 0 draws nothing (a [BorderSide] of width 0 would
+/// border or focus ring set to 0 draws nothing (a [BorderSide] of width 0 would
 /// paint a device hairline).
 BorderSide minimalLineSide(Color color, double width) =>
     width <= 0 ? BorderSide.none : BorderSide(color: color, width: width);
 
-/// What a framed part paints on [shape]: its [fill], its rim ([side]) and
+/// What a framed part paints on [shape]: its [fill], its border ([side]) and
 /// [shadows]. A rounded rectangle paints as a [BoxDecoration], the look's
 /// own path pixel for pixel; any other outline as a [ShapeDecoration].
 /// A [side] that is [BorderSide.none] keeps the shape's own.
@@ -497,7 +497,7 @@ Decoration minimalFrame(
 }
 
 /// [shape] grown or shrunk by [factor] (a 20 px check on a 16 px scale):
-/// its corners and rim; as given at 1, or when it does not scale to an
+/// its corners and border; as given at 1, or when it does not scale to an
 /// outline.
 OutlinedBorder minimalScaled(OutlinedBorder shape, double factor) {
   if (factor == 1) return shape;

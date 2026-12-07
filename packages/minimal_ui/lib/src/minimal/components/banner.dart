@@ -22,7 +22,7 @@ import 'tag.dart';
 /// A notice that stands in the page until it is dealt with — a trial that
 /// ends Friday, a sync that failed, a setting that needs a look: a framed
 /// block on the `shapes.medium` step, the [tone]'s glyph at its start, a
-/// [title] in the ink, a quiet [message], at most two [actions] under them
+/// [title] in the text colour, a quiet [message], at most two [actions] under them
 /// (Minimal's buttons, small), and a close button at its end when
 /// [onDismissed] is given.
 ///
@@ -64,7 +64,7 @@ class MinimalBanner extends StatelessWidget {
   /// The glyph at its start; null takes the tone's own.
   final Widget? icon;
 
-  /// At most two small buttons under the words.
+  /// At most two small buttons under the text.
   final List<Widget> actions;
 
   /// Shows a close button that calls this.

@@ -30,11 +30,11 @@ const double _row = 40;
 const double _box = 16;
 const double _check = 40;
 
-/// The sort arrow after a header's label, and the air before it.
+/// The sort arrow after a header's label, and the space before it.
 const double _sortGlyph = 12;
 const double _sortGap = 2;
 
-/// One column of a [MinimalDataTable]: its [label], the words a row shows
+/// One column of a [MinimalDataTable]: its [label], the text a row shows
 /// in it ([value]), and whether a press on its header sorts it.
 ///
 /// ```dart
@@ -57,7 +57,7 @@ class MinimalDataColumn<R> {
   /// Its heading, printed in capitals.
   final String label;
 
-  /// The words a row shows in it.
+  /// The text a row shows in it.
   final String Function(R row) value;
 
   /// What a row sorts by; null with [sortable] sorts by [value].
@@ -97,14 +97,14 @@ class MinimalDataColumn<R> {
 /// cells keep the gutter at each side; past a check column the figures end
 /// as far in as the boxes start (12 px), so the two sides match. Figure
 /// and id columns take their content's width, 16 px apart, and the other
-/// columns share the rest by need: each its words first, then what is over
-/// by [MinimalDataColumn.flex]. Short of room the gaps close to 8 px (the
+/// columns share the rest by need: each its text first, then what is over
+/// by [MinimalDataColumn.flex]. Short of space the gaps close to 8 px (the
 /// gap after a figure or id column keeps its 16, so an id never reads as
 /// one string with what follows) and the shared columns' words are cut,
 /// never under 72 px
 /// and never into a
 /// badge; past that (a phone, large text) the table scrolls sideways as one
-/// piece, its words fading at the cut edge while its band and rules run on
+/// piece, its text fading at the cut edge while its band and rules run on
 /// to the frame's edge. One tab
 /// stop for the rows: Up and Down move, Home and End to the ends, Enter
 /// opens a row ([onRowActivated]). The behaviour is ui_core's
@@ -160,12 +160,12 @@ class MinimalDataTable<R> extends StatefulWidget {
 
   /// The table's style, over `components.table`. For each row's state
   /// (`selected`, `hovered`, `focused`, `pressed`), `fill` is the row's
-  /// face (the selection wash when selected, none otherwise); `side` (or
+  /// surface (the selection overlay when selected, none otherwise); `side` (or
   /// `edge`) is the rules under the rows and the header band; `shape`,
-  /// `borderRadius` and `corners` outline a row's face and wash;
-  /// `padding`'s start and end are the room at a row's ends (where no check
+  /// `borderRadius` and `corners` outline a row's surface and overlay;
+  /// `padding`'s start and end are the space at a row's ends (where no check
   /// column leads); `minimumSize`, `maximumSize` and `fixedSize` hold a
-  /// row's height; `foreground` and `textStyle` the text cells' ink and
+  /// row's height; `foreground` and `textStyle` the text cells' colour and
   /// type, measured as drawn; `iconSize` the sort arrow. The header keeps
   /// its register.
   final MinimalStyle? style;

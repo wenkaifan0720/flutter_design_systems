@@ -18,8 +18,8 @@ abstract final class MinimalFieldMetrics {
   /// A boxed field's side inset, before the glyph and after the value.
   static const double inset = MinimalChromeMetrics.fieldInset;
 
-  /// How far a flush form row's press wash and focus ring reach past its
-  /// words on either side (`MinimalPressable.outset`): its words line up
+  /// How far a flush form row's pressed overlay and focus ring reach past its
+  /// words on either side (`MinimalPressable.outset`): its text lines up
   /// with the form's labels at rest, and its feedback still stands clear of
   /// them. Inside the page's 18 px gutter and a card's 14 px inset, so it
   /// never runs past the surface the form stands on.
@@ -28,9 +28,9 @@ abstract final class MinimalFieldMetrics {
   );
 
   /// How far a focused field's accent edge reaches in from its outline: its
-  /// rim and half a pixel more. A field shows focus by its own edge, never
+  /// border and half a pixel more. A field shows focus by its own edge, never
   /// by a ring outside it, so the accent stays within the 1.5 px a thin
-  /// line can carry and the field keeps its size and its words' places.
+  /// line can carry and the field keeps its size and its text's places.
   static const double focusEdge = 1.5;
 
   /// The text cursor's width: a hair heavier than the 1 px rule it sits
@@ -46,7 +46,7 @@ abstract final class MinimalFieldMetrics {
 }
 
 /// How far a boxed text field's words stand in from its leading edge
-/// (`MinimalTextField`): its rim, its side inset at the theme's density, and
+/// (`MinimalTextField`): its border, its side inset at the theme's density, and
 /// past a leading glyph with [icon]. Where a select's open list starts its
 /// options' words, so they meet the field's value.
 double minimalFieldTextStart(
@@ -73,14 +73,14 @@ double minimalFieldTextStart(
 /// The mono value style: [MinimalThemeData.mono] at the value size on its own
 /// line height — what a field, a date pill and a calendar day print.
 extension MinimalFieldType on MinimalThemeData {
-  /// The mono face at a value's size, on its own line height.
+  /// The mono typeface at a value's size, on its own line height.
   TextStyle get monoValue => mono.copyWith(
     fontSize: MinimalFieldMetrics.valueType,
     height: MinimalFieldMetrics.valueLeading / MinimalFieldMetrics.valueType,
   );
 }
 
-/// A focused field's edge: the accent over the field's rim, reaching
+/// A focused field's edge: the accent over the field's border, reaching
 /// [MinimalFieldMetrics.focusEdge] in from [shape]'s outline and never past
 /// it. However focus came (a tap, a click, Tab), the field shows it the same
 /// way, with no ring outside. An [invalid] field's edge takes the danger tone
@@ -234,7 +234,7 @@ class MinimalFieldOpenScope extends InheritedWidget {
 
 /// A boxed field's value area as one screen-reader node — the text input
 /// and the name a caller puts on it — whose bounds are the band a tap lands
-/// in (the box grown to the band's tap floor, [minimalBandTapTargetHeight],
+/// in (the box grown to the band's minimum tap target, [minimalBandTapTargetHeight],
 /// which the band round the box lays out), not the one line of text it
 /// paints: the target a screen reader outlines, and an accessibility audit
 /// measures, is the one a finger or a pointer has.
@@ -286,7 +286,7 @@ class _RenderFieldTarget extends RenderProxyBox {
       ..isMergingSemanticsOfDescendants = true;
   }
 
-  /// The painted value area, grown about its centre to the floor's band.
+  /// The painted value area, grown about its centre to the minimum tap target's band.
   @override
   Rect get semanticBounds {
     final min = _floor;

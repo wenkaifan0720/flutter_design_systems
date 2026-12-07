@@ -54,8 +54,8 @@ List<int?> _pages(int page, int count, int siblings) {
 /// page stands on the surface inside the control edge, the rest are bare.
 /// Under 360 px it folds to "Page 3 of 12" between the two arrows.
 ///
-/// [page] counts from 0. Each control keeps the tap floor's target, and its press
-/// wash and focus ring take its own square.
+/// [page] counts from 0. Each control keeps the minimum tap target, and its press
+/// overlay and focus ring take its own square.
 ///
 /// ```dart
 /// MinimalPagination(page: page, pageCount: 12, onPageChanged: (p) => setState(() => page = p))
@@ -90,12 +90,12 @@ class MinimalPagination extends StatelessWidget {
 
   /// The pager's style, over `components.pagination`. For each page
   /// cell's state (`selected` is the current page, `disabled` a pager that
-  /// doesn't move), `fill` is its face (the surface under the current page
-  /// unless given), `side` (or `edge`) its rim, `shape`, `borderRadius`
+  /// doesn't move), `fill` is its surface (the surface under the current page
+  /// unless given), `side` (or `edge`) its border, `shape`, `borderRadius`
   /// and `corners` its outline, `shadows` and `depth` a lift, `padding`
-  /// its room, `minimumSize`, `maximumSize` and `fixedSize` its size (the
+  /// its space, `minimumSize`, `maximumSize` and `fixedSize` its size (the
   /// control height square unless given), `foreground` and `textStyle`
-  /// the number's ink and type (and the narrow form's words), and
+  /// the number's colour and text style (and the narrow form's words), and
   /// `tapTargetSize` raises its press target; `iconColor` and `iconSize`
   /// set the arrows' and the gap's glyphs.
   final MinimalStyle? style;
@@ -301,8 +301,8 @@ class _PageCell extends StatelessWidget {
 }
 
 /// Which of a few pages a carousel or an onboarding run stands on: a dot
-/// for each, the current one drawn long in the ink, the rest small on the
-/// control edge's ink (3:1 on the ground) — a capsule role, so the dots
+/// for each, the current one drawn long in the text colour, the rest small on the
+/// control edge's colour (3:1 on the background) — a capsule role, so the dots
 /// follow `shapes.pill`. The
 /// current dot grows into place in [MinimalMotion.base].
 ///
@@ -310,7 +310,7 @@ class _PageCell extends StatelessWidget {
 /// tap before the current dot goes back a page, a tap after it on a page,
 /// the arrow keys step it, and a screen reader adjusts it (swipe up or
 /// down). The dots are too small to tap one by one; the control is laid
-/// out at the tap floor round them.
+/// out at the minimum tap target round them.
 ///
 /// ```dart
 /// MinimalPageDots(pageCount: 4, page: page, onPageChanged: controller.jumpToPage)
@@ -346,19 +346,19 @@ class MinimalPageDots extends StatefulWidget {
   final double? position;
 
   /// The dots' style, over `components.pageDots`. For each dot's state
-  /// (`selected` is the current page's), `fill` is its colour (the ink
+  /// (`selected` is the current page's), `fill` is its colour (the text colour
   /// for the current page, the control edge's for the rest, unless given),
   /// `shape`, `borderRadius` and `corners` its outline (and the focus
-  /// ring's), `side` (or `edge`) a rim round it, `minimumSize`,
+  /// ring's), `side` (or `edge`) a border round it, `minimumSize`,
   /// `maximumSize` and `fixedSize` a dot's size (the current one 12 longer)
-  /// and `padding` the air either side of it.
+  /// and `padding` the space either side of it.
   final MinimalStyle? style;
 
   static const double _dot = 6;
   static const double _long = 18;
   static const double _cell = 16;
 
-  /// A dot's cell across: the dot and its air either side.
+  /// A dot's cell across: the dot and its space either side.
   static const double _pitch = _dot + 2 * MinimalSpacing.s4;
 
   @override
@@ -556,10 +556,10 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
 
 /// A short run of steps toward one goal — an onboarding, a checkout, an
 /// import: a numbered circle for each step joined by hairlines, its name
-/// under it. A finished step is the ink circle with a tick and an ink line
-/// on to the next; the current one is said in ink and weight, its circle
-/// an ink rim round its number and its name at medium weight in the ink;
-/// the steps ahead stay on the control edge in the faint ink. The circles are round by
+/// under it. A finished step is the text colour circle with a tick and an colour line
+/// on to the next; the current one is said in colour and weight, its circle
+/// an colour border round its number and its name at medium weight in the text colour;
+/// the steps ahead stay on the control edge in the faint text colour. The circles are round by
 /// meaning in every corner family. Too narrow for every name, it prints
 /// the current step's alone ("Step 2 of 4 · Plan").
 ///
@@ -584,8 +584,8 @@ class MinimalStepProgress extends StatelessWidget {
   /// narrow form's words.
   final List<String> steps;
 
-  /// Draws step `index`'s name under its circle in place of its words (a
-  /// `Text` takes the step's type and ink; any widget sits under them);
+  /// Draws step `index`'s name under its circle in place of its text (a
+  /// `Text` takes the step's type and colour; any widget sits under them);
   /// null prints [steps].
   final Widget Function(BuildContext context, int index)? labelBuilder;
 
@@ -597,12 +597,12 @@ class MinimalStepProgress extends StatelessWidget {
 
   /// The run's style, over `components.stepProgress`. For each step's state
   /// (`selected` is the current step, `disabled` a step ahead, neither a
-  /// finished one), `fill` is its circle's face, `side` (or `edge`) the
-  /// circle's rim, `shape`, `borderRadius` and `corners` an outline in
+  /// finished one), `fill` is its circle's surface, `side` (or `edge`) the
+  /// circle's border, `shape`, `borderRadius` and `corners` an outline in
   /// place of the circle, `shadows` and `depth` a lift, `minimumSize`,
   /// `maximumSize` and `fixedSize` the mark's size (22 square unless
-  /// given), `padding` the air between a circle and its lines,
-  /// `foreground` and `textStyle` the number's and the name's ink
+  /// given), `padding` the space between a circle and its lines,
+  /// `foreground` and `textStyle` the number's and the name's colour
   /// and type, `iconColor` and `iconSize` a finished step's tick, and
   /// `tapTargetSize` raises a finished step's press target.
   final MinimalStyle? style;

@@ -68,7 +68,7 @@ enum MinimalDatePickerPresentation {
 /// Date and time selection in Minimal's grammar. In a form of boxed fields,
 /// [MinimalDatePickerPresentation.field] stands as one of them: the label
 /// over a box per value. The compact row prints
-/// the label in the quiet ink and the value as bordered mono pills — the
+/// the label in the quiet text colour and the value as bordered mono pills — the
 /// date as the app's language writes one in a field (`Aug 28, 2026` in
 /// English, `28 Aug 2026` in British English, as
 /// [RawWidgetsLocalizations.formatMediumDate] writes it), the clock
@@ -80,9 +80,9 @@ enum MinimalDatePickerPresentation {
 /// cover the fields under its pill, and with `confirmSelection` at any
 /// width, the picker rises in a sheet instead and commits only on Done, as
 /// Material's pickers open in a dialog on phones. With no [onChanged] the whole row dims to the theme's [MinimalThemeData.disabledOpacity], its
-/// pills' values in the quiet ink at the regular weight.
+/// pills' values in the quiet text colour at the regular weight.
 ///
-/// Every pill and every day stands in a slot at the tap floor, so each keeps
+/// Every pill and every day stands in a slot at the minimum tap target, so each keeps
 /// its whole target. At a large text size a pill's value wraps between its
 /// words and the pill and its slot grow with it, as a Material text field
 /// does. The calendar is one keyboard stop: the arrow keys walk the
@@ -98,7 +98,7 @@ enum MinimalDatePickerPresentation {
 /// change into range.
 ///
 /// [value] may be null: an optional date (a day started, a due date) that is
-/// not set yet. Its pill then prints [hintText] in the quiet ink, and the
+/// not set yet. Its pill then prints [hintText] in the quiet text colour, and the
 /// picker opens on [currentDate]'s month (the clock's when that is null too).
 ///
 /// ```dart
@@ -131,10 +131,10 @@ class MinimalDatePicker extends StatefulWidget {
   /// The value's style, over `components.datePicker` (the boxed field's over
   /// `components.textField` too), for its state (`error` in a form field
   /// showing one, `disabled` without [onChanged]): `fill` a pill's or box's
-  /// face, `side` (or `edge`) its rim, `shape`, `borderRadius` and
+  /// surface, `side` (or `edge`) its border, `shape`, `borderRadius` and
   /// `corners` its outline, `shadows` and `depth` a lift, `padding` its
-  /// room, `minimumSize`, `maximumSize` and `fixedSize` its size,
-  /// `foreground` and `textStyle` the value's ink and type, `iconColor` and
+  /// space, `minimumSize`, `maximumSize` and `fixedSize` its size,
+  /// `foreground` and `textStyle` the value's colour and text style, `iconColor` and
   /// `iconSize` the row's glyph (the box's calendar or clock), and
   /// `tapTargetSize` the press target. The calendar and the time columns it
   /// opens keep the look's own.
@@ -260,7 +260,7 @@ class MinimalDatePicker extends StatefulWidget {
 }
 
 /// The date picker's geometry: a day's slot around its 32 px mark (the tap
-/// floor in force, never less than the mark with 4 px of air each side),
+/// minimum tap target in force, never less than the mark with 4 px of space each side),
 /// the popovers' widths (a calendar of seven slots inside the card's
 /// padding; the two time columns), a time column's 32 px items.
 abstract final class _DateMetrics {
@@ -1119,7 +1119,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
 }
 
 /// One scrolling column of the time picker: a small uppercase head centred
-/// over five 32 px mono items in view, the chosen one in an ink hairline at
+/// over five 32 px mono items in view, the chosen one in an colour hairline at
 /// medium weight and scrolled to the middle when the column opens. The
 /// column loops, as a clock face does (minute 55 stands over 00, hour 23
 /// over 00), so both columns are full whatever the time.

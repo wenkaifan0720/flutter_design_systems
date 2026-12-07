@@ -17,15 +17,15 @@ import '../theme.dart';
 /// column per week, seven days down (Monday first), oldest week at the
 /// start: at the left, or at the right in a right-to-left language, so
 /// time runs the way the page's charts run. Each day is a level: 0 nothing
-/// (the hairline colour, by night the stronger hairline's), 1 some (the
+/// (the hairline colour, in dark mode the stronger hairline's), 1 some (the
 /// success colour at half strength), 2 full (success); days past the end of
-/// [levels] are the future and stay blank. [today] is outlined in the ink.
+/// [levels] are the future and stay blank. [today] is outlined in the text colour.
 ///
 /// Squares are 11 px on 3 px gaps, and shrink to fit when the weeks would
 /// run past the width, however many there are: the grid never paints past
 /// its box. Past about a year at phone width the squares fall under 4 px
 /// and stop reading as days, so show a year at most. Today's mark is one
-/// ink rim just inside its square's edge, the day's own level still showing
+/// colour border just inside its square's edge, the day's own level still showing
 /// in the middle, so it reads the same on a kept day and an empty one and
 /// the square stays its neighbours' size, inside the grid. [legend] adds
 /// the `Less ▢▢▢ More` key under it.
@@ -64,9 +64,9 @@ class MinimalHeatmap extends StatelessWidget {
   final String? semanticLabel;
 
   /// The grid's style, over `components.heatmap`: `fill` the kept days'
-  /// ink (a full day in it, a partial day at the middle strength; the
+  /// colour (a full day in it, a partial day at the middle strength; the
   /// success tone unless given), `edge` the empty days' grey, `side`
-  /// today's rim colour, `minimumSize`, `maximumSize` and `fixedSize` a
+  /// today's border colour, `minimumSize`, `maximumSize` and `fixedSize` a
   /// square's full size, and `foreground` and `textStyle` the key's words.
   /// The grid is painted marks on nothing: `shape`, `borderRadius`,
   /// `corners` (the squares keep the look's corner), `padding`,
@@ -79,15 +79,15 @@ class MinimalHeatmap extends StatelessWidget {
   /// The gap between two squares at full size.
   static const double gap = 3;
 
-  /// Today's ink rim at full size, inside its square's edge; it thins with
+  /// Today's colour border at full size, inside its square's edge; it thins with
   /// the squares, so the day's level always shows in the middle.
   static const double ringStroke = 1.5;
 
   /// The fill of [level] in [t]. An empty day is the hairline's grey; by
   /// night the stronger hairline's, since a small square of the hairline
-  /// all but sinks into the dark ground. The middle step is the success
-  /// tone at 45% by day and 60% by night, so it stands about as far from
-  /// the empty grey as from the full tone in both (at 45% by night it sat
+  /// all but sinks into the dark background. The middle step is the success
+  /// tone at 45% in light mode and 60% in dark mode, so it stands about as far from
+  /// the empty grey as from the full tone in both (at 45% in dark mode it sat
   /// next to the raised empty grey).
   static Color levelColor(MinimalThemeData t, int level) => switch (level) {
     <= 0 => t.isLightAppearance ? t.border : t.borderStrong,

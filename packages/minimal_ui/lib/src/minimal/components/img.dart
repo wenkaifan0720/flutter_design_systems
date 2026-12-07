@@ -19,13 +19,13 @@ enum MinimalMediaKind {
   /// A thing for sale.
   product,
 
-  /// A room, a space.
+  /// A space, a space.
   interior,
 
   /// A pattern, a texture: nothing in particular.
   abstract,
 
-  /// A face.
+  /// An avatar.
   avatar,
 
   /// A sport, a workout.
@@ -132,10 +132,10 @@ class MinimalMedia extends StatelessWidget {
 
   /// The frame's style, over `components.media`: `shape`, `borderRadius`
   /// and `corners` its outline (under [shape] and [radius]), `side` (or
-  /// `edge`) the hairline over the picture, `fill` the ground under it (a
+  /// `edge`) the hairline over the picture, `fill` the background under it (a
   /// photo with clear parts), `shadows` and `depth` a lift, and
   /// `minimumSize`, `maximumSize` and `fixedSize` its size (under [width]
-  /// and [height]). A picture has no room, words or glyph of the look's:
+  /// and [height]). A picture has no space, words or glyph of the look's:
   /// `padding`, `foreground`, `textStyle`, `iconColor` and `iconSize` do
   /// not apply.
   final MinimalStyle? style;

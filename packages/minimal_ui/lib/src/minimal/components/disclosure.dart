@@ -25,7 +25,7 @@ import 'reveal.dart';
 /// It keeps its own open state from [initiallyExpanded]; pass [expanded]
 /// and [onExpansionChanged] to hold it in the page instead (an accordion that
 /// closes the others). The whole row is the control, a full-bleed one: its
-/// press wash fills it and its focus ring runs inside its edge. A screen
+/// pressed overlay fills it and its focus ring runs inside its edge. A screen
 /// reader hears the title and whether it is expanded.
 ///
 /// ```dart
@@ -69,7 +69,7 @@ class MinimalDisclosure extends StatefulWidget {
   /// Told when the row is pressed: the state to move to.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// The air around [child] under the row.
+  /// The space around [child] under the row.
   final EdgeInsetsGeometry padding;
 
   /// {@macro minimal.focusNode}
@@ -79,15 +79,15 @@ class MinimalDisclosure extends StatefulWidget {
   final bool autofocus;
 
   /// The row's style, over `components.disclosure`, for its state
-  /// (`selected` while open): `fill` is the row's face, `side` (or `edge`)
+  /// (`selected` while open): `fill` is the row's surface, `side` (or `edge`)
   /// the rule under the item, `shape`, `borderRadius` and `corners`
-  /// outline the row's face and press wash, `shadows` and `depth` lift
-  /// the row, `padding` is its room (8 above and below unless given),
+  /// outline the row's surface and pressed overlay, `shadows` and `depth` lift
+  /// the row, `padding` is its space (8 above and below unless given),
   /// `minimumSize`, `maximumSize` and `fixedSize` its height (the row
   /// height at least unless given), `foreground` and `textStyle` the
-  /// title's ink and type, `iconColor` and `iconSize` the glyph's and the
+  /// title's colour and text style, `iconColor` and `iconSize` the glyph's and the
   /// chevron's, and `tapTargetSize` raises its press target. [padding] is
-  /// the air round what opens.
+  /// the space round what opens.
   final MinimalStyle? style;
 
   @override

@@ -35,18 +35,18 @@ class MinimalActionSheetAction {
   /// Null greys the action.
   final VoidCallback? onPressed;
 
-  /// The action deletes or discards: its words take the destructive ink.
+  /// The action deletes or discards: its text takes the destructive colour.
   final bool destructive;
 }
 
 /// A short list of things to do with one object — a photo's Share, Save
 /// and Delete; a message's Reply and Copy — raised from the bottom on a
 /// phone: ONE card in the sheet's material holding an optional [title] and
-/// [message], a row for each action (a glyph and the words, the destructive
-/// one in the destructive ink) and, last, under a hairline like every row,
-/// Cancel, centred in the muted ink: the quiet way out, not a second card.
+/// [message], a row for each action (a glyph and the text, the destructive
+/// one in the destructive colour) and, last, under a hairline like every row,
+/// Cancel, centred in the muted text colour: the quiet way out, not a second card.
 ///
-/// Each row is a cell of the card: its press wash and focus ring take the
+/// Each row is a cell of the card: its pressed overlay and focus ring take the
 /// card's corners where it meets them and are square between rows. Raise it
 /// with [showMinimalActionSheet], which closes the sheet before an action
 /// runs. On a wide window an anchored `MinimalMenu` is the better answer.
@@ -80,11 +80,11 @@ class MinimalActionSheet extends StatelessWidget {
   /// The sheet's style, over `components.actionSheet` (itself over
   /// `components.bottomSheet` for the card): `fill`, `side` (or `edge`),
   /// `shape`, `borderRadius`, `corners`, `shadows` and `depth` the card
-  /// (the rows' washes follow its corners), `side` (or `edge`) also the
+  /// (the rows' overlays follow its corners), `side` (or `edge`) also the
   /// rules between rows, and for each row (`disabled` when it has nothing
-  /// to run) `padding` its room, `minimumSize`, `maximumSize` and
-  /// `fixedSize` its height, `foreground` and `textStyle` the action's ink
-  /// and type (a destructive action keeps the danger ink, Cancel the quiet
+  /// to run) `padding` its space, `minimumSize`, `maximumSize` and
+  /// `fixedSize` its height, `foreground` and `textStyle` the action's colour
+  /// and type (a destructive action keeps the danger colour, Cancel the quiet
   /// one), `iconColor` and `iconSize` its glyph, and `tapTargetSize` its
   /// press target.
   final MinimalStyle? style;
@@ -210,7 +210,7 @@ class _Row extends StatelessWidget {
   final bool last;
   final bool autofocus;
 
-  /// Cancel's register: centred in the muted ink.
+  /// Cancel's register: centred in the muted text colour.
   final bool quiet;
 
   @override

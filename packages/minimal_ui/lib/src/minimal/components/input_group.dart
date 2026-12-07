@@ -79,7 +79,7 @@ class MinimalInputGroup extends StatefulWidget {
   /// A quiet line under the box; the [errorText] replaces it.
   final String? helperText;
 
-  /// The message under the box; also turns its rule to the destructive ink.
+  /// The message under the box; also turns its rule to the destructive colour.
   final String? errorText;
 
   /// The field's text.
@@ -396,7 +396,7 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
 /// A field's label over it and its message under it, as a
 /// [MinimalTextField] sets them; dimmed whole when disabled. ui_core's
 /// decorator names the control by the label and gives it the error and the
-/// help as its hint; Minimal draws the words.
+/// help as its hint; Minimal draws the text.
 Widget _framed(
   MinimalThemeData t, {
   required String? label,
@@ -670,7 +670,7 @@ class _MinimalPasswordFieldState extends State<MinimalPasswordField> {
 /// three for six), a short dash between groups: a group is one outline,
 /// its boxes split by single hairlines. A box prints its figure in Geist Mono; the box the next
 /// figure goes in wears the focus colour, with a caret while it is empty.
-/// [errorText] turns every rim to the destructive ink and prints its message under
+/// [errorText] turns every border to the destructive colour and prints its message under
 /// the boxes. A long press or a secondary click offers Paste, in Minimal's
 /// menu, while the clipboard holds text.
 ///
@@ -715,7 +715,7 @@ class MinimalInputOtp extends StatelessWidget {
   /// The code's name, over the boxes; also what a screen reader calls it.
   final String? labelText;
 
-  /// The message under the boxes; also turns their rims to the destructive ink.
+  /// The message under the boxes; also turns their borders to the destructive colour.
   final String? errorText;
 
   /// The input's focus.

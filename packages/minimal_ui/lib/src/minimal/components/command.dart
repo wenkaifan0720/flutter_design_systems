@@ -86,7 +86,7 @@ class MinimalCommandItem {
   /// Whether it can run: it has an [onSelected].
   bool get enabled => onSelected != null;
 
-  /// What ui_core's palette lists: its words, and the group and detail as
+  /// What ui_core's palette lists: its text, and the group and detail as
   /// more words a search matches.
   RawCommand _design() => RawCommand(
     label: label,
@@ -108,7 +108,7 @@ class MinimalCommandItem {
 /// field is a [MinimalSearchField], clear cap and all. Result rows are the
 /// dense 36 px register (`t.rowHeightCompact`), grown with larger text —
 /// with the menu's and time columns' 32, the dense-list exception to the
-/// tap floor: a palette is walked by keyboard and read
+/// minimum tap target: a palette is walked by keyboard and read
 /// far more than it is tapped.
 ///
 /// [show] presents it in a card over the app and runs the chosen action
@@ -353,7 +353,7 @@ class _MinimalCommandState extends State<MinimalCommand> {
   }
 }
 
-/// The air a search field's band (the tap floor in force) keeps over its
+/// The space a search field's band (the minimum tap target in force) keeps over its
 /// box at the theme's density and text size (none once the box fills the
 /// band).
 double _fieldAir(BuildContext context) {
@@ -365,7 +365,7 @@ double _fieldAir(BuildContext context) {
   return math.max(0, (minimalTapTargetHeight(context) - box) / 2);
 }
 
-/// The shown palette's card: the surface on `shapes.large` with its rim and
+/// The shown palette's card: the surface on `shapes.large` with its border and
 /// the large shadow, at most 560 px wide, padded 8 px; [subtitle] as a pill
 /// over the field.
 class _Card extends StatelessWidget {

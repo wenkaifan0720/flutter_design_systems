@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 /// on that side; a strip that fits shows none.
 ///
 /// The fade masks the content's alpha rather than painting a colour over
-/// it, so it holds on any ground — the page, a sheet, a card, the code
+/// it, so it holds on any background — the page, a sheet, a card, the code
 /// block's sunken well — and never bleaches a header band, a hairline or a
 /// selected row's tint. Not exported: the scrolling components wrap their
 /// own scroll view in it.
@@ -27,7 +27,7 @@ class MinimalEdgeFade extends StatefulWidget {
   final double width;
 
   /// How far past an unfaded end the strip's content may paint (a tab's
-  /// press wash and ring stand out beyond its words). Past a faded end
+  /// pressed overlay and ring stand out beyond its text). Past a faded end
   /// nothing paints, so a scrolled-off label never shows beyond the fade.
   /// Zero leaves the clipping to the caller.
   final double reach;
@@ -121,7 +121,7 @@ class _Ends extends CustomClipper<Rect> {
   final double left;
   final double right;
 
-  /// Room above and below: the caller's own clip decides there.
+  /// Space above and below: the caller's own clip decides there.
   static const double _open = 1e4;
 
   @override

@@ -35,12 +35,12 @@ import 'pressable.dart';
 /// unit at the end. Read-only and disabled fields sink onto the quiet
 /// [MinimalThemeData.sunken] fill; a disabled one dims to the theme's [MinimalThemeData.disabledOpacity].
 ///
-/// The clear glyph keeps the tap floor's target where the label and the message
-/// leave air around the box; a box with neither keeps its own 32.
+/// The clear glyph keeps the minimum tap target where the label and the message
+/// leave space around the box; a box with neither keeps its own 32.
 ///
 /// The whole box is the field's tap target — a tap on its padding focuses
 /// the field — and its value is one screen-reader node that stands for the
-/// band taps land in (the tap floor), however small the box paints. A [trailing]
+/// band taps land in (the minimum tap target), however small the box paints. A [trailing]
 /// control (a show/hide toggle) stands at the box's end as a node and a
 /// focus stop of its own, after the value.
 ///
@@ -151,15 +151,15 @@ class MinimalTextField extends StatefulWidget {
   /// type; a screen reader hears [hintText], else the widget's words.
   final Widget? hint;
 
-  /// The message under the field; also turns its rule to the destructive ink.
+  /// The message under the field; also turns its rule to the destructive colour.
   final String? errorText;
 
   /// The error as a widget, drawn in [errorText]'s place and announced as
   /// it appears ([errorText], else the widget's words); it turns the rule to
-  /// the destructive ink as [errorText] does.
+  /// the destructive colour as [errorText] does.
   final Widget? error;
 
-  /// A glyph at the field's start, in the tertiary ink.
+  /// A glyph at the field's start, in the tertiary colour.
   final Widget? icon;
 
   /// The text; null keeps its own.
@@ -238,7 +238,7 @@ class MinimalTextField extends StatefulWidget {
   final bool mono;
 
   /// A unit at the field's end (`Text('pages')`, `Text('min')`): words, so in
-  /// the body face, quiet, beside a mono value.
+  /// the body typeface, quiet, beside a mono value.
   final Widget? suffix;
 
   /// What the field lets through as it is typed: digits only for a code,

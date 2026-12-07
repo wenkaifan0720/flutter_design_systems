@@ -17,7 +17,7 @@ import 'tag.dart';
 /// the segments would be slivers, so use [MinimalLinearProgressIndicator]
 /// instead.
 ///
-/// With [label] the bar leads with its figure (`3` in the ink, `/5 kept`
+/// With [label] the bar leads with its figure (`3` in the text colour, `/5 kept`
 /// quiet); [showPercent] ends it with the mono percentage. The percentage stands in a slot as wide as `100%`, so the
 /// bar's end holds still as the figure changes. Bars stacked in a column
 /// give each the same [labelWidth], so their segments start on one line
@@ -54,7 +54,7 @@ class MinimalSegmentBar extends StatelessWidget {
   final String? label;
 
   /// The width of the figure and its noun, grown with the text scale as
-  /// the words grow: the words stand at its start, and longer ones keep
+  /// the text grows: the text stands at its start, and longer ones keep
   /// their own width. Null gives them their own width.
   final double? labelWidth;
 
@@ -65,10 +65,10 @@ class MinimalSegmentBar extends StatelessWidget {
   final String? semanticLabel;
 
   /// The bar's style, over `components.segmentBar` (`selected` for a
-  /// filled segment): `fill` a segment's ink (the tone filled, the hairline
+  /// filled segment): `fill` a segment's colour (the tone filled, the hairline
   /// colour else, unless given), `shape`, `borderRadius` and `corners` its
   /// outline, `minimumSize`, `maximumSize` and `fixedSize` its thickness,
-  /// and `foreground` and `textStyle` the figure's ink and type. The
+  /// and `foreground` and `textStyle` the figure's colour and text style. The
   /// segments stand on nothing: `edge`, `side`, `padding`, `iconColor`,
   /// `iconSize`, `shadows` and `depth` do not apply.
   final MinimalStyle? style;
@@ -248,7 +248,7 @@ class MinimalSegmentBar extends StatelessWidget {
       );
   }
 
-  /// One segment, filled or not, in its state's ink and outline.
+  /// One segment, filled or not, in its state's colour and outline.
   Widget _segment(
     MinimalThemeData t,
     bool on,
@@ -274,8 +274,8 @@ class MinimalSegmentBar extends StatelessWidget {
 }
 
 /// A week at a glance — seven 7 px squares, oldest first: the days marked
-/// done in the ink, the rest in the hairline colour, and today ringed in the
-/// ink with its own day inside (done or not, as the heatmap marks today), so
+/// done in the text colour, the rest in the hairline colour, and today ringed in the
+/// colour with its own day inside (done or not, as the heatmap marks today), so
 /// the week never loses its place and a done today shows. In a list row it
 /// sits [MinimalSegmentBar.spacing] before the row's trailing part.
 ///
@@ -299,11 +299,11 @@ class MinimalWeekDots extends StatelessWidget {
   /// The index of today, ringed; null when the week is past.
   final int? currentDay;
 
-  /// The kept days' colour; null takes the style's `fill`, else the ink.
+  /// The kept days' colour; null takes the style's `fill`, else the text colour.
   final Color? color;
 
   /// The squares' style, over `components.weekDots` (`selected` for a kept
-  /// day): `fill` a square's ink (under [color] for a kept day), `side`
+  /// day): `fill` a square's colour (under [color] for a kept day), `side`
   /// today's ring (colour and width), `shape`, `borderRadius` and `corners`
   /// a square's outline, and `minimumSize`, `maximumSize` and `fixedSize`
   /// its size. The squares stand on nothing and say no words: `edge`,

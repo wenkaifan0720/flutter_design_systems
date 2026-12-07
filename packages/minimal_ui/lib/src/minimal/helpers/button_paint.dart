@@ -15,7 +15,7 @@ import 'face.dart';
 import 'styled.dart';
 
 /// A button's fill, as `MinimalButtonVariant` names them: the primary
-/// fill, the bordered neutral, bare ink, the destructive fill.
+/// fill, the bordered neutral, bare colour, the destructive fill.
 enum MinimalButtonTone {
   /// The primary fill.
   primary,
@@ -23,7 +23,7 @@ enum MinimalButtonTone {
   /// The bordered neutral.
   secondary,
 
-  /// Bare ink.
+  /// Bare colour.
   ghost,
 
   /// The destructive fill.
@@ -42,10 +42,10 @@ enum MinimalButtonScale {
   large,
 }
 
-/// The destructive fill and the words on it. By day, the danger tone. By
-/// night the full tone stands off the dark ground as hard as the accent
+/// The destructive fill and the text on it. In light mode, the danger tone. By
+/// night the full tone stands off the dark background as hard as the accent
 /// does, so a Discard would shout over the Save beside it: the fill is the
-/// tone at 60% over the ground, as shadcn's dark destructive is, and the
+/// tone at 60% over the background, as shadcn's dark destructive is, and the
 /// words are white.
 (Color, Color) minimalDangerFill(MinimalThemeData t) {
   if (t.isLightAppearance) return (t.destructive, t.destructiveForeground);
@@ -134,10 +134,10 @@ class MinimalButtonPaint {
   /// The variant's fill; null for a bare (ghost) button.
   final Color? bg;
 
-  /// The variant's ink.
+  /// The variant's colour.
   final Color fg;
 
-  /// The variant's rim colour; null for none.
+  /// The variant's border colour; null for none.
   final Color? border;
 
   /// The size's height, before density and text size.

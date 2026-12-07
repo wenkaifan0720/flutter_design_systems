@@ -15,7 +15,7 @@ import '../theme.dart';
 
 /// Semantic colors for statuses, badges, tags and changes in a metric.
 enum MinimalTone {
-  /// Plain: no meaning beyond the words.
+  /// Plain: no meaning beyond the text.
   neutral,
 
   /// The primary: new, current, chosen.
@@ -41,8 +41,8 @@ class MinimalToneColors {
     required this.indicator,
   });
 
-  /// Text and thin-glyph colour: the tone's ink role (`successText`, ...),
-  /// which clears AA on the page ground and on [background].
+  /// Text and thin-glyph colour: the tone's colour role (`successText`, ...),
+  /// which clears AA on the page background and on [background].
   final Color foreground;
 
   /// The quiet fill behind a tinted label or row.
@@ -87,16 +87,16 @@ extension MinimalToneTheme on MinimalThemeData {
 }
 
 /// A small static label ("Paid", "New", "Overdue", "v2.4"): 20 px tall on
-/// the small radius, its tone's quiet fill behind the tone's ink in the
+/// the small radius, its tone's quiet fill behind the tone's colour in the
 /// caption register. A tag says what a record IS; it is never a control —
 /// a filter is a chip, a status with a dot is a badge.
 ///
 /// The neutral tone carries a hairline so it still reads as an object on
-/// the page ground, where its fill is nearly the ground itself.
+/// the page background, where its fill is nearly the background itself.
 ///
 /// [dot] is the LABEL register — a record's category (`Bug`, `Design`)
 /// rather than its state: every label draws the same neutral pill, its
-/// words in the ink, and only a 6 px dot in the named tone tells them
+/// words in the text colour, and only a 6 px dot in the named tone tells them
 /// apart. A column of labels then reads as one thing; tinted fills stay
 /// for states that need the eye.
 ///
@@ -128,16 +128,16 @@ class MinimalTag extends StatelessWidget {
   /// ([tone] is then ignored).
   final MinimalTone? dot;
 
-  /// A 12 px glyph before the label, in the tone's ink; it grows with the
+  /// A 12 px glyph before the label, in the tone's colour; it grows with the
   /// reader's text, as the label does.
   final Widget? icon;
 
   /// The pill's style, over `components.tag`: `fill` is the pill (the
-  /// tone's tint unless given), `side` (or `edge`) its rim (the neutral
+  /// tone's tint unless given), `side` (or `edge`) its border (the neutral
   /// tag's hairline unless given), `shape`, `borderRadius` and `corners`
-  /// its outline, `depth` and `shadows` lift it, `padding` is its room,
+  /// its outline, `depth` and `shadows` lift it, `padding` is its space,
   /// `minimumSize`, `maximumSize` and `fixedSize` its size, `foreground`
-  /// inks the words and glyph, `textStyle` merges over the words, and
+  /// colours the text and glyph, `textStyle` merges over the text, and
   /// `iconColor` and `iconSize` set the glyph. The label register's dot
   /// keeps its tone.
   final MinimalStyle? style;
@@ -224,7 +224,7 @@ class MinimalTag extends StatelessWidget {
   /// The label register's dot: a badge's.
   static const double _dot = 6;
 
-  /// The air either side of the label.
+  /// The space either side of the label.
   static const double _padX = 6;
 
   @override

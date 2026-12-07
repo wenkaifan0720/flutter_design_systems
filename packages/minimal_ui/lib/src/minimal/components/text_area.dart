@@ -64,7 +64,7 @@ class MinimalTextArea extends StatelessWidget {
   /// [MinimalTextField.helper]).
   final Widget? helper;
 
-  /// The message under the box; also turns its rule to the destructive ink.
+  /// The message under the box; also turns its rule to the destructive colour.
   final String? errorText;
 
   /// The error as a widget, in [errorText]'s place (as

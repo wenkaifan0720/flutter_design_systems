@@ -47,13 +47,13 @@ class MinimalPressFeedback extends StatelessWidget {
   /// False dims it.
   final bool enabled;
 
-  /// True washes it.
+  /// True overlays it.
   final bool pressed;
 
   /// True rings it.
   final bool focused;
 
-  /// The face.
+  /// The surface.
   final Widget child;
 
   /// See `MinimalPressable.radius`.
@@ -64,8 +64,8 @@ class MinimalPressFeedback extends StatelessWidget {
 
   /// See `MinimalPressable.style`.
   /// It reads `shape`, `borderRadius` and `corners`.
-  /// `side` doesn't apply: the feedback draws no rim of its own (its ring is
-  /// the theme's focus ring); the part it wraps draws the rim.
+  /// `side` doesn't apply: the feedback draws no border of its own (its ring is
+  /// the theme's focus ring); the part it wraps draws the border.
   /// It also reads `overlay`.
   final MinimalStyle? style;
 
@@ -146,7 +146,7 @@ class MinimalPressFeedback extends StatelessWidget {
     );
   }
 
-  /// [child] wearing [feedback] (the wash and the ring): over its own box,
+  /// [child] wearing [feedback] (the overlay and the ring): over its own box,
   /// or with [outset] over that box grown by the outset, the child laid out
   /// as it would be without it.
   Widget _reach(BuildContext context, Decoration feedback) {

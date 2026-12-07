@@ -2,7 +2,7 @@
 /// rows, the controls, the sheet card and the transitions.
 ///
 /// This is the system's GRAMMAR — positions, sizes, bands and timings.
-/// Colour, type faces and the corner language of ordinary surfaces are the
+/// Colour, typefaces and the corner language of ordinary surfaces are the
 /// theme's. Nothing here is a token a theme may override; the components
 /// that draw chrome read these, and pages never need to.
 abstract final class MinimalChromeMetrics {
@@ -37,17 +37,17 @@ abstract final class MinimalChromeMetrics {
   /// A bar icon button: a 32 px bordered square.
   static const double barControl = 32;
 
-  /// Air between two bar actions.
+  /// Space between two bar actions.
   static const double barActionGap = 6;
 
-  /// Air between the title and its mono meta, and between the back button
+  /// Space between the title and its mono meta, and between the back button
   /// and a pushed page's breadcrumb.
   static const double barTitleGap = 8;
 
-  /// Air between a pushed page's back button and its breadcrumb.
+  /// Space between a pushed page's back button and its breadcrumb.
   static const double barCrumbGap = 8;
 
-  /// The root title's size (the face and weight are the theme's h2).
+  /// The root title's size (the typeface and weight are the theme's h2).
   static const double barTitle = 17;
 
   /// The sheet header's context pill: its side padding and its corners.
@@ -68,7 +68,7 @@ abstract final class MinimalChromeMetrics {
   /// A tab label's size: 11, the least any words a person reads take.
   static const double tabLabel = 11;
 
-  /// Air between a tab's glyph and its label.
+  /// Space between a tab's glyph and its label.
   static const double tabLabelGap = 3;
 
   /// A tab label's line height, as a multiple of [tabLabel].
@@ -105,10 +105,10 @@ abstract final class MinimalChromeMetrics {
   /// scale).
   static const double buttonPadSm = 10;
 
-  /// Air between a control's glyph and its label: a button, a pill.
+  /// Space between a control's glyph and its label: a button, a pill.
   static const double iconGap = 6;
 
-  /// Air between a row's glyph, its words and its accessories: a list row,
+  /// Space between a row's glyph, its text and its accessories: a list row,
   /// a picker or a form row.
   static const double rowIconGap = 10;
 
@@ -155,7 +155,7 @@ abstract final class MinimalChromeMetrics {
   // ── Floating and transient chrome ──
 
   /// The allowance a page-owned `floating:` slot reserves above the bottom
-  /// safe area: a 40 px control on 12 px of air, with air above it.
+  /// safe area: a 40 px control on 12 px of space, with space above it.
   static const double floatingAllowance = 64;
 
   /// How far a floating control and a toast stand above whatever holds the

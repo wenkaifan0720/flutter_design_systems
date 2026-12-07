@@ -19,14 +19,14 @@ import '../theme.dart';
 import 'icon_button.dart';
 import 'route_chrome.dart';
 
-/// The page's header band: 52 px on the ground over a 1 px hairline, its
+/// The page's header band: 52 px on the background over a 1 px hairline, its
 /// appearance follows the route ([MinimalRouteChrome]). [title] names the
 /// page and [subtitle] appears beside it in monospace.
 ///
 /// On a nav root the [title] leads at 17 px semibold with its meta beside
 /// it (`Today  Fri 28 Aug`). On a pushed page the route's back button leads
 /// and the band turns compact: the [parent] crumb, a slash, then the title
-/// in the ink and its meta (`‹  Habits / Morning run  HAB-4`); a page that
+/// in the text colour and its meta (`‹  Habits / Morning run  HAB-4`); a page that
 /// prints its own heading in the body leaves the title out
 /// (`‹  Habits / HAB-4`). In a sheet the band is the card's header:
 /// [subtitle] as the context pill, the title beside it, and the close at
@@ -89,12 +89,12 @@ class MinimalAppBar extends StatelessWidget {
   final Widget? titleTrailing;
 
   /// The band's style, over `components.appBar`: `fill` is the band
-  /// (the ground unless given), `side` (or `edge`) its bottom rule,
+  /// (the background unless given), `side` (or `edge`) its bottom rule,
   /// `shape`, `borderRadius` and `corners` outline it (the rule then runs
-  /// round it), `depth` and `shadows` lift it, `padding` is its room at the
+  /// round it), `depth` and `shadows` lift it, `padding` is its space at the
   /// sides, `minimumSize`, `maximumSize` and `fixedSize` hold its 52 px
-  /// height, and `foreground` and `textStyle` set the title's ink and type
-  /// (the crumb and the meta keep their quiet inks). In a sheet the band is
+  /// height, and `foreground` and `textStyle` set the title's colour and text style
+  /// (the crumb and the meta keep their quiet colours). In a sheet the band is
   /// the sheet's header, and the style doesn't apply there.
   final MinimalStyle? style;
 
@@ -253,7 +253,7 @@ class MinimalAppBar extends StatelessWidget {
 }
 
 /// [own] with a bar style's type merged over it and its `foreground` (else
-/// [own]'s ink).
+/// [own]'s colour).
 TextStyle _barWords(RawStyleOf so, TextStyle own, Color ink) =>
     so.text(own, so.foregroundColor ?? own.color ?? ink);
 
@@ -342,8 +342,8 @@ class _RootTitle extends StatelessWidget {
 }
 
 /// The compact register — a pushed page's, or a root pinned `large: false`:
-/// the [parent] crumb in the quiet ink and a slash, the page's own title in
-/// the ink, and its mono meta. One line that ellipsizes at its end, so the
+/// the [parent] crumb in the quiet text colour and a slash, the page's own title in
+/// the text colour, and its mono meta. One line that ellipsizes at its end, so the
 /// crumb and the title read first. Where bidi could reorder them (a right to
 /// left page, or a piece in a right to left script) each piece is isolated,
 /// so the pieces stand in the page's reading order whatever their script:

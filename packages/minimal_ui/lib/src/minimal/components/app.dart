@@ -12,10 +12,10 @@ import 'routes.dart' show minimalPageTransitions;
 /// A Minimal app, as `CupertinoApp` is Cupertino's: a [WidgetsApp] with
 /// Minimal mounted over its navigator, so an app depends on Minimal alone.
 ///
-/// It mounts a [MinimalHost] (the theme by day and by night, the ground,
-/// the toasts, the status bar's ink) above the app's navigator or router,
+/// It mounts a [MinimalHost] (the theme in light and dark mode, the background,
+/// the toasts, the status bar's colour) above the app's navigator or router,
 /// and through it Minimal's scroll behaviour, its body style for text that
-/// sets none, and the words the platform's own parts say (a text field's
+/// sets none, and the text the platform's own parts say (a text field's
 /// copy and paste menu) wherever the app gives none. A page the navigator
 /// pushes for [routes], [onGenerateRoute] or [Navigator.push] changes with
 /// Minimal's push ([minimalPageTransitions]), and a [Hero] flies between
@@ -177,11 +177,11 @@ class MinimalApp extends StatefulWidget {
   /// The app's colour in the task switcher; null is the day theme's accent.
   final Color? color;
 
-  /// The theme by day; null is Minimal's own, [MinimalThemeData.standard]
+  /// The theme in light mode; null is Minimal's own, [MinimalThemeData.standard]
   /// (an app's own colours: [MinimalThemeData.from]).
   final MinimalThemeData? light;
 
-  /// The theme by night; null is Minimal's own, [MinimalThemeData.standard].
+  /// The theme in dark mode; null is Minimal's own, [MinimalThemeData.standard].
   final MinimalThemeData? dark;
 
   /// Pins the appearance; null follows the platform's light or dark.

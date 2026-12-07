@@ -2,9 +2,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// A host layer's tool: hands the tap floor's margin on through a parent that
+/// A host layer's tool: hands the minimum tap target's margin on through a parent that
 /// hugs small controls and stops a tap at its own edge (a 28 px strip of
-/// pills, an excluded face, a 20 px content line inside a padded row). A
+/// pills, an excluded surface, a 20 px content line inside a padded row). A
 /// render box rejects every point outside its own size before any child
 /// sees it; wrapping that box here passes the margin on. An app does not
 /// need it: each Minimal control lays its own tap target out.
@@ -12,15 +12,15 @@ import 'package:ui_core/ui_core.dart';
 /// It pads the HIT-TEST region only, never layout or paint. [line] is the
 /// height of one line of controls (a pill row's 28 px); null takes the
 /// wrapped box's own height. A point within the margin that brings a line up
-/// to the floor is forwarded [inset] inside the box's nearest edge, past its
+/// to the minimum tap target is forwarded [inset] inside the box's nearest edge, past its
 /// border and padding, where one of its controls takes it. Only the margin a
-/// line needs is added: a box already at the floor gains nothing.
+/// line needs is added: a box already at the minimum tap target gains nothing.
 ///
 /// ```dart
 /// MinimalHitTarget(line: 28, child: Row(children: pills))
 /// ```
 class MinimalHitTarget extends SingleChildRenderObjectWidget {
-  /// Pads [child]'s hit area to the tap floor in force.
+  /// Pads [child]'s hit area to the minimum tap target in force.
   const MinimalHitTarget({super.key, this.line, this.inset = 4, super.child});
 
   /// The height of one line of controls; null takes the box's own height.

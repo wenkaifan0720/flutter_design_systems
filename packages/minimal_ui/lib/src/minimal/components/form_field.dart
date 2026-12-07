@@ -20,16 +20,16 @@ import 'segmented.dart' show MinimalSegmentedButton;
 import 'slider.dart' show MinimalSlider;
 import 'toggle.dart' show MinimalSwitch;
 
-/// A control with its words round it: a select, a switch, a group of radios,
+/// A control with its text round it: a select, a switch, a group of radios,
 /// a combobox, anything that brings no label of its own. The [labelText] over
 /// it in the caption weight (a quiet asterisk after it when [required]),
-/// the [helperText] under it in the secondary ink, and the [errorText] in its place,
-/// in the destructive ink, when the value is wrong.
+/// the [helperText] under it in the secondary colour, and the [errorText] in its place,
+/// in the destructive colour, when the value is wrong.
 ///
 /// A screen reader hears the label as the control's name and the error and
 /// help as its hint, the control marked invalid while [errorText] is set (a
 /// [MinimalTextField] or [MinimalInputGroup] in it draws its rule in the
-/// danger ink, as with an error of its own); a tap
+/// danger colour, as with an error of its own); a tap
 /// on the label focuses the control ([focusNode]). The control inside takes
 /// no name of its own (a slider's `label` can be left out): the label names
 /// it, and a slider, a switch, a rating or a segmented button that names
@@ -71,7 +71,7 @@ class MinimalFormField extends StatelessWidget {
   /// name.
   final bool required;
 
-  /// Whether the control takes input; the words dim with it.
+  /// Whether the control takes input; the text dims with it.
   final bool enabled;
 
   /// The control's focus: a tap on the label requests it.

@@ -23,10 +23,10 @@ import 'pressable.dart';
 /// fill, for a strip of figures or an aside that should read as a well
 /// rather than a sheet of paper; `raised` lifts it on the small shadow,
 /// `tinted` and `inset` fill it. `selected: true`
-/// draws the hairline in the ink, [MinimalThemeData.foreground], on the same
-/// face, no tint (the picked plan, the current workspace). With [onPressed]
+/// draws the hairline in the text colour, [MinimalThemeData.foreground], on the same
+/// surface, no tint (the picked plan, the current workspace). With [onPressed]
 /// the whole card is one
-/// control with the system's press wash and focus ring.
+/// control with the system's pressed overlay and focus ring.
 ///
 /// Rows, row groups and gutter sections inside a card read it
 /// ([MinimalCard.rowInsetOf]) and stand their text at [inset] from the card's
@@ -38,7 +38,7 @@ import 'pressable.dart';
 /// [style] dresses one card, `components.card` every one, resolved with
 /// [WidgetState.selected] when chosen: fill, edge or side, overlay, shape
 /// (else `shapes.medium`) and padding (under [padding]). `t.borderWidth`
-/// is its rim.
+/// is its border.
 ///
 /// ```dart
 /// MinimalCard(child: summary)
@@ -65,7 +65,7 @@ class MinimalCard extends StatelessWidget {
   /// Its content.
   final Widget child;
 
-  /// The room inside the rim; null takes the style's, else [inset] all
+  /// The space inside the border; null takes the style's, else [inset] all
   /// round.
   final EdgeInsetsGeometry? padding;
 
@@ -82,7 +82,7 @@ class MinimalCard extends StatelessWidget {
   final MinimalCardTreatment? treatment;
 
   /// Whether this card is the chosen option of a set: true draws its
-  /// hairline in the ink and announces selected, false announces
+  /// hairline in the text colour and announces selected, false announces
   /// an unselected option, null (the default) is a card that is not one of
   /// a set.
   final bool? selected;
@@ -108,7 +108,7 @@ class MinimalCard extends StatelessWidget {
   }
 
   /// The fill of the card around [context] — what a ring or a cut-out
-  /// standing in the card paints to read as the card's own ground. Null
+  /// standing in the card paints to read as the card's own background. Null
   /// outside a card.
   static Color? backgroundOf(BuildContext context) => _scope(context)?.fill;
 

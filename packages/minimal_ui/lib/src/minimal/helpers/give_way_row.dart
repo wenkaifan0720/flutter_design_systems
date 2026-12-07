@@ -16,7 +16,7 @@ import 'package:flutter/widgets.dart';
 /// [fixed] indices (a hairline, a gap) never give way. With [stretch] every
 /// child takes the row's full height; else each is centred in it.
 ///
-/// A [grow] child (a field between its add-ons) takes the room the others
+/// A [grow] child (a field between its add-ons) takes the space the others
 /// leave in a bounded row, and never less than [growMin]: the others give
 /// way first.
 class MinimalGiveWayRow extends MultiChildRenderObjectWidget {

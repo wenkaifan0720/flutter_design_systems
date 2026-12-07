@@ -20,15 +20,15 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// | slot | what it sets |
 /// |---|---|
-/// | `fill` | the face or plate |
-/// | `foreground` | the words and icons on it |
-/// | `edge` | the rim's colour, at the theme's `t.borderWidth` |
-/// | `overlay` | the wash over the face while hovered or pressed |
-/// | `side` | the whole rim, colour and width; it wins over `edge` |
+/// | `fill` | the surface or plate |
+/// | `foreground` | the text and icons on it |
+/// | `edge` | the border's colour, at the theme's `t.borderWidth` |
+/// | `overlay` | the overlay over the surface while hovered or pressed |
+/// | `side` | the whole border, colour and width; it wins over `edge` |
 /// | `shape` | the outline: any [OutlinedBorder] |
-/// | `padding` | the room between the rim and what stands inside |
-/// | `minimumSize` | the least the face stands; its tap target stays the floor round it |
-/// | `textStyle` | the words' style, merged over the look's (its colour comes from `foreground`) |
+/// | `padding` | the space between the border and what stands inside |
+/// | `minimumSize` | the least the surface stands; its tap target stays the minimum tap target round it |
+/// | `textStyle` | the text's style, merged over the look's (its colour comes from `foreground`) |
 /// | `iconSize` | an icon's size |
 ///
 /// Each part's doc says which slots it reads.
@@ -180,7 +180,7 @@ class MinimalComponentThemes with Diagnosticable {
   final MinimalStyle? textField;
 
   /// `MinimalChip`. A `fill` for `WidgetState.selected` is the tinted pill
-  /// Minimal never draws: a selected chip says it in ink and weight.
+  /// Minimal never draws: a selected chip says it in colour and weight.
   final MinimalStyle? chip;
 
   /// `MinimalCheckbox`.
@@ -196,7 +196,7 @@ class MinimalComponentThemes with Diagnosticable {
   final MinimalStyle? slider;
 
   /// `MinimalSegmentedButton`. A `fill` for `WidgetState.selected` is the
-  /// tinted pill Minimal never draws: the chosen segment says it in ink and
+  /// tinted pill Minimal never draws: the chosen segment says it in colour and
   /// weight on its plate.
   final MinimalStyle? segmentedButton;
 
@@ -236,50 +236,50 @@ class MinimalComponentThemes with Diagnosticable {
   /// `MinimalBanner`.
   final MinimalStyle? banner;
 
-  /// `MinimalListTile`: a row's face (its fill, selected or not), its title's
-  /// ink and type, its glyph's ink and size, its padding and height.
+  /// `MinimalListTile`: a row's surface (its fill, selected or not), its title's
+  /// colour and text style, its glyph's colour and size, its padding and height.
   final MinimalStyle? listTile;
 
   /// `MinimalAppBar`: the band's fill, its rule (`side` or `edge`), shape and
-  /// lift, its padding and height, and the title's ink and type.
+  /// lift, its padding and height, and the title's colour and text style.
   final MinimalStyle? appBar;
 
-  /// `MinimalNavigationBar` and the app shell's bottom bar: the bar's ground,
-  /// rule, lift, padding and height, and each place's ink, glyph and type.
+  /// `MinimalNavigationBar` and the app shell's bottom bar: the bar's background,
+  /// rule, lift, padding and height, and each place's colour, glyph and type.
   final MinimalStyle? navigationBar;
 
-  /// `MinimalNavigationRail` and the app shell's rail: the rail's ground, rule,
-  /// lift, padding and width, its places' outline, and each place's ink, glyph
+  /// `MinimalNavigationRail` and the app shell's rail: the rail's background, rule,
+  /// lift, padding and width, its places' outline, and each place's colour, glyph
   /// and type.
   final MinimalStyle? navigationRail;
 
   /// `MinimalNavigationDrawer` and the app shell's sidebar: the sidebar's
-  /// ground, rule, lift, padding and width, its rows' outline, and each row's
-  /// ink, glyph and type.
+  /// background, rule, lift, padding and width, its rows' outline, and each row's
+  /// colour, glyph and type.
   final MinimalStyle? navigationDrawer;
 
-  /// `MinimalTabBar`: the strip's ground, rule, lift, inset and height, the
-  /// tabs' outline, and each tab's ink, glyph and type.
+  /// `MinimalTabBar`: the strip's background, rule, lift, inset and height, the
+  /// tabs' outline, and each tab's colour, glyph and type.
   final MinimalStyle? tabBar;
 
-  /// `MinimalSelect`'s row: its face, foot rule, room and height, the chosen
-  /// value's ink, and the words' type and glyphs.
+  /// `MinimalSelect`'s row: its surface, foot rule, space and height, the chosen
+  /// value's colour, and the text style and glyphs.
   final MinimalStyle? select;
 
-  /// `MinimalTag`: the pill's fill, edge, outline, lift, room and height, and
-  /// its words' and glyph's ink, type and size.
+  /// `MinimalTag`: the pill's fill, edge, outline, lift, space and height, and
+  /// its text's and glyph's colour, text style and size.
   final MinimalStyle? tag;
 
   /// `MinimalTable` and `MinimalDataTable`: the rows' fill (the selection
-  /// wash), rules, outline, room and height, and the cells' ink and type.
+  /// overlay), rules, outline, space and height, and the cells' colour and text style.
   final MinimalStyle? table;
 
-  /// `MinimalDivider`: the rule's colour and thickness, its extent and room,
-  /// and a label's ink and type.
+  /// `MinimalDivider`: the rule's colour and thickness, its extent and space,
+  /// and a label's colour and text style.
   final MinimalStyle? divider;
 
-  /// `MinimalBreadcrumb`: each crumb's ink (`selected` is the current step)
-  /// and type, its press outline and room, and the band's height.
+  /// `MinimalBreadcrumb`: each crumb's colour (`selected` is the current step)
+  /// and type, its press outline and space, and the band's height.
   final MinimalStyle? breadcrumb;
 
   /// `MinimalLinearProgressIndicator`: the track, the fill, the capsule, a
@@ -289,36 +289,36 @@ class MinimalComponentThemes with Diagnosticable {
   /// `MinimalCircularProgressIndicator`: the track, the arc and the diameter.
   final MinimalStyle? spinner;
 
-  /// `MinimalSkeleton`: the block's grey, outline, rim and size.
+  /// `MinimalSkeleton`: the block's grey, outline, border and size.
   final MinimalStyle? skeleton;
 
   /// `MinimalMeter`: the track, the fill while all is well, the bar's outline,
-  /// rim and height, and the words' type.
+  /// border and height, and the text style.
   final MinimalStyle? meter;
 
-  /// `MinimalDisclosure`: the row's face, rule, outline, room and height, the
-  /// title's ink and type and the glyphs (`selected` while open).
+  /// `MinimalDisclosure`: the row's surface, rule, outline, space and height, the
+  /// title's colour and text style and the glyphs (`selected` while open).
   final MinimalStyle? disclosure;
 
-  /// `MinimalPagination`: each page cell's face, rim, outline, room, size and
+  /// `MinimalPagination`: each page cell's surface, border, outline, space, size and
   /// number (`selected` is the current page), and the arrows' glyphs.
   final MinimalStyle? pagination;
 
   /// `MinimalPageDots`: the dots' fill (`selected` is the current page),
-  /// outline, rim, size and air.
+  /// outline, border, size and space.
   final MinimalStyle? pageDots;
 
   /// `MinimalStepProgress`: each step's circle, number and name (`selected`
   /// is the current step, `disabled` a step ahead).
   final MinimalStyle? stepProgress;
 
-  /// `MinimalTreeView`: each row's face, outline, rim, room and height, its
-  /// ink and type and its glyph (`selected`, `hovered`, `focused` as the row
+  /// `MinimalTreeView`: each row's surface, outline, border, space and height, its
+  /// colour and text style and its glyph (`selected`, `hovered`, `focused` as the row
   /// is).
   final MinimalStyle? tree;
 
   /// `MinimalStatusView`, `MinimalLoadingState`, `MinimalErrorState` and
-  /// `MinimalEmptyState`: the glyph, the title's ink and type, the room, and an
+  /// `MinimalEmptyState`: the glyph, the title's colour and text style, the space, and an
   /// optional panel behind them (`error` for an error view).
   final MinimalStyle? statusView;
 
@@ -326,80 +326,80 @@ class MinimalComponentThemes with Diagnosticable {
   /// tap target.
   final MinimalStyle? statusIcon;
 
-  /// `MinimalPriorityIcon`: the bars' ink and size, the press outline and tap
+  /// `MinimalPriorityIcon`: the bars' colour and size, the press outline and tap
   /// target.
   final MinimalStyle? priorityIcon;
 
-  /// `MinimalStatusBadge`: the badge's face, rim, outline, room and size, the
-  /// label's ink and type and the dot.
+  /// `MinimalStatusBadge`: the badge's surface, border, outline, space and size, the
+  /// label's colour and text style and the dot.
   final MinimalStyle? statusBadge;
 
-  /// `MinimalLink`: the words' ink and type, the arrow, the press outline and
+  /// `MinimalLink`: the text's colour and text style, the arrow, the press outline and
   /// tap target (`disabled` without an action).
   final MinimalStyle? link;
 
-  /// `MinimalIconTile`: the square's fill, rim, outline, lift and size, and the
+  /// `MinimalIconTile`: the square's fill, border, outline, lift and size, and the
   /// glyph.
   final MinimalStyle? iconTile;
 
-  /// `MinimalCodeBlock`: the well's fill, rim, outline, lift, room and size, the
-  /// code's ink and type and the copy glyph.
+  /// `MinimalCodeBlock`: the well's fill, border, outline, lift, space and size, the
+  /// code's colour and text style and the copy glyph.
   final MinimalStyle? codeBlock;
 
-  /// `MinimalKbd`: the cap's fill, rim, outline, lift, room and size, and the
-  /// key's ink, type and glyph.
+  /// `MinimalKbd`: the cap's fill, border, outline, lift, space and size, and the
+  /// key's colour, text style and glyph.
   final MinimalStyle? kbd;
 
-  /// `MinimalStat`: a tile's face, rim, outline, lift, room and size, the
-  /// value's ink and type, the glyph and tap target (`selected` as a joined
+  /// `MinimalStat`: a tile's surface, border, outline, lift, space and size, the
+  /// value's colour and text style, the glyph and tap target (`selected` as a joined
   /// cell's filter).
   final MinimalStyle? stat;
 
-  /// `MinimalSectionHeader`: the band's room and height, the label's ink and
+  /// `MinimalSectionHeader`: the band's space and height, the label's colour and
   /// type, the chevron and tap target.
   final MinimalStyle? sectionHeader;
 
-  /// `MinimalFormSection`: the title's ink and type, the rule over the rows and
-  /// the footer's room.
+  /// `MinimalFormSection`: the title's colour and text style, the rule over the rows and
+  /// the footer's space.
   final MinimalStyle? formSection;
 
-  /// `MinimalFormRow`: the row's face, rule, outline, room and height, the
-  /// label's ink and type, the glyph and tap target.
+  /// `MinimalFormRow`: the row's surface, rule, outline, space and height, the
+  /// label's colour and text style, the glyph and tap target.
   final MinimalStyle? formRow;
 
-  /// `MinimalInputRow`: the row's face, rule (by `focused`, `error` and
-  /// `disabled`), room and height, the value's ink and type and the glyph.
+  /// `MinimalInputRow`: the row's surface, rule (by `focused`, `error` and
+  /// `disabled`), space and height, the value's colour and text style and the glyph.
   final MinimalStyle? inputRow;
 
-  /// `MinimalSearchField`: the box's face, rim (by `focused` and `disabled`),
-  /// outline, lift, room and height, the query's ink and type and the glyphs.
+  /// `MinimalSearchField`: the box's surface, border (by `focused` and `disabled`),
+  /// outline, lift, space and height, the query's colour and text style and the glyphs.
   final MinimalStyle? searchField;
 
-  /// `MinimalNumberField`: the box's face, rim, outline, lift and height, the
-  /// figure's ink, type and room and the minus and plus glyphs.
+  /// `MinimalNumberField`: the box's surface, border, outline, lift and height, the
+  /// figure's colour, text style and space and the minus and plus glyphs.
   final MinimalStyle? numberField;
 
-  /// `MinimalDescriptionList`: the rule over its rows and their room, or a
+  /// `MinimalDescriptionList`: the rule over its rows and their space, or a
   /// frame round them as one group.
   final MinimalStyle? descriptionList;
 
-  /// `MinimalProperty`: the row's face, rule, outline, room and height, the
-  /// value's ink and type, the glyph and tap target.
+  /// `MinimalProperty`: the row's surface, rule, outline, space and height, the
+  /// value's colour and text style, the glyph and tap target.
   final MinimalStyle? property;
 
-  /// `MinimalPropertyPill`: the pill's face, rim (`selected` when set), outline,
-  /// room and height, the label's ink and type, the glyph and tap target.
+  /// `MinimalPropertyPill`: the pill's surface, border (`selected` when set), outline,
+  /// space and height, the label's colour and text style, the glyph and tap target.
   final MinimalStyle? propertyPill;
 
-  /// `MinimalMetaRow`: the middle's ink and type, the row's room and height.
+  /// `MinimalMetaRow`: the middle's colour and text style, the row's space and height.
   final MinimalStyle? metaRow;
 
-  /// `MinimalActionBar`: the bar's face, rim, outline, lift, room and height
-  /// (the floating card's, or a band of its own), the summary's ink and type.
+  /// `MinimalActionBar`: the bar's surface, border, outline, lift, space and height
+  /// (the floating card's, or a band of its own), the summary's colour and text style.
   final MinimalStyle? actionBar;
 
-  /// `MinimalFilter`: the filter's face, rim (by `selected`, `hovered` and
-  /// `disabled`), outline, room and height, the label's ink and type and the
+  /// `MinimalFilter`: the filter's surface, border (by `selected`, `hovered` and
+  /// `disabled`), outline, space and height, the label's colour and text style and the
   /// glyph.
   final MinimalStyle? filter;
 
@@ -407,112 +407,112 @@ class MinimalComponentThemes with Diagnosticable {
   /// height.
   final MinimalStyle? filterBar;
 
-  /// `MinimalCounter`: the figure's ink and type.
+  /// `MinimalCounter`: the figure's colour and text style.
   final MinimalStyle? counter;
 
-  /// `MinimalRating`: the stars' ink, outline and size and the focus outline.
+  /// `MinimalRating`: the stars' colour, outline and size and the focus outline.
   final MinimalStyle? rating;
 
-  /// `MinimalActionSheet`: the card (over `bottomSheet`), the rows' rule, room,
-  /// height, ink, type, glyphs and tap targets.
+  /// `MinimalActionSheet`: the card (over `bottomSheet`), the rows' rule, space,
+  /// height, colour, text style, glyphs and tap targets.
   final MinimalStyle? actionSheet;
 
-  /// `MinimalBarChart`: the bars' ink (`selected` the one read out), outline
-  /// and height, the baseline and the axis labels' ink and type.
+  /// `MinimalBarChart`: the bars' colour (`selected` the one read out), outline
+  /// and height, the baseline and the axis labels' colour and text style.
   final MinimalStyle? barChart;
 
-  /// `MinimalSparkline`: the line's ink and the box's height.
+  /// `MinimalSparkline`: the line's colour and the box's height.
   final MinimalStyle? sparkline;
 
-  /// `MinimalLineChart`: the rules, the labels' ink and type, the ground the
-  /// points stand on, the plot's height and the chart's room.
+  /// `MinimalLineChart`: the rules, the labels' colour and text style, the background the
+  /// points stand on, the plot's height and the chart's space.
   final MinimalStyle? lineChart;
 
-  /// `MinimalAreaChart`: the rules, the labels' ink and type, the ground the
-  /// points stand on, the plot's height and the chart's room.
+  /// `MinimalAreaChart`: the rules, the labels' colour and text style, the background the
+  /// points stand on, the plot's height and the chart's space.
   final MinimalStyle? areaChart;
 
   /// `MinimalPieChart`: the ring's track and gaps, the figure in the hole and
   /// the diameter.
   final MinimalStyle? pieChart;
 
-  /// `MinimalHeatmap`: the days' inks, today's rim, the square's size and the
+  /// `MinimalHeatmap`: the days' colours, today's border, the square's size and the
   /// key's words.
   final MinimalStyle? heatmap;
 
-  /// `MinimalSegmentBar`: the segments' ink (`selected` the filled ones),
-  /// outline and thickness, the figure's ink and type.
+  /// `MinimalSegmentBar`: the segments' colour (`selected` the filled ones),
+  /// outline and thickness, the figure's colour and text style.
   final MinimalStyle? segmentBar;
 
-  /// `MinimalWeekDots`: the squares' ink (`selected` the kept days), outline
+  /// `MinimalWeekDots`: the squares' colour (`selected` the kept days), outline
   /// and size, today's ring.
   final MinimalStyle? weekDots;
 
-  /// `MinimalTimeline`: the log's room, or a frame round it, and the empty
-  /// line's ink and type.
+  /// `MinimalTimeline`: the log's space, or a frame round it, and the empty
+  /// line's colour and text style.
   final MinimalStyle? timeline;
 
-  /// `MinimalActivity`: the entry's face, rule, outline, room and height, the
-  /// event's ink and type and tap target.
+  /// `MinimalActivity`: the entry's surface, rule, outline, space and height, the
+  /// event's colour and text style and tap target.
   final MinimalStyle? activity;
 
-  /// `MinimalAvatarGroup`: the ring round each face, the overflow disc and its
+  /// `MinimalAvatarGroup`: the ring round each avatar, the overflow disc and its
   /// figure, the circles' outline and size.
   final MinimalStyle? avatarGroup;
 
-  /// `MinimalPaletteSwatch`: the tile's rim, outline, lift and size.
+  /// `MinimalPaletteSwatch`: the tile's border, outline, lift and size.
   final MinimalStyle? paletteSwatch;
 
-  /// `MinimalMedia`: the frame's outline, hairline, ground, lift and size.
+  /// `MinimalMedia`: the frame's outline, hairline, background, lift and size.
   final MinimalStyle? media;
 
-  /// `MinimalDatePicker`: the value pills' (or boxes') face, rim (by `error` and
-  /// `disabled`), outline, room and size, the value's ink and type, the glyph
+  /// `MinimalDatePicker`: the value pills' (or boxes') surface, border (by `error` and
+  /// `disabled`), outline, space and size, the value's colour and text style, the glyph
   /// and tap target.
   final MinimalStyle? datePicker;
 
   /// `MinimalCalendar` and the date range picker's panel: each day's mark
-  /// (fill, rim, outline, lift, wash, size) and figure (ink, type) by its state
-  /// (`selected`, `disabled`, `hovered`, `pressed`, `focused`), and room round
+  /// (fill, border, outline, lift, overlay, size) and figure (colour, text style) by its state
+  /// (`selected`, `disabled`, `hovered`, `pressed`, `focused`), and space round
   /// the grid.
   final MinimalStyle? calendar;
 
-  /// `MinimalDateRangePicker`: the field's face, rim (`focused` while open,
-  /// `disabled`), outline, lift, room and height, the range's ink and type, its
+  /// `MinimalDateRangePicker`: the field's surface, border (`focused` while open,
+  /// `disabled`), outline, lift, space and height, the range's colour and text style, its
   /// glyphs and its press.
   final MinimalStyle? dateRangePicker;
 
-  /// `MinimalCarouselView`: the slides' frame (outline, rim, ground, lift,
-  /// focus wash), its height and each slide's inset.
+  /// `MinimalCarouselView`: the slides' frame (outline, border, background, lift,
+  /// focus overlay), its height and each slide's inset.
   final MinimalStyle? carousel;
 
-  /// `MinimalColorPicker`: the area's and the swatch's outline and rim, the
-  /// area's lift and height, room round the picker and the swatches' press.
+  /// `MinimalColorPicker`: the area's and the swatch's outline and border, the
+  /// area's lift and height, space round the picker and the swatches' press.
   final MinimalStyle? colorPicker;
 
-  /// `MinimalComposer`: the box's face, rim (`focused`, `disabled`), outline,
-  /// lift and size, the draft's ink and type, the voice seat's glyph.
+  /// `MinimalComposer`: the box's surface, border (`focused`, `disabled`), outline,
+  /// lift and size, the draft's colour and text style, the voice seat's glyph.
   final MinimalStyle? composer;
 
-  /// `MinimalComposerAction`: the send seat's face, glyph ink and size, rim,
+  /// `MinimalComposerAction`: the send seat's surface, glyph colour and size, border,
   /// outline, lift, size and press (`disabled` with nothing to send).
   final MinimalStyle? composerAction;
 
   /// `MinimalFileUpload`: the zone's dash (`dragged` while a drag hovers,
-  /// `disabled`), ground, outline, lift, room and size, the title's ink and
+  /// `disabled`), background, outline, lift, space and size, the title's colour and
   /// type, the upload glyph and the press.
   final MinimalStyle? fileUpload;
 
   /// `MinimalResizable`: the divider's line (colour and weight by `focused`,
-  /// `pressed`, `hovered`) and its grip's face, outline, lift, size and glyph.
+  /// `pressed`, `hovered`) and its grip's surface, outline, lift, size and glyph.
   final MinimalStyle? resizable;
 
-  /// `MinimalSwipeActions`: each revealed square's ground, rule, wash (by
-  /// `pressed`, `focused`), word's ink and type, glyph, room and least width.
+  /// `MinimalSwipeActions`: each revealed square's background, rule, overlay (by
+  /// `pressed`, `focused`), word's colour and text style, glyph, space and least width.
   final MinimalStyle? swipeActions;
 
-  /// `MinimalDismissible`: the ground's colour and wash, its word's ink and
-  /// type, the trash glyph, its room and held-open width.
+  /// `MinimalDismissible`: the background's colour and overlay, its word's colour and
+  /// type, the trash glyph, its space and held-open width.
   final MinimalStyle? dismissible;
 
   List<MinimalStyle?> get _all => [

@@ -45,7 +45,7 @@ enum MinimalSearchPresentation {
 /// `showCancel` adds a quiet Cancel beside the focused field; [scopes] (two
 /// or more) print a strip of [MinimalFilter]s under it.
 ///
-/// The field stands centred in a band at the tap floor, and so does the
+/// The field stands centred in a band at the minimum tap target, and so does the
 /// scope strip, so the clear glyph, Cancel and every scope keep their whole
 /// touch target.
 ///
@@ -139,13 +139,13 @@ class MinimalSearchField extends StatefulWidget {
   final String? shortcut;
 
   /// The box's style, over `components.searchField`, for its state
-  /// (`focused`, `disabled`): `fill` its face (the surface, the quiet fill
-  /// when disabled, unless given), `side` (or `edge`) its rim (the ring's
+  /// (`focused`, `disabled`): `fill` its surface (the surface, the quiet fill
+  /// when disabled, unless given), `side` (or `edge`) its border (the ring's
   /// colour while focused, unless given), `shape`, `borderRadius` and
   /// `corners` its outline, `shadows` and `depth` a lift (the toolbar's
-  /// shadow unless given), `padding` its room, `minimumSize`,
+  /// shadow unless given), `padding` its space, `minimumSize`,
   /// `maximumSize` and `fixedSize` its size (the control height at least
-  /// unless given), `foreground` and `textStyle` the query's ink and type,
+  /// unless given), `foreground` and `textStyle` the query's colour and text style,
   /// and `iconColor` and `iconSize` the search and clear glyphs.
   final MinimalStyle? style;
 
@@ -471,12 +471,12 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
   }
 }
 
-/// The air above and below a [face] tall face that brings it up to the tap
-/// floor; none at a pointer, or for a face already as tall.
+/// The space above and below a [face] tall surface that brings it up to the tap
+/// minimum tap target; none at a pointer, or for a surface already as tall.
 double _airRound(BuildContext context, double face) =>
     math.max(0, (minimalTapTargetHeight(context) - face) / 2);
 
-/// The filter square's active mark: a small ink dot in its corner.
+/// The filter square's active mark: a small colour dot in its corner.
 abstract final class _SearchMetrics {
   static const double filterDot = 6;
   static const double filterDotInset = 5;
@@ -486,9 +486,9 @@ abstract final class _SearchMetrics {
 /// [label] as its placeholder, an optional [detail] line, the [shortcut]
 /// caps — but is one tappable control that opens the search page or
 /// palette. An optional filter square stands beside it, as tall as the
-/// entry; while filters are on, its hairline and glyph turn to the full ink
-/// and an ink dot marks its corner. Like the field, it stands in a
-/// band at the tap floor so both controls keep their whole touch target.
+/// entry; while filters are on, its hairline and glyph turn to the full text colour
+/// and an colour dot marks its corner. Like the field, it stands in a
+/// band at the minimum tap target so both controls keep their whole touch target.
 ///
 /// ```dart
 /// MinimalSearchEntry(label: 'Search habits', shortcut: '/', onPressed: openSearch)
@@ -538,11 +538,11 @@ class MinimalSearchEntry extends StatelessWidget {
   final bool autofocus;
 
   /// The entry's style, over `components.searchField` as the field it
-  /// opens (`disabled` with nothing to open): `fill` its face, `side` (or
-  /// `edge`) its rim, `shape`, `borderRadius` and `corners` its outline,
-  /// `shadows` and `depth` a lift, `padding` its room, `minimumSize`,
+  /// opens (`disabled` with nothing to open): `fill` its surface, `side` (or
+  /// `edge`) its border, `shape`, `borderRadius` and `corners` its outline,
+  /// `shadows` and `depth` a lift, `padding` its space, `minimumSize`,
   /// `maximumSize` and `fixedSize` its size, `foreground` and `textStyle`
-  /// the label's ink and type, `iconColor` and `iconSize` the search glyph,
+  /// the label's colour and text style, `iconColor` and `iconSize` the search glyph,
   /// and `tapTargetSize` its press target. The filter square keeps the
   /// look's.
   final MinimalStyle? style;

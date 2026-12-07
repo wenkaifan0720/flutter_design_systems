@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'app_shell.dart';
 
 /// The app's one act from every place of a [MinimalAppShell]: its glyph,
-/// what it does, and the words a screen reader hears for the icon-only
+/// what it does, and the text a screen reader hears for the icon-only
 /// square.
 ///
 /// ```dart
@@ -33,7 +33,7 @@ class MinimalShellAction {
   final String? label;
 
   /// Accent-fill the square for the app whose act IS its standing
-  /// invitation; otherwise it wears the ink.
+  /// invitation; otherwise it wears the text colour.
   final bool primary;
 
   /// The key of the action button.

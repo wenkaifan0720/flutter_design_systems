@@ -32,7 +32,7 @@ abstract final class MinimalControlMetrics {
   /// A segment's side padding around its label.
   static const double segmentPad = 10;
 
-  /// The steady width of a stepper's value slot, in ems of its figure: room
+  /// The steady width of a stepper's value slot, in ems of its figure: space
   /// for three figures and a short unit (`20 pages`, `10 min`), so steppers
   /// stacked in a form share one footprint, with a unit or without.
   static const double stepperValueEm = 4.5;
@@ -98,16 +98,16 @@ int minimalSeekIndex(
 }
 
 /// The least a tap reaches on a control at [context], by what reaches it:
-/// the floors [MinimalTheme] declares ([MinimalLayout.tapTargets]), 40 for
+/// the minimum tap targets [MinimalTheme] declares ([MinimalLayout.tapTargets]), 40 for
 /// a finger and 24 for a pointer. A row or a strip that is its own tap
-/// target stands at least this tall; a compact face stands in the same
-/// target with more room round it, so density never moves it.
+/// target stands at least this tall; a compact surface stands in the same
+/// target with more space round it, so density never moves it.
 double minimalTapTargetHeight(BuildContext context) =>
     RawTapTargets.of(context).sizeOn().height;
 
 /// A control's [height] grown by what the text scale adds to its 16 px
-/// label line, so the words keep at 130% the air they have at 100% (the
-/// control grows taller rather than crowd its words); [height] itself at
+/// label line, so the text keeps at 130% the space it has at 100% (the
+/// control grows taller rather than crowd its text); [height] itself at
 /// 100% and below.
 double minimalGrownHeight(BuildContext context, double height) {
   final line = MediaQuery.textScalerOf(context).scale(16);
@@ -117,7 +117,7 @@ double minimalGrownHeight(BuildContext context, double height) {
 /// The mono count style beside a label: [MinimalThemeData.mono] at
 /// [MinimalControlMetrics.countFigure].
 extension MinimalCountFigure on MinimalThemeData {
-  /// The mono face at a count's size.
+  /// The mono typeface at a count's size.
   TextStyle get countFigure =>
       mono.copyWith(fontSize: MinimalControlMetrics.countFigure);
 }

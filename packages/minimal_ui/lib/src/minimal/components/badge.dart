@@ -1,4 +1,4 @@
-/// A count, or a dot, on the corner of a glyph or a face.
+/// A count, or a dot, on the corner of a glyph or a surface.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,12 +12,12 @@ import '../theme.dart';
 import 'tag.dart';
 
 /// A count on the corner of what it counts — unread messages on the inbox
-/// glyph, a new comment on a face: a 16 px capsule (`shapes.pill`) in the
+/// glyph, a new comment on an avatar: a 16 px capsule (`shapes.pill`) in the
 /// [tone]'s fill with the count in mono, past [max] as "99+"; a neutral
 /// count is a neutral tag's, the muted fill in a hairline with the count
-/// in the ink. With no [count] it is a 8 px dot: something new, no number
-/// (a neutral one in the faint ink). It wears a ring of
-/// the ground colour, concentric outside its own edge, so it stays clear
+/// in the text colour. With no [count] it is a 8 px dot: something new, no number
+/// (a neutral one in the faint text colour). It wears a ring of
+/// the background colour, concentric outside its own edge, so it stays clear
 /// of whatever it sits on. Without a [child] it stands alone (a nav row's
 /// count).
 ///

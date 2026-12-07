@@ -80,11 +80,11 @@ class MinimalColorPicker extends StatefulWidget {
   /// The picker's style, over `components.colorPicker` (`disabled` without
   /// [onChanged]; a swatch `selected` while it is the colour): `shape`,
   /// `borderRadius` and `corners` the area's and the hex swatch's outline,
-  /// `side` (or `edge`) their rims, `shadows` and `depth` the area's lift,
+  /// `side` (or `edge`) their borders, `shadows` and `depth` the area's lift,
   /// `minimumSize`, `maximumSize` and `fixedSize` the area's height (under
-  /// [areaHeight]), `padding` room round the picker, and `overlay` and
+  /// [areaHeight]), `padding` space round the picker, and `overlay` and
   /// `tapTargetSize` the swatches' press. The colour is the picker's: it has
-  /// no ground, words or glyph of its own (the hex field takes
+  /// no background, words or glyph of its own (the hex field takes
   /// `components.textField`), so `fill`, `foreground`, `textStyle`,
   /// `iconColor` and `iconSize` do not apply.
   final MinimalStyle? style;
@@ -160,7 +160,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
     final frame = so.outlineOr(t, RawCorner.small, t.shapes.small);
 
     // ui_core's area and sliders have no disabled state of their own: off,
-    // they dim as the kit's disabled parts do and take no pointer, keys or
+    // they dim as Minimal's disabled parts do and take no pointer, keys or
     // screen reader actions.
     Widget off(Widget part) => enabled
         ? part
@@ -394,7 +394,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
 /// column on both sides so the thumb's centre travels from half a thumb
 /// inside one edge to half a thumb inside the other, as a `MinimalSlider`'s
 /// does. What stands past the band paints but takes no hits, so two strips
-/// one gap apart split the air between them. It runs left to right in
+/// one gap apart split the space between them. It runs left to right in
 /// either reading direction, as ui_core's area does: right to left, ui_core
 /// would mirror the thumb and its arrow keys, while the strip under it keeps
 /// the colour's own order.

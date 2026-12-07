@@ -14,7 +14,7 @@ import 'button.dart';
 
 /// Minimal's three render states for a page that waits, fails or has
 /// nothing to show. They share one centred, announced layout: the bare
-/// glyph in its ink, a 15 px title, a quiet line, and at most one action
+/// glyph in its colour, a 15 px title, a quiet line, and at most one action
 /// as a small bordered button — a status report in type, not an
 /// illustration, with nothing drawn around the glyph.
 
@@ -33,8 +33,8 @@ class MinimalLoadingState extends StatelessWidget {
 
   /// The view's style, over `components.statusView` (in the `error` state
   /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
-  /// status's ink, unless given), `foreground` and `textStyle` the title's
-  /// ink and type, `padding` the room round it all (24 unless given), and
+  /// status's colour, unless given), `foreground` and `textStyle` the title's
+  /// colour and text style, `padding` the space round it all (24 unless given), and
   /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
   /// `shadows` and `depth` draw a panel behind it (none unless given),
   /// held by `minimumSize`, `maximumSize` and `fixedSize`.
@@ -86,8 +86,8 @@ class MinimalErrorState extends StatelessWidget {
 
   /// The view's style, over `components.statusView` (in the `error` state
   /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
-  /// status's ink, unless given), `foreground` and `textStyle` the title's
-  /// ink and type, `padding` the room round it all (24 unless given), and
+  /// status's colour, unless given), `foreground` and `textStyle` the title's
+  /// colour and text style, `padding` the space round it all (24 unless given), and
   /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
   /// `shadows` and `depth` draw a panel behind it (none unless given),
   /// held by `minimumSize`, `maximumSize` and `fixedSize`.
@@ -159,8 +159,8 @@ class MinimalEmptyState extends StatelessWidget {
 
   /// The view's style, over `components.statusView` (in the `error` state
   /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
-  /// status's ink, unless given), `foreground` and `textStyle` the title's
-  /// ink and type, `padding` the room round it all (24 unless given), and
+  /// status's colour, unless given), `foreground` and `textStyle` the title's
+  /// colour and text style, `padding` the space round it all (24 unless given), and
   /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
   /// `shadows` and `depth` draw a panel behind it (none unless given),
   /// held by `minimumSize`, `maximumSize` and `fixedSize`.
@@ -220,7 +220,7 @@ enum MinimalStatusKind {
 
 /// One of a page's render states by name — waiting, failed, done or
 /// empty — in the shared centred, announced layout: the bare glyph in its
-/// ink, a 15 px title, a quiet line and at most one action.
+/// colour, a 15 px title, a quiet line and at most one action.
 /// The named constructors are the four; [MinimalLoadingState],
 /// [MinimalErrorState] and [MinimalEmptyState] are the same views by
 /// their older names.
@@ -291,8 +291,8 @@ class MinimalStatusView extends StatelessWidget {
 
   /// The view's style, over `components.statusView` (in the `error` state
   /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
-  /// status's ink, unless given), `foreground` and `textStyle` the title's
-  /// ink and type, `padding` the room round it all (24 unless given), and
+  /// status's colour, unless given), `foreground` and `textStyle` the title's
+  /// colour and text style, `padding` the space round it all (24 unless given), and
   /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
   /// `shadows` and `depth` draw a panel behind it (none unless given),
   /// held by `minimumSize`, `maximumSize` and `fixedSize`.

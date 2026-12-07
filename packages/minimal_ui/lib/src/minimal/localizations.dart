@@ -13,14 +13,14 @@ import 'package:ui_core/ui_core.dart';
 export 'package:ui_core/ui_core.dart'
     show DefaultRawWidgetsLocalizations, RawWidgetsLocalizations;
 
-/// The words Minimal's parts say when the caller gives none.
+/// The strings Minimal's parts say when the caller gives none.
 ///
-/// The words every look shares (Back, Close, Search, Today, Next month,
+/// The strings every look shares (Back, Close, Search, Today, Next month,
 /// the month and weekday names, the first day of the week) come from
 /// [RawWidgetsLocalizations.of]: an app in another language extends
-/// [DefaultRawWidgetsLocalizations], overrides the words it translates and adds
+/// [DefaultRawWidgetsLocalizations], overrides the strings it translates and adds
 /// a delegate for it to `localizationsDelegates`, and every part speaks
-/// them. The words only Minimal says (Try again, Copy, the composer's
+/// them. The strings only Minimal says (Try again, Copy, the composer's
 /// buttons) are translated the same way: extend [MinimalLocalizationsEn],
 /// override them, and add [MinimalLocalizations.delegateOf] your words.
 ///
@@ -31,7 +31,7 @@ abstract class MinimalLocalizations {
   /// Const constructor, for subclasses.
   const MinimalLocalizations();
 
-  /// The words in force at [context]: the app's own, when its
+  /// The strings in force at [context]: the app's own, when its
   /// `localizationsDelegates` load a [MinimalLocalizations]
   /// ([delegateOf]); else the shared words of [RawWidgetsLocalizations.of], and
   /// Minimal's own in English ([delegate], or no delegate at all).
@@ -48,7 +48,7 @@ abstract class MinimalLocalizations {
         : _MinimalLocalizationsShared(shared);
   }
 
-  /// Loads Minimal's words for every locale: the words every look shares in
+  /// Loads Minimal's words for every locale: the strings every look shares in
   /// the locale's language, from the [RawWidgetsLocalizations] in force (ui_core's
   /// translations, or an app's own), and Minimal's own in English. The
   /// same words [of] gives with no delegate registered.
@@ -450,7 +450,7 @@ abstract class MinimalLocalizations {
   /// What a screen reader hears for a week's dots: "4 of 7 days kept".
   String daysKept(int count) => daysKeptOf(count, 7);
 
-  /// What a screen reader hears for a row of faces: the [names] shown, then
+  /// What a screen reader hears for a row of avatars: the [names] shown, then
   /// how many [more] there are ("Ana, Ben and 3 more"). The count comes as
   /// a number, so a translation says it in its own plural forms.
   String namesAndMore(List<String> names, int more) =>
@@ -464,12 +464,12 @@ abstract class MinimalLocalizations {
 /// Minimal's words: the [shared] ones from ui_core, Minimal's own in
 /// English.
 class MinimalLocalizationsEn extends MinimalLocalizations {
-  /// The words over [shared], English unless given.
+  /// The strings over [shared], English unless given.
   const MinimalLocalizationsEn([
     this.shared = const DefaultRawWidgetsLocalizations(),
   ]);
 
-  /// The words every look shares, in the app's language.
+  /// The strings every look shares, in the app's language.
   final RawWidgetsLocalizations shared;
 
   @override

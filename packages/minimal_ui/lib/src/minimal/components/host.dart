@@ -8,9 +8,9 @@ import '../theme.dart';
 import 'toast.dart';
 
 /// Minimal's one mount in an app, over its navigator: the theme for the
-/// appearance in force, the ground, the toasts and the status bar's ink.
+/// appearance in force, the background, the toasts and the status bar's colour.
 ///
-/// It installs [light] by day and [dark] by night, Minimal's own palette
+/// It installs [light] in light mode and [dark] in dark mode, Minimal's own palette
 /// ([MinimalThemeData.standard]) for either not given. It sets both themes'
 /// [density] when given, then changes both as [customize] says (the app's
 /// own corners or type).
@@ -19,9 +19,9 @@ import 'toast.dart';
 /// platform's appearance unless
 /// [brightness] pins one, and blends to a new appearance or palette in
 /// Minimal's slow fade (at once with reduced motion). It installs the theme
-/// with a [MinimalTheme] (the night theme riding along for media grounds),
-/// paints the ground, hosts the toasts ([MinimalToaster]), sets the status
-/// bar's ink, and holds text scaling at [MinimalChromeMetrics.maxTextScale]
+/// with a [MinimalTheme] (the night theme riding along for media backgrounds),
+/// paints the background, hosts the toasts ([MinimalToaster]), sets the status
+/// bar's colour, and holds text scaling at [MinimalChromeMetrics.maxTextScale]
 /// (200%), the largest size its parts are laid out for.
 /// [MinimalApp] mounts one; an app on `MaterialApp`, `CupertinoApp` or
 /// `WidgetsApp` puts one in its `builder:`.
@@ -42,10 +42,10 @@ class MinimalHost extends StatelessWidget {
     super.key,
   });
 
-  /// The theme by day; null is Minimal's own, [MinimalThemeData.standard].
+  /// The theme in light mode; null is Minimal's own, [MinimalThemeData.standard].
   final MinimalThemeData? light;
 
-  /// The theme by night; null is Minimal's own, [MinimalThemeData.standard].
+  /// The theme in dark mode; null is Minimal's own, [MinimalThemeData.standard].
   final MinimalThemeData? dark;
 
   /// Pins the appearance; null follows the platform.

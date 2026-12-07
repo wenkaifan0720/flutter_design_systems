@@ -1,5 +1,5 @@
 /// How a table's columns share its width. MinimalTable and MinimalDataTable
-/// lay their columns out by this one plan, and stand on one ground when they
+/// lay their columns out by this one plan, and stand on one background when they
 /// scroll sideways ([MinimalTableBackground]). Not exported.
 library;
 
@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// The plan's measure: the air between two columns where there is room,
+/// The plan's measure: the space between two columns where there is space,
 /// the least it closes to, and the least a shared column of words is cut to
 /// before the table scrolls sideways.
 abstract final class MinimalColumnMetrics {
@@ -18,12 +18,12 @@ abstract final class MinimalColumnMetrics {
   /// mono space, and `24 10:00` or `ORD-1042 Ana` would read as one.
   static const double gap = 16;
 
-  /// The gap once room is short, before any column's words are cut; never
+  /// The gap once space is short, before any column's words are cut; never
   /// after a column of figures.
   static const double tightGap = 8;
 
   /// The least a shared column's words are cut to at 1×; a table grows it
-  /// with the text scale, as the words grow.
+  /// with the text scale, as the text grows.
   static const double minShared = 72;
 }
 
@@ -82,10 +82,10 @@ class MinimalColumnPlan {
   /// Each column's width.
   final List<double> widths;
 
-  /// The air between each column and the next: one fewer than [widths].
+  /// The space between each column and the next: one fewer than [widths].
   final List<double> gaps;
 
-  /// The air before column [i], which is not the first.
+  /// The space before column [i], which is not the first.
   double gapBefore(int i) => gaps[i - 1];
 }
 
@@ -124,10 +124,10 @@ double minimalWholeExtent(List<MinimalPlanColumn> columns) {
 /// [columns] laid out across [room], the width of the columns and the gaps
 /// between them.
 ///
-/// Where there is room, every fixed column takes its width and every shared
+/// Where there is space, every fixed column takes its width and every shared
 /// one its want, 16 px apart, and the shared columns take what is over by
-/// flex. Where room is short, it gives in this order: the fixed columns'
-/// air past their content, then the gaps down to 8 (the gap after a column
+/// flex. Where space is short, it gives in this order: the fixed columns'
+/// space past their content, then the gaps down to 8 (the gap after a column
 /// of figures keeps its 16), then the shared columns' words, the widest
 /// cut first and none below its least. Below [minimalLeastExtent] the table
 /// scrolls, laid out at [minimalWholeExtent].
@@ -228,21 +228,21 @@ Map<int, double> _share(
 }
 
 /// What a table that scrolls sideways stands on: its header's band, a
-/// picked row's wash and its rules, drawn across the whole frame the table
+/// picked row's overlay and its rules, drawn across the whole frame the table
 /// scrolls in, under the strip. The strip's edge fade masks all it holds,
-/// so a band or a rule drawn in the strip would fade with the words and
+/// so a band or a rule drawn in the strip would fade with the text and
 /// stop short of the frame's edge; drawn here they reach it, and only the
-/// words fade. A row on one hands its ground to it through a
+/// words fade. A row on one hands its background to it through a
 /// [MinimalTableBackgroundRow] and paints none itself.
 class MinimalTableBackground extends StatefulWidget {
-  /// [child], the faded strip, on the table's ground.
+  /// [child], the faded strip, on the table's background.
   const MinimalTableBackground({super.key, required this.child});
 
   /// The strip: an edge fade round a sideways scroll view.
   final Widget child;
 
-  /// Whether [context] stands on a table's ground: a row there hands its
-  /// band, wash and rules to it rather than painting them.
+  /// Whether [context] stands on a table's background: a row there hands its
+  /// band, overlay and rules to it rather than painting them.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_GroundScope>() != null;
 
@@ -344,12 +344,12 @@ class _RenderGround extends RenderProxyBox {
 }
 
 /// One row of a table on a [MinimalTableBackground]: [fill] across the frame
-/// (the header's band, a picked row's wash), [top] and [bottom] rules on
+/// (the header's band, a picked row's overlay), [top] and [bottom] rules on
 /// its edges, at [opacity] (a faded row's). [header] is the band, drawn over
-/// any row scrolled up under it. Off a ground it draws nothing; the row
+/// any row scrolled up under it. Off a background it draws nothing; the row
 /// paints its own.
 class MinimalTableBackgroundRow extends SingleChildRenderObjectWidget {
-  /// [child]'s ground.
+  /// [child]'s background.
   const MinimalTableBackgroundRow({
     super.key,
     this.fill,
@@ -404,7 +404,7 @@ class _RenderGroundRow extends RenderProxyBox {
     required this._header,
   });
 
-  /// The ground it stands on, while attached under one.
+  /// The background it stands on, while attached under one.
   _RenderGround? _ground;
 
   Color? _fill;

@@ -12,7 +12,7 @@ import 'states.dart';
 import 'top_bar.dart';
 import 'route_chrome.dart';
 
-/// Root of every Minimal screen: the ground, the safe areas, a scrolling
+/// Root of every Minimal screen: the background, the safe areas, a scrolling
 /// body by default, and chrome the route derives ([MinimalRouteChrome]).
 ///
 /// Top contract: the page authors its [topBar] — a [MinimalAppBar], whose
@@ -26,7 +26,7 @@ import 'route_chrome.dart';
 /// safe-area inset, the shell's bar, or a floating control's allowance) in
 /// its scroll padding; with `scroll: false` that allowance is published to
 /// the body as MediaQuery bottom padding, so an inner scrollable reserves
-/// it itself. A [footer] is docked on the ground over a hairline and insets
+/// it itself. A [footer] is docked on the background over a hairline and insets
 /// by the true device safe area. On a nav root the shell's bar stands at a
 /// phone's foot: the [footer] docks above it and a [floating] control floats
 /// above it, so a form that is itself a place (an "Add" tab) keeps its Save
@@ -387,7 +387,7 @@ class MinimalScaffold extends StatelessWidget {
 
 /// A screen standing in a sheet card: the header, the body and the footer
 /// stacked as tall as they are, the body scrolling once the card reaches
-/// its cap. The card is the surface, so the screen paints no ground.
+/// its cap. The card is the surface, so the screen paints no background.
 class _SheetScreen extends StatelessWidget {
   const _SheetScreen({
     required this.bar,

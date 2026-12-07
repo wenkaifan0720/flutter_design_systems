@@ -32,8 +32,8 @@ export 'package:ui_core/ui_core.dart' show RawDateRange;
 
 const double _mark = MinimalChromeMetrics.control;
 
-/// A day's slot round its 32 px mark: the tap floor in force (a day is a
-/// finger's target), and never less than the mark with 4 px of air each
+/// A day's slot round its 32 px mark: the minimum tap target in force (a day is a
+/// finger's target), and never less than the mark with 4 px of space each
 /// side, so two marks stand apart.
 double _slotOf(BuildContext context) =>
     math.max(minimalTapTargetHeight(context), _mark + MinimalSpacing.s8);
@@ -46,7 +46,7 @@ double _monthWidthOf(BuildContext context) => 7 * _slotOf(context);
 const double _monthGap = MinimalSpacing.s32;
 
 /// The look of every Minimal calendar grid: a month's name over its
-/// weekdays in mono, days as 32 px marks in slots at the tap floor. The chosen day is
+/// weekdays in mono, days as 32 px marks in slots at the minimum tap target. The chosen day is
 /// the accent; today a short bar under its figure; a range is a quiet band from its start
 /// to its end, the ends on the accent; the band a resting pointer
 /// previews while the end is still to choose is fainter.
@@ -367,10 +367,10 @@ class MinimalCalendar extends StatefulWidget {
   /// (`selected` for the chosen day and a range's ends, `disabled` outside
   /// the bounds, `hovered`, `pressed` and `focused` as the pointer and the
   /// keyboard reach it): `fill` a day's mark, `foreground` and `textStyle`
-  /// its figure, `side` (or `edge`) its rim, `shape`, `borderRadius` and
+  /// its figure, `side` (or `edge`) its border, `shape`, `borderRadius` and
   /// `corners` its outline, `shadows` and `depth` a lift, `overlay` its
-  /// wash, `minimumSize`, `maximumSize` and `fixedSize` the mark's size,
-  /// and `padding` room round the grid. The month's name, the weekdays and a
+  /// overlay, `minimumSize`, `maximumSize` and `fixedSize` the mark's size,
+  /// and `padding` space round the grid. The month's name, the weekdays and a
   /// range's band keep the look's own. The days take their taps from
   /// ui_core's calendar and carry no glyph: `tapTargetSize`, `iconColor` and
   /// `iconSize` do not apply.
@@ -527,10 +527,10 @@ class MinimalDateRangePicker extends StatefulWidget {
 
   /// The field's style, over `components.dateRangePicker`, for its state
   /// (`focused` while its panel is open, `disabled` without [onChanged]):
-  /// `fill` its face, `side` (or `edge`) its rim, `shape`, `borderRadius`
+  /// `fill` its surface, `side` (or `edge`) its border, `shape`, `borderRadius`
   /// and `corners` its outline, `shadows` and `depth` a lift, `padding` its
-  /// room, `minimumSize`, `maximumSize` and `fixedSize` its height,
-  /// `foreground` and `textStyle` the range's ink and type, `iconColor` and
+  /// space, `minimumSize`, `maximumSize` and `fixedSize` its height,
+  /// `foreground` and `textStyle` the range's colour and text style, `iconColor` and
   /// `iconSize` its glyphs, and `overlay` and `tapTargetSize` its press. The
   /// panel's days take `components.calendar`.
   final MinimalStyle? style;

@@ -51,8 +51,8 @@ class MinimalRadioOption<T> {
 }
 
 /// Minimal's radio: a 16 px circle on the control edge that takes the
-/// accent rim and a dot when it is the choice. Round by meaning in every
-/// corner family, so it never reads as a checkbox. Its press wash and its
+/// accent border and a dot when it is the choice. Round by meaning in every
+/// corner family, so it never reads as a checkbox. Its pressed overlay and its
 /// focus ring are circles too, the ring concentric outside the edge.
 ///
 /// Stand radios in a [MinimalRadioGroup], which lays out their labels and
@@ -279,7 +279,7 @@ class MinimalRadioGroup<T> extends StatelessWidget {
   /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
   /// `tapTargetSize`.
-  /// `padding` doesn't apply: the options keep the form's start edge, the words
+  /// `padding` doesn't apply: the options keep the form's start edge, the text
   /// 28 px in, as the checkbox rows beside them do.
   /// It also reads `overlay`.
   final MinimalStyle? style;

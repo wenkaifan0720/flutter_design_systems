@@ -17,7 +17,7 @@ import '../theme.dart';
 
 /// A region of a page that scrolls on its own: a long list in a side
 /// panel, release notes in a card, a wide table sideways. Its scrollbar is
-/// Minimal's: a 6 px bar in the tertiary ink inside a 12 px track at the
+/// Minimal's: a 6 px bar in the tertiary colour inside a 12 px track at the
 /// end edge (or the bottom), the content kept 16 px off that edge so it
 /// never runs up to the thumb, shown while it scrolls and while a pointer
 /// rests on it, then faded; a dragged thumb darkens. The thumb drags, a
@@ -200,7 +200,7 @@ class _MinimalScrollAreaState extends State<MinimalScrollArea> {
 }
 
 /// How far a scroll area's content stands off the edge its bar is on: the
-/// 12 px track, and 4 more of air between the thumb and the words.
+/// 12 px track, and 4 more of space between the thumb and the text.
 const double _barGutter = 16;
 
 /// Two panes and a divider that resizes them: a list beside its detail, an
@@ -276,11 +276,11 @@ class MinimalResizable extends StatelessWidget {
   /// The divider's style, over `components.resizable`, for its state
   /// (`focused` while the keyboard is on it, `pressed` while it is dragged,
   /// `hovered`): `side` (or `edge`) its line's colour and weight, and, with
-  /// [handle], `fill` the grip's face, `shape`, `borderRadius` and
+  /// [handle], `fill` the grip's surface, `shape`, `borderRadius` and
   /// `corners` its outline, `shadows` and `depth` a lift, `minimumSize`,
   /// `maximumSize` and `fixedSize` its size (as it stands across a
   /// side-by-side split; turned for a stacked one), and `iconColor` and
-  /// `iconSize` its glyph. The divider is a line with no room, words or wash,
+  /// `iconSize` its glyph. The divider is a line with no space, words or overlay,
   /// and its 12 px target is ui_core's: `padding`, `foreground`,
   /// `textStyle`, `overlay` and `tapTargetSize` do not apply.
   final MinimalStyle? style;
@@ -431,6 +431,6 @@ class _RenderSnap extends RenderProxyBox {
       super.paint(context, Offset(_snap(offset.dx), _snap(offset.dy)));
 }
 
-/// The air round a scroll thumb inside its track: a 3 px rule-and-a-half
+/// The space round a scroll thumb inside its track: a 3 px rule-and-a-half
 /// that keeps the 6 px thumb clear of the pane's edge and its hairline.
 const double _thumbInset = 3;

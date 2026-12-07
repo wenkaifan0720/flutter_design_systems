@@ -43,7 +43,7 @@ class MinimalToggleItem<T> {
   /// The toggle's words.
   final Widget? label;
 
-  /// A glyph before the words, or alone.
+  /// A glyph before the text, or alone.
   final Widget? icon;
 
   /// What a screen reader calls it; the [label] unstated.
@@ -56,8 +56,8 @@ class MinimalToggleItem<T> {
 /// A strip of toggles, as a toolbar holds them: text formats (any number on,
 /// `multiple: true`), or one view of several (one on). An outlined 32 px
 /// strip (28 with `small: true`) of cells edge to edge, a hairline between
-/// them; an on cell's glyph and words take the full ink (the words at medium
-/// weight), an off one the muted ink. `outlined: false` leaves the strip out: loose ghost
+/// them; an on cell's glyph and words take the full text colour (the text at medium
+/// weight), an off one the muted text colour. `outlined: false` leaves the strip out: loose ghost
 /// toggles for a toolbar that draws its own frame.
 ///
 /// One tab stop for the group, at its chosen item (or its first); the arrows

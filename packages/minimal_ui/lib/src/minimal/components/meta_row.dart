@@ -18,11 +18,11 @@ import '../theme.dart';
 /// Minimal sets the line's registers: the middle prints in
 /// [MinimalThemeData.bodySmall], the adornments in [MinimalThemeData.mono] in
 /// the quiet
-/// ink (ids and times are figures) — a Text with its own style keeps it.
+/// colour (ids and times are figures) — a Text with its own style keeps it.
 /// Each slot's words carry their capitals on the row's middle, so a mono id
-/// and a sans name of different sizes read as one line, level with a face
+/// and a sans name of different sizes read as one line, level with an avatar
 /// beside the row. Lines whose [leading] adornments differ (an id, a tag, a
-/// glyph, a face) give each the same [leadingWidth], so their middles start
+/// glyph, a surface) give each the same [leadingWidth], so their middles start
 /// on one keyline.
 ///
 /// ```dart
@@ -46,7 +46,7 @@ class MinimalMetaRow extends StatelessWidget {
   /// What stands before it.
   final Widget? leading;
 
-  /// The width of [leading]'s slot, grown with the text scale as the words
+  /// The width of [leading]'s slot, grown with the text scale as the text
   /// in it grow: the adornment stands at its start, and a wider one keeps
   /// its own width. Null gives the adornment its own width.
   final double? leadingWidth;
@@ -54,12 +54,12 @@ class MinimalMetaRow extends StatelessWidget {
   /// What stands after it.
   final Widget? trailing;
 
-  /// Air between the slots.
+  /// Space between the slots.
   final double spacing;
 
   /// The row's style, over `components.metaRow`: `foreground` and
-  /// `textStyle` the middle's ink and type (the adornments keep the quiet
-  /// mono), `padding` the room round the row, and `minimumSize`,
+  /// `textStyle` the middle's colour and text style (the adornments keep the quiet
+  /// mono), `padding` the space round the row, and `minimumSize`,
   /// `maximumSize` and `fixedSize` its size. It draws no surface and no
   /// glyph of its own: `fill`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `shadows`, `depth`, `iconColor` and `iconSize` do not

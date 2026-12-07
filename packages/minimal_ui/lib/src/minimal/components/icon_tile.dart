@@ -10,10 +10,10 @@ import 'tag.dart';
 
 /// A glyph in a square — the leading element of a row that names a kind of
 /// thing (a settings entry, a category, an integration): 28 px by default,
-/// the glyph in the tone's ink. The neutral tone stands on the surface in a
-/// 1 px hairline; any other tone fills with its quiet tint and draws no rim,
-/// as a toned tag (the tone's ink and fill are its only colours).
-/// Decorative: the row beside it says the words.
+/// the glyph in the tone's colour. The neutral tone stands on the surface in a
+/// 1 px hairline; any other tone fills with its quiet tint and draws no border,
+/// as a toned tag (the tone's colour and fill are its only colours).
+/// Decorative: the row beside it says the text.
 ///
 /// ```dart
 /// MinimalListTile(title: Text('Notifications'), leading: MinimalIconTile(Icon(LucideIcons.bell)))
@@ -31,7 +31,7 @@ class MinimalIconTile extends StatelessWidget {
   /// The glyph.
   final Widget icon;
 
-  /// The tint and the glyph's ink.
+  /// The tint and the glyph's colour.
   final MinimalTone tone;
 
   /// The square's side: 24, 28, 32 or 40; null takes the style's size, else
@@ -39,7 +39,7 @@ class MinimalIconTile extends StatelessWidget {
   final double? size;
 
   /// The tile's style, over `components.iconTile`: `fill` the square (the
-  /// tone's tint unless given), `side` (or `edge`) its rim, `shape`,
+  /// tone's tint unless given), `side` (or `edge`) its border, `shape`,
   /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
   /// lift, `minimumSize`, `maximumSize` and `fixedSize` its side (the
   /// shorter one) where [size] is null, and `iconColor` and `iconSize` the

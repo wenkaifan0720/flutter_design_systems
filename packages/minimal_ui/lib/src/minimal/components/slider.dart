@@ -30,12 +30,12 @@ import '../theme.dart';
 /// [valueLabel] can only name the current value, so prefer [format]; with
 /// none of the three, the value prints nothing and announces as a
 /// percentage. A null [onChanged] disables it. The touch strip stands at the
-/// tap floor whatever the track paints.
+/// minimum tap target whatever the track paints.
 ///
 /// [style] dresses one slider, `components.slider` every one, resolved with
 /// [WidgetState.pressed], [WidgetState.focused] and [WidgetState.disabled]:
 /// fill (the track up to the thumb, and the thumb's ring), edge (the track
-/// beyond it), foreground (the thumb's face), overlay (the halo while
+/// beyond it), foreground (the thumb's surface), overlay (the halo while
 /// held) and shape (the track's outline; a capsule unset). The thumb is a
 /// disc whatever `shapes` says; `t.focusWidth` is its focus ring.
 ///
@@ -103,7 +103,7 @@ class MinimalSlider extends StatefulWidget {
   /// only: a word goes in [unit].
   final String Function(double value)? format;
 
-  /// The word after the figure (`pages`, `min`), printed in the body face
+  /// The word after the figure (`pages`, `min`), printed in the body typeface
   /// and announced with every value.
   final String? unit;
 
@@ -572,7 +572,7 @@ class _TrackPainter extends CustomPainter {
   /// The thumb's diameter.
   final double knob;
 
-  /// The thumb's rim; null, 1.5 px of [fill].
+  /// The thumb's border; null, 1.5 px of [fill].
   final BorderSide? knobRim;
 
   @override

@@ -30,9 +30,9 @@ import 'pressable.dart';
 /// with [MinimalThemeData.selection] (the open record, the current match) and
 /// announces it; `selected: false` announces an unselected option of a set
 /// (null, the default, is a row that is not one of a set). [muted]
-/// quiets the title to the secondary ink (a done habit, an archived
-/// record); [destructive] inks it in the destructive colour ("Delete habit"). With
-/// [onTap] the whole row is one control with the press wash, Enter/Space
+/// quiets the title to the secondary colour (a done habit, an archived
+/// record); [destructive] colours it in the destructive colour ("Delete habit"). With
+/// [onTap] the whole row is one control with the pressed overlay, Enter/Space
 /// and a 2 px focus ring drawn INSIDE its edge — a full-bleed row has no
 /// outside to draw on, and a card or a reveal clips it; `enabled: false`
 /// dims it and swallows taps.
@@ -100,12 +100,12 @@ class MinimalListTile extends StatelessWidget {
   /// register and one line.
   final Widget? below;
 
-  /// The row's 18 px glyph, in the quiet ink unless [iconColor] says
+  /// The row's 18 px glyph, in the quiet text colour unless [iconColor] says
   /// otherwise.
   final Widget? icon;
 
-  /// Its glyph's ink, a shortcut for the style's `iconColor`; null takes
-  /// the style's, else the quiet ink.
+  /// Its glyph's colour, a shortcut for the style's `iconColor`; null takes
+  /// the style's, else the quiet text colour.
   final Color? iconColor;
 
   /// A leading widget in place of [icon]: a [MinimalIconTile], a
@@ -124,7 +124,7 @@ class MinimalListTile extends StatelessWidget {
   /// row's menu key (a [MinimalMenu.button], ghost here).
   final Widget? trailing;
 
-  /// The trailing figure, printed in mono in the quiet ink: `12d`, `09:30`,
+  /// The trailing figure, printed in mono in the quiet text colour: `12d`, `09:30`,
   /// `€1,284`.
   final Widget? meta;
 
@@ -151,11 +151,11 @@ class MinimalListTile extends StatelessWidget {
   /// row that is not one of a set.
   final bool? selected;
 
-  /// The title in the secondary ink: a record that is done or archived.
+  /// The title in the secondary colour: a record that is done or archived.
   final bool muted;
 
   /// The 36 px register for a dense list; a row that presses keeps the tap
-  /// floor (40 at a finger) whatever the density.
+  /// minimum tap target (40 at a finger) whatever the density.
   final bool dense;
 
   /// False dims the row and swallows taps (a record the user cannot open
@@ -168,14 +168,14 @@ class MinimalListTile extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   /// The row's style, over `components.listTile`, for its states
-  /// (`selected`, `disabled`): `fill` is the row's face (the selection
-  /// wash when selected), `foreground` the title's ink (a destructive or
+  /// (`selected`, `disabled`): `fill` is the row's surface (the selection
+  /// overlay when selected), `foreground` the title's colour (a destructive or
   /// muted row keeps its own), `iconColor` and `iconSize` its glyph,
   /// `textStyle` merges over the title's type, `padding` gives the sides and
-  /// the words' room above and below, `minimumSize`, `maximumSize` and
+  /// the text's space above and below, `minimumSize`, `maximumSize` and
   /// `fixedSize` hold its height, `tapTargetSize` raises a pressable row's
-  /// floor, and `shape`, `borderRadius`, `corners`, `side` (or `edge`),
-  /// `depth` and `shadows` draw its face (square, unruled and flat unless
+  /// minimum tap target, and `shape`, `borderRadius`, `corners`, `side` (or `edge`),
+  /// `depth` and `shadows` draw its surface (square, unruled and flat unless
   /// given).
   final MinimalStyle? style;
 
@@ -439,7 +439,7 @@ class MinimalListTile extends StatelessWidget {
     );
   }
 
-  /// Air between the row's glyph, text and accessories.
+  /// Space between the row's glyph, text and accessories.
   static const double _gap = MinimalChromeMetrics.rowIconGap;
 
   @override

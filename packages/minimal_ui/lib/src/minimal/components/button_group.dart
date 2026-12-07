@@ -43,7 +43,7 @@ class MinimalButtonGroupItem {
   /// What a screen reader hears for a glyph-only action.
   final String? semanticLabel;
 
-  /// Whether the glyph follows the words rather than leading them: a
+  /// Whether the glyph follows the text rather than leading them: a
   /// Next's chevron trails its word, a Previous's leads it.
   final bool iconTrails;
 }
@@ -52,7 +52,7 @@ class MinimalButtonGroupItem {
 /// Link, a list's Previous and Next, an editor's Undo and Redo. One
 /// bordered frame on the `shapes.small` step holds them, split by
 /// full-height hairlines; each action is a cell that fills its slot edge to
-/// edge, so its press wash and focus ring take the cell's exact shape: the
+/// edge, so its pressed overlay and focus ring take the cell's exact shape: the
 /// frame's corners at the ends, square where it meets a neighbour.
 ///
 /// It is the secondary register of [MinimalButton], joined: use it where

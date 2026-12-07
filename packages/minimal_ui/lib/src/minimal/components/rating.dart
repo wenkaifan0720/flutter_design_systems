@@ -16,16 +16,16 @@ import '../localizations.dart';
 import '../theme.dart';
 
 /// A score out of [max] stars — a review, a difficulty, how a session went:
-/// stars drawn in the ink when filled and on the control edge when not. A
+/// stars drawn in the text colour when filled and on the control edge when not. A
 /// read-only rating (no [onChanged]) is a mark that can show halves: a
 /// score shown, not a control switched off, so it does not dim.
 ///
 /// As a control, a tap on a star sets the score (a tap on the current one
 /// clears it to zero when [allowClear] holds), and a drag sweeps across
 /// the stars; under a mouse, and while a finger is down, the stars the tap
-/// would fill show in the quiet ink first — the one place Minimal answers a
+/// would fill show in the quiet text colour first — the one place Minimal answers a
 /// hovering pointer, because it says what a click will do — and a click
-/// answers at once: the score it set shows in the ink until the pointer
+/// answers at once: the score it set shows in the text colour until the pointer
 /// moves again. It is one
 /// keyboard stop: the arrow keys step the score, a digit sets that many,
 /// Home (or 0) and End go to the ends, and a screen reader hears it as a
@@ -66,7 +66,7 @@ class MinimalRating extends StatefulWidget {
   final double? size;
 
   /// The rating's style, over `components.rating` (`disabled` as a mark):
-  /// `iconColor` (or `foreground`) the filled stars' ink, `edge` the empty
+  /// `iconColor` (or `foreground`) the filled stars' colour, `edge` the empty
   /// stars' outline, `side` the outline's colour and width, `iconSize` a
   /// star's size, and `shape`, `borderRadius` and `corners` the focus
   /// ring's outline. The stars stand on nothing: `fill`, `padding`,

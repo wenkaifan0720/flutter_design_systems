@@ -7,14 +7,14 @@ import '../component_themes.dart';
 import '../theme.dart';
 
 /// A palette an app offers (a [RawNamedPalette]: its name and its accent
-/// and ground by day and by night) as a palette choice shows it beside the palette's name: a tile of the
-/// palette's ground with its accent as a dot in the middle, as they show by
-/// day or by night.
+/// and background in light and dark mode) as a palette choice shows it beside the palette's name: a tile of the
+/// palette's background with its accent as a dot in the middle, as they show by
+/// day or in dark mode.
 ///
 /// The tile is edged in a hairline of [MinimalThemeData.mutedForeground],
-/// the quiet ink: 4:1 or more against every ground a choice stands on (the
-/// page, a card, the quiet fill, a well, a chosen row's wash) in Minimal's
-/// own palette and the docs site's five, by day and by night, so a ground as pale or as dark as the page
+/// the quiet text colour: 4:1 or more against every background a choice stands on (the
+/// page, a card, the quiet fill, a well, a chosen row's overlay) in Minimal's
+/// own palette and the docs site's five, in light and dark mode, so a background as pale or as dark as the page
 /// still reads as a tile. [size] is its side, 16 by default (a row's glyph); it goes
 /// where a glyph or a swatch goes: a [MinimalRadioOption]'s `secondary`, a
 /// [MinimalChoiceRow]'s or a [MinimalListTile]'s `leading`. The name beside
@@ -47,21 +47,21 @@ class MinimalPaletteSwatch extends StatelessWidget {
   });
 
   /// The palette it shows: its first swatch is the accent, its second (when
-  /// it has one) the ground; with one, the tile is the theme's ground.
+  /// it has one) the background; with one, the tile is the theme's background.
   final RawNamedPalette palette;
 
   /// Its width and height; null takes the style's size, else 16.
   final double? size;
 
   /// The tile's style, over `components.paletteSwatch`: `side` (or `edge`)
-  /// its rim, `shape`, `borderRadius` and `corners` its outline (a quarter
+  /// its border, `shape`, `borderRadius` and `corners` its outline (a quarter
   /// of its side unless given), `shadows` and `depth` a lift, and
   /// `minimumSize`, `maximumSize` and `fixedSize` its size. The tile shows
   /// the palette's own colours and says no words: `fill`, `foreground`,
   /// `textStyle`, `padding`, `iconColor` and `iconSize` do not apply.
   final MinimalStyle? style;
 
-  /// Whether it shows the palette by day or by night; null follows the theme
+  /// Whether it shows the palette in light or dark mode; null follows the theme
   /// in scope.
   final Brightness? brightness;
 

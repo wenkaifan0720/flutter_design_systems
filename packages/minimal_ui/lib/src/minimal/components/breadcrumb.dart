@@ -35,10 +35,10 @@ class MinimalBreadcrumbItem {
 }
 
 /// Minimal's path line — `Habits / HAB-4`: where a record sits, the
-/// ancestors in the quiet ink and tappable when they lead somewhere, a
-/// faint slash between, the current step last in the ink. Identifiers
+/// ancestors in the quiet text colour and tappable when they lead somewhere, a
+/// faint slash between, the current step last in the text colour. Identifiers
 /// print in mono. It shortens with an ellipsis rather than wrapping. A
-/// path with a tappable ancestor stands in a band at the tap floor, the
+/// path with a tappable ancestor stands in a band at the minimum tap target, the
 /// least tap target; a path of context alone is as tall as its text.
 ///
 /// A pushed page's [MinimalAppBar] prints its own crumb from `parent:`;
@@ -57,11 +57,11 @@ class MinimalBreadcrumb extends StatelessWidget {
   final List<MinimalBreadcrumbItem> crumbs;
 
   /// The path's style, over `components.breadcrumb`. For each crumb's state
-  /// (`selected` is the current step), `foreground` inks it (the ink for
-  /// the current step, the quiet ink for the rest, unless given);
+  /// (`selected` is the current step), `foreground` colours it (the text colour for
+  /// the current step, the quiet text colour for the rest, unless given);
   /// `textStyle` merges over every crumb's and slash's type, measured as
   /// drawn; `shape`, `borderRadius` and `corners` outline a tappable
-  /// crumb's press wash and `padding` is its room; `minimumSize`,
+  /// crumb's pressed overlay and `padding` is its space; `minimumSize`,
   /// `maximumSize` and `fixedSize` hold the band.
   final MinimalStyle? style;
 

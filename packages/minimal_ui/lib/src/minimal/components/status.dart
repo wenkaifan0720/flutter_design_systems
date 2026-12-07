@@ -75,7 +75,7 @@ enum MinimalTaskStatus {
 /// ([MinimalTaskStatus.labelIn]); [semanticLabel] says something else. With
 /// [onPressed] the glyph is the row's quick status control (tap to mark
 /// done): a checkbox that announces its label and whether it is
-/// [checked], and pads its hit area to the tap floor.
+/// [checked], and pads its hit area to the minimum tap target.
 ///
 /// ```dart
 /// MinimalStatusIcon(MinimalTaskStatus.done, onPressed: () => toggle(habit))
@@ -104,7 +104,7 @@ class MinimalStatusIcon extends StatelessWidget {
   /// (the status's unless given), `iconSize` its size (`minimumSize`,
   /// `maximumSize` and `fixedSize` hold its square where [size] is null),
   /// and, with
-  /// [onPressed], `shape`, `borderRadius` and `corners` the press wash's
+  /// [onPressed], `shape`, `borderRadius` and `corners` the pressed overlay's
   /// outline (a circle unless given) and `tapTargetSize` its press target.
   final MinimalStyle? style;
 
@@ -122,9 +122,9 @@ class MinimalStatusIcon extends StatelessWidget {
   final bool? checked;
 
   /// The glyph's colour in [t]: done in success (a filled disc, the fill
-  /// colour), work in progress in the warning's ink (a thin ring and a half
-  /// disc, which need the deeper cut to stand 3:1 off the ground), the
-  /// waiting states in the quiet inks.
+  /// colour), work in progress in the warning's colour (a thin ring and a half
+  /// disc, which need the deeper cut to stand 3:1 off the background), the
+  /// waiting states in the quiet colours.
   static Color colorOf(MinimalThemeData t, MinimalTaskStatus status) =>
       switch (status) {
         MinimalTaskStatus.backlog => t.textTertiary,
@@ -345,11 +345,11 @@ enum MinimalPriority {
 /// [MinimalStatusIcon] in a row: three rising bars filled to the level (high
 /// three, medium two, low one, the rest faint), urgent as a filled square
 /// in the destructive colour with an exclamation cut out of it, and no priority
-/// as three faint dashes. The bars print in the secondary ink, so priority
+/// as three faint dashes. The bars print in the secondary colour, so priority
 /// reads by shape while status keeps the colour.
 ///
 /// With [onPressed] the glyph is the row's quick priority control (it usually
-/// opens a menu of priorities) and pads its hit area to the tap floor. A screen
+/// opens a menu of priorities) and pads its hit area to the minimum tap target. A screen
 /// reader hears `High priority`.
 ///
 /// ```dart
@@ -374,11 +374,11 @@ class MinimalPriorityIcon extends StatelessWidget {
   final double? size;
 
   /// The glyph's style, over `components.priorityIcon`: `iconColor` the
-  /// filled bars' ink (and urgent's square; the quiet ink and the
+  /// filled bars' colour (and urgent's square; the quiet text colour and the
   /// destructive colour unless given), `iconSize` its size (`minimumSize`,
   /// `maximumSize` and `fixedSize` hold its square where [size] is null),
   /// and, with
-  /// [onPressed], `shape`, `borderRadius` and `corners` the press wash's
+  /// [onPressed], `shape`, `borderRadius` and `corners` the pressed overlay's
   /// outline and `tapTargetSize` its press target.
   final MinimalStyle? style;
 
@@ -543,8 +543,8 @@ class _PriorityPainter extends CustomPainter {
 
 /// A small bordered status label with a leading dot — an order's `Late`,
 /// `Baking`, `Ready`. The states that need attention (success, warn,
-/// danger) ink their label and tint their border; the waiting ones (neutral,
-/// accent) keep the ink and let the dot alone carry the colour, so a table
+/// danger) colour their label and tint their border; the waiting ones (neutral,
+/// accent) keep the text colour and let the dot alone carry the colour, so a table
 /// of badges reads by exception.
 ///
 /// ```dart
@@ -582,12 +582,12 @@ class MinimalStatusBadge extends StatelessWidget {
   /// Lead with the tone's dot.
   final bool dot;
 
-  /// The badge's style, over `components.statusBadge`: `fill` its face (none
-  /// unless given), `side` (or `edge`) its rim (the hairline, tinted for the
+  /// The badge's style, over `components.statusBadge`: `fill` its surface (none
+  /// unless given), `side` (or `edge`) its border (the hairline, tinted for the
   /// tones that need attention, unless given), `shape`, `borderRadius` and
   /// `corners` its outline, `shadows` and `depth` a lift, `padding` its
-  /// room, `minimumSize`, `maximumSize` and `fixedSize` its size,
-  /// `foreground` and `textStyle` the label's ink and type, and
+  /// space, `minimumSize`, `maximumSize` and `fixedSize` its size,
+  /// `foreground` and `textStyle` the label's colour and text style, and
   /// `iconColor` and `iconSize` the dot's colour and diameter. A table
   /// measures its own badges by the look's.
   final MinimalStyle? style;

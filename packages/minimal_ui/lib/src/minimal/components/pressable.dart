@@ -12,7 +12,7 @@ import '../helpers/tap_band.dart';
 /// Adds keyboard, pointer and screen reader support to a custom control.
 ///
 /// Enter, Space and a tap invoke [onPressed]. A pressed control takes a
-/// light wash. Keyboard focus draws a 2 px outline using the theme’s accent.
+/// light overlay. Keyboard focus draws a 2 px outline using the theme’s accent.
 /// [shape] or [radius] determines both outlines. Supply [backgroundColor] and
 /// [foregroundColor] for a coloured control so the press keeps its label's
 /// contrast.
@@ -21,10 +21,10 @@ import '../helpers/tap_band.dart';
 /// Set [enabled] to false for an unavailable control: it dims, takes no
 /// press or focus, and a screen reader hears it disabled. With [enabled]
 /// true and [onPressed] null it is not a control at all: [child] stands as
-/// it is, with no wash, focus stop, tap target or button semantics, and
+/// it is, with no overlay, focus stop, tap target or button semantics, and
 /// handles its own interactions.
 ///
-/// The hit target is at least the tap floor in force
+/// The hit target is at least the minimum tap target in force
 /// (`RawTapTargets.of(context).floorOn()`): 40 px for touch, 24 px for a
 /// pointer.
 /// [tapAlignment] places the painted control inside it. A larger control
@@ -94,20 +94,20 @@ class MinimalPressable extends StatefulWidget {
   /// How it takes hits on its empty parts.
   final HitTestBehavior behavior;
 
-  /// The corner radius of the press wash and the focus ring; null takes
+  /// The corner radius of the pressed overlay and the focus ring; null takes
   /// [shape], else the theme's `shapes.small`.
   final double? radius;
 
-  /// The outline of the press wash and the focus ring, any
+  /// The outline of the pressed overlay and the focus ring, any
   /// [OutlinedBorder]; wins over [radius].
   final OutlinedBorder? shape;
 
   /// The part's style, of which this reads two slots for the control's
-  /// states: `overlay` (the wash; the look's is the ink at 8% while
+  /// states: `overlay` (the overlay; the look's is the text colour at 8% while
   /// pressed, nothing hovered) and `shape` (wins over [shape]).
   /// It also reads `borderRadius`, `corners` and `tapTargetSize`.
-  /// `side` doesn't apply: a press draws no rim of its own (its ring is the
-  /// theme's focus ring); the part it wraps draws the rim.
+  /// `side` doesn't apply: a press draws no border of its own (its ring is the
+  /// theme's focus ring); the part it wraps draws the border.
   final MinimalStyle? style;
 
   /// What a screen reader announces, for a control whose child says nothing
@@ -170,19 +170,19 @@ class MinimalPressable extends StatefulWidget {
   @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
   Color? get ink => foregroundColor;
 
-  /// Whether the control is laid out at least the tap-target floor
+  /// Whether the control is laid out at least the minimum tap target
   /// ([RawTapTargetPadding]); false for a part whose larger control lays the
   /// target out round it.
   final bool tapTarget;
 
-  /// Where the face stands in its tap target, the target growing away from
+  /// Where the surface stands in its tap target, the target growing away from
   /// the edges it names (mirrored right to left):
-  /// [AlignmentDirectional.centerStart] keeps a face on its start keyline.
+  /// [AlignmentDirectional.centerStart] keeps a surface on its start keyline.
   /// Null: the part's own placement under a [MinimalTapAlignment], else
   /// centred.
   final AlignmentGeometry? tapAlignment;
 
-  /// How far the press wash and the keyboard ring reach past the child's
+  /// How far the pressed overlay and the keyboard ring reach past the child's
   /// box on each side, [shape] drawn on the grown box; the child's layout
   /// and hit area stay its own. A flush form row's words line up with the
   /// form's other labels at rest, and its feedback still stands clear of

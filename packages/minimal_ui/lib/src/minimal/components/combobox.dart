@@ -35,7 +35,7 @@ const EdgeInsets _cardInset = EdgeInsets.all(MinimalSpacing.s4);
 /// Space between the field's hairline and its chips, including wrapped rows.
 const EdgeInsets _tagBoxInset = EdgeInsets.all(MinimalSpacing.s4);
 
-/// The air before a tag's words, inside its hairline.
+/// The space before a tag's words, inside its hairline.
 const double _tagWords = MinimalSpacing.s8;
 
 /// The open list under a combobox: Minimal's panel, 4 px off the field.
@@ -68,7 +68,7 @@ double _rowStart(BuildContext context, double value, MinimalStyle? style) =>
 /// A text field that suggests from [options] as you type: a city, an
 /// assignee, a country. The field is a [MinimalTextField] with a chevron at
 /// its end; the list opens under it in Minimal's panel of 32 px rows, the
-/// chosen value in the full ink at medium weight with a check (the other
+/// chosen value in the full text colour at medium weight with a check (the other
 /// options muted), and the highlighted row (the keyboard's, or the
 /// pointer's) on the muted fill. Words no option fits say so in the panel
 /// ("No results").
@@ -121,7 +121,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
   /// when there is no [search].
   final Iterable<T> options;
 
-  /// Finds the options for the words typed, in place of filtering
+  /// Finds the options for the text typed, in place of filtering
   /// [options]: a future for a search that takes time, which may fail.
   final RawOptionSearch<T>? search;
 

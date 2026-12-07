@@ -25,7 +25,7 @@ import 'shell_frame.dart' show MinimalShellInsets;
 /// hold, with one optional inline action (the undo pattern). Minimal
 /// draws it as a compact card ([MinimalSnackBar]): the surface on a hairline
 /// with a menu's shadow, an optional glyph, 13 px text, the action in the
-/// accent's ink. It fades in and rises 4 px, and stands above the keyboard
+/// accent's colour. It fades in and rises 4 px, and stands above the keyboard
 /// and any bar along the foot (a [MinimalNavigationBar], a
 /// [MinimalScaffold.footer]), following a bar that slides in or away. One
 /// toast stands at a time: a new one replaces the
@@ -74,7 +74,7 @@ void showMinimalSnackBar(
 /// Every Minimal toast's id: a new one replaces the one showing.
 const Object _oneAtATime = #minimalToast;
 
-/// What a toast's card wears beyond its words.
+/// What a toast's card wears beyond its text.
 @immutable
 class _ToastLook {
   const _ToastLook(this.icon, this.style);
@@ -229,13 +229,13 @@ class _MinimalToasterState extends State<MinimalToaster> {
 /// The toast's card on its own — what [showMinimalSnackBar] floats above the
 /// page, as a plain widget: the surface on a hairline with the menu shadow,
 /// an optional 16 px glyph, the message in 13 px text and, with
-/// [actionLabel], one action in the accent's ink. Compose it statically for
+/// [actionLabel], one action in the accent's colour. Compose it statically for
 /// a specimen or a screenshot; a page confirms through [showMinimalSnackBar].
 ///
 /// [style] dresses one card, `components.snackBar` every one: fill,
 /// foreground (the message and glyph), edge or side, shape (else
 /// `shapes.medium`), padding and textStyle. The action keeps the accent's
-/// ink.
+/// colour.
 ///
 /// ```dart
 /// MinimalSnackBar(Text('Habit archived'), icon: Icon(LucideIcons.archive), actionLabel: 'Undo', onAction: restore)

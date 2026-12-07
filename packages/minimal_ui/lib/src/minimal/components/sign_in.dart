@@ -14,13 +14,13 @@ import 'button.dart';
 /// Where an app's own logos live in its bundle.
 const String _appLogos = 'assets/logos/';
 
-/// Where the kit's marks live in the bundle: the package's folder in an app
+/// Where Minimal's marks live in the bundle: the package's folder in an app
 /// on `minimal_ui`, or the app's own when the app bundles them itself.
 const String _kitLogos = minimalFontPackage == null
     ? _appLogos
     : 'packages/$minimalFontPackage/$_appLogos';
 
-/// The marks the kit ships, by base name, at their asset keys: what a mark
+/// The marks minimal_ui ships, by base name, at their asset keys: what a mark
 /// resolves against until the bundle's asset manifest has been read (and
 /// if it cannot be), so the default providers draw on the first frame.
 const Map<String, String> _shippedMarks = <String, String>{
@@ -35,7 +35,7 @@ const Map<String, String> _shippedMarks = <String, String>{
 };
 
 /// The logo vocabulary a bundle carries — every `<name>.png` its asset
-/// manifest lists under the kit's folder or the app's own `assets/logos/`,
+/// manifest lists under the package's folder or the app's own `assets/logos/`,
 /// by base name, at its asset key, the app's own winning — read once per
 /// bundle. A slug is resolved by lookup in it, never by a failed asset load.
 final Expando<Future<Map<String, String>>> _bundledLogos = Expando();
@@ -71,14 +71,14 @@ String _providerName(String slug) =>
 
 /// One `Continue with <provider>` button: Minimal's 40 px bordered button
 /// carrying the provider's mark — the real colours on the neutral surface,
-/// the mono silhouette in the on-accent ink on the accent fill — so every
+/// the mono silhouette in the on-accent colour on the accent fill — so every
 /// sign-in reads as one family in the app's own theme. Disabled, every mark
-/// turns to its mono silhouette in the label's ink and dims with the words,
+/// turns to its mono silhouette in the label's colour and dims with the text,
 /// so no brand colour is left lit.
 ///
 /// The mark resolves from the logo vocabulary the bundle carries at
 /// `<slug>_mark[_dark|_mask].png`, as its asset manifest lists it: the
-/// app's own `assets/logos/` first, then the marks that ship with the kit
+/// app's own `assets/logos/` first, then the marks that ship with minimal_ui
 /// (`apple`, `google` and `github`); `email` draws the mail glyph and says
 /// "Continue with email"; a slug neither carries draws a mono monogram
 /// square, never a wrong brand.
@@ -252,7 +252,7 @@ class MinimalSignInStack extends StatelessWidget {
 }
 
 /// A provider's mark at [MinimalSignInButton.markSize]: the bundled brand
-/// image (its dark cut on a dark ground where the vocabulary has one, or
+/// image (its dark cut on a dark background where the vocabulary has one, or
 /// its mask tinted [color] when [mono] or [quiet]), the mail glyph for
 /// `email`, else a monogram square.
 class _ProviderMark extends StatelessWidget {
@@ -270,7 +270,7 @@ class _ProviderMark extends StatelessWidget {
 
   /// A disabled button's mark: its mask tinted [color] like a mono one, or,
   /// where the vocabulary has no mask, the brand image in greys. Either way
-  /// it dims as the words do.
+  /// it dims as the text does.
   final bool quiet;
   final Color color;
 

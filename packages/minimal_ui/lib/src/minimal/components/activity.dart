@@ -15,7 +15,7 @@ import 'pressable.dart';
 import 'tag.dart';
 
 /// The audit log's measure: the time column (scaled with the text so a
-/// stamp never wraps), the air after it, and a row's vertical padding.
+/// stamp never wraps), the space after it, and a row's vertical padding.
 abstract final class _ActivityMetrics {
   static const double timeColumn = 92;
   static const double gap = 10;
@@ -25,11 +25,11 @@ abstract final class _ActivityMetrics {
 
 /// Minimal's audit trail — what happened to a record and when, newest
 /// first: one [MinimalActivity] per row, a mono time column on the left, the
-/// event in the ink, hairlines between (the last entry draws none, as a
+/// event in the text colour, hairlines between (the last entry draws none, as a
 /// list's last row). It holds the page's measure (it is not full-bleed).
 /// When any entry has a [MinimalActivity.tone], every entry keeps the dot's
 /// slot, so the events start on one keyline. An empty log prints
-/// [emptyLabel] in the faint ink.
+/// [emptyLabel] in the faint text colour.
 ///
 /// ```dart
 /// MinimalTimeline(entries: [MinimalActivity(at: DateTime(2026, 8, 28, 7, 12), text: 'Marked done')])
@@ -46,14 +46,14 @@ class MinimalTimeline extends StatelessWidget {
   /// The entries, in the order they print.
   final List<MinimalActivity> entries;
 
-  /// What an empty log says, in the faint ink.
+  /// What an empty log says, in the faint text colour.
   final Widget? emptyLabel;
 
-  /// The log's style, over `components.timeline`: `padding` the room round
+  /// The log's style, over `components.timeline`: `padding` the space round
   /// the entries (none unless given), and `fill`, `shape`, `borderRadius`
   /// or `corners` a frame round them as one group, clipped to its outline,
-  /// with `side` (or `edge`) its rim and `shadows` and `depth` its lift;
-  /// `foreground` and `textStyle` the empty line's ink and type. Each
+  /// with `side` (or `edge`) its border and `shadows` and `depth` its lift;
+  /// `foreground` and `textStyle` the empty line's colour and text style. Each
   /// entry rules itself and reads its own style: `minimumSize`,
   /// `maximumSize`, `fixedSize`, `iconColor` and `iconSize` do not apply.
   final MinimalStyle? style;
@@ -144,10 +144,10 @@ class _DotSlot extends InheritedWidget {
 /// a quiet [detail] (`· note added`). [tone] marks an event with a status
 /// dot (a failure, a completion). [onPressed] opens the event.
 ///
-/// An event that sets a figure (a date, an amount, an id) passes the words
+/// An event that sets a figure (a date, an amount, an id) passes the text
 /// as [text] and the figure as [figure], which prints after them in the
-/// mono face at the event's size: `set it due` `25 Sep`. Never type a
-/// figure into [text], where it would print in the body face.
+/// mono typeface at the event's size: `set it due` `25 Sep`. Never type a
+/// figure into [text], where it would print in the body typeface.
 ///
 /// The time is data, never read off a clock: pass the moment the event
 /// was recorded. [stamp] overrides the printed stamp (`Today`, `2026`).
@@ -178,7 +178,7 @@ class MinimalActivity extends StatelessWidget {
   /// What happened.
   final String text;
 
-  /// A figure the event set, printed after [text] in the mono face with
+  /// A figure the event set, printed after [text] in the mono typeface with
   /// tabular figures: the `25 Sep` of `set it due 25 Sep`.
   final String? figure;
 
@@ -204,12 +204,12 @@ class MinimalActivity extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The entry's style, over `components.activity`: `fill` its face (none
+  /// The entry's style, over `components.activity`: `fill` its surface (none
   /// unless given), `side` (or `edge`) the rule under it, `shape`,
-  /// `borderRadius` and `corners` the face's and the press wash's outline,
-  /// `shadows` and `depth` a lift, `padding` its room, `minimumSize`,
+  /// `borderRadius` and `corners` the surface's and the pressed overlay's outline,
+  /// `shadows` and `depth` a lift, `padding` its space, `minimumSize`,
   /// `maximumSize` and `fixedSize` its height, `foreground` and
-  /// `textStyle` the event's ink and type, and `tapTargetSize` the press
+  /// `textStyle` the event's colour and text style, and `tapTargetSize` the press
   /// target. Its status mark is a dot, not a glyph: `iconColor` and
   /// `iconSize` do not apply.
   final MinimalStyle? style;

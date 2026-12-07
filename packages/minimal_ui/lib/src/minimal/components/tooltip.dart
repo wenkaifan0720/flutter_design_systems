@@ -11,7 +11,7 @@ import '../theme.dart';
 
 /// A short line that names what is under the pointer — an icon button's
 /// action, a truncated value, a shortcut: the inverse surface on the
-/// `shapes.small` step with the words in the caption, a few pixels under
+/// `shapes.small` step with the text in the caption, a few pixels under
 /// [child] (over it near the screen's foot). It shows after a moment's
 /// hover with a mouse, on a long press by touch, and at once while the
 /// keyboard focuses the child; it fades in and out (a short fade under

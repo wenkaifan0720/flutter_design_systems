@@ -17,7 +17,7 @@ import '../theme.dart';
 /// menu's sections: one `t.hairline` in the border colour, across
 /// the available width (or down the available height with
 /// [MinimalDivider.vertical]), with [indent] and [endIndent] at its ends.
-/// With a [label] it breaks in the middle for the words ("or"), quiet and
+/// With a [label] it breaks in the middle for the text ("or"), quiet and
 /// small. Minimal's rows draw their own rules; reach for this between
 /// things that are not rows.
 ///
@@ -61,9 +61,9 @@ class MinimalDivider extends StatelessWidget {
   /// The rule's style, over `components.divider`: `side` is the rule (its
   /// colour and thickness; the border colour at the theme's hairline unless
   /// given), `edge` its colour alone, `minimumSize`, `maximumSize` and
-  /// `fixedSize` its extent across its line, `padding` room added to
+  /// `fixedSize` its extent across its line, `padding` space added to
   /// [indent] and [endIndent], and `foreground` and `textStyle` a label's
-  /// ink and type.
+  /// colour and text style.
   final MinimalStyle? style;
 
   /// Whether it runs top to bottom.

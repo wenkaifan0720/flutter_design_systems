@@ -17,20 +17,20 @@ import 'pressable.dart';
 /// optional 14 px glyph before it and an optional mono [count] after it.
 /// Put a set of them in a [MinimalChipRow].
 ///
-/// A selected chip says so in ink alone — its hairline, label and glyph turn
-/// to [MinimalThemeData.foreground] on the same plain face, no tint — and
-/// announces itself selected; the rest stay paper-quiet in the muted ink on
-/// a plain hairline. Counts print in the secondary ink either way. A null
-/// [onPressed] disables the chip: it dims, its words stay in the muted ink
-/// and a chosen one keeps only its hairline, in the muted ink too, so a
+/// A selected chip says so in colour alone — its hairline, label and glyph turn
+/// to [MinimalThemeData.foreground] on the same plain surface, no tint — and
+/// announces itself selected; the rest stay paper-quiet in the muted text colour on
+/// a plain hairline. Counts print in the secondary colour either way. A null
+/// [onPressed] disables the chip: it dims, its text stays in the muted text colour
+/// and a chosen one keeps only its hairline, in the muted text colour too, so a
 /// disabled chip never reads stronger than an enabled one. The hit area
-/// pads out to the tap floor; a [MinimalChipRow] spaces its chips so
+/// pads out to the minimum tap target; a [MinimalChipRow] spaces its chips so
 /// neighbouring targets meet rather than overlap.
 ///
 /// [style] dresses one chip, `components.chip` every one, resolved with
 /// [WidgetState.selected] when chosen: every slot. Its outline is the
 /// theme's capsule, `shapes.pill` (square under a square scale); `density`
-/// moves its height and side padding; `t.borderWidth` is its rim.
+/// moves its height and side padding; `t.borderWidth` is its border.
 ///
 /// ```dart
 /// MinimalChip(const Text('Open'), count: 2, selected: filter == 1, onPressed: () => setFilter(1))
@@ -222,10 +222,10 @@ class MinimalChip extends StatelessWidget {
 }
 
 /// A chip strip that cannot overflow: its chips wrap onto new lines, their
-/// faces 6 px apart each way (the rhythm of the create form's property
+/// surfaces 6 px apart each way (the rhythm of the create form's property
 /// pills), or as far apart as their tap targets need. Each chip's target
-/// takes the air between the faces (ui_core's RawChipGroup), so a row of
-/// chips reads as one group and every chip keeps the tap floor.
+/// takes the space between the surfaces (ui_core's RawChipGroup), so a row of
+/// chips reads as one group and every chip keeps the minimum tap target.
 ///
 /// ```dart
 /// MinimalChipRow(children: [for (final f in filters) MinimalChip(Text(f.name), count: f.count, selected: f == on, onPressed: () => pick(f))])
@@ -242,10 +242,10 @@ class MinimalChipRow extends StatelessWidget {
   /// The chips.
   final List<Widget> children;
 
-  /// Air between two chips' faces in a row.
+  /// Space between two chips' surfaces in a row.
   final double spacing;
 
-  /// Air between two rows' faces.
+  /// Space between two rows' surfaces.
   final double runSpacing;
 
   @override

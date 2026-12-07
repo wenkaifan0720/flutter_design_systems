@@ -51,12 +51,12 @@ class MinimalFormSection extends StatelessWidget {
   final List<Widget> children;
 
   /// The section's style, over `components.formSection`: `foreground` and
-  /// `textStyle` the title's ink and type, `side` (or `edge`) the rule over
-  /// the rows, and `padding` the room round the rows (none unless given).
+  /// `textStyle` the title's colour and text style, `side` (or `edge`) the rule over
+  /// the rows, and `padding` the space round the rows (none unless given).
   /// `fill`, `shape`, `borderRadius` or `corners` frame the rows as one
-  /// group instead (none unless given): a face clipped to the outline, so
-  /// the rows' washes keep inside its corners, with `side` (or `edge`) its
-  /// rim and `shadows` and `depth` its lift.
+  /// group instead (none unless given): a surface clipped to the outline, so
+  /// the rows' overlays keep inside its corners, with `side` (or `edge`) its
+  /// border and `shadows` and `depth` its lift.
   final MinimalStyle? style;
 
   @override
@@ -122,14 +122,14 @@ class MinimalFormSection extends StatelessWidget {
 }
 
 /// A 44 px hairline form row for a control or an action: an optional
-/// glyph, the label in the ink, and the [trailing] control (a toggle, a
+/// glyph, the label in the text colour, and the [trailing] control (a toggle, a
 /// stepper, a button) at the end. With [onPressed] the whole row is the
 /// control; with no [trailing] it then carries a forward chevron.
 ///
-/// It names an act or a switch, so its label is the ink. A label that
+/// It names an act or a switch, so its label is the text colour. A label that
 /// names a VALUE (`Repeats · Every evening`, `Reminder · 21:30`) is a
 /// property: print it as a [MinimalSelect] or a [MinimalDatePicker] row,
-/// whose key is the quiet ink and whose value is the ink.
+/// whose key is the quiet text colour and whose value is the text colour.
 ///
 /// It draws its own bottom rule, so it stands in a [MinimalFormSection],
 /// never in a `MinimalListSection` (which would rule it twice).
@@ -159,7 +159,7 @@ class MinimalFormRow extends StatelessWidget {
   /// Opens the row; null leaves it still.
   final VoidCallback? onPressed;
 
-  /// A glyph before the label, in the quiet ink.
+  /// A glyph before the label, in the quiet text colour.
   final Widget? icon;
 
   /// {@macro minimal.focusNode}
@@ -169,12 +169,12 @@ class MinimalFormRow extends StatelessWidget {
   final bool autofocus;
 
   /// The row's style, over `components.formRow` (`disabled` without an
-  /// action and a control): `fill` its face (none unless given), `side` (or
+  /// action and a control): `fill` its surface (none unless given), `side` (or
   /// `edge`) the rule under it, `shape`, `borderRadius` and `corners` the
-  /// face's and the press wash's outline, `shadows` and `depth` a lift,
-  /// `padding` its room (4 above and below unless given), `minimumSize`,
+  /// surface's and the pressed overlay's outline, `shadows` and `depth` a lift,
+  /// `padding` its space (4 above and below unless given), `minimumSize`,
   /// `maximumSize` and `fixedSize` its height (the row height at least
-  /// unless given), `foreground` and `textStyle` the label's ink and type,
+  /// unless given), `foreground` and `textStyle` the label's colour and text style,
   /// `iconColor` and `iconSize` the glyph, and `tapTargetSize` the press
   /// target.
   final MinimalStyle? style;
@@ -311,8 +311,8 @@ class MinimalFormRow extends StatelessWidget {
   }
 }
 
-/// A labeled text field inline in a form: the label in the quiet ink in a
-/// column at the start, the boxless field in the ink beside it, and the
+/// A labeled text field inline in a form: the label in the quiet text colour in a
+/// column at the start, the boxless field in the text colour beside it, and the
 /// row's own hairline under both — the accent while the field has focus,
 /// the danger with an [errorText], whose message prints under the row. Narrow
 /// rows (under 280 px) stack the label over the field. `mono: true` sets the value in
@@ -354,12 +354,12 @@ class MinimalInputRow extends StatefulWidget {
   /// The row's style, over `components.inputRow`, for its state
   /// (`focused`, `error`, `disabled`): `side` (or `edge`) the rule under it
   /// (the accent's ring while focused, the danger with an error, the
-  /// hairline otherwise, unless given), `fill` its face (none unless given),
-  /// `shape`, `borderRadius` and `corners` the face's outline, `shadows`
-  /// and `depth` a lift, `padding` its room (12 above and below unless
+  /// hairline otherwise, unless given), `fill` its surface (none unless given),
+  /// `shape`, `borderRadius` and `corners` the surface's outline, `shadows`
+  /// and `depth` a lift, `padding` its space (12 above and below unless
   /// given), `minimumSize`, `maximumSize` and `fixedSize` its height (the
   /// row height at least unless given), `foreground` and `textStyle` the
-  /// value's ink and type, and `iconColor` and `iconSize` the glyph.
+  /// value's colour and text style, and `iconColor` and `iconSize` the glyph.
   final MinimalStyle? style;
 
   /// The text; null keeps its own.

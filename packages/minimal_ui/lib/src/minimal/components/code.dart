@@ -77,12 +77,12 @@ class MinimalCodeBlock extends StatelessWidget {
   final bool lineNumbers;
 
   /// The block's style, over `components.codeBlock`: `fill` the well (the
-  /// sunken fill unless given), `side` (or `edge`) its rim, `shape`,
+  /// sunken fill unless given), `side` (or `edge`) its border, `shape`,
   /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
-  /// lift, `padding` the code's room (12 round it unless given; a copy
+  /// lift, `padding` the code's space (12 round it unless given; a copy
   /// action keeps its corner clear), `minimumSize`, `maximumSize` and
   /// `fixedSize` the well's size, `foreground` and `textStyle` the code's
-  /// ink and type (the mono grid keeps its line height unless given), and
+  /// colour and text style (the mono grid keeps its line height unless given), and
   /// `iconColor` and `iconSize` the copy glyph.
   final MinimalStyle? style;
 
@@ -337,7 +337,7 @@ class MinimalCodeBlock extends StatelessWidget {
 /// [MinimalKbd.chord] prints a whole chord (`'⌘ K'`) as caps side by side,
 /// left to right in every language, as a code reads, and announced as one
 /// shortcut. The modifier symbols (`⌘ ⇧ ⌥ ⌃`), which the
-/// mono face does not carry, are drawn as glyphs — so a component that
+/// mono typeface does not carry, are drawn as glyphs — so a component that
 /// prints a shortcut prints caps, never the symbols as text.
 ///
 /// ```dart
@@ -369,12 +369,12 @@ class MinimalKbd extends StatelessWidget {
   /// What the cap prints.
   final String keyLabel;
 
-  /// The cap's style, over `components.kbd`: `fill` its face (the quiet fill
-  /// unless given), `side` (or `edge`) its rim, `shape`, `borderRadius`
+  /// The cap's style, over `components.kbd`: `fill` its surface (the quiet fill
+  /// unless given), `side` (or `edge`) its border, `shape`, `borderRadius`
   /// and `corners` its outline, `shadows` and `depth` a lift, `padding`
-  /// its room, `minimumSize`, `maximumSize` and `fixedSize` its size (a
+  /// its space, `minimumSize`, `maximumSize` and `fixedSize` its size (a
   /// 20 px square at least unless given), `foreground` and `textStyle` the
-  /// key's ink and type, and `iconColor` and `iconSize` a modifier's glyph.
+  /// key's colour and text style, and `iconColor` and `iconSize` a modifier's glyph.
   final MinimalStyle? style;
 
   /// How a screen reader names [key]: the modifier symbols by their names

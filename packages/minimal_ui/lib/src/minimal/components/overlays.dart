@@ -22,7 +22,7 @@ import 'sheet.dart';
 
 /// A panel the full height of the screen, from its start or end edge: a
 /// record's details beside a list, filters, settings, a phone's navigation.
-/// The surface with a rim on its inner edge and the large shadow, square:
+/// The surface with a border on its inner edge and the large shadow, square:
 /// it runs from the screen's top edge to its bottom, where a round corner
 /// would expose the shadow behind it. A
 /// style's shape rounds its inner corners alone. A header prints [title] (and [subtitle]
@@ -298,7 +298,7 @@ enum MinimalSide {
   /// Over it.
   top,
 
-  /// Under it (over it when there is no room).
+  /// Under it (over it when there is no space).
   bottom,
 
   /// Before it in reading order (left in English).
@@ -318,7 +318,7 @@ RawPopoverSide _side(MinimalSide side) => switch (side) {
 /// A small card a button opens beside itself: a filter's options, a date
 /// and its note, a share link, a short form. Minimal's floating panel (the
 /// surface on `components.menu`'s shape, else `shapes.medium`, with the
-/// rim and the menu's shadow), [width] wide, padded 12 px; it fades in and
+/// border and the menu's shadow), [width] wide, padded 12 px; it fades in and
 /// slides 4 px from its anchor.
 ///
 /// [anchor] paints the button: give its press `toggle`, and `open` to

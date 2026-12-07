@@ -13,16 +13,16 @@ import '../theme.dart';
 import 'pressable.dart';
 
 /// Words that act: "Forgot password?", "View all", "Terms". The accent's
-/// ink with a thin underline a little below the baseline, in the size of
+/// colour with a thin underline a little below the baseline, in the size of
 /// the line it sits in ([style] unless stated, else the body). A link that
 /// leaves the app ([external]) ends in a small arrow out, mirrored right to
 /// left.
 ///
 /// It is a control, not decoration: the pointer turns to a hand over it,
 /// the keyboard focuses it (a ring on the `shapes.mark` step around the
-/// words), Enter follows it, and a press takes the look's faint wash. It
+/// words), Enter follows it, and a press takes the look's faint overlay. It
 /// never changes under a hovering pointer. A screen reader hears a link.
-/// A null [onPressed] prints the words in the quiet ink with no underline.
+/// A null [onPressed] prints the text in the quiet text colour with no underline.
 ///
 /// ```dart
 /// MinimalLink(Text('Forgot password?'), onPressed: reset)
@@ -50,17 +50,17 @@ class MinimalLink extends StatelessWidget {
   /// it.
   final bool external;
 
-  /// The words' type before the link's colour and underline; null takes
+  /// The text style before the link's colour and underline; null takes
   /// the theme's body.
   final TextStyle? textStyle;
 
   /// The link's style, over `components.link` (`disabled` without an
-  /// action): `foreground` the words' and the underline's ink (the accent's
-  /// ink, the quiet ink when disabled, unless given), `textStyle` merged
-  /// over the words' type, `iconColor` and `iconSize` the arrow out,
-  /// `shape`, `borderRadius` and `corners` the press wash's outline,
-  /// `padding` the wash's reach past the words (2 either side unless given),
-  /// `minimumSize`, `maximumSize` and `fixedSize` the words' box, and
+  /// action): `foreground` the text's and the underline's colour (the accent's
+  /// colour, the quiet text colour when disabled, unless given), `textStyle` merged
+  /// over the text style, `iconColor` and `iconSize` the arrow out,
+  /// `shape`, `borderRadius` and `corners` the pressed overlay's outline,
+  /// `padding` the overlay's reach past the text (2 either side unless given),
+  /// `minimumSize`, `maximumSize` and `fixedSize` the text's box, and
   /// `tapTargetSize` its press target.
   final MinimalStyle? style;
 

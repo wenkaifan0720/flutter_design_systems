@@ -132,14 +132,14 @@ class MinimalComposer extends StatefulWidget {
 
   /// The box's style, over `components.composer`, for its state (`focused`
   /// while the draft or a seat has the focus, `disabled` when not
-  /// [enabled]): `fill` its face, `side` (or `edge`) its rim, `shape`,
+  /// [enabled]): `fill` its surface, `side` (or `edge`) its border, `shape`,
   /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
   /// lift, `minimumSize`, `maximumSize` and `fixedSize` its size,
-  /// `foreground` and `textStyle` the draft's ink and type (the hint takes
-  /// the type in the quiet ink), and `iconColor` and `iconSize` the voice
+  /// `foreground` and `textStyle` the draft's colour and text style (the hint takes
+  /// the type in the quiet text colour), and `iconColor` and `iconSize` the voice
   /// seat's glyph. The send seat is a [MinimalComposerAction]
   /// (`components.composerAction`) and the attach and dictate buttons take
-  /// `components.iconButton`. The box's room is reckoned from its line, so
+  /// `components.iconButton`. The box's space is reckoned from its line, so
   /// the seats and the draft keep one centre, and the box itself takes no
   /// press: `padding`, `overlay` and `tapTargetSize` do not apply.
   final MinimalStyle? style;
@@ -252,7 +252,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
   bool get _live => widget.enabled && !widget.busy;
 
   /// A disabled composer's controls stay wired to nothing rather than
-  /// unwired, so they keep their full ink: the box's own dimming is the
+  /// unwired, so they keep their full text colour: the box's own dimming is the
   /// one the eye reads, never doubled by each control's.
   static void _inert() {}
 
@@ -625,7 +625,7 @@ class MinimalComposerAction extends StatelessWidget {
   final MinimalComposerVariant variant;
 
   /// The stop seat's glyph: passed as [icon], the seat paints a filled
-  /// square in the glyph's ink — an outline square at 16 px reads as a
+  /// square in the glyph's colour — an outline square at 16 px reads as a
   /// checkbox, not a stop.
   static const IconData stop = LucideIcons.square;
 
@@ -636,12 +636,12 @@ class MinimalComposerAction extends StatelessWidget {
   final bool autofocus;
 
   /// The seat's style, over `components.composerAction`, for its state
-  /// (`disabled` without [onPressed]): `fill` its face, `iconColor` (or
-  /// `foreground`) and `iconSize` its glyph, `side` (or `edge`) a rim,
+  /// (`disabled` without [onPressed]): `fill` its surface, `iconColor` (or
+  /// `foreground`) and `iconSize` its glyph, `side` (or `edge`) a border,
   /// `shape`, `borderRadius` and `corners` its outline, `shadows` and
   /// `depth` a lift, `minimumSize`, `maximumSize` and `fixedSize` its
   /// size, and `overlay` and `tapTargetSize` its press. It holds a glyph,
-  /// no words, in its seat's set room: `textStyle` and `padding` do not
+  /// no words, in its seat's set space: `textStyle` and `padding` do not
   /// apply.
   final MinimalStyle? style;
 
@@ -847,7 +847,7 @@ class _AttachmentChip extends StatelessWidget {
   }
 }
 
-/// The assistant toolbar's pill: its label in the quiet ink and a chevron.
+/// The assistant toolbar's pill: its label in the quiet text colour and a chevron.
 class _ModelPill extends StatelessWidget {
   const _ModelPill({required this.label, required this.onPressed});
 

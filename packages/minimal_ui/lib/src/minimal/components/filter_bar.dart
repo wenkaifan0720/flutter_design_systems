@@ -22,8 +22,8 @@ abstract final class _FilterMetrics {
 }
 
 /// One count filter: a quiet word with its mono count beside it (`Open 2`).
-/// The selected filter takes an ink hairline and the ink at medium weight,
-/// as a chosen chip does; the rest print in the secondary ink on nothing at
+/// The selected filter takes an colour hairline and the text colour at medium weight,
+/// as a chosen chip does; the rest print in the secondary colour on nothing at
 /// all.
 ///
 /// A set of them lives in a [MinimalFilterBar], one selected at a time, the
@@ -81,11 +81,11 @@ class MinimalFilter extends StatelessWidget {
 
   /// The filter's style, over `components.filter`, for its state
   /// (`selected`, `hovered`, `pressed`, `focused`, `disabled`): `fill` its
-  /// face (the hover tint unless given), `side` (or `edge`) its rim (the
-  /// ink's hairline while selected, unless given), `shape`, `borderRadius`
+  /// surface (the hover tint unless given), `side` (or `edge`) its border (the
+  /// colour's hairline while selected, unless given), `shape`, `borderRadius`
   /// and `corners` its outline, `shadows` and `depth` a lift, `padding`
-  /// its room, `minimumSize`, `maximumSize` and `fixedSize` its size,
-  /// `foreground` and `textStyle` the label's ink and type, `iconColor`
+  /// its space, `minimumSize`, `maximumSize` and `fixedSize` its size,
+  /// `foreground` and `textStyle` the label's colour and text style, `iconColor`
   /// and `iconSize` the glyph, and `tapTargetSize` the press target.
   final MinimalStyle? style;
 

@@ -51,7 +51,7 @@ class MinimalMenuEntry {
       isDestructiveAction = false,
       divider = true;
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What the command does, once its menus closed; null disables a command,
@@ -61,7 +61,7 @@ class MinimalMenuEntry {
   /// The menu or submenu it opens; null: a command.
   final List<MinimalMenuEntry>? children;
 
-  /// A 16 px glyph before the words.
+  /// A 16 px glyph before the text.
   final Widget? icon;
 
   /// The keys that run it, printed as key caps at the end in the
@@ -72,8 +72,8 @@ class MinimalMenuEntry {
   /// The check of an item that toggles; null: none.
   final bool? checked;
 
-  /// Whether the command destroys something (Delete, Remove): its words and
-  /// glyph stand in the destructive ink.
+  /// Whether the command destroys something (Delete, Remove): its text and
+  /// glyph stand in the destructive colour.
   final bool isDestructiveAction;
 
   /// Whether it is a hairline.
@@ -101,8 +101,8 @@ class MinimalMenuEntry {
 /// A row of menus across a desktop app's top: File, Edit, View. A quiet
 /// strip on a hairline (its outline `shapes.small`), its menus' names in
 /// the control weight; an open menu's name stands on the quiet fill, and
-/// its menu is Minimal's card of 32 px items, at the tap floor on touch (a
-/// glyph, the words, the key caps or a chevron to a submenu, a check), the
+/// its menu is Minimal's card of 32 px items, at the minimum tap target on touch (a
+/// glyph, the text, the key caps or a chevron to a submenu, a check), the
 /// active item in the muted fill.
 ///
 /// The bar is one tab stop: Left and Right move along it, Down, Enter and

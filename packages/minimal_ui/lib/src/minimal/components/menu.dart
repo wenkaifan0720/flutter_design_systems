@@ -47,11 +47,11 @@ class MinimalMenuItem {
     this.shortcut,
   });
 
-  /// What it says: the words drawn, heard and found by a letter key.
+  /// What it says: the text drawn, heard and found by a letter key.
   final String label;
 
   /// A widget drawn in [label]'s place (as Flutter's
-  /// `DropdownMenuEntry.labelWidget`), in the item's type and ink; [label]
+  /// `DropdownMenuEntry.labelWidget`), in the item's type and colour; [label]
   /// stays what a screen reader hears and a letter key finds.
   final Widget? labelWidget;
 
@@ -61,11 +61,11 @@ class MinimalMenuItem {
   /// A glyph before the label.
   final Widget? icon;
 
-  /// The current choice of a menu that picks one: its words in the full ink
+  /// The current choice of a menu that picks one: its text in the full text colour
   /// at medium weight and a check at the end, the other items muted.
   final bool selected;
 
-  /// The destructive register: the label and glyph in the destructive ink.
+  /// The destructive register: the label and glyph in the destructive colour.
   final bool isDestructiveAction;
 
   /// Draw a hairline above this item, opening a new group.
@@ -106,14 +106,14 @@ enum MinimalMenuTrigger {
 ///
 /// `trigger: longPress` adds a context menu to content while its ordinary
 /// tap stays the content's own: a long press of a finger or a right click
-/// opens it at the pointer, the content taking the press wash while held;
+/// opens it at the pointer, the content taking the pressed overlay while held;
 /// from the keyboard the content is a focus stop that Shift+F10 or the
 /// context-menu key opens; a screen reader finds "Show menu" among its
 /// actions. The context menu is ui_core's ([RawContextMenu]): its rows
 /// are a menu bar's, one lit, which the pointer moves too; Minimal paints
 /// them as this card's items.
 ///
-/// [MinimalMenu.button] draws the kit's own trigger, so a page never draws
+/// [MinimalMenu.button] draws Minimal's own trigger, so a page never draws
 /// one: a glyph alone is the 32 px outlined square a bar action wears (in a
 /// [MinimalListTile]'s trailing slot, the glyph alone, ghost); a
 /// glyph with [text] is a pill of the same height holding the current choice
@@ -121,11 +121,11 @@ enum MinimalMenuTrigger {
 /// level with small buttons, chips and filters.
 ///
 /// Menu items are 32 px and abut, so each takes its whole row of the card,
-/// not a square padded to the tap floor: the dense list's exception.
+/// not a square padded to the minimum tap target: the dense list's exception.
 ///
 /// [style] dresses this menu's card, `components.menu` every one: fill,
 /// edge or side and shape (else `shapes.medium`). The items keep their
-/// own register. The kit's trigger reads `shapes.small` and
+/// own register. Minimal's trigger reads `shapes.small` and
 /// `t.borderWidth`, as a button does.
 ///
 /// ```dart
@@ -144,8 +144,8 @@ class MinimalMenu extends StatefulWidget {
        text = null,
        small = false;
 
-  /// A menu on the kit's own trigger: [icon] alone in the outlined 32 px
-  /// square, or with [text] a 32 px pill of the glyph and the words; 28 with
+  /// A menu on Minimal's own trigger: [icon] alone in the outlined 32 px
+  /// square, or with [text] a 32 px pill of the glyph and the text; 28 with
   /// [small].
   ///
   /// ```dart
@@ -179,7 +179,7 @@ class MinimalMenu extends StatefulWidget {
   /// The glyph of a [MinimalMenu.button].
   final Widget? icon;
 
-  /// The words of a [MinimalMenu.button]'s pill; null draws the square.
+  /// The text of a [MinimalMenu.button]'s pill; null draws the square.
   final Widget? text;
 
   /// Whether a [MinimalMenu.button]'s square or pill is the small height
@@ -398,7 +398,7 @@ class _MinimalMenuState extends State<MinimalMenu> {
           child: child,
         ),
       );
-      // The kit's own square or pill keeps the width of what it shows,
+      // Minimal's own square or pill keeps the width of what it shows,
       // whatever stretches it, from the compact width up, as a button does.
       return widget.child == null
           ? MinimalLayout.holdWidth(context, trigger)
@@ -422,9 +422,9 @@ OutlinedBorder _pill(MinimalThemeData t) =>
 /// [RawContextMenu] opens it (a long press or a right click at the
 /// pointer, Shift+F10 or the context-menu key at the focus, a screen
 /// reader's "Show menu"), and Minimal paints it as [MinimalMenu]'s card. The
-/// content is a focus stop that draws the kit's ring under keyboard focus,
+/// content is a focus stop that draws Minimal's ring under keyboard focus,
 /// so the keys reach a region with no control of its own, and it takes the
-/// press wash while a finger is held on it.
+/// pressed overlay while a finger is held on it.
 class _MinimalContextMenu extends StatefulWidget {
   const _MinimalContextMenu({
     required this.items,
@@ -573,7 +573,7 @@ class _MinimalContextMenuState extends State<_MinimalContextMenu> {
 }
 
 /// The menu card's geometry: an item's height, the card's width when a
-/// caller states none, the air between the control and the card, and
+/// caller states none, the space between the control and the card, and
 /// between the card and the screen's edges.
 abstract final class _MenuMetrics {
   static const double itemHeight = 32;
@@ -705,8 +705,8 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   );
 }
 
-/// Places the card under the control, or above it when the room below is
-/// short and the room above is larger; aligned to the control's nearer
+/// Places the card under the control, or above it when the space below is
+/// short and the space above is larger; aligned to the control's nearer
 /// edge; never past the safe area or the keyboard.
 class _PopoverLayout extends SingleChildLayoutDelegate {
   const _PopoverLayout({

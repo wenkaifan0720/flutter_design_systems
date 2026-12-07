@@ -27,7 +27,7 @@ import 'nav_item.dart';
 /// stand in a bar along the bottom, a glyph over each label; up to
 /// [MinimalLayout.expanded] in a rail at the start edge; from there in a
 /// sidebar [sidebarWidth] wide, [header] at its head. The current place is
-/// said in type alone, its glyph and label in the full ink.
+/// said in type alone, its glyph and label in the full text colour.
 ///
 /// [MinimalAppShell.branches] gives each place a navigator of its own, so
 /// a page pushed on one keeps the rail or the sidebar beside it while the
@@ -47,7 +47,7 @@ import 'nav_item.dart';
 ///
 /// [extended] false folds the sidebar to the rail at any wide width, as
 /// Flutter's `NavigationRail.extended` does, the pages keeping their state
-/// and taking the room; with [onExtendedChanged] the sidebar's head and the
+/// and taking the space; with [onExtendedChanged] the sidebar's head and the
 /// folded rail's top hold a key that folds and unfolds it. Keep the answer
 /// in the app's settings to open the app as the person left it.
 ///

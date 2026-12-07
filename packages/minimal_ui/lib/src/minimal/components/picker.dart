@@ -43,7 +43,7 @@ class MinimalSelectOption<T> {
   /// What choosing this option reports.
   final T value;
 
-  /// What it says: the words drawn, heard and found by a letter key.
+  /// What it says: the text drawn, heard and found by a letter key.
   final String label;
 
   /// A widget drawn in [label]'s place (as Flutter's
@@ -74,12 +74,12 @@ enum MinimalSelectPresentation {
 }
 
 /// A form row that shows the current choice and opens the rest: the label
-/// in the quiet ink at the start, the chosen value (its glyph, its label)
-/// in the ink at the end over an up-down chevron — or a forward chevron
+/// in the quiet text colour at the start, the chosen value (its glyph, its label)
+/// in the text colour at the end over an up-down chevron — or a forward chevron
 /// when it opens a sheet. A 44 px hairline row, like every Minimal form
 /// row: rows that follow one another stand hairline to hairline, with no gap
 /// between them, as a settings list's do; with no [onChanged] or no options it is disabled: it dims, and its
-/// value takes the quiet ink, so it never reads stronger than an enabled
+/// value takes the quiet text colour, so it never reads stronger than an enabled
 /// row's.
 /// It rules itself: stand it in a `MinimalFormSection`, never in a
 /// `MinimalListSection`.
@@ -110,7 +110,7 @@ class MinimalSelect<T> extends StatefulWidget {
   final String labelText;
 
   /// The row's label as a widget, drawn in [labelText]'s place in the
-  /// label's type and ink; [labelText] stays what a screen reader hears.
+  /// label's type and colour; [labelText] stays what a screen reader hears.
   final Widget? label;
 
   /// The chosen option's [MinimalSelectOption.value]; null prints
@@ -143,12 +143,12 @@ class MinimalSelect<T> extends StatefulWidget {
   final bool autofocus;
 
   /// The row's style, over `components.select`, for its state
-  /// (`disabled`): `fill` is its face (none unless given), `shape`,
-  /// `borderRadius` and `corners` outline the face and its press wash,
+  /// (`disabled`): `fill` is its surface (none unless given), `shape`,
+  /// `borderRadius` and `corners` outline the surface and its pressed overlay,
   /// `side` (or `edge`) is the rule at its foot, `depth` and `shadows`
-  /// lift it, `padding` is its room above and below, `minimumSize`,
-  /// `maximumSize` and `fixedSize` hold its height, `foreground` inks the
-  /// chosen value (the label keeps the quiet ink), `textStyle` merges over
+  /// lift it, `padding` is its space above and below, `minimumSize`,
+  /// `maximumSize` and `fixedSize` hold its height, `foreground` colours the
+  /// chosen value (the label keeps the quiet text colour), `textStyle` merges over
   /// both, `iconColor` and `iconSize` set the glyphs, and `tapTargetSize`
   /// raises its press target.
   final MinimalStyle? style;

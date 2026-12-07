@@ -17,7 +17,7 @@ import 'pressable.dart';
 
 /// The header over a group of full-bleed rows — `MORNING  2/3`: the label
 /// upper-cased in the label register, with a mono count (or any trailing
-/// widget) at the end, on the gutter with 14 px of air above and 6 below.
+/// widget) at the end, on the gutter with 14 px of space above and 6 below.
 /// No rule of its own: the rows under it draw theirs.
 ///
 /// With [onExpansionChanged] the header collapses its group: a chevron leads
@@ -74,9 +74,9 @@ class MinimalSectionHeader extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   /// The header's style, over `components.sectionHeader` (`selected` while
-  /// its group shows, with [onExpansionChanged]): `padding` the band's room,
-  /// `minimumSize`, `maximumSize` and `fixedSize` its height (the tap floor
-  /// at least when it folds), `foreground` and `textStyle` the label's ink
+  /// its group shows, with [onExpansionChanged]): `padding` the band's space,
+  /// `minimumSize`, `maximumSize` and `fixedSize` its height (the minimum tap target
+  /// at least when it folds), `foreground` and `textStyle` the label's colour
   /// and type, `iconColor` and `iconSize` the chevron, and `tapTargetSize`
   /// the press target.
   final MinimalStyle? style;

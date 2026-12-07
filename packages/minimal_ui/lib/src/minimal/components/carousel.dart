@@ -105,8 +105,8 @@ class MinimalCarouselView extends StatelessWidget {
 
   /// The slides' frame, over `components.carousel` (`focused` while the
   /// keyboard is on the slides): `shape`, `borderRadius` and `corners` its
-  /// outline, `side` (or `edge`) a rim over the slides, `fill` the ground
-  /// under them, `shadows` and `depth` a lift, `overlay` its focus wash,
+  /// outline, `side` (or `edge`) a border over the slides, `fill` the background
+  /// under them, `shadows` and `depth` a lift, `overlay` its focus overlay,
   /// `minimumSize`, `maximumSize` and `fixedSize` its height (under
   /// [height]), and `padding` each slide's inset (the gap between peeking
   /// slides). The arrows and the dots are a `MinimalIconButton`'s and

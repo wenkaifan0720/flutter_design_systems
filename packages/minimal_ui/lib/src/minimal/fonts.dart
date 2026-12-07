@@ -1,4 +1,4 @@
-/// Where Minimal's faces come from: the `minimal_ui` package bundles Geist
+/// Where Minimal's typefaces come from: the `minimal_ui` package bundles Geist
 /// and Geist Mono, and [minimalLoadFonts] loads them before the first frame.
 library;
 
@@ -7,15 +7,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'helpers/fonts.dart';
 
-/// The faces Minimal bundles, by family, each file's name under
+/// The typefaces Minimal bundles, by family, each file's name under
 /// `assets/fonts/`.
 const Map<String, List<String>> _faces = {
   'Geist': ['Geist-400', 'Geist-500', 'Geist-600'],
   'GeistMono': ['GeistMono-400', 'GeistMono-500', 'GeistMono-600'],
 };
 
-/// Loads the faces Minimal bundles and Lucide, the glyphs every part draws
-/// ([LucideIcons], on its 300 cut and its own face) into a widget test.
+/// Loads the typefaces Minimal bundles and Lucide, the glyphs every part draws
+/// ([LucideIcons], on its 300 cut and its own typeface) into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and
 /// on the web before the first frame. `flutter_test` doesn't, and draws text in
@@ -31,7 +31,7 @@ Future<void> minimalLoadFonts() => Future.wait([
 ]);
 
 /// Lucide's families Minimal draws, each with its file in Lucide's package:
-/// the 300 cut a glyph is re-cut onto, and the face's own.
+/// the 300 cut a glyph is re-cut onto, and the typeface's own.
 const List<(String, String)> _glyphs = [
   ('Lucide300', 'assets/build_font/LucideVariable-w300.ttf'),
   ('Lucide', 'assets/lucide.ttf'),

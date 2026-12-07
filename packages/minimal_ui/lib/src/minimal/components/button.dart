@@ -21,7 +21,7 @@ enum MinimalButtonVariant {
   /// The bordered neutral: everything beside it.
   secondary,
 
-  /// Bare ink: the quiet action.
+  /// Bare colour: the quiet action.
   ghost,
 
   /// The destructive fill: an action that deletes or cannot be undone.
@@ -43,7 +43,7 @@ enum MinimalButtonSize {
 /// An action button with an optional icon or leading widget.
 ///
 /// Choose [variant] for the action's role and [size] for its height. Touch
-/// targets are at least the tap floor in force (40 px at a finger, 24 at a
+/// targets are at least the minimum tap target in force (40 px at a finger, 24 at a
 /// pointer). [style] overrides the variant's component theme.
 ///
 /// Set [busy] while work is in progress. The button shows a spinner and
@@ -69,8 +69,8 @@ class MinimalButton extends StatelessWidget {
   });
 
   /// What it says: a [Text] is drawn as a Minimal label (capitals on the
-  /// face's middle, two lines at most); any other widget (a row of an avatar
-  /// and a name, a figure) takes the label's style and ink through
+  /// surface's middle, two lines at most); any other widget (a row of an avatar
+  /// and a name, a figure) takes the label's style and colour through
   /// [DefaultTextStyle] and [IconTheme]. Give one that says nothing a
   /// [Semantics] label.
   final Widget child;
@@ -85,7 +85,7 @@ class MinimalButton extends StatelessWidget {
   final MinimalButtonSize size;
 
   /// What leads the label: an [Icon] is drawn at the theme's stroke in the
-  /// label's ink; any other widget (a key cap, a count) as given.
+  /// label's colour; any other widget (a key cap, a count) as given.
   final Widget? icon;
 
   /// Fill the available width (a sheet's sole action, a sticky footer).

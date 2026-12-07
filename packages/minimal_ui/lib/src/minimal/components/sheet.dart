@@ -125,7 +125,7 @@ class MinimalSheetFooter extends StatelessWidget {
   /// the trailing one, or, when both do not fit, the two stacked — the
   /// accessory keeping the leading edge, the actions under it at the
   /// trailing one. The line hugs its 32 px buttons, so it hands their (and
-  /// a switch's) tap-floor targets on.
+  /// a switch's) minimum tap targets on.
   static Widget _footer({required Widget? accessory, required Widget actions}) {
     if (accessory == null) {
       return Align(alignment: AlignmentDirectional.centerEnd, child: actions);
@@ -190,7 +190,7 @@ class MinimalBottomSheet extends StatelessWidget {
   });
 
   /// What the sheet is: after a [subtitle] pill, the header's quiet crumb;
-  /// alone, in the ink at medium weight.
+  /// alone, in the text colour at medium weight.
   final Widget? title;
 
   /// What the sheet acts in (a project, a team), printed as the header's
@@ -255,7 +255,7 @@ class MinimalBottomSheet extends StatelessWidget {
   }
 
   /// The card's decoration, shared by the shell and a sheet page's card:
-  /// the surface, a rim all round, [shapeOf]'s outline and the large
+  /// the surface, a border all round, [shapeOf]'s outline and the large
   /// shadow.
   static Decoration card(
     MinimalThemeData t, {
@@ -272,7 +272,7 @@ class MinimalBottomSheet extends StatelessWidget {
   }
 
   /// [child] in the card: [card]'s decoration, clipped to [shapeOf]'s
-  /// outline. What a sheet page and a kit's own sheet stand in.
+  /// outline. What a sheet page and a sheet on `ModalBottomSheetRoute` stand in.
   static Widget frame(
     MinimalThemeData t, {
     required bool floating,
@@ -321,7 +321,7 @@ class MinimalBottomSheet extends StatelessWidget {
   }
 
   /// The timed motion of a sheet raised on Flutter's own
-  /// `ModalBottomSheetRoute` (a kit's own sheet): a hard decelerate up, a
+  /// `ModalBottomSheetRoute`: a hard decelerate up, a
   /// quick accelerate away — and, through [motionOf], nothing at all under
   /// the platform's reduce-motion setting. Minimal's own sheets ([showMinimalBottomSheet], [pageRoute],
   /// [showMinimalActionSheet]) move on ui_core's spring instead

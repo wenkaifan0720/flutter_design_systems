@@ -44,7 +44,7 @@ class MinimalCounter extends StatefulWidget {
   final TextStyle? textStyle;
 
   /// The counter's style, over `components.counter`: `foreground` the
-  /// figure's ink and `textStyle` its type (under [textStyle]). It draws
+  /// figure's colour and `textStyle` its type (under [textStyle]). It draws
   /// only the figure: `fill`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `shadows`, `depth`, `iconColor` and `iconSize` do not apply.

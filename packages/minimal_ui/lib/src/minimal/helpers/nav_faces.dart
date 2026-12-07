@@ -1,4 +1,4 @@
-/// The faces of a place in Minimal's navigation (a bar's tab, a rail's
+/// The cells of a place in Minimal's navigation (a bar's tab, a rail's
 /// cell, a sidebar's row), shared by the standalone bar, rail and sidebar
 /// and by the app shell, which paints them for the states it hands over.
 library;
@@ -49,10 +49,10 @@ double minimalRailCellWidth(BuildContext context, List<MinimalNavItem> items) {
   return cellWidth;
 }
 
-/// A bar's tab: the 20 px glyph over its 10.5 px label, the ink when
-/// [selected], the quiet ink otherwise, fading between them.
+/// A bar's tab: the 20 px glyph over its 10.5 px label, the text colour when
+/// [selected], the quiet text colour otherwise, fading between them.
 class MinimalTabCell extends StatelessWidget {
-  /// The tab face of [item].
+  /// The tab cell of [item].
   const MinimalTabCell({
     super.key,
     required this.item,
@@ -118,7 +118,7 @@ class MinimalTabCell extends StatelessWidget {
 /// A rail's cell: the glyph over its label in a cell [width] wide and at
 /// least 56 px tall, the label at medium weight when [selected].
 class MinimalRailCell extends StatelessWidget {
-  /// The rail face of [item].
+  /// The rail cell of [item].
   const MinimalRailCell({
     super.key,
     required this.item,
@@ -186,7 +186,7 @@ class MinimalRailCell extends StatelessWidget {
 /// A sidebar's row: a 16 px glyph and the label on one line, a control
 /// tall, the label at medium weight when [selected].
 class MinimalSidebarRow extends StatelessWidget {
-  /// The sidebar face of [item].
+  /// The sidebar cell of [item].
   const MinimalSidebarRow({
     super.key,
     required this.item,

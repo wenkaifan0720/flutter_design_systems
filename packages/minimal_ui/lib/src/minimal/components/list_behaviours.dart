@@ -235,7 +235,7 @@ class _ReorderGripState extends State<_ReorderGrip> {
 /// above the list, and turns up once the pull is far enough to refresh;
 /// letting go there shows Minimal's spinner in the same place until
 /// [onRefresh] completes, then a check as the band closes. Nothing floats:
-/// no disc, no shadow, the mark only ever stands in the list's own air.
+/// no disc, no shadow, the mark only ever stands in the list's own space.
 ///
 /// [child] is the scroll view. A screen reader gets a Refresh action on the
 /// list and hears when it starts and ends. The behaviour is ui_core's
@@ -323,10 +323,10 @@ const double _treeRow = 32;
 /// Nested things opened level by level: folders and files, a project's
 /// areas, a document's outline. Each row is 32 px: indented 16 px a level,
 /// a chevron that turns as its node opens, a 16 px glyph ([iconBuilder]) and
-/// the words. The selected row is said in type alone, as the sidebar's
-/// current page is: its glyph and words in the full ink, the words at
-/// medium weight, the rest in the muted ink; nothing behind it. Until a
-/// row is selected every row stands in the ink, as a list's rows do.
+/// the text. The selected row is said in type alone, as the sidebar's
+/// current page is: its glyph and words in the full text colour, the text at
+/// medium weight, the rest in the muted text colour; nothing behind it. Until a
+/// row is selected every row stands in the text colour, as a list's rows do.
 ///
 /// One tab stop: Up and Down move, Right opens a node or steps into it,
 /// Left closes it or steps out (mirrored right to left), Home and End go to
@@ -362,7 +362,7 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
   final String Function(T node) labelOf;
 
   /// A node's glyph, given whether it is open (an `Icon`, drawn at the
-  /// theme's stroke, or any widget), in the row's ink at 16; null draws none.
+  /// theme's stroke, or any widget), in the row's colour at 16; null draws none.
   final Widget? Function(BuildContext context, T node, bool expanded)?
   iconBuilder;
 
@@ -379,12 +379,12 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
   final String? semanticLabel;
 
   /// The rows' style, over `components.tree`. For each row's state
-  /// (`selected`, `hovered`, `focused`, `pressed`), `fill` is its face
-  /// (none unless given), `shape`, `borderRadius` and `corners` the face's
-  /// and the press wash's outline, `side` (or `edge`) a rim, `shadows` and
-  /// `depth` a lift, `padding` its room (the level's indent is added to
+  /// (`selected`, `hovered`, `focused`, `pressed`), `fill` is its surface
+  /// (none unless given), `shape`, `borderRadius` and `corners` the surface's
+  /// and the pressed overlay's outline, `side` (or `edge`) a border, `shadows` and
+  /// `depth` a lift, `padding` its space (the level's indent is added to
   /// the start), `minimumSize`, `maximumSize` and `fixedSize` its height,
-  /// `foreground` and `textStyle` the words' ink and type, and `iconColor`
+  /// `foreground` and `textStyle` the text's colour and text style, and `iconColor`
   /// and `iconSize` the node's glyph.
   final MinimalStyle? style;
 

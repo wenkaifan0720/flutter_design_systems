@@ -18,8 +18,8 @@ import '../theme.dart';
 
 /// In-page section tabs — Overview · Activity · Notes on a detail page: a
 /// 44 px strip over the page's hairline, 13 px medium labels (the current
-/// one in the ink, the rest quiet) with an optional mono count beside each,
-/// and a 2 px ink underline under the current tab. A strip wider than the
+/// one in the text colour, the rest quiet) with an optional mono count beside each,
+/// and a 2 px colour underline under the current tab. A strip wider than the
 /// screen scrolls sideways; a label longer than the strip ends in an
 /// ellipsis, its whole words in what a screen reader hears.
 ///
@@ -30,7 +30,7 @@ import '../theme.dart';
 /// Space changes nothing. A screen reader meets a tab bar of tabs, each
 /// selected or not and its place ("Tab 2 of 3"), its count with its name.
 /// The behaviour is ui_core's ([RawTabBar]); Minimal paints it, and
-/// keeps its own scroll, its faded ends and the room its ring takes past
+/// keeps its own scroll, its faded ends and the space its ring takes past
 /// the strip's ends. [padding] insets the
 /// labels (pass `MinimalInsets.gutter` on a full-bleed page: the first
 /// label's glyphs sit exactly on the gutter) while the hairline runs edge
@@ -93,13 +93,13 @@ class MinimalTabBar extends StatefulWidget {
   final EdgeInsetsGeometry? padding;
 
   /// The strip's style, over `components.tabBar`. Across the strip, `fill`
-  /// is its ground (none unless given), `side` (or `edge`) the hairline
+  /// is its background (none unless given), `side` (or `edge`) the hairline
   /// under it, `depth` and `shadows` lift it, `padding` insets its labels,
   /// and `minimumSize`, `maximumSize` and `fixedSize` hold its 44 px
   /// height. `shape`, `borderRadius` and `corners` outline each tab's
-  /// press wash and focus ring, and `tapTargetSize` raises each tab's
+  /// pressed overlay and focus ring, and `tapTargetSize` raises each tab's
   /// target. For each tab's state (`selected`, `disabled`), `foreground`
-  /// inks its label and, on the current tab, the underline, `iconColor` and
+  /// colours its label and, on the current tab, the underline, `iconColor` and
   /// `iconSize` set its glyph and `textStyle` merges over its label.
   final MinimalStyle? style;
 
@@ -137,7 +137,7 @@ class MinimalTabBar extends StatefulWidget {
 
 const double _underline = 2;
 
-/// How far a tab's press wash and focus ring stand past its words.
+/// How far a tab's pressed overlay and focus ring stand past its text.
 const double _halo = MinimalSpacing.s8;
 
 class _MinimalTabBarState extends State<MinimalTabBar>
@@ -484,7 +484,7 @@ class _MinimalTabBarState extends State<MinimalTabBar>
 const double _reach = _halo + MinimalChromeMetrics.focusRing;
 
 /// The strip's scroll clip: its own width, give or take a tab's halo and
-/// the focus ring round it, and generous room above and below for the ring.
+/// the focus ring round it, and generous space above and below for the ring.
 class _StripClip extends CustomClipper<Rect> {
   const _StripClip();
 
@@ -500,7 +500,7 @@ class _StripClip extends CustomClipper<Rect> {
   bool shouldReclip(_StripClip oldClipper) => false;
 }
 
-/// A tab's press wash: over the tap target the tab stands in, [_halo] past
+/// A tab's pressed overlay: over the tap target the tab stands in, [_halo] past
 /// it at either side, as tall as the tab.
 class _TargetWash extends LeafRenderObjectWidget {
   const _TargetWash({required this.color, required this.shape});

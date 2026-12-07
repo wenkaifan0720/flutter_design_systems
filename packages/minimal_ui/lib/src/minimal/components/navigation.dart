@@ -29,15 +29,15 @@ Widget _walk(Widget child) => Shortcuts(
 /// The app's top-level places as a narrow rail at a window's start edge —
 /// a tablet, a desktop window too narrow for a sidebar: each destination
 /// a glyph over its label in a 56 px cell, a hairline down its end. The
-/// current one is said in type alone: its glyph and label in the full ink,
-/// the label at medium weight, the rest in the muted ink; nothing behind it.
+/// current one is said in type alone: its glyph and label in the full text colour,
+/// the label at medium weight, the rest in the muted text colour; nothing behind it.
 /// The same [MinimalNavItem]s the phone's [MinimalNavigationBar] takes, so
 /// a shell swaps one for the other as the window widens.
 ///
 /// [leading] stands above the destinations (the create action, the app's
 /// mark), [trailing] at the foot (the account). The arrow keys walk the
 /// destinations; each takes its whole cell as its target, and its press
-/// wash and focus ring are the cell's shape.
+/// overlay and focus ring are the cell's shape.
 ///
 /// ```dart
 /// MinimalNavigationRail(destinations: const [MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'), MinimalNavItem(Icon(LucideIcons.folder), 'Projects')], selectedIndex: tab, onDestinationSelected: setTab)
@@ -69,14 +69,14 @@ class MinimalNavigationRail extends StatelessWidget {
   /// At the rail's foot: the account, settings.
   final Widget? trailing;
 
-  /// The rail's style, over `components.navigationRail`: `fill` is its ground
+  /// The rail's style, over `components.navigationRail`: `fill` is its background
   /// (the card unless given), `side` (or `edge`) the rule down its end, `depth` and
-  /// `shadows` lift it, `padding` is its room, and `minimumSize`,
+  /// `shadows` lift it, `padding` is its space, and `minimumSize`,
   /// `maximumSize` and `fixedSize` hold its width. `shape`,
-  /// `borderRadius` and `corners` outline each cell (the small corner unless given) (the press wash and
+  /// `borderRadius` and `corners` outline each cell (the small corner unless given) (the pressed overlay and
   /// the focus ring). For each place's state (`selected`), `foreground`
-  /// inks it, `iconColor` and `iconSize` set its glyph and `textStyle`
-  /// merges over its label; the current place says itself in ink, never on a
+  /// colours it, `iconColor` and `iconSize` set its glyph and `textStyle`
+  /// merges over its label; the current place says itself in colour, never on a
   /// plate.
   final MinimalStyle? style;
 
@@ -231,11 +231,11 @@ class MinimalNavigationSection {
 /// lays them out: [header] on top (the workspace, a search), then
 /// [sections] of 32 px rows — a 16 px glyph and the label — inset from the
 /// sidebar's edges; [footer] at the foot. A hairline runs down its end. The
-/// current row is said in type alone: its glyph and label in the full ink,
-/// the label at medium weight, the rest in the muted ink; nothing behind it.
+/// current row is said in type alone: its glyph and label in the full text colour,
+/// the label at medium weight, the rest in the muted text colour; nothing behind it.
 ///
 /// [selectedIndex] counts the destinations of every section in order. The
-/// arrow keys walk the rows; each row's press wash and focus ring take the
+/// arrow keys walk the rows; each row's pressed overlay and focus ring take the
 /// row's own shape.
 ///
 /// ```dart
@@ -272,14 +272,14 @@ class MinimalNavigationDrawer extends StatelessWidget {
   /// Its width.
   final double width;
 
-  /// The sidebar's style, over `components.navigationDrawer`: `fill` is its ground
+  /// The sidebar's style, over `components.navigationDrawer`: `fill` is its background
   /// (the card unless given), `side` (or `edge`) the rule down its end, `depth` and
-  /// `shadows` lift it, `padding` is its room, and `minimumSize`,
+  /// `shadows` lift it, `padding` is its space, and `minimumSize`,
   /// `maximumSize` and `fixedSize` hold its [width]. `shape`,
-  /// `borderRadius` and `corners` outline each row (the small corner unless given) (the press wash and
+  /// `borderRadius` and `corners` outline each row (the small corner unless given) (the pressed overlay and
   /// the focus ring). For each place's state (`selected`), `foreground`
-  /// inks it, `iconColor` and `iconSize` set its glyph and `textStyle`
-  /// merges over its label; the current place says itself in ink, never on a
+  /// colours it, `iconColor` and `iconSize` set its glyph and `textStyle`
+  /// merges over its label; the current place says itself in colour, never on a
   /// plate.
   final MinimalStyle? style;
 

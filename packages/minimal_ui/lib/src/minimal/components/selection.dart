@@ -17,7 +17,7 @@ import 'pressable.dart';
 
 /// One option of a single choice: a 44 px hairline row — an optional
 /// leading glyph or mark, the title (and a quiet subtitle), and the check at
-/// the end when it is its group's value, its title then in the full ink at
+/// the end when it is its group's value, its title then in the full text colour at
 /// medium weight (once the group has a choice, the other titles stay muted).
 /// The row draws its own bottom rule, like every Minimal row: it stands in a
 /// [MinimalSelectionGroup] of the same type, never in a `MinimalListSection`.
@@ -295,7 +295,7 @@ class _ChoiceScope<T> extends InheritedWidget {
   final EdgeInsetsGeometry padding;
 
   /// Whether one of the group's rows is chosen: the others' words then stay
-  /// in the muted ink.
+  /// in the muted text colour.
   final bool choosing;
 
   @override
@@ -307,7 +307,7 @@ class _ChoiceScope<T> extends InheritedWidget {
 }
 
 /// A [MinimalChoiceRow] in its [MinimalSelectionGroup]: a radio of the group,
-/// drawn as a row press draws, its wash and ring over the row's reach.
+/// drawn as a row press draws, its overlay and ring over the row's reach.
 class _ChoiceRadio<T> extends StatefulWidget {
   const _ChoiceRadio({
     required this.value,

@@ -2,15 +2,15 @@
 
 Minimal is a design system for Flutter in the manner of shadcn/ui: neutral surfaces, hairlines instead of boxes,
 tabular figures and one accent colour, across a full set of navigation, forms, dense lists and tables, overlays and
-charts, by day and by night, in its own palette or one you build.
+charts, in light and dark mode, in its own palette or one you build.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Minimal on a 1024 × 768 desktop by day: the book list on hairlines beside the open book's form, and the sidebar with its destinations.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_light.webp" width="25.2%" alt="Minimal on a 375 × 812 phone by day: the book list with status tags on hairline rows, above the tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Minimal on a 1024 × 768 desktop in light mode: the book list on hairlines beside the open book's form, and the sidebar with its destinations.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_light.webp" width="25.2%" alt="Minimal on a 375 × 812 phone in light mode: the book list with status tags on hairline rows, above the tab bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Minimal on a 1024 × 768 desktop by night: the same list and form on near-black neutrals with one blue accent.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Minimal on a 375 × 812 phone by night: the book list and the tab bar on near-black neutrals.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Minimal on a 1024 × 768 desktop in dark mode: the same list and form on near-black neutrals with one blue accent.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Minimal on a 375 × 812 phone in dark mode: the book list and the tab bar on near-black neutrals.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/) · [Try it in
@@ -59,7 +59,7 @@ dialog answered, and settings that choose between Minimal's palette and the app'
 
 ## Colour
 
-Minimal ships one palette, designed by day and by night: a blue accent on neutral greys.
+Minimal ships one palette, designed in light and dark mode: a blue accent on neutral greys.
 
 ```dart
 MinimalApp(
@@ -89,11 +89,11 @@ Three levels, each over the one before it: the theme's values change every part 
 - **Corners.** `MinimalThemeData.shapeScheme` holds the corners every part reads (4, 8, 10, 14 and 18, and round), and
   `MinimalThemeData.shapeRanges` names the bands Minimal's own design keeps each step in, from square up to the most a
   control takes before it reads as a pill (8, 12, 14, 20 and 24).
-- **Lines.** `hairline` is the rule between rows and under bars (1), `rim` the edge round a control, a field or a card
+- **Lines.** `hairline` is the rule between rows and under bars (1), `borderWidth` the border round a control, a field or a card
   (1), and `focusWidth` the focus ring (2).
-- **Cards.** `cardTreatment` sets every card's: `outlined` (Minimal's, the card fill in a hairline rim), `flat` (the
-  muted fill in the rim), `inset` (the sunken fill in the rim), `raised` (the smallest shadow, no rim) or `tinted`
-  (the accent's tint, no rim).
+- **Cards.** `cardTreatment` sets every card's: `outlined` (Minimal's, the card fill in a hairline border), `flat` (the
+  muted fill inside the border), `inset` (the sunken fill inside the border), `raised` (the smallest shadow, no border) or `tinted`
+  (the accent's tint, no border).
 - **Depth.** `elevation` is the shadow under what floats (menus, popovers, toasts, sheets, dialogs):
   `MinimalElevation.of(brightness)` is Minimal's, `MinimalElevation.none` casts none.
 - **Typeface and type.** `MinimalTypeface.app(sans:, mono:)` sets your fonts in place of the bundled Geist and Geist

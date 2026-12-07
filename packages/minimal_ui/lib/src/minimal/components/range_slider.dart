@@ -25,7 +25,7 @@ const double _track = 4;
 
 /// A range between two ends: a price band, a time window, an age range. A
 /// [MinimalSlider]'s track and thumbs, twice: the 4 px track in the
-/// hairline ink, the accent between the two 16 px ringed thumbs, under a
+/// hairline colour, the accent between the two 16 px ringed thumbs, under a
 /// label line that prints both ends in mono.
 ///
 /// A drag or a tap on the track moves the nearer thumb; the thumbs never
@@ -37,7 +37,7 @@ const double _track = 4;
 ///
 /// [style] dresses one slider over `components.slider`, as a slider's does:
 /// fill (between the thumbs, and their rings), edge (the rest of the
-/// track), foreground (the thumbs' faces), overlay (a held thumb's halo)
+/// track), foreground (the thumbs' surfaces), overlay (a held thumb's halo)
 /// and shape (the track's outline; a capsule unset).
 ///
 /// ```dart

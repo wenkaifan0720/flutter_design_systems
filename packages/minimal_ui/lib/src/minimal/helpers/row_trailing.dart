@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 
 /// Marks a list row's trailing slot. A menu key drawn there
 /// (`MinimalMenu.button`'s square) stands ghost: its glyph alone at rest, in
-/// the row's quiet ink, as the row's meta and chevron are; its press and
-/// hover wash and its focus ring keep the square's shape. The row's own
+/// the row's quiet text colour, as the row's meta and chevron are; its press and
+/// hover overlay and its focus ring keep the square's shape. The row's own
 /// hairlines already frame it, so a square round every row's key would draw
 /// a column of boxes down the list. Not exported.
 class MinimalRowTrailing extends InheritedWidget {

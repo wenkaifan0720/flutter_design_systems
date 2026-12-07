@@ -32,9 +32,9 @@ import 'pressable.dart';
 /// mono and the word after it prints in Geist, the way a field's suffix
 /// does, and a screen reader hears both (`20 pages`). Never put the word in
 /// [format] — it would print in mono. The value slot keeps one steady
-/// width, room for three figures and a short unit, so steppers stacked in a
+/// width, space for three figures and a short unit, so steppers stacked in a
 /// form line up, with a unit or without; only a wider value in range grows
-/// it. The hit area pads out to the tap floor whatever the
+/// it. The hit area pads out to the minimum tap target whatever the
 /// control paints.
 ///
 /// ```dart
@@ -80,16 +80,16 @@ class MinimalNumberField extends StatefulWidget {
   final String Function(int)? format;
 
   /// The word after the figure (`pages`, `min`, `glasses`), printed in the
-  /// body face and announced with the value.
+  /// body typeface and announced with the value.
   final String? unit;
 
   /// The box's style, over `components.numberField` (`disabled` without
-  /// [onChanged]): `fill` its face, `side` (or `edge`) its rim and the
+  /// [onChanged]): `fill` its surface, `side` (or `edge`) its border and the
   /// rules beside the figure, `shape`, `borderRadius` and `corners` its
-  /// outline (the keys' press washes inset in it), `shadows` and `depth` a
+  /// outline (the keys' pressed overlays inset in it), `shadows` and `depth` a
   /// lift, `minimumSize`, `maximumSize` and `fixedSize` its height (the
   /// control height, grown with the type, unless given), `padding` the
-  /// figure's room, `foreground` and `textStyle` the figure's ink and type,
+  /// figure's space, `foreground` and `textStyle` the figure's colour and text style,
   /// `iconColor` and `iconSize` the minus and plus glyphs, and
   /// `tapTargetSize` the keys' press target.
   final MinimalStyle? style;

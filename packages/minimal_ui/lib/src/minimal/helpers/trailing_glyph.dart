@@ -4,7 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import '../glyphs.dart';
 import '../theme.dart';
 
-/// The empty share of Lucide's chevron box past its ink's end edge: on the
+/// The empty share of Lucide's chevron box past its colour's end edge: on the
 /// 24-unit grid it is drawn on, the stroke ends at 16.
 const double minimalChevronBearing = 8 / 24;
 
@@ -15,7 +15,7 @@ const double minimalCrossBearing = 5 / 24;
 /// end at 18.
 const double minimalUpDownBearing = 6 / 24;
 
-/// A row's trailing chevron, its ink (not its box) ending on the row's
+/// A row's trailing chevron, its colour (not its box) ending on the row's
 /// trailing keyline, where a switch's or a count's edge stands: the forward
 /// chevron of a row that opens a page, or the up-down pair of a row that
 /// opens a menu. Only the paint moves: the row lays out the glyph's box as
@@ -29,7 +29,7 @@ class MinimalTrailingChevron extends StatelessWidget {
     this.upDown = false,
   });
 
-  /// The glyph's ink.
+  /// The glyph's colour.
   final Color color;
 
   /// The glyph's box.

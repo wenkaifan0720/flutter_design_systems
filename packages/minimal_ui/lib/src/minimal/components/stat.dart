@@ -27,7 +27,7 @@ import 'tag.dart';
 /// colour, its delta after an arrow that points along time: up or down
 /// toward the end edge, so right to left it leans left, as the sparkline
 /// runs. In a [MinimalStatRow.joined] it is one cell of a single hairline
-/// strip on the ground, divided from its neighbours by hairlines, its value
+/// strip on the background, divided from its neighbours by hairlines, its value
 /// a step smaller and its delta signed (`+12%`) so three or four fit. The
 /// value always prints whole at its size, never scaled down: a row too
 /// narrow for its figures stacks them.
@@ -35,7 +35,7 @@ import 'tag.dart';
 /// [delta] is the change's magnitude and [deltaUp] its direction; a sign
 /// already on [delta] is dropped. [deltaGood] owns the colour and defaults
 /// to [deltaUp] (higher is better): set it when the two part ways, as for
-/// latency or an error rate. [tone] inks the value itself for a figure that
+/// latency or an error rate. [tone] colours the value itself for a figure that
 /// is the alarm (`Late 4` in [MinimalTone.warning]).
 ///
 /// ```dart
@@ -87,7 +87,7 @@ class MinimalStat extends StatelessWidget {
   /// A glyph at the label's end, on a tile.
   final Widget? icon;
 
-  /// Inks the value in a tone; null keeps the foreground.
+  /// Colours the value in a tone; null keeps the foreground.
   final MinimalTone? tone;
 
   /// A series drawn as a sparkline under the figure, in the delta's colour.
@@ -102,7 +102,7 @@ class MinimalStat extends StatelessWidget {
   final double weight;
 
   /// Whether this cell is a joined row's current filter: a 2 px foot in
-  /// ink under a label in ink, announced as selected.
+  /// colour under a label in colour, announced as selected.
   final bool selected;
 
   /// Makes the figure a control (opens its breakdown, filters a list to
@@ -143,17 +143,17 @@ class MinimalStat extends StatelessWidget {
   static String magnitude(String delta) =>
       delta.replaceFirst(RegExp(r'^[+\-−±]\s*'), '');
 
-  /// A tile's air: 2 less at the head, where the label's line carries air
-  /// over its capitals, so the words stand an even 14 from the rim by eye.
+  /// A tile's space: 2 less at the head, where the label's line carries space
+  /// over its capitals, so the text stands an even 14 from the border by eye.
   static const EdgeInsets _tilePadding = EdgeInsets.fromLTRB(14, 12, 14, 14);
 
-  /// A joined strip's cell: the tile's air a step tighter (12), the head 2
+  /// A joined strip's cell: the tile's space a step tighter (12), the head 2
   /// less for the same reason.
   static const EdgeInsets _cellPadding = EdgeInsets.fromLTRB(12, 10, 12, 12);
 
   /// The width this figure needs to print its value whole on one line: the
   /// value at its style and the text scale, and the padding (and a tile's
-  /// rim) on either side.
+  /// border) on either side.
   double _need(BuildContext context, {required bool joined}) {
     final t = context.minimalTheme;
     final so = RawStyleOf([this.style, t.components.stat], const {});
@@ -188,17 +188,17 @@ class MinimalStat extends StatelessWidget {
   final bool autofocus;
 
   /// The figure's style, over `components.stat` (`selected` for a joined
-  /// row's current filter): on a tile, `fill` its face (the surface unless
-  /// given), `side` (or `edge`) its rim, `shape`, `borderRadius` and
-  /// `corners` its outline (and the press wash's), `shadows` and `depth` a
+  /// row's current filter): on a tile, `fill` its surface (the surface unless
+  /// given), `side` (or `edge`) its border, `shape`, `borderRadius` and
+  /// `corners` its outline (and the pressed overlay's), `shadows` and `depth` a
   /// lift, `minimumSize`, `maximumSize` and `fixedSize` its size, and
   /// `iconColor` and `iconSize` the label's glyph; on a tile or a joined
-  /// cell, `padding` its room, `foreground` and `textStyle` the value's
-  /// ink and type (measured as drawn, so a row breaks for it), and
+  /// cell, `padding` its space, `foreground` and `textStyle` the value's
+  /// colour and text style (measured as drawn, so a row breaks for it), and
   /// `tapTargetSize` the press target.
   final MinimalStyle? style;
 
-  /// The value's type in [so]: a layer's text style over [own], inked.
+  /// The value's type in [so]: a layer's text style over [own], coloured.
   TextStyle _valued(MinimalThemeData t, TextStyle own, RawStyleOf so) {
     final layered = so.textStyle;
     final inked = _inked(t, layered == null ? own : own.merge(layered));
@@ -489,7 +489,7 @@ class MinimalStatRow extends StatelessWidget {
   const MinimalStatRow({super.key, required this.children}) : joined = false;
 
   /// A back office's headline numbers as ONE instrument: two to four
-  /// [MinimalStat] cells in a single hairline strip on the ground,
+  /// [MinimalStat] cells in a single hairline strip on the background,
   /// divided by hairlines. Each cell's [MinimalStat.weight] sets its share of
   /// the width.
   ///
@@ -673,7 +673,7 @@ class _JoinedScope extends InheritedWidget {
       oldWidget.bottomStart != bottomStart || oldWidget.bottomEnd != bottomEnd;
 }
 
-/// A selected cell's foot: one straight bar, [width] of ink along its
+/// A selected cell's foot: one straight bar, [width] of colour along its
 /// bottom edge. In a corner of the strip it stops the corner's radius short
 /// of that side, where the corner starts to round, so it neither bends up
 /// the curve nor runs flat across it; right to left as left to right.
@@ -690,7 +690,7 @@ class _FootPainter extends CustomPainter {
   final Color color;
   final double width;
 
-  /// The strip's corner radius inside its rim.
+  /// The strip's corner radius inside its border.
   final double corner;
   final bool bottomStart;
   final bool bottomEnd;
