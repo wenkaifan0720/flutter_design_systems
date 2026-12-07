@@ -6,6 +6,6 @@
     "backLabel": "The back button's name to a screen reader; when null, the locale's (`RawWidgetsLocalizations.backButtonTooltip`).",
     "closes": "Whether the back button closes (a cross) rather than goes back.",
     "actions": "Buttons at its end.",
-    "style": "Overrides, over `LacquerThemeData.appBarStyle`: fill, foreground, padding, text style."
+    "style": "Overrides, over `LacquerThemeData.appBarStyle`: background colour, foreground colour, padding, text style."
   }
 }

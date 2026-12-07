@@ -129,6 +129,7 @@ code { font-family: ui-monospace, "SFMono-Regular", monospace; }
 dl { margin-top: 12px; border-top: 1px solid var(--line); }
 dl div { display: grid; grid-template-columns: minmax(100px,30%) 1fr; padding: 10px 0; gap: 15px; border-bottom: 1px solid var(--line); font-size: 14px; }
 dt { color: #3c6245; overflow-wrap: anywhere; }
+dd code { overflow-wrap: anywhere; }
 .behaviour { max-width: 78ch; }
 .behaviour ul { padding-inline-start: 21px; }
 .behaviour li { margin-block: 9px; }
