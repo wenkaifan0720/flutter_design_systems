@@ -8,6 +8,7 @@ import '../parts/direction_words.dart';
 import '../page_motion.dart';
 import '../theme.dart';
 import 'host.dart';
+import '../parts/behaviour_platform.dart';
 
 /// A Ledger app, as `CupertinoApp` is Cupertino's: a [WidgetsApp] with
 /// Ledger mounted over its navigator, so an app depends on Ledger alone.
@@ -456,9 +457,8 @@ class _LedgerAppState extends State<LedgerApp> {
 
   // The app's words first, so its own translations win; then ui_core's for
   // Ledger's parts, and Flutter's widgets words with the reading direction,
-  // so a right-to-left locale reads right to left. The platform's own words
-  // (Material's and Cupertino's, for a text field's menu) the theme gives
-  // where the app gives none.
+  // so a right-to-left locale reads right to left. ui_core's word the copy
+  // and paste menu.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
@@ -557,8 +557,8 @@ class _LedgerAppState extends State<LedgerApp> {
 }
 
 /// A page pushed in Ledger's page motion, as `MaterialPageRoute` is
-/// Material's: the leaf laid down that the host's theme installs
-/// ([ledgerPageTransitions], with iOS's edge swipe back), standing on the
+/// Material's: the leaf laid down ([ledgerPageTransitions], with iOS's edge
+/// swipe back), whatever theme stands above, standing on the
 /// theme's paper, for [Navigator.push] in any app under a [LedgerHost].
 /// [LedgerApp] builds its named routes with it too.
 ///
@@ -583,6 +583,40 @@ class LedgerPageRoute<T> extends PageRoute<T>
 
   @override
   final bool maintainState;
+
+  // Ledger's motion for the host's platform, whatever Material theme stands
+  // above: the mixin would read it from the nearest one.
+  static PageTransitionsBuilder _motion(BuildContext context) =>
+      ledgerPageTransitions[LedgerBehaviourPlatform.of(context)]!;
+
+  @override
+  Duration get transitionDuration =>
+      _motion(navigator!.context).transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      _motion(navigator!.context).reverseTransitionDuration;
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition => _delegated;
+
+  static Widget? _delegated(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    bool allowSnapshotting,
+    Widget? child,
+  ) => _motion(context).delegatedTransition
+      ?.call(context, animation, secondaryAnimation, allowSnapshotting, child);
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => _motion(context)
+      .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 
   @override
   Widget buildContent(BuildContext context) => ColoredBox(

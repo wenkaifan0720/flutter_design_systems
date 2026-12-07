@@ -3,12 +3,11 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../editing.dart';
 import '../../parts/option_paper.dart';
 import '../../theme.dart';
 import '../kbd/kbd.dart';
@@ -129,49 +128,52 @@ class LedgerCommandPalette extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: field.controller,
-                    builder: (context, value, child) => Stack(
-                      alignment: AlignmentDirectional.centerStart,
-                      children: [
-                        if (value.text.isEmpty)
-                          ExcludeSemantics(
-                            child: Text(
-                              (hintText ??
-                                  LedgerLocalizations.of(context).commandHint),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: words
-                                  .copyWith(fontWeight: FontWeight.w400)
-                                  .colored(t.textTertiary),
-                            ),
+                child: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: field.controller,
+                  builder: (context, value, child) => Stack(
+                    alignment: AlignmentDirectional.centerStart,
+                    children: [
+                      if (value.text.isEmpty)
+                        ExcludeSemantics(
+                          child: Text(
+                            (hintText ??
+                                LedgerLocalizations.of(context).commandHint),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: words
+                                .copyWith(fontWeight: FontWeight.w400)
+                                .colored(t.textTertiary),
                           ),
-                        child!,
-                      ],
-                    ),
-                    child: Semantics(
-                      hint:
-                          (hintText ??
-                          LedgerLocalizations.of(context).commandHint),
-                      child: TextField(
-                        controller: field.controller,
-                        focusNode: field.focusNode,
-                        decoration: null,
-                        maxLines: 1,
-                        style: words.colored(
-                          so.foregroundColor ?? t.textPrimary,
                         ),
-                        cursorColor: so.foregroundColor ?? t.textPrimary,
-                        cursorWidth: 1.5,
-                        // Enter runs the lit act and the search keeps the
-                        // focus: in onEditingComplete, never onSubmitted,
-                        // whose submit restarts the text input of a field
-                        // that keeps the focus (a browser's then takes no
-                        // typing).
-                        onEditingComplete: field.submit,
+                      child!,
+                    ],
+                  ),
+                  child: Semantics(
+                    hint:
+                        (hintText ??
+                        LedgerLocalizations.of(context).commandHint),
+                    child: RawTextField(
+                      controller: field.controller,
+                      focusNode: field.focusNode,
+                      maxLines: 1,
+                      // What Material's field laid under the look's words, the words winning.
+                      style: _materialBody.merge(
+                        words.colored(so.foregroundColor ?? t.textPrimary),
                       ),
+                      cursorColor: so.foregroundColor ?? t.textPrimary,
+                      cursorWidth: 1.5,
+                      keyboardAppearance: t.brightness,
+                      contextMenuBuilder: LedgerTextContextMenu.editable,
+                      selectionControls: LedgerTextSelectionControls.of(
+                        defaultTargetPlatform,
+                      ),
+                      magnifierConfiguration: LedgerTextMagnifier.configuration,
+                      // Enter runs the lit act and the search keeps the
+                      // focus: in onEditingComplete, never onSubmitted,
+                      // whose submit restarts the text input of a field
+                      // that keeps the focus (a browser's then takes no
+                      // typing).
+                      onEditingComplete: field.submit,
                     ),
                   ),
                 ),
@@ -252,3 +254,16 @@ class LedgerCommandPalette extends StatelessWidget {
 
 /// The opened palette's widest.
 const double _paletteMeasure = 560;
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

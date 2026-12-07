@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:flutter/widgets.dart';
 
 import '../density.dart';
-import '../page_motion.dart';
+import '../parts/behaviour_platform.dart';
 import '../theme.dart';
 import 'toast.dart';
 
@@ -67,9 +67,9 @@ class LedgerHost extends StatelessWidget {
   /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows (scroll physics, text
-  /// selection, back gestures), as `ThemeData.platform` does; null follows the
-  /// device's.
+  /// The platform whose behaviour the app follows (a scroll's physics, a
+  /// page's motion and its back gesture); null follows the device's. A text
+  /// field follows the device's.
   final TargetPlatform? platform;
 
   /// How tightly controls and rows are set, in light and dark mode; null keeps
@@ -222,8 +222,8 @@ class LedgerHost extends StatelessWidget {
         child: Builder(
           builder: (context) {
             final now = context.ledgerTheme;
-            return Theme(
-              data: _materialThemeFor(now, platform),
+            return LedgerBehaviourPlatform(
+              platform: platform,
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: systemBarsOf(t),
                 child: ColoredBox(
@@ -305,57 +305,3 @@ class LedgerMediaGround extends LedgerMediaBackground {
   /// The same as [LedgerMediaBackground.new].
   const LedgerMediaGround({required super.child, super.key});
 }
-
-/// The Material theme per Ledger theme and platform, built once: the host
-/// runs again on every navigation (the router's builder). The presets are one
-/// instance per id and appearance, so this stays small.
-final Map<TargetPlatform, Expando<ThemeData>> _materialThemes = {
-  for (final p in TargetPlatform.values) p: Expando<ThemeData>('quire'),
-};
-
-ThemeData _materialThemeFor(LedgerThemeData t, TargetPlatform platform) =>
-    _materialThemes[platform]![t] ??= _ledgerMaterialTheme(t, platform);
-
-/// The thin Material `ThemeData` the platform primitives under a
-/// [LedgerHost] still read: a `Scaffold`'s background, a `TextField`'s
-/// selection tint and cursor, a sheet's route. No token lives here;
-/// Ledger components read [LedgerThemeData] through
-/// `context.ledgerTheme`.
-ThemeData _ledgerMaterialTheme(LedgerThemeData t, TargetPlatform platform) =>
-    ThemeData(
-      useMaterial3: true,
-      brightness: t.brightness,
-      platform: platform,
-      fontFamily: t.body.fontFamily,
-      scaffoldBackgroundColor: t.background,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: const Color(0x00000000),
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      colorScheme: ColorScheme(
-        brightness: t.brightness,
-        primary: t.accent,
-        onPrimary: t.onAccent,
-        secondary: t.surfaceInverse,
-        onSecondary: t.textInverse,
-        // Material writes its error words in it: the vermilion as words.
-        error: t.over,
-        onError: t.onDanger,
-        surface: t.background,
-        onSurface: t.textPrimary,
-        outline: t.borderStrong,
-        outlineVariant: t.border,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: t.accent,
-        selectionColor: t.accent.withValues(alpha: 0.3),
-        selectionHandleColor: t.accent,
-      ),
-      dividerTheme: DividerThemeData(color: t.hairline, thickness: 1),
-      // A page pushed under the host is laid down in Ledger's motion (and on
-      // iOS keeps its edge swipe back): this theme stands nearest the
-      // navigator, so without the map its routes would fly in on the
-      // platform's slide or zoom, a LedgerPage's included.
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: ledgerPageTransitions,
-      ),
-    );

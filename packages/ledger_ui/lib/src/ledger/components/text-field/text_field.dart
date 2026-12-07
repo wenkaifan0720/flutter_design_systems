@@ -1,10 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../editing.dart';
 import '../../parts/cap_center.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/styled.dart';
@@ -419,30 +418,31 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
     final ink =
         so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary);
     final oneLine = widget.maxLines == 1 || widget.obscureText;
-    final editable = Material(
-      type: MaterialType.transparency,
-      child: TextField(
-        controller: _controller,
-        focusNode: _focus,
-        decoration: null,
-        style: so.textStyleIn(words, ink),
-        cursorColor: t.textPrimary,
-        cursorWidth: 1.5,
-        enabled: enabled,
-        readOnly: widget.readOnly,
-        obscureText: widget.obscureText,
-        autofocus: widget.autofocus,
-        keyboardType: widget.keyboardType,
-        textInputAction: widget.textInputAction,
-        textCapitalization: widget.textCapitalization,
-        inputFormatters: widget.inputFormatters,
-        autofillHints: widget.autofillHints,
-        maxLines: widget.obscureText ? 1 : widget.maxLines,
-        minLines: widget.minLines,
-        onChanged: onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-      ),
+    final editable = RawTextField(
+      controller: _controller,
+      focusNode: _focus,
+      // What Material's field laid under the look's words, the words winning.
+      style: _materialBody.merge(so.textStyleIn(words, ink)),
+      cursorColor: t.textPrimary,
+      cursorWidth: 1.5,
+      enabled: enabled,
+      readOnly: widget.readOnly,
+      obscureText: widget.obscureText,
+      autofocus: widget.autofocus,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      inputFormatters: widget.inputFormatters,
+      autofillHints: widget.autofillHints,
+      maxLines: widget.obscureText ? 1 : widget.maxLines,
+      minLines: widget.minLines,
+      onChanged: onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      keyboardAppearance: t.brightness,
+      contextMenuBuilder: LedgerTextContextMenu.editable,
+      selectionControls: LedgerTextSelectionControls.of(defaultTargetPlatform),
+      magnifierConfiguration: LedgerTextMagnifier.configuration,
     );
     final hint = widget.hintText;
     final box = RawTextEntryBox(
@@ -552,3 +552,16 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
   /// The space kept round a field that comes into view on taking the focus.
   static const double _revealRoom = 24;
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

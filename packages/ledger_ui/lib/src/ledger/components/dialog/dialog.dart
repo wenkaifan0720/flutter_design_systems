@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -409,44 +408,41 @@ class LedgerDialog extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: _margin),
         child: ConstrainedBox(
           constraints: so.sized(const BoxConstraints(maxWidth: _width)),
-          child: Material(
-            type: MaterialType.transparency,
-            child: DecoratedBox(
-              decoration: so.paper(
-                BoxDecoration(
-                  color: t.surface,
-                  borderRadius: ledgerRadius(t, so, RawCorner.large),
-                  boxShadow: t.dialogShadow,
-                ),
+          child: DecoratedBox(
+            decoration: so.paper(
+              BoxDecoration(
+                color: t.surface,
+                borderRadius: ledgerRadius(t, so, RawCorner.large),
+                boxShadow: t.dialogShadow,
               ),
-              child: SingleChildScrollView(
-                padding:
-                    so.padding(Directionality.of(context)) ??
-                    const EdgeInsets.fromLTRB(_pad, _top, _pad, _pad),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LedgerSheetHead(title: title),
-                    const SizedBox(height: LedgerChromeMetrics.sheetBodyTop),
-                    if (words != null)
-                      ledgerText(
-                        words,
-                        style: so.textStyleIn(
-                          t.body,
-                          so.foregroundColor ?? t.textSecondary,
-                        ),
+            ),
+            child: SingleChildScrollView(
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  const EdgeInsets.fromLTRB(_pad, _top, _pad, _pad),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LedgerSheetHead(title: title),
+                  const SizedBox(height: LedgerChromeMetrics.sheetBodyTop),
+                  if (words != null)
+                    ledgerText(
+                      words,
+                      style: so.textStyleIn(
+                        t.body,
+                        so.foregroundColor ?? t.textSecondary,
                       ),
-                    for (final child in children) ...[
-                      const SizedBox(height: _partGap),
-                      child,
-                    ],
-                    const SizedBox(height: _actsTop),
-                    // The card is the acts' measure: one takes its width,
-                    // more share it, at any window.
-                    LedgerCardActsScope(child: acts),
+                    ),
+                  for (final child in children) ...[
+                    const SizedBox(height: _partGap),
+                    child,
                   ],
-                ),
+                  const SizedBox(height: _actsTop),
+                  // The card is the acts' measure: one takes its width,
+                  // more share it, at any window.
+                  LedgerCardActsScope(child: acts),
+                ],
               ),
             ),
           ),

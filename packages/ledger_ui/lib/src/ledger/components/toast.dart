@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -299,92 +298,85 @@ class LedgerToastCard extends StatelessWidget {
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     final so = LedgerStyleOf([style, t.components.toast], const {});
     final ink = so.foregroundColor ?? t.onToast;
-    return Material(
-      type: MaterialType.transparency,
-      child: Container(
-        constraints: so.sized(
-          const BoxConstraints(minHeight: LedgerChromeMetrics.toastMinHeight),
-        ),
-        padding:
-            so.padding(Directionality.of(context)) ??
-            const EdgeInsetsDirectional.fromSTEB(
-              LedgerChromeMetrics.toastStart,
-              LedgerChromeMetrics.toastPad,
-              LedgerChromeMetrics.toastPad,
-              LedgerChromeMetrics.toastPad,
-            ),
-        decoration: so.paper(
-          BoxDecoration(
-            color: t.toast,
-            borderRadius: ledgerRadius(t, so, RawCorner.medium),
-            boxShadow: t.toastShadow,
+    return Container(
+      constraints: so.sized(
+        const BoxConstraints(minHeight: LedgerChromeMetrics.toastMinHeight),
+      ),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsetsDirectional.fromSTEB(
+            LedgerChromeMetrics.toastStart,
+            LedgerChromeMetrics.toastPad,
+            LedgerChromeMetrics.toastPad,
+            LedgerChromeMetrics.toastPad,
           ),
+      decoration: so.paper(
+        BoxDecoration(
+          color: t.toast,
+          borderRadius: ledgerRadius(t, so, RawCorner.medium),
+          boxShadow: t.toastShadow,
         ),
-        child: Row(
-          spacing: LedgerChromeMetrics.toastGap,
-          children: [
-            Container(
-              width: mark,
-              height: mark,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: t.toastRing),
-              ),
-              child: ledgerIcon(
-                context,
-                icon,
-                size: so.iconSize ?? LedgerChromeMetrics.toastGlyph,
-                color: ink,
-              ),
+      ),
+      child: Row(
+        spacing: LedgerChromeMetrics.toastGap,
+        children: [
+          Container(
+            width: mark,
+            height: mark,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: t.toastRing),
             ),
-            Expanded(
-              child: ledgerText(
-                message,
-                style: so.textStyleIn(t.toastText, ink),
-              ),
+            child: ledgerIcon(
+              context,
+              icon,
+              size: so.iconSize ?? LedgerChromeMetrics.toastGlyph,
+              color: ink,
             ),
-            if (actionLabel != null)
-              // Its own button, beside the words rather than merged into
-              // the toast's node.
-              Semantics(
-                container: true,
-                child: RawTapTargetPadding(
-                  minSize: so.tapTargetSize,
-                  child: LedgerPressable(
-                    onTap: onActionPressed,
-                    semanticLabel: ledgerTextOf(actionLabel),
-                    borderRadius: BorderRadius.circular(act / 2),
-                    child: Container(
-                      height: larger ? null : act,
-                      constraints: larger
-                          ? const BoxConstraints(minHeight: act)
-                          : null,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: LedgerChromeMetrics.toastActionPadding,
-                      ),
-                      // Its own width under a loose one: a Container's alignment
-                      // would stretch it.
-                      child: Center(
-                        widthFactor: 1,
-                        heightFactor: larger ? 1 : null,
-                        child: ledgerText(
-                          actionLabel!,
-                          upper: true,
-                          maxLines: 1,
-                          softWrap: false,
-                          // The word's line is the act's 36; grown, it sets
-                          // on the mono's own 16.
-                          style:
-                              (larger ? t.toastAction.line(16) : t.toastAction)
-                                  .colored(t.onToastAction),
-                        ),
+          ),
+          Expanded(
+            child: ledgerText(message, style: so.textStyleIn(t.toastText, ink)),
+          ),
+          if (actionLabel != null)
+            // Its own button, beside the words rather than merged into
+            // the toast's node.
+            Semantics(
+              container: true,
+              child: RawTapTargetPadding(
+                minSize: so.tapTargetSize,
+                child: LedgerPressable(
+                  onTap: onActionPressed,
+                  semanticLabel: ledgerTextOf(actionLabel),
+                  borderRadius: BorderRadius.circular(act / 2),
+                  child: Container(
+                    height: larger ? null : act,
+                    constraints: larger
+                        ? const BoxConstraints(minHeight: act)
+                        : null,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: LedgerChromeMetrics.toastActionPadding,
+                    ),
+                    // Its own width under a loose one: a Container's alignment
+                    // would stretch it.
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: larger ? 1 : null,
+                      child: ledgerText(
+                        actionLabel!,
+                        upper: true,
+                        maxLines: 1,
+                        softWrap: false,
+                        // The word's line is the act's 36; grown, it sets
+                        // on the mono's own 16.
+                        style: (larger ? t.toastAction.line(16) : t.toastAction)
+                            .colored(t.onToastAction),
                       ),
                     ),
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

@@ -10,12 +10,9 @@ import 'package:material_ui/material_ui.dart'
         GlobalMaterialLocalizations,
         MaterialLocalizations;
 
-// The words of the Material and Cupertino libraries Ledger is built on, which
-// LedgerTheme gives its parts (a text field's menu, a sheet's spoken name)
-// when the app gives none of those libraries' own: an app on Flutter's
-// MaterialApp with flutter_localizations gives Flutter's types, never these.
-// material_ui's and cupertino_ui's own translations for the locales they
-// know, English for the rest.
+// Material's and Cupertino's words for an app that lists them: Ledger's parts
+// no longer read them. material_ui's and cupertino_ui's own translations for
+// the locales they know, English for the rest.
 
 /// Material's localized strings for any locale: material_ui's translation where it has
 /// one, else English.

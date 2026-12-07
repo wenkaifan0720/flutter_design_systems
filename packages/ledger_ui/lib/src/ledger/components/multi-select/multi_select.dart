@@ -4,12 +4,11 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../editing.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/option_paper.dart';
 import '../../theme.dart';
@@ -185,23 +184,26 @@ class _LedgerMultiSelectState<T extends Object>
         label: widget.labelText,
         // Whether its list of suggestions stands open.
         expanded: field.isOpen,
-        child: Material(
-          type: MaterialType.transparency,
-          child: TextField(
-            controller: field.controller,
-            focusNode: field.focusNode,
-            decoration: null,
-            enabled: enabled,
-            style: words,
-            cursorColor: t.textPrimary,
-            cursorWidth: 1.5,
-            maxLines: 1,
-            // Enter adds the lit tag and the field keeps the focus for the
-            // next: in onEditingComplete, never onSubmitted, whose submit
-            // restarts the text input of a field that keeps the focus (a
-            // browser's then takes no typing).
-            onEditingComplete: field.submit,
+        child: RawTextField(
+          controller: field.controller,
+          focusNode: field.focusNode,
+          enabled: enabled,
+          // What Material's field laid under the look's words, the words winning.
+          style: _materialBody.merge(words),
+          cursorColor: t.textPrimary,
+          cursorWidth: 1.5,
+          maxLines: 1,
+          // Enter adds the lit tag and the field keeps the focus for the
+          // next: in onEditingComplete, never onSubmitted, whose submit
+          // restarts the text input of a field that keeps the focus (a
+          // browser's then takes no typing).
+          onEditingComplete: field.submit,
+          keyboardAppearance: t.brightness,
+          contextMenuBuilder: LedgerTextContextMenu.editable,
+          selectionControls: LedgerTextSelectionControls.of(
+            defaultTargetPlatform,
           ),
+          magnifierConfiguration: LedgerTextMagnifier.configuration,
         ),
       ),
       optionBuilder: (context, option, states) =>
@@ -400,3 +402,16 @@ class _Tag extends StatelessWidget {
   static const double _cross = 20;
   static const double _glyph = 14;
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

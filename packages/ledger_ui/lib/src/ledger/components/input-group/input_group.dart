@@ -2,10 +2,11 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:flutter/widgets.dart';
 
+import '../../editing.dart';
 import '../../parts/cap_center.dart';
 import '../../parts/face.dart';
 import '../../parts/field_frame.dart';
@@ -194,23 +195,28 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
                   .copyWith(fontWeight: FontWeight.w400)
                   .colored(t.textTertiary),
             ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          decoration: null,
-          style: words.colored(
+      child: RawTextField(
+        controller: _controller,
+        focusNode: _focus,
+        // What Material's field laid under the look's words, the words winning.
+        style: _materialBody.merge(
+          words.colored(
             so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary),
           ),
-          cursorColor: so.foregroundColor ?? t.textPrimary,
-          cursorWidth: 1.5,
-          enabled: enabled,
-          maxLines: 1,
-          keyboardType: widget.keyboardType,
-          inputFormatters: widget.inputFormatters,
-          onChanged: widget.onChanged,
         ),
+        cursorColor: so.foregroundColor ?? t.textPrimary,
+        cursorWidth: 1.5,
+        enabled: enabled,
+        maxLines: 1,
+        keyboardType: widget.keyboardType,
+        inputFormatters: widget.inputFormatters,
+        onChanged: widget.onChanged,
+        keyboardAppearance: t.brightness,
+        contextMenuBuilder: LedgerTextContextMenu.editable,
+        selectionControls: LedgerTextSelectionControls.of(
+          defaultTargetPlatform,
+        ),
+        magnifierConfiguration: LedgerTextMagnifier.configuration,
       ),
     );
     final entry = ledgerCapCenter(words, box);
@@ -323,3 +329,16 @@ class _Column extends StatelessWidget {
 
   static const double _clear = 12;
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

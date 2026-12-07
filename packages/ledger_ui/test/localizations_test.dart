@@ -4,9 +4,7 @@
 // picker and its sheet build, focus, open their menus and speak ui_core's
 // words in the app's language, never throwing for want of Material's.
 import 'package:flutter/foundation.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialLocalizations;
+import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ledger_ui/ledger_ui.dart';
@@ -31,12 +29,9 @@ Widget _app(Locale locale, TextDirection direction, Widget page) => WidgetsApp(
   ),
 );
 
-/// The menu's Copy in the words the field reads: Cupertino's on iOS, Material's elsewhere (English in an
-/// app on flutter/material, the app's language in the package, which loads material_ui's and cupertino_ui's translations).
+/// The menu's Copy in the words the field reads: ui_core's, in the app's language.
 String _copy(BuildContext field, TargetPlatform platform) =>
-    platform == TargetPlatform.iOS
-    ? CupertinoLocalizations.of(field).copyButtonLabel
-    : MaterialLocalizations.of(field).copyButtonLabel;
+    RawWidgetsLocalizations.of(field).copyButtonLabel;
 
 void main() {
   for (final (locale, direction) in const [
@@ -77,8 +72,7 @@ void main() {
           await t.longPress(field);
           await t.pumpAndSettle();
           expect(t.takeException(), isNull);
-          // The words chosen and the menu open over them: on iOS cupertino's
-          // toolbar, which reads CupertinoLocalizations; elsewhere Material's.
+          // The words chosen and the menu open over them, in ui_core's words.
           final state = t.state<EditableTextState>(field);
           if (!state.widget.obscureText) {
             state.selectAll(SelectionChangedCause.keyboard);

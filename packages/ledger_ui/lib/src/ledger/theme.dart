@@ -1,15 +1,13 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:flutter/widgets.dart';
 
 import 'book_marks.dart';
 import 'density.dart';
 import 'faces.dart';
 import 'fonts.dart';
+import 'parts/behaviour_platform.dart';
 import 'parts/narrow.dart';
-import 'parts/platform_words.dart';
-import 'page_motion.dart';
 import 'style.dart';
 
 /// Design tokens and theme assembly: the only styling vocabulary a Ledger
@@ -2308,41 +2306,6 @@ class LedgerTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget under = child;
-    // Ledger's text field and sheet ask for the words of the Material
-    // library Ledger is built on, and a field's menu on iOS for Cupertino's.
-    // An app with none of either (a CupertinoApp, a WidgetsApp, or an app
-    // whose words are another library's type, as flutter_localizations' are)
-    // gets Ledger's own (internal/platform_words.dart), never a throw; an app
-    // that has them keeps its own. A Localizations sets the direction from its locale: the
-    // app's own direction (a right-to-left switch) is kept.
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              // ignore: deprecated_member_use_from_same_package
-              ledgerMaterialWords,
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              // ignore: deprecated_member_use_from_same_package
-              ledgerCupertinoWords,
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
     // ui_core's tap floors (40 by 40 for a finger), unless the app declares
     // its own above.
     if (RawTapTargets.maybeOf(context) == null) {
@@ -2357,67 +2320,14 @@ class LedgerTheme extends StatelessWidget {
     return _LedgerScope(
       data: data,
       dark: darkData,
-      child: Theme(
-        data: _bridges[defaultTargetPlatform]![data] ??= _materialUnder(data),
-        child: IconTheme.merge(
-          data: IconThemeData(color: data.textPrimary, size: 20),
-          // Ledger's own text default: it replaces WidgetsApp's error style
-          // for any text outside a part that sets its own.
-          child: DefaultTextStyle(style: data.body, child: under),
-        ),
+      child: IconTheme.merge(
+        data: IconThemeData(color: data.textPrimary, size: 20),
+        // Ledger's own text default: it replaces WidgetsApp's error style
+        // for any text outside a part that sets its own.
+        child: DefaultTextStyle(style: data.body, child: under),
       ),
     );
   }
-
-  static final Map<TargetPlatform, Expando<ThemeData>> _bridges = {
-    for (final p in TargetPlatform.values) p: Expando<ThemeData>('ledger'),
-  };
-
-  /// What Flutter's own widgets under Ledger read (a text field's caret,
-  /// selection and handles, a route's background and its page motion), in
-  /// Ledger's colours and motion, with no text colour, splash or highlight, and
-  /// Material's density pinned to standard so a desktop never shrinks a part
-  /// a second time ([LedgerDensity] is the look's one density). Private: an
-  /// app never sees a Material type in Ledger's API, and no Ledger part reads
-  /// a token from it.
-  static ThemeData _materialUnder(LedgerThemeData t) => ThemeData(
-    useMaterial3: true,
-    platform: defaultTargetPlatform,
-    brightness: t.brightness,
-    fontFamily: t.body.fontFamily,
-    scaffoldBackgroundColor: t.background,
-    canvasColor: t.background,
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: const Color(0x00000000),
-    hoverColor: const Color(0x00000000),
-    splashColor: const Color(0x00000000),
-    focusColor: const Color(0x00000000),
-    visualDensity: VisualDensity.standard,
-    materialTapTargetSize: MaterialTapTargetSize.padded,
-    textSelectionTheme: TextSelectionThemeData(
-      cursorColor: t.textPrimary,
-      selectionColor: t.accent.withValues(alpha: 0.24),
-      selectionHandleColor: t.accent,
-    ),
-    colorScheme: ColorScheme(
-      brightness: t.brightness,
-      primary: t.accent,
-      onPrimary: t.onAccent,
-      secondary: t.surfaceInverse,
-      onSecondary: t.textInverse,
-      // Material writes its error words in it: the vermilion as words.
-      error: t.over,
-      onError: t.onDanger,
-      surface: t.background,
-      onSurface: t.textPrimary,
-      outline: t.borderStrong,
-      outlineVariant: t.border,
-    ),
-    dividerTheme: DividerThemeData(color: t.hairline, thickness: 1),
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: ledgerPageTransitions,
-    ),
-  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -2446,7 +2356,7 @@ class LedgerTheme extends StatelessWidget {
 /// ```
 class LedgerScrollBehavior extends ScrollBehavior {
   /// A behaviour whose bar is a rule drawn in [thumb], for [platform] (the
-  /// nearest `Theme`'s platform when null, as Material's behaviour reads it).
+  /// host's platform when null, else the device's).
   const LedgerScrollBehavior(this.thumb, {this.platform});
 
   /// The rule's colour.
@@ -2457,7 +2367,7 @@ class LedgerScrollBehavior extends ScrollBehavior {
 
   @override
   TargetPlatform getPlatform(BuildContext context) =>
-      platform ?? Theme.of(context).platform;
+      platform ?? LedgerBehaviourPlatform.of(context);
 
   /// How wide the rule is.
   static const double thickness = 3;

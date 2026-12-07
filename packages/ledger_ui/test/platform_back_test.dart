@@ -2,18 +2,23 @@
 // page pushed in Ledger's own motion (Ledger's leaf drops Cupertino's slide, whose own the swipe is; ui_core's
 // SwipeBackPageTransitionsBuilder puts it back round the leaf); on Android the system back closes what stands
 // open over a page first (a select's list, a popover, a field's suggestions, a sheet, a dialog) and only then pops
-// the page. The host alone sets the motion: the app's theme says
-// nothing of it, and the platform is the ambient one, as on a device.
+// the page. The app's theme gives Ledger's motion to its own routes, as the README's install does; Ledger's
+// routes take it whatever the theme says; the platform is the ambient one, as on a device.
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
-/// A first page with a push to an entry page, under [LedgerHost] alone: the host's theme stands nearest the
-/// navigator, so the pushed MaterialPageRoute takes Ledger's motion from it.
+/// A first page with a push to an entry page, under [LedgerHost], the app's theme giving its own routes Ledger's
+/// motion (the README's install): the pushed LedgerPageRoute lays the page down in Ledger's motion.
 Widget _app({Widget? entry, TextDirection direction = TextDirection.ltr}) =>
     MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: ledgerPageTransitions,
+        ),
+      ),
       builder: (context, page) => Directionality(
         textDirection: direction,
         child: LedgerHost(
@@ -29,7 +34,7 @@ Widget _app({Widget? entry, TextDirection direction = TextDirection.ltr}) =>
             child: LedgerButton.filled(
               const Text('Open'),
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                LedgerPageRoute<void>(
                   builder: (context) => ColoredBox(
                     color: LedgerTheme.of(context).background,
                     child: entry ?? const Center(child: Text('Entry')),

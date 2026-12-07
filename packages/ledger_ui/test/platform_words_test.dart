@@ -1,6 +1,6 @@
 // In an app that gives none of material_ui's or cupertino_ui's words (here a WidgetsApp; in the field, Flutter's
 // MaterialApp with flutter_localizations, whose words are Flutter's types), a field's menu speaks the app's language
-// from material_ui's and cupertino_ui's own translations, and a language they do not know reads English.
+// in ui_core's words, and a language they do not know reads English.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';

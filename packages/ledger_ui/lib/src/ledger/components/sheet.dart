@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -347,17 +346,12 @@ class LedgerSheetCard extends StatelessWidget {
         boxShadow: wide ? t.dialogShadow : t.sheetShadow,
       ),
     );
-    return Material(
-      // Text defaults for a sheet composed above any Material; paints
-      // nothing.
-      type: MaterialType.transparency,
-      child: so.bounded(
-        DecoratedBox(
-          decoration: paper,
-          child: ClipRRect(
-            borderRadius: paper.borderRadius ?? BorderRadius.zero,
-            child: _OnCard(child: child),
-          ),
+    return so.bounded(
+      DecoratedBox(
+        decoration: paper,
+        child: ClipRRect(
+          borderRadius: paper.borderRadius ?? BorderRadius.zero,
+          child: _OnCard(child: child),
         ),
       ),
     );

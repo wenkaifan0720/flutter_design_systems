@@ -10,10 +10,10 @@ import 'theme.dart';
 /// reduced motion it lands at once. A destination chosen from the side bar,
 /// the rail or the tab bar is no push: it changes in place.
 ///
-/// The host sets it on the Material Ledger is built on, so a `LedgerPage`
-/// and that library's page routes take it. Flutter's own `MaterialPageRoute`
-/// reads the app's `ThemeData` instead: give it [ledgerPageTransitions] there
-/// too, as the README's install does. On iOS it replaces Cupertino's slide,
+/// Ledger's own routes (a `LedgerPage`'s, `LedgerPageRoute`) take it
+/// whatever theme stands above them. A `MaterialPageRoute` reads the app's
+/// `ThemeData`: give it [ledgerPageTransitions] there, as the README's
+/// install does. On iOS it replaces Cupertino's slide,
 /// and with it the edge swipe back, which is that slide's own:
 /// [ledgerPageTransitions] puts the swipe back round it there (ui_core's
 /// `SwipeBackPageTransitionsBuilder`).

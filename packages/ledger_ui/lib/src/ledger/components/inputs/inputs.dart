@@ -1,8 +1,8 @@
+import '../../editing.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show InputBorder, InputDecoration, Material, MaterialType, TextField;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1213,37 +1213,42 @@ class LedgerSearchField extends StatelessWidget {
         ),
       );
     }
-    final field = Material(
-      type: MaterialType.transparency,
-      child: MergeSemantics(
-        child: Semantics(
-          label: semanticLabel ?? hint,
-          child: TextField(
-            controller: controller,
-            focusNode: focusNode,
-            autofocus: autofocus,
-            style: so.textStyleIn(
+    final field = MergeSemantics(
+      child: Semantics(
+        label: semanticLabel ?? hint,
+        child: RawTextField(
+          controller: controller,
+          focusNode: focusNode,
+          autofocus: autofocus,
+          // What Material's field laid under the look's words, the words winning.
+          style: _materialBody.merge(
+            so.textStyleIn(
               t.search.medium,
               so.foregroundColor ?? t.textPrimary,
             ),
-            cursorColor: t.textPrimary,
-            decoration: InputDecoration(
-              isCollapsed: true,
-              maintainHintSize: false,
-              hintFadeDuration: Duration.zero,
-              border: InputBorder.none,
-              hint: ExcludeSemantics(
-                child: Text(
-                  hint,
-                  style: so.textStyleOver(t.search),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
-            textInputAction: TextInputAction.search,
+          ),
+          cursorColor: t.textPrimary,
+          keyboardAppearance: t.brightness,
+          contextMenuBuilder: LedgerTextContextMenu.editable,
+          selectionControls: LedgerTextSelectionControls.of(
+            defaultTargetPlatform,
+          ),
+          magnifierConfiguration: LedgerTextMagnifier.configuration,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          textInputAction: TextInputAction.search,
+          // The hint leaves once there is text, its size with it.
+          builder: (context, field) => RawTextFieldHint(
+            field: field,
+            fadeDuration: Duration.zero,
+            hint: field.isEmpty
+                ? Text(
+                    hint,
+                    style: so.textStyleOver(t.search),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                : const SizedBox.shrink(),
           ),
         ),
       ),
@@ -2028,22 +2033,25 @@ class _StepperFieldState extends State<_StepperField> {
       semanticLabel: s.labelText,
       semanticFormatterCallback: (v) => say(taken(v)),
       fieldBuilder: (context, field) {
-        final input = Material(
-          type: MaterialType.transparency,
-          child: TextField(
-            controller: field.controller,
-            focusNode: field.focusNode,
-            keyboardType: field.keyboardType,
-            inputFormatters: field.inputFormatters,
-            onEditingComplete: field.onEditingComplete,
-            readOnly: !enabled,
-            enableInteractiveSelection: enabled,
-            decoration: null,
-            maxLines: 1,
-            style: so.textStyleIn(words, ink),
-            cursorColor: t.textPrimary,
-            cursorWidth: 1.5,
+        final input = RawTextField(
+          controller: field.controller,
+          focusNode: field.focusNode,
+          keyboardType: field.keyboardType,
+          inputFormatters: field.inputFormatters,
+          onEditingComplete: field.onEditingComplete,
+          readOnly: !enabled,
+          enableInteractiveSelection: enabled,
+          maxLines: 1,
+          // What Material's field laid under the look's words, the words winning.
+          style: _materialBody.merge(so.textStyleIn(words, ink)),
+          cursorColor: t.textPrimary,
+          cursorWidth: 1.5,
+          keyboardAppearance: t.brightness,
+          contextMenuBuilder: LedgerTextContextMenu.editable,
+          selectionControls: LedgerTextSelectionControls.of(
+            defaultTargetPlatform,
           ),
+          magnifierConfiguration: LedgerTextMagnifier.configuration,
         );
         // ui_core's node steps the number, so it says the number too: a
         // Material text field says whether it is enabled, which keeps it
@@ -2103,3 +2111,16 @@ class _StepperFieldState extends State<_StepperField> {
   static const double _ring = 32;
   static const double _glyph = 16;
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);
