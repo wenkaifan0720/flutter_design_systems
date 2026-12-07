@@ -40,8 +40,8 @@ OutlinedBorder _panelRowShape(BuildContext context, {double inset = 12}) {
 const double neumorphicMenuInset = 6;
 
 /// A field's open list (a select's, a combobox's, a multi-select's) starts its options' text where the field starts
-/// its value, [words] in from the field's edge: the panel's inset, its shape's own [frame]
-/// (the content-safe inset a surface adds for a shape it is given) and its rows' make up [words], the rows keeping 4 to
+/// its value, [textStart] in from the field's edge: the panel's inset, its shape's own [frame]
+/// (the content-safe inset a surface adds for a shape it is given) and its rows' make up [textStart], the rows keeping 4 to
 /// 10 of their own round their text, and the chosen row, pressed in, carries its check at its end.
 ({double panel, double row}) neumorphicFieldListInsets(
   double textStart, {

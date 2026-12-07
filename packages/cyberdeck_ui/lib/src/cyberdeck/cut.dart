@@ -558,14 +558,14 @@ class CyberdeckNest extends InheritedWidget {
 Widget cyberdeckInside(
   BuildContext context,
   OutlinedBorder? outline,
-  double rim,
+  double borderWidth,
   Widget child,
 ) => outline == null
     ? child
     : ClipPath(
         clipper: CyberdeckInsideClipper(
           outline,
-          rim,
+          borderWidth,
           Directionality.of(context),
         ),
         child: child,

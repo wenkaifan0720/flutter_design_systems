@@ -656,11 +656,11 @@ void paintStudioFace(
 void paintStudioDecoration(
   Canvas canvas,
   Rect rect,
-  StudioDecoration face,
+  StudioDecoration decoration,
   StudioLight light, {
   double ratio = 1,
   TextDirection? textDirection,
-}) => _paintFace(canvas, rect, face, light, ratio, false, textDirection);
+}) => _paintFace(canvas, rect, decoration, light, ratio, false, textDirection);
 
 // A face's outline: an [RRect] for round corners (Flutter's fast path, the look's own), else any [ShapeBorder]'s path
 // over a box. Moved, grown or shrunk as the painter needs; a shape's grown outline is its path over the grown box.
@@ -1594,7 +1594,7 @@ extension StudioFaces on StudioColors {
 /// drawn as given. The light and the depths are the look's.
 extension StudioStyleFace on RawStyleOf {
   /// [decoration] in these layers' colours and corners.
-  StudioDecoration on(StudioDecoration face) {
+  StudioDecoration on(StudioDecoration decoration) {
     final fill = backgroundColor;
     final foreground = foregroundColor;
     final edge = edgeLight;
@@ -1602,7 +1602,7 @@ extension StudioStyleFace on RawStyleOf {
     final shape = this.shape;
     // A shape wins over a radius, a radius over corners.
     final radii =
-        studioRadiiOf(shape, face.radius) ??
+        studioRadiiOf(shape, decoration.radius) ??
         (shape == null ? borderRadius : null);
     final outline = radii == null ? shape : null;
     final iconColor = this.iconColor;
@@ -1617,9 +1617,9 @@ extension StudioStyleFace on RawStyleOf {
         iconColor == null &&
         relief == null &&
         shadows == null) {
-      return face;
+      return decoration;
     }
-    return face.copyWith(
+    return decoration.copyWith(
       iconColor: iconColor,
       relief: relief,
       shadows: shadows,
@@ -1656,11 +1656,11 @@ extension StudioStyleFace on RawStyleOf {
   /// its edge as [on] has it, a `shape`, `borderRadius` or `corners` give its corners, `depth` its relief and
   /// `shadows` its shadows. For a part whose `fill` lights something else (a switch's window). Untouched it is
   /// [decoration].
-  StudioDecoration frameOn(StudioDecoration face) {
+  StudioDecoration frameOn(StudioDecoration decoration) {
     final edge = edgeLight;
     final shape = this.shape;
     final radii =
-        studioRadiiOf(shape, face.radius) ??
+        studioRadiiOf(shape, decoration.radius) ??
         (shape == null ? borderRadius : null);
     final outline = radii == null ? shape : null;
     final corners = this.corners;
@@ -1672,9 +1672,9 @@ extension StudioStyleFace on RawStyleOf {
         corners == null &&
         relief == null &&
         shadows == null) {
-      return face;
+      return decoration;
     }
-    return face.copyWith(
+    return decoration.copyWith(
       edge: edge,
       borderRadius: radii,
       shape: outline,
@@ -1687,11 +1687,11 @@ extension StudioStyleFace on RawStyleOf {
   /// [decoration] with these layers' `depth` as its relief and their `corners` as its steps: for a part whose colours and
   /// outline are laid round it whole ([studioPartStyled]) while its own surface (a key, a recess, a display) keeps
   /// Studio's colours. Untouched (both null) it is [decoration].
-  StudioDecoration reliefOn(StudioDecoration face) {
+  StudioDecoration reliefOn(StudioDecoration decoration) {
     final relief = depth;
     final corners = this.corners;
-    if (relief == null && corners == null) return face;
-    return face.copyWith(relief: relief, corners: corners);
+    if (relief == null && corners == null) return decoration;
+    return decoration.copyWith(relief: relief, corners: corners);
   }
 
   /// The height of a part whose own is [own]: `minimumSize`'s height in its place (as Studio has read it), held

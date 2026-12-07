@@ -153,7 +153,7 @@ Widget retroDesktopLitRow(
 );
 
 /// A row of a menu, a list of options or a palette: lit in the highlight when
-/// [lit] (the keyboard's row, or the row a menu bar has open), its text in
+/// [highlighted] (the keyboard's row, or the row a menu bar has open), its text in
 /// the colour on the highlight; quieter when disabled. Hover changes nothing.
 Widget retroDesktopHighlightRow(
   BuildContext context, {

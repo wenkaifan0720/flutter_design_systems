@@ -335,7 +335,7 @@ class _HeadLink extends StatelessWidget {
 }
 
 /// A link standing on its own under what it closes (`a.head-link.more`:
-/// "See all 13 visits"): its [label] in
+/// "See all 13 visits"): its [child] in
 /// the green mono capitals (500 11 on 16, tracked .04em), the 14 chevron 2
 /// after them; the link a head's note draws, outside a head. [semanticLabel] names
 /// it when its text says too little; its key sits on its hit target.

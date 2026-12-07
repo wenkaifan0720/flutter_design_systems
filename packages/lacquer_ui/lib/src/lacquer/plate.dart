@@ -200,7 +200,7 @@ class LacquerPlatePainter extends CustomPainter {
       old.plate.trimShape != plate.trimShape;
 }
 
-/// The hover lift and the press shade over a fill, [ink] the part's text.
+/// The hover lift and the press shade over a fill, [foreground] the part's text.
 ///
 /// Given [metal], a press on lacquer polishes toward brass (black on black
 /// would not show in dark mode), and a press on brass ([brass] 1) shades it;

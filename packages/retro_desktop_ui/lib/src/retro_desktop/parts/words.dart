@@ -210,7 +210,7 @@ String? retroDesktopPlainText(Widget? widget) => switch (widget) {
 Widget? retroDesktopWordsOr(Widget? words, String? text) =>
     retroDesktopTextOr(words, text);
 
-/// The text a slot draws: [words] when given, else [text] as a [Text], else null. A field's `label` beside its
+/// The text a slot draws: [widget] when given, else [text] as a [Text], else null. A field's `label` beside its
 /// `labelText` reads through this, the widget winning.
 ///
 /// ```dart

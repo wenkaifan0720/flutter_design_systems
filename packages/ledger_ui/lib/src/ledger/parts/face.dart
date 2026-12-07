@@ -201,7 +201,7 @@ class _FaceTween extends Tween<LedgerSurfaceStyle> {
 /// Ledger's one motion ([LedgerEase]). Plumbing of the controls; pages
 /// never place one.
 class LedgerImpression extends SingleChildRenderObjectWidget {
-  /// [child]'s marks taken [depth] of the way toward [foregroundColor].
+  /// [child]'s marks taken [depth] of the way toward [color].
   const LedgerImpression({
     Color? color,
     @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')

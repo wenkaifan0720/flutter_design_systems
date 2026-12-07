@@ -585,7 +585,7 @@ enum StudioLegendPrint {
   backlit;
 
   /// The shadows that draw this print for text in [color] on [colors]' metal; none for [printed].
-  List<Shadow>? shadows(StudioColors colors, Color ink) => switch (this) {
+  List<Shadow>? shadows(StudioColors colors, Color color) => switch (this) {
     printed => null,
     engraved => [
       Shadow(
@@ -597,10 +597,10 @@ enum StudioLegendPrint {
         offset: const Offset(0, -0.5),
       ),
     ],
-    backlit when ink.computeLuminance() < 0.25 => null,
+    backlit when color.computeLuminance() < 0.25 => null,
     backlit => [
-      Shadow(color: ink.withValues(alpha: 0.6), blurRadius: 6),
-      Shadow(color: ink.withValues(alpha: 0.35), blurRadius: 1.5),
+      Shadow(color: color.withValues(alpha: 0.6), blurRadius: 6),
+      Shadow(color: color.withValues(alpha: 0.35), blurRadius: 1.5),
     ],
   };
 }

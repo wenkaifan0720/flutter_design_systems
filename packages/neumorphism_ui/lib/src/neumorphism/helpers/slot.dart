@@ -104,7 +104,7 @@ Widget neumorphicText(
         );
 }
 
-/// [words] as a slot's `Text`, or null when there are none: a String given to a function that shows a part.
+/// [text] as a slot's `Text`, or null when there are none: a String given to a function that shows a part.
 Widget? neumorphicTextOf(String? text) => text == null ? null : Text(text);
 
 /// The same as [neumorphicTextOr].
@@ -114,7 +114,7 @@ Widget? neumorphicTextOf(String? text) => text == null ? null : Text(text);
 Widget neumorphicWordsOr(Widget slot, Widget Function(String text) builder) =>
     neumorphicTextOr(slot, builder);
 
-/// [slot] drawn by [words] when it is a plain `Text`, so the part's own lettering (an eyebrow, a live reading) carries
+/// [slot] drawn by [builder] when it is a plain `Text`, so the part's own lettering (an eyebrow, a live reading) carries
 /// it; any other widget as given.
 Widget neumorphicTextOr(Widget slot, Widget Function(String text) builder) =>
     switch (slot) {
