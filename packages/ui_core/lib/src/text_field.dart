@@ -93,7 +93,10 @@ class RawTextFieldDetails {
 ///   hintText: 'Your name',
 ///   builder: (context, field) => RawTextFieldHint(
 ///     field: field,
-///     hint: Text(field.hintText!, style: const TextStyle(color: Color(0xFF8A8A8A))),
+///     hint: Text(
+///       field.hintText!,
+///       style: const TextStyle(color: Color(0xFF8A8A8A)),
+///     ),
 ///   ),
 /// )
 /// ```
@@ -137,13 +140,15 @@ class RawTextFieldHint extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      DiagnosticsProperty<Duration>(
-        'fadeDuration',
-        fadeDuration,
-        defaultValue: const Duration(milliseconds: 20),
-      ),
-    );
+    properties
+      ..add(DiagnosticsProperty<RawTextFieldDetails>('field', field))
+      ..add(
+        DiagnosticsProperty<Duration>(
+          'fadeDuration',
+          fadeDuration,
+          defaultValue: const Duration(milliseconds: 20),
+        ),
+      );
   }
 }
 
@@ -332,12 +337,8 @@ typedef RawTextFieldBuilder = Widget Function(
 /// RawTextField(
 ///   controller: controller,
 ///   hintText: 'Search',
-///   builder: (context, field) => Stack(
-///     children: [
-///       if (field.isEmpty) ExcludeSemantics(child: Text(field.hintText!)),
-///       field.editableText,
-///     ],
-///   ),
+///   builder: (context, field) =>
+///       RawTextFieldHint(field: field, hint: Text(field.hintText!)),
 /// )
 /// ```
 ///

@@ -28,14 +28,20 @@ final Map<String, DocExample> _examples = {
     return RawTextField(
       controller: controller,
       hintText: 'Search',
-      builder: (context, field) => Stack(
-        children: [
-          if (field.isEmpty) ExcludeSemantics(child: Text(field.hintText!)),
-          field.editableText,
-        ],
-      ),
+      builder: (context, field) =>
+          RawTextFieldHint(field: field, hint: Text(field.hintText!)),
     );
   },
+  'RawTextFieldHint': (context) => RawTextField(
+    hintText: 'Your name',
+    builder: (context, field) => RawTextFieldHint(
+      field: field,
+      hint: Text(
+        field.hintText!,
+        style: const TextStyle(color: Color(0xFF8A8A8A)),
+      ),
+    ),
+  ),
   'RawTextFormField': (context) => RawTextFormField(
     validator: (value) => (value ?? '').isEmpty ? 'Required' : null,
     builder: (context, field) => Column(

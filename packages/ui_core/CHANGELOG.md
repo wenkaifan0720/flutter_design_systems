@@ -1,3 +1,14 @@
+## 3.2.0-dev.2
+
+### Added
+
+- `RawTextFieldHint`: for a `RawTextField`'s builder, the typed text with its hint laid as Material's
+  `InputDecorator` lays it: on the text's baseline, at its start, faded while there is text.
+
+### Changed
+
+- The default menu's rows (`RawTextSelectionMenu.defaultBuilder`) take focus and keys, as Material's rows do.
+
 ## 3.2.0-dev.1
 
 A pre-release of 3.2.0: a text field of ui_core's own, so a design system needs neither Material's `TextField` nor
