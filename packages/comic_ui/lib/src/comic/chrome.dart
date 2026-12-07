@@ -2,7 +2,7 @@
 // routes and stubs stand on. `ComicScaffold` assembles them. The bar stays while a page scrolls under it.
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 import 'host.dart';
 import 'nav.dart';

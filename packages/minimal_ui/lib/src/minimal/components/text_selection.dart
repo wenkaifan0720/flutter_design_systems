@@ -54,7 +54,7 @@ class MinimalTextSelectionMenu extends StatelessWidget {
     return MinimalKitPanel(
       padding: const EdgeInsets.all(MinimalSpacing.s4),
       child: bar
-          ? Row(mainAxisSize: MainAxisSize.min, children: entries)
+          ? Wrap(children: entries)
           : ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 160),
               child: IntrinsicWidth(

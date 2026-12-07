@@ -8,6 +8,12 @@ import 'package:comic_ui/comic_ui.dart';
 
 Widget _app(GlobalKey<NavigatorState> navigator) => MaterialApp(
   navigatorKey: navigator,
+  // An app's own MaterialPageRoute takes Comic's wipe from its theme.
+  theme: ThemeData(
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: comicPageTransitions,
+    ),
+  ),
   builder: (context, child) =>
       ComicTheme(data: ComicThemeData.offset(), child: child!),
   home: const ComicScaffold(body: Text('The first page')),

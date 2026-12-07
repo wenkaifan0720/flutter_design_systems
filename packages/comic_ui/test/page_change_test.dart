@@ -3,7 +3,7 @@
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
+    show MaterialApp, MaterialPageRoute, PageTransitionsTheme, ThemeData;
 
 const _page = ValueKey('pushed');
 
@@ -19,6 +19,12 @@ Future<NavigatorState> _app(
   await tester.pumpWidget(
     MaterialApp(
       navigatorKey: navigator,
+      // An app's own MaterialPageRoute takes Comic's wipe from its theme.
+      theme: ThemeData(
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: comicPageTransitions,
+        ),
+      ),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: still),
         child: Directionality(

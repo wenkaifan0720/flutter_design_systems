@@ -1,9 +1,15 @@
-// What an Comic field shows while you edit in it, in place of Material's: the selection handles (a square ink mark on a stem) and the menu over a selection (an inked caption on a phone, a card of rows by a desktop's pointer). The field
-// itself is Flutter's, and so are its gestures, autofill, IME and semantics.
+// What a Comic field shows while you edit in it: the selection handles (a square ink mark on a stem), the menu over a
+// selection (an inked caption on a phone, a card of rows by a desktop's pointer) and the lens over a drag. The field is
+// ui_core's, and so are its gestures, autofill, IME and semantics.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
+import 'package:ui_core/ui_core.dart'
+    show
+        RawCorner,
+        RawTextMagnifier,
+        RawTextSelectionMenu,
+        RawTextSelectionMenuDetails,
+        RawTextSelectionMenuLayout;
 
 import 'parts/geometry.dart';
 import 'localizations.dart';
@@ -28,7 +34,7 @@ bool comicTouchEditing(TargetPlatform platform) => switch (platform) {
 /// none, as a pointer selects by dragging.
 ///
 /// ```dart
-/// TextField(selectionControls: ComicTextSelectionControls.forPlatform(Theme.of(context).platform))
+/// RawTextField(selectionControls: ComicTextSelectionControls.forPlatform(defaultTargetPlatform))
 /// ```
 class ComicTextSelectionControls extends TextSelectionControls
     with TextSelectionHandleControls {
@@ -94,7 +100,7 @@ class _HandlePainter extends CustomPainter {
 /// phone and a card of rows by a desktop's pointer. Its text is `ComicLocalizations`'.
 ///
 /// ```dart
-/// TextField(contextMenuBuilder: ComicTextContextMenu.editable)
+/// RawTextField(contextMenuBuilder: ComicTextContextMenu.editable)
 /// ```
 class ComicTextContextMenu extends StatelessWidget {
   /// A menu of [buttonItems] at [anchors].
@@ -136,7 +142,7 @@ class ComicTextContextMenu extends StatelessWidget {
   ];
 
   /// The text for [item]: its own label, else the part's word for its kind: Comic's own where the app installed them
-  /// for its language (or speaks English), else Material's, which follow the app's language.
+  /// for its language (or speaks English), else ui_core's, which follow the app's language.
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
     if (item.label != null) return item.label!;
     final own = Localizations.of<ComicLocalizations>(
@@ -144,26 +150,9 @@ class ComicTextContextMenu extends StatelessWidget {
       ComicLocalizations,
     );
     final english = Localizations.maybeLocaleOf(context)?.languageCode == 'en';
-    final platform = own == null && !english
-        ? Localizations.of<MaterialLocalizations>(
-            context,
-            MaterialLocalizations,
-          )
-        : null;
-    if (platform != null) {
-      final word = switch (item.type) {
-        ContextMenuButtonType.cut => platform.cutButtonLabel,
-        ContextMenuButtonType.copy => platform.copyButtonLabel,
-        ContextMenuButtonType.paste => platform.pasteButtonLabel,
-        ContextMenuButtonType.selectAll => platform.selectAllButtonLabel,
-        ContextMenuButtonType.delete => platform.deleteButtonTooltip,
-        ContextMenuButtonType.lookUp => platform.lookUpButtonLabel,
-        ContextMenuButtonType.searchWeb => platform.searchWebButtonLabel,
-        ContextMenuButtonType.share => platform.shareButtonLabel,
-        ContextMenuButtonType.liveTextInput => platform.scanTextButtonLabel,
-        _ => null,
-      };
-      if (word != null) return word;
+    if (own == null && !english) {
+      final word = RawTextSelectionMenu.labelOf(context, item);
+      if (word.isNotEmpty) return word;
     }
     final w = own ?? const ComicLocalizationsEn();
     return switch (item.type) {
@@ -181,19 +170,26 @@ class ComicTextContextMenu extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (buttonItems.isEmpty) return const SizedBox.shrink();
+  Widget build(BuildContext context) => RawTextSelectionMenu(
+    anchors: anchors,
+    buttonItems: buttonItems,
+    builder: _card,
+  );
+
+  Widget _card(BuildContext context, RawTextSelectionMenuDetails menu) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.menuStyle], const {});
     final c = t.colors;
-    final touch = comicTouchEditing(defaultTargetPlatform);
+    final bar = menu.layout == RawTextSelectionMenuLayout.bar;
+    // A phone's caption is the control's paper by day, with the paper's ink; by night, and on a desktop, the card's.
+    final ink = bar && !c.dark ? c.onPaper : c.text;
     final items = [
-      for (final item in buttonItems)
+      for (final item in menu.items)
         ComicPressable(
           look: look,
           onPressed: item.onPressed,
-          semanticLabel: labelOf(context, item),
-          tintColor: touch ? c.onPaper : c.text,
+          semanticLabel: item.label,
+          tintColor: ink,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: comicTargetOf(context),
@@ -204,22 +200,17 @@ class ComicTextContextMenu extends StatelessWidget {
                   look.padding(Directionality.of(context)) ??
                   const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
               child: Align(
-                alignment: touch
+                alignment: bar
                     ? Alignment.center
                     : AlignmentDirectional.centerStart,
                 widthFactor: 1,
                 heightFactor: 1,
                 child: ExcludeSemantics(
                   child: Text(
-                    labelOf(context, item),
+                    item.label,
                     maxLines: 1,
                     style: t.type
-                        .text(
-                          13,
-                          1,
-                          weight: FontWeight.w500,
-                          color: touch ? c.onPaper : c.text,
-                        )
+                        .text(13, 1, weight: FontWeight.w500, color: ink)
                         .merge(look.textStyle),
                   ),
                 ),
@@ -228,76 +219,27 @@ class ComicTextContextMenu extends StatelessWidget {
           ),
         ),
     ];
-    final padding = MediaQuery.paddingOf(context);
-    if (touch) {
-      const gap = 8.0;
-      final above = padding.top + gap;
-      final shift = Offset(gap, above);
-      return Padding(
-        padding: EdgeInsets.fromLTRB(gap, above, gap, gap),
-        child: CustomSingleChildLayout(
-          delegate: TextSelectionToolbarLayoutDelegate(
-            anchorAbove: anchors.primaryAnchor - shift - const Offset(0, gap),
-            anchorBelow:
-                (anchors.secondaryAnchor ?? anchors.primaryAnchor) -
-                shift +
-                const Offset(0, gap),
-          ),
-          child: ComicStateDecoration(
-            decoration: ShapeDecoration(
-              color: look.backgroundColor ?? (c.dark ? c.card : c.control),
-              shape:
-                  comicShapeOr(
-                    look,
-                    ComicTheme.of(context).shapes.medium,
-                    ComicTheme.of(context),
-                    RawCorner.medium,
-                  ).copyWith(
-                    side: BorderSide(
-                      color: look.sideColor ?? look.side?.color ?? c.nightLine,
-                    ),
-                  ),
+    final card = ComicStateDecoration(
+      decoration: ShapeDecoration(
+        color: look.backgroundColor ?? (bar && !c.dark ? c.control : c.card),
+        shape: comicShapeOr(look, t.shapes.medium, t, RawCorner.medium)
+            .copyWith(
+              side: BorderSide(
+                color: look.sideColor ?? look.side?.color ?? c.nightLine,
+              ),
             ),
-            child: Wrap(children: items),
-          ),
-        ),
-      );
-    }
-    final shift = Offset(padding.left, padding.top);
-    return comicSized(
-      look,
-      Padding(
-        padding: EdgeInsets.fromLTRB(padding.left, padding.top, 0, 0),
-        child: CustomSingleChildLayout(
-          delegate: DesktopTextSelectionToolbarLayoutDelegate(
-            anchor: anchors.primaryAnchor - shift,
-          ),
-          child: ComicStateDecoration(
-            decoration: ShapeDecoration(
-              color: look.backgroundColor ?? c.card,
-              shape:
-                  comicShapeOr(
-                    look,
-                    ComicTheme.of(context).shapes.medium,
-                    ComicTheme.of(context),
-                    RawCorner.medium,
-                  ).copyWith(
-                    side: BorderSide(
-                      color: look.sideColor ?? look.side?.color ?? c.nightLine,
-                    ),
-                  ),
-            ),
-            child: IntrinsicWidth(
+      ),
+      child: bar
+          ? Wrap(children: items)
+          : IntrinsicWidth(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: items,
               ),
             ),
-          ),
-        ),
-      ),
     );
+    return bar ? card : comicSized(look, card);
   }
 
   @override
@@ -310,6 +252,77 @@ class ComicTextContextMenu extends StatelessWidget {
       )
       ..add(
         IterableProperty<ContextMenuButtonItem>('buttonItems', buttonItems),
+      );
+  }
+}
+
+/// Comic's lens over the text under a drag on Android and iOS: a panel in the theme's corners, inked round its edge,
+/// placed and moved as the platform's own.
+///
+/// ```dart
+/// RawTextField(magnifierConfiguration: ComicTextMagnifier.configuration)
+/// ```
+class ComicTextMagnifier extends StatelessWidget {
+  /// A lens over the drag [magnifierInfo] tells of.
+  const ComicTextMagnifier({
+    super.key,
+    required this.magnifierInfo,
+    this.controller,
+  });
+
+  /// The lens on Android and iOS, none elsewhere: a field's `magnifierConfiguration`.
+  static const TextMagnifierConfiguration configuration =
+      TextMagnifierConfiguration(magnifierBuilder: _build);
+
+  static Widget? _build(
+    BuildContext context,
+    MagnifierController controller,
+    ValueNotifier<MagnifierInfo> magnifierInfo,
+  ) =>
+      comicTouchEditing(defaultTargetPlatform) &&
+          defaultTargetPlatform != TargetPlatform.fuchsia
+      ? ComicTextMagnifier(magnifierInfo: magnifierInfo, controller: controller)
+      : null;
+
+  /// Where the drag is, from the configuration's builder.
+  final ValueNotifier<MagnifierInfo> magnifierInfo;
+
+  /// Shows and hides the lens, from the configuration's builder.
+  final MagnifierController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ComicTheme.of(context);
+    final c = t.colors;
+    final ink = c.dark ? c.text : c.onPaper;
+    return RawTextMagnifier(
+      magnifierInfo: magnifierInfo,
+      controller: controller,
+      decoration: MagnifierDecoration(
+        shape: t.shapes.medium.copyWith(
+          side: BorderSide(color: ink, width: t.borderWidth(2)),
+        ),
+        shadows: const [],
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<ValueNotifier<MagnifierInfo>>(
+          'magnifierInfo',
+          magnifierInfo,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MagnifierController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
       );
   }
 }

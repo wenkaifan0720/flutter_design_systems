@@ -2151,8 +2151,8 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
 
 /// Puts Comic in scope for everything under it, its type set for the window's width, as Material's `Theme` does. It is the
 /// whole install: put one in any app's `builder:`, under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, and every
-/// look installs the same way (`<Look>Theme(data: <Look>ThemeData.fromPalette(...))`). Under it, Flutter's own text field and
-/// scroll bar wear Comic's caret, selection and bar, with no colour. `ComicHost` puts one at the root; another restyles a
+/// look installs the same way (`<Look>Theme(data: <Look>ThemeData.fromPalette(...))`). Under it, a text field and the
+/// scroll bar wear Comic's caret, selection and bar. `ComicHost` puts one at the root; another restyles a
 /// part of the tree. An `InheritedTheme`, so what a route or an overlay captures keeps the Comic it was raised in.
 ///
 /// ```dart
@@ -2305,8 +2305,9 @@ class _ComicInstall extends StatelessWidget {
     final scoped = _sizedFor(data, MediaQuery.widthOf(context));
     return ComicTheme._scope(
       data: scoped,
-      child: Theme(
-        data: _comicMaterialUnder(data.colors, data.typeface),
+      child: DefaultSelectionStyle(
+        cursorColor: data.colors.onPaper,
+        selectionColor: data.colors.shade.withValues(alpha: .35),
         child: ScrollConfiguration(
           behavior: ComicScrollBehavior(data.colors.outline),
           child: IconTheme.merge(
@@ -2331,65 +2332,11 @@ ComicThemeData _sizedFor(ComicThemeData data, double width) {
   return _sized[data] = data.atWidth(width);
 }
 
-final Expando<(ComicTypeface, ThemeData)> _bridges =
-    Expando<(ComicTypeface, ThemeData)>();
-
-/// What Flutter's own widgets under Comic read (the text field's caret, selection and density), in Comic's colours and
-/// its text typeface, with no colour, splash or highlight. Not part of the package's barrel: an app never sees a Material type
-/// in Comic's API.
-ThemeData _comicMaterialUnder(ComicColors c, ComicTypeface face) {
-  final kept = _bridges[c];
-  // ThemeData fixes its platform when made: one made for another platform (a test's platform variant) is made again.
-  if (kept != null &&
-      kept.$1 == face &&
-      kept.$2.platform == defaultTargetPlatform) {
-    return kept.$2;
-  }
-  final made = _comicMaterialOf(c, face);
-  _bridges[c] = (face, made);
-  return made;
-}
-
-ThemeData _comicMaterialOf(ComicColors c, ComicTypeface face) => ThemeData(
-  useMaterial3: true,
-  brightness: c.brightness,
-  visualDensity: VisualDensity.standard,
-  fontFamily: face.text.family,
-  package: face.text.package,
-  scaffoldBackgroundColor: c.background,
-  canvasColor: c.background,
-  colorScheme: ColorScheme(
-    brightness: c.brightness,
-    primary: c.primary,
-    onPrimary: c.onPrimary,
-    secondary: c.shade,
-    onSecondary: c.onShade,
-    error: c.drama,
-    onError: c.onPrimary,
-    surface: c.card,
-    onSurface: c.text,
-  ),
-  // Every platform's page change is Comic's panel wipe, so a page an app pushes under Comic never flies in.
-  pageTransitionsTheme: const PageTransitionsTheme(
-    builders: comicPageTransitions,
-  ),
-  splashFactory: NoSplash.splashFactory,
-  highlightColor: Colors.transparent,
-  hoverColor: Colors.transparent,
-  focusColor: Colors.transparent,
-  splashColor: Colors.transparent,
-  textSelectionTheme: TextSelectionThemeData(
-    cursorColor: c.onPaper,
-    selectionColor: c.shade.withValues(alpha: .35),
-  ),
-);
-
 /// Comic's page change for every platform, a map of the widgets layer's `PageTransitionsBuilder`s: one map fits both
-/// Materials' `PageTransitionsTheme`. Comic's own Material theme carries it, for apps on material_ui. An app on Flutter's
-/// own `MaterialApp` puts it in its own `ThemeData`, as the example does: Flutter's `MaterialPageRoute` reads Flutter's
-/// theme, which Comic doesn't reach, and would fly in. See [ComicPageTransitionsBuilder]. On iOS the wipe stands in
-/// ui_core's `SwipeBackPageTransitionsBuilder`, so the swipe from the screen's leading edge still takes a page
-/// back, the wipe following the finger.
+/// Materials' `PageTransitionsTheme`. Comic's own routes play it without it; an app that pushes Material's
+/// `MaterialPageRoute` under Comic puts it in its own `ThemeData`, as the example does, or that page flies in. See
+/// [ComicPageTransitionsBuilder]. On iOS the wipe stands in ui_core's `SwipeBackPageTransitionsBuilder`, so the swipe
+/// from the screen's leading edge still takes a page back, the wipe following the finger.
 ///
 /// ```dart
 /// MaterialApp(

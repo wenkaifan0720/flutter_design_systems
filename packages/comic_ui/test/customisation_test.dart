@@ -1,5 +1,5 @@
-// What an app may change in Comic and what it may not (0.2.0, the customisation pass): Flutter's own widgets under
-// Comic set their words in the theme's text face, so a typeface an app gives reaches them; the dials 0.2.0 deprecates
+// What an app may change in Comic and what it may not (0.2.0, the customisation pass): Comic's fields set their words
+// in the theme's text face, so a typeface an app gives reaches them; the dials 0.2.0 deprecates
 // (rounded corners, a free motion, a type scale, free stroke widths) still do what they did until they go; and a part
 // whose style resolves a see-through fill or overlay draws it as given (Comic's own inks stay flat and opaque).
 import 'package:material_ui/material_ui.dart';
@@ -16,22 +16,18 @@ Widget _under(ComicThemeData data, Widget child) => MaterialApp(
 );
 
 void main() {
-  testWidgets("Flutter's own widgets under Comic read the theme's text face", (
+  testWidgets("Comic's fields set their words in the theme's text face", (
     tester,
   ) async {
     String? family;
     Future<void> read(ComicThemeData data) async {
       await tester.pumpWidget(
-        _under(
-          data,
-          Builder(
-            builder: (context) {
-              family = Theme.of(context).textTheme.bodyMedium?.fontFamily;
-              return const SizedBox();
-            },
-          ),
-        ),
+        _under(data, const SizedBox(width: 300, child: ComicTextField())),
       );
+      family = tester
+          .widget<EditableText>(find.byType(EditableText))
+          .style
+          .fontFamily;
     }
 
     await read(ComicThemeData.offset());
@@ -45,7 +41,6 @@ void main() {
       ),
     );
     expect(family, 'BrandText');
-    // The same colours with another face: the bridge follows the face, not only the inks.
     await read(ComicThemeData.offset());
     expect(family, endsWith(ComicTypeface.look.text.family!));
   });

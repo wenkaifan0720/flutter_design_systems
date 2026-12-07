@@ -8,6 +8,7 @@
 import 'dart:io' show Directory;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show FontLoader, LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -340,13 +341,16 @@ final Map<String, DocExample> _examples = {
     void setState(VoidCallback fn) => fn();
     return ComicSwitch(value: on, onChanged: (v) => setState(() => on = v));
   },
-  'TextField': (context) => TextField(
+  'RawTextField': (context) => RawTextField(
     selectionControls: ComicTextSelectionControls.forPlatform(
-      Theme.of(context).platform,
+      defaultTargetPlatform,
     ),
   ),
-  'TextField (2)': (context) =>
-      const TextField(contextMenuBuilder: ComicTextContextMenu.editable),
+  'RawTextField (2)': (context) =>
+      const RawTextField(contextMenuBuilder: ComicTextContextMenu.editable),
+  'RawTextField (3)': (context) => const RawTextField(
+    magnifierConfiguration: ComicTextMagnifier.configuration,
+  ),
   'ComicTextArea': (context) {
     void save([Object? a, Object? b]) {}
     return ComicTextArea(labelText: 'Notes', onChanged: save);
@@ -1772,11 +1776,7 @@ void main() {
     wrap: (child) => TickerMode(
       enabled: false,
       child: MaterialApp(
-        home: ComicHost(
-          light: ComicThemeData.offset(),
-          // Flutter's own fields, which some examples dress in Comic, stand on a Material.
-          child: Material(type: MaterialType.transparency, child: child),
-        ),
+        home: ComicHost(light: ComicThemeData.offset(), child: child),
       ),
     ),
   );

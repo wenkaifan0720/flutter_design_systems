@@ -168,12 +168,25 @@ Widget _extras(ComicThemeData theme) => ComicApp(
                 ],
               ),
             ),
+            SizedBox(
+              height: 120,
+              child: Stack(
+                children: [ComicTextMagnifier(magnifierInfo: _lensInfo())],
+              ),
+            ),
           ],
         ),
       ),
     ),
   ),
 );
+
+// The drag a lens specimen shows, disposed after the test that builds it.
+ValueNotifier<MagnifierInfo> _lensInfo() {
+  final info = ValueNotifier(MagnifierInfo.empty);
+  addTearDown(info.dispose);
+  return info;
+}
 
 void main() {
   setUpAll(() async {

@@ -1,12 +1,14 @@
 // Comic's router pages and sheets, the shell's act and the scope its chrome reads: an app's, in the main library. The
 // preview (one page alone, as the app stands it) is the example's (preview.dart, design.shell).
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import 'app.dart' show ComicPageRoute;
 import 'chrome.dart';
 import 'nav.dart';
+import 'parts/material_text.dart';
 import 'raised.dart' show ComicBottomSheetRoute, ComicDialogRoute;
 import 'theme.dart';
 
@@ -184,6 +186,7 @@ class ComicSheetPage<T> extends Page<T> {
               ),
               child: Material(
                 type: MaterialType.transparency,
+                textStyle: comicMaterialBody(t),
                 child: current(sheetContext),
               ),
             ),

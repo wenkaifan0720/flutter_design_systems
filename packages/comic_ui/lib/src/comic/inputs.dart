@@ -7,8 +7,6 @@ import 'package:ui_core/ui_core.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart'
-    show InputBorder, InputDecoration, Material, MaterialType, TextField, Theme;
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -236,30 +234,33 @@ class ComicBareEditor extends StatelessWidget {
       // Its capitals on its line's middle, as the text field's.
       child: ComicCapLabel(
         display: false,
-        child: Material(
-          type: MaterialType.transparency,
-          child: TextField(
-            autofocus: autofocus,
-            controller: controller,
-            focusNode: focusNode,
-            enabled: enabled,
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
-            onEditingComplete: onEditingComplete,
-            keyboardType: keyboardType,
-            inputFormatters: inputFormatters,
-            style: style,
-            cursorColor: _inputInk(c),
-            contextMenuBuilder: ComicTextContextMenu.editable,
-            selectionControls: ComicTextSelectionControls.forPlatform(
-              Theme.of(context).platform,
-            ),
-            decoration: InputDecoration(
-              isCollapsed: true,
-              border: InputBorder.none,
-              hint: hint == null
-                  ? null
-                  : ExcludeSemantics(
+        child: RawTextField(
+          autofocus: autofocus,
+          controller: controller,
+          focusNode: focusNode,
+          enabled: enabled,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          onEditingComplete: onEditingComplete,
+          keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+          style: style,
+          cursorColor: _inputInk(c),
+          selectionColor: c.shade.withValues(alpha: .35),
+          keyboardAppearance: c.brightness,
+          contextMenuBuilder: ComicTextContextMenu.editable,
+          selectionControls: ComicTextSelectionControls.forPlatform(
+            defaultTargetPlatform,
+          ),
+          magnifierConfiguration: ComicTextMagnifier.configuration,
+          // The editor fills the target: the room above and below its words takes taps too.
+          builder: (context, field) => Padding(
+            padding: EdgeInsets.symmetric(vertical: reach),
+            child: hint == null
+                ? field.editableText
+                : RawTextFieldHint(
+                    field: field,
+                    hint: ExcludeSemantics(
                       child: Text(
                         hint!,
                         maxLines: 1,
@@ -269,8 +270,7 @@ class ComicBareEditor extends StatelessWidget {
                         ),
                       ),
                     ),
-              contentPadding: EdgeInsets.symmetric(vertical: reach),
-            ),
+                  ),
           ),
         ),
       ),

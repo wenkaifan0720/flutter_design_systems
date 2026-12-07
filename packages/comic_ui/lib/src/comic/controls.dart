@@ -6,7 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import 'dart:math' as math;
 import 'dart:ui' show SemanticsValidationResult;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
 import 'glyphs.dart';
@@ -1168,65 +1168,73 @@ class ComicTextField extends StatelessWidget {
             ),
     );
     final reach = maxLines > 1 ? 0.0 : math.max(0.0, (tall - words) / 2);
-    final editor = Material(
-      type: MaterialType.transparency,
-      child: Theme(
-        data: Theme.of(context).copyWith(visualDensity: VisualDensity.standard),
-        child: TextFormField(
-          controller: controller,
-          enabled: enabled,
-          focusNode: effectiveFocus,
-          autofocus: autofocus,
-          textInputAction: textInputAction,
-          autofillHints: autofillHints,
-          inputFormatters: inputFormatters,
-          contextMenuBuilder: ComicTextContextMenu.editable,
-          selectionControls: ComicTextSelectionControls.forPlatform(
-            Theme.of(context).platform,
-          ),
-          initialValue: controller == null ? initialValue : null,
-          onChanged: onChanged,
-          onFieldSubmitted: onSubmitted,
-          onEditingComplete: onEditingComplete,
-          style: textStyle,
-          keyboardType: keyboardType,
-          textDirection: textDirection,
-          obscureText: obscureText || (password && hidden),
-          minLines: minLines ?? maxLines,
-          maxLines: maxLines,
-          cursorColor: look.foregroundColor ?? inputInk,
-          cursorWidth: _caretWidth,
-          textAlignVertical: maxLines > 1
-              ? TextAlignVertical.top
-              : TextAlignVertical.center,
-          decoration: InputDecoration(
-            isCollapsed: true,
-            border: InputBorder.none,
-            // A note box's hint wraps over its lines, as its words would; a one-line field's ends in an ellipsis.
-            // At rest it stands where a select's value does. While the caret shows it moves in past the caret (its
-            // 1 pt gap and width) and a letter's space, so an empty field's caret stands clear of its first letter.
-            hint: hintText == null
-                ? null
-                : ExcludeSemantics(
-                    child: AnimatedPadding(
-                      duration: ComicMotion.of(context).state,
-                      curve: ComicMotion.of(context).standard,
-                      padding: EdgeInsetsDirectional.only(
-                        start: effectiveFocus.hasFocus ? _caretWidth + 3 : 0,
-                      ),
-                      child: Text(
-                        hintText!,
-                        style: textStyle.copyWith(color: inputHint),
-                        maxLines: maxLines,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-            hintStyle: textStyle.copyWith(color: inputHint),
-            hintMaxLines: maxLines,
-            contentPadding: EdgeInsets.symmetric(vertical: reach),
-          ),
-        ),
+    // What Material's TextField laid under the look's style (its theme's bodyLarge in Comic's text face): every value
+    // Comic's own style sets wins. inherit: false keeps an ambient DefaultTextStyle out, as TextField's theme did.
+    final fieldStyle = TextStyle(
+      inherit: false,
+      fontFamily: t.typeface.text.family,
+      package: t.typeface.text.package,
+      fontSize: 16,
+      fontWeight: FontWeight.w400,
+      letterSpacing: .5,
+      height: 1.5,
+      textBaseline: TextBaseline.alphabetic,
+      leadingDistribution: TextLeadingDistribution.even,
+      decoration: TextDecoration.none,
+    ).merge(textStyle);
+    final hintLine = hintText == null
+        ? null
+        // A note box's hint wraps over its lines, as its words would; a one-line field's ends in an ellipsis. At
+        // rest it stands where a select's value does. While the caret shows it moves in past the caret (its 1 pt
+        // gap and width) and a letter's space, so an empty field's caret stands clear of its first letter.
+        : ExcludeSemantics(
+            child: AnimatedPadding(
+              duration: ComicMotion.of(context).state,
+              curve: ComicMotion.of(context).standard,
+              padding: EdgeInsetsDirectional.only(
+                start: effectiveFocus.hasFocus ? _caretWidth + 3 : 0,
+              ),
+              child: Text(
+                hintText!,
+                style: textStyle.copyWith(color: inputHint),
+                maxLines: maxLines,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          );
+    final editor = RawTextFormField(
+      controller: controller,
+      enabled: enabled,
+      focusNode: effectiveFocus,
+      autofocus: autofocus,
+      textInputAction: textInputAction,
+      autofillHints: autofillHints,
+      inputFormatters: inputFormatters,
+      contextMenuBuilder: ComicTextContextMenu.editable,
+      selectionControls: ComicTextSelectionControls.forPlatform(
+        defaultTargetPlatform,
+      ),
+      magnifierConfiguration: ComicTextMagnifier.configuration,
+      initialValue: controller == null ? initialValue : null,
+      onChanged: onChanged,
+      onFieldSubmitted: onSubmitted,
+      onEditingComplete: onEditingComplete,
+      style: fieldStyle,
+      keyboardType: keyboardType,
+      textDirection: textDirection,
+      obscureText: obscureText || (password && hidden),
+      minLines: minLines ?? maxLines,
+      maxLines: maxLines,
+      cursorColor: look.foregroundColor ?? inputInk,
+      cursorWidth: _caretWidth,
+      selectionColor: c.shade.withValues(alpha: .35),
+      keyboardAppearance: c.brightness,
+      // The editor fills the target: the room above and below its words takes taps too.
+      builder: (context, field) => Padding(
+        padding: EdgeInsets.symmetric(vertical: reach),
+        child: hintLine == null
+            ? field.editableText
+            : RawTextFieldHint(field: field, hint: hintLine),
       ),
     );
     // A one-line entry draws its capitals on the field's middle, as every face's label: the

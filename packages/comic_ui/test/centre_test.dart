@@ -1,6 +1,5 @@
 // Text sits centred in its box, on a desktop and a phone. Line boxes, measured from the layout; the glyphs themselves are
 // compared with the concept's by tools/compare.py (baseline to baseline).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -208,13 +207,9 @@ void main() {
         find.text('Current ··3108'),
       );
     });
-    testWidgets('field, with InputDecoration, on standard density @$w', (
-      tester,
-    ) async {
+    testWidgets('field @$w', (tester) async {
       await pump(tester, w, const ComicTextField(initialValue: 'Pepper'));
       centred(tester, find.byType(ComicTextField), find.byType(EditableText));
-      final theme = Theme.of(tester.element(find.byType(InputDecorator)));
-      expect(theme.visualDensity, VisualDensity.standard);
     });
     testWidgets('person @$w', (tester) async {
       await pump(tester, w, const ComicPerson(initials: 'AC'));

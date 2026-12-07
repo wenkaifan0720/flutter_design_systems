@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/parts/reach.dart' show ComicOutward;
@@ -35,9 +36,8 @@ void main() {
     expect(find.text('Title'), findsOneWidget);
     expect(find.text('Already used'), findsOneWidget);
     expect(find.text('Choose a name'), findsNothing);
-    final field = tester.widget<TextField>(find.byType(TextField));
-    expect(field.decoration!.labelText, isNull);
-    expect(field.decoration!.border, InputBorder.none);
+    final field = tester.widget<RawTextField>(find.byType(RawTextField));
+    expect(field.hintText, isNull);
     expect(field.selectionControls, isA<ComicTextSelectionControls>());
     expect(field.contextMenuBuilder, ComicTextContextMenu.editable);
     await tester.enterText(find.byType(EditableText), 'Changed');
@@ -119,7 +119,7 @@ void main() {
           ),
         ),
       );
-      final field = find.byType(TextField);
+      final field = find.byType(RawTextField);
       final rect = tester.getRect(field);
       expect(rect.height, greaterThanOrEqualTo(48));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

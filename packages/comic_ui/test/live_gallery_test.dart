@@ -16,6 +16,7 @@ import 'tiers.dart';
 /// What no page shows by itself, and why.
 const _offPage = {
   'ComicTextContextMenu': "built when a field's text is selected and the menu asked for; the editing tests open it",
+  'ComicTextMagnifier': "built while a finger drags a field's selection on a phone; the editing tests open it",
 };
 
 /// The example's own side nav or drawer (the Navigation page shows other drawers as specimens).

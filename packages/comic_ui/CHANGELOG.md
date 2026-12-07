@@ -18,9 +18,15 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `RenderComicRowLit` and `ComicRowLights` are `ComicRowHighlight`, `RenderComicRowHighlight` and
   `ComicRowHighlights` (`lit` is `highlighted`, `lights` is `highlights`, also on `ComicRowFrame`, whose `lightsOf` is `highlightsOf`);
   `ComicTrack.lit` is `selectedIndex`.
+- **Text fields on ui_core's `RawTextField`.** The selection menu (`ComicTextContextMenu`) is ui_core's menu in
+  Comic's caption, its words readable in dark mode, and the new `ComicTextMagnifier` is Comic's lens on Android and
+  iOS.
+- **`ComicTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Comic's colours
+  and `comicPageTransitions` if you want them.
 - **Deprecated, going in 5.0:** `comicMaterialWordsDelegate`, `comicCupertinoWordsDelegate` and
-  `comicMaterialWords`. `ComicApp` and `ComicTheme` install what Comic's parts need; your own Material or
-  Cupertino widgets take flutter_localizations' delegates.
+  `comicMaterialWords`. `ComicApp` and `ComicTheme` still install Material's and Cupertino's words; 5.0 stops, and
+  an app with Material or Cupertino widgets adds flutter_localizations' delegates itself.
 - **No `intl`.** Dates and times come from ui_core's `RawWidgetsLocalizations`, and the package no longer depends
   on `intl` or calls `initializeDateFormatting`. A date picker's day is announced as the full date with its weekday
   ("Sunday, November 1, 2026"), as Material's is.
