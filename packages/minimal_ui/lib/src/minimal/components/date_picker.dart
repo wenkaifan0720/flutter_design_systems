@@ -288,6 +288,11 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
   int? _cursor;
   final FocusNode _grid = FocusNode(debugLabel: 'Calendar days');
 
+  // Whether the grid shows its focus: the keyboard's day wears the ring.
+  late final RawFocusShown _gridShown = RawFocusShown((_) {
+    if (mounted) setState(() {});
+  });
+
   @override
   void didUpdateWidget(MinimalDatePicker old) {
     super.didUpdateWidget(old);
@@ -307,6 +312,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
 
   @override
   void dispose() {
+    _gridShown.dispose();
     _grid.dispose();
     super.dispose();
   }
@@ -886,12 +892,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     final today = widget.currentDate;
     // The keyboard's day wears the focus ring while the grid holds
     // keyboard focus.
-    final cursor =
-        _grid.hasFocus &&
-            FocusManager.instance.highlightMode ==
-                FocusHighlightMode.traditional
-        ? _cursorDay()
-        : null;
+    final cursor = _gridShown.value ? _cursorDay() : null;
 
     Widget cell(int n) {
       final day = _dayAt(n);
@@ -1027,7 +1028,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
           canRequestFocus: enabled,
           includeSemantics: false,
           onKeyEvent: _onGridKey,
-          onFocusChange: (_) => setState(() {}),
+          onFocusChange: _gridShown.onFocusChange,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

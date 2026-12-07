@@ -168,31 +168,37 @@ class _ReorderGrip extends StatefulWidget {
 }
 
 class _ReorderGripState extends State<_ReorderGrip> {
-  @override
-  void initState() {
-    super.initState();
-    FocusManager.instance.addHighlightModeListener(_inputModeChanged);
-  }
+  // The row's focus, which the grip marks while it shows.
+  FocusNode? _row;
 
-  void _inputModeChanged(FocusHighlightMode mode) {
-    if (Focus.maybeOf(context, createDependency: false)?.hasPrimaryFocus ??
-        false) {
-      setState(() {});
+  late final RawFocusShown _shown = RawFocusShown((_) {
+    if (mounted) setState(() {});
+  });
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final row = Focus.maybeOf(context, createDependency: false);
+    if (row != _row) {
+      _row?.removeListener(_rowFocusChanged);
+      _row = row?..addListener(_rowFocusChanged);
     }
   }
 
+  void _rowFocusChanged() =>
+      _shown.onFocusChange(_row?.hasPrimaryFocus ?? false);
+
   @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_inputModeChanged);
+    _row?.removeListener(_rowFocusChanged);
+    _shown.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final focused =
-        (Focus.maybeOf(context)?.hasPrimaryFocus ?? false) &&
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    final focused = _shown.value;
     // The grip's target: the tap floor in force, never less than its 28 px
     // face.
     final floor = math.max(minimalTapTargetHeight(context), 28.0);

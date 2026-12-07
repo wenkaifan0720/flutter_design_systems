@@ -329,8 +329,14 @@ class _SeriesChart extends StatefulWidget {
 class _SeriesChartState extends State<_SeriesChart> {
   final _ChartWords _words = _ChartWords();
 
+  // Whether the chart shows its focus.
+  late final RawFocusShown _shown = RawFocusShown((_) {
+    if (mounted) setState(() {});
+  });
+
   @override
   void dispose() {
+    _shown.dispose();
     _words.dispose();
     super.dispose();
   }
@@ -478,105 +484,109 @@ class _SeriesChartState extends State<_SeriesChart> {
       // at the sides, half a figure's line over it, the labels under it.
       plot = SizedBox(
         height: whole,
-        child: RawChart(
-          semanticLabel:
-              widget.semanticLabel ??
-              [for (final s in widget.series) s.name].join(', '),
-          series: [
-            for (final s in widget.series)
-              RawChartSeries(
-                label: s.name,
-                points: [
-                  for (var i = 0; i < s.values.length; i++)
-                    RawChartPoint(i.toDouble(), s.values[i]),
-                ],
-              ),
-          ],
-          // One point stands in the middle, as the painter draws it.
-          xAxis: n <= 1 ? RawChartXAxis.band : RawChartXAxis.linear,
-          padding: EdgeInsetsDirectional.fromSTEB(axis, head, end, strip),
-          formatX: (x) {
-            final i = x.round();
-            return labels != null && i >= 0 && i < labels.length
-                ? labels[i]
-                : '${i + 1}';
-          },
-          formatY: widget.format,
-          valueFormat: minimalChartValues,
-          builder: (context, chart) {
-            final at = chart.active?.index;
-            final width = chart.size.width;
-            final span = width - axis - end;
-            final ring =
-                chart.states.contains(WidgetState.focused) &&
-                FocusManager.instance.highlightMode ==
-                    FocusHighlightMode.traditional;
-            return DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: minimalFrame(
-                frame,
-                side: ring
-                    ? minimalLineSide(
-                        t.ring,
-                        t.focusWidth,
-                      ).copyWith(strokeAlign: BorderSide.strokeAlignOutside)
-                    : BorderSide.none,
-              ),
-              // Reading a line is aiming at a point: the crosshair.
-              child: MouseRegion(
-                cursor: SystemMouseCursors.precise,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    CustomPaint(
-                      size: Size(width, whole),
-                      painter: _SeriesPainter(
-                        series: [for (final s in widget.series) s.values],
-                        colours: colours,
-                        labels: widget.labels,
-                        area: widget.area,
-                        at: at,
-                        format: _say,
-                        rule: ruleColour,
-                        guide: t.textTertiary,
-                        ground: so.backgroundColor ?? t.card,
-                        figure: figure,
-                        stroke: ruleWidth,
-                        axis: axis,
-                        end: end,
-                        figureGap: _figureGap,
-                        head: head,
-                        strip: strip,
-                        labelGap: _labelGap,
-                        rtl: Directionality.of(context) == TextDirection.rtl,
-                        scaler: scaler,
-                        words: _words,
-                      ),
-                    ),
-                    if (at != null)
-                      _ReadoutCard(
-                        label: labels != null && at < labels.length
-                            ? labels[at]
-                            : null,
-                        rows: [
-                          for (var s = 0; s < widget.series.length; s++)
-                            if (at < widget.series[s].values.length)
-                              (
-                                widget.series[s].name,
-                                _say(widget.series[s].values[at]),
-                                colours[s],
-                              ),
-                        ],
-                        x: n <= 1
-                            ? axis + span / 2
-                            : axis + span * at / (n - 1),
-                        width: width,
-                      ),
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          includeSemantics: false,
+          onFocusChange: _shown.onFocusChange,
+          child: RawChart(
+            semanticLabel:
+                widget.semanticLabel ??
+                [for (final s in widget.series) s.name].join(', '),
+            series: [
+              for (final s in widget.series)
+                RawChartSeries(
+                  label: s.name,
+                  points: [
+                    for (var i = 0; i < s.values.length; i++)
+                      RawChartPoint(i.toDouble(), s.values[i]),
                   ],
                 ),
-              ),
-            );
-          },
+            ],
+            // One point stands in the middle, as the painter draws it.
+            xAxis: n <= 1 ? RawChartXAxis.band : RawChartXAxis.linear,
+            padding: EdgeInsetsDirectional.fromSTEB(axis, head, end, strip),
+            formatX: (x) {
+              final i = x.round();
+              return labels != null && i >= 0 && i < labels.length
+                  ? labels[i]
+                  : '${i + 1}';
+            },
+            formatY: widget.format,
+            valueFormat: minimalChartValues,
+            builder: (context, chart) {
+              final at = chart.active?.index;
+              final width = chart.size.width;
+              final span = width - axis - end;
+              final ring =
+                  chart.states.contains(WidgetState.focused) && _shown.value;
+              return DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: minimalFrame(
+                  frame,
+                  side: ring
+                      ? minimalLineSide(
+                          t.ring,
+                          t.focusWidth,
+                        ).copyWith(strokeAlign: BorderSide.strokeAlignOutside)
+                      : BorderSide.none,
+                ),
+                // Reading a line is aiming at a point: the crosshair.
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.precise,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      CustomPaint(
+                        size: Size(width, whole),
+                        painter: _SeriesPainter(
+                          series: [for (final s in widget.series) s.values],
+                          colours: colours,
+                          labels: widget.labels,
+                          area: widget.area,
+                          at: at,
+                          format: _say,
+                          rule: ruleColour,
+                          guide: t.textTertiary,
+                          ground: so.backgroundColor ?? t.card,
+                          figure: figure,
+                          stroke: ruleWidth,
+                          axis: axis,
+                          end: end,
+                          figureGap: _figureGap,
+                          head: head,
+                          strip: strip,
+                          labelGap: _labelGap,
+                          rtl: Directionality.of(context) == TextDirection.rtl,
+                          scaler: scaler,
+                          words: _words,
+                        ),
+                      ),
+                      if (at != null)
+                        _ReadoutCard(
+                          label: labels != null && at < labels.length
+                              ? labels[at]
+                              : null,
+                          rows: [
+                            for (var s = 0; s < widget.series.length; s++)
+                              if (at < widget.series[s].values.length)
+                                (
+                                  widget.series[s].name,
+                                  _say(widget.series[s].values[at]),
+                                  colours[s],
+                                ),
+                          ],
+                          x: n <= 1
+                              ? axis + span / 2
+                              : axis + span * at / (n - 1),
+                          width: width,
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       );
     }
@@ -1145,6 +1155,17 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
   /// ui_core's picked slice, mirrored for the legend beside the ring.
   int? _at;
 
+  // Whether the ring shows its focus.
+  late final RawFocusShown _shown = RawFocusShown((_) {
+    if (mounted) setState(() {});
+  });
+
+  @override
+  void dispose() {
+    _shown.dispose();
+    super.dispose();
+  }
+
   /// The widest the legend runs.
   static const double _legendWidth = 280;
 
@@ -1224,83 +1245,87 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
       final radius = size / 2;
       donut = SizedBox.square(
         dimension: size,
-        child: RawPieChart(
-          semanticLabel:
-              widget.semanticLabel ??
-              widget.centerLabel ??
-              [for (final s in widget.slices) s.label].join(', '),
-          // Each part with its figure, as the legend prints them.
-          semanticSummary: summary,
-          slices: [
-            for (final s in widget.slices)
-              RawPieSlice(label: s.label, value: math.max(0.0, s.value)),
-          ],
-          holeRadius: math.max(0.0, radius - widget.thickness) / radius,
-          formatValue: format,
-          onActiveSliceChanged: _picked,
-          builder: (context, pie) {
-            final active = pie.active;
-            final picked = active == null ? null : widget.slices[active];
-            final ring =
-                pie.states.contains(WidgetState.focused) &&
-                FocusManager.instance.highlightMode ==
-                    FocusHighlightMode.traditional;
-            return DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: minimalFrame(
-                const CircleBorder(),
-                side: ring
-                    ? minimalLineSide(
-                        t.ring,
-                        t.focusWidth,
-                      ).copyWith(strokeAlign: BorderSide.strokeAlignOutside)
-                    : BorderSide.none,
-              ),
-              // A slice is picked by a tap, as a control is.
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: CustomPaint(
-                  size: pie.size,
-                  painter: _DonutPainter(
-                    values: [
-                      for (final s in widget.slices) math.max(0.0, s.value),
-                    ],
-                    colours: colours,
-                    thickness: widget.thickness,
-                    track: so.sideColor ?? t.border,
-                    gap: gap,
-                    at: active,
-                    rtl: rtl,
-                  ),
-                  child: Center(
-                    child: ExcludeSemantics(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            picked == null
-                                ? widget.centerValue ?? format(total)
-                                : share(picked.value),
-                            style: so.text(
-                              t.figure,
-                              so.foregroundColor ?? t.foreground,
-                            ),
-                          ),
-                          if (picked != null || widget.centerLabel != null)
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          includeSemantics: false,
+          onFocusChange: _shown.onFocusChange,
+          child: RawPieChart(
+            semanticLabel:
+                widget.semanticLabel ??
+                widget.centerLabel ??
+                [for (final s in widget.slices) s.label].join(', '),
+            // Each part with its figure, as the legend prints them.
+            semanticSummary: summary,
+            slices: [
+              for (final s in widget.slices)
+                RawPieSlice(label: s.label, value: math.max(0.0, s.value)),
+            ],
+            holeRadius: math.max(0.0, radius - widget.thickness) / radius,
+            formatValue: format,
+            onActiveSliceChanged: _picked,
+            builder: (context, pie) {
+              final active = pie.active;
+              final picked = active == null ? null : widget.slices[active];
+              final ring =
+                  pie.states.contains(WidgetState.focused) && _shown.value;
+              return DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: minimalFrame(
+                  const CircleBorder(),
+                  side: ring
+                      ? minimalLineSide(
+                          t.ring,
+                          t.focusWidth,
+                        ).copyWith(strokeAlign: BorderSide.strokeAlignOutside)
+                      : BorderSide.none,
+                ),
+                // A slice is picked by a tap, as a control is.
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: CustomPaint(
+                    size: pie.size,
+                    painter: _DonutPainter(
+                      values: [
+                        for (final s in widget.slices) math.max(0.0, s.value),
+                      ],
+                      colours: colours,
+                      thickness: widget.thickness,
+                      track: so.sideColor ?? t.border,
+                      gap: gap,
+                      at: active,
+                      rtl: rtl,
+                    ),
+                    child: Center(
+                      child: ExcludeSemantics(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Text(
-                              picked?.label ?? widget.centerLabel!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.caption.c(t.mutedForeground),
+                              picked == null
+                                  ? widget.centerValue ?? format(total)
+                                  : share(picked.value),
+                              style: so.text(
+                                t.figure,
+                                so.foregroundColor ?? t.foreground,
+                              ),
                             ),
-                        ],
+                            if (picked != null || widget.centerLabel != null)
+                              Text(
+                                picked?.label ?? widget.centerLabel!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.caption.c(t.mutedForeground),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       );
     }

@@ -140,8 +140,14 @@ class _MinimalRatingState extends State<MinimalRating> {
   // which a tap ended).
   bool _clicked = false;
 
+  // Whether the stars show their focus.
+  late final RawFocusShown _shown = RawFocusShown((_) {
+    if (mounted) setState(() {});
+  });
+
   @override
   void dispose() {
+    _shown.dispose();
     _ownNode?.dispose();
     super.dispose();
   }
@@ -214,69 +220,70 @@ class _MinimalRatingState extends State<MinimalRating> {
     final cell = size + MinimalSpacing.s4;
     final l = MinimalLocalizations.of(context);
     final node = _node;
-    return RawRating(
-      value: value,
-      onChanged: live ? _changed : null,
-      // No onChanged: a mark, read as a value rather than as disabled.
-      readOnly: !live,
-      itemCount: widget.max,
-      semanticLabel: widget.semanticLabel,
-      semanticFormatterCallback: (v) => l.ratingOf(_format(v), widget.max),
-      focusNode: node,
-      autofocus: widget.autofocus,
-      itemBuilder: (context, item) {
-        final touch = _touch;
-        final settled = _clicked && item.isPreview;
-        return _Star(
-          size: size,
-          extent: cell,
-          fill: touch != null
-              ? (item.index < touch ? 1 : 0)
-              : settled
-              ? (item.index < value.round() ? 1 : 0)
-              : item.fill,
-          ink: touch != null || (item.isPreview && !settled)
-              ? t.textTertiary
-              : ink,
-          edge: edge,
-          stroke: stroke,
-        );
-      },
-      layoutBuilder: (context, items) {
-        final stars = Row(mainAxisSize: MainAxisSize.min, children: items);
-        if (!live) return stars;
-        // At a finger the stars stand in a band as tall as the floor, a tap
-        // in it landing on the star under it: the row is one target, so a
-        // finger meets no gap between two stars.
-        return MinimalTapBand(
-          child: Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: (e) => _pointerDown(e, cell),
-            onPointerMove: _pointerMove,
-            onPointerUp: (e) => _pointerUp(e, cell),
-            onPointerCancel: (_) => _pointerCancel(),
-            onPointerHover: (_) {
-              if (_clicked) setState(() => _clicked = false);
-            },
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: minimalRingFrame(
-                so.outlineOr(t, RawCorner.small, t.shapes.small),
-                // Keyboard focus only: a tap focuses it without a ring.
-                ring:
-                    node.hasFocus &&
-                        FocusManager.instance.highlightMode ==
-                            FocusHighlightMode.traditional
-                    ? t.ring
-                    : null,
-                gapColor: minimalBackgroundColor(context),
-                width: t.focusWidth,
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: _shown.onFocusChange,
+      child: RawRating(
+        value: value,
+        onChanged: live ? _changed : null,
+        // No onChanged: a mark, read as a value rather than as disabled.
+        readOnly: !live,
+        itemCount: widget.max,
+        semanticLabel: widget.semanticLabel,
+        semanticFormatterCallback: (v) => l.ratingOf(_format(v), widget.max),
+        focusNode: node,
+        autofocus: widget.autofocus,
+        itemBuilder: (context, item) {
+          final touch = _touch;
+          final settled = _clicked && item.isPreview;
+          return _Star(
+            size: size,
+            extent: cell,
+            fill: touch != null
+                ? (item.index < touch ? 1 : 0)
+                : settled
+                ? (item.index < value.round() ? 1 : 0)
+                : item.fill,
+            ink: touch != null || (item.isPreview && !settled)
+                ? t.textTertiary
+                : ink,
+            edge: edge,
+            stroke: stroke,
+          );
+        },
+        layoutBuilder: (context, items) {
+          final stars = Row(mainAxisSize: MainAxisSize.min, children: items);
+          if (!live) return stars;
+          // At a finger the stars stand in a band as tall as the floor, a tap
+          // in it landing on the star under it: the row is one target, so a
+          // finger meets no gap between two stars.
+          return MinimalTapBand(
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: (e) => _pointerDown(e, cell),
+              onPointerMove: _pointerMove,
+              onPointerUp: (e) => _pointerUp(e, cell),
+              onPointerCancel: (_) => _pointerCancel(),
+              onPointerHover: (_) {
+                if (_clicked) setState(() => _clicked = false);
+              },
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: minimalRingFrame(
+                  so.outlineOr(t, RawCorner.small, t.shapes.small),
+                  // Keyboard focus only: a tap focuses it without a ring.
+                  ring: _shown.value ? t.ring : null,
+                  gapColor: minimalBackgroundColor(context),
+                  width: t.focusWidth,
+                ),
+                child: stars,
               ),
-              child: stars,
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
