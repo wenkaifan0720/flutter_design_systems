@@ -1,3 +1,23 @@
+## 3.2.0-dev.5
+
+### Added
+
+- `RawWidgetsLocalizations` says the rest of the `MaterialLocalizations` words design systems read, under Material's
+  names and with Material's translations in every language ui_core speaks, so none needs Material's localizations for
+  them: a date range picker's (`dateRangePickerHelpText`, `dateRangeStartLabel`, `dateRangeEndLabel`,
+  `invalidDateRangeLabel`), a date picker's (`unspecifiedDate`, `selectYearSemanticsLabel`,
+  `calendarModeButtonLabel`, `inputDateModeButtonLabel`), a time picker's (`timePickerInputHelpText`,
+  `timePickerHourModeAnnouncement`, `timePickerMinuteModeAnnouncement`, `dialModeButtonLabel`,
+  `inputTimeModeButtonLabel`), `popupMenuLabel`, `scrimLabel`, `closeButtonTooltip`, and `formatNarrowWeekday`, a
+  month's column headers (S M T W T F S), as `MaterialLocalizations.narrowWeekdays`. Each has its English in
+  `RawWidgetsLocalizations` itself, so a class that extends it keeps working.
+
+### Fixed
+
+- British English and the English of Australia, Ireland, India, New Zealand, Singapore and South Africa say Material's
+  words where they differ from American English's: "Dialogue", "Bottom sheet", "Look up" (the menu's entry on every
+  platform), "Pop-up menu", "Start date", "End date".
+
 ## 3.2.0-dev.4
 
 ### Added

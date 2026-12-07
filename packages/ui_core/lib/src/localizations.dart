@@ -663,6 +663,95 @@ abstract class RawWidgetsLocalizations {
     1 => '1 character remaining',
     _ => '$remaining characters remaining',
   };
+
+  // The words of date and time pickers, a popup menu, a scrim and a close
+  // button, added in 3.2.0 under `MaterialLocalizations`' names, with
+  // Material's translations. Each has its English here too, so a class that
+  // extends this one keeps working.
+
+  /// The tooltip of an icon button that closes what holds it ("Close"), as
+  /// `MaterialLocalizations.closeButtonTooltip`. [closeButtonLabel] is a
+  /// button's own text; some languages word the two apart (Arabic).
+  String get closeButtonTooltip => 'Close';
+
+  /// What a screen reader hears for a popup menu ("Popup menu"; British
+  /// English's "Pop-up menu"), as `MaterialLocalizations.popupMenuLabel`.
+  String get popupMenuLabel => 'Popup menu';
+
+  /// What a screen reader hears for the scrim behind a sheet or a drawer
+  /// ("Scrim"), as `MaterialLocalizations.scrimLabel`.
+  String get scrimLabel => 'Scrim';
+
+  /// A date range picker's title ("Select range"), as
+  /// `MaterialLocalizations.dateRangePickerHelpText`. A date picker's is
+  /// `datePickerHelpText` ([RawPickerWords]).
+  String get dateRangePickerHelpText => 'Select range';
+
+  /// The first day of a date range: its field's label and its placeholder
+  /// before a day is chosen ("Start Date"; British English's "Start date"),
+  /// as `MaterialLocalizations.dateRangeStartLabel`.
+  String get dateRangeStartLabel => 'Start Date';
+
+  /// The last day of a date range: its field's label and its placeholder
+  /// before a day is chosen ("End Date"; British English's "End date"), as
+  /// `MaterialLocalizations.dateRangeEndLabel`.
+  String get dateRangeEndLabel => 'End Date';
+
+  /// A date range picker's message for a range that ends before it starts
+  /// ("Invalid range."), as `MaterialLocalizations.invalidDateRangeLabel`.
+  String get invalidDateRangeLabel => 'Invalid range.';
+
+  /// A date picker's header while no day is chosen ("Date"), as
+  /// `MaterialLocalizations.unspecifiedDate`.
+  String get unspecifiedDate => 'Date';
+
+  /// What a screen reader hears for a date picker's button that opens its
+  /// list of years ("Select year"), as
+  /// `MaterialLocalizations.selectYearSemanticsLabel`.
+  String get selectYearSemanticsLabel => 'Select year';
+
+  /// A date picker's button that shows the calendar in place of a typed
+  /// date ("Switch to calendar"), as
+  /// `MaterialLocalizations.calendarModeButtonLabel`.
+  String get calendarModeButtonLabel => 'Switch to calendar';
+
+  /// A date picker's button that takes a typed date in place of the
+  /// calendar ("Switch to input"), as
+  /// `MaterialLocalizations.inputDateModeButtonLabel`.
+  String get inputDateModeButtonLabel => 'Switch to input';
+
+  /// A time picker's title while the time is typed ("Enter time"), as
+  /// `MaterialLocalizations.timePickerInputHelpText`. Its title on the dial
+  /// is `timePickerDialHelpText` ([RawPickerWords]).
+  String get timePickerInputHelpText => 'Enter time';
+
+  /// What a screen reader announces when a time picker's dial turns to the
+  /// hours ("Select hours"), as
+  /// `MaterialLocalizations.timePickerHourModeAnnouncement`.
+  String get timePickerHourModeAnnouncement => 'Select hours';
+
+  /// What a screen reader announces when a time picker's dial turns to the
+  /// minutes ("Select minutes"), as
+  /// `MaterialLocalizations.timePickerMinuteModeAnnouncement`.
+  String get timePickerMinuteModeAnnouncement => 'Select minutes';
+
+  /// A time picker's button that shows the dial in place of a typed time
+  /// ("Switch to dial picker mode"), as
+  /// `MaterialLocalizations.dialModeButtonLabel`.
+  String get dialModeButtonLabel => 'Switch to dial picker mode';
+
+  /// A time picker's button that takes a typed time in place of the dial
+  /// ("Switch to text input mode"), as
+  /// `MaterialLocalizations.inputTimeModeButtonLabel`.
+  String get inputTimeModeButtonLabel => 'Switch to text input mode';
+
+  /// [weekday]'s narrow name (DateTime.monday … DateTime.sunday), a month's
+  /// column header: one letter where the language has one (from Monday,
+  /// English's M T W T F S S, German's M D M D F S S, Chinese's 一 二 三 四
+  /// 五 六 日), as `MaterialLocalizations.narrowWeekdays` has them (a list
+  /// from Sunday there). [formatShortWeekday] is a weekday's short name.
+  String formatNarrowWeekday(int weekday) =>
+      const <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'][weekday - 1];
 }
 
 /// The text in English, with no localizations package: American English's
@@ -700,6 +789,16 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
     'Friday',
     'Saturday',
     'Sunday',
+  ];
+
+  static const List<String> _narrowWeekdays = <String>[
+    'M',
+    'T',
+    'W',
+    'T',
+    'F',
+    'S',
+    'S',
   ];
 
   @override
@@ -877,6 +976,57 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
     1 => '1 character remaining',
     _ => '$remaining characters remaining',
   };
+
+  @override
+  String get closeButtonTooltip => 'Close';
+
+  @override
+  String get popupMenuLabel => 'Popup menu';
+
+  @override
+  String get scrimLabel => 'Scrim';
+
+  @override
+  String get dateRangePickerHelpText => 'Select range';
+
+  @override
+  String get dateRangeStartLabel => 'Start Date';
+
+  @override
+  String get dateRangeEndLabel => 'End Date';
+
+  @override
+  String get invalidDateRangeLabel => 'Invalid range.';
+
+  @override
+  String get unspecifiedDate => 'Date';
+
+  @override
+  String get selectYearSemanticsLabel => 'Select year';
+
+  @override
+  String get calendarModeButtonLabel => 'Switch to calendar';
+
+  @override
+  String get inputDateModeButtonLabel => 'Switch to input';
+
+  @override
+  String get timePickerInputHelpText => 'Enter time';
+
+  @override
+  String get timePickerHourModeAnnouncement => 'Select hours';
+
+  @override
+  String get timePickerMinuteModeAnnouncement => 'Select minutes';
+
+  @override
+  String get dialModeButtonLabel => 'Switch to dial picker mode';
+
+  @override
+  String get inputTimeModeButtonLabel => 'Switch to text input mode';
+
+  @override
+  String formatNarrowWeekday(int weekday) => _narrowWeekdays[weekday - 1];
 
   @override
   String formProblemsMessage(int count) =>
@@ -1589,6 +1739,74 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
     remaining,
     super.remainingTextFieldCharacterCount(remaining),
   );
+
+  @override
+  String get closeButtonTooltip =>
+      _word('closeButtonTooltip', super.closeButtonTooltip);
+
+  @override
+  String get popupMenuLabel => _word('popupMenuLabel', super.popupMenuLabel);
+
+  @override
+  String get scrimLabel => _word('scrimLabel', super.scrimLabel);
+
+  @override
+  String get dateRangePickerHelpText =>
+      _word('dateRangePickerHelpText', super.dateRangePickerHelpText);
+
+  @override
+  String get dateRangeStartLabel =>
+      _word('dateRangeStartLabel', super.dateRangeStartLabel);
+
+  @override
+  String get dateRangeEndLabel =>
+      _word('dateRangeEndLabel', super.dateRangeEndLabel);
+
+  @override
+  String get invalidDateRangeLabel =>
+      _word('invalidDateRangeLabel', super.invalidDateRangeLabel);
+
+  @override
+  String get unspecifiedDate => _word('unspecifiedDate', super.unspecifiedDate);
+
+  @override
+  String get selectYearSemanticsLabel =>
+      _word('selectYearSemanticsLabel', super.selectYearSemanticsLabel);
+
+  @override
+  String get calendarModeButtonLabel =>
+      _word('calendarModeButtonLabel', super.calendarModeButtonLabel);
+
+  @override
+  String get inputDateModeButtonLabel =>
+      _word('inputDateModeButtonLabel', super.inputDateModeButtonLabel);
+
+  @override
+  String get timePickerInputHelpText =>
+      _word('timePickerInputHelpText', super.timePickerInputHelpText);
+
+  @override
+  String get timePickerHourModeAnnouncement => _word(
+    'timePickerHourModeAnnouncement',
+    super.timePickerHourModeAnnouncement,
+  );
+
+  @override
+  String get timePickerMinuteModeAnnouncement => _word(
+    'timePickerMinuteModeAnnouncement',
+    super.timePickerMinuteModeAnnouncement,
+  );
+
+  @override
+  String get dialModeButtonLabel =>
+      _word('dialModeButtonLabel', super.dialModeButtonLabel);
+
+  @override
+  String get inputTimeModeButtonLabel =>
+      _word('inputTimeModeButtonLabel', super.inputTimeModeButtonLabel);
+
+  @override
+  String formatNarrowWeekday(int weekday) => _data.narrowWeekdays[weekday % 7];
 
   @override
   String formProblemsMessage(int count) =>

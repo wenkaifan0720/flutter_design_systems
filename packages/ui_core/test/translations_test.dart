@@ -105,6 +105,24 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'drawerLabel': (l) => l.drawerLabel,
   'dragHandleLabel': (l) => l.dragHandleLabel,
   'tabLabel': (l) => l.tabLabel(tabIndex: 2, tabCount: 5),
+  // Material's words of date and time pickers, a popup menu, a scrim and a
+  // close button (material_words_test.dart).
+  'calendarModeButtonLabel': (l) => l.calendarModeButtonLabel,
+  'closeButtonTooltip': (l) => l.closeButtonTooltip,
+  'dateRangeEndLabel': (l) => l.dateRangeEndLabel,
+  'dateRangePickerHelpText': (l) => l.dateRangePickerHelpText,
+  'dateRangeStartLabel': (l) => l.dateRangeStartLabel,
+  'dialModeButtonLabel': (l) => l.dialModeButtonLabel,
+  'inputDateModeButtonLabel': (l) => l.inputDateModeButtonLabel,
+  'inputTimeModeButtonLabel': (l) => l.inputTimeModeButtonLabel,
+  'invalidDateRangeLabel': (l) => l.invalidDateRangeLabel,
+  'popupMenuLabel': (l) => l.popupMenuLabel,
+  'scrimLabel': (l) => l.scrimLabel,
+  'selectYearSemanticsLabel': (l) => l.selectYearSemanticsLabel,
+  'timePickerHourModeAnnouncement': (l) => l.timePickerHourModeAnnouncement,
+  'timePickerInputHelpText': (l) => l.timePickerInputHelpText,
+  'timePickerMinuteModeAnnouncement': (l) => l.timePickerMinuteModeAnnouncement,
+  'unspecifiedDate': (l) => l.unspecifiedDate,
   ..._valueWords,
 };
 
@@ -219,7 +237,8 @@ void main() {
       RawWidgetsLocalizations.supportedLocales.map(_key).toSet(),
       rawLocaleData.keys.where((k) => !k.startsWith('en_')).toSet(),
     );
-    // The English regions Material speaks: English's words, their own
+    // The English regions Material speaks: English's words (British
+    // English's spelling of six outside Canada, as Material's), their own
     // dates.
     expect(rawLocaleData.keys.where((k) => k.startsWith('en_')), [
       'en_AU',
@@ -231,8 +250,29 @@ void main() {
       'en_SG',
       'en_ZA',
     ]);
+    final english = rawLocaleData['en']!.words;
+    final british = rawLocaleData['en_GB']!.words;
+    expect(british.keys, english.keys);
+    expect(
+      [
+        for (final key in english.keys)
+          if (english[key] != british[key]) key,
+      ],
+      [
+        'bottomSheetLabel',
+        'dateRangeEndLabel',
+        'dateRangeStartLabel',
+        'dialogLabel',
+        'lookUpButtonLabel',
+        'popupMenuLabel',
+      ],
+    );
     for (final region in rawLocaleData.keys.where((k) => k.startsWith('en_'))) {
-      expect(rawLocaleData[region]!.words, same(rawLocaleData['en']!.words));
+      expect(
+        rawLocaleData[region]!.words,
+        same(region == 'en_CA' ? english : british),
+        reason: region,
+      );
       expect(
         rawLocaleData[region]!.plurals,
         same(rawLocaleData['en']!.plurals),
