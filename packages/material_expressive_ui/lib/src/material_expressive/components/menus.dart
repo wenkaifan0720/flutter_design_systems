@@ -3108,10 +3108,7 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
       // A context menu: a long press opens it, a tap does not, so it says no
       // collapsed state (a screen reader would offer a tap that opens
       // nothing); it says a long press shows a menu.
-      final showMenu = Localizations.of<MaterialLocalizations>(
-        context,
-        MaterialLocalizations,
-      )?.showMenuTooltip;
+      final showMenu = RawWidgetsLocalizations.of(context).showMenuTooltip;
       return Semantics(
         label: label,
         onLongPress: canOpen ? _open : null,

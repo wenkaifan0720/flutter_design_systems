@@ -1,13 +1,14 @@
 /// Theme presets, foundation resolution, inherited scope and host behavior.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'palette_fixtures.dart';
+
+import 'package:material_expressive_ui/src/material_expressive/parts/behaviour_platform.dart';
 
 void main() {
   testWidgets('a root scope replaces the fallback text style; a nested one '
@@ -286,7 +287,7 @@ void main() {
             platform: platform,
             child: Builder(
               builder: (context) {
-                read = Theme.of(context).platform;
+                read = ExpressiveBehaviourPlatform.of(context);
                 return const SizedBox.shrink();
               },
             ),

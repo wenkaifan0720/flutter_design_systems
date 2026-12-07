@@ -4,8 +4,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
+
 import 'package:flutter/services.dart' show TextInputAction, TextInputType;
 import 'package:flutter/widgets.dart';
 
@@ -19,9 +18,12 @@ import 'focus_ring.dart';
 import 'reach.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/outlined_text_field_tokens.g.dart';
-import 'word_scope.dart';
 import 'part_style.dart';
 import '../component_themes.dart';
+
+import 'package:ui_core/ui_core.dart';
+
+import '../components/text_editing.dart';
 
 /// [child] on [shape] filled with [color] and [states]' state layer of
 /// [contentColor], ringed under keyboard focus.
@@ -465,24 +467,25 @@ class ExpressiveBareField extends StatelessWidget {
     // The placeholder and editable share a centered line. The minimum height
     // keeps the whole field tappable while allowing larger text to increase
     // its height.
-    final input = Material(
-      type: MaterialType.transparency,
-      child: TextField(
-        controller: controller,
-        focusNode: focusNode,
-        enabled: enabled,
-        contextMenuBuilder: expressiveContextMenu,
-        obscureText: obscureText,
-        autofocus: autofocus,
-        keyboardType: keyboardType,
-        textInputAction: textInputAction,
-        onSubmitted: onSubmitted,
-        onEditingComplete: onEditingComplete,
-        onChanged: onChanged,
-        style: style,
-        cursorColor: c.role(ExpressiveOutlinedTextFieldTokens.caretColor),
-        decoration: null,
+    final input = RawTextField(
+      controller: controller,
+      focusNode: focusNode,
+      enabled: enabled,
+      contextMenuBuilder: ExpressiveTextContextMenu.editable,
+      obscureText: obscureText,
+      autofocus: autofocus,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      onSubmitted: onSubmitted,
+      onEditingComplete: onEditingComplete,
+      onChanged: onChanged,
+      style: style,
+      cursorColor: c.role(ExpressiveOutlinedTextFieldTokens.caretColor),
+      selectionControls: ExpressiveTextSelectionControls.of(
+        defaultTargetPlatform,
       ),
+      magnifierConfiguration: ExpressiveTextMagnifier.configuration,
+      keyboardAppearance: ExpressiveTheme.of(context).brightness,
     );
     final hint = hintText;
     Widget field = ExpressiveLineReach(

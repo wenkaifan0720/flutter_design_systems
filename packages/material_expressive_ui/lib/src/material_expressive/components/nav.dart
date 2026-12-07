@@ -4,7 +4,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -45,6 +44,8 @@ import 'badge.dart';
 import '../parts/style_layers.dart';
 import 'overlays.dart' show ExpressivePopupRoute;
 import '../parts/child_widgets.dart';
+
+import 'package:ui_core/ui_core.dart';
 
 // ---------------------------------------------------------------------------
 // Items
@@ -883,10 +884,8 @@ Future<int?> showExpressiveNavigationDrawer(
       barrierColor: colors
           .role(ExpressiveScrimTokens.containerColor)
           .withValues(alpha: ExpressiveScrimTokens.containerOpacity),
-      barrierLabel: Localizations.of<MaterialLocalizations>(
-        context,
-        MaterialLocalizations,
-      )?.modalBarrierDismissLabel,
+      barrierLabel: RawWidgetsLocalizations.of(context)
+          .modalBarrierDismissLabel,
       // In from the leading edge; a spring's overshoot never lifts it off
       // the edge.
       transitionBuilder: (context, animation, child) => AnimatedBuilder(
@@ -907,10 +906,7 @@ Future<int?> showExpressiveNavigationDrawer(
           scopesRoute: true,
           namesRoute: true,
           explicitChildNodes: true,
-          label: Localizations.of<MaterialLocalizations>(
-            context,
-            MaterialLocalizations,
-          )?.drawerLabel,
+          label: RawWidgetsLocalizations.of(context).drawerLabel,
           child: ExpressiveNavigationRail._modal(
             destinations: destinations,
             selectedIndex: selectedIndex,

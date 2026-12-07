@@ -4,7 +4,6 @@
 // does: on the web a face loaded at run time (a Noto Sans JP subset, say)
 // draws only where a style names it. The look's faces keep their package's
 // name; the fallback faces, the app's own, keep theirs.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -88,32 +87,6 @@ void main() {
     expect(own.bodyLarge.fontFamily, 'packages/brand_fonts/Brand');
     expect(own.displayLarge.fontFamily, 'packages/brand_fonts/Brand');
     expect(own.bodyLarge.fontFamilyFallback, _fallback);
-  });
-
-  testWidgets("the Material theme under the look's parts names them", (
-    tester,
-  ) async {
-    late ThemeData material;
-    late TextStyle text;
-    await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => ExpressiveHost(
-          theme: _theme(Brightness.light),
-          darkTheme: _theme(Brightness.dark),
-          child: child!,
-        ),
-        home: Builder(
-          builder: (context) {
-            material = Theme.of(context);
-            text = DefaultTextStyle.of(context).style;
-            return const SizedBox.shrink();
-          },
-        ),
-      ),
-    );
-    expect(material.textTheme.bodyMedium!.fontFamilyFallback, _fallback);
-    expect(material.textTheme.titleLarge!.fontFamilyFallback, _fallback);
-    expect(text.fontFamilyFallback, _fallback);
   });
 
   testWidgets('a theme over a bare app sets text that names them', (

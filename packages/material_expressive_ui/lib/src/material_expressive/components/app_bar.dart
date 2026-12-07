@@ -5,8 +5,6 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialLocalizations, MaterialType, TextField, Theme;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
@@ -29,7 +27,6 @@ import '../internal/tokens/filled_text_field_tokens.g.dart';
 import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/search_bar_tokens.g.dart';
 import '../internal/tokens/search_view_tokens.g.dart';
-import '../parts/word_scope.dart';
 import '../motion.dart';
 import '../states.dart';
 import '../strings.dart';
@@ -45,6 +42,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../glyphs.dart';
 import '../parts/corners.dart';
+import '../parts/behaviour_platform.dart';
+import 'text_editing.dart';
 
 // ---------------------------------------------------------------------------
 // Easings Compose maps scroll and gesture fractions through (layout
@@ -374,26 +373,19 @@ class ExpressiveAppBar extends StatelessWidget {
   /// close in a sheet or a full-screen dialog, nothing on a root. It pops
   /// the route.
   static Widget? autoLeading(BuildContext context) {
-    final localizations = Localizations.of<MaterialLocalizations>(
-      context,
-      MaterialLocalizations,
-    );
+    final localizations = RawWidgetsLocalizations.of(context);
     void pop() => Navigator.maybePop(context);
     return switch (RawRoutePresentation.of(context)) {
       RawRoutePresentation.root => null,
       RawRoutePresentation.pushed => ExpressiveIconButton(
         const ExpressiveGlyph(RawGlyph.back),
         onPressed: pop,
-        semanticLabel:
-            localizations?.backButtonTooltip ??
-            ExpressiveLocalizations.of(context).back,
+        semanticLabel: localizations.backButtonTooltip,
       ),
       RawRoutePresentation.sheet => ExpressiveIconButton(
         const ExpressiveGlyph(RawGlyph.close),
         onPressed: pop,
-        semanticLabel:
-            localizations?.closeButtonTooltip ??
-            ExpressiveLocalizations.of(context).close,
+        semanticLabel: localizations.closeButtonLabel,
       ),
     };
   }
@@ -655,12 +647,7 @@ class _ActionsRow extends StatelessWidget {
           ),
       ...overflow,
     ];
-    final label =
-        Localizations.of<MaterialLocalizations>(
-          context,
-          MaterialLocalizations,
-        )?.showMenuTooltip ??
-        ExpressiveLocalizations.of(context).moreOptions;
+    final label = RawWidgetsLocalizations.of(context).showMenuTooltip;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -1678,7 +1665,7 @@ class ExpressiveSearchBarState extends State<ExpressiveSearchBar> {
           .spring(ExpressiveSearchBarBehavior.expandMotion),
       collapse: ExpressiveMotion.of(context)
           .spring(ExpressiveSearchBarBehavior.collapseMotion),
-      platform: Theme.of(context).platform,
+      platform: ExpressiveBehaviourPlatform.of(context),
     );
     setState(() => _route = route);
     widget.onOpen?.call();
@@ -2179,10 +2166,7 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
       if (_hovered) WidgetState.hovered,
     };
     final resolved = t.searchTheme.layeredUnder(widget.style);
-    final localizations = Localizations.of<MaterialLocalizations>(
-      context,
-      MaterialLocalizations,
-    );
+    final localizations = RawWidgetsLocalizations.of(context);
     final style = t.type
         .of(ExpressiveSearchBarTokens.inputTextFont)
         .copyWith(
@@ -2215,9 +2199,7 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
           // decorated `BasicTextField` is: the line is centred in it, and a
           // tap anywhere in that height places the caret.
           text: Semantics(
-            label:
-                localizations?.searchFieldLabel ??
-                ExpressiveLocalizations.of(context).search,
+            label: localizations.searchFieldLabel,
             hint: widget.hintText ?? ExpressiveLocalizations.of(context).search,
             child: ExpressiveLineReach(
               height: _searchRowHeight(context, resolved, states),
@@ -2245,23 +2227,26 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
                           ),
                         ),
                       ),
-                    Material(
-                      type: MaterialType.transparency,
-                      child: TextField(
-                        controller: _controller,
-                        focusNode: _focus,
-                        contextMenuBuilder: expressiveContextMenu,
-                        decoration: null,
-                        style: style,
-                        cursorColor: t.colors.role(
-                          ExpressiveFilledTextFieldTokens.caretColor,
-                        ),
-                        maxLines: 1,
-                        textInputAction: TextInputAction.search,
-                        autofocus: widget.autofocus,
-                        onChanged: widget.onChanged,
-                        onSubmitted: widget.onSubmitted,
+                    RawTextField(
+                      controller: _controller,
+                      focusNode: _focus,
+                      contextMenuBuilder: ExpressiveTextContextMenu.editable,
+                      style: style,
+                      cursorColor: t.colors.role(
+                        ExpressiveFilledTextFieldTokens.caretColor,
                       ),
+                      maxLines: 1,
+                      textInputAction: TextInputAction.search,
+                      autofocus: widget.autofocus,
+                      onChanged: widget.onChanged,
+                      onSubmitted: widget.onSubmitted,
+                      selectionControls: ExpressiveTextSelectionControls.of(
+                        defaultTargetPlatform,
+                      ),
+                      magnifierConfiguration:
+                          ExpressiveTextMagnifier.configuration,
+                      keyboardAppearance: ExpressiveTheme.of(context)
+                          .brightness,
                     ),
                   ],
                 ),

@@ -8,11 +8,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoApp, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        DefaultMaterialLocalizations,
-        MaterialApp,
-        TextSelectionTheme,
-        ThemeData;
+    show DefaultMaterialLocalizations, MaterialApp, ThemeData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -312,10 +308,10 @@ void main() {
       expect(pressed, 1);
       final editable = tester.widget<EditableText>(find.byType(EditableText));
       expect(editable.cursorColor, grove.colors.primary);
-      final selection = TextSelectionTheme.of(
-        tester.element(find.byType(EditableText)),
+      expect(
+        editable.selectionControls,
+        ExpressiveTextSelectionControls.of(defaultTargetPlatform),
       );
-      expect(selection.selectionHandleColor, grove.colors.primary);
       expect(
         editable.selectionColor,
         // Compose's TextSelectionBackgroundOpacity.

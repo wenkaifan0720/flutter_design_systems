@@ -2,7 +2,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart' show RawMotionMode, RawMotionScope;
 
@@ -11,15 +11,12 @@ import '../parts/snack_host.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../motion.dart';
 import '../theme.dart';
-import 'page_transitions.dart' show expressivePageTransitions;
+import '../parts/behaviour_platform.dart';
 
 /// The app's host: mounts the Expressive theme in force (light or dark by
 /// [brightness], or by the platform's when null) on an
-/// [ExpressiveTheme]; under it a thin Material [ThemeData] for the
-/// primitives Expressive builds on (ripples, text editing and selection,
-/// scrolling, page transitions), whose platform is [platform] or the
-/// device's; the
-/// background (the `surface` role); the text and icon defaults (Compose's
+/// [ExpressiveTheme]; the platform its parts behave as ([platform], or the
+/// device's); the background (the `surface` role); the text and icon defaults (Compose's
 /// `bodyLarge` in `onSurface`); the text-selection colours (primary, its
 /// background at `ExpressiveHostBehavior.textSelectionBackgroundOpacity`); and on
 /// Android, edge-to-edge system bars: transparent, their icons contrasting
@@ -85,9 +82,10 @@ class ExpressiveHost extends StatefulWidget {
   /// The brightness to wear; null follows the platform's.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows — scroll physics, text
-  /// selection, back gestures — as `ThemeData.platform` does; null follows
-  /// the device's (`defaultTargetPlatform`). A preview that draws one
+  /// The platform whose behaviour Expressive's parts follow — a page's motion
+  /// and back gesture, a sheet's swipe, a ripple — as `ThemeData.platform`
+  /// does for Material's; null follows the device's (`defaultTargetPlatform`).
+  /// A text field follows the device's. A preview that draws one
   /// platform's phone on another device passes the platform it draws.
   /// The system bars are the device's, not the drawn platform's: the
   /// outermost host asks for edge-to-edge whenever the device is Android,
@@ -109,109 +107,6 @@ class ExpressiveHost extends StatefulWidget {
   /// ExpressiveHost(density: ExpressiveDensity.compact, child: child)
   /// ```
   final ExpressiveDensity? density;
-
-  /// The thin Material [ThemeData] the primitives read under [theme] on
-  /// [platform]: built once per pair, since a [ThemeData] is costly to make.
-  static ThemeData _primitivesOf(
-    ExpressiveThemeData theme,
-    TargetPlatform platform,
-  ) {
-    if (_primitives.length > _primitivesCap) _primitives.clear();
-    return _primitives[(theme, platform)] ??= _buildPrimitives(theme, platform);
-  }
-
-  static const int _primitivesCap = 32;
-
-  static final _primitives =
-      <(ExpressiveThemeData, TargetPlatform), ThemeData>{};
-
-  static ThemeData _buildPrimitives(
-    ExpressiveThemeData theme,
-    TargetPlatform platform,
-  ) {
-    final c = theme.colors;
-    return ThemeData(
-      brightness: theme.brightness,
-      platform: platform,
-      colorScheme: _materialColorScheme(c, theme.brightness),
-      // The theme's text typeface, under the name Flutter registers it by
-      // (`packages/<package>/<family>` from a package), so Flutter's own
-      // widgets (a Material list tile, a tooltip) wear an app's typeface as
-      // Expressive's parts do.
-      fontFamily: theme.type.bodyLarge.fontFamily,
-      // And the typefaces it falls back to for a script that typeface lacks.
-      fontFamilyFallback: theme.type.bodyLarge.fontFamilyFallback,
-      scaffoldBackgroundColor: c.surface,
-      canvasColor: c.surface,
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      // An app's own page routes push as an ExpressivePage does, on every
-      // platform.
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: expressivePageTransitions,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: c.primary,
-        selectionColor: _selectionOf(c),
-        selectionHandleColor: c.primary,
-      ),
-    );
-  }
-
-  /// Flutter's [ColorScheme] with Expressive's roles, for the primitives
-  /// that read one (never for drawing a component).
-  static ColorScheme _materialColorScheme(
-    ExpressiveColorScheme c,
-    Brightness brightness,
-  ) => ColorScheme(
-    brightness: brightness,
-    primary: c.primary,
-    onPrimary: c.onPrimary,
-    primaryContainer: c.primaryContainer,
-    onPrimaryContainer: c.onPrimaryContainer,
-    primaryFixed: c.primaryFixed,
-    primaryFixedDim: c.primaryFixedDim,
-    onPrimaryFixed: c.onPrimaryFixed,
-    onPrimaryFixedVariant: c.onPrimaryFixedVariant,
-    secondary: c.secondary,
-    onSecondary: c.onSecondary,
-    secondaryContainer: c.secondaryContainer,
-    onSecondaryContainer: c.onSecondaryContainer,
-    secondaryFixed: c.secondaryFixed,
-    secondaryFixedDim: c.secondaryFixedDim,
-    onSecondaryFixed: c.onSecondaryFixed,
-    onSecondaryFixedVariant: c.onSecondaryFixedVariant,
-    tertiary: c.tertiary,
-    onTertiary: c.onTertiary,
-    tertiaryContainer: c.tertiaryContainer,
-    onTertiaryContainer: c.onTertiaryContainer,
-    tertiaryFixed: c.tertiaryFixed,
-    tertiaryFixedDim: c.tertiaryFixedDim,
-    onTertiaryFixed: c.onTertiaryFixed,
-    onTertiaryFixedVariant: c.onTertiaryFixedVariant,
-    error: c.error,
-    onError: c.onError,
-    errorContainer: c.errorContainer,
-    onErrorContainer: c.onErrorContainer,
-    surface: c.surface,
-    onSurface: c.onSurface,
-    surfaceDim: c.surfaceDim,
-    surfaceBright: c.surfaceBright,
-    surfaceContainerLowest: c.surfaceContainerLowest,
-    surfaceContainerLow: c.surfaceContainerLow,
-    surfaceContainer: c.surfaceContainer,
-    surfaceContainerHigh: c.surfaceContainerHigh,
-    surfaceContainerHighest: c.surfaceContainerHighest,
-    onSurfaceVariant: c.onSurfaceVariant,
-    outline: c.outline,
-    outlineVariant: c.outlineVariant,
-    shadow: c.shadow,
-    scrim: c.scrim,
-    inverseSurface: c.inverseSurface,
-    onInverseSurface: c.inverseOnSurface,
-    inversePrimary: c.inversePrimary,
-    surfaceTint: c.surfaceTint,
-  );
 
   static Color _selectionOf(ExpressiveColorScheme c) => c.primary.withValues(
     alpha: ExpressiveHostBehavior.textSelectionBackgroundOpacity,
@@ -299,28 +194,20 @@ class ExpressiveHost extends StatefulWidget {
   }
 }
 
-/// The dark theme a host wears and the platform it follows, published for
-/// [ExpressiveMediaTheme].
+/// The dark theme a host wears, published for [ExpressiveMediaTheme].
 class _ExpressiveHostDark extends InheritedWidget {
-  const _ExpressiveHostDark({
-    required this.dark,
-    required this.platform,
-    required super.child,
-  });
+  const _ExpressiveHostDark({required this.dark, required super.child});
 
   final ExpressiveThemeData dark;
 
-  final TargetPlatform platform;
-
   @override
   bool updateShouldNotify(_ExpressiveHostDark oldWidget) =>
-      dark != oldWidget.dark || platform != oldWidget.platform;
+      dark != oldWidget.dark;
 }
 
 /// A subtree on a media background — a full-bleed feed of video or photographs:
-/// the host's dark theme ([ExpressiveHost.mediaThemeOf]), the primitives it
-/// reads on the host's platform and its system bars — light icons —
-/// whatever brightness the app is in. Wrap a page that stands on media (a
+/// the host's dark theme ([ExpressiveHost.mediaThemeOf]) and its system bars
+/// — light icons — whatever brightness the app is in. Wrap a page that stands on media (a
 /// feed's root, a pushed player) in one, so its app bar and back arrow are
 /// drawn in the dark scheme, and a part of your own that stands on media the
 /// same way; the gallery's shell mounts one around its bar on a media tab.
@@ -338,19 +225,11 @@ class ExpressiveMediaTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ExpressiveHost.mediaThemeOf(context);
-    final platform =
-        context
-            .dependOnInheritedWidgetOfExactType<_ExpressiveHostDark>()
-            ?.platform ??
-        defaultTargetPlatform;
     return ExpressiveTheme(
       data: theme,
-      child: Theme(
-        data: ExpressiveHost._primitivesOf(theme, platform),
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: ExpressiveHost.systemBarsOf(theme),
-          child: child,
-        ),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: ExpressiveHost.systemBarsOf(theme),
+        child: child,
       ),
     );
   }
@@ -420,17 +299,16 @@ class _ExpressiveHostState extends State<ExpressiveHost> {
       mode: motion,
       child: _ExpressiveHostDark(
         dark: dark,
-        platform: platform,
         child: ExpressiveSpringTween<ExpressiveThemeData>(
           value: theme,
           motion: ExpressiveMotionKey.defaultEffects,
           lerp: ExpressiveThemeData.lerp,
           builder: (context, theme, child) {
             final c = theme.colors;
-            return ExpressiveTheme(
-              data: theme,
-              child: Theme(
-                data: ExpressiveHost._primitivesOf(theme, platform),
+            return ExpressiveBehaviourPlatform(
+              platform: platform,
+              child: ExpressiveTheme(
+                data: theme,
                 child: AnnotatedRegion<SystemUiOverlayStyle>(
                   value: ExpressiveHost.systemBarsOf(theme),
                   child: ColoredBox(

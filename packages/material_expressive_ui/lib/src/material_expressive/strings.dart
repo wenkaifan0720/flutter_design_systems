@@ -411,12 +411,10 @@ class ExpressiveLocalizations {
 
   // Chrome.
 
-  /// The back button, when no `MaterialLocalizations` are in scope
-  /// ([RawWidgetsLocalizations.backButtonTooltip]).
+  /// The back button ([RawWidgetsLocalizations.backButtonTooltip]).
   String get back => _shared.backButtonTooltip;
 
-  /// The close button, when no `MaterialLocalizations` are in scope
-  /// ([RawWidgetsLocalizations.closeButtonLabel]).
+  /// The close button ([RawWidgetsLocalizations.closeButtonLabel]).
   String get close => _shared.closeButtonLabel;
 
   /// An overflow menu or a split button's menu half

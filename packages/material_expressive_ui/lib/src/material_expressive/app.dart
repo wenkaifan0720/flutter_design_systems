@@ -4,16 +4,14 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        DefaultMaterialLocalizations,
-        GlobalMaterialLocalizations,
-        MaterialScrollBehavior;
+    show DefaultMaterialLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter/widgets.dart';
 
 import 'components/host.dart';
 import 'components/page.dart';
 import 'strings.dart';
 import 'theme.dart';
+import 'parts/scroll_behavior.dart';
 
 /// An Expressive app: a [WidgetsApp] with Material 3 Expressive installed,
 /// as `CupertinoApp` is Cupertino's. One import draws an app.
@@ -259,7 +257,8 @@ class ExpressiveApp extends StatefulWidget {
   final String? restorationScopeId;
 
   /// How the app's scroll views scroll (their physics, the devices that
-  /// drag them, their bar and overscroll); null scrolls as Material does.
+  /// drag them, their bar and overscroll); null scrolls as Material does, in
+  /// the theme's colours.
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -575,7 +574,7 @@ class _ExpressiveAppState extends State<ExpressiveApp> {
             restorationScopeId: widget.restorationScopeId,
           );
     return ScrollConfiguration(
-      behavior: widget.scrollBehavior ?? const MaterialScrollBehavior(),
+      behavior: widget.scrollBehavior ?? const ExpressiveAppScrollBehavior(),
       child: HeroControllerScope(controller: _heroes, child: app),
     );
   }

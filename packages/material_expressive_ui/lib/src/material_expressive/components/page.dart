@@ -6,7 +6,6 @@ import 'dart:ui' show lerpDouble;
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransition, CupertinoRouteTransitionMixin;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/services.dart' show PredictiveBackEvent, SwipeEdge;
 import 'package:flutter/widgets.dart';
 
@@ -15,6 +14,7 @@ import '../motion.dart';
 import '../theme.dart';
 import 'overlays.dart' show ExpressiveBackHandleRoute;
 import 'page_transitions.dart';
+import '../parts/behaviour_platform.dart';
 
 /// A [Page] for a route pushed off a root, for `Navigator.pages` or a
 /// router's page builder. The page's chrome is derived, never authored: a screen inside
@@ -55,8 +55,10 @@ class ExpressivePage<T> extends Page<T> {
   static const Curve predictiveBackEasing = Cubic(0.1, 0.1, 0, 1);
 
   @override
-  Route<T> createRoute(BuildContext context) =>
-      _ExpressivePageRoute<T>(page: this, platform: Theme.of(context).platform);
+  Route<T> createRoute(BuildContext context) => _ExpressivePageRoute<T>(
+    page: this,
+    platform: ExpressiveBehaviourPlatform.of(context),
+  );
 }
 
 /// Whether [platform] pushes with the Cupertino slide: iOS alone. On macOS
@@ -127,7 +129,7 @@ class ExpressivePageRoute<T> extends PageRoute<T>
 
   @override
   void install() {
-    _platform ??= Theme.of(navigator!.context).platform;
+    _platform ??= ExpressiveBehaviourPlatform.of(navigator!.context);
     super.install();
   }
 
@@ -176,7 +178,7 @@ class ExpressivePageRoute<T> extends PageRoute<T>
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final platform = _platform = Theme.of(context).platform;
+    final platform = _platform = ExpressiveBehaviourPlatform.of(context);
     if (_slides(platform)) {
       return CupertinoRouteTransitionMixin.buildPageTransitions<T>(
         this,
@@ -242,7 +244,7 @@ mixin ExpressivePredictiveBackRoute<T> on PageRoute<T> {
   /// The platform whose back the route follows: never iOS, whose back is
   /// the edge swipe.
   TargetPlatform get predictiveBackPlatform =>
-      Theme.of(navigator!.context).platform;
+      ExpressiveBehaviourPlatform.of(navigator!.context);
 
   @override
   void install() {
@@ -382,7 +384,7 @@ Widget? _delegatedPageTransition(
   Animation<double> secondaryAnimation,
   bool allowSnapshotting,
   Widget? child,
-) => _slides(Theme.of(context).platform)
+) => _slides(ExpressiveBehaviourPlatform.of(context))
     ? CupertinoPageTransition.delegatedTransition(
         context,
         animation,

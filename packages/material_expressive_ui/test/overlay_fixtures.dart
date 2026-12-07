@@ -147,6 +147,13 @@ final raisedOverlays = <String, (Widget, Future<void> Function(WidgetTester))>{
       await tester.tap(halves.last);
     },
   ),
+  'field menu': (
+    const ExpressiveTextField(labelText: 'Note'),
+    (tester) async {
+      await tester.enterText(find.byType(EditableText), 'Morning pages');
+      await tester.longPress(find.byType(EditableText));
+    },
+  ),
   'fab menu': (
     ExpressiveFabMenu(
       icon: const Icon(ExpressiveSymbols.add),

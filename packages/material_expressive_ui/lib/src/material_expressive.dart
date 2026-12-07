@@ -79,6 +79,7 @@ export 'material_expressive/components/sliders.dart';
 export 'material_expressive/components/splash.dart';
 export 'material_expressive/components/split_button.dart';
 export 'material_expressive/components/table.dart';
+export 'material_expressive/components/text_editing.dart';
 export 'material_expressive/components/text_fields.dart';
 export 'material_expressive/components/toast.dart';
 export 'material_expressive/components/toolbar.dart';

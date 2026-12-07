@@ -884,3 +884,15 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'textStart'
+  - title: "Replace with 'ExpressiveTextContextMenu.editable'"
+    date: 2026-12-07
+    element:
+      uris: ['material_expressive_parts.dart', 'material_expressive_ui.dart']
+      function: 'expressiveContextMenu'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['material_expressive_parts.dart', 'material_expressive_ui.dart']
+          method: 'editable'
+          inClass: 'ExpressiveTextContextMenu'
+          static: true

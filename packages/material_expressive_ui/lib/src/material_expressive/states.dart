@@ -13,8 +13,7 @@ import 'package:material_ui/material_ui.dart'
         Material,
         MaterialType,
         NoSplash,
-        RectCallback,
-        Theme;
+        RectCallback;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -34,6 +33,7 @@ import 'motion.dart';
 import 'shape.dart';
 import 'theme.dart';
 import 'parts/style_layers.dart';
+import 'parts/behaviour_platform.dart';
 
 /// A pressable's shapes (Compose's `ButtonShapes`, plus a toggle's
 /// `checkedShape`): at rest, while pressed, and while selected. Pressed
@@ -996,7 +996,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     final ripple =
         customOverlay?.resolve({..._states, WidgetState.pressed}) ??
         content.withValues(alpha: layers.pressedOpacity);
-    final splash = _splashFactory(Theme.of(context).platform);
+    final splash = _splashFactory(ExpressiveBehaviourPlatform.of(context));
     // The pressed layer is the ripple itself, held while the press lasts
     // (Compose's ripple draws no separate pressed state layer). Flutter's
     // ripple holds; its sparkle (Android) fades on its own 617 ms in, so

@@ -1,15 +1,43 @@
 ## 4.1.0
 
-Plain names, plain docs, a tidier runtime. Nothing breaks: every old name still works, marked deprecated, and
-`dart fix --apply` moves your code to the new one.
+Plain names, plain docs, a tidier runtime, less Material. Nothing breaks: every old name still works, marked deprecated,
+and `dart fix --apply` moves your code to the new one.
 
 - **Renamed** (the old name is deprecated): `ExpressiveMenu.wordsStart` is `textStart`.
-- **Deprecated, going in 5.0:** `expressiveWithPlatformWords`. `ExpressiveTheme` installs what Expressive's parts
-  need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- **Deprecated:** in `material_expressive_parts.dart`, `expressiveContextMenu` is `ExpressiveTextContextMenu.editable`
+  (`dart fix` moves it). Going in 5.0: `expressiveWithPlatformWords`: the look's parts no longer read Material's or
+  Cupertino's words. Until 5.0 the theme still gives them to your own Material or Cupertino widgets; from 5.0 those take
+  flutter_localizations' delegates.
 - Buttons, chips and the other pressables, the slider's handle, the scroll field and the tooltip show the keyboard's
-  focus as ui_core's parts do (`RawFocusShown`): after a key, not after a click, and a mouse that connects before
-  any input no longer keeps the ring away.
+  focus as ui_core's parts do (`RawFocusShown`): after a key, not after a click, and a mouse that connects before any
+  input no longer keeps the ring away.
 - The API docs use plain Flutter words: text, space, action, highlighted, light and dark mode.
+- **Text fields on ui_core.** `ExpressiveTextField` and the fields built on it (search bar, selects, date and time
+  inputs) stand on ui_core's `RawTextField`, with Expressive's own copy and paste menu (`ExpressiveTextContextMenu`),
+  selection handles (`ExpressiveTextSelectionControls`) and lens (`ExpressiveTextMagnifier`), drawn as Material 3 draws
+  them. The menu is Expressive's on every platform: on iOS and macOS it was Cupertino's, and the iOS system menu is no
+  longer used. On a phone it is one line that pages what doesn't fit, turned by a chevron at either end, where
+  Material's opened a list. The text, the caret and the box are as before.
+- **No Material under Expressive.** `ExpressiveHost` and `ExpressiveMediaTheme` no longer put a Material `Theme` under
+  the app: a field's caret and selection take the theme's colours from `DefaultSelectionStyle`, and the parts' words
+  (back, close, search, dismiss, the drawer's and the sheet's names) come from ui_core's `RawWidgetsLocalizations`. An
+  app's own Material widgets under the host draw in Material's default colours, no longer the Expressive scheme; an app
+  on `MaterialApp` whose `MaterialPageRoute`s should move as Expressive's pages do gives its `ThemeData` a
+  `PageTransitionsTheme(builders: expressivePageTransitions)`.
+- **Scrolling.** `ExpressiveApp` scrolls as Material does, on the host's platform, with no Material theme: a stretch
+  past the end on Android, a scrollbar on a desktop in the theme's `onSurface`.
+- **Platforms.** A page's motion and back swipe, a sheet's swipe and a ripple follow the host's platform
+  (`ExpressiveHost.platform`, else the app's scrolling platform, which a `MaterialApp`'s theme sets), as before. A text
+  field's gestures, handles and lens follow the device's platform, as ui_core's `RawTextField` does.
+- **`ExpressiveApp` and `ExpressiveTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the app
+  gives none, they give an app's own Material or Cupertino widgets Material's and Cupertino's words, in the app's
+  language where material_ui and cupertino_ui translate it. 5.0 stops giving them: an app that uses Material or
+  Cupertino widgets adds their delegates itself.
+- **Dependencies.** material_expressive_ui depends on ui_core ^3.2.0, material_color_utilities, material_ui and
+  cupertino_ui. material_ui stays for `ExpressiveThemeData.from`'s seed scheme (Material's `ColorScheme.fromSeed`),
+  `expressivePageTransitions` (a map of Material `PageTransitionsBuilder`s), the ripple, the pickers' words and a menu's
+  name Material says too, and the words the app and the theme give until 5.0; cupertino_ui for the iOS page transition
+  and back swipe and those words.
 
 ## 4.0.0
 

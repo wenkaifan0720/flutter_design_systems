@@ -1,6 +1,5 @@
-/// The host: the ground, text and icon defaults, the thin primitives
-/// theme in Expressive's colours on the ambient platform, Android's
-/// edge-to-edge bars, and no text-scale clamp.
+/// The host: the ground, text and icon defaults, the selection colours,
+/// Android's edge-to-edge bars, and no text-scale clamp.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -43,23 +42,14 @@ void main() {
       expect(text.color, t.colors.onSurface);
       expect(IconTheme.of(inside).color, t.colors.onSurface);
 
-      // The primitives read Expressive's roles.
-      final material = Theme.of(inside);
-      expect(material.brightness, brightness);
-      expect(material.colorScheme.primary, t.colors.primary);
+      // The caret and the selection in Expressive's roles.
+      expect(DefaultSelectionStyle.of(inside).cursorColor, t.colors.primary);
       expect(
-        material.colorScheme.surfaceContainerHighest,
-        t.colors.surfaceContainerHighest,
-      );
-      expect(material.colorScheme.onInverseSurface, t.colors.inverseOnSurface);
-      expect(material.textSelectionTheme.cursorColor, t.colors.primary);
-      expect(
-        material.textSelectionTheme.selectionColor,
+        DefaultSelectionStyle.of(inside).selectionColor,
         t.colors.primary.withValues(
           alpha: ExpressiveHostBehavior.textSelectionBackgroundOpacity,
         ),
       );
-      expect(DefaultSelectionStyle.of(inside).cursorColor, t.colors.primary);
 
       // Edge-to-edge bars, icons contrasting with the ground.
       final bars = tester
@@ -152,21 +142,21 @@ void main() {
     });
   });
 
-  testWidgets("a brand's typeface reaches Expressive's parts and Flutter's own "
-      'widgets', (tester) async {
-    final base = ExpressiveThemeData.baseline(Brightness.light);
-    final theme = base.copyWith(
-      type: base.type.copyWith(text: const RawTypeface(family: 'Inter')),
-    );
-    late BuildContext inside;
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: ExpressiveHost(
-          theme: theme,
-          brightness: Brightness.light,
-          child: Material(
-            type: MaterialType.transparency,
+  testWidgets(
+    "a brand's typeface reaches Expressive's parts and the text under "
+    'the host',
+    (tester) async {
+      final base = ExpressiveThemeData.baseline(Brightness.light);
+      final theme = base.copyWith(
+        type: base.type.copyWith(text: const RawTypeface(family: 'Inter')),
+      );
+      late BuildContext inside;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: ExpressiveHost(
+            theme: theme,
+            brightness: Brightness.light,
             child: Builder(
               builder: (context) {
                 inside = context;
@@ -176,41 +166,41 @@ void main() {
                       child: const Text('Expressive'),
                       onPressed: () {},
                     ),
-                    const ListTile(title: Text('Material')),
+                    const Text('Plain'),
                   ],
                 );
               },
             ),
           ),
         ),
-      ),
-    );
-    String? family(String text) => tester
-        .renderObject<RenderParagraph>(find.text(text))
-        .text
-        .style
-        ?.fontFamily;
-    // An app's own face, from the app's assets: no package in its name.
-    expect(theme.type.bodyLarge.fontFamily, 'Inter');
-    expect(family('Expressive'), 'Inter');
-    expect(Theme.of(inside).textTheme.bodyLarge!.fontFamily, 'Inter');
-    expect(family('Material'), 'Inter');
-    // The display styles keep the bundled Roboto Flex, from where it is
-    // bundled.
-    expect(
-      theme.type.displayLarge.fontFamily,
-      expressiveFontFamily(ExpressiveTextTheme.family),
-    );
-    // From a package of the app's own.
-    final packaged = base.type.copyWith(
-      text: const RawTypeface(family: 'Inter', package: 'brand_fonts'),
-    );
-    expect(packaged.bodyLarge.fontFamily, 'packages/brand_fonts/Inter');
-    expect(
-      packaged.displayLarge.fontFamily,
-      expressiveFontFamily(ExpressiveTextTheme.family),
-    );
-  });
+      );
+      String? family(String text) => tester
+          .renderObject<RenderParagraph>(find.text(text))
+          .text
+          .style
+          ?.fontFamily;
+      // An app's own face, from the app's assets: no package in its name.
+      expect(theme.type.bodyLarge.fontFamily, 'Inter');
+      expect(family('Expressive'), 'Inter');
+      expect(DefaultTextStyle.of(inside).style.fontFamily, 'Inter');
+      expect(family('Plain'), 'Inter');
+      // The display styles keep the bundled Roboto Flex, from where it is
+      // bundled.
+      expect(
+        theme.type.displayLarge.fontFamily,
+        expressiveFontFamily(ExpressiveTextTheme.family),
+      );
+      // From a package of the app's own.
+      final packaged = base.type.copyWith(
+        text: const RawTypeface(family: 'Inter', package: 'brand_fonts'),
+      );
+      expect(packaged.bodyLarge.fontFamily, 'packages/brand_fonts/Inter');
+      expect(
+        packaged.displayLarge.fontFamily,
+        expressiveFontFamily(ExpressiveTextTheme.family),
+      );
+    },
+  );
 
   testWidgets('pins no platform: the ambient one outside a preview frame', (
     tester,

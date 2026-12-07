@@ -4,7 +4,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialScrollBehavior;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -14,6 +13,8 @@ import 'package:ui_core_test/ui_core_test.dart';
 import '../example/lib/gallery.dart';
 import '../example/lib/kit_gallery/trip.dart';
 import 'gallery_support.dart';
+
+import 'package:material_expressive_ui/src/material_expressive/parts/scroll_behavior.dart';
 
 const _check = DesignLabelCheck(
   label: 'Material Expressive',
@@ -104,7 +105,7 @@ Future<void> _sweep(
     // In the scrolling an Expressive app gives its pages (ExpressiveApp's):
     // a page here stands alone, outside the example's app.
     screen: (context) => ScrollConfiguration(
-      behavior: const MaterialScrollBehavior(),
+      behavior: const ExpressiveAppScrollBehavior(),
       child: screen(),
     ),
     pump: (widget) async {

@@ -210,13 +210,17 @@ void _fieldInApp(
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget.runtimeType.toString().contains('TextSelectionToolbar') &&
-              widget.runtimeType.toString().endsWith('Button'),
-        ),
-        findsWidgets,
+        find.byType(ExpressiveTextContextMenu),
+        findsOneWidget,
         reason: 'the context menu is open',
+      );
+      // A word selected (Android) or the caret placed (iOS): its menu.
+      expect(
+        find.textContaining(
+          RegExp('^(Copy|Select All)\$'),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
       );
       expect(controller.text, 'Porto in May');
     },

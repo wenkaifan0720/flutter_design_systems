@@ -3,14 +3,12 @@
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        CupertinoNavigationBarBackButton,
-        CupertinoTextSelectionControls,
-        CupertinoTextSelectionToolbar;
+    show CupertinoNavigationBarBackButton;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Widget _app(Widget home) => MaterialApp(
   builder: (context, app) => ExpressiveHost(child: app!),
@@ -89,10 +87,8 @@ void main() {
       });
     });
 
-    testWidgets('${platform.name}: a long press in a text field raises the '
-        '${android ? 'Material' : 'Cupertino'} selection handles and menu', (
-      tester,
-    ) async {
+    testWidgets('${platform.name}: a long press in a text field raises '
+        "Expressive's selection handles and menu", (tester) async {
       await _on(platform, () async {
         final controller = TextEditingController(text: 'Morning pages');
         addTearDown(controller.dispose);
@@ -117,15 +113,10 @@ void main() {
         final controls = tester
             .widget<EditableText>(editable)
             .selectionControls;
-        if (android) {
-          expect(controls, isA<MaterialTextSelectionControls>());
-          expect(find.byType(TextSelectionToolbar), findsOneWidget);
-          expect(find.byType(CupertinoTextSelectionToolbar), findsNothing);
-        } else {
-          expect(controls, isA<CupertinoTextSelectionControls>());
-          expect(find.byType(CupertinoTextSelectionToolbar), findsOneWidget);
-          expect(find.byType(TextSelectionToolbar), findsNothing);
-        }
+        expect(controls, ExpressiveTextSelectionControls.of(platform));
+        expect(find.byType(ExpressiveTextContextMenu), findsOneWidget);
+        // A phone's menu: one line that pages.
+        expect(find.byType(RawTextSelectionMenuBar), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     });

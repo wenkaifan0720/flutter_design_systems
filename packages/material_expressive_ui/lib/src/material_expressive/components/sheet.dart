@@ -5,14 +5,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations, Theme;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart'
     show PredictiveBackEvent, SystemMouseCursors;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart'
-    show RawRoutePresentation, RawRoutePresentationScope;
+import 'package:ui_core/ui_core.dart';
 
 import '../elevation.dart';
 import '../component_themes.dart';
@@ -32,6 +30,7 @@ import 'page.dart'
         ExpressivePage,
         ExpressivePredictiveBackRoute,
         ExpressivePredictiveBackTransition;
+import '../parts/behaviour_platform.dart';
 
 // --- The sheet ---------------------------------------------------------------
 
@@ -700,10 +699,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
       ExpressiveSheetBottomTokens.dockedContainerColor,
     );
     final contentColor = t.colors.contentColorFor(color) ?? t.colors.onSurface;
-    final localizations = Localizations.of<MaterialLocalizations>(
-      context,
-      MaterialLocalizations,
-    );
+    final localizations = RawWidgetsLocalizations.of(context);
     final motion = Listenable.merge(<Listenable?>[
       _offset,
       widget.predictiveBackProgress,
@@ -776,7 +772,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
           container: true,
           explicitChildNodes: true,
           namesRoute: true,
-          label: localizations?.bottomSheetLabel,
+          label: localizations.bottomSheetLabel,
           child: AnimatedBuilder(
             animation: motion,
             builder: (context, child) => Transform(
@@ -1367,7 +1363,7 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
         // A vetoed dismissal is not previewed: the gesture falls through
         // to the navigator, whose refused pop tells the pop entries.
         (_popVetoed && !_collapsesOnBack) ||
-        _isApple(Theme.of(navigator.context).platform)) {
+        _isApple(ExpressiveBehaviourPlatform.of(navigator.context))) {
       return false;
     }
     _back
@@ -1630,7 +1626,7 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final swipes = _isApple(Theme.of(context).platform);
+    final swipes = _isApple(ExpressiveBehaviourPlatform.of(context));
     return ExpressivePredictiveBackTransition(
       route: this,
       animation: animation,
@@ -1741,10 +1737,7 @@ Route<T> expressiveSheetPageRoute<T>(
     settings: page,
     motion: motion,
     skipPartiallyExpanded: skipPartiallyExpanded,
-    dismissLabel: Localizations.of<MaterialLocalizations>(
-      context,
-      MaterialLocalizations,
-    )?.modalBarrierDismissLabel,
+    dismissLabel: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
     content: _pageChild,
   );
 }
@@ -1780,10 +1773,8 @@ Future<T?> showExpressiveBottomSheet<T>(
       content: builder,
       skipPartiallyExpanded: skipPartiallyExpanded,
       motion: ExpressiveMotion.of(context),
-      dismissLabel: Localizations.of<MaterialLocalizations>(
-        context,
-        MaterialLocalizations,
-      )?.modalBarrierDismissLabel,
+      dismissLabel: RawWidgetsLocalizations.of(context)
+          .modalBarrierDismissLabel,
       capturedThemes: InheritedTheme.capture(
         from: context,
         to: navigator.context,

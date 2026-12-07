@@ -5,8 +5,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show AdaptiveTextSelectionToolbar, Material, MaterialType, TextField;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -23,7 +22,6 @@ import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/outlined_text_field_tokens.g.dart';
 import '../internal/tokens/small_icon_button_tokens.g.dart';
 import '../parts/style_side.dart';
-import '../parts/word_scope.dart';
 import '../motion.dart';
 import '../spacing.dart';
 import '../states.dart';
@@ -34,6 +32,7 @@ import '../parts/part_style.dart';
 import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
+import 'text_editing.dart';
 
 /// A text field's container: Compose's two text fields.
 enum ExpressiveTextFieldKind {
@@ -1953,43 +1952,42 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
         : widget.readOnly && widget.onTap != null
         ? SystemMouseCursors.click
         : SystemMouseCursors.text;
-    Widget entry({required bool wraps}) => Material(
-      type: MaterialType.transparency,
-      child: TextField(
-        controller: _controller,
-        focusNode: _focusNode,
-        contextMenuBuilder: expressiveContextMenu,
-        decoration: null,
-        style: inputStyle.copyWith(
-          color: widget.textStyle?.color ?? textColour,
-        ),
-        cursorColor: isError ? colors.errorCursor : colors.cursor,
-        keyboardType:
-            widget.keyboardType ??
-            (widget.obscureText ? TextInputType.visiblePassword : null),
-        textInputAction: widget.textInputAction,
-        textCapitalization: widget.textCapitalization,
-        obscureText: widget.obscureText && !_revealed,
-        autocorrect: !widget.obscureText,
-        enableSuggestions: !widget.obscureText,
-        minLines: widget._minLines,
-        maxLines: wraps ? null : widget._maxLines,
-        maxLength: widget.maxLength,
-        inputFormatters: widget.inputFormatters,
-        enabled: enabled,
-        readOnly: widget.readOnly,
-        // A read-only field that opens something (a select's, a date's) is
-        // a button over its value: its words are not selected on focus or
-        // by a drag, as `DropdownMenu`'s field that takes no typing.
-        enableInteractiveSelection: !(widget.readOnly && widget.onTap != null),
-        mouseCursor: enabled ? cursor : null,
-        autofocus: widget.autofocus,
-        autofillHints: widget.autofillHints,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        onTap: widget.onTap,
+    Widget entry({required bool wraps}) => RawTextField(
+      controller: _controller,
+      focusNode: _focusNode,
+      contextMenuBuilder: ExpressiveTextContextMenu.editable,
+      style: inputStyle.copyWith(color: widget.textStyle?.color ?? textColour),
+      cursorColor: isError ? colors.errorCursor : colors.cursor,
+      keyboardType:
+          widget.keyboardType ??
+          (widget.obscureText ? TextInputType.visiblePassword : null),
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      obscureText: widget.obscureText && !_revealed,
+      autocorrect: !widget.obscureText,
+      enableSuggestions: !widget.obscureText,
+      minLines: widget._minLines,
+      maxLines: wraps ? null : widget._maxLines,
+      maxLength: widget.maxLength,
+      inputFormatters: widget.inputFormatters,
+      enabled: enabled,
+      readOnly: widget.readOnly,
+      // A read-only field that opens something (a select's, a date's) is
+      // a button over its value: its words are not selected on focus or
+      // by a drag, as `DropdownMenu`'s field that takes no typing.
+      enableInteractiveSelection: !(widget.readOnly && widget.onTap != null),
+      mouseCursor: enabled ? cursor : null,
+      autofocus: widget.autofocus,
+      autofillHints: widget.autofillHints,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      onTap: widget.onTap,
+      selectionControls: ExpressiveTextSelectionControls.of(
+        defaultTargetPlatform,
       ),
+      magnifierConfiguration: ExpressiveTextMagnifier.configuration,
+      keyboardAppearance: ExpressiveTheme.of(context).brightness,
     );
     final decorate = widget.decorate;
     Widget decorated(Widget editable) =>
@@ -3275,8 +3273,8 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
     // ui_core's code field: one input under the cells (a paste or the
     // platform's one-time-code autofill fills every cell, backspace steps
     // back, the caret stays at the end), its name, length and error on one
-    // node, and Paste on a long press or a secondary click, in Material's
-    // adaptive toolbar as Expressive's text fields offer it.
+    // node, and Paste on a long press or a secondary click, in the menu
+    // Expressive's text fields offer.
     final field = RawOtpField(
       controller: _code,
       focusNode: widget.focusNode,
@@ -3296,14 +3294,7 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
       onChanged: widget.onChanged,
       onCompleted: widget.onCompleted,
       contextMenuBuilder: (context, anchors, items) =>
-          // ignore: deprecated_member_use_from_same_package
-          expressiveWithPlatformWords(
-            context,
-            AdaptiveTextSelectionToolbar.buttonItems(
-              anchors: anchors,
-              buttonItems: items,
-            ),
-          ),
+          ExpressiveTextContextMenu(anchors: anchors, buttonItems: items),
       slotBuilder: (context, slot) => cell(slot),
       // A code reads left to right in every language (the field lays its
       // cells out left to right under a right-to-left page too). The cells

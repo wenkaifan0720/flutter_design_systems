@@ -1,35 +1,32 @@
-/// Where the package's primitives find the Material and Cupertino strings they
-/// read when the app supplies none: under [expressiveWithPlatformWords], which the
-/// theme mounts, a theme carried into an overlay mounts again, and a field's
-/// context menu mounts for itself ([expressiveContextMenu]).
+/// Material's and Cupertino's words for an app's own Material and Cupertino
+/// widgets under Expressive, until 5.0 ([expressiveWithPlatformWords]), and
+/// the field menu 4.0.0 offered ([expressiveContextMenu], now
+/// [ExpressiveTextContextMenu]).
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
-import 'package:material_ui/material_ui.dart'
-    show AdaptiveTextSelectionToolbar, MaterialLocalizations;
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 
 import '../internal/platform_words.dart';
+import '../components/text_editing.dart';
+import '../theme.dart';
 
-/// [child] with the Material and Cupertino words the package's primitives
-/// read, when the app supplies none.
-///
-/// The primitives use material_ui and cupertino_ui, whose localization
-/// types are distinct from a Flutter app's: a MaterialApp's words
-/// (flutter_localizations' included) are not theirs, a WidgetsApp has none,
-/// and their own delegates load English only. A field's context menu reads
-/// Material's words, or Cupertino's on iOS and macOS, and threw without them
-/// in any other language. Keep the app's locale, delegates and direction,
-/// supplying only the missing words ([expressiveMaterialWords],
-/// [expressiveCupertinoWords]); an existing translation always wins.
+/// [child] with Material's and Cupertino's words where the app gives none,
+/// in the app's language where Material and Cupertino have it, else in
+/// English, keeping the app's locale, delegates and direction; an existing
+/// translation always wins. [ExpressiveTheme] mounts it, so an app's own
+/// Material and Cupertino widgets under it find words as they did in 4.0.0;
+/// Expressive's parts no longer read them.
 ///
 /// In an overlay ([overlay], what a captured theme wraps) the child may be
 /// one of the overlay's positioned children (a text magnifier is), which
 /// must sit directly in a stack: Localizations adds a render object, so the
 /// child gets a pass-through stack of its own under it.
 @Deprecated(
-  "Removed in material_expressive_ui 5.0: ExpressiveTheme installs what Expressive's parts need; give your own "
-  "Material or Cupertino widgets flutter_localizations' delegates. This was deprecated in material_expressive_ui 4.1.0.",
+  "Removed in material_expressive_ui 5.0, when ExpressiveTheme stops giving Material's and Cupertino's words: give your "
+  "own Material or Cupertino widgets flutter_localizations' delegates. This was deprecated in material_expressive_ui "
+  '4.1.0.',
 )
 Widget expressiveWithPlatformWords(
   BuildContext context,
@@ -77,25 +74,11 @@ Widget expressiveWithPlatformWords(
   );
 }
 
-/// A field's context menu: Material's default (the platform's own menu
-/// where the field supports it, else the adaptive toolbar), under the strings
-/// it reads.
-///
-/// The menu stands in the root overlay and captures its themes from there,
-/// so it never sees an `ExpressiveTheme` mounted under the app's `home`, nor
-/// the strings that theme supplies: it supplies them itself.
+/// A field's context menu: [ExpressiveTextContextMenu].
+@Deprecated(
+  'Use ExpressiveTextContextMenu.editable. This was deprecated in material_expressive_ui 4.1.0.',
+)
 Widget expressiveContextMenu(
   BuildContext context,
   EditableTextState editableTextState,
-) {
-  if (SystemContextMenu.isSupportedByField(editableTextState)) {
-    return SystemContextMenu.editableText(editableTextState: editableTextState);
-  }
-  // ignore: deprecated_member_use_from_same_package
-  return expressiveWithPlatformWords(
-    context,
-    AdaptiveTextSelectionToolbar.editableText(
-      editableTextState: editableTextState,
-    ),
-  );
-}
+) => ExpressiveTextContextMenu.editable(context, editableTextState);

@@ -4,7 +4,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -16,13 +15,14 @@ import '../theme.dart';
 import 'app_bar.dart';
 import '../parts/part_style.dart';
 import '../component_themes.dart';
+import '../parts/behaviour_platform.dart';
 
 /// How a scroll treats the keyboard, by platform: on iOS and
 /// macOS a drag dismisses it, as UIKit's `keyboardDismissMode` does in
 /// scrolling screens; on Android it stays up until the field loses focus
 /// or the system back closes it (a Compose scroll leaves the IME alone).
 ScrollViewKeyboardDismissBehavior _keyboardDismiss(BuildContext context) =>
-    switch (Theme.of(context).platform) {
+    switch (ExpressiveBehaviourPlatform.of(context)) {
       TargetPlatform.iOS ||
       TargetPlatform.macOS => ScrollViewKeyboardDismissBehavior.onDrag,
       _ => ScrollViewKeyboardDismissBehavior.manual,

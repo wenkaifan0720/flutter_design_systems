@@ -670,6 +670,17 @@ final Map<String, DocExample> _examples = {
       child: ListView(children: tasks),
     );
   },
+  'ExpressiveTextContextMenu': (context) => const RawTextField(
+    contextMenuBuilder: ExpressiveTextContextMenu.editable,
+  ),
+  'ExpressiveTextSelectionControls': (context) => RawTextField(
+    selectionControls: ExpressiveTextSelectionControls.of(
+      defaultTargetPlatform,
+    ),
+  ),
+  'ExpressiveTextMagnifier': (context) => RawTextField(
+    magnifierConfiguration: ExpressiveTextMagnifier.configuration,
+  ),
   'ExpressiveMedia': (context) => const ExpressiveMedia(
     image: AssetImage('assets/harbour.jpg'),
     aspectRatio: 16 / 9,

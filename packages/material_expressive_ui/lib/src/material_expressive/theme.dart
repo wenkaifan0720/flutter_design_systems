@@ -5,11 +5,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        ColorScheme,
-        DynamicSchemeVariant,
-        TextSelectionTheme,
-        TextSelectionThemeData;
+    show ColorScheme, DynamicSchemeVariant;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:material_color_utilities/material_color_utilities.dart'
@@ -2060,13 +2056,10 @@ class ExpressiveTheme extends StatelessWidget {
         child: withText(
           IconTheme.merge(
             data: IconThemeData(color: ink),
-            child: TextSelectionTheme(
-              data: TextSelectionThemeData(
-                cursorColor: data.colors.primary,
-                selectionColor: data.colors.primary.withValues(
-                  alpha: ExpressiveHostBehavior.textSelectionBackgroundOpacity,
-                ),
-                selectionHandleColor: data.colors.primary,
+            child: DefaultSelectionStyle(
+              cursorColor: data.colors.primary,
+              selectionColor: data.colors.primary.withValues(
+                alpha: ExpressiveHostBehavior.textSelectionBackgroundOpacity,
               ),
               // The minimum sizes every control's target stands at, and the tap
               // checks hold a screen to.

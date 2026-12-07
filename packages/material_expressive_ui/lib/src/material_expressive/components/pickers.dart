@@ -5,8 +5,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -33,7 +32,6 @@ import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/outlined_text_field_tokens.g.dart';
 import '../internal/tokens/time_input_tokens.g.dart';
 import '../internal/tokens/time_picker_tokens.g.dart';
-import '../parts/word_scope.dart';
 import '../motion.dart';
 import '../shape.dart';
 import '../spacing.dart';
@@ -49,6 +47,7 @@ import '../parts/style_layers.dart';
 import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
+import 'text_editing.dart';
 
 // ---------------------------------------------------------------------------
 // The calendar.
@@ -5021,38 +5020,41 @@ class _TimeFieldState extends State<_TimeField> {
                   // the selector boxes' are.
                   return Center(
                     child: expressiveCapLabel(
-                      Material(
-                        type: MaterialType.transparency,
-                        child: TextField(
-                          controller: _text,
-                          focusNode: _focus,
-                          contextMenuBuilder: expressiveContextMenu,
-                          decoration: null,
-                          textAlign: TextAlign.center,
-                          style: _fitPickerFieldStyle(
-                            context,
-                            fieldStyle,
-                            constraints.biggest,
-                          ),
-                          cursorColor: _valid ? colors.primary : colors.error,
-                          keyboardType: TextInputType.number,
-                          textInputAction: _isHour
-                              ? TextInputAction.next
-                              : TextInputAction.done,
-                          inputFormatters: <TextInputFormatter>[
-                            _TimeDigitsFormatter(
-                              RawWidgetsLocalizations.of(context)
-                                  .formatDecimal(0),
-                            ),
-                          ],
-                          onChanged: _changed,
-                          onSubmitted: (_) {
-                            if (_isHour && _valid) {
-                              widget.controller.selection =
-                                  ExpressiveTimeSelection.minute;
-                            }
-                          },
+                      RawTextField(
+                        controller: _text,
+                        focusNode: _focus,
+                        contextMenuBuilder: ExpressiveTextContextMenu.editable,
+                        textAlign: TextAlign.center,
+                        style: _fitPickerFieldStyle(
+                          context,
+                          fieldStyle,
+                          constraints.biggest,
                         ),
+                        cursorColor: _valid ? colors.primary : colors.error,
+                        keyboardType: TextInputType.number,
+                        textInputAction: _isHour
+                            ? TextInputAction.next
+                            : TextInputAction.done,
+                        inputFormatters: <TextInputFormatter>[
+                          _TimeDigitsFormatter(
+                            RawWidgetsLocalizations.of(context)
+                                .formatDecimal(0),
+                          ),
+                        ],
+                        onChanged: _changed,
+                        onSubmitted: (_) {
+                          if (_isHour && _valid) {
+                            widget.controller.selection =
+                                ExpressiveTimeSelection.minute;
+                          }
+                        },
+                        selectionControls: ExpressiveTextSelectionControls.of(
+                          defaultTargetPlatform,
+                        ),
+                        magnifierConfiguration:
+                            ExpressiveTextMagnifier.configuration,
+                        keyboardAppearance: ExpressiveTheme.of(context)
+                            .brightness,
                       ),
                     ),
                   );

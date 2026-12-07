@@ -5,7 +5,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart'
@@ -796,10 +795,8 @@ Future<T?> showExpressiveDialog<T>({
           .role(ExpressiveScrimTokens.containerColor)
           .withValues(alpha: ExpressiveScrimTokens.containerOpacity),
       barrierDismissible: barrierDismissible,
-      barrierLabel: Localizations.of<MaterialLocalizations>(
-        context,
-        MaterialLocalizations,
-      )?.modalBarrierDismissLabel,
+      barrierLabel: RawWidgetsLocalizations.of(context)
+          .modalBarrierDismissLabel,
       // The fade over the whole safe area, as 0.2 had it: the dialog is drawn
       // in the same layer, so its pixels are 0.2's.
       builder: (context, details) => themes.wrap(
