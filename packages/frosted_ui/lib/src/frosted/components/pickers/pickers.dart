@@ -680,7 +680,7 @@ bool _sameDay(DateTime a, DateTime b) =>
 /// A month of days to choose one from (`CalendarDatePicker`): the month's
 /// name between a step back and a step on, the weekdays' two letters in the
 /// quiet caption, then the days in rows of seven from the text's first day
-/// of the week. The chosen day stands on the text colour act's light, today in a
+/// of the week. The chosen day stands on the ink act's light, today in a
 /// hairline ring (inside the disc when it is the day chosen), a day outside
 /// [firstDate] to [lastDate] faded and inert. Each day
 /// is a button read as its full date; the month's name is announced as it

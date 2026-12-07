@@ -24,7 +24,7 @@ enum FrostedWordmarkForm {
 }
 
 /// The app's name as its mark: in the wordmark type as it is given, with
-/// its form's company: the text colour mark, or the app's own [logo] in its place. The sidebar heads itself with it, and a nav root's head
+/// its form's company: the ink mark, or the app's own [logo] in its place. The sidebar heads itself with it, and a nav root's head
 /// takes it where its title would stand (`FrostedPageHeader.wordmark`). It
 /// shrinks to the space it is given rather than overflowing. Read aloud as
 /// the name alone. One to a page; the page's title still says where it is.
@@ -61,7 +61,7 @@ class FrostedWordmark extends StatelessWidget {
   final Widget glyph;
 
   /// The app's own logo, standing in the mark's place in a 28 square (its
-  /// words beside it); null draws the text colour mark with [glyph]. Decoration:
+  /// words beside it); null draws the ink mark with [glyph]. Decoration:
   /// the wordmark is read as [name].
   final Widget? logo;
 
@@ -170,7 +170,7 @@ class FrostedWordmark extends StatelessWidget {
   }
 }
 
-/// The text colour mark: a tile 28 across with its corners at 9 on the text colour, a light
+/// The ink mark: a tile 28 across with its corners at 9 on the text colour, a light
 /// along its top, its [glyph] 18 lit by the spectrum. The wordmark's company; a
 /// sign-in's or an about page's mark on its own.
 ///

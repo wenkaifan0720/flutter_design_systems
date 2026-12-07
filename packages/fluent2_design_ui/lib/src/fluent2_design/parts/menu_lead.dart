@@ -17,7 +17,7 @@ bool _keysLast = false;
 bool _routed = false;
 
 /// Watches which hand moves last, a key or a pointer, for a menu that opens
-/// a frame after the key or click that opened it (a kit's split button):
+/// a frame after the key or click that opened it (a split button):
 /// its control calls this as it builds. Idempotent; it watches again after
 /// the keyboard's handlers are cleared (as between tests).
 void fluent2WatchInput() {

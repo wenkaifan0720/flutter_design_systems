@@ -406,7 +406,7 @@ class _ToggleRadioState<T> extends State<_ToggleRadio<T>> {
 // ---------------------------------------------------------------------------
 
 /// A button with a second half that opens more ways to do it (Save | Save
-/// as…, Save all): the text colour act and, past a hairline, a narrow half with a
+/// as…, Save all): the ink act and, past a hairline, a narrow half with a
 /// chevron that drops [actions] on the look's panel. Each half is its own
 /// Tab stop and target (the chevron's named "More"); the menu walks
 /// with the arrows and closes on Escape, focus going back to the chevron.

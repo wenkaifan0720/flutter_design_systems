@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The text colour act's word ([style], coloured: a button's label, a chosen day's
+/// The ink act's word ([style], coloured: a button's label, a chosen day's
 /// figure) as it sets on its pill or disc. In dark mode, where the word is dark
 /// on a light pill, one cut heavier (700 for 600): light words on the night
 /// glass beside it (Cancel's) spread into the dark and read a cut heavier

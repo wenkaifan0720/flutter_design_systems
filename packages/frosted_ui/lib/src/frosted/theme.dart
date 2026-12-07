@@ -2179,7 +2179,7 @@ class FrostedThemeData with Diagnosticable {
 
   /// Builds a theme from a baked ThemeTokens v2 record: every token role by
   /// name, and Frosted's own roles by the rules below (the same rules for
-  /// every catalog theme, so any of them can dress the system). The record's
+  /// every token record, so any of them can dress the system). The record's
   /// light and dark are both designed, so both appearances are its own; the
   /// dark one is dressed by the night's rules (`_Night`), not inverted:
   ///
@@ -2841,7 +2841,7 @@ class FrostedThemeData with Diagnosticable {
   );
 
   /// Opal, the default: the look as it was drawn, a pale canvas under
-  /// three glows of light, glass tiles and one text colour act.
+  /// three glows of light, glass tiles and one ink act.
   factory FrostedThemeData.opal([Brightness brightness = Brightness.light]) =>
       _preset('opal', brightness);
 

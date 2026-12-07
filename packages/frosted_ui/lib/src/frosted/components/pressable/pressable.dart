@@ -30,8 +30,8 @@ enum FrostedPressRole {
 // How far a pressed face sinks: a little, eased, never a spring.
 const double _pressedScale = 0.97;
 
-/// The one press machine every Frosted control rides, built on the design
-/// kit's `RawButton`: it takes the press and the long press, the
+/// The one press machine every Frosted control rides, built on ui_core's
+/// `RawButton`: it takes the press and the long press, the
 /// pointer's click cursor, keyboard focus with Enter and Space, a quiet
 /// pressed read (the surface easing to 97% of its size and back, its text at
 /// full strength; no text colour), the frost clearing ([FrostedFocusRing]) a little

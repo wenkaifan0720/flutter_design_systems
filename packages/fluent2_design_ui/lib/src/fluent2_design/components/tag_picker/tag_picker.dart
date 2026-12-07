@@ -47,7 +47,7 @@ enum Fluent2MultiSelectSize {
 /// "Loading" while it runs and offering "Try again" when it fails. Null
 /// [onChanged] draws it disabled. Read as a text field named
 /// [semanticLabel], each tag a button "Remove …" with a Remove action. The
-/// behaviour is the shared RawTagInput; Fluent 2 paints the
+/// behaviour is ui_core's RawTagInput; Fluent 2 paints the
 /// field, the tags and the list.
 ///
 /// ```dart
@@ -227,7 +227,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
       ),
   ];
 
-  // The kit hands back the tags it now holds. Its list and Enter pass over an
+  // RawTagInput hands back the tags it now holds. Its list and Enter pass over an
   // option out of use; a comma takes the option the words name without
   // asking: keep a disabled one out.
   void _change(List<Fluent2Option<T>> next) {
@@ -420,7 +420,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
 
 /// A chosen option: Fluent's filled Tag at extra-small (20 tall, 5 in,
 /// caption1) or small (24, body1), the whole tag a button that takes it
-/// away. The keyboard reaches it through the kit's arrows, not Tab, so the
+/// away. The keyboard reaches it through RawTagInput's arrows, not Tab, so the
 /// press takes no focus of its own and the ring follows [focused].
 class _Tag extends StatelessWidget {
   const _Tag({

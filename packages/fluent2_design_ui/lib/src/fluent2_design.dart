@@ -112,7 +112,7 @@ export 'fluent2_design/styled.dart'
         fluent2Rim;
 export 'fluent2_design/theme.dart' hide fluent2CssShadow;
 
-// The shared kit's values the look's parts take and hand back: a range, a
+// ui_core's values the look's parts take and hand back: a range, a
 // date range and its calendar, a colour, a table's rows and columns, a code,
 // a menu bar's entries, a command, where a flyout opens, a toast's handle,
 // iOS's swipe back round a page's push, a window's size

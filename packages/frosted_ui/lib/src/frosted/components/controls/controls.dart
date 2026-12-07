@@ -818,7 +818,7 @@ class _RenderSegmentShares extends RenderBox
 const double _toggleCheck = 12;
 
 /// A settings toggle: a 44 by 26 pill, the faint text colour track with a white 22 knob
-/// at its start, the text colour act under the knob at its end when on. The page owns
+/// at its start, the ink act under the knob at its end when on. The page owns
 /// [value]; a null [onChanged] draws it at the disabled share and inert, unless
 /// [readOnly] keeps it at full strength as a setting reported, not taken. Lays
 /// out at its own size and answers taps over the target minimum round it, and

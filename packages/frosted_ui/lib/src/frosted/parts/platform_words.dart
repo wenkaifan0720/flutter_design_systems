@@ -3,8 +3,7 @@
 // barrier) needs them, and an app on Flutter's own Material (with
 // flutter_localizations or not) never gives material_ui's and cupertino_ui's.
 // In the app's language where those libraries have it (115 languages), else
-// English. The package's twin of the catalog's file, which gives English in
-// any locale.
+// English.
 import 'package:cupertino_ui/cupertino_ui.dart'
     show
         CupertinoLocalizations,

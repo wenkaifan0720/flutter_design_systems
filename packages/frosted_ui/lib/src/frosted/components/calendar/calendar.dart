@@ -21,7 +21,7 @@ export 'package:ui_core/ui_core.dart' show RawDateRange;
 /// A month (or [months] side by side) laid open on the page (shadcn's
 /// Calendar, Material's CalendarDatePicker): the month's name with its
 /// steps back and on, the weekdays, then the days, the chosen one on the
-/// text colour act and today ringed. One Tab stop for the grid; the arrows walk
+/// ink act and today ringed. One Tab stop for the grid; the arrows walk
 /// the days (Page Up and Down the months, Home and End the week), Return
 /// or Space chooses. Days outside [firstDate] to [lastDate], or that
 /// [selectableDayPredicate] refuses, fade and take no press. ui_core's
@@ -163,7 +163,7 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
 /// A range of days chosen on an open calendar (shadcn's Calendar in range
 /// mode, Material's date range picker): the first press sets the start,
 /// the second the end (an earlier day starts over); between the two a band
-/// of the accent's tint joins the ends, each on the text colour act, and before
+/// of the accent's tint joins the ends, each on the ink act, and before
 /// the second press the band follows the pointer or the keyboard as a
 /// paler preview. Two months stand side by side by default. ui_core's
 /// [RawCalendarDatePicker] (range mode) is the behaviour.

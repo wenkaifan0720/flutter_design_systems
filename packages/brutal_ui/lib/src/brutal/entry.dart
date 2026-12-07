@@ -403,7 +403,7 @@ class BrutalPasswordField extends StatelessWidget {
   final bool autofocus;
 
   /// The eye button's names while the text is hidden and shown, in that
-  /// order (pass them in the app's language); null takes the design kit's.
+  /// order (pass them in the app's language); null takes ui_core's.
   final (String show, String hide)? revealLabels;
 
   /// Wraps the editable in your own semantics in place of the field's name

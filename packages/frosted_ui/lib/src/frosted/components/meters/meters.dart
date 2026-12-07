@@ -1892,7 +1892,7 @@ class FrostedDueLine extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 /// The mark at the head of a finished flow's page: four rings of the spectrum
-/// fading outward over a soft glow, the check on the text colour act in a white halo in
+/// fading outward over a soft glow, the check on the ink act in a white halo in
 /// the middle; 200 across, pulled 12 into the head above and 4 into the text
 /// below.
 ///

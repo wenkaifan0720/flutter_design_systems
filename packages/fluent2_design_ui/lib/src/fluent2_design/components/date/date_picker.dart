@@ -312,7 +312,7 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
   }
 }
 
-/// One day's circle for the kit's grid: [live] is whether it can be chosen
+/// One day's circle for RawCalendarDatePicker's grid: [live] is whether it can be chosen
 /// (or, in a calendar that only [shows], whether it is in bounds).
 class _Day extends StatelessWidget {
   const _Day({
@@ -410,7 +410,7 @@ class _Day extends StatelessWidget {
                     ),
                   ),
                 ),
-              // The kit's grid holds the keyboard; the day it is on wears
+              // RawCalendarDatePicker's grid holds the keyboard; the day it is on wears
               // the ring.
               if (states.contains(WidgetState.focused))
                 Positioned.fill(

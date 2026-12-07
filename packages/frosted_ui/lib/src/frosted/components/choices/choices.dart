@@ -459,7 +459,7 @@ class FrostedRadioGroup<T> extends StatelessWidget {
 
 /// A chip: a short choice, filter, act or entry on the 32 glass capsule in
 /// its hairline (the filter chips'), its [icon] before its [label]; while
-/// [selected], the text colour act with its word in white. With [onDeleted] it
+/// [selected], the ink act with its word in white. With [onDeleted] it
 /// carries a close at its end, its own target, read as [deleteLabel] (the
 /// localized "Remove" and the label by default). Without [onPressed] it
 /// states; with it, it acts (and with [selected], toggles). Its target is

@@ -484,7 +484,7 @@ class FrostedFacedCard extends StatelessWidget {
           false,
         ),
       };
-      // The card's content shares its keylines: the shared keyline check
+      // The card's content shares its keylines: ui_core_test's keyline check
       // reads this region against the card's face.
       Widget inside = Padding(
         padding: padding ?? s.padding ?? lookInset,

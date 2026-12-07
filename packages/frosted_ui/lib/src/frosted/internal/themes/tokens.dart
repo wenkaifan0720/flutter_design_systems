@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart';
 
-/// One text slot of a baked catalog theme: the surface it names, its size,
+/// One text slot of a baked token theme: the surface it names, its size,
 /// weight (100..900), line height as a multiple and tracking in points.
 @immutable
 final class FrostedTokenType {
@@ -30,7 +30,7 @@ final class FrostedTokenType {
   final double letterSpacing;
 }
 
-/// One elevation layer of a baked catalog theme.
+/// One elevation layer of a baked token theme.
 @immutable
 final class FrostedTokenShadow {
   /// A shadow of its [color], [blur], [offsetY] and [spread].
@@ -167,7 +167,7 @@ final class FrostedTokenColors {
   /// The accent set as words on the canvas.
   final Color accentText;
 
-  /// The text colour act's fill.
+  /// The ink act's fill.
   final Color emphasis;
 
   /// Words and glyphs on [emphasis].
@@ -244,7 +244,7 @@ final class FrostedTokenColors {
   );
 }
 
-/// The corner language of a baked catalog theme.
+/// The corner language of a baked token theme.
 @immutable
 final class FrostedTokenShape {
   /// The look's corners.
@@ -269,8 +269,7 @@ final class FrostedTokenShape {
 }
 
 /// A ThemeTokens v2 record, baked into constants
-/// (`internal/themes/<id>.g.dart`, drift-gated against the JSON by the
-/// catalog's tests): both appearances, the twelve type slots and the shape.
+/// (`internal/themes/<id>.g.dart`): both appearances, the twelve type slots and the shape.
 /// `FrostedThemeData._fromTokens` dresses the system in one.
 @immutable
 final class FrostedTokens {

@@ -10,13 +10,13 @@ import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
 /// What a [FrostedSwipeAction] is highlighted as: [quiet] the tint in a hairline,
-/// [accent] the text colour act of something worth doing (Pin, Pay), [destructive] the
+/// [accent] the ink act of something worth doing (Pin, Pay), [destructive] the
 /// danger fill of a loss (Delete).
 enum FrostedSwipeTone {
   /// The tint in a hairline.
   quiet,
 
-  /// The text colour act: something worth doing.
+  /// The ink act: something worth doing.
   accent,
 
   /// The danger fill: a loss.

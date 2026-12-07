@@ -137,7 +137,7 @@ class FrostedComponentThemes with Diagnosticable {
   });
 
   /// Buttons: every variant's typeface, its text and glyph. Its shape and
-  /// corners shape every variant, the text colour act too.
+  /// corners shape every variant, the ink act too.
   final FrostedStyle button;
 
   /// Icon buttons: the round of glass and its glyph.

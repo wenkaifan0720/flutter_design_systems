@@ -713,7 +713,7 @@ class FrostedCheckbox extends StatelessWidget {
   final bool tristate;
 
   /// This check's own style, over `FrostedThemeData.components.checkbox`:
-  /// its fill (in place of the text colour act; selected while done), the tick's
+  /// its fill (in place of the ink act; selected while done), the tick's
   /// colour and size (foreground, icon size), the ring's colour or whole
   /// side at rest, its shape, each per state, the bead's size (fixedSize,
   /// else the look's 24 square within minimumSize and maximumSize; the tick

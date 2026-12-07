@@ -316,7 +316,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
                     // tabs) takes a tap there.
                     FrostedBleedArea(
                       // The page's content holds its cards to the page's
-                      // margins; the shared keyline check reads it.
+                      // margins; ui_core_test's keyline check reads it.
                       child: Padding(
                         padding: room
                             .copyWith(

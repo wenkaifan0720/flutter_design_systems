@@ -147,7 +147,7 @@ class FrostedButton extends StatelessWidget {
   /// shadows, each per state. Its tap target stays at least 40 tall however
   /// small the pill.
   ///
-  /// Every variant takes any shape, the text colour act too: a pill unless a style
+  /// Every variant takes any shape, the ink act too: a pill unless a style
   /// cuts it.
   ///
   /// ```dart
@@ -1157,7 +1157,7 @@ class _Hairline extends CustomPainter {
   bool shouldRepaint(_Hairline oldDelegate) => oldDelegate.color != color;
 }
 
-/// [child], a word drawn a cut heavier than [style] (the text colour act's word in
+/// [child], a word drawn a cut heavier than [style] (the ink act's word in
 /// dark mode, [frostedInkWord]), set as wide as [text] sets in [style]: the
 /// heavier word is centred on that width, a pixel or two of it in the pill's
 /// inset, so the pill and all beside it stand where they stand in light mode. One

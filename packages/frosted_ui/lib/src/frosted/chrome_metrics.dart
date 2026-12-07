@@ -674,13 +674,13 @@ abstract final class FrostedChromeMetrics {
   /// A ticket's monogram's letters.
   static const double markSmallType = 12;
 
-  /// The text colour mark across.
+  /// The ink mark across.
   static const double inkMark = 28;
 
-  /// The text colour mark's corners.
+  /// The ink mark's corners.
   static const double inkMarkRadius = 9;
 
-  /// The text colour mark's glyph.
+  /// The ink mark's glyph.
   static const double inkMarkGlyph = 18;
 
   /// A date block's size.
@@ -2061,12 +2061,12 @@ abstract final class FrostedChromeMetrics {
   /// The error state's mark's glyph.
   static const double stateMarkGlyph = 24;
 
-  // --- the shared vocabulary's parts ---------------------------------------------
+  // --- the parts every look carries ----------------------------------------------
   //
-  // The sizes of the parts every look carries beside the source's own (a
-  // check, a slider, tabs, a form's rows, a composer, a dialog, an action
-  // bar, a swipe, a week, a stack of avatars); each is DERIVED from the
-  // source's language of 4 point steps, its hairlines and its pills.
+  // The sizes of the parts every look carries (a check, a slider, tabs, a
+  // form's rows, a composer, a dialog, an action bar, a swipe, a week, a
+  // stack of avatars), each derived from Frosted's 4 point steps, its
+  // hairlines and its pills.
 
   /// The completion check's disc across, the option's.
   static const double check = 24;

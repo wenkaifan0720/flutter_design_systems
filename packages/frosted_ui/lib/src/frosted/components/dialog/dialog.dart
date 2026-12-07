@@ -22,7 +22,7 @@ import '../../parts/words.dart';
 /// surface (its white falling to the canvas, corners of 20, its edge and rim,
 /// the dialog's shadow), centred over the scrim at most 320 wide, 24 in at
 /// every side. Its [title] (the h1) and [message] stand centred; under them
-/// [cancelLabel] (a glass act) and [confirmLabel] (the text colour act, or the danger fill
+/// [cancelLabel] (a glass act) and [confirmLabel] (the ink act, or the danger fill
 /// when the act is [isDestructiveAction]: Delete, Remove) share the row as the
 /// sheet's foot sets them; words too long for half the width, or text set
 /// large, stack them as wide acts instead, the confirm on top. Without a

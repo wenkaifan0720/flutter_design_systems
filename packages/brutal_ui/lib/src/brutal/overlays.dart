@@ -733,7 +733,7 @@ class BrutalSheet extends StatelessWidget {
   /// What its close cell does; null draws no close.
   final VoidCallback? onClose;
 
-  /// The close cell's name; null takes the design kit's ("Close").
+  /// The close cell's name; null takes ui_core's ("Close").
   final String? closeLabel;
 
   /// The body's scroll controller (a presenter's, which a drag on the body

@@ -583,7 +583,7 @@ class Fluent2FormField extends StatelessWidget {
         helper ?? (helperText == null ? null : Text(helperText!));
     final error = state == Fluent2ValidationState.error;
     // The lines under the control are drawn for the eye; a screen reader
-    // hears them as the control's hint (the shared RawInputDecorator).
+    // hears them as the control's hint (ui_core's RawInputDecorator).
     final under = [
       if (shownMessage != null)
         ExcludeSemantics(child: _Validation(state, shownMessage)),

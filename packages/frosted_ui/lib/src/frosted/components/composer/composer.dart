@@ -43,7 +43,7 @@ enum FrostedComposerVariant {
 /// the high glass in its rim and edge (the search well's), 4 round its parts.
 /// The text grows with what is written (to five lines, six for an assistant),
 /// an attach button (a glass round) stands before it when [onAttach] is given,
-/// and at its end one seat: send, a round of the text colour act once there is text;
+/// and at its end one seat: send, a round of the ink act once there is text;
 /// stop while a reply is [busy] and [onStop] is given; a microphone (a glass
 /// round) while the box is empty and [onVoice] is given. Send hands [onSend]
 /// the trimmed text and empties the box. A false [enabled] fades it and takes
@@ -393,7 +393,7 @@ class _FrostedComposerState extends State<FrostedComposer>
   }
 }
 
-/// The composer's one seat: a round of the text colour act 40 across wearing a
+/// The composer's one seat: a round of the ink act 40 across wearing a
 /// glyph in the text colour on it; a null [onTap] fades it.
 class _Seat extends StatelessWidget {
   const _Seat({

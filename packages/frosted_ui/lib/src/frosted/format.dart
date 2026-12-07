@@ -196,8 +196,8 @@ abstract final class FrostedFormat {
     d.day,
   ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
 
-  /// Thousands separators, built by hand because intl is not on the kit's
-  /// dependency list.
+  /// Thousands separators, built by hand because frosted_ui doesn't
+  /// depend on intl.
   static String _grouped(int value) {
     final digits = value.toString();
     final buffer = StringBuffer();
