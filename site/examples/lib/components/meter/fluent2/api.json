@@ -2,7 +2,7 @@
   "widget": "Fluent2Spinner",
   "parameters": {
     "label": "Names the quantity being measured.",
-    "value": "Fraction of the room currently occupied.",
+    "value": "The current value, as a fraction of the maximum.",
     "below": "Places the label beside or below the ring."
   }
 }

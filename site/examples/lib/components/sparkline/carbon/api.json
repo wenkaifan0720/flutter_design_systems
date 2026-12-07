@@ -5,7 +5,7 @@
     "semanticLabel": "What they are, for a screen reader.",
     "width": "Its width; null fills the row.",
     "height": "Its height.",
-    "formatValue": "A value in words.",
-    "style": "Overrides, over `CarbonThemeData.chartStyle`: its ink (`RawStyle.iconColor`), its weight (`RawStyle.side` width), the plane behind it (`RawStyle.fill`) and its size."
+    "formatValue": "A value as text.",
+    "style": "Overrides, over `CarbonThemeData.chartStyle`: its colour (`RawStyle.iconColor`), its weight (`RawStyle.side` width), the background behind it (`RawStyle.backgroundColor`) and its size."
   }
 }

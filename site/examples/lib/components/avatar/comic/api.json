@@ -6,6 +6,6 @@
     "image": "Optional photo provider.",
     "name": "Names the person and supplies the fallback initials where supported.",
     "size": "Preferred frame size. Component styles can supply a larger minimum.",
-    "selected": "Emphasizes the frame with the caption ink."
+    "selected": "Emphasizes the frame with the caption colour."
   }
 }

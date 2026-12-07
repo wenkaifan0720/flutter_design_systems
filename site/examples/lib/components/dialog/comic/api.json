@@ -7,6 +7,6 @@
     "tone": "Selects the panel’s tone.",
     "style": "Overrides the component’s themed appearance.",
     "content": "Adds widgets below the message.",
-    "icon": "Adds a glyph to the component."
+    "icon": "Adds an icon to the component."
   }
 }

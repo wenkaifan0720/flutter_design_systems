@@ -3,8 +3,8 @@
   "parameters": {
     "properties": "The terms and values, in order.",
     "title": "Sets the heading above the label–value pairs.",
-    "layout": "Each term beside its value, over it, or picked by the room.",
-    "dividers": "Whether a hairline stands between items.",
+    "layout": "Each term beside its value, over it, or picked by the available width.",
+    "dividers": "Whether a hairline shows between items.",
     "labelWidth": "The label column's width in the Fluent2DescriptionListLayout.columns layout."
   }
 }

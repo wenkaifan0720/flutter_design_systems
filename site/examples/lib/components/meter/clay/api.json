@@ -5,6 +5,6 @@
     "max": "The whole.",
     "label": "What it measures.",
     "high": "Past this it turns to the danger red.",
-    "valueText": "The value in words; null: a percentage."
+    "valueText": "The value as text; null: a percentage."
   }
 }

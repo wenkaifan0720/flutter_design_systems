@@ -7,7 +7,7 @@
     "onChanged": "Called as digits are entered.",
     "onCompleted": "Called when all cells are filled.",
     "enabled": "Whether input is enabled.",
-    "isError": "Marks all cells in the danger ink.",
+    "isError": "Marks all cells in the error colour.",
     "obscureText": "Hides entered characters with bullets.",
     "semanticLabel": "Screen-reader label.",
     "style": "Overrides, over `CyberdeckThemeData.textFieldStyle`."

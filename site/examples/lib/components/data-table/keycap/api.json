@@ -5,6 +5,6 @@
     "selectable": "Whether rows can be chosen.",
     "onActivate": "Opens a row.",
     "style": "Overrides, over KeycapThemeData.tableStyle.",
-    "cellText": "A cell's words."
+    "cellText": "A cell's text."
   }
 }

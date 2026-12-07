@@ -4,7 +4,7 @@
     "items": "The items, in order.",
     "onReorder": "Moves the item at the first index to the second.",
     "labelOf": "An item's name for a screen reader.",
-    "title": "A row's words.",
+    "title": "A row's label.",
     "subtitle": "A row's second line.",
     "shrinkWrap": "Whether it is as tall as its rows (inside another scroll view)."
   },

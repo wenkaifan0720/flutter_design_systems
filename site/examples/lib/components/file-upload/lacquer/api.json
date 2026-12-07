@@ -5,10 +5,10 @@
     "files": "The names of the files chosen.",
     "onRemove": "Called with a file's place in `files` when its key is pressed; null: the files show no key.",
     "labelText": "What it asks for, over it.",
-    "hintText": "What it takes (kinds, sizes), inside the well.",
-    "chooseLabel": "The plate's words.",
+    "hintText": "What it takes (kinds, sizes), inside the field.",
+    "chooseLabel": "The button's label.",
     "helperText": "Help under it.",
     "errorText": "What is wrong, under it.",
-    "icon": "The glyph in the well."
+    "icon": "The icon in the field."
   }
 }

@@ -7,6 +7,6 @@
     "allowHalf": "Whether it takes halves.",
     "size": "A star's side; null: the style's `RawStyle.iconSize`, else 24.",
     "semanticLabel": "What a screen reader calls it.",
-    "style": "Overrides, over `CarbonThemeData.ratingStyle`, for each star's state (selected while it is filled, hovered, focused, disabled): the ink it fills with (`RawStyle.iconColor`; a preview in a lighter one), its side (`RawStyle.iconSize`, 24 of its own; `RawStyle.fixedSize`, at least `RawStyle.minimumSize`, at most `RawStyle.maximumSize`) and its rule (`RawStyle.side`, else `RawStyle.edge`)."
+    "style": "Overrides, over `CarbonThemeData.ratingStyle`, for each star's state (selected while it is filled, hovered, focused, disabled): the colour it fills with (`RawStyle.iconColor`; a preview in a lighter one), its side (`RawStyle.iconSize`, 24 of its own; `RawStyle.fixedSize`, at least `RawStyle.minimumSize`, at most `RawStyle.maximumSize`) and its rule (`RawStyle.side`, else `RawStyle.sideColor`)."
   }
 }

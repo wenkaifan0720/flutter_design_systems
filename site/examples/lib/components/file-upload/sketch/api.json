@@ -4,9 +4,9 @@
     "onPressed": "Opens the app's file chooser; null turns the box off.",
     "files": "The files chosen, by name.",
     "onRemoved": "Called with the index of a file to take away; null shows no keys.",
-    "labelText": "The words over it.",
-    "message": "The words in the box; \"Attach a file to this entry\" when null.",
-    "buttonLabel": "The key's words; \"Choose a file\" when null.",
+    "labelText": "The label above it.",
+    "message": "The text in the box; \"Attach a file to this entry\" when null.",
+    "buttonLabel": "The button's label; \"Choose a file\" when null.",
     "helperText": "Help under it.",
     "errorText": "What is wrong, under it."
   }

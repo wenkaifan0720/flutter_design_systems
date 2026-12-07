@@ -1,7 +1,7 @@
 {
   "widget": "ExpressiveTag",
   "parameters": {
-    "label": "The words.",
+    "label": "The label text.",
     "tone": "The roles it is drawn in.",
     "icon": "Supplies the component’s icon.",
     "style": "Stateful visual overrides before the badge theme."

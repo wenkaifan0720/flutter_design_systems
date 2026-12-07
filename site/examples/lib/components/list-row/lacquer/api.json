@@ -1,15 +1,15 @@
 {
   "widget": "LacquerListTile",
   "parameters": {
-    "title": "Its words.",
+    "title": "Its text.",
     "subtitle": "A line under them.",
-    "leading": "A part at its start (a cover, a glyph).",
+    "leading": "A part at its start (a cover, an icon).",
     "trailing": "A part at its end (a menu button, a chevron).",
-    "value": "A value at its end, in its own words (\"Fiction\").",
-    "below": "A part under the words (a tag).",
+    "value": "A value at its end, as its own text (\"Fiction\").",
+    "below": "A part under the text (a tag).",
     "onTap": "What a press does; null, the row is not a button.",
     "selected": "Whether it is the chosen row (a list beside its detail).",
-    "semanticLabel": "Its name to a screen reader, when not its words.",
+    "semanticLabel": "Its name to a screen reader, when not its text.",
     "style": "Overrides, over `LacquerThemeData.listTileStyle`."
   }
 }

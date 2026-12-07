@@ -4,6 +4,6 @@
     "title": "Heading that describes the failure.",
     "message": "Explains the failure.",
     "onAction": "Handles the retry action.",
-    "actionLabel": "Words on the recovery action."
+    "actionLabel": "The label on the recovery action."
   }
 }

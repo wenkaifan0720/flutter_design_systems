@@ -1,10 +1,10 @@
 {
   "widget": "CarbonMedia",
   "parameters": {
-    "image": "The picture; null (not chosen or not loaded yet) shows a picture glyph in the frame, named `semanticLabel` all the same.",
+    "image": "The picture; null (not chosen or not loaded yet) shows a picture icon in the frame, named `semanticLabel` all the same.",
     "semanticLabel": "What it shows, for a screen reader.",
     "aspectRatio": "Its width over its height.",
     "fit": "How the picture fills the frame.",
-    "style": "Overrides, over `CarbonThemeData.mediaStyle`: its fill (`RawStyle.fill`), its frame's line (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`; the picture is cut to it, its corners less the room between), `RawStyle.shadows`, the room round the picture (`RawStyle.padding`), the glyph shown with no picture (`RawStyle.iconColor`, `RawStyle.iconSize`) and its size."
+    "style": "Overrides, over `CarbonThemeData.mediaStyle`: its fill (`RawStyle.backgroundColor`), its frame's line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`; the picture is cut to it, its corners less the space between), `RawStyle.shadows`, the padding round the picture (`RawStyle.padding`), the icon shown with no picture (`RawStyle.iconColor`, `RawStyle.iconSize`) and its size."
   }
 }

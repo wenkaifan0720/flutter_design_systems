@@ -3,6 +3,6 @@
   "parameters": {
     "columns": "The columns.",
     "rows": "The rows, a string per column.",
-    "style": "Overrides, over KeycapThemeData.tableStyle: RawStyle.fill the well's floor."
+    "style": "Overrides, over KeycapThemeData.tableStyle: RawStyle.backgroundColor the field's background."
   }
 }

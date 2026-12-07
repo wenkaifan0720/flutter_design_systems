@@ -5,6 +5,6 @@
     "label": "What it measures.",
     "max": "The most it measures.",
     "high": "From here the measure is high; null: never.",
-    "valueText": "The measure in words; null: a percentage in the app's words."
+    "valueText": "The measure as text; null: a percentage in the app's localized text."
   }
 }

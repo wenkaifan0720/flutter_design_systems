@@ -1,7 +1,7 @@
 {
   "widget": "ExpressiveEmptyState",
   "parameters": {
-    "icon": "The glyph (one of ExpressiveSymbols).",
+    "icon": "The icon (one of ExpressiveSymbols).",
     "title": "What is missing.",
     "body": "Supplies the explanation beneath the heading.",
     "actionLabel": "Sets the text of the empty state’s action.",

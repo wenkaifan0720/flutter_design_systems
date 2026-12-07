@@ -3,9 +3,9 @@
   "parameters": {
     "child": "The widget shown on the control.",
     "onPressed": "Runs the action. Pass null to disable it.",
-    "icon": "Adds a glyph beside the words.",
+    "icon": "Adds an icon beside the label.",
     "onLongPress": "Receives a sustained press.",
     "isDestructiveAction": "Uses the destructive treatment.",
-    "style": "Overrides the key’s face and ink."
+    "style": "Overrides the key’s style and colour."
   }
 }

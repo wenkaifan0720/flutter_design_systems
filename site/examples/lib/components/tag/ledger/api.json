@@ -1,7 +1,7 @@
 {
   "widget": "LedgerTag",
   "parameters": {
-    "text": "The tag's words, set in capitals.",
+    "text": "The tag's label, set in capitals.",
     "tone": "How it is ringed."
   }
 }

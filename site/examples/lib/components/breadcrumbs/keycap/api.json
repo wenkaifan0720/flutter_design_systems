@@ -1,6 +1,6 @@
 {
   "widget": "KeycapBreadcrumb",
   "parameters": {
-    "crumbs": "The places, first to current."
+    "crumbs": "The pages, first to current."
   }
 }

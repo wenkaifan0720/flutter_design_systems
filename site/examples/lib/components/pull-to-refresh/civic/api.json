@@ -3,7 +3,7 @@
   "parameters": {
     "onRefresh": "Fetches anew; the indicator stays until it completes.",
     "child": "The list a pull from its top refreshes.",
-    "refreshLabel": "Says the refresh, as the words once letting go refreshes and as a screen reader’s action.",
+    "refreshLabel": "Says the refresh, as the text once letting go refreshes and as a screen reader’s action.",
     "refreshingMessage": "Said while it refreshes.",
     "doneMessage": "Said when it is done."
   }

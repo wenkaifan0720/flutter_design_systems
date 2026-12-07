@@ -2,10 +2,10 @@
   "widget": "SketchCard",
   "parameters": {
     "child": "What it holds.",
-    "padding": "The room inside its line.",
+    "padding": "The padding inside its line.",
     "onTap": "Called on a press; it is a key when given.",
     "featured": "Whether it is the one to look at first.",
     "semanticLabel": "Its name for a screen reader, when it is a key.",
-    "style": "Overrides, over `SketchThemeData.cardStyle`: `RawStyle.fill` its paper, `RawStyle.edge` its line, `RawStyle.corners` each corner's step (the two top corners rounder than the foot, say)."
+    "style": "Overrides, over `SketchThemeData.cardStyle`: `RawStyle.backgroundColor` its paper, `RawStyle.sideColor` its line, `RawStyle.corners` each corner's step (the two top corners rounder than the foot, say)."
   }
 }

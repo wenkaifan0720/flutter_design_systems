@@ -2,7 +2,7 @@
   "widget": "KeycapBanner",
   "parameters": {
     "title": "Its headline.",
-    "message": "More words under it.",
+    "message": "More text under it.",
     "tone": "What kind of news it is."
   }
 }

@@ -1,7 +1,7 @@
 {
   "widget": "ClaySectionHeader",
   "parameters": {
-    "label": "The words.",
+    "label": "The label text.",
     "trailing": "An action at its end."
   }
 }

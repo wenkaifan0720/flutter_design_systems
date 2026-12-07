@@ -6,6 +6,6 @@
     "actions": "ExpressiveDialogAction entries with labels and results.",
     "style": "Overrides the component’s themed appearance.",
     "content": "Supplies a body widget in place of plain text.",
-    "icon": "Adds a glyph to the component."
+    "icon": "Adds an icon to the component."
   }
 }

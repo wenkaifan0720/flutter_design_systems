@@ -2,6 +2,6 @@
   "widget": "CarbonDescriptionList",
   "parameters": {
     "entries": "The entries.",
-    "style": "Overrides, over `CarbonThemeData.descriptionListStyle`: each value's words (`RawStyle.foreground`, `RawStyle.textStyle`), the lines between entries (`RawStyle.side`, else `RawStyle.edge`), each entry's room (`RawStyle.padding`) and its size."
+    "style": "Overrides, over `CarbonThemeData.descriptionListStyle`: each value's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the lines between entries (`RawStyle.side`, else `RawStyle.sideColor`), each entry's padding (`RawStyle.padding`) and its size."
   }
 }

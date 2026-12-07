@@ -1,12 +1,12 @@
 {
   "widget": "CarbonChip",
   "parameters": {
-    "label": "Its words, on one line (a `Text` takes the label style and fades at the line's end).",
+    "label": "Its text, on one line (a `Text` takes the label style and fades at the line's end).",
     "selected": "Whether it is chosen.",
     "onSelected": "Called with the next value; null turns it off.",
-    "icon": "A 16 glyph before its words (Carbon's `renderIcon`).",
-    "avatar": "A small picture before its words (a palette's swatch), 16 across; it stands in for `icon`.",
-    "semanticLabel": "Its name to a screen reader; null: `label`'s words.",
-    "style": "Overrides, over `CarbonThemeData.chipStyle`, for its state (selected while chosen): its plane (`RawStyle.fill`), a frame (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, each corner's step), `RawStyle.shadows`, its wash (`RawStyle.overlay`), its words (`RawStyle.foreground`, `RawStyle.textStyle`), the tick and glyph (`RawStyle.iconColor`, `RawStyle.iconSize`) and the tick's spring (`RawStyle.motion`), its room (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`), its target (`RawStyle.tapTargetSize`), its pointer (`RawStyle.mouseCursor`) and what stands under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`)."
+    "icon": "A 16 icon before its text (Carbon's `renderIcon`).",
+    "avatar": "A small picture before its text (a palette's swatch), 16 across; it replaces `icon`.",
+    "semanticLabel": "Its name to a screen reader; null: `label`'s text.",
+    "style": "Overrides, over `CarbonThemeData.chipStyle`, for its state (selected while chosen): its background (`RawStyle.backgroundColor`), a frame (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, each corner's step), `RawStyle.shadows`, its overlay (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the tick and icon (`RawStyle.iconColor`, `RawStyle.iconSize`) and the tick's spring (`RawStyle.motion`), its padding (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`), its target (`RawStyle.tapTargetSize`), its pointer (`RawStyle.mouseCursor`) and the layers under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`)."
   }
 }

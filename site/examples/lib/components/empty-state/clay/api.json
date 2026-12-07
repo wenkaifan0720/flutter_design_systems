@@ -4,7 +4,7 @@
     "state": "Which state.",
     "title": "What it says first.",
     "message": "More.",
-    "icon": "Its glyph; null: its state's.",
+    "icon": "Its icon; null: its state's.",
     "actions": "Keys to move on."
   }
 }

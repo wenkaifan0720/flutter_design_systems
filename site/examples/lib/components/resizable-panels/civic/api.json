@@ -8,5 +8,5 @@
     "minSecond": "The second pane’s least width.",
     "semanticLabel": "Names the divider for a screen reader."
   },
-  "keyboardNote": "Tab reaches the divider; the left and right arrows move it. On a phone the panes stand one at a time, with a back link to the first."
+  "keyboardNote": "Tab reaches the divider; the left and right arrows move it. On a phone the panes show one at a time, with a back link to the first."
 }

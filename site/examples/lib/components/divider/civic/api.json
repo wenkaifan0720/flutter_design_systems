@@ -1,6 +1,6 @@
 {
   "widget": "CivicSectionBreak",
   "parameters": {
-    "size": "The room on either side."
+    "size": "The space on either side."
   }
 }

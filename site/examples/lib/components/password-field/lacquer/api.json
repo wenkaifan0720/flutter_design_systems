@@ -1,10 +1,10 @@
 {
   "widget": "LacquerPasswordField",
   "parameters": {
-    "controller": "Its words; the field makes its own when null.",
+    "controller": "Its text; the field makes its own when null.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "labelText": "What it asks for, over it.",
-    "hintText": "Words shown while it is empty.",
+    "hintText": "Text shown while it is empty.",
     "helperText": "Help under it.",
     "errorText": "What is wrong, under it.",
     "onChanged": "Called as the password changes.",

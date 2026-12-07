@@ -2,6 +2,6 @@
   "widget": "NeumorphicTag",
   "parameters": {
     "label": "The text to display.",
-    "style": "Chip plate and words before the chip component theme."
+    "style": "Chip background and text, over the chip component theme."
   }
 }

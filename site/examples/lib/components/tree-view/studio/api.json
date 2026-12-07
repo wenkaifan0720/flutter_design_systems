@@ -2,8 +2,8 @@
   "widget": "StudioTree",
   "parameters": {
     "controller": "The nodes, open and chosen.",
-    "labelOf": "A node's words.",
-    "iconOf": "A node's glyph.",
+    "labelOf": "A node's label.",
+    "iconOf": "A node's icon.",
     "onActivate": "Opens a node.",
     "semanticLabel": "What a screen reader calls it."
   }

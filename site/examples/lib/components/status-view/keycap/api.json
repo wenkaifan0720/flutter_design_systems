@@ -3,7 +3,7 @@
   "parameters": {
     "title": "Its headline.",
     "status": "What it shows.",
-    "message": "More words.",
+    "message": "More text.",
     "action": "The one thing to do about it: a key."
   }
 }

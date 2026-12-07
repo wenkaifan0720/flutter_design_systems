@@ -6,6 +6,6 @@
     "onChanged": "Receives the chosen index.",
     "expand": "Gives the tabs an equal share of the available width.",
     "semanticLabel": "Accessible name for the group.",
-    "style": "Overrides the glass, ink and edges."
+    "style": "Overrides the glass, colour and edges."
   }
 }

@@ -2,10 +2,10 @@
   "widget": "showCarbonActionSheet",
   "parameters": {
     "context": "The context the sheet opens over.",
-    "actions": "The choices, in reading order: each a `CarbonSheetAction` with its label, value and glyph, a destructive one in the danger ink.",
+    "actions": "The choices, in reading order: each a `CarbonSheetAction` with its label, value and icon, a destructive one in the error colour.",
     "title": "Names the item or set of actions.",
     "message": "Optional explanation above the choices.",
-    "cancelLabel": "Words on the cancel key under the rule; the locale’s Cancel by default.",
-    "style": "Overrides, over `CarbonThemeData.actionSheetStyle`, for the sheet and the title’s words."
+    "cancelLabel": "The label on the cancel key under the rule; the locale’s Cancel by default.",
+    "style": "Overrides, over `CarbonThemeData.actionSheetStyle`, for the sheet and the title’s text."
   }
 }

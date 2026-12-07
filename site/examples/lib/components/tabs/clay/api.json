@@ -5,6 +5,6 @@
     "selectedIndex": "The current tab.",
     "onTap": "Called with the tab chosen.",
     "expand": "Whether they fill their row; null: below 600 px of window.",
-    "style": "The tabs' own style, over ClayThemeData.tabBarStyle: `fill` the pill, `foreground` the current name."
+    "style": "The tabs' own style, over ClayThemeData.tabBarStyle: `backgroundColor` the pill, `foregroundColor` the current name."
   }
 }

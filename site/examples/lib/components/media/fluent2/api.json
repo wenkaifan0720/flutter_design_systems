@@ -8,7 +8,7 @@
     "fit": "Controls how the image fits inside its frame.",
     "shape": "Chooses the outline of the component.",
     "bordered": "Whether a hairline frames it.",
-    "shadow": "Whether it stands raised in a shadow.",
+    "shadow": "Whether it is raised with a shadow.",
     "block": "Takes its parent's whole width.",
     "semanticLabel": "Describes the picture independently of its fallback."
   }

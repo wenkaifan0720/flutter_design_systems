@@ -5,6 +5,6 @@
     "semanticLabel": "What they are, for a screen reader.",
     "width": "Its width; null fills the row.",
     "height": "Its height.",
-    "formatValue": "A value in words."
+    "formatValue": "A value as text."
   }
 }

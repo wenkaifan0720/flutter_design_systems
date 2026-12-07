@@ -1,8 +1,8 @@
 {
   "widget": "ApplianceDivider",
   "parameters": {
-    "indent": "The room before it.",
-    "endIndent": "The room after it.",
+    "indent": "The space before it.",
+    "endIndent": "The space after it.",
     "vertical": "Whether it runs down instead of across.",
     "style": "Overrides the component’s themed appearance for this instance."
   }

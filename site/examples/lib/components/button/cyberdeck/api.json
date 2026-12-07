@@ -4,7 +4,7 @@
     "onPressed": "Called when the button is pressed; null turns it off.",
     "child": "The label: usually a `Text`, set in capitals.",
     "onLongPress": "Called when the button is held.",
-    "icon": "A glyph before the label.",
+    "icon": "An icon before the label.",
     "isDestructiveAction": "Whether the action destroys something.",
     "style": "Overrides for this button, over its component theme.",
     "focusNode": "The button's focus node.",

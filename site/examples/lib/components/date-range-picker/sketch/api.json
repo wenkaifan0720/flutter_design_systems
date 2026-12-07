@@ -6,7 +6,7 @@
     "firstDate": "The first day it offers.",
     "lastDate": "The last day it offers.",
     "labelText": "What it asks for, over it.",
-    "hintText": "Words shown while no span is chosen.",
+    "hintText": "Text shown while no span is chosen.",
     "helperText": "Help under it.",
     "errorText": "What is wrong, under it.",
     "currentDate": "Today; null: the clock's."

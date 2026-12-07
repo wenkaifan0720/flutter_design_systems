@@ -4,7 +4,7 @@
     "image": "Supplies the image provider for the picture.",
     "semanticLabel": "What it shows, for a screen reader.",
     "aspectRatio": "Its width over its height.",
-    "placeholder": "What stands in until it comes.",
+    "placeholder": "What shows until the picture loads.",
     "style": "Overrides the component’s themed appearance for this instance."
   }
 }

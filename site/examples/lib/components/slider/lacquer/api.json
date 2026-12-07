@@ -7,7 +7,7 @@
     "max": "The most.",
     "divisions": "How many steps; smooth when null.",
     "semanticLabel": "Its name, for a screen reader.",
-    "valueText": "The value in words, for a screen reader.",
+    "valueText": "The value as text, for a screen reader.",
     "onChangeStart": "Called as a drag starts.",
     "onChangeEnd": "Called as it ends.",
     "focusNode": "Supplies a focus node owned and disposed by the caller."

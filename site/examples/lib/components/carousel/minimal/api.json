@@ -10,7 +10,7 @@
     "onPageChanged": "Called when the slide shown changes.",
     "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.",
     "semanticLabel": "What a screen reader calls it.",
-    "showControls": "Whether the arrows, dots and pause stand under the slides.",
+    "showControls": "Whether the arrows, dots and pause show under the slides.",
     "focusNode": "The carousel's keyboard stop (the arrow keys turn the slides).",
     "autofocus": "Whether it takes focus when it first shows."
   }

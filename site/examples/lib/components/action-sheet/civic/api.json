@@ -2,9 +2,9 @@
   "widget": "showCivicActionSheet",
   "parameters": {
     "context": "Where the sheet is raised from.",
-    "actions": "The choices, each with the value it returns and its words.",
+    "actions": "The choices, each with the value it returns and its text.",
     "title": "Names the sheet over its choices.",
     "message": "Says more under the title.",
-    "cancelLabel": "Words on the cancel button; null says Cancel in the reader’s language."
+    "cancelLabel": "The label on the cancel button; null says Cancel in the reader’s language."
   }
 }

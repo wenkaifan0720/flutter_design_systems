@@ -5,7 +5,7 @@
     "onPressed": "Runs the action. Pass null to disable it.",
     "size": "Selects a button size.",
     "iconAfter": "Places the icon after its label.",
-    "icon": "Adds a glyph to the component.",
+    "icon": "Adds an icon to the component.",
     "expand": "Allows the control to fill the available width.",
     "isDestructiveAction": "Applies the destructive action treatment.",
     "semanticLabel": "Supplies an accessible name.",

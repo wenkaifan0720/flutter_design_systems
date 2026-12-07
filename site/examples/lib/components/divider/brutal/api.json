@@ -2,7 +2,7 @@
   "widget": "BrutalRule",
   "parameters": {
     "color": "Overrides the component’s colour.",
-    "vertical": "Whether it stands upright.",
+    "vertical": "Whether it is vertical.",
     "style": "Its style, over BrutalThemeData.ruleStyle."
   }
 }

@@ -2,8 +2,8 @@
   "widget": "KeycapTree",
   "parameters": {
     "controller": "The rows and which are open and chosen.",
-    "labelOf": "A row's words.",
-    "iconOf": "A row's glyph.",
+    "labelOf": "A row's label.",
+    "iconOf": "A row's icon.",
     "onActivate": "Opens a row.",
     "semanticLabel": "Its name, for a screen reader."
   }

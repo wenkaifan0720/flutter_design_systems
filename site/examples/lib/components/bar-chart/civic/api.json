@@ -4,7 +4,7 @@
     "title": "Names the chart, as its heading and its table’s caption.",
     "labels": "The bar names along the foot, in order.",
     "series": "Each set of bars’ name and its values; a null value is said as missing.",
-    "summary": "What the chart shows, in words, over it.",
+    "summary": "What the chart shows, as text, above it.",
     "labelHeader": "Names the table’s first column.",
     "missingLabel": "Says a missing value in the table and over its place."
   },

@@ -5,6 +5,6 @@
     "groupValue": "The chosen one.",
     "onChanged": "Called with a new choice; null turns the group off.",
     "options": "The choices.",
-    "labelOf": "A choice's words."
+    "labelOf": "A choice's label."
   }
 }

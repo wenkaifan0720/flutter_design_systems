@@ -3,7 +3,7 @@
   "parameters": {
     "title": "Names the chart, as its heading and its table’s caption.",
     "slices": "Each share’s name and amount.",
-    "summary": "What the chart shows, in words, over it.",
+    "summary": "What the chart shows, as text, above it.",
     "valueHeader": "Names the table’s amount column.",
     "shareHeader": "Names the table’s percentage column."
   },

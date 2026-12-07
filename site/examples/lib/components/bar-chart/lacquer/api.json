@@ -4,7 +4,7 @@
     "series": "The data: each point's x its category's index.",
     "categories": "The categories' names, in order.",
     "semanticLabel": "The chart's name, said first.",
-    "formatY": "The values in words; null: the reader's numbers.",
+    "formatY": "The values as text; null: the reader's numbers.",
     "height": "The chart's height.",
     "semanticSummary": "What a screen reader hears of the data; null: a sentence built from it.",
     "onActivePointChanged": "The picked bar changed (null: none)."

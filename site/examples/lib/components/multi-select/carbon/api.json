@@ -4,12 +4,12 @@
     "values": "The tags.",
     "onChanged": "Called with the new tags.",
     "options": "What it offers.",
-    "onCreate": "Makes a tag of typed words; null takes options only.",
-    "displayStringForOption": "A tag's words.",
-    "optionBuilder": "What an option's row shows, in place of its words; the words still narrow the list and name the option to a screen reader.",
-    "labelText": "The words over it.",
+    "onCreate": "Makes a tag of typed text; null takes options only.",
+    "displayStringForOption": "A tag's label.",
+    "optionBuilder": "What an option's row shows, in place of its text; the text still filters the list and name the option to a screen reader.",
+    "labelText": "The label above it.",
     "label": "What the field is, drawn over it in place of `labelText`.",
-    "hintText": "Words shown while no words are typed.",
+    "hintText": "Text shown while no text is typed.",
     "hint": "Shown while it is empty, in place of `hintText`.",
     "helperText": "Help under it.",
     "helper": "Help under it, in place of `helperText`.",
@@ -17,7 +17,7 @@
     "error": "What is wrong, under it, in place of `errorText`; given, the field is wrong.",
     "maxTags": "The most tags it takes.",
     "focusNode": "Its focus node.",
-    "style": "Overrides for the field, over `CarbonThemeData.tagInputStyle` (then `CarbonThemeData.textFieldStyle`), for its state: its fill, wash, line, outline, shadows, room and size, as `CarbonTextField.style` reads them, and the typed words (`RawStyle.foreground`, `RawStyle.textStyle`).",
+    "style": "Overrides for the field, over `CarbonThemeData.tagInputStyle` (then `CarbonThemeData.textFieldStyle`), for its state: its fill, overlay, line, outline, shadows, padding and size, as `CarbonTextField.style` reads them, and the typed text (`RawStyle.foregroundColor`, `RawStyle.textStyle`).",
     "menuStyle": "Overrides for the list it opens, over `CarbonThemeData.menuStyle`, as `CarbonSelect.menuStyle` reads them."
   }
 }

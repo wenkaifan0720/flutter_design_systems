@@ -1,7 +1,7 @@
 {
   "widget": "RetroDesktopTag",
   "parameters": {
-    "label": "The words on the tag.",
-    "icon": "A glyph before them."
+    "label": "The text on the tag.",
+    "icon": "An icon before them."
   }
 }

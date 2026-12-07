@@ -7,7 +7,7 @@
     "action": "The head's act (a Fluent2SectionHeader.link).",
     "selector": "What picks the set of rows shown (tabs), under the head.",
     "footer": "A quiet line under the rows.",
-    "asCard": "Whether the rows stand on a card.",
-    "dividers": "Whether a hairline stands between rows."
+    "asCard": "Whether the rows sit on a card.",
+    "dividers": "Whether a hairline shows between rows."
   }
 }

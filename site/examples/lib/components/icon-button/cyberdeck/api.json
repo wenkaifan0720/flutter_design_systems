@@ -1,11 +1,11 @@
 {
   "widget": "CyberdeckIconButton",
   "parameters": {
-    "icon": "The glyph.",
+    "icon": "The icon.",
     "semanticLabel": "What the button does, for a screen reader.",
     "onPressed": "Called when it is pressed; null turns it off.",
     "isSelected": "Whether it is latched on; null for a button that does not latch.",
-    "outlined": "Whether it is outlined in the line ink, as `CyberdeckButton` is.",
+    "outlined": "Whether it is outlined in the line colour, as `CyberdeckButton` is.",
     "style": "Overrides for this button, over `CyberdeckThemeData.iconButtonStyle`.",
     "focusNode": "The button's focus node.",
     "autofocus": "Whether it takes focus when it first appears."

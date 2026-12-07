@@ -1,7 +1,7 @@
 {
   "widget": "ApplianceTag",
   "parameters": {
-    "label": "Its words.",
+    "label": "Its text.",
     "tone": "What it says about its subject.",
     "style": "Its style, over ApplianceThemeData.tagStyle."
   }

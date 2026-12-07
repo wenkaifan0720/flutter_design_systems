@@ -1,7 +1,7 @@
 {
   "widget": "CivicSegmentedControl",
   "parameters": {
-    "segments": "The answers, each with its value and words.",
+    "segments": "The answers, each with its value and label.",
     "value": "The answer chosen.",
     "onChanged": "Receives the answer chosen.",
     "labelText": "Asks the question.",

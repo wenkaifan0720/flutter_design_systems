@@ -4,6 +4,6 @@
     "label": "The visible tag text.",
     "tone": "Sets the semantic colour treatment.",
     "variant": "Selects the tag’s visual treatment.",
-    "icon": "Adds a glyph to the tag."
+    "icon": "Adds an icon to the tag."
   }
 }

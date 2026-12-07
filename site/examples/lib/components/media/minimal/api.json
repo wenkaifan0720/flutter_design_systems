@@ -8,6 +8,6 @@
     "shape": "Chooses the outline of the component.",
     "fit": "How a photograph sits in its frame. The placeholder always covers its box.",
     "semanticLabel": "What the image shows, for a screen reader. Null leaves the image decorative (silent).",
-    "media": "The declared media slot id, in the media form."
+    "photo": "The photograph, in the photo form (MinimalMedia.photo)."
   }
 }

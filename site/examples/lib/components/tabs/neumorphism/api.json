@@ -5,6 +5,6 @@
     "selectedIndex": "Index of the visible section.",
     "onChanged": "Receives the chosen index.",
     "semanticLabel": "Accessible name for the group.",
-    "style": "Overrides the tab faces and labels."
+    "style": "Overrides the tabs and labels."
   }
 }

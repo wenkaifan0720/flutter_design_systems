@@ -1,7 +1,7 @@
 {
   "widget": "StudioTag",
   "parameters": {
-    "label": "Its words.",
+    "label": "Its text.",
     "tone": "How it reads.",
     "style": "Its style, over StudioThemeData.tagStyle."
   }

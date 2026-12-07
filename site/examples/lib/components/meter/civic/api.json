@@ -6,6 +6,6 @@
     "max": "The most there can be.",
     "min": "The least there can be.",
     "high": "From where the amount is drawn as high.",
-    "valueLabel": "Says the amount in words (“6 of 8 places taken”)."
+    "valueLabel": "Says the amount as text (“6 of 8 places taken”)."
   }
 }

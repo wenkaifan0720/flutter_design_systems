@@ -2,7 +2,7 @@
   "widget": "Fluent2Accordion",
   "parameters": {
     "items": "The sections, in order.",
-    "multiple": "Whether more than one section may stand open.",
+    "multiple": "Whether more than one section may be open.",
     "collapsible": "Whether the open section may be shut again (with none open after).",
     "expanded": "Controls whether the detail is expanded. Leave it unset for internal state.",
     "initiallyExpanded": "The sections open at first, by value.",

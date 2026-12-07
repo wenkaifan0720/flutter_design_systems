@@ -3,7 +3,7 @@
   "parameters": {
     "slices": "The data.",
     "semanticLabel": "The chart's name, said first.",
-    "formatValue": "The values in words; null: the reader's numbers.",
+    "formatValue": "The values as text; null: the reader's numbers.",
     "centerLabel": "A figure in the hole (the total).",
     "centerCaption": "A word under it.",
     "size": "The donut's width and height.",

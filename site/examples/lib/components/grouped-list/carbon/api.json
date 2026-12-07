@@ -3,7 +3,7 @@
   "parameters": {
     "children": "The rows.",
     "header": "The group's name, as a section head over it.",
-    "footer": "A note under it (a `Text` takes the small reading hand).",
-    "style": "Overrides, over `CarbonThemeData.listGroupStyle`: its fill (`RawStyle.fill`), its line (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, the room round its rows (`RawStyle.padding`), its size, and its note's words (`RawStyle.foreground`, `RawStyle.textStyle`)."
+    "footer": "A note under it (a `Text` takes the small body text style).",
+    "style": "Overrides, over `CarbonThemeData.listGroupStyle`: its fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, the padding round its rows (`RawStyle.padding`), its size, and its note's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`)."
   }
 }

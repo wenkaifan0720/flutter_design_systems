@@ -3,21 +3,21 @@
   "parameters": {
     "options": "What it offers.",
     "onSelected": "Called with the option taken.",
-    "value": "The option taken; its words fill the box.",
-    "displayStringForOption": "An option's words.",
-    "optionBuilder": "What an option's row shows, in place of its words; the words still narrow the list and name the option to a screen reader.",
-    "labelText": "The words over it.",
+    "value": "The option taken; its text fill the box.",
+    "displayStringForOption": "An option's label.",
+    "optionBuilder": "What an option's row shows, in place of its text; the text still filters the list and name the option to a screen reader.",
+    "labelText": "The label above it.",
     "label": "What the field is, drawn over it in place of `labelText`.",
-    "hintText": "Words shown while it is empty.",
+    "hintText": "Text shown while it is empty.",
     "hint": "Shown while it is empty, in place of `hintText`.",
     "helperText": "Help under it.",
     "helper": "Help under it, in place of `helperText`.",
     "errorText": "What is wrong, under it.",
     "error": "What is wrong, under it, in place of `errorText`; given, the field is wrong.",
-    "requireSelection": "Whether the words must end as one of `options`.",
+    "requireSelection": "Whether the text must end as one of `options`.",
     "enabled": "Whether it takes input.",
     "focusNode": "Its focus node.",
-    "style": "Overrides for the field, over `CarbonThemeData.comboboxStyle` (then `CarbonThemeData.textFieldStyle`), for its state: its fill, wash, line, outline, shadows, room and size, as `CarbonTextField.style` reads them; the typed words (`RawStyle.foreground`, `RawStyle.textStyle`) and the glyph at its end (`RawStyle.iconColor`, `RawStyle.iconSize`).",
+    "style": "Overrides for the field, over `CarbonThemeData.comboboxStyle` (then `CarbonThemeData.textFieldStyle`), for its state: its fill, overlay, line, outline, shadows, padding and size, as `CarbonTextField.style` reads them; the typed text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the icon at its end (`RawStyle.iconColor`, `RawStyle.iconSize`).",
     "menuStyle": "Overrides for the list it opens, over `CarbonThemeData.menuStyle`, as `CarbonSelect.menuStyle` reads them."
   }
 }

@@ -3,13 +3,13 @@
   "parameters": {
     "title": "What the row is.",
     "subtitle": "A line under it.",
-    "leading": "A glyph (or a small picture) at its start.",
+    "leading": "An icon (or a small picture) at its start.",
     "trailing": "A widget at its end.",
-    "value": "Words at its end, before the chevron (\"Daily\").",
+    "value": "Text at its end, before the chevron (\"Daily\").",
     "onTap": "Called on a press; the row is a key when given.",
     "selected": "Whether it is the chosen row.",
     "enabled": "Whether it takes presses.",
-    "showChevron": "Whether a chevron stands at its end; a row that opens a page shows one by default.",
-    "style": "Overrides, over `CarbonThemeData.listTileStyle`: the row's fill (`RawStyle.fill`) and its wash under a pointer, a press or a choice (`RawStyle.overlay`), the title's words (`RawStyle.foreground`, `RawStyle.textStyle`), the leading glyph and the chevron (`RawStyle.iconColor`, `RawStyle.iconSize`), the room inside it, its size, its cursor and the layers under and over it."
+    "showChevron": "Whether a chevron sits at its end; a row that opens a page shows one by default.",
+    "style": "Overrides, over `CarbonThemeData.listTileStyle`: the row's fill (`RawStyle.backgroundColor`) and its overlay under a pointer, a press or a choice (`RawStyle.overlayColor`), the title's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the leading icon and the chevron (`RawStyle.iconColor`, `RawStyle.iconSize`), the padding inside it, its size, its cursor and the layers under and over it."
   }
 }

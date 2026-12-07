@@ -3,7 +3,7 @@
   "parameters": {
     "controller": "Holds the branches, which are open and which is chosen.",
     "labelOf": "Says each branch.",
-    "iconOf": "A glyph before each branch’s words.",
+    "iconOf": "An icon before each branch’s label.",
     "onActivate": "Receives the branch opened with Enter or a press.",
     "semanticLabel": "Names the tree for a screen reader."
   },

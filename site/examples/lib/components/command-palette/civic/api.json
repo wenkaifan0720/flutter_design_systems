@@ -2,7 +2,7 @@
   "widget": "showCivicCommandPalette",
   "parameters": {
     "context": "Where the palette is raised from.",
-    "commands": "The pages and actions to find, each with its group and words to match.",
+    "commands": "The pages and actions to find, each with its group and keywords to match.",
     "labelText": "Names the search box.",
     "hintText": "Shown in the empty search box."
   },

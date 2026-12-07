@@ -6,7 +6,7 @@
     "controller": "Optional editing controller.",
     "focusNode": "Optional focus node.",
     "labelText": "Optional label above the group.",
-    "hintText": "Hint text inside the input slot.",
+    "hintText": "Hint text inside the input field.",
     "helperText": "Optional helper copy.",
     "errorText": "Optional error message.",
     "onChanged": "Called as the text changes.",

@@ -3,21 +3,21 @@
   "parameters": {
     "values": "The tags, in order.",
     "onChanged": "Called with the new tags; a disabled input ignores it.",
-    "options": "Suggestions, filtered by the words typed.",
+    "options": "Suggestions, filtered by the text typed.",
     "search": "Finds the suggestions for a query itself.",
-    "onCreate": "Makes a tag of typed words, or null to refuse them; null: only suggestions become tags.",
-    "displayStringForOption": "A value's words; null: its `toString`.",
+    "onCreate": "Makes a tag of typed text, or null to refuse them; null: only suggestions become tags.",
+    "displayStringForOption": "A value's text; null: its `toString`.",
     "isOptionEnabled": "Whether a suggestion can be taken; null: all can.",
     "maxTags": "The most tags it holds; null: any.",
     "debounceDuration": "How long the typing rests before `search` runs; null runs it at once.",
-    "controller": "The line's words, when the caller reads or sets them.",
+    "controller": "The line's text, when the caller reads or sets them.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "labelText": "What it asks for, over it.",
-    "hintText": "Words shown while it holds no tag.",
+    "hintText": "Text shown while it holds no tag.",
     "helperText": "Help under it.",
     "errorText": "What is wrong, under it.",
     "enabled": "Whether it takes input.",
     "semanticLabel": "Its name to a screen reader; null: `labelText`.",
-    "style": "Overrides, over `LacquerThemeData.textFieldStyle`: `fill` the well."
+    "style": "Overrides, over `LacquerThemeData.textFieldStyle`: `backgroundColor` the field."
   }
 }

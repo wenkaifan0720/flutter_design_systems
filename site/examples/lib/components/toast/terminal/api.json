@@ -2,6 +2,6 @@
   "widget": "showTermToast",
   "parameters": {
     "message": "The confirmation announced after a save.",
-    "tone": "Selects the notice ink."
+    "tone": "Selects the notice colour."
   }
 }

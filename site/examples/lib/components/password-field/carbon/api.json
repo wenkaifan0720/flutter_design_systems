@@ -1,21 +1,21 @@
 {
   "widget": "CarbonPasswordField",
   "parameters": {
-    "controller": "The words; the field keeps its own when null.",
+    "controller": "Controls the text; the field keeps its own when null.",
     "focusNode": "Its focus node.",
-    "labelText": "The words over the field.",
+    "labelText": "The label above the field.",
     "label": "What the field is, drawn over it in place of `labelText`.",
-    "hintText": "The words in an empty field.",
+    "hintText": "The hint shown while the field is empty.",
     "hint": "Shown while it is empty, in place of `hintText`.",
     "helperText": "Help under it.",
     "helper": "Help under it, in place of `helperText`.",
     "errorText": "What is wrong, under it.",
     "error": "What is wrong, under it, in place of `errorText`; given, the field is wrong.",
-    "onChanged": "Called as the words change.",
+    "onChanged": "Called when the text changes.",
     "onSubmitted": "Called when the reader submits.",
-    "validator": "Checks the words in a `RawForm`.",
+    "validator": "Checks the text in a `RawForm`.",
     "enabled": "Whether it takes input.",
     "autofillHints": "What autofill may offer.",
-    "style": "Overrides, over `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style` reads them: the eye at its end takes its glyph slots."
+    "style": "Overrides, over `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style` reads them: the eye at its end takes its icon colour and size."
   }
 }

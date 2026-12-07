@@ -2,7 +2,7 @@
   "widget": "RetroDesktopMedia",
   "parameters": {
     "style": "Overrides the component’s themed appearance for this instance.",
-    "slotId": "The stable identity used to match this chrome slot.",
+    "image": "The picture, such as an AssetImage or a NetworkImage; null shows the placeholder alone.",
     "aspect": "The width-to-height ratio of the content.",
     "semanticLabel": "The visible or accessible name of this part.",
     "fit": "How the image fits inside its frame.",

@@ -1,8 +1,8 @@
 {
   "widget": "ClayRadio",
   "parameters": {
-    "semanticLabel": "What a screen reader calls it, when no words beside it say.",
-    "value": "The value this radio stands for.",
+    "semanticLabel": "What a screen reader calls it, when no label beside it says.",
+    "value": "The value this radio represents.",
     "groupValue": "The group's choice, outside a RadioGroup; this radio is chosen when it equals value.",
     "onChanged": "Called with value when chosen, outside a RadioGroup; inside one, the group hears it."
   }

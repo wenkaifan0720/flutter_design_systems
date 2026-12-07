@@ -2,9 +2,9 @@
   "widget": "SketchBanner",
   "parameters": {
     "title": "What it says first.",
-    "message": "More words under it.",
+    "message": "More text under it.",
     "tone": "Its tone.",
-    "icon": "Its glyph; null: the tone's own.",
+    "icon": "Its icon; null: the tone's own.",
     "actions": "Buttons at its foot.",
     "live": "Whether a screen reader says it as it arrives."
   }

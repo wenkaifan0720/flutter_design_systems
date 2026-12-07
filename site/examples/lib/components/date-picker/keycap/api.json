@@ -5,7 +5,7 @@
     "firstDate": "The first day that can be chosen.",
     "lastDate": "The last.",
     "onChanged": "Called with the day chosen; null turns it off.",
-    "labelText": "The words over the key.",
+    "labelText": "The label above the key.",
     "currentDate": "Today; the clock's when null."
   }
 }

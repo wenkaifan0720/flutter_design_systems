@@ -3,8 +3,8 @@
   "parameters": {
     "status": "What it says.",
     "title": "Its title.",
-    "message": "More words under it.",
-    "icon": "Its glyph; null: the status's own.",
+    "message": "More text under it.",
+    "icon": "Its icon; null: the status's own.",
     "actions": "Buttons under it."
   }
 }

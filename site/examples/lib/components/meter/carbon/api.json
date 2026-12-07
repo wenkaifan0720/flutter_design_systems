@@ -2,11 +2,11 @@
   "widget": "CarbonMeter",
   "parameters": {
     "value": "The measure.",
-    "label": "What it measures (a `Text` takes the body hand).",
+    "label": "What it measures (a `Text` takes the body text style).",
     "max": "The most it measures.",
     "high": "From here the measure is high; null: never.",
-    "valueText": "The measure in words; null: a percentage in the app's words.",
-    "semanticLabel": "What a screen reader hears it named; null: `label`'s words.",
-    "style": "Overrides, over `CarbonThemeData.meterStyle`: the measure's ink below `high` (`RawStyle.foreground`), the track it fills (its plane `RawStyle.fill`, its line `RawStyle.side` or `RawStyle.edge`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, `RawStyle.shadows`, its height and the room round the ink, `RawStyle.padding`), the label's words (`RawStyle.textStyle`) and the warning glyph (`RawStyle.iconColor`, `RawStyle.iconSize`)."
+    "valueText": "The measure as text; null: a percentage in the app's localized text.",
+    "semanticLabel": "What a screen reader hears it named; null: `label`'s text.",
+    "style": "Overrides, over `CarbonThemeData.meterStyle`: the measure's colour below `high` (`RawStyle.foregroundColor`), the track it fills (its background `RawStyle.backgroundColor`, its line `RawStyle.side` or `RawStyle.sideColor`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, `RawStyle.shadows`, its height and the padding round the colour, `RawStyle.padding`), the label's text (`RawStyle.textStyle`) and the warning icon (`RawStyle.iconColor`, `RawStyle.iconSize`)."
   }
 }

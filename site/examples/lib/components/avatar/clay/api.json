@@ -4,6 +4,6 @@
     "name": "Who it is: said to a screen reader, and their initials.",
     "image": "Their picture.",
     "size": "Its side.",
-    "style": "This avatar's own style, over ClayThemeData.avatarStyle: `fill` the ball."
+    "style": "This avatar's own style, over ClayThemeData.avatarStyle: `backgroundColor` the ball."
   }
 }

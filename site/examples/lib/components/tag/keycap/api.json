@@ -2,8 +2,8 @@
   "widget": "KeycapTag",
   "parameters": {
     "label": "Its word.",
-    "tone": "Its ink; the muted ink when null.",
-    "icon": "A glyph before the word.",
-    "style": "Overrides, over KeycapThemeData.tagStyle: RawStyle.foreground its ink, RawStyle.fill its floor."
+    "tone": "Its colour; the muted colour when null.",
+    "icon": "An icon before the word.",
+    "style": "Overrides, over KeycapThemeData.tagStyle: RawStyle.foregroundColor its colour, RawStyle.backgroundColor its background."
   }
 }

@@ -3,6 +3,6 @@
   "parameters": {
     "indent": "Its start's inset.",
     "endIndent": "Its end's inset.",
-    "style": "Overrides, over `CarbonThemeData.dividerStyle`: the line's ink and weight (`RawStyle.side`, else `RawStyle.edge`), the room at its ends (`RawStyle.padding`, when no `indent` or `endIndent` is given) and its box's height."
+    "style": "Overrides, over `CarbonThemeData.dividerStyle`: the line's colour and weight (`RawStyle.side`, else `RawStyle.sideColor`), the space at its ends (`RawStyle.padding`, when no `indent` or `endIndent` is given) and its box's height."
   }
 }

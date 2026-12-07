@@ -1,7 +1,7 @@
 {
   "widget": "ApplianceDisclosure",
   "parameters": {
-    "title": "The row's words.",
+    "title": "The row's text.",
     "child": "What the lid covers.",
     "subtitle": "A second line under them.",
     "open": "Whether it is open, when you hold it.",

@@ -3,7 +3,7 @@
   "parameters": {
     "message": "What it says: what a screen reader hears, and what the note shows unless `content` is given.",
     "child": "What it is the tooltip of.",
-    "content": "What the note shows instead of `message` (a `Text` takes the small reading hand): rich words, a key's shortcut beside them.",
-    "style": "Overrides, over `CarbonThemeData.tooltipStyle`: the note's fill (`RawStyle.fill`), its line (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its room (`RawStyle.padding`), its size (288 wide at most of its own, as Carbon's) and its words (`RawStyle.foreground`, `RawStyle.textStyle`)."
+    "content": "What the note shows instead of `message` (a `Text` takes the small body text style): rich text, a key's shortcut beside them.",
+    "style": "Overrides, over `CarbonThemeData.tooltipStyle`: the note's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its padding (`RawStyle.padding`), its size (288 wide at most of its own, as Carbon's) and its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`)."
   }
 }

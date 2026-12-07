@@ -4,7 +4,7 @@
     "value": "The rating; 0 is none yet.",
     "onChanged": "Receives the rating chosen.",
     "itemCount": "How many steps there are.",
-    "labels": "Says each step in words, from the lowest.",
+    "labels": "Says each step as text, from the lowest.",
     "labelText": "Asks the question.",
     "readOnly": "Shows a rating that cannot be changed."
   }

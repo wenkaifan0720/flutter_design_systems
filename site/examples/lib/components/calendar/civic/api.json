@@ -3,7 +3,7 @@
   "parameters": {
     "controller": "Holds the month shown, the dates that can be chosen and the date chosen.",
     "onChanged": "Receives the day chosen.",
-    "months": "How many months stand side by side where there is room.",
+    "months": "How many months show side by side where there is room.",
     "focusNode": "Supplies the FocusNode owned by the caller."
   },
   "keyboardNote": "Tab reaches the month’s days; the arrow keys move a day or a week, Page Up and Page Down a month, and Enter or Space chooses."

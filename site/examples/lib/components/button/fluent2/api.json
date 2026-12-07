@@ -6,7 +6,7 @@
     "appearance": "Applies the primary, secondary or another Fluent appearance.",
     "shape": "Overrides the theme’s button shape.",
     "size": "Selects the component’s size.",
-    "icon": "Adds a glyph to the component.",
+    "icon": "Adds an icon to the component.",
     "iconPosition": "Places the icon before or after the label.",
     "expand": "Allows the control to fill the available width.",
     "semanticLabel": "Supplies an accessible name.",

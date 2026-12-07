@@ -4,7 +4,7 @@
     "title": "What the dialog asks or says.",
     "content": "More: a sentence, a field.",
     "actions": "Its buttons, the main one last.",
-    "isDestructiveAction": "Whether it confirms a loss: the hazard band and the line in the danger ink.",
+    "isDestructiveAction": "Whether it confirms a loss: the hazard band and the line in the error colour.",
     "style": "Overrides, over `CyberdeckThemeData.dialogStyle`."
   }
 }

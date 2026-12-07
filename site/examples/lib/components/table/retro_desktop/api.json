@@ -1,7 +1,7 @@
 {
   "widget": "RetroDesktopTable",
   "parameters": {
-    "style": "The enclosing well's shape, rim, fill and spacing over its component theme.",
+    "style": "The enclosing frame's shape, rim, fill and spacing over its component theme.",
     "columns": "The columns displayed in order.",
     "rows": "The rows displayed in order.",
     "total": "The total value displayed after the items.",

@@ -1,10 +1,10 @@
 {
   "widget": "LacquerLink",
   "parameters": {
-    "label": "The words.",
+    "label": "The label text.",
     "onPressed": "What a press does; null turns it off.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "autofocus": "Requests focus when the control first appears.",
-    "style": "Overrides, over `LacquerThemeData.textButtonStyle`: `foreground` the words, `textStyle` their style."
+    "style": "Overrides, over `LacquerThemeData.textButtonStyle`: `foregroundColor` the text, `textStyle` their style."
   }
 }

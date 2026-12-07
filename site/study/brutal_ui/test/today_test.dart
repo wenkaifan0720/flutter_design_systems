@@ -4,7 +4,6 @@ import 'package:brutal_ui/brutal_ui.dart'
         BrutalFace,
         BrutalListTile,
         BrutalTheme,
-        RawPalette,
         brutalLoadFonts;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';

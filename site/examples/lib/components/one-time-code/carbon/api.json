@@ -6,12 +6,12 @@
     "focusNode": "Its focus node.",
     "onChanged": "Called as the figures change.",
     "onCompleted": "Called once every box holds a figure.",
-    "errorText": "What is wrong with the code, under the boxes, each drawn in the danger ink; null: nothing.",
+    "errorText": "What is wrong with the code, under the boxes, each drawn in the error colour; null: nothing.",
     "error": "What is wrong, under it, in place of `errorText`; given, the field is wrong.",
     "obscureText": "Whether the figures show as dots.",
     "enabled": "Whether it takes input.",
     "autofocus": "Whether it takes focus when it first appears.",
     "semanticLabel": "What a screen reader calls it; null reads `RawWidgetsLocalizations.oneTimeCodeLabel`, \"One-time code\" in English, in the app's language.",
-    "style": "Overrides, over `CarbonThemeData.otpFieldStyle` (then `CarbonThemeData.textFieldStyle`), for each box's state (the one the next figure goes in focused): its fill, wash, line, outline, shadows, room and size (44 by 52 of its own), as `CarbonTextField.style` reads them, and the figure's words (`RawStyle.foreground`, `RawStyle.textStyle`)."
+    "style": "Overrides, over `CarbonThemeData.otpFieldStyle` (then `CarbonThemeData.textFieldStyle`), for each box's state (the one the next figure goes in focused): its fill, overlay, line, outline, shadows, padding and size (44 by 52 of its own), as `CarbonTextField.style` reads them, and the figure's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`)."
   }
 }

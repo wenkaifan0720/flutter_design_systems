@@ -3,6 +3,6 @@
   "parameters": {
     "title": "Heading above the choices.",
     "actions": "Buttons shown in the sheet.",
-    "cancelLabel": "Words on the separate cancel button."
+    "cancelLabel": "The label on the separate cancel button."
   }
 }

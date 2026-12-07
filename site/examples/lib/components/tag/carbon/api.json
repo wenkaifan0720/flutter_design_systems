@@ -1,15 +1,15 @@
 {
   "widget": "CarbonTag",
   "parameters": {
-    "label": "Its words, in `label-01` on one line (a `Text` takes it).",
+    "label": "Its text, in `label-01` on one line (a `Text` takes it).",
     "tone": "What it says about its thing, when no `type` is given.",
     "type": "Carbon's colour; null: from `tone`.",
     "size": "Carbon's size.",
-    "icon": "A 16 glyph before the words (Carbon's `renderIcon`).",
+    "icon": "A 16 icon before the label (Carbon's `renderIcon`).",
     "onClose": "Called by the close key; null: no close key.",
     "closeSemanticLabel": "The close key's name to a screen reader.",
     "enabled": "Whether it is on; off, it is `layer` with `text-disabled`.",
-    "semanticLabel": "Its name to a screen reader; null: `label`'s words.",
-    "style": "Overrides, over `CarbonThemeData.tagStyle`: its plane (`RawStyle.fill`), a frame (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its words (`RawStyle.foreground`, `RawStyle.textStyle`), its glyph (`RawStyle.iconColor`, `RawStyle.iconSize`), the room inside (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`) and what stands under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`)."
+    "semanticLabel": "Its name to a screen reader; null: `label`'s text.",
+    "style": "Overrides, over `CarbonThemeData.tagStyle`: its background (`RawStyle.backgroundColor`), a frame (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its icon (`RawStyle.iconColor`, `RawStyle.iconSize`), the padding inside (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`) and the layers under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`)."
   }
 }

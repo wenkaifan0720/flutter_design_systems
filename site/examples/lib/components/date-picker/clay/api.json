@@ -5,7 +5,7 @@
     "firstDate": "The first day it offers.",
     "lastDate": "The last day it offers.",
     "onChanged": "A day chosen; null disables it.",
-    "labelText": "The words above the well.",
+    "labelText": "The label above the field.",
     "currentDate": "Today; null: the clock's."
   }
 }

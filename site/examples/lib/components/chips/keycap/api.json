@@ -1,7 +1,7 @@
 {
   "widget": "KeycapChip",
   "parameters": {
-    "label": "Its words.",
+    "label": "Its text.",
     "selected": "Whether it is latched.",
     "onSelected": "Called with its new state when pressed; null: it does not latch."
   }

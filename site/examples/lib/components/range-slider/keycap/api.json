@@ -3,10 +3,10 @@
   "parameters": {
     "values": "The range.",
     "max": "The most.",
-    "valueText": "A value in words, for a screen reader.",
+    "valueText": "A value as text, for a screen reader.",
     "startLabel": "The lower key's name, for a screen reader.",
     "endLabel": "The upper key's.",
     "onChanged": "Called as it changes; null turns it off.",
-    "divisions": "How many steps the slot has; smooth when null."
+    "divisions": "How many steps the track has; smooth when null."
   }
 }

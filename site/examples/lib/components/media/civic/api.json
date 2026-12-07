@@ -3,7 +3,7 @@
   "parameters": {
     "image": "The picture; null shows its place with missingLabel.",
     "description": "Says what the picture shows, for a screen reader.",
-    "caption": "Words under the picture.",
+    "caption": "Text under the picture.",
     "aspectRatio": "The frame’s width over its height.",
     "missingLabel": "Said where the picture is missing."
   }

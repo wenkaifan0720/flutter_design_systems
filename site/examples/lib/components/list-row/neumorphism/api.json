@@ -13,7 +13,7 @@
     "selected": "Indicates whether the item is selected.",
     "isFirst": "Applies the treatment for the first row in a group.",
     "dense": "Uses tighter row spacing.",
-    "top": "The mark stands at the row's top, for a meta that may wrap."
+    "top": "The mark shows at the row's top, for a meta that may wrap."
   },
   "keyboardNote": "Neumorphism takes the pressed row’s title as its accessible name. This example keeps the read status in the title so it is also spoken."
 }

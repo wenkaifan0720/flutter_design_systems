@@ -9,7 +9,6 @@ import 'package:appliance_ui/appliance_ui.dart'
         ApplianceIconButton,
         AppliancePanel,
         ApplianceTheme,
-        RawPalette,
         applianceLoadFonts;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_appliance/stint_appliance.dart';

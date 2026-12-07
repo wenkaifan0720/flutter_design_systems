@@ -2,10 +2,10 @@
   "widget": "CarbonTree",
   "parameters": {
     "controller": "Its nodes.",
-    "labelOf": "A node's words.",
-    "iconOf": "A node's glyph; null: none (an `Icon` is redrawn with square caps).",
+    "labelOf": "A node's label.",
+    "iconOf": "A node's icon; null: none (an `Icon` is redrawn with square caps).",
     "onActivate": "Called when a node is opened.",
     "semanticLabel": "What a screen reader calls it.",
-    "style": "Overrides, over `CarbonThemeData.treeStyle`, for each row's state (hovered, pressed, selected, focused): its wash (`RawStyle.overlay`), its words (`RawStyle.foreground`, `RawStyle.textStyle`), its chevron and glyph (`RawStyle.iconColor`, `RawStyle.iconSize`), its room (`RawStyle.padding`) and size (`RawStyle.minimumSize` over 32 of its own), the chosen node's rule (`RawStyle.edge`) and the caret's cursor."
+    "style": "Overrides, over `CarbonThemeData.treeStyle`, for each row's state (hovered, pressed, selected, focused): its overlay (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its chevron and icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its padding (`RawStyle.padding`) and size (`RawStyle.minimumSize` over 32 of its own), the chosen node's rule (`RawStyle.sideColor`) and the caret's cursor."
   }
 }

@@ -4,10 +4,10 @@
     "title": "The row's first line.",
     "subtitle": "Its second line.",
     "index": "Optional short index (`01`, `02`) set in a ruled tabular monospace column.",
-    "leading": "A glyph or a thumbnail at its start.",
+    "leading": "An icon or a thumbnail at its start.",
     "trailing": "A mark, a tag or a figure at its end.",
     "onTap": "Called when the row is pressed; null for a row that is not a button.",
-    "selected": "Whether the row is the chosen one: inverted into the fill ink.",
+    "selected": "Whether the row is the chosen one: inverted into the fill colour.",
     "showRule": "Whether a 1 px rule runs under it.",
     "style": "Overrides, over `CyberdeckThemeData.listTileStyle`."
   }

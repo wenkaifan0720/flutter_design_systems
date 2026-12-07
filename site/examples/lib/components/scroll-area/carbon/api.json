@@ -5,6 +5,6 @@
     "child": "What scrolls: a scroll view on `controller`.",
     "axis": "Which way it scrolls.",
     "semanticLabel": "What a screen reader calls it.",
-    "style": "Overrides, over `CarbonThemeData.scrollAreaStyle`: the thumb's ink (`RawStyle.foreground`, for its state: dragged, hovered), the box's fill (`RawStyle.fill`), its line (`RawStyle.side`, else `RawStyle.edge`, for its state: focused), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, the room inside its line (`RawStyle.padding`) and its size."
+    "style": "Overrides, over `CarbonThemeData.scrollAreaStyle`: the thumb's colour (`RawStyle.foregroundColor`, for its state: dragged, hovered), the box's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`, for its state: focused), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, the padding inside its line (`RawStyle.padding`) and its size."
   }
 }

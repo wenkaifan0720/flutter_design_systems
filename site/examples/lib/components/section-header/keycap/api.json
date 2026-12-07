@@ -1,7 +1,7 @@
 {
   "widget": "KeycapSectionHeader",
   "parameters": {
-    "text": "The header's words (printed in capitals).",
+    "text": "The header's text (printed in capitals).",
     "trailing": "A text key or a count at its end."
   }
 }

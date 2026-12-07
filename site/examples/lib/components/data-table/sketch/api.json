@@ -2,7 +2,7 @@
   "widget": "SketchDataTable",
   "parameters": {
     "controller": "Its rows and columns.",
-    "cell": "A cell's words for a row and a column's id.",
+    "cell": "A cell's text for a row and a column's id.",
     "selectable": "Whether rows can be chosen.",
     "onActivate": "Called when a row is opened (Enter, a double press).",
     "emptyText": "What it says with no rows; null: the app's \"No results\"."

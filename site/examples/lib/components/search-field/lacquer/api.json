@@ -1,7 +1,7 @@
 {
   "widget": "LacquerSearchField",
   "parameters": {
-    "controller": "Its words; the field makes its own when null.",
+    "controller": "Its text; the field makes its own when null.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "hintText": "What the empty field says; null: \"Search\".",
     "onChanged": "Called as the query changes, and with '' when it is cleared.",

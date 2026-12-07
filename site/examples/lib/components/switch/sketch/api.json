@@ -5,6 +5,6 @@
     "onChanged": "Called with the next value; null turns it off.",
     "semanticLabel": "What a screen reader calls it.",
     "focusNode": "Its focus node.",
-    "style": "Overrides, over `SketchThemeData.toggleStyle`: `RawStyle.fill` and `RawStyle.edge` the pill's."
+    "style": "Overrides, over `SketchThemeData.toggleStyle`: `RawStyle.backgroundColor` and `RawStyle.sideColor` the pill's."
   }
 }

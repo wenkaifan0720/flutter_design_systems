@@ -5,6 +5,6 @@
     "child": "The scrolling content.",
     "axis": "Which way it scrolls.",
     "semanticLabel": "What a screen reader calls it.",
-    "style": "This area's own style, over ClayThemeData.scrollAreaStyle: `fill` the thumb."
+    "style": "This area's own style, over ClayThemeData.scrollAreaStyle: `backgroundColor` the thumb."
   }
 }

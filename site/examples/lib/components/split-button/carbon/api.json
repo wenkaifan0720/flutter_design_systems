@@ -1,12 +1,12 @@
 {
   "widget": "CarbonSplitButton",
   "parameters": {
-    "label": "The main action's words, on one line (a `Text` takes the label style).",
+    "label": "The main action's label, on one line (a `Text` takes the label style).",
     "onPressed": "The main action; null turns the main part off (the menu stays).",
     "actions": "The menu's actions.",
     "menuLabel": "The menu part's name to a screen reader.",
-    "semanticLabel": "The main action's name to a screen reader; null: `label`'s words.",
-    "style": "Overrides, over `CarbonThemeData.splitButtonStyle` (then the theme's style for its kind, `CarbonThemeData.buttonStyle` or `CarbonThemeData.primaryButtonStyle`): each part's fill (`RawStyle.fill`), its line (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`; each part, for its state (selected while its menu is open): its wash (`RawStyle.overlay`), its words (`RawStyle.foreground`, `RawStyle.textStyle`) and the chevron (`RawStyle.iconColor`, `RawStyle.iconSize`), the main part's room (`RawStyle.padding`), each part's size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`) and target (`RawStyle.tapTargetSize`).",
+    "semanticLabel": "The main action's name to a screen reader; null: `label`'s text.",
+    "style": "Overrides, over `CarbonThemeData.splitButtonStyle` (then the theme's style for its kind, `CarbonThemeData.buttonStyle` or `CarbonThemeData.primaryButtonStyle`): each part's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`; each part, for its state (selected while its menu is open): its overlay (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the chevron (`RawStyle.iconColor`, `RawStyle.iconSize`), the main part's room (`RawStyle.padding`), each part's size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`) and target (`RawStyle.tapTargetSize`).",
     "menuStyle": "Overrides for the menu it opens, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style` reads them."
   }
 }

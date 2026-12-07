@@ -2,7 +2,7 @@
   "widget": "GlossDataTable",
   "parameters": {
     "controller": "Its rows, columns and state.",
-    "cell": "A cell's words.",
+    "cell": "A cell's text.",
     "selectable": "Whether rows can be chosen.",
     "onActivate": "A row opened (Enter, a double press).",
     "emptyText": "Sets the message shown when there are no matching rows.",

@@ -5,6 +5,6 @@
     "actions": "Lists the choices in reading order.",
     "message": "Optional explanation above the choices.",
     "useRootNavigator": "Presents the sheet on the root navigator.",
-    "cancelLabel": "Words on the cancel action."
+    "cancelLabel": "The label on the cancel action."
   }
 }

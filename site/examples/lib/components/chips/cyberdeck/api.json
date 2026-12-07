@@ -1,10 +1,10 @@
 {
   "widget": "CyberdeckChip",
   "parameters": {
-    "label": "Its words: usually a `Text`, set in capitals.",
+    "label": "Its text: usually a `Text`, set in capitals.",
     "selected": "Whether it is chosen.",
     "onSelected": "Called with the new choice; null turns it off.",
-    "icon": "A glyph before the words.",
+    "icon": "An icon before the label.",
     "style": "Overrides, over `CyberdeckThemeData.chipStyle`.",
     "focusNode": "Its focus node."
   }

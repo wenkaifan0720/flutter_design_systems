@@ -1,7 +1,7 @@
 {
   "widget": "Chip",
   "parameters": {
-    "label": "The chip's words.",
+    "label": "The chip's label.",
     "avatar": "A widget before the label, such as an Icon.",
     "onDeleted": "Adds a delete button and is called when it is pressed.",
     "backgroundColor": "The chip's fill.",

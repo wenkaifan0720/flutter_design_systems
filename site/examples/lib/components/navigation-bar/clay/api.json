@@ -1,7 +1,7 @@
 {
   "widget": "ClayNavigationBar",
   "parameters": {
-    "destinations": "The places.",
+    "destinations": "The destinations.",
     "selectedIndex": "The current place.",
     "onDestinationSelected": "Called with the place chosen."
   }

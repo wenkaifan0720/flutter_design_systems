@@ -4,6 +4,6 @@
     "pageCount": "How many pages.",
     "page": "The current page, from 0.",
     "onPageChanged": "A page chosen; null: the dots only show.",
-    "style": "Overrides, over `CarbonThemeData.pageDotsStyle`, for each dot's state (selected for the current page, hovered, pressed, focused): its fill (`RawStyle.fill`), its line (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`; a circle of its own), `RawStyle.shadows`, its size (`RawStyle.fixedSize`, at least `RawStyle.minimumSize`, at most `RawStyle.maximumSize`; 8, the current 12, of its own), the spring it grows on (`RawStyle.motion`) and its pointer (`RawStyle.mouseCursor`)."
+    "style": "Overrides, over `CarbonThemeData.pageDotsStyle`, for each dot's state (selected for the current page, hovered, pressed, focused): its fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`; a circle of its own), `RawStyle.shadows`, its size (`RawStyle.fixedSize`, at least `RawStyle.minimumSize`, at most `RawStyle.maximumSize`; 8, the current 12, of its own), the spring it grows on (`RawStyle.motion`) and its pointer (`RawStyle.mouseCursor`)."
   }
 }

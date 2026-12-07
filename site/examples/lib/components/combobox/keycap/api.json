@@ -1,7 +1,7 @@
 {
   "widget": "KeycapCombobox",
   "parameters": {
-    "labelText": "The words over the well.",
+    "labelText": "The label above the field.",
     "options": "What can be chosen.",
     "onSelected": "Called with the option taken.",
     "value": "The option chosen, ticked in the list."

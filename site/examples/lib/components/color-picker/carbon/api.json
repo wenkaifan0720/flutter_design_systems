@@ -4,6 +4,6 @@
     "value": "The colour.",
     "onChanged": "Called with the new colour.",
     "showAlpha": "Whether it offers the colour's alpha.",
-    "style": "Overrides, over `CarbonThemeData.colorPickerStyle`: the rule round the field, the strips and the swatch (`RawStyle.side`, else `RawStyle.edge`), the swatch's outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`, the wash on a thumb for its state (`RawStyle.overlay`), the hex code (`RawStyle.foreground`, `RawStyle.textStyle`), the room round it all (`RawStyle.padding`) and its size (360 wide at most of its own)."
+    "style": "Overrides, over `CarbonThemeData.colorPickerStyle`: the rule round the field, the strips and the swatch (`RawStyle.side`, else `RawStyle.sideColor`), the swatch's outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`, the overlay on a thumb for its state (`RawStyle.overlayColor`), the hex code (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the padding round it all (`RawStyle.padding`) and its size (360 wide at most of its own)."
   }
 }

@@ -6,5 +6,5 @@
     "lastDate": "Latest available date.",
     "onChanged": "Receives the chosen day."
   },
-  "keyboardNote": "On desktop, open the date field, then Tab into the calendar. Use the arrows to move by day and Enter to apply the choice."
+  "keyboardNote": "On desktop, open the date field, then Tab into the calendar. Use the arrows to move by one day and Enter to apply the choice."
 }

@@ -1,8 +1,8 @@
 {
   "widget": "ClayInputGroup",
   "parameters": {
-    "labelText": "The words above the well.",
-    "suffixText": "Words at the well's end, behind a groove (ml, minutes).",
+    "labelText": "The label above the field.",
+    "suffixText": "Text at the field's end, behind a groove (ml, minutes).",
     "onChanged": "Each change.",
     "keyboardType": "The keyboard to show."
   }

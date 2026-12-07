@@ -5,7 +5,7 @@
     "onPressed": "Runs the action. Pass null to disable it.",
     "isDestructiveAction": "Uses the destructive treatment.",
     "expand": "Controls whether the button fills its row.",
-    "icon": "Places a glyph after the label.",
+    "icon": "Places an icon after the label.",
     "style": "Overrides the component’s themed appearance.",
     "focusNode": "Supplies the FocusNode owned by the caller.",
     "autofocus": "Requests keyboard focus when the control first appears.",

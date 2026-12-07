@@ -1,8 +1,8 @@
 {
   "widget": "ClayTextArea",
   "parameters": {
-    "labelText": "The words above the well.",
-    "onChanged": "Each change of the words.",
+    "labelText": "The label above the field.",
+    "onChanged": "Each change of the text.",
     "minLines": "The lines it shows when empty.",
     "maxLines": "The most lines it grows to before it scrolls; null: any."
   }

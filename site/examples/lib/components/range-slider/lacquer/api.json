@@ -10,7 +10,7 @@
     "onChangeStart": "Called as a drag starts.",
     "onChangeEnd": "Called as it ends.",
     "valueText": "How a screen reader says each end; by default a whole percentage of the range.",
-    "startLabel": "The lower thumb's name to a screen reader; null: the words' own.",
+    "startLabel": "The lower thumb's name to a screen reader; null: the text's own.",
     "endLabel": "The upper thumb's name to a screen reader."
   }
 }

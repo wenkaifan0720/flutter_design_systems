@@ -2,7 +2,7 @@
   "widget": "showFrostedSnackBar",
   "parameters": {
     "message": "Text in the confirmation.",
-    "actionLabel": "Words for an optional action.",
+    "actionLabel": "Text for an optional action.",
     "onAction": "Handles the action."
   }
 }

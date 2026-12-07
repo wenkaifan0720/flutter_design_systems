@@ -14,5 +14,5 @@
     "minSmallItemWidth": "The smallest a small item may be (Compose's MinSmallItemSize).",
     "maxSmallItemWidth": "The largest a small item may be (Compose's MaxSmallItemSize)."
   },
-  "keyboardNote": "Use the Previous and Next buttons to move the ExpressiveCarouselController by one room."
+  "keyboardNote": "Use the Previous and Next buttons to move the ExpressiveCarouselController by one slide."
 }

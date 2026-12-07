@@ -2,7 +2,7 @@
   "widget": "ExpressiveMeter",
   "parameters": {
     "value": "Current number of occupants.",
-    "limit": "Capacity of the room.",
+    "limit": "The maximum value.",
     "label": "Names the measured quantity.",
     "note": "Adds explanatory text below the meter."
   },

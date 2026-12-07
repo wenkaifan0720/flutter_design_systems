@@ -5,6 +5,6 @@
     "semanticLabel": "What a screen reader calls it.",
     "width": "Its width; null: as wide as it may.",
     "height": "Its height.",
-    "formatValue": "The last value in words; null: the reader's number."
+    "formatValue": "The last value as text; null: the reader's number."
   }
 }

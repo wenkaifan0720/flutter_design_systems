@@ -1,7 +1,7 @@
 {
   "widget": "LacquerTag",
   "parameters": {
-    "label": "Its words.",
+    "label": "Its text.",
     "tone": "Its tone."
   }
 }

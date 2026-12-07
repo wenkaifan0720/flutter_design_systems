@@ -2,7 +2,7 @@
   "widget": "RetroDesktopResizable",
   "parameters": {
     "second": "The panes, start then end (or top then bottom).",
-    "axis": "Which way they stand.",
+    "axis": "Which way they are laid out.",
     "initialFraction": "Where the bar starts, 0 to 1.",
     "minSecond": "The minimum extent of the second pane.",
     "onChanged": "Reports where the bar moved to.",

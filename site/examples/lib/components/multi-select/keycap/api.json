@@ -1,7 +1,7 @@
 {
   "widget": "KeycapTagInput",
   "parameters": {
-    "labelText": "The words over the well.",
+    "labelText": "The label above the field.",
     "options": "What can be chosen.",
     "values": "The choices made.",
     "onChanged": "Called with the choices after a change."

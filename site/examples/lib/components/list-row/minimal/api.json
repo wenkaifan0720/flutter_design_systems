@@ -4,7 +4,7 @@
     "title": "What the row is.",
     "subtitle": "One caption line under the title.",
     "below": "Places secondary content beneath the row’s title and subtitle.",
-    "icon": "The row's 18 px glyph, in the quiet ink unless iconColor says otherwise.",
+    "icon": "The row's 18 px icon, in the quiet colour unless iconColor says otherwise.",
     "iconColor": "Overrides the leading icon’s colour.",
     "leading": "Places a widget before the main label.",
     "leadingWidth": "Reserves space for the leading content.",

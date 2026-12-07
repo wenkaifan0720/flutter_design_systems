@@ -8,6 +8,6 @@
     "currentDate": "Today; null: the clock's.",
     "selectableDayPredicate": "Whether a day may be chosen; null: every day between the bounds.",
     "autofocus": "Whether it takes focus when it first appears.",
-    "style": "Overrides, over `CarbonThemeData.calendarStyle`, for each day's state (selected for a chosen day or a span's end, hovered, pressed, focused, disabled): its fill (`RawStyle.fill`; the ink on a chosen day of its own), its figure (`RawStyle.foreground`, `RawStyle.textStyle`), its line (`RawStyle.side`, else `RawStyle.edge`), its outline (a circle unless `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners` give another), `RawStyle.shadows`, its wash (`RawStyle.overlay`) and its size; the month keys' glyphs (`RawStyle.iconColor`, `RawStyle.iconSize`) and the room round it all (`RawStyle.padding`)."
+    "style": "Overrides, over `CarbonThemeData.calendarStyle`, for each day's state (selected for a chosen day or a span's end, hovered, pressed, focused, disabled): its fill (`RawStyle.backgroundColor`; the colour on a chosen day of its own), its figure (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (a circle unless `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners` give another), `RawStyle.shadows`, its overlay (`RawStyle.overlayColor`) and its size; the month keys' icons (`RawStyle.iconColor`, `RawStyle.iconSize`) and the padding round it all (`RawStyle.padding`)."
   }
 }

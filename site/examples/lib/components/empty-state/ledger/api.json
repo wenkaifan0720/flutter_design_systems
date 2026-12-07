@@ -2,12 +2,12 @@
   "widget": "LedgerEmptyState",
   "parameters": {
     "title": "What is not there, in the serif.",
-    "titleItalic": "Words set in the italic after the title, a space between.",
-    "body": "More of it, in the second ink.",
+    "titleItalic": "Text set in the italic after the title, a space between.",
+    "body": "More of it, in the second colour.",
     "seal": "The stamp at the page's top end.",
     "actionLabel": "Sets the text of the empty state’s action.",
-    "actionIcon": "The act's glyph.",
-    "onActionPressed": "Called when the act is pressed.",
-    "actionKey": "The walkthrough key set on the act."
+    "actionIcon": "The action's icon.",
+    "onActionPressed": "Called when the action is pressed.",
+    "actionKey": "The key set on the action."
   }
 }

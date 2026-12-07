@@ -8,5 +8,5 @@
     "inSight": "Keeps a button on the row holding the actions.",
     "fullSwipe": "Runs the outermost action on a long swipe."
   },
-  "keyboardNote": "The actions also stand behind a button on the row, so Tab and Enter reach Archive without a swipe."
+  "keyboardNote": "The actions are also behind a button on the row, so Tab and Enter reach Archive without a swipe."
 }

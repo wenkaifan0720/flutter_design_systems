@@ -2,7 +2,7 @@
   "widget": "ComicMeter",
   "parameters": {
     "value": "Current number of occupants.",
-    "max": "Capacity of the room.",
+    "max": "The maximum value.",
     "label": "Names the measured quantity."
   }
 }

@@ -3,7 +3,7 @@
   "parameters": {
     "value": "The share done, 0 to 1; null while it is not known.",
     "size": "Its side.",
-    "color": "Its ink; null: the theme's accent.",
+    "color": "Its colour; null: the theme's accent.",
     "semanticLabel": "What a screen reader hears; null: the app's \"Loading\"."
   }
 }

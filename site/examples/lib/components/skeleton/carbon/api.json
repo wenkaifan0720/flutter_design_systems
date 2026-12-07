@@ -5,6 +5,6 @@
     "height": "Its height; null: the style's, else 16.",
     "round": "Whether it is a circle (an avatar's place).",
     "semanticLabel": "What a screen reader hears; null: it is skipped.",
-    "style": "Overrides, over `CarbonThemeData.skeletonStyle`: the block's plane (`RawStyle.fill`), the element that sweeps it (`RawStyle.foreground`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and its size."
+    "style": "Overrides, over `CarbonThemeData.skeletonStyle`: the block's background (`RawStyle.backgroundColor`), the element that sweeps it (`RawStyle.foregroundColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and its size."
   }
 }

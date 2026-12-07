@@ -7,11 +7,11 @@
     "max": "The most it may be.",
     "step": "How far a plate or an arrow moves it.",
     "fractionDigits": "The places after the point it keeps.",
-    "width": "The well's width between the plates.",
-    "controller": "Its words, when the caller reads or sets them.",
+    "width": "The field's width between the buttons.",
+    "controller": "Its text, when the caller reads or sets them.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "autofocus": "Requests focus when the control first appears.",
     "semanticLabel": "Its name to a screen reader.",
-    "style": "Overrides, over `LacquerThemeData.textFieldStyle`: `fill` the well, `foreground` the plates' glyphs."
+    "style": "Overrides, over `LacquerThemeData.textFieldStyle`: `backgroundColor` the field, `foregroundColor` the plates' icons."
   }
 }

@@ -2,8 +2,8 @@
   "widget": "LacquerDivider",
   "parameters": {
     "axis": "Which way it runs.",
-    "indent": "The room before it.",
-    "endIndent": "The room after it.",
+    "indent": "The space before it.",
+    "endIndent": "The space after it.",
     "ornament": "Whether it is the brass rule with a lozenge."
   }
 }

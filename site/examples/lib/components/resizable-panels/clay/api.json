@@ -9,6 +9,6 @@
     "minSecond": "The second pane's least extent.",
     "onChanged": "The first pane's share as it moves.",
     "semanticLabel": "What a screen reader calls the groove.",
-    "style": "This view's own style, over ClayThemeData.splitViewStyle: `fill` the grip."
+    "style": "This view's own style, over ClayThemeData.splitViewStyle: `backgroundColor` the grip."
   }
 }

@@ -6,6 +6,6 @@
     "semanticLabel": "Its name, for a screen reader.",
     "onPageChanged": "Called with each new slide.",
     "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.",
-    "height": "The well's height."
+    "height": "The frame's height."
   }
 }

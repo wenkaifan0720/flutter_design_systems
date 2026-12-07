@@ -6,7 +6,7 @@
     "onPressed": "Makes the whole card one control. Null is a static card.",
     "treatment": "Selects the card’s surface treatment, such as flat, raised or tinted.",
     "selected": "Indicates whether the item is selected.",
-    "semanticLabel": "What a screen reader announces for a tappable card whose content says nothing in words.",
+    "semanticLabel": "What a screen reader announces for a tappable card whose content has no text.",
     "style": "This card's style, over components.card.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "autofocus": "Requests focus when the control first appears."

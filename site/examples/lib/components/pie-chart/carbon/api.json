@@ -3,13 +3,13 @@
   "parameters": {
     "slices": "The slices.",
     "semanticLabel": "The chart's name, for a screen reader.",
-    "formatValue": "A value in words.",
-    "centerLabel": "Words in the middle while nothing is picked (a total; a `Text` takes the figure hand).",
-    "centerCaption": "Smaller words under `centerLabel`.",
+    "formatValue": "A value as text.",
+    "centerLabel": "Text in the middle while nothing is picked (a total; a `Text` takes the figure text style).",
+    "centerCaption": "Smaller text under `centerLabel`.",
     "size": "Its side.",
     "holeRadius": "The hole's share of the radius; 0 is a full pie.",
     "semanticSummary": "What it shows, in a sentence, for a screen reader.",
     "onActiveSliceChanged": "Called as a slice is picked (null when none is).",
-    "style": "Overrides, over `CarbonThemeData.chartStyle`: the plane under each slice and in its seams (`RawStyle.fill`), the first slice's ink (`RawStyle.iconColor`; the others the theme's tones), the words in the middle and in the legend (`RawStyle.foreground`, `RawStyle.textStyle`), the room round the pie (`RawStyle.padding`), its size and the spring a pick moves on (`RawStyle.motion`)."
+    "style": "Overrides, over `CarbonThemeData.chartStyle`: the background under each slice and in its seams (`RawStyle.backgroundColor`), the first slice's colour (`RawStyle.iconColor`; the others the theme's tones), the text in the middle and in the legend (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the padding round the pie (`RawStyle.padding`), its size and the spring a pick moves on (`RawStyle.motion`)."
   }
 }

@@ -1,11 +1,11 @@
 {
   "widget": "SketchChip",
   "parameters": {
-    "label": "Its words.",
+    "label": "Its text.",
     "selected": "Whether it is chosen.",
     "onSelected": "Called with the next value; null turns it off.",
-    "icon": "A glyph before its words, when not chosen.",
-    "avatar": "A small picture before its words (a palette's swatch), chosen or not; about 14 across.",
+    "icon": "An icon before its text, when not chosen.",
+    "avatar": "A small picture before its text (a palette's swatch), chosen or not; about 14 across.",
     "style": "Overrides, over `SketchThemeData.chipStyle`; `RawStyle.corners` gives each corner its step."
   }
 }

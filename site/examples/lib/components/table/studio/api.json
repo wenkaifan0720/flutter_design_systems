@@ -2,6 +2,6 @@
   "widget": "StudioTable",
   "parameters": {
     "columns": "The columns.",
-    "rows": "Each row's words, one per column."
+    "rows": "Each row's text, one per column."
   }
 }

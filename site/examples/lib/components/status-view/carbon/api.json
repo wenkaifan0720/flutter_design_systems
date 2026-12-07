@@ -3,9 +3,9 @@
   "parameters": {
     "status": "What it says.",
     "title": "Its title (a `Text` takes the title style).",
-    "message": "More words under it.",
-    "icon": "Its glyph; null: the status's own (an `Icon` is redrawn with square caps).",
+    "message": "More text under it.",
+    "icon": "Its icon; null: the status's own (an `Icon` is redrawn with square caps).",
     "actions": "Buttons under it.",
-    "style": "Overrides, over `CarbonThemeData.statusViewStyle`: the circle round its glyph (its fill `RawStyle.fill`, its line `RawStyle.side` or `RawStyle.edge`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, `RawStyle.shadows` and its size), the glyph (`RawStyle.iconColor`, `RawStyle.iconSize`), the title's words (`RawStyle.foreground`, `RawStyle.textStyle`) and the room round it all (`RawStyle.padding`)."
+    "style": "Overrides, over `CarbonThemeData.statusViewStyle`: the circle round its icon (its fill `RawStyle.backgroundColor`, its line `RawStyle.side` or `RawStyle.sideColor`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, `RawStyle.shadows` and its size), the icon (`RawStyle.iconColor`, `RawStyle.iconSize`), the title's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the padding round it all (`RawStyle.padding`)."
   }
 }

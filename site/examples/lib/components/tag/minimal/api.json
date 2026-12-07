@@ -3,7 +3,7 @@
   "parameters": {
     "label": "What it says.",
     "tone": "Its tint, a MinimalTone: neutral, primary, success, warning, destructive.",
-    "icon": "A 12 px glyph before the label, in the tone's ink.",
+    "icon": "A 12 px icon before the label, in the tone's colour.",
     "dot": "Sets the tone of the dot beside the label."
   }
 }

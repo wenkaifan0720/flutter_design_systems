@@ -1,7 +1,7 @@
 {
   "widget": "CivicMenu",
   "parameters": {
-    "items": "The choices, each with the value it returns and its words.",
+    "items": "The choices, each with the value it returns and its text.",
     "onSelected": "Receives the value chosen.",
     "builder": "Builds the button that opens the menu, given the menu’s anchor.",
     "semanticLabel": "Names the list of choices.",

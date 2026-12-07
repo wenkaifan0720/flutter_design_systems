@@ -7,7 +7,7 @@
     "max": "The track’s end.",
     "divisions": "How many steps the track has.",
     "labelText": "Asks for the range.",
-    "valueLabel": "Says a value in words, at each end and to a screen reader."
+    "valueLabel": "Says a value as text, at each end and to a screen reader."
   },
   "keyboardNote": "Tab reaches each end in turn; the arrow keys move it a step."
 }

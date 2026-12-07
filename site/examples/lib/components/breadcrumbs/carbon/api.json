@@ -1,8 +1,8 @@
 {
   "widget": "CarbonBreadcrumb",
   "parameters": {
-    "crumbs": "The places, outermost first.",
+    "crumbs": "The pages, outermost first.",
     "trailingSlash": "Whether a slash follows the last place too (Carbon's, unless `noTrailingSlash`).",
-    "style": "Overrides, over `CarbonThemeData.breadcrumbStyle`: the current place's words (`RawStyle.foreground`, `RawStyle.textStyle`), the slashes' ink (`RawStyle.edge`) and the trail's room (`RawStyle.padding`). The places above are links, as `CarbonThemeData.linkStyle` draws them."
+    "style": "Overrides, over `CarbonThemeData.breadcrumbStyle`: the current page's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the slashes' colour (`RawStyle.sideColor`) and the trail's padding (`RawStyle.padding`). The pages above are links, as `CarbonThemeData.linkStyle` draws them."
   }
 }

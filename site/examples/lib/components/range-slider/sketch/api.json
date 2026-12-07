@@ -6,12 +6,12 @@
     "min": "The least value.",
     "max": "The most.",
     "divisions": "How many steps the line has; smooth when null.",
-    "minGap": "The least room kept between the two values.",
+    "minGap": "The minimum space kept between the two values.",
     "startLabel": "The lower thumb's name for a screen reader.",
     "endLabel": "The upper thumb's name.",
-    "valueText": "A value in words, for a screen reader.",
+    "valueText": "A value as text, for a screen reader.",
     "onChangeStart": "Called as a drag starts.",
     "onChangeEnd": "Called as it ends.",
-    "style": "Overrides, over `SketchThemeData.sliderStyle`: `RawStyle.fill` the ink of the stretch and the thumbs, `RawStyle.edge` the line."
+    "style": "Overrides, over `SketchThemeData.sliderStyle`: `RawStyle.backgroundColor` the colour of the stretch and the thumbs, `RawStyle.sideColor` the line."
   }
 }

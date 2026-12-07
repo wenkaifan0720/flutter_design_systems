@@ -4,7 +4,7 @@
     "child": "The widget shown on the control.",
     "onPressed": "Runs the action. Pass null to disable it.",
     "expand": "Stretches the button across its available row.",
-    "icon": "Adds a glyph beside the label.",
+    "icon": "Adds an icon beside the label.",
     "semanticLabel": "Supplies an accessible name for the action.",
     "size": "Selects the button size."
   }

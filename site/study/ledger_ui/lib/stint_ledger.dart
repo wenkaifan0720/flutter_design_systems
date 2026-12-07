@@ -7,7 +7,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:ledger_ui/ledger_host.dart' show LedgerChromeMetrics;
 import 'package:ledger_ui/ledger_parts.dart'
     show
         LedgerPressable,

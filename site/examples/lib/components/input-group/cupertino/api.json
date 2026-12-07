@@ -5,6 +5,6 @@
     "suffixMode": "When the suffix shows.",
     "prefix": "A widget before the input, such as a currency sign.",
     "prefixMode": "When the prefix shows.",
-    "placeholder": "The words shown while the field is empty."
+    "placeholder": "The placeholder shown while the field is empty."
   }
 }

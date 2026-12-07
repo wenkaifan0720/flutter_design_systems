@@ -1,7 +1,7 @@
 {
   "widget": "CivicAvatar",
   "parameters": {
-    "name": "The person’s name; their initials stand in for a picture and a screen reader reads it.",
+    "name": "The person’s name; their initials show for a picture and a screen reader reads it.",
     "image": "Their picture, where there is one.",
     "size": "The avatar’s width and height."
   }

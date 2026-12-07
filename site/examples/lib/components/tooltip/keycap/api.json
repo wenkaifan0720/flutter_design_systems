@@ -1,7 +1,7 @@
 {
   "widget": "KeycapTooltip",
   "parameters": {
-    "message": "Its words.",
+    "message": "Its text.",
     "child": "What it names."
   }
 }

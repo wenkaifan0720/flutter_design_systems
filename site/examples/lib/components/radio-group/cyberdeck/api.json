@@ -3,7 +3,7 @@
   "parameters": {
     "options": "The choices.",
     "groupValue": "The chosen one.",
-    "labelOf": "A choice's words.",
+    "labelOf": "A choice's label.",
     "onChanged": "Called with a new choice; null turns the group off.",
     "isEnabled": "Whether a choice can be chosen.",
     "direction": "A column of choices, or a row that wraps.",

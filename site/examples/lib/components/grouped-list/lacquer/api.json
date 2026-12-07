@@ -2,6 +2,6 @@
   "widget": "LacquerListGroup",
   "parameters": {
     "children": "The rows.",
-    "ruled": "Whether hairlines stand between them (and under the last)."
+    "ruled": "Whether hairlines show between them (and under the last)."
   }
 }

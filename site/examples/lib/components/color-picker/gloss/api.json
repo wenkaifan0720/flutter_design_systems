@@ -1,7 +1,7 @@
 {
   "widget": "GlossColorPicker",
   "parameters": {
-    "value": "Current ink colour.",
+    "value": "The current colour.",
     "onChanged": "Receives the chosen colour.",
     "showAlpha": "Includes a control for opacity."
   }

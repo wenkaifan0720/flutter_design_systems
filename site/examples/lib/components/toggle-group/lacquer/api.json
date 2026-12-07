@@ -6,8 +6,8 @@
     "onSelectionChanged": "Called with the new set of values on; null turns the group off.",
     "multiSelectionEnabled": "Whether any number may be on; false makes it one choice of several.",
     "emptySelectionAllowed": "Whether every toggle may be off at once.",
-    "iconsOnly": "Whether the toggles show their glyphs alone.",
+    "iconsOnly": "Whether the toggles show their icons alone.",
     "semanticLabel": "The group's name, for a screen reader.",
-    "style": "Overrides, over `LacquerThemeData.toggleStyle`: `foreground` the words, `corners` (one step on all four, square to medium) its rim."
+    "style": "Overrides, over `LacquerThemeData.toggleStyle`: `foregroundColor` the text, `corners` (one step on all four, square to medium) its rim."
   }
 }

@@ -4,7 +4,7 @@
     "first": "The start (or top) pane.",
     "second": "The end (or bottom) pane.",
     "axis": "Side by side (Axis.horizontal) or stacked.",
-    "fraction": "The first pane's share of the room, when the parent holds it.",
+    "fraction": "The first pane's share of the space, when the parent holds it.",
     "initialFraction": "The first pane's share to start with, when fraction is null.",
     "onChanged": "Each new share.",
     "minFirst": "The minimum extent of the first pane.",

@@ -2,7 +2,7 @@
   "widget": "CarbonButtonGroup",
   "parameters": {
     "items": "The keys, in order.",
-    "iconsOnly": "Whether the keys show their glyphs alone (each item needs an icon).",
-    "style": "Overrides, over `CarbonThemeData.buttonGroupStyle` (then `CarbonThemeData.buttonStyle`): the plane's fill (`RawStyle.fill`), its line and the rules between the keys (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`; each key, for its state: its wash (`RawStyle.overlay`), its words (`RawStyle.foreground`, `RawStyle.textStyle`) and glyph (`RawStyle.iconColor`, `RawStyle.iconSize`), its room (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`), its target (`RawStyle.tapTargetSize`) and its pointer (`RawStyle.mouseCursor`)."
+    "iconsOnly": "Whether the keys show their icons alone (each item needs an icon).",
+    "style": "Overrides, over `CarbonThemeData.buttonGroupStyle` (then `CarbonThemeData.buttonStyle`): the background (`RawStyle.backgroundColor`), its line and the rules between the keys (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`; each key, for its state: its overlay (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its padding (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`), its target (`RawStyle.tapTargetSize`) and its pointer (`RawStyle.mouseCursor`)."
   }
 }

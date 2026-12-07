@@ -1,10 +1,10 @@
 {
   "widget": "LedgerDisclosure",
   "parameters": {
-    "title": "The line's words.",
+    "title": "The line's text.",
     "child": "What it folds.",
     "note": "The mono note at the line's end.",
-    "initiallyOpen": "Whether it stands open at first.",
+    "initiallyOpen": "Whether it is open at first.",
     "onChanged": "Called as it opens (true) or folds."
   }
 }

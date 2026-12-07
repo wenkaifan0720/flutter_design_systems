@@ -1,7 +1,7 @@
 {
   "widget": "RadioListTile",
   "parameters": {
-    "value": "The value this row stands for; the enclosing RadioGroup holds the chosen one.",
+    "value": "The value this row represents; the enclosing RadioGroup holds the chosen one.",
     "title": "The row's label; a tap on it chooses the row too.",
     "subtitle": "A second line under the label.",
     "toggleable": "Whether a second tap clears the choice.",

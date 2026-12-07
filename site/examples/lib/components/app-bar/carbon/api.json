@@ -6,6 +6,6 @@
     "leading": "A key at the bar's start, when there is no back key.",
     "actions": "Keys at the bar's end.",
     "bottom": "A row under the bar (tabs, a search field).",
-    "style": "Overrides, over `CarbonThemeData.appBarStyle`: its plane (`RawStyle.fill`), the hairline along its foot (`RawStyle.side`, else `RawStyle.edge`), the title's words (`RawStyle.foreground`, `RawStyle.textStyle`), the bar's room (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`; `height` high at least of its own) and what stands under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`)."
+    "style": "Overrides, over `CarbonThemeData.appBarStyle`: its background (`RawStyle.backgroundColor`), the hairline along its foot (`RawStyle.side`, else `RawStyle.sideColor`), the title's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the bar's padding (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`; `height` high at least of its own) and the layers under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`)."
   }
 }

@@ -2,7 +2,7 @@
   "widget": "BrutalTree",
   "parameters": {
     "controller": "The nodes, and which are open and selected.",
-    "labelOf": "A node's words.",
+    "labelOf": "A node's label.",
     "iconOf": "Returns the icon for a tree node.",
     "onActivate": "Called when a node is chosen.",
     "semanticLabel": "What a screen reader calls it.",

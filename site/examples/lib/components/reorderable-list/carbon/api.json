@@ -6,6 +6,6 @@
     "itemBuilder": "Builds an item's row.",
     "labelOf": "An item's name, for a screen reader.",
     "shrinkWrap": "Whether the list sizes itself to its rows.",
-    "style": "Overrides, over `CarbonThemeData.reorderableListStyle`: the rows' words (`RawStyle.foreground`, `RawStyle.textStyle`), each row's room (`RawStyle.padding`) and least size (`RawStyle.minimumSize`), the grip (`RawStyle.iconColor`, `RawStyle.iconSize`) and its cursor (`RawStyle.mouseCursor`), the lines between rows (`RawStyle.side`, else `RawStyle.edge`), and the row lifted in a drag (its fill `RawStyle.fill`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, and `RawStyle.shadows`)."
+    "style": "Overrides, over `CarbonThemeData.reorderableListStyle`: the rows' text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), each row's padding (`RawStyle.padding`) and least size (`RawStyle.minimumSize`), the grip (`RawStyle.iconColor`, `RawStyle.iconSize`) and its cursor (`RawStyle.mouseCursor`), the lines between rows (`RawStyle.side`, else `RawStyle.sideColor`), and the row lifted in a drag (its fill `RawStyle.backgroundColor`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, and `RawStyle.shadows`)."
   }
 }

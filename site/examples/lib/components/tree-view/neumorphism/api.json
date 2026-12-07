@@ -2,9 +2,9 @@
   "widget": "NeumorphicTreeView",
   "parameters": {
     "controller": "The roots, the children, and which are open and chosen.",
-    "labelOf": "A row's words.",
+    "labelOf": "A row's label.",
     "onActivate": "Called by Enter or a press on a row.",
-    "iconOf": "A row's glyph.",
+    "iconOf": "A row's icon.",
     "semanticLabel": "What a screen reader calls the tree."
   }
 }

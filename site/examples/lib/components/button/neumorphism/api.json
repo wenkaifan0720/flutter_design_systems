@@ -3,9 +3,9 @@
   "parameters": {
     "child": "The widget shown on the control.",
     "onPressed": "Runs the action. Pass null to disable it.",
-    "size": "Selects the size of the raised face.",
+    "size": "Selects the size of the raised button.",
     "wide": "Lets the key take the available width.",
-    "leading": "Places a widget before the words.",
+    "leading": "Places a widget before the label.",
     "busy": "Shows the activity state."
   }
 }

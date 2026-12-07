@@ -1,10 +1,10 @@
 {
   "widget": "Fluent2ListItem",
   "parameters": {
-    "title": "The item's main words.",
+    "title": "The item's main text.",
     "subtitle": "The line under the title.",
     "leading": "Places a widget before the main label.",
-    "icon": "A glyph at the start where there is no leading part.",
+    "icon": "An icon at the start where there is no leading part.",
     "value": "A value at the end, before trailing (Monthly, 12 MB).",
     "trailing": "Places a widget at the trailing edge.",
     "chevron": "The chevron of a row that opens a page.",

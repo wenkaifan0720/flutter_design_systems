@@ -1,12 +1,12 @@
 {
   "widget": "LacquerIconButton",
   "parameters": {
-    "icon": "The glyph.",
+    "icon": "The icon.",
     "semanticLabel": "Its name to a screen reader.",
     "onPressed": "What a press does; null, off.",
     "style": "Overrides, over the theme's icon button style.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "autofocus": "Requests focus when the control first appears.",
-    "selected": "Whether it is on (a toggled tool): its glyph in brass."
+    "selected": "Whether it is on (a toggled tool): its icon in brass."
   }
 }

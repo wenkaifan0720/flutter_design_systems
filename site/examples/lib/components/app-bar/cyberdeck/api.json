@@ -5,7 +5,7 @@
     "onBack": "Called by the back button; null for a page with none.",
     "backLabel": "What a screen reader calls the back button.",
     "actions": "Icon buttons at the bar's end.",
-    "subtitle": "A line under the title, in the read-out face (a count, a code).",
+    "subtitle": "A line under the title, in the read-out typeface (a count, a code).",
     "readouts": "Structured telemetry cells shown in the bar's `CyberdeckStatusStrip`.",
     "style": "Overrides, over `CyberdeckThemeData.appBarStyle`."
   }

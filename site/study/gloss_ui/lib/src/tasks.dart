@@ -205,7 +205,7 @@ extension _Tasks on _WorkspaceState {
                     GlossSpacing.large,
                     side,
                     GlossSpacing.extraLarge +
-                        ShellInsets.of(context) +
+                        RawShellInsets.of(context) +
                         media.padding.bottom,
                   ),
                   sliver: SliverMainAxisGroup(

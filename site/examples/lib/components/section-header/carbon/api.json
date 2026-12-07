@@ -1,8 +1,8 @@
 {
   "widget": "CarbonSectionHeader",
   "parameters": {
-    "title": "The section's name (a `Text` takes the section hand).",
+    "title": "The section's name (a `Text` takes the section heading style).",
     "trailing": "A key at its end (\"See all\").",
-    "style": "Overrides, over `CarbonThemeData.sectionHeaderStyle`: the name's words (`RawStyle.foreground`, `RawStyle.textStyle`), the rule's ink and weight (`RawStyle.side`, else `RawStyle.edge`), the room under it (`RawStyle.padding`), its box's size and where the name stands in it (`RawStyle.alignment`)."
+    "style": "Overrides, over `CarbonThemeData.sectionHeaderStyle`: the name's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the rule's colour and weight (`RawStyle.side`, else `RawStyle.sideColor`), the padding under it (`RawStyle.padding`), its box's size and where the name sits in it (`RawStyle.alignment`)."
   }
 }

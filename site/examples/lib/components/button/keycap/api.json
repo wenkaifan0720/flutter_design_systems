@@ -2,7 +2,7 @@
   "widget": "KeycapButton",
   "parameters": {
     "onPressed": "Called when the key is pressed; null turns it off.",
-    "icon": "A glyph before the legend.",
+    "icon": "An icon before the legend.",
     "onLongPress": "Called when the key is held.",
     "isDestructiveAction": "Whether the action destroys something.",
     "style": "Overrides for this key, over its component theme.",

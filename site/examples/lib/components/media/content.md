@@ -10,4 +10,4 @@ A route guide has no cover image. Switch between a wide and a square frame to se
 
 - **Keyboard and focus.** Tab to Square cover or Wide cover and activate it to change the frame.
 - **Screen readers.** Read the missing cover’s description and the resize action. The description stays the same when the shape changes.
-- **Direction and type.** The empty image slot keeps its proportions in either direction. Its label and the resize action use the selected text size.
+- **Direction and type.** The empty picture keeps its proportions in either direction. Its label and the resize action use the selected text size.

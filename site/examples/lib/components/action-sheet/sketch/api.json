@@ -5,6 +5,6 @@
     "actions": "Lists the choices in reading order.",
     "title": "Names the item or set of actions.",
     "message": "Optional explanation above the choices.",
-    "cancelLabel": "Words on the cancel action."
+    "cancelLabel": "The label on the cancel action."
   }
 }
