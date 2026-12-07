@@ -348,7 +348,7 @@ class _SelectableListState extends State<_SelectableList> {
 }
 
 /// Dense single lines: an id, a flexible middle, a time. Hairlines divide
-/// them, as the kit's lists do; none closes the last. Each line leads with
+/// them, as Minimal's lists do; none closes the last. Each line leads with
 /// a different adornment, all in one slot, so every middle starts on one
 /// keyline.
 class _MetaRows extends StatelessWidget {

@@ -34,7 +34,7 @@ class _Fixed {
   /// The words are the art's middle: a burst's figure, a ring's initials.
   final bool wordsCentred;
 
-  /// A press with a least target of [size]: laid out at its target (the design kit's tap target), its face centred
+  /// A press with a least target of [size]: laid out at its target (ui_core's tap target), its face centred
   /// in it, the target starting on its parent's start.
   final bool faceWide;
 }

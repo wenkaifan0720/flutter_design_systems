@@ -1,5 +1,5 @@
 // A Minimal menu's keys are a menu button's, on every control that opens
-// one: the select, the property, the property pill and the kit's menu button
+// one: the select, the property, the property pill and Minimal's menu button
 // the apps' bars carry. Opened from a key (Enter, Space, Down) the menu
 // starts on the chosen item, or the first enabled one when none is chosen;
 // opened by the pointer it starts on none, and still takes the arrows at

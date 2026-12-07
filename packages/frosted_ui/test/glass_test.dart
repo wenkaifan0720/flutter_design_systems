@@ -260,7 +260,7 @@ void main() {
     }
   });
 
-  // A sheet over a page: the kit's darkest control by day (the ink button),
+  // A sheet over a page: Frosted's darkest control by day (the ink button),
   // its brightest by night, under the slab where a row would read. Glass
   // shows the colour behind it; the shape of a button behind does not smear
   // across the rows.

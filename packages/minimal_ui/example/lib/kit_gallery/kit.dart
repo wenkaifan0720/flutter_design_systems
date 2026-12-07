@@ -424,7 +424,7 @@ Widget kitRow(List<Widget> children) => Wrap(
 );
 
 /// A list or strip that stands as it would on a full-bleed page
-/// (`MinimalScaffold(padding: EdgeInsets.zero)`), by the kit's rule for a
+/// (`MinimalScaffold(padding: EdgeInsets.zero)`), by Minimal's rule for a
 /// list's rules. On a phone page, where the column spans the window but
 /// for its gutters, [child] is laid out a gutter wider on each side, so its
 /// rules run edge to edge. In a column narrower than the window (a laptop's

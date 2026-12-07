@@ -252,8 +252,8 @@ class _FiltersState extends State<_Filters> {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    // A row grows by what the text scale adds to a 16 px line, as the
-    // kit's rows do, so larger words keep their air.
+    // A row grows by what the text scale adds to a 16 px line, as
+    // Minimal's rows do, so larger words keep their air.
     final grown =
         t.rowHeightCompact +
         math.max(0.0, MediaQuery.textScalerOf(context).scale(16) - 16);

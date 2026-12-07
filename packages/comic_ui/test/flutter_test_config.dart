@@ -21,7 +21,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   }
   // A picture a test leaves in Flutter's image cache is the cache's, not a
   // leak: the cache is emptied after each test, which disposes each one.
-  // An app that vendors Comic runs the kit-parts contract under these rules,
+  // An app that copies Comic's parts runs these tests under these rules,
   // and without this its pictures would be reported as never disposed. A plain
   // test starts no binding, so it has no image cache to empty.
   tearDown(() {

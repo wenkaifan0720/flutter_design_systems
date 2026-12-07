@@ -181,7 +181,7 @@ String _painters(WidgetTester tester) {
   return record;
 }
 
-/// The part's presses: the design kit's pressables, and the radios on Flutter's `RawRadio`.
+/// The part's presses: ui_core's pressables, and the radios on Flutter's `RawRadio`.
 Finder get _presses =>
     find.byWidgetPredicate((w) => w is RawButton || w is RawRadio);
 

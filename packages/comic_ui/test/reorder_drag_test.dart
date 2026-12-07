@@ -85,7 +85,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(moves, isNotEmpty, reason: '$how moved nothing');
         },
-        // A mouse on the grip reaches the design kit's two drag listeners (the grip's, and the row's delayed one), and
+        // A mouse on the grip reaches ui_core's two drag listeners (the grip's, and the row's delayed one), and
         // Flutter's SliverReorderableList takes the second recognizer for the same pointer without disposing the
         // first: Flutter's leak, not the list's.
         experimentalLeakTesting: onGrip

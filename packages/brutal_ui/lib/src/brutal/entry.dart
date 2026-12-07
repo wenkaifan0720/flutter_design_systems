@@ -30,8 +30,8 @@ import 'shared/slot.dart';
 import 'shared/field_text.dart';
 import 'text_selection.dart';
 
-// The controller BrutalCodeField takes, from the design kit, so an app (or a
-// kit) reaches it through Brutal.
+// The controller BrutalCodeField takes, from ui_core, so an app reaches it
+// through Brutal.
 export 'package:ui_core/ui_core.dart' show RawOtpController;
 
 /// A glyph button that stands inside a field's box: 32 px square, text colour with

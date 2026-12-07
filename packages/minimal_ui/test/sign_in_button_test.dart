@@ -144,9 +144,9 @@ void main() {
       );
     });
 
-    testWidgets('the kit\'s marks resolve where the kit ships them, and an '
+    testWidgets('Minimal\'s marks resolve where the package ships them, and an '
         'app\'s own logo of the same name wins', (tester) async {
-      // An app on the package lists the kit's marks under the package; an
+      // An app on the package lists Minimal's marks under the package; an
       // app that bundles them itself lists them under its own folder.
       const kit = minimalFontPackage == null
           ? 'assets/logos/'
@@ -175,7 +175,7 @@ void main() {
       );
     });
 
-    testWidgets('a mark the app bundles beyond the kit\'s resolves from its '
+    testWidgets('a mark the app bundles beyond Minimal\'s resolves from its '
         'asset manifest', (tester) async {
       await tester.pumpWidget(
         centredHost(

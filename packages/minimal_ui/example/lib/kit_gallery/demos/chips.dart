@@ -102,8 +102,8 @@ class _StatusFilterState extends State<_StatusFilter> {
     final t = context.minimalTheme;
     final shown = _matching(_on);
     // The page's one list row, as the filter bar's list draws the same
-    // habits: it grows by what larger text adds to a 16 px line, as the
-    // kit's rows do, so a label never touches its rules.
+    // habits: it grows by what larger text adds to a 16 px line, as
+    // Minimal's rows do, so a label never touches its rules.
     final row = t.rowHeight + MediaQuery.textScalerOf(context).scale(16) - 16;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

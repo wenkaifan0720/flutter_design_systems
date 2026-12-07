@@ -50,7 +50,7 @@ class _Part {
   /// Tab stops on it. False for a part that takes no focus by design (page dots).
   final bool focus = true;
 
-  /// It stands on the design kit's pressable, so its face is handed the states.
+  /// It stands on ui_core's pressable, so its face is handed the states.
   final bool pressable;
 
   /// With no callback it takes no focus (a text field still takes text).
@@ -776,7 +776,7 @@ int _pops(WidgetTester tester) =>
                   child.transform.getTranslation().y != 0));
     }).length;
 
-/// The part's presses: the design kit's pressables, and the radios on Flutter's `RawRadio`.
+/// The part's presses: ui_core's pressables, and the radios on Flutter's `RawRadio`.
 Finder get _presses =>
     find.byWidgetPredicate((w) => w is RawButton || w is RawRadio);
 
@@ -833,10 +833,10 @@ void behaviourLaws() {
     );
   });
 
-  test('no part keeps a press of its own: every tap stands on the design kit\'s pressable', () {
+  test('no part keeps a press of its own: every tap stands on ui_core\'s pressable', () {
     // The few gesture detectors left are drags (the slider, the sheet's grip, a chart's reading line), the tooltip's
     // long press, the page dots' one control (a tap goes to the nearest page, as a slider's does), and a form field's
-    // label, its frame and the command palette's field row, whose tap focuses the field as the design kit's own label
+    // label, its frame and the command palette's field row, whose tap focuses the field as ui_core's own label
     // does; none of them a press.
     final allowed = {
       'slider.dart': 1,
