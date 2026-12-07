@@ -1,7 +1,6 @@
-// The Material and Cupertino localizations the theme gives the parts' machinery (a text field's editable, its selection
-// handles, a route) when the app supplies none of material_ui's or cupertino_ui's own. An app's flutter_localizations
-// gives package:flutter's types, never these, so the look loads material_ui's and cupertino_ui's translations itself,
-// in the app's language where they have it, and English elsewhere: a missing set never throws.
+// Material's and Cupertino's localizations, which RetroDesktopApp gives an app's own Material or Cupertino widgets
+// until 5.0: material_ui's and cupertino_ui's translations in the app's language where they have it, and English
+// elsewhere. The look's parts no longer read them.
 import 'package:cupertino_ui/cupertino_ui.dart'
     show
         CupertinoLocalizations,
@@ -94,4 +93,42 @@ class _DirectedWidgetsWords extends DefaultWidgetsLocalizations {
 
   @override
   final TextDirection textDirection;
+}
+
+/// [child] with [retroDesktopMaterialWords] and [retroDesktopCupertinoWords] where the app gives none of Material's or
+/// Cupertino's localizations, as RetroDesktopTheme gave them in 4.0.0 to the app's own Material or Cupertino widgets
+/// (and gives them until 5.0). The app's reading direction stands under them.
+Widget retroDesktopPlatformWordsUnder(BuildContext context, Widget child) {
+  final missing = <LocalizationsDelegate<Object?>>[
+    if (Localizations.of<MaterialLocalizations>(
+          context,
+          MaterialLocalizations,
+        ) ==
+        null)
+      // ignore: deprecated_member_use_from_same_package
+      retroDesktopMaterialWords,
+    if (Localizations.of<CupertinoLocalizations>(
+          context,
+          CupertinoLocalizations,
+        ) ==
+        null)
+      // ignore: deprecated_member_use_from_same_package
+      retroDesktopCupertinoWords,
+  ];
+  if (missing.isEmpty) return child;
+  final direction = Directionality.maybeOf(context);
+  final kept = direction == null
+      ? child
+      : Directionality(textDirection: direction, child: child);
+  return Localizations.maybeLocaleOf(context) == null
+      ? Localizations(
+          locale: const Locale('en'),
+          delegates: [...missing, DefaultWidgetsLocalizations.delegate],
+          child: kept,
+        )
+      : Localizations.override(
+          context: context,
+          delegates: missing,
+          child: kept,
+        );
 }

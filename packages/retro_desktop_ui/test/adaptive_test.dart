@@ -17,6 +17,8 @@ import 'package:retro_desktop_ui/src/retro_desktop/theme.dart'
 
 import 'palettes.dart';
 
+import 'package:ui_core/ui_core.dart' show RawTextSelectionMenuBar;
+
 Widget _host(
   Widget child, {
   TargetPlatform? platform,
@@ -298,15 +300,14 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      final horizontal = tester
-          .widgetList<SingleChildScrollView>(
-            find.descendant(
-              of: find.byType(RetroDesktopTextContextMenu),
-              matching: find.byType(SingleChildScrollView),
-            ),
-          )
-          .where((view) => view.scrollDirection == Axis.horizontal);
-      expect(horizontal.length, touch ? 1 : 0);
+      // A phone's one paged line, or a desk's list.
+      expect(
+        find.descendant(
+          of: find.byType(RetroDesktopTextContextMenu),
+          matching: find.byType(RawTextSelectionMenuBar),
+        ),
+        touch ? findsOneWidget : findsNothing,
+      );
       for (final target in find.byType(RetroDesktopPressable).evaluate()) {
         final size = tester.getSize(find.byWidget(target.widget));
         // ui_core's touch floor, or the desk's reach.

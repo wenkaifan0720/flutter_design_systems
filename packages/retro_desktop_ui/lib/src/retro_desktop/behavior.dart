@@ -214,8 +214,8 @@ class RetroDesktopTimings {
 
 /// A page pushed the look's way: it stands in its place at once, as the period's screens changed, and goes the same
 /// way when popped; nothing travels across the screen. Under any app (a `WidgetsApp`'s `pageRouteBuilder`, or pushed
-/// by hand); a `MaterialPageRoute` on material_ui's `MaterialApp` changes the same way under [RetroDesktopHost], and on
-/// Flutter's own `MaterialApp` with [retroDesktopPageTransitions] in its theme (the README's "Pages change in place").
+/// by hand); a `MaterialPageRoute` changes the same way on a `MaterialApp` with [retroDesktopPageTransitions] in its
+/// theme (the README's "Pages change in place").
 ///
 /// ```dart
 /// RetroDesktopPageRoute<void>(builder: (context) => const Text('Project notes'))

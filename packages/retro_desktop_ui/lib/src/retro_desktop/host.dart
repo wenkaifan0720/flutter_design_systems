@@ -3,7 +3,7 @@
 // (preview.dart, design.shell).
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 import 'parts/face.dart';
 import 'parts/modal.dart';
@@ -194,10 +194,7 @@ class RetroDesktopSheetPage<T> extends Page<T> {
               component: currentTheme.sheetTheme,
               scale: RetroDesktopSurfaceScale.window,
               padding: EdgeInsets.zero,
-              child: Material(
-                type: MaterialType.transparency,
-                child: current(sheetContext),
-              ),
+              child: current(sheetContext),
             ),
           ),
         ),

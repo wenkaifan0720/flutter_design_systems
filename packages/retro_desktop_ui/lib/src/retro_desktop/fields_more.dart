@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -23,6 +23,8 @@ import 'parts/caps.dart';
 import 'tokens.dart';
 import 'parts/words.dart';
 import 'component_themes.dart' show RetroDesktopStyle;
+
+import 'package:flutter/services.dart';
 
 /// A box for a few lines of text: a note, a message, an address. The text
 /// field's box, taller, its text from the top.

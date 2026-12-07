@@ -1,5 +1,4 @@
 // Text sits centred in its box, on a desktop and a phone: line boxes, measured from the layout.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -72,9 +71,7 @@ void main() {
         find.text('Current'),
       );
     });
-    testWidgets('text box, with InputDecoration, on standard density @$w', (
-      tester,
-    ) async {
+    testWidgets('text box @$w', (tester) async {
       await pump(
         tester,
         w,
@@ -85,8 +82,6 @@ void main() {
         find.byType(RetroDesktopTextField),
         find.byType(EditableText),
       );
-      final theme = Theme.of(tester.element(find.byType(InputDecorator)));
-      expect(theme.visualDensity, VisualDensity.standard);
     });
     testWidgets('monogram @$w', (tester) async {
       await pump(tester, w, const RetroDesktopMonogram('AC'));

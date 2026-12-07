@@ -4,7 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'controls.dart';
@@ -1069,7 +1069,7 @@ class _CalendarHostState extends State<_CalendarHost> {
       // A new one of its own for the new limits, keeping the choice and the
       // shown month; a new value is chosen and shown instead.
       final from = was.controller ?? own!;
-      final moved = !DateUtils.isSameDay(now.value, was.value);
+      final moved = !_sameDay(now.value, was.value);
       _own = _make(
         moved ? now.value : from.selectedDate,
         month: moved ? now.value ?? from.month : from.month,
@@ -1078,8 +1078,7 @@ class _CalendarHostState extends State<_CalendarHost> {
       return;
     }
     final value = now.value;
-    if (!DateUtils.isSameDay(value, was.value) &&
-        !DateUtils.isSameDay(value, own.selectedDate)) {
+    if (!_sameDay(value, was.value) && !_sameDay(value, own.selectedDate)) {
       if (value == null) {
         own.clear();
       } else {
@@ -1261,3 +1260,11 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
     );
   }
 }
+
+// Whether [a] and [b] fall on the same day; false when either is null.
+bool _sameDay(DateTime? a, DateTime? b) =>
+    a != null &&
+    b != null &&
+    a.year == b.year &&
+    a.month == b.month &&
+    a.day == b.day;

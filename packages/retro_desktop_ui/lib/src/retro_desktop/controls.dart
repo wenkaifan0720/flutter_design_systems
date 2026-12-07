@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
@@ -30,6 +30,7 @@ import 'tokens.dart';
 import 'parts/glyph.dart';
 import 'parts/words.dart';
 import 'parts/face_bounds.dart';
+import 'parts/common.dart';
 
 /// A button with one icon, or a [triangle], in the family's control shape, and a [semanticLabel] for a screen reader.
 ///
@@ -753,81 +754,71 @@ class _TextFieldState extends State<RetroDesktopTextField> {
     final reaches = lines == 1 && !RetroDesktopReach.padsAcross(context);
     final tall = reaches ? drawn : math.max(drawn, least);
     final pad = lines > 1 ? 9.0 : (tall - lineHeight) / 2;
-    Widget input = Material(
-      type: MaterialType.transparency,
-      child: Theme(
-        data: Theme.of(context).copyWith(visualDensity: VisualDensity.standard),
-        child: TextFormField(
-          selectionControls: RetroDesktopTextSelectionControls.of(
-            Theme.of(context).platform,
-          ),
-          contextMenuBuilder: RetroDesktopTextContextMenu.editable,
-          magnifierConfiguration: RetroDesktopTextSelectionControls.magnifier(
-            context,
-          ),
-          enabled: enabled,
-          focusNode: focusNode,
-          autofocus: autofocus,
-          textInputAction: textInputAction,
-          autofillHints: autofillHints,
-          inputFormatters: inputFormatters,
-          obscureText: obscureText,
-          autocorrect: !secret,
-          enableSuggestions: !secret,
-          controller: controller,
-          initialValue: controller == null ? initial : null,
-          onChanged: onChanged,
-          onFieldSubmitted: onSubmitted,
-          onEditingComplete: onEditingComplete,
-          style: style,
-          keyboardType: keyboardType,
-          minLines: lines,
-          maxLines: lines,
-          cursorColor: ink,
-          cursorWidth: t.strokes.regular == 0 ? 1 : t.strokes.regular,
-          cursorRadius: Radius.zero,
-          cursorOpacityAnimates: false,
-          textAlignVertical: lines > 1
-              ? TextAlignVertical.top
-              : TextAlignVertical.center,
-          decoration: InputDecoration(
-            // RenderEditable rounds line metrics; keep the whole editor's
-            // target minimum even when smaller type rounds a fraction down.
-            constraints: BoxConstraints(minHeight: tall),
-            isCollapsed: true,
-            border: InputBorder.none,
-            hintText:
-                hintWords == null &&
-                    label == null &&
-                    !nameOnly &&
-                    decorate == null
-                ? hint
-                : null,
-            hint: hintWords != null
-                ? ExcludeSemantics(
-                    excluding: label != null || nameOnly || decorate != null,
-                    child: RetroDesktopSlotText(
-                      hintWords,
-                      style: style.copyWith(color: c.textTertiary),
-                      maxLines: lines,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  )
-                : hint != null &&
-                      (label != null || nameOnly || decorate != null)
-                ? ExcludeSemantics(
-                    child: Text(
-                      hint,
-                      style: style.copyWith(color: c.textTertiary),
-                      maxLines: lines,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  )
-                : null,
-            hintStyle: style.copyWith(color: c.textTertiary),
-            hintMaxLines: lines,
-            contentPadding: EdgeInsets.symmetric(vertical: pad),
-          ),
+    // A screen reader hears the hint while the field is empty, as it heard the
+    // decoration's, where nothing else names the field.
+    final named = label != null || nameOnly || decorate != null;
+    final heard = named
+        ? null
+        : hintWords != null
+        ? retroDesktopPlainWords(hintWords)
+        : hint;
+    final dim = style.copyWith(color: c.textTertiary);
+    final Widget? shownHint = hintWords != null
+        ? RetroDesktopSlotText(
+            hintWords,
+            style: dim,
+            maxLines: lines,
+            overflow: TextOverflow.ellipsis,
+          )
+        : hint != null
+        ? Text(
+            hint,
+            style: dim,
+            maxLines: lines,
+            overflow: TextOverflow.ellipsis,
+          )
+        : null;
+    Widget input = RawTextFormField(
+      selectionControls: RetroDesktopTextSelectionControls.of(
+        defaultTargetPlatform,
+      ),
+      contextMenuBuilder: RetroDesktopTextContextMenu.editable,
+      magnifierConfiguration: RetroDesktopTextSelectionControls.magnifier(
+        context,
+      ),
+      keyboardAppearance: t.page.brightness,
+      enabled: enabled,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      textInputAction: textInputAction,
+      autofillHints: autofillHints,
+      inputFormatters: inputFormatters,
+      obscureText: obscureText,
+      autocorrect: !secret,
+      enableSuggestions: !secret,
+      controller: controller,
+      initialValue: controller == null ? initial : null,
+      onChanged: onChanged,
+      onFieldSubmitted: onSubmitted,
+      onEditingComplete: onEditingComplete,
+      style: style,
+      keyboardType: keyboardType,
+      minLines: lines,
+      maxLines: lines,
+      cursorColor: ink,
+      cursorWidth: t.strokes.regular == 0 ? 1 : t.strokes.regular,
+      cursorRadius: Radius.zero,
+      cursorOpacityAnimates: false,
+      hintText: heard,
+      builder: (context, field) => ConstrainedBox(
+        // RenderEditable rounds line metrics; keep the whole editor's target
+        // minimum even when smaller type rounds a fraction down.
+        constraints: BoxConstraints(minHeight: tall),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: pad),
+          child: shownHint == null
+              ? field.editableText
+              : RawTextFieldHint(field: field, hint: shownHint),
         ),
       ),
     );
@@ -2869,7 +2860,7 @@ class _NumberInputState extends State<_NumberInput>
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final input = widget.input;
-    final platform = Theme.of(context).platform;
+    final platform = defaultTargetPlatform;
     return _gestures.buildGestureDetector(
       behavior: HitTestBehavior.translucent,
       child: MouseRegion(

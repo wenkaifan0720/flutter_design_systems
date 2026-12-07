@@ -83,17 +83,6 @@ void main() {
         ),
       );
     }, variant: TargetPlatformVariant.all());
-
-    testWidgets('a MaterialPageRoute under the look stands in place at once, '
-        '${width.toInt()}', (tester) async {
-      await _app(tester, width);
-      await _inPlace(
-        tester,
-        MaterialPageRoute<void>(
-          builder: (context) => const _Page('Project notes'),
-        ),
-      );
-    }, variant: TargetPlatformVariant.all());
   }
 
   test('the look gives its page change for every platform, in place and at '

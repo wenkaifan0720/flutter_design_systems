@@ -1,8 +1,7 @@
 // The words only Retro Desktop's parts say, and its date and number formats. The words every look says (Cancel, Close,
-// Today, Next month, Loading) are ui_core's RawWidgetsLocalizations, under MaterialLocalizations' names: the parts read
-// them there, so an app translates them once for every look by extending DefaultRawWidgetsLocalizations.
+// Today, Next month, Loading, a text menu's Copy) are ui_core's RawWidgetsLocalizations: the parts read them there, so
+// an app translates them once for every look by extending DefaultRawWidgetsLocalizations.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -30,7 +29,6 @@ abstract class RetroDesktopLocalizations {
     if (installed != null && installed is! _StockWords) return installed;
     return _WidgetWords(
       Localizations.of<WidgetsLocalizations>(context, WidgetsLocalizations),
-      Localizations.of<MaterialLocalizations>(context, MaterialLocalizations),
       Localizations.of<RawWidgetsLocalizations>(
             context,
             RawWidgetsLocalizations,
@@ -336,21 +334,16 @@ class _StockWords extends RetroDesktopLocalizationsEn {
 }
 
 // The words when no look delegate was supplied, or its stock English: the text menu says the app's own editing words
-// (material_ui's delegates give them in its language); where it gives none, WidgetsApp's English defaults stand in, and
-// the Material words say them instead, which the look loads in the app's language (RetroDesktopTheme); else English. A
-// time picker's words and a picker's title are the app's RawWidgetsLocalizations' (ui_core speaks 30 languages; the titles
-// through its RawPickerWords); where they are its English ones, the look's English.
+// (flutter_localizations gives them in its language); where it gives none, ui_core's (RawWidgetsLocalizations, in 30
+// languages and the platform's wording); else English. A time picker's words and a picker's title are the app's
+// RawWidgetsLocalizations' (ui_core speaks 30 languages; the titles through its RawPickerWords); where they are its
+// English ones, the look's English.
 class _WidgetWords extends RetroDesktopLocalizationsEn {
-  _WidgetWords(
-    WidgetsLocalizations? widgets,
-    this.material,
-    this.design, {
-    super.localeName,
-  }) : widgets = widgets.runtimeType == DefaultWidgetsLocalizations
-           ? null
-           : widgets;
+  _WidgetWords(WidgetsLocalizations? widgets, this.design, {super.localeName})
+    : widgets = widgets.runtimeType == DefaultWidgetsLocalizations
+          ? null
+          : widgets;
   final WidgetsLocalizations? widgets;
-  final MaterialLocalizations? material;
   final RawWidgetsLocalizations? design;
 
   static const RawWidgetsLocalizations _english =
@@ -379,31 +372,31 @@ class _WidgetWords extends RetroDesktopLocalizationsEn {
       _shared((l) => l.timePickerDialHelpText, super.chooseTime);
   @override
   String get cut =>
-      widgets?.cutButtonLabel ?? material?.cutButtonLabel ?? super.cut;
+      widgets?.cutButtonLabel ?? design?.cutButtonLabel ?? super.cut;
   @override
   String get copy =>
-      widgets?.copyButtonLabel ?? material?.copyButtonLabel ?? super.copy;
+      widgets?.copyButtonLabel ?? design?.copyButtonLabel ?? super.copy;
   @override
   String get paste =>
-      widgets?.pasteButtonLabel ?? material?.pasteButtonLabel ?? super.paste;
+      widgets?.pasteButtonLabel ?? design?.pasteButtonLabel ?? super.paste;
   @override
   String get selectAll =>
       widgets?.selectAllButtonLabel ??
-      material?.selectAllButtonLabel ??
+      design?.selectAllButtonLabel ??
       super.selectAll;
   @override
   String get lookUp =>
-      widgets?.lookUpButtonLabel ?? material?.lookUpButtonLabel ?? super.lookUp;
+      widgets?.lookUpButtonLabel ?? design?.lookUpButtonLabel ?? super.lookUp;
   @override
   String get searchWeb =>
       widgets?.searchWebButtonLabel ??
-      material?.searchWebButtonLabel ??
+      design?.searchWebButtonLabel ??
       super.searchWeb;
   @override
   String get share =>
-      widgets?.shareButtonLabel ?? material?.shareButtonLabel ?? super.share;
+      widgets?.shareButtonLabel ?? design?.shareButtonLabel ?? super.share;
   @override
-  String get scanText => material?.scanTextButtonLabel ?? super.scanText;
+  String get scanText => design?.scanTextButtonLabel ?? super.scanText;
 }
 
 // [name] ('en_US', 'zh_Hans_CN', 'de') as a locale.

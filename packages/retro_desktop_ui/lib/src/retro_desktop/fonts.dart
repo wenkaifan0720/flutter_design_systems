@@ -132,9 +132,8 @@ class RetroDesktopTypeface with Diagnosticable {
   final RawTypeface mono;
 
   /// Typefaces every typeface falls back on, after its own ([RawTypeface.fallback]), for a glyph the typefaces lack. Every text
-  /// style the theme builds names them (`TextStyle.fontFamilyFallback`), and so does the Material theme under the
-  /// look's parts, as Material's `ThemeData.fontFamilyFallback` does: on the web a typeface the app loads at run time (a
-  /// Noto Sans JP subset, say) draws only where a style names it.
+  /// style the theme builds names them (`TextStyle.fontFamilyFallback`): on the web a typeface the app loads at run time
+  /// (a Noto Sans JP subset, say) draws only where a style names it.
   final List<String> fallback;
 
   /// The three typefaces, for a [RawTypefaceScope].

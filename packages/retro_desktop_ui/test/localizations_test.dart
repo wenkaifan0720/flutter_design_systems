@@ -219,17 +219,28 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.byType(RetroDesktopTextContextMenu), findsOneWidget);
+        // A word selected: the menu offers to copy it, in the app's language.
+        expect(
+          find.text(
+            const {'de': 'Kopieren', 'ar': 'نسخ'}[locale.languageCode]!,
+            skipOffstage: false,
+          ),
+          findsWidgets,
+        );
         await tester.longPress(field);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        // The Material words the look loads: English in the catalog's app, the app's language in the package (which
-        // loads material_ui's own translations).
+        // The menu says the app's editing words: ui_core's, in its language.
+        final copy = const {
+          'de': 'Kopieren',
+          'ar': 'نسخ',
+        }[locale.languageCode]!;
+        expect(RetroDesktopLocalizations.of(inside).copy, copy);
+        // The Material words the look loads until 5.0, for the app's own Material widgets: English in the catalog's
+        // app, the app's language in the package (which loads material_ui's own translations).
         expect(
           MaterialLocalizations.of(inside).copyButtonLabel,
-          anyOf(
-            'Copy',
-            const {'de': 'Kopieren', 'ar': 'نسخ'}[locale.languageCode],
-          ),
+          anyOf('Copy', copy),
         );
         // The parts' own words are the app's language.
         expect(

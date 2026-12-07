@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
     show GestureBinding, PointerDownEvent, PointerEvent, PointerHoverEvent;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart'
     show HardwareKeyboard, KeyDownEvent, KeyEvent;
@@ -20,6 +20,8 @@ import 'caps.dart';
 import 'face.dart';
 import '../tokens.dart';
 import 'words.dart';
+
+import 'package:ui_core/ui_core.dart';
 
 /// Whether the last input was a key (else the pointer's press or move): a menu lights its focused row only for the
 /// keyboard, as the period's menus lit the row the keys moved to; opened by the pointer, the focus a menu puts on its
@@ -547,62 +549,82 @@ Widget retroDesktopBareEditor(
   // The decorator's minimum height alone grows the box under the line, so the
   // line takes the slack as padding above and below, the text field's way.
   final pad = math.max(0.0, (least - line) / 2);
-  return Material(
-    type: MaterialType.transparency,
+  return MergeSemantics(
     // Its node, named, is the unmoved box's, so a clip around it never trims
     // its reach.
-    child: MergeSemantics(
-      child: Semantics(
-        label: semanticLabel,
-        // The field's error, else its help, read on the text field itself.
-        hint: semanticHint,
-        // Whether a list it searches shows under it.
-        expanded: expanded,
-        // Its capitals on the box's middle, typed or hinted.
-        child: RetroDesktopCaps(
-          TextField(
-            controller: controller,
-            focusNode: focusNode,
-            enabled: enabled,
-            autofocus: autofocus,
-            obscureText: obscure,
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
-            onEditingComplete: onEditingComplete,
-            keyboardType: keyboardType,
-            style: style,
-            selectionControls: RetroDesktopTextSelectionControls.of(
-              Theme.of(context).platform,
-            ),
-            contextMenuBuilder: RetroDesktopTextContextMenu.editable,
-            cursorColor: c.text,
-            cursorWidth: t.strokes.regular == 0 ? 1 : t.strokes.regular,
-            cursorRadius: Radius.zero,
-            cursorOpacityAnimates: false,
-            textAlignVertical: TextAlignVertical.center,
-            decoration: InputDecoration(
-              isCollapsed: true,
-              border: InputBorder.none,
-              constraints: BoxConstraints(minHeight: least),
-              contentPadding: EdgeInsets.symmetric(vertical: pad),
-              hintText: hintWidget == null ? hint : null,
-              hint: hintWidget == null
-                  ? null
-                  : RetroDesktopWords(
-                      hintWidget,
-                      style: style.copyWith(color: c.textTertiary),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-              hintStyle: style.copyWith(color: c.textTertiary),
-              hintMaxLines: 1,
-            ),
+    child: Semantics(
+      label: semanticLabel,
+      // The field's error, else its help, read on the text field itself.
+      hint: semanticHint,
+      // Whether a list it searches shows under it.
+      expanded: expanded,
+      // Its capitals on the box's middle, typed or hinted.
+      child: RetroDesktopCaps(
+        RawTextField(
+          controller: controller,
+          focusNode: focusNode,
+          enabled: enabled,
+          autofocus: autofocus,
+          obscureText: obscure,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          onEditingComplete: onEditingComplete,
+          keyboardType: keyboardType,
+          style: style,
+          selectionControls: RetroDesktopTextSelectionControls.of(
+            defaultTargetPlatform,
           ),
+          contextMenuBuilder: RetroDesktopTextContextMenu.editable,
+          magnifierConfiguration: RetroDesktopTextSelectionControls.magnifier(
+            context,
+          ),
+          keyboardAppearance: t.page.brightness,
+          cursorColor: c.text,
+          cursorWidth: t.strokes.regular == 0 ? 1 : t.strokes.regular,
+          cursorRadius: Radius.zero,
+          cursorOpacityAnimates: false,
+          hintText: hintWidget == null
+              ? hint
+              : retroDesktopPlainWords(hintWidget),
+          builder: (context, field) {
+            final dim = style.copyWith(color: c.textTertiary);
+            final Widget? shown = hintWidget != null
+                ? RetroDesktopWords(
+                    hintWidget,
+                    style: dim,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                : hint != null
+                ? Text(
+                    hint,
+                    style: dim,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                : null;
+            return ConstrainedBox(
+              constraints: BoxConstraints(minHeight: least),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: pad),
+                child: shown == null
+                    ? field.editableText
+                    : RawTextFieldHint(field: field, hint: shown),
+              ),
+            );
+          },
         ),
       ),
     ),
   );
 }
+
+/// The words of [text] when it is a [Text]: a hint a screen reader hears.
+String? retroDesktopPlainWords(Widget text) => switch (text) {
+  Text(:final data?) => data,
+  Text(:final textSpan?) => textSpan.toPlainText(),
+  _ => null,
+};
 
 /// [child] hung [start] over its box's start edge: its box begins [start] in
 /// from the child's, which paints and is hit over the edge. A part with no

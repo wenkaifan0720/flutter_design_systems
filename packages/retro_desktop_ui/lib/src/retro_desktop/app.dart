@@ -6,7 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
@@ -17,6 +17,7 @@ import 'raised.dart' show RetroDesktopToaster;
 import 'theme.dart';
 import 'desk.dart' show RetroDesktopDesk;
 import 'tokens.dart' show RetroDesktopDensity;
+import 'parts/behaviour_platform.dart';
 
 /// The app's one mount, around its navigator (an app's `builder:`): Retro Desktop's theme for the room's light, [theme]
 /// in light mode and [darkTheme] in dark mode (the platform's, a preview frame's, or [brightness] when given), each left out
@@ -85,8 +86,8 @@ class RetroDesktopHost extends StatelessWidget {
         (wanted == Brightness.dark ? darkTheme : theme) ?? _built(wanted);
     // Behaviour follows the device's platform unless the host is given one (a preview's).
     final platform = this.platform ?? defaultTargetPlatform;
-    return Theme(
-      data: Theme.of(context).copyWith(platform: platform),
+    return RetroDesktopBehaviourPlatform(
+      platform: platform,
       child: AnimatedRetroDesktopTheme(
         data: data,
         duration: duration,
@@ -211,8 +212,10 @@ class RetroDesktopScrollBehavior extends ScrollBehavior {
 /// theme in light and dark mode, the desk, the toaster), builds [home], [routes] and [onGenerateRoute]'s pages as
 /// [RetroDesktopPageRoute]s (each stands in its place at once, as the period's screens changed), scrolls the app's
 /// lists by [RetroDesktopScrollBehavior], and gives the text every part reads: ui_core's (30 languages), Retro
-/// Desktop's dates and numbers in the app's locale, and the text a text field's copy and paste menu shows. An app's
-/// own [localizationsDelegates] come first.
+/// Desktop's dates and numbers in the app's locale, and the text a text field's copy and paste menu shows; until 5.0,
+/// Material's and Cupertino's words for the app's own Material or Cupertino widgets, in the app's language where
+/// material_ui and cupertino_ui translate it (5.0 leaves them to the app's delegates). An app's own
+/// [localizationsDelegates] come first.
 ///
 /// Light or dark follows the device, or [brightness] when given; the themes are [theme] and [darkTheme], or [palette]'s
 /// at [density] (as [RetroDesktopHost] builds them). An app already on `MaterialApp` or `CupertinoApp` keeps it and

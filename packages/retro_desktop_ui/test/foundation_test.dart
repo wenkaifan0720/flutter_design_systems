@@ -583,7 +583,6 @@ void main() {
             data: RetroDesktopThemeData.classic(),
             child: Builder(
               builder: (context) {
-                expect(Theme.of(context).platform, platform);
                 return Center(
                   child: RetroDesktopPressable(
                     label: 'Host platform target',

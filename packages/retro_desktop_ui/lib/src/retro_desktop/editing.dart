@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -15,6 +14,8 @@ import 'localizations.dart';
 import 'press.dart';
 import 'theme.dart';
 import 'tokens.dart';
+import 'glyphs.dart';
+import 'parts/behaviour_platform.dart';
 
 /// Whether [platform] edits by touch: handles and a menu over the selection, rather than a pointer's right-click menu.
 bool retroDesktopTouchEditing(TargetPlatform platform) => switch (platform) {
@@ -30,7 +31,7 @@ bool retroDesktopTouchEditing(TargetPlatform platform) => switch (platform) {
 /// there are none, as a pointer selects by dragging.
 ///
 /// ```dart
-/// TextField(selectionControls: RetroDesktopTextSelectionControls.of(Theme.of(context).platform))
+/// RawTextField(selectionControls: RetroDesktopTextSelectionControls.of(defaultTargetPlatform))
 /// ```
 class RetroDesktopTextSelectionControls extends TextSelectionControls
     with TextSelectionHandleControls {
@@ -50,7 +51,7 @@ class RetroDesktopTextSelectionControls extends TextSelectionControls
 
   /// A pixel-framed editing lens on touch platforms, using Flutter's gestures.
   static TextMagnifierConfiguration magnifier(BuildContext context) {
-    if (!retroDesktopTouchEditing(Theme.of(context).platform)) {
+    if (!retroDesktopTouchEditing(defaultTargetPlatform)) {
       return TextMagnifierConfiguration.disabled;
     }
     final theme = RetroDesktopTheme.of(context);
@@ -210,7 +211,7 @@ class _HandlePainter extends CustomPainter {
 /// phone and a card of rows by a desktop's pointer. Its text is `RetroDesktopLocalizations`'.
 ///
 /// ```dart
-/// TextField(contextMenuBuilder: RetroDesktopTextContextMenu.editable)
+/// RawTextField(contextMenuBuilder: RetroDesktopTextContextMenu.editable)
 /// ```
 class RetroDesktopTextContextMenu extends StatelessWidget {
   /// A menu of [buttonItems] at [anchors].
@@ -287,7 +288,9 @@ class RetroDesktopTextContextMenu extends StatelessWidget {
     if (buttonItems.isEmpty) return const SizedBox.shrink();
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
-    final touch = retroDesktopTouchEditing(Theme.of(context).platform);
+    final touch = retroDesktopTouchEditing(
+      RetroDesktopBehaviourPlatform.of(context),
+    );
     // Each item reaches as a control does: the finger's floor, or the desk's reach.
     final reach = RetroDesktopChromeMetrics.targetOf(context);
     final items = [
@@ -323,6 +326,32 @@ class RetroDesktopTextContextMenu extends StatelessWidget {
           ),
         ),
     ];
+    // A turn of the strip's page: a press as the menu's items, reading a
+    // chevron toward the page it shows.
+    Widget turn(
+      BuildContext context,
+      VoidCallback onPressed, {
+      required bool forward,
+    }) {
+      final words = RawWidgetsLocalizations.of(context);
+      return RetroDesktopPressable(
+        onPressed: onPressed,
+        label: forward ? words.nextPageTooltip : words.previousPageTooltip,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: reach, minWidth: reach),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: RetroDesktopGlyph(
+              forward ? RawGlyph.chevronEnd : RawGlyph.chevronStart,
+              size: 16,
+              color: c.text,
+            ),
+          ),
+        ),
+      );
+    }
+
     final padding = MediaQuery.paddingOf(context);
     if (touch) {
       const gap = 8.0;
@@ -345,9 +374,14 @@ class RetroDesktopTextContextMenu extends StatelessWidget {
                 side: BorderSide(color: c.control, width: t.strokes.regular),
               ),
             ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(mainAxisSize: MainAxisSize.min, children: items),
+            // One line on a phone; what doesn't fit goes to further pages,
+            // turned by a chevron at the strip's ends.
+            child: RawTextSelectionMenuBar(
+              previousBuilder: (context, onPressed) =>
+                  turn(context, onPressed, forward: false),
+              nextBuilder: (context, onPressed) =>
+                  turn(context, onPressed, forward: true),
+              children: items,
             ),
           ),
         ),

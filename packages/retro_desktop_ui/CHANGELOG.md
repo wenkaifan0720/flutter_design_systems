@@ -20,9 +20,9 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
     `retroDesktopHighlightRow`, `retroDesktopHeldWell` and `retroDesktopTextOr`; `RetroDesktopReach.floor` is
     `minimumSize`; `RetroDesktopBeside.minWords` is `minTextWidth`; `RetroDesktopArtPainter.inks` is `colors`;
     `retroDesktopBareEditor(hintWords:)` is `hintWidget`; `retroDesktopJoinedRing(rim:)` is `outlineWidth`.
-- **Deprecated, going in 5.0:** `retroDesktopMaterialWords` and `retroDesktopCupertinoWords`. `RetroDesktopApp` and
-  `RetroDesktopTheme` install what Retro Desktop's parts need; your own Material or Cupertino widgets take
-  flutter_localizations' delegates.
+- **Deprecated, going in 5.0:** `retroDesktopMaterialWords` and `retroDesktopCupertinoWords`: the look's parts no longer
+  read them. Until 5.0 the app and the theme still give them to your own Material or Cupertino widgets; from 5.0 those
+  take flutter_localizations' delegates.
 - No `intl`: `RetroDesktopLocalizations` formats dates, numbers and percentages with ui_core's
   `RawWidgetsLocalizations`, with no `initializeDateFormatting`. A calendar day's accessible name is ui_core's full
   date, with its weekday ("Friday, November 6, 2026"); a range calendar's readout shows its days as the look's date
@@ -32,6 +32,26 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   theme for the window once, where it stands.
 - `RetroDesktopWell` is a face to ui_core's keyline checks in its own right, with no marker around it.
 - The API docs use plain Flutter words: text colour, surface, typeface, background, edge, light and dark mode.
+- **Text fields on ui_core.** `RetroDesktopTextField` and the fields built on it (search, combo box, pickers) stand on
+  ui_core's `RawTextFormField` and `RawTextField`, with Retro Desktop's own copy and paste menu, selection handles and
+  lens as before. On a phone the menu is one line that pages what doesn't fit, turned by a chevron at either end, where
+  it scrolled sideways. The text, the caret and the box are as before.
+- **No Material under Retro Desktop.** `RetroDesktopTheme` no longer puts a Material `Theme` under its parts: a field's
+  caret and selection take the look's colours from `DefaultSelectionStyle`, and the menu's words come from ui_core's
+  `RawWidgetsLocalizations`. Retro Desktop's own routes (`RetroDesktopApp`, `RetroDesktopPageRoute`) change pages as
+  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData`
+  `retroDesktopPageTransitions`. A `Scaffold` under the theme takes Material's background, no longer the desktop's
+  colour.
+- **Platforms.** A part's reach and the menu's layout follow the host's platform (`RetroDesktopHost.platform`, else the
+  app's scrolling platform, which a `MaterialApp`'s theme sets), as before. A text field's gestures, handles and lens
+  follow the device's platform, as ui_core's `RawTextField` does.
+- **`RetroDesktopApp` and `RetroDesktopTheme` keep Material's and Cupertino's words until 5.0.** As in 4.0.0, where the
+  app gives none, they give an app's own Material or Cupertino widgets Material's and Cupertino's words, in the app's
+  language where material_ui and cupertino_ui translate it. 5.0 stops giving them: an app that uses Material or
+  Cupertino widgets adds their delegates itself.
+- **material_ui and cupertino_ui until 5.0.** retro_desktop_ui depends on ui_core ^3.2.0 and lucide_icons_flutter, and
+  on material_ui and cupertino_ui only for the deprecated `retroDesktopMaterialWords` and `retroDesktopCupertinoWords`,
+  the two delegates `RetroDesktopApp` and `RetroDesktopTheme` give.
 
 ## 4.0.0
 

@@ -3,11 +3,11 @@
 // or Arabic, gets material_ui's and cupertino_ui's translations, and a field's menu opens in that language on Android
 // and on iOS; a locale they don't know builds in English. An app's flutter_localizations gives package:flutter's
 // words, never these, so the look loads them itself.
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 void main() {
   for (final (locale, direction, copy) in const [
@@ -69,7 +69,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.byType(RetroDesktopTextContextMenu), findsOneWidget);
-        expect(find.text(copy), findsWidgets);
+        expect(find.text(copy, skipOffstage: false), findsWidgets);
       },
     );
   }

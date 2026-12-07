@@ -1,7 +1,6 @@
 // A typeface's fallback list reaches every text style the theme builds and the Material theme it lays under the look's
 // parts, as `ThemeData.fontFamilyFallback` does: on the web a face loaded at run time (a Noto Sans JP subset, say)
 // draws only where a style names it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -33,25 +32,6 @@ void main() {
     ]) {
       expect(style.fontFamilyFallback, fallback, reason: name);
     }
-  });
-
-  testWidgets("the Material theme under the look's parts names it too", (
-    tester,
-  ) async {
-    late ThemeData material;
-    await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) =>
-            RetroDesktopTheme(data: theme, child: child!),
-        home: Builder(
-          builder: (context) {
-            material = Theme.of(context);
-            return const SizedBox.shrink();
-          },
-        ),
-      ),
-    );
-    expect(material.textTheme.bodyMedium!.fontFamilyFallback, fallback);
   });
 
   test('with no fallback list the styles name none', () {

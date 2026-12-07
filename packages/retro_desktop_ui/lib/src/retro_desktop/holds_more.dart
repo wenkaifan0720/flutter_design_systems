@@ -12,7 +12,7 @@ import 'package:flutter/gestures.dart'
         GestureVelocityTrackerBuilder,
         MultitouchDragStrategy,
         PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:ui_core/ui_core.dart';

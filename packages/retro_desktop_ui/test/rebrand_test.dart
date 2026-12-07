@@ -199,7 +199,17 @@ Widget _app(RetroDesktopThemeData theme) => MaterialApp(
     data: theme.atWidth(MediaQuery.sizeOf(context).width),
     child: child!,
   ),
-  home: const Scaffold(body: _Scene()),
+  // The page stands on the look's desktop colour, as a window on the desk.
+  home: Builder(
+    builder: (context) => ColoredBox(
+      color: RetroDesktopTheme.of(context).page.desktop,
+      // Across the screen and as tall as it needs, as a Scaffold's body.
+      child: const Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(width: double.infinity, child: _Scene()),
+      ),
+    ),
+  ),
 );
 
 Future<void> _pump(WidgetTester tester, Brightness b, double width) async {

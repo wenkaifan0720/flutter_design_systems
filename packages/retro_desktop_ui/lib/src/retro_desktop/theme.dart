@@ -6,8 +6,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'tokens.dart';
@@ -18,8 +17,8 @@ import 'component_themes.dart';
 import 'glyphs.dart';
 import 'behavior.dart';
 import 'parts/common.dart' show RetroDesktopLastInput;
-import 'parts/platform_words.dart';
 import 'palette_swatch.dart' show RetroDesktopPaletteSwatch;
+import 'parts/platform_words.dart';
 
 /// The width where the phone's stack of windows becomes the 12-column tiled desktop.
 const double retroDesktopDeskWidth = 1024;
@@ -1906,16 +1905,6 @@ class RetroDesktopThemeData with Diagnosticable {
   /// The extension of type [T] in [extensions], or null.
   T? extension<T>() => _o.extensions.get<T>();
 
-  // The page change of the Material theme the look builds: [retroDesktopPageTransitions], or a fade in place where a
-  // motion with a travel stands.
-  Map<TargetPlatform, PageTransitionsBuilder> get _pageTransitions =>
-      motion == RetroDesktopMotion.still
-      ? retroDesktopPageTransitions
-      : rawSwipeBack({
-          for (final platform in TargetPlatform.values)
-            platform: _RetroDesktopPageTransitions(motion),
-        });
-
   /// The keyboard focus ring: the app's ([RetroDesktopThemeData.new]'s `focus`), else the [appearance]'s (Platinum's
   /// accent ring outside the part, Chisel's dotted rectangle inside its surface). A ring that gives no colour takes the
   /// highlight outside a part and the text's colour inside one; any colour, width and gap draw as given.
@@ -2340,6 +2329,10 @@ class _RetroDesktopScope extends InheritedTheme {
 /// Installs Retro Desktop under MaterialApp, CupertinoApp or WidgetsApp.
 /// Captured inherited themes preserve nested palettes across overlays and routes.
 ///
+/// Until 5.0 it also gives an app's own Material or Cupertino widgets Material's and Cupertino's words (in the app's
+/// language where material_ui and cupertino_ui translate it) where the app gives none; 5.0 leaves them to the app's
+/// delegates.
+///
 /// ```dart
 /// RetroDesktopTheme(data: RetroDesktopThemeData.classic(), child: page)
 /// ```
@@ -2375,45 +2368,9 @@ class RetroDesktopTheme extends StatelessWidget {
     // key that opens an app's first menu (Down on the bar's title, Space on a select) already counts. Followed only
     // once a menu asked, that key went by unseen and the menu opened with nothing lit.
     RetroDesktopLastInput.listen();
-    Widget under = child;
-    // The Material and Cupertino words the app gives none of come from the look (parts/platform_words.dart),
-    // whatever its locale: a missing set never throws.
-    final missing = <LocalizationsDelegate<Object?>>[
-      if (Localizations.of<MaterialLocalizations>(
-            context,
-            MaterialLocalizations,
-          ) ==
-          null)
-        // ignore: deprecated_member_use_from_same_package
-        retroDesktopMaterialWords,
-      if (Localizations.of<CupertinoLocalizations>(
-            context,
-            CupertinoLocalizations,
-          ) ==
-          null)
-        // ignore: deprecated_member_use_from_same_package
-        retroDesktopCupertinoWords,
-    ];
-    if (missing.isNotEmpty) {
-      // A Localizations sets the locale's reading direction below it; the
-      // app's own Directionality (right to left under an English locale, say)
-      // is kept.
-      final direction = Directionality.maybeOf(context);
-      final kept = direction == null
-          ? under
-          : Directionality(textDirection: direction, child: under);
-      under = Localizations.maybeLocaleOf(context) == null
-          ? Localizations(
-              locale: const Locale('en'),
-              delegates: [...missing, DefaultWidgetsLocalizations.delegate],
-              child: kept,
-            )
-          : Localizations.override(
-              context: context,
-              delegates: missing,
-              child: kept,
-            );
-    }
+    // Until 5.0, Material's and Cupertino's words for the app's own Material or Cupertino widgets where the app gives
+    // none, as 4.0.0 gave them, whatever its locale.
+    Widget under = retroDesktopPlatformWordsUnder(context, child);
     // The look stands on ui_core's floors (40 square under a finger, 24 under a pointer) and declares them, as it
     // declares its spacing grid, so what reads the scope reads the look's. An app's own scope above stands, unless
     // the theme gives its own (`RetroDesktopThemeData(tapTargets:)`).
@@ -2433,14 +2390,10 @@ class RetroDesktopTheme extends StatelessWidget {
     final scoped = data.atWidth(MediaQuery.widthOf(context));
     return _RetroDesktopScope(
       data: scoped,
-      child: Theme(
-        // The host can use SDK Material, Cupertino, or WidgetsApp while an
-        // emitted package uses a separate Material implementation internally.
-        // ScrollBehavior crosses that boundary and retains host overrides.
-        data: _material(
-          scoped,
-          ScrollConfiguration.of(context).getPlatform(context),
-        ),
+      // A field's caret is the text colour, its selection the highlight's wash.
+      child: DefaultSelectionStyle(
+        cursorColor: scoped.page.text,
+        selectionColor: scoped.page.highlightContainer,
         child: ScrollConfiguration(
           behavior: _RetroDesktopScrollBehavior(
             ScrollConfiguration.of(context),
@@ -2461,61 +2414,6 @@ class RetroDesktopTheme extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  static ThemeData _material(
-    RetroDesktopThemeData theme,
-    TargetPlatform platform,
-  ) {
-    final c = theme.page;
-    return ThemeData(
-      useMaterial3: true,
-      platform: platform,
-      brightness: c.brightness,
-      visualDensity: VisualDensity.standard,
-      fontFamily: theme.typeface.body.fontFamily,
-      fontFamilyFallback: switch ([
-        ...theme.typeface.body.fallback,
-        ...theme.typeface.fallback,
-      ]) {
-        final List<String> none when none.isEmpty => null,
-        final behind => behind,
-      },
-      scaffoldBackgroundColor: c.desktop,
-      canvasColor: c.platinum,
-      colorScheme: ColorScheme(
-        brightness: c.brightness,
-        primary: c.highlight,
-        onPrimary: c.onHighlight,
-        secondary: c.highlightDark,
-        onSecondary: c.onHighlight,
-        error: c.text,
-        onError: c.paper,
-        surface: c.platinum,
-        onSurface: c.text,
-      ),
-      // A Material page route under the look changes as RetroDesktopPageRoute does, in place, on every platform: left
-      // to the platform it slid in from the side or zoomed.
-      pageTransitionsTheme: PageTransitionsTheme(
-        builders: theme._pageTransitions,
-      ),
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: Colors.transparent,
-      hoverColor: Colors.transparent,
-      focusColor: Colors.transparent,
-      splashColor: Colors.transparent,
-      scrollbarTheme: ScrollbarThemeData(
-        radius: theme.shapes.scrollbarTrackRadius,
-        thickness: const WidgetStatePropertyAll(6),
-        thumbColor: WidgetStatePropertyAll(c.highlight),
-        trackColor: WidgetStatePropertyAll(c.platinum),
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: c.text,
-        selectionColor: c.highlightContainer,
-        selectionHandleColor: c.highlight,
       ),
     );
   }
@@ -2823,7 +2721,7 @@ RetroDesktopColors _retroDesktopColorsFrom({
 /// The look's page change on every platform, for your app's `ThemeData.pageTransitionsTheme`, Flutter's `MaterialApp`
 /// or material_ui's: a `MaterialPageRoute` then changes as a [RetroDesktopPageRoute] does, in place and at once, where
 /// the platform's slid in from the side or zoomed (on macOS, the Cupertino slide). The look's own pages and raised
-/// windows change this way already, and the Material theme the look builds carries it. On iOS the swipe back from
+/// windows change this way already. On iOS the swipe back from
 /// the screen's edge still pops a page (ui_core's [SwipeBackPageTransitionsBuilder] round the look's change):
 /// the page follows the finger while it swipes, and stands in place otherwise.
 ///
