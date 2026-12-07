@@ -1,41 +1,31 @@
 ## 4.1.0
 
 Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
-`dart fix --apply` moves your code to the new one.
+`dart fix --apply` moves your code to the new one. `lib/fix_data.yaml` lists every rename.
 
-- **Renamed** (the old names are deprecated): `FrostedHue.ink` is `foreground`, `FrostedHue.inkDeep` is
-  `foregroundDeep`, `FrostedHue.inkQuiet` is `foregroundQuiet`, `FrostedHue.inkNote` is `foregroundNote`,
-  `FrostedGlassColors.wash` is `tint`, `FrostedSheens.frostWash` is `frostTint`, `FrostedFacedCard.face` is `variant`,
-  `FrostedFace.wash` is `overlayColor`, `FrostedFieldWords.labelWords` is `labelPlainText`,
-  `FrostedFieldWords.helperWords` is `helperPlainText`, `FrostedFieldWords.errorWords` is `errorPlainText`,
-  `FrostedPartInk.words` is `textStyle`, `FrostedPageInkScope.ground` is `background`, `FrostedDaysAxis.words` is
-  `labels`, `FrostedSegmentLabel.ink` is `color`, `FrostedDueLine.ink` is `color`, `FrostedMoney.ink` is `color`,
-  `FrostedAmount.ink` is `color`, `FrostedPercent.ink` is `color`, `FrostedStyled.face` is `isSurface`,
-  `FrostedThemeData.face` is `displayFontFamily`, `FrostedThemeData.textFace` is `textFontFamily`,
-  `FrostedChromeMetrics.movePillRoom` is `movePillPadding`, `FrostedChromeMetrics.buttonSmallWord` is
-  `buttonSmallFontSize`, `FrostedChromeMetrics.buttonWideWord` is `buttonWideFontSize`,
-  `FrostedChromeMetrics.paneFloorGap` is `paneFooterGap`, `FrostedChromeMetrics.actionWordGap` is `actionLabelGap`,
-  `FrostedChromeMetrics.emptyWordsWidth` is `emptyTextWidth`, `FrostedChromeMetrics.emptyWordsWidthWide` is
-  `emptyTextWidthWide`, `FrostedChromeMetrics.emptyWordsGap` is `emptyTextGap`, `FrostedChromeMetrics.dialogWordsGap`
-  is `dialogContentGap`, `FrostedChromeMetrics.heroHeaderRoom` is `heroHeaderClearance`,
-  `FrostedMaterialRecipe.groundOver` is `backgroundOver`, `FrostedThemeData.flowInk` is `flowColor`,
-  `FrostedThemeData.toneInk` is `toneTextColor`, `FrostedChosenPlate.inkOf` is `foregroundOf`, `FrostedEase.words` is
-  `textStyle`, `FrostedEase.inkAndWords` is `colorAndTextStyle`, `FrostedStyleLayers.words` is `resolveTextStyle`,
-  `FrostedStyleLayers.roomOr` is `constraintsOr`, `FrostedPartInk.wordsOf` is `textStyleOf`,
-  `FrostedSheens.on(ground:)` is `background:`, `FrostedSheens.on(ink:)` is `text:`, `frostedPaintEndDot(ink:)` is
-  `color:`, `frostedPaneQuiet(ink:)` is `color:`, `FrostedPageInk` is `FrostedPageForeground`, `FrostedPageInkScope`
-  is `FrostedPageForegroundScope`, `FrostedLightWash` is `FrostedLightGlow`, `FrostedFacedCard` is
-  `FrostedVariantCard`, `FrostedChartInks` is `FrostedChartColors`, `FrostedBleedRoom` is `FrostedBleedArea`,
-  `FrostedAxisWord` is `FrostedAxisLabel`, `FrostedChartAxisRoom` is `FrostedChartAxisSpace`, `FrostedFace` is
-  `FrostedGlass`, `FrostedFieldWords` is `FrostedFieldLabels`, `FrostedFieldRoom` is `FrostedFieldLineBox`,
-  `FrostedPressedFace` is `FrostedPressedSurface`, `FrostedSharedWords` is `FrostedSharedLocalizations`,
-  `FrostedPartInk` is `FrostedPartContentStyle`, `FrostedPartFace` is `FrostedPartSurface`, `FrostedErrorWords` is
-  `FrostedErrorText`, `FrostedLabelInk` is `FrostedLabelText`, `FrostedMediaGround` is `FrostedMediaBackground`,
-  `FrostedCardFace` is `FrostedCardVariant`, `frostedIconButtonFace` is `frostedIconButtonSurface`,
-  `frostedPressableFace` is `frostedPressableSurface`, `frostedInkOn` is `frostedForegroundOn`, `frostedWords` is
-  `frostedText`, `frostedPlainWords` is `frostedPlainText`, `FrostedPageInkScope.pageOf(ground:)` is `background:` and
-  `FrostedPageInkScope.carries(wash:)` is `tint:`.
-- `FrostedStyled.face` is `FrostedStyled.surface` (the old constructor is deprecated).
+- **ink is foreground, colour or text:** `FrostedHue.ink`, `inkDeep`, `inkQuiet` and `inkNote` are `foreground`,
+  `foregroundDeep`, `foregroundQuiet` and `foregroundNote`; `FrostedPageInk` and `FrostedPageInkScope` are
+  `FrostedPageForeground` and `FrostedPageForegroundScope`; `FrostedPartInk` is `FrostedPartContentStyle`,
+  `FrostedChartInks` `FrostedChartColors`, `FrostedLabelInk` `FrostedLabelText` and `frostedInkOn`
+  `frostedForegroundOn`; `FrostedThemeData.flowInk` and `toneInk` are `flowColor` and `toneTextColor`; the `ink` of
+  the money, amount, percent, due-line and segment-label parts is `color`.
+- **ground is background:** `FrostedMediaGround` is `FrostedMediaBackground`, `FrostedMaterialRecipe.groundOver` is
+  `backgroundOver` and `FrostedPageInkScope.ground` is `background`.
+- **wash is tint, glow or overlay:** `FrostedGlassColors.wash` is `tint`, `FrostedSheens.frostWash` is `frostTint`,
+  `FrostedLightWash` is `FrostedLightGlow` and `FrostedFace.wash` is `overlayColor`.
+- **face is glass, surface, variant or font family:** `FrostedFace` is `FrostedGlass`; `FrostedPartFace`,
+  `FrostedPressedFace`, `frostedPressableFace` and `frostedIconButtonFace` end in `Surface`; `FrostedCardFace` and
+  `FrostedFacedCard` are `FrostedCardVariant` and `FrostedVariantCard`; `FrostedThemeData.face` and `textFace` are
+  `displayFontFamily` and `textFontFamily`; the `FrostedStyled.face` flag is `isSurface`, and the
+  `FrostedStyled.face()` constructor is `FrostedStyled.surface()`.
+- **words is text, labels or localizations:** `FrostedFieldWords` is `FrostedFieldLabels`, `FrostedSharedWords` is
+  `FrostedSharedLocalizations`, `FrostedErrorWords` is `FrostedErrorText`, `FrostedAxisWord` is `FrostedAxisLabel`,
+  and `frostedWords` and `frostedPlainWords` are `frostedText` and `frostedPlainText`.
+- **room is padding, space or area:** `FrostedBleedRoom` is `FrostedBleedArea`, `FrostedChartAxisRoom` is
+  `FrostedChartAxisSpace` and `FrostedFieldRoom` is `FrostedFieldLineBox`.
+- `FrostedChromeMetrics` sizes and a few style helpers say what they size or resolve: `buttonSmallWord` is
+  `buttonSmallFontSize`, `emptyWordsWidth` is `emptyTextWidth`, `heroHeaderRoom` is `heroHeaderClearance`,
+  `FrostedEase.words` is `textStyle`, `FrostedStyleLayers.roomOr` is `constraintsOr`, and so on.
 - **Deprecated, going in 5.0:** `frostedMaterialWords` and `frostedCupertinoWords`. `FrostedApp` and `FrostedTheme`
   install what Frosted's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
 - A full-screen `FrostedSheetPage` pushes a `FrostedPageRoute`, the route `FrostedApp` pushes for every page, in place
