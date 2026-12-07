@@ -179,9 +179,12 @@ class KeycapToggleKey extends StatelessWidget {
       shape == KeycapToggleShape.round ? theme.radioStyle : theme.checkboxStyle,
       theme.toggleStyle,
     ], states);
-    final box = keycapFaceSize(layered, const Size.square(KeycapCheckbox.size));
+    final box = keycapControlSize(
+      layered,
+      const Size.square(KeycapCheckbox.size),
+    );
     final side = box.shortestSide;
-    var face = keycapKeyFace(
+    var face = keycapKeyDecoration(
       theme,
       KeycapKind.alpha,
       states,
@@ -204,7 +207,7 @@ class KeycapToggleKey extends StatelessWidget {
       size: box,
       child: AnimatedKeycapCap(
         motion: layered.motion,
-        face: face,
+        decoration: face,
         walls: theme.profile.walls(side),
         child: Center(child: mark),
       ),
@@ -449,12 +452,12 @@ class KeycapRadioGroup<T> extends StatelessWidget {
                   const SizedBox(width: KeycapSpacing.medium),
                   Flexible(
                     child: RawCapCenter(
-                      child: keycapWords(
+                      child: keycapText(
                         itemBuilder?.call(context, option) ??
                             Text(labelOf(option)),
                         style: theme.textTheme.body
                             .merge(layered.textStyle)
-                            .copyWith(color: off ? c.inkDisabled : c.ink),
+                            .copyWith(color: off ? c.textDisabled : c.text),
                       ),
                     ),
                   ),
@@ -584,9 +587,9 @@ class KeycapSwitch extends StatelessWidget {
           // On: the slot's floor turns the modifier's plastic, dark enough to
           // stand out from the well's floor beside it.
           final onFloor = light
-              ? Color.lerp(c.modifier.front, c.ink, 0.32)!
-              : Color.lerp(c.modifier.top, c.ink, 0.35)!;
-          var key = keycapKeyFace(
+              ? Color.lerp(c.modifier.front, c.text, 0.32)!
+              : Color.lerp(c.modifier.top, c.text, 0.35)!;
+          var key = keycapKeyDecoration(
             theme,
             KeycapKind.alpha,
             states.difference({WidgetState.focused}),
@@ -602,7 +605,7 @@ class KeycapSwitch extends StatelessWidget {
           // it, so the key sits at the slot's radius less the inset.
           final given = keycapShaped(layered) ? key.shape : null;
           final slot = given == null ? null : keycapOutset(given, inset);
-          final track = keycapFaceSize(layered, const Size(width, height));
+          final track = keycapControlSize(layered, const Size(width, height));
           final keySide = track.height - inset * 2;
           // A 1.25u key: a quarter wider than it is deep.
           final keyWidth = keySide * 1.25;
@@ -621,12 +624,14 @@ class KeycapSwitch extends StatelessWidget {
                     children: [
                       Positioned.fill(
                         child: KeycapWell(
-                          rimStyle: layered,
+                          outlineStyle: layered,
                           radius: BorderRadius.circular(
                             theme.radius(RawCorner.extraSmall) + inset,
                           ),
-                          floor: off ? Color.lerp(floor, c.ground, 0.5) : floor,
-                          rim: focused ? c.focus : null,
+                          backgroundColor: off
+                              ? Color.lerp(floor, c.background, 0.5)
+                              : floor,
+                          borderColor: focused ? c.focus : null,
                           clip: false,
                           style: slot == null
                               ? null
@@ -643,7 +648,7 @@ class KeycapSwitch extends StatelessWidget {
                           height: keySide,
                           child: AnimatedKeycapCap(
                             motion: layered.motion,
-                            face: key,
+                            decoration: key,
                             walls: theme.profile.walls(keySide),
                           ),
                         ),
@@ -780,7 +785,7 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
     final wide = expand ?? MediaQuery.sizeOf(context).width < 600;
     String labelOf(T v) {
       final s = segments.firstWhere((s) => s.value == v);
-      return s.semanticLabel ?? keycapWordsOf(s.label) ?? '';
+      return s.semanticLabel ?? keycapTextOf(s.label) ?? '';
     }
 
     Widget keyFor(T v, Set<WidgetState> states) => KeycapRowKey(
@@ -933,7 +938,7 @@ class KeycapRowKey extends StatelessWidget {
       [style, theme.keyRowStyle],
       {...states, if (latched) WidgetState.selected},
     );
-    final height = keycapFaceSize(
+    final height = keycapControlSize(
       layered,
       Size(
         0,
@@ -944,7 +949,12 @@ class KeycapRowKey extends StatelessWidget {
         ),
       ),
     ).height;
-    var face = keycapKeyFace(theme, KeycapKind.alpha, states, latched: latched);
+    var face = keycapKeyDecoration(
+      theme,
+      KeycapKind.alpha,
+      states,
+      latched: latched,
+    );
     face = layered.on(face, theme.shapeScheme.corners);
     final words = theme.textTheme.label
         .merge(layered.textStyle)
@@ -960,7 +970,7 @@ class KeycapRowKey extends StatelessWidget {
           height: height,
           child: AnimatedKeycapCap(
             motion: layered.motion,
-            face: face,
+            decoration: face,
             walls: theme.profile.walls(height),
             child: Padding(
               padding:
@@ -984,7 +994,7 @@ class KeycapRowKey extends StatelessWidget {
                   ],
                   Flexible(
                     child: RawCapCenter(
-                      child: keycapWords(
+                      child: keycapText(
                         segment.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1047,7 +1057,7 @@ double _rowKeyWidth(
       const EdgeInsets.symmetric(horizontal: KeycapSpacing.regular);
   // A legend that is not a [Text] is taken at a wide key's width (its words
   // unknown before it lays out): a row of them scrolls sooner than it must.
-  final legend = keycapWordsOf(segment.label);
+  final legend = keycapTextOf(segment.label);
   final glyph = segment.icon != null
       ? (layered.iconSize ?? 18) + KeycapSpacing.small
       : 0.0;
@@ -1223,7 +1233,7 @@ class _TabStripState<T> extends State<_TabStrip<T>>
       tabs: [
         for (final s in widget.tabs)
           RawTab(
-            label: s.semanticLabel ?? keycapWordsOf(s.label) ?? '',
+            label: s.semanticLabel ?? keycapTextOf(s.label) ?? '',
             enabled: widget.onChanged != null,
           ),
       ],

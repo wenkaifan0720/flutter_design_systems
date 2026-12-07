@@ -36,10 +36,10 @@ class KeycapFieldLabel extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
-      child: keycapWords(
+      child: keycapText(
         label,
         style: theme.textTheme.secondary.copyWith(
-          color: enabled ? theme.colors.ink : theme.colors.inkDisabled,
+          color: enabled ? theme.colors.text : theme.colors.textDisabled,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -109,15 +109,15 @@ class KeycapFieldMessage extends StatelessWidget {
                     context,
                     RawGlyph.error,
                     size: 16,
-                    color: theme.colors.dangerInk,
+                    color: theme.colors.dangerText,
                   ),
                 ),
               ),
               const SizedBox(width: KeycapSpacing.small),
               Expanded(
-                child: keycapWords(
+                child: keycapText(
                   error,
-                  style: style.copyWith(color: theme.colors.dangerInk),
+                  style: style.copyWith(color: theme.colors.dangerText),
                 ),
               ),
             ],
@@ -130,7 +130,7 @@ class KeycapFieldMessage extends StatelessWidget {
     if (helper != null) {
       return Padding(
         padding: const EdgeInsets.only(top: KeycapSpacing.small),
-        child: keycapWords(helper, style: style),
+        child: keycapText(helper, style: style),
       );
     }
     return const SizedBox.shrink();
@@ -396,7 +396,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
         .copyWith(
           color:
               layered.foregroundColor ??
-              (widget.enabled ? c.ink : c.inkDisabled),
+              (widget.enabled ? c.text : c.textDisabled),
         );
     final oneLine = widget.maxLines == 1;
     // The entry's height: the style's fixedSize, else its minimumSize (else
@@ -413,13 +413,13 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
       maxLines: widget.maxLines,
       hint: widget.hint == null && widget.hintText == null
           ? null
-          : keycapWords(
+          : keycapText(
               widget.hint ?? Text(widget.hintText!),
               // A text area's hint wraps over its lines, as its words do.
               maxLines: oneLine ? 1 : widget.maxLines,
               overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
               style: words.copyWith(
-                color: widget.enabled ? c.inkMuted : c.inkDisabled,
+                color: widget.enabled ? c.textMuted : c.textDisabled,
               ),
             ),
       child: Material(
@@ -454,8 +454,8 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
       label:
           widget.semanticLabel ??
           widget.labelText ??
-          keycapWordsOf(widget.label),
-      hint: widget.hintText ?? keycapWordsOf(widget.hint),
+          keycapTextOf(widget.label),
+      hint: widget.hintText ?? keycapTextOf(widget.hint),
       child: editable,
     );
     final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
@@ -468,19 +468,19 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
         excludeFromSemantics: true,
         onTap: widget.enabled ? _focus.requestFocus : null,
         child: KeycapWell(
-          rimStyle: widget.error == null
+          outlineStyle: widget.error == null
               ? layered
               : layered.at({...states, WidgetState.error}),
           radius: BorderRadius.circular(theme.radius(RawCorner.small)),
-          floor:
+          backgroundColor:
               layered.backgroundColor ??
-              (widget.enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
-          rim: focused
-              ? (wrong ? c.dangerInk : c.focus)
+              (widget.enabled ? null : Color.lerp(c.well, c.background, 0.6)),
+          borderColor: focused
+              ? (wrong ? c.dangerText : c.focus)
               : wrong
-              ? c.dangerInk.withValues(alpha: 0.55)
+              ? c.dangerText.withValues(alpha: 0.55)
               : null,
-          rimWidth: focused ? KeycapMetrics.focusWidth : 1,
+          borderWidth: focused ? KeycapMetrics.focusWidth : 1,
           clip: false,
           child: Row(
             crossAxisAlignment: oneLine
@@ -496,7 +496,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
                   child: IconTheme.merge(
                     data: IconThemeData(
                       size: layered.iconSize ?? 20,
-                      color: widget.enabled ? c.inkMuted : c.inkDisabled,
+                      color: widget.enabled ? c.textMuted : c.textDisabled,
                     ),
                     child: widget.leading!,
                   ),
@@ -525,7 +525,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
                     child: IconTheme.merge(
                       data: IconThemeData(
                         size: layered.iconSize ?? 20,
-                        color: c.inkMuted,
+                        color: c.textMuted,
                       ),
                       child: widget.trailing!,
                     ),

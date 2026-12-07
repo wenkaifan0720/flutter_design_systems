@@ -64,7 +64,8 @@ class _SlotPainter extends CustomPainter {
     final groove = RRect.fromRectAndRadius(slot, r);
     canvas.drawRRect(
       groove,
-      Paint()..color = enabled ? c.well : Color.lerp(c.well, c.ground, 0.6)!,
+      Paint()
+        ..color = enabled ? c.well : Color.lerp(c.well, c.background, 0.6)!,
     );
     // The plate's thickness along the groove's top inside edge.
     canvas
@@ -96,12 +97,12 @@ class _SlotPainter extends CustomPainter {
       );
       canvas.drawRRect(
         bar,
-        Paint()..color = enabled ? fill : Color.lerp(fill, c.ground, 0.6)!,
+        Paint()..color = enabled ? fill : Color.lerp(fill, c.background, 0.6)!,
       );
     }
     if (ticks > 1) {
       final tick = Paint()
-        ..color = c.inkMuted.withValues(alpha: enabled ? 0.55 : 0.3)
+        ..color = c.textMuted.withValues(alpha: enabled ? 0.55 : 0.3)
         ..strokeWidth = 1;
       for (var i = 0; i <= ticks; i++) {
         final x = (_slot / 2) + (size.width - _slot) * i / ticks;
@@ -139,7 +140,7 @@ class _Cap extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final down = {...states, if (held) WidgetState.pressed};
-    var face = keycapKeyFace(theme, KeycapKind.alpha, down, radius: 6);
+    var face = keycapKeyDecoration(theme, KeycapKind.alpha, down, radius: 6);
     final s = RawStyleOf(styles ?? const [], down);
     final outline = keycapWellStyle(s);
     if (outline != null) {
@@ -149,11 +150,11 @@ class _Cap extends StatelessWidget {
     }
     if (s.depth case final deep?) face = face.copyWith(depth: deep);
     if (s.shadows case final cast?) face = face.copyWith(shadows: cast);
-    final cap = keycapFaceSize(s, _capSize);
+    final cap = keycapControlSize(s, _capSize);
     return SizedBox.fromSize(
       size: cap,
       child: AnimatedKeycapCap(
-        face: face,
+        decoration: face,
         walls: theme.profile.walls(cap.height),
         child: Center(
           child: SizedBox(
@@ -608,8 +609,8 @@ class KeycapRating extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.sliderStyle], const {});
-    final on = layered.backgroundColor ?? c.accentInk;
-    final star = keycapFaceSize(layered, Size.square(size));
+    final on = layered.backgroundColor ?? c.accentText;
+    final star = keycapControlSize(layered, Size.square(size));
     final room =
         layered.padding(Directionality.of(context)) ??
         const EdgeInsets.all(KeycapSpacing.tight);
@@ -635,11 +636,11 @@ class KeycapRating extends StatelessWidget {
         final edge = keycapStateSide(layered.at(d.states));
         final off = d.states.contains(WidgetState.disabled);
         final ink = off
-            ? c.inkDisabled
+            ? c.textDisabled
             : d.isPreview
-            ? Color.lerp(on, c.ground, 0.4)!
+            ? Color.lerp(on, c.background, 0.4)!
             : on;
-        final empty = off ? c.inkDisabled : c.inkMuted;
+        final empty = off ? c.textDisabled : c.textMuted;
         final focused = d.states.contains(WidgetState.focused);
         final mark = SizedBox.fromSize(
           size: star,
@@ -851,7 +852,7 @@ class KeycapWheelPicker extends StatelessWidget {
           c.brightness == Brightness.light ? 0.45 : 0.9,
         )!;
     // A row grows with its words; the wheel shows as many rows.
-    final row = keycapFaceSize(
+    final row = keycapControlSize(
       layered,
       Size(
         0,
@@ -866,7 +867,7 @@ class KeycapWheelPicker extends StatelessWidget {
     return SizedBox(
       height: height + inset.vertical,
       child: KeycapWell(
-        rimStyle: layered,
+        outlineStyle: layered,
         style: keycapWellStyle(layered),
         padding: pad,
         child: Stack(
@@ -906,11 +907,11 @@ class KeycapWheelPicker extends StatelessWidget {
                             const SizedBox(width: KeycapSpacing.small)
                           else if (i > 0)
                             ExcludeSemantics(
-                              child: keycapWords(
+                              child: keycapText(
                                 separator!,
                                 style: theme.textTheme.figure.copyWith(
                                   fontSize: 18,
-                                  color: c.ink,
+                                  color: c.text,
                                 ),
                               ),
                             ),
@@ -964,10 +965,10 @@ class KeycapWheelPicker extends StatelessWidget {
                           color:
                               s.foregroundColor ??
                               (!d.enabled
-                                  ? c.inkDisabled
+                                  ? c.textDisabled
                                   : d.selected
-                                  ? c.ink
-                                  : c.inkMuted),
+                                  ? c.text
+                                  : c.textMuted),
                         ),
                   ),
                 );

@@ -184,7 +184,7 @@ class _KeycapDisclosureState extends State<KeycapDisclosure> {
         : keycapInset(outline, const EdgeInsets.all(KeycapSpacing.hairline));
     return KeycapWell(
       page: true,
-      floor: layered.backgroundColor,
+      backgroundColor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       child: KeycapSpringValue(
         value: expanded ? 1 : 0,
@@ -196,10 +196,9 @@ class _KeycapDisclosureState extends State<KeycapDisclosure> {
             RawButton(
               onPressed: _toggle,
               expanded: expanded,
-              semanticLabel:
-                  widget.semanticLabel ?? keycapWordsOf(widget.title),
+              semanticLabel: widget.semanticLabel ?? keycapTextOf(widget.title),
               excludeSemantics:
-                  (widget.semanticLabel ?? keycapWordsOf(widget.title)) != null,
+                  (widget.semanticLabel ?? keycapTextOf(widget.title)) != null,
               builder: (context, states, _) => KeycapSpringColor(
                 color: _rowFloor(context, c, states),
                 darken: KeycapTheme.of(context).motion.press,
@@ -226,19 +225,19 @@ class _KeycapDisclosureState extends State<KeycapDisclosure> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              keycapWords(
+                              keycapText(
                                 widget.title,
                                 style: theme.textTheme.body
                                     .merge(layered.textStyle)
                                     .copyWith(
-                                      color: ink ?? c.ink,
+                                      color: ink ?? c.text,
                                       fontWeight:
                                           layered.textStyle?.fontWeight ??
                                           FontWeight.w500,
                                     ),
                               ),
                               if (widget.subtitle != null)
-                                keycapWords(
+                                keycapText(
                                   widget.subtitle!,
                                   style: theme.textTheme.secondary,
                                 ),
@@ -246,7 +245,7 @@ class _KeycapDisclosureState extends State<KeycapDisclosure> {
                           ),
                         ),
                         const SizedBox(width: KeycapSpacing.medium),
-                        _Hinge(turn: v, color: ink ?? c.inkMuted),
+                        _Hinge(turn: v, color: ink ?? c.textMuted),
                       ],
                     ),
                   ),
@@ -304,12 +303,12 @@ class KeycapTableColumn {
 
 Widget _heading(BuildContext context, Widget label, {bool numeric = false}) {
   final theme = KeycapTheme.of(context);
-  return keycapWords(
+  return keycapText(
     keycapCaps(label),
     textAlign: numeric ? TextAlign.end : TextAlign.start,
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
-    style: theme.textTheme.legend.copyWith(color: theme.colors.inkMuted),
+    style: theme.textTheme.legend.copyWith(color: theme.colors.textMuted),
   );
 }
 
@@ -320,13 +319,13 @@ Widget _cell(
   TextStyle? style,
 }) {
   final theme = KeycapTheme.of(context);
-  return keycapWords(
+  return keycapText(
     text,
     textAlign: numeric ? TextAlign.end : TextAlign.start,
     style: theme.textTheme.body
         .merge(style)
         .copyWith(
-          color: style?.color ?? theme.colors.ink,
+          color: style?.color ?? theme.colors.text,
           fontFeatures: numeric ? const [FontFeature.tabularFigures()] : null,
         ),
   );
@@ -375,7 +374,7 @@ class KeycapTable extends StatelessWidget {
         );
     return KeycapWell(
       page: true,
-      floor: layered.backgroundColor,
+      backgroundColor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),
       child: Table(
@@ -535,7 +534,7 @@ class KeycapDataTable<R> extends StatelessWidget {
     );
     return KeycapWell(
       page: true,
-      floor: layered.backgroundColor,
+      backgroundColor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       padding: const EdgeInsets.all(KeycapSpacing.tight),
       child: RawDataTable<R>(
@@ -603,11 +602,11 @@ class KeycapDataTable<R> extends StatelessWidget {
                     size: const Size(10, 14),
                     painter: _SortPainter(
                       up: sort == RawSortDirection.ascending
-                          ? c.accentInk
-                          : c.inkDisabled.withValues(alpha: 0.5),
+                          ? c.accentText
+                          : c.textDisabled.withValues(alpha: 0.5),
                       down: sort == RawSortDirection.descending
-                          ? c.accentInk
-                          : c.inkDisabled.withValues(alpha: 0.5),
+                          ? c.accentText
+                          : c.textDisabled.withValues(alpha: 0.5),
                     ),
                   ),
                   const SizedBox(width: KeycapSpacing.tight),
@@ -733,7 +732,12 @@ class KeycapScrollArea extends StatelessWidget {
       thumbBuilder: (context, thumb) {
         final face = RawStyleOf([style, theme.scrollAreaStyle], thumb.states)
             .on(
-              keycapKeyFace(theme, KeycapKind.alpha, thumb.states, radius: 3),
+              keycapKeyDecoration(
+                theme,
+                KeycapKind.alpha,
+                thumb.states,
+                radius: 3,
+              ),
               theme.shapeScheme.corners,
               RawCorner.extraSmall,
             );
@@ -742,7 +746,10 @@ class KeycapScrollArea extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           child: Padding(
             padding: inset,
-            child: KeycapCap(face: face, walls: (side: 1, back: 0.5, front: 2)),
+            child: KeycapCap(
+              decoration: face,
+              walls: (side: 1, back: 0.5, front: 2),
+            ),
           ),
         );
       },
@@ -862,7 +869,7 @@ class KeycapSplitView extends StatelessWidget {
         final handleStates = {...states, if (held) WidgetState.pressed};
         final layered = RawStyleOf([style, theme.splitViewStyle], handleStates);
         final face = layered.on(
-          keycapKeyFace(theme, KeycapKind.alpha, handleStates, radius: 4),
+          keycapKeyDecoration(theme, KeycapKind.alpha, handleStates, radius: 4),
           theme.shapeScheme.corners,
           RawCorner.extraSmall,
         );
@@ -875,13 +882,13 @@ class KeycapSplitView extends StatelessWidget {
               child: ColoredBox(color: layered.foregroundColor ?? c.edge),
             ),
             SizedBox.fromSize(
-              size: keycapFaceSize(
+              size: keycapControlSize(
                 layered,
                 across ? const Size(10, 36) : const Size(36, 10),
               ),
               child: AnimatedKeycapCap(
                 motion: layered.motion,
-                face: face,
+                decoration: face,
                 walls: (side: 1.5, back: 1, front: 2.5),
                 child: const SizedBox.expand(),
               ),
@@ -974,7 +981,7 @@ class KeycapCarousel extends StatelessWidget {
     final pad = layered.padding(direction) ?? const EdgeInsets.all(inset);
     // The slide's clip runs concentric with the well it sits in.
     final outline = keycapStyledOutline(theme, layered);
-    final tall = keycapFaceSize(layered, Size(0, height)).height;
+    final tall = keycapControlSize(layered, Size(0, height)).height;
     return RawCarousel(
       itemCount: itemCount,
       itemBuilder: itemBuilder,
@@ -991,8 +998,8 @@ class KeycapCarousel extends StatelessWidget {
             SizedBox(
               height: tall,
               child: KeycapWell(
-                rim: controls.focused ? c.focus : layered.sideColor,
-                floor: layered.backgroundColor,
+                borderColor: controls.focused ? c.focus : layered.sideColor,
+                backgroundColor: layered.backgroundColor,
                 style: keycapWellStyle(layered),
                 padding: pad,
                 child: outline == null
@@ -1082,7 +1089,7 @@ class _Grip extends StatelessWidget {
             context,
             RawGlyph.dragHandle,
             size: 18,
-            color: c.inkMuted,
+            color: c.textMuted,
           ),
         ),
       ),
@@ -1143,10 +1150,10 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
     final layered = RawStyleOf([style, theme.reorderableListStyle], const {});
     final words = theme.textTheme.body
         .merge(layered.textStyle)
-        .copyWith(color: layered.foregroundColor ?? c.ink);
+        .copyWith(color: layered.foregroundColor ?? c.text);
     return KeycapWell(
       page: true,
-      floor: layered.backgroundColor,
+      backgroundColor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       child: RawReorderableList<T>(
         items: items,
@@ -1189,7 +1196,7 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (itemBuilder case final build?)
-                        keycapWords(build(context, item), style: words)
+                        keycapText(build(context, item), style: words)
                       else ...[
                         Text(title(item), style: words),
                         if (sub != null)
@@ -1370,15 +1377,15 @@ class KeycapRefresh extends StatelessWidget {
             mode == RawRefreshIndicatorMode.done;
         final layered = RawStyleOf([style, theme.refreshStyle], const {});
         final face = layered.on(
-          keycapKeyFace(theme, KeycapKind.alpha, const {}),
+          keycapKeyDecoration(theme, KeycapKind.alpha, const {}),
           theme.shapeScheme.corners,
         );
-        final cap = keycapFaceSize(layered, const Size.square(40));
+        final cap = keycapControlSize(layered, const Size.square(40));
         return Center(
           child: SizedBox.fromSize(
             size: cap,
             child: KeycapCap(
-              face: face,
+              decoration: face,
               walls: theme.profile.walls(cap.height),
               child: Center(
                 child: KeycapSpinner(
@@ -1456,7 +1463,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
         const EdgeInsets.all(KeycapSpacing.tight);
     final outline = keycapStyledOutline(theme, layered);
     final band = outline == null ? null : keycapInset(outline, pad);
-    final rowHeight = keycapFaceSize(
+    final rowHeight = keycapControlSize(
       layered,
       Size(
         0,
@@ -1472,7 +1479,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
     ).height;
     return KeycapWell(
       page: true,
-      floor: layered.backgroundColor,
+      backgroundColor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       padding: pad,
       child: RawTree<T>(
@@ -1506,7 +1513,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
                               value: item.expanded ? 1 : 0,
                               spring: KeycapTheme.of(context).motion.panel,
                               builder: (context, v, _) =>
-                                  _Hinge(turn: v, color: c.inkMuted),
+                                  _Hinge(turn: v, color: c.textMuted),
                             ),
                           ),
                         )
@@ -1516,7 +1523,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
                   IconTheme.merge(
                     data: IconThemeData(
                       size: layered.iconSize ?? 18,
-                      color: c.inkMuted,
+                      color: c.textMuted,
                     ),
                     child: iconOf!(item.row.node, item.expanded),
                   ),
@@ -1533,7 +1540,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
                             if (item.selected) WidgetState.selected,
                           },
                         );
-                        return keycapWords(
+                        return keycapText(
                           itemBuilder?.call(context, item.row.node) ??
                               Text(labelOf(item.row.node)),
                           maxLines: 1,
@@ -1543,7 +1550,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
                               .copyWith(
                                 color:
                                     row.foregroundColor ??
-                                    (item.selected ? c.latchedLegend : c.ink),
+                                    (item.selected ? c.latchedLegend : c.text),
                                 fontWeight: item.selected
                                     ? FontWeight.w600
                                     : row.textStyle?.fontWeight,
@@ -1636,7 +1643,7 @@ class KeycapTimeline extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.timelineStyle], const {});
     final tab = layered.backgroundColor ?? c.accent.top;
-    final mark = keycapFaceSize(layered, const Size.square(22));
+    final mark = keycapControlSize(layered, const Size.square(22));
     final rail = math.max(_rail, mark.width + 6);
     final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
     final well = keycapWellStyle(layered);
@@ -1649,10 +1656,10 @@ class KeycapTimeline extends StatelessWidget {
           Semantics(
             container: true,
             label: [
-              ?(e.semanticLabel ?? keycapWordsOf(e.title)),
+              ?(e.semanticLabel ?? keycapTextOf(e.title)),
               if (e.semanticLabel == null) ...[
-                ?keycapWordsOf(e.detail),
-                ?keycapWordsOf(e.time),
+                ?keycapTextOf(e.detail),
+                ?keycapTextOf(e.time),
               ],
               switch (e.state) {
                 KeycapTimelineState.done => 'done',
@@ -1713,7 +1720,7 @@ class KeycapTimeline extends StatelessWidget {
                               KeycapTimelineState.current => KeycapWell(
                                 radius: BorderRadius.circular(6),
                                 style: well,
-                                rim: layered.sideColor ?? c.accentInk,
+                                borderColor: layered.sideColor ?? c.accentText,
                               ),
                               KeycapTimelineState.upcoming => KeycapWell(
                                 radius: BorderRadius.circular(6),
@@ -1742,7 +1749,7 @@ class KeycapTimeline extends StatelessWidget {
                               textBaseline: TextBaseline.alphabetic,
                               children: [
                                 Expanded(
-                                  child: keycapWords(
+                                  child: keycapText(
                                     e.title,
                                     style: theme.textTheme.body
                                         .merge(layered.textStyle)
@@ -1750,8 +1757,8 @@ class KeycapTimeline extends StatelessWidget {
                                           color:
                                               e.state ==
                                                   KeycapTimelineState.upcoming
-                                              ? c.inkMuted
-                                              : c.ink,
+                                              ? c.textMuted
+                                              : c.text,
                                           fontWeight:
                                               e.state ==
                                                   KeycapTimelineState.current
@@ -1761,7 +1768,7 @@ class KeycapTimeline extends StatelessWidget {
                                   ),
                                 ),
                                 if (e.time != null)
-                                  keycapWords(
+                                  keycapText(
                                     e.time!,
                                     style: theme.textTheme.figure,
                                   ),
@@ -1772,7 +1779,7 @@ class KeycapTimeline extends StatelessWidget {
                                 padding: const EdgeInsets.only(
                                   top: KeycapSpacing.hairline,
                                 ),
-                                child: keycapWords(
+                                child: keycapText(
                                   e.detail!,
                                   style: theme.textTheme.secondary,
                                 ),

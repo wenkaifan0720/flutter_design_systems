@@ -39,7 +39,7 @@ class JotterOverview extends StatelessWidget {
           style: theme.textTheme.body.copyWith(
             fontSize: 17,
             height: 26 / 17,
-            color: theme.colors.inkMuted,
+            color: theme.colors.textMuted,
           ),
         ),
         const SizedBox(height: KeycapSpacing.large),

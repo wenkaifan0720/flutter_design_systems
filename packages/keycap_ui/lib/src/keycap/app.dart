@@ -639,9 +639,9 @@ class KeycapHost extends StatelessWidget {
           builder: (context) {
             final eased = KeycapTheme.of(context);
             return ColoredBox(
-              color: eased.colors.ground,
+              color: eased.colors.background,
               child: DefaultTextStyle(
-                style: eased.textTheme.body.copyWith(color: eased.colors.ink),
+                style: eased.textTheme.body.copyWith(color: eased.colors.text),
                 child: child,
               ),
             );

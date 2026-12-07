@@ -6,10 +6,14 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// Builds a Keycap group's face from its radio's states.
-typedef KeycapRadioFace = Widget Function(
+typedef KeycapRadioBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
 );
+
+/// The same as [KeycapRadioBuilder].
+@Deprecated('Use KeycapRadioBuilder. This was deprecated in keycap_ui 4.1.0.')
+typedef KeycapRadioFace = KeycapRadioBuilder;
 
 /// A group of radios as Flutter's [RadioGroup] makes one: one Tab stop, at
 /// the chosen radio (or the first that can be chosen), and the arrows choose
@@ -89,7 +93,7 @@ class KeycapGroupRadio<T> extends StatefulWidget {
   final String label;
 
   /// Draws its face.
-  final KeycapRadioFace builder;
+  final KeycapRadioBuilder builder;
 
   /// Whether a press on it, chosen, lets it up.
   final bool toggleable;

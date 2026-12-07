@@ -53,13 +53,13 @@ void main() {
       for (final b in Brightness.values) {
         final c = testTheme(p.id, b).colors;
         for (final (name, ground) in [
-          ('case', c.ground),
+          ('case', c.background),
           ('well', c.well),
           ('page', c.page),
           ('chosen row', c.pageSelected),
           ('panel', c.panel),
         ]) {
-          final r = _contrast(c.inkMuted, ground);
+          final r = _contrast(c.textMuted, ground);
           if (r < 3) {
             faults.add('${p.id} ${b.name} $name ${r.toStringAsFixed(2)}');
           }
@@ -96,7 +96,7 @@ void main() {
       );
       expect(
         ((edge.decoration as BoxDecoration).border! as Border).top.color,
-        KeycapThemeData.of(b).colors.inkMuted,
+        KeycapThemeData.of(b).colors.textMuted,
       );
     }
   });

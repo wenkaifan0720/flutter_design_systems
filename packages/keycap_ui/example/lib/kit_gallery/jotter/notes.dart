@@ -61,7 +61,7 @@ class JotterNotes extends StatelessWidget {
         shown.where((n) => n.id == frame.openNote).firstOrNull ??
         shown.firstOrNull;
     return ColoredBox(
-      color: theme.colors.ground,
+      color: theme.colors.background,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

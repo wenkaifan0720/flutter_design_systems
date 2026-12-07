@@ -34,17 +34,17 @@ class _BranchesState extends State<_Branches> {
     branches: [
       for (final p in _places)
         (context) => KeycapScreen(
-          topBar: KeycapAppBar(title: Text('${p.words} home')),
+          topBar: KeycapAppBar(title: Text('${p.labelText} home')),
           body: KeycapButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (context) => KeycapScreen(
-                  topBar: KeycapAppBar(title: Text('${p.words} page')),
+                  topBar: KeycapAppBar(title: Text('${p.labelText} page')),
                   body: const Text('Deep'),
                 ),
               ),
             ),
-            child: Text('Open ${p.words}'),
+            child: Text('Open ${p.labelText}'),
           ),
         ),
     ],

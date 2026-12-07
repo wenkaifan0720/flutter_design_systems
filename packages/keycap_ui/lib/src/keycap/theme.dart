@@ -147,7 +147,7 @@ Color? keycapGivenBack(KeycapCapColors cap) => cap._back;
 /// screen's neutral controls), [modifier] (the darker keys: secondary
 /// controls, and what is latched or current), [accent] (the one coloured
 /// key: a screen's main action) and [danger] (a key that destroys). The
-/// keyboard round them: the [ground] (the case), the [well] (an opening cut
+/// keyboard round them: the [background] (the case), the [well] (an opening cut
 /// into it, where groups, lists and fields sit) and the [panel] (keycap
 /// plastic laid over the keyboard: a dialog, a sheet, a menu). The roles
 /// never swap: a key's colour says what kind of key it is.
@@ -162,7 +162,9 @@ class KeycapColors with Diagnosticable {
   /// Every role given.
   const KeycapColors({
     required this.brightness,
-    required this.ground,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
+    Color? ground,
     required this.well,
     required this.wellPressed,
     required this.wellShade,
@@ -176,11 +178,20 @@ class KeycapColors with Diagnosticable {
     required this.accent,
     required this.danger,
     required this.latchedLegend,
-    required this.ink,
-    required this.inkMuted,
-    required this.inkDisabled,
-    required this.accentInk,
-    required this.dangerInk,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in keycap_ui 4.1.0.') Color? ink,
+    Color? textMuted,
+    @Deprecated('Use textMuted. This was deprecated in keycap_ui 4.1.0.')
+    Color? inkMuted,
+    Color? textDisabled,
+    @Deprecated('Use textDisabled. This was deprecated in keycap_ui 4.1.0.')
+    Color? inkDisabled,
+    Color? accentText,
+    @Deprecated('Use accentText. This was deprecated in keycap_ui 4.1.0.')
+    Color? accentInk,
+    Color? dangerText,
+    @Deprecated('Use dangerText. This was deprecated in keycap_ui 4.1.0.')
+    Color? dangerInk,
     required this.success,
     required this.hairline,
     required this.edge,
@@ -192,17 +203,40 @@ class KeycapColors with Diagnosticable {
     required this.onToast,
     this._info,
     this._dangerOnKey,
-    this._inkOutside,
+    Color? textOutsideMonth,
+    @Deprecated('Use textOutsideMonth. This was deprecated in keycap_ui 4.1.0.')
+    Color? inkOutside,
     this._hintOnKey,
     this._toastAction,
-  });
+  }) : _textOutsideMonth = textOutsideMonth ?? inkOutside,
+       assert(
+         dangerText != null || dangerInk != null,
+         'dangerText is required',
+       ),
+       dangerText = (dangerText ?? dangerInk) as Color,
+       assert(
+         accentText != null || accentInk != null,
+         'accentText is required',
+       ),
+       accentText = (accentText ?? accentInk) as Color,
+       assert(
+         textDisabled != null || inkDisabled != null,
+         'textDisabled is required',
+       ),
+       textDisabled = (textDisabled ?? inkDisabled) as Color,
+       assert(textMuted != null || inkMuted != null, 'textMuted is required'),
+       textMuted = (textMuted ?? inkMuted) as Color,
+       assert(text != null || ink != null, 'text is required'),
+       text = (text ?? ink) as Color,
+       assert(background != null || ground != null, 'background is required'),
+       background = (background ?? ground) as Color;
 
   /// The classic colourway in daylight: light cool-grey alphas, slate
   /// modifiers, a cobalt accent, on a cool slate case whose wells are cut a
   /// shade darker.
   static const KeycapColors light = KeycapColors(
     brightness: Brightness.light,
-    ground: Color(0xFFCDD2DA),
+    background: Color(0xFFCDD2DA),
     well: Color(0xFFB5BCC6),
     wellPressed: Color(0xFFABB2BD),
     wellShade: Color(0x4D0E1420),
@@ -236,11 +270,11 @@ class KeycapColors with Diagnosticable {
       legend: Color(0xFFFFFFFF),
     ),
     latchedLegend: Color(0xFF12151A),
-    ink: Color(0xFF1B1F26),
-    inkMuted: Color(0xFF3C434C),
-    inkDisabled: Color(0xFF7F8794),
-    accentInk: Color(0xFF1F3F96),
-    dangerInk: Color(0xFF84231A),
+    text: Color(0xFF1B1F26),
+    textMuted: Color(0xFF3C434C),
+    textDisabled: Color(0xFF7F8794),
+    accentText: Color(0xFF1F3F96),
+    dangerText: Color(0xFF84231A),
     success: Color(0xFF1A4D2D),
     // A note's ink: the ocean's teal, apart from the cobalt key's words.
     info: Color(0xFF00545C),
@@ -252,7 +286,7 @@ class KeycapColors with Diagnosticable {
     scrim: Color(0x660E1218),
     toast: Color(0xFF2A2E35),
     onToast: Color(0xFFF1F3F6),
-    inkOutside: Color(0xFF6E7683),
+    textOutsideMonth: Color(0xFF6E7683),
     toastAction: Color(0xFF6B8EFF),
   );
 
@@ -261,7 +295,7 @@ class KeycapColors with Diagnosticable {
   /// its foot.
   static const KeycapColors dark = KeycapColors(
     brightness: Brightness.dark,
-    ground: Color(0xFF1C1F24),
+    background: Color(0xFF1C1F24),
     well: Color(0xFF14161A),
     wellPressed: Color(0xFF22252B),
     wellShade: Color(0x80000000),
@@ -297,11 +331,11 @@ class KeycapColors with Diagnosticable {
       legend: Color(0xFFFFFFFF),
     ),
     latchedLegend: Color(0xFF9DB4F5),
-    ink: Color(0xFFECEEF2),
-    inkMuted: Color(0xFFA3A9B3),
-    inkDisabled: Color(0xFF6B717B),
-    accentInk: Color(0xFF8DA7F2),
-    dangerInk: Color(0xFFF08A7E),
+    text: Color(0xFFECEEF2),
+    textMuted: Color(0xFFA3A9B3),
+    textDisabled: Color(0xFF6B717B),
+    accentText: Color(0xFF8DA7F2),
+    dangerText: Color(0xFFF08A7E),
     success: Color(0xFF6CC48A),
     // A note's ink: the ocean's teal, apart from the cobalt key's words.
     info: Color(0xFF4AA5AF),
@@ -314,7 +348,7 @@ class KeycapColors with Diagnosticable {
     toast: Color(0xFF3A3E46),
     onToast: Color(0xFFF1F3F6),
     dangerOnKey: Color(0xFFFF9F93),
-    inkOutside: Color(0xFF6D737D),
+    textOutsideMonth: Color(0xFF6D737D),
     hintOnKey: Color(0xFFB3B9C3),
     toastAction: Color(0xFF8AA4FF),
   );
@@ -337,8 +371,11 @@ class KeycapColors with Diagnosticable {
     Color? accent,
     Color? alpha,
     Color? modifier,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
     Color? ground,
   }) {
+    background ??= ground;
     final night = brightness == Brightness.dark;
     final base = night ? dark : light;
     var colors = base;
@@ -356,7 +393,7 @@ class KeycapColors with Diagnosticable {
       );
       colors = colors.copyWith(modifier: _tinted(base.modifier, tones));
     }
-    if (ground != null) colors = _cased(colors, ground);
+    if (background != null) colors = _cased(colors, background);
     return accent == null ? colors : _keyed(colors, accent);
   }
 
@@ -364,7 +401,11 @@ class KeycapColors with Diagnosticable {
   final Brightness brightness;
 
   /// The case: the app's ground, under everything.
-  final Color ground;
+  final Color background;
+
+  /// The case: the app's ground, under everything.
+  @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
+  Color get ground => background;
 
   /// A well's floor: an opening cut into the case, where a group of rows, a
   /// card or a field's words sit.
@@ -413,19 +454,39 @@ class KeycapColors with Diagnosticable {
   final Color latchedLegend;
 
   /// Words on the case, in a well or on a panel.
-  final Color ink;
+  final Color text;
+
+  /// Words on the case, in a well or on a panel.
+  @Deprecated('Use text. This was deprecated in keycap_ui 4.1.0.')
+  Color get ink => text;
 
   /// Supporting words.
-  final Color inkMuted;
+  final Color textMuted;
+
+  /// Supporting words.
+  @Deprecated('Use textMuted. This was deprecated in keycap_ui 4.1.0.')
+  Color get inkMuted => textMuted;
 
   /// The words of a part that is off.
-  final Color inkDisabled;
+  final Color textDisabled;
+
+  /// The words of a part that is off.
+  @Deprecated('Use textDisabled. This was deprecated in keycap_ui 4.1.0.')
+  Color get inkDisabled => textDisabled;
 
   /// The accent as words (a link, a text action).
-  final Color accentInk;
+  final Color accentText;
+
+  /// The accent as words (a link, a text action).
+  @Deprecated('Use accentText. This was deprecated in keycap_ui 4.1.0.')
+  Color get accentInk => accentText;
 
   /// What is wrong, as words.
-  final Color dangerInk;
+  final Color dangerText;
+
+  /// What is wrong, as words.
+  @Deprecated('Use dangerText. This was deprecated in keycap_ui 4.1.0.')
+  Color get dangerInk => dangerText;
 
   /// What went right, as words or a mark.
   final Color success;
@@ -433,24 +494,29 @@ class KeycapColors with Diagnosticable {
   /// A note's ink (`KeycapTone.info`), apart from the accent's words, so a
   /// note never reads as a link or a choice: the classic's cobalt, or the
   /// ocean's teal where the key itself is cobalt or near it (classic's,
-  /// lilac's), whichever stands farther from [accentInk], [success], [ink]
-  /// and [dangerInk]. Unset, [accentInk].
-  Color get info => _info ?? accentInk;
+  /// lilac's), whichever stands farther from [accentText], [success], [text]
+  /// and [dangerText]. Unset, [accentText].
+  Color get info => _info ?? accentText;
   final Color? _info;
 
   /// Danger's words on an alpha key: a destructive action that is not the
-  /// danger key. Unset, [dangerInk].
-  Color get dangerOnKey => _dangerOnKey ?? dangerInk;
+  /// danger key. Unset, [dangerText].
+  Color get dangerOnKey => _dangerOnKey ?? dangerText;
   final Color? _dangerOnKey;
 
   /// A neighbouring month's day in a calendar: quieter than the month's own
+  /// days, still a day to tap. Unset, [textDisabled].
+  Color get textOutsideMonth => _textOutsideMonth ?? textDisabled;
+  final Color? _textOutsideMonth;
+
+  /// A neighbouring month's day in a calendar: quieter than the month's own
   /// days, still a day to tap. Unset, [inkDisabled].
-  Color get inkOutside => _inkOutside ?? inkDisabled;
-  final Color? _inkOutside;
+  @Deprecated('Use textOutsideMonth. This was deprecated in keycap_ui 4.1.0.')
+  Color get inkOutside => textOutsideMonth;
 
   /// A picker key's hint, with nothing chosen (a date, a time). Unset,
-  /// [inkMuted].
-  Color get hintOnKey => _hintOnKey ?? inkMuted;
+  /// [textMuted].
+  Color get hintOnKey => _hintOnKey ?? textMuted;
   final Color? _hintOnKey;
 
   /// A toast's action. Unset, the accent key's top.
@@ -484,6 +550,8 @@ class KeycapColors with Diagnosticable {
   /// A copy with the given roles replaced.
   KeycapColors copyWith({
     Brightness? brightness,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
     Color? ground,
     Color? well,
     Color? wellPressed,
@@ -498,14 +566,25 @@ class KeycapColors with Diagnosticable {
     KeycapCapColors? accent,
     KeycapCapColors? danger,
     Color? latchedLegend,
-    Color? ink,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in keycap_ui 4.1.0.') Color? ink,
+    Color? textMuted,
+    @Deprecated('Use textMuted. This was deprecated in keycap_ui 4.1.0.')
     Color? inkMuted,
+    Color? textDisabled,
+    @Deprecated('Use textDisabled. This was deprecated in keycap_ui 4.1.0.')
     Color? inkDisabled,
+    Color? accentText,
+    @Deprecated('Use accentText. This was deprecated in keycap_ui 4.1.0.')
     Color? accentInk,
+    Color? dangerText,
+    @Deprecated('Use dangerText. This was deprecated in keycap_ui 4.1.0.')
     Color? dangerInk,
     Color? success,
     Color? info,
     Color? dangerOnKey,
+    Color? textOutsideMonth,
+    @Deprecated('Use textOutsideMonth. This was deprecated in keycap_ui 4.1.0.')
     Color? inkOutside,
     Color? hintOnKey,
     Color? toastAction,
@@ -519,7 +598,7 @@ class KeycapColors with Diagnosticable {
     Color? onToast,
   }) => KeycapColors(
     brightness: brightness ?? this.brightness,
-    ground: ground ?? this.ground,
+    background: background ?? ground ?? this.background,
     well: well ?? this.well,
     wellPressed: wellPressed ?? this.wellPressed,
     wellShade: wellShade ?? this.wellShade,
@@ -533,15 +612,15 @@ class KeycapColors with Diagnosticable {
     accent: accent ?? this.accent,
     danger: danger ?? this.danger,
     latchedLegend: latchedLegend ?? this.latchedLegend,
-    ink: ink ?? this.ink,
-    inkMuted: inkMuted ?? this.inkMuted,
-    inkDisabled: inkDisabled ?? this.inkDisabled,
-    accentInk: accentInk ?? this.accentInk,
-    dangerInk: dangerInk ?? this.dangerInk,
+    text: text ?? ink ?? this.text,
+    textMuted: textMuted ?? inkMuted ?? this.textMuted,
+    textDisabled: textDisabled ?? inkDisabled ?? this.textDisabled,
+    accentText: accentText ?? accentInk ?? this.accentText,
+    dangerText: dangerText ?? dangerInk ?? this.dangerText,
     success: success ?? this.success,
     info: info ?? _info,
     dangerOnKey: dangerOnKey ?? _dangerOnKey,
-    inkOutside: inkOutside ?? _inkOutside,
+    textOutsideMonth: textOutsideMonth ?? inkOutside ?? _textOutsideMonth,
     hintOnKey: hintOnKey ?? _hintOnKey,
     toastAction: toastAction ?? _toastAction,
     hairline: hairline ?? this.hairline,
@@ -560,7 +639,7 @@ class KeycapColors with Diagnosticable {
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
     return KeycapColors(
       brightness: t < 0.5 ? a.brightness : b.brightness,
-      ground: c(a.ground, b.ground),
+      background: c(a.background, b.background),
       well: c(a.well, b.well),
       wellPressed: c(a.wellPressed, b.wellPressed),
       wellShade: c(a.wellShade, b.wellShade),
@@ -574,15 +653,15 @@ class KeycapColors with Diagnosticable {
       accent: KeycapCapColors.lerp(a.accent, b.accent, t),
       danger: KeycapCapColors.lerp(a.danger, b.danger, t),
       latchedLegend: c(a.latchedLegend, b.latchedLegend),
-      ink: c(a.ink, b.ink),
-      inkMuted: c(a.inkMuted, b.inkMuted),
-      inkDisabled: c(a.inkDisabled, b.inkDisabled),
-      accentInk: c(a.accentInk, b.accentInk),
-      dangerInk: c(a.dangerInk, b.dangerInk),
+      text: c(a.text, b.text),
+      textMuted: c(a.textMuted, b.textMuted),
+      textDisabled: c(a.textDisabled, b.textDisabled),
+      accentText: c(a.accentText, b.accentText),
+      dangerText: c(a.dangerText, b.dangerText),
       success: c(a.success, b.success),
       info: c(a.info, b.info),
       dangerOnKey: c(a.dangerOnKey, b.dangerOnKey),
-      inkOutside: c(a.inkOutside, b.inkOutside),
+      textOutsideMonth: c(a.textOutsideMonth, b.textOutsideMonth),
       hintOnKey: c(a.hintOnKey, b.hintOnKey),
       toastAction: c(a.toastAction, b.toastAction),
       hairline: c(a.hairline, b.hairline),
@@ -598,7 +677,7 @@ class KeycapColors with Diagnosticable {
 
   List<Object> get _values => [
     brightness,
-    ground,
+    background,
     well,
     wellPressed,
     wellShade,
@@ -612,15 +691,15 @@ class KeycapColors with Diagnosticable {
     accent,
     danger,
     latchedLegend,
-    ink,
-    inkMuted,
-    inkDisabled,
-    accentInk,
-    dangerInk,
+    text,
+    textMuted,
+    textDisabled,
+    accentText,
+    dangerText,
     success,
     info,
     dangerOnKey,
-    inkOutside,
+    textOutsideMonth,
     hintOnKey,
     toastAction,
     hairline,
@@ -645,12 +724,12 @@ class KeycapColors with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<Brightness>('brightness', brightness))
-      ..add(ColorProperty('ground', ground))
+      ..add(ColorProperty('background', background))
       ..add(ColorProperty('well', well))
       ..add(DiagnosticsProperty<KeycapCapColors>('alpha', alpha))
       ..add(DiagnosticsProperty<KeycapCapColors>('modifier', modifier))
       ..add(DiagnosticsProperty<KeycapCapColors>('accent', accent))
-      ..add(ColorProperty('ink', ink))
+      ..add(ColorProperty('text', text))
       ..add(ColorProperty('focus', focus));
   }
 }
@@ -682,7 +761,7 @@ KeycapCapColors _tinted(KeycapCapColors caps, RawNeutralTones tones) {
 KeycapColors _cased(KeycapColors colors, Color ground) {
   final tones = RawNeutralTones.of(ground);
   final shift =
-      RawHct.fromColor(ground).tone - RawHct.fromColor(colors.ground).tone;
+      RawHct.fromColor(ground).tone - RawHct.fromColor(colors.background).tone;
   // A tone is 0 to 100: a step past white or black stops there.
   Color step(Color c) => tones
       .tone((RawHct.fromColor(c).tone + shift).clamp(0.0, 100.0))
@@ -690,7 +769,7 @@ KeycapColors _cased(KeycapColors colors, Color ground) {
   Color tint(Color c) =>
       tones.tone(RawHct.fromColor(c).tone).withValues(alpha: c.a);
   return colors.copyWith(
-    ground: ground,
+    background: ground,
     well: step(colors.well),
     wellPressed: step(colors.wellPressed),
     wellShade: tint(colors.wellShade),
@@ -707,9 +786,9 @@ KeycapColors _cased(KeycapColors colors, Color ground) {
         .toColor()
         .withValues(alpha: colors.pageSelected.a),
     panel: step(colors.panel),
-    ink: tint(colors.ink),
-    inkMuted: tint(colors.inkMuted),
-    inkDisabled: tint(colors.inkDisabled),
+    text: tint(colors.text),
+    textMuted: tint(colors.textMuted),
+    textDisabled: tint(colors.textDisabled),
     hairline: tint(colors.hairline),
     edge: tint(colors.edge),
   );
@@ -727,7 +806,7 @@ KeycapColors _keyed(KeycapColors base, Color accent) {
   final night = base.brightness == Brightness.dark;
   final hue = RawHct.fromColor(accent);
   const white = Color(0xFFFFFFFF);
-  final dark = KeycapColors.light.ink;
+  final dark = KeycapColors.light.text;
   final legend =
       RawPalette.contrastRatio(white, accent) >=
           RawPalette.contrastRatio(dark, accent)
@@ -742,7 +821,7 @@ KeycapColors _keyed(KeycapColors base, Color accent) {
       wallShade: 0.12,
       frontShade: 0.32,
     ),
-    accentInk: accentInk,
+    accentText: accentInk,
     // A note's ink stays apart from the key's own words and from the other
     // tones (sage's green key, classic's cobalt, lilac's violet).
     info: _noteInk(accentInk, base),
@@ -774,7 +853,7 @@ Color _noteInk(Color accentInk, KeycapColors base) {
   Color? best;
   var room = -1.0;
   for (final key in [
-    (night ? KeycapColors.dark : KeycapColors.light).accentInk,
+    (night ? KeycapColors.dark : KeycapColors.light).accentText,
     const Color(0xFF0E7C86),
   ]) {
     final ink = RawHct.fromColor(key)
@@ -783,8 +862,8 @@ Color _noteInk(Color accentInk, KeycapColors base) {
     final least = [
       accentInk,
       base.success,
-      base.ink,
-      base.dangerInk,
+      base.text,
+      base.dangerText,
     ].map((other) => _apart(ink, other)).reduce(math.min);
     if (least > room) {
       room = least;
@@ -859,18 +938,18 @@ class KeycapTextTheme with Diagnosticable {
       decoration: TextDecoration.none,
     );
     return KeycapTextTheme(
-      display: style(28, 34, FontWeight.w600, colors.ink, tracking: -0.3),
-      title: style(22, 28, FontWeight.w600, colors.ink, tracking: -0.1),
-      heading: style(17, 22, FontWeight.w500, colors.ink),
-      body: style(16, 24, FontWeight.w400, colors.ink),
-      secondary: style(14, 20, FontWeight.w400, colors.inkMuted),
-      label: style(15, 20, FontWeight.w500, colors.ink),
-      legend: style(12, 16, FontWeight.w500, colors.inkMuted, tracking: 1),
+      display: style(28, 34, FontWeight.w600, colors.text, tracking: -0.3),
+      title: style(22, 28, FontWeight.w600, colors.text, tracking: -0.1),
+      heading: style(17, 22, FontWeight.w500, colors.text),
+      body: style(16, 24, FontWeight.w400, colors.text),
+      secondary: style(14, 20, FontWeight.w400, colors.textMuted),
+      label: style(15, 20, FontWeight.w500, colors.text),
+      legend: style(12, 16, FontWeight.w500, colors.textMuted, tracking: 1),
       figure: style(
         14,
         20,
         FontWeight.w400,
-        colors.inkMuted,
+        colors.textMuted,
       ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
       typeface: type,
     );
@@ -1848,16 +1927,19 @@ class KeycapThemeData with Diagnosticable {
     Color? accent,
     Color? alpha,
     Color? modifier,
+    Color? background,
+    @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
     Color? ground,
     RawTypeface? typeface,
     RawDensity? density,
   }) {
+    background ??= ground;
     final colors = KeycapColors.from(
       brightness: brightness,
       accent: accent,
       alpha: alpha,
       modifier: modifier,
-      ground: ground,
+      background: background,
     );
     return KeycapThemeData(
       colors: colors,
@@ -2609,7 +2691,7 @@ class KeycapTheme extends StatelessWidget {
               cursorColor: colors.accent.top,
               selectionColor: colors.accent.top.withValues(alpha: 0.28),
               child: IconTheme(
-                data: IconThemeData(color: colors.ink, size: 20),
+                data: IconThemeData(color: colors.text, size: 20),
                 child: DefaultTextStyle(
                   style: data.textTheme.body,
                   child: RawTypefaceScope.merge(
@@ -2673,7 +2755,7 @@ class KeycapTheme extends StatelessWidget {
       splashColor: const Color(0x00000000),
       hoverColor: const Color(0x00000000),
       focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.ground,
+      scaffoldBackgroundColor: colors.background,
       canvasColor: colors.panel,
       colorScheme: ColorScheme.fromSeed(
         seedColor: colors.accent.top,
@@ -2681,8 +2763,8 @@ class KeycapTheme extends StatelessWidget {
         primary: colors.accent.top,
         onPrimary: colors.accent.legend,
         surface: colors.panel,
-        onSurface: colors.ink,
-        error: colors.dangerInk,
+        onSurface: colors.text,
+        error: colors.dangerText,
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: colors.accent.top,

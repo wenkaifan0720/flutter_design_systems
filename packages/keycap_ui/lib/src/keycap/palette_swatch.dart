@@ -13,7 +13,7 @@ import 'theme.dart';
 /// accent, the modifier, the alpha) as they show by day or by night, the
 /// accent at the reading start.
 ///
-/// It is edged in the theme's supporting ink ([KeycapColors.inkMuted], the
+/// It is edged in the theme's supporting ink ([KeycapColors.textMuted], the
 /// ink of the words beside it), so it keeps its edge on every ground it
 /// stands on (the case, a well, a page, a panel), by day and by night,
 /// whatever its own colours: a pale alpha on a pale page, a dark modifier on
@@ -73,7 +73,7 @@ class KeycapPaletteSwatch extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.paletteSwatchStyle], const {});
-    final face = keycapFaceSize(
+    final face = keycapControlSize(
       layered,
       Size.square(size ?? layered.iconSize ?? IconTheme.of(context).size ?? 24),
     );
@@ -81,7 +81,7 @@ class KeycapPaletteSwatch extends StatelessWidget {
     final corner = BorderRadius.circular(side / 4);
     final colours = palette.swatchesFor(brightness ?? c.brightness);
     final rim = BorderSide(
-      color: layered.sideColor ?? layered.side?.color ?? c.inkMuted,
+      color: layered.sideColor ?? layered.side?.color ?? c.textMuted,
       width: layered.side?.width ?? 1,
     );
     final outline = keycapStyledOutline(theme, layered, RawCorner.small);

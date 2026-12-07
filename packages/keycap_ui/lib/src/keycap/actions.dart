@@ -217,7 +217,7 @@ class KeycapToggleGroup<T> extends StatelessWidget {
     final backlit = !MediaQuery.highContrastOf(context);
     KeycapToggleOption<T> of(T v) => options.firstWhere((o) => o.value == v);
     String labelOf(T v) =>
-        of(v).semanticLabel ?? keycapWordsOf(of(v).label) ?? '$v';
+        of(v).semanticLabel ?? keycapTextOf(of(v).label) ?? '$v';
     Widget layout(BuildContext context, List<Widget> keys) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -236,9 +236,9 @@ class KeycapToggleGroup<T> extends StatelessWidget {
         layered.minimumSize?.height ?? theme.controlHeight,
         theme.textTheme.label,
       );
-      final key = keycapFaceSize(layered, Size(own, own));
+      final key = keycapControlSize(layered, Size(own, own));
       final side = key.height;
-      var face = keycapKeyFace(
+      var face = keycapKeyDecoration(
         theme,
         KeycapKind.alpha,
         states,
@@ -259,7 +259,7 @@ class KeycapToggleGroup<T> extends StatelessWidget {
       final words = o.label == null
           ? null
           : RawCapCenter(
-              child: keycapWords(
+              child: keycapText(
                 o.label!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -279,7 +279,7 @@ class KeycapToggleGroup<T> extends StatelessWidget {
             height: side,
             child: AnimatedKeycapCap(
               motion: layered.motion,
-              face: face,
+              decoration: face,
               walls: theme.profile.walls(theme.controlHeight),
               child: Padding(
                 padding:
@@ -429,7 +429,7 @@ class KeycapSplitButton extends StatelessWidget {
       style,
       accent ? theme.accentButtonStyle : theme.buttonStyle,
     ], const {});
-    final h = keycapFaceSize(
+    final h = keycapControlSize(
       sized,
       Size(
         0,
@@ -443,7 +443,7 @@ class KeycapSplitButton extends StatelessWidget {
     final walls = theme.profile.walls(h);
     final rowHeight = theme.controlHeight - KeycapSpacing.tight;
     return RawSplitButton(
-      label: semanticLabel ?? keycapWordsOf(label) ?? '',
+      label: semanticLabel ?? keycapTextOf(label) ?? '',
       onPressed: onPressed,
       actions: actions,
       menuLabel: menuLabel,
@@ -468,7 +468,7 @@ class KeycapSplitButton extends StatelessWidget {
           style,
           accent ? theme.accentButtonStyle : theme.buttonStyle,
         ], states);
-        var face = keycapKeyFace(
+        var face = keycapKeyDecoration(
           theme,
           accent ? KeycapKind.accent : KeycapKind.alpha,
           states,
@@ -484,7 +484,7 @@ class KeycapSplitButton extends StatelessWidget {
           width: isMain ? null : h - KeycapSpacing.small,
           child: AnimatedKeycapCap(
             motion: layered.motion,
-            face: face,
+            decoration: face,
             walls: walls,
             child: isMain
                 ? Padding(
@@ -496,7 +496,7 @@ class KeycapSplitButton extends StatelessWidget {
                     child: Center(
                       widthFactor: 1,
                       child: RawCapCenter(
-                        child: keycapWords(
+                        child: keycapText(
                           label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -526,7 +526,7 @@ class KeycapSplitButton extends StatelessWidget {
         label: keycapEntryLabel(action.label, action.labelWidget),
         height: rowHeight,
         enabled: action.enabled,
-        lit:
+        highlighted:
             action.enabled &&
             (states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.focused) ||

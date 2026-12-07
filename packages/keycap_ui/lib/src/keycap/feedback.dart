@@ -199,7 +199,7 @@ class KeycapProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style, theme.progressStyle], const {});
-    final h = keycapFaceSize(
+    final h = keycapControlSize(
       layered,
       Size(0, layered.minimumSize?.height ?? 8),
     ).height;
@@ -305,7 +305,7 @@ class KeycapSpinner extends StatelessWidget {
     ], const {});
     final arc = color ?? layered.backgroundColor ?? c.accent.top;
     final track = layered.sideColor ?? c.well;
-    final face = keycapFaceSize(layered, Size.square(size));
+    final face = keycapControlSize(layered, Size.square(size));
     final stroke = layered.side?.width ?? math.max(2.0, face.shortestSide / 8);
     final v = value;
     return Semantics(
@@ -442,8 +442,8 @@ class KeycapMeter extends StatelessWidget {
     final percent = RawWidgetsLocalizations.of(context).formatPercent(v);
     final figure = valueLabel ?? Text(percent);
     return Semantics(
-      label: semanticLabel ?? keycapWordsOf(label),
-      value: valueLabel == null ? percent : keycapWordsOf(valueLabel),
+      label: semanticLabel ?? keycapTextOf(label),
+      value: valueLabel == null ? percent : keycapTextOf(valueLabel),
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -457,20 +457,20 @@ class KeycapMeter extends StatelessWidget {
             spacing: KeycapSpacing.medium,
             runSpacing: KeycapSpacing.tight,
             children: [
-              keycapWords(
+              keycapText(
                 label,
                 style: theme.textTheme.secondary
                     .merge(layered.textStyle)
                     .copyWith(
-                      color: layered.textStyle?.color ?? c.ink,
+                      color: layered.textStyle?.color ?? c.text,
                       fontWeight:
                           layered.textStyle?.fontWeight ?? FontWeight.w500,
                     ),
               ),
-              keycapWords(
+              keycapText(
                 figure,
                 style: theme.textTheme.figure.copyWith(
-                  color: over ? c.dangerInk : c.inkMuted,
+                  color: over ? c.dangerText : c.textMuted,
                 ),
               ),
             ],
@@ -479,7 +479,7 @@ class KeycapMeter extends StatelessWidget {
           keycapSized(
             layered,
             _Slot(
-              height: keycapFaceSize(
+              height: keycapControlSize(
                 layered,
                 Size(0, layered.minimumSize?.height ?? 10),
               ).height,
@@ -622,6 +622,10 @@ enum KeycapTone {
   /// Something went wrong.
   danger;
 
+  /// The same as [colorIn].
+  @Deprecated('Use colorIn. This was deprecated in keycap_ui 4.1.0.')
+  Color inkIn(KeycapColors colors) => colorIn(colors);
+
   /// The tone's ink in [colors]: what a banner's glyph and words, a status
   /// view's glyph and a tag's words print in. The four stay apart in every
   /// colourway, by day and by night.
@@ -629,11 +633,11 @@ enum KeycapTone {
   /// ```dart
   /// KeycapTone.success.inkIn(KeycapTheme.of(context).colors)
   /// ```
-  Color inkIn(KeycapColors colors) => switch (this) {
+  Color colorIn(KeycapColors colors) => switch (this) {
     KeycapTone.info => colors.info,
     KeycapTone.success => colors.success,
-    KeycapTone.warning => colors.ink,
-    KeycapTone.danger => colors.dangerInk,
+    KeycapTone.warning => colors.text,
+    KeycapTone.danger => colors.dangerText,
   };
 }
 
@@ -644,7 +648,7 @@ enum KeycapTone {
     KeycapTone.warning => RawGlyph.warning,
     KeycapTone.danger => RawGlyph.error,
   },
-  tone.inkIn(c),
+  tone.colorIn(c),
 );
 
 /// A message on the page, in a well of its own: its glyph and words in the
@@ -701,19 +705,19 @@ class KeycapBanner extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        keycapWords(
+        keycapText(
           title,
           style: theme.textTheme.body
               .merge(layered.textStyle)
               .copyWith(
-                color: layered.textStyle?.color ?? c.ink,
+                color: layered.textStyle?.color ?? c.text,
                 fontWeight: layered.textStyle?.fontWeight ?? FontWeight.w500,
               ),
         ),
         if (message != null)
           Padding(
             padding: const EdgeInsets.only(top: KeycapSpacing.tight / 2),
-            child: keycapWords(message!, style: theme.textTheme.secondary),
+            child: keycapText(message!, style: theme.textTheme.secondary),
           ),
       ],
     );
@@ -731,7 +735,7 @@ class KeycapBanner extends StatelessWidget {
       child: keycapSized(
         layered,
         KeycapWell(
-          floor: layered.backgroundColor,
+          backgroundColor: layered.backgroundColor,
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsetsDirectional.fromSTEB(
@@ -882,9 +886,9 @@ class KeycapStatusView extends StatelessWidget {
       theme.statusViewStyle,
     ], const {});
     final (glyph, tone) = switch (status) {
-      KeycapStatus.loading => (null, c.inkMuted),
-      KeycapStatus.empty => (KeycapGlyph.empty, c.inkMuted),
-      KeycapStatus.error => (KeycapGlyph.offline, c.dangerInk),
+      KeycapStatus.loading => (null, c.textMuted),
+      KeycapStatus.empty => (KeycapGlyph.empty, c.textMuted),
+      KeycapStatus.error => (KeycapGlyph.offline, c.dangerText),
       KeycapStatus.success => (RawGlyph.success, c.success),
     };
     final ink = layered.foregroundColor ?? tone;
@@ -892,7 +896,7 @@ class KeycapStatusView extends StatelessWidget {
       dimension: 64,
       child: KeycapWell(
         radius: BorderRadius.circular(theme.radius(RawCorner.large)),
-        floor: layered.backgroundColor,
+        backgroundColor: layered.backgroundColor,
         child: Center(
           child: status == KeycapStatus.loading && icon == null
               ? KeycapSpinner(size: layered.iconSize ?? 28)
@@ -908,20 +912,20 @@ class KeycapStatusView extends StatelessWidget {
       children: [
         ExcludeSemantics(child: mark),
         const SizedBox(height: KeycapSpacing.regular),
-        keycapWords(
+        keycapText(
           title,
           textAlign: TextAlign.center,
           style: theme.textTheme.heading
               .merge(layered.textStyle)
-              .copyWith(color: layered.textStyle?.color ?? c.ink),
+              .copyWith(color: layered.textStyle?.color ?? c.text),
         ),
         if (message != null)
           Padding(
             padding: const EdgeInsets.only(top: KeycapSpacing.small),
-            child: keycapWords(
+            child: keycapText(
               message!,
               textAlign: TextAlign.center,
-              style: theme.textTheme.body.copyWith(color: c.inkMuted),
+              style: theme.textTheme.body.copyWith(color: c.textMuted),
             ),
           ),
         if (action != null || secondaryAction != null) ...[

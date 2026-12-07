@@ -52,12 +52,12 @@ class KeycapSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style], const {});
-    final words = semanticLabel ?? keycapWordsOf(text);
+    final words = semanticLabel ?? keycapTextOf(text);
     final legend = Semantics(
       header: true,
       label: words,
       excludeSemantics: words != null,
-      child: keycapWords(
+      child: keycapText(
         keycapCaps(text),
         // One line, two at a larger text size, as a list row's title.
         maxLines: MediaQuery.textScalerOf(context).scale(16) > 16 ? 2 : 1,
@@ -142,7 +142,7 @@ class KeycapDivider extends StatelessWidget {
     final color =
         layered.sideColor ??
         side?.color ??
-        (contrast ? c.inkMuted : c.hairline);
+        (contrast ? c.textMuted : c.hairline);
     final width = side?.width ?? 1;
     return Padding(
       padding:
@@ -297,7 +297,7 @@ class KeycapListGroup extends StatelessWidget {
               end: KeycapSpacing.regular,
               top: KeycapSpacing.small,
             ),
-            child: keycapWords(
+            child: keycapText(
               footer!,
               style: theme.textTheme.secondary.merge(layered.textStyle),
             ),
@@ -413,10 +413,10 @@ class KeycapListTile extends StatelessWidget {
       final ink =
           layered.foregroundColor ??
           (off
-              ? c.inkDisabled
+              ? c.textDisabled
               : isDestructiveAction
-              ? c.dangerInk
-              : c.ink);
+              ? c.dangerText
+              : c.text);
       final chevron =
           showChevron ?? (onTap != null && trailing == null && value == null);
       // Density changes a row's height, never where its words start: they
@@ -427,7 +427,7 @@ class KeycapListTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           RawCapCenter(
-            child: keycapWords(
+            child: keycapText(
               title,
               maxLines:
                   maxTitleLines ??
@@ -442,12 +442,12 @@ class KeycapListTile extends StatelessWidget {
             ),
           ),
           if (subtitle != null)
-            keycapWords(
+            keycapText(
               subtitle!,
               maxLines: maxSubtitleLines,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.secondary.copyWith(
-                color: off ? c.inkDisabled : c.inkMuted,
+                color: off ? c.textDisabled : c.textMuted,
               ),
             ),
         ],
@@ -473,10 +473,10 @@ class KeycapListTile extends StatelessWidget {
                   data: IconThemeData(
                     size: layered.iconSize ?? 20,
                     color: off
-                        ? c.inkDisabled
+                        ? c.textDisabled
                         : isDestructiveAction
-                        ? c.dangerInk
-                        : c.inkMuted,
+                        ? c.dangerText
+                        : c.textMuted,
                   ),
                   child: leading!,
                 ),
@@ -498,12 +498,12 @@ class KeycapListTile extends StatelessWidget {
                 const SizedBox(width: KeycapSpacing.medium),
                 Flexible(
                   flex: 0,
-                  child: keycapWords(
+                  child: keycapText(
                     trailingText!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.secondary.copyWith(
-                      color: off ? c.inkDisabled : c.inkMuted,
+                      color: off ? c.textDisabled : c.textMuted,
                     ),
                   ),
                 ),
@@ -519,7 +519,7 @@ class KeycapListTile extends StatelessWidget {
                   context,
                   RawGlyph.chevronEnd,
                   size: 18,
-                  color: off ? c.inkDisabled : c.inkMuted,
+                  color: off ? c.textDisabled : c.textMuted,
                 ),
               ],
             ],
@@ -613,7 +613,7 @@ class KeycapListTile extends StatelessWidget {
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: label,
-      semanticValue: keycapWordsOf(value),
+      semanticValue: keycapTextOf(value),
       // A switch row says it is on or off, not that it is a button.
       role: rowToggle == null
           ? RawButtonRole.button
@@ -733,8 +733,10 @@ class KeycapCard extends StatelessWidget {
       return KeycapWell(
         page: true,
         style: style,
-        floor: states.contains(WidgetState.pressed) ? c.pagePressed : null,
-        rim: states.contains(WidgetState.focused) ? c.focus : null,
+        backgroundColor: states.contains(WidgetState.pressed)
+            ? c.pagePressed
+            : null,
+        borderColor: states.contains(WidgetState.focused) ? c.focus : null,
         padding:
             layered.padding(Directionality.of(context)) ??
             padding ??
@@ -808,14 +810,14 @@ class KeycapValueCap extends StatelessWidget {
     };
     final layered = RawStyleOf([style, theme.selectStyle], states);
     final face = layered.on(
-      keycapKeyFace(
+      keycapKeyDecoration(
         theme,
         KeycapKind.alpha,
         states,
       ).copyWith(radius: theme.radius(RawCorner.extraSmall)),
       theme.shapeScheme.corners,
     );
-    final tall = keycapFaceSize(
+    final tall = keycapControlSize(
       layered,
       Size(0, KeycapMetrics.grown(context, height, theme.textTheme.secondary)),
     ).height;
@@ -827,7 +829,7 @@ class KeycapValueCap extends StatelessWidget {
           height: tall,
           child: AnimatedKeycapCap(
             motion: layered.motion,
-            face: face,
+            decoration: face,
             walls: walls,
             child: Padding(
               padding:
@@ -841,7 +843,7 @@ class KeycapValueCap extends StatelessWidget {
                 children: [
                   Flexible(
                     child: RawCapCenter(
-                      child: keycapWords(
+                      child: keycapText(
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -861,8 +863,8 @@ class KeycapValueCap extends StatelessWidget {
                     RawGlyph.dropdown,
                     size: 14,
                     color: enabled
-                        ? theme.colors.inkMuted
-                        : theme.colors.inkDisabled,
+                        ? theme.colors.textMuted
+                        : theme.colors.textDisabled,
                   ),
                 ],
               ),

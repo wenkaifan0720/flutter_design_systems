@@ -26,11 +26,11 @@ class _Brand extends RawThemeExtension<_Brand> {
       other == null ? this : _Brand(Color.lerp(accent, other.accent, t)!);
 }
 
-KeycapFace _face(WidgetTester tester, Finder part) => tester
+KeycapCapDecoration _face(WidgetTester tester, Finder part) => tester
     .widget<KeycapCap>(
       find.descendant(of: part, matching: find.byType(KeycapCap)),
     )
-    .face;
+    .decoration;
 
 void main() {
   setUpAll(keycapLoadFonts);
@@ -336,14 +336,14 @@ void main() {
       const sand = Color(0xFFD5C4A1);
       final colors = KeycapColors.from(
         brightness: Brightness.light,
-        ground: sand,
+        background: sand,
       );
-      expect(colors.ground, sand);
+      expect(colors.background, sand);
       double tone(Color c) => RawHct.fromColor(c).tone;
       const classic = KeycapColors.light;
       expect(
-        tone(colors.ground) - tone(colors.well),
-        closeTo(tone(classic.ground) - tone(classic.well), 0.5),
+        tone(colors.background) - tone(colors.well),
+        closeTo(tone(classic.background) - tone(classic.well), 0.5),
       );
       expect(
         tone(colors.pageSelected) - tone(colors.page),
@@ -353,8 +353,8 @@ void main() {
       expect(
         KeycapThemeData.from(
           brightness: Brightness.light,
-          ground: sand,
-        ).colors.ground,
+          background: sand,
+        ).colors.background,
         sand,
       );
     });

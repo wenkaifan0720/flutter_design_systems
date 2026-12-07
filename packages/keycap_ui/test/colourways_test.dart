@@ -53,7 +53,9 @@ void main() {
             brightness: brightness,
             tones: {
               for (final tone in KeycapTone.values)
-                tone.name: tone.inkIn(testTheme(palette.id, brightness).colors),
+                tone.name: tone.colorIn(
+                  testTheme(palette.id, brightness).colors,
+                ),
             },
           ),
     ]).verify();
@@ -77,7 +79,7 @@ void main() {
           DesignToneSet(
             palette: name,
             brightness: brightness,
-            tones: {'info': c.info, 'accent': c.accentInk},
+            tones: {'info': c.info, 'accent': c.accentText},
           ),
         )
         ..add(
@@ -85,7 +87,7 @@ void main() {
             palette: name,
             brightness: brightness,
             tones: {
-              for (final tone in KeycapTone.values) tone.name: tone.inkIn(c),
+              for (final tone in KeycapTone.values) tone.name: tone.colorIn(c),
             },
           ),
         );

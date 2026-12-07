@@ -80,7 +80,7 @@ class KeycapSideSheet extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: semanticLabel ?? keycapWordsOf(title),
+      label: semanticLabel ?? keycapTextOf(title),
       child: keycapSized(
         layered,
         KeycapPanel(
@@ -115,7 +115,7 @@ class KeycapSideSheet extends StatelessWidget {
                               ? const SizedBox()
                               : Semantics(
                                   header: true,
-                                  child: keycapWords(
+                                  child: keycapText(
                                     title!,
                                     maxLines: 2,
                                     style: theme.textTheme.heading
@@ -123,7 +123,7 @@ class KeycapSideSheet extends StatelessWidget {
                                         .copyWith(
                                           color:
                                               layered.textStyle?.color ??
-                                              theme.colors.ink,
+                                              theme.colors.text,
                                         ),
                                   ),
                                 ),
@@ -211,7 +211,7 @@ Future<T?> showKeycapSideSheet<T>({
       edge: edge,
       width: width,
       barrierColor: theme.colors.scrim,
-      semanticLabel: semanticLabel ?? keycapWordsOf(title),
+      semanticLabel: semanticLabel ?? keycapTextOf(title),
       builder: (context, sheet) => KeycapTheme(
         data: theme,
         child: KeycapSideSheet(
@@ -328,20 +328,20 @@ class KeycapActionSheet extends StatelessWidget {
                 if (title != null)
                   Semantics(
                     header: true,
-                    child: keycapWords(
+                    child: keycapText(
                       title!,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.label
                           .merge(layered.textStyle)
                           .copyWith(
-                            color: layered.textStyle?.color ?? c.inkMuted,
+                            color: layered.textStyle?.color ?? c.textMuted,
                           ),
                     ),
                   ),
                 if (message != null)
                   Padding(
                     padding: const EdgeInsets.only(top: KeycapSpacing.tight),
-                    child: keycapWords(
+                    child: keycapText(
                       message!,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.secondary,
@@ -352,15 +352,15 @@ class KeycapActionSheet extends StatelessWidget {
                 for (final a in actions)
                   RawButton(
                     onPressed: a.onPressed,
-                    semanticLabel: a.semanticLabel ?? keycapWordsOf(a.label),
+                    semanticLabel: a.semanticLabel ?? keycapTextOf(a.label),
                     excludeSemantics:
-                        (a.semanticLabel ?? keycapWordsOf(a.label)) != null,
+                        (a.semanticLabel ?? keycapTextOf(a.label)) != null,
                     builder: (context, states, _) => KeycapMenuRow(
                       label: a.label,
                       height: theme.controlHeight,
                       isDestructiveAction: a.isDestructiveAction,
                       leading: a.icon,
-                      lit:
+                      highlighted:
                           states.contains(WidgetState.focused) ||
                           states.contains(WidgetState.hovered) ||
                           states.contains(WidgetState.pressed),
@@ -401,7 +401,7 @@ Future<void> showKeycapActionSheet({
   String? semanticLabel,
 }) => showKeycapSheet<void>(
   context: context,
-  semanticLabel: semanticLabel ?? keycapWordsOf(title),
+  semanticLabel: semanticLabel ?? keycapTextOf(title),
   builder: (sheetContext) => KeycapActionSheet(
     title: title,
     message: message,

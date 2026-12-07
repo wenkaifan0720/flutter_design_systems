@@ -78,7 +78,7 @@ void main() {
         matching: find.byType(KeycapCap),
       ),
     );
-    expect(cap.face.top, _red);
+    expect(cap.decoration.top, _red);
   });
 
   testWidgets('pageTitleStyle reaches the title', (tester) async {

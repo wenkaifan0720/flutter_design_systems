@@ -28,16 +28,16 @@ void main() {
         expect(c.accent.top, brand);
         expect(
           c.accent.legend,
-          anyOf(const Color(0xFFFFFFFF), KeycapColors.light.ink),
+          anyOf(const Color(0xFFFFFFFF), KeycapColors.light.text),
         );
       });
 
       test("$name: its words and focus are the brand's hue at a set tone", () {
         final want = b == Brightness.dark ? 75.0 : 35.0;
-        expect(RawHct.fromColor(c.accentInk).tone, closeTo(want, 1));
-        expect(c.focus, c.accentInk);
+        expect(RawHct.fromColor(c.accentText).tone, closeTo(want, 1));
+        expect(c.focus, c.accentText);
         expect(
-          RawHct.fromColor(c.accentInk).hue,
+          RawHct.fromColor(c.accentText).hue,
           closeTo(RawHct.fromColor(brand).hue, 6),
         );
       });

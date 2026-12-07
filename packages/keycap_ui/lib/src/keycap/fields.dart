@@ -413,10 +413,10 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
     final entryPad =
         sized.padding(Directionality.of(context)) ??
         EdgeInsets.symmetric(horizontal: pad);
-    final ink = widget.enabled ? c.ink : c.inkDisabled;
+    final ink = widget.enabled ? c.text : c.textDisabled;
     final words = theme.textTheme.body.merge(sized.textStyle);
     final printed = words.copyWith(
-      color: widget.enabled ? c.inkMuted : c.inkDisabled,
+      color: widget.enabled ? c.textMuted : c.textDisabled,
     );
     // The add-ons keep their words whole: they take their own width and
     // the entry keeps at least a third of the well; where large text leaves
@@ -497,26 +497,26 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
           ], states);
           final focused = states.contains(WidgetState.focused);
           return KeycapWell(
-            rimStyle: widget.error == null
+            outlineStyle: widget.error == null
                 ? layered
                 : layered.at({...states, WidgetState.error}),
             radius: BorderRadius.circular(theme.radius(RawCorner.small)),
-            floor:
+            backgroundColor:
                 layered.backgroundColor ??
-                (widget.enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
-            rim: focused
-                ? (wrong ? c.dangerInk : c.focus)
+                (widget.enabled ? null : Color.lerp(c.well, c.background, 0.6)),
+            borderColor: focused
+                ? (wrong ? c.dangerText : c.focus)
                 : wrong
-                ? c.dangerInk.withValues(alpha: 0.55)
+                ? c.dangerText.withValues(alpha: 0.55)
                 : null,
-            rimWidth: focused ? KeycapMetrics.focusWidth : 1,
+            borderWidth: focused ? KeycapMetrics.focusWidth : 1,
             child: child,
           );
         },
         child: keycapSized(
           sized,
           SizedBox(
-            height: keycapFaceSize(
+            height: keycapControlSize(
               sized,
               Size(
                 0,
@@ -550,18 +550,18 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
                             label:
                                 widget.semanticLabel ??
                                 widget.labelText ??
-                                keycapWordsOf(widget.label),
+                                keycapTextOf(widget.label),
                             child: RawTextEntryBox(
                               minHeight: theme.controlHeight,
                               controller: _controller,
                               hint:
                                   widget.hint == null && widget.hintText == null
                                   ? null
-                                  : keycapWords(
+                                  : keycapText(
                                       widget.hint ?? Text(widget.hintText!),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: words.copyWith(color: c.inkMuted),
+                                      style: words.copyWith(color: c.textMuted),
                                     ),
                               child: Material(
                                 type: MaterialType.transparency,
@@ -724,19 +724,19 @@ class KeycapOtpField extends StatelessWidget {
         };
         final layered = RawStyleOf([style, theme.textFieldStyle], states);
         return SizedBox.fromSize(
-          size: keycapFaceSize(layered, Size(w, h)),
+          size: keycapControlSize(layered, Size(w, h)),
           child: KeycapWell(
-            rimStyle: layered,
+            outlineStyle: layered,
             radius: BorderRadius.circular(theme.radius(RawCorner.small)),
-            floor:
+            backgroundColor:
                 layered.backgroundColor ??
-                (slot.enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
-            rim: here
-                ? (slot.isError ? c.dangerInk : c.focus)
+                (slot.enabled ? null : Color.lerp(c.well, c.background, 0.6)),
+            borderColor: here
+                ? (slot.isError ? c.dangerText : c.focus)
                 : slot.isError
-                ? c.dangerInk.withValues(alpha: 0.55)
+                ? c.dangerText.withValues(alpha: 0.55)
                 : null,
-            rimWidth: here ? KeycapMetrics.focusWidth : 1,
+            borderWidth: here ? KeycapMetrics.focusWidth : 1,
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -745,7 +745,7 @@ class KeycapOtpField extends StatelessWidget {
                   style: theme.textTheme.figure
                       .copyWith(fontSize: 20)
                       .merge(layered.textStyle)
-                      .copyWith(color: slot.enabled ? c.ink : c.inkDisabled),
+                      .copyWith(color: slot.enabled ? c.text : c.textDisabled),
                 ),
                 if (here && !slot.filled)
                   Positioned(
@@ -837,7 +837,7 @@ class KeycapStepper extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final sized = RawStyleOf([style, theme.textFieldStyle], const {});
-    final box = keycapFaceSize(
+    final box = keycapControlSize(
       sized,
       Size(unit == null ? 72 : 104, theme.controlHeight),
     );
@@ -877,14 +877,14 @@ class KeycapStepper extends StatelessWidget {
               excludeFromSemantics: true,
               onTap: enabled ? d.focusNode.requestFocus : null,
               child: KeycapWell(
-                rimStyle: layered,
+                outlineStyle: layered,
                 radius: BorderRadius.circular(theme.radius(RawCorner.small)),
                 style: keycapWellStyle(layered),
-                floor:
+                backgroundColor:
                     layered.backgroundColor ??
-                    (enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
-                rim: focused ? c.focus : null,
-                rimWidth: KeycapMetrics.focusWidth,
+                    (enabled ? null : Color.lerp(c.well, c.background, 0.6)),
+                borderColor: focused ? c.focus : null,
+                borderWidth: KeycapMetrics.focusWidth,
                 padding:
                     layered.padding(Directionality.of(context)) ??
                     const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),
@@ -916,7 +916,7 @@ class KeycapStepper extends StatelessWidget {
                                   .copyWith(fontSize: 16)
                                   .merge(layered.textStyle)
                                   .copyWith(
-                                    color: enabled ? c.ink : c.inkDisabled,
+                                    color: enabled ? c.text : c.textDisabled,
                                   ),
                             ),
                           ),
@@ -931,7 +931,7 @@ class KeycapStepper extends StatelessWidget {
                         child: Text(
                           unit!,
                           style: theme.textTheme.secondary.copyWith(
-                            color: enabled ? c.inkMuted : c.inkDisabled,
+                            color: enabled ? c.textMuted : c.textDisabled,
                           ),
                         ),
                       ),
@@ -947,7 +947,7 @@ class KeycapStepper extends StatelessWidget {
         // fill and words are the field's).
         final keys = RawStyleOf([style, theme.textFieldStyle], d.states);
         final outline = keycapWellStyle(keys);
-        var face = keycapKeyFace(theme, KeycapKind.alpha, d.states);
+        var face = keycapKeyDecoration(theme, KeycapKind.alpha, d.states);
         if (outline != null) {
           face = RawStyleOf([
             outline,
@@ -961,7 +961,7 @@ class KeycapStepper extends StatelessWidget {
           child: SizedBox.square(
             dimension: h,
             child: AnimatedKeycapCap(
-              face: face,
+              decoration: face,
               walls: theme.profile.walls(h),
               child: Center(
                 child: keycapGlyph(
@@ -1080,9 +1080,9 @@ class KeycapField extends StatelessWidget {
         own == _labelWords?.trim().toLowerCase();
   }
 
-  String? get _labelWords => labelText ?? keycapWordsOf(label);
+  String? get _labelWords => labelText ?? keycapTextOf(label);
 
-  String? get _errorWords => errorText ?? keycapWordsOf(error);
+  String? get _errorWords => errorText ?? keycapTextOf(error);
 
   // A label of the field's own words, with the mark of a required answer.
   static Widget _marked(Widget label) => switch (label) {
@@ -1104,7 +1104,7 @@ class KeycapField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawInputDecorator(
     labelText: _labelSaid ? null : _labelWords,
-    helperText: helperText ?? keycapWordsOf(helper),
+    helperText: helperText ?? keycapTextOf(helper),
     errorText: _errorWords == '' ? null : _errorWords,
     isError:
         invalid || _errorWords == '' || (error != null && _errorWords == null),
@@ -1145,14 +1145,14 @@ class KeycapField extends StatelessWidget {
                         context,
                         RawGlyph.error,
                         size: 16,
-                        color: c.dangerInk,
+                        color: c.dangerText,
                       ),
                     ),
                   ),
                   const SizedBox(width: KeycapSpacing.small),
                   Expanded(
                     child: DefaultTextStyle(
-                      style: secondary.copyWith(color: c.dangerInk),
+                      style: secondary.copyWith(color: c.dangerText),
                       child: shownError,
                     ),
                   ),

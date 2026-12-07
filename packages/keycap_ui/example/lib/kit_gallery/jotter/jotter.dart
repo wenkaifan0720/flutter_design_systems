@@ -660,7 +660,7 @@ class JotterBrand extends StatelessWidget {
     final mark = SizedBox.square(
       dimension: 32,
       child: KeycapCap(
-        face: keycapKeyFace(
+        decoration: keycapKeyDecoration(
           theme,
           KeycapKind.modifier,
           const {},

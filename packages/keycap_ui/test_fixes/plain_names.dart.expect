@@ -1,0 +1,64 @@
+// The names keycap_ui 4.1.0 says in plain words: the case's ground is the background, ink is a text colour, a
+// cap's face its decoration, a well's floor and rim its background and border, a lit row a highlighted one.
+// plain_names.dart calls them as before `dart fix --apply`, plain_names.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable
+import 'package:keycap_ui/keycap_parts.dart';
+
+void colors(KeycapColors c) {
+  final made = c.copyWith(
+    background: const Color(0xFFCDD2DA),
+    text: const Color(0xFF1B1F26),
+    textMuted: const Color(0xFF3C434C),
+    textDisabled: const Color(0xFF7F8794),
+    accentText: const Color(0xFF1F3F96),
+    dangerText: const Color(0xFF84231A),
+    textOutsideMonth: const Color(0xFF6E7683),
+  );
+  print([
+    c.background,
+    c.text,
+    c.textMuted,
+    c.textDisabled,
+    c.accentText,
+    c.dangerText,
+    c.textOutsideMonth,
+  ]);
+  final teal = KeycapColors.from(
+    brightness: Brightness.light,
+    background: const Color(0xFFCDD2DA),
+  );
+  final theme = KeycapThemeData.from(
+    brightness: Brightness.dark,
+    background: const Color(0xFF1C1F24),
+  );
+}
+
+void parts(KeycapThemeData theme, RawStyleOf style) {
+  final KeycapCapDecoration face = keycapKeyDecoration(theme, KeycapKind.alpha, const {});
+  const walls = (back: 2.0, front: 6.0, side: 3.0);
+  final cap = KeycapCap(decoration: face, walls: walls);
+  final animated = AnimatedKeycapCap(decoration: face, walls: walls);
+  print([cap.decoration, animated.decoration]);
+  final well = KeycapWell(
+    backgroundColor: theme.colors.well,
+    borderColor: theme.colors.focus,
+    borderWidth: 2,
+    outlineStyle: style,
+  );
+  print([well.backgroundColor, well.borderColor, well.borderWidth, well.outlineStyle]);
+  final row = KeycapMenuRow(
+    label: const Text('Markdown'),
+    height: 40,
+    highlighted: true,
+  );
+  print(row.highlighted);
+  print(keycapControlSize(style, const Size.square(24)));
+  print(keycapTextOf(const Text('Save')));
+  final text = keycapText(const Text('Save'));
+  print(KeycapTone.success.colorIn(theme.colors));
+  print(keycapStateSide(style, background: theme.colors.background));
+  KeycapRadioBuilder? builder;
+  const item = KeycapSelectItem(value: 'md', label: Text('Markdown'));
+  const place = KeycapDestination(icon: SizedBox(), label: Text('Notes'));
+  print([item.labelText, place.labelText]);
+}

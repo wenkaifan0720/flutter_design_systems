@@ -45,8 +45,8 @@ Future<void> _show(
 
 void _expectInks(WidgetTester tester) {
   final c = KeycapTheme.of(tester.element(find.text('Delete').last)).colors;
-  expect(_ink(tester, 'Delete'), c.dangerInk);
-  expect(_ink(tester, 'Rename'), c.ink);
+  expect(_ink(tester, 'Delete'), c.dangerText);
+  expect(_ink(tester, 'Rename'), c.text);
 }
 
 void main() {

@@ -36,14 +36,18 @@ void main() {
 
       test("${b.name}, $name: its plastics at classic's tones", () {
         for (final (pair, a, z) in <(String, _Pick, _Pick)>[
-          ('ink on the case', (p) => p.ink, (p) => p.ground),
-          ('muted ink on a well', (p) => p.inkMuted, (p) => p.well),
-          ('disabled ink on a page', (p) => p.inkDisabled, (p) => p.page),
-          ('a well in the case', (p) => p.well, (p) => p.ground),
-          ('a page in the case', (p) => p.page, (p) => p.ground),
-          ('an alpha on the case', (p) => p.alpha.top, (p) => p.ground),
+          ('ink on the case', (p) => p.text, (p) => p.background),
+          ('muted ink on a well', (p) => p.textMuted, (p) => p.well),
+          ('disabled ink on a page', (p) => p.textDisabled, (p) => p.page),
+          ('a well in the case', (p) => p.well, (p) => p.background),
+          ('a page in the case', (p) => p.page, (p) => p.background),
+          ('an alpha on the case', (p) => p.alpha.top, (p) => p.background),
           ('an alpha\'s front', (p) => p.alpha.front, (p) => p.alpha.top),
-          ('a modifier on the case', (p) => p.modifier.top, (p) => p.ground),
+          (
+            'a modifier on the case',
+            (p) => p.modifier.top,
+            (p) => p.background,
+          ),
           (
             'a modifier\'s legend',
             (p) => p.modifier.legend,

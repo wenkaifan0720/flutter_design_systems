@@ -151,7 +151,7 @@ class _PinnedDraft extends StatelessWidget {
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.body.copyWith(
-                  color: theme.colors.inkMuted,
+                  color: theme.colors.textMuted,
                 ),
               ),
               const SizedBox(height: KeycapSpacing.medium),

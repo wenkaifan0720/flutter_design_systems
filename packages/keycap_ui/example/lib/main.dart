@@ -257,7 +257,7 @@ class ShelfName extends StatelessWidget {
       header: true,
       child: Text(
         'Shelf',
-        style: theme.textTheme.title.copyWith(color: theme.colors.ink),
+        style: theme.textTheme.title.copyWith(color: theme.colors.text),
       ),
     );
   }

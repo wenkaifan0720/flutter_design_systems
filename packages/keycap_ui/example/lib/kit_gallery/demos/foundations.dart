@@ -24,7 +24,7 @@ class _Colourway extends StatelessWidget {
           SizedBox(
             height: 56,
             child: KeycapCap(
-              face: KeycapFace.of(k, c),
+              decoration: KeycapCapDecoration.of(k, c),
               walls: KeycapMetrics.walls(56),
               child: Center(
                 child: Text(
@@ -79,7 +79,7 @@ class _Colourways extends StatelessWidget {
     final brightness = page.colors.brightness;
     Widget cap(KeycapColors c, KeycapCapColors k, Widget legend) => Expanded(
       child: KeycapCap(
-        face: KeycapFace.of(k, c),
+        decoration: KeycapCapDecoration.of(k, c),
         walls: KeycapMetrics.walls(32),
         child: Center(
           child: IconTheme.merge(
@@ -123,7 +123,7 @@ class _Colourways extends StatelessWidget {
                               final s = theme.textTheme.secondary;
                               return DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: c.ground,
+                                  color: c.background,
                                   border: Border.all(color: c.edge),
                                   borderRadius: BorderRadius.circular(
                                     KeycapMetrics.keyRadius,

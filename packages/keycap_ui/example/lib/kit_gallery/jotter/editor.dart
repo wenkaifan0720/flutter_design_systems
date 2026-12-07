@@ -105,7 +105,7 @@ class _EditorState extends State<_Editor> {
         onPressed: () => frame.askDelete(context, note.id),
         style: KeycapStyle(
           minimumSize: bar,
-          foregroundColor: WidgetStatePropertyAll(c.dangerInk),
+          foregroundColor: WidgetStatePropertyAll(c.dangerText),
         ),
       ),
     ];
@@ -144,8 +144,8 @@ class _EditorState extends State<_Editor> {
       canRequestFocus: false,
       child: KeycapWell(
         page: true,
-        rim: _focus.hasFocus ? c.focus.withValues(alpha: 0.6) : null,
-        rimWidth: 1,
+        borderColor: _focus.hasFocus ? c.focus.withValues(alpha: 0.6) : null,
+        borderWidth: 1,
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -272,7 +272,7 @@ class _PlainTextState extends State<_PlainText>
       style: widget.style,
       cursorColor: c.accent.top,
       cursorWidth: 2,
-      backgroundCursorColor: c.inkMuted,
+      backgroundCursorColor: c.textMuted,
       selectionColor: c.accent.top.withValues(alpha: 0.28),
       maxLines: null,
       expands: widget.expands,
@@ -296,7 +296,7 @@ class _PlainTextState extends State<_PlainText>
                   ExcludeSemantics(
                     child: Text(
                       widget.hint,
-                      style: widget.style.copyWith(color: c.inkMuted),
+                      style: widget.style.copyWith(color: c.textMuted),
                     ),
                   ),
                 editable!,

@@ -48,7 +48,8 @@ Widget _entryRow(
     enabled: enabled,
     chosen: entry.checked ?? false,
     isDestructiveAction: entry.isDestructiveAction,
-    lit: enabled && (_lit(states) || states.contains(WidgetState.selected)),
+    highlighted:
+        enabled && (_lit(states) || states.contains(WidgetState.selected)),
     trailing: entry.children != null
         ? keycapGlyph(context, RawGlyph.chevronEnd)
         : entry.shortcut == null
@@ -184,7 +185,7 @@ class KeycapMenu extends StatelessWidget {
                 enabled: entry.onPressed != null,
                 chosen: entry.checked ?? false,
                 isDestructiveAction: entry.isDestructiveAction,
-                lit: entry.onPressed != null && _lit(states),
+                highlighted: entry.onPressed != null && _lit(states),
                 trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
               ),
             ),
@@ -322,7 +323,7 @@ class KeycapMenuBar extends StatelessWidget {
         final open = states.contains(WidgetState.selected);
         final keyStates = {...states, if (!entry.enabled) WidgetState.disabled};
         var face = RawStyleOf([style, theme.menuBarStyle], keyStates).on(
-          keycapKeyFace(
+          keycapKeyDecoration(
             theme,
             KeycapKind.modifier,
             keyStates,
@@ -335,7 +336,7 @@ class KeycapMenuBar extends StatelessWidget {
           face = face.copyWith(travel: keycapLatchTravel);
         }
         final sized = RawStyleOf([style, theme.menuBarStyle], keyStates);
-        final tall = keycapFaceSize(
+        final tall = keycapControlSize(
           sized,
           Size(
             0,
@@ -352,7 +353,7 @@ class KeycapMenuBar extends StatelessWidget {
                   style,
                   theme.menuBarStyle,
                 ], keyStates).motion,
-                face: face,
+                decoration: face,
                 walls: theme.profile.walls(tall),
                 child: Padding(
                   padding:
@@ -406,16 +407,16 @@ class _PaletteWell extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final focused = field.focusNode.hasFocus;
-    final words = theme.textTheme.body.copyWith(color: c.ink);
+    final words = theme.textTheme.body.copyWith(color: c.text);
     return KeycapWell(
       radius: BorderRadius.circular(theme.radius(RawCorner.small)),
-      rim: focused ? c.focus : null,
+      borderColor: focused ? c.focus : null,
       clip: false,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.medium),
         child: Row(
           children: [
-            keycapGlyph(context, RawGlyph.search, size: 20, color: c.inkMuted),
+            keycapGlyph(context, RawGlyph.search, size: 20, color: c.textMuted),
             const SizedBox(width: KeycapSpacing.small),
             Expanded(
               child: RawCapCenter(
@@ -429,7 +430,7 @@ class _PaletteWell extends StatelessWidget {
                       hint,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: words.copyWith(color: c.inkMuted),
+                      style: words.copyWith(color: c.textMuted),
                     ),
                     child: Material(
                       type: MaterialType.transparency,
@@ -489,7 +490,7 @@ RawCommandPalette _palette({
       ),
       child: Text(
         group.toUpperCase(),
-        style: theme.textTheme.legend.copyWith(color: theme.colors.inkMuted),
+        style: theme.textTheme.legend.copyWith(color: theme.colors.textMuted),
       ),
     );
   },
@@ -498,9 +499,9 @@ RawCommandPalette _palette({
     return SizedBox(
       height: theme.controlHeight,
       child: Center(
-        child: keycapWords(
+        child: keycapText(
           empty,
-          style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),
+          style: theme.textTheme.body.copyWith(color: theme.colors.textMuted),
         ),
       ),
     );
@@ -509,7 +510,7 @@ RawCommandPalette _palette({
     label: keycapEntryLabel(command.label, command.labelWidget),
     height: _rowHeight(context),
     enabled: command.enabled,
-    lit: command.enabled && _lit(states),
+    highlighted: command.enabled && _lit(states),
     trailing: command.shortcut == null ? null : Text(command.shortcut!),
   ),
 );
@@ -723,7 +724,7 @@ class _Card extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style, theme.tooltipStyle], const {});
     return SizedBox(
-      width: keycapFaceSize(layered, Size(width, 0)).width,
+      width: keycapControlSize(layered, Size(width, 0)).width,
       child: Padding(
         padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
         child: KeycapPanel(
@@ -742,7 +743,7 @@ class _Card extends StatelessWidget {
                 style: theme.textTheme.body
                     .merge(layered.textStyle)
                     .copyWith(
-                      color: layered.textStyle?.color ?? theme.colors.ink,
+                      color: layered.textStyle?.color ?? theme.colors.text,
                     ),
                 child: child,
               ),
@@ -866,7 +867,7 @@ class KeycapTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _KeycapTooltipBody(
-    message: message ?? keycapWordsOf(richMessage) ?? '',
+    message: message ?? keycapTextOf(richMessage) ?? '',
     shown: richMessage ?? Text(message ?? ''),
     style: style,
     child: child,
@@ -1024,7 +1025,7 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
                               .copyWith(side: layered.side ?? BorderSide.none),
                       shadows: cast,
                     ),
-              child: keycapWords(
+              child: keycapText(
                 widget.shown,
                 style: theme.textTheme.secondary
                     .merge(layered.textStyle)

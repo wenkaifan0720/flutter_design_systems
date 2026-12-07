@@ -242,7 +242,7 @@ class KeycapButton extends StatelessWidget {
           _ButtonKind.modifier when !isDestructiveAction => KeycapKind.modifier,
           _ => KeycapKind.alpha,
         };
-        var face = keycapKeyFace(theme, kind, states, backlit: backlit);
+        var face = keycapKeyDecoration(theme, kind, states, backlit: backlit);
         if (isDestructiveAction &&
             kind == KeycapKind.alpha &&
             !states.contains(WidgetState.disabled)) {
@@ -307,7 +307,7 @@ class KeycapButton extends StatelessWidget {
               ),
               child: AnimatedKeycapCap(
                 motion: layered.motion,
-                face: face,
+                decoration: face,
                 walls: walls,
                 child: Padding(
                   padding: padding.resolve(dir),
@@ -430,11 +430,11 @@ class _PrintedLegend extends StatelessWidget {
     final disabled = states.contains(WidgetState.disabled);
     final pressed = states.contains(WidgetState.pressed);
     final rest = disabled
-        ? c.inkDisabled
-        : foreground ?? (destructive ? c.dangerInk : c.ink);
+        ? c.textDisabled
+        : foreground ?? (destructive ? c.dangerText : c.text);
     final down = disabled || destructive
         ? rest
-        : Color.lerp(rest, c.inkMuted, 0.7)!;
+        : Color.lerp(rest, c.textMuted, 0.7)!;
     final focused = states.contains(WidgetState.focused);
     return RawTapTargetPadding(
       minSize: tapTargetSize,
@@ -569,7 +569,7 @@ class KeycapIconButton extends StatelessWidget {
       selected: isSelected ?? false,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.iconButtonStyle], states);
-        var face = keycapKeyFace(
+        var face = keycapKeyDecoration(
           theme,
           accent ? KeycapKind.accent : KeycapKind.alpha,
           states,
@@ -591,7 +591,7 @@ class KeycapIconButton extends StatelessWidget {
             height: sized(fixed?.height, most?.height),
             child: AnimatedKeycapCap(
               motion: layered.motion,
-              face: face,
+              decoration: face,
               walls: theme.profile.walls(theme.controlHeight),
               child: Align(
                 alignment: layered.alignment ?? Alignment.center,
@@ -691,11 +691,11 @@ class KeycapLegendKey extends StatelessWidget {
       focusNode: focusNode,
       semanticLabel:
           semanticLabel ??
-          [?keycapWordsOf(legend), ?keycapWordsOf(subLegend)].join(', '),
+          [?keycapTextOf(legend), ?keycapTextOf(subLegend)].join(', '),
       excludeSemantics: true,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.buttonStyle], states);
-        var face = keycapKeyFace(
+        var face = keycapKeyDecoration(
           theme,
           modifier ? KeycapKind.modifier : KeycapKind.alpha,
           states,
@@ -724,7 +724,7 @@ class KeycapLegendKey extends StatelessWidget {
             constraints: keycapConstraints(layered, minHeight: h),
             child: AnimatedKeycapCap(
               motion: layered.motion,
-              face: face,
+              decoration: face,
               walls: theme.profile.walls(theme.controlHeight),
               child: Padding(
                 padding:
@@ -761,7 +761,7 @@ class KeycapLegendKey extends StatelessWidget {
                           const SizedBox(width: KeycapSpacing.small),
                         ],
                         Expanded(
-                          child: keycapWords(
+                          child: keycapText(
                             legend,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -776,7 +776,7 @@ class KeycapLegendKey extends StatelessWidget {
                       // The value stands clear of the legend, however many
                       // lines the legend takes.
                       const SizedBox(height: KeycapSpacing.small),
-                      keycapWords(
+                      keycapText(
                         subLegend!,
                         textAlign: TextAlign.end,
                         maxLines: 1,
@@ -847,12 +847,16 @@ class KeycapShortcut extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style, theme.kbdStyle], const {});
     final face = layered.on(
-      keycapKeyFace(theme, KeycapKind.alpha, const {}).copyWith(radius: 5),
+      keycapKeyDecoration(
+        theme,
+        KeycapKind.alpha,
+        const {},
+      ).copyWith(radius: 5),
       theme.shapeScheme.corners,
       RawCorner.extraSmall,
     );
     final own = KeycapMetrics.grown(context, height, theme.textTheme.legend);
-    final key = keycapFaceSize(layered, Size(own, own));
+    final key = keycapControlSize(layered, Size(own, own));
     final tall = key.height;
     final walls = theme.profile.walls(tall);
     return Semantics(
@@ -868,7 +872,7 @@ class KeycapShortcut extends StatelessWidget {
               child: SizedBox(
                 height: tall,
                 child: KeycapCap(
-                  face: face,
+                  decoration: face,
                   walls: walls,
                   child: Padding(
                     padding:
@@ -878,7 +882,7 @@ class KeycapShortcut extends StatelessWidget {
                         ),
                     child: Center(
                       widthFactor: 1,
-                      child: keycapWords(
+                      child: keycapText(
                         k,
                         maxLines: 1,
                         style: theme.textTheme.legend
@@ -958,9 +962,9 @@ class KeycapLink extends StatelessWidget {
         final layered = RawStyleOf([style, theme.linkStyle], states);
         final disabled = states.contains(WidgetState.disabled);
         final rest = disabled
-            ? c.inkDisabled
-            : layered.foregroundColor ?? c.accentInk;
-        final down = Color.lerp(rest, c.inkMuted, 0.6)!;
+            ? c.textDisabled
+            : layered.foregroundColor ?? c.accentText;
+        final down = Color.lerp(rest, c.textMuted, 0.6)!;
         final focused = states.contains(WidgetState.focused);
         final pressed = states.contains(WidgetState.pressed);
         return RawTapTargetPadding(
@@ -1084,7 +1088,7 @@ class KeycapKbd extends StatelessWidget {
     final words =
         semanticLabel ??
         (shortcut == null
-            ? keycapWordsOf(label) ?? ''
+            ? keycapTextOf(label) ?? ''
             : rawShortcutLabel(context, shortcut!, appleSymbols: false));
     return KeycapShortcut(keys: keys, semanticLabel: words, style: style);
   }

@@ -155,7 +155,7 @@ KeycapColors studioPalette(Brightness brightness) {
     accent: night ? const Color(0xFFD8D2C6) : const Color(0xFF34373C),
     alpha: const Color(0xFFF4EFE6),
     modifier: const Color(0xFFB9B2A6),
-    ground: night ? const Color(0xFF25231F) : const Color(0xFFD8D2C6),
+    background: night ? const Color(0xFF25231F) : const Color(0xFFD8D2C6),
   );
 }
 
@@ -209,7 +209,7 @@ KeycapColors arcadePalette(Brightness brightness) =>
       brightness: Brightness.dark,
       accent: const Color(0xFFD81B7A),
     ).copyWith(
-      ground: const Color(0xFF121318),
+      background: const Color(0xFF121318),
       well: const Color(0xFF0B0C10),
       page: const Color(0xFF0F1014),
       pagePressed: const Color(0xFF1B1D23),
@@ -274,7 +274,7 @@ KeycapColors consolePalette(Brightness brightness) {
     accent: amber,
     alpha: const Color(0xFFE3E7EC),
     modifier: const Color(0xFF56606B),
-    ground: night ? const Color(0xFF15191E) : const Color(0xFFB8C0CA),
+    background: night ? const Color(0xFF15191E) : const Color(0xFFB8C0CA),
   ).copyWith(backlight: amber);
 }
 
@@ -318,7 +318,7 @@ KeycapColors retroPalette(Brightness brightness) {
     accent: night ? const Color(0xFFE07A5F) : const Color(0xFFB4452F),
     alpha: const Color(0xFFE9DFC8),
     modifier: const Color(0xFF8C8478),
-    ground: night ? const Color(0xFF2A2722) : const Color(0xFFD6CCB5),
+    background: night ? const Color(0xFF2A2722) : const Color(0xFFD6CCB5),
   );
 }
 
@@ -367,7 +367,7 @@ KeycapColors lowProfilePalette(Brightness brightness) {
     brightness: brightness,
     accent: night ? const Color(0xFF23864F) : const Color(0xFF1E8A4C),
     alpha: const Color(0xFFF4F5F7),
-    ground: night ? const Color(0xFF2B2E33) : const Color(0xFFE2E5E9),
+    background: night ? const Color(0xFF2B2E33) : const Color(0xFFE2E5E9),
   );
   return night ? colors.copyWith(backlight: const Color(0xFFFFFFFF)) : colors;
 }
@@ -427,7 +427,7 @@ KeycapColors typewriterPalette(Brightness brightness) {
     accent: night ? const Color(0xFFE5675C) : const Color(0xFFB3261E),
     alpha: const Color(0xFFF3E9D2),
     modifier: const Color(0xFF6B5B4B),
-    ground: night ? const Color(0xFF2E271D) : const Color(0xFFD5C4A1),
+    background: night ? const Color(0xFF2E271D) : const Color(0xFFD5C4A1),
   );
 }
 

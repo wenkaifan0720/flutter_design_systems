@@ -269,7 +269,7 @@ class KeycapPageRoute<T> extends PageRoute<T> {
     scopesRoute: true,
     explicitChildNodes: true,
     child: ColoredBox(
-      color: KeycapTheme.of(context).colors.ground,
+      color: KeycapTheme.of(context).colors.background,
       child: builder(context),
     ),
   );

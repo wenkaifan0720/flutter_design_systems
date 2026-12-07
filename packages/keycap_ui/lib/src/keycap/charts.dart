@@ -48,18 +48,18 @@ class KeycapChartSeries {
 /// it and each other, each clear on the well.
 List<Color> _inks(KeycapColors c) => c.brightness == Brightness.light
     ? [
-        c.accentInk,
+        c.accentText,
         const Color(0xFF0F5C66),
         const Color(0xFF6A2C7C),
         const Color(0xFF7A4A0C),
-        c.inkMuted,
+        c.textMuted,
       ]
     : [
-        c.accentInk,
+        c.accentText,
         const Color(0xFF6CC8C6),
         const Color(0xFFD6A4E6),
         const Color(0xFFE2B465),
-        c.inkMuted,
+        c.textMuted,
       ];
 
 /// How a chart writes its figures when the app gives no words for them: in
@@ -88,7 +88,7 @@ Size _measure(BuildContext context, String s, TextStyle style) {
 TextStyle _scaleStyle(KeycapThemeData theme) => theme.textTheme.figure.copyWith(
   fontSize: 12,
   height: 16 / 12,
-  color: theme.colors.inkMuted,
+  color: theme.colors.textMuted,
 );
 
 /// The well a chart sits in; its rim lights when the chart has focus.
@@ -112,11 +112,11 @@ class _Well extends StatelessWidget {
     return keycapSized(
       layered,
       SizedBox(
-        height: keycapFaceSize(layered, Size(0, height)).height,
+        height: keycapControlSize(layered, Size(0, height)).height,
         child: KeycapWell(
-          floor: layered.backgroundColor,
+          backgroundColor: layered.backgroundColor,
           style: keycapWellStyle(layered),
-          rim: focused ? theme.colors.focus : null,
+          borderColor: focused ? theme.colors.focus : null,
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.fromLTRB(
@@ -147,7 +147,7 @@ class _Idle extends StatelessWidget {
           ? KeycapSpinner(
               semanticLabel: RawWidgetsLocalizations.of(context).loadingLabel,
             )
-          : keycapWords(
+          : keycapText(
               empty,
               textAlign: TextAlign.center,
               style: theme.textTheme.secondary,
@@ -249,7 +249,7 @@ class _SeriesChartState extends State<_SeriesChart> {
         s.color ?? inks[i % inks.length],
     ];
     final empty = widget.empty ?? Text(words.noResultsLabel);
-    final emptyLabel = keycapWordsOf(empty);
+    final emptyLabel = keycapTextOf(empty);
     if (widget.loading || _empty) {
       return Semantics(
         container: true,
@@ -332,7 +332,7 @@ class _SeriesChartState extends State<_SeriesChart> {
                   mark: widget.mark,
                   chart: chart,
                   colours: colours,
-                  rule: c.ink.withValues(alpha: 0.12),
+                  rule: c.text.withValues(alpha: 0.12),
                   floor: c.well,
                   scale: axis,
                   textScaler: scaler,
@@ -441,7 +441,7 @@ class _Readout extends StatelessWidget {
                     const SizedBox(width: KeycapSpacing.tight),
                     Text(
                       lines.length > 1 ? '$label  $value' : value,
-                      style: t.figure.copyWith(color: c.ink),
+                      style: t.figure.copyWith(color: c.text),
                     ),
                   ],
                 ),
@@ -936,7 +936,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
     final nothing =
         widget.empty ??
         Text(RawWidgetsLocalizations.of(context).noResultsLabel);
-    final emptyLabel = keycapWordsOf(nothing);
+    final emptyLabel = keycapTextOf(nothing);
     final colours = [
       for (var i = 0; i < widget.slices.length; i++) inks[i % inks.length],
     ];
@@ -994,7 +994,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
                     Text(
                       a == null ? _text(_total) : _share(widget.slices[a].$2),
                       style: t.heading.copyWith(
-                        color: c.ink,
+                        color: c.text,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -1019,7 +1019,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         SizedBox(
-          width: keycapFaceSize(look, Size.square(widget.size)).width,
+          width: keycapControlSize(look, Size.square(widget.size)).width,
           child: ListenableBuilder(
             listenable: _focus,
             builder: (context, child) => _Well(
@@ -1074,7 +1074,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
                                   style: t.body
                                       .merge(type)
                                       .copyWith(
-                                        color: type?.color ?? c.ink,
+                                        color: type?.color ?? c.text,
                                         fontWeight: at == i
                                             ? FontWeight.w600
                                             : type?.fontWeight,
@@ -1085,7 +1085,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
                                 ),
                                 TextSpan(
                                   text: '${_text(value)} · ${_share(value)}',
-                                  style: t.figure.copyWith(color: c.inkMuted),
+                                  style: t.figure.copyWith(color: c.textMuted),
                                 ),
                               ],
                             ),
@@ -1195,12 +1195,12 @@ class KeycapSparkline extends StatelessWidget {
       label: semanticLabel,
       child: ExcludeSemantics(
         child: SizedBox.fromSize(
-          size: keycapFaceSize(look, Size(width, height)),
+          size: keycapControlSize(look, Size(width, height)),
           child: CustomPaint(
             painter: _SparkPainter(
               values: values,
-              line: look.foregroundColor ?? theme.colors.inkMuted,
-              dot: theme.colors.accentInk,
+              line: look.foregroundColor ?? theme.colors.textMuted,
+              dot: theme.colors.accentText,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),
           ),

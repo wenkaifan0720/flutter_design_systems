@@ -54,7 +54,7 @@ class KeycapSmallKey extends StatelessWidget {
       semanticSelected: toggled,
       excludeSemantics: true,
       builder: (context, states, _) {
-        final face = keycapKeyFace(
+        final face = keycapKeyDecoration(
           theme,
           KeycapKind.alpha,
           states,
@@ -65,7 +65,7 @@ class KeycapSmallKey extends StatelessWidget {
             height: side,
             width: width ?? side,
             child: AnimatedKeycapCap(
-              face: face,
+              decoration: face,
               walls: KeycapMetrics.walls(side),
               child: Center(
                 child: IconTheme.merge(

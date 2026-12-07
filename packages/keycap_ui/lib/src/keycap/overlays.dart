@@ -65,7 +65,7 @@ class KeycapDialog extends StatelessWidget {
     final body = content == null
         ? null
         : DefaultTextStyle.merge(
-            style: theme.textTheme.body.copyWith(color: c.inkMuted),
+            style: theme.textTheme.body.copyWith(color: c.textMuted),
             child: content!,
           );
     return ConstrainedBox(
@@ -96,7 +96,7 @@ class KeycapDialog extends StatelessWidget {
                   Semantics(
                     header: true,
                     namesRoute: true,
-                    child: keycapWords(
+                    child: keycapText(
                       title!,
                       style: theme.textTheme.title
                           .copyWith(fontSize: 20, height: 26 / 20)
@@ -348,7 +348,7 @@ class KeycapSheet extends StatelessWidget {
                                   ? const SizedBox()
                                   : Semantics(
                                       header: true,
-                                      child: keycapWords(
+                                      child: keycapText(
                                         title!,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -434,8 +434,13 @@ class KeycapSheet extends StatelessWidget {
                                 height: 6,
                                 child: KeycapWell(
                                   radius: BorderRadius.circular(3),
-                                  floor: Color.lerp(c.panel, c.ground, 0.8),
-                                  rim: states.contains(WidgetState.focused)
+                                  backgroundColor: Color.lerp(
+                                    c.panel,
+                                    c.background,
+                                    0.8,
+                                  ),
+                                  borderColor:
+                                      states.contains(WidgetState.focused)
                                       ? c.focus
                                       : null,
                                   clip: false,
@@ -518,7 +523,7 @@ Future<T?> showKeycapBottomSheet<T>({
 }) => showKeycapSheet<T>(
   context: context,
   barrierDismissible: barrierDismissible,
-  semanticLabel: semanticLabel ?? keycapWordsOf(title),
+  semanticLabel: semanticLabel ?? keycapTextOf(title),
   builder: (context) => KeycapSheet(
     title: title,
     footer: footer,
@@ -708,14 +713,14 @@ class _Toast extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (shown.title != null)
-                              keycapWords(
+                              keycapText(
                                 shown.title!,
                                 style: theme.textTheme.label.copyWith(
                                   color: ink,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            keycapWords(
+                            keycapText(
                               shown.message,
                               style: theme.textTheme.body
                                   .copyWith(
@@ -733,7 +738,7 @@ class _Toast extends StatelessWidget {
                       key(
                         label: t.actionLabel ?? '',
                         onPressed: details.runAction!,
-                        child: keycapWords(
+                        child: keycapText(
                           shown.action!,
                           style: theme.textTheme.label.copyWith(
                             color: action,
@@ -784,11 +789,11 @@ RawToastController showKeycapToast(
   bool persist = false,
 }) => RawToaster.of(context).show(
   RawToast(
-    message: semanticLabel ?? keycapWordsOf(message) ?? '',
-    title: keycapWordsOf(title),
+    message: semanticLabel ?? keycapTextOf(message) ?? '',
+    title: keycapTextOf(title),
     actionLabel: actionLabel == null
         ? null
-        : actionSemanticLabel ?? keycapWordsOf(actionLabel) ?? '',
+        : actionSemanticLabel ?? keycapTextOf(actionLabel) ?? '',
     onAction: onAction,
     duration: persist
         ? null

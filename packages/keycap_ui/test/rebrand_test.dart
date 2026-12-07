@@ -47,7 +47,7 @@ KeycapThemeData fern(Brightness brightness) {
     tagStyle: const KeycapStyle(shape: WidgetStatePropertyAll(StadiumBorder())),
     textFieldStyle: KeycapStyle(
       side: WidgetStatePropertyAll(
-        BorderSide(color: base.colors.accentInk, width: 2),
+        BorderSide(color: base.colors.accentText, width: 2),
       ),
     ),
   );
@@ -92,7 +92,7 @@ void main() {
             matching: find.byType(KeycapCap),
           ),
         )
-        .map((c) => c.face.shape);
+        .map((c) => c.decoration.shape);
     expect(faces.whereType<StadiumBorder>(), isNotEmpty);
   });
 

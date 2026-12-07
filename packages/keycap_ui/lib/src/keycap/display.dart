@@ -76,7 +76,7 @@ class KeycapAvatar extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.avatarStyle], const {});
-    final face = keycapFaceSize(
+    final face = keycapControlSize(
       layered,
       Size.square(_faceSide(context, size, maxTextScale)),
     );
@@ -208,7 +208,7 @@ class KeycapAvatarGroup extends StatelessWidget {
     const ring = 2.0;
     final layered = RawStyleOf([style, theme.avatarStyle], const {});
     // Each face grows with text, as a lone one does.
-    final face = keycapFaceSize(
+    final face = keycapControlSize(
       layered,
       Size.square(_faceSide(context, size, maxTextScale)),
     );
@@ -217,7 +217,7 @@ class KeycapAvatarGroup extends StatelessWidget {
     // that each face's initials stay whole.
     final step = face.width * 0.8;
     final count = shown.length + (rest > 0 ? 1 : 0);
-    final ringInk = layered.sideColor ?? c.ground;
+    final ringInk = layered.sideColor ?? c.background;
     // The ring round each face: the style's padding, concentric with the
     // face's outline when the style gives one.
     final around =
@@ -284,7 +284,7 @@ class KeycapAvatarGroup extends StatelessWidget {
                           style: theme.textTheme.figure
                               .copyWith(fontSize: side * 0.36)
                               .merge(layered.textStyle)
-                              .copyWith(color: c.inkMuted),
+                              .copyWith(color: c.textMuted),
                         ),
                       ),
                     ),
@@ -367,7 +367,7 @@ class KeycapBadge extends StatelessWidget {
 
     final child = n == null
         ? SizedBox.fromSize(
-            size: keycapFaceSize(layered, const Size.square(8)),
+            size: keycapControlSize(layered, const Size.square(8)),
             child: DecoratedBox(decoration: plate(3)),
           )
         : Container(
@@ -454,7 +454,7 @@ class KeycapTag extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
-    final ink = layered.foregroundColor ?? tone?.inkIn(c) ?? c.ink;
+    final ink = layered.foregroundColor ?? tone?.colorIn(c) ?? c.text;
     // A warning prints in the words' ink, as a tag with no tone does: its
     // glyph tells the two apart.
     final glyph =
@@ -468,7 +468,7 @@ class KeycapTag extends StatelessWidget {
     return keycapSized(
       layered,
       SizedBox(
-        height: keycapFaceSize(
+        height: keycapControlSize(
           layered,
           Size(
             0,
@@ -481,7 +481,7 @@ class KeycapTag extends StatelessWidget {
         ).height,
         child: KeycapWell(
           radius: BorderRadius.circular(theme.radius(RawCorner.extraSmall)),
-          floor: layered.backgroundColor,
+          backgroundColor: layered.backgroundColor,
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),
@@ -500,7 +500,7 @@ class KeycapTag extends StatelessWidget {
                 ),
                 const SizedBox(width: KeycapSpacing.tight),
               ],
-              keycapWords(
+              keycapText(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -577,7 +577,10 @@ class KeycapMedia extends StatelessWidget {
     final picture = image;
     final floor = Center(
       child: IconTheme.merge(
-        data: IconThemeData(size: layered.iconSize ?? 32, color: c.inkDisabled),
+        data: IconThemeData(
+          size: layered.iconSize ?? 32,
+          color: c.textDisabled,
+        ),
         child: placeholder ?? const SizedBox.shrink(),
       ),
     );
@@ -599,8 +602,8 @@ class KeycapMedia extends StatelessWidget {
           child: KeycapWell(
             padding: pad,
             style: keycapWellStyle(layered),
-            floor: layered.backgroundColor,
-            rim: layered.sideColor,
+            backgroundColor: layered.backgroundColor,
+            borderColor: layered.sideColor,
             // The picture sits concentric in the well: its radius less the
             // inset.
             child: outline == null
@@ -661,10 +664,10 @@ class KeycapDescriptionList extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tableStyle], const {});
     final wide = MediaQuery.sizeOf(context).width >= 600;
-    final termStyle = theme.textTheme.secondary.copyWith(color: c.inkMuted);
+    final termStyle = theme.textTheme.secondary.copyWith(color: c.textMuted);
     final valueStyle = theme.textTheme.body
         .merge(layered.textStyle)
-        .copyWith(color: layered.foregroundColor ?? c.ink);
+        .copyWith(color: layered.foregroundColor ?? c.text);
     return keycapSized(
       layered,
       Column(
@@ -686,20 +689,20 @@ class KeycapDescriptionList extends StatelessWidget {
                         children: [
                           SizedBox(
                             width: 180,
-                            child: keycapWords(it.term, style: termStyle),
+                            child: keycapText(it.term, style: termStyle),
                           ),
                           const SizedBox(width: KeycapSpacing.regular),
                           Expanded(
-                            child: keycapWords(it.value, style: valueStyle),
+                            child: keycapText(it.value, style: valueStyle),
                           ),
                         ],
                       )
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          keycapWords(it.term, style: termStyle),
+                          keycapText(it.term, style: termStyle),
                           const SizedBox(height: KeycapSpacing.tight / 2),
-                          keycapWords(it.value, style: valueStyle),
+                          keycapText(it.value, style: valueStyle),
                         ],
                       ),
               ),

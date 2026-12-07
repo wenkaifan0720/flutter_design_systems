@@ -40,8 +40,8 @@ void main() {
           .text
           .style
           ?.color;
-      expect(inkOf('Not now'), c.inkDisabled);
-      expect(inkOf('Garden'), c.inkMuted);
+      expect(inkOf('Not now'), c.textDisabled);
+      expect(inkOf('Garden'), c.textMuted);
     });
   }
 }

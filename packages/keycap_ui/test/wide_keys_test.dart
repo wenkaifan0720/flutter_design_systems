@@ -82,7 +82,7 @@ void main() {
             darkTheme: base,
             brightness: brightness,
             home: ColoredBox(
-              color: base.colors.ground,
+              color: base.colors.background,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

@@ -107,7 +107,7 @@ Widget _header(BuildContext context, RawCalendarHeaderDetails header) {
           child: Text(
             header.label,
             textAlign: TextAlign.center,
-            style: theme.textTheme.label.copyWith(color: theme.colors.ink),
+            style: theme.textTheme.label.copyWith(color: theme.colors.text),
           ),
         ),
         KeycapSmallKey(
@@ -124,7 +124,7 @@ Widget _header(BuildContext context, RawCalendarHeaderDetails header) {
 /// A weekday's heading, in the legend's small capitals.
 Widget _weekday(BuildContext context, int weekday, String label) {
   final theme = KeycapTheme.of(context);
-  final style = theme.textTheme.legend.copyWith(color: theme.colors.inkMuted);
+  final style = theme.textTheme.legend.copyWith(color: theme.colors.textMuted);
   return SizedBox(
     height: 28,
     child: Center(
@@ -156,7 +156,7 @@ Widget _day(
   final band = day.inMonth && (day.inRange || day.inPreview);
   final own = _dayHeightOf(context);
   // A day's mark at the style's size; the row grows to hold a larger one.
-  final cap = keycapFaceSize(layered, Size.square(own - 2));
+  final cap = keycapControlSize(layered, Size.square(own - 2));
   final height = math.max(own, cap.height + 2);
   final side = cap.height;
   // The style's outline (its edge, depth and shadows on a chosen day's
@@ -167,14 +167,14 @@ Widget _day(
       ? theme.radius(RawCorner.extraSmall)
       : keycapRadii(outline, direction).topLeft.x;
   final ink = !day.enabled
-      ? c.inkDisabled
+      ? c.textDisabled
       // A neighbouring month's day takes a tap: its figure stands in a quiet
       // tone of its own ([KeycapColors.inkOutside]).
       : !day.inMonth
-      ? c.inkOutside
+      ? c.textOutsideMonth
       : pressed
-      ? c.inkMuted
-      : layered.foregroundColor ?? c.ink;
+      ? c.textMuted
+      : layered.foregroundColor ?? c.text;
   // At a large text size the figures shrink to keep 6 px inside their cell:
   // where a month is narrow a day's touch target overhangs its seventh, and
   // the figures still keep apart, so a row's days never run together.
@@ -205,7 +205,7 @@ Widget _day(
   );
   final Widget mark;
   if (end && day.enabled) {
-    var face = keycapKeyFace(
+    var face = keycapKeyDecoration(
       theme,
       previewEnd && !day.selected ? KeycapKind.alpha : KeycapKind.accent,
       states,
@@ -224,7 +224,7 @@ Widget _day(
       height: side,
       child: AnimatedKeycapCap(
         motion: layered.motion,
-        face: face,
+        decoration: face,
         walls: theme.profile.walls(side),
         child: Center(child: figure(face.legend)),
       ),
@@ -257,7 +257,7 @@ Widget _day(
                 child: SizedBox(
                   width: 14,
                   height: 2,
-                  child: ColoredBox(color: c.accentInk),
+                  child: ColoredBox(color: c.accentText),
                 ),
               ),
           ],
@@ -472,7 +472,7 @@ class _PickerKeyState extends State<_PickerKey> {
             [style, theme.selectStyle],
             {...states, if (error || widget.hasErrorWidget) WidgetState.error},
           );
-          var face = keycapKeyFace(theme, KeycapKind.alpha, states);
+          var face = keycapKeyDecoration(theme, KeycapKind.alpha, states);
           if (open && !states.contains(WidgetState.pressed)) {
             face = face.copyWith(travel: keycapLatchTravel);
           }
@@ -481,15 +481,15 @@ class _PickerKeyState extends State<_PickerKey> {
               (layered.states.contains(WidgetState.error) &&
                   (layered.side != null || layered.sideColor != null))) {
             face = face.copyWith(
-              edge: c.dangerInk,
+              edge: c.dangerText,
               focus: states.contains(WidgetState.focused) && !open
-                  ? c.dangerInk
+                  ? c.dangerText
                   : null,
             );
           }
           face = layered.on(face, theme.shapeScheme.corners);
           final words = !enabled
-              ? c.inkDisabled
+              ? c.textDisabled
               : empty
               // The hint in its own quiet tone ([KeycapColors.hintOnKey]).
               ? c.hintOnKey
@@ -500,7 +500,7 @@ class _PickerKeyState extends State<_PickerKey> {
               constraints: keycapConstraints(layered, minHeight: h),
               child: AnimatedKeycapCap(
                 motion: layered.motion,
-                face: face,
+                decoration: face,
                 walls: theme.profile.walls(h),
                 child: Padding(
                   padding:
@@ -530,7 +530,7 @@ class _PickerKeyState extends State<_PickerKey> {
                         context,
                         icon,
                         size: 18,
-                        color: enabled ? c.inkMuted : c.inkDisabled,
+                        color: enabled ? c.textMuted : c.textDisabled,
                       ),
                     ],
                   ),
@@ -723,7 +723,7 @@ class KeycapDatePicker extends StatelessWidget {
         hasErrorWidget: error != null,
         icon: RawGlyph.calendar,
         semanticLabel: semanticLabel,
-        title: semanticLabel ?? labelText ?? keycapWordsOf(label),
+        title: semanticLabel ?? labelText ?? keycapTextOf(label),
         semanticValue: chosen == null ? null : words.formatFullDate(chosen),
         style: style,
         panel: (context, close) => _CalendarPanel(
@@ -865,7 +865,7 @@ class KeycapDateRangePicker extends StatelessWidget {
         hasErrorWidget: error != null,
         icon: KeycapGlyph.dateRange,
         semanticLabel: semanticLabel,
-        title: semanticLabel ?? labelText ?? keycapWordsOf(label),
+        title: semanticLabel ?? labelText ?? keycapTextOf(label),
         semanticValue: range == null
             ? null
             : end == null
@@ -996,7 +996,7 @@ class KeycapTimePicker extends StatelessWidget {
         hasErrorWidget: error != null,
         icon: RawGlyph.clock,
         semanticLabel: semanticLabel,
-        title: semanticLabel ?? labelText ?? keycapWordsOf(label),
+        title: semanticLabel ?? labelText ?? keycapTextOf(label),
         semanticValue: t == null ? null : words(t),
         style: style,
         panel: (context, close) => _TimePanel(

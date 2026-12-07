@@ -107,7 +107,7 @@ class KeycapAppBar extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: ColoredBox(
-        color: layered.backgroundColor ?? theme.colors.ground,
+        color: layered.backgroundColor ?? theme.colors.background,
         child: Padding(
           padding:
               layered.padding(Directionality.of(context)) ??
@@ -117,7 +117,10 @@ class KeycapAppBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                height: keycapFaceSize(layered, const Size(0, height)).height,
+                height: keycapControlSize(
+                  layered,
+                  const Size(0, height),
+                ).height,
                 child: Row(
                   children: [
                     if (start != null) ...[
@@ -130,7 +133,7 @@ class KeycapAppBar extends StatelessWidget {
                           : Semantics(
                               header: true,
                               child: RawCapCenter(
-                                child: keycapWords(
+                                child: keycapText(
                                   title!,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -207,7 +210,11 @@ class KeycapDestination {
   final String? semanticLabel;
 
   /// What a screen reader calls it.
-  String get words => semanticLabel ?? keycapWordsOf(label) ?? '';
+  @Deprecated('Use labelText. This was deprecated in keycap_ui 4.1.0.')
+  String get words => labelText;
+
+  /// What a screen reader calls it.
+  String get labelText => semanticLabel ?? keycapTextOf(label) ?? '';
 
   /// A key for its legend, for a test to find it by.
   final Key? key;
@@ -215,7 +222,7 @@ class KeycapDestination {
 
 // A place's legend: printed on the case, a modifier key latched under it
 // when it is the current place, a key going down under it while pressed.
-KeycapFace _placeFace(
+KeycapCapDecoration _placeFace(
   KeycapThemeData theme,
   Set<WidgetState> states,
   bool current,
@@ -225,11 +232,11 @@ KeycapFace _placeFace(
   final focused = states.contains(WidgetState.focused);
   final off = states.contains(WidgetState.disabled);
   if (current || pressed) {
-    final face = keycapKeyFace(theme, KeycapKind.modifier, {
+    final face = keycapKeyDecoration(theme, KeycapKind.modifier, {
       if (pressed) WidgetState.pressed,
       if (focused) WidgetState.focused,
     }, latched: current);
-    return current ? face : face.copyWith(legend: c.ink);
+    return current ? face : face.copyWith(legend: c.text);
   }
   KeycapCapColors clear(KeycapCapColors k) => k.copyWith(
     top: k.top.withValues(alpha: 0),
@@ -238,8 +245,8 @@ KeycapFace _placeFace(
     back: k.back.withValues(alpha: 0),
   );
   final none = clear(c.modifier);
-  return KeycapFace.of(none, c).copyWith(
-    legend: off ? c.inkDisabled : c.inkMuted,
+  return KeycapCapDecoration.of(none, c).copyWith(
+    legend: off ? c.textDisabled : c.textMuted,
     edge: c.edge.withValues(alpha: 0),
     shadow: c.shadow.withValues(alpha: 0),
     focus: focused ? c.focus : c.focus.withValues(alpha: 0),
@@ -249,7 +256,7 @@ KeycapFace _placeFace(
 Widget _stackedLegend(
   BuildContext context,
   KeycapDestination d,
-  KeycapFace face,
+  KeycapCapDecoration face,
   bool current,
   double? cap, [
   RawStyleOf? s,
@@ -270,7 +277,7 @@ Widget _stackedLegend(
           child: MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: _placeNameScaler(context, cap)),
-            child: keycapWords(
+            child: keycapText(
               d.label,
               maxLines: 1,
               textAlign: TextAlign.center,
@@ -294,7 +301,7 @@ Widget _stackedLegend(
 Widget _rowLegend(
   BuildContext context,
   KeycapDestination d,
-  KeycapFace face,
+  KeycapCapDecoration face,
   bool current, [
   RawStyleOf? s,
 ]) {
@@ -310,7 +317,7 @@ Widget _rowLegend(
         const SizedBox(width: KeycapSpacing.medium),
         Expanded(
           child: RawCapCenter(
-            child: keycapWords(
+            child: keycapText(
               d.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -319,7 +326,7 @@ Widget _rowLegend(
                   .copyWith(
                     color: current
                         ? face.legend
-                        : s?.textStyle?.color ?? theme.colors.ink,
+                        : s?.textStyle?.color ?? theme.colors.text,
                     fontWeight: current
                         ? FontWeight.w600
                         : s?.textStyle?.fontWeight ?? FontWeight.w500,
@@ -353,7 +360,7 @@ Widget _barKey(
     states,
     current,
     KeycapNavigationBar.keyHeight,
-    (KeycapFace face, RawStyleOf s) =>
+    (KeycapCapDecoration face, RawStyleOf s) =>
         _stackedLegend(context, d, face, current, cap, s),
     cap: cap,
     styles: styles,
@@ -362,11 +369,11 @@ Widget _barKey(
 
 // The place style on a key: its outline, depth and shadows. Its colours,
 // edge and padding stay the strip's.
-KeycapFace _placeStyled(
+KeycapCapDecoration _placeStyled(
   KeycapThemeData theme,
   RawStyleOf s,
   Set<WidgetState> states,
-  KeycapFace face,
+  KeycapCapDecoration face,
 ) {
   var out = face;
   if (keycapShaped(s)) {
@@ -391,7 +398,7 @@ Widget _placeKey(
   Set<WidgetState> states,
   bool current,
   double height,
-  Widget Function(KeycapFace face, RawStyleOf s) legend, {
+  Widget Function(KeycapCapDecoration face, RawStyleOf s) legend, {
   double? width,
   bool stacked = true,
   double? cap,
@@ -415,7 +422,7 @@ Widget _placeKey(
           scaler: _placeNameScaler(context, cap),
         )
       : KeycapMetrics.grown(context, height, theme.textTheme.label);
-  final box = keycapFaceSize(s, Size(width ?? 0, grown));
+  final box = keycapControlSize(s, Size(width ?? 0, grown));
   final tall = box.height;
   // A deeper profile's walls stand round the face, not over it: a stacked
   // key grows by the wall the classic profile does not show.
@@ -428,7 +435,7 @@ Widget _placeKey(
     width: width == null ? null : box.width,
     height: tall + deeper,
     child: AnimatedKeycapCap(
-      face: face,
+      decoration: face,
       walls: walls,
       child: Center(child: legend(face, s)),
     ),
@@ -499,7 +506,7 @@ class KeycapNavigationBar extends StatelessWidget {
                 onPressed: () => onDestinationSelected(i),
                 selected: i == selectedIndex,
                 semanticSelected: i == selectedIndex,
-                semanticLabel: d.words,
+                semanticLabel: d.labelText,
                 excludeSemantics: true,
                 builder: (context, states, _) => _barKey(
                   context,
@@ -515,7 +522,7 @@ class KeycapNavigationBar extends StatelessWidget {
     final room = layered.padding(Directionality.of(context));
     final Widget strip = DecoratedBox(
       decoration: BoxDecoration(
-        color: layered.backgroundColor ?? theme.colors.ground,
+        color: layered.backgroundColor ?? theme.colors.background,
         border: Border(
           top: layered.side ?? BorderSide(color: theme.colors.hairline),
         ),
@@ -642,14 +649,14 @@ class KeycapNavigationRail extends StatelessWidget {
                 onPressed: () => onDestinationSelected(i),
                 selected: i == selectedIndex,
                 semanticSelected: i == selectedIndex,
-                semanticLabel: d.words,
+                semanticLabel: d.labelText,
                 excludeSemantics: true,
                 builder: (context, states, _) => _placeKey(
                   context,
                   states,
                   i == selectedIndex,
                   keySize.height,
-                  (KeycapFace face, RawStyleOf s) => _stackedLegend(
+                  (KeycapCapDecoration face, RawStyleOf s) => _stackedLegend(
                     context,
                     d,
                     face,
@@ -676,7 +683,7 @@ class KeycapNavigationRail extends StatelessWidget {
     final room = layered.padding(Directionality.of(context));
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: layered.backgroundColor ?? theme.colors.ground,
+        color: layered.backgroundColor ?? theme.colors.background,
         border: BorderDirectional(
           end:
               layered.side ??
@@ -800,14 +807,14 @@ class KeycapSideNavigation extends StatelessWidget {
                 onPressed: () => onDestinationSelected(i),
                 selected: i == selectedIndex,
                 semanticSelected: i == selectedIndex,
-                semanticLabel: d.words,
+                semanticLabel: d.labelText,
                 excludeSemantics: true,
                 builder: (context, states, _) => _placeKey(
                   context,
                   states,
                   i == selectedIndex,
                   keyHeight,
-                  (KeycapFace face, RawStyleOf s) =>
+                  (KeycapCapDecoration face, RawStyleOf s) =>
                       _rowLegend(context, d, face, i == selectedIndex, s),
                   stacked: false,
                   styles: [
@@ -827,7 +834,7 @@ class KeycapSideNavigation extends StatelessWidget {
     final room = layered.padding(Directionality.of(context));
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: layered.backgroundColor ?? theme.colors.ground,
+        color: layered.backgroundColor ?? theme.colors.background,
         border: BorderDirectional(
           end:
               layered.side ??
@@ -1031,7 +1038,7 @@ class KeycapScaffold extends StatelessWidget {
           details.states,
           current,
           KeycapNavigationRail.keySize.height,
-          (KeycapFace face, RawStyleOf s) =>
+          (KeycapCapDecoration face, RawStyleOf s) =>
               _stackedLegend(context, d, face, current, maxTextScale, s),
           width: KeycapNavigationRail.keySize.width,
           cap: maxTextScale,
@@ -1042,7 +1049,7 @@ class KeycapScaffold extends StatelessWidget {
           details.states,
           current,
           KeycapSideNavigation.keyHeight,
-          (KeycapFace face, RawStyleOf s) =>
+          (KeycapCapDecoration face, RawStyleOf s) =>
               _rowLegend(context, d, face, current, s),
           stacked: false,
           styles: [style, theme.sideNavigationStyle, theme.navigationStyle],
@@ -1077,7 +1084,7 @@ class KeycapScaffold extends StatelessWidget {
     final destinations = [
       for (final d in this.destinations)
         RawNavigationDestination(
-          label: d.words,
+          label: d.labelText,
           icon: _drawnByTheDestination,
           data: d,
         ),
@@ -1257,7 +1264,7 @@ class KeycapScreen extends StatelessWidget {
           )
         : column;
     return ColoredBox(
-      color: layered.backgroundColor ?? theme.colors.ground,
+      color: layered.backgroundColor ?? theme.colors.background,
       child: Padding(
         padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
         child: _UnderBar(
@@ -1284,7 +1291,7 @@ class KeycapScreen extends StatelessWidget {
               : RawToasterKeepClear(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: theme.colors.ground,
+                      color: theme.colors.background,
                       border: Border(
                         top:
                             layered.side ??
@@ -1445,7 +1452,7 @@ class KeycapPageTitle extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: keycapWords(
+          child: keycapText(
             text,
             style: _titled(
               theme.textTheme.title,
@@ -1456,7 +1463,7 @@ class KeycapPageTitle extends StatelessWidget {
         if (subtitle != null)
           Padding(
             padding: const EdgeInsets.only(top: KeycapSpacing.tight),
-            child: keycapWords(subtitle!, style: theme.textTheme.secondary),
+            child: keycapText(subtitle!, style: theme.textTheme.secondary),
           ),
       ],
     );
