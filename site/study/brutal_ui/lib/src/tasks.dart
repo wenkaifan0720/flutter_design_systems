@@ -38,7 +38,7 @@ extension _Tasks on _StudioState {
                             decoration: BoxDecoration(
                               border: BorderDirectional(
                                 end: BorderSide(
-                                  color: ctx.brutalTheme.colors.ink,
+                                  color: ctx.brutalTheme.colors.foreground,
                                   width: ctx.brutalTheme.borderWidth,
                                 ),
                               ),

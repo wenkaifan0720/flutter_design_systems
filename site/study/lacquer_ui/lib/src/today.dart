@@ -164,7 +164,7 @@ extension _Today on _WorkspaceState {
                   '${w.weekday(studyToday)}$_sep${w.shortDate(studyToday)}'
                       .toUpperCase(),
                   style: theme.textTheme.label.copyWith(
-                    color: theme.colors.inkMuted,
+                    color: theme.colors.textMuted,
                   ),
                 ),
                 Semantics(
@@ -301,7 +301,7 @@ extension _Today on _WorkspaceState {
               style: type.figure.copyWith(
                 fontSize: 44,
                 height: 1.1,
-                color: active ? colors.ink : colors.inkMuted,
+                color: active ? colors.text : colors.textMuted,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -337,7 +337,7 @@ extension _Today on _WorkspaceState {
                       (active ? w.runningTimer : w.stoppedTimer).toUpperCase(),
                       key: const ValueKey('today-timer-label'),
                       style: type.label.copyWith(
-                        color: active ? colors.ink : colors.inkMuted,
+                        color: active ? colors.text : colors.textMuted,
                       ),
                     ),
                   ),
@@ -347,7 +347,7 @@ extension _Today on _WorkspaceState {
                 active ? w.text(task.title) : w.chooseTask,
                 key: const ValueKey('today-timer-title'),
                 style: type.heading.copyWith(
-                  color: active ? colors.ink : colors.inkMuted,
+                  color: active ? colors.text : colors.textMuted,
                 ),
               ),
               if (active)
@@ -495,7 +495,7 @@ extension _Today on _WorkspaceState {
           leading: ExcludeSemantics(
             child: _Lead(
               key: ValueKey('today-plan-lead-${task.id}'),
-              child: LacquerCheckFace(
+              child: LacquerCheckIndicator(
                 value: task.done,
                 states: const <WidgetState>{},
               ),
@@ -614,11 +614,11 @@ class _Stat extends StatelessWidget {
           Row(
             spacing: LacquerSpacing.small,
             children: [
-              Icon(icon, size: 16, color: theme.colors.inkMuted),
+              Icon(icon, size: 16, color: theme.colors.textMuted),
               Flexible(
                 child: Text(
                   label.toUpperCase(),
-                  style: type.label.copyWith(color: theme.colors.inkMuted),
+                  style: type.label.copyWith(color: theme.colors.textMuted),
                 ),
               ),
             ],
@@ -691,7 +691,7 @@ class _WeekHours extends StatelessWidget {
         children: [
           Text(
             words.duration(scale),
-            style: theme.textTheme.figure.copyWith(color: colors.inkMuted),
+            style: theme.textTheme.figure.copyWith(color: colors.textMuted),
           ),
           Expanded(
             child: Row(
@@ -722,8 +722,8 @@ class _WeekHours extends StatelessWidget {
                             style: theme.textTheme.label.copyWith(
                               letterSpacing: 0,
                               color: addDays(week, i) == studyToday
-                                  ? colors.ink
-                                  : colors.inkMuted,
+                                  ? colors.text
+                                  : colors.textMuted,
                             ),
                             maxLines: 1,
                           ),

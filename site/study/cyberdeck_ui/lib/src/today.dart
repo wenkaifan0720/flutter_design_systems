@@ -169,7 +169,7 @@ extension _Today on _WorkspaceState {
                   '${w.weekday(studyToday)}$_sep${w.shortDate(studyToday)}'
                       .toUpperCase(),
                   style: theme.textTheme.caption.copyWith(
-                    color: theme.colors.inkMuted,
+                    color: theme.colors.textMuted,
                   ),
                 ),
                 Semantics(
@@ -306,7 +306,7 @@ extension _Today on _WorkspaceState {
               style: type.figure.copyWith(
                 fontSize: 44,
                 height: 1.1,
-                color: active ? colors.ink : colors.inkMuted,
+                color: active ? colors.text : colors.textMuted,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -342,7 +342,7 @@ extension _Today on _WorkspaceState {
                       (active ? w.runningTimer : w.stoppedTimer).toUpperCase(),
                       key: const ValueKey('today-timer-label'),
                       style: type.caption.copyWith(
-                        color: active ? colors.ink : colors.inkMuted,
+                        color: active ? colors.text : colors.textMuted,
                       ),
                     ),
                   ),
@@ -352,7 +352,7 @@ extension _Today on _WorkspaceState {
                 active ? w.text(task.title) : w.chooseTask,
                 key: const ValueKey('today-timer-title'),
                 style: type.heading.copyWith(
-                  color: active ? colors.ink : colors.inkMuted,
+                  color: active ? colors.text : colors.textMuted,
                 ),
               ),
               if (active)
@@ -499,7 +499,7 @@ extension _Today on _WorkspaceState {
             style: task.done
                 ? TextStyle(
                     decoration: TextDecoration.lineThrough,
-                    color: theme.colors.inkMuted,
+                    color: theme.colors.textMuted,
                   )
                 : null,
           ),
@@ -509,7 +509,7 @@ extension _Today on _WorkspaceState {
           leading: ExcludeSemantics(
             child: _Lead(
               key: ValueKey('today-plan-lead-${task.id}'),
-              child: CyberdeckCheckFace(
+              child: CyberdeckCheckIndicator(
                 value: task.done,
                 states: const <WidgetState>{},
               ),
@@ -644,11 +644,11 @@ class _Stat extends StatelessWidget {
           Row(
             spacing: CyberdeckSpacing.small,
             children: [
-              Icon(icon, size: 16, color: theme.colors.inkMuted),
+              Icon(icon, size: 16, color: theme.colors.textMuted),
               Flexible(
                 child: Text(
                   label.toUpperCase(),
-                  style: type.caption.copyWith(color: theme.colors.inkMuted),
+                  style: type.caption.copyWith(color: theme.colors.textMuted),
                 ),
               ),
             ],
@@ -722,7 +722,7 @@ class _DeckWeek extends StatelessWidget {
         children: [
           Text(
             words.duration(scale),
-            style: theme.textTheme.mono.copyWith(color: colors.inkMuted),
+            style: theme.textTheme.mono.copyWith(color: colors.textMuted),
           ),
           Expanded(
             child: Row(
@@ -753,8 +753,8 @@ class _DeckWeek extends StatelessWidget {
                             style: theme.textTheme.caption.copyWith(
                               letterSpacing: 0,
                               color: addDays(week, i) == studyToday
-                                  ? colors.ink
-                                  : colors.inkMuted,
+                                  ? colors.text
+                                  : colors.textMuted,
                             ),
                             maxLines: 1,
                           ),

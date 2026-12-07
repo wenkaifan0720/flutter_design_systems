@@ -219,7 +219,7 @@ class _WorkspaceState extends State<_Workspace> {
             final colors = rack.colors,
                 selected = s.states.contains(WidgetState.selected);
             final ink = selected ? colors.litLegend : colors.onKey;
-            final face = colors.keyFace
+            final face = colors.keyDecoration
                 .copyWith(
                   travel: selected || s.states.contains(WidgetState.pressed)
                       ? 1
@@ -231,7 +231,7 @@ class _WorkspaceState extends State<_Workspace> {
                 .backlitIf(colors, selected);
             return AnimatedStudioSurface(
               key: ValueKey(Place.values[s.index]),
-              face: face,
+              decoration: face,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 1),
                 child: Column(

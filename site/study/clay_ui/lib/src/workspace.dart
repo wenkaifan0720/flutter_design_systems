@@ -266,7 +266,11 @@ class _StintMark extends StatelessWidget {
     final ball = SizedBox.square(
       dimension: 36,
       child: ClaySurface(
-        face: ClayFace.raised(colors, color: colors.accent, radius: 18),
+        decoration: ClaySurfaceDecoration.raised(
+          colors,
+          color: colors.accent,
+          radius: 18,
+        ),
         child: Center(
           child: Icon(LucideIcons.timer, size: 19, color: colors.onAccent),
         ),
@@ -286,7 +290,7 @@ class _StintMark extends StatelessWidget {
           Flexible(
             child: Text(
               'Stint',
-              style: theme.textTheme.title.copyWith(color: colors.ink),
+              style: theme.textTheme.title.copyWith(color: colors.text),
             ),
           ),
         ],

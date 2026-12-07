@@ -11,7 +11,7 @@ import 'package:ledger_ui/ledger_parts.dart'
     show
         LedgerPressable,
         LedgerPressRole,
-        LedgerShellFace,
+        LedgerShellDestination,
         LedgerShellDestinations,
         LedgerSideInset,
         LedgerBarSlot,

@@ -12,14 +12,14 @@ void main() => checkContainers(
   app: (launch, repository) =>
       StintClay(launch: launch, repository: repository),
   kind: (widget) {
-    final face = switch (widget) {
-      ClaySurface(:final face) => face,
-      AnimatedClaySurface(:final face) => face,
+    final decoration = switch (widget) {
+      ClaySurface(:final decoration) => decoration,
+      AnimatedClaySurface(:final decoration) => decoration,
       _ => null,
     };
-    return face != null &&
-            face.elevation > 0 &&
-            face.radius == ClayThemeData.defaultShapeScheme.corners.large
+    return decoration != null &&
+            decoration.elevation > 0 &&
+            decoration.radius == ClayThemeData.defaultShapeScheme.corners.large
         ? 'slab'
         : null;
   },

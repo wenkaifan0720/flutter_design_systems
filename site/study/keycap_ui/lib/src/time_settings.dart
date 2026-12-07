@@ -61,7 +61,7 @@ extension _TimeAndSettings on _WorkspaceState {
             Text(
               w.duration(c.totalMinutes(week)),
               style: theme.textTheme.display.copyWith(
-                color: theme.colors.accentInk,
+                color: theme.colors.accentText,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

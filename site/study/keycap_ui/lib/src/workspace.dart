@@ -227,7 +227,7 @@ class _StintMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final colors = theme.colors;
-    final face = KeycapFace.of(colors.accent, colors);
+    final face = KeycapCapDecoration.of(colors.accent, colors);
     return Semantics(
       label: 'Stint',
       header: true,
@@ -238,7 +238,7 @@ class _StintMark extends StatelessWidget {
           SizedBox.square(
             dimension: 40,
             child: KeycapCap(
-              face: face,
+              decoration: face,
               walls: KeycapMetrics.walls(40),
               child: Center(
                 child: Icon(LucideIcons.timer, size: 18, color: face.legend),

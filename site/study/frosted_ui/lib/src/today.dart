@@ -182,7 +182,7 @@ extension _Today on _WorkspaceState {
                   active ? w.runningTimer : w.stoppedTimer,
                   key: const ValueKey('today-timer-label'),
                   style: type.labelMedium.copyWith(
-                    color: active ? hue.ink : ink.textSecondary,
+                    color: active ? hue.foreground : ink.textSecondary,
                   ),
                 ),
               ),
@@ -844,7 +844,7 @@ class _LiveMark extends StatelessWidget {
       ),
       // The meta line's own size and weight, in the project's ink: the words
       // stand level with the project's name, by day and by night.
-      style: t.textTheme.bodyMedium.copyWith(color: hue.ink),
+      style: t.textTheme.bodyMedium.copyWith(color: hue.foreground),
     );
   }
 }
@@ -1224,7 +1224,7 @@ class _BarPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: lit
-              ? [_figure(hue, .8), hue.ink]
+              ? [_figure(hue, .8), hue.foreground]
               : [_figure(hue, .55), _figure(hue, .6)],
         ).createShader(rect),
     );
@@ -1415,7 +1415,8 @@ class _Well extends StatelessWidget {
 }
 
 /// A hue's mark as a figure: [ink] of the way from its pastel to its ink.
-Color _figure(FrostedHue hue, double ink) => Color.lerp(hue.a, hue.ink, ink)!;
+Color _figure(FrostedHue hue, double ink) =>
+    Color.lerp(hue.a, hue.foreground, ink)!;
 
 /// The mark between two facts on one line: a middle dot, or in Arabic the
 /// comma, as a dot beside Arabic figures reads as a zero.

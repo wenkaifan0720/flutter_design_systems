@@ -163,7 +163,7 @@ extension _Today on _WorkspaceState {
                 Text(
                   '${w.weekday(studyToday)}$_sep${w.shortDate(studyToday)}',
                   style: theme.textTheme.labelSmall.copyWith(
-                    color: theme.colors.inkMuted,
+                    color: theme.colors.textMuted,
                   ),
                 ),
                 Semantics(
@@ -300,7 +300,7 @@ extension _Today on _WorkspaceState {
               style: type.figure.copyWith(
                 fontSize: 44,
                 height: 1.1,
-                color: active ? colors.ink : colors.inkMuted,
+                color: active ? colors.text : colors.textMuted,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -336,7 +336,7 @@ extension _Today on _WorkspaceState {
                       active ? w.runningTimer : w.stoppedTimer,
                       key: const ValueKey('today-timer-label'),
                       style: type.labelSmall.copyWith(
-                        color: active ? colors.ink : colors.inkMuted,
+                        color: active ? colors.text : colors.textMuted,
                       ),
                     ),
                   ),
@@ -346,7 +346,7 @@ extension _Today on _WorkspaceState {
                 active ? w.text(task.title) : w.chooseTask,
                 key: const ValueKey('today-timer-title'),
                 style: type.title.copyWith(
-                  color: active ? colors.ink : colors.inkMuted,
+                  color: active ? colors.text : colors.textMuted,
                 ),
               ),
               if (active)
@@ -493,7 +493,7 @@ extension _Today on _WorkspaceState {
             style: task.done
                 ? TextStyle(
                     decoration: TextDecoration.lineThrough,
-                    color: theme.colors.inkMuted,
+                    color: theme.colors.textMuted,
                   )
                 : null,
           ),
@@ -571,7 +571,11 @@ class _ProjectMark extends StatelessWidget {
       dimension: 14,
       child: SketchFrame(
         seed: 0x5e7 + index,
-        ink: SketchInk(fill: ink, edge: colors.pencil, stroke: 1.2),
+        decoration: SketchDecoration(
+          fill: ink,
+          edge: colors.pencil,
+          stroke: 1.2,
+        ),
       ),
     );
   }
@@ -591,7 +595,7 @@ class _Lamp extends StatelessWidget {
       dimension: size,
       child: SketchFrame(
         seed: 0x1a3,
-        ink: SketchInk(
+        decoration: SketchDecoration(
           fill: lit ? colors.accent : colors.sunk,
           edge: colors.pencil,
           stroke: 1.2,
@@ -629,11 +633,13 @@ class _Stat extends StatelessWidget {
           Row(
             spacing: SketchSpacing.small,
             children: [
-              Icon(icon, size: 16, color: theme.colors.inkMuted),
+              Icon(icon, size: 16, color: theme.colors.textMuted),
               Flexible(
                 child: Text(
                   label,
-                  style: type.labelSmall.copyWith(color: theme.colors.inkMuted),
+                  style: type.labelSmall.copyWith(
+                    color: theme.colors.textMuted,
+                  ),
                 ),
               ),
             ],
@@ -706,7 +712,7 @@ class _WeekHours extends StatelessWidget {
         children: [
           Text(
             words.duration(scale),
-            style: theme.textTheme.figure.copyWith(color: colors.inkMuted),
+            style: theme.textTheme.figure.copyWith(color: colors.textMuted),
           ),
           Expanded(
             child: Row(
@@ -736,8 +742,8 @@ class _WeekHours extends StatelessWidget {
                             key: ValueKey('today-day-label-$i'),
                             style: theme.textTheme.bodySmall.copyWith(
                               color: addDays(week, i) == studyToday
-                                  ? colors.ink
-                                  : colors.inkMuted,
+                                  ? colors.text
+                                  : colors.textMuted,
                             ),
                             maxLines: 1,
                           ),

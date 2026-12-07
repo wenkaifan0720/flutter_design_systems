@@ -228,7 +228,7 @@ class _WorkspaceState extends State<_Workspace> {
         ),
         itemBuilder: (ctx, cmd, state) {
           final focused = state.contains(WidgetState.focused);
-          final face = Fluent2MenuRowFace(
+          final face = Fluent2MenuRowSurface(
             label: cmd.label,
             secondary: cmd.shortcut,
             icon: Icon(cmd.data! as IconData),

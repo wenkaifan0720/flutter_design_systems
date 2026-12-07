@@ -41,5 +41,5 @@ List<Color> siteSwatches(
   Brightness brightness,
 ) {
   final theme = siteTheme(style, palette, brightness);
-  return [theme.colors.signal, theme.colors.face];
+  return [theme.colors.signal, theme.colors.surface];
 }

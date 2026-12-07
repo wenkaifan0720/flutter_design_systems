@@ -288,7 +288,7 @@ class _StudioState extends State<_Studio> {
     series: [
       BrutalSeries(w.logged, [
         for (final n in c.dailyMinutes(week)) n / 60,
-      ], color: context.brutalTheme.colors.ink),
+      ], color: context.brutalTheme.colors.foreground),
     ],
     // Hours as the week reads them everywhere (4h, 30m), never a bare or
     // decimal figure.

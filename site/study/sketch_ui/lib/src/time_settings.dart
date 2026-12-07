@@ -74,7 +74,7 @@ extension _TimeAndSettings on _WorkspaceState {
           children: [
             Text(
               w.weekTotal,
-              style: type.labelSmall.copyWith(color: colors.inkMuted),
+              style: type.labelSmall.copyWith(color: colors.textMuted),
             ),
             Text(
               w.duration(c.totalMinutes(week)),

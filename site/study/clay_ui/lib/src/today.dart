@@ -154,7 +154,7 @@ extension _Today on _WorkspaceState {
                   Text(
                     '${w.weekday(studyToday)}$_sep${w.shortDate(studyToday)}',
                     style: theme.textTheme.label.copyWith(
-                      color: theme.colors.accentInk,
+                      color: theme.colors.accentText,
                     ),
                   ),
                   Semantics(
@@ -162,7 +162,7 @@ extension _Today on _WorkspaceState {
                     child: Text(
                       w.greeting,
                       style: theme.textTheme.headline.copyWith(
-                        color: theme.colors.ink,
+                        color: theme.colors.text,
                       ),
                     ),
                   ),
@@ -310,7 +310,7 @@ extension _Today on _WorkspaceState {
               padding: const EdgeInsets.all(ClaySpacing.medium),
               child: Text(
                 w.noMatches,
-                style: type.secondary.copyWith(color: colors.inkSecondary),
+                style: type.secondary.copyWith(color: colors.textSecondary),
               ),
             ),
             // The search field keeps the keys; the active result takes the
@@ -332,7 +332,7 @@ extension _Today on _WorkspaceState {
                 field,
                 Flexible(
                   child: ClaySurface(
-                    face: ClayFace.well(
+                    decoration: ClaySurfaceDecoration.well(
                       colors,
                       radius: context.clayTheme.shapeScheme.corners.medium,
                     ),
@@ -369,7 +369,7 @@ extension _Today on _WorkspaceState {
               style: type.display.copyWith(
                 fontSize: 44,
                 height: 1.1,
-                color: active ? colors.accentInk : colors.inkSecondary,
+                color: active ? colors.accentText : colors.textSecondary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -382,7 +382,7 @@ extension _Today on _WorkspaceState {
     // and a coral bead lights while it runs.
     final readout = ClaySurface(
       key: const ValueKey('today-timer-well'),
-      face: ClayFace.raised(
+      decoration: ClaySurfaceDecoration.raised(
         colors,
         radius: context.clayTheme.shapeScheme.corners.large,
       ),
@@ -412,13 +412,13 @@ extension _Today on _WorkspaceState {
                         key: const ValueKey('today-timer-lamp'),
                         dimension: 12 * scale.clamp(1, 1.35),
                         child: AnimatedClaySurface(
-                          face: active
-                              ? ClayFace.raised(
+                          decoration: active
+                              ? ClaySurfaceDecoration.raised(
                                   colors,
                                   color: colors.accent,
                                   radius: 8,
                                 )
-                              : ClayFace.well(colors, radius: 8),
+                              : ClaySurfaceDecoration.well(colors, radius: 8),
                         ),
                       ),
                     ),
@@ -428,8 +428,8 @@ extension _Today on _WorkspaceState {
                         key: const ValueKey('today-timer-label'),
                         style: type.label.copyWith(
                           color: active
-                              ? colors.accentInk
-                              : colors.inkSecondary,
+                              ? colors.accentText
+                              : colors.textSecondary,
                         ),
                       ),
                     ),
@@ -438,8 +438,8 @@ extension _Today on _WorkspaceState {
                 TweenAnimationBuilder<Color?>(
                   key: ValueKey(task?.id),
                   tween: ColorTween(
-                    begin: colors.inkSecondary,
-                    end: colors.ink,
+                    begin: colors.textSecondary,
+                    end: colors.text,
                   ),
                   duration: rawReduceMotionOf(context)
                       ? Duration.zero
@@ -454,19 +454,19 @@ extension _Today on _WorkspaceState {
                 if (active)
                   Text(
                     '${c.projectName(task.project)}$_metaSep${w.since(timer.start)}',
-                    style: type.secondary.copyWith(color: colors.inkSecondary),
+                    style: type.secondary.copyWith(color: colors.textSecondary),
                   )
                 else if (latest != null &&
                     latest.kind == ActivityKind.logged &&
                     latest.person == 'maya')
                   Text(
                     w.eventAction(latest, c.personName(latest.person)),
-                    style: type.secondary.copyWith(color: colors.inkSecondary),
+                    style: type.secondary.copyWith(color: colors.textSecondary),
                   )
                 else if (choices.isEmpty)
                   Text(
                     w.noTimerTasks,
-                    style: type.secondary.copyWith(color: colors.inkSecondary),
+                    style: type.secondary.copyWith(color: colors.textSecondary),
                   ),
               ],
             ),
@@ -532,7 +532,7 @@ extension _Today on _WorkspaceState {
     Widget stat(String key, String label, String value, ClayTint tint) =>
         ClaySurface(
           key: ValueKey('today-stat-$key'),
-          face: ClayFace.raised(
+          decoration: ClaySurfaceDecoration.raised(
             colors,
             color: colors.tint(tint),
             radius: context.clayTheme.shapeScheme.corners.large,
@@ -634,12 +634,14 @@ extension _Today on _WorkspaceState {
               textStyle: WidgetStatePropertyAll(
                 TextStyle(
                   decoration: TextDecoration.lineThrough,
-                  color: colors.inkSecondary,
+                  color: colors.textSecondary,
                 ),
               ),
             )
           : tracking
-          ? ClayStyle(foregroundColor: WidgetStatePropertyAll(colors.accentInk))
+          ? ClayStyle(
+              foregroundColor: WidgetStatePropertyAll(colors.accentText),
+            )
           : null,
       leading: ExcludeSemantics(
         child: ClayCheckMark(
@@ -656,7 +658,7 @@ extension _Today on _WorkspaceState {
       key: ValueKey('today-blocks-lead-$index'),
       dimension: 14,
       child: ClaySurface(
-        face: ClayFace.raised(
+        decoration: ClaySurfaceDecoration.raised(
           theme.colors,
           color: theme.colors.tint(_tints[index % _tints.length]),
           radius: 7,
@@ -695,7 +697,7 @@ class _Section extends StatelessWidget {
         : ClaySpacing.roomy;
     return ClaySurface(
       key: key,
-      face: ClayFace.raised(
+      decoration: ClaySurfaceDecoration.raised(
         theme.colors,
         radius: context.clayTheme.shapeScheme.corners.large,
       ),
@@ -741,7 +743,7 @@ class _ClayWeek extends StatelessWidget {
     final scale = ((maximum + 479) ~/ 480) * 480;
     return ClaySurface(
       key: const ValueKey('today-chart'),
-      face: ClayFace.raised(
+      decoration: ClaySurfaceDecoration.raised(
         colors,
         radius: context.clayTheme.shapeScheme.corners.large,
       ),
@@ -759,7 +761,7 @@ class _ClayWeek extends StatelessWidget {
             Text(
               words.duration(scale),
               style: theme.textTheme.caption.copyWith(
-                color: colors.inkSecondary,
+                color: colors.textSecondary,
               ),
             ),
             Expanded(
@@ -791,8 +793,8 @@ class _ClayWeek extends StatelessWidget {
                               key: ValueKey('today-day-label-$i'),
                               style: theme.textTheme.caption.copyWith(
                                 color: addDays(week, i) == studyToday
-                                    ? colors.ink
-                                    : colors.inkSecondary,
+                                    ? colors.text
+                                    : colors.textSecondary,
                               ),
                               maxLines: 1,
                             ),
@@ -831,7 +833,7 @@ class _DayTrack extends StatelessWidget {
         width: 16,
         child: LayoutBuilder(
           builder: (_, box) => ClaySurface(
-            face: ClayFace.well(colors, radius: 8),
+            decoration: ClaySurfaceDecoration.well(colors, radius: 8),
             child: Align(
               alignment: Alignment.bottomCenter,
               child: share <= 0
@@ -840,7 +842,7 @@ class _DayTrack extends StatelessWidget {
                       width: 16,
                       height: (box.maxHeight * share).clamp(16, box.maxHeight),
                       child: ClaySurface(
-                        face: ClayFace.raised(
+                        decoration: ClaySurfaceDecoration.raised(
                           colors,
                           color: today ? colors.accent : colors.tint(pastel),
                           radius: 8,
@@ -871,13 +873,13 @@ class _ChooserRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.clayTheme;
     final colors = theme.colors;
-    final face = ClayFace.flat(
+    final face = ClaySurfaceDecoration.flat(
       colors,
       color: active || pressed ? clayChosenFill(colors) : colors.well,
       radius: context.clayTheme.shapeScheme.corners.medium - ClaySpacing.tight,
     ).copyWith(elevation: active ? 0.25 : 0, shadowOpacity: 0);
     return AnimatedClaySurface(
-      face: face,
+      decoration: face,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: ClaySpacing.medium,
@@ -889,7 +891,7 @@ class _ChooserRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: theme.textTheme.body.copyWith(color: colors.ink),
+                style: theme.textTheme.body.copyWith(color: colors.text),
               ),
             ),
             if (active)
@@ -898,7 +900,7 @@ class _ChooserRow extends StatelessWidget {
                     ? LucideIcons.cornerDownRight
                     : LucideIcons.cornerDownLeft,
                 size: 16,
-                color: colors.accentInk,
+                color: colors.accentText,
               ),
           ],
         ),

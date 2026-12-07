@@ -185,14 +185,16 @@ class _WorkspaceState extends State<_Workspace> {
       final down = active || details.states.contains(WidgetState.pressed);
       final colors = theme.colors;
       final face =
-          (down ? ApplianceFace.keyDown(colors) : ApplianceFace.key(colors))
+          (down
+                  ? ApplianceSurfaceDecoration.keyDown(colors)
+                  : ApplianceSurfaceDecoration.key(colors))
               .copyWith(
                 focus: details.states.contains(WidgetState.focused)
                     ? colors.focus
                     : null,
               );
       final glyph = IconTheme(
-        data: IconThemeData(size: 17, color: colors.print),
+        data: IconThemeData(size: 17, color: colors.text),
         child: item.icon,
       );
       final lamp = ApplianceLamp(lit: active, size: 6);
@@ -200,12 +202,12 @@ class _WorkspaceState extends State<_Workspace> {
         item.label,
         textAlign: side ? TextAlign.start : TextAlign.center,
         style: (side ? theme.textTheme.body : theme.textTheme.secondary)
-            .copyWith(color: colors.print),
+            .copyWith(color: colors.text),
       );
       return Padding(
         padding: const EdgeInsets.all(2),
         child: ApplianceSurface(
-          face: face,
+          decoration: face,
           child: Padding(
             padding: EdgeInsets.symmetric(
               vertical: side ? 10 : 7,
@@ -341,7 +343,10 @@ class _Readout extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ApplianceTheme.of(context);
     return ApplianceSurface(
-      face: ApplianceFace.well(t.colors, fill: t.colors.display),
+      decoration: ApplianceSurfaceDecoration.well(
+        t.colors,
+        fill: t.colors.display,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Text(

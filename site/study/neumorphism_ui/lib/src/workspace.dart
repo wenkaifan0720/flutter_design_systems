@@ -159,7 +159,7 @@ class _WorkspaceState extends State<_Workspace> {
       }
       final width = MediaQuery.sizeOf(ctx).width;
       return ColoredBox(
-        color: plaster.colors.ground,
+        color: plaster.colors.background,
         child: RawAdaptiveShell(
           mode: width < 660
               ? RawNavigationMode.bar
@@ -182,8 +182,8 @@ class _WorkspaceState extends State<_Workspace> {
             final selected = state.states.contains(WidgetState.selected),
                 focused = state.states.contains(WidgetState.focused);
             final ink = selected
-                ? plaster.colors.accentInk
-                : plaster.colors.ink;
+                ? plaster.colors.accentText
+                : plaster.colors.text;
             final icon = IconTheme(
               data: IconThemeData(size: 20, color: ink),
               child: d.icon,

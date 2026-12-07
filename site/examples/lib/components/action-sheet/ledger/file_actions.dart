@@ -19,9 +19,9 @@ class _FileActionsState extends State<FileActions> {
           final choice = await LedgerActionSheet.show<bool>(
             context,
             title: 'File actions',
-            acts: const [
-              LedgerSheetAct('Pin', value: true),
-              LedgerSheetAct('Unpin', value: false),
+            actions: const [
+              LedgerSheetAction('Pin', value: true),
+              LedgerSheetAction('Unpin', value: false),
             ],
           );
           if (mounted && choice != null) setState(() => pinned = choice);

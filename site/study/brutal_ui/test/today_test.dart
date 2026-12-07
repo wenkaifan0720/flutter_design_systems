@@ -1,7 +1,7 @@
 import 'package:brutal_ui/brutal_ui.dart'
     show
         AnimatedBrutalSurface,
-        BrutalFace,
+        BrutalSurfaceDecoration,
         BrutalListTile,
         BrutalTheme,
         brutalLoadFonts;
@@ -41,14 +41,14 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        BrutalFace stopFace() => tester
+        BrutalSurfaceDecoration stopFace() => tester
             .widget<AnimatedBrutalSurface>(
               find.descendant(
                 of: find.byKey(const ValueKey('today-action-first')),
                 matching: find.byType(AnimatedBrutalSurface),
               ),
             )
-            .face;
+            .decoration;
         final resting = stopFace();
         for (
           var step = 0;

@@ -137,7 +137,7 @@ extension _Today on _WorkspaceState {
                     (box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) * .15)
                         .clamp(48.0, 72.0),
                 height: 1.1,
-                color: active ? colors.ink : colors.inkTertiary,
+                color: active ? colors.text : colors.textTertiary,
               ),
             ),
           ),
@@ -193,7 +193,7 @@ extension _Today on _WorkspaceState {
                   active ? w.runningTimer : w.stoppedTimer,
                   key: const ValueKey('today-timer-label'),
                   style: type.micro.copyWith(
-                    color: active ? colors.accentInk : colors.inkTertiary,
+                    color: active ? colors.accentText : colors.textTertiary,
                   ),
                 ),
               ),
@@ -687,11 +687,11 @@ class _Line extends StatelessWidget {
                   AnimatedDefaultTextStyle(
                     duration: motion.state,
                     style: t.textTheme.title.copyWith(
-                      color: done ? colors.inkTertiary : colors.ink,
+                      color: done ? colors.textTertiary : colors.text,
                       decoration: done
                           ? TextDecoration.lineThrough
                           : TextDecoration.none,
-                      decorationColor: colors.inkTertiary,
+                      decorationColor: colors.textTertiary,
                     ),
                     child: Text(title),
                   ),
@@ -735,7 +735,7 @@ class _Line extends StatelessWidget {
       button: checked == null,
       semanticLabel: [title, ?note, ?trailing, ?live].join(', '),
       shape: t.shapes.corner(NeumorphicRadii.control),
-      faceOutset: const EdgeInsets.symmetric(horizontal: 12),
+      surfaceOutset: const EdgeInsets.symmetric(horizontal: 12),
       child: row,
     );
   }
@@ -761,7 +761,7 @@ class _Timeline extends StatelessWidget {
     final flat = NeumorphicFlatScope.of(context);
     const dot = 14.0;
     TextStyle timeStyle(bool live) => t.textTheme.micro.tabular.copyWith(
-      color: live ? colors.accentInk : colors.inkTertiary,
+      color: live ? colors.accentText : colors.textTertiary,
     );
     return Semantics(
       container: true,
@@ -888,7 +888,7 @@ class _DotPainter extends CustomPainter {
       canvas.drawCircle(mid, 7, Paint()..color = colors.accent);
       canvas.drawCircle(mid, 2.5, Paint()..color = colors.onAccent);
     } else {
-      canvas.drawCircle(mid, 5, Paint()..color = colors.inkTertiary);
+      canvas.drawCircle(mid, 5, Paint()..color = colors.textTertiary);
     }
   }
 
@@ -925,7 +925,7 @@ class _RailPainter extends CustomPainter {
       if (!flat) {
         canvas.drawRect(
           Rect.fromLTWH(x, from, 1, to - from),
-          Paint()..color = colors.rim,
+          Paint()..color = colors.innerHighlight,
         );
       }
     }
@@ -1075,7 +1075,7 @@ class _DayColumnsState extends State<_DayColumns>
                                 maxLines: 1,
                                 style: i == widget.today
                                     ? style.copyWith(
-                                        color: t.colors.accentInk,
+                                        color: t.colors.accentText,
                                         fontWeight: FontWeight.w800,
                                       )
                                     : style,

@@ -174,8 +174,8 @@ BrutalColors newsprintColors(Brightness brightness) {
       .copyWith(
         paper: paper,
         surface: dark ? const Color(0xFF25221C) : const Color(0xFFFBF6EA),
-        ink: ink,
-        inkMuted: dark ? const Color(0xFFBDB29C) : const Color(0xFF5A5346),
+        foreground: ink,
+        textMuted: dark ? const Color(0xFFBDB29C) : const Color(0xFF5A5346),
         signal: ink,
         onSignal: paper,
         lead: const Color(0xFFE4DCC8),

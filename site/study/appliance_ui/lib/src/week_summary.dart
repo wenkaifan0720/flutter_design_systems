@@ -66,7 +66,10 @@ class _WeekSummary extends StatelessWidget {
     Widget tile(String id, String label, String value) {
       return ApplianceSurface(
         key: ValueKey('today-stat-$id'),
-        face: ApplianceFace.well(theme.colors, fill: theme.colors.display),
+        decoration: ApplianceSurfaceDecoration.well(
+          theme.colors,
+          fill: theme.colors.display,
+        ),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: inset, vertical: 10),
           child: Column(
@@ -227,7 +230,10 @@ class _DayChart extends StatelessWidget {
         final readoutAtStart =
             selected != null &&
             (chart.x.map(selected.toDouble()) > plot.center.dx) != rtl;
-        final face = ApplianceFace.well(colors, fill: colors.display);
+        final face = ApplianceSurfaceDecoration.well(
+          colors,
+          fill: colors.display,
+        );
         // An empty week has no scale to read: the chart's own runs from -1h
         // to 1h round zero. It shows the zero line alone, on the floor where
         // the idle bars stand.
@@ -241,7 +247,7 @@ class _DayChart extends StatelessWidget {
               ], line * 1.6);
         return ApplianceSurface(
           key: const ValueKey('today-chart'),
-          face: focused ? face.copyWith(focus: colors.focus) : face,
+          decoration: focused ? face.copyWith(focus: colors.focus) : face,
           child: Stack(
             children: [
               // An idle week says so over its floor, as Time's window does.

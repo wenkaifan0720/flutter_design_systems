@@ -360,18 +360,18 @@ extension _Register on _BookState {
           context,
           title: label,
           cancelLabel: w.cancel,
-          acts: [
-            LedgerSheetAct(
+          actions: [
+            LedgerSheetAction(
               done ? w.reopen : w.complete,
               value: _TaskAction.toggle,
               icon: Icon(LucideIcons.check),
             ),
-            LedgerSheetAct(
+            LedgerSheetAction(
               w.move,
               value: _TaskAction.move,
               icon: Icon(LucideIcons.folderInput),
             ),
-            LedgerSheetAct(
+            LedgerSheetAction(
               w.delete,
               value: _TaskAction.delete,
               icon: Icon(LucideIcons.trash2),
@@ -390,9 +390,9 @@ extension _Register on _BookState {
               context,
               title: w.move,
               cancelLabel: w.cancel,
-              acts: [
+              actions: [
                 for (final p in projects)
-                  LedgerSheetAct(w.text(p.name), value: p.id),
+                  LedgerSheetAction(w.text(p.name), value: p.id),
               ],
             );
             if (mounted && to != null) c.changeTasks(ids, project: to);

@@ -148,7 +148,7 @@ NeumorphicThemeData pillowStyle(NeumorphicColors colors) {
 /// Pillow's colours: a blush stone wall and coral.
 NeumorphicColors pillowColors(Brightness brightness) =>
     NeumorphicThemeData.from(
-      ground: const Color(0xFFE9E1DA),
+      background: const Color(0xFFE9E1DA),
       pigment: const Color(0xFFD0604A),
       brightness: brightness,
     ).colors;
@@ -189,7 +189,7 @@ NeumorphicThemeData consoleStyle(NeumorphicColors colors) =>
 /// Console's colours: a cool grey panel and a signal orange.
 NeumorphicColors consoleColors(Brightness brightness) =>
     NeumorphicThemeData.from(
-      ground: const Color(0xFFD3D8DE),
+      background: const Color(0xFFD3D8DE),
       pigment: const Color(0xFFD9601C),
       brightness: brightness,
     ).colors;
@@ -261,7 +261,7 @@ NeumorphicThemeData pebbleStyle(NeumorphicColors colors) {
 /// Pebble's colours: a sage stone wall and jade.
 NeumorphicColors pebbleColors(Brightness brightness) =>
     NeumorphicThemeData.from(
-      ground: const Color(0xFFD8DDD5),
+      background: const Color(0xFFD8DDD5),
       pigment: const Color(0xFF3B7A63),
       brightness: brightness,
     ).colors;
@@ -309,7 +309,7 @@ NeumorphicThemeData linenStyle(NeumorphicColors colors) => NeumorphicThemeData(
 
 /// Linen's colours: a warm linen wall and ink blue.
 NeumorphicColors linenColors(Brightness brightness) => NeumorphicThemeData.from(
-  ground: const Color(0xFFEEEAE2),
+  background: const Color(0xFFEEEAE2),
   pigment: const Color(0xFF2F4A7A),
   brightness: brightness,
 ).colors;
@@ -323,7 +323,7 @@ NeumorphicThemeData moonstoneStyle(NeumorphicColors colors) {
       NeumorphicReliefStyle(form: NeumorphicForm.concave),
     ),
   };
-  final ground = WidgetStatePropertyAll(colors.ground);
+  final ground = WidgetStatePropertyAll(colors.background);
   return NeumorphicThemeData(
     colors: colors,
     shapeScheme: const RawShapeScheme(
@@ -370,7 +370,7 @@ NeumorphicThemeData moonstoneStyle(NeumorphicColors colors) {
 /// Moonstone's colours: a blue slate wall (pale by day) and a cool blue.
 NeumorphicColors moonstoneColors(Brightness brightness) =>
     NeumorphicThemeData.from(
-      ground: const Color(0xFF2A3140),
+      background: const Color(0xFF2A3140),
       pigment: const Color(0xFF5E9BF0),
       brightness: brightness,
     ).colors;

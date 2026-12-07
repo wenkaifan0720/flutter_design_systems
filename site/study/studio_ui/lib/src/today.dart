@@ -628,7 +628,7 @@ extension _Today on _WorkspaceState {
       onPressed: () => c.changeTasks([task.id], done: !task.done),
       builder: (_, states, _) {
         final down = task.done || states.contains(WidgetState.pressed);
-        final face = colors.keyFace
+        final face = colors.keyDecoration
             .copyWith(
               radius: StudioTheme.of(context).radiusSmall,
               travel: down ? 1 : 0,
@@ -663,10 +663,10 @@ extension _Today on _WorkspaceState {
             dimension: 24,
             key: ValueKey('today-plan-lead-${task.id}'),
             child: AnimatedStudioSurface(
-              face: light
+              decoration: light
                   ? face.copyWith(
                       focus: colors.focusRing,
-                      rim: colors.focusRing.withValues(alpha: 0),
+                      edge: colors.focusRing.withValues(alpha: 0),
                     )
                   : face,
               child: task.done

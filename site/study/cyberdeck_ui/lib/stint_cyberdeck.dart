@@ -1,4 +1,4 @@
-import 'package:cyberdeck_ui/cyberdeck_parts.dart' show CyberdeckCheckFace;
+import 'package:cyberdeck_ui/cyberdeck_parts.dart' show CyberdeckCheckIndicator;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';

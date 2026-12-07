@@ -35,5 +35,5 @@ List<Color> siteSwatches(
   Brightness brightness,
 ) {
   final theme = siteTheme(style, palette, brightness);
-  return [theme.colors.accent, theme.colors.ground];
+  return [theme.colors.accent, theme.colors.background];
 }

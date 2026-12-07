@@ -532,7 +532,7 @@ void main() {
             find.descendant(of: slot, matching: find.byType(ClaySurface)),
           )
           .last
-          .face
+          .decoration
           .color;
       expect(
         tester.element(slot).clayTheme.colors.tints.values,

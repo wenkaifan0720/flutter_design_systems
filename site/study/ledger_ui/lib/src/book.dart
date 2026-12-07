@@ -268,7 +268,7 @@ class _BookState extends State<_Book> {
         selectedIndex: c.place.index,
         onDestinationSelected: choose,
         destinationBuilder: (ctx, _, d) =>
-            LedgerShellFace(index: d.index, states: d.states),
+            LedgerShellDestination(index: d.index, states: d.states),
         navigationBuilder: (ctx, d) => LedgerShellDestinations(
           destinations: d.destinations,
           child: mode == RawNavigationMode.bar

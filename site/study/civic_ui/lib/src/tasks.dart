@@ -22,7 +22,7 @@ extension _TasksService on _ServiceState {
           builder: (_) => ListenableBuilder(
             listenable: c,
             builder: (ctx, _) => ColoredBox(
-              color: ctx.civicTheme.ground,
+              color: ctx.civicTheme.scaffoldBackground,
               child: LayoutBuilder(
                 builder: (_, panes) {
                   // Side by side, each pane has its own toaster: a notice
@@ -81,7 +81,7 @@ extension _TasksService on _ServiceState {
                     ),
                     detailRouteBuilder: (build) => CivicPageRoute<void>(
                       builder: (ctx) => ColoredBox(
-                        color: ctx.civicTheme.ground,
+                        color: ctx.civicTheme.scaffoldBackground,
                         child: build(ctx),
                       ),
                     ),

@@ -1,5 +1,5 @@
 import 'package:fluent2_design_ui/fluent2_design_parts.dart'
-    show Fluent2MenuRowFace, fluent2Initials;
+    show Fluent2MenuRowSurface, fluent2Initials;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;

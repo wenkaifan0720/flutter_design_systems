@@ -222,7 +222,7 @@ extension _Tasks on _WorkspaceState {
       leading: ExcludeSemantics(
         child: c.selecting
             ? _Lead(
-                child: LacquerCheckFace(
+                child: LacquerCheckIndicator(
                   value: selected,
                   states: const <WidgetState>{},
                 ),

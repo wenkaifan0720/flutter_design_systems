@@ -225,7 +225,7 @@ extension _Today on _WorkspaceState {
 
     final well = AnimatedApplianceSurface(
       key: const ValueKey('today-timer-well'),
-      face: ApplianceFace.well(colors, fill: colors.display),
+      decoration: ApplianceSurfaceDecoration.well(colors, fill: colors.display),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
@@ -339,11 +339,11 @@ extension _Today on _WorkspaceState {
         final down = task.done || states.contains(WidgetState.pressed);
         final focus = states.contains(WidgetState.focused);
         final face = down
-            ? ApplianceFace.keyDown(
+            ? ApplianceSurfaceDecoration.keyDown(
                 colors,
                 radius: ApplianceTheme.of(context).radiusSmallKey,
               )
-            : ApplianceFace.key(
+            : ApplianceSurfaceDecoration.key(
                 colors,
                 radius: ApplianceTheme.of(context).radiusSmallKey,
               );
@@ -354,12 +354,12 @@ extension _Today on _WorkspaceState {
             children: [
               AnimatedApplianceSurface(
                 key: ValueKey('today-plan-lead-${task.id}'),
-                face: face.copyWith(focus: focus ? colors.focus : null),
+                decoration: face.copyWith(focus: focus ? colors.focus : null),
                 child: SizedBox.square(
                   dimension: 24,
                   child: Center(
                     child: task.done
-                        ? Icon(LucideIcons.check, size: 16, color: colors.print)
+                        ? Icon(LucideIcons.check, size: 16, color: colors.text)
                         : ApplianceLamp(
                             lit: focus || states.contains(WidgetState.hovered),
                             size: 7,
@@ -499,7 +499,7 @@ extension _Today on _WorkspaceState {
                           height: 22,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: theme.colors.face,
+                            color: theme.colors.surface,
                             border: Border.all(
                               color: theme.colors.seamShade,
                               width: 1.5,

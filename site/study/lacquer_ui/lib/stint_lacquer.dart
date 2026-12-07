@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
-import 'package:lacquer_ui/lacquer_parts.dart' show LacquerCheckFace;
+import 'package:lacquer_ui/lacquer_parts.dart' show LacquerCheckIndicator;
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialPageRoute;

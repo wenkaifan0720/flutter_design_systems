@@ -129,13 +129,13 @@ ClayColors stoneColors(Brightness brightness) {
     accent: night ? const Color(0xFF8FA6BF) : const Color(0xFF4A6178),
     brightness: brightness,
   ).colors.copyWith(
-    ground: night ? const Color(0xFF1E1C1A) : const Color(0xFFE4E0D9),
-    groundShade: night ? const Color(0xFF080706) : const Color(0xFF6E655A),
+    background: night ? const Color(0xFF1E1C1A) : const Color(0xFFE4E0D9),
+    backgroundShade: night ? const Color(0xFF080706) : const Color(0xFF6E655A),
     clay: night ? const Color(0xFF2F2C29) : const Color(0xFFF1EEE9),
     clayShade: night ? const Color(0xFF0C0B0A) : const Color(0xFF746A5E),
     well: night ? const Color(0xFF161513) : const Color(0xFFD9D4CC),
-    ink: night ? const Color(0xFFF1EDE7) : const Color(0xFF2B2722),
-    inkSecondary: night ? const Color(0xFFBDB5AA) : const Color(0xFF5F5850),
+    text: night ? const Color(0xFFF1EDE7) : const Color(0xFF2B2722),
+    textSecondary: night ? const Color(0xFFBDB5AA) : const Color(0xFF5F5850),
   );
 }
 
@@ -158,8 +158,8 @@ ClayColors toyColors(Brightness brightness) {
     accent: night ? const Color(0xFF5C9BFF) : const Color(0xFF2A73F5),
     brightness: brightness,
   ).colors.copyWith(
-    ground: night ? const Color(0xFF0F1A2E) : const Color(0xFFE2EEFF),
-    groundShade: night ? const Color(0xFF03070F) : const Color(0xFF3A5A9A),
+    background: night ? const Color(0xFF0F1A2E) : const Color(0xFFE2EEFF),
+    backgroundShade: night ? const Color(0xFF03070F) : const Color(0xFF3A5A9A),
     clay: night ? const Color(0xFF1F2E4C) : const Color(0xFFFCFDFF),
     clayShade: night ? const Color(0xFF050B18) : const Color(0xFF4A6CB0),
     well: night ? const Color(0xFF0A1424) : const Color(0xFFD3E3FA),
@@ -212,8 +212,8 @@ ClayColors candyColors(Brightness brightness) {
     accent: const Color(0xFFFF4F8B),
     brightness: brightness,
   ).colors.copyWith(
-    ground: night ? const Color(0xFF26101B) : const Color(0xFFFCEEF3),
-    groundShade: night ? const Color(0xFF0A0206) : const Color(0xFFA23A63),
+    background: night ? const Color(0xFF26101B) : const Color(0xFFFCEEF3),
+    backgroundShade: night ? const Color(0xFF0A0206) : const Color(0xFFA23A63),
     clay: night ? const Color(0xFF45192E) : const Color(0xFFF8D3E1),
     clayShade: night ? const Color(0xFF13040B) : const Color(0xFFB0436E),
     well: night ? const Color(0xFF1D0913) : const Color(0xFFF5DCE6),
@@ -241,12 +241,12 @@ ClayThemeData paperStyle(ClayColors colors) {
     light: ClayLight.top,
     sheen: ClaySheen.matte,
     shadowTint: ClayShadowTint.color(
-      Color.lerp(colors.groundShade, const Color(0xFF000000), 0.4)!,
+      Color.lerp(colors.backgroundShade, const Color(0xFF000000), 0.4)!,
     ),
     relief: const ClayRelief(softness: 0.45, shadow: 1.6),
     press: ClayPress.none,
     edge: BorderSide(
-      color: colors.groundShade.withValues(alpha: night ? 0.5 : 0.25),
+      color: colors.backgroundShade.withValues(alpha: night ? 0.5 : 0.25),
     ),
   );
 }
@@ -258,12 +258,12 @@ ClayColors paperColors(Brightness brightness) {
     accent: night ? const Color(0xFF4FC3B5) : const Color(0xFF1F8A7E),
     brightness: brightness,
   ).colors.copyWith(
-    ground: night ? const Color(0xFF1F1C17) : const Color(0xFFF4EEE1),
-    groundShade: night ? const Color(0xFF060504) : const Color(0xFF4A4234),
+    background: night ? const Color(0xFF1F1C17) : const Color(0xFFF4EEE1),
+    backgroundShade: night ? const Color(0xFF060504) : const Color(0xFF4A4234),
     clay: night ? const Color(0xFF2D2922) : const Color(0xFFFFFEFA),
     clayShade: night ? const Color(0xFF0A0907) : const Color(0xFF5E5546),
     well: night ? const Color(0xFF18160F) : const Color(0xFFEAE2D1),
-    ink: night ? const Color(0xFFF4F0E8) : const Color(0xFF29251E),
-    inkSecondary: night ? const Color(0xFFBDB6A8) : const Color(0xFF5E574B),
+    text: night ? const Color(0xFFF4F0E8) : const Color(0xFF29251E),
+    textSecondary: night ? const Color(0xFFBDB6A8) : const Color(0xFF5E574B),
   );
 }

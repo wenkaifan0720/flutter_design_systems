@@ -231,7 +231,10 @@ class _StintMark extends StatelessWidget {
             dimension: 36,
             child: SketchFrame(
               seed: 0x57a,
-              ink: SketchInk(fill: colors.accent, edge: colors.pencil),
+              decoration: SketchDecoration(
+                fill: colors.accent,
+                edge: colors.pencil,
+              ),
               child: Center(
                 child: Icon(
                   LucideIcons.timer,
@@ -281,9 +284,9 @@ class _AccountKey extends StatelessWidget {
       final theme = SketchTheme.of(context);
       final c = theme.colors;
       final wash = states.contains(WidgetState.pressed)
-          ? c.pressWash
+          ? c.pressOverlay
           : states.contains(WidgetState.hovered)
-          ? c.hoverWash
+          ? c.hoverOverlay
           : const Color(0x00000000);
       return ColoredBox(
         color: wash,
@@ -305,7 +308,7 @@ class _AccountKey extends StatelessWidget {
                     children: [
                       Text(
                         name,
-                        style: theme.textTheme.body.copyWith(color: c.ink),
+                        style: theme.textTheme.body.copyWith(color: c.text),
                       ),
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
@@ -353,7 +356,7 @@ class _CheckMark extends StatelessWidget {
       dimension: SketchTheme.of(context).metrics.checkSide,
       child: SketchFrame(
         seed: 0xc4ec,
-        ink: SketchInk(
+        decoration: SketchDecoration(
           fill: value ? c.accent : c.sunk,
           edge: value ? c.accent : c.pencil,
           stroke: theme.stroke,

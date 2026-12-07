@@ -26,7 +26,7 @@ extension _TimeAndSettings on _WorkspaceState {
                     child: LayoutBuilder(
                       builder: (ctx, box) {
                         final style = theme.textTheme.label.copyWith(
-                          color: theme.colors.ink,
+                          color: theme.colors.text,
                         );
                         final width = TextPainter.computeWidth(
                           text: TextSpan(text: range, style: style),
@@ -57,13 +57,13 @@ extension _TimeAndSettings on _WorkspaceState {
           Text(
             w.weekTotal,
             style: theme.textTheme.label.copyWith(
-              color: theme.colors.inkSecondary,
+              color: theme.colors.textSecondary,
             ),
           ),
           Text(
             w.duration(c.totalMinutes(week)),
             style: theme.textTheme.display.copyWith(
-              color: theme.colors.accentInk,
+              color: theme.colors.accentText,
             ),
           ),
           // An empty week has nothing to chart; the empty state beside it

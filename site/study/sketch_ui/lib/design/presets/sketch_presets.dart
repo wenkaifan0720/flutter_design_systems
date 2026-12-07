@@ -154,7 +154,7 @@ SketchColors markerPalette(Brightness brightness) {
     paper: night ? const Color(0xFF18181A) : const Color(0xFFFFFFFF),
     surface: night ? const Color(0xFF1E1E21) : const Color(0xFFFFFFFF),
     pencil: night ? const Color(0xFFE6E3DC) : const Color(0xFF2B2B2B),
-    ink: night ? const Color(0xFFF4F2EE) : const Color(0xFF161616),
+    text: night ? const Color(0xFFF4F2EE) : const Color(0xFF161616),
   );
 }
 
@@ -324,9 +324,9 @@ SketchColors blueprintPalette(Brightness brightness) {
     sunk: night ? const Color(0xFF10305C) : const Color(0xFFE6EDF7),
     hairline: night ? const Color(0xFF3D67A3) : const Color(0xFFC3D3EA),
     pencil: night ? const Color(0xFFE8F1FF) : const Color(0xFF2A5CA8),
-    ink: night ? const Color(0xFFF4F8FF) : const Color(0xFF0F2C5C),
-    inkMuted: night ? const Color(0xFFC2D3EE) : const Color(0xFF3B5A8C),
-    inkFaint: night ? const Color(0xFF87A2CC) : const Color(0xFF7B93BB),
+    text: night ? const Color(0xFFF4F8FF) : const Color(0xFF0F2C5C),
+    textMuted: night ? const Color(0xFFC2D3EE) : const Color(0xFF3B5A8C),
+    disabledLine: night ? const Color(0xFF87A2CC) : const Color(0xFF7B93BB),
     disabledFill: night ? const Color(0xFF1C4278) : const Color(0xFFE1E8F2),
   );
 }

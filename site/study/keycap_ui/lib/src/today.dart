@@ -291,7 +291,7 @@ extension _Today on _WorkspaceState {
               style: type.display.copyWith(
                 fontSize: 44,
                 height: 1.1,
-                color: active ? colors.accentInk : colors.inkMuted,
+                color: active ? colors.accentText : colors.textMuted,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -328,7 +328,7 @@ extension _Today on _WorkspaceState {
                       (active ? w.runningTimer : w.stoppedTimer).toUpperCase(),
                       key: const ValueKey('today-timer-label'),
                       style: type.legend.copyWith(
-                        color: active ? colors.accentInk : colors.inkMuted,
+                        color: active ? colors.accentText : colors.textMuted,
                       ),
                     ),
                   ),
@@ -336,7 +336,7 @@ extension _Today on _WorkspaceState {
               ),
               TweenAnimationBuilder<Color?>(
                 key: ValueKey(task?.id),
-                tween: ColorTween(begin: colors.inkMuted, end: colors.ink),
+                tween: ColorTween(begin: colors.textMuted, end: colors.text),
                 duration: rawReduceMotionOf(context)
                     ? Duration.zero
                     : const Duration(milliseconds: 180),
@@ -503,7 +503,7 @@ extension _Today on _WorkspaceState {
                   textStyle: WidgetStatePropertyAll(
                     TextStyle(
                       decoration: TextDecoration.lineThrough,
-                      color: theme.colors.inkMuted,
+                      color: theme.colors.textMuted,
                     ),
                   ),
                 )
@@ -581,7 +581,7 @@ class _ProjectCap extends StatelessWidget {
     return SizedBox.square(
       dimension: 16,
       child: KeycapCap(
-        face: KeycapFace.of(
+        decoration: KeycapCapDecoration.of(
           cap,
           colors,
         ).copyWith(radius: KeycapMetrics.smallKeyRadius - 2),
@@ -745,8 +745,8 @@ class _KeycapWeek extends StatelessWidget {
                             style: theme.textTheme.legend.copyWith(
                               letterSpacing: 0,
                               color: addDays(week, i) == studyToday
-                                  ? colors.ink
-                                  : colors.inkMuted,
+                                  ? colors.text
+                                  : colors.textMuted,
                             ),
                             maxLines: 1,
                           ),

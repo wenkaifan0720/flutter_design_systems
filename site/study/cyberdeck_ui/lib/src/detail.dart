@@ -278,7 +278,7 @@ class _ClockRow extends StatelessWidget {
         title: Text(label),
         trailing: Text(
           value,
-          style: theme.textTheme.mono.copyWith(color: theme.colors.ink),
+          style: theme.textTheme.mono.copyWith(color: theme.colors.text),
         ),
         showRule: rule,
         onTap: () async {

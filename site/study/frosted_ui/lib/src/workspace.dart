@@ -217,7 +217,7 @@ class _WorkspaceState extends State<_Workspace> {
                   color: selected
                       ? theme.glass.navCurrent
                       : state.states.contains(WidgetState.hovered)
-                      ? theme.glass.wash
+                      ? theme.glass.tint
                       : null,
                   borderRadius: BorderRadius.circular(bar ? 16 : 24),
                   border: Border.all(
@@ -410,7 +410,7 @@ class _Tag extends StatelessWidget {
     final t = context.frostedTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: t.glass.wash,
+        color: t.glass.tint,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Padding(

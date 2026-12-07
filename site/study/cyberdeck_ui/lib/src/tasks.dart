@@ -224,7 +224,7 @@ extension _Tasks on _WorkspaceState {
       leading: ExcludeSemantics(
         child: c.selecting
             ? _Lead(
-                child: CyberdeckCheckFace(
+                child: CyberdeckCheckIndicator(
                   value: selected,
                   states: const <WidgetState>{},
                 ),

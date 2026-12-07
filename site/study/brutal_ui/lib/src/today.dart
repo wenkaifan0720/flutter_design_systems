@@ -256,10 +256,10 @@ extension _Today on _StudioState {
           ),
           leading: AnimatedBrutalSurface(
             key: ValueKey('today-plan-lead-${task.id}'),
-            face: BrutalFace(
-              fill: ticked ? colors.ink : colors.surface,
-              foreground: ticked ? colors.paper : colors.ink,
-              border: colors.ink,
+            decoration: BrutalSurfaceDecoration(
+              fill: ticked ? colors.foreground : colors.surface,
+              foreground: ticked ? colors.paper : colors.foreground,
+              border: colors.foreground,
               shadow: focused || states.contains(WidgetState.hovered)
                   ? _controlSignal(colors)
                   : const Color(0x00000000),
@@ -282,7 +282,7 @@ extension _Today on _StudioState {
         timer = c.data.timer,
         task = c.currentTask('maya');
     final active = timer != null && task != null;
-    final ink = active ? theme.colors.onBlock : theme.colors.ink;
+    final ink = active ? theme.colors.onBlock : theme.colors.foreground;
     final wellColor = active ? theme.colors.lead : theme.colors.surface;
     final lastEntry = c.data.activity.firstOrNull;
     final saved =
@@ -316,11 +316,11 @@ extension _Today on _StudioState {
             fieldBuilder: (_, field) => ListenableBuilder(
               listenable: field.focusNode,
               builder: (_, child) => AnimatedBrutalSurface(
-                face: BrutalFace(
+                decoration: BrutalSurfaceDecoration(
                   fill: theme.colors.surface,
-                  border: theme.colors.ink,
+                  border: theme.colors.foreground,
                   borderWidth: 0,
-                  foreground: theme.colors.ink,
+                  foreground: theme.colors.foreground,
                   shadow: field.focusNode.hasFocus
                       ? _controlSignal(theme.colors)
                       : const Color(0x00000000),
@@ -411,7 +411,7 @@ extension _Today on _StudioState {
           dimension: 12,
           child: AnimatedBrutalSurface(
             key: const ValueKey('today-timer-lamp'),
-            face: BrutalFace(
+            decoration: BrutalSurfaceDecoration(
               fill: active ? ink : wellColor,
               border: ink,
               foreground: ink,
@@ -562,7 +562,7 @@ extension _Today on _StudioState {
           // by night it lightened a green face under white words to 3.71:1.
           final signalFace = signal && !focus;
           return AnimatedBrutalSurface(
-            face: BrutalFace(
+            decoration: BrutalSurfaceDecoration(
               fill: disabled
                   ? colors.surface
                   : signalFace
@@ -572,13 +572,13 @@ extension _Today on _StudioState {
                   ? colors.disabled
                   : signalFace
                   ? colors.onSignal
-                  : colors.ink,
-              border: disabled ? colors.disabled : colors.ink,
+                  : colors.foreground,
+              border: disabled ? colors.disabled : colors.foreground,
               shadow: disabled
                   ? const Color(0x00000000)
                   : focus
                   ? accent
-                  : colors.ink,
+                  : colors.foreground,
               travel: states.contains(WidgetState.pressed)
                   ? 1
                   : hover && !focus
@@ -596,7 +596,7 @@ extension _Today on _StudioState {
     final theme = context.brutalTheme, type = theme.textTheme;
     final data = c.dailyMinutes(week),
         peak = data.reduce((a, b) => a > b ? a : b);
-    final ink = theme.colors.ink;
+    final ink = theme.colors.foreground;
     final days = [for (var i = 0; i < 7; i++) addDays(week, i)];
     Widget tile(String id, String label, String value, Place place) =>
         _raisedControl(

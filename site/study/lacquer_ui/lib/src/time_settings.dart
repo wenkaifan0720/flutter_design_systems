@@ -73,7 +73,7 @@ extension _TimeAndSettings on _WorkspaceState {
           children: [
             Text(
               w.weekTotal.toUpperCase(),
-              style: type.label.copyWith(color: colors.inkMuted),
+              style: type.label.copyWith(color: colors.textMuted),
             ),
             Text(
               w.duration(c.totalMinutes(week)),
@@ -119,7 +119,7 @@ extension _TimeAndSettings on _WorkspaceState {
                   trailing: Text(
                     w.duration(e.end - e.start),
                     style: type.body.copyWith(
-                      color: colors.ink,
+                      color: colors.text,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),

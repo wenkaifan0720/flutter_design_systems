@@ -9,8 +9,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  appliance_ui: ^4.0.0
-  ui_core: ^3.1.0
+  appliance_ui: ^4.1.0
+  ui_core: ^3.2.0
   stint_core:
     path: ../stint_core
   lucide_icons_flutter: '>=3.1.25 <5.0.0'

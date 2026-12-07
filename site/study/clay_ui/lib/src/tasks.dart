@@ -553,14 +553,14 @@ class _SlabBand extends StatelessWidget {
             top: first ? 0 : -_reach,
             bottom: last ? 0 : -_reach,
             child: ClaySurface(
-              face: ClayFace.raised(
+              decoration: ClaySurfaceDecoration.raised(
                 colors,
                 radius: context.clayTheme.shapeScheme.corners.large,
               ),
             ),
           ),
           IconTheme.merge(
-            data: IconThemeData(color: colors.inkSecondary),
+            data: IconThemeData(color: colors.textSecondary),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
