@@ -1,6 +1,6 @@
-/// Civic's own words, the few that neither ui_core's RawWidgetsLocalizations
-/// nor Material's words have an entry for. English by default; an app in
-/// another language gives its own through Flutter's localizations.
+/// Civic's own words, the few that ui_core's RawWidgetsLocalizations has no
+/// entry for. English by default; an app in another language gives its own
+/// through Flutter's localizations.
 library;
 
 import 'package:flutter/widgets.dart';

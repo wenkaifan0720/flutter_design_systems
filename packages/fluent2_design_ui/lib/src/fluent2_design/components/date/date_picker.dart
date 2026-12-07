@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -198,7 +197,7 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
-    final words = MaterialLocalizations.of(context);
+    final words = RawWidgetsLocalizations.of(context);
     final wide = Fluent2Layout.popsOver(context);
     final marks = {for (final m in widget.marks) _day(m)};
     final change = widget.onChanged;
@@ -251,7 +250,7 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
                     : (day) => change(_cal.selectedDate ?? day),
                 monthLabel: words.formatMonthYear,
                 dayLabel: dayLabel,
-                weekdayLabel: (weekday) => words.narrowWeekdays[weekday % 7],
+                weekdayLabel: words.formatNarrowWeekday,
                 headerBuilder: (context, h) => Padding(
                   padding: EdgeInsets.only(bottom: t.spacing.s),
                   child: Row(
@@ -647,7 +646,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
     final words = value == null
         ? null
         : widget.format?.call(value) ??
-              MaterialLocalizations.of(context).formatShortDate(value);
+              RawWidgetsLocalizations.of(context).formatMediumDate(value);
     final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
     final glyphSize = look.iconSize ?? m.glyph;
     final type = Fluent2FieldMetrics.typeOf(
@@ -664,8 +663,8 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
         fluent2TextWidth(context, [
           _hint,
           ?words,
-          MaterialLocalizations.of(context)
-              .formatShortDate(DateTime(2026, 12, 28)),
+          RawWidgetsLocalizations.of(context)
+              .formatMediumDate(DateTime(2026, 12, 28)),
         ], type) +
         m.inner +
         m.gap +

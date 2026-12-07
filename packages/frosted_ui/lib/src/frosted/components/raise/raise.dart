@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialLocalizations, RawDialogRoute;
 import 'package:flutter/rendering.dart'
     show RenderMergeSemantics, SemanticsConfiguration, SemanticsNode;
 import 'package:flutter/services.dart';
@@ -46,7 +44,7 @@ Future<T?> showFrostedDialog<T>(
     FrostedSoftDialogRoute<T>(
       soften: frostedOpaqueAt(context) ? 0 : t.materials.soften,
       barrierDismissible: barrierDismissible,
-      barrierLabel: MaterialLocalizations.of(context).scrimLabel,
+      barrierLabel: RawWidgetsLocalizations.of(context).scrimLabel,
       barrierColor: t.materials.scrim,
       builder: (dialogContext) => themes.wrap(
         RawRoutePresentationScope(
@@ -375,7 +373,7 @@ Future<T?> showFrostedActionSheet<T>(
   return navigator.push(
     RawDialogRoute<T>(
       barrierDismissible: true,
-      barrierLabel: MaterialLocalizations.of(context).scrimLabel,
+      barrierLabel: RawWidgetsLocalizations.of(context).scrimLabel,
       barrierColor: t.colorScheme.overlay,
       transitionDuration: style.duration ?? Duration.zero,
       transitionBuilder: (context, animation, _, child) {

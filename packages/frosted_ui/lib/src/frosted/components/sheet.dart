@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialLocalizations, MaterialType;
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -468,7 +467,7 @@ class FrostedSheet extends StatelessWidget {
         edge: edge,
         width: width,
         barrierColor: scrim,
-        barrierLabel: MaterialLocalizations.of(context).scrimLabel,
+        barrierLabel: RawWidgetsLocalizations.of(context).scrimLabel,
         semanticLabel: title,
         builder: (sheetContext, sheet) => themes.wrap(
           RawRoutePresentationScope(
@@ -674,7 +673,7 @@ class FrostedSheet extends StatelessWidget {
   }) {
     final (scrim, soften) = _below(context);
     final navigator = FrostedHost.navigatorOf(context);
-    final words = MaterialLocalizations.of(context);
+    final words = RawWidgetsLocalizations.of(context);
     // As showModalBottomSheet does: the caller's themes ride along.
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     final most = maxHeight(context);
@@ -744,7 +743,7 @@ class FrostedSheet extends StatelessWidget {
         soften: soften,
         settings: settings,
         barrierDismissible: true,
-        barrierLabel: MaterialLocalizations.of(context).scrimLabel,
+        barrierLabel: RawWidgetsLocalizations.of(context).scrimLabel,
         barrierColor: scrim,
         builder: (sheetContext) => Center(
           child: SizedBox(
@@ -762,7 +761,7 @@ class FrostedSheet extends StatelessWidget {
     return FrostedSoftBottomSheetRoute<T>(
       soften: soften,
       settings: settings,
-      barrierLabel: MaterialLocalizations.of(context).scrimLabel,
+      barrierLabel: RawWidgetsLocalizations.of(context).scrimLabel,
       barrierColor: scrim,
       builder: (sheetContext, _) =>
           _SheetPanel(gap: gap, fill: !drawer, child: card(sheetContext)),

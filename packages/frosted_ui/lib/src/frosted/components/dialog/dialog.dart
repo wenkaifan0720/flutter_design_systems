@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialLocalizations, MaterialType;
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
@@ -115,7 +114,7 @@ class FrostedDialog extends StatelessWidget {
   }) {
     final t = context.frostedTheme;
     final navigator = FrostedHost.navigatorOf(context);
-    final words = MaterialLocalizations.of(context);
+    final words = RawWidgetsLocalizations.of(context);
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     return navigator.push(
       FrostedSoftDialogRoute<bool>(

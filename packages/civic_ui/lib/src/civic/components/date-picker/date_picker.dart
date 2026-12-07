@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialLocalizations;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -561,7 +559,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
           civicLocalizedText(
             context,
             'Choose dates',
-            _material(context).dateRangePickerHelpText,
+            RawWidgetsLocalizations.of(context).dateRangePickerHelpText,
           ),
       months: months,
       enabled: change != null,
@@ -583,7 +581,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
                   civicLocalizedText(
                     context,
                     'From',
-                    _material(context).dateRangeStartLabel,
+                    RawWidgetsLocalizations.of(context).dateRangeStartLabel,
                   ),
               _start,
               (d) {
@@ -597,7 +595,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
                   civicLocalizedText(
                     context,
                     'To',
-                    _material(context).dateRangeEndLabel,
+                    RawWidgetsLocalizations.of(context).dateRangeEndLabel,
                   ),
               _end,
               (d) {
@@ -1026,8 +1024,3 @@ class CivicTimeInput extends StatelessWidget {
       );
   }
 }
-
-/// Material's words in scope, English when none are.
-MaterialLocalizations _material(BuildContext context) =>
-    Localizations.of<MaterialLocalizations>(context, MaterialLocalizations) ??
-    const DefaultMaterialLocalizations();
