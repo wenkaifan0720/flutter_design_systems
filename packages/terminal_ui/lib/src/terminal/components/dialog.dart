@@ -20,7 +20,7 @@ import 'key_hint.dart';
 import 'pane.dart';
 import 'text_field.dart';
 
-/// A dialog's face: a raised pane, its line doubled (it has the focus), its
+/// A dialog's surface: a raised pane, its line doubled (it has the focus), its
 /// [title] cut into the top line, [content] inside and [actions] along the
 /// last line, at the end. At most [cols] cells wide.
 ///
@@ -49,7 +49,7 @@ class TermDialog extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.dialog]: `fill` (the
-  /// ground), `foreground` (the title) and `edge` (the box lines).
+  /// background), `foreground` (the title) and `edge` (the box lines).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -177,7 +177,7 @@ Future<T?> _pushSurface<T>(
 ///
 /// With [typedConfirmation], the yes waits until that exact text is typed
 /// in the field under the message: the guard before destroying something.
-/// [isDestructiveAction] draws the yes in the danger ink.
+/// [isDestructiveAction] draws the yes in the danger colour.
 ///
 /// Show one with [showTermConfirmDialog].
 class TermConfirmDialog extends StatefulWidget {
@@ -217,12 +217,12 @@ class TermConfirmDialog extends StatefulWidget {
   /// What will happen.
   final Widget message;
 
-  /// The yes button's words: `destroy`, `deploy`.
+  /// The yes button's text: `destroy`, `deploy`.
   final String confirmLabel;
 
-  /// The no button's words.
+  /// The no button's text.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.noLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.noLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? cancelLabel;
 
@@ -448,7 +448,7 @@ Future<bool?> showTermConfirmDialog({
   String? typedConfirmation,
   bool? sheet,
 }) {
-  final asSheet = sheet ?? MediaQuery.sizeOf(context).width < 600;
+  final asSheet = sheet ?? MediaQuery.widthOf(context) < 600;
   TermConfirmDialog question(BuildContext routeContext) => TermConfirmDialog(
     title: title,
     message: message,
@@ -506,7 +506,7 @@ class TermSheet extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.sheet]: `fill` (the
-  /// ground), `foreground` (the title) and `edge` (the box lines).
+  /// background), `foreground` (the title) and `edge` (the box lines).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -525,7 +525,7 @@ class TermSheet extends StatelessWidget {
 
   /// The keys that work in it, cut into the bottom line.
   ///
-  /// Left as [TermCloseHint], it is the reader's words for `esc close`
+  /// Left as [TermCloseHint], it is the reader's text for `esc close`
   /// (`TermLocalizations.closeKeyHint`): Arabic or German in an app in either.
   final Widget? footer;
 
@@ -630,7 +630,7 @@ class _ModalPaneState extends State<_ModalPane> {
     return Semantics(
       namesRoute: true,
       explicitChildNodes: true,
-      label: termWordsOf(title),
+      label: termTextOf(title),
       child: _OnCells(
         cols: widget.cols,
         child: LayoutBuilder(
@@ -638,7 +638,7 @@ class _ModalPaneState extends State<_ModalPane> {
             final heading = title;
             // A heading too long for the top line goes inside, at the top
             // of the content; a widget heading stays on the line.
-            final words = termWordsOf(heading);
+            final words = termTextOf(heading);
             final inside =
                 words != null &&
                 grid.widthOf(words) > constraints.maxWidth - grid.cols(4);

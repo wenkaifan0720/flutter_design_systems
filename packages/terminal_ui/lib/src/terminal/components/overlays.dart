@@ -20,7 +20,7 @@ import 'dialog.dart';
 import 'key_hint.dart';
 import 'pane.dart';
 
-/// A side sheet's face: a raised pane the screen's height, [title] cut
+/// A side sheet's surface: a raised pane the screen's height, [title] cut
 /// into its top line, the keys that work in its bottom one.
 ///
 /// Show one with [showTermSideSheet].
@@ -42,12 +42,12 @@ class TermSideSheet extends StatelessWidget {
 
   /// The keys that work in it.
   ///
-  /// Left as [TermCloseHint], it is the reader's words for `esc close`
+  /// Left as [TermCloseHint], it is the reader's text for `esc close`
   /// (`TermLocalizations.closeKeyHint`): Arabic or German in an app in either.
   final Widget? footer;
 
   /// Overrides, over the theme's [TermComponentThemes.sheet]: `fill` (the
-  /// ground), `foreground` (the title) and `edge` (the box lines).
+  /// background), `foreground` (the title) and `edge` (the box lines).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -157,13 +157,13 @@ class TermSheetAction<T> {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// What the sheet completes with.
   final T value;
 
-  /// Whether it destroys something: in the danger ink.
+  /// Whether it destroys something: in the danger colour.
   final bool isDestructiveAction;
 }
 
@@ -204,7 +204,7 @@ Future<T?> showTermActionSheet<T>({
   ),
 );
 
-/// The face of [showTermActionSheet]: a sheet of action rows.
+/// The surface of [showTermActionSheet]: a sheet of action rows.
 class TermActionSheet<T> extends StatelessWidget {
   /// A sheet of [actions].
   const TermActionSheet({
@@ -230,9 +230,9 @@ class TermActionSheet<T> extends StatelessWidget {
   /// More about it, dim.
   final Widget? message;
 
-  /// The last row's words.
+  /// The last row's text.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.cancelLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.cancelLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? cancelLabel;
 
@@ -260,8 +260,8 @@ class TermActionSheet<T> extends StatelessWidget {
     Widget row(Widget label, VoidCallback onPressed, {bool danger = false}) =>
         RawButton(
           onPressed: onPressed,
-          semanticLabel: termWordsOf(label),
-          excludeSemantics: termWordsOf(label) != null,
+          semanticLabel: termTextOf(label),
+          excludeSemantics: termTextOf(label) != null,
           mouseCursor: termMouseCursor([
             style,
             TermTheme.of(context).components.popover,
@@ -385,7 +385,7 @@ class TermPopover extends StatelessWidget {
       stiffness: context.termTheme.motion.reveal.stiffness,
     ),
     placement: _placement(context),
-    semanticLabel: semanticLabel ?? termWordsOf(title),
+    semanticLabel: semanticLabel ?? termTextOf(title),
     anchorBuilder: (context, anchor) =>
         _AnchorOpen(open: anchor.isOpen, child: anchorBuilder(context, anchor)),
     overlayBuilder: (context, info) => _surface(
@@ -450,7 +450,7 @@ class TermHoverCard extends StatelessWidget {
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: _placement(context),
-    semanticLabel: termWordsOf(title),
+    semanticLabel: termTextOf(title),
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => _surface(
       context,
@@ -463,7 +463,7 @@ class TermHoverCard extends StatelessWidget {
   );
 }
 
-/// A line of words on a block of the foreground's ink, shown while a
+/// A line of text on a block of the foreground's colour, shown while a
 /// pointer rests on [child] or the keyboard is on it, and after a long
 /// press; a screen reader hears [message] as [child]'s tooltip.
 ///
@@ -489,19 +489,19 @@ class TermTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// Its words: what a screen reader hears, and what the tip shows with no
+  /// Its text: what a screen reader hears, and what the tip shows with no
   /// [content].
   final String message;
 
-  /// What the tip shows in place of [message]'s words: a key and words, an
-  /// icon. A [Text] in the tip's ink; any other widget on whole cells.
+  /// What the tip shows in place of [message]'s text: a key and text, an
+  /// icon. A [Text] in the tip's colour; any other widget on whole cells.
   final Widget? content;
 
   /// What it is about.
   final Widget child;
 
   /// Overrides, over the theme's [TermComponentThemes.tooltip]: `fill` (the
-  /// ground) and `foreground` (the words).
+  /// background) and `foreground` (the text).
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -557,7 +557,7 @@ class TermTooltip extends StatelessWidget {
                     (RawTooltipPlacement.sideOf(context) ??
                         RawPopoverSide.above) ==
                     RawPopoverSide.above,
-                child: termGround(
+                child: termBackground(
                   own,
                   own.backgroundColor ?? theme.foreground,
                   Padding(
@@ -714,7 +714,7 @@ class TermMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// What it does; null disables it.
@@ -723,13 +723,13 @@ class TermMenuItem {
   /// The key that does the same, dim at the end.
   final String? shortcut;
 
-  /// Whether it destroys something: in the danger ink.
+  /// Whether it destroys something: in the danger colour.
   final bool isDestructiveAction;
 }
 
 /// A menu, by what opened it: a raised pane of rows revealed from its top
 /// line, each with its key dim at the end. The keys and the pointer mark a
-/// row with the accent (its words, and a block at its start). The keys
+/// row with the accent (its text, and a block at its start). The keys
 /// start on the first row; the arrows walk it, round from the last to the
 /// first, Home and End go to the ends, a letter to the next row it starts;
 /// Return picks, Escape closes and the keys are back on what opened it.
@@ -765,7 +765,7 @@ class TermMenu extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides for its rows, over the theme's
-  /// [TermComponentThemes.menu]: `fill` (the lit row) and `foreground`.
+  /// [TermComponentThemes.menu]: `fill` (the highlighted row) and `foreground`.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -822,8 +822,8 @@ class TermMenu extends StatelessWidget {
                                   info.close();
                                   item.onPressed!();
                                 },
-                          semanticLabel: termWordsOf(item.label),
-                          excludeSemantics: termWordsOf(item.label) != null,
+                          semanticLabel: termTextOf(item.label),
+                          excludeSemantics: termTextOf(item.label) != null,
                           mouseCursor: termMouseCursor([
                             style,
                             TermTheme.of(context).components.menu,

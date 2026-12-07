@@ -16,7 +16,7 @@ enum _Kind { square, round, angle, none, glyphs }
 class TermBrackets with Diagnosticable {
   const TermBrackets._(this._kind) : open = null, close = null;
 
-  /// [open] set in the first cell and [close] in the last, in the control's words' face.
+  /// [open] set in the first cell and [close] in the last, in the control's text's font.
   const TermBrackets.glyphs(String this.open, String this.close)
     : _kind = _Kind.glyphs;
 
@@ -29,7 +29,7 @@ class TermBrackets with Diagnosticable {
   /// `< >`.
   static const angle = TermBrackets._(_Kind.angle);
 
-  /// None: the cells stay, empty, so the words keep their column.
+  /// None: the cells stay, empty, so the text keeps their column.
   static const none = TermBrackets._(_Kind.none);
 
   final _Kind _kind;

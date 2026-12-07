@@ -3,15 +3,15 @@
 Terminal is a design system for Flutter drawn the way a well-made terminal program draws itself, on a character grid:
 box-drawn panes with their titles cut into the top line, bracketed buttons, the chosen row in inverse video, the
 cursor as the keyboard's focus and the key beside every action, across navigation, forms, lists, overlays and charts,
-by day and by night.
+in light and dark mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop by day: numbered places down the left, the book list in a box-drawn pane beside the open book's form, bracketed buttons.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_light.webp" width="25.2%" alt="Terminal on a 375 × 812 phone by day: the book list in a box-drawn pane on paper, above a window list.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop in light mode: numbered places down the left, the book list in a box-drawn pane beside the open book's form, bracketed buttons.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_light.webp" width="25.2%" alt="Terminal on a 375 × 812 phone in light mode: the book list in a box-drawn pane on paper, above a window list.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop by night: the same panes, list and form in light text on a dark screen.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Terminal on a 375 × 812 phone by night: the book list and the window list on a dark screen.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop in dark mode: the same panes, list and form in light text on a dark screen.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Terminal on a 375 × 812 phone in dark mode: the book list and the window list on a dark screen.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [Try it in
@@ -39,7 +39,7 @@ void main() => runApp(
 );
 ```
 
-`TermApp` is the whole app: Terminal's theme by day and by night, its screen change, its words and each language's
+`TermApp` is the whole app: Terminal's light and dark themes, its screen change, its labels and each language's
 reading direction, with no other import.
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
@@ -64,7 +64,7 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the night screen wi
 
 - **Your own palette.** Give `TermApp(palette:)` a `RawNamedPalette` of your own, such as `const RawNamedPalette(id:
   'forest', label: 'forest', swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)], darkSwatches: [Color(0xFF8BD6A4),
-  Color(0xFF0E1013)])`, and its first swatch is the accent on Terminal's screens by day and by night
+  Color(0xFF0E1013)])`, and its first swatch is the accent on Terminal's screens in light and dark mode
   (`TermThemeData.fromPalette`), as given.
 - **A picker.** `TermPaletteSwatch(palette: palette)` draws a palette as a settings choice shows it.
 
@@ -87,14 +87,14 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the night screen wi
 - **Parts of your own.** The painters the parts are drawn with (`TermFramePainter`, `TermBracketFace`, `TermCellFace`,
   `TermMenuRow`, `TermSpring` and more) are public, for a part of your own in the look.
 - **Presets.** Five in the example (`example/lib/presets/`), each a style with no colours of its own over a theme in
-  any palette, and its own colours by day and by night.
+  any palette, and its own colours in light and dark mode.
 
 ## Good to know
 
 - **Imports.** `package:terminal_ui/terminal_ui.dart` holds every part and re-exports Flutter's widgets and the
   ui_core types the parts take, so a page needs no other import. `package:terminal_ui/terminal_parts.dart` carries
   what a part is built from, for parts of your own.
-- **Glyphs and words are characters.** Terminal draws its glyphs in its own font (`✓`, `›`, `←`), so no icon package
+- **Glyphs and text are characters.** Terminal draws its glyphs in its own font (`✓`, `›`, `←`), so no icon package
   is needed, and a part's glyph (`TermIconButton.glyph`, `TermNavigationDestination.glyph`, `TermEmptyState.glyph`) is
   a `String`.
 - **The app.** `TermApp` mounts Terminal over the app, as `CupertinoApp` mounts Cupertino.
@@ -110,11 +110,11 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the night screen wi
 - **Questions and toasts.** `showTermConfirmDialog` asks a y/N question and completes with true for yes, false for no,
   null when dismissed (Escape, the scrim, system back).
 - **Never by colour alone.** Every tone has a glyph (`✓ ✗ ! i`), so a palette of one colour still reads.
-- **Keyboard and focus.** The keyboard's focus is the cursor: an accent block over the part, its words and brackets
+- **Keyboard and focus.** The keyboard's focus is the cursor: an accent block over the part, its text and brackets
   cut out of it, hollow on a part already chosen, so chosen, pressed and focused read apart by shape in one colour
   too.
 - **Touch and text size.** A control's target is one line under a pointer and two under a finger.
-- **Languages and right to left.** `TermApp` brings ui_core's words, dates and digits in 30 languages
+- **Languages and right to left.** `TermApp` brings ui_core's labels, dates and digits in 30 languages
   (`RawWidgetsLocalizations`), Terminal's own in English, Arabic and German (`TermLocalizations`) and each language's
   reading direction, with no `flutter_localizations`; give it the languages the app speaks, `supportedLocales:
   TermLocalizations.supportedLocales` for Terminal's three.
@@ -126,6 +126,6 @@ builds on material_ui and cupertino_ui.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. JetBrains Mono (the words) and Liberation Mono (Hebrew, on the same
-advance) use the SIL Open Font License 1.1. Full notices are in `THIRD_PARTY_NOTICES/`, and the faces' licences in
+The package uses the BSD 3-Clause License. JetBrains Mono (the text) and Liberation Mono (Hebrew, on the same
+advance) use the SIL Open Font License 1.1. Full notices are in `THIRD_PARTY_NOTICES/`, and the fonts' licences in
 `assets/fonts/LICENSES/`.

@@ -1,3 +1,25 @@
+## 4.1.0
+
+Plain names, plain docs. Nothing breaks: every old name still works, marked deprecated, and `dart fix --apply` moves
+your code to the new one.
+
+- **Renamed** (the old names are deprecated):
+  - `TermFace` is `TermFont` (a monospace font and its advance); `TermThemeData.face` is `font`, in `copyWith`,
+    `raw`, `from`, `dark` and `light` too; `TermGrid.forFace` is `forFont`.
+  - `TermNavigationDestination.words` is `labelText`.
+  - In `terminal_parts.dart`: `TermCellFace` and `TermBracketFace` are `TermCellLabel` and `TermBracketLabel`;
+    `TermFaceAlign`, `TermShellFace` (its `face` is `builder`) and `TermFaceStates` are `TermTapTargetAlign`,
+    `TermShellDestinationBuilder` and `TermPressableStates`; `TermFramePainter.wordGround` is `textBackground`;
+    `TermCursorCells.inkOf` and `TermFieldCursor.inkOf` are `textColorOf`; `termFrameGround`, `termTapFloor`,
+    `termCursorInk`, `termHoverInk`, `termFaceSize`, `termKeepsStateInk`, `termGround`, `termGroundAs` and
+    `termWordsOf` are `termFrameBackground`, `termMinTapTargetSize`, `termCursorTextColor`, `termHoverTextColor`,
+    `termControlSize`, `termKeepsStateColor`, `termBackground`, `termBackgroundAs` and `termTextOf`.
+- **Deprecated:** `TermKeyFocus`. Terminal's radios and toggle groups show their focus through ui_core's
+  `RawFocusShown`, as every other part does.
+- `TermTheme` reads only the text scale, and the parts that sort by width or keep clear of the keyboard read only
+  those, so a resize rebuilds less.
+- The API docs use plain Flutter words: text, colour, background, font, light and dark mode.
+
 ## 4.0.0
 
 Terminal on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

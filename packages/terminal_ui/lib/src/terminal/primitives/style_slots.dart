@@ -8,10 +8,15 @@ import 'package:ui_core/ui_core.dart';
 
 import '../style.dart';
 
-/// The size of a part's face: [fallback] (Terminal's cells), each finite
+/// The same as [termControlSize].
+@Deprecated('Use termControlSize. This was deprecated in terminal_ui 4.1.0.')
+Size termFaceSize(RawStyleOf own, Size fallback) =>
+    termControlSize(own, fallback);
+
+/// The size of a part's surface: [fallback] (Terminal's cells), each finite
 /// side of [own]'s `fixedSize` in its place, then held between
 /// `minimumSize` and `maximumSize`.
-Size termFaceSize(RawStyleOf own, Size fallback) {
+Size termControlSize(RawStyleOf own, Size fallback) {
   var w = fallback.width;
   var h = fallback.height;
   final fixed = own.fixedSize;
@@ -48,7 +53,7 @@ Widget termFill(OutlinedBorder? outline, Color color, Widget child) =>
       );
 
 /// The slots of [style] that draw a surface round rows: its outline, its
-/// line and its shadows. A menu's fill, padding and words are its rows'.
+/// line and its shadows. A menu's fill, padding and text is its rows'.
 RawStyle? termSurfaceOf(RawStyle? style) => style == null
     ? null
     : RawStyle(
@@ -85,8 +90,8 @@ Widget termSized(
   );
 }
 
-/// A painted face (a button's, a chip's) held to [own]'s size slots: the
-/// face fills the box, its words centred in it as its own layout puts them.
+/// A painted surface (a button's, a chip's) held to [own]'s size slots: the
+/// surface fills the box, its text centred in it as its own layout puts them.
 /// No size slot set: [child] as it is.
 Widget termConstrained(RawStyleOf own, Widget child) => termSizes(own)
     ? ConstrainedBox(constraints: termConstraintsOf(own), child: child)
@@ -118,7 +123,7 @@ BoxConstraints termConstraintsOf(RawStyleOf own) {
 }
 
 /// [child] clipped to [own]'s outline, with its line drawn over it: a part
-/// whose ground is a plain box (a page's cell, a row, a banner) in an app's
+/// whose background is a plain box (a page's cell, a row, a banner) in an app's
 /// shape. Neither set: [child] as it is.
 Widget termShaped(RawStyleOf own, TextDirection direction, Widget child) =>
     termShapedAs(termOutlineOf(own), termSideGiven(own), direction, child);
@@ -245,7 +250,7 @@ OutlinedBorder? termOutlineOf(RawStyleOf own) {
 /// `shape`'s side) when it gives one, else [color] at [width]. A side of
 /// [BorderStyle.none] draws no line (width 0). In an error or turned off,
 /// a plain side gives the width only and the line keeps [color], the part's
-/// own ink for the state ([termKeepsStateInk]).
+/// own text colour for the state ([termKeepsStateColor]).
 ({Color color, double width}) termSideOf(
   RawStyleOf own,
   Color color,
@@ -258,31 +263,37 @@ OutlinedBorder? termOutlineOf(RawStyleOf own) {
   if (side == null) return (color: color, width: width);
   if (side.style == BorderStyle.none) return (color: color, width: 0);
   return (
-    color: termKeepsStateInk(own) ? color : side.color,
+    color: termKeepsStateColor(own) ? color : side.color,
     width: side.width,
   );
 }
 
 const Set<WidgetState> _signals = {WidgetState.error, WidgetState.disabled};
 
-/// Whether a part in an error or turned off keeps its own ink on the line
+/// The same as [termKeepsStateColor].
+@Deprecated(
+  'Use termKeepsStateColor. This was deprecated in terminal_ui 4.1.0.',
+)
+bool termKeepsStateInk(RawStyleOf own) => termKeepsStateColor(own);
+
+/// Whether a part in an error or turned off keeps its own text colour on the line
 /// [own] gives it: when the app's side and edge colours are the same with
 /// and without those states (a plain side), the app gives the line's width
 /// and shape and the state keeps its signal, as Material's InputDecorator
 /// keeps its error colour under a plain `border`. A side or edge that
-/// answers the state itself (a WidgetStateProperty) is the app's ink for it.
-bool termKeepsStateInk(RawStyleOf own) {
+/// answers the state itself (a WidgetStateProperty) is the app's colour for it.
+bool termKeepsStateColor(RawStyleOf own) {
   if (!own.states.any(_signals.contains)) return false;
   final calm = own.at(own.states.difference(_signals));
   return termSideGiven(own)?.color == termSideGiven(calm)?.color &&
       own.sideColor == calm.sideColor;
 }
 
-/// [own]'s `edge`, or null where the part's state keeps its own ink
-/// ([termKeepsStateInk]): the colour a part's brackets or frame take from
+/// [own]'s `edge`, or null where the part's state keeps its own text colour
+/// ([termKeepsStateColor]): the colour a part's brackets or frame take from
 /// the app: `termSideOf(own, termEdgeOf(own) ?? brackets, stroke)`.
 Color? termEdgeOf(RawStyleOf own) =>
-    termKeepsStateInk(own) ? null : own.sideColor;
+    termKeepsStateColor(own) ? null : own.sideColor;
 
 /// [shape] grown by [by] on every side (shrunk when [by] is negative) with
 /// its corners kept concentric: a double line's two lines, a fill out to the
@@ -338,7 +349,7 @@ Path termOutlinePath(
 
 /// Paints [shadows] under [path], as a [BoxShadow] falls under its box, and
 /// outside it only: a frame of cells with no fill of its own shows the
-/// ground through it, not its shade.
+/// background through it, not its shade.
 void termPaintShadows(Canvas canvas, Path path, List<BoxShadow> shadows) {
   if (shadows.isEmpty) return;
   var reach = 0.0;
@@ -361,21 +372,26 @@ void termPaintShadows(Canvas canvas, Path path, List<BoxShadow> shadows) {
   canvas.restore();
 }
 
-/// [child] on a ground of [color]: Terminal's square cells, or [own]'s
+/// The same as [termBackground].
+@Deprecated('Use termBackground. This was deprecated in terminal_ui 4.1.0.')
+Widget termGround(RawStyleOf own, Color color, Widget child) =>
+    termBackground(own, color, child);
+
+/// [child] on a background of [color]: Terminal's square cells, or [own]'s
 /// outline (its `shape`, `borderRadius` or `corners`) with its `side`
 /// drawn round it, as a Material chip's shape holds its fill.
-Widget termGround(RawStyleOf own, Color color, Widget child) {
+Widget termBackground(RawStyleOf own, Color color, Widget child) {
   final shapeSide = own.shape?.side;
   final side =
       own.side ??
       (shapeSide == null || shapeSide == BorderSide.none ? null : shapeSide);
-  return termGroundAs(termOutlineOf(own), side, color, child);
+  return termBackgroundAs(termOutlineOf(own), side, color, child);
 }
 
 /// [child] on [color] within [outline], [side] drawn round it:
-/// [termGround] with the outline and line given, as a nested part takes
+/// [termBackground] with the outline and line given, as a nested part takes
 /// them ([termOutlineIn]).
-Widget termGroundAs(
+Widget termBackgroundAs(
   OutlinedBorder? outline,
   BorderSide? side,
   Color color,
@@ -395,7 +411,16 @@ Widget termGroundAs(
   );
 }
 
-/// Whether [own] gives an outline or a line: the part draws [termGround].
+/// The same as [termBackgroundAs].
+@Deprecated('Use termBackgroundAs. This was deprecated in terminal_ui 4.1.0.')
+Widget termGroundAs(
+  OutlinedBorder? outline,
+  BorderSide? side,
+  Color color,
+  Widget child,
+) => termBackgroundAs(outline, side, color, child);
+
+/// Whether [own] gives an outline or a line: the part draws [termBackground].
 bool termOutlined(RawStyleOf own) =>
     own.shape != null ||
     own.borderRadius != null ||
@@ -462,7 +487,7 @@ class _StyleCursor extends WidgetStateMouseCursor {
   String get debugDescription => 'TermStyleCursor';
 }
 
-/// [child], a face a ui_core part builds (a tree's row, a split button's
+/// [child], a surface a ui_core part builds (a tree's row, a split button's
 /// half, a rating's mark, a slider's thumb), under the `mouseCursor` the
 /// first of [layers] gives at [states]; as it is when none gives one, so the
 /// part's own cursor shows.

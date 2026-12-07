@@ -26,7 +26,7 @@ enum TermTone {
   /// Plain news, dim `·`.
   neutral,
 
-  /// Worth knowing, `i` in the info ink.
+  /// Worth knowing, `i` in the info text colour.
   info,
 
   /// Done and well, `✓` in green.
@@ -38,7 +38,7 @@ enum TermTone {
   /// Failed, `✗` in red.
   error;
 
-  /// The glyph written before the words, from [glyphs]: a dot, `i`, a
+  /// The glyph written before the text, from [glyphs]: a dot, `i`, a
   /// check, `!` or a cross by default.
   String glyphOf(TermGlyphs glyphs) => switch (this) {
     neutral => glyphs.dot,
@@ -48,7 +48,7 @@ enum TermTone {
     error => glyphs.cross,
   };
 
-  /// The tone's ink in [theme].
+  /// The tone's colour in [theme].
   Color colorIn(TermThemeData theme) => switch (this) {
     neutral => theme.dim,
     info => theme.info,
@@ -80,7 +80,7 @@ class TermSpinner extends StatelessWidget {
   /// `alignment`.
   final TermStyle? style;
 
-  /// The dots' ink; null: the accent.
+  /// The dots' colour; null: the accent.
   final Color? color;
 
   /// What a screen reader hears.
@@ -165,7 +165,7 @@ class TermProgressBar extends StatelessWidget {
   /// Whether the percentage is written after it.
   final bool showPercent;
 
-  /// The bar's ink; null: the accent.
+  /// The bar's colour; null: the accent.
   final Color? color;
 
   /// What a screen reader calls it.
@@ -392,13 +392,13 @@ class TermCaret extends StatelessWidget {
   /// The theme's cursor.
   const TermCaret({super.key, this.color, this.style});
 
-  /// Its ink; null: its style's `fill`, else the theme's
+  /// Its text colour; null: its style's `fill`, else the theme's
   /// [TermThemeData.cursorColor].
   final Color? color;
 
   /// Overrides, over the theme's [TermComponentThemes.caret]: `fill` (its
-  /// ink, under [color]), its size slots (the mark's box; a cell by a line
-  /// by default, the mark the face's height in it) and `shape`,
+  /// text colour, under [color]), its size slots (the mark's box; a cell by a line
+  /// by default, the mark the surface's height in it) and `shape`,
   /// `borderRadius`, `corners` and `side` (a block's outline and line).
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
@@ -412,7 +412,7 @@ class TermCaret extends StatelessWidget {
     final cursor = theme.cursor;
     final own = RawStyleOf([style, theme.components.caret], const {});
     final ink = color ?? own.backgroundColor ?? theme.cursorColor;
-    final box = termFaceSize(own, Size(grid.cellWidth, grid.lineHeight));
+    final box = termControlSize(own, Size(grid.cellWidth, grid.lineHeight));
     // An app's size is the mark's own; Terminal's is the face's height in a
     // line.
     final face = termSizes(own) ? box : Size(box.width, grid.fontSize * 1.25);
@@ -576,13 +576,13 @@ RawToastController showTermToast(
 const Duration _toastLeast = Duration(seconds: 4);
 const Duration _toastWithAction = Duration(seconds: 10);
 
-/// One toast's face, as [TermToaster] paints it from [details].
+/// One toast's surface, as [TermToaster] paints it from [details].
 class TermToast extends StatelessWidget {
-  /// The face of [details]' toast.
+  /// The surface of [details]' toast.
   const TermToast({super.key, required this.details, this.style});
 
   /// Overrides, over the theme's [TermComponentThemes.toast]: `fill` (the
-  /// ground), `foreground` (the title) and `edge` (the box lines).
+  /// background), `foreground` (the title) and `edge` (the box lines).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,

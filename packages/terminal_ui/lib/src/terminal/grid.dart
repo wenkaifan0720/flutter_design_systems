@@ -11,7 +11,7 @@ import 'fonts.dart';
 
 /// One cell of the character grid, and the arithmetic of whole cells.
 ///
-/// A cell is one character wide (the face's advance: 600/1000 em for
+/// A cell is one character wide (the font's advance: 600/1000 em for
 /// JetBrains Mono, so 9 px at 15 px) and one line tall (24 px). Every
 /// Terminal part takes a whole number of cells across ([cols]) and a whole
 /// number of lines down ([lines]), so every part lines up with every other
@@ -24,10 +24,10 @@ import 'fonts.dart';
 /// ```
 @immutable
 class TermGrid with Diagnosticable {
-  /// A grid of [fontSize] words on lines [lineHeight] tall, in Terminal's
-  /// face (its advance, 0.6 em). The cell's width is the face's: a theme
-  /// with another face gives its grid that face's advance
-  /// ([TermGrid.forFace]), so the advance is never set on its own.
+  /// A grid of [fontSize] text on lines [lineHeight] tall, in Terminal's
+  /// font (its advance, 0.6 em). The cell's width is the font's: a theme
+  /// with another font gives its grid that font's advance
+  /// ([TermGrid.forFont]), so the advance is never set on its own.
   const TermGrid({this.fontSize = 15, this.lineHeight = 24})
     : assert(fontSize > 0),
       advance = 0.6,
@@ -35,14 +35,18 @@ class TermGrid with Diagnosticable {
 
   const TermGrid._(this.fontSize, this.lineHeight, this.advance, this._face);
 
-  /// This grid set in [face]: its cell as wide as the face's advance, and
-  /// the words [widthOf] measures set in the face and its fallbacks.
-  TermGrid forFace(TermFace face) => face == _face
+  /// The same as [forFont].
+  @Deprecated('Use forFont. This was deprecated in terminal_ui 4.1.0.')
+  TermGrid forFace(TermFace face) => forFont(face);
+
+  /// This grid set in [face]: its cell as wide as the font's advance, and
+  /// the text [widthOf] measures set in the font and its fallbacks.
+  TermGrid forFont(TermFont face) => face == _face
       ? this
       : TermGrid._(fontSize, lineHeight, face.advance, face);
 
   // The face [forFace] set, or null for Terminal's own.
-  final TermFace? _face;
+  final TermFont? _face;
 
   /// The size of every word, in logical pixels.
   final double fontSize;
@@ -50,7 +54,7 @@ class TermGrid with Diagnosticable {
   /// The height of one line, in logical pixels.
   final double lineHeight;
 
-  /// The face's advance, as a fraction of [fontSize]: one character's width.
+  /// The font's advance, as a fraction of [fontSize]: one character's width.
   final double advance;
 
   /// One cell's width: one character.
@@ -60,7 +64,7 @@ class TermGrid with Diagnosticable {
   Size get cell => Size(cellWidth, lineHeight);
 
   /// The line height as a multiple of the font size: what a [TextStyle]'s
-  /// `height` takes so a line of words is exactly one line of the grid.
+  /// `height` takes so a line of text is exactly one line of the grid.
   double get heightFactor => lineHeight / fontSize;
 
   /// [n] cells across, in logical pixels.
@@ -69,7 +73,7 @@ class TermGrid with Diagnosticable {
   /// [n] lines down, in logical pixels.
   double lines(num n) => n * lineHeight;
 
-  /// Room of [horizontal] cells at the start and the end and [vertical]
+  /// Space of [horizontal] cells at the start and the end and [vertical]
   /// lines at the top and the bottom: a padding that keeps what it holds on
   /// the grid (`TermPane(padding: grid.cells(2))`).
   EdgeInsetsDirectional cells(num horizontal, [num vertical = 0]) =>
@@ -96,13 +100,13 @@ class TermGrid with Diagnosticable {
   Size ceil(Size size) =>
       Size(ceilToCols(size.width), ceilToLines(size.height));
 
-  /// The width of [text] set in this grid's face, rounded up to whole
-  /// cells: each character the face draws is a cell (a wide CJK glyph two; a
-  /// direction mark or isolate none), and a run of letters no Terminal face
+  /// The width of [text] set in this grid's font, rounded up to whole
+  /// cells: each character the font draws is a cell (a wide CJK glyph two; a
+  /// direction mark or isolate none), and a run of letters no Terminal font
   /// draws (Arabic, the Indic scripts, Thai, ...: the platform draws them in
-  /// a proportional face) is measured as it is drawn now. Where that face
+  /// a proportional font) is measured as it is drawn now. Where that font
   /// arrives late (the web fetches it once a word needs it), [TermTheme]
-  /// builds what reads its grid again, and this measures the face that came.
+  /// builds what reads its grid again, and this measures the font that came.
   double widthOf(String text) {
     var count = 0;
     var drawn = 0.0;
@@ -137,7 +141,7 @@ class TermGrid with Diagnosticable {
   // To the nearest 1/64 px: on Linux a glyph measures a hair over its advance
   // (9.00006 px where macOS gives 9), and a hair must not cost a whole cell.
   double _measure(String run) {
-    final face = _face ?? TermFace.jetBrainsMono;
+    final face = _face ?? TermFont.jetBrainsMono;
     final painter = TextPainter(
       text: TextSpan(
         text: run,
@@ -197,13 +201,13 @@ class TermGrid with Diagnosticable {
       (rune >= 0xFFE0 && rune <= 0xFFE6) ||
       (rune >= 0x1F300 && rune <= 0x1FAFF);
 
-  /// This grid grown by [factor]: the words, the cell and the line together.
+  /// This grid grown by [factor]: the text, the cell and the line together.
   TermGrid scaled(double factor) => factor == 1
       ? this
       : TermGrid._(fontSize * factor, lineHeight * factor, advance, _face);
 
   /// The theme's grid at [context], grown by the text scale the reader
-  /// chose: every cell and line grows with the words, so layouts reflow by
+  /// chose: every cell and line grows with the text, so layouts reflow by
   /// whole cells.
   static TermGrid of(BuildContext context, TermGrid base) {
     final factor =

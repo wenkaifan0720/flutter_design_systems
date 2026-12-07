@@ -38,19 +38,23 @@ class TermNavigationDestination {
   });
 
   /// Its name. A [Text] is cut to the cells a bar gives it, with an
-  /// ellipsis; any other widget (an icon and words) is laid out as given in
-  /// its place, a bar's slot sized for [semanticLabel]'s words and an icon.
+  /// ellipsis; any other widget (an icon and text) is laid out as given in
+  /// its place, a bar's slot sized for [semanticLabel]'s text and an icon.
   final Widget label;
 
   /// A glyph before the name in the side pane and on the rail: `Text('~')`,
   /// `Text('▶')`, an icon. Null: the rail shows the name's first letter.
   final Widget? glyph;
 
-  /// What a screen reader calls it; null: [label]'s words.
+  /// What a screen reader calls it; null: [label]'s text.
   final String? semanticLabel;
 
-  /// [semanticLabel], or [label]'s words.
-  String get words => semanticLabel ?? termWordsOf(label) ?? '';
+  /// [semanticLabel], or [label]'s text.
+  String get labelText => semanticLabel ?? termTextOf(label) ?? '';
+
+  /// The same as [labelText].
+  @Deprecated('Use labelText. This was deprecated in terminal_ui 4.1.0.')
+  String get words => labelText;
 
   /// The key that goes there, written beside it.
   final SingleActivator? shortcut;
@@ -61,7 +65,7 @@ class TermNavigationDestination {
 
 /// One cell of inverse video that grows in as [amount] goes to 1: a chosen
 /// tab, a current window. A press ([press]) tints the whole cell and
-/// leaves the words whole, as a pressed segment does. The keyboard's focus
+/// leaves the text whole, as a pressed segment does. The keyboard's focus
 /// ([cursor]) is the cursor over it; on the chosen one ([chosen]) hollow,
 /// its inverse cleared.
 class _Inverse extends StatelessWidget {
@@ -93,7 +97,7 @@ class _Inverse extends StatelessWidget {
   final Color? fill;
   final Color? ink;
 
-  /// Whether a pointer is over it: the words of one not chosen take the
+  /// Whether a pointer is over it: the text of one not chosen take the
   /// accent, its cells as they were.
   final bool hovered;
 
@@ -122,7 +126,7 @@ class _Inverse extends StatelessWidget {
         hollow: chosen,
         child: DefaultTextStyle.merge(
           style: TextStyle(
-            color: termCursorInk(
+            color: termCursorTextColor(
               theme,
               Color.lerp(words, theme.background, amount)!,
               cursor,
@@ -195,7 +199,7 @@ class _FillFromFoot extends CustomPainter {
 /// A tab bar: each tab its number and its label, `1 steps  2 log  3 env`,
 /// the chosen one in inverse video. The number is the key that picks it
 /// (with Alt), and the app binds it; it is written in the reader's digits
-/// (an Arabic app's `١`). Under the pointer a tab's words take
+/// (an Arabic app's `١`). Under the pointer a tab's text takes
 /// the accent; the cursor is the keyboard's alone.
 ///
 /// The behaviour is ui_core's [RawTabBar]: the bar is one tab stop, on
@@ -224,16 +228,16 @@ class TermTabBar extends StatefulWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.tabBar]: `fill` (the
-  /// current tab's inverse) and `foreground` (a tab's words).
+  /// current tab's inverse) and `foreground` (a tab's text).
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
-  /// The tabs' labels: a [Text] in the tab's ink, any other widget (an icon
-  /// and words) laid out as given on whole cells. A screen reader hears a
-  /// [Text]'s words.
+  /// The tabs' labels: a [Text] in the tab's colour, any other widget (an icon
+  /// and text) laid out as given on whole cells. A screen reader hears a
+  /// [Text]'s text.
   final List<Widget> tabs;
 
   /// The chosen tab.
@@ -322,7 +326,7 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
         scrollInsets: EdgeInsets.symmetric(horizontal: grid.cols(2)),
         tabs: [
           for (final label in widget.tabs)
-            RawTab(label: termWordsOf(label) ?? '', enabled: enabled),
+            RawTab(label: termTextOf(label) ?? '', enabled: enabled),
         ],
         tabBuilder: (context, tab, details) {
           final i = details.index;
@@ -372,7 +376,7 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
                                 style: theme.textStyle
                                     .merge(own.textStyle)
                                     .copyWith(
-                                      color: termCursorInk(
+                                      color: termCursorTextColor(
                                         theme,
                                         Color.lerp(
                                           theme.accent,
@@ -432,7 +436,7 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
 /// too short for the title as well, the title stands alone, cut at its end
 /// where it must be, and the path is heard with it), and [actions] at the
 /// end. One line under a pointer, two under a finger (its
-/// buttons' floor), on the surface's ground with a rule under it.
+/// buttons' minimum tap target), on the surface's background with a rule under it.
 ///
 /// ```dart
 /// TermTopBar(
@@ -453,7 +457,7 @@ class TermTopBar extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.topBar]: `fill` (the
-  /// ground), `foreground` (the title) and `edge` (the rule under it).
+  /// background), `foreground` (the title) and `edge` (the rule under it).
   ///
   /// `mouseCursor` doesn't apply: the bar takes no press; its leading and actions read their
   /// own.
@@ -492,7 +496,7 @@ class TermTopBar extends StatelessWidget {
       ),
       child: SizedBox(
         // A finger's floor in whole lines, or the app's size.
-        height: termFaceSize(
+        height: termControlSize(
           own,
           Size(0, height < grid.lineHeight ? grid.lineHeight : height),
         ).height,
@@ -528,8 +532,8 @@ class TermTopBar extends StatelessWidget {
                       // steps whole after the title while they fit. The
                       // title wins the line: with no step beside it, it
                       // stands alone and the path is heard with it.
-                      final words = termWordsOf(subtitle!);
-                      final titleWords = termWordsOf(title);
+                      final words = termTextOf(subtitle!);
+                      final titleWords = termTextOf(title);
                       // A widget title or subtitle: the two side by side,
                       // the subtitle clipped at the line's end.
                       if (words == null || titleWords == null) {
@@ -657,7 +661,7 @@ class TermTopBar extends StatelessWidget {
 /// [subtitle] and [actions], a back key before them where its route can go
 /// back), then [body], scrolling under it, on a column at most [maxCols]
 /// cells wide at the screen's start, or the whole width when null. It
-/// fills the room it is given: a [TermScaffold]'s branch, a pushed route.
+/// fills the space it is given: a [TermScaffold]'s branch, a pushed route.
 ///
 /// Give a desk's form [formCols], so its labels stay near their fields and
 /// a book's title near its status; a list or a table takes the width.
@@ -812,7 +816,7 @@ class _GroundWithRule extends CustomPainter {
 /// its windows: `1:home  2:runs*  3:deploy  4:config`, the current one in
 /// inverse video and marked `*`, so it reads without colour too.
 ///
-/// It stays one line, as Material's NavigationBar does: its words grow with
+/// It stays one line, as Material's NavigationBar does: its text grows with
 /// the reader's text to 1.3 times their size at most, and where the line
 /// can't hold every number and name, the names stand alone (`home  runs*`),
 /// then closer, a blank cell between each and the next, then the longest are
@@ -849,7 +853,7 @@ class TermNavigationBar extends StatelessWidget {
   final ValueChanged<int>? onDestinationSelected;
 
   /// Overrides, over the theme's [TermComponentThemes.navigationBar]: `fill`
-  /// (the current item's inverse), `foreground` (the words) and `edge` (the
+  /// (the current item's inverse), `foreground` (the text) and `edge` (the
   /// rule over the bar).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -879,7 +883,7 @@ class TermNavigationBar extends StatelessWidget {
           )
         : name;
     // The bar's height: a finger's floor in whole lines, or the app's.
-    final lines = termFaceSize(
+    final lines = termControlSize(
       bar,
       Size(0, height < grid.lineHeight ? grid.lineHeight : height),
     ).height;
@@ -916,7 +920,7 @@ class TermNavigationBar extends StatelessWidget {
             shape: termOutlineOf(bar),
             side: termSideGiven(bar),
             child: SizedBox(
-              height: termFaceSize(bar, Size(0, grid.lineHeight)).height,
+              height: termControlSize(bar, Size(0, grid.lineHeight)).height,
               child: Padding(
                 padding: padded
                     ? bar.padding(Directionality.of(context)) ??
@@ -928,7 +932,7 @@ class TermNavigationBar extends StatelessWidget {
                   DefaultTextStyle.merge(
                     style: bar.textStyle,
                     child: ExcludeSemantics(
-                      child: termWordsOf(destinations[i].label) != null
+                      child: termTextOf(destinations[i].label) != null
                           ? Text(
                               text,
                               maxLines: 1,
@@ -976,8 +980,8 @@ class TermNavigationBar extends StatelessWidget {
     final shell = TermShellDestinations.maybeOf(context);
     Widget item(int i, String text, {int? lead, bool padded = true}) =>
         shell != null
-        ? TermShellFace(
-            face: (context, states) =>
+        ? TermShellDestinationBuilder(
+            builder: (context, states) =>
                 face(i, text, states, lead: lead, padded: padded),
             child: shell[i],
           )
@@ -987,7 +991,7 @@ class TermNavigationBar extends StatelessWidget {
                 : () => onDestinationSelected!(i),
             selected: i == selectedIndex,
             semanticSelected: i == selectedIndex,
-            semanticLabel: destinations[i].words,
+            semanticLabel: destinations[i].labelText,
             mouseCursor: termMouseCursor([
               style,
               TermTheme.of(context).components.navigationBar,
@@ -1017,7 +1021,7 @@ class TermNavigationBar extends StatelessWidget {
             // A widget name stands in its words' place: an icon's two cells
             // and the words a screen reader hears, kept whole.
             String nameOf(TermNavigationDestination d) =>
-                termWordsOf(d.label) ?? '  ${d.semanticLabel ?? ''}';
+                termTextOf(d.label) ?? '  ${d.semanticLabel ?? ''}';
             final numbered = [
               for (var i = 0; i < n; i++)
                 '${number(i)}:${nameOf(destinations[i])}',
@@ -1227,7 +1231,7 @@ class TermSideBar extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.sideBar]: `fill` (the
-  /// current row's inverse) and `foreground` (the rows' words), and `edge`
+  /// current row's inverse) and `foreground` (the rows' text), and `edge`
   /// (the pane's lines).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1306,8 +1310,8 @@ class TermSideBar extends StatelessWidget {
             children: [
               for (var i = 0; i < destinations.length; i++)
                 if (shell != null)
-                  TermShellFace(
-                    face: (context, states) => TermFaceStates(
+                  TermShellDestinationBuilder(
+                    builder: (context, states) => TermPressableStates(
                       states: states,
                       child: row(i, pressable: false),
                     ),
@@ -1332,16 +1336,16 @@ class TermSideBar extends StatelessWidget {
   }
 }
 
-/// One stretch of a [TermStatusLine]: words, in an optional [color].
+/// One stretch of a [TermStatusLine]: text, in an optional [color].
 @immutable
 class TermStatusSegment {
   /// A segment reading [text].
   const TermStatusSegment(this.text, {this.color, this.semanticLabel});
 
-  /// Its words.
+  /// Its text.
   final String text;
 
-  /// Its ink; null: dim.
+  /// Its text colour; null: dim.
   final Color? color;
 
   /// What a screen reader hears in place of [text].
@@ -1351,7 +1355,7 @@ class TermStatusSegment {
 /// The status line at the foot of a screen: [mode] in a block of the
 /// accent, then [segments] (the project, the branch, the counts), and at
 /// the end the [keys] that work here, written `^K palette  ? help`. One
-/// line, on the surface's ground.
+/// line, on the surface's background.
 ///
 /// ```dart
 /// const TermStatusLine(
@@ -1371,8 +1375,8 @@ class TermStatusLine extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.statusLine]: `fill`
-  /// (the ground) and `foreground` (a segment's words without its own
-  /// ink).
+  /// (the background) and `foreground` (a segment's text without its own
+  /// text colour).
   ///
   /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `alignment` and `textStyle`.
@@ -1396,7 +1400,7 @@ class TermStatusLine extends StatelessWidget {
     final line = ColoredBox(
       color: own.backgroundColor ?? theme.surface,
       child: SizedBox(
-        height: termFaceSize(own, Size(0, grid.lineHeight)).height,
+        height: termControlSize(own, Size(0, grid.lineHeight)).height,
         child: Row(
           children: [
             if (mode != null)

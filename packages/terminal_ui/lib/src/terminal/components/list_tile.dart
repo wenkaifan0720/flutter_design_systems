@@ -24,14 +24,14 @@ import 'containers.dart';
 import 'pane.dart';
 
 /// A row of a list, as a terminal program lists things: [title] in the
-/// words' ink, [subtitle] dim, [leading] (a status glyph) before them and
+/// text colour, [subtitle] dim, [leading] (a status glyph) before them and
 /// [trailing] (a time, a count, a key) at the end.
 ///
 /// From [besideCols] cells wide (a desk's pane) it is one line, [subtitle]
 /// beside [title] as a column (where it starts: [titleCols]); narrower (a
 /// phone, a narrow window or pane, whatever the pointer) it is two lines,
 /// [subtitle] under [title]. Under a finger it is two lines tall either way,
-/// its floor. [trailing] takes at most half the row; in a two-line row with
+/// its minimum. [trailing] takes at most half the row; in a two-line row with
 /// a [subtitle] it stands at the end of the second line, in every row, and
 /// where the subtitle and it don't both fit (an author on a phone at large
 /// text), on a third line of its own, at the end, as it goes under the
@@ -39,7 +39,7 @@ import 'pane.dart';
 /// [subtitle] of plain `Text` longer than its line wraps at whole words, a
 /// line more for each, as Material's `ListTile` does; a word longer than
 /// the line is cut after its last whole letter, with `…`, and a screen
-/// reader hears the words whole. Where the words wrap, [trailing] stands at
+/// reader hears the text whole. Where the text wraps, [trailing] stands at
 /// the end of their last line if it fits there, else on a line of its own.
 /// The
 /// row runs from edge to edge (put rows in a [TermPane.list]) and keeps a
@@ -61,8 +61,8 @@ import 'pane.dart';
 /// )
 /// ```
 ///
-/// Reads [TermStyle]'s `fill` (the row's ground), `foreground` (the
-/// words), `edge` (the focus block) and `textStyle`.
+/// Reads [TermStyle]'s `fill` (the row's background), `foreground` (the
+/// text), `edge` (the focus block) and `textStyle`.
 class TermListTile extends StatelessWidget {
   /// The cells from which a row stands on one line, its [subtitle] a
   /// column beside its [title].
@@ -87,7 +87,7 @@ class TermListTile extends StatelessWidget {
     this.action,
   });
 
-  /// Before the words: a status glyph, a marker.
+  /// Before the text: a status glyph, a marker.
   final Widget? leading;
 
   /// What the row is.
@@ -102,8 +102,8 @@ class TermListTile extends StatelessWidget {
 
   /// A control after the row's end (the row's menu key). It stands on the
   /// chosen row's bar, drawn in inverse video with it, but is its own
-  /// target and its own node, apart from the row's press and the words
-  /// read with it. In a row of more than one line it stands on the title's
+  /// target and its own node, apart from the row's press and the text
+  /// reads with it. In a row of more than one line it stands on the title's
   /// first line.
   ///
   /// ```dart
@@ -123,7 +123,7 @@ class TermListTile extends StatelessWidget {
   /// The cells [leading] and [title] take on a row whose [subtitle] stands
   /// beside them; null: three fifths of the row. Give a list's rows one
   /// number, so their subtitles start in one column: a list of short names
-  /// with long messages gives the messages the room.
+  /// with long messages gives the messages the space.
   final int? titleCols;
 
   /// Called on a press, Return or Space; null: the row only shows.
@@ -134,14 +134,14 @@ class TermListTile extends StatelessWidget {
 
   /// Whether the row is an option in a list a field opens (a
   /// [TermSelect]'s): the pointer over it marks it as the keys on it do,
-  /// its words in the accent, so the row a press would take shows before
+  /// its text in the accent, so the row a press would take shows before
   /// the press, apart from the chosen one's bar; the keys add the cursor. A
-  /// row in a page's list keeps its words, and only the keys mark it.
+  /// row in a page's list keeps its text, and only the keys mark it.
   /// In a list the pointer opened, the keys' mark waits for a key
   /// ([TermMenuMarks]).
   final bool option;
 
-  /// Whether it takes presses; a disabled row is drawn in the rule's ink.
+  /// Whether it takes presses; a disabled row is drawn in the rule's colour.
   final bool enabled;
 
   /// {@macro term.focusNode}
@@ -150,11 +150,11 @@ class TermListTile extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// What a screen reader says in place of the row's words.
+  /// What a screen reader says in place of the row's text.
   final String? semanticLabel;
 
   /// Overrides, over the theme's [TermComponentThemes.listTile]: `fill`
-  /// (selected or pressed), `foreground` (the words), `edge` (the
+  /// (selected or pressed), `foreground` (the text), `edge` (the
   /// keyboard's cursor) and `textStyle` (the title's colour and weight).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -244,7 +244,7 @@ class TermListTile extends StatelessWidget {
                     own.foregroundColor ??
                     (disabled
                         ? theme.rule
-                        : termCursorInk(
+                        : termCursorTextColor(
                             theme,
                             Color.lerp(
                               // An option's marked words take the accent, off the
@@ -271,7 +271,7 @@ class TermListTile extends StatelessWidget {
                 )!;
                 final dim = disabled
                     ? theme.rule
-                    : termCursorInk(
+                    : termCursorTextColor(
                         theme,
                         Color.lerp(dimOnBar, theme.background, inverse)!,
                         cursor,
@@ -516,7 +516,10 @@ class TermListTile extends StatelessWidget {
                         ),
                       ),
                       child: SizedBox(
-                        height: termFaceSize(own, Size(0, lh * lines)).height,
+                        height: termControlSize(
+                          own,
+                          Size(0, lh * lines),
+                        ).height,
                         child: Padding(
                           padding:
                               own.padding(Directionality.of(context)) ??
@@ -536,7 +539,7 @@ class TermListTile extends StatelessWidget {
 
     // A shell's destination: the shell presses it and speaks for it; the
     // row paints in its states.
-    final given = onTap == null ? TermFaceStates.maybeOf(context) : null;
+    final given = onTap == null ? TermPressableStates.maybeOf(context) : null;
     if (given != null) return row(given);
     Widget tile(WidgetStatesController? states) => MergeSemantics(
       child: interactive
@@ -796,7 +799,7 @@ class _ActionRowState extends State<_ActionRow> {
         // The action's width: its tap target's floor, or a bracketed
         // glyph's three cells. In a row of more than one line it stands on
         // the title's line, its face at the top of its target.
-        final floor = termTapFloor(context);
+        final floor = termMinTapTargetSize(context);
         final room =
             box.maxWidth - math.max(floor.width, grid.cols(3)) - grid.cellWidth;
         final top = box.hasBoundedWidth && widget.manyLines(room);
@@ -857,7 +860,7 @@ class _ActionRowState extends State<_ActionRow> {
                       inverted,
                       inverse * (1 - cursor),
                     ),
-                    child: TermFaceAlign(
+                    child: TermTapTargetAlign(
                       alignment: top
                           ? AlignmentDirectional.topCenter
                           : AlignmentDirectional.center,
@@ -920,7 +923,7 @@ class TermSectionHeader extends StatelessWidget {
   /// What the rows below are.
   final Widget title;
 
-  /// Dim words at the line's end.
+  /// Dim text at the line's end.
   final Widget? trailing;
 
   @override

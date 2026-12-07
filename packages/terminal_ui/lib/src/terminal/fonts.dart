@@ -1,13 +1,13 @@
-/// Where Terminal's face comes from. The `terminal_ui` package bundles
+/// Where Terminal's font comes from. The `terminal_ui` package bundles
 /// JetBrains Mono NL (and Liberation Mono, its fallback for Hebrew):
-/// [TermFace.jetBrainsMono], loaded by [termLoadFonts]. [TermFace] names an
+/// [TermFont.jetBrainsMono], loaded by [termLoadFonts]. [TermFont] names an
 /// app's own monospace.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// The package that bundles Terminal's faces, or null when the app does.
+/// The package that bundles Terminal's fonts, or null when the app does.
 /// Every Terminal text style passes it as `TextStyle.package`.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? _termFontPackage = 'terminal_ui';
@@ -21,18 +21,23 @@ const String _termFontFamily = 'JetBrainsMono';
 /// takes the same cells.
 const String _termFallbackFontFamily = 'LiberationMono';
 
-/// A monospace face and its advance, which travel together: the advance
+/// A monospace font and its advance, which travel together: the advance
 /// (one character's width, as a fraction of the font size) is the width of
-/// a cell of the grid, so a face can only be set with its own.
+/// a cell of the grid, so a font can only be set with its own.
 ///
-/// [TermFace.jetBrainsMono] is Terminal's (bundled). An app with a brand
-/// monospace bundles it and names it here; a proportional face can't be
-/// one, since its words would not stand in cells.
+/// [TermFont.jetBrainsMono] is Terminal's (bundled). An app with a brand
+/// monospace bundles it and names it here; a proportional font can't be
+/// one, since its text would not stand in cells.
 ///
 /// ```dart
-/// const plex = TermFace(family: 'IBMPlexMono', advance: 0.6);
-/// final theme = TermThemeData.dark(face: plex);
+/// const plex = TermFont(family: 'IBMPlexMono', advance: 0.6);
+/// final theme = TermThemeData.dark(font: plex);
 /// ```
+// ignore: deprecated_member_use_from_same_package
+typedef TermFont = TermFace;
+
+/// The same as [TermFont].
+@Deprecated('Use TermFont. This was deprecated in terminal_ui 4.1.0.')
 @immutable
 class TermFace with Diagnosticable {
   /// The monospace [family], each character [advance] em wide.
@@ -61,7 +66,7 @@ class TermFace with Diagnosticable {
   /// The package that bundles it, or null when the app does.
   final String? package;
 
-  /// Families a character the face lacks falls back to, in order: each
+  /// Families a character the font lacks falls back to, in order: each
   /// should share its advance.
   final List<String> fallback;
 
@@ -93,14 +98,14 @@ class TermFace with Diagnosticable {
 String _termRegisteredFamily(String family) =>
     _termFontPackage == null ? family : 'packages/$_termFontPackage/$family';
 
-/// The faces Terminal bundles, by family, each file's name under
+/// The fonts Terminal bundles, by family, each file's name under
 /// `assets/fonts/`.
 const Map<String, List<String>> _faces = {
   _termFontFamily: ['JetBrainsMonoNL-Regular', 'JetBrainsMonoNL-Bold'],
   _termFallbackFontFamily: ['LiberationMono-Regular', 'LiberationMono-Bold'],
 };
 
-/// Loads the faces Terminal bundles into a widget test.
+/// Loads the fonts Terminal bundles into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and
 /// on the web before the first frame. `flutter_test` doesn't, and draws text in

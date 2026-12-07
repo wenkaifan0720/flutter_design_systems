@@ -7,7 +7,7 @@ import 'package:flutter/painting.dart';
 /// How the cursor marks its cell: a block over it (Terminal's own), a bar at its start, a line under it, or its
 /// outline.
 enum TermCursorShape {
-  /// A block over the cell; the words on it turn to the ground's colour.
+  /// A block over the cell; the text on it turns to the background's colour.
   block,
 
   /// A bar at the start of the cell.

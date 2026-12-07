@@ -36,15 +36,15 @@ class TermSelectItem<T> {
   /// What choosing it sets.
   final T value;
 
-  /// Its words: what a screen reader hears, and what a typed letter jumps
+  /// Its text: what a screen reader hears, and what a typed letter jumps
   /// by.
   final String label;
 
-  /// What it shows in place of [label]'s words, in the menu and in the
-  /// field once chosen: an icon and words, say. Null: [label].
+  /// What it shows in place of [label]'s text, in the menu and in the
+  /// field once chosen: an icon and text, say. Null: [label].
   final Widget? child;
 
-  /// Dim words beside it: what it means, a count.
+  /// Dim text beside it: what it means, a count.
   final String? detail;
 
   /// Whether it can be chosen.
@@ -58,7 +58,7 @@ class TermSelectItem<T> {
 /// it, round from the last to the first, Home and End go to the ends, a
 /// letter to the next item it starts; Return chooses, Escape closes it and
 /// the keys are back on the field. The pointer over an item, and the keys
-/// on one, mark it with the accent: its words, and a block at its start.
+/// on one, mark it with the accent: its text, and a block at its start.
 ///
 /// ```dart
 /// TermSelect<String>(
@@ -136,7 +136,7 @@ class TermSelect<T> extends StatefulWidget {
   /// What the select is, cut into the frame's top line.
   final String? labelText;
 
-  /// The dim words while nothing is chosen.
+  /// The dim text while nothing is chosen.
   final String? hintText;
 
   /// Help, cut into the bottom line.
@@ -145,7 +145,7 @@ class TermSelect<T> extends StatefulWidget {
   /// What is wrong, in place of the help; null while it is fine.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s words (see
+  /// The label as a widget, in place of [labelText]'s text (see
   /// [TermTextField.label]).
   final Widget? label;
 
@@ -251,12 +251,12 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
               overflow: TextOverflow.ellipsis,
               style: chosen == null
                   ? theme.dimStyle.copyWith(
-                      color: TermFieldCursor.inkOf(context, theme.dim),
+                      color: TermFieldCursor.textColorOf(context, theme.dim),
                     )
                   : theme.textStyle
                         .merge(rest.textStyle)
                         .copyWith(
-                          color: TermFieldCursor.inkOf(
+                          color: TermFieldCursor.textColorOf(
                             context,
                             enabled
                                 ? rest.foregroundColor ?? theme.foreground
@@ -270,7 +270,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
             child: Text(
               context.termGlyphs.dropdown,
               style: theme.textStyle.copyWith(
-                color: TermFieldCursor.inkOf(
+                color: TermFieldCursor.textColorOf(
                   context,
                   enabled ? theme.accent : theme.rule,
                 ),
@@ -286,9 +286,9 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
     Widget field(RawOverlayAnchor? anchor) => TermListOpen(
       open: anchor?.isOpen ?? false,
       child: RawInputDecorator(
-        labelText: widget.labelText ?? termWordsOf(widget.label),
-        helperText: widget.helperText ?? termWordsOf(widget.helper),
-        errorText: widget.errorText ?? termWordsOf(widget.error),
+        labelText: widget.labelText ?? termTextOf(widget.label),
+        helperText: widget.helperText ?? termTextOf(widget.helper),
+        errorText: widget.errorText ?? termTextOf(widget.error),
         isError: widget.error != null,
         enabled: enabled,
         focusNode: _focus,
@@ -378,7 +378,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
       ),
       controller: _menu,
       arrowKeyNavigation: true,
-      semanticLabel: widget.labelText ?? termWordsOf(widget.label),
+      semanticLabel: widget.labelText ?? termTextOf(widget.label),
       placement: RawPopoverPlacement(
         gap: 0,
         margin: cw,
@@ -396,7 +396,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
               ? TermFieldLine.indentOf(
                   grid,
                   info.anchorRect.width,
-                  widget.labelText ?? termWordsOf(widget.label),
+                  widget.labelText ?? termTextOf(widget.label),
                   widget.labelCols,
                   hasLabel: widget.label != null,
                 )

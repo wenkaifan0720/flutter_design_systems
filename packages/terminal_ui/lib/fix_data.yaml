@@ -185,3 +185,258 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'brackets'
+
+  # 4.1.0: plain names for coined ones (the old names are deprecated).
+  - title: "Rename to 'TermFont'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      class: 'TermFace'
+    changes:
+      - kind: 'rename'
+        newName: 'TermFont'
+  - title: "Rename to 'TermTapTargetAlign'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      class: 'TermFaceAlign'
+    changes:
+      - kind: 'rename'
+        newName: 'TermTapTargetAlign'
+  - title: "Rename to 'TermShellDestinationBuilder'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      class: 'TermShellFace'
+    changes:
+      - kind: 'rename'
+        newName: 'TermShellDestinationBuilder'
+  - title: "Rename to 'TermPressableStates'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      class: 'TermFaceStates'
+    changes:
+      - kind: 'rename'
+        newName: 'TermPressableStates'
+  - title: "Rename to 'builder'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      getter: 'face'
+      inClass: 'TermShellFace'
+    changes:
+      - kind: 'rename'
+        newName: 'builder'
+  - title: "Rename to 'font'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      constructor: 'raw'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'font'
+  - title: "Rename to 'font'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      method: 'copyWith'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'font'
+  - title: "Rename to 'font'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      getter: 'face'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'font'
+  - title: "Rename to 'textBackground'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      constructor: ''
+      inClass: 'TermFramePainter'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wordGround'
+        newName: 'textBackground'
+  - title: "Rename to 'textBackground'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      getter: 'wordGround'
+      inClass: 'TermFramePainter'
+    changes:
+      - kind: 'rename'
+        newName: 'textBackground'
+  - title: "Rename to 'TermCellLabel'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      class: 'TermCellFace'
+    changes:
+      - kind: 'rename'
+        newName: 'TermCellLabel'
+  - title: "Rename to 'TermBracketLabel'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      class: 'TermBracketFace'
+    changes:
+      - kind: 'rename'
+        newName: 'TermBracketLabel'
+  - title: "Rename to 'forFont'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      method: 'forFace'
+      inClass: 'TermGrid'
+    changes:
+      - kind: 'rename'
+        newName: 'forFont'
+  - title: "Rename to 'textColorOf'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      method: 'inkOf'
+      inClass: 'TermCursorCells'
+    changes:
+      - kind: 'rename'
+        newName: 'textColorOf'
+  - title: "Rename to 'textColorOf'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      method: 'inkOf'
+      inClass: 'TermFieldCursor'
+    changes:
+      - kind: 'rename'
+        newName: 'textColorOf'
+  - title: "Rename to 'termFrameBackground'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      function: 'termFrameGround'
+    changes:
+      - kind: 'rename'
+        newName: 'termFrameBackground'
+  - title: "Rename to 'termMinTapTargetSize'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      function: 'termTapFloor'
+    changes:
+      - kind: 'rename'
+        newName: 'termMinTapTargetSize'
+  - title: "Rename to 'termCursorTextColor'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      function: 'termCursorInk'
+    changes:
+      - kind: 'rename'
+        newName: 'termCursorTextColor'
+  - title: "Rename to 'termHoverTextColor'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      function: 'termHoverInk'
+    changes:
+      - kind: 'rename'
+        newName: 'termHoverTextColor'
+  - title: "Rename to 'termControlSize'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      function: 'termFaceSize'
+    changes:
+      - kind: 'rename'
+        newName: 'termControlSize'
+  - title: "Rename to 'termKeepsStateColor'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      function: 'termKeepsStateInk'
+    changes:
+      - kind: 'rename'
+        newName: 'termKeepsStateColor'
+  - title: "Rename to 'termBackground'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      function: 'termGround'
+    changes:
+      - kind: 'rename'
+        newName: 'termBackground'
+  - title: "Rename to 'termTextOf'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      function: 'termWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'termTextOf'
+  - title: "Rename to 'font'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      constructor: 'from'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'font'
+  - title: "Rename to 'font'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      constructor: 'dark'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'font'
+  - title: "Rename to 'font'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      constructor: 'light'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'font'
+  - title: "Rename to 'termBackgroundAs'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      function: 'termGroundAs'
+    changes:
+      - kind: 'rename'
+        newName: 'termBackgroundAs'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      getter: 'words'
+      inClass: 'TermNavigationDestination'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'builder'"
+    date: 2026-12-06
+    element:
+      uris: ['terminal_parts.dart', 'terminal_ui.dart']
+      constructor: ''
+      inClass: 'TermShellFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'builder'

@@ -15,8 +15,8 @@ import '../theme.dart';
 import 'feedback.dart';
 import 'route.dart';
 
-/// The theme [TermHost] and [TermApp] put in force: by night [darkTheme] or
-/// [palette]'s, by day [theme] or [palette]'s.
+/// The theme [TermHost] and [TermApp] put in force: in dark mode [darkTheme] or
+/// [palette]'s, in light mode [theme] or [palette]'s.
 TermThemeData _themeOf(
   Brightness wanted, {
   TermThemeData? theme,
@@ -30,27 +30,27 @@ TermThemeData _themeOf(
 }
 
 /// Terminal over a whole app, its one mount: the theme for the brightness
-/// in force ([theme] by day, [darkTheme] by night, or a [palette]'s),
-/// published as a [TermTheme] (the grid, the words, the page motion, the
-/// tap floor); the screen painted behind the app, the status bar's polarity,
-/// and the toasts ([TermToaster]) for [showTermToast]. Day to night, or
+/// in force ([theme] in light mode, [darkTheme] in dark mode, or a [palette]'s),
+/// published as a [TermTheme] (the grid, the text, the page motion, the
+/// minimum tap target); the screen painted behind the app, the status bar's polarity,
+/// and the toasts ([TermToaster]) for [showTermToast]. Light to dark, or
 /// one palette to another, the screen blends across in 200 ms
 /// ([AnimatedTermTheme]); under Reduce Motion it cuts.
 ///
-/// Which theme: by day [theme], or, when it is null,
-/// `TermThemeData.fromPalette(palette, Brightness.light)`; by night
+/// Which theme: in light mode [theme], or, when it is null,
+/// `TermThemeData.fromPalette(palette, Brightness.light)`; in dark mode
 /// [darkTheme], or `TermThemeData.fromPalette(palette, Brightness.dark)`.
 /// A given [theme] or [darkTheme] is used whole: [palette] doesn't change
-/// it. Day or night is [brightness], or the platform's when it is null. The
+/// it. Light or dark is [brightness], or the platform's when it is null. The
 /// window's width plays no part: the grid is the theme's
-/// [TermThemeData.grid] grown by the reader's text scale, and the tap floor
+/// [TermThemeData.grid] grown by the reader's text scale, and the minimum tap target
 /// follows the pointer (two lines for a finger, one for a mouse), on a phone
 /// as at a desk. Terminal has no density knob: a denser or roomier screen is
 /// another [TermThemeData.grid].
 ///
 /// [TermApp] mounts it over its pages. Under `MaterialApp`, `CupertinoApp`
 /// or [WidgetsApp], mount it once in the app's `builder`, above its
-/// Navigator, so every page, dialog and menu stands inside it. Load the bundled faces with
+/// Navigator, so every page, dialog and menu stands inside it. Load the bundled fonts with
 /// [termLoadFonts] before the first frame. A bare [TermTheme] gives a
 /// subtree the theme alone: no toasts, no screen, no fade.
 ///
@@ -71,13 +71,13 @@ class TermHost extends StatelessWidget {
     super.key,
   });
 
-  /// The light theme; null is the [palette]'s by day.
+  /// The light theme; null is the [palette]'s in light mode.
   final TermThemeData? theme;
 
-  /// The dark theme; null is the [palette]'s by night.
+  /// The dark theme; null is the [palette]'s in dark mode.
   final TermThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
   /// the app's own ([TermThemeData.fromPalette]); null is
   /// [TermThemeData.defaultPalette].
   final RawNamedPalette? palette;
@@ -149,18 +149,18 @@ class TermHost extends StatelessWidget {
 /// it, as `CupertinoApp` is Cupertino's. It is all an app needs from
 /// Terminal, with no Material in the app's code:
 ///
-/// * [TermHost] over every page, dialog and menu, with the theme by day
-///   ([theme]) and by night ([darkTheme]), or a [palette]'s, in the
+/// * [TermHost] over every page, dialog and menu, with the theme in light mode
+///   ([theme]) and in dark mode ([darkTheme]), or a [palette]'s, in the
 ///   [brightness] asked for or the platform's;
 /// * Terminal's screen change ([TermPageRoute]) for [home] and every page
 ///   pushed by name;
-/// * the grid's words as the default text style;
+/// * the grid's text as the default text style;
 /// * a scroll that stretches at its end on Android, as Material's does, with
 ///   no glow, and Terminal's bar on a desktop (one cell wide, as
 ///   `TermScrollArea`'s);
-/// * the words Terminal and ui_core say ([TermLocalizations],
+/// * the text Terminal and ui_core say ([TermLocalizations],
 ///   [RawWidgetsLocalizations]), each language's reading direction (Arabic,
-///   Persian, Hebrew, Pashto, Sindhi and Urdu right to left), and English words for
+///   Persian, Hebrew, Pashto, Sindhi and Urdu right to left), and English text for
 ///   a text field's copy and paste menu in every language.
 ///
 /// An app's own [localizationsDelegates] come first and win: material_ui's
@@ -169,9 +169,9 @@ class TermHost extends StatelessWidget {
 /// [supportedLocales]; Flutter resolves the device's language to one of
 /// them.
 ///
-/// Load the bundled faces with [termLoadFonts] after
+/// Load the bundled fonts with [termLoadFonts] after
 /// `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so
-/// nothing is measured in a fallback face.
+/// nothing is measured in a fallback font.
 ///
 /// ```dart
 /// TermApp(
@@ -305,17 +305,17 @@ class TermApp extends StatefulWidget {
   /// accent.
   final Color? color;
 
-  /// The theme by day; null is [palette]'s by day.
+  /// The theme in light mode; null is [palette]'s in light mode.
   final TermThemeData? theme;
 
-  /// The theme by night; null is [palette]'s by night.
+  /// The theme in dark mode; null is [palette]'s in dark mode.
   final TermThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null
   /// ([TermThemeData.fromPalette]); null is Terminal's own.
   final RawNamedPalette? palette;
 
-  /// Day or night; null follows the platform.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The app's language; null is the device's, resolved against

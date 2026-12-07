@@ -1,5 +1,5 @@
 /// What every Terminal control shares: a target of whole cells at the
-/// look's floor, and the press and focus that move in springs.
+/// look's minimum, and the press and focus that move in springs.
 library;
 
 import 'dart:math' as math;
@@ -14,21 +14,27 @@ import '../theme.dart';
 import 'box.dart';
 import 'spring.dart';
 
-/// The tap floor where [context] stands: Terminal's own (two lines for a
+/// The same as [termMinTapTargetSize].
+@Deprecated(
+  'Use termMinTapTargetSize. This was deprecated in terminal_ui 4.1.0.',
+)
+Size termTapFloor(BuildContext context) => termMinTapTargetSize(context);
+
+/// The minimum tap target where [context] stands: Terminal's own (two lines for a
 /// finger, one for a pointer) rounded up to whole cells and lines, so a
 /// target padded to it still ends on the lattice; an app's tap areas
 /// ([TermThemeData.tapTargets]) as given.
-Size termTapFloor(BuildContext context) {
+Size termMinTapTargetSize(BuildContext context) {
   final floor = RawTapTargets.of(context).sizeOn();
   return TermTheme.of(context).tapTargets == null
       ? context.termGrid.ceil(floor)
       : floor;
 }
 
-/// Lays a control's face out at the tap floor ([termTapFloor]): Terminal's
+/// Lays a control's surface out at the minimum tap target ([termMinTapTargetSize]): Terminal's
 /// own rounded up to whole cells and lines, an app's as given.
 class TermTapTarget extends StatelessWidget {
-  /// [child] at the floor, placed by [alignment].
+  /// [child] at the minimum tap target size, placed by [alignment].
   const TermTapTarget({
     super.key,
     this.alignment = AlignmentDirectional.center,
@@ -37,18 +43,18 @@ class TermTapTarget extends StatelessWidget {
   });
 
   /// A larger target an app asks for (its style's `tapTargetSize`): each
-  /// side at least the floor, never under it.
+  /// side at least the minimum, never under it.
   final Size? size;
 
-  /// Where the face stands in its target.
+  /// Where the surface stands in its target.
   final AlignmentGeometry alignment;
 
-  /// The face.
+  /// The surface.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final floor = termTapFloor(context);
+    final floor = termMinTapTargetSize(context);
     final asked = size;
     return RawTapTargetPadding(
       minSize: asked == null
@@ -59,14 +65,14 @@ class TermTapTarget extends StatelessWidget {
             ),
       // Centred, as its caller left it, unless a row puts it on its line.
       alignment: alignment == AlignmentDirectional.center
-          ? TermFaceAlign.maybeOf(context) ?? alignment
+          ? TermTapTargetAlign.maybeOf(context) ?? alignment
           : alignment,
       child: child,
     );
   }
 }
 
-/// Builds a face with how far its press and its keyboard focus have come,
+/// Builds a surface with how far its press and its keyboard focus have come,
 /// each 0 to 1 on Terminal's springs: a press fills in quickly, the
 /// cursor comes with a short glide (cut under Reduce Motion).
 class TermStateSprings extends StatelessWidget {
@@ -84,7 +90,7 @@ class TermStateSprings extends StatelessWidget {
   /// Whether the keyboard's focus is on it.
   final bool focused;
 
-  /// Builds the face with the press (`press`) and the focus (`focus`).
+  /// Builds the surface with the press (`press`) and the focus (`focus`).
   final Widget Function(BuildContext context, double press, double focus)
   builder;
 
@@ -108,15 +114,26 @@ class TermStateSprings extends StatelessWidget {
 double termCursorMarkWidth(TermThemeData theme, TermGrid grid) =>
     math.max(2, termStrokeWidth(theme, grid) * 2);
 
-/// One line's stroke at [grid]: the theme's width grown with the words.
+/// One line's stroke at [grid]: the theme's width grown with the text.
 double termStrokeWidth(TermThemeData theme, TermGrid grid) =>
     theme.strokeWidth * grid.fontSize / theme.grid.fontSize;
 
-/// The words' colour as the keyboard's focus comes ([focus], 0 to 1): from
-/// [rest] towards the ink words take on the cursor's accent, or on a part
-/// the cursor hollows ([hollow]: one in inverse video already, its fill
-/// cleared) towards the accent on the ground.
+/// The same as [termCursorTextColor].
+@Deprecated(
+  'Use termCursorTextColor. This was deprecated in terminal_ui 4.1.0.',
+)
 Color termCursorInk(
+  TermThemeData theme,
+  Color rest,
+  double focus, {
+  bool hollow = false,
+}) => termCursorTextColor(theme, rest, focus, hollow: hollow);
+
+/// The text's colour as the keyboard's focus comes ([focus], 0 to 1): from
+/// [rest] towards the text colour text takes on the cursor's accent, or on a part
+/// the cursor hollows ([hollow]: one in inverse video already, its fill
+/// cleared) towards the accent on the background.
+Color termCursorTextColor(
   TermThemeData theme,
   Color rest,
   double focus, {
@@ -132,7 +149,7 @@ Color termCursorInk(
 /// The keyboard's focus as Terminal marks it, on cells with no brackets of
 /// their own: the cursor ([TermCursorPainter]), a block of the accent over
 /// [child]'s cells with a pair of brackets cut out of its end cells, the
-/// words in [inkOf]. [hollow] for cells in inverse video already: the
+/// text in [textColorOf]. [hollow] for cells in inverse video already: the
 /// cursor takes their end cells, and their fill is the part's to clear.
 class TermCursorCells extends StatelessWidget {
   /// [child]'s cells under the cursor by [focus].
@@ -152,13 +169,22 @@ class TermCursorCells extends StatelessWidget {
   /// The cells.
   final Widget child;
 
-  /// The words' colour at [rest] under the cursor, [focus] of the way in.
+  /// The same as [textColorOf].
+  @Deprecated('Use textColorOf. This was deprecated in terminal_ui 4.1.0.')
   static Color inkOf(
     BuildContext context,
     Color rest,
     double focus, {
     bool hollow = false,
-  }) => termCursorInk(TermTheme.of(context), rest, focus, hollow: hollow);
+  }) => textColorOf(context, rest, focus, hollow: hollow);
+
+  /// The text's colour at [rest] under the cursor, [focus] of the way in.
+  static Color textColorOf(
+    BuildContext context,
+    Color rest,
+    double focus, {
+    bool hollow = false,
+  }) => termCursorTextColor(TermTheme.of(context), rest, focus, hollow: hollow);
 
   @override
   Widget build(BuildContext context) {
@@ -183,10 +209,10 @@ class TermCursorCells extends StatelessWidget {
   }
 }
 
-/// The keyboard's focus on words with no cells of their own round them (a
+/// The keyboard's focus on text with no cells of their own round them (a
 /// link, a heading, a crumb): the cursor, a block of the accent behind
 /// [child] reaching [reach] cells past it on either side (into the spaces
-/// round it), the words in [termCursorInk]. A press fills the words alone,
+/// round it), the text in [termCursorTextColor]. A press fills the text alone,
 /// so the two never read as one.
 class TermCursorSpan extends StatelessWidget {
   /// [child] under the cursor by [focus].
@@ -200,10 +226,10 @@ class TermCursorSpan extends StatelessWidget {
   /// How far the keyboard's focus has come, 0 to 1.
   final double focus;
 
-  /// How far past the words the block reaches, in cells.
+  /// How far past the text the block reaches, in cells.
   final double reach;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override

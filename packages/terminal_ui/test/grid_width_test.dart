@@ -12,7 +12,7 @@ import 'package:terminal_ui/terminal_ui.dart';
 import 'faces.dart';
 
 // A face the test engine can't find: its letters drawn in the test font.
-const _face = TermFace(family: 'ProportionalStandIn', advance: 0.6);
+const _face = TermFont(family: 'ProportionalStandIn', advance: 0.6);
 
 void main() {
   setUpAll(loadFaces);
@@ -32,7 +32,7 @@ void main() {
     '\u{E27}\u{E31}\u{E19}\u{E19}\u{E35}\u{E49}',
   ]) {
     testWidgets('$words drawn fits its width, within a cell', (tester) async {
-      final theme = TermThemeData.dark(face: _face);
+      final theme = TermThemeData.dark(font: _face);
       final grid = theme.grid;
       await tester.pumpWidget(
         Directionality(

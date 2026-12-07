@@ -1,6 +1,6 @@
-/// A part's words given as a widget: a [Text] keeps Terminal's treatment (the face on the grid, the part's colour and
-/// weight); any other widget is laid out as given, in the part's words' style and with icons a line's size, its box
-/// grown to whole cells so the frame round it still meets the grid. And the reader's words where the app leaves
+/// A part's text given as a widget: a [Text] keeps Terminal's treatment (the font on the grid, the part's colour and
+/// weight); any other widget is laid out as given, in the part's text's style and with icons a line's size, its box
+/// grown to whole cells so the frame round it still meets the grid. And the reader's text where the app leaves
 /// Terminal's default ([TermCloseHint]).
 library;
 
@@ -11,7 +11,7 @@ import '../grid.dart';
 import '../localizations.dart';
 import '../theme.dart';
 
-/// The reader's words for the key that closes a sheet (`esc close`, [TermLocalizations.closeKeyHint]): a sheet's
+/// The reader's text for the key that closes a sheet (`esc close`, [TermLocalizations.closeKeyHint]): a sheet's
 /// and a side sheet's footer by default.
 class TermCloseHint extends StatelessWidget {
   /// The reader's `esc close`.
@@ -22,16 +22,20 @@ class TermCloseHint extends StatelessWidget {
       Text(TermLocalizations.of(context).closeKeyHint);
 }
 
-/// [label], with a [TermCloseHint] given as the reader's words in a [Text], so a frame measures and cuts them as
-/// words.
+/// [label], with a [TermCloseHint] given as the reader's text in a [Text], so a frame measures and cuts them as
+/// text.
 Widget? termResolveHint(BuildContext context, Widget? label) =>
     label is TermCloseHint
     ? Text(TermLocalizations.of(context).closeKeyHint)
     : label;
 
-/// The plain words of [widget] when it is a [Text] (its data, or its span's plain text); null for any other widget.
+/// The same as [termTextOf].
+@Deprecated('Use termTextOf. This was deprecated in terminal_ui 4.1.0.')
+String? termWordsOf(Widget? widget) => termTextOf(widget);
+
+/// The plain text of [widget] when it is a [Text] (its data, or its span's plain text); null for any other widget.
 /// What a part reads out, matches typing against, or measures in cells.
-String? termWordsOf(Widget? widget) => switch (widget) {
+String? termTextOf(Widget? widget) => switch (widget) {
   Text(data: final data?) => data,
   Text(textSpan: final span?) => span.toPlainText(),
   _ => null,
@@ -106,7 +110,7 @@ Widget termLabel(
 }
 
 /// [child] laid out as given, its box grown to whole cells across and whole lines down, the child at its start
-/// and in the middle of its lines: a widget that is not words still meets the grid the frames round it are drawn on.
+/// and in the middle of its lines: a widget that is not text still meets the grid the frames round it are drawn on.
 class TermCellSnap extends SingleChildRenderObjectWidget {
   /// [child] on whole cells.
   const TermCellSnap({super.key, super.child});

@@ -13,6 +13,12 @@ import 'package:flutter/widgets.dart';
 /// switches. Flutter's `RawRadio` shows its focus whenever the highlight
 /// mode is traditional, after a mouse click too; a radio drawn on it reads
 /// this as well, so a click leaves no cursor on a radio either.
+///
+/// Terminal's own parts read ui_core's `RawFocusShown` now, as every look's
+/// parts do.
+@Deprecated(
+  'Use RawFocusShown from ui_core. This was deprecated in terminal_ui 4.1.0.',
+)
 abstract final class TermKeyFocus {
   static bool _shown = true;
   static FocusManager? _manager;

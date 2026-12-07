@@ -6,11 +6,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// How a cathode-ray screen shows the app: light bleeding round bright words ([glow], [glowRadius]), dark lines
+/// How a cathode-ray screen shows the app: light bleeding round bright text ([glow], [glowRadius]), dark lines
 /// across it ([scanlines], every [scanlinePitch] pixels), a phosphor's colour over it ([tint]) and corners in shade
 /// ([vignette]). [TermHost] and [TermApp] draw the theme's over the whole app; `TermCrtScreen` draws one over any
 /// part. Off by default: the glow redraws the screen behind it every frame. On a light theme the glow is left out
-/// and the lines are half as dark: a bright ground blooming into dark words would thin them.
+/// and the lines are half as dark: a bright background blooming into dark text would thin them.
 ///
 /// ```dart
 /// final theme = TermThemeData.dark().copyWith(crt: TermCrt.phosphor);
@@ -50,7 +50,7 @@ class TermCrt with Diagnosticable {
     vignette: 0.3,
   );
 
-  /// How strongly bright words bleed light round them, 0 to 1.
+  /// How strongly bright text bleed light round them, 0 to 1.
   final double glow;
 
   /// How far the glow reaches, in logical pixels.

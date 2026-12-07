@@ -16,7 +16,7 @@ import '../theme.dart';
 import 'feedback.dart';
 
 /// A banner: a line in [tone] across the top of what it is about, its
-/// glyph and a bar in the tone's ink at the start, [message], and an
+/// glyph and a bar in the tone's colour at the start, [message], and an
 /// [action] at the end (a `TermButton`: retry, open). A screen reader
 /// hears it as it appears.
 ///
@@ -39,7 +39,7 @@ class TermBanner extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.banner]: `fill` (the
-  /// ground) and `edge` (the bar at the start).
+  /// background) and `edge` (the bar at the start).
   ///
   /// `mouseCursor` doesn't apply: a banner takes no press; its actions are buttons, each with
   /// its own.
@@ -52,7 +52,7 @@ class TermBanner extends StatelessWidget {
   /// What it says.
   final Widget message;
 
-  /// How it says it: its glyph and its ink.
+  /// How it says it: its glyph and its colour.
   final TermTone tone;
 
   /// A word before the message, in bold: `offline`, `failed`.
@@ -76,8 +76,8 @@ class TermBanner extends StatelessWidget {
     String apart(String text) => rtl ? '\u2068$text\u2069' : text;
     // Words run on as one paragraph; a widget title or message stands in
     // the line as laid out, the two a cell pair apart.
-    final titleWords = title == null ? null : termWordsOf(title);
-    final messageWords = termWordsOf(message);
+    final titleWords = title == null ? null : termTextOf(title);
+    final messageWords = termTextOf(message);
     final Widget words =
         (title == null || titleWords != null) && messageWords != null
         ? Text.rich(
@@ -319,8 +319,8 @@ class _BarPainter extends CustomPainter {
 }
 
 /// A banner's line and its action: the action ends the line, the two
-/// centred on each other, while the words fit beside it on one line;
-/// otherwise the words take the whole width and the action stands under
+/// centred on each other, while the text fits beside it on one line;
+/// otherwise the text takes the whole width and the action stands under
 /// them at the end.
 class _BesideOrUnder extends MultiChildRenderObjectWidget {
   _BesideOrUnder({
@@ -376,7 +376,7 @@ class _RenderBesideOrUnder extends RenderBox
     if (child.parentData is! _Slot) child.parentData = _Slot();
   }
 
-  /// Whether the words fit on one line beside an action [action] wide.
+  /// Whether the text fits on one line beside an action [action] wide.
   bool _beside(double width, double action) =>
       !width.isFinite ||
       _lead.getMaxIntrinsicWidth(double.infinity) + _gap + action <= width;

@@ -8,7 +8,7 @@ import 'style.dart';
 import 'theme.dart';
 
 /// Every part's style, as `ThemeData` holds Material's component themes: what [TermThemeData.components] carries.
-/// A part reads its own `style:` first, then its slot here, then the theme-wide settings (the grid, the face, the
+/// A part reads its own `style:` first, then its slot here, then the theme-wide settings (the grid, the font, the
 /// palette's roles), then Terminal's own. A null slot, or one that resolves to null for the part's states, falls
 /// through.
 ///
@@ -108,7 +108,7 @@ class TermComponentThemes with Diagnosticable {
   /// The style of [TermChip], under each one's own `style:`. Reads fill (chosen), foreground, edge (the round brackets).
   final TermStyle? chip;
 
-  /// The style of [TermTag], and a [TermTagInput]'s tags, under each one's own `style:`. Reads fill (the ground), foreground.
+  /// The style of [TermTag], and a [TermTagInput]'s tags, under each one's own `style:`. Reads fill (the background), foreground.
   final TermStyle? tag;
 
   /// The style of [TermBadge], under each one's own `style:`. Reads fill (the block), foreground.
@@ -117,7 +117,7 @@ class TermComponentThemes with Diagnosticable {
   /// The style of [TermKey], under each one's own `style:`. Reads foreground, edge.
   final TermStyle? key;
 
-  /// The style of [TermTextField], the fields of [TermPasswordField], [TermCombobox], [TermTagInput] and [TermTimeField], and [TermFileField]'s frame, under each one's own `style:`. Reads edge (the frame), foreground (the words typed), textStyle.
+  /// The style of [TermTextField], the fields of [TermPasswordField], [TermCombobox], [TermTagInput] and [TermTimeField], and [TermFileField]'s frame, under each one's own `style:`. Reads edge (the frame), foreground (the text typed), textStyle.
   final TermStyle? textField;
 
   /// The style of [TermSelect], and the fields of [TermDatePicker] and [TermDateRangePicker], under each one's own `style:`. Reads edge, foreground, textStyle.
@@ -147,7 +147,7 @@ class TermComponentThemes with Diagnosticable {
   /// The style of [TermColorPicker], under each one's own `style:`. Reads edge (the frames and the ring), foreground (the hex).
   final TermStyle? colorPicker;
 
-  /// The style of [TermTopBar], under each one's own `style:`. Reads fill (the ground), foreground (the title), edge (the rule under it).
+  /// The style of [TermTopBar], under each one's own `style:`. Reads fill (the background), foreground (the title), edge (the rule under it).
   final TermStyle? topBar;
 
   /// The style of [TermTabBar], under each one's own `style:`. Reads fill (the current tab), foreground, edge.
@@ -159,7 +159,7 @@ class TermComponentThemes with Diagnosticable {
   /// The style of [TermSideBar] and [TermNavigationRail], under each one's own `style:`. Reads fill (the current item), foreground, edge (the rule beside it).
   final TermStyle? sideBar;
 
-  /// The style of [TermStatusLine], under each one's own `style:`. Reads fill (the ground), foreground.
+  /// The style of [TermStatusLine], under each one's own `style:`. Reads fill (the background), foreground.
   final TermStyle? statusLine;
 
   /// The style of [TermBreadcrumb], under each one's own `style:`. Reads foreground (the path), edge (the separators).
@@ -174,7 +174,7 @@ class TermComponentThemes with Diagnosticable {
   /// The style of [TermMenuBar]'s titles, under each one's own `style:`. Reads fill (an open title), foreground.
   final TermStyle? menuBar;
 
-  /// The style of [TermPane], and every part drawn in one, under each one's own `style:`. Reads fill (the ground), foreground (the title), edge (the box lines).
+  /// The style of [TermPane], and every part drawn in one, under each one's own `style:`. Reads fill (the background), foreground (the title), edge (the box lines).
   final TermStyle? pane;
 
   /// The style of [TermListTile], and [TermReorderableList]'s rows, under each one's own `style:`. Reads fill (selected, pressed), foreground, edge.
@@ -216,10 +216,10 @@ class TermComponentThemes with Diagnosticable {
   /// The style of [TermMedia], under each one's own `style:`. Reads fill (the shade before it loads), edge (the frame), foreground (the alt text).
   final TermStyle? media;
 
-  /// The style of every menu's rows: [TermSelect]'s, [TermSplitButton]'s, [TermCombobox]'s, [TermMenu]'s, [TermMenuBar]'s, [TermActionSheet]'s and [TermCommandPalette]'s, under each one's own `style:`. Reads fill (the lit row), foreground.
+  /// The style of every menu's rows: [TermSelect]'s, [TermSplitButton]'s, [TermCombobox]'s, [TermMenu]'s, [TermMenuBar]'s, [TermActionSheet]'s and [TermCommandPalette]'s, under each one's own `style:`. Reads fill (the highlighted row), foreground.
   final TermStyle? menu;
 
-  /// The style of [TermDialog] and [TermConfirmDialog], under each one's own `style:`. Reads fill (the ground), foreground (the title), edge (the box lines).
+  /// The style of [TermDialog] and [TermConfirmDialog], under each one's own `style:`. Reads fill (the background), foreground (the title), edge (the box lines).
   final TermStyle? dialog;
 
   /// The style of [TermSheet], [TermSideSheet] and [TermActionSheet], under each one's own `style:`. Reads fill, foreground, edge.
@@ -228,14 +228,14 @@ class TermComponentThemes with Diagnosticable {
   /// The style of [TermPopover] and [TermHoverCard], under each one's own `style:`. Reads fill, foreground, edge.
   final TermStyle? popover;
 
-  /// The style of [TermTooltip], under each one's own `style:`. Reads fill (the ground), foreground.
+  /// The style of [TermTooltip], under each one's own `style:`. Reads fill (the background), foreground.
   final TermStyle? tooltip;
 
   /// The style of [TermButtonGroup], under its own `style:`: a frame round
-  /// the buttons and the room inside it.
+  /// the buttons and the space inside it.
   final TermStyle? buttonGroup;
 
-  /// The style of [TermCaret], under its own `style:`: its ink, size and
+  /// The style of [TermCaret], under its own `style:`: its text colour, size and
   /// a block's outline.
   final TermStyle? caret;
 
@@ -246,7 +246,7 @@ class TermComponentThemes with Diagnosticable {
   /// The style of [TermToast], under each one's own `style:`. Reads fill, foreground, edge.
   final TermStyle? toast;
 
-  /// The style of [TermBanner], under each one's own `style:`. Reads fill (the ground), edge (the bar).
+  /// The style of [TermBanner], under each one's own `style:`. Reads fill (the background), edge (the bar).
   final TermStyle? banner;
 
   /// The style of [TermProgressBar], under each one's own `style:`. Reads fill (the blocks), edge (the dots left).

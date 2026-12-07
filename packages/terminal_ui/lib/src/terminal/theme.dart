@@ -1,4 +1,4 @@
-/// Terminal's theme: the palette and its roles, the face and the cell grid,
+/// Terminal's theme: the palette and its roles, the font and the cell grid,
 /// the weight of the box lines, every part's style and the motion, as one
 /// immutable [TermThemeData] under a [TermTheme].
 library;
@@ -97,16 +97,16 @@ enum TermAnsi {
   };
 }
 
-/// How Terminal looks: a [palette] and the roles drawn from it, the [face]
+/// How Terminal looks: a [palette] and the roles drawn from it, the [font]
 /// and the cell [grid], the [box] drawing every frame and rule is drawn in, and a
 /// style for each part.
 ///
-/// [TermThemeData.dark] (the night palette, Terminal's default) and
+/// [TermThemeData.dark] (the dark palette, Terminal's default) and
 /// [TermThemeData.light] (paper) are its own, [TermThemeData.defaultPalette]
-/// by night and by day; [TermThemeData.fromPalette] takes an app's own
-/// palette by day and by night, its first swatch the accent;
+/// in dark mode and in light mode; [TermThemeData.fromPalette] takes an app's own
+/// palette in light and dark mode, its first swatch the accent;
 /// [TermThemeData.from] takes any [TermPalette], which ANSI slot is the accent or a brand colour for
-/// it, a face and a box set, each as given. Read the
+/// it, a font and a box set, each as given. Read the
 /// theme in force with [TermTheme.of].
 ///
 /// A part's style sits in two layers, as Material's buttons do: the theme's
@@ -146,7 +146,9 @@ class TermThemeData with Diagnosticable {
     Color? dimOnFill,
     this.tapTargets,
     TermGrid grid = const TermGrid(),
-    this.face = TermFace.jetBrainsMono,
+    TermFont font = TermFont.jetBrainsMono,
+    @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
+    TermFace? face,
     this.box = TermBoxSet.light,
     this.brackets = TermBracketSet.standard,
     this.cursor = TermCursor.block,
@@ -157,7 +159,8 @@ class TermThemeData with Diagnosticable {
     this.motion = TermMotion.standard,
     this.extensions = RawThemeExtensions.empty,
     this.components = const TermComponentThemes(),
-  }) : // The public names read past the fields: grid reads the face, the
+  }) : font = face ?? font,
+       // The public names read past the fields: grid reads the face, the
        // two dim inks fall back to dim.
        // ignore: prefer_initializing_formals
        _grid = grid,
@@ -168,17 +171,19 @@ class TermThemeData with Diagnosticable {
 
   /// The roles drawn from [palette] for [brightness]: the accent is the
   /// ANSI [accentSlot] (cyan by default) or a brand [accent], as given;
-  /// success green, danger red, warning yellow, info blue; dim words are
+  /// success green, danger red, warning yellow, info blue; dim text is
   /// bright black; a frame's line is most of the way from the background to
-  /// dim. The words on the accent are the background's colour or the
-  /// words', whichever stands out more on it.
+  /// dim. The text on the accent are the background's colour or the
+  /// text's, whichever stands out more on it.
   factory TermThemeData.from(
     TermPalette palette, {
     Brightness brightness = Brightness.dark,
     TermAnsi accentSlot = TermAnsi.cyan,
     Color? accent,
     TermGrid grid = const TermGrid(),
-    TermFace face = TermFace.jetBrainsMono,
+    TermFont font = TermFont.jetBrainsMono,
+    @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
+    TermFont? face,
     TermBoxSet box = TermBoxSet.light,
     TermBracketSet brackets = TermBracketSet.standard,
   }) {
@@ -232,18 +237,20 @@ class TermThemeData with Diagnosticable {
       dimOnShade: dimOnShade,
       dimOnFill: dimOnFill,
       grid: grid,
-      face: face,
+      font: face ?? font,
       box: box,
       brackets: brackets,
     );
   }
 
-  /// The night palette: Terminal's default.
+  /// The dark palette: Terminal's default.
   factory TermThemeData.dark({
     TermAnsi accentSlot = TermAnsi.cyan,
     Color? accent,
     TermGrid grid = const TermGrid(),
-    TermFace face = TermFace.jetBrainsMono,
+    TermFont font = TermFont.jetBrainsMono,
+    @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
+    TermFont? face,
     TermBoxSet box = TermBoxSet.light,
     TermBracketSet brackets = TermBracketSet.standard,
   }) => TermThemeData.from(
@@ -251,17 +258,19 @@ class TermThemeData with Diagnosticable {
     accentSlot: accentSlot,
     accent: accent,
     grid: grid,
-    face: face,
+    font: face ?? font,
     box: box,
     brackets: brackets,
   );
 
-  /// The paper palette: ink on a warm light ground.
+  /// The paper palette: dark text on a warm light background.
   factory TermThemeData.light({
     TermAnsi accentSlot = TermAnsi.cyan,
     Color? accent,
     TermGrid grid = const TermGrid(),
-    TermFace face = TermFace.jetBrainsMono,
+    TermFont font = TermFont.jetBrainsMono,
+    @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
+    TermFont? face,
     TermBoxSet box = TermBoxSet.light,
     TermBracketSet brackets = TermBracketSet.standard,
   }) => TermThemeData.from(
@@ -270,12 +279,12 @@ class TermThemeData with Diagnosticable {
     accentSlot: accentSlot,
     accent: accent,
     grid: grid,
-    face: face,
+    font: face ?? font,
     box: box,
     brackets: brackets,
   );
 
-  /// Terminal's own palette, `standard`, by day and by night: the paper and
+  /// Terminal's own palette, `standard`, in light and dark mode: the paper and
   /// night screens with a cyan accent, as [TermThemeData.light] and
   /// [TermThemeData.dark] draw them, the default of `TermHost` and
   /// `TermApp`. A palette picker offers it beside the app's own, each drawn
@@ -288,10 +297,10 @@ class TermThemeData with Diagnosticable {
   );
 
   /// The theme of [palette] in [brightness]: [defaultPalette] is
-  /// [TermThemeData.light] by day and [TermThemeData.dark] by night; an
+  /// [TermThemeData.light] in light mode and [TermThemeData.dark] in dark mode; an
   /// app's own is [TermThemeData.from] Terminal's own palette for the
-  /// brightness with its first swatch the accent (by day from
-  /// [RawNamedPalette.swatches], by night from
+  /// brightness with its first swatch the accent (in light mode from
+  /// [RawNamedPalette.swatches], in dark mode from
   /// [RawNamedPalette.darkSwatches]), as given.
   ///
   /// ```dart
@@ -331,7 +340,7 @@ class TermThemeData with Diagnosticable {
   /// Whether this is a dark or a light theme.
   final Brightness brightness;
 
-  /// The sixteen colours the roles are drawn from, for an app's own words
+  /// The sixteen colours the roles are drawn from, for an app's own text
   /// (a log's levels, a diff's lines).
   final TermPalette palette;
 
@@ -342,10 +351,10 @@ class TermThemeData with Diagnosticable {
   /// and a field whose list is up.
   final Color surface;
 
-  /// The words.
+  /// The text.
   final Color foreground;
 
-  /// Secondary words: a time, a count, a hint.
+  /// Secondary text: a time, a count, a hint.
   final Color dim;
 
   /// The box lines of a frame, a rule and a bracket at rest.
@@ -354,15 +363,15 @@ class TermThemeData with Diagnosticable {
   /// Focus, the one primary action, the caret, links and what is live.
   final Color accent;
 
-  /// Words on an [accent] fill.
+  /// Text on an [accent] fill.
   final Color onAccent;
 
-  /// Secondary words on a row's shade (a chosen row in a pane without the
+  /// Secondary text on a row's shade (a chosen row in a pane without the
   /// keyboard, a picture before it loads); [dim] unless set.
   Color get dimOnShade => _dimOnShade ?? dim;
   final Color? _dimOnShade;
 
-  /// The words of a turned-off filled button, on its faded fill; [dim]
+  /// The text of a turned-off filled button, on its faded fill; [dim]
   /// unless set.
   Color get dimOnFill => _dimOnFill ?? dim;
   final Color? _dimOnFill;
@@ -387,12 +396,16 @@ class TermThemeData with Diagnosticable {
   final TermGrid _grid;
 
   /// The cell grid at the reader's normal text size, its cell as wide as
-  /// the [face]'s advance; [TermTheme] grows it with their text scale
+  /// the [font]'s advance; [TermTheme] grows it with their text scale
   /// ([TermGridContext.termGrid]).
-  TermGrid get grid => _grid.forFace(face);
+  TermGrid get grid => _grid.forFont(font);
 
-  /// The monospace face every word is set in, with its advance.
-  final TermFace face;
+  /// The monospace font every word is set in, with its advance.
+  final TermFont font;
+
+  /// The same as [font].
+  @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
+  TermFace get face => font;
 
   /// The box drawing every frame and rule is drawn in: its weight, single,
   /// doubled or dashed lines, square or rounded corners, or characters.
@@ -443,13 +456,13 @@ class TermThemeData with Diagnosticable {
   /// Material's component themes; empty: Terminal's own throughout.
   final TermComponentThemes components;
 
-  /// The base words: the [face], the size and the line of the grid, in
+  /// The base text: the [font], the size and the line of the grid, in
   /// [foreground]. Every style in Terminal is this one, changed only in
   /// weight and colour; [displayStyle] alone doubles it.
   TextStyle get textStyle => TextStyle(
-    fontFamily: face.family,
-    fontFamilyFallback: face.fallback,
-    package: face.package,
+    fontFamily: font.family,
+    fontFamilyFallback: font.fallback,
+    package: font.package,
     fontSize: grid.fontSize,
     height: grid.heightFactor,
     leadingDistribution: TextLeadingDistribution.even,
@@ -459,10 +472,10 @@ class TermThemeData with Diagnosticable {
     decoration: TextDecoration.none,
   );
 
-  /// Bold words: titles, names, what a row is.
+  /// Bold text: titles, names, what a row is.
   TextStyle get boldStyle => textStyle.copyWith(fontWeight: FontWeight.w700);
 
-  /// Dim words: secondary lines, times and counts.
+  /// Dim text: secondary lines, times and counts.
   TextStyle get dimStyle => textStyle.copyWith(color: dim);
 
   /// A double-size line, as a VT100 draws one (DECDHL): twice as wide and
@@ -492,6 +505,8 @@ class TermThemeData with Diagnosticable {
     Color? dimOnFill,
     RawTapTargets? tapTargets,
     TermGrid? grid,
+    TermFont? font,
+    @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
     TermFace? face,
     TermBoxSet? box,
     TermBracketSet? brackets,
@@ -580,7 +595,7 @@ class TermThemeData with Diagnosticable {
     dimOnFill: dimOnFill ?? _dimOnFill,
     tapTargets: tapTargets ?? this.tapTargets,
     grid: grid ?? _grid,
-    face: face ?? this.face,
+    font: font ?? face ?? this.font,
     box: box ?? this.box,
     brackets: brackets ?? this.brackets,
     cursor: cursor ?? this.cursor,
@@ -654,7 +669,7 @@ class TermThemeData with Diagnosticable {
   );
 
   /// The theme [t] of the way from [a] to [b]: colours blend, the grid
-  /// moves, the brightness, the face and the box set change half way, the
+  /// moves, the brightness, the font and the box set change half way, the
   /// part styles blend slot by slot.
   static TermThemeData lerp(TermThemeData a, TermThemeData b, double t) {
     if (identical(a, b)) return a;
@@ -677,7 +692,7 @@ class TermThemeData with Diagnosticable {
       dimOnFill: c(a.dimOnFill, b.dimOnFill),
       tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
       grid: TermGrid.lerp(a._grid, b._grid, t),
-      face: t < 0.5 ? a.face : b.face,
+      font: t < 0.5 ? a.font : b.font,
       box: t < 0.5 ? a.box : b.box,
       brackets: t < 0.5 ? a.brackets : b.brackets,
       cursor: t < 0.5 ? a.cursor : b.cursor,
@@ -711,7 +726,7 @@ class TermThemeData with Diagnosticable {
       other.dimOnFill == dimOnFill &&
       other.tapTargets == tapTargets &&
       other._grid == _grid &&
-      other.face == face &&
+      other.font == font &&
       other.box == box &&
       other.brackets == brackets &&
       other.cursor == cursor &&
@@ -742,7 +757,7 @@ class TermThemeData with Diagnosticable {
     dimOnFill,
     tapTargets,
     _grid,
-    face,
+    font,
     box,
     brackets,
     cursor,
@@ -783,10 +798,10 @@ class TermThemeData with Diagnosticable {
       )
       ..add(DiagnosticsProperty<TermGrid>('grid', grid))
       ..add(
-        DiagnosticsProperty<TermFace>(
-          'face',
-          face,
-          defaultValue: TermFace.jetBrainsMono,
+        DiagnosticsProperty<TermFont>(
+          'font',
+          font,
+          defaultValue: TermFont.jetBrainsMono,
         ),
       )
       ..add(
@@ -1018,18 +1033,18 @@ class _TermFontsState extends State<_TermFonts> {
 }
 
 /// Puts Terminal's look over [child]: its theme, the grid grown by the
-/// reader's text scale, its tap floors (two lines for a finger, one for a
-/// pointer), its words' default style, and the Material theme under its
+/// reader's text scale, its minimum tap targets (two lines for a finger, one for a
+/// pointer), its text's default style, and the Material theme under its
 /// text fields pinned so no platform density moves them. When the
-/// platform's fonts change (the web fetches a script's face once a word
+/// platform's fonts change (the web fetches a script's font once a word
 /// needs it), what reads the theme builds again, so a part sized on
-/// [TermGrid.widthOf] is sized on the face that came.
+/// [TermGrid.widthOf] is sized on the font that came.
 ///
 /// Put it in an app's `builder:`, so routes and overlays stand inside it.
 ///
 /// One inside another of the other brightness (a night pane on a paper
-/// page) paints its own background under [child], so its words never stand
-/// on the other's ground. That ground is a box: put such a [TermTheme]
+/// page) paints its own background under [child], so its text never stand
+/// on the other's background. That background is a box: put such a [TermTheme]
 /// inside an `Expanded` or a `Positioned`, not around one.
 ///
 /// ```dart
@@ -1062,13 +1077,14 @@ class TermTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.maybeOf(context);
+    // The text scale alone: a resize or a keyboard rebuilds none of it.
+    final scaler = MediaQuery.maybeTextScalerOf(context);
     final around = maybeOf(context);
     final base = data.grid.fontSize;
     // The reader's text scale at the one size Terminal sets, applied to
     // everything below as one factor, so a word, its cell and its line
     // grow together and the lattice holds.
-    final factor = media == null ? 1.0 : media.textScaler.scale(base) / base;
+    final factor = scaler == null ? 1.0 : scaler.scale(base) / base;
     final dark = data.brightness == Brightness.dark;
     final words = data.textStyle;
     // The app's own Material theme, changed only where Terminal must be:
@@ -1177,10 +1193,14 @@ class TermTheme extends StatelessWidget {
         ),
       ),
     );
-    if (media != null && factor != 1) {
-      result = MediaQuery(
-        data: media.copyWith(textScaler: TextScaler.linear(factor)),
-        child: result,
+    if (scaler != null && factor != 1) {
+      final scaled = result;
+      result = Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(factor)),
+          child: scaled,
+        ),
       );
     }
     return result;
@@ -1194,7 +1214,7 @@ class TermTheme extends StatelessWidget {
 }
 
 /// A [TermTheme] that blends to a new [data] over [duration] (a preset
-/// switch, light to dark), as Material's `AnimatedTheme` does. The face and
+/// switch, light to dark), as Material's `AnimatedTheme` does. The font and
 /// the box set change half way; under Reduce Motion it cuts.
 ///
 /// ```dart

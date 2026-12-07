@@ -41,7 +41,7 @@ void main() {
       });
       // Every family a theme's words name (a glyph, a box line and a mark are
       // characters of the face) is one the loader loads.
-      const face = TermFace.jetBrainsMono;
+      const face = TermFont.jetBrainsMono;
       for (final theme in [TermThemeData.dark(), TermThemeData.light()]) {
         for (final style in [
           theme.textStyle,

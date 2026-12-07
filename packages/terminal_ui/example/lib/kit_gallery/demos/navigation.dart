@@ -52,7 +52,7 @@ class _LiveState extends State<_Live> {
       children: [
         TermTopBar(
           title: Text('slipway'),
-          subtitle: Text('atlas-api › ${_places[_place].words}'),
+          subtitle: Text('atlas-api › ${_places[_place].labelText}'),
           actions: [
             TermIconButton(
               glyph: Text('/'),
@@ -81,7 +81,7 @@ class _LiveState extends State<_Live> {
           onDestinationSelected: (i) => setState(() => _place = i),
         ),
         TermStatusLine(
-          mode: Text(_places[_place].words.toUpperCase()),
+          mode: Text(_places[_place].labelText.toUpperCase()),
           segments: const [
             TermStatusSegment('atlas-api'),
             TermStatusSegment('\u{E0A0} main', semanticLabel: 'branch main'),

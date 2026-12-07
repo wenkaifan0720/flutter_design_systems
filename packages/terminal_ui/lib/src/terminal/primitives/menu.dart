@@ -1,5 +1,5 @@
-/// The faces several controls share: a menu's row and its reveal, a pair
-/// of brackets one line tall round a row of cells, and the faces drawn in
+/// The surfaces several controls share: a menu's row and its reveal, a pair
+/// of brackets one line tall round a row of cells, and the surfaces drawn in
 /// them.
 library;
 
@@ -20,13 +20,13 @@ import 'control.dart';
 /// A menu's row: [label] (and [trailing], a key or a count, dim at the
 /// end). The chosen row ([checked], or [WidgetState.selected] in [states])
 /// stands in inverse video, as a press does; under the pointer the row's
-/// words take the accent, and where the keys are the cursor stands on it
+/// text takes the accent, and where the keys are the cursor stands on it
 /// ([TermCursorCells]: the row in the accent, a pair of brackets cut out
 /// of its end cells; on the chosen row, hollow), so neither reads as a
 /// second choice. In an open menu ([TermMenuMarks] round it) one row is
 /// current: the keys' row, which the pointer moves as it moves onto a row,
 /// shown once the keys or the pointer have moved in a menu the pointer
-/// opened. In the rule's ink when disabled. One line for a pointer, two
+/// opened. In the rule's colour when disabled. One line for a pointer, two
 /// for a finger.
 class TermMenuRow extends StatelessWidget {
   /// A row saying [label] in [states].
@@ -41,7 +41,7 @@ class TermMenuRow extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.menu]: `fill` (the
-  /// chosen or pressed row's bar) and `foreground` (the words at rest).
+  /// chosen or pressed row's bar) and `foreground` (the text at rest).
   ///
   /// `mouseCursor` doesn't apply: a row takes no press of its own; the menu it stands in gives
   /// the pointer its cursor.
@@ -51,21 +51,21 @@ class TermMenuRow extends StatelessWidget {
   /// `textStyle` and `iconSize`.
   final TermStyle? style;
 
-  /// The words.
+  /// The text.
   final Widget label;
 
   /// Its states: selected or pressed fill it, focused or hovered mark it.
   final Set<WidgetState> states;
 
-  /// Dim words at the end: a key, a count.
+  /// Dim text at the end: a key, a count.
   final String? trailing;
 
   /// For a choice, whether it is the one chosen (in inverse video, `•`
   /// before it); null for an action.
   final bool? checked;
 
-  /// Whether it destroys something: in the danger ink, `✗` before the
-  /// words.
+  /// Whether it destroys something: in the danger colour, `✗` before the
+  /// text.
   final bool danger;
 
   @override
@@ -110,7 +110,7 @@ class TermMenuRow extends StatelessWidget {
         final cursor = keys && !pressed && !pointerLed ? 1.0 : 0.0;
         final hollow = chosen;
         Color onCursor(Color rest) =>
-            termCursorInk(theme, rest, cursor, hollow: hollow);
+            termCursorTextColor(theme, rest, cursor, hollow: hollow);
         final words = disabled
             ? theme.rule
             : lit
@@ -124,7 +124,7 @@ class TermMenuRow extends StatelessWidget {
         // In a framed menu, the frame's corners less the inset, and no line
         // of the menu's own round each row.
         final nest = termNestOf(context, style, states);
-        return termGroundAs(
+        return termBackgroundAs(
           nest == null
               ? termOutlineOf(own)
               : termNested(nest.outline!, nest.inset),
@@ -167,7 +167,7 @@ class TermMenuRow extends StatelessWidget {
     return SizedBox(
       // A row's height: a line (two under a finger), or the app's size; it
       // spans the menu's width.
-      height: termFaceSize(
+      height: termControlSize(
         own,
         Size(0, grid.lineHeight * (touch ? 2 : 1)),
       ).height,
@@ -248,7 +248,7 @@ class TermMenuReveal extends StatelessWidget {
   );
 }
 
-/// A pair of brackets one line tall round [child], in the rule's ink, at
+/// A pair of brackets one line tall round [child], in the rule's colour, at
 /// its middle line however tall the targets inside make it. Under the
 /// keyboard's [focus] the cursor stands on the brackets' cells, the
 /// brackets cut out of it.
@@ -268,7 +268,7 @@ class TermBracketBand extends StatelessWidget {
   /// `side` the line. The cells read the rest.
   final RawStyleOf? style;
 
-  /// The brackets' ink at rest; null: the rule's.
+  /// The brackets' colour at rest; null: the rule's.
   final Color? edge;
 
   /// What sits in the brackets.
@@ -361,10 +361,10 @@ class _InsideLine extends CustomClipper<Rect> {
 /// One choice's cells inside brackets: [label] a cell either side, in
 /// inverse video when [on], the press filling in, the keyboard's focus the
 /// cursor on its cells ([TermCursorCells]; on a chosen one, hollow: its end
-/// cells in the accent, its fill cleared, its words in the accent).
-class TermCellFace extends StatelessWidget {
-  /// A face saying [label].
-  const TermCellFace({
+/// cells in the accent, its fill cleared, its text in the accent).
+class TermCellLabel extends StatelessWidget {
+  /// A surface saying [label].
+  const TermCellLabel({
     super.key,
     required this.label,
     required this.on,
@@ -381,13 +381,13 @@ class TermCellFace extends StatelessWidget {
   /// side), `textStyle`, `iconSize` and size slots (a line tall, else).
   final RawStyleOf? style;
 
-  /// The chosen fill; null: the words' ink (inverse video).
+  /// The chosen fill; null: the text colour (inverse video).
   final Color? fill;
 
-  /// The words at rest; null: the theme's.
+  /// The text at rest; null: the theme's.
   final Color? foreground;
 
-  /// The words.
+  /// The text.
   final Widget label;
 
   /// Whether it is chosen.
@@ -402,7 +402,7 @@ class TermCellFace extends StatelessWidget {
   /// How far the keyboard's focus has come, 0 to 1.
   final double focus;
 
-  /// The cells either side of the words.
+  /// The cells either side of the text.
   final int padCols;
 
   @override
@@ -421,7 +421,7 @@ class TermCellFace extends StatelessWidget {
         : null;
     final words = !enabled
         ? theme.rule
-        : termCursorInk(
+        : termCursorTextColor(
             theme,
             on ? theme.background : rest,
             cursor,
@@ -464,13 +464,31 @@ class TermCellFace extends StatelessWidget {
   }
 }
 
-/// A button's face: [label] in brackets one line tall, [padCols] either
+/// The same as [TermCellLabel].
+@Deprecated('Use TermCellLabel. This was deprecated in terminal_ui 4.1.0.')
+class TermCellFace extends TermCellLabel {
+  /// The same as [TermCellLabel.new].
+  const TermCellFace({
+    super.key,
+    required super.label,
+    required super.on,
+    required super.enabled,
+    required super.press,
+    required super.focus,
+    super.padCols = 1,
+    super.fill,
+    super.foreground,
+    super.style,
+  });
+}
+
+/// A button's surface: [label] in brackets one line tall, [padCols] either
 /// side, filled in the accent when [filled], the press filling in, the
 /// keyboard's focus the cursor over it, its brackets cut out (hollow when
 /// [filled]).
-class TermBracketFace extends StatelessWidget {
-  /// A face saying [label].
-  const TermBracketFace({
+class TermBracketLabel extends StatelessWidget {
+  /// A surface saying [label].
+  const TermBracketLabel({
     super.key,
     required this.label,
     required this.enabled,
@@ -495,16 +513,16 @@ class TermBracketFace extends StatelessWidget {
   /// The fill between the brackets; null: the look's.
   final Color? fill;
 
-  /// The words; null: the look's.
+  /// The text; null: the look's.
   final Color? foreground;
 
   /// The brackets; null: the look's.
   final Color? edge;
 
-  /// The words' colour and weight.
+  /// The text's colour and weight.
   final TextStyle? textStyle;
 
-  /// The words in the brackets.
+  /// The text in the brackets.
   final Widget label;
 
   /// Whether it can be pressed.
@@ -519,10 +537,10 @@ class TermBracketFace extends StatelessWidget {
   /// Whether it is filled in the accent.
   final bool filled;
 
-  /// The cells between a bracket and the words.
+  /// The cells between a bracket and the text.
   final int padCols;
 
-  /// Whether it destroys something: the danger ink, `✗` before the words.
+  /// Whether it destroys something: the danger colour, `✗` before the text.
   final bool danger;
 
   @override
@@ -542,7 +560,7 @@ class TermBracketFace extends StatelessWidget {
     } else if (filled) {
       ground = Color.lerp(fill ?? ink, theme.foreground, press * 0.4);
       amount = 1;
-      words = termCursorInk(
+      words = termCursorTextColor(
         theme,
         foreground ?? theme.onAccent,
         focus,
@@ -555,13 +573,13 @@ class TermBracketFace extends StatelessWidget {
       final base = danger ? theme.danger : theme.foreground;
       ground = Color.lerp(fill, theme.foreground, press * 0.4);
       amount = 1;
-      words = termCursorInk(theme, foreground ?? base, focus);
+      words = termCursorTextColor(theme, foreground ?? base, focus);
       brackets = edge ?? theme.rule;
     } else {
       final base = danger ? theme.danger : theme.foreground;
       ground = base;
       amount = press;
-      words = termCursorInk(
+      words = termCursorTextColor(
         theme,
         Color.lerp(foreground ?? base, theme.background, press)!,
         focus,
@@ -620,4 +638,25 @@ class TermBracketFace extends StatelessWidget {
     );
     return sized ? termConstrained(own, face) : face;
   }
+}
+
+/// The same as [TermBracketLabel].
+@Deprecated('Use TermBracketLabel. This was deprecated in terminal_ui 4.1.0.')
+class TermBracketFace extends TermBracketLabel {
+  /// The same as [TermBracketLabel.new].
+  const TermBracketFace({
+    super.key,
+    required super.label,
+    required super.enabled,
+    required super.press,
+    required super.focus,
+    super.filled = false,
+    super.padCols = 2,
+    super.danger = false,
+    super.fill,
+    super.foreground,
+    super.edge,
+    super.textStyle,
+    super.style,
+  });
 }

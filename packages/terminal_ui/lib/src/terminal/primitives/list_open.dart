@@ -1,5 +1,5 @@
 /// Whether the list a field opens is up: the field then stands on the
-/// list's raised ground, so the field and its list read as one block on the
+/// list's raised background, so the field and its list read as one block on the
 /// same cells.
 library;
 
@@ -135,22 +135,22 @@ class _TermListUpState extends State<TermListUp> {
 }
 
 /// Which side of its field a combobox's list opens on. ui_core's anchored
-/// lists (a select's, a menu's) move over their anchor when the room under
-/// it is less than they want and the room over it is more; its combobox
+/// lists (a select's, a menu's) move over their anchor when the space under
+/// it is less than they want and the space over it is more; its combobox
 /// opens on the side it is told and stays there, so near the foot of the
 /// screen its list was held to the sliver left under the field. This keeps
 /// the anchored lists' rule for it: [builder] is told whether the list goes
-/// `above`, read from where the field stood whenever its words or its focus
+/// `above`, read from where the field stood whenever its text or its focus
 /// change (what opens the list), and puts `watch` round the field.
 class TermListSide extends StatefulWidget {
-  /// A field built by [builder], whose list wants [wanted] of room.
+  /// A field built by [builder], whose list wants [wanted] of space.
   const TermListSide({super.key, required this.wanted, required this.builder});
 
-  /// The room the list wants under the field before it goes over it.
+  /// The space the list wants under the field before it goes over it.
   final double wanted;
 
   /// The field: `above` while its list opens over it; `watch` goes round
-  /// the words' input, with its controller and its focus.
+  /// the text's input, with its controller and its focus.
   final Widget Function(
     BuildContext context,
     bool above,
@@ -194,13 +194,12 @@ class _TermListSideState extends State<TermListSide> {
   Widget build(BuildContext context) {
     // The keyboard and the screen's own edges take room from both sides,
     // as they do from the list.
-    final media = MediaQuery.maybeOf(context);
-    _safe = media == null
-        ? EdgeInsets.zero
-        : EdgeInsets.only(
-            top: media.padding.top,
-            bottom: media.padding.bottom + media.viewInsets.bottom,
-          );
+    final padding = MediaQuery.maybePaddingOf(context) ?? EdgeInsets.zero;
+    final insets = MediaQuery.maybeViewInsetsOf(context) ?? EdgeInsets.zero;
+    _safe = EdgeInsets.only(
+      top: padding.top,
+      bottom: padding.bottom + insets.bottom,
+    );
     return widget.builder(
       context,
       _above,

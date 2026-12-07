@@ -4,7 +4,7 @@ library;
 import 'package:flutter/foundation.dart';
 
 /// The frames a [TermSpinner] steps through, one cell each, and how long each shows. A braille frame (U+2800 to
-/// U+28FF) is painted as its dots, so every platform shows the same; any other is set in the theme's face.
+/// U+28FF) is painted as its dots, so every platform shows the same; any other is set in the theme's font.
 ///
 /// ```dart
 /// final theme = TermThemeData.dark().copyWith(spinner: TermSpinnerFrames.line);

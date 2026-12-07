@@ -16,10 +16,10 @@ import '../theme.dart';
 import '../localizations.dart';
 import 'feedback.dart';
 
-/// A tag: [label] on a ground tinted by [tone], a cell either side, as a
+/// A tag: [label] on a background tinted by [tone], a cell either side, as a
 /// terminal prints a label in colour: ` prod `. A toned tag writes its
-/// tone's glyph before the words, ` ! prod `, so it reads without colour; a
-/// neutral one, the words alone. With [onDeleted] a `×` after the words
+/// tone's glyph before the text, ` ! prod `, so it reads without colour; a
+/// neutral one, the text alone. With [onDeleted] a `×` after the text
 /// takes it away.
 ///
 /// ```dart
@@ -37,17 +37,17 @@ class TermTag extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.tag]: `fill` (the
-  /// ground) and `foreground` (the words).
+  /// background) and `foreground` (the text).
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
-  /// Its tint, and its glyph before the words: neutral is the rule's, with
+  /// Its tint, and its glyph before the text: neutral is the rule's, with
   /// no glyph.
   final TermTone tone;
 
@@ -107,7 +107,7 @@ class TermTag extends StatelessWidget {
       ],
     );
     if (padding != null) body = Padding(padding: padding, child: body);
-    final tag = termGround(
+    final tag = termBackground(
       own,
       ground,
       sized
@@ -115,7 +115,7 @@ class TermTag extends StatelessWidget {
           : SizedBox(height: grid.lineHeight, child: body),
     );
     if (onDeleted == null) {
-      return Semantics(container: true, label: termWordsOf(label), child: tag);
+      return Semantics(container: true, label: termTextOf(label), child: tag);
     }
     // The × is the tag's last two cells; what a tap reaches is the floor
     // (a pointer's line, a finger's two), grown past the tag's end and above
@@ -126,7 +126,7 @@ class TermTag extends StatelessWidget {
       child: RawButton(
         onPressed: onDeleted,
         semanticLabel: TermLocalizations.of(context)
-            .removeLabel(termWordsOf(label) ?? ''),
+            .removeLabel(termTextOf(label) ?? ''),
         mouseCursor: termMouseCursor([
           style,
           TermTheme.of(context).components.tag,
@@ -152,7 +152,7 @@ class TermTag extends StatelessWidget {
                     style: theme.textStyle.copyWith(
                       color: pressed
                           ? ground
-                          : termCursorInk(theme, words, cursor),
+                          : termCursorTextColor(theme, words, cursor),
                     ),
                   ),
                 ),
@@ -164,7 +164,7 @@ class TermTag extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: termWordsOf(label),
+      label: termTextOf(label),
       child: Row(mainAxisSize: MainAxisSize.min, children: [tag, remove]),
     );
   }
@@ -183,7 +183,7 @@ class TermTag extends StatelessWidget {
 
 /// A chip that filters: [label] in round brackets, `(  failed  )`, chosen in
 /// inverse video with a `✓`, `( ✓ failed )`: the mark a cell in from the
-/// fill's start as the words end a cell short of its end. It is as wide
+/// fill's start as the text ends a cell short of its end. It is as wide
 /// chosen as not, so choosing moves nothing around it. The keyboard's focus is the cursor over it, its brackets cut
 /// out (on a chosen chip, hollow); under the pointer the brackets take the
 /// accent.
@@ -206,7 +206,7 @@ class TermChip extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.chip]: `fill` (the
-  /// chosen inverse), `foreground` (the words) and `edge` (the round
+  /// chosen inverse), `foreground` (the text) and `edge` (the round
   /// brackets).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -214,7 +214,7 @@ class TermChip extends StatelessWidget {
   /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Whether it is chosen.
@@ -236,8 +236,8 @@ class TermChip extends StatelessWidget {
         // One of many: a toggle button, selected or not, as
         // RawSegmentedButton's many and FilterChip read.
         semanticSelected: selected,
-        semanticLabel: termWordsOf(label),
-        excludeSemantics: termWordsOf(label) != null,
+        semanticLabel: termTextOf(label),
+        excludeSemantics: termTextOf(label) != null,
         mouseCursor: termMouseCursor([
           style,
           TermTheme.of(context).components.chip,
@@ -250,7 +250,7 @@ class TermChip extends StatelessWidget {
             final rest = own.foregroundColor ?? theme.foreground;
             final words = !enabled
                 ? theme.rule
-                : termCursorInk(
+                : termCursorTextColor(
                     theme,
                     selected
                         ? theme.background
@@ -263,7 +263,8 @@ class TermChip extends StatelessWidget {
               own,
               !enabled
                   ? theme.rule.withValues(alpha: 0.6)
-                  : termEdgeOf(own) ?? termHoverInk(theme, theme.rule, states),
+                  : termEdgeOf(own) ??
+                        termHoverTextColor(theme, theme.rule, states),
               termStrokeWidth(theme, grid),
             );
             final wordStyle = theme.textStyle
@@ -304,7 +305,7 @@ class TermChip extends StatelessWidget {
                         EdgeInsetsDirectional.symmetric(
                           horizontal: grid.cellWidth,
                         ),
-                    child: switch (termWordsOf(label)) {
+                    child: switch (termTextOf(label)) {
                       // Words, as one run of cells: chosen, a space, the
                       // mark, a space, the words and a space; not, the words
                       // between two spaces either side.
@@ -354,7 +355,7 @@ class TermChip extends StatelessWidget {
   }
 }
 
-/// A badge that counts: the number in bold on a block of [tone]'s ink, a
+/// A badge that counts: the number in bold on a block of [tone]'s colour, a
 /// cell either side, ` 3 `; past [max] it says `99+`. A success, warning or
 /// error badge writes its tone's glyph before the number, ` ✗ 3 `, so it
 /// reads without colour. A screen reader hears the count and
@@ -385,7 +386,7 @@ class TermBadge extends StatelessWidget {
   /// The number.
   final int count;
 
-  /// Its ink, and for a success, warning or error its glyph before the
+  /// Its text colour, and for a success, warning or error its glyph before the
   /// number.
   final TermTone tone;
 
@@ -414,7 +415,7 @@ class TermBadge extends StatelessWidget {
     return Semantics(
       label: semanticLabel == null ? '$count' : '$count $semanticLabel',
       excludeSemantics: true,
-      child: termGround(
+      child: termBackground(
         own,
         ink,
         termSized(

@@ -40,8 +40,8 @@ void main() {
   setUpAll(loadFaces);
 
   testWidgets('widthOf measures the face that arrived', (tester) async {
-    const face = TermFace(family: 'ArrivesLater', advance: 0.6);
-    final grid = TermThemeData.dark(face: face).grid;
+    const face = TermFont(family: 'ArrivesLater', advance: 0.6);
+    final grid = TermThemeData.dark(font: face).grid;
     final before = grid.widthOf(_arabic);
     await _arrives(tester, 'ArrivesLater');
     expect(grid.widthOf(_arabic), lessThan(before));
@@ -50,13 +50,13 @@ void main() {
   testWidgets('what reads the grid builds again when a face arrives', (
     tester,
   ) async {
-    const face = TermFace(family: 'ArrivesLaterToo', advance: 0.6);
+    const face = TermFont(family: 'ArrivesLaterToo', advance: 0.6);
     final widths = <double>[];
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.rtl,
         child: TermTheme(
-          data: TermThemeData.dark(face: face),
+          data: TermThemeData.dark(font: face),
           child: Builder(
             builder: (context) {
               widths.add(context.termGrid.widthOf(_arabic));

@@ -306,7 +306,7 @@ class TermSeries {
   /// Its values, evenly spaced, oldest first.
   final List<double> values;
 
-  /// Its ink; null: the next of the palette's colours, the accent first.
+  /// Its text colour; null: the next of the palette's colours, the accent first.
   final Color? color;
 }
 
@@ -379,7 +379,7 @@ class TermLineChart extends StatelessWidget {
   /// The value at the top; null: the most.
   final double? max;
 
-  /// The words under the foot's start and end.
+  /// The text under the foot's start and end.
   final (String, String)? xLabels;
 
   /// What it shows; a screen reader hears it, then the data in a sentence.
@@ -387,7 +387,7 @@ class TermLineChart extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over the theme's [TermComponentThemes.chart]: `edge` (the
-  /// axes); each series keeps its ink. `side`, `shape`, `borderRadius` and
+  /// axes); each series keeps its text colour. `side`, `shape`, `borderRadius` and
   /// `corners` don't apply: a chart's plot stands on the page's cells, with
   /// no outline round it; its axes take `edge`. `textStyle` doesn't apply:
   /// its figures stand on the plot's lines, a cell each.
@@ -485,7 +485,7 @@ class TermLineChart extends StatelessWidget {
                         focused: focused,
                         builder: (context, _, f) {
                           final scale = theme.dimStyle.copyWith(
-                            color: termCursorInk(theme, theme.dim, f),
+                            color: termCursorTextColor(theme, theme.dim, f),
                           );
                           return ColoredBox(
                             color: theme.accent.withValues(
@@ -650,7 +650,7 @@ class TermLineChart extends StatelessWidget {
 }
 
 /// An area chart: a [TermLineChart] with the dots under each line filled
-/// in its ink, faint, the line itself solid; the foot is 0 unless [min]
+/// in its text colour, faint, the line itself solid; the foot is 0 unless [min]
 /// says otherwise.
 ///
 /// ```dart
@@ -681,7 +681,7 @@ class TermAreaChart extends StatelessWidget {
   /// The value at the top; null: the most.
   final double? max;
 
-  /// The words under the foot's start and end.
+  /// The text under the foot's start and end.
   final (String, String)? xLabels;
 
   /// What it shows.

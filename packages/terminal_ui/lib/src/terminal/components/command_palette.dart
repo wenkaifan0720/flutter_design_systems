@@ -86,7 +86,7 @@ class TermCommandPalette extends StatefulWidget {
   }) : assert(maxLines > 0);
 
   /// Overrides for the rows, over the theme's [TermComponentThemes.menu]:
-  /// `fill` (the cursor on the lit row) and `foreground` (the words). The
+  /// `fill` (the cursor on the highlighted row) and `foreground` (the text). The
   /// frame is a [TermPane]'s, styled by [TermComponentThemes.pane].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -100,21 +100,21 @@ class TermCommandPalette extends StatefulWidget {
   /// Takes a chosen command; null runs its own [RawCommand.onPressed].
   final ValueChanged<RawCommand>? onSelected;
 
-  /// The dim words while nothing is typed.
+  /// The dim text while nothing is typed.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.commandHint]),
+  /// Null: the reader's text for it ([TermLocalizations.commandHint]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? hintText;
 
   /// What it says when nothing matches.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.noCommandLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.noCommandLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? emptyText;
 
   /// Cut into the frame's top line.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.commandsLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.commandsLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? title;
 
@@ -445,7 +445,7 @@ class _Item extends StatelessWidget {
       child: ConstrainedBox(
         // A row a finger's floor tall, or the app's size.
         constraints: BoxConstraints(
-          minHeight: termFaceSize(own, Size(0, height)).height,
+          minHeight: termControlSize(own, Size(0, height)).height,
         ),
         child: Padding(
           padding:

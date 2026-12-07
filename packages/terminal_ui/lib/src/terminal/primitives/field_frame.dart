@@ -24,9 +24,9 @@ import 'words.dart';
 /// The line goes heavy in the accent while [active], twice its stroke (as
 /// Material's outline goes from 1 to 2 px), and stays one line: the input's
 /// own cursor says where the keys are, and a doubled line is a pane's, for
-/// the pane the keys are in. It draws in the danger ink while there is an
+/// the pane the keys are in. It draws in the danger colour while there is an
 /// error. While the list the field opens is up, the
-/// field stands on the list's raised ground, its whole cells, so the two
+/// field stands on the list's raised background, its whole cells, so the two
 /// read as one block. A note too long for the bottom line drops under the
 /// frame, wrapped.
 class TermFieldFrame extends StatefulWidget {
@@ -50,16 +50,16 @@ class TermFieldFrame extends StatefulWidget {
   /// its `padding` the input's inset. Null: Terminal's frame.
   final RawStyleOf? style;
 
-  /// The label shown in place of [parts]' words: a [Text]'s words are cut to
+  /// The label shown in place of [parts]' text: a [Text]'s text is cut to
   /// the top line as the label's are; any other widget stands in the top
   /// line as laid out, the line cut round it.
   final Widget? label;
 
-  /// The help shown in place of [parts]' words: a [Text] goes into the bottom
+  /// The help shown in place of [parts]' text: a [Text] goes into the bottom
   /// line while it fits; any other widget stands under the frame.
   final Widget? helper;
 
-  /// The error shown in place of [parts]' words, after the `✗`, as [helper]
+  /// The error shown in place of [parts]' text, after the `✗`, as [helper]
   /// is.
   final Widget? error;
 
@@ -72,7 +72,7 @@ class TermFieldFrame extends StatefulWidget {
   /// The line's colour in place of the look's.
   final Color? edge;
 
-  /// The lines of words inside the frame: one for a field, more for a
+  /// The lines of text inside the frame: one for a field, more for a
   /// text area.
   final int lines;
 
@@ -124,16 +124,16 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
     // plain one keeps the state's ink at its width ([termKeepsStateInk]).
     final line = ownStyle == null ? null : _lineStyle(ownStyle, parts);
     final side = line == null ? null : termSideGiven(line);
-    final kept = line != null && termKeepsStateInk(line);
+    final kept = line != null && termKeepsStateColor(line);
     final labelWords = ownLabel == null
         ? parts.labelText
-        : termWordsOf(ownLabel);
+        : termTextOf(ownLabel);
     final errorWords = widget.error == null
         ? parts.errorText
-        : termWordsOf(widget.error);
+        : termTextOf(widget.error);
     final helperWords = widget.helper == null
         ? parts.helperText
-        : termWordsOf(widget.helper);
+        : termTextOf(widget.helper);
     return LayoutBuilder(
       builder: (context, constraints) {
         final cw = grid.cellWidth;
@@ -166,7 +166,7 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
         // the app's size; the input two cells in each side, or its padding.
         final box = ownStyle == null
             ? Size(width, lh * (lines + 2))
-            : termFaceSize(ownStyle, Size(width, lh * (lines + 2)));
+            : termControlSize(ownStyle, Size(width, lh * (lines + 2)));
         final inset = widget.style?.padding(direction);
 
         Widget line(Widget child, TextStyle style) => SizedBox(
@@ -226,7 +226,7 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
                   right: termRaisedEdge(grid, stroke),
                   top: lh / 2,
                   bottom: lh / 2,
-                  child: termFrameGround(
+                  child: termFrameBackground(
                     theme.surface,
                     rounded: theme.box.isRounded,
                     grid: grid,
@@ -383,7 +383,7 @@ RawStyleOf _lineStyle(RawStyleOf own, RawInputDecoratorDetails parts) =>
     });
 
 /// A field's line colour: [edge] if given, else faded while disabled, the
-/// danger ink with an error, else from the rule to the accent as [t] (the
+/// danger colour with an error, else from the rule to the accent as [t] (the
 /// focus) comes.
 Color _edgeColor(
   TermThemeData theme,
@@ -406,11 +406,11 @@ Color _edgeColor(
 /// the fields above and below line up; without it the label takes its own
 /// width. When the line has fewer than twelve cells left for the value, the
 /// label stands on a line of its own above it. The brackets go heavy in the
-/// accent while [active], and stand on the list's raised ground while the
+/// accent while [active], and stand on the list's raised background while the
 /// list the field opens is up; the line is as tall as the tap target's
-/// floor. [control] puts the field's control round the brackets alone (a
+/// minimum. [control] puts the field's control round the brackets alone (a
 /// select's press, its menu hung from them), so the label is the line's
-/// words, not the control's.
+/// text, not the control's.
 class TermFieldLine extends StatelessWidget {
   /// A one-line field for [parts] round [child].
   const TermFieldLine({
@@ -427,15 +427,15 @@ class TermFieldLine extends StatelessWidget {
     this.style,
   });
 
-  /// The label shown in place of [parts]' words. A widget that is not a
+  /// The label shown in place of [parts]' text. A widget that is not a
   /// [Text] takes [labelCols] cells before the brackets, or else a line of
   /// its own above them.
   final Widget? label;
 
-  /// The help shown in place of [parts]' words.
+  /// The help shown in place of [parts]' text.
   final Widget? helper;
 
-  /// The error shown in place of [parts]' words, after the `✗`.
+  /// The error shown in place of [parts]' text, after the `✗`.
   final Widget? error;
 
   /// Puts the control round the brackets: given `brackets`, which draws
@@ -469,7 +469,7 @@ class TermFieldLine extends StatelessWidget {
   /// for a label [labelText] [labelCols] wide: zero when the label stands
   /// above. A select's menu starts there.
   ///
-  /// [hasLabel]: a label that is a widget with no words to measure, whose
+  /// [hasLabel]: a label that is a widget with no text to measure, whose
   /// brackets stand [labelCols] cells in, or under it with no [labelCols].
   static double indentOf(
     TermGrid grid,
@@ -494,9 +494,9 @@ class TermFieldLine extends StatelessWidget {
     final stroke = termStrokeWidth(theme, grid);
     final cw = grid.cellWidth;
     final lh = grid.lineHeight;
-    final height = math.max(lh, termTapFloor(context).height);
+    final height = math.max(lh, termMinTapTargetSize(context).height);
     final own = label;
-    final labelText = own == null ? parts.labelText : termWordsOf(own);
+    final labelText = own == null ? parts.labelText : termTextOf(own);
     final widgetLabel = own != null && labelText == null;
     final raised = TermListOpen.of(context);
     return LayoutBuilder(
@@ -544,10 +544,10 @@ class TermFieldLine extends StatelessWidget {
         // A plain line from the app keeps the state's ink at its width.
         final line = ownStyle == null ? null : _lineStyle(ownStyle, parts);
         final side = line == null ? null : termSideGiven(line);
-        final kept = line != null && termKeepsStateInk(line);
+        final kept = line != null && termKeepsStateColor(line);
         final lineBox = ownStyle == null
             ? Size(boxWidth, height)
-            : termFaceSize(ownStyle, Size(boxWidth, height));
+            : termControlSize(ownStyle, Size(boxWidth, height));
         final direction = Directionality.of(context);
         Widget brackets(bool active, Color? edge) => TermSpring(
           target: active ? 1 : 0,

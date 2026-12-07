@@ -1,22 +1,22 @@
-/// The words Terminal's own parts say, beyond ui_core's
+/// The text Terminal's own parts say, beyond ui_core's
 /// [RawWidgetsLocalizations]: what a screen reader hears for a pager, a path, a
-/// step or a group of people, and the few words its parts write themselves.
+/// step or a group of people, and the few labels its parts write themselves.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The words Terminal's parts say and write. Each counted one takes its
-/// count whole, so a language words its own plural forms (one, few,
+/// The text Terminal's parts say and write. Each counted one takes its
+/// count whole, so a language text its own plural forms (one, few,
 /// many, …) rather than having a word added to a number.
 ///
 /// Terminal speaks English, Arabic and German ([supportedLocales]). [of]
 /// reads the nearest [Localizations]' instance; when there is none, it
-/// takes the words for the app's locale ([forLocale]), English for a
+/// takes the text for the app's locale ([forLocale]), English for a
 /// language Terminal does not speak, so nothing needs setting up. An app in
 /// another language extends [DefaultTermLocalizations], overriding the
-/// words it says, and adds a delegate for its subclass to its
+/// text it says, and adds a delegate for its subclass to its
 /// `localizationsDelegates`, as it does for [RawWidgetsLocalizations].
 ///
 /// ```dart
@@ -26,13 +26,13 @@ abstract class TermLocalizations {
   /// Abstract const constructor, for subclasses.
   const TermLocalizations();
 
-  /// The words for [context]: the nearest [Localizations]'
+  /// The text for [context]: the nearest [Localizations]'
   /// [TermLocalizations], else Terminal's own for the app's locale.
   static TermLocalizations of(BuildContext context) =>
       Localizations.of<TermLocalizations>(context, TermLocalizations) ??
       forLocale(Localizations.maybeLocaleOf(context));
 
-  /// Terminal's own words for [locale]: Arabic, German, else English.
+  /// Terminal's own text for [locale]: Arabic, German, else English.
   static TermLocalizations forLocale(Locale? locale) =>
       switch (locale?.languageCode) {
         'ar' => const _ArabicTermLocalizations(),
@@ -47,7 +47,7 @@ abstract class TermLocalizations {
     Locale('de'),
   ];
 
-  /// A delegate that loads Terminal's words for the app's locale
+  /// A delegate that loads Terminal's text for the app's locale
   /// ([forLocale]), for an app's `localizationsDelegates`.
   static const LocalizationsDelegate<TermLocalizations> delegate =
       _TermLocalizationsDelegate();
@@ -76,7 +76,7 @@ abstract class TermLocalizations {
   String get breadcrumbLabel;
 
   /// One of `TermSteps`: [step] from 1 of [count], its [label] and its
-  /// [state], one of the four words below ("step 2 of 4, test, current").
+  /// [state], one of the four text below ("step 2 of 4, test, current").
   String stepLabel(int step, int count, String label, String state);
 
   /// A step still to come ("to come").
@@ -114,7 +114,7 @@ abstract class TermLocalizations {
   /// dialog can set it in bold.
   String typedConfirmationLabel(String word);
 
-  /// The field's label for that word when the words above say what to
+  /// The field's label for that word when the text above say what to
   /// type ("confirm").
   String get typedConfirmationFieldLabel;
 
@@ -170,7 +170,7 @@ abstract class TermLocalizations {
   /// The button that searches again ("try again").
   String get retryLabel;
 
-  /// A `TermCombobox` whose words match nothing ("no match").
+  /// A `TermCombobox` whose text match nothing ("no match").
   String get noMatchLabel;
 
   /// A `TermCommandPalette`'s title ("commands").
@@ -179,7 +179,7 @@ abstract class TermLocalizations {
   /// A `TermCommandPalette`'s empty field ("type a command").
   String get commandHint;
 
-  /// A `TermCommandPalette` whose words match no command, before them
+  /// A `TermCommandPalette` whose text match no command, before them
   /// ("no command matches").
   String get noCommandLabel;
 
@@ -197,16 +197,16 @@ abstract class TermLocalizations {
   String get paletteKeysHint;
 }
 
-/// The words in English, with no localizations package.
+/// The text in English, with no localizations package.
 ///
 /// ```dart
 /// const DefaultTermLocalizations().avatarGroupLabel(const ['Ada Lovelace'])
 /// ```
 class DefaultTermLocalizations implements TermLocalizations {
-  /// English, the words [TermLocalizations.of] falls back to.
+  /// English, the text [TermLocalizations.of] falls back to.
   const DefaultTermLocalizations();
 
-  /// Makes the English words: what [delegate] loads for any locale.
+  /// Makes the English text: what [delegate] loads for any locale.
   static Future<TermLocalizations> load(Locale locale) =>
       SynchronousFuture<TermLocalizations>(const DefaultTermLocalizations());
 
@@ -378,10 +378,10 @@ String _arabicDigits(int value) => String.fromCharCodes(
   '$value'.codeUnits.map((c) => c >= 0x30 && c <= 0x39 ? c - 0x30 + 0x660 : c),
 );
 
-/// The words in Arabic, its figures in Arabic-Indic digits as ui_core's
+/// The text in Arabic, its figures in Arabic-Indic digits as ui_core's
 /// Arabic dates are. A line of keys opens with a right-to-left mark
 /// ([_rtl]): it starts with a key's Latin letters, and a frame isolates its
-/// words by their first strong letter, which would set it left to right.
+/// text by their first strong letter, which would set it left to right.
 class _ArabicTermLocalizations extends DefaultTermLocalizations {
   const _ArabicTermLocalizations();
 
@@ -540,7 +540,7 @@ class _ArabicTermLocalizations extends DefaultTermLocalizations {
   String get paletteKeysHint => '$_rtl↑↓ تنقّل · ⏎ تشغيل · esc إغلاق';
 }
 
-/// The words in German.
+/// The text in German.
 class _GermanTermLocalizations extends DefaultTermLocalizations {
   const _GermanTermLocalizations();
 

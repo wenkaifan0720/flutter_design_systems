@@ -1,6 +1,6 @@
 /// Terminal's glyphs by role: the characters its parts draw for a check, a
 /// cross, a chevron, a disclosure's state, a step, a sort. Strings, set in
-/// the grid's cells as any words are; [TermGlyphs.raw] gives them to a
+/// the grid's cells as any text is; [TermGlyphs.raw] gives them to a
 /// ui_core part as [RawGlyphs].
 library;
 

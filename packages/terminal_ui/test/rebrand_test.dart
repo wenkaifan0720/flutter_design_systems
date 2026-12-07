@@ -37,7 +37,7 @@ const _colours = RawNamedPalette(
 
 // The app's own monospace face (here Liberation Mono, which the test loads).
 // Terminal's face stands in for a glyph it lacks.
-const _face = TermFace(
+const _face = TermFont(
   family: 'LiberationMono',
   advance: 0.6,
   package: 'terminal_ui',
@@ -58,7 +58,7 @@ TermThemeData lighthouse(Brightness brightness) {
   final base = TermThemeData.fromPalette(_colours, brightness);
   final side = BorderSide(color: base.rule, width: 1.5);
   return base.copyWith(
-    face: _face,
+    font: _face,
     grid: const TermGrid(fontSize: 14, lineHeight: 22),
     tapTargets: const RawTapTargets(
       touch: Size.square(32),
@@ -111,7 +111,7 @@ void main() {
   test('the theme holds every knob the app set, and lerps them', () {
     final day = lighthouse(Brightness.light);
     final night = lighthouse(Brightness.dark);
-    expect(day.face, _face);
+    expect(day.font, _face);
     expect(day.grid.cellWidth, closeTo(14 * 0.6, 1e-9));
     expect(day.grid.lineHeight, 22);
     expect(day.glyphs.check, '•');
@@ -123,7 +123,7 @@ void main() {
     final half = TermThemeData.lerp(day, night, .5);
     expect(half.extension<_Brand>(), isNotNull);
     expect(half.tapTargets?.touch, const Size.square(32));
-    expect(half.face, _face);
+    expect(half.font, _face);
   });
 
   testWidgets("the app's check stands in a chosen chip", (tester) async {

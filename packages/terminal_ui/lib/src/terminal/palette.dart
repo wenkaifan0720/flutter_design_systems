@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 /// foreground, as a terminal emulator's colour scheme holds them.
 ///
 /// [night] and [paper], the two Terminal ships, are designed against their
-/// [background]: each colour reads as words on it, and the background reads
+/// [background]: each colour reads as text on it, and the background reads
 /// when a colour is an inverse fill under it. An app may write its own,
 /// drawn as given.
 ///
@@ -41,7 +41,7 @@ class TermPalette with Diagnosticable {
   });
 
   /// The dark palette, Terminal's default: a near-black screen with a cool
-  /// cast, warm-neutral words, and colours lifted until each reads clearly
+  /// cast, warm-neutral text, and colours lifted until each reads clearly
   /// on it.
   static const TermPalette night = TermPalette(
     background: Color(0xFF0E1013),
@@ -64,9 +64,9 @@ class TermPalette with Diagnosticable {
     brightWhite: Color(0xFFF2F4F7),
   );
 
-  /// The light palette: ink on warm paper, as a terminal printed on a
+  /// The light palette: dark text on warm paper, as a terminal printed on a
   /// teletype's roll. Its "bright" colours are the deeper ones, so they
-  /// still read as emphasis on a light ground.
+  /// still read as emphasis on a light background.
   static const TermPalette paper = TermPalette(
     background: Color(0xFFF6F3EB),
     foreground: Color(0xFF1D1E21),
@@ -91,7 +91,7 @@ class TermPalette with Diagnosticable {
   /// The screen behind everything.
   final Color background;
 
-  /// The words.
+  /// The text.
   final Color foreground;
 
   /// ANSI 0.
@@ -118,7 +118,7 @@ class TermPalette with Diagnosticable {
   /// ANSI 7.
   final Color white;
 
-  /// ANSI 8, the dim words of secondary text.
+  /// ANSI 8, the dim text of secondary text.
   final Color brightBlack;
 
   /// ANSI 9.

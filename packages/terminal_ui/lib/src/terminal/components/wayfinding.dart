@@ -24,7 +24,7 @@ import 'key_hint.dart';
 import 'navigation.dart';
 import 'pane.dart';
 
-/// One step of a [TermBreadcrumb]: its words, and where pressing it goes
+/// One step of a [TermBreadcrumb]: its text, and where pressing it goes
 /// (null for the last, where you are).
 typedef TermCrumb = ({String label, VoidCallback? onPressed});
 
@@ -205,7 +205,7 @@ class TermPagination extends StatelessWidget {
       builder: (context, c) {
         // Every page a target a finger can hit (or a pointer's line): when
         // the row of them would not fit, the count stands in for them.
-        final floor = termTapFloor(context).width;
+        final floor = termMinTapTargetSize(context).width;
         double slot(int? p) => p == null
             ? grid.cols(3)
             : math.max(floor, grid.cols('$p'.length + 3));
@@ -287,7 +287,7 @@ class TermPagination extends StatelessWidget {
                             builder: (context, press, focus) => termShaped(
                               own,
                               Directionality.of(context),
-                              TermCellFace(
+                              TermCellLabel(
                                 label: Text('$p'),
                                 on: p == page,
                                 enabled: go != null,
@@ -371,7 +371,7 @@ class TermPageDots extends StatelessWidget {
       final ink = i == index
           ? own.backgroundColor ?? theme.accent
           : own.foregroundColor ?? theme.dim;
-      final box = termFaceSize(own, Size(grid.cols(2), grid.lineHeight));
+      final box = termControlSize(own, Size(grid.cols(2), grid.lineHeight));
       return SizedBox(
         width: box.width,
         height: box.height,
@@ -391,7 +391,7 @@ class TermPageDots extends StatelessWidget {
                       .merge(own.textStyle)
                       .copyWith(
                         color: Color.lerp(
-                          termCursorInk(theme, ink, focus * (1 - press)),
+                          termCursorTextColor(theme, ink, focus * (1 - press)),
                           theme.background,
                           press,
                         ),
@@ -476,11 +476,11 @@ class TermSteps extends StatelessWidget {
   /// The [steps], in order.
   const TermSteps({super.key, required this.steps, this.style});
 
-  /// Each step's words and state.
+  /// Each step's text and state.
   final List<({String label, TermStepState state})> steps;
 
   /// Overrides, over the theme's [TermComponentThemes.steps]: `fill` (the
-  /// current step's mark), `foreground` (the words) and `edge` (the rule
+  /// current step's mark), `foreground` (the text) and `edge` (the rule
   /// between steps).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
@@ -705,7 +705,7 @@ class TermContextMenu extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over the theme's [TermComponentThemes.contextMenu] and then
-  /// [TermComponentThemes.menu]: the rows' `fill` (the lit row) and
+  /// [TermComponentThemes.menu]: the rows' `fill` (the highlighted row) and
   /// `foreground`, and the raised pane's outline, line and shadows.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -804,7 +804,7 @@ class TermMenuBar extends StatelessWidget {
         // under a finger the bar is two lines with the names in its middle.
         return TermTapTarget(
           size: own.tapTargetSize,
-          child: termGround(
+          child: termBackground(
             own,
             lit
                 ? bar.withValues(alpha: bar.a * (1 - cursor))
@@ -813,7 +813,7 @@ class TermMenuBar extends StatelessWidget {
               focus: cursor,
               hollow: lit,
               child: SizedBox(
-                height: termFaceSize(own, Size(0, grid.lineHeight)).height,
+                height: termControlSize(own, Size(0, grid.lineHeight)).height,
                 child: Padding(
                   padding:
                       own.padding(Directionality.of(context)) ??
@@ -829,7 +829,7 @@ class TermMenuBar extends StatelessWidget {
                           .copyWith(
                             color: !entry.enabled
                                 ? theme.rule
-                                : termCursorInk(
+                                : termCursorTextColor(
                                     theme,
                                     lit ? theme.background : ink,
                                     cursor,
@@ -917,7 +917,7 @@ class TermNavigationRail extends StatelessWidget {
           // The keyboard's focus: the cursor over the item; on the current
           // item's inverse, hollow.
           final bar = own.backgroundColor ?? ink;
-          final words = termCursorInk(
+          final words = termCursorTextColor(
             theme,
             lit ? theme.background : ink,
             focus,
@@ -936,13 +936,13 @@ class TermNavigationRail extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: own.textStyle == null
                     ? BoxConstraints.tightFor(
-                        height: termFaceSize(
+                        height: termControlSize(
                           own,
                           Size(0, grid.lines(2)),
                         ).height,
                       )
                     : BoxConstraints(
-                        minHeight: termFaceSize(
+                        minHeight: termControlSize(
                           own,
                           Size(0, grid.lines(2)),
                         ).height,
@@ -957,7 +957,9 @@ class TermNavigationRail extends StatelessWidget {
                       context,
                       d.glyph ??
                           Text(
-                            d.words.isEmpty ? '·' : d.words.characters.first,
+                            d.labelText.isEmpty
+                                ? '·'
+                                : d.labelText.characters.first,
                           ),
                       style: theme.boldStyle
                           .merge(own.textStyle)
@@ -971,7 +973,7 @@ class TermNavigationRail extends StatelessWidget {
                           .copyWith(
                             color: lit
                                 ? words
-                                : termCursorInk(theme, theme.dim, focus),
+                                : termCursorTextColor(theme, theme.dim, focus),
                           ),
                     ),
                   ],
@@ -1001,7 +1003,7 @@ class TermNavigationRail extends StatelessWidget {
       ),
       child: SizedBox(
         // The rail's width: seven cells, or its items' size.
-        width: termFaceSize(rest, Size(grid.cols(7), 0)).width,
+        width: termControlSize(rest, Size(grid.cols(7), 0)).width,
         child: Semantics(
           container: true,
           explicitChildNodes: true,
@@ -1011,8 +1013,8 @@ class TermNavigationRail extends StatelessWidget {
             children: [
               for (var i = 0; i < destinations.length; i++)
                 if (shell != null)
-                  TermShellFace(
-                    face: (context, states) => face(i, states),
+                  TermShellDestinationBuilder(
+                    builder: (context, states) => face(i, states),
                     child: shell[i],
                   )
                 else
@@ -1022,7 +1024,7 @@ class TermNavigationRail extends StatelessWidget {
                         : () => onDestinationSelected!(i),
                     selected: i == selectedIndex,
                     semanticSelected: i == selectedIndex,
-                    semanticLabel: destinations[i].words,
+                    semanticLabel: destinations[i].labelText,
                     excludeSemantics: true,
                     mouseCursor: termMouseCursor([
                       style,
@@ -1186,7 +1188,7 @@ class TermScaffold extends StatelessWidget {
         context,
         constraints.maxWidth.isFinite
             ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width,
+            : MediaQuery.widthOf(context),
       ),
     );
   }
@@ -1228,7 +1230,7 @@ class TermScaffold extends StatelessWidget {
     final places = [
       for (final d in destinations)
         RawNavigationDestination(
-          label: d.badge == null ? d.words : '${d.words}, ${d.badge}',
+          label: d.badge == null ? d.labelText : '${d.labelText}, ${d.badge}',
           // Terminal draws its places in characters (a glyph, a number,
           // a name); no icon is drawn.
           icon: const SizedBox.shrink(),
@@ -1238,7 +1240,7 @@ class TermScaffold extends StatelessWidget {
       BuildContext context,
       RawNavigationDestination _,
       RawDestinationDetails details,
-    ) => TermShellFace.build(context, details.states);
+    ) => TermShellDestinationBuilder.build(context, details.states);
     Widget navigation(BuildContext context, RawNavigationDetails details) =>
         TermShellDestinations(
           destinations: details.destinations,

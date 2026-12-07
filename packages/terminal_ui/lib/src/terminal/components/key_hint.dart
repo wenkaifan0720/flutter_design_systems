@@ -51,14 +51,14 @@ String _keyName(LogicalKeyboardKey key) {
 /// are no keys to press, so the look leaves them out: a [TermKey] draws
 /// nothing, a button's keys and a menu row's step aside, a status line's
 /// keys go, and so do the keys in the bottom line of a palette, a dialog, a
-/// sheet and a toast. A pane's footer is the app's own words: give keys
+/// sheet and a toast. A pane's footer is the app's own text: give keys
 /// there only where this is true.
 bool termKeysShown(BuildContext context) =>
     RawTapTargets.of(context).inputOn() == RawInput.pointer;
 
-/// A key or a chord shown beside an action: [keys] in the dim ink, its
-/// letters in the words' face. A screen reader hears the keys as written,
-/// or, made [TermKey.of] an activator, in the reader's words
+/// A key or a chord shown beside an action: [keys] in the dim text colour, its
+/// letters in the text's font. A screen reader hears the keys as written,
+/// or, made [TermKey.of] an activator, in the reader's text
 /// (`rawShortcutLabel`: "Ctrl+K" for `^K`). Under touch it draws nothing
 /// ([termKeysShown]).
 ///
@@ -70,7 +70,7 @@ class TermKey extends StatelessWidget {
   const TermKey(this.keys, {super.key, this.style}) : _activator = null;
 
   /// [activator]'s keys, written as [termKeyLabel] writes them and read
-  /// in the reader's words.
+  /// in the reader's text.
   TermKey.of(SingleActivator activator, {super.key, this.style})
     : keys = termKeyLabel(activator),
       _activator = activator;
@@ -78,7 +78,7 @@ class TermKey extends StatelessWidget {
   final SingleActivator? _activator;
 
   /// Overrides, over the theme's [TermComponentThemes.key]: `foreground`
-  /// (the keys' words) and `textStyle` (their weight).
+  /// (the keys' text) and `textStyle` (their weight).
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -125,7 +125,7 @@ class TermKey extends StatelessWidget {
     cap = termSized(own, cap, alignment: AlignmentDirectional.center);
     final fill = own.backgroundColor;
     if (fill != null || termOutlined(own)) {
-      cap = termGround(own, fill ?? const Color(0x00000000), cap);
+      cap = termBackground(own, fill ?? const Color(0x00000000), cap);
     }
     return cap;
   }

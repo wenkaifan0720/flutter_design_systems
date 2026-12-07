@@ -16,7 +16,7 @@ void main() {
   setUpAll(loadFaces);
 
   // Stint's form at 1440 and 200% text: a 439 px column.
-  Future<void> pump(WidgetTester tester, TermFace face) async {
+  Future<void> pump(WidgetTester tester, TermFont face) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -28,7 +28,7 @@ void main() {
             textScaler: TextScaler.linear(2),
           ),
           child: TermTheme(
-            data: TermThemeData.light(face: face),
+            data: TermThemeData.light(font: face),
             child: Align(
               alignment: Alignment.topLeft,
               child: SizedBox(
@@ -49,7 +49,7 @@ void main() {
   }
 
   testWidgets('in its own face the three fit one line at 200%', (tester) async {
-    await pump(tester, TermFace.jetBrainsMono);
+    await pump(tester, TermFont.jetBrainsMono);
     expect(tester.takeException(), isNull);
     final group = find.byType(TermToggleGroup<String>);
     expect(
@@ -99,7 +99,7 @@ void main() {
   ) async {
     // A family no test loads: Flutter's test font, each glyph 1 em wide
     // where the grid counts 0.6.
-    await pump(tester, const TermFace(family: 'NotLoaded', advance: 0.6));
+    await pump(tester, const TermFont(family: 'NotLoaded', advance: 0.6));
     expect(tester.takeException(), isNull);
     final group = find.byType(TermToggleGroup<String>);
     expect(find.descendant(of: group, matching: find.byType(Wrap)), findsOne);

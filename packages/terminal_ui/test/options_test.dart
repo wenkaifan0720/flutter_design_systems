@@ -143,7 +143,7 @@ final List<_Option> _options = [
     group: 'grid',
     name: 'off-law own face',
     apply: (t) => t.copyWith(
-      face: const TermFace(
+      font: const TermFont(
         family: 'LiberationMono',
         advance: 0.6,
         package: 'terminal_ui',

@@ -1,5 +1,5 @@
 /// How a screen stands while it can't show its content yet: lines of
-/// shade where the words will be, and the loading, failed and done states
+/// shade where the text will be, and the loading, failed and done states
 /// of a whole view; and a field for files.
 library;
 
@@ -19,7 +19,7 @@ import 'chips.dart';
 import 'feedback.dart';
 import 'pane.dart';
 
-/// Where words will be: [lines] lines of shade a font's height tall, in
+/// Where text will be: [lines] lines of shade a font's height tall, in
 /// whole cells, the last one shorter, still (a terminal doesn't shimmer);
 /// a screen reader hears [semanticLabel] once.
 ///
@@ -39,12 +39,12 @@ class TermSkeleton extends StatelessWidget {
   /// How many lines.
   final int lines;
 
-  /// The lines' width in cells; null: the room there is.
+  /// The lines' width in cells; null: the space there is.
   final int? cols;
 
   /// What a screen reader hears.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.loadingLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.loadingLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? semanticLabel;
 
@@ -115,7 +115,7 @@ enum TermStatus {
   success,
 }
 
-/// A whole view's state, in the middle of its room: the spinner (or `✗`,
+/// A whole view's state, in the middle of its space: the spinner (or `✗`,
 /// or `✓`) and [title] on one line, [message] dim under it, and [action]
 /// (a retry, say) under that. A screen reader hears the change as it
 /// happens.
@@ -274,14 +274,14 @@ class TermFileField extends StatelessWidget {
 
   /// What it says with no file.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.noFileLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.noFileLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? hintText;
 
   /// Help, dim, under the box.
   final String? helperText;
 
-  /// The label as a widget, in place of [labelText]'s words (see
+  /// The label as a widget, in place of [labelText]'s text (see
   /// [TermTextField.label]).
   final Widget? label;
 
@@ -306,7 +306,7 @@ class TermFileField extends StatelessWidget {
     final grid = context.termGrid;
     return Semantics(
       container: true,
-      label: labelText ?? termWordsOf(label),
+      label: labelText ?? termTextOf(label),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

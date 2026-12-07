@@ -34,10 +34,28 @@ double termDoubleGap(TermGrid grid, double stroke) =>
 double termFrameRadius(TermGrid grid) =>
     math.min(grid.cellWidth, grid.lineHeight) / 2;
 
-/// A ground in [color] out to a frame's outer edge, [inset] in from the
+/// The same as [termFrameBackground].
+@Deprecated(
+  'Use termFrameBackground. This was deprecated in terminal_ui 4.1.0.',
+)
+Widget termFrameGround(
+  Color color, {
+  required bool rounded,
+  required TermGrid grid,
+  required double inset,
+  ShapeBorder? outline,
+}) => termFrameBackground(
+  color,
+  rounded: rounded,
+  grid: grid,
+  inset: inset,
+  outline: outline,
+);
+
+/// A background in [color] out to a frame's outer edge, [inset] in from the
 /// frame's box at its sides: square, or for a [rounded] frame on [grid]
 /// with its corners following the arcs.
-Widget termFrameGround(
+Widget termFrameBackground(
   Color color, {
   required bool rounded,
   required TermGrid grid,
@@ -63,7 +81,7 @@ Widget termFrameGround(
 
 /// Paints a frame through the middle of the outer cells of [size]: a
 /// single line, splitting into a double one as [doubled] goes from 0 to 1,
-/// with [topGaps] and [bottomGaps] cut out for the words in its borders.
+/// with [topGaps] and [bottomGaps] cut out for the text in its borders.
 class TermFramePainter extends CustomPainter {
   /// A frame in [color] on [grid].
   const TermFramePainter({
@@ -78,21 +96,23 @@ class TermFramePainter extends CustomPainter {
     this.bottomGapsEndInset,
     this.bottomEndGaps = const [],
     this.fill,
-    this.wordGround,
+    Color? textBackground,
+    @Deprecated('Use textBackground. This was deprecated in terminal_ui 4.1.0.')
+    Color? wordGround,
     this.shadow,
     this.textDirection = TextDirection.ltr,
     this.box = TermBoxSet.light,
     this.glyphStyle,
     this.outline,
     this.shadows,
-  });
+  }) : textBackground = textBackground ?? wordGround;
 
   /// The box drawing it is drawn in: doubled lines stand doubled at rest,
   /// dashed lines are broken, a set of glyphs is set cell by cell in place
   /// of the lines, rounded corners are arcs. Its weight is in [stroke].
   final TermBoxSet box;
 
-  /// The words a set of [TermBoxSet.glyphs] is set in (its colour is
+  /// The text a set of [TermBoxSet.glyphs] is set in (its colour is
   /// [color]); null, the grid's size in the platform's monospace.
   final TextStyle? glyphStyle;
 
@@ -119,10 +139,10 @@ class TermFramePainter extends CustomPainter {
   final List<TermGap> topGaps;
 
   /// How near the end edge [topGaps] may reach, or null: a title cut to
-  /// the room it has (with an ellipsis) breaks the line only that far.
+  /// the space it has (with an ellipsis) breaks the line only that far.
   final double? topGapsEndInset;
 
-  /// Where the top line breaks for words at its end, measured from the end
+  /// Where the top line breaks for text at its end, measured from the end
   /// edge.
   final List<TermGap> topEndGaps;
 
@@ -132,20 +152,24 @@ class TermFramePainter extends CustomPainter {
   /// How near the end edge [bottomGaps] may reach, or null.
   final double? bottomGapsEndInset;
 
-  /// Where the bottom line breaks for words at its end, measured from the
+  /// Where the bottom line breaks for text at its end, measured from the
   /// end edge.
   final List<TermGap> bottomEndGaps;
 
   /// The inside of the frame, out to its outer line, and the cells of the
-  /// words in its borders, filled before the line, or null.
+  /// text in its borders, filled before the line, or null.
   final Color? fill;
 
-  /// The ground beside the frame (the page's), under the words' cells past
+  /// The background beside the frame (the page's), under the text's cells past
   /// the frame's outer line, or null: [fill] stands under the whole cell.
   ///
-  /// With it, the words blank what is under them as a terminal's cells do,
+  /// With it, the text blank what is under them as a terminal's cells do,
   /// and no tab of [fill] stands out past the line.
-  final Color? wordGround;
+  final Color? textBackground;
+
+  /// The same as [textBackground].
+  @Deprecated('Use textBackground. This was deprecated in terminal_ui 4.1.0.')
+  Color? get wordGround => textBackground;
 
   /// A shade one cell right and half a line down, as a raised window casts
   /// in a text-mode program, or null.
@@ -229,11 +253,11 @@ class TermFramePainter extends CustomPainter {
       _outline(canvas, size, mid, pair * half, dx, dy, top, bottom);
       return;
     }
-    if (fill != null && wordGround != null) {
+    if (fill != null && textBackground != null) {
       // Past the line, the words' cells stand on the ground beside the
       // frame: they blank what is under them, with no tab of the pane's
       // own ground standing out past its line.
-      final beside = Paint()..color = wordGround!;
+      final beside = Paint()..color = textBackground!;
       for (final g in top) {
         canvas.drawRect(Rect.fromLTRB(g.start, 0, g.end, outer.top), beside);
       }
@@ -295,7 +319,7 @@ class TermFramePainter extends CustomPainter {
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.butt
       ..strokeJoin = StrokeJoin.miter;
-    if (fill != null && wordGround == null) {
+    if (fill != null && textBackground == null) {
       // The words cut into the line stand on the ground a whole cell tall,
       // as a terminal's cells do, over whatever is under their half past
       // the line.
@@ -353,7 +377,7 @@ class TermFramePainter extends CustomPainter {
     }
   }
 
-  /// The frame along [outline]: the word grounds, the shade or [shadows],
+  /// The frame along [outline]: the word backgrounds, the shade or [shadows],
   /// the fill out to the line's outer edge, then the line (two concentric
   /// lines at [half] either side when doubled), cut at the gaps.
   void _outline(
@@ -370,8 +394,8 @@ class TermFramePainter extends CustomPainter {
     final shape = outline!;
     final out = math.max(dx, dy) + stroke / 2;
     final edge = termOutlinePath(shape, mid, textDirection, by: out);
-    if (fill != null && wordGround != null) {
-      final beside = Paint()..color = wordGround!;
+    if (fill != null && textBackground != null) {
+      final beside = Paint()..color = textBackground!;
       for (final g in top) {
         canvas.drawRect(
           Rect.fromLTRB(g.start, 0, g.end, mid.top - out),
@@ -398,7 +422,7 @@ class TermFramePainter extends CustomPainter {
     }
     if (fill != null) {
       canvas.drawPath(edge, Paint()..color = fill!);
-      if (wordGround == null) {
+      if (textBackground == null) {
         final ground = Paint()..color = fill!;
         for (final g in top) {
           canvas.drawRect(Rect.fromLTRB(g.start, 0, g.end, lh), ground);
@@ -516,7 +540,7 @@ class TermFramePainter extends CustomPainter {
       old.stroke != stroke ||
       old.doubled != doubled ||
       old.fill != fill ||
-      old.wordGround != wordGround ||
+      old.textBackground != textBackground ||
       old.shadow != shadow ||
       old.box != box ||
       old.glyphStyle != glyphStyle ||
@@ -580,7 +604,7 @@ class TermRulePainter extends CustomPainter {
   /// rule is drawn in lines.
   final TermGrid? grid;
 
-  /// The words a set of glyphs is set in (its colour is [color]).
+  /// The text a set of glyphs is set in (its colour is [color]).
   final TextStyle? glyphStyle;
 
   /// Which way it runs.
@@ -677,7 +701,7 @@ class TermRulePainter extends CustomPainter {
       !TermFramePainter._sameGaps(old.gaps, gaps);
 }
 
-/// The words a set of box glyphs is set in on [grid] when none is given:
+/// The text a set of box glyphs is set in on [grid] when none is given:
 /// the grid's size and line, in the platform's monospace.
 TextStyle termGlyphStyle(TermGrid grid) => TextStyle(
   fontFamily: 'monospace',
@@ -703,7 +727,7 @@ Path termDashed(Path path, TermGrid grid) {
 
 /// Sets [glyphs] round the outer cells of [size] on [grid], cell by cell:
 /// a corner glyph in each corner cell, the horizontal one along the top and
-/// the bottom (none where [top] and [bottom] cut the line for words), the
+/// the bottom (none where [top] and [bottom] cut the line for text), the
 /// vertical one down the sides.
 void termPaintBoxGlyphs(
   Canvas canvas,
@@ -789,8 +813,8 @@ class TermBracketPainter extends CustomPainter {
     this.textDirection = TextDirection.ltr,
   });
 
-  /// The outline an app gives the face (its style's `shape`,
-  /// `borderRadius` or `corners`): drawn round the face in place of the
+  /// The outline an app gives the surface (its style's `shape`,
+  /// `borderRadius` or `corners`): drawn round the surface in place of the
   /// brackets, the press's fill inside it. Null: [brackets].
   final ShapeBorder? outline;
 
@@ -811,10 +835,10 @@ class TermBracketPainter extends CustomPainter {
   /// How far the keyboard's focus has come, 0 to 1.
   final double cursor;
 
-  /// The cursor's ink (the accent); null draws none.
+  /// The cursor's colour (the accent); null draws none.
   final Color? cursorColor;
 
-  /// The brackets' colour on the cursor (the ink words take on the accent).
+  /// The brackets' colour on the cursor (the text colour text takes on the accent).
   final Color? knockout;
 
   /// Whether the cursor hollows a filled part rather than covering it.
@@ -847,7 +871,7 @@ class TermBracketPainter extends CustomPainter {
   /// (the brackets in [cursorColor] too).
   final TermCursorShape cursorShape;
 
-  /// The words a pair of [TermBrackets.glyphs] is set in (its colour is the
+  /// The text a pair of [TermBrackets.glyphs] is set in (its colour is the
   /// brackets'); null, the grid's size in the platform's monospace.
   final TextStyle? glyphStyle;
 
@@ -982,7 +1006,7 @@ class TermBracketPainter extends CustomPainter {
     }
   }
 
-  /// The ground kept between a bracket's ink and the words' cells (where a
+  /// The background kept between a bracket's colour and the text's cells (where a
   /// fill runs), in logical pixels.
   static const double _clear = 0.75;
 
@@ -1141,7 +1165,7 @@ class TermCursorPainter extends CustomPainter {
   /// The brackets cut out of the cursor's end cells.
   final TermBrackets brackets;
 
-  /// The words a pair of [TermBrackets.glyphs] is set in.
+  /// The text a pair of [TermBrackets.glyphs] is set in.
   final TextStyle? glyphStyle;
 
   /// The grid.
@@ -1150,7 +1174,7 @@ class TermCursorPainter extends CustomPainter {
   /// How far the keyboard's focus has come, 0 to 1.
   final double amount;
 
-  /// The cursor's ink (the accent).
+  /// The cursor's colour (the accent).
   final Color color;
 
   /// The brackets cut out of it.
@@ -1319,7 +1343,7 @@ class TermBlocksPainter extends CustomPainter {
   /// What it is drawn in: painted blocks, or glyphs cell by cell.
   final TermBarGlyphs glyphs;
 
-  /// The words glyphs are set in (their colour is the bar's); null, the
+  /// The text glyphs are set in (their colour is the bar's); null, the
   /// grid's size in the platform's monospace.
   final TextStyle? glyphStyle;
 

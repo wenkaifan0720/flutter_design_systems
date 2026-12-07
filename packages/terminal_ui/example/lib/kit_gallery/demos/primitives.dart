@@ -6,7 +6,7 @@
 library;
 
 import 'package:terminal_ui/terminal_parts.dart'
-    show TermBracketFace, TermCellFace, TermFramePainter, termStrokeWidth;
+    show TermBracketLabel, TermCellLabel, TermFramePainter, termStrokeWidth;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../kit.dart';
@@ -166,21 +166,21 @@ class _Own extends StatelessWidget {
               runSpacing: grid.lineHeight / 2,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: const [
-                TermCellFace(
+                TermCellLabel(
                   label: Text('2 replicas'),
                   on: true,
                   enabled: true,
                   press: 0,
                   focus: 0,
                 ),
-                TermCellFace(
+                TermCellLabel(
                   label: Text('4'),
                   on: false,
                   enabled: true,
                   press: 0,
                   focus: 0,
                 ),
-                TermBracketFace(
+                TermBracketLabel(
                   label: Text('scale'),
                   enabled: true,
                   press: 0,

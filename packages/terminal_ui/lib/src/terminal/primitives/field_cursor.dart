@@ -11,7 +11,7 @@ import '../theme.dart';
 
 /// [child], a field's value line, under the cursor by [focus]: a block of
 /// the accent behind it, half a cell past it into the frame's padding. The
-/// value's words take their colour from [inkOf].
+/// value's text takes their colour from [textColorOf].
 class TermFieldCursor extends StatelessWidget {
   /// [child] under the cursor by [focus].
   const TermFieldCursor({super.key, required this.focus, required this.child});
@@ -22,11 +22,16 @@ class TermFieldCursor extends StatelessWidget {
   /// The value line.
   final Widget child;
 
-  /// The colour of words at [rest] inside the value line, under the cursor
+  /// The same as [textColorOf].
+  @Deprecated('Use textColorOf. This was deprecated in terminal_ui 4.1.0.')
+  static Color inkOf(BuildContext context, Color rest) =>
+      textColorOf(context, rest);
+
+  /// The colour of text at [rest] inside the value line, under the cursor
   /// as far as it has come at [context].
-  static Color inkOf(BuildContext context, Color rest) {
+  static Color textColorOf(BuildContext context, Color rest) {
     final scope = context.dependOnInheritedWidgetOfExactType<_Scope>();
-    return termCursorInk(TermTheme.of(context), rest, scope?.focus ?? 0);
+    return termCursorTextColor(TermTheme.of(context), rest, scope?.focus ?? 0);
   }
 
   @override

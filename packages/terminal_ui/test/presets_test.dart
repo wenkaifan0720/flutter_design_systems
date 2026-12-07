@@ -94,7 +94,7 @@ void main() {
       ];
       for (final t in themes) {
         final g = t.grid;
-        expect(t.face, TermFace.jetBrainsMono);
+        expect(t.font, TermFont.jetBrainsMono);
         expect(g.fontSize, inInclusiveRange(13, 17));
         expect(g.lineHeight, g.lineHeight.roundToDouble());
         expect(g.lineHeight / g.fontSize, inInclusiveRange(1.35, 1.75));

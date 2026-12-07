@@ -140,7 +140,7 @@ class _TermDisclosureState extends State<TermDisclosure> {
           child: RawButton(
             onPressed: _toggle,
             expanded: _open,
-            semanticLabel: termWordsOf(widget.title),
+            semanticLabel: termTextOf(widget.title),
             excludeSemantics: true,
             mouseCursor: termMouseCursor([
               widget.style,
@@ -160,7 +160,7 @@ class _TermDisclosureState extends State<TermDisclosure> {
                 focused: states.contains(WidgetState.focused) && !pressed,
                 // The title's line: a line tall, or the app's size.
                 builder: (context, press, focus) => SizedBox(
-                  height: termFaceSize(own, Size(0, grid.lineHeight)).height,
+                  height: termControlSize(own, Size(0, grid.lineHeight)).height,
                   child: Row(
                     children: [
                       SizedBox(
@@ -190,7 +190,7 @@ class _TermDisclosureState extends State<TermDisclosure> {
                                 .copyWith(
                                   color: pressed
                                       ? theme.background
-                                      : termCursorInk(theme, ink, focus),
+                                      : termCursorTextColor(theme, ink, focus),
                                 ),
                             iconSize: own.iconSize,
                           ),
@@ -399,7 +399,7 @@ class TermTable extends StatelessWidget {
 }
 
 /// A table you work in, on [RawDataTable]: headings that sort when
-/// pressed (`↑` or `↓` beside the one sorted, after its words or before
+/// pressed (`↑` or `↓` beside the one sorted, after its text or before
 /// them over numbers), rows that select with a press or Space (`[x]` in
 /// the first column) and open with Enter, the arrows moving a `>` down the
 /// rows, one tab stop for them all. The page's rows come from the
@@ -428,7 +428,7 @@ class TermDataTable<R> extends StatelessWidget {
   /// keeps it and disposes it.
   final RawDataTableController<R> controller;
 
-  /// A cell's words.
+  /// A cell's text.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
 
@@ -696,7 +696,7 @@ class TermDataTable<R> extends StatelessWidget {
   }
 }
 
-/// The shade a selected row sits on: the rule's ink, faint, over the
+/// The shade a selected row sits on: the rule's colour, faint, over the
 /// background.
 Color termRowShade(TermThemeData theme) => Color(
   // On whole 8-bit channels, as the screen draws it, so the words measured
@@ -726,7 +726,7 @@ class TermDivider extends StatelessWidget {
   /// Which way it runs.
   final Axis axis;
 
-  /// Dim words at its start, or null.
+  /// Dim text at its start, or null.
   final Widget? label;
 
   /// Overrides, over the theme's [TermComponentThemes.divider]: `edge` (the
@@ -748,7 +748,7 @@ class TermDivider extends StatelessWidget {
       axis: axis,
     );
     // Its room across the line: a cell (a line's height), or the app's size.
-    final room = termFaceSize(own, Size(grid.cellWidth, grid.lineHeight));
+    final room = termControlSize(own, Size(grid.cellWidth, grid.lineHeight));
     if (axis == Axis.vertical) {
       return ExcludeSemantics(
         child: SizedBox(width: room.width, child: rule),
@@ -1035,7 +1035,7 @@ class TermSplitView extends StatelessWidget {
   }
 }
 
-/// A list you put in order: each row a `≡` handle and its words; drag the
+/// A list you put in order: each row a `≡` handle and its text; drag the
 /// handle (or long-press the row on a phone), or use the row's move up and
 /// move down actions. The row on the move is drawn raised, framed in the
 /// accent.
@@ -1066,10 +1066,10 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
   /// Called with an item's move.
   final void Function(int from, int to) onReorder;
 
-  /// An item's words, and what a screen reader calls it.
+  /// An item's text, and what a screen reader calls it.
   final String Function(T item) labelOf;
 
-  /// An item's row after its handle; null: its words.
+  /// An item's row after its handle; null: its text.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
   /// Tells items apart across moves.
@@ -1079,7 +1079,7 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
   final bool shrinkWrap;
 
   /// Overrides, over the theme's [TermComponentThemes.listTile]: `fill` (the
-  /// row on the move), `foreground` (the words) and `edge` (its frame).
+  /// row on the move), `foreground` (the text) and `edge` (its frame).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
@@ -1112,7 +1112,7 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
       // taller words (a subtitle, large text) grow it.
       itemBuilder: (context, item, reorder) => ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: termFaceSize(
+          minHeight: termControlSize(
             own,
             Size(0, _touch(context) ? grid.lines(2) : grid.lineHeight),
           ).height,
@@ -1200,7 +1200,7 @@ class TermPullToRefresh extends StatelessWidget {
   final Widget child;
 
   /// Overrides, over the theme's [TermComponentThemes.spinner]:
-  /// `foreground` (the spinner and the words).
+  /// `foreground` (the spinner and the text).
   ///
   /// `mouseCursor` doesn't apply: it answers a drag of the list under it, not a pointer
   /// over it.
@@ -1311,12 +1311,12 @@ class TermTree<T extends Object> extends StatelessWidget {
   /// keeps it and disposes it.
   final RawTreeController<T> controller;
 
-  /// A node's words.
+  /// A node's text.
   final String Function(T node) labelOf;
 
-  /// A node's row after its disclosure, in place of [labelOf]'s words: an
-  /// icon and words, a count. Given the row's states (focused, pressed,
-  /// selected); its default text style is the row's words', on one line.
+  /// A node's row after its disclosure, in place of [labelOf]'s text: an
+  /// icon and text, a count. Given the row's states (focused, pressed,
+  /// selected); its default text style is the row's text's, on one line.
   /// [labelOf] still names the node for a screen reader and the typed
   /// letters.
   final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
@@ -1570,12 +1570,12 @@ class TermTimelineEntry {
   /// More, dim, under the title.
   final String? detail;
 
-  /// Its mark: the tone's glyph in its ink.
+  /// Its mark: the tone's glyph in its text colour.
   final TermTone tone;
 }
 
 /// What happened, in order: the time dim at the start, each entry's mark
-/// (`✓`, `✗`, `!`, `·`) in its tone's ink on a rule that runs down to the
+/// (`✓`, `✗`, `!`, `·`) in its tone's colour on a rule that runs down to the
 /// next, the title and its detail after.
 ///
 /// ```dart
@@ -1770,12 +1770,15 @@ class TermAvatar extends StatelessWidget {
       label: name,
       image: true,
       excludeSemantics: true,
-      child: termGround(
+      child: termBackground(
         own,
         ground,
         SizedBox(
-          width: termFaceSize(own, Size(grid.cols(4), grid.lines(lines))).width,
-          height: termFaceSize(
+          width: termControlSize(
+            own,
+            Size(grid.cols(4), grid.lines(lines)),
+          ).width,
+          height: termControlSize(
             own,
             Size(grid.cols(4), grid.lines(lines)),
           ).height,
@@ -1828,7 +1831,10 @@ class TermAvatarGroup extends StatelessWidget {
     // phone): each avatar four cells and one between, the count after.
     final own = RawStyleOf([style, theme.components.avatar], const {});
     // Each avatar's width: four cells, or the app's size.
-    final each = termFaceSize(own, Size(grid.cols(4), grid.lineHeight)).width;
+    final each = termControlSize(
+      own,
+      Size(grid.cols(4), grid.lineHeight),
+    ).width;
     double across(int n) {
       final rest = names.length - n;
       return each * n +
@@ -1871,7 +1877,7 @@ class TermAvatarGroup extends StatelessWidget {
 
 /// A picture in a box-drawn frame, whole cells wide and [lines] tall,
 /// [caption] set into the top line; until it loads (or if it can't), a
-/// shade with its [alt] words dim in the middle.
+/// shade with its [alt] text dim in the middle.
 ///
 /// ```dart
 /// TermMedia(image: NetworkImage(url), alt: 'the deploy graph', lines: 10)
@@ -1891,7 +1897,7 @@ class TermMedia extends StatelessWidget {
   /// The picture, such as an `AssetImage` or a `NetworkImage`; null shows the shade.
   final ImageProvider? image;
 
-  /// What it shows, in words: for a screen reader, and shown until it
+  /// What it shows, as text: for a screen reader, and shown until it
   /// loads.
   final String alt;
 
@@ -1906,7 +1912,7 @@ class TermMedia extends StatelessWidget {
 
   /// Overrides, over the theme's [TermComponentThemes.media]: `fill` (the
   /// shade before it loads), `edge` (the frame) and `foreground` (the alt
-  /// words).
+  /// text).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize`, `alignment` and `textStyle`.

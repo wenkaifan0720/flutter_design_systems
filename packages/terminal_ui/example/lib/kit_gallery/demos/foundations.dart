@@ -1,7 +1,7 @@
 /// Terminal's foundations: its palettes ([TermThemeData.fromPalette]), the
 /// sixteen colours of the night and paper palettes ([TermPalette]) and the roles [TermThemeData] draws from them,
 /// the cell grid ([TermGrid]) every size is counted in, the faces
-/// ([TermFace.jetBrainsMono]), and a part's own overrides
+/// ([TermFont.jetBrainsMono]), and a part's own overrides
 /// ([TermStyle]).
 library;
 
@@ -278,13 +278,13 @@ class _Type extends StatelessWidget {
       children: [
         Text('slipway', style: theme.displayStyle),
         Text(
-          '${TermFace.jetBrainsMono.family}, the words',
+          '${TermFont.jetBrainsMono.family}, the words',
           style: theme.textStyle,
         ),
         Text('bold, a title', style: theme.boldStyle),
         Text('dim, what is said about it', style: theme.dimStyle),
         Text(
-          'עברית: ${TermFace.jetBrainsMono.fallback.first}',
+          'עברית: ${TermFont.jetBrainsMono.fallback.first}',
           style: theme.textStyle,
         ),
       ],

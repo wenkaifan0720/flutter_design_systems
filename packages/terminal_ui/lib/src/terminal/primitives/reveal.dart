@@ -25,7 +25,7 @@ class TermReveal extends StatelessWidget {
   /// The most it may take of the screen's height.
   ///
   /// Leave it unset on a menu or popover's surface: the overlay keeps the
-  /// surface to the room on its side, and measures it in the larger room to
+  /// surface to the space on its side, and measures it in the larger space to
   /// pick that side, which a cap here would hide.
   final double maxHeight;
 

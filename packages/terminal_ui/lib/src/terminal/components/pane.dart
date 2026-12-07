@@ -73,20 +73,20 @@ class TermPane extends StatefulWidget {
          children: children,
        );
 
-  /// The words cut into the top line, at the start, in bold: what the pane
+  /// The text cuts into the top line, at the start, in bold: what the pane
   /// holds. A screen reader hears them as the pane's heading.
   final Widget? title;
 
-  /// The words cut into the top line at the end, dim: a count, a branch, a
+  /// The text cuts into the top line at the end, dim: a count, a branch, a
   /// state. Where they and [title] don't both fit on the top line, the
   /// title keeps it and these go to the bottom line's end.
   final Widget? trailing;
 
-  /// The ink of [trailing] where it is a state to see at a glance (a run
-  /// `failed` in the danger ink); null: dim.
+  /// The colour of [trailing] where it is a state to see at a glance (a run
+  /// `failed` in the danger colour); null: dim.
   final Color? trailingColor;
 
-  /// The words cut into the bottom line at the start, dim: the keys that
+  /// The text cuts into the bottom line at the start, dim: the keys that
   /// work here, a note. Keys mean nothing under touch: give them only where
   /// [termKeysShown] is true.
   final Widget? footer;
@@ -100,15 +100,15 @@ class TermPane extends StatefulWidget {
   /// their middle; its line and its fill set it off.
   final bool raised;
 
-  /// The room between the line and [child]; null: its style's `padding`,
+  /// The space between the line and [child]; null: its style's `padding`,
   /// else one cell at each side. Whole cells and lines keep it on the grid:
   /// `context.termGrid.cells(2)`.
   final EdgeInsetsGeometry? padding;
 
   /// Overrides, over the theme's [TermComponentThemes.pane]: `edge` (the box
-  /// lines; focused while the pane is active), `fill` (the ground),
-  /// `foreground` (the title), `padding` (the room inside the line, where
-  /// [padding] is null), `textStyle` (the content's words), `side`,
+  /// lines; focused while the pane is active), `fill` (the background),
+  /// `foreground` (the title), `padding` (the space inside the line, where
+  /// [padding] is null), `textStyle` (the content's text), `side`,
   /// `shape`, `borderRadius` and `corners` (an outline drawn in place of
   /// the box's cells, the content clipped to it), `shadows` (cast under it)
   /// and `fixedSize`, `minimumSize` and `maximumSize` (its box). `depth`
@@ -218,7 +218,7 @@ class _TermPaneState extends State<TermPane> {
     final half = cw / 2;
     // A border's width: its words' cells, or a widget's laid-out width.
     double widthOf(Widget label, ValueNotifier<double> laidOut) {
-      final words = termWordsOf(label);
+      final words = termTextOf(label);
       return words == null ? laidOut.value : grid.widthOf(words);
     }
 
@@ -239,7 +239,7 @@ class _TermPaneState extends State<TermPane> {
       TextStyle style,
       ValueNotifier<double> laidOut,
     ) {
-      final words = termWordsOf(label);
+      final words = termTextOf(label);
       final own = label is Text ? label.style : null;
       final shown = own == null ? style : style.merge(own);
       if (words == null) {
@@ -425,7 +425,7 @@ class _TermPaneState extends State<TermPane> {
               bottomEndGaps: [if (moved) gapFor(trailing!, _trailingWidth)],
               fill: fill,
               // Past the line, a border word's cell is the page's.
-              wordGround: fill == null ? null : theme.background,
+              textBackground: fill == null ? null : theme.background,
               textDirection: direction,
             );
             return CustomPaint(
@@ -470,8 +470,8 @@ class _TermPaneState extends State<TermPane> {
 }
 
 /// A pane's frame whose top line breaks for the title and the trailing
-/// words where both fit ([atRest]), and for the title alone, the trailing
-/// words in the bottom line's end, where the pane is narrower than [need]
+/// text where both fit ([atRest]), and for the title alone, the trailing
+/// text in the bottom line's end, where the pane is narrower than [need]
 /// ([moved]).
 class _MovingFramePainter extends CustomPainter {
   _MovingFramePainter({

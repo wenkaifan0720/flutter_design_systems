@@ -25,12 +25,12 @@ import 'key_hint.dart';
 /// keyboard's focus is the cursor, a block of the accent over every cell
 /// with the brackets cut out of it (on a filled button, hollow: the bracket
 /// cells in the accent, the fill cleared); under the pointer its brackets
-/// take the accent (a filled one's, the words' ink), the rest as it was.
+/// take the accent (a filled one's, the text colour), the rest as it was.
 /// [onPressed] null disables it.
 ///
 /// [TermButton.filled] is a screen's one primary action, filled in the
-/// accent; [isDestructiveAction] draws either in the danger ink, the
-/// danger's `✗` before its words: `[ ✗ delete ]`.
+/// accent; [isDestructiveAction] draws either in the danger colour, the
+/// danger's `✗` before its text: `[ ✗ delete ]`.
 ///
 /// ```dart
 /// TermButton(
@@ -56,7 +56,7 @@ class TermButton extends StatelessWidget {
   }) : filled = false;
 
   /// The screen's primary button: the cells between its brackets filled in
-  /// the accent (or, destructive, the danger ink).
+  /// the accent (or, destructive, the danger colour).
   const TermButton.filled({
     super.key,
     required this.label,
@@ -68,9 +68,9 @@ class TermButton extends StatelessWidget {
     this.style,
   }) : filled = true;
 
-  /// The words in the brackets.
-  /// What it says: a [Text] in Terminal's words, or any widget (an icon and
-  /// words in a row), snapped to whole cells.
+  /// The text in the brackets.
+  /// What it says: a [Text] in Terminal's text, or any widget (an icon and
+  /// text in a row), snapped to whole cells.
   final Widget label;
 
   /// Called on a press, Return or Space; null disables the button.
@@ -81,8 +81,8 @@ class TermButton extends StatelessWidget {
   /// it.
   final SingleActivator? shortcut;
 
-  /// Whether the action destroys something: drawn in the danger ink, `✗`
-  /// before the words (a screen reader hears the words alone).
+  /// Whether the action destroys something: drawn in the danger colour, `✗`
+  /// before the text (a screen reader hears the text alone).
   final bool isDestructiveAction;
 
   /// Whether the button is filled (the primary action).
@@ -99,7 +99,7 @@ class TermButton extends StatelessWidget {
   /// {@endtemplate}
   final bool autofocus;
 
-  /// Overrides for the fill, the label, the brackets and the words' style,
+  /// Overrides for the fill, the label, the brackets and the text's style,
   /// by state.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -126,9 +126,9 @@ class TermButton extends StatelessWidget {
         onPressed: onPressed,
         focusNode: focusNode,
         autofocus: autofocus,
-        semanticLabel: termWordsOf(label),
+        semanticLabel: termTextOf(label),
         semanticHint: keys,
-        excludeSemantics: termWordsOf(label) != null,
+        excludeSemantics: termTextOf(label) != null,
         mouseCursor: termMouseCursor([
           style,
           if (isDestructiveAction)
@@ -164,13 +164,13 @@ class TermButton extends StatelessWidget {
                 final base = ink;
                 fill = Color.lerp(base, theme.foreground, press * 0.4);
                 fillAmount = 1;
-                words = termCursorInk(
+                words = termCursorTextColor(
                   theme,
                   theme.onAccent,
                   focus,
                   hollow: true,
                 );
-                brackets = termHoverInk(
+                brackets = termHoverTextColor(
                   theme,
                   base,
                   states,
@@ -181,12 +181,12 @@ class TermButton extends StatelessWidget {
                 // is; a press deepens it.
                 fill = Color.lerp(ground, theme.foreground, press * 0.4);
                 fillAmount = 1;
-                words = termCursorInk(
+                words = termCursorTextColor(
                   theme,
                   isDestructiveAction ? theme.danger : theme.foreground,
                   focus,
                 );
-                brackets = termHoverInk(
+                brackets = termHoverTextColor(
                   theme,
                   theme.rule,
                   states,
@@ -197,7 +197,7 @@ class TermButton extends StatelessWidget {
                 // brackets taken in and cut out of it.
                 fill = isDestructiveAction ? theme.danger : theme.foreground;
                 fillAmount = press;
-                words = termCursorInk(
+                words = termCursorTextColor(
                   theme,
                   Color.lerp(
                     isDestructiveAction ? theme.danger : theme.foreground,
@@ -206,7 +206,7 @@ class TermButton extends StatelessWidget {
                   )!,
                   focus,
                 );
-                brackets = termHoverInk(
+                brackets = termHoverTextColor(
                   theme,
                   theme.rule,
                   states,
@@ -354,7 +354,7 @@ class TermIconButton extends StatelessWidget {
 
   /// The one character in the brackets (`?`, `≡`, `×`, `/`).
   /// The glyph: a [Text] of one character, or any widget (an [Icon] is a
-  /// line's size), in the button's ink.
+  /// line's size), in the button's colour.
   final Widget glyph;
 
   /// What a screen reader says it does.
@@ -373,7 +373,7 @@ class TermIconButton extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides for the fill, the glyph, the brackets and the words' style.
+  /// Overrides for the fill, the glyph, the brackets and the text's style.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
@@ -414,7 +414,7 @@ class TermIconButton extends StatelessWidget {
               final amount = on ? 1.0 : press;
               final words = disabled
                   ? theme.rule
-                  : termCursorInk(
+                  : termCursorTextColor(
                       theme,
                       Color.lerp(theme.foreground, theme.background, amount)!,
                       focus,
@@ -425,10 +425,10 @@ class TermIconButton extends StatelessWidget {
                 termEdgeOf(own) ??
                     (disabled
                         ? theme.rule.withValues(alpha: 0.6)
-                        : termHoverInk(theme, theme.rule, states)),
+                        : termHoverTextColor(theme, theme.rule, states)),
                 stroke,
               );
-              final size = termFaceSize(
+              final size = termControlSize(
                 own,
                 Size(grid.cols(3), grid.lineHeight),
               );

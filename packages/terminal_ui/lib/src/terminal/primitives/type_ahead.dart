@@ -12,10 +12,10 @@ import 'menu.dart';
 import 'words.dart';
 
 /// Walks the rows under [child] that take the focus (a menu's, a select's)
-/// by typed letters: a letter takes the focus to the next row whose words
-/// start with it, round to the first; the same letter again goes on to the
+/// by typed letters: a letter takes the focus to the next row whose text
+/// starts with it, round to the first; the same letter again goes on to the
 /// one after; letters typed close together, to the row their run starts.
-/// A row's words are its [TermMenuRow]'s label, or else its first text's.
+/// A row's text is its [TermMenuRow]'s label, or else its first text's.
 /// Wherever the focus goes among the rows (an arrow past the end and round,
 /// a letter's jump), a long list scrolls just enough to show that row.
 class TermTypeAhead extends StatefulWidget {
@@ -84,7 +84,7 @@ class _TermTypeAheadState extends State<TermTypeAhead> {
       if (found != null) return;
       final w = e.widget;
       if (w is TermMenuRow) {
-        found = termWordsOf(w.label) ?? '';
+        found = termTextOf(w.label) ?? '';
       } else if (w is Text) {
         found = w.data ?? w.textSpan?.toPlainText() ?? '';
       } else {

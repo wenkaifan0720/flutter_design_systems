@@ -22,12 +22,12 @@ import '../primitives/style_slots.dart';
 
 /// A text field drawn as a terminal form draws one: three lines tall, a
 /// frame whose top line carries [labelText] and whose bottom line carries
-/// [helperText] or, while there is one, [errorText] after a `✗`; the words
+/// [helperText] or, while there is one, [errorText] after a `✗`; the text
 /// typed on the line between, after an optional [prompt] (`$`, `>`, `~/`).
 ///
 /// The frame doubles in the accent while the field has focus, and draws in
-/// the danger ink while it has an error. The caret is a block on the cell
-/// after the words (before them, right to left), behind the character it
+/// the danger colour while it has an error. The caret is a block on the cell
+/// after the text (before them, right to left), behind the character it
 /// is on, blinking between solid and hollow so it always shows where the
 /// next key lands; under Reduce Motion it holds still.
 /// A note too long for the frame's line drops under the frame, wrapped.
@@ -45,8 +45,8 @@ import '../primitives/style_slots.dart';
 /// ```
 ///
 /// A form checks its answers where `TextFormField` takes a `validator`:
-/// when the reader saves, give each problem to its field's [errorText], in
-/// words (`titleError = title.text.trim().isEmpty ? 'enter a title' : null`),
+/// when the reader saves, give each problem to its field's [errorText], as
+/// text (`titleError = title.text.trim().isEmpty ? 'enter a title' : null`),
 /// and move the focus to the first one (`titleFocus.requestFocus()`); clear
 /// it as they type.
 ///
@@ -60,7 +60,7 @@ import '../primitives/style_slots.dart';
 /// )
 /// ```
 ///
-/// Reads [TermStyle]'s `edge` (the frame), `foreground` (the words typed)
+/// Reads [TermStyle]'s `edge` (the frame), `foreground` (the text typed)
 /// and `textStyle`.
 class TermTextField extends StatefulWidget {
   /// A one-line text field in a three-line frame.
@@ -101,7 +101,7 @@ class TermTextField extends StatefulWidget {
        labelCols = null;
 
   /// A text field on one line, as a config file lays one out: the label,
-  /// then the words typed in brackets, `name [ atlas-api ]`, the help or
+  /// then the text typed in brackets, `name [ atlas-api ]`, the help or
   /// the error on the line under them. [labelCols] gives the label a width
   /// in cells, so the brackets of a column of fields line up.
   ///
@@ -152,9 +152,9 @@ class TermTextField extends StatefulWidget {
   /// a three-line frame.
   final bool inline;
 
-  /// Whether it draws its own frame; false: its words alone on one line
-  /// (the tap floor's height), for a part that frames them with more, as
-  /// [TermTagInput] frames its tags and its words together. Its label and
+  /// Whether it draws its own frame; false: its text alone on one line
+  /// (the minimum tap target's height), for a part that frames them with more, as
+  /// [TermTagInput] frames its tags and its text together. Its label and
   /// its help are then what a screen reader reads on it, drawn by the part
   /// round it.
   final bool framed;
@@ -171,7 +171,7 @@ class TermTextField extends StatefulWidget {
   /// What the field is, cut into the top line and read as its name.
   final String? labelText;
 
-  /// The dim words shown while the field is empty.
+  /// The dim text shown while the field is empty.
   final String? hintText;
 
   /// Help, cut into the bottom line.
@@ -181,10 +181,10 @@ class TermTextField extends StatefulWidget {
   /// [helperText]; null while it is fine.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s words: a [Text] is cut
+  /// The label as a widget, in place of [labelText]'s text: a [Text] is cut
   /// into the top line as [labelText] is; any other widget (an icon and
-  /// words) stands in the line as laid out. A screen reader reads
-  /// [labelText], or a [Text]'s words.
+  /// text) stands in the line as laid out. A screen reader reads
+  /// [labelText], or a [Text]'s text.
   final Widget? label;
 
   /// The hint as a widget, in place of [hintText], dim while the field is
@@ -244,12 +244,12 @@ class TermTextField extends StatefulWidget {
   /// What autofill may put here.
   final Iterable<String>? autofillHints;
 
-  /// The direction the words run in, when not the app's: left to right
+  /// The direction the text runs in, when not the app's: left to right
   /// for a path, a command or a config value in a right-to-left app.
   final TextDirection? textDirection;
 
   /// Overrides, over the theme's [TermComponentThemes.textField]: `edge`
-  /// (the frame), `foreground` (the words typed) and `textStyle` (their
+  /// (the frame), `foreground` (the text typed) and `textStyle` (their
   /// colour and weight).
   ///
   /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -257,15 +257,15 @@ class TermTextField extends StatefulWidget {
   /// `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
-  /// The lines of words the frame holds: more than one makes it a text
+  /// The lines of text the frame holds: more than one makes it a text
   /// area, Return starting a new line.
   final int lines;
 
-  /// An add-on before the words typed, dim, ruled off from them:
+  /// An add-on before the text typed, dim, ruled off from them:
   /// `https://`. It is not part of the value.
   final String? prefixText;
 
-  /// An add-on after the words typed, dim, ruled off from them:
+  /// An add-on after the text typed, dim, ruled off from them:
   /// `.slipway.dev`, `MB`.
   final String? suffixText;
 
@@ -364,7 +364,7 @@ class _TermTextFieldState extends State<TermTextField> {
     // floor), its words on the middle line: the padding round them is
     // still the field's, so a tap anywhere in the frame reaches it.
     final lh = grid.lineHeight;
-    final floor = termTapFloor(context).height;
+    final floor = termMinTapTargetSize(context).height;
     final multiline = widget.lines > 1;
     final tall = widget.inline || !widget.framed
         ? math.max(lh, floor)
@@ -496,9 +496,9 @@ class _TermTextFieldState extends State<TermTextField> {
     }
 
     return RawInputDecorator(
-      labelText: widget.labelText ?? termWordsOf(widget.label),
-      helperText: widget.helperText ?? termWordsOf(widget.helper),
-      errorText: widget.errorText ?? termWordsOf(widget.error),
+      labelText: widget.labelText ?? termTextOf(widget.label),
+      helperText: widget.helperText ?? termTextOf(widget.helper),
+      errorText: widget.errorText ?? termTextOf(widget.error),
       isError: widget.error != null,
       enabled: enabled,
       focusNode: _focus,
@@ -557,7 +557,7 @@ class _TermTextFieldState extends State<TermTextField> {
           final a = whole(before);
           final b = whole(after);
           final prompt = widget.prompt;
-          final promptWords = termWordsOf(prompt);
+          final promptWords = termTextOf(prompt);
           final room =
               width -
               grid.cols(_wordsCols) -

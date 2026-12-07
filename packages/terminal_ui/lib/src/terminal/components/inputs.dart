@@ -29,7 +29,7 @@ import 'feedback.dart';
 import 'pane.dart';
 import 'text_field.dart';
 
-/// A password field: the words typed written `*`, a `[show]` at the end of
+/// A password field: the text typed written `*`, a `[show]` at the end of
 /// the line that writes them out until pressed again, the field keeping
 /// its caret as it flips.
 ///
@@ -73,16 +73,16 @@ class TermPasswordField extends StatelessWidget {
   /// What the field is.
   final String? labelText;
 
-  /// The dim words while it is empty.
+  /// The dim text while it is empty.
   final String? hintText;
 
-  /// Help, under the words.
+  /// Help, under the text.
   final String? helperText;
 
   /// What is wrong, in place of the help.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s words (see
+  /// The label as a widget, in place of [labelText]'s text (see
   /// [TermTextField.label]).
   final Widget? label;
 
@@ -210,7 +210,7 @@ class TermOtpField extends StatelessWidget {
   final bool enabled;
 
   /// What is wrong with the code, said on the line under it after a `✗`
-  /// in the danger ink, every bracket in that ink while it is given; null:
+  /// in the danger colour, every bracket in that colour while it is given; null:
   /// nothing is.
   final String? errorText;
 
@@ -219,7 +219,7 @@ class TermOtpField extends StatelessWidget {
 
   /// What a screen reader calls it.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.oneTimeCodeLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.oneTimeCodeLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? semanticLabel;
 
@@ -290,7 +290,7 @@ class TermOtpField extends StatelessWidget {
           );
           // An error's or a turned-off slot's ink, under a plain line from
           // the app; a line that answers the state is the app's.
-          final kept = termKeepsStateInk(own);
+          final kept = termKeepsStateColor(own);
           final edge = kept && !slot.enabled
               ? theme.rule.withValues(alpha: 0.6)
               : kept && slot.isError
@@ -300,7 +300,7 @@ class TermOtpField extends StatelessWidget {
               ? (slot.obscured ? '*' : slot.character)
               : '';
           final side = termSideGiven(own);
-          final box = termFaceSize(own, Size(grid.cols(3), grid.lineHeight));
+          final box = termControlSize(own, Size(grid.cols(3), grid.lineHeight));
           return CustomPaint(
             // The cell the keys are in: its brackets heavy in the accent,
             // its caret the block; one line round it, as round the rest.
@@ -438,7 +438,7 @@ class TermNumberField extends StatelessWidget {
   /// How far a press steps it.
   final int step;
 
-  /// Dim words after the number: `GB`, `min`.
+  /// Dim text after the number: `GB`, `min`.
   final String? unit;
 
   @override
@@ -511,7 +511,7 @@ class TermNumberField extends StatelessWidget {
                     style: theme.boldStyle
                         .merge(RawStyleOf([style], const {}).textStyle)
                         .copyWith(
-                          color: TermCursorCells.inkOf(
+                          color: TermCursorCells.textColorOf(
                             context,
                             change == null ? theme.rule : theme.foreground,
                             focus,
@@ -645,7 +645,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
   /// The options it filters, when there is no [search].
   final List<T> options;
 
-  /// Looks the options up for the words typed, in place of filtering
+  /// Looks the options up for the text typed, in place of filtering
   /// [options]; it may be async.
   final RawOptionSearch<T>? search;
 
@@ -654,23 +654,23 @@ class TermCombobox<T extends Object> extends StatelessWidget {
 
   /// What the list says while [search] runs.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.searchingLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.searchingLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? loadingText;
 
   /// What the list says when [search] fails.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.searchFailedLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.searchFailedLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? searchFailedText;
 
   /// The row under [searchFailedText] that runs [search] again.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.retryLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.retryLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? retryText;
 
-  /// The words for an option; null: its `toString`.
+  /// The text for an option; null: its `toString`.
   final String Function(T option)? displayStringForOption;
 
   /// Called with the option taken.
@@ -687,13 +687,13 @@ class TermCombobox<T extends Object> extends StatelessWidget {
   /// What the field is.
   final String? labelText;
 
-  /// The dim words while it is empty.
+  /// The dim text while it is empty.
   final String? hintText;
 
-  /// Help under the words.
+  /// Help under the text.
   final String? helperText;
 
-  /// The label as a widget, in place of [labelText]'s words (see
+  /// The label as a widget, in place of [labelText]'s text (see
   /// [TermTextField.label]).
   final Widget? label;
 
@@ -703,16 +703,16 @@ class TermCombobox<T extends Object> extends StatelessWidget {
   /// The help as a widget, in place of [helperText].
   final Widget? helper;
 
-  /// A glyph before the words: `Text('>')`, an icon.
+  /// A glyph before the text: `Text('>')`, an icon.
   final Widget? prompt;
 
   /// What the list says when nothing matches.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.noMatchLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.noMatchLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? emptyText;
 
-  /// The words typed; one given is the caller's to dispose.
+  /// The text typed; one given is the caller's to dispose.
   final TextEditingController? controller;
 
   /// {@macro term.focusNode}
@@ -763,7 +763,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
     highlightFollowsPointer: false,
     controller: controller,
     focusNode: focusNode,
-    semanticLabel: labelText ?? termWordsOf(label),
+    semanticLabel: labelText ?? termTextOf(label),
     optionsMaxHeight: grid.lines(8),
     // While its list is up, the field stands on the list's ground, and its
     // input says the list is expanded.
@@ -953,7 +953,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// Looks the suggestions up for the words typed, in place of filtering
+  /// Looks the suggestions up for the text typed, in place of filtering
   /// [options]; it may be async.
   final RawOptionSearch<T>? search;
 
@@ -962,19 +962,19 @@ class TermTagInput<T extends Object> extends StatelessWidget {
 
   /// What the list says while [search] runs.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.searchingLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.searchingLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? loadingText;
 
   /// What the list says when [search] fails.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.searchFailedLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.searchFailedLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? searchFailedText;
 
   /// The row under [searchFailedText] that runs [search] again.
   ///
-  /// Null: the reader's words for it ([TermLocalizations.retryLabel]),
+  /// Null: the reader's text for it ([TermLocalizations.retryLabel]),
   /// Arabic or German in an app in either; a string is shown as given.
   final String? retryText;
 
@@ -996,7 +996,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
   /// What it suggests, when there is no [search].
   final List<T> options;
 
-  /// The words for a value; null: its `toString`.
+  /// The text for a value; null: its `toString`.
   final String Function(T value)? displayStringForOption;
 
   /// Whether an option can be taken; null: every one. One that can't is
@@ -1004,20 +1004,20 @@ class TermTagInput<T extends Object> extends StatelessWidget {
   /// Return.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Makes a value from words typed that match no option; null: only
+  /// Makes a value from text typed that match no option; null: only
   /// options become tags.
   final T? Function(String text)? onCreate;
 
   /// What the field is.
   final String? labelText;
 
-  /// The dim words while it is empty.
+  /// The dim text while it is empty.
   final String? hintText;
 
-  /// Help under the words.
+  /// Help under the text.
   final String? helperText;
 
-  /// The label as a widget, in place of [labelText]'s words (see
+  /// The label as a widget, in place of [labelText]'s text (see
   /// [TermTextField.label]).
   final Widget? label;
 
@@ -1066,7 +1066,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     highlightFollowsPointer: false,
     onCreate: onCreate,
     maxTags: maxTags,
-    semanticLabel: labelText ?? termWordsOf(label),
+    semanticLabel: labelText ?? termTextOf(label),
     optionsMaxHeight: grid.lines(8),
     // Its input says whether the list is expanded.
     fieldBuilder: (context, field) => TermListOpen(
@@ -1110,12 +1110,12 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     // cut into its top line and the help into its bottom, as a field's;
     // heavy in the accent while the words have the keyboard.
     layoutBuilder: (context, tags, field) => _TagFrame(
-      label: labelText ?? termWordsOf(label),
-      helper: helperText ?? termWordsOf(helper),
-      labelWidget: labelText == null && termWordsOf(label) == null
+      label: labelText ?? termTextOf(label),
+      helper: helperText ?? termTextOf(helper),
+      labelWidget: labelText == null && termTextOf(label) == null
           ? label
           : null,
-      helperWidget: helperText == null && termWordsOf(helper) == null
+      helperWidget: helperText == null && termTextOf(helper) == null
           ? helper
           : null,
       style: RawStyleOf([
@@ -1148,7 +1148,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
 }
 
 /// A tag input's frame: a field's three-line frame grown round its tags and
-/// its words, the label cut into the top line and the help into the bottom
+/// its text, the label cut into the top line and the help into the bottom
 /// (under the frame when it does not fit there), the line heavy in the
 /// accent while anything in it has the keyboard.
 class _TagFrame extends StatefulWidget {
@@ -1256,7 +1256,7 @@ class _TagFrameState extends State<_TagFrame> {
                     right: termRaisedEdge(grid, termStrokeWidth(theme, grid)),
                     top: lh / 2,
                     bottom: lh / 2,
-                    child: termFrameGround(
+                    child: termFrameBackground(
                       theme.surface,
                       rounded: theme.box.isRounded,
                       grid: grid,

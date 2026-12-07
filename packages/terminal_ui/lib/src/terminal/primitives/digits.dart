@@ -1,5 +1,5 @@
 /// Figures in the reader's digits: what Terminal's dates, times and
-/// counters write, in the same script as the words around them.
+/// counters write, in the same script as the text around them.
 library;
 
 import 'package:ui_core/ui_core.dart';

@@ -1,0 +1,43 @@
+// Each name terminal_ui 4.1.0 renamed, used once; dart fix renames it (plain_names.dart.expect).
+import 'package:terminal_ui/terminal_parts.dart';
+
+dynamic any;
+
+void constructors(BuildContext context, TermThemeData theme, RawStyleOf own) {
+  const TermFont(family: 'IBMPlexMono', advance: 0.6);
+  TermThemeData.from(TermPalette.night, font: any);
+  TermThemeData.dark(font: any);
+  TermThemeData.light(font: any);
+  TermFramePainter(grid: any, color: any, stroke: any, textBackground: any);
+  TermCellLabel(label: any, on: true, enabled: true, press: 0, focus: 0);
+  TermBracketLabel(label: any, enabled: true, press: 0, focus: 0);
+  TermTapTargetAlign(alignment: Alignment.topCenter, child: any);
+  TermShellDestinationBuilder(builder: any, child: any);
+  TermPressableStates(states: const {}, child: any);
+  TermCursorCells.textColorOf(context, any, 1);
+  TermFieldCursor.textColorOf(context, any);
+  termFrameBackground(any, rounded: true, grid: any, inset: 0);
+  termMinTapTargetSize(context);
+  termCursorTextColor(theme, any, 1);
+  termHoverTextColor(theme, any, const {});
+  termControlSize(own, Size.zero);
+  termKeepsStateColor(own);
+  termBackground(own, any, any);
+  termBackgroundAs(null, null, any, any);
+  termTextOf(null);
+}
+
+void members(
+  TermThemeData theme,
+  TermGrid grid,
+  TermFramePainter painter,
+  TermShellDestinationBuilder shell,
+  TermNavigationDestination destination,
+) {
+  theme.font;
+  theme.copyWith(font: any);
+  grid.forFont(any);
+  painter.textBackground;
+  shell.builder;
+  destination.labelText;
+}

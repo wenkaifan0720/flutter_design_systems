@@ -10,7 +10,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../primitives/key_focus.dart';
 import '../primitives/words.dart';
 import '../primitives/menu_marks.dart';
 import '../primitives/type_ahead.dart';
@@ -50,9 +49,9 @@ class TermButtonGroup extends StatelessWidget {
 
   /// Overrides, over the theme's [TermComponentThemes.buttonGroup]: a frame
   /// round the buttons (`fill`, `side`, `shape`, `borderRadius`,
-  /// `corners`) and the room inside it (`padding`; half a cell when
+  /// `corners`) and the space inside it (`padding`; half a cell when
   /// framed). The buttons in a framed group take its corners less that
-  /// room, unless their own `style:` gives a shape. None by default: the
+  /// space, unless their own `style:` gives a shape. None by default: the
   /// buttons stand on the line a cell apart.
   ///
   /// `mouseCursor` doesn't apply: the group takes no press; each button reads its own.
@@ -89,7 +88,7 @@ class TermButtonGroup extends StatelessWidget {
     );
     if (room != EdgeInsets.zero) group = Padding(padding: room, child: group);
     if (framed) {
-      group = termGroundAs(
+      group = termBackgroundAs(
         outline,
         side,
         fill ?? const Color(0x00000000),
@@ -139,7 +138,7 @@ class TermToggleGroup<T> extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.toggleGroup]: `fill`
-  /// (the chosen cells), `foreground` (the words) and `edge` (the
+  /// (the chosen cells), `foreground` (the text) and `edge` (the
   /// brackets).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -156,12 +155,12 @@ class TermToggleGroup<T> extends StatelessWidget {
   /// Called with the new choice; null disables the group.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// The words for an option: what a screen reader hears, and what the
+  /// The text for an option: what a screen reader hears, and what the
   /// group measures to decide whether it fits on one line.
   final String Function(T value) labelOf;
 
-  /// An option's face in place of [labelOf]'s words: an icon, an icon and
-  /// words. A [Text] is drawn in the group's words; any other widget laid
+  /// An option's surface in place of [labelOf]'s text: an icon, an icon and
+  /// text. A [Text] is drawn in the group's text; any other widget laid
   /// out as given on whole cells.
   final Widget Function(T value)? labelBuilder;
 
@@ -181,7 +180,7 @@ class TermToggleGroup<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final floor = termTapFloor(context);
+    final floor = termMinTapTargetSize(context);
     final asked = RawStyleOf([
       style,
       theme.components.toggleGroup,
@@ -195,7 +194,7 @@ class TermToggleGroup<T> extends StatelessWidget {
       return TermStateSprings(
         pressed: states.contains(WidgetState.pressed),
         focused: states.contains(WidgetState.focused),
-        builder: (context, press, focus) => TermCellFace(
+        builder: (context, press, focus) => TermCellLabel(
           label: labelBuilder?.call(value) ?? Text(labelOf(value)),
           on: states.contains(WidgetState.selected),
           enabled: !states.contains(WidgetState.disabled),
@@ -366,22 +365,19 @@ class _ToggleRadiosState<T> extends State<_ToggleRadios<T>> {
   // it (RawRadio's own hover shows in the traditional mode only).
   T? _pointerOver;
 
-  @override
-  void initState() {
-    super.initState();
-    TermKeyFocus.addListener(_inputChanged);
-  }
+  // Whether the focused cell shows its focus: after a key, not after a press.
+  late final RawFocusShown _focusShown = RawFocusShown((_) {
+    if (mounted) setState(() {});
+  });
 
   @override
   void dispose() {
-    TermKeyFocus.removeListener(_inputChanged);
+    _focusShown.dispose();
     for (final node in _nodes.values) {
       node.dispose();
     }
     super.dispose();
   }
-
-  void _inputChanged() => setState(() {});
 
   T? get _chosen {
     final selected = widget.group.selected;
@@ -443,6 +439,7 @@ class _ToggleRadiosState<T> extends State<_ToggleRadios<T>> {
             skipTraversal: true,
             includeSemantics: false,
             onKeyEvent: _ends,
+            onFocusChange: _focusShown.onFocusChange,
             child: Builder(
               builder: (context) {
                 final registry = RadioGroup.maybeOf<T>(context);
@@ -486,7 +483,7 @@ class _ToggleRadiosState<T> extends State<_ToggleRadios<T>> {
                                       // pressable's.
                                       for (final s in radio.states)
                                         if (s != WidgetState.focused ||
-                                            TermKeyFocus.shown)
+                                            _focusShown.value)
                                           s,
                                       if (_pointerOver == value &&
                                           group._enabled(value))
@@ -545,7 +542,7 @@ class TermSplitButton extends StatelessWidget {
   /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
-  /// The main half's words.
+  /// The main half's text.
   final Widget label;
 
   /// What the main half does; null disables it (the menu stays).
@@ -564,7 +561,7 @@ class TermSplitButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final grid = context.termGrid;
     final theme = TermTheme.of(context);
-    final floor = termTapFloor(context);
+    final floor = termMinTapTargetSize(context);
     // The arrow's half is at least the floor wide (a finger's five cells),
     // its brackets moved out to the target's edges so the face is the
     // target: `[  ▾  ]` under a finger, `[ ▾ ]` under a pointer.
@@ -575,7 +572,7 @@ class TermSplitButton extends StatelessWidget {
     ], const {}).tapTargetSize;
     TermMenuMarks.watchInput();
     return RawSplitButton(
-      label: termWordsOf(label) ?? '',
+      label: termTextOf(label) ?? '',
       onPressed: onPressed,
       actions: actions,
       menuLabel: menuLabel,
@@ -592,7 +589,7 @@ class TermSplitButton extends StatelessWidget {
           TermStateSprings(
             pressed: states.contains(WidgetState.pressed) || open,
             focused: states.contains(WidgetState.focused),
-            builder: (context, press, focus) => TermBracketFace(
+            builder: (context, press, focus) => TermBracketLabel(
               label: part == RawSplitPart.main
                   ? label
                   : Text(context.termGlyphs.dropdown),
@@ -645,9 +642,9 @@ class TermSplitButton extends StatelessWidget {
   }
 }
 
-/// A link in running text: its words underlined in the accent, a press in
-/// inverse video of the words' ink, the keyboard's focus the cursor, a
-/// block of the accent half a cell past the words each side. A screen
+/// A link in running text: its text underlined in the accent, a press in
+/// inverse video of the text colour, the keyboard's focus the cursor, a
+/// block of the accent half a cell past the text each side. A screen
 /// reader hears a link.
 ///
 /// ```dart
@@ -658,14 +655,14 @@ class TermLink extends StatelessWidget {
   const TermLink({super.key, required this.label, this.onPressed, this.style});
 
   /// Overrides, over the theme's [TermComponentThemes.link]: `fill` (the
-  /// block under focus and a press) and `foreground` (the words).
+  /// block under focus and a press) and `foreground` (the text).
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Where it goes; null disables it.
@@ -679,7 +676,7 @@ class TermLink extends StatelessWidget {
       child: RawButton(
         onPressed: onPressed,
         role: RawButtonRole.link,
-        semanticLabel: termWordsOf(label),
+        semanticLabel: termTextOf(label),
         excludeSemantics: true,
         mouseCursor: termMouseCursor([
           style,
@@ -700,7 +697,7 @@ class TermLink extends StatelessWidget {
             // the two never read as one.
             final words = pressed
                 ? theme.background
-                : termCursorInk(theme, ink, focus);
+                : termCursorTextColor(theme, ink, focus);
             // An outline round the words: a cell of room inside it, unless
             // the app gives its own.
             final padding =
@@ -724,7 +721,7 @@ class TermLink extends StatelessWidget {
             );
             return TermCursorSpan(
               focus: pressed ? 0 : focus,
-              child: termGround(
+              child: termBackground(
                 own,
                 pressed ? own.backgroundColor ?? ink : const Color(0x00000000),
                 termSized(

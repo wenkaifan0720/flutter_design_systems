@@ -142,7 +142,7 @@ class _TermSliderState extends State<TermSlider> {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final floor = termTapFloor(context);
+    final floor = termMinTapTargetSize(context);
     final change = widget.onChanged;
     final span = widget.max - widget.min;
     final f = span <= 0 ? 0.0 : (widget.value - widget.min) / span;
@@ -212,7 +212,7 @@ class _TermSliderState extends State<TermSlider> {
                 widget.style,
                 theme.components.slider,
               ], states);
-              final face = termFaceSize(own, Size(width, grid.lineHeight));
+              final face = termControlSize(own, Size(width, grid.lineHeight));
               // The block grabs: a region over its cell, where the painter
               // puts it.
               final block = _RailPainter.cellOf(
@@ -250,7 +250,7 @@ class _TermSliderState extends State<TermSlider> {
                           thumb: change == null
                               ? theme.rule
                               : own.foregroundColor ??
-                                    termHoverInk(
+                                    termHoverTextColor(
                                       theme,
                                       theme.foreground,
                                       states,
@@ -352,7 +352,7 @@ class TermRangeSlider extends StatelessWidget {
     ], const {});
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final floor = termTapFloor(context);
+    final floor = termMinTapTargetSize(context);
     // A thumb's target: the floor wide, its face one cell in the middle.
     final target = Size(math.max(floor.width, grid.cellWidth), floor.height);
     return RawRangeSlider(
@@ -367,7 +367,7 @@ class TermRangeSlider extends StatelessWidget {
       semanticFormatterCallback: semanticFormatterCallback,
       thumbSize: target,
       trackBuilder: (context, track) => SizedBox(
-        height: termFaceSize(rest, Size(0, grid.lineHeight)).height,
+        height: termControlSize(rest, Size(0, grid.lineHeight)).height,
         child: CustomPaint(
           painter: _RailPainter(
             grid: grid,
@@ -412,7 +412,7 @@ class TermRangeSlider extends StatelessWidget {
             child: CustomPaint(
               size: Size(
                 grid.cellWidth,
-                termFaceSize(rest, Size(0, grid.lineHeight)).height,
+                termControlSize(rest, Size(0, grid.lineHeight)).height,
               ),
               painter: _BlockPainter(
                 shape: termOutlineOf(rest),
@@ -423,7 +423,7 @@ class TermRangeSlider extends StatelessWidget {
                             style,
                             theme.components.slider,
                           ], states).foregroundColor ??
-                          termHoverInk(theme, theme.foreground, states),
+                          termHoverTextColor(theme, theme.foreground, states),
                 cursor: states.contains(WidgetState.disabled) ? 0 : focus,
                 cursorColor: theme.cursorColor,
                 knockout: theme.onAccent,
@@ -469,7 +469,7 @@ class TermMeter extends StatelessWidget {
   });
 
   /// Overrides, over the theme's [TermComponentThemes.meter]: `fill` (the
-  /// blocks, over the tone's ink) and `edge` (the dots of the cells left).
+  /// blocks, over the tone's colour) and `edge` (the dots of the cells left).
   ///
   /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment` and `textStyle`.
@@ -555,15 +555,15 @@ class TermMeter extends StatelessWidget {
     return termSized(
       own,
       Semantics(
-        label: termWordsOf(label),
-        value: termWordsOf(said) ?? percent,
+        label: termTextOf(label),
+        value: termTextOf(said) ?? percent,
         excludeSemantics: true,
         child: LayoutBuilder(
           builder: (context, box) {
             // The label, a cell of the bar and the reading, a cell apart.
             final line =
-                grid.widthOf(termWordsOf(label) ?? '') +
-                grid.widthOf(termWordsOf(said) ?? percent) +
+                grid.widthOf(termTextOf(label) ?? '') +
+                grid.widthOf(termTextOf(said) ?? percent) +
                 grid.cols(warned ? 5 : 3);
             if (!box.hasBoundedWidth || line <= box.maxWidth + 0.5) {
               return Row(
@@ -701,7 +701,7 @@ class _TermRatingState extends State<TermRating> {
     final grid = context.termGrid;
     final cw = grid.cellWidth;
     final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
-    final floor = termTapFloor(context);
+    final floor = termMinTapTargetSize(context);
     // A mark and its gap; a finger's are wider.
     final per = touch ? 4 : 2;
     final change = widget.onChanged;
@@ -734,7 +734,7 @@ class _TermRatingState extends State<TermRating> {
         final pad = ' ' * ((per - 2) ~/ 2);
         final on = item.fill >= 1;
         final last = i == widget.max - 1;
-        final mark = termFaceSize(
+        final mark = termControlSize(
           own,
           Size(grid.cols(per + (i == 0 ? 1 : 0)), height),
         );

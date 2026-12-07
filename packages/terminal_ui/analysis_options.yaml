@@ -1,5 +1,4 @@
-# ui_core's analysis options, and the ones a look's package copies (to its catalog module's
-# package/analysis_options.yaml, which look:package then writes for it). pana and pub.dev read a package's own
+# terminal_ui's analysis options: ui_core's, which a look's package copies. pana and pub.dev read a package's own
 # options, never a workspace root's, so they repeat the strict modes.
 include: package:flutter_lints/flutter.yaml
 

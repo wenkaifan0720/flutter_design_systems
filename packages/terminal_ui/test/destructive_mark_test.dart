@@ -5,7 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart'
-    show TermBracketFace, TermMenuRow;
+    show TermBracketLabel, TermMenuRow;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
@@ -134,13 +134,13 @@ void main() {
         const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TermBracketFace(
+            TermBracketLabel(
               label: Text('run'),
               enabled: true,
               press: 0,
               focus: 0,
             ),
-            TermBracketFace(
+            TermBracketLabel(
               label: Text('purge'),
               enabled: true,
               press: 0,

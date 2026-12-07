@@ -466,7 +466,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
     };
 
     final path = [
-      _destinations[_tab].words,
+      _destinations[_tab].labelText,
       if (_tab == 1 && (_openRun != null || desk)) '#${run.number}',
       if (_tab == 1 && _diff) 'change',
       if (_tab == 1 && _logOnly && !desk) 'log',
@@ -555,7 +555,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
           top,
           Expanded(child: page),
           TermStatusLine(
-            mode: Text(_destinations[_tab].words.toUpperCase()),
+            mode: Text(_destinations[_tab].labelText.toUpperCase()),
             segments: standing,
           ),
           TermNavigationBar(
@@ -595,7 +595,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
             ),
           ),
           TermStatusLine(
-            mode: Text(_destinations[_tab].words.toUpperCase()),
+            mode: Text(_destinations[_tab].labelText.toUpperCase()),
             segments: [
               if (pane != null) ...deskSegments(theme, _deskPanes, pane),
               ...standing,

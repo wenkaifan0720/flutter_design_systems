@@ -19,7 +19,7 @@ import 'package:flutter/widgets.dart';
 /// nothing unseen. A menu the keys opened shows its first row at once.
 ///
 /// While the pointer moved the current row last, the row shows the
-/// pointer's mark (its words in the accent), lighter than the keys' cursor;
+/// pointer's mark (its text in the accent), lighter than the keys' cursor;
 /// the first key puts the cursor on it.
 ///
 /// It sits between the menu's rows and whatever walks them by letters, so a

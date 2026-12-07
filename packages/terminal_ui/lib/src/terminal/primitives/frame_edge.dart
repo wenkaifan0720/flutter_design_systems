@@ -1,6 +1,6 @@
 /// Where a frame's line stands: the step out from a cell's middle to the
 /// outer line of a double frame, and the outer edge of a raised pane's
-/// doubled frame, where its ground starts and the ground of the field it
+/// doubled frame, where its background starts and the background of the field it
 /// hangs from starts too.
 library;
 

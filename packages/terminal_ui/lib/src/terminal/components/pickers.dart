@@ -48,7 +48,7 @@ String _dateForm(RawWidgetsLocalizations l) =>
 /// A month as `cal` prints it: the month's name between `‹` and `›`, the
 /// weekdays in two letters, each day in its own cells, the chosen one in
 /// inverse video, the keyboard's in brackets, today underlined, a range's
-/// days on a shaded ground. The arrows move by a day, Page Up and Down by
+/// days on a shaded background. The arrows move by a day, Page Up and Down by
 /// a month.
 ///
 /// ```dart
@@ -94,7 +94,7 @@ class TermCalendar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final rest = RawStyleOf([style, theme.components.calendar], const {});
-    final floor = termTapFloor(context);
+    final floor = termMinTapTargetSize(context);
     final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final l = RawWidgetsLocalizations.of(context);
@@ -312,7 +312,7 @@ class TermDatePicker extends StatefulWidget {
   /// What the date is.
   final String? labelText;
 
-  /// The dim words while none is chosen.
+  /// The dim text while none is chosen.
   ///
   /// Null: the date's form in the reader's placeholders (`yyyy-mm-dd` in
   /// English, from [RawWidgetsLocalizations]); a string is shown as given.
@@ -324,7 +324,7 @@ class TermDatePicker extends StatefulWidget {
   /// What is wrong, in place of the help.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s words (see
+  /// The label as a widget, in place of [labelText]'s text (see
   /// [TermTextField.label]).
   final Widget? label;
 
@@ -452,7 +452,7 @@ class TermDateRangePicker extends StatefulWidget {
   /// What the range is.
   final String? labelText;
 
-  /// The dim words while none is chosen.
+  /// The dim text while none is chosen.
   ///
   /// Null: the date's form in the reader's placeholders, twice
   /// (`yyyy-mm-dd → yyyy-mm-dd` in English); a string is shown as given.
@@ -464,7 +464,7 @@ class TermDateRangePicker extends StatefulWidget {
   /// What is wrong, in place of the help.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s words (see
+  /// The label as a widget, in place of [labelText]'s text (see
   /// [TermTextField.label]).
   final Widget? label;
 
@@ -626,7 +626,7 @@ class _DateFieldState extends State<_DateField> {
     final view = scrollable?.context.findRenderObject();
     if (box is! RenderBox || !box.attached || view is! RenderBox) return;
     final grid = field.termGrid;
-    final floor = termTapFloor(field);
+    final floor = termMinTapTargetSize(field);
     // The month: its head and its six weeks at the target floor, the
     // weekdays' line and the frame's two.
     final month = floor.height * 7 + grid.lines(3);
@@ -655,7 +655,7 @@ class _DateFieldState extends State<_DateField> {
         stiffness: context.termTheme.motion.reveal.stiffness,
       ),
       controller: _menu,
-      semanticLabel: widget.labelText ?? termWordsOf(widget.label),
+      semanticLabel: widget.labelText ?? termTextOf(widget.label),
       onOpenChanged: (open) {
         if (open) widget.onOpen?.call();
       },
@@ -690,9 +690,9 @@ class _DateFieldState extends State<_DateField> {
             text.dispose();
           }
           return RawInputDecorator(
-            labelText: widget.labelText ?? termWordsOf(widget.label),
-            helperText: widget.helperText ?? termWordsOf(widget.helper),
-            errorText: widget.errorText ?? termWordsOf(widget.error),
+            labelText: widget.labelText ?? termTextOf(widget.label),
+            helperText: widget.helperText ?? termTextOf(widget.helper),
+            errorText: widget.errorText ?? termTextOf(widget.error),
             isError: widget.error != null,
             enabled: enabled,
             focusNode: _focus,
@@ -759,7 +759,7 @@ class _DateFieldState extends State<_DateField> {
                           ? theme.dimStyle
                                 .merge(rest.textStyle)
                                 .copyWith(
-                                  color: TermFieldCursor.inkOf(
+                                  color: TermFieldCursor.textColorOf(
                                     context,
                                     theme.dim,
                                   ),
@@ -767,7 +767,7 @@ class _DateFieldState extends State<_DateField> {
                           : theme.textStyle
                                 .merge(rest.textStyle)
                                 .copyWith(
-                                  color: TermFieldCursor.inkOf(
+                                  color: TermFieldCursor.textColorOf(
                                     context,
                                     enabled ? theme.foreground : theme.rule,
                                   ),
@@ -781,7 +781,7 @@ class _DateFieldState extends State<_DateField> {
                       style: theme.textStyle
                           .merge(rest.textStyle)
                           .copyWith(
-                            color: TermFieldCursor.inkOf(
+                            color: TermFieldCursor.textColorOf(
                               context,
                               enabled ? theme.accent : theme.rule,
                             ),
@@ -831,7 +831,7 @@ class _DateFieldState extends State<_DateField> {
 }
 
 /// A time typed as a terminal takes one, `14:30`, on a 24-hour clock: the
-/// words checked as they are typed, the arrows stepping it by [step]
+/// text checked as they are typed, the arrows stepping it by [step]
 /// minutes. Its figures are the reader's digits (Arabic's `١٤:٣٠`), and
 /// either theirs or ASCII ones type it.
 ///
@@ -869,7 +869,7 @@ class TermTimeField extends StatefulWidget {
   /// step it, `00:00–23:59 · ↑↓`, in the reader's digits.
   final String? helperText;
 
-  /// The label as a widget, in place of [labelText]'s words (see
+  /// The label as a widget, in place of [labelText]'s text (see
   /// [TermTextField.label]).
   final Widget? label;
 

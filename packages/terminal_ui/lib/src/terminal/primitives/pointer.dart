@@ -1,4 +1,4 @@
-/// The pointer's mark on a control: an ink change, lighter than the
+/// The pointer's mark on a control: a text colour change, lighter than the
 /// keyboard's cursor.
 library;
 
@@ -11,15 +11,24 @@ bool termHovered(Set<WidgetState> states) =>
     states.contains(WidgetState.hovered) &&
     !states.contains(WidgetState.disabled);
 
+/// The same as [termHoverTextColor].
+@Deprecated('Use termHoverTextColor. This was deprecated in terminal_ui 4.1.0.')
+Color termHoverInk(
+  TermThemeData theme,
+  Color rest,
+  Set<WidgetState> states, {
+  Color? to,
+}) => termHoverTextColor(theme, rest, states, to: to);
+
 /// [rest], or [to] (the accent when null) while a pointer is over an
-/// enabled control: the ink a control's edge takes under the pointer (its
-/// brackets, a slider's block, a tab's words).
+/// enabled control: the colour a control's edge takes under the pointer (its
+/// brackets, a slider's block, a tab's text).
 ///
-/// Only the ink changes, never the cells' ground. The keyboard's cursor is
+/// Only the text colour changes, never the cells' background. The keyboard's cursor is
 /// a block of the accent over the cells, so the pointer's mark stays the
 /// lighter of the two and the two never read as one, as Material's hover
 /// overlay is fainter than its focus.
-Color termHoverInk(
+Color termHoverTextColor(
   TermThemeData theme,
   Color rest,
   Set<WidgetState> states, {
