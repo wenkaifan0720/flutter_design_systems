@@ -437,8 +437,12 @@ final class LedgerThemeData with Diagnosticable {
     required this.pace,
     required this.seal,
     required this.sealOver,
-    required this.sealInk,
-    required this.hatchInk,
+    Color? sealColor,
+    @Deprecated('Use sealColor. This was deprecated in ledger_ui 4.1.0.')
+    Color? sealInk,
+    Color? hatchColor,
+    @Deprecated('Use hatchColor. This was deprecated in ledger_ui 4.1.0.')
+    Color? hatchInk,
     required this.hatchGreen,
     required this.hatchPale,
     required this.topBarFill,
@@ -496,7 +500,11 @@ final class LedgerThemeData with Diagnosticable {
     this.motion = LedgerMotion.standard,
     this.marks = LedgerMarks.bankBook,
     this.extensions = RawThemeExtensions.empty,
-  }) : shapeScheme = shapeScheme ?? defaultShapeScheme;
+  }) : assert(hatchColor != null || hatchInk != null, 'hatchColor is required'),
+       hatchColor = (hatchColor ?? hatchInk) as Color,
+       assert(sealColor != null || sealInk != null, 'sealColor is required'),
+       sealColor = (sealColor ?? sealInk) as Color,
+       shapeScheme = shapeScheme ?? defaultShapeScheme;
 
   /// Its palette's name: `quire` for Ledger's own book, `custom` for one
   /// [LedgerThemeData.from] built.
@@ -635,11 +643,20 @@ final class LedgerThemeData with Diagnosticable {
   final Color sealOver;
 
   /// The blank page's seal ink.
-  final Color sealInk;
+  final Color sealColor;
+
+  /// The blank page's seal ink.
+  @Deprecated('Use sealColor. This was deprecated in ledger_ui 4.1.0.')
+  Color get sealInk => sealColor;
 
   /// The three hatches Ledger tells parts apart by (it gives the
   /// categories glyphs, never hues): close ink, open green and pale ink.
-  final Color hatchInk;
+  final Color hatchColor;
+
+  /// The three hatches Ledger tells parts apart by (it gives the
+  /// categories glyphs, never hues): close ink, open green and pale ink.
+  @Deprecated('Use hatchColor. This was deprecated in ledger_ui 4.1.0.')
+  Color get hatchInk => hatchColor;
 
   /// The open green hatch.
   final Color hatchGreen;
@@ -916,13 +933,25 @@ final class LedgerThemeData with Diagnosticable {
   /// The bundled faces: Inter Tight for every word of the interface,
   /// Instrument Serif (regular and italic) for figures, titles and
   /// monograms, and Plex Mono for amounts, dates and numbers.
-  static const String face = 'InterTight';
+  static const String fontFamily = 'InterTight';
+
+  /// The same as [fontFamily].
+  @Deprecated('Use fontFamily. This was deprecated in ledger_ui 4.1.0.')
+  static const String face = fontFamily;
 
   /// The serif's family: figures, titles and monograms.
-  static const String serifFace = 'InstrumentSerif';
+  static const String serifFontFamily = 'InstrumentSerif';
+
+  /// The same as [serifFontFamily].
+  @Deprecated('Use serifFontFamily. This was deprecated in ledger_ui 4.1.0.')
+  static const String serifFace = serifFontFamily;
 
   /// The mono's family: amounts, dates and numbers.
-  static const String monoFace = 'PlexMono';
+  static const String monoFontFamily = 'PlexMono';
+
+  /// The same as [monoFontFamily].
+  @Deprecated('Use monoFontFamily. This was deprecated in ledger_ui 4.1.0.')
+  static const String monoFace = monoFontFamily;
 
   /// Ledger's own palette, Quire, as a palette picker shows it: the seal's
   /// green and the warm paper, by day and by lamplight. The theme it names
@@ -969,11 +998,11 @@ final class LedgerThemeData with Diagnosticable {
     final quire = _ledgerLight;
     return LedgerThemeData.from(
       paper: day.length > 1 ? day[1] : quire.background,
-      ink: quire.textPrimary,
+      text: quire.textPrimary,
       accent: day.first,
       brightness: brightness,
-      nightAccent: night.isEmpty ? null : night.first,
-      nightPaper: night.length > 1 ? night[1] : null,
+      darkAccent: night.isEmpty ? null : night.first,
+      darkPaper: night.length > 1 ? night[1] : null,
     );
   }
 
@@ -1022,7 +1051,11 @@ final class LedgerThemeData with Diagnosticable {
     Color? pace,
     Color? seal,
     Color? sealOver,
+    Color? sealColor,
+    @Deprecated('Use sealColor. This was deprecated in ledger_ui 4.1.0.')
     Color? sealInk,
+    Color? hatchColor,
+    @Deprecated('Use hatchColor. This was deprecated in ledger_ui 4.1.0.')
     Color? hatchInk,
     Color? hatchGreen,
     Color? hatchPale,
@@ -1127,8 +1160,8 @@ final class LedgerThemeData with Diagnosticable {
       pace: pace ?? this.pace,
       seal: seal ?? this.seal,
       sealOver: sealOver ?? this.sealOver,
-      sealInk: sealInk ?? this.sealInk,
-      hatchInk: hatchInk ?? this.hatchInk,
+      sealColor: sealColor ?? sealInk ?? this.sealColor,
+      hatchColor: hatchColor ?? hatchInk ?? this.hatchColor,
       hatchGreen: hatchGreen ?? this.hatchGreen,
       hatchPale: hatchPale ?? this.hatchPale,
       topBarFill: topBarFill ?? this.topBarFill,
@@ -1236,8 +1269,8 @@ final class LedgerThemeData with Diagnosticable {
       pace: Color.lerp(a.pace, b.pace, t)!,
       seal: Color.lerp(a.seal, b.seal, t)!,
       sealOver: Color.lerp(a.sealOver, b.sealOver, t)!,
-      sealInk: Color.lerp(a.sealInk, b.sealInk, t)!,
-      hatchInk: Color.lerp(a.hatchInk, b.hatchInk, t)!,
+      sealColor: Color.lerp(a.sealColor, b.sealColor, t)!,
+      hatchColor: Color.lerp(a.hatchColor, b.hatchColor, t)!,
       hatchGreen: Color.lerp(a.hatchGreen, b.hatchGreen, t)!,
       hatchPale: Color.lerp(a.hatchPale, b.hatchPale, t)!,
       topBarFill: Color.lerp(a.topBarFill, b.topBarFill, t)!,
@@ -1340,8 +1373,8 @@ final class LedgerThemeData with Diagnosticable {
           other.pace == pace &&
           other.seal == seal &&
           other.sealOver == sealOver &&
-          other.sealInk == sealInk &&
-          other.hatchInk == hatchInk &&
+          other.sealColor == sealColor &&
+          other.hatchColor == hatchColor &&
           other.hatchGreen == hatchGreen &&
           other.hatchPale == hatchPale &&
           other.topBarFill == topBarFill &&
@@ -1440,8 +1473,8 @@ final class LedgerThemeData with Diagnosticable {
     pace,
     seal,
     sealOver,
-    sealInk,
-    hatchInk,
+    sealColor,
+    hatchColor,
     hatchGreen,
     hatchPale,
     topBarFill,
@@ -1543,8 +1576,8 @@ final class LedgerThemeData with Diagnosticable {
       ..add(ColorProperty('pace', pace))
       ..add(ColorProperty('seal', seal))
       ..add(ColorProperty('sealOver', sealOver))
-      ..add(ColorProperty('sealInk', sealInk))
-      ..add(ColorProperty('hatchInk', hatchInk))
+      ..add(ColorProperty('sealColor', sealColor))
+      ..add(ColorProperty('hatchColor', hatchColor))
       ..add(ColorProperty('hatchGreen', hatchGreen))
       ..add(ColorProperty('hatchPale', hatchPale))
       ..add(ColorProperty('topBarFill', topBarFill))
@@ -1703,7 +1736,7 @@ final class LedgerThemeData with Diagnosticable {
         // whatever face the platform falls back to (none at all under a
         // test).
         fallback: slot == _Face.serif || slot == _Face.italic
-            ? const [face]
+            ? const [fontFamily]
             : null,
       );
     }
@@ -1815,12 +1848,19 @@ final class LedgerThemeData with Diagnosticable {
   /// ```
   factory LedgerThemeData.from({
     required Color paper,
-    required Color ink,
+    Color? text,
+    @Deprecated('Use text. This was deprecated in ledger_ui 4.1.0.') Color? ink,
     required Color accent,
     Color? over,
     Brightness? brightness,
+    Color? darkPaper,
+    @Deprecated('Use darkPaper. This was deprecated in ledger_ui 4.1.0.')
     Color? nightPaper,
+    Color? darkText,
+    @Deprecated('Use darkText. This was deprecated in ledger_ui 4.1.0.')
     Color? nightInk,
+    Color? darkAccent,
+    @Deprecated('Use darkAccent. This was deprecated in ledger_ui 4.1.0.')
     Color? nightAccent,
     LedgerDensity? density,
     RawShapeScheme? shapeScheme,
@@ -1830,13 +1870,13 @@ final class LedgerThemeData with Diagnosticable {
       _fromColors(
         'custom',
         paper: paper,
-        ink: ink,
+        ink: (text ?? ink)!,
         accent: accent,
         over: over,
         brightness: brightness,
-        nightPaper: nightPaper,
-        nightInk: nightInk,
-        nightAccent: nightAccent,
+        nightPaper: (darkPaper ?? nightPaper),
+        nightInk: (darkText ?? nightInk),
+        nightAccent: (darkAccent ?? nightAccent),
         faces: typeface ?? LedgerTypeface.standard,
       ).copyWith(
         density: density ?? LedgerDensity.adaptivePlatformDensity,
@@ -2087,8 +2127,8 @@ final class LedgerThemeData with Diagnosticable {
       pace: green,
       seal: green,
       sealOver: red,
-      sealInk: ink2,
-      hatchInk: ink.withValues(alpha: _Source.hatchStrong),
+      sealColor: ink2,
+      hatchColor: ink.withValues(alpha: _Source.hatchStrong),
       hatchGreen: green.withValues(alpha: _Source.hatchStrong),
       hatchPale: ink.withValues(alpha: _Source.hatchPale),
       topBarFill: background.withValues(alpha: _Source.topBarFill.a),
@@ -2283,12 +2323,14 @@ class LedgerTheme extends StatelessWidget {
                   MaterialLocalizations,
                 ) ==
                 null)
+              // ignore: deprecated_member_use_from_same_package
               ledgerMaterialWords,
             if (Localizations.of<CupertinoLocalizations>(
                   context,
                   CupertinoLocalizations,
                 ) ==
                 null)
+              // ignore: deprecated_member_use_from_same_package
               ledgerCupertinoWords,
           ];
     if (missing.isNotEmpty) {

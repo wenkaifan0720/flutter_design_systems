@@ -133,14 +133,14 @@ class LedgerSeal extends StatelessWidget {
         _greenWash,
       ),
       LedgerSealTone.plain => (
-        t.sealInk,
-        LedgerChromeMetrics.sealTurnInk,
+        t.sealColor,
+        LedgerChromeMetrics.plainSealTurn,
         _inkWash,
       ),
     };
     final mark = stamp ?? t.marks.stamp;
     final so = LedgerStyleOf([style, t.components.seal], const {});
-    final ink = so.foregroundColor ?? mark.ink ?? toneInk;
+    final ink = so.foregroundColor ?? mark.color ?? toneInk;
     final turn = mark.tilt ?? toneTurn;
     // Pressed into the paper: each line laid over what is under it in the
     // paper's own press ([LedgerThemeData.pressBlend]). A copy, so the face
@@ -181,7 +181,7 @@ class LedgerSeal extends StatelessWidget {
     );
     return Semantics(
       label:
-          '${ledgerWordsOf(kicker) ?? ''}, ${(ledgerWordsOf(value) ?? '').replaceAll('\n', ' ')}, ${ledgerWordsOf(foot) ?? ''}',
+          '${ledgerTextOf(kicker) ?? ''}, ${(ledgerTextOf(value) ?? '').replaceAll('\n', ' ')}, ${ledgerTextOf(foot) ?? ''}',
       excludeSemantics: true,
       child: Transform.rotate(
         angle: turn * math.pi / 180,

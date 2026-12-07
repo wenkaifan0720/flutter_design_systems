@@ -159,7 +159,7 @@ class LedgerRangeSlider extends StatelessWidget {
                     upper: true,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: so.wordsOver(t.label.colored(t.textSecondary)),
+                    style: so.textStyleOver(t.label.colored(t.textSecondary)),
                   ),
                 ),
               ),
@@ -170,7 +170,7 @@ class LedgerRangeSlider extends StatelessWidget {
                     text:
                         '${_figure(values.start)} – '
                         '${_figure(values.end)}',
-                    style: so.words(
+                    style: so.textStyleIn(
                       t.amount,
                       so.foregroundColor ?? t.textPrimary,
                     ),
@@ -178,7 +178,7 @@ class LedgerRangeSlider extends StatelessWidget {
                       if (unit != null)
                         TextSpan(
                           text: ' $unit',
-                          style: so.wordsOver(
+                          style: so.textStyleOver(
                             t.bodySmall.colored(t.textSecondary),
                           ),
                         ),
@@ -190,7 +190,7 @@ class LedgerRangeSlider extends StatelessWidget {
             ],
           ),
           Semantics(
-            label: ledgerWordsOf(label),
+            label: ledgerTextOf(label),
             container: true,
             child: RawRangeSlider(
               values: values,
@@ -255,12 +255,12 @@ class _Knob extends StatelessWidget {
       child: LedgerEase(
         value: pressed ? LedgerImpression.pressed : 0,
         builder: (context, depth, child) =>
-            LedgerImpression(ink: t.textPrimary, depth: depth, child: child),
-        child: LedgerFace(
+            LedgerImpression(color: t.textPrimary, depth: depth, child: child),
+        child: LedgerSurface(
           style: LedgerStyleOf([style, t.components.slider], states).dress(
-            LedgerFaceStyle(
-              ink: t.textPrimary,
-              ground: BoxDecoration(
+            LedgerSurfaceStyle(
+              foregroundColor: t.textPrimary,
+              decoration: BoxDecoration(
                 color: hovered || pressed ? t.selectedFill : t.surface,
                 shape: BoxShape.circle,
                 border: Border.all(color: t.textPrimary, width: 1.5),
@@ -277,7 +277,7 @@ class _Knob extends StatelessWidget {
                 SizedBox(
                   width: _knob,
                   height: _knob,
-                  child: DecoratedBox(decoration: s.ground),
+                  child: DecoratedBox(decoration: s.decoration),
                 ),
                 // The accountant's double rule under the knob with focus.
                 Positioned(

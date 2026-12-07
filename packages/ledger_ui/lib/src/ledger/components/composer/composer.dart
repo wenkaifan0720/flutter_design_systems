@@ -247,7 +247,10 @@ class _LedgerComposerState extends State<LedgerComposer> {
           final inner = assistant || !box.maxHeight.isFinite
               ? null
               : math.max(0.0, box.maxHeight - pad.vertical);
-          final type = so.words(t.body, so.foregroundColor ?? t.textPrimary);
+          final type = so.textStyleIn(
+            t.body,
+            so.foregroundColor ?? t.textPrimary,
+          );
           final line =
               MediaQuery.textScalerOf(context).scale(type.fontSize ?? 16) *
               (type.height ?? 1.2);
@@ -260,7 +263,7 @@ class _LedgerComposerState extends State<LedgerComposer> {
                   inner,
                   t.density.height(
                     LedgerChromeMetrics.ringButton,
-                    least: LedgerChromeMetrics.densityFloor,
+                    least: LedgerChromeMetrics.minimumControlHeight,
                   ),
                 );
           final field = LedgerTextInput(
@@ -269,7 +272,7 @@ class _LedgerComposerState extends State<LedgerComposer> {
                 (widget.hintText ??
                 LedgerLocalizations.of(context).composerHint),
             style: type,
-            hintStyle: so.words(t.body, t.textTertiary),
+            hintStyle: so.textStyleIn(t.body, t.textTertiary),
             focusNode: widget.focusNode,
             autofocus: widget.autofocus,
             maxLines: assistant
@@ -586,7 +589,7 @@ class _Disc extends StatelessWidget {
         side ??
         t.density.height(
           LedgerChromeMetrics.ringButton,
-          least: LedgerChromeMetrics.densityFloor,
+          least: LedgerChromeMetrics.minimumControlHeight,
         );
     return RawTapTargetPadding(
       minSize: target,

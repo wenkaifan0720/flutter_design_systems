@@ -75,7 +75,7 @@ class LedgerStepProgress extends StatelessWidget {
       container: true,
       label:
           '${ledgerPosition(context, 'Step', currentStep + 1, steps.length)}, '
-          '${ledgerWordsOf(steps[currentStep]) ?? ''}',
+          '${ledgerTextOf(steps[currentStep]) ?? ''}',
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, box) {
@@ -142,7 +142,7 @@ class LedgerStepProgress extends StatelessWidget {
                           steps[i],
                           upper: true,
                           textAlign: TextAlign.center,
-                          style: so.wordsOver(
+                          style: so.textStyleOver(
                             (i == currentStep ? t.meta.medium : t.meta).colored(
                               i == currentStep
                                   ? t.textPrimary
@@ -157,10 +157,10 @@ class LedgerStepProgress extends StatelessWidget {
                 )
               else
                 Text(
-                  '${LedgerFormat.isolated('${currentStep + 1} / ${steps.length}')} · ${ledgerWordsOf(steps[currentStep]) ?? ''}'
+                  '${LedgerFormat.isolated('${currentStep + 1} / ${steps.length}')} · ${ledgerTextOf(steps[currentStep]) ?? ''}'
                       .toUpperCase(),
                   textAlign: TextAlign.center,
-                  style: so.wordsOver(t.meta.medium.colored(t.textPrimary)),
+                  style: so.textStyleOver(t.meta.medium.colored(t.textPrimary)),
                 ),
             ],
           );
@@ -197,15 +197,15 @@ class _Mark extends StatelessWidget {
       [style, t.components.progress],
       {if (done) WidgetState.selected},
     );
-    return LedgerFace(
+    return LedgerSurface(
       style: so.dress(
-        LedgerFaceStyle(
-          ink: done
+        LedgerSurfaceStyle(
+          foregroundColor: done
               ? t.surface
               : at == 0
               ? t.textPrimary
               : t.textTertiary,
-          ground: BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: done ? t.textPrimary : t.surface,
             border: Border.all(
@@ -219,18 +219,18 @@ class _Mark extends StatelessWidget {
         width: side,
         height: side,
         alignment: Alignment.center,
-        decoration: s.ground,
+        decoration: s.decoration,
         child: done
             ? LedgerRoleGlyph(
                 RawGlyph.check,
                 LucideIcons.check,
                 size: so.iconSize ?? 14,
-                color: s.ink,
+                color: s.foregroundColor,
               )
             : Text(
                 '$n',
                 textScaler: TextScaler.noScaling,
-                style: so.words(t.meta.medium, s.ink),
+                style: so.textStyleIn(t.meta.medium, s.foregroundColor),
               ),
       ),
     );

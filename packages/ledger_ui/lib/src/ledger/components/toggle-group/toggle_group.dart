@@ -132,15 +132,15 @@ class LedgerToggleGroup<T> extends StatelessWidget {
       final hover = states.contains(WidgetState.hovered);
       final so = LedgerStyleOf([style, t.components.toggleGroup], states);
       final least = so.minimumSize;
-      final face = LedgerFace(
+      final face = LedgerSurface(
         style: so.dress(
-          LedgerFaceStyle(
-            ink: on
+          LedgerSurfaceStyle(
+            foregroundColor: on
                 ? t.surface
                 : hover
                 ? t.textPrimary
                 : t.textSecondary,
-            ground: BoxDecoration(
+            decoration: BoxDecoration(
               color: on ? t.textPrimary : t.surface,
               borderRadius: ledgerRadius(t, so, RawCorner.full),
               border: Border.all(
@@ -165,7 +165,7 @@ class LedgerToggleGroup<T> extends StatelessWidget {
             ),
           ),
           child: DecoratedBox(
-            decoration: s.ground,
+            decoration: s.decoration,
             child: Padding(
               // The words' line stands in the pill with its room above and
               // below it, so larger text grows the pill rather than sitting
@@ -185,7 +185,7 @@ class LedgerToggleGroup<T> extends StatelessWidget {
                   Text(
                     labelOf(value),
                     softWrap: false,
-                    style: so.words(words, s.ink),
+                    style: so.textStyleIn(words, s.foregroundColor),
                   ),
                 ),
               ),
@@ -198,7 +198,7 @@ class LedgerToggleGroup<T> extends StatelessWidget {
       return Center(
         widthFactor: 1,
         heightFactor: 1,
-        child: LedgerStateFace(
+        child: LedgerStateSurface(
           states: states,
           borderRadius: ledgerRadius(t, so, RawCorner.full),
           child: states.contains(WidgetState.disabled) && !on

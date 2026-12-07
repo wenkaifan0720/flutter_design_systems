@@ -106,7 +106,10 @@ class LedgerTooltip extends StatelessWidget {
                     heightFactor: 1,
                     child: Text(
                       message,
-                      style: so.words(t.meta, so.foregroundColor ?? t.onToast),
+                      style: so.textStyleIn(
+                        t.meta,
+                        so.foregroundColor ?? t.onToast,
+                      ),
                     ),
                   ),
                 ),

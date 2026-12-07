@@ -173,8 +173,8 @@ class LedgerFieldFrame extends StatelessWidget {
         if (!ruled)
           LedgerFieldRuled(node: focusNode, child: line)
         else
-          LedgerFace(
-            style: LedgerFaceStyle(ink: rule),
+          LedgerSurface(
+            style: LedgerSurfaceStyle(foregroundColor: rule),
             duration: LedgerTheme.of(context).motion.baseDuration,
             builder: (context, s, line) => Stack(
               children: [
@@ -186,7 +186,9 @@ class LedgerFieldFrame extends StatelessWidget {
                   end: 0,
                   bottom: 0,
                   height: 1,
-                  child: IgnorePointer(child: ColoredBox(color: s.ink)),
+                  child: IgnorePointer(
+                    child: ColoredBox(color: s.foregroundColor),
+                  ),
                 ),
                 // Focus doubles the rule: a second line over the first, the
                 // focus rule's gap apart, as a ledger rules a total.
@@ -202,7 +204,7 @@ class LedgerFieldFrame extends StatelessWidget {
                       child: FractionallySizedBox(
                         alignment: AlignmentDirectional.centerStart,
                         widthFactor: drawn.clamp(0.0, 1.0),
-                        child: ColoredBox(color: s.ink),
+                        child: ColoredBox(color: s.foregroundColor),
                       ),
                     ),
                   ),

@@ -95,7 +95,7 @@ class _LedgerProgressBarState extends State<LedgerProgressBar>
     final track = so.sideColor ?? t.border;
     final ink = so.foregroundColor ?? t.textPrimary;
     return Semantics(
-      label: ledgerWordsOf(widget.label),
+      label: ledgerTextOf(widget.label),
       value: v == null ? null : '${(v * 100).round()}%',
       excludeSemantics: true,
       child: ConstrainedBox(
@@ -287,7 +287,7 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
       ),
     );
     return Semantics(
-      label: ledgerWordsOf(widget.label),
+      label: ledgerTextOf(widget.label),
       value: v == null ? null : '${(v * 100).round()}%',
       excludeSemantics: true,
       child: ConstrainedBox(
@@ -312,7 +312,7 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
               Text(
                 '${(v * 100).round()}',
                 textScaler: TextScaler.noScaling,
-                style: so.words(
+                style: so.textStyleIn(
                   t.meta.medium,
                   so.foregroundColor ?? t.textPrimary,
                 ),

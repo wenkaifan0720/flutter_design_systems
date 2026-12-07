@@ -87,7 +87,7 @@ class LedgerPullToRefresh extends StatelessWidget {
                             : words.pullToFetch)
                         .toUpperCase(),
                     maxLines: 1,
-                    style: so.wordsOver(t.meta.colored(t.textSecondary)),
+                    style: so.textStyleOver(t.meta.colored(t.textSecondary)),
                   ),
                 ],
               ),

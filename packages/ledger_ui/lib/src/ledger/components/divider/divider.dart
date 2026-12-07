@@ -110,7 +110,7 @@ class LedgerDivider extends StatelessWidget {
     }
     return Semantics(
       header: true,
-      label: ledgerWordsOf(words),
+      label: ledgerTextOf(words),
       excludeSemantics: true,
       child: Padding(
         padding: room ?? EdgeInsets.zero,
@@ -120,7 +120,10 @@ class LedgerDivider extends StatelessWidget {
             ledgerText(
               words,
               upper: true,
-              style: so.words(t.meta, so.foregroundColor ?? t.textSecondary),
+              style: so.textStyleIn(
+                t.meta,
+                so.foregroundColor ?? t.textSecondary,
+              ),
             ),
             Expanded(child: rule),
           ],

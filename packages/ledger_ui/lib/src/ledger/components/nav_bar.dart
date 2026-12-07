@@ -17,8 +17,8 @@ import '../parts/styled.dart';
 /// One of the app's places: its glyph, the [label] the tab bar and the
 /// sidebar print (and speak) and the [key] set on its hit target, for a
 /// test to find it by. While current it wears its [selectedIcon] (null
-/// keeps [icon]). As the bar's green disc (the app's main act), the
-/// sidebar's green act says its [actLabel] ([LedgerNavItem.act]).
+/// keeps [icon]). As the bar's green disc (the app's main action), the
+/// sidebar's green action says its [actionLabel] ([LedgerNavItem.action]).
 ///
 /// ```dart
 /// LedgerNavItem(Icon(LucideIcons.chartPie), 'Spending', key: ValueKey('open-spending'))
@@ -28,20 +28,39 @@ class LedgerNavItem {
   /// A destination with [icon] and [label]; [selectedIcon] stands in for
   /// [icon] while it is current.
   const LedgerNavItem(this.icon, this.label, {this.selectedIcon, this.key})
-    : actLabel = null;
+    : actionLabel = null;
 
-  /// The app's main act as a tab (the green disc on a phone), whose act in
-  /// the sidebar says [actLabel]: "Move money" where the disc is "Move".
+  /// The app's main action as a tab (the green disc on a phone), whose
+  /// action in the sidebar says [actionLabel]: "Move money" where the disc is
+  /// "Move".
   ///
   /// ```dart
-  /// LedgerNavItem.act(Icon(LucideIcons.arrowRightLeft), 'Move', actLabel: 'Move money')
+  /// LedgerNavItem.action(Icon(LucideIcons.arrowRightLeft), 'Move', actionLabel: 'Move money')
   /// ```
-  const LedgerNavItem.act(
+  const LedgerNavItem.action(
     this.icon,
     this.label, {
-    required String this.actLabel,
+    required String this.actionLabel,
     this.key,
   }) : selectedIcon = null;
+
+  /// The same as [LedgerNavItem.action].
+  @Deprecated(
+    'Use LedgerNavItem.action. This was deprecated in ledger_ui 4.1.0.',
+  )
+  const LedgerNavItem.act(
+    Widget icon,
+    String label, {
+    String? actionLabel,
+    @Deprecated('Use actionLabel. This was deprecated in ledger_ui 4.1.0.')
+    String? actLabel,
+    Key? key,
+  }) : this.action(
+         icon,
+         label,
+         actionLabel: (actionLabel ?? actLabel) as String,
+         key: key,
+       );
 
   /// The destination's glyph, usually an `Icon`: drawn at the bar's glyph
   /// size in its ink (`IconTheme`), a left or right chevron or arrow turned
@@ -57,8 +76,12 @@ class LedgerNavItem {
   /// The key set on its hit target.
   final Key? key;
 
-  /// The sidebar act's words when this item is the disc.
-  final String? actLabel;
+  /// The sidebar action's label when this item is the disc.
+  final String? actionLabel;
+
+  /// The same as [actionLabel].
+  @Deprecated('Use actionLabel. This was deprecated in ledger_ui 4.1.0.')
+  String? get actLabel => actionLabel;
 }
 
 /// The app's one act beside its places, when it is not one of them (Add,
@@ -524,11 +547,11 @@ class _Tab extends StatelessWidget {
     }
     // The chosen tab's ink and its green tick land at once, in the frame its
     // page does: a selection never trails the page it names.
-    final face = LedgerFace(
+    final face = LedgerSurface(
       duration: Duration.zero,
-      style: LedgerFaceStyle(
-        ink: ink,
-        ground: BoxDecoration(
+      style: LedgerSurfaceStyle(
+        foregroundColor: ink,
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: selected ? t.accent : null,
         ),
@@ -542,7 +565,12 @@ class _Tab extends StatelessWidget {
                 padding: const EdgeInsets.only(
                   bottom: LedgerChromeMetrics.tabGap,
                 ),
-                child: ledgerIcon(context, icon, size: glyph, color: s.ink),
+                child: ledgerIcon(
+                  context,
+                  icon,
+                  size: glyph,
+                  color: s.foregroundColor,
+                ),
               ),
           // A name wider than its column at a large text size breaks
           // between its words ([_NameLines]) or sets smaller on its one
@@ -558,7 +586,7 @@ class _Tab extends StatelessWidget {
                     label,
                     maxLines: _NameLines.of(context),
                     textAlign: TextAlign.center,
-                    style: so.words(t.tab, s.ink),
+                    style: so.textStyleIn(t.tab, s.foregroundColor),
                   )
                 : FittedBox(
                     fit: BoxFit.scaleDown,
@@ -567,7 +595,7 @@ class _Tab extends StatelessWidget {
                       maxLines: 1,
                       softWrap: false,
                       textAlign: TextAlign.center,
-                      style: so.words(t.tab, s.ink),
+                      style: so.textStyleIn(t.tab, s.foregroundColor),
                     ),
                   ),
           ),
@@ -578,7 +606,7 @@ class _Tab extends StatelessWidget {
           Container(
             width: LedgerChromeMetrics.tick,
             height: LedgerChromeMetrics.tick,
-            decoration: s.ground,
+            decoration: s.decoration,
           ),
         ],
       ),
@@ -588,10 +616,10 @@ class _Tab extends StatelessWidget {
     // left on the bar's paper.
     final shell = states;
     if (shell != null) {
-      return LedgerStateFace(
+      return LedgerStateSurface(
         states: shell,
         borderRadius: ledgerStep(t, RawCorner.small),
-        washes: !disc,
+        showsOverlay: !disc,
         child: face,
       );
     }
@@ -600,10 +628,10 @@ class _Tab extends StatelessWidget {
       semanticSelected: selected,
       semanticLabel: label,
       excludeSemantics: true,
-      builder: (context, states, child) => LedgerStateFace(
+      builder: (context, states, child) => LedgerStateSurface(
         states: states,
         borderRadius: ledgerStep(t, RawCorner.small),
-        washes: !disc,
+        showsOverlay: !disc,
         child: child!,
       ),
       child: face,

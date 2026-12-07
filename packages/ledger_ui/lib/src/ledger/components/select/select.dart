@@ -165,7 +165,7 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final words = LedgerTextField.wordsOf(t);
+    final words = LedgerTextField.textStyleOf(t);
     final enabled = widget.onChanged != null;
     final chosen = _chosen;
     final hint = widget.hintText ?? LedgerLocalizations.of(context).chooseOne;
@@ -227,11 +227,11 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,
                         style: chosen == null
-                            ? so.words(
+                            ? so.textStyleIn(
                                 words.copyWith(fontWeight: FontWeight.w400),
                                 t.textTertiary,
                               )
-                            : so.words(
+                            : so.textStyleIn(
                                 words,
                                 so.foregroundColor ??
                                     (enabled ? t.textPrimary : t.textTertiary),
@@ -446,14 +446,14 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                               Expanded(
                                 child: ledgerCapCenter(
                                   words,
-                                  LedgerOptionWords(
+                                  LedgerOptionLabel(
                                     Text(item.label),
                                     states: {
                                       ...LedgerPressStates.of(context),
                                       if (item.value == value)
                                         WidgetState.selected,
                                     },
-                                    style: mo.words(
+                                    style: mo.textStyleIn(
                                       words,
                                       mo.foregroundColor ??
                                           (item.enabled

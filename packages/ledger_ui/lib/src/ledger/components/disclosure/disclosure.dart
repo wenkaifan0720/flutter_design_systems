@@ -125,8 +125,8 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
       children: [
         LedgerPressable(
           onTap: _flip,
-          semanticLabel: ledgerWordsOf(widget.title),
-          value: ledgerWordsOf(widget.note),
+          semanticLabel: ledgerTextOf(widget.title),
+          value: ledgerTextOf(widget.note),
           expanded: _open,
           // The ring stops above the row's hairline, never over it.
           ringInsets: const EdgeInsets.only(bottom: LedgerLayout.hairline),
@@ -164,9 +164,9 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
                   spacing: LedgerSpacing.s12,
                   children: [
                     Expanded(
-                      child: LedgerFace(
-                        style: LedgerFaceStyle(
-                          ink:
+                      child: LedgerSurface(
+                        style: LedgerSurfaceStyle(
+                          foregroundColor:
                               so.foregroundColor ??
                               (hot || _open ? t.textPrimary : t.textSecondary),
                         ),
@@ -174,7 +174,10 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
                           t.rowTitle,
                           ledgerText(
                             widget.title,
-                            style: so.words(t.rowTitle, s.ink),
+                            style: so.textStyleIn(
+                              t.rowTitle,
+                              s.foregroundColor,
+                            ),
                           ),
                         ),
                       ),

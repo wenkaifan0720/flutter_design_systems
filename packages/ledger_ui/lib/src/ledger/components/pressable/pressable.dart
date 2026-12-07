@@ -31,7 +31,7 @@ enum LedgerPressRole {
 /// ([LedgerFocusRing]), only while the keyboard moved focus; a hover or a
 /// press inks a row's dot leader in ([LedgerPressStates] carries them to
 /// the face). Each change moves in Ledger's one motion ([LedgerEase],
-/// [LedgerFace]): the impression fades in and out, the rule is drawn in as
+/// [LedgerSurface]): the impression fades in and out, the rule is drawn in as
 /// a pen draws it, and a change mid-way turns from where it is. Plumbing of
 /// the components; a page places one only to make a row or card it
 /// composed by hand one tap target.
@@ -275,9 +275,9 @@ Widget _dress(
         : LedgerEase(
             value: pressed ? LedgerImpression.pressed : 0,
             builder: (context, depth, face) => LedgerImpression(
-              ink: t.textPrimary,
+              color: t.textPrimary,
               depth: depth,
-              wash: borderRadius.resolve(Directionality.of(context)),
+              borderRadius: borderRadius.resolve(Directionality.of(context)),
               child: face,
             ),
             child: face,

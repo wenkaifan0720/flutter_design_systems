@@ -171,7 +171,9 @@ class LedgerDataTable<R> extends StatelessWidget {
                       children: [
                         Text(
                           columns[i].label.toUpperCase(),
-                          style: so.wordsOver(t.tag.colored(t.textSecondary)),
+                          style: so.textStyleOver(
+                            t.tag.colored(t.textSecondary),
+                          ),
                         ),
                         if (columns[i].numeric)
                           FittedBox(fit: BoxFit.scaleDown, child: cell)
@@ -204,7 +206,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                           t.tag,
                           Text(
                             column.label.toUpperCase(),
-                            style: so.wordsOver(
+                            style: so.textStyleOver(
                               t.tag.colored(
                                 hot || sort != null
                                     ? t.textPrimary
@@ -281,7 +283,10 @@ class LedgerDataTable<R> extends StatelessWidget {
                   textAlign: column.numeric
                       ? (rtl ? TextAlign.left : TextAlign.right)
                       : null,
-                  style: so.words(style, so.foregroundColor ?? t.textPrimary),
+                  style: so.textStyleIn(
+                    style,
+                    so.foregroundColor ?? t.textPrimary,
+                  ),
                 ),
               );
             },

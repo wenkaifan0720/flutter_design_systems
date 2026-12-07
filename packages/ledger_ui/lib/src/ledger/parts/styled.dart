@@ -50,9 +50,9 @@ extension LedgerStyled on RawStyleOf {
   /// over it. A [nested] face (one standing inside another) keeps the
   /// ground's corners, concentric with its outer's ([ledgerNested]); its
   /// shape's rule still draws.
-  LedgerFaceStyle dress(LedgerFaceStyle face, {bool nested = false}) {
+  LedgerSurfaceStyle dress(LedgerSurfaceStyle face, {bool nested = false}) {
     if (isBare) return face;
-    final g = face.ground;
+    final g = face.decoration;
     final corners = shape;
     final given = borderRadius;
     final shapeSide = corners == null || corners.side == BorderSide.none
@@ -79,11 +79,11 @@ extension LedgerStyled on RawStyleOf {
         : corners == null
         ? given
         : ledgerCorners(corners);
-    return LedgerFaceStyle(
-      ink: foregroundColor ?? face.ink,
+    return LedgerSurfaceStyle(
+      foregroundColor: foregroundColor ?? face.foregroundColor,
       quiet: face.quiet,
       rule: face.rule == null ? null : (foregroundColor ?? face.rule),
-      ground: BoxDecoration(
+      decoration: BoxDecoration(
         color: wash == null
             ? paper
             : Color.alphaBlend(wash, paper ?? const Color(0x00000000)),
@@ -111,8 +111,12 @@ extension LedgerStyled on RawStyleOf {
   /// surface's ground, with no ink of its own.
   BoxDecoration paper(BoxDecoration paper) => isBare
       ? paper
-      : dress(LedgerFaceStyle(ink: const Color(0x00000000), ground: paper))
-            .ground;
+      : dress(
+          LedgerSurfaceStyle(
+            foregroundColor: const Color(0x00000000),
+            decoration: paper,
+          ),
+        ).decoration;
 
   /// [own] under this style's sizes: [fixedSize] pins an axis, else
   /// [minimumSize] raises the least and [maximumSize] lowers the most. An
@@ -168,26 +172,38 @@ extension LedgerStyled on RawStyleOf {
     );
   }
 
+  /// The same as [textStyleOver].
+  @Deprecated('Use textStyleOver. This was deprecated in ledger_ui 4.1.0.')
+  TextStyle wordsOver(TextStyle base) => textStyleOver(base);
+
   /// [base] with this style's words merged over it, in its `foreground`
   /// when it gives one: words that keep their own ink otherwise.
-  TextStyle wordsOver(TextStyle base) {
+  TextStyle textStyleOver(TextStyle base) {
     final over = textStyle;
     final ink = foregroundColor;
     final merged = over == null ? base : base.merge(over);
     return ink == null ? merged : merged.copyWith(color: ink);
   }
 
-  /// [base] with this style's words merged over it, in [ink].
-  TextStyle words(TextStyle base, Color ink) {
+  /// [base] with this style's text style merged over it, in [color].
+  TextStyle textStyleIn(TextStyle base, Color color) {
     final over = textStyle;
-    return (over == null ? base : base.merge(over)).copyWith(color: ink);
+    return (over == null ? base : base.merge(over)).copyWith(color: color);
   }
+
+  /// The same as [textStyleIn].
+  @Deprecated('Use textStyleIn. This was deprecated in ledger_ui 4.1.0.')
+  TextStyle words(TextStyle base, Color ink) => textStyleIn(base, ink);
+
+  /// The same as [themeOver].
+  @Deprecated('Use themeOver. This was deprecated in ledger_ui 4.1.0.')
+  LedgerThemeData inked(LedgerThemeData t) => themeOver(t);
 
   /// [t] with this style's inks, for a part that draws in the theme's
   /// colours (a chart): [foregroundColor] its ink, [sideColor] its rules, [backgroundColor] its
   /// paper and [textStyle] over its labels' type. With none of them given it
   /// is [t] itself.
-  LedgerThemeData inked(LedgerThemeData t) {
+  LedgerThemeData themeOver(LedgerThemeData t) {
     final ink = foregroundColor,
         rule = sideColor,
         paper = backgroundColor,

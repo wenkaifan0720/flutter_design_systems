@@ -52,9 +52,13 @@ class LedgerDestinationFaces extends InheritedWidget {
 
 /// A destination's face in ui_core's shell: whatever the bar it stands in
 /// paints for it.
-class LedgerShellFace extends StatelessWidget {
+class LedgerShellDestination extends StatelessWidget {
   /// The face of destination [index] in [states].
-  const LedgerShellFace({required this.index, required this.states, super.key});
+  const LedgerShellDestination({
+    required this.index,
+    required this.states,
+    super.key,
+  });
 
   /// The destination's place.
   final int index;
@@ -66,4 +70,17 @@ class LedgerShellFace extends StatelessWidget {
   Widget build(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<LedgerDestinationFaces>()!
       .paint(context, index, states);
+}
+
+/// The same as [LedgerShellDestination].
+@Deprecated(
+  'Use LedgerShellDestination. This was deprecated in ledger_ui 4.1.0.',
+)
+class LedgerShellFace extends LedgerShellDestination {
+  /// The same as [LedgerShellDestination.new].
+  const LedgerShellFace({
+    required super.index,
+    required super.states,
+    super.key,
+  });
 }

@@ -587,7 +587,7 @@ class _Pill extends StatelessWidget {
             child: Text(
               text,
               textAlign: TextAlign.center,
-              style: so.words(
+              style: so.textStyleIn(
                 t.pill.sized(_words),
                 so.foregroundColor ?? (unset ? t.textSecondary : t.textPrimary),
               ),
@@ -774,13 +774,13 @@ class _CalendarState extends State<_Calendar> {
         );
         final mark = box0.minWidth;
         final face = so.dress(
-          LedgerFaceStyle(
-            ink: chosen
+          LedgerSurfaceStyle(
+            foregroundColor: chosen
                 ? t.textInverse
                 : open
                 ? t.textPrimary
                 : t.textFaint,
-            ground: BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: chosen ? t.surfaceInverse : null,
               border: ringed && !chosen
@@ -799,17 +799,18 @@ class _CalendarState extends State<_Calendar> {
                 semanticLabel: dates.longDay(d),
                 selected: chosen,
                 borderRadius:
-                    face.ground.borderRadius ?? BorderRadius.circular(mark / 2),
+                    face.decoration.borderRadius ??
+                    BorderRadius.circular(mark / 2),
                 child: Container(
                   constraints: box0,
                   alignment: Alignment.center,
-                  decoration: face.ground,
+                  decoration: face.decoration,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       dates.figure(n),
                       maxLines: 1,
-                      style: so.words(t.amount, face.ink),
+                      style: so.textStyleIn(t.amount, face.foregroundColor),
                     ),
                   ),
                 ),
@@ -1048,7 +1049,7 @@ class _Wheel extends StatelessWidget {
                 .colored(row.selected ? t.textPrimary : t.textTertiary),
           ),
         ),
-        columnBuilder: (context, column, wheel) => LedgerStateFace(
+        columnBuilder: (context, column, wheel) => LedgerStateSurface(
           states: column.states,
           borderRadius: ledgerStep(t, RawCorner.small),
           sinks: false,

@@ -397,7 +397,7 @@ class LedgerNetWorthChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),
@@ -422,7 +422,7 @@ class LedgerNetWorthChart extends StatelessWidget {
     );
     return Semantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).netWorthChart),
-      value: ledgerWordsOf(endLabel),
+      value: ledgerTextOf(endLabel),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -452,7 +452,7 @@ class LedgerNetWorthChart extends StatelessWidget {
       for (final g in grid) (c) => ledgerDotted(c, y(g.value), 0, w, ink),
       (c) => ledgerPaintArea(c, area, ledgerFade(ink, top, yb), ink, s.sw),
       (c) => ledgerDrop(c, last, Offset(last.dx, yb), green),
-      (c) => ledgerInkedLine(c, pts, ink, paper),
+      (c) => ledgerStrokedLine(c, pts, ink, paper),
       for (final p in pts.take(pts.length - 1))
         (c) => ledgerRing(c, p, ink, paper),
       (c) => ledgerNowMark(c, last, green, paper),
@@ -625,7 +625,7 @@ class LedgerCumulativeChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),
@@ -643,7 +643,7 @@ class LedgerCumulativeChart extends StatelessWidget {
     final today = cumulative.length;
     return Semantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).cumulativeChart),
-      value: ledgerWordsOf(budgetLabel),
+      value: ledgerTextOf(budgetLabel),
       excludeSemantics: true,
       child: _WithRuler(
         plot: LedgerPlot(
@@ -707,7 +707,7 @@ class LedgerCumulativeChart extends StatelessWidget {
           ledgerStroke(green, 1.4),
         );
       },
-      (c) => ledgerInkedLine(c, pts, ink, paper),
+      (c) => ledgerStrokedLine(c, pts, ink, paper),
       (c) => ledgerDrop(
         c,
         Offset(last.dx, top),
@@ -856,7 +856,7 @@ class LedgerDayBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),
@@ -956,7 +956,10 @@ class LedgerDayBars extends StatelessWidget {
       final bar = Rect.fromLTRB(x0, top0, x1, yb);
       final hatch = ledgerHatchRect(x0, top0, x1, yb, s.hatch);
       ops
-        ..add((c) => c.drawPath(hatch, ledgerStroke(ledgerInk(color, .6), .6)))
+        ..add(
+          (c) =>
+              c.drawPath(hatch, ledgerStroke(ledgerWithOpacity(color, .6), .6)),
+        )
         ..add((c) => c.drawRect(bar, ledgerStroke(color, .75)));
       if (cap != null && v > cap!) {
         final yk = top + 14;
@@ -1129,7 +1132,7 @@ class LedgerMonthLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),
@@ -1148,7 +1151,7 @@ class LedgerMonthLine extends StatelessWidget {
     final today = values.length;
     return Semantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).monthLine),
-      value: ledgerWordsOf(endLabel),
+      value: ledgerTextOf(endLabel),
       excludeSemantics: true,
       child: _WithRuler(
         plot: LedgerPlot(
@@ -1197,7 +1200,7 @@ class LedgerMonthLine extends StatelessWidget {
         ink,
         s.sw,
       ),
-      (c) => ledgerInkedLine(c, pts, ink, paper),
+      (c) => ledgerStrokedLine(c, pts, ink, paper),
     ];
     final labels = <LedgerPlotLabel>[];
     for (final m in marks) {
@@ -1337,7 +1340,7 @@ class LedgerMonthBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),
@@ -1404,7 +1407,10 @@ class LedgerMonthBars extends StatelessWidget {
         final hatch = ledgerHatchRect(x0, y0, x0 + bw, yb, s.hatch);
         ops
           ..add(
-            (c) => c.drawPath(hatch, ledgerStroke(ledgerInk(color, .75), .6)),
+            (c) => c.drawPath(
+              hatch,
+              ledgerStroke(ledgerWithOpacity(color, .75), .6),
+            ),
           )
           ..add((c) => c.drawRect(bar, ledgerStroke(color, .8)));
       }
@@ -1531,7 +1537,7 @@ class LedgerStepTotal extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),
@@ -1606,7 +1612,7 @@ class LedgerStepTotal extends StatelessWidget {
         ink,
         s.sw,
       ),
-      (c) => ledgerInkedLine(c, pts, ink, paper),
+      (c) => ledgerStrokedLine(c, pts, ink, paper),
       for (final r in risers) (c) => ledgerRing(c, r, ink, paper),
       (c) => c.drawLine(Offset(0, yb), Offset(wp, yb), ledgerStroke(ink, 1)),
       // A tick under each day's centre, where its steps and labels stand.
@@ -1756,7 +1762,7 @@ class LedgerGoalChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),
@@ -1775,7 +1781,7 @@ class LedgerGoalChart extends StatelessWidget {
     final s = wide ? _desk : _phone;
     return Semantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).goalChart),
-      value: ledgerWordsOf(targetLabel),
+      value: ledgerTextOf(targetLabel),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1826,7 +1832,7 @@ class LedgerGoalChart extends StatelessWidget {
         s.sw,
       ),
       if (ahead)
-        (c) => ledgerInkedLine(
+        (c) => ledgerStrokedLine(
           c,
           pp,
           green,
@@ -1835,7 +1841,7 @@ class LedgerGoalChart extends StatelessWidget {
           knock: 4.5,
           dash: const [4, 3],
         ),
-      (c) => ledgerInkedLine(c, hp, ink, paper),
+      (c) => ledgerStrokedLine(c, hp, ink, paper),
       for (final p in hp.take(hp.length - 1))
         (c) => ledgerRing(c, p, ink, paper, radius: 2.2),
       if (ahead) ...[

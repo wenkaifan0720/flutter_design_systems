@@ -181,11 +181,13 @@ class LedgerTimeline extends StatelessWidget {
                         children: [
                           Text(
                             e.when.toUpperCase(),
-                            style: so.wordsOver(t.meta.colored(t.textTertiary)),
+                            style: so.textStyleOver(
+                              t.meta.colored(t.textTertiary),
+                            ),
                           ),
                           Text(
                             e.title,
-                            style: so.wordsOver(
+                            style: so.textStyleOver(
                               t.rowTitle.colored(
                                 e.state == LedgerTimelineState.upcoming
                                     ? t.textSecondary
@@ -196,7 +198,7 @@ class LedgerTimeline extends StatelessWidget {
                           if (e.note case final n?)
                             Text(
                               n,
-                              style: so.wordsOver(
+                              style: so.textStyleOver(
                                 t.bodySmall.colored(t.textSecondary),
                               ),
                             ),

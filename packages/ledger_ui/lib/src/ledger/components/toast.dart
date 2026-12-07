@@ -293,7 +293,7 @@ class LedgerToastCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     const mark = LedgerChromeMetrics.toastMark;
-    const act = LedgerChromeMetrics.toastAct;
+    const act = LedgerChromeMetrics.toastAction;
     // At a large text size the act grows with its word rather than cut it:
     // its height is the least it stands.
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
@@ -338,7 +338,10 @@ class LedgerToastCard extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: ledgerText(message, style: so.words(t.toastText, ink)),
+              child: ledgerText(
+                message,
+                style: so.textStyleIn(t.toastText, ink),
+              ),
             ),
             if (actionLabel != null)
               // Its own button, beside the words rather than merged into
@@ -349,7 +352,7 @@ class LedgerToastCard extends StatelessWidget {
                   minSize: so.tapTargetSize,
                   child: LedgerPressable(
                     onTap: onActionPressed,
-                    semanticLabel: ledgerWordsOf(actionLabel),
+                    semanticLabel: ledgerTextOf(actionLabel),
                     borderRadius: BorderRadius.circular(act / 2),
                     child: Container(
                       height: larger ? null : act,
@@ -357,7 +360,7 @@ class LedgerToastCard extends StatelessWidget {
                           ? const BoxConstraints(minHeight: act)
                           : null,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: LedgerChromeMetrics.toastActPad,
+                        horizontal: LedgerChromeMetrics.toastActionPadding,
                       ),
                       // Its own width under a loose one: a Container's alignment
                       // would stretch it.

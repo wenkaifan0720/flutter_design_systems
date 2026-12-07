@@ -129,9 +129,9 @@ class LedgerGlyph extends StatelessWidget {
     };
     final so = LedgerStyleOf([style, t.components.avatar], const {});
     final face = so.dress(
-      LedgerFaceStyle(
-        ink: ink,
-        ground: BoxDecoration(
+      LedgerSurfaceStyle(
+        foregroundColor: ink,
+        decoration: BoxDecoration(
           color: fill,
           shape: BoxShape.circle,
           border: Border.all(color: ring),
@@ -142,7 +142,7 @@ class LedgerGlyph extends StatelessWidget {
       context,
       icon,
       size: so.iconSize ?? size.glyph,
-      color: face.ink,
+      color: face.foregroundColor,
     );
     return ExcludeSemantics(
       child: ConstrainedBox(
@@ -162,7 +162,7 @@ class LedgerGlyph extends StatelessWidget {
                 child: Center(child: glyph),
               )
             : DecoratedBox(
-                decoration: face.ground,
+                decoration: face.decoration,
                 child: Center(child: glyph),
               ),
       ),
@@ -328,13 +328,13 @@ class LedgerMonogram extends StatelessWidget {
       {if (selected) WidgetState.selected},
     );
     final face = so.dress(
-      LedgerFaceStyle(
-        ink: green
+      LedgerSurfaceStyle(
+        foregroundColor: green
             ? t.accent
             : inked
             ? t.textInverse
             : t.textPrimary,
-        ground: BoxDecoration(
+        decoration: BoxDecoration(
           color: green
               ? t.accentSubtle
               : inked
@@ -363,18 +363,18 @@ class LedgerMonogram extends StatelessWidget {
         ),
       ),
     );
-    final letters = so.words(
+    final letters = so.textStyleIn(
       t.monogram
           .sized(wide ? size.deskLetters : size.letters)
           .line(wide ? size.deskLetters : size.letters),
-      face.ink,
+      face.foregroundColor,
     );
     return ExcludeSemantics(
       child: Container(
         constraints: so.sized(BoxConstraints.tight(Size.square(round))),
         padding: so.padding(Directionality.of(context)),
         alignment: Alignment.center,
-        decoration: face.ground,
+        decoration: face.decoration,
         // Its capitals on the disc's middle, as every face's label stands,
         // growing with the disc (a screen reader hears the row's name, not
         // these).
@@ -499,9 +499,9 @@ class LedgerDateTab extends StatelessWidget {
     final grow = MediaQuery.textScalerOf(context).scale(_day) / _day;
     final so = LedgerStyleOf([style, t.components.pill], const {});
     final face = so.dress(
-      LedgerFaceStyle(
-        ink: t.textPrimary,
-        ground: BoxDecoration(
+      LedgerSurfaceStyle(
+        foregroundColor: t.textPrimary,
+        decoration: BoxDecoration(
           color: t.surface,
           border: Border.all(color: t.border),
           borderRadius: ledgerRadius(t, so, RawCorner.small),
@@ -524,7 +524,7 @@ class LedgerDateTab extends StatelessWidget {
           ),
         ),
         padding: so.padding(Directionality.of(context)),
-        decoration: face.ground,
+        decoration: face.decoration,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -532,16 +532,16 @@ class LedgerDateTab extends StatelessWidget {
               LedgerFormat.month(context, date, short: true).toUpperCase(),
               style: so.textStyle == null
                   ? month
-                  : so.words(
+                  : so.textStyleIn(
                       month,
-                      so.foregroundColor ?? month.color ?? face.ink,
+                      so.foregroundColor ?? month.color ?? face.foregroundColor,
                     ),
             ),
             Text(
               RawWidgetsLocalizations.of(context).formatDecimal(date.day),
-              style: so.words(
+              style: so.textStyleIn(
                 t.figureSmall.sized(_day).line(_day).tracked(0),
-                face.ink,
+                face.foregroundColor,
               ),
             ),
           ],
@@ -633,9 +633,9 @@ class LedgerPill extends StatelessWidget {
     final height = small ? _smallHeight : _height;
     final so = LedgerStyleOf([style, t.components.pill], const {});
     final face = so.dress(
-      LedgerFaceStyle(
-        ink: ink,
-        ground: BoxDecoration(
+      LedgerSurfaceStyle(
+        foregroundColor: ink,
+        decoration: BoxDecoration(
           color: wash,
           borderRadius: ledgerRadius(t, so, RawCorner.full),
         ),
@@ -651,7 +651,7 @@ class LedgerPill extends StatelessWidget {
       padding:
           so.padding(Directionality.of(context)) ??
           EdgeInsets.symmetric(horizontal: small ? _smallPad : _pad),
-      decoration: face.ground,
+      decoration: face.decoration,
       // Its own width under a loose one: a Container's alignment would stretch
       // it.
       child: Center(
@@ -661,7 +661,7 @@ class LedgerPill extends StatelessWidget {
           text,
           maxLines: 1,
           softWrap: false,
-          style: so.words(words, face.ink),
+          style: so.textStyleIn(words, face.foregroundColor),
         ),
       ),
     );
@@ -754,9 +754,9 @@ class LedgerTag extends StatelessWidget {
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     final so = LedgerStyleOf([style, t.components.tag], const {});
     final face = so.dress(
-      LedgerFaceStyle(
-        ink: unread ? t.accent : _plainInk(t),
-        ground: BoxDecoration(
+      LedgerSurfaceStyle(
+        foregroundColor: unread ? t.accent : _plainInk(t),
+        decoration: BoxDecoration(
           borderRadius: ledgerRadius(t, so, RawCorner.full),
           border: Border.all(color: unread ? t.accentRule : t.textFaint),
         ),
@@ -772,7 +772,7 @@ class LedgerTag extends StatelessWidget {
       padding:
           so.padding(Directionality.of(context)) ??
           const EdgeInsets.symmetric(horizontal: _pad),
-      decoration: face.ground,
+      decoration: face.decoration,
       // Its own width under a loose one: a Container's alignment would stretch
       // it.
       child: Center(
@@ -788,7 +788,7 @@ class LedgerTag extends StatelessWidget {
             upper: true,
             maxLines: 1,
             softWrap: false,
-            style: so.words(t.tag, face.ink),
+            style: so.textStyleIn(t.tag, face.foregroundColor),
           ),
         ),
       ),

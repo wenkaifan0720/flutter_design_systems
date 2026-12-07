@@ -19,9 +19,9 @@ import '../../parts/corners.dart';
 /// One act of a [LedgerActionSheet]: its [label], the [value] it answers
 /// with, a glyph, and whether it cannot be taken back.
 @immutable
-class LedgerSheetAct<T> {
-  /// An act worded [label] answering [value].
-  const LedgerSheetAct(
+class LedgerSheetAction<T> {
+  /// An action labelled [label] answering [value].
+  const LedgerSheetAction(
     this.label, {
     required this.value,
     this.icon,
@@ -39,6 +39,18 @@ class LedgerSheetAct<T> {
 
   /// Whether it cannot be taken back: set in the vermilion.
   final bool isDestructiveAction;
+}
+
+/// The same as [LedgerSheetAction].
+@Deprecated('Use LedgerSheetAction. This was deprecated in ledger_ui 4.1.0.')
+class LedgerSheetAct<T> extends LedgerSheetAction<T> {
+  /// The same as [LedgerSheetAction.new].
+  const LedgerSheetAct(
+    super.label, {
+    required super.value,
+    super.icon,
+    super.isDestructiveAction,
+  });
 }
 
 /// The acts of an action sheet (what to do with a receipt: Replace the
@@ -63,7 +75,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
   });
 
   /// The acts, in order; the one that cannot be taken back last.
-  final List<LedgerSheetAct<T>> acts;
+  final List<LedgerSheetAction<T>> acts;
 
   /// Called with the act chosen.
   final ValueChanged<T> onSelected;
@@ -82,7 +94,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<LedgerSheetAct<T>>('acts', acts))
+      ..add(IterableProperty<LedgerSheetAction<T>>('acts', acts))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
       ..add(ledgerSlotProperty('message', message, defaultValue: null));
     properties.add(
@@ -105,7 +117,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
               style: LedgerStyleOf([
                 style,
                 t.components.menu,
-              ], const {}).wordsOver(t.bodySmall.colored(t.textSecondary)),
+              ], const {}).textStyleOver(t.bodySmall.colored(t.textSecondary)),
             ),
           ),
         for (final a in acts)
@@ -156,7 +168,10 @@ class LedgerActionSheet<T> extends StatelessWidget {
                           color: ink,
                         ),
                       Expanded(
-                        child: Text(a.label, style: so.words(t.rowTitle, ink)),
+                        child: Text(
+                          a.label,
+                          style: so.textStyleIn(t.rowTitle, ink),
+                        ),
                       ),
                     ],
                   ),
@@ -180,7 +195,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,
-    required List<LedgerSheetAct<T>> acts,
+    required List<LedgerSheetAction<T>> acts,
     String? message,
     String? cancelLabel,
   }) => LedgerSheet.show<T>(

@@ -74,9 +74,9 @@ class LedgerAvatarStack extends StatelessWidget {
     final gap = size * _gap;
     final so = LedgerStyleOf([style, t.components.avatar], const {});
     final face = so.dress(
-      LedgerFaceStyle(
-        ink: t.onAvatar,
-        ground: BoxDecoration(shape: BoxShape.circle, color: t.avatar),
+      LedgerSurfaceStyle(
+        foregroundColor: t.onAvatar,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: t.avatar),
       ),
     );
     return Semantics(
@@ -91,13 +91,16 @@ class LedgerAvatarStack extends StatelessWidget {
               constraints: so.sized(BoxConstraints.tight(Size.square(size))),
               padding: so.padding(Directionality.of(context)),
               alignment: Alignment.center,
-              decoration: face.ground,
+              decoration: face.decoration,
               child: Text(
                 LedgerFormat.initials(name),
                 maxLines: 1,
                 softWrap: false,
                 textScaler: TextScaler.noScaling,
-                style: so.words(t.initials.sized(size * _initials), face.ink),
+                style: so.textStyleIn(
+                  t.initials.sized(size * _initials),
+                  face.foregroundColor,
+                ),
               ),
             ),
           if (more > 0)

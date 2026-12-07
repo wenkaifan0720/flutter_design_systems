@@ -125,7 +125,7 @@ Widget kitSpecimenHeroHead() => KitChosen<String>(
 /// The net worth's change this month, under its figure.
 Widget kitSpecimenDelta() => LedgerDelta(
   rise: Text(KitFormat.money(kitNetWorthChange)),
-  words: const [Text('this month')],
+  details: const [Text('this month')],
   pill: const LedgerPill(Text(kitNetWorthChangePct)),
 );
 

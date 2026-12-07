@@ -132,7 +132,7 @@ class LedgerSwipeActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.swipeActions], const {});
-    final words = so.wordsOver(t.tag);
+    final words = so.textStyleOver(t.tag);
     final painter = TextPainter(
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
@@ -234,7 +234,7 @@ class _Cell extends StatelessWidget {
                   action.label.toUpperCase(),
                   maxLines: 1,
                   softWrap: false,
-                  style: so.words(t.tag, ink),
+                  style: so.textStyleIn(t.tag, ink),
                 ),
               ),
             ],

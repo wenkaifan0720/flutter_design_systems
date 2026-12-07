@@ -4,6 +4,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+/// The same as [ledgerTextOf].
+@Deprecated('Use ledgerTextOf. This was deprecated in ledger_ui 4.1.0.')
+String? ledgerWordsOf(Widget? slot) => ledgerTextOf(slot);
+
 /// The words [slot] spells: a Text's own, a rich Text's plain text, or null
 /// for any other widget (and for none). A part reads them where it needs
 /// words rather than a widget: a semantic label, a measure, a type-ahead.
@@ -11,7 +15,7 @@ import 'package:flutter/widgets.dart';
 /// ```dart
 /// ledgerWordsOf(const Text('Rent')) == 'Rent'
 /// ```
-String? ledgerWordsOf(Widget? slot) => switch (slot) {
+String? ledgerTextOf(Widget? slot) => switch (slot) {
   Text(data: final data?) => data,
   Text(textSpan: final span?) => span.toPlainText(),
   _ => null,
@@ -19,7 +23,7 @@ String? ledgerWordsOf(Widget? slot) => switch (slot) {
 
 /// Whether [slot] is no words: none, or a Text of no characters.
 bool ledgerBlank(Widget? slot) =>
-    slot == null || (ledgerWordsOf(slot)?.isEmpty ?? false);
+    slot == null || (ledgerTextOf(slot)?.isEmpty ?? false);
 
 /// [slot] as a span of a line Ledger sets: a Text's words (in capitals with
 /// [upper], as Ledger's rubrics are set) under its own style, a rich Text's
@@ -150,7 +154,7 @@ DiagnosticsProperty<Widget> ledgerSlotProperty(
 }) => DiagnosticsProperty<Widget>(
   name,
   slot,
-  description: switch (ledgerWordsOf(slot)) {
+  description: switch (ledgerTextOf(slot)) {
     final words? => '"$words"',
     null => slot?.toStringShort(),
   },

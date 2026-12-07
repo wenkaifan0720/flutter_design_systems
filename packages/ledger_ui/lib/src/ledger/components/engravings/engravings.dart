@@ -344,7 +344,7 @@ class _ChipPainter extends CustomPainter {
       )
       ..drawPath(
         ledgerHatchRect(13, 1.5, 27, 14, 2.2),
-        ledgerStroke(ledgerInk(color, .7), .45),
+        ledgerStroke(ledgerWithOpacity(color, .7), .45),
       )
       ..restore();
   }

@@ -135,7 +135,7 @@ class LedgerWeekStrip extends StatelessWidget {
                   Text(
                     letters[i],
                     textScaler: TextScaler.noScaling,
-                    style: so.wordsOver(
+                    style: so.textStyleOver(
                       t.tag.colored(
                         days[i] == LedgerDayMark.today
                             ? t.textPrimary

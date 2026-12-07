@@ -462,7 +462,7 @@ class LedgerDayGroup extends StatelessWidget {
                     child: ledgerText(
                       label,
                       upper: true,
-                      style: so.wordsOver(t.label),
+                      style: so.textStyleOver(t.label),
                     ),
                   ),
                   ledgerText(note!, upper: true, style: t.meta),
@@ -475,7 +475,7 @@ class LedgerDayGroup extends StatelessWidget {
               child: ledgerText(
                 label,
                 upper: true,
-                style: so.wordsOver(t.label),
+                style: so.textStyleOver(t.label),
               ),
             ),
             // The note gives way to the net on a narrow head.
@@ -659,7 +659,7 @@ class LedgerTransactionRow extends StatelessWidget {
                 : LedgerStyle(iconSize: WidgetStatePropertyAll(so.iconSize)),
           )
         : LedgerMonogram(
-            ledgerWordsOf(title) ?? '',
+            ledgerTextOf(title) ?? '',
             initials: initials,
             tone: amount > 0
                 ? LedgerMonogramTone.moneyIn
@@ -678,7 +678,7 @@ class LedgerTransactionRow extends StatelessWidget {
             )
           : null,
       maxLines: larger ? null : 1,
-      style: so.wordsOver(t.rowTitle),
+      style: so.textStyleOver(t.rowTitle),
     );
     final figure = LedgerAmount.entry(
       amount,
@@ -792,14 +792,14 @@ class LedgerTransactionRow extends StatelessWidget {
       );
     }
     final words = [
-      ledgerWordsOf(title),
+      ledgerTextOf(title),
       if (pending)
         pendingLabel == null
             ? LedgerLocalizations.of(context).pending
-            : ledgerWordsOf(pendingLabel),
-      ledgerWordsOf(category),
-      ledgerWordsOf(when),
-      if (wide) ledgerWordsOf(account),
+            : ledgerTextOf(pendingLabel),
+      ledgerTextOf(category),
+      ledgerTextOf(when),
+      if (wide) ledgerTextOf(account),
       LedgerFormat.money(context, amount, showSign: true),
     ].nonNulls.join(', ');
     return LedgerPressable(

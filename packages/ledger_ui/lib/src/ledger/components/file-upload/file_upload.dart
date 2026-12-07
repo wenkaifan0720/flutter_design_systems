@@ -146,9 +146,9 @@ class LedgerFileUpload extends StatelessWidget {
                 [style, t.components.fileUpload],
                 {if (!live) WidgetState.disabled, if (hot) WidgetState.hovered},
               );
-              return LedgerFace(
-                style: LedgerFaceStyle(
-                  ink:
+              return LedgerSurface(
+                style: LedgerSurfaceStyle(
+                  foregroundColor:
                       so.foregroundColor ??
                       (!live
                           ? t.textTertiary
@@ -186,7 +186,7 @@ class LedgerFileUpload extends StatelessWidget {
                           Icon(
                             LucideIcons.paperclip,
                             size: so.iconSize ?? _glyph,
-                            color: s.ink,
+                            color: s.foregroundColor,
                           ),
                           Expanded(
                             child: Column(
@@ -202,7 +202,10 @@ class LedgerFileUpload extends StatelessWidget {
                                       hintText ??
                                           LedgerLocalizations.of(context)
                                               .attachHint,
-                                      style: so.words(t.rowTitle, s.ink),
+                                      style: so.textStyleIn(
+                                        t.rowTitle,
+                                        s.foregroundColor,
+                                      ),
                                     ),
                                   )
                                 else
@@ -210,7 +213,10 @@ class LedgerFileUpload extends StatelessWidget {
                                     hintText ??
                                         LedgerLocalizations.of(context)
                                             .attachHint,
-                                    style: so.words(t.rowTitle, s.ink),
+                                    style: so.textStyleIn(
+                                      t.rowTitle,
+                                      s.foregroundColor,
+                                    ),
                                   ),
                                 if (note case final n?)
                                   ledgerText(

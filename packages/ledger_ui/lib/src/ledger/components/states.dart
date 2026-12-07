@@ -55,7 +55,7 @@ class LedgerLoadingState extends StatelessWidget {
     final message =
         this.message ?? Text(RawWidgetsLocalizations.of(context).loadingLabel);
     return Semantics(
-      label: ledgerWordsOf(message),
+      label: ledgerTextOf(message),
       liveRegion: true,
       excludeSemantics: true,
       child: Align(
@@ -79,7 +79,7 @@ class LedgerLoadingState extends StatelessWidget {
                 ),
               ],
             ),
-            style: so.wordsOver(t.meta),
+            style: so.textStyleOver(t.meta),
           ),
         ),
       ),
@@ -300,7 +300,7 @@ class _BlankPage extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final pitch = wide ? _linesWide : LedgerChromeMetrics.emptyLines;
-    final titleStyle = so.wordsOver(
+    final titleStyle = so.textStyleOver(
       wide
           ? t.title.sized(_titleWide).line(_titleLineWide)
           : t.title
@@ -402,7 +402,7 @@ class _BlankPage extends StatelessWidget {
                 : ledgerText(
                     body!,
                     style: so
-                        .wordsOver(t.body.colored(t.textSecondary))
+                        .textStyleOver(t.body.colored(t.textSecondary))
                         .copyWith(height: bodyLine / bodySize),
                   ),
             // The act's own paper under its face: the rule its words stand

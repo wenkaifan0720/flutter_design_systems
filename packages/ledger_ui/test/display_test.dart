@@ -985,7 +985,7 @@ void main() {
       t,
       const LedgerDelta(
         rise: Text('\$2,904.18'),
-        words: [Text('this month')],
+        details: [Text('this month')],
         pill: LedgerPill(Text('+3.86%')),
       ),
       (wide, theme) {

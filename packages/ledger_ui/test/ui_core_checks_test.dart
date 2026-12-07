@@ -322,8 +322,8 @@ void main() {
             context,
             title: 'This photo',
             acts: const [
-              LedgerSheetAct('Share', value: 'share'),
-              LedgerSheetAct(
+              LedgerSheetAction('Share', value: 'share'),
+              LedgerSheetAction(
                 'Delete',
                 value: 'delete',
                 isDestructiveAction: true,

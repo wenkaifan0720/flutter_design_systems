@@ -352,12 +352,12 @@ class LedgerButton extends StatelessWidget {
                 _inkKeyDeepen,
               )
             : Color.lerp(fill, t.textPrimary, _pressSink);
-        return LedgerFace(
+        return LedgerSurface(
           style: so.dress(
-            LedgerFaceStyle(
-              ink: ink,
+            LedgerSurfaceStyle(
+              foregroundColor: ink,
               rule: frameless && (held || hovered) && live ? ink : null,
-              ground: BoxDecoration(
+              decoration: BoxDecoration(
                 color: !live
                     ? fill
                     : held
@@ -372,7 +372,7 @@ class LedgerButton extends StatelessWidget {
             ),
           ),
           builder: (context, s, _) {
-            final type = so.words(lettering, s.ink);
+            final type = so.textStyleIn(lettering, s.foregroundColor);
             final words = s.rule == null
                 ? type
                 : type.copyWith(
@@ -387,7 +387,7 @@ class LedgerButton extends StatelessWidget {
                     context,
                     icon!,
                     size: so.iconSize ?? glyphSize,
-                    color: s.ink,
+                    color: s.foregroundColor,
                   );
             return Container(
               constraints: so.sized(
@@ -403,7 +403,7 @@ class LedgerButton extends StatelessWidget {
                     horizontal: ends,
                     vertical: larger ? _largerPad : 0,
                   ),
-              decoration: s.ground,
+              decoration: s.decoration,
               child: Row(
                 mainAxisSize: expand && !measured
                     ? MainAxisSize.max
@@ -443,7 +443,7 @@ class LedgerButton extends StatelessWidget {
       minSize: rest.tapTargetSize,
       child: LedgerPressable(
         onTap: onPressed,
-        semanticLabel: semanticLabel ?? ledgerWordsOf(label),
+        semanticLabel: semanticLabel ?? ledgerTextOf(label),
         borderRadius: ledgerRadius(t, rest, RawCorner.full),
         focusNode: focusNode,
         autofocus: autofocus,

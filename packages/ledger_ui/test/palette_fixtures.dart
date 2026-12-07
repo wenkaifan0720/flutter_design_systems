@@ -13,23 +13,23 @@ import 'package:ui_core/ui_core.dart';
 // prussian does: a dark ink of the accent's own colour.
 LedgerThemeData _terracotta(Brightness brightness) => LedgerThemeData.from(
   paper: const Color(0xFFFBF7F0),
-  ink: const Color(0xFF3D180D),
+  text: const Color(0xFF3D180D),
   accent: const Color(0xFFA63F1F),
   // A crimson for spending past a limit, so it never reads as the clay seal.
   over: const Color(0xFFA01848),
-  nightPaper: const Color(0xFF17120F),
-  nightInk: const Color(0xFFF6EEE3),
-  nightAccent: const Color(0xFFE08A57),
+  darkPaper: const Color(0xFF17120F),
+  darkText: const Color(0xFFF6EEE3),
+  darkAccent: const Color(0xFFE08A57),
   brightness: brightness,
 );
 
 LedgerThemeData _indigo(Brightness brightness) => LedgerThemeData.from(
   paper: const Color(0xFFF4F6FA),
-  ink: const Color(0xFF1B1C4B),
+  text: const Color(0xFF1B1C4B),
   accent: const Color(0xFF3A3FD8),
-  nightPaper: const Color(0xFF10141C),
-  nightInk: const Color(0xFFEDF1F7),
-  nightAccent: const Color(0xFF2E6BFF),
+  darkPaper: const Color(0xFF10141C),
+  darkText: const Color(0xFFEDF1F7),
+  darkAccent: const Color(0xFF2E6BFF),
   brightness: brightness,
 );
 
@@ -37,32 +37,32 @@ LedgerThemeData _verdigris(Brightness brightness) => LedgerThemeData.from(
   paper: const Color(0xFFF3F7F9),
   // Less of the teal than the other two, so a goal behind (the second ink)
   // stays apart from money in (the seal).
-  ink: const Color(0xFF172426),
+  text: const Color(0xFF172426),
   accent: const Color(0xFF0B7D8C),
-  nightPaper: const Color(0xFF0F1A1F),
-  nightInk: const Color(0xFFE9EFF4),
-  nightAccent: const Color(0xFF3FB6C6),
+  darkPaper: const Color(0xFF0F1A1F),
+  darkText: const Color(0xFFE9EFF4),
+  darkAccent: const Color(0xFF3FB6C6),
   brightness: brightness,
 );
 
 LedgerThemeData _carbon(Brightness brightness) => LedgerThemeData.from(
   paper: const Color(0xFFFFFFFF),
-  ink: const Color(0xFF111111),
+  text: const Color(0xFF111111),
   accent: const Color(0xFF111111),
   // By lamplight the words a step down from white, so the seal stands out
   // as the one bright mark.
-  nightPaper: const Color(0xFF141414),
-  nightInk: const Color(0xFFE0E0E0),
-  nightAccent: const Color(0xFFFFFFFF),
+  darkPaper: const Color(0xFF141414),
+  darkText: const Color(0xFFE0E0E0),
+  darkAccent: const Color(0xFFFFFFFF),
   brightness: brightness,
 );
 
 LedgerThemeData _prussian(Brightness brightness) => LedgerThemeData.from(
   paper: const Color(0xFFECE2C8),
-  ink: const Color(0xFF182640),
+  text: const Color(0xFF182640),
   accent: const Color(0xFF1F4E86),
-  nightPaper: const Color(0xFF0F1E33),
-  nightInk: const Color(0xFFECE2C8),
+  darkPaper: const Color(0xFF0F1E33),
+  darkText: const Color(0xFFECE2C8),
   brightness: brightness,
 );
 

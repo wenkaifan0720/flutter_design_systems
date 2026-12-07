@@ -131,7 +131,7 @@ class LedgerKbd extends StatelessWidget {
                       Text(
                         k.toUpperCase(),
                         softWrap: false,
-                        style: so.words(
+                        style: so.textStyleIn(
                           words,
                           so.foregroundColor ?? t.textPrimary,
                         ),

@@ -127,7 +127,7 @@ class LedgerMedia extends StatelessWidget {
               ledgerText(
                 words,
                 upper: true,
-                style: so.wordsOver(t.meta.colored(t.textSecondary)),
+                style: so.textStyleOver(t.meta.colored(t.textSecondary)),
               ),
             ],
           );
@@ -153,7 +153,7 @@ class _Engraving extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     return CustomPaint(
-      painter: _Hatch(paper: t.surfaceAlt, line: t.hatchInk),
+      painter: _Hatch(paper: t.surfaceAlt, line: t.hatchColor),
       child: Center(
         child: Icon(
           LucideIcons.image,

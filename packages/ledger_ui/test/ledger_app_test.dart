@@ -167,12 +167,12 @@ void main() {
       // A book of the app's own by day and by lamplight.
       final day = LedgerThemeData.from(
         paper: const Color(0xFFECE2C8),
-        ink: const Color(0xFF182640),
+        text: const Color(0xFF182640),
         accent: const Color(0xFF1F4E86),
       );
       final night = LedgerThemeData.from(
         paper: const Color(0xFFECE2C8),
-        ink: const Color(0xFF182640),
+        text: const Color(0xFF182640),
         accent: const Color(0xFF1F4E86),
         brightness: Brightness.dark,
       );

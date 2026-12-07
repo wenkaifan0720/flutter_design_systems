@@ -160,8 +160,8 @@ class _LedgerMultiSelectState<T extends Object>
         if (widget.errorText != null) WidgetState.error,
       },
     );
-    final words = so.words(
-      LedgerTextField.wordsOf(t),
+    final words = so.textStyleIn(
+      LedgerTextField.textStyleOf(t),
       so.foregroundColor ?? t.textPrimary,
     );
     final floor = RawTapTargets.of(context).sizeOn();
@@ -365,7 +365,7 @@ class _Tag extends StatelessWidget {
               Text(
                 words.toUpperCase(),
                 maxLines: 1,
-                style: so.words(t.meta.medium, ink),
+                style: so.textStyleIn(t.meta.medium, ink),
               ),
               RawTapTargetPadding(
                 minSize:

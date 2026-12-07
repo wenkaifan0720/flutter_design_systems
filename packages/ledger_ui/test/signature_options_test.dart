@@ -88,7 +88,7 @@ final List<_Option> _options = [
   (
     id: 'stamp_square_inked',
     apply: (m) =>
-        m.copyWith(stamp: const LedgerStamp(ink: Color(0xFF4A6FB5), tilt: 0)),
+        m.copyWith(stamp: const LedgerStamp(color: Color(0xFF4A6FB5), tilt: 0)),
   ),
   for (final edge in [
     LedgerSlipEdge.torn,

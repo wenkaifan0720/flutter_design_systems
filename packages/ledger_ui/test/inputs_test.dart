@@ -1084,7 +1084,7 @@ void main() {
         // The figures in a text field's words.
         expect(
           t.widget<EditableText>(number()).style.fontSize,
-          LedgerTextField.wordsOf(theme).fontSize,
+          LedgerTextField.textStyleOf(theme).fontSize,
         );
       });
     });

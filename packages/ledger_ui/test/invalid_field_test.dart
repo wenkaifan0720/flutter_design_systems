@@ -37,7 +37,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       final t = LedgerTheme.of(tester.element(find.byType(LedgerFieldFrame)));
-      final ink = tester.widget<LedgerFace>(find.byType(LedgerFace)).style.ink;
+      final ink = tester
+          .widget<LedgerSurface>(find.byType(LedgerSurface))
+          .style
+          .foregroundColor;
       expect(ink, invalid ? t.danger : isNot(t.danger));
     });
   }

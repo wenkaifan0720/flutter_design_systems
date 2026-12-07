@@ -202,10 +202,10 @@ Widget kitInRegister(RawRoutePresentation register, Widget child) =>
 const List<LedgerNavItem> wrenTabs = [
   LedgerNavItem(Icon(LucideIcons.house), 'Home'),
   LedgerNavItem(Icon(LucideIcons.chartPie), 'Spending'),
-  LedgerNavItem.act(
+  LedgerNavItem.action(
     Icon(LucideIcons.arrowRightLeft),
     'Move',
-    actLabel: 'Move money',
+    actionLabel: 'Move money',
   ),
   LedgerNavItem(Icon(LucideIcons.target), 'Goals'),
   LedgerNavItem(Icon(LucideIcons.creditCard), 'Cards'),

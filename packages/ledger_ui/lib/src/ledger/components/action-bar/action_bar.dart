@@ -225,7 +225,7 @@ class LedgerActionBar extends StatelessWidget {
               figure,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: so.wordsOver(t.figureSmall.colored(t.textPrimary)),
+              style: so.textStyleOver(t.figureSmall.colored(t.textPrimary)),
             ),
           if (line != null)
             ledgerText(

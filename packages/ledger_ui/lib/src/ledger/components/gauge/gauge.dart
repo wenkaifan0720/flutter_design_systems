@@ -118,7 +118,7 @@ class LedgerGauge extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),
@@ -290,13 +290,13 @@ class _GaugePainter extends CustomPainter {
     final red = t.over;
     canvas.drawRect(
       Rect.fromLTWH(.35, b0, at - .7, b1 - b0),
-      ledgerStroke(ledgerInk(page, .22), .7),
+      ledgerStroke(ledgerWithOpacity(page, .22), .7),
     );
     final xin = math.min(xs, at);
     canvas
       ..drawPath(
         ledgerHatchRect(0, b0, xin, b1, 3.3),
-        ledgerStroke(ledgerInk(ink, .8), .75),
+        ledgerStroke(ledgerWithOpacity(ink, .8), .75),
       )
       ..drawLine(const Offset(0, b0), Offset(xin, b0), ledgerStroke(ink, .9))
       ..drawLine(const Offset(0, b1), Offset(xin, b1), ledgerStroke(ink, .9))
@@ -308,7 +308,7 @@ class _GaugePainter extends CustomPainter {
     if (xs > at) {
       final over = Rect.fromLTRB(at, b0, xs, b1);
       canvas
-        ..drawRect(over, Paint()..color = ledgerInk(red, .12))
+        ..drawRect(over, Paint()..color = ledgerWithOpacity(red, .12))
         ..drawRect(over, ledgerStroke(red, .9))
         ..drawPath(
           ledgerHatchRect(at, b0, xs, b1, 3.3 * .8),
@@ -420,7 +420,7 @@ class LedgerStackBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),
@@ -472,7 +472,7 @@ class _StackPainter extends CustomPainter {
       if (p.tone == LedgerStackTone.pale) {
         canvas.drawPath(
           ledgerHatchRect(x, 0, x + pw, h, 4.4),
-          ledgerStroke(ledgerInk(t.textPrimary, .35), .6),
+          ledgerStroke(ledgerWithOpacity(t.textPrimary, .35), .6),
         );
       } else {
         canvas.drawPath(
@@ -483,7 +483,7 @@ class _StackPainter extends CustomPainter {
             h,
             p.tone == LedgerStackTone.ink ? 2.6 : 3.4,
           ),
-          ledgerStroke(ledgerInk(color, .85), .7),
+          ledgerStroke(ledgerWithOpacity(color, .85), .7),
         );
       }
       canvas.drawRect(
@@ -587,7 +587,7 @@ class LedgerChartKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),

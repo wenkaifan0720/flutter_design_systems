@@ -1,14 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Flutter's widgets words with the reading direction of the app's
+/// Flutter's widgets localizations with the reading direction of the app's
 /// language: right to left for the languages written so, left to right in
 /// English for the rest. LedgerApp gives it after the app's own delegates,
 /// so an app in Arabic lays out right to left without adding Flutter's own
 /// translations; an app's own `WidgetsLocalizations` delegate comes first
 /// and wins.
+const LocalizationsDelegate<WidgetsLocalizations>
+ledgerWidgetsLocalizationsDelegate = _WidgetsWords();
+
+/// The same as [ledgerWidgetsLocalizationsDelegate].
+@Deprecated(
+  'Use ledgerWidgetsLocalizationsDelegate. This was deprecated in ledger_ui 4.1.0.',
+)
 const LocalizationsDelegate<WidgetsLocalizations> ledgerWidgetsWords =
-    _WidgetsWords();
+    ledgerWidgetsLocalizationsDelegate;
 
 class _WidgetsWords extends LocalizationsDelegate<WidgetsLocalizations> {
   const _WidgetsWords();

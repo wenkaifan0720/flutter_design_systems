@@ -351,9 +351,9 @@ class LedgerBack extends StatelessWidget {
     // phrase.
     final spoken = close
         ? words.closeButtonLabel
-        : ledgerWordsOf(where) == null
+        : ledgerTextOf(where) == null
         ? words.backButtonTooltip
-        : 'Back to ${ledgerWordsOf(where)}';
+        : 'Back to ${ledgerTextOf(where)}';
     // The icon button turns its chevron with the page itself; the crumb's
     // bare glyph is turned here.
     final glyph = close ? LucideIcons.x : LucideIcons.chevronLeft;
@@ -393,7 +393,10 @@ class LedgerBack extends StatelessWidget {
               upper: true,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: so.words(t.meta, so.foregroundColor ?? t.textSecondary),
+              style: so.textStyleIn(
+                t.meta,
+                so.foregroundColor ?? t.textSecondary,
+              ),
             ),
           ),
         ),
@@ -639,7 +642,7 @@ class LedgerTopBar extends StatelessWidget {
                       title!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: so.wordsOver(t.barTitle),
+                      style: so.textStyleOver(t.barTitle),
                     ),
                   ),
                 ),
@@ -706,10 +709,10 @@ class LedgerTopBar extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final account = LedgerAccountScope.maybeOf(context);
-    final titleStyle = LedgerStyleOf(
-      [style, t.components.topBar],
-      const {},
-    ).wordsOver(wide ? t.title.sized(LedgerChromeMetrics.titleWide) : t.title);
+    final titleStyle = LedgerStyleOf([style, t.components.topBar], const {})
+        .textStyleOver(
+          wide ? t.title.sized(LedgerChromeMetrics.titleWide) : t.title,
+        );
     final words = heading != null
         ? SizedBox(width: double.infinity, child: heading)
         : title == null && titleItalic == null
@@ -871,7 +874,7 @@ class _SearchPill extends StatelessWidget {
             // (an icon button) steps the same.
             height: t.density.height(
               LedgerChromeMetrics.deskSearchHeight,
-              least: LedgerChromeMetrics.densityFloor,
+              least: LedgerChromeMetrics.minimumControlHeight,
             ),
           ),
         ),

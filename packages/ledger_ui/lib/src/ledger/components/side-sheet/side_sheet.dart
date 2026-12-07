@@ -120,7 +120,10 @@ class LedgerSideSheet extends StatelessWidget {
                   LedgerSpacing.s12,
                 ),
                 child: LedgerSheetHead(
-                  title: ledgerText(title, style: so.wordsOver(t.sheetTitle)),
+                  title: ledgerText(
+                    title,
+                    style: so.textStyleOver(t.sheetTitle),
+                  ),
                   close: LedgerIconButton.outlined(
                     const LedgerRoleGlyph(RawGlyph.close, LucideIcons.x),
                     semanticLabel: RawWidgetsLocalizations.of(context)

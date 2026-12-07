@@ -141,7 +141,7 @@ class _Choice extends StatelessWidget {
   }
 
   static TextStyle _words(RawStyleOf? so, TextStyle base, Color ink) =>
-      so == null ? base.colored(ink) : so.words(base, ink);
+      so == null ? base.colored(ink) : so.textStyleIn(base, ink);
 
   static const double _line = 48;
   static const double _gap = 12;
@@ -262,11 +262,13 @@ class LedgerCheckbox extends StatelessWidget {
             if (onChanged == null) WidgetState.disabled,
           },
         );
-        return LedgerFace(
+        return LedgerSurface(
           style: so.dress(
-            LedgerFaceStyle(
-              ink: on ? t.background : t.background.withValues(alpha: 0),
-              ground: BoxDecoration(
+            LedgerSurfaceStyle(
+              foregroundColor: on
+                  ? t.background
+                  : t.background.withValues(alpha: 0),
+              decoration: BoxDecoration(
                 color: on ? (isError ? t.danger : t.textPrimary) : t.surface,
                 borderRadius: ledgerOwnRadius(
                   t,
@@ -285,15 +287,15 @@ class LedgerCheckbox extends StatelessWidget {
             constraints: so.sized(
               BoxConstraints.tight(const Size.square(_size)),
             ),
-            decoration: s.ground,
+            decoration: s.decoration,
             // No mark at all once it has faded out: an empty box carries none.
-            child: s.ink.a == 0
+            child: s.foregroundColor.a == 0
                 ? null
                 : LedgerRoleGlyph(
                     value == null ? RawGlyph.indeterminate : RawGlyph.check,
                     value == null ? LucideIcons.minus : LucideIcons.check,
                     size: so.iconSize ?? 14,
-                    color: s.ink,
+                    color: s.foregroundColor,
                   ),
           ),
         );
@@ -302,7 +304,7 @@ class LedgerCheckbox extends StatelessWidget {
     return _Choice(
       mark: mark,
       onTap: onChanged == null ? null : _next,
-      label: ledgerWordsOf(label),
+      label: ledgerTextOf(label),
       semanticLabel: semanticLabel,
       checked: value ?? false,
       mixed: value == null,
@@ -440,9 +442,9 @@ class LedgerRadio<T> extends StatelessWidget {
       {if (on) WidgetState.selected, if (!live) WidgetState.disabled},
     );
     final face = so.dress(
-      LedgerFaceStyle(
-        ink: t.textPrimary,
-        ground: BoxDecoration(
+      LedgerSurfaceStyle(
+        foregroundColor: t.textPrimary,
+        decoration: BoxDecoration(
           color: t.surface,
           shape: BoxShape.circle,
           border: Border.all(color: t.borderStrong, width: 1.5),
@@ -453,10 +455,10 @@ class LedgerRadio<T> extends StatelessWidget {
     final side = box.minWidth;
     final dot = side * _dot / _size;
     // A ring given corners keeps its dot concentric inside it.
-    final outer = face.ground.borderRadius;
+    final outer = face.decoration.borderRadius;
     final mark = Container(
       constraints: box,
-      decoration: face.ground,
+      decoration: face.decoration,
       alignment: Alignment.center,
       // The dot inks in where it stands (and fades when another is chosen).
       child: LedgerEase(
@@ -466,9 +468,12 @@ class LedgerRadio<T> extends StatelessWidget {
           width: dot,
           height: dot,
           decoration: outer == null
-              ? BoxDecoration(color: face.ink, shape: BoxShape.circle)
+              ? BoxDecoration(
+                  color: face.foregroundColor,
+                  shape: BoxShape.circle,
+                )
               : BoxDecoration(
-                  color: face.ink,
+                  color: face.foregroundColor,
                   borderRadius: ledgerNested(
                     outer,
                     (side - dot) / 2,
@@ -493,7 +498,7 @@ class LedgerRadio<T> extends StatelessWidget {
         autofocus: autofocus,
         child: face,
       ),
-      label: ledgerWordsOf(label),
+      label: ledgerTextOf(label),
       semanticLabel: semanticLabel,
       checked: on,
       mixed: false,

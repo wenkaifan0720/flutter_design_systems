@@ -222,7 +222,7 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
   ) {
     final t = context.ledgerTheme;
     final enabled = widget.enabled;
-    final words = LedgerTextField.wordsOf(t).line(_lineHeight);
+    final words = LedgerTextField.textStyleOf(t).line(_lineHeight);
     // A rule a line apart: the line as the text size sets it.
     final step =
         MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height!;
@@ -233,13 +233,13 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
             valueListenable: _controller,
             builder: (context, value, _) {
               final left = maxLength - value.text.characters.length;
-              return LedgerFace(
-                style: LedgerFaceStyle(
-                  ink: left <= 0 ? t.danger : t.textTertiary,
+              return LedgerSurface(
+                style: LedgerSurfaceStyle(
+                  foregroundColor: left <= 0 ? t.danger : t.textTertiary,
                 ),
                 builder: (context, s, _) => Text(
                   '$left',
-                  style: t.meta.colored(s.ink),
+                  style: t.meta.colored(s.foregroundColor),
                   // Material's counted words ("1 character remaining"),
                   // in the app's language with its plural forms; LedgerHost
                   // gives them where the app does not.
@@ -262,7 +262,7 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
         controller: _controller,
         focusNode: _focus,
         decoration: null,
-        style: so.words(
+        style: so.textStyleIn(
           words,
           so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary),
         ),

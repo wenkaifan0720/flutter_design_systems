@@ -173,24 +173,26 @@ class LedgerIconButton extends StatelessWidget {
                     if (onPressed == null) WidgetState.disabled,
                   },
                 );
-                return LedgerFace(
+                return LedgerSurface(
                   style: so.dress(
-                    LedgerFaceStyle(
-                      ink: onPressed == null ? t.textTertiary : t.textPrimary,
-                      ground: BoxDecoration(
+                    LedgerSurfaceStyle(
+                      foregroundColor: onPressed == null
+                          ? t.textTertiary
+                          : t.textPrimary,
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: outlined ? Border.all(color: t.border) : null,
                       ),
                     ),
                   ),
                   builder: (context, s, _) => DecoratedBox(
-                    decoration: s.ground,
+                    decoration: s.decoration,
                     child: Center(
                       child: ledgerIcon(
                         context,
                         icon,
                         size: so.iconSize ?? size.glyph,
-                        color: s.ink,
+                        color: s.foregroundColor,
                       ),
                     ),
                   ),

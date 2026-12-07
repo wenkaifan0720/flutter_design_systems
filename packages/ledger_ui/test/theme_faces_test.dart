@@ -23,7 +23,7 @@ void main() {
     Brightness brightness = Brightness.light,
   }) => LedgerThemeData.from(
     paper: const Color(0xFFFBF5F2),
-    ink: const Color(0xFF2A1420),
+    text: const Color(0xFF2A1420),
     accent: const Color(0xFF8E2A5B),
     brightness: brightness,
     typeface: faces(sans: sans, serif: serif, mono: mono),

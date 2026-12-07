@@ -92,7 +92,7 @@ class LedgerPieChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),
@@ -222,7 +222,7 @@ class LedgerPieChart extends StatelessWidget {
     return Semantics(
       container: true,
       label: [
-        '${ledgerWordsOf(label) ?? ''}, ${_print(context, total)}',
+        '${ledgerTextOf(label) ?? ''}, ${_print(context, total)}',
         for (final s in shares)
           '${s.label} ${_print(context, s.value)}, ${part(s.value)}',
       ].join('; '),
@@ -388,7 +388,7 @@ class LedgerSparkline extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
-    final inked = so.inked(t);
+    final inked = so.themeOver(t);
     return so.framed(
       t,
       Directionality.of(context),

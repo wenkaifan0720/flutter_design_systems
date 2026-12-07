@@ -152,7 +152,7 @@ class LedgerSideBar extends StatelessWidget {
             _SideAct(
               key: items[disc].key,
               icon: items[disc].icon,
-              label: items[disc].actLabel ?? items[disc].label,
+              label: items[disc].actionLabel ?? items[disc].label,
               current: current == disc,
               onTap: () => onDestinationSelected(disc),
             ),
@@ -187,7 +187,7 @@ class LedgerSideBar extends StatelessWidget {
             ? _SideAct(
                 key: item.key,
                 icon: item.icon,
-                label: item.actLabel ?? item.label,
+                label: item.actionLabel ?? item.label,
                 current: i == current,
                 states: states,
               )
@@ -309,10 +309,10 @@ class LedgerSideBar extends StatelessWidget {
         children: [
           if (name != null)
             Semantics(
-              label: ledgerWordsOf(name),
+              label: ledgerTextOf(name),
               child: LedgerPressable(
                 onTap: items.isEmpty ? null : () => onDestinationSelected(0),
-                semanticLabel: ledgerWordsOf(name),
+                semanticLabel: ledgerTextOf(name),
                 child: const LedgerBrandMark(size: 30),
               ),
             ),
@@ -331,7 +331,7 @@ class LedgerSideBar extends StatelessWidget {
               _RailMark(
                 key: items[disc].key,
                 icon: items[disc].icon,
-                label: items[disc].actLabel ?? items[disc].label,
+                label: items[disc].actionLabel ?? items[disc].label,
                 on: current == disc,
                 green: true,
                 onTap: () => onDestinationSelected(disc),
@@ -406,15 +406,15 @@ class _RailMark extends StatelessWidget {
     final t = context.ledgerTheme;
     // The chosen mark's fill and ring land at once, in the frame its page
     // does, as the side bar's links do.
-    final face = LedgerFace(
+    final face = LedgerSurface(
       duration: Duration.zero,
-      style: LedgerFaceStyle(
-        ink: green
+      style: LedgerSurfaceStyle(
+        foregroundColor: green
             ? t.onAccent
             : on
             ? t.accent
             : t.textSecondary,
-        ground: BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: green ? t.accent : (on ? t.selectedFill : null),
           boxShadow: green
@@ -423,12 +423,12 @@ class _RailMark extends StatelessWidget {
                         BoxShadow(
                           color: t.accent,
                           spreadRadius:
-                              LedgerChromeMetrics.sideActRingGap +
-                              LedgerChromeMetrics.sideActRing,
+                              LedgerChromeMetrics.sideActionRingGap +
+                              LedgerChromeMetrics.sideActionRing,
                         ),
                         BoxShadow(
                           color: t.sideBarFill,
-                          spreadRadius: LedgerChromeMetrics.sideActRingGap,
+                          spreadRadius: LedgerChromeMetrics.sideActionRingGap,
                         ),
                       ]
                     : t.primaryShadow)
@@ -440,18 +440,18 @@ class _RailMark extends StatelessWidget {
       builder: (context, s, _) => Container(
         width: _size,
         height: _size,
-        decoration: s.ground,
+        decoration: s.decoration,
         child: ledgerIcon(
           context,
           icon,
           size: LedgerChromeMetrics.navGlyph,
-          color: s.ink,
+          color: s.foregroundColor,
         ),
       ),
     );
     final shell = states;
     if (shell != null) {
-      return LedgerStateFace(
+      return LedgerStateSurface(
         states: shell,
         borderRadius: BorderRadius.circular(_size / 2),
         child: face,
@@ -503,7 +503,7 @@ class _SideAct extends StatelessWidget {
     final corners = ledgerRadius(t, so, RawCorner.full);
     final ink = so.foregroundColor ?? t.onAccent;
     Widget press(Widget face) => shell != null
-        ? LedgerStateFace(states: shell, borderRadius: corners, child: face)
+        ? LedgerStateSurface(states: shell, borderRadius: corners, child: face)
         : LedgerPressable(
             onTap: onTap,
             semanticLabel: label,
@@ -514,7 +514,7 @@ class _SideAct extends StatelessWidget {
     return press(
       Container(
         constraints: so.sized(
-          const BoxConstraints.tightFor(height: LedgerChromeMetrics.sideAct),
+          const BoxConstraints.tightFor(height: LedgerChromeMetrics.sideAction),
         ),
         decoration: BoxDecoration(
           color: so.backgroundColor ?? t.accent,
@@ -527,12 +527,12 @@ class _SideAct extends StatelessWidget {
                   BoxShadow(
                     color: t.accent,
                     spreadRadius:
-                        LedgerChromeMetrics.sideActRingGap +
-                        LedgerChromeMetrics.sideActRing,
+                        LedgerChromeMetrics.sideActionRingGap +
+                        LedgerChromeMetrics.sideActionRing,
                   ),
                   BoxShadow(
                     color: t.sideBarFill,
-                    spreadRadius: LedgerChromeMetrics.sideActRingGap,
+                    spreadRadius: LedgerChromeMetrics.sideActionRingGap,
                   ),
                 ]
               : t.primaryShadow,
@@ -554,8 +554,8 @@ class _SideAct extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: so.words(
-                    t.button.sized(LedgerChromeMetrics.sideActText),
+                  style: so.textStyleIn(
+                    t.button.sized(LedgerChromeMetrics.sideActionText),
                     ink,
                   ),
                 ),
@@ -603,7 +603,7 @@ class _Link extends StatelessWidget {
     Widget press(Widget face) => shell != null
         ? KeyedSubtree(
             key: item.key,
-            child: LedgerStateFace(
+            child: LedgerStateSurface(
               states: shell,
               borderRadius: corners,
               child: face,
@@ -621,13 +621,13 @@ class _Link extends StatelessWidget {
     // page does: a selection never trails the page it names (the press
     // has already sunk the link on the tap).
     return press(
-      LedgerFace(
+      LedgerSurface(
         duration: Duration.zero,
-        style: LedgerFaceStyle(
-          ink:
+        style: LedgerSurfaceStyle(
+          foregroundColor:
               so.foregroundColor ?? (current ? t.textPrimary : t.textSecondary),
           quiet: so.foregroundColor ?? (current ? t.accent : t.textSecondary),
-          ground: BoxDecoration(
+          decoration: BoxDecoration(
             color: current ? t.selectedFill : null,
             borderRadius: corners,
             boxShadow: current
@@ -648,7 +648,7 @@ class _Link extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
             horizontal: LedgerChromeMetrics.navPad,
           ),
-          decoration: s.ground,
+          decoration: s.decoration,
           child: Row(
             spacing: LedgerChromeMetrics.navGlyphGap,
             children: [
@@ -665,7 +665,7 @@ class _Link extends StatelessWidget {
                     item.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: so.words(t.navLink, s.ink),
+                    style: so.textStyleIn(t.navLink, s.foregroundColor),
                   ),
                 ),
               ),

@@ -57,17 +57,17 @@ class _RaisedState extends State<_Raised> {
       title: 'Receipt',
       message: 'Corner Market, Oct 27, \$64.18',
       acts: const [
-        LedgerSheetAct(
+        LedgerSheetAction(
           'Replace the photo',
           value: 'Replaced',
           icon: Icon(LucideIcons.camera),
         ),
-        LedgerSheetAct(
+        LedgerSheetAction(
           'Download',
           value: 'Downloaded',
           icon: Icon(LucideIcons.download),
         ),
-        LedgerSheetAct(
+        LedgerSheetAction(
           'Delete',
           value: 'Deleted',
           icon: Icon(LucideIcons.trash2),

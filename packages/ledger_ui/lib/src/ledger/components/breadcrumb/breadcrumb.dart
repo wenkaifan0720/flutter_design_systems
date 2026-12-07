@@ -85,7 +85,7 @@ class LedgerBreadcrumb extends StatelessWidget {
                   ),
                   child: Text(
                     '/',
-                    style: so.words(t.meta, so.sideColor ?? t.textFaint),
+                    style: so.textStyleIn(t.meta, so.sideColor ?? t.textFaint),
                   ),
                 ),
               ),
@@ -98,7 +98,7 @@ class LedgerBreadcrumb extends StatelessWidget {
                 excludeSemantics: true,
                 child: Text(
                   c.label.toUpperCase(),
-                  style: so.words(
+                  style: so.textStyleIn(
                     t.meta.medium,
                     so.foregroundColor ?? t.textPrimary,
                   ),
@@ -117,21 +117,21 @@ class LedgerBreadcrumb extends StatelessWidget {
                   child: Builder(
                     builder: (context) {
                       final hot = LedgerPressStates.isHot(context);
-                      return LedgerFace(
-                        style: LedgerFaceStyle(
-                          ink: hot
+                      return LedgerSurface(
+                        style: LedgerSurfaceStyle(
+                          foregroundColor: hot
                               ? t.textPrimary
                               : so.foregroundColor ?? t.textSecondary,
                         ),
                         builder: (context, s, _) => Text(
                           c.label.toUpperCase(),
                           style: so
-                              .words(t.meta, s.ink)
+                              .textStyleIn(t.meta, s.foregroundColor)
                               .copyWith(
                                 decoration: hot
                                     ? TextDecoration.underline
                                     : TextDecoration.none,
-                                decorationColor: s.ink,
+                                decorationColor: s.foregroundColor,
                               ),
                         ),
                       );

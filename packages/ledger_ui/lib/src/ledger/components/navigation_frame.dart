@@ -190,7 +190,7 @@ class LedgerAppShell extends StatelessWidget {
       BuildContext context,
       RawNavigationDestination _,
       RawDestinationDetails details,
-    ) => LedgerShellFace(index: details.index, states: details.states);
+    ) => LedgerShellDestination(index: details.index, states: details.states);
     Widget navigation(BuildContext context, RawNavigationDetails details) {
       if (details.mode != RawNavigationMode.bar &&
           details.mode != RawNavigationMode.top) {

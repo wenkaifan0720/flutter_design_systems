@@ -155,7 +155,7 @@ class LedgerWordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.topBar], const {});
-    final type = so.wordsOver(
+    final type = so.textStyleOver(
       size == LedgerWordmarkSize.large
           ? t.wordmark.sized(LedgerChromeMetrics.wordmarkWide)
           : t.wordmark,
@@ -183,7 +183,7 @@ class LedgerWordmark extends StatelessWidget {
       minSize: so.tapTargetSize,
       child: LedgerPressable(
         onTap: onTap,
-        semanticLabel: '${ledgerWordsOf(name) ?? ''}, home',
+        semanticLabel: '${ledgerTextOf(name) ?? ''}, home',
         role: LedgerPressRole.link,
         child: so.bounded(
           room == null ? mark : Padding(padding: room, child: mark),

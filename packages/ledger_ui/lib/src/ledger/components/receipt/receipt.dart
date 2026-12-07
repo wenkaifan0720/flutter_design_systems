@@ -304,7 +304,7 @@ class LedgerSlipHead extends StatelessWidget {
     // 11 px), on the meta's 16px line (`.meta`: 11px/16px);
     // `.receipt-head`: padding 12px 0 18px (16px 0 26px from 1024), gap 12px.
     final so = LedgerStyleOf([this.style, t.components.receipt], const {});
-    final style = so.wordsOver(t.meta.sized(11).line(16));
+    final style = so.textStyleOver(t.meta.sized(11).line(16));
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     return Padding(
       padding:
@@ -457,7 +457,7 @@ class LedgerReceipt extends StatelessWidget {
             ),
           );
     final so = LedgerStyleOf([style, t.components.receipt], const {});
-    final name0 = so.wordsOver(
+    final name0 = so.textStyleOver(
       wide ? t.title.sized(40).line(42) : t.title.line(32),
     );
     return LedgerSlip(

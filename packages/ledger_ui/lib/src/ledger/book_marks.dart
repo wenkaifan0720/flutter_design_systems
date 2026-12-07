@@ -348,7 +348,7 @@ enum LedgerStampShape {
 }
 
 /// The stamp a seal is pressed with ([LedgerThemeData.marks]): its
-/// [shape], its [ink] (null: the seal's tone), its [wear] from crisp (0) to
+/// [shape], its [color] (null: the seal's tone), its [wear] from crisp (0) to
 /// patchy (1) and its [tilt] in degrees (null: the seal's own turn).
 ///
 /// ```dart
@@ -359,16 +359,22 @@ class LedgerStamp with Diagnosticable {
   /// A stamp.
   const LedgerStamp({
     this.shape = LedgerStampShape.round,
-    this.ink,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
+    Color? ink,
     this.wear = 0,
     this.tilt,
-  });
+  }) : color = color ?? ink;
 
   /// Its outline.
   final LedgerStampShape shape;
 
   /// Its ink; null takes the seal's tone (green, red or the ink).
-  final Color? ink;
+  final Color? color;
+
+  /// Its ink; null takes the seal's tone (green, red or the ink).
+  @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
+  Color? get ink => color;
 
   /// How worn its face is: 0 crisp, 1 patchy.
   final double wear;
@@ -379,12 +385,14 @@ class LedgerStamp with Diagnosticable {
   /// This stamp with the given values replaced.
   LedgerStamp copyWith({
     LedgerStampShape? shape,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
     Color? ink,
     double? wear,
     double? tilt,
   }) => LedgerStamp(
     shape: shape ?? this.shape,
-    ink: ink ?? this.ink,
+    color: color ?? ink ?? this.color,
     wear: wear ?? this.wear,
     tilt: tilt ?? this.tilt,
   );
@@ -396,7 +404,7 @@ class LedgerStamp with Diagnosticable {
       ? a
       : LedgerStamp(
           shape: t < .5 ? a.shape : b.shape,
-          ink: Color.lerp(a.ink, b.ink, t),
+          color: Color.lerp(a.color, b.color, t),
           wear: lerpDouble(a.wear, b.wear, t)!,
           tilt: a.tilt == null || b.tilt == null
               ? (t < .5 ? a.tilt : b.tilt)
@@ -407,19 +415,19 @@ class LedgerStamp with Diagnosticable {
   bool operator ==(Object other) =>
       other is LedgerStamp &&
       other.shape == shape &&
-      other.ink == ink &&
+      other.color == color &&
       other.wear == wear &&
       other.tilt == tilt;
 
   @override
-  int get hashCode => Object.hash(shape, ink, wear, tilt);
+  int get hashCode => Object.hash(shape, color, wear, tilt);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<LedgerStampShape>('shape', shape))
-      ..add(ColorProperty('ink', ink, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null))
       ..add(DoubleProperty('wear', wear, defaultValue: 0.0))
       ..add(DoubleProperty('tilt', tilt, defaultValue: null));
   }

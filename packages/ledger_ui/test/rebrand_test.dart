@@ -44,11 +44,11 @@ const _nightPlum = Color(0xFFD7A3C8);
 LedgerThemeData fernhill(Brightness brightness) {
   final base = LedgerThemeData.from(
     paper: const Color(0xFFF2F2F6),
-    ink: const Color(0xFF221F2A),
+    text: const Color(0xFF221F2A),
     accent: _plum,
-    nightPaper: const Color(0xFF1B1A21),
-    nightInk: const Color(0xFFECE8F2),
-    nightAccent: _nightPlum,
+    darkPaper: const Color(0xFF1B1A21),
+    darkText: const Color(0xFFECE8F2),
+    darkAccent: _nightPlum,
     brightness: brightness,
     typeface: const LedgerTypeface(serif: LedgerTypeface.interTight),
     shapeScheme: const RawShapeScheme(

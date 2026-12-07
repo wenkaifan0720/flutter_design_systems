@@ -105,7 +105,7 @@ class LedgerSheetHead extends StatelessWidget {
               header: true,
               child: ledgerCapCenter(
                 t.sheetTitle,
-                ledgerText(title, style: so.wordsOver(t.sheetTitle)),
+                ledgerText(title, style: so.textStyleOver(t.sheetTitle)),
               ),
             ),
           ),

@@ -202,7 +202,7 @@ void main() {
     'bank': bankBookColors,
     'teal': (b) => LedgerThemeData.from(
       paper: const Color(0xFFF2F5F4),
-      ink: const Color(0xFF14211F),
+      text: const Color(0xFF14211F),
       accent: const Color(0xFF0E7F6B),
       brightness: b,
     ),

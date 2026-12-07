@@ -222,15 +222,15 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
                   boxShadow: so.lift(null),
                 )
               : null,
-          child: LedgerFace(
-            style: LedgerFaceStyle(ink: ink),
+          child: LedgerSurface(
+            style: LedgerSurfaceStyle(foregroundColor: ink),
             duration: LedgerTheme.of(context).motion.baseDuration,
             builder: (context, s, _) => Stack(
               alignment: Alignment.center,
               children: [
                 Text(
                   shown,
-                  style: so.words(
+                  style: so.textStyleIn(
                     figure,
                     so.foregroundColor ??
                         (slot.enabled ? t.textPrimary : t.textTertiary),
@@ -245,7 +245,7 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
                     end: 0,
                     bottom: 0,
                     height: 1,
-                    child: ColoredBox(color: s.ink),
+                    child: ColoredBox(color: s.foregroundColor),
                   ),
                 // The double rule under the slot it writes in, drawn in.
                 LedgerEase(
@@ -259,7 +259,7 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
                     child: FractionallySizedBox(
                       alignment: AlignmentDirectional.centerStart,
                       widthFactor: drawn.clamp(0.0, 1.0),
-                      child: ColoredBox(color: s.ink),
+                      child: ColoredBox(color: s.foregroundColor),
                     ),
                   ),
                 ),

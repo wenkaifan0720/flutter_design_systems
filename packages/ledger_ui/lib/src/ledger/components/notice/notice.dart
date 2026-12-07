@@ -128,7 +128,7 @@ class LedgerNoteRow extends StatelessWidget {
             ),
         ],
       ),
-      style: so.wordsOver(unread ? t.rowTitle.semibold : t.rowTitle),
+      style: so.textStyleOver(unread ? t.rowTitle.semibold : t.rowTitle),
     );
     final time = ledgerText(
       when,
@@ -158,7 +158,7 @@ class LedgerNoteRow extends StatelessWidget {
             children: [
               LedgerLeaderLine(start: name, end: time),
               const SizedBox(height: LedgerSpacing.s4),
-              ledgerText(body, style: so.wordsOver(t.bodySmall)),
+              ledgerText(body, style: so.textStyleOver(t.bodySmall)),
             ],
           ),
         ),
@@ -170,8 +170,8 @@ class LedgerNoteRow extends StatelessWidget {
       onTap: onTap,
       role: LedgerPressRole.link,
       semanticLabel: unread
-          ? '${ledgerWordsOf(title) ?? ''}, $unreadLabel'
-          : ledgerWordsOf(title),
+          ? '${ledgerTextOf(title) ?? ''}, $unreadLabel'
+          : ledgerTextOf(title),
       child: Container(
         constraints: so.sized(const BoxConstraints()),
         padding:
@@ -262,7 +262,7 @@ class LedgerEffect extends StatelessWidget {
       [style, t.components.notice],
       {if (blocking) WidgetState.error},
     );
-    final words = so.wordsOver(
+    final words = so.textStyleOver(
       t.body.sized(14).line(20).colored(t.textSecondary),
     );
     return MergeSemantics(

@@ -74,8 +74,13 @@ double? Function(double x) ledgerInterp(List<Offset> points) {
   };
 }
 
-/// [color] at [opacity] of its own alpha (an SVG `stroke-opacity`).
+/// The same as [ledgerWithOpacity].
+@Deprecated('Use ledgerWithOpacity. This was deprecated in ledger_ui 4.1.0.')
 Color ledgerInk(Color color, double opacity) =>
+    ledgerWithOpacity(color, opacity);
+
+/// [color] at [opacity] of its own alpha (an SVG `stroke-opacity`).
+Color ledgerWithOpacity(Color color, double opacity) =>
     color.withValues(alpha: color.a * opacity);
 
 /// A stroke of [color] [width] wide.
@@ -93,8 +98,8 @@ Shader ledgerFade(
   double a0 = .62,
   double a1 = .10,
 }) => ui.Gradient.linear(Offset(0, y0), Offset(0, y1), [
-  ledgerInk(color, a0),
-  ledgerInk(color, a1),
+  ledgerWithOpacity(color, a0),
+  ledgerWithOpacity(color, a1),
 ]);
 
 /// `art.dotted`: a grid line at [y] from [x0] to [x1], dashes of 1 every 4,.
@@ -107,7 +112,7 @@ void ledgerDotted(
   Color color, {
   double opacity = .28,
 }) {
-  final paint = ledgerStroke(ledgerInk(color, opacity), .8);
+  final paint = ledgerStroke(ledgerWithOpacity(color, opacity), .8);
   for (var x = x0; x < x1; x += 4) {
     canvas.drawLine(Offset(x, y), Offset(math.min(x + 1, x1), y), paint);
   }
@@ -192,7 +197,10 @@ void ledgerPaintArea(
       ..shader = fade,
   );
   if (area.band case final band?) {
-    canvas.drawPath(band, ledgerStroke(ledgerInk(color, .45), width * .8));
+    canvas.drawPath(
+      band,
+      ledgerStroke(ledgerWithOpacity(color, .45), width * .8),
+    );
   }
 }
 
@@ -227,10 +235,30 @@ Path ledgerDashed(Path path, List<double> pattern) {
   return out;
 }
 
+/// The same as [ledgerStrokedLine].
+@Deprecated('Use ledgerStrokedLine. This was deprecated in ledger_ui 4.1.0.')
+void ledgerInkedLine(
+  Canvas canvas,
+  List<Offset> points,
+  Color color,
+  Color paper, {
+  double width = 1.5,
+  double knock = 5,
+  List<double>? dash,
+}) => ledgerStrokedLine(
+  canvas,
+  points,
+  color,
+  paper,
+  width: width,
+  knock: knock,
+  dash: dash,
+);
+
 /// `art.inked_line`: the line through [points] over a paper knock-out
 /// [knock] wide (so the hatching stops short of it), [width] wide, round
 /// joined and capped, dashed by [dash] when given.
-void ledgerInkedLine(
+void ledgerStrokedLine(
   Canvas canvas,
   List<Offset> points,
   Color color,
@@ -275,7 +303,9 @@ void ledgerNowMark(
   Color paper, {
   bool halo = true,
 }) {
-  if (halo) canvas.drawCircle(at, 9, ledgerStroke(ledgerInk(color, .45), .8));
+  if (halo) {
+    canvas.drawCircle(at, 9, ledgerStroke(ledgerWithOpacity(color, .45), .8));
+  }
   canvas
     ..drawCircle(at, 4.2, Paint()..color = color)
     ..drawCircle(at, 4.2, ledgerStroke(paper, 1.5));
@@ -331,4 +361,4 @@ void ledgerRulerTicks(
 
 /// The days ahead: [box] shaded faintly (the ink at .035).
 void ledgerAhead(Canvas canvas, Rect box, Color ink) =>
-    canvas.drawRect(box, Paint()..color = ledgerInk(ink, .035));
+    canvas.drawRect(box, Paint()..color = ledgerWithOpacity(ink, .035));

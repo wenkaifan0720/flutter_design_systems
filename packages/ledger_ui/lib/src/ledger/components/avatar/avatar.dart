@@ -110,9 +110,9 @@ class LedgerAvatar extends StatelessWidget {
         .clamp(maxScaleFactor: maxTextScale ?? double.infinity);
     final so = LedgerStyleOf([style, t.components.avatar], const {});
     final face = so.dress(
-      LedgerFaceStyle(
-        ink: t.onAvatar,
-        ground: BoxDecoration(shape: BoxShape.circle, color: t.avatar),
+      LedgerSurfaceStyle(
+        foregroundColor: t.onAvatar,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: t.avatar),
       ),
     );
     final side = LedgerChromeMetrics.avatar * scaler.scale(1);
@@ -120,7 +120,7 @@ class LedgerAvatar extends StatelessWidget {
       constraints: so.sized(BoxConstraints.tight(Size.square(side))),
       padding: so.padding(Directionality.of(context)),
       alignment: Alignment.center,
-      decoration: face.ground,
+      decoration: face.decoration,
       // Its capitals on the disc's middle, as every face's label stands.
       child: ledgerCapCenter(
         t.initials,
@@ -129,7 +129,7 @@ class LedgerAvatar extends StatelessWidget {
           maxLines: 1,
           softWrap: false,
           textScaler: scaler,
-          style: so.words(t.initials, face.ink),
+          style: so.textStyleIn(t.initials, face.foregroundColor),
         ),
       ),
     );

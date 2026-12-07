@@ -141,7 +141,7 @@ class LedgerPagination extends StatelessWidget {
                         child: Center(
                           child: Text(
                             '…',
-                            style: so.words(
+                            style: so.textStyleIn(
                               t.amount,
                               so.foregroundColor ?? t.textTertiary,
                             ),
@@ -168,7 +168,7 @@ class LedgerPagination extends StatelessWidget {
                       pageCount,
                     ).toUpperCase(),
                     textAlign: TextAlign.center,
-                    style: so.words(
+                    style: so.textStyleIn(
                       t.meta.medium,
                       so.foregroundColor ?? t.textPrimary,
                     ),
@@ -226,24 +226,27 @@ class _Figure extends StatelessWidget {
               },
             );
             final rule = so.side?.color ?? so.sideColor ?? t.textPrimary;
-            return LedgerFace(
+            return LedgerSurface(
               style: so.dress(
-                LedgerFaceStyle(
-                  ink:
+                LedgerSurfaceStyle(
+                  foregroundColor:
                       so.foregroundColor ??
                       (shown || hot ? t.textPrimary : t.textSecondary),
-                  ground: const BoxDecoration(),
+                  decoration: const BoxDecoration(),
                 ),
               ),
               builder: (context, s, _) => Container(
                 constraints: so.sized(
                   const BoxConstraints.tightFor(width: _cell, height: _cell),
                 ),
-                decoration: s.ground,
+                decoration: s.decoration,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Text('$page', style: so.words(t.amount, s.ink)),
+                    Text(
+                      '$page',
+                      style: so.textStyleIn(t.amount, s.foregroundColor),
+                    ),
                     // The page shown: the accountant's double rule under it.
                     PositionedDirectional(
                       start: _rule,

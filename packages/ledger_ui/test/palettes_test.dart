@@ -18,12 +18,12 @@ LedgerThemeData _from(
   Color? nightAccent,
 }) => LedgerThemeData.from(
   paper: _paper,
-  ink: _ink,
+  text: _ink,
   accent: _accent,
   brightness: b,
-  nightPaper: nightPaper,
-  nightInk: nightInk,
-  nightAccent: nightAccent,
+  darkPaper: nightPaper,
+  darkText: nightInk,
+  darkAccent: nightAccent,
 );
 
 void main() {
@@ -93,14 +93,14 @@ void main() {
   test('a night book given as such stays as given, and turns to its day', () {
     final night = LedgerThemeData.from(
       paper: const Color(0xFF1A1815),
-      ink: const Color(0xFFEEE8DC),
+      text: const Color(0xFFEEE8DC),
       accent: const Color(0xFF6FAA8C),
     );
     expect(night.brightness, Brightness.dark);
     expect(night.background, const Color(0xFF1A1815));
     final day = LedgerThemeData.from(
       paper: const Color(0xFF1A1815),
-      ink: const Color(0xFFEEE8DC),
+      text: const Color(0xFFEEE8DC),
       accent: const Color(0xFF6FAA8C),
       brightness: Brightness.light,
     );
@@ -137,7 +137,7 @@ void main() {
     ]) {
       final t = LedgerThemeData.from(
         paper: paper,
-        ink: ink,
+        text: ink,
         accent: const Color(0xFFC9A227),
       );
       expect(t.textPrimary, ink, reason: '$paper, $ink');

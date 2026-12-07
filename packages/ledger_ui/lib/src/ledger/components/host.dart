@@ -276,9 +276,9 @@ class _HostMark extends StatelessWidget {
 /// Stands [child] on the media ground: the host's dark tokens under a light
 /// status bar, for chrome drawn over a full-bleed photograph or video (the
 /// shell's bar on a media tab). Nothing in it blurs.
-class LedgerMediaGround extends StatelessWidget {
+class LedgerMediaBackground extends StatelessWidget {
   /// Stands [child] on the media ground.
-  const LedgerMediaGround({required this.child, super.key});
+  const LedgerMediaBackground({required this.child, super.key});
 
   /// The chrome drawn over the media.
   final Widget child;
@@ -295,6 +295,15 @@ class LedgerMediaGround extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The same as [LedgerMediaBackground].
+@Deprecated(
+  'Use LedgerMediaBackground. This was deprecated in ledger_ui 4.1.0.',
+)
+class LedgerMediaGround extends LedgerMediaBackground {
+  /// The same as [LedgerMediaBackground.new].
+  const LedgerMediaGround({required super.child, super.key});
 }
 
 /// The Material theme per Ledger theme and platform, built once: the host

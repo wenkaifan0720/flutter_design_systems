@@ -154,8 +154,8 @@ class _LedgerTabsState extends State<LedgerTabs> with TickerProviderStateMixin {
               RawTab(
                 label: switch (widget.counts?[i]) {
                   final count? =>
-                    '${ledgerWordsOf(widget.tabs[i]) ?? ''}, $count',
-                  null => ledgerWordsOf(widget.tabs[i]) ?? '',
+                    '${ledgerTextOf(widget.tabs[i]) ?? ''}, $count',
+                  null => ledgerTextOf(widget.tabs[i]) ?? '',
                 },
                 enabled: widget.onSelected != null,
               ),
@@ -190,7 +190,7 @@ class _LedgerTabsState extends State<LedgerTabs> with TickerProviderStateMixin {
             children: [
               for (var i = 0; i < pages.length; i++)
                 Semantics(
-                  label: ledgerWordsOf(widget.tabs[i]),
+                  label: ledgerTextOf(widget.tabs[i]),
                   explicitChildNodes: true,
                   child: pages[i],
                 ),
@@ -260,15 +260,15 @@ class _Tab extends StatelessWidget {
         BorderSide(color: picked.sideColor ?? t.textPrimary, width: _rule);
     final corners = ledgerRadius(t, so, RawCorner.small);
     final face = so.dress(
-      LedgerFaceStyle(
-        ink: ink,
-        ground: BoxDecoration(borderRadius: corners),
+      LedgerSurfaceStyle(
+        foregroundColor: ink,
+        decoration: BoxDecoration(borderRadius: corners),
       ),
     );
     // Chosen, the tab's words ink up and its rule is drawn in under it from
     // the reading start; left, the rule is drawn back out. ui_core's
     // selection moves both.
-    return LedgerStateFace(
+    return LedgerStateSurface(
       states: states,
       borderRadius: corners,
       ringInsets: room,
@@ -282,7 +282,7 @@ class _Tab extends StatelessWidget {
               maxHeight: _height,
             ),
           ),
-          decoration: face.ground,
+          decoration: face.decoration,
           child: Stack(
             children: [
               Center(
@@ -296,7 +296,10 @@ class _Tab extends StatelessWidget {
                         label,
                         maxLines: 1,
                         softWrap: false,
-                        style: so.words(t.rowTitle.sized(14).line(20), ink),
+                        style: so.textStyleIn(
+                          t.rowTitle.sized(14).line(20),
+                          ink,
+                        ),
                       ),
                     ),
                     if (count != null)

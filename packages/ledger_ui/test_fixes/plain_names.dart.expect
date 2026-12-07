@@ -1,0 +1,93 @@
+// The names ledger_ui 4.1.0 says in plain words: ink is a colour or a text colour, a face a surface or a font family,
+// an act an action, words a label or a text style, night dark mode. plain_names.dart calls them as before
+// `dart fix --apply`, plain_names.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable
+import 'package:ledger_ui/ledger_parts.dart';
+
+void theme(LedgerThemeData t, RawStyleOf style, Canvas canvas) {
+  print([
+    t.sealColor,
+    t.hatchColor,
+    LedgerThemeData.fontFamily,
+    LedgerThemeData.serifFontFamily,
+    LedgerThemeData.monoFontFamily,
+  ]);
+  final made = t.copyWith(
+    sealColor: const Color(0xFF1F6B4A),
+    hatchColor: const Color(0xFF8A8172),
+  );
+  final own = LedgerThemeData.from(
+    paper: const Color(0xFFF7F3EA),
+    text: const Color(0xFF1C1A17),
+    accent: const Color(0xFF1F6B4A),
+    darkPaper: const Color(0xFF1C1A17),
+    darkText: const Color(0xFFF7F3EA),
+    darkAccent: const Color(0xFF5FB58C),
+  );
+  print([
+    LedgerChromeMetrics.sideAction,
+    LedgerChromeMetrics.sideActionText,
+    LedgerChromeMetrics.sideActionRingGap,
+    LedgerChromeMetrics.sideActionRing,
+    LedgerChromeMetrics.toastAction,
+    LedgerChromeMetrics.toastActionPadding,
+    LedgerChromeMetrics.minimumControlHeight,
+    LedgerChromeMetrics.plainSealTurn,
+  ]);
+  print([
+    LedgerTextField.textStyleOf(t),
+    style.textStyleOver(t.rowTitle),
+    style.textStyleIn(t.rowTitle, t.sealColor),
+    style.themeOver(t),
+  ]);
+  print([ledgerTextOf(const Text('Save')), ledgerWithOpacity(t.sealColor, .5)]);
+  ledgerStrokedLine(
+    canvas,
+    const [Offset.zero, Offset(4, 4)],
+    t.sealColor,
+    t.sealColor,
+  );
+  final delegates = [ledgerWidgetsLocalizationsDelegate];
+}
+
+void parts(LedgerThemeData t) {
+  const stamp = LedgerStamp(color: Color(0xFF1F6B4A));
+  print(stamp.color);
+  final more = LedgerMoreLink(const Text('All'), onTap: () {});
+  print(more.child);
+  const delta = LedgerDelta(details: [Text('this month')]);
+  print(delta.details);
+  const media = LedgerMediaBackground(child: SizedBox());
+  const item = LedgerNavItem.action(SizedBox(), 'Move', actionLabel: 'Move money');
+  print(item.actionLabel);
+  const action = LedgerSheetAction('Delete', value: 1);
+  const style = LedgerSurfaceStyle(
+    foregroundColor: Color(0xFF1C1A17),
+    decoration: BoxDecoration(),
+  );
+  print([style.foregroundColor, style.decoration]);
+  const impression = LedgerImpression(
+    color: Color(0xFF1C1A17),
+    depth: .12,
+    borderRadius: BorderRadius.zero,
+  );
+  print([impression.color, impression.borderRadius]);
+  const states = <WidgetState>{};
+  const face = LedgerShellDestination(index: 0, states: states);
+  const surface = LedgerStateSurface(
+    states: states,
+    borderRadius: BorderRadius.zero,
+    showsOverlay: false,
+    child: SizedBox(),
+  );
+  print(surface.showsOverlay);
+  final label = LedgerOptionLabel(
+    const Text('Weekly'),
+    states: states,
+    style: t.rowTitle,
+  );
+  final box = LedgerSurface(
+    style: style,
+    builder: (context, s, child) => const SizedBox(),
+  );
+}

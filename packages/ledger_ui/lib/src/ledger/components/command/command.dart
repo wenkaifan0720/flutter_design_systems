@@ -98,7 +98,7 @@ class LedgerCommandPalette extends StatelessWidget {
     fieldBuilder: (context, field) {
       final t = context.ledgerTheme;
       final so = LedgerStyleOf([style, t.components.menu], const {});
-      final words = so.wordsOver(LedgerTextField.wordsOf(t));
+      final words = so.textStyleOver(LedgerTextField.textStyleOf(t));
       // The line's ground: a press beside the words (the glyph, the line's
       // height) writes in the field, so a tap reaches its whole box.
       return GestureDetector(
@@ -196,7 +196,7 @@ class LedgerCommandPalette extends StatelessWidget {
               LedgerStyleOf([
                 style,
                 context.ledgerTheme.components.menu,
-              ], const {}).wordsOver(
+              ], const {}).textStyleOver(
                 context.ledgerTheme.label.colored(
                   context.ledgerTheme.textTertiary,
                 ),

@@ -364,7 +364,7 @@ void main() {
       ),
     );
     expect(
-      impression.wash,
+      impression.borderRadius,
       const BorderRadius.only(topLeft: Radius.circular(12)),
     );
   });

@@ -8,7 +8,7 @@ void constructors() {
   LedgerTheme(data: d, child: d, darkData: d);
   AnimatedLedgerTheme(data: d, child: d, darkData: d);
   LedgerTextInput(style: d, hintStyle: d, hintText: d);
-  LedgerSheetAct<Object>(d, value: d, isDestructiveAction: d);
+  LedgerSheetAction<Object>(d, value: d, isDestructiveAction: d);
   LedgerDatePicker(value: d, onChanged: d, labelText: d, currentDate: d);
   LedgerDateRangePicker(firstDate: d, lastDate: d, onChanged: d, currentDate: d);
   LedgerCodeField(labelText: d, helperText: d, errorText: d);
@@ -62,7 +62,7 @@ void fields(
   AnimatedLedgerTheme a6,
   LedgerTextInput a7,
   LedgerTextInput a8,
-  LedgerSheetAct<Object> a9,
+  LedgerSheetAction<Object> a9,
   LedgerDatePicker a10,
   LedgerDatePicker a11,
   LedgerDateRangePicker a12,

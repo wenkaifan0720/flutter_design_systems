@@ -9,21 +9,43 @@ import '../theme.dart';
 /// the [quiet] ink beside them (a count's) and the [rule] under its words
 /// (an underline's ink; null for none).
 /// Plumbing of the controls; pages never make one.
+// ignore: deprecated_member_use_from_same_package
+typedef LedgerSurfaceStyle = LedgerFaceStyle;
+
+/// The same as [LedgerSurfaceStyle].
+@Deprecated('Use LedgerSurfaceStyle. This was deprecated in ledger_ui 4.1.0.')
 @immutable
 class LedgerFaceStyle {
   /// A face of [ink] on [ground].
   const LedgerFaceStyle({
-    required this.ink,
-    this.ground = const BoxDecoration(),
+    Color? foregroundColor,
+    @Deprecated('Use foregroundColor. This was deprecated in ledger_ui 4.1.0.')
+    Color? ink,
+    BoxDecoration decoration = const BoxDecoration(),
+    @Deprecated('Use decoration. This was deprecated in ledger_ui 4.1.0.')
+    BoxDecoration? ground,
     this.quiet,
     this.rule,
-  });
+  }) : decoration = ground ?? decoration,
+       assert(
+         foregroundColor != null || ink != null,
+         'foregroundColor is required',
+       ),
+       foregroundColor = (foregroundColor ?? ink) as Color;
 
   /// The fill, the rim and the drop.
-  final BoxDecoration ground;
+  final BoxDecoration decoration;
+
+  /// The fill, the rim and the drop.
+  @Deprecated('Use decoration. This was deprecated in ledger_ui 4.1.0.')
+  BoxDecoration get ground => decoration;
 
   /// The words' and the glyphs' ink.
-  final Color ink;
+  final Color foregroundColor;
+
+  /// The words' and the glyphs' ink.
+  @Deprecated('Use foregroundColor. This was deprecated in ledger_ui 4.1.0.')
+  Color get ink => foregroundColor;
 
   /// The quieter ink beside the words (a count's); null for none.
   final Color? quiet;
@@ -53,7 +75,7 @@ class LedgerFaceStyle {
 }
 
 /// Ledger's one motion for a change of state. A face resolves its
-/// [LedgerFaceStyle] for its states and hands it here; when the states
+/// [LedgerSurfaceStyle] for its states and hands it here; when the states
 /// change, the face goes from the style it shows to the new one whole (the
 /// fill, the rim, the drop and the ink together), as ink fades in on paper,
 /// in [duration] (null: the theme's [LedgerMotion.fast]) on its curve. A change that comes mid-way turns
@@ -61,9 +83,9 @@ class LedgerFaceStyle {
 /// motion on, it switches at once. [builder] draws the
 /// face in the style of the moment. Plumbing of the controls; pages never
 /// place one.
-class LedgerFace extends StatelessWidget {
+class LedgerSurface extends StatelessWidget {
   /// A face in [style], drawn by [builder].
-  const LedgerFace({
+  const LedgerSurface({
     required this.style,
     required this.builder,
     this.duration,
@@ -72,12 +94,12 @@ class LedgerFace extends StatelessWidget {
   });
 
   /// The style the face is going to.
-  final LedgerFaceStyle style;
+  final LedgerSurfaceStyle style;
 
   /// Draws the face in the style of the moment, round [child].
   final Widget Function(
     BuildContext context,
-    LedgerFaceStyle style,
+    LedgerSurfaceStyle style,
     Widget? child,
   )
   builder;
@@ -92,7 +114,7 @@ class LedgerFace extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<LedgerFaceStyle>('style', style))
+      ..add(DiagnosticsProperty<LedgerSurfaceStyle>('style', style))
       ..add(DiagnosticsProperty<Duration>('duration', duration));
   }
 
@@ -111,6 +133,19 @@ class LedgerFace extends StatelessWidget {
   }
 }
 
+/// The same as [LedgerSurface].
+@Deprecated('Use LedgerSurface. This was deprecated in ledger_ui 4.1.0.')
+class LedgerFace extends LedgerSurface {
+  /// The same as [LedgerSurface.new].
+  const LedgerFace({
+    required super.style,
+    required super.builder,
+    super.duration,
+    super.child,
+    super.key,
+  });
+}
+
 class _AnimatedFace extends ImplicitlyAnimatedWidget {
   const _AnimatedFace({
     required this.style,
@@ -120,8 +155,8 @@ class _AnimatedFace extends ImplicitlyAnimatedWidget {
     this.child,
   });
 
-  final LedgerFaceStyle style;
-  final Widget Function(BuildContext, LedgerFaceStyle, Widget?) builder;
+  final LedgerSurfaceStyle style;
+  final Widget Function(BuildContext, LedgerSurfaceStyle, Widget?) builder;
   final Widget? child;
 
   @override
@@ -136,7 +171,7 @@ class _AnimatedFaceState extends AnimatedWidgetBaseState<_AnimatedFace> {
     _style = visitor(
       _style,
       widget.style,
-      (value) => _FaceTween(begin: value as LedgerFaceStyle),
+      (value) => _FaceTween(begin: value as LedgerSurfaceStyle),
     ) as _FaceTween?;
   }
 
@@ -145,17 +180,17 @@ class _AnimatedFaceState extends AnimatedWidgetBaseState<_AnimatedFace> {
       widget.builder(context, _style!.evaluate(animation), widget.child);
 }
 
-class _FaceTween extends Tween<LedgerFaceStyle> {
+class _FaceTween extends Tween<LedgerSurfaceStyle> {
   _FaceTween({super.begin});
 
   @override
-  LedgerFaceStyle lerp(double t) => LedgerFaceStyle.lerp(begin!, end!, t);
+  LedgerSurfaceStyle lerp(double t) => LedgerSurfaceStyle.lerp(begin!, end!, t);
 }
 
 /// The impression a held face takes, as a stamp pressed harder leaves more
 /// ink: every mark [child] paints (its fill, its rule, its words and
-/// glyphs) goes [depth] of the way toward [ink], where it stands. With a
-/// [wash], the bare paper of the face (its box, its corners [wash] round)
+/// glyphs) goes [depth] of the way toward [color], where it stands. With a
+/// [borderRadius], the bare paper of the face (its box, its corners [borderRadius] round)
 /// takes the same ink under the marks, so a face drawn in the ink itself,
 /// whose marks can go no deeper, still shows its press; without one the
 /// paper round the marks keeps its colour. Nothing moves, so a pressed
@@ -168,47 +203,67 @@ class _FaceTween extends Tween<LedgerFaceStyle> {
 class LedgerImpression extends SingleChildRenderObjectWidget {
   /// [child]'s marks taken [depth] of the way toward [ink].
   const LedgerImpression({
-    required this.ink,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
+    Color? ink,
     required this.depth,
-    this.wash,
+    BorderRadius? borderRadius,
+    @Deprecated('Use borderRadius. This was deprecated in ledger_ui 4.1.0.')
+    BorderRadius? wash,
     super.child,
     super.key,
-  }) : assert(depth >= 0 && depth <= 1);
+  }) : borderRadius = borderRadius ?? wash,
+       assert(color != null || ink != null, 'color is required'),
+       color = (color ?? ink) as Color,
+       assert(depth >= 0 && depth <= 1);
 
   /// How far a held face's marks go toward the ink: 12%, about as deep as
   /// Material's 10% pressed state layer.
   static const double pressed = .12;
 
   /// The ink the marks deepen toward: the theme's text ink.
-  final Color ink;
+  final Color color;
+
+  /// The ink the marks deepen toward: the theme's text ink.
+  @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
+  Color get ink => color;
 
   /// How far, from 0 (as drawn) to 1 (all ink).
   final double depth;
 
   /// The corners of the face's paper, which takes the ink under the marks
   /// as deep as they go; null leaves the paper as it is.
-  final BorderRadius? wash;
+  final BorderRadius? borderRadius;
+
+  /// The corners of the face's paper, which takes the ink under the marks
+  /// as deep as they go; null leaves the paper as it is.
+  @Deprecated('Use borderRadius. This was deprecated in ledger_ui 4.1.0.')
+  BorderRadius? get wash => borderRadius;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderImpression(ink, depth, wash);
+      _RenderImpression(color, depth, borderRadius);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderImpression)
-      ..ink = ink
+      ..ink = color
       ..depth = depth
-      ..wash = wash;
+      ..wash = borderRadius;
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(ColorProperty('ink', ink))
+      ..add(ColorProperty('color', color))
       ..add(DoubleProperty('depth', depth))
       ..add(
-        DiagnosticsProperty<BorderRadius>('wash', wash, defaultValue: null),
+        DiagnosticsProperty<BorderRadius>(
+          'borderRadius',
+          borderRadius,
+          defaultValue: null,
+        ),
       );
   }
 }
@@ -273,7 +328,7 @@ class _RenderImpression extends RenderProxyBox {
 }
 
 /// A value on its way to [value], moving in Ledger's one motion (as
-/// [LedgerFace] moves a whole face): a press's impression, a rule drawn in. A
+/// [LedgerSurface] moves a whole face): a press's impression, a rule drawn in. A
 /// change mid-way turns from where it is; with reduced motion on, it lands
 /// at once. Plumbing of the controls.
 class LedgerEase extends StatelessWidget {

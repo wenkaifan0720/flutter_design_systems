@@ -124,7 +124,7 @@ class LedgerMemo extends StatelessWidget {
     final so = LedgerStyleOf([style, t.components.slip], const {});
     // `.memo-text`: 400 28px/30px var(--serif), letter-spacing -.005em;
     // `.memo-text .over`: italic, var(--red).
-    final words = so.wordsOver(_serif(t, 28, 30, -.005));
+    final words = so.textStyleOver(_serif(t, 28, 30, -.005));
     // `.memo-foot`: 13px/18px, var(--ink-2); `b.ink.mono`: 600, var(--ink),
     // the mono at 12, untracked.
     final foot = t.bodySmall.colored(t.textSecondary);
@@ -313,7 +313,7 @@ class LedgerMemoSlip extends StatelessWidget {
           // `.memo-note`: margin-top 8px, 400 22px/27px var(--serif),
           // letter-spacing -.003em.
           const SizedBox(height: LedgerSpacing.s8),
-          ledgerText(note, style: so.wordsOver(_serif(t, 22, 27, -.003))),
+          ledgerText(note, style: so.textStyleOver(_serif(t, 22, 27, -.003))),
           if (actions.isNotEmpty) ...[
             // `.memo-acts`: flex-wrap, gap 10px, margin-top 16px.
             const SizedBox(height: LedgerSpacing.s16),
@@ -371,7 +371,10 @@ class LedgerDialogLead extends StatelessWidget {
             top: LedgerSpacing.s12,
             bottom: LedgerSpacing.s4,
           ),
-      child: ledgerText(text, style: so.wordsOver(_serif(t, 22, 27, -.003))),
+      child: ledgerText(
+        text,
+        style: so.textStyleOver(_serif(t, 22, 27, -.003)),
+      ),
     );
   }
 }
@@ -429,8 +432,8 @@ class LedgerDoneHead extends StatelessWidget {
     // `.done-t`: 400 32px/36px var(--serif), letter-spacing -.005em (44px/
     // 48px from 1024).
     final type = wide
-        ? so.wordsOver(_serif(t, 44, 48, -.005))
-        : so.wordsOver(_serif(t, 32, 36, -.005));
+        ? so.textStyleOver(_serif(t, 44, 48, -.005))
+        : so.textStyleOver(_serif(t, 32, 36, -.005));
     final head = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -565,7 +568,7 @@ class LedgerBeforeRow extends StatelessWidget {
                     // `.row-before .title`: 500, var(--ink-2).
                     start: ledgerText(
                       title,
-                      style: so.words(
+                      style: so.textStyleIn(
                         t.rowTitle.medium,
                         so.foregroundColor ?? t.textSecondary,
                       ),

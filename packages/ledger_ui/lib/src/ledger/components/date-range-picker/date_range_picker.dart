@@ -263,9 +263,9 @@ class _Span extends StatelessWidget {
         spacing: LedgerSpacing.s4,
         children: [
           Text(label.toUpperCase(), style: t.label.colored(t.textSecondary)),
-          LedgerFace(
-            style: LedgerFaceStyle(
-              ink: d == null ? t.textTertiary : t.textPrimary,
+          LedgerSurface(
+            style: LedgerSurfaceStyle(
+              foregroundColor: d == null ? t.textTertiary : t.textPrimary,
             ),
             builder: (context, s, _) => Text(
               d == null
@@ -273,7 +273,7 @@ class _Span extends StatelessWidget {
                   : LedgerFormat.date(context, d, showWeekday: true),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: t.figureSmall.colored(s.ink),
+              style: t.figureSmall.colored(s.foregroundColor),
             ),
           ),
         ],
@@ -380,11 +380,11 @@ class _Day extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               band(mark),
-              LedgerFace(
+              LedgerSurface(
                 style: so.dress(
-                  LedgerFaceStyle(
-                    ink: ink,
-                    ground: BoxDecoration(
+                  LedgerSurfaceStyle(
+                    foregroundColor: ink,
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: end
                           ? t.surfaceInverse
@@ -402,13 +402,13 @@ class _Day extends StatelessWidget {
                 builder: (context, s, _) => Container(
                   constraints: cell,
                   alignment: Alignment.center,
-                  decoration: s.ground,
+                  decoration: s.decoration,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       day.label,
                       maxLines: 1,
-                      style: so.words(t.amount, s.ink),
+                      style: so.textStyleIn(t.amount, s.foregroundColor),
                     ),
                   ),
                 ),

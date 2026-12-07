@@ -177,7 +177,7 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
         if (widget.errorText != null) WidgetState.error,
       },
     );
-    final words = so.wordsOver(LedgerTextField.wordsOf(t));
+    final words = so.textStyleOver(LedgerTextField.textStyleOf(t));
     final height = LedgerTextField.heightOf(t);
     final hint = widget.hintText;
     final box = RawTextEntryBox(
@@ -241,9 +241,9 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
       focusNode: _focus,
       enabled: enabled,
       isError: widget.errorText != null,
-      builder: (context, states, field) => LedgerFace(
-        style: LedgerFaceStyle(
-          ink: !enabled
+      builder: (context, states, field) => LedgerSurface(
+        style: LedgerSurfaceStyle(
+          foregroundColor: !enabled
               ? t.textTertiary
               : states.contains(WidgetState.focused) ||
                     states.contains(WidgetState.hovered)
@@ -256,7 +256,7 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (widget.before case final before?) ...[
-                  addOn(before, s.ink, box.maxWidth * _share),
+                  addOn(before, s.foregroundColor, box.maxWidth * _share),
                   const SizedBox(width: _pad),
                   _Column(ink: rule),
                   const SizedBox(width: _pad),
@@ -266,7 +266,7 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
                   const SizedBox(width: _pad),
                   _Column(ink: rule),
                   const SizedBox(width: _pad),
-                  addOn(after, s.ink, box.maxWidth * _share),
+                  addOn(after, s.foregroundColor, box.maxWidth * _share),
                 ],
                 if (widget.action case final action?) ...[
                   const SizedBox(width: _pad),

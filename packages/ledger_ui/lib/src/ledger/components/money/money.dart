@@ -147,7 +147,7 @@ class LedgerFigure extends StatelessWidget {
     final hung =
         so.foregroundColor ??
         (tone == LedgerTone.moneyIn ? t.moneyIn : t.textSecondary);
-    final style = so.wordsOver(
+    final style = so.textStyleOver(
       size.styleIn(t, wide: LedgerLayout.isWide(context)).colored(ink),
     );
     final small = style.fontSize! * LedgerChromeMetrics.currencyShare;
@@ -348,7 +348,7 @@ class LedgerAmount extends StatelessWidget {
     final so = LedgerStyleOf([this.style, t.components.figure], const {});
     final base = t.amount;
     final line = base.fontSize! * base.height!;
-    final style = so.wordsOver(
+    final style = so.textStyleOver(
       base
           .sized(base.fontSize! * size.size / LedgerAmountSize.row.size)
           .line(line)
@@ -454,7 +454,7 @@ class LedgerStatementTotal extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: so.wordsOver(t.rowTitle.semibold),
+                  style: so.textStyleOver(t.rowTitle.semibold),
                 ),
                 end: ledgerClosedFigure(
                   t,
@@ -562,11 +562,11 @@ class LedgerLeaderLine extends StatelessWidget {
     context.ledgerTheme.components.leader,
   ], const {}).bounded(_line(context));
 
-  Widget _line(BuildContext context) => LedgerFace(
+  Widget _line(BuildContext context) => LedgerSurface(
     // Hovered or pressed, the row's leader inks in (in Ledger's one motion):
     // the eye runs the line from its name to its figure.
-    style: LedgerFaceStyle(
-      ink:
+    style: LedgerSurfaceStyle(
+      foregroundColor:
           LedgerStyleOf([
             style,
             context.ledgerTheme.components.leader,
@@ -576,7 +576,7 @@ class LedgerLeaderLine extends StatelessWidget {
               : context.ledgerTheme.textFaint),
     ),
     builder: (context, s, _) => _LeaderLine(
-      dots: s.ink,
+      dots: s.foregroundColor,
       leader: leader ?? context.ledgerTheme.marks.leader,
       textDirection: Directionality.of(context),
       inset: inset,

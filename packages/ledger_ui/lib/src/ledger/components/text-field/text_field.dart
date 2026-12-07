@@ -181,8 +181,12 @@ class LedgerTextField extends StatefulWidget {
   /// `textStyle`, `depth` and `shadows`.
   final LedgerStyle? style;
 
+  /// The same as [textStyleOf].
+  @Deprecated('Use textStyleOf. This was deprecated in ledger_ui 4.1.0.')
+  static TextStyle wordsOf(LedgerThemeData t) => textStyleOf(t);
+
   /// The words' style: the medium at 16 on a 24 line.
-  static TextStyle wordsOf(LedgerThemeData t) => t.rowTitle
+  static TextStyle textStyleOf(LedgerThemeData t) => t.rowTitle
       .sized(16)
       .line(24)
       .copyWith(leadingDistribution: TextLeadingDistribution.even);
@@ -403,7 +407,7 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
     final t = context.ledgerTheme;
     final enabled = widget.enabled;
     final words = widget.prefix == null
-        ? LedgerTextField.wordsOf(t)
+        ? LedgerTextField.textStyleOf(t)
         : LedgerTextField.sumOf(t);
     final so = LedgerStyleOf(
       [widget.style, t.components.textField],
@@ -421,7 +425,7 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
         controller: _controller,
         focusNode: _focus,
         decoration: null,
-        style: so.words(words, ink),
+        style: so.textStyleIn(words, ink),
         cursorColor: t.textPrimary,
         cursorWidth: 1.5,
         enabled: enabled,

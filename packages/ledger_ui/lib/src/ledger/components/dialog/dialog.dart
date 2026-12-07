@@ -323,11 +323,11 @@ class LedgerDialog extends StatelessWidget {
         ? 1
         : RawAlertDialog.safeActionIndex([
             RawDialogAction(
-              label: ledgerWordsOf(cancel) ?? '',
+              label: ledgerTextOf(cancel) ?? '',
               onPressed: onCancel,
             ),
             RawDialogAction(
-              label: ledgerWordsOf(yes) ?? '',
+              label: ledgerTextOf(yes) ?? '',
               onPressed: onConfirmPressed,
               isDefaultAction: true,
               isDestructiveAction: destructive,
@@ -404,7 +404,7 @@ class LedgerDialog extends StatelessWidget {
       scopesRoute: !raised,
       namesRoute: !raised,
       explicitChildNodes: true,
-      label: raised ? null : ledgerWordsOf(title),
+      label: raised ? null : ledgerTextOf(title),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: _margin),
         child: ConstrainedBox(
@@ -432,7 +432,7 @@ class LedgerDialog extends StatelessWidget {
                     if (words != null)
                       ledgerText(
                         words,
-                        style: so.words(
+                        style: so.textStyleIn(
                           t.body,
                           so.foregroundColor ?? t.textSecondary,
                         ),

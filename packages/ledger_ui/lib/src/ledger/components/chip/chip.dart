@@ -95,14 +95,14 @@ class LedgerChip extends StatelessWidget {
           },
         );
         final least = so.minimumSize;
-        return LedgerFace(
+        return LedgerSurface(
           style: so.dress(
-            LedgerFaceStyle(
-              ink: ink,
+            LedgerSurfaceStyle(
+              foregroundColor: ink,
               quiet: selected
                   ? t.surface.withValues(alpha: _countOnInk)
                   : t.textTertiary,
-              ground: BoxDecoration(
+              decoration: BoxDecoration(
                 color: selected ? t.textPrimary : t.surface,
                 borderRadius: ledgerRadius(t, so, RawCorner.full),
                 border: Border.all(color: selected ? t.textPrimary : t.border),
@@ -110,9 +110,9 @@ class LedgerChip extends StatelessWidget {
             ),
           ),
           builder: (context, s, _) {
-            final words = so.words(
+            final words = so.textStyleIn(
               t.meta.medium.sized(11).line(_labelLine).tracked(.02),
-              s.ink,
+              s.foregroundColor,
             );
             final tall = math.max(heightOf(t), least?.height ?? 0);
             return Container(
@@ -129,7 +129,7 @@ class LedgerChip extends StatelessWidget {
                     start: icon == null ? _pad : _padGlyph,
                     end: count == null ? _pad : _padGlyph,
                   ),
-              decoration: s.ground,
+              decoration: s.decoration,
               // Its own width under a loose one: a Container's alignment would
               // stretch it.
               child: Center(
@@ -143,7 +143,7 @@ class LedgerChip extends StatelessWidget {
                         context,
                         icon!,
                         size: so.iconSize ?? LedgerIconSize.i14,
-                        color: s.ink,
+                        color: s.foregroundColor,
                       ),
                     ledgerCapCenter(
                       words,
@@ -174,7 +174,7 @@ class LedgerChip extends StatelessWidget {
       minSize: rest.tapTargetSize,
       child: LedgerPressable(
         onTap: onTap,
-        semanticLabel: ledgerWordsOf(label),
+        semanticLabel: ledgerTextOf(label),
         value: count == null ? null : '$count',
         selected: selected,
         borderRadius: ledgerRadius(t, rest, RawCorner.full),

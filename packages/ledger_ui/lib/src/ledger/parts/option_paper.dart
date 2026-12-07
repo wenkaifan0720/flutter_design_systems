@@ -50,7 +50,7 @@ BoxDecoration ledgerMenuPaper(LedgerThemeData t, RawStyleOf so) => so.paper(
 /// hairline over it after the first. The one that is the value stands on
 /// the menu's paper, its words semibold, the green tick at its end; the
 /// pointer's or the keyboard's marks run under its words alone
-/// ([LedgerOptionWords]).
+/// ([LedgerOptionLabel]).
 class LedgerOptionRow extends StatelessWidget {
   /// A suggestion worded [label] for [states].
   const LedgerOptionRow({
@@ -85,24 +85,24 @@ class LedgerOptionRow extends StatelessWidget {
       leadingDistribution: TextLeadingDistribution.even,
     );
     final chosen = states.contains(WidgetState.selected);
-    return LedgerFace(
-      style: LedgerFaceStyle(
-        ink: t.textPrimary,
-        ground: BoxDecoration(color: chosen ? t.menuSelected : null),
+    return LedgerSurface(
+      style: LedgerSurfaceStyle(
+        foregroundColor: t.textPrimary,
+        decoration: BoxDecoration(color: chosen ? t.menuSelected : null),
       ),
       builder: (context, s, _) => Container(
         constraints: BoxConstraints(
           minHeight: t.density.height(_row, least: 24),
         ),
         padding: const EdgeInsets.symmetric(horizontal: _pad),
-        decoration: s.ground,
+        decoration: s.decoration,
         child: Row(
           spacing: _gap,
           children: [
             Expanded(
               child: ledgerCapCenter(
                 words,
-                LedgerOptionWords(
+                LedgerOptionLabel(
                   label,
                   states: states,
                   style: words.colored(t.textPrimary),
@@ -143,9 +143,9 @@ class LedgerOptionRow extends StatelessWidget {
 /// under the words alone, inside their row, so neither reads as a rule
 /// between options or as a second choice, and each comes and goes in
 /// Ledger's one motion. Plumbing of the lists.
-class LedgerOptionWords extends StatelessWidget {
+class LedgerOptionLabel extends StatelessWidget {
   /// [label] marked for [states].
-  const LedgerOptionWords(
+  const LedgerOptionLabel(
     this.label, {
     required this.states,
     required this.style,
@@ -188,8 +188,11 @@ class LedgerOptionWords extends StatelessWidget {
     final words = states.contains(WidgetState.selected)
         ? style.semibold
         : style;
-    return LedgerFace(
-      style: LedgerFaceStyle(ink: ink, rule: marked ? ink : null),
+    return LedgerSurface(
+      style: LedgerSurfaceStyle(
+        foregroundColor: ink,
+        rule: marked ? ink : null,
+      ),
       builder: (context, s, _) => LedgerEase(
         value: held && !focused ? _heldRule : 1,
         builder: (context, weight, _) => ledgerText(
@@ -197,7 +200,7 @@ class LedgerOptionWords extends StatelessWidget {
           maxLines: maxLines,
           overflow: maxLines == null ? null : TextOverflow.ellipsis,
           style: words.copyWith(
-            color: s.ink,
+            color: s.foregroundColor,
             decoration: s.rule == null ? null : TextDecoration.underline,
             decorationColor: s.rule,
             decorationStyle: focused
@@ -212,6 +215,19 @@ class LedgerOptionWords extends StatelessWidget {
 
   // The held pointer's underline, as a multiple of the font's own.
   static const double _heldRule = 2;
+}
+
+/// The same as [LedgerOptionLabel].
+@Deprecated('Use LedgerOptionLabel. This was deprecated in ledger_ui 4.1.0.')
+class LedgerOptionWords extends LedgerOptionLabel {
+  /// The same as [LedgerOptionLabel.new].
+  const LedgerOptionWords(
+    super.label, {
+    required super.states,
+    required super.style,
+    super.maxLines = 1,
+    super.key,
+  });
 }
 
 /// The paper's line when nothing matches: the words in the third ink.

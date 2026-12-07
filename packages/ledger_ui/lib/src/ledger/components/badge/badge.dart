@@ -124,7 +124,7 @@ class LedgerBadge extends StatelessWidget {
                   child: Text(
                     words,
                     textScaler: TextScaler.noScaling,
-                    style: so.words(
+                    style: so.textStyleIn(
                       t.meta.medium,
                       so.foregroundColor ?? t.onAccent,
                     ),

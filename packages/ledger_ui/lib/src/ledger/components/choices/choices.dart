@@ -173,7 +173,7 @@ class LedgerMenu<T> extends StatelessWidget {
                   child: ledgerText(
                     h,
                     upper: true,
-                    style: so.wordsOver(t.meta),
+                    style: so.textStyleOver(t.meta),
                     strutStyle: StrutStyle.fromTextStyle(t.body),
                   ),
                 ),
@@ -205,10 +205,10 @@ class LedgerMenu<T> extends StatelessWidget {
     final amount = item.amount;
     // The chosen item's words are semibold; a pointer or the keyboard marks
     // the words alone, under them on their own row ([LedgerOptionWords]).
-    Widget words(Set<WidgetState> states, {int? maxLines}) => LedgerOptionWords(
+    Widget words(Set<WidgetState> states, {int? maxLines}) => LedgerOptionLabel(
       Text(item.label),
       states: {...states, if (on) WidgetState.selected},
-      style: so.wordsOver(t.rowTitle),
+      style: so.textStyleOver(t.rowTitle),
       maxLines: maxLines,
     );
     // At a large text size the item grows rather than cut its label: the
@@ -392,7 +392,7 @@ class LedgerSuggestion extends StatelessWidget {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.notice], const {});
     final figureText = LedgerFormat.money(context, amount, showCents: false);
-    final words = so.wordsOver(t.bodySmall);
+    final words = so.textStyleOver(t.bodySmall);
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     final figure = Text(
       figureText,
@@ -443,8 +443,8 @@ class LedgerSuggestion extends StatelessWidget {
       semanticLabel:
           semanticLabel ??
           LedgerLocalizations.of(context).suggestionLabel(
-            ledgerWordsOf(action) ?? LedgerLocalizations.of(context).use,
-            ledgerWordsOf(title) ?? LedgerLocalizations.of(context).suggested,
+            ledgerTextOf(action) ?? LedgerLocalizations.of(context).use,
+            ledgerTextOf(title) ?? LedgerLocalizations.of(context).suggested,
             figureText,
           ),
       borderRadius: ledgerRadius(
@@ -595,7 +595,7 @@ class LedgerOption extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onTap: onTap,
-      semanticLabel: ledgerWordsOf(label),
+      semanticLabel: ledgerTextOf(label),
       selected: selected,
       child: Container(
         constraints: so.sized(const BoxConstraints()),
@@ -619,15 +619,17 @@ class LedgerOption extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: so.wordsOver(t.rowTitle),
+                style: so.textStyleOver(t.rowTitle),
               ),
             ),
             // The check fills green and its tick inks in, in Ledger's one
             // motion.
-            LedgerFace(
-              style: LedgerFaceStyle(
-                ink: selected ? t.onAccent : t.onAccent.withValues(alpha: 0),
-                ground: BoxDecoration(
+            LedgerSurface(
+              style: LedgerSurfaceStyle(
+                foregroundColor: selected
+                    ? t.onAccent
+                    : t.onAccent.withValues(alpha: 0),
+                decoration: BoxDecoration(
                   color: selected ? t.accent : null,
                   shape: BoxShape.circle,
                 ),
@@ -635,16 +637,16 @@ class LedgerOption extends StatelessWidget {
               builder: (context, s, _) => Container(
                 width: _check,
                 height: _check,
-                decoration: s.ground,
+                decoration: s.decoration,
                 // No tick at all once it has faded out: an unchosen option
                 // carries none.
-                child: s.ink.a == 0
+                child: s.foregroundColor.a == 0
                     ? null
                     : LedgerRoleGlyph(
                         RawGlyph.check,
                         LucideIcons.check,
                         size: _checkGlyph,
-                        color: s.ink,
+                        color: s.foregroundColor,
                       ),
               ),
             ),
@@ -1018,9 +1020,9 @@ class LedgerWays extends StatelessWidget {
     final last = at == perLine - 1;
     final ring = wide ? _deskRing : _ring;
     final face = so.dress(
-      LedgerFaceStyle(
-        ink: so.foregroundColor ?? t.textPrimary,
-        ground: BoxDecoration(
+      LedgerSurfaceStyle(
+        foregroundColor: so.foregroundColor ?? t.textPrimary,
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(color: so.sideColor ?? t.textPrimary),
         ),
@@ -1028,18 +1030,18 @@ class LedgerWays extends StatelessWidget {
     );
     final glyph = Container(
       constraints: so.sized(BoxConstraints.tight(Size.square(ring))),
-      decoration: face.ground,
+      decoration: face.decoration,
       child: IconTheme.merge(
         data: IconThemeData(
           size: so.iconSize ?? (wide ? _deskGlyph : _glyph),
-          color: face.ink,
+          color: face.foregroundColor,
         ),
         child: w.icon,
       ),
     );
     final title = Text(
       w.title,
-      style: so.wordsOver(t.barTitle.line(_titleLine)),
+      style: so.textStyleOver(t.barTitle.line(_titleLine)),
     );
     final words = Text(w.text, style: t.bodySmall.colored(t.textTertiary));
     final rule = so.side ?? BorderSide(color: so.sideColor ?? t.border);
@@ -1239,7 +1241,7 @@ class LedgerAllocationRow extends StatelessWidget {
                         inset: _gap,
                         start: ledgerText(
                           name,
-                          style: so.wordsOver(t.rowTitle),
+                          style: so.textStyleOver(t.rowTitle),
                         ),
                         end: LedgerAmount(amount),
                       ),

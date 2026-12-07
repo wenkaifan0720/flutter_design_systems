@@ -107,7 +107,7 @@ class _Presets extends StatelessWidget {
               )
             : LedgerThemeData.from(
                 paper: const Color(0xFFF3F7F9),
-                ink: const Color(0xFF172426),
+                text: const Color(0xFF172426),
                 accent: const Color(0xFF0B7D8C),
                 brightness: t.brightness,
               );
@@ -259,8 +259,8 @@ class _OwnRoles extends StatelessWidget {
       ('pace', t.pace),
       ('seal', t.seal),
       ('sealOver', t.sealOver),
-      ('sealInk', t.sealInk),
-      ('hatchInk', t.hatchInk),
+      ('sealInk', t.sealColor),
+      ('hatchInk', t.hatchColor),
       ('hatchGreen', t.hatchGreen),
       ('hatchPale', t.hatchPale),
       ('topBarFill', t.topBarFill),

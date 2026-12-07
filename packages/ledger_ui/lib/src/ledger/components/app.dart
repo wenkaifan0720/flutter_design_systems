@@ -462,7 +462,7 @@ class _LedgerAppState extends State<LedgerApp> {
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
-    ledgerWidgetsWords,
+    ledgerWidgetsLocalizationsDelegate,
   ];
 
   // Ledger over the app's navigator: the app's own builder under the host,

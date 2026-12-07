@@ -34,7 +34,7 @@ class QuillHome extends StatelessWidget {
           // The rise in the green, as money in is written everywhere.
           LedgerDelta(
             rise: Text(LedgerFormat.money(context, kitNetWorthChange)),
-            words: [Text(context.say('since September'))],
+            details: [Text(context.say('since September'))],
           ),
         ],
       ),

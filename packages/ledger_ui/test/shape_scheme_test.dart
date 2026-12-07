@@ -37,7 +37,7 @@ void main() {
       LedgerThemeData.dark(shapeScheme: rounder),
       LedgerThemeData.from(
         paper: const Color(0xFFF4F1EA),
-        ink: const Color(0xFF1B2433),
+        text: const Color(0xFF1B2433),
         accent: const Color(0xFF2B4C9B),
         shapeScheme: rounder,
       ),

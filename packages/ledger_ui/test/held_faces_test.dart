@@ -189,7 +189,7 @@ void main() {
           child: Align(
             alignment: Alignment.centerLeft,
             child: LedgerImpression(
-              ink: Color(0xFF000000),
+              color: Color(0xFF000000),
               depth: .5,
               child: SizedBox(
                 width: 20,
@@ -216,7 +216,7 @@ void main() {
     await _pump(
       t,
       const LedgerImpression(
-        ink: Color(0xFF000000),
+        color: Color(0xFF000000),
         depth: 0,
         child: SizedBox(width: 20, height: 20),
       ),

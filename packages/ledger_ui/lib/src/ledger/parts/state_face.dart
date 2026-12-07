@@ -12,17 +12,19 @@ import 'face.dart';
 /// bare paper of its box taking the same ink ([LedgerImpression]), each in
 /// Ledger's one motion. [states] also reach the face's own ink through
 /// [LedgerPressStates].
-class LedgerStateFace extends StatelessWidget {
+class LedgerStateSurface extends StatelessWidget {
   /// The states' marks round [child].
-  const LedgerStateFace({
+  const LedgerStateSurface({
     required this.states,
     required this.borderRadius,
     required this.child,
     this.ringInsets = EdgeInsets.zero,
     this.sinks = true,
-    this.washes = true,
+    bool showsOverlay = true,
+    @Deprecated('Use showsOverlay. This was deprecated in ledger_ui 4.1.0.')
+    bool? washes,
     super.key,
-  });
+  }) : showsOverlay = washes ?? showsOverlay;
 
   /// The face's states, as the behaviour reports them.
   final Set<WidgetState> states;
@@ -42,7 +44,13 @@ class LedgerStateFace extends StatelessWidget {
   /// Whether a press also washes the bare paper of the face's box, its
   /// corners [borderRadius]. False where the box holds more than the mark
   /// the press deepens, as the tab bar's disc column holds its name.
-  final bool washes;
+  final bool showsOverlay;
+
+  /// Whether a press also washes the bare paper of the face's box, its
+  /// corners [borderRadius]. False where the box holds more than the mark
+  /// the press deepens, as the tab bar's disc column holds its name.
+  @Deprecated('Use showsOverlay. This was deprecated in ledger_ui 4.1.0.')
+  bool get washes => showsOverlay;
 
   /// The face.
   final Widget child;
@@ -57,7 +65,9 @@ class LedgerStateFace extends StatelessWidget {
       )
       ..add(DiagnosticsProperty<EdgeInsetsGeometry>('ringInsets', ringInsets))
       ..add(FlagProperty('sinks', value: sinks, ifTrue: 'sinks'))
-      ..add(FlagProperty('washes', value: washes, ifTrue: 'washes'));
+      ..add(
+        FlagProperty('showsOverlay', value: showsOverlay, ifTrue: 'washes'),
+      );
   }
 
   @override
@@ -74,9 +84,9 @@ class LedgerStateFace extends StatelessWidget {
           ? LedgerEase(
               value: held ? LedgerImpression.pressed : 0,
               builder: (context, depth, face) => LedgerImpression(
-                ink: t.textPrimary,
+                color: t.textPrimary,
                 depth: depth,
-                wash: washes
+                borderRadius: showsOverlay
                     ? borderRadius.resolve(Directionality.of(context))
                     : null,
                 child: face,
@@ -86,4 +96,20 @@ class LedgerStateFace extends StatelessWidget {
           : face,
     );
   }
+}
+
+/// The same as [LedgerStateSurface].
+@Deprecated('Use LedgerStateSurface. This was deprecated in ledger_ui 4.1.0.')
+class LedgerStateFace extends LedgerStateSurface {
+  /// The same as [LedgerStateSurface.new].
+  const LedgerStateFace({
+    required super.states,
+    required super.borderRadius,
+    required super.child,
+    super.ringInsets = EdgeInsets.zero,
+    super.sinks = true,
+    super.showsOverlay,
+    super.washes,
+    super.key,
+  });
 }

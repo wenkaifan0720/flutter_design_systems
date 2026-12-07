@@ -1426,3 +1426,525 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'LedgerComposerKind'
+
+  # 4.1.0: plain names for coined ones (the old names are deprecated).
+  - title: "Rename to 'sealColor'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'sealInk'
+        newName: 'sealColor'
+  - title: "Rename to 'sealColor'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      method: 'copyWith'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'sealInk'
+        newName: 'sealColor'
+  - title: "Rename to 'sealColor'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'sealInk'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'sealColor'
+  - title: "Rename to 'hatchColor'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'hatchInk'
+        newName: 'hatchColor'
+  - title: "Rename to 'hatchColor'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      method: 'copyWith'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'hatchInk'
+        newName: 'hatchColor'
+  - title: "Rename to 'hatchColor'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'hatchInk'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'hatchColor'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: 'from'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'darkPaper'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: 'from'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'nightPaper'
+        newName: 'darkPaper'
+  - title: "Rename to 'darkText'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: 'from'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'nightInk'
+        newName: 'darkText'
+  - title: "Rename to 'darkAccent'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: 'from'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'nightAccent'
+        newName: 'darkAccent'
+  - title: "Rename to 'fontFamily'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'face'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'fontFamily'
+  - title: "Rename to 'serifFontFamily'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'serifFace'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'serifFontFamily'
+  - title: "Rename to 'monoFontFamily'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'monoFace'
+      inClass: 'LedgerThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'monoFontFamily'
+  - title: "Rename to 'sideAction'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'sideAct'
+      inClass: 'LedgerChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'sideAction'
+  - title: "Rename to 'sideActionText'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'sideActText'
+      inClass: 'LedgerChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'sideActionText'
+  - title: "Rename to 'sideActionRingGap'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'sideActRingGap'
+      inClass: 'LedgerChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'sideActionRingGap'
+  - title: "Rename to 'sideActionRing'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'sideActRing'
+      inClass: 'LedgerChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'sideActionRing'
+  - title: "Rename to 'toastAction'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'toastAct'
+      inClass: 'LedgerChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'toastAction'
+  - title: "Rename to 'toastActionPadding'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'toastActPad'
+      inClass: 'LedgerChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'toastActionPadding'
+  - title: "Rename to 'minimumControlHeight'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'densityFloor'
+      inClass: 'LedgerChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'minimumControlHeight'
+  - title: "Rename to 'plainSealTurn'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      field: 'sealTurnInk'
+      inClass: 'LedgerChromeMetrics'
+    changes:
+      - kind: 'rename'
+        newName: 'plainSealTurn'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerStamp'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      method: 'copyWith'
+      inClass: 'LedgerStamp'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'ink'
+      inClass: 'LedgerStamp'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'child'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'words'
+      inClass: 'LedgerMoreLink'
+    changes:
+      - kind: 'rename'
+        newName: 'child'
+  - title: "Rename to 'details'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerDelta'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'words'
+        newName: 'details'
+  - title: "Rename to 'details'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'words'
+      inClass: 'LedgerDelta'
+    changes:
+      - kind: 'rename'
+        newName: 'details'
+  - title: "Rename to 'LedgerMediaBackground'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      class: 'LedgerMediaGround'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerMediaBackground'
+  - title: "Rename to 'textStyleOf'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      method: 'wordsOf'
+      inClass: 'LedgerTextField'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyleOf'
+  - title: "Rename to 'textStyleOf'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      method: 'wordsOf'
+      inClass: 'LedgerFilters'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyleOf'
+  - title: "Rename to 'actionLabel'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'actLabel'
+      inClass: 'LedgerNavItem'
+    changes:
+      - kind: 'rename'
+        newName: 'actionLabel'
+  - title: "Rename to 'LedgerSheetAction'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      class: 'LedgerSheetAct'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerSheetAction'
+  - title: "Rename to 'ledgerWidgetsLocalizationsDelegate'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      variable: 'ledgerWidgetsWords'
+    changes:
+      - kind: 'rename'
+        newName: 'ledgerWidgetsLocalizationsDelegate'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerFaceStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foregroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'ink'
+      inClass: 'LedgerFaceStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundColor'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerFaceStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'ground'
+      inClass: 'LedgerFaceStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerImpression'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'ink'
+      inClass: 'LedgerImpression'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'borderRadius'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerImpression'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'borderRadius'
+  - title: "Rename to 'borderRadius'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'wash'
+      inClass: 'LedgerImpression'
+    changes:
+      - kind: 'rename'
+        newName: 'borderRadius'
+  - title: "Rename to 'showsOverlay'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerStateFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'washes'
+        newName: 'showsOverlay'
+  - title: "Rename to 'showsOverlay'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      getter: 'washes'
+      inClass: 'LedgerStateFace'
+    changes:
+      - kind: 'rename'
+        newName: 'showsOverlay'
+  - title: "Rename to 'ledgerTextOf'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      function: 'ledgerWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'ledgerTextOf'
+  - title: "Rename to 'ledgerWithOpacity'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      function: 'ledgerInk'
+    changes:
+      - kind: 'rename'
+        newName: 'ledgerWithOpacity'
+  - title: "Rename to 'ledgerStrokedLine'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      function: 'ledgerInkedLine'
+    changes:
+      - kind: 'rename'
+        newName: 'ledgerStrokedLine'
+  - title: "Rename to 'LedgerSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      class: 'LedgerFace'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerSurface'
+  - title: "Rename to 'LedgerShellDestination'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      class: 'LedgerShellFace'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerShellDestination'
+  - title: "Rename to 'LedgerStateSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      class: 'LedgerStateFace'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerStateSurface'
+  - title: "Rename to 'LedgerOptionLabel'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      class: 'LedgerOptionWords'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerOptionLabel'
+  - title: "Rename to 'LedgerSurfaceStyle'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      class: 'LedgerFaceStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerSurfaceStyle'
+  - title: "Rename to 'textStyleOver'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      method: 'wordsOver'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyleOver'
+  - title: "Rename to 'themeOver'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      method: 'inked'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'themeOver'
+  - title: "Rename to 'textStyleIn'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      method: 'words'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyleIn'
+  - title: "Rename to 'showsOverlay'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: ''
+      inClass: 'LedgerStateSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'washes'
+        newName: 'showsOverlay'
+  - title: "Rename to 'action'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: 'act'
+      inClass: 'LedgerNavItem'
+    changes:
+      - kind: 'rename'
+        newName: 'action'
+  - title: "Rename to 'actionLabel'"
+    date: 2026-12-06
+    element:
+      uris: ['ledger_parts.dart', 'ledger_ui.dart']
+      constructor: 'act'
+      inClass: 'LedgerNavItem'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'actLabel'
+        newName: 'actionLabel'

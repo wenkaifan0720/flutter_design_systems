@@ -184,7 +184,7 @@ class LedgerBanner extends StatelessWidget {
                               children: [
                                 ledgerText(
                                   title,
-                                  style: so.words(
+                                  style: so.textStyleIn(
                                     t.rowTitle,
                                     so.foregroundColor ?? t.textPrimary,
                                   ),

@@ -122,7 +122,7 @@ class LedgerSplitButton extends StatelessWidget {
           width: _rule,
         );
     final words = so
-        .wordsOver(t.button)
+        .textStyleOver(t.button)
         .colored(ink)
         .copyWith(leadingDistribution: TextLeadingDistribution.even);
     final outer = ledgerRadius(t, so, RawCorner.full);
@@ -133,7 +133,7 @@ class LedgerSplitButton extends StatelessWidget {
       direction,
     ).resolve(direction).topLeft;
     return RawSplitButton(
-      label: ledgerWordsOf(label) ?? '',
+      label: ledgerTextOf(label) ?? '',
       onPressed: onPressed,
       actions: actions,
       menuLabel: menuLabel,
@@ -179,18 +179,18 @@ class LedgerSplitButton extends StatelessWidget {
             : BorderRadiusDirectional.horizontal(end: inner);
         final half = LedgerStyleOf([style, theme], states);
         final own = half.backgroundColor ?? fill;
-        final face = LedgerFace(
-          style: LedgerFaceStyle(
-            ink:
+        final face = LedgerSurface(
+          style: LedgerSurfaceStyle(
+            foregroundColor:
                 half.foregroundColor ??
                 (off ? (filled ? ink : t.textTertiary) : ink),
-            ground: BoxDecoration(
+            decoration: BoxDecoration(
               color: held ? Color.lerp(own, t.textPrimary, _impression) : own,
               borderRadius: corners.resolve(direction),
             ),
           ),
           builder: (context, s, _) => DecoratedBox(
-            decoration: s.ground,
+            decoration: s.decoration,
             child: SizedBox(
               height: height - 2 * ring.width,
               width: main ? null : floor.width,
@@ -207,7 +207,7 @@ class LedgerSplitButton extends StatelessWidget {
                             label,
                             maxLines: 1,
                             softWrap: false,
-                            style: words.colored(s.ink),
+                            style: words.colored(s.foregroundColor),
                           ),
                         ),
                       ),
@@ -223,14 +223,14 @@ class LedgerSplitButton extends StatelessWidget {
                           RawGlyph.dropdown,
                           LucideIcons.chevronDown,
                           size: so.iconSize ?? _glyph,
-                          color: s.ink,
+                          color: s.foregroundColor,
                         ),
                       ),
                     ),
             ),
           ),
         );
-        return LedgerStateFace(
+        return LedgerStateSurface(
           states: states,
           borderRadius: corners,
           sinks: false,
@@ -254,7 +254,7 @@ class LedgerSplitButton extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               widthFactor: 1,
-              child: LedgerOptionWords(
+              child: LedgerOptionLabel(
                 Text(action.label),
                 states: states,
                 style: type.colored(

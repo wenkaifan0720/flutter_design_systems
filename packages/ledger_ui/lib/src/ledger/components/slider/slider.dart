@@ -349,7 +349,7 @@ class _LedgerSliderState extends State<LedgerSlider> {
       child: Semantics(
         slider: true,
         enabled: _live,
-        label: ledgerWordsOf(widget.label),
+        label: ledgerTextOf(widget.label),
         value: _spoken(value),
         increasedValue: _spoken(_snap(value + _stepOf())),
         decreasedValue: _spoken(_snap(value - _stepOf())),
@@ -385,13 +385,15 @@ class _LedgerSliderState extends State<LedgerSlider> {
                           upper: true,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: so.wordsOver(t.label.colored(t.textSecondary)),
+                          style: so.textStyleOver(
+                            t.label.colored(t.textSecondary),
+                          ),
                         ),
                       ),
                       Text.rich(
                         TextSpan(
                           text: _figure(value),
-                          style: so.words(
+                          style: so.textStyleIn(
                             t.amount,
                             so.foregroundColor ?? t.textPrimary,
                           ),
@@ -399,7 +401,7 @@ class _LedgerSliderState extends State<LedgerSlider> {
                             if (widget.unit != null)
                               TextSpan(
                                 text: ' ${widget.unit}',
-                                style: so.wordsOver(
+                                style: so.textStyleOver(
                                   t.bodySmall.colored(t.textSecondary),
                                 ),
                               ),

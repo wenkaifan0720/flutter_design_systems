@@ -120,13 +120,15 @@ class LedgerPopover extends StatelessWidget {
                   if (title case final head?)
                     ledgerText(
                       head,
-                      style: so.words(
+                      style: so.textStyleIn(
                         t.rowTitle,
                         so.foregroundColor ?? t.textPrimary,
                       ),
                     ),
                   DefaultTextStyle.merge(
-                    style: so.wordsOver(t.bodySmall.colored(t.textSecondary)),
+                    style: so.textStyleOver(
+                      t.bodySmall.colored(t.textSecondary),
+                    ),
                     child: child,
                   ),
                 ],

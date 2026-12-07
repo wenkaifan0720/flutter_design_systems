@@ -22,7 +22,7 @@ void main() {
     'dark': LedgerThemeData.dark(),
     'from by night': LedgerThemeData.from(
       paper: const Color(0xFFF4EFE4),
-      ink: const Color(0xFF1C1B17),
+      text: const Color(0xFF1C1B17),
       accent: const Color(0xFF2F6B4F),
       brightness: Brightness.dark,
     ),
