@@ -14,7 +14,7 @@ import '../../theme.dart';
 
 /// A few words on a control (what a glyph does, a figure's full value): the
 /// toast's dark slip in the small radius, [message] in the mono on it,
-/// above the control (below it when there is no room). It stands after a
+/// above the control (below it when there is no space). It stands after a
 /// pointer rests half a second, at once when the keys bring the focus to the
 /// control, or on a long press; the pointer may move onto it, Escape hides
 /// it, and it goes as the pointer or the focus leaves. A screen reader hears
@@ -35,7 +35,7 @@ class LedgerTooltip extends StatelessWidget {
     super.key,
   });
 
-  /// The words.
+  /// The text.
   final String message;
 
   /// The control explained.

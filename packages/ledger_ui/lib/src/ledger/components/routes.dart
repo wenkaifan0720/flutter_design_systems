@@ -5,12 +5,12 @@ import '../theme.dart';
 
 /// The go_router [Page] for a route pushed off a root: its route is laid
 /// down in Ledger's page motion (`LedgerPageTransitions`, which the host
-/// sets on every platform), standing on the theme's ground.
+/// sets on every platform), standing on the theme's background.
 ///
 /// Its chrome is derived, never authored: an [LedgerScreen] inside reads the
 /// route's register and draws the round back button. Build one through
 /// `ChromeRoutes.page(ledgerChrome, ...)`, which keys it and, on a media
-/// ground, stands it in the dark tokens under a light status bar.
+/// background, stands it in the dark tokens under a light status bar.
 ///
 /// ```dart
 /// LedgerPage<void>(name: 'account', child: const AccountPage())
@@ -27,7 +27,7 @@ class LedgerPage<T> extends Page<T> {
 }
 
 /// The route of a [LedgerPage]: the theme's page transition (Ledger's, under
-/// the host), its content on the theme's ground, rebuilt from the page
+/// the host), its content on the theme's background, rebuilt from the page
 /// whenever the page changes.
 class _LedgerPageRoute<T> extends PageRoute<T>
     with MaterialRouteTransitionMixin<T> {

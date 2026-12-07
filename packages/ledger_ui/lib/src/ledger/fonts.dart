@@ -1,18 +1,18 @@
-/// Where Ledger's faces come from. The `ledger_ui` package bundles Inter
+/// Where Ledger's surfaces come from. The `ledger_ui` package bundles Inter
 /// Tight, Instrument Serif and IBM Plex Mono and sets [ledgerFontPackage] to
-/// its own name; a host app that bundles the faces itself leaves it null.
+/// its own name; a host app that bundles the typefaces itself leaves it null.
 library;
 
 import 'package:flutter/services.dart';
 
-/// The package that bundles Ledger's faces, or null when the app does. Every
+/// The package that bundles Ledger's surfaces, or null when the app does. Every
 /// Ledger text style passes it as `TextStyle.package`.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? ledgerFontPackage = 'ledger_ui';
 
 /// [family] under the name Flutter registers it by: `PlexMono` when the app
 /// bundles it, `packages/ledger_ui/PlexMono` from the package. A test that
-/// loads the faces itself loads them under this name.
+/// loads the typefaces itself loads them under this name.
 ///
 /// ```dart
 /// final loader = FontLoader(ledgerFontFamily('PlexMono'))..addFont(bytes);
@@ -21,7 +21,7 @@ const String? ledgerFontPackage = 'ledger_ui';
 String ledgerFontFamily(String family) =>
     ledgerFontPackage == null ? family : 'packages/$ledgerFontPackage/$family';
 
-/// The faces Ledger bundles, by family, each file's name under
+/// The surfaces Ledger bundles, by family, each file's name under
 /// `assets/fonts/`.
 const Map<String, List<String>> _faces = {
   'InterTight': ['InterTight-Variable'],
@@ -29,7 +29,7 @@ const Map<String, List<String>> _faces = {
   'PlexMono': ['PlexMono-Regular', 'PlexMono-Medium'],
 };
 
-/// Loads the faces Ledger bundles and the Lucide icon font its parts draw their
+/// Loads the surfaces Ledger bundles and the Lucide icon font its parts draw their
 /// glyphs from into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and

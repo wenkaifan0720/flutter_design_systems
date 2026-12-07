@@ -9,27 +9,27 @@ import '../theme.dart';
 import 'toast.dart';
 
 /// Ledger over a whole app, its one mount: the theme for the brightness in
-/// force ([theme] by day, [darkTheme] by night), published
-/// as a [LedgerTheme]; the ground painted behind the app, the body type as
+/// force ([theme] in light mode, [darkTheme] in dark mode), published
+/// as a [LedgerTheme]; the background painted behind the app, the body type as
 /// the default text style, the status bar's polarity, Ledger's page motion
 /// for pushed routes, and the toasts ([LedgerToaster]) for
 /// `LedgerToast.show`. It lets the reader's text size reach [maxTextScale]
 /// (200%): rows grow and wrap to it, and past it a page stands at 200%
-/// rather than break. Day to night, or one palette to another, the paper and
-/// the ink fade across in [LedgerMotion.slow] ([AnimatedLedgerTheme]); with
+/// rather than break. Light to dark, or one palette to another, the paper and
+/// the text colour fade across in [LedgerMotion.slow] ([AnimatedLedgerTheme]); with
 /// reduced motion on they change at once.
 ///
 /// [LedgerApp] mounts one. An app on `MaterialApp`, `CupertinoApp` or
 /// `WidgetsApp` mounts it once in the app's `builder`, above its
 /// Navigator, so every page, dialog and menu stands inside it. A bare [LedgerTheme] gives a
-/// subtree the theme alone: no toasts, no ground, no fade.
+/// subtree the theme alone: no toasts, no background, no fade.
 ///
 /// The host follows the device's platform for behaviour (scroll physics, text
 /// selection, back gestures) unless given a [platform]: a preview drawing one
 /// platform's screen on another device passes the one it draws.
 ///
-/// How its settings combine: [brightness] (or the platform) picks day or
-/// night. By day the theme is [theme]; by night it is [darkTheme]. Either
+/// How its settings combine: [brightness] (or the platform) picks light or
+/// dark. In light mode the theme is [theme]; in dark mode it is [darkTheme]. Either
 /// left out is Ledger's own book in that brightness
 /// ([LedgerThemeData.light], [LedgerThemeData.dark]). [density], when given, stands
 /// over both, whichever theme they come from. The window's width changes
@@ -56,7 +56,7 @@ class LedgerHost extends StatelessWidget {
     super.key,
   });
 
-  /// The light theme; null is Ledger's own book by day,
+  /// The light theme; null is Ledger's own book in light mode,
   /// [LedgerThemeData.light] (an app's own colours: [LedgerThemeData.from]).
   final LedgerThemeData? theme;
 
@@ -72,7 +72,7 @@ class LedgerHost extends StatelessWidget {
   /// device's.
   final TargetPlatform? platform;
 
-  /// How tightly controls and rows are set, by day and by night; null keeps
+  /// How tightly controls and rows are set, in light and dark mode; null keeps
   /// the theme's own (a palette's follows the platform: compact on a
   /// desktop).
   ///
@@ -146,7 +146,7 @@ class LedgerHost extends StatelessWidget {
     return outermost ?? Navigator.of(context);
   }
 
-  /// The status bar's polarity over [theme]'s ground.
+  /// The status bar's polarity over [theme]'s background.
   static SystemUiOverlayStyle systemBarsOf(LedgerThemeData theme) =>
       theme.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
 
@@ -273,11 +273,11 @@ class _HostMark extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// Stands [child] on the media ground: the host's dark tokens under a light
+/// Stands [child] on the media background: the host's dark tokens under a light
 /// status bar, for chrome drawn over a full-bleed photograph or video (the
 /// shell's bar on a media tab). Nothing in it blurs.
 class LedgerMediaBackground extends StatelessWidget {
-  /// Stands [child] on the media ground.
+  /// Stands [child] on the media background.
   const LedgerMediaBackground({required this.child, super.key});
 
   /// The chrome drawn over the media.
@@ -317,7 +317,7 @@ ThemeData _materialThemeFor(LedgerThemeData t, TargetPlatform platform) =>
     _materialThemes[platform]![t] ??= _ledgerMaterialTheme(t, platform);
 
 /// The thin Material `ThemeData` the platform primitives under a
-/// [LedgerHost] still read: a `Scaffold`'s ground, a `TextField`'s
+/// [LedgerHost] still read: a `Scaffold`'s background, a `TextField`'s
 /// selection tint and cursor, a sheet's route. No token lives here;
 /// Ledger components read [LedgerThemeData] through
 /// `context.ledgerTheme`.

@@ -11,8 +11,8 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 
 /// A rule between parts of a page: the hairline between rows, [strong] the
-/// ink rule under a head, [total] the accountant's double rule over a sum.
-/// With a [label] the rule breaks for it at the reading start, the words in
+/// dark rule under a head, [total] the accountant's double rule over a sum.
+/// With a [label] the rule breaks for it at the reading start, the text in
 /// the mono capitals (OCTOBER, EARLIER), and a screen reader hears them as a
 /// heading; without, it says nothing. [vertical] stands it upright between
 /// columns, as tall as its row.
@@ -31,10 +31,10 @@ class LedgerDivider extends StatelessWidget {
     super.key,
   }) : assert(!(vertical && label != null));
 
-  /// The words the rule breaks for.
+  /// The text the rule breaks for.
   final Widget? label;
 
-  /// Whether it is the ink rule.
+  /// Whether it is the dark rule.
   final bool strong;
 
   /// Whether it is the double rule over a sum.

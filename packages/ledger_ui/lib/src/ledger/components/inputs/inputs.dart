@@ -28,16 +28,16 @@ import '../slider/slider.dart' show LedgerSlider;
 import '../text-field/text_field.dart';
 import '../../parts/content.dart';
 
-/// A segmented set of words: the range of a chart (1M 3M 1Y
-/// All), Today or Later. The chosen one is set in the ink, the rest in
-/// the mono's second ink, all in one ring of the light paper; [onChanged]
+/// A segmented set of text: the range of a chart (1M 3M 1Y
+/// All), Today or Later. The chosen one is set in the text colour, the rest in
+/// the mono's secondary text colour, all in one ring of the light paper; [onChanged]
 /// null shows the set without letting it change. The chips are radios of
 /// one group: one Tab stop, on the chosen one; the arrows move and choose,
 /// round the ends. The ring is as wide as its chips, at the start of a
 /// wider slot.
 /// Keyboard focus rules the double rule under the focused chip, as wide
 /// as the chip and touching it. The options are any values: [labelOf]
-/// words each (its `toString()` when null), so a range can be an enum.
+/// text each (its `toString()` when null), so a range can be an enum.
 ///
 /// ```dart
 /// LedgerSegmentedControl(options: const ['1M', '3M', '1Y', 'All'], value: '1Y', onChanged: (r) {})
@@ -67,7 +67,7 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
   /// change.
   final ValueChanged<T>? onChanged;
 
-  /// The words of each segment; null: the value's `toString()`.
+  /// The text of each segment; null: the value's `toString()`.
   final String Function(T option)? labelOf;
 
   /// Each segment's look, over `components.segmentedControl`. The chosen
@@ -245,11 +245,11 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
 }
 
 /// Filter pills: each its own ring of the light paper, the
-/// chosen one in the ink, wrapping 6 apart; [value] null chooses none, and a
+/// chosen one in the text colour, wrapping 6 apart; [value] null chooses none, and a
 /// press on the chosen pill clears it. Read as a radio group named
 /// [semanticLabel], each pill checked or not. [onChanged] null shows them without letting
 /// them change. [optionKeys] keys each pill by its value. The options are
-/// any values: [labelOf] words each (its `toString()` when null).
+/// any values: [labelOf] text each (its `toString()` when null).
 ///
 /// ```dart
 /// LedgerFilters(semanticLabel: 'Direction', options: const ['All', 'Money in', 'Money out'], value: 'All', onChanged: (f) {})
@@ -287,7 +287,7 @@ class LedgerFilters<T> extends StatelessWidget {
   /// target); an option it leaves out stands unkeyed.
   final Map<T, Key>? optionKeys;
 
-  /// The words of each pill; null: the value's `toString()`.
+  /// The text of each pill; null: the value's `toString()`.
   final String Function(T option)? labelOf;
 
   /// Each pill's look, over `components.toggleGroup` (the same pill). The
@@ -302,7 +302,7 @@ class LedgerFilters<T> extends StatelessWidget {
   @Deprecated('Use textStyleOf. This was deprecated in ledger_ui 4.1.0.')
   String wordsOf(T option) => textStyleOf(option);
 
-  /// The words of [option].
+  /// The text of [option].
   String textStyleOf(T option) => labelOf?.call(option) ?? '$option';
 
   @override
@@ -437,8 +437,8 @@ class LedgerFilters<T> extends StatelessWidget {
 }
 
 /// The switch: 44 by 26, its knob of the light paper on the
-/// darker paper, at the end on the ink when on; a null [onChanged] dims it
-/// to .45. It lays out at the tap floor round its face. Says its [semanticLabel] and whether it
+/// darker paper, at the end on the text colour when on; a null [onChanged] dims it
+/// to .45. It lays out at the minimum tap target round its surface. Says its [semanticLabel] and whether it
 /// is on.
 ///
 /// ```dart
@@ -473,7 +473,7 @@ class LedgerSwitch extends StatelessWidget {
   /// Called with the flipped value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The spoken name: the switch draws no words of its own.
+  /// The spoken name: the switch draws no text of its own.
   final String? semanticLabel;
 
   /// The switch's focus; the switch makes its own when none is given, and never
@@ -568,7 +568,7 @@ class LedgerSwitch extends StatelessWidget {
   static const double _off = .45;
 }
 
-/// A switch's inks, off and on: its track, its ring and its knob.
+/// A switch's colours, off and on: its track, its ring and its knob.
 @immutable
 class _SwitchInks {
   const _SwitchInks({
@@ -652,7 +652,7 @@ class _SwitchPainter extends CustomPainter {
 
 /// A switch's row: its glyph, its [title] and [subtitle],
 /// the [LedgerSwitch] at the end; the whole row flips it. A null
-/// [onChanged] dims it (the third ink). Says its title and whether it is on.
+/// [onChanged] dims it (the tertiary text colour). Says its title and whether it is on.
 ///
 /// ```dart
 /// LedgerToggleRow(icon: Icon(LucideIcons.receipt), title: Text('Bills'), subtitle: Text('A reminder before each bill is due'), value: true, onChanged: (on) {})
@@ -834,8 +834,8 @@ class LedgerToggleRow extends StatelessWidget {
 /// A setting's row: its glyph, its [title] on the dot leader
 /// (6 clear, 8 at the least) to its [value], its [subtitle] under it, a
 /// faint chevron at the end. With [onTap] it opens its setting. With none
-/// it opens nothing and stands in the full ink, read as its words rather
-/// than as a control. [enabled] false holds it in the third ink, a control
+/// it opens nothing and stands in the primary text colour, read as its text rather
+/// than as a control. [enabled] false holds it in the tertiary text colour, a control
 /// that cannot be used now (a frozen card's limit). Says its title and
 /// value.
 ///
@@ -877,7 +877,7 @@ class LedgerSettingRow extends StatelessWidget {
   /// What a screen reader says; null says the title and value.
   final String? semanticLabel;
 
-  /// Opens the setting; null makes the row words, not a control.
+  /// Opens the setting; null makes the row text, not a control.
   final VoidCallback? onTap;
 
   /// {@macro ledger.focusNode}
@@ -886,7 +886,7 @@ class LedgerSettingRow extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Whether it can be used now; false holds it in the third ink, a button
+  /// Whether it can be used now; false holds it in the tertiary text colour, a button
   /// that says it is not enabled.
   final bool enabled;
 
@@ -1041,9 +1041,9 @@ class LedgerSettingRow extends StatelessWidget {
 
 /// The search field, a round field of the light paper 46
 /// tall: as a link ([onTap]: Activity's, leading to the search) its glyph
-/// and [hintText]; live (no onTap) ringed in the ink, the words typed
+/// and [hintText]; live (no onTap) ringed in the text colour, the text typed
 /// in the medium, a round clear at its end when [onCleared] is set and it
-/// holds words ([clearKey] keys it). Says its [semanticLabel].
+/// holds text ([clearKey] keys it). Says its [semanticLabel].
 ///
 /// ```dart
 /// LedgerSearchField(hintText: 'Search merchants and categories', onTap: () => open('/activity/search'))
@@ -1066,7 +1066,7 @@ class LedgerSearchField extends StatelessWidget {
     super.key,
   });
 
-  /// The words shown while it is empty; null is the shared words' Search
+  /// The text shown while it is empty; null is the shared text's Search
   /// ([RawWidgetsLocalizations.searchFieldLabel]).
   final String? hintText;
 
@@ -1076,21 +1076,21 @@ class LedgerSearchField extends StatelessWidget {
   /// Makes the field a link to the search.
   final VoidCallback? onTap;
 
-  /// The words typed; the field makes its own when none is given, and never
+  /// The text typed; the field makes its own when none is given, and never
   /// disposes one it was given.
   final TextEditingController? controller;
 
-  /// Called with the words as they are typed.
+  /// Called with the text as they are typed.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the words when the keyboard submits them.
+  /// Called with the text when the keyboard submits them.
   final ValueChanged<String>? onSubmitted;
 
   /// Called when the round clear empties it.
   final VoidCallback? onCleared;
 
   /// What a screen reader says the round clear is; null is the shared
-  /// words' Clear ([RawWidgetsLocalizations.clearButtonTooltip]).
+  /// text's Clear ([RawWidgetsLocalizations.clearButtonTooltip]).
   final String? clearLabel;
 
   /// {@macro ledger.focusNode}
@@ -1302,14 +1302,14 @@ class LedgerSearchField extends StatelessWidget {
 }
 
 /// A form's field: its [labelText] in the small capitals, then on
-/// the ink rule the words typed (the medium at 16; the [hintText] in
-/// the third ink) after an optional serif [prefix] ($), its [note] under
+/// the dark rule the text typed (the medium at 16; the [hintText] in
+/// the tertiary text colour) after an optional serif [prefix] ($), its [note] under
 /// it. 16 above it. Says its label. A [child] stands in the typed line's
-/// place, a control rather than words (a cheque's When and its chips: 4
+/// place, a control rather than text (a cheque's When and its chips: 4
 /// above it, 6 under it, at its start, no rule). A [value] stands there
-/// read only: the words as typed, which no one here types (a transfer's
-/// note shown on its cheque). On a cheque the rule is the faint ink
-///, the ink off one. A control that names itself in the label's words (a
+/// read only: the text as typed, which no one here types (a transfer's
+/// note shown on its cheque). On a cheque the rule is the faint text colour
+///, the text colour off one. A control that names itself in the label's text (a
 /// slider's `label`, a switch's `semanticLabel`) is heard saying them once.
 ///
 /// ```dart
@@ -1348,20 +1348,20 @@ class LedgerField extends StatelessWidget {
   /// The field's name, in the small capitals over it.
   final String labelText;
 
-  /// The words typed; the field makes its own when none is given, and never
+  /// The text typed; the field makes its own when none is given, and never
   /// disposes one it was given.
   final TextEditingController? controller;
 
-  /// The words shown while it is empty.
+  /// The text shown while it is empty.
   final String? hintText;
 
-  /// Words in the serif before the typed ones (`$`).
+  /// Text in the serif before the typed ones (`$`).
   final String? prefix;
 
   /// A line under the field.
   final Widget? note;
 
-  /// Called with the words as they are typed.
+  /// Called with the text as they are typed.
   final ValueChanged<String>? onChanged;
 
   /// {@macro ledger.autofocus}
@@ -1376,7 +1376,7 @@ class LedgerField extends StatelessWidget {
   /// A control in the typed line's place; it speaks for itself.
   final Widget? child;
 
-  /// Words shown read only on the typed line, read as the field's value.
+  /// Text shown read only on the typed line, read as the field's value.
   final String? value;
 
   /// Its look, over `components.textField`.
@@ -1675,17 +1675,17 @@ class LedgerStepper extends StatelessWidget {
   /// form's [LedgerStepperSize.field].
   final LedgerStepperSize size;
 
-  /// Formats the value a screen reader hears, and the figure's words. Null
+  /// Formats the value a screen reader hears, and the figure's text. Null
   /// is the plain number in the reader's digits, on both sizes; money is
   /// the caller's (`(value) => LedgerFormat.money(context, value, showCents: false)`
   /// for a budget's whole dollars). A field shows the plain number either
   /// way.
   final String Function(num value)? format;
 
-  /// The lower ring's words; null reads 'Lower' and the [labelText].
+  /// The lower ring's text; null reads 'Lower' and the [labelText].
   final String? lowerLabel;
 
-  /// The raise ring's words; null reads 'Raise' and the [labelText].
+  /// The raise ring's text; null reads 'Raise' and the [labelText].
   final String? raiseLabel;
 
   /// Called with the new sum; null holds it.

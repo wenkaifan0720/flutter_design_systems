@@ -14,7 +14,7 @@ import '../../parts/styled.dart';
 
 /// A notification's row: its glyph, its [title] on the dot
 /// leader to [when] (the time today, else the date) and its [body] under
-/// it, the title free to wrap. An [unread] one stands on the green wash
+/// it, the title free to wrap. An [unread] one stands on the green overlay
 /// fading across (14 by 12 inside, 6 round), its glyph green, its title
 /// semibold and tagged, its time green. One link, read as its title (and
 /// unread).
@@ -54,7 +54,7 @@ class LedgerNoteRow extends StatelessWidget {
   /// Whether the owner has not seen it yet.
   final bool unread;
 
-  /// The tag after an unread title's words (New).
+  /// The tag after an unread title's text (New).
   /// Null says `LedgerLocalizations.unread` ("New" in English).
   final Widget? unreadTag;
 
@@ -206,15 +206,15 @@ class LedgerNoteRow extends StatelessWidget {
   }
 }
 
-/// What an act does, one line of it: a glyph (the ink's ring
-/// for what stops), its [title] in the semibold over its words in the
-/// second ink at 14; 12 above and below.
+/// What an action does, one line of it: a glyph (the text colour's ring
+/// for what stops), its [title] in the semibold over its text in the
+/// secondary text colour at 14; 12 above and below.
 ///
 /// ```dart
 /// LedgerEffect(icon: Icon(LucideIcons.ban), title: Text('Declined'), text: Text('New purchases and cash withdrawals.'), blocking: true)
 /// ```
 class LedgerEffect extends StatelessWidget {
-  /// One thing an act does: [title] and its [text].
+  /// One thing an action does: [title] and its [text].
   const LedgerEffect({
     required this.icon,
     required this.title,
@@ -230,10 +230,10 @@ class LedgerEffect extends StatelessWidget {
   /// What it does, in the semibold.
   final Widget title;
 
-  /// More of it, in the second ink.
+  /// More of it, in the secondary text colour.
   final Widget text;
 
-  /// Ringed in the ink: something it stops.
+  /// Ringed in the text colour: something it stops.
   final bool blocking;
 
   /// Its look, over `components.notice`.
@@ -304,7 +304,7 @@ class LedgerEffect extends StatelessWidget {
   }
 }
 
-/// What an act does, all of it: its [LedgerEffect]s one under
+/// What an action does, all of it: its [LedgerEffect]s one under
 /// another, a hairline between each and the next (none
 /// under the last); 6 under what leads it. A freeze dialog's body under
 /// its lead, and the frozen card's notice ([ruled]: a hairline above the
@@ -314,7 +314,7 @@ class LedgerEffect extends StatelessWidget {
 /// LedgerEffects(children: [LedgerEffect(icon: Icon(LucideIcons.ban), title: Text('Declined'), text: Text('New purchases and cash withdrawals.'), blocking: true), LedgerEffect(icon: Icon(LucideIcons.check), title: Text('Still goes through'), text: Text('Autopay on Nov 12, refunds and payments.'))])
 /// ```
 class LedgerEffects extends StatelessWidget {
-  /// The effects of an act, [children], one under another.
+  /// The effects of an action, [children], one under another.
   const LedgerEffects({
     required this.children,
     this.ruled = false,
@@ -331,7 +331,7 @@ class LedgerEffects extends StatelessWidget {
   /// Its look, over `components.notice`.
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: the effects are lines
-  /// between hairlines, with no face to round.
+  /// between hairlines, with no surface to round.
   ///
   /// Reads only `edge`, `side` and `padding`.
   final LedgerStyle? style;

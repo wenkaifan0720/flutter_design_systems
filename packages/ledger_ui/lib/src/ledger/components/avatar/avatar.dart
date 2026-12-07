@@ -13,7 +13,7 @@ import '../../parts/face.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
-/// The owner's avatar: their [initials] in the italic serif on a 36 ink
+/// The owner's avatar: their [initials] in the italic serif on a 36 dark
 /// disc, saying [semanticLabel] (Profile and settings). A null [onTap] draws it
 /// unpressable (the sidebar's foot presses as a whole).
 ///

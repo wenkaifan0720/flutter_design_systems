@@ -1,4 +1,4 @@
-/// A toggle group in Ledger's hand: the filter pills' face over ui_core's
+/// A toggle group in Ledger's hand: the filter pills' surface over ui_core's
 /// [RawSegmentedButton], or over Flutter's RadioGroup for one choice.
 library;
 
@@ -17,18 +17,18 @@ import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 
-/// A row of pills over [options] (`.filters`' face), one tab stop for the
-/// row: each its own ring of the light paper, a chosen one in the ink. One
+/// A row of pills over [options] (`.filters`' surface), one tab stop for the
+/// row: each its own ring of the light paper, a chosen one in the text colour. One
 /// choice is a group of radios: the Tab stop is the chosen pill, and all
 /// four arrows move and choose, round the ends and past one turned off;
 /// with [multiSelectionEnabled] each pill toggles on its own (a register's columns
 /// shown), the arrows moving along it, mirrored right to left. Home and End
 /// go to its ends; Space and Enter press. A hover takes the ring to the
 /// strong rule, a press sinks the pill, the keyboard's focus rules the
-/// double rule under it. Each pill lays out at the tap floor round its 32 face
-/// (40 for a finger, 24 for a pointer), so a tap anywhere in that room
+/// double rule under it. Each pill lays out at the minimum tap target round its 32 surface
+/// (40 for a finger, 24 for a pointer), so a tap anywhere in that space
 /// reaches it. [labelOf] names
-/// each option (its words and its spoken name); [onSelectionChanged] null shows the
+/// each option (its text and its spoken name); [onSelectionChanged] null shows the
 /// row without letting it change.
 ///
 /// ```dart
@@ -58,7 +58,7 @@ class LedgerToggleGroup<T> extends StatelessWidget {
   /// What the row chooses, for a screen reader.
   final String semanticLabel;
 
-  /// Each value's words.
+  /// Each value's text.
   final String Function(T value) labelOf;
 
   /// Called with the new choice; null shows the row without letting it

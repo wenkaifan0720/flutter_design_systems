@@ -1,4 +1,4 @@
-/// A note's words written on ruled paper, in Ledger's hand.
+/// A note's text written on ruled paper, in Ledger's hand.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -13,11 +13,11 @@ import '../../style.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
-/// Longer words (a memo on a payment, a note to a budget) written on
-/// ruled paper: each line of the words stands on a faint rule a line apart,
-/// [minLines] of them before anything is typed and more as the words run
+/// Longer text (a memo on a payment, a note to a budget) written on
+/// ruled paper: each line of the text stands on a faint rule a line apart,
+/// [minLines] of them before anything is typed and more as the text runs
 /// on, up to [maxLines] before it scrolls; the last rule is the field's
-/// ink rule, doubled while it has focus, as on every Ledger field. Its
+/// colour rule, doubled while it has focus, as on every Ledger field. Its
 /// [labelText] in the small capitals over the paper, its [helperText] or [errorText]
 /// under. With a [maxLength] the count of what is left stands in the
 /// paper's foot at the reading end, in the mono, turning vermilion once it
@@ -56,7 +56,7 @@ class LedgerTextArea extends StatefulWidget {
   /// The small capitals over the paper.
   final String? labelText;
 
-  /// Words in the third ink while it is empty.
+  /// Text in the tertiary text colour while it is empty.
   final String? hintText;
 
   /// The note under the paper.
@@ -65,7 +65,7 @@ class LedgerTextArea extends StatefulWidget {
   /// What is wrong, in the vermilion; it replaces [helperText].
   final String? errorText;
 
-  /// Its words; null: its own.
+  /// Its text; null: its own.
   final TextEditingController? controller;
 
   /// {@macro ledger.focusNode}
@@ -83,25 +83,25 @@ class LedgerTextArea extends StatefulWidget {
   /// Whether the label carries the required mark.
   final bool isRequired;
 
-  /// Whether it takes words.
+  /// Whether it takes text.
   final bool enabled;
 
-  /// Whether its words can be read and selected but not changed.
+  /// Whether its text can be read and selected but not changed.
   final bool readOnly;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Checks the words when the enclosing `RawForm` (or Flutter's `Form`)
-  /// validates, as `TextFormField`'s validator does: the words it returns
+  /// Checks the text when the enclosing `RawForm` (or Flutter's `Form`)
+  /// validates, as `TextFormField`'s validator does: the text it returns
   /// show under the field as its [errorText] would. Null, with [onSaved]
   /// null too: the field takes no part in a form.
   final FormFieldValidator<String>? validator;
 
-  /// Given the words when the enclosing form saves.
+  /// Given the text when the enclosing form saves.
   final FormFieldSetter<String>? onSaved;
 
   /// When [validator] runs before the form is submitted; null: as the form
@@ -109,8 +109,8 @@ class LedgerTextArea extends StatefulWidget {
   final AutovalidateMode? autovalidateMode;
 
   /// The field's look, over `components.textField`. Its `edge` is the rule's
-  /// ink, `fill` a paper behind the written line, `padding` round the line,
-  /// `foreground` the words' ink and `textStyle` the words'; a field is
+  /// colour, `fill` a paper behind the written line, `padding` round the line,
+  /// `foreground` the text colour and `textStyle` the text's; a field is
   /// `focused`, `error` or `disabled` as it stands.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

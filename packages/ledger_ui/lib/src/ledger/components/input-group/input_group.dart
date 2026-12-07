@@ -18,10 +18,10 @@ import '../../parts/styled.dart';
 /// A field and its add-ons as one control (a web address's `https://` and
 /// `.ledger.app`, a weight's `kg`, a code's copy button): each add-on in a
 /// column of its own on the field's one rule, a hairline between it and the
-/// words, as a ledger rules its columns. The add-on words stand in the mono
-/// in the second ink, the third while the field cannot be used; [action]
+/// text, as a ledger rules its columns. The add-on text stands in the mono
+/// in the secondary text colour, the third while the field cannot be used; [action]
 /// (a Ledger icon button, say) closes the line at the reading end. A tap on
-/// the frame or a word add-on puts the caret in the words. Its label, its
+/// the frame or a word add-on puts the caret in the text. Its label, its
 /// help or error, its focus rule as every Ledger field's.
 ///
 /// ```dart
@@ -51,7 +51,7 @@ class LedgerInputGroup extends StatefulWidget {
   /// The small capitals over the line.
   final String? labelText;
 
-  /// Words in the third ink while it is empty.
+  /// Text in the tertiary text colour while it is empty.
   final String? hintText;
 
   /// The note under the rule.
@@ -60,16 +60,16 @@ class LedgerInputGroup extends StatefulWidget {
   /// What is wrong, in the vermilion; it replaces [helperText].
   final String? errorText;
 
-  /// The add-on before the words.
+  /// The add-on before the text.
   final Widget? before;
 
-  /// The add-on after the words.
+  /// The add-on after the text.
   final Widget? after;
 
   /// A control closing the line (a copy or a clear button).
   final Widget? action;
 
-  /// Its words; null: its own.
+  /// Its text; null: its own.
   final TextEditingController? controller;
 
   /// {@macro ledger.focusNode}
@@ -84,15 +84,15 @@ class LedgerInputGroup extends StatefulWidget {
   /// Whether the label carries the required mark.
   final bool isRequired;
 
-  /// Whether it takes words.
+  /// Whether it takes text.
   final bool enabled;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Its look, over `components.textField`: its words, its hint and add-ons'
-  /// ink, its column rules, and the frame's paper, rule, corners, lift,
-  /// sizes and room ([LedgerFieldFrame]).
+  /// Its look, over `components.textField`: its text, its hint and add-ons'
+  /// colour, its column rules, and the frame's paper, rule, corners, lift,
+  /// sizes and space ([LedgerFieldFrame]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,

@@ -13,8 +13,8 @@ import '../../parts/styled.dart';
 /// The brand mark: a ruled globe, its lower half engraved in 45° hatching,
 /// drawn in the green as Ledger's `brand_mark` draws it on its 24 grid
 /// (the ring 10.6 round at 1.3, the rule across at 1.3, the hatch 2.3 apart
-/// at .8 inside 8.6, under the rule). Scales with [size]; [color] inks it
-/// otherwise (a card's face prints it in its own green).
+/// at .8 inside 8.6, under the rule). Scales with [size]; [color] colours it
+/// otherwise (a card's surface prints it in its own green).
 ///
 /// ```dart
 /// LedgerBrandMark()
@@ -30,7 +30,7 @@ class LedgerBrandMark extends StatelessWidget {
   /// Its width and height.
   final double size;
 
-  /// Its ink; null is the green.
+  /// Its text colour; null is the green.
   final Color? color;
 
   @override
@@ -131,9 +131,9 @@ class LedgerWordmark extends StatelessWidget {
     return title == null || title.isEmpty ? null : title;
   }
 
-  /// Its look, over `components.topBar`: the name's words and ink, the room
+  /// Its look, over `components.topBar`: the name's text and text colour, the space
   /// round the mark and its touch target. `fill`, `side` and the corners
-  /// don't apply: a wordmark is ink on the bar, with no face.
+  /// don't apply: a wordmark is text colour on the bar, with no surface.
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `tapTargetSize`.

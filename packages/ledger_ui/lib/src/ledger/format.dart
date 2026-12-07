@@ -7,7 +7,7 @@ import 'components/host.dart' show LedgerHost;
 
 /// Ledger's display formatting: the money, days, clock times and counts a
 /// finance screen prints, in the shapes a bank statement writes them, in the
-/// reader's language. Each member that writes words or figures takes the
+/// reader's language. Each member that writes text or figures takes the
 /// [BuildContext] it prints in: days, months, clock times and counts come
 /// from ui_core's `RawWidgetsLocalizations` (30 languages), and money is in
 /// the app's currency ([LedgerHost.currency]) with the reader's symbol
@@ -66,7 +66,7 @@ abstract final class LedgerFormat {
     );
   }
 
-  /// An amount as a line of words prints it, in the app's currency and the
+  /// An amount as a line of text prints it, in the app's currency and the
   /// reader's shape: "$6,248.30", "−$1,326.44", "+$3,412.50" with
   /// `showSign: true` in dollars in American English; "1.326,44 €" in euros
   /// in German; "¥1,326" in yen. `showCents: false` rounds to whole units
@@ -135,7 +135,7 @@ abstract final class LedgerFormat {
       .map(String.fromCharCode)
       .join('\u2060');
 
-  /// [figure] held left to right inside words of either direction: wrapped
+  /// [figure] held left to right inside text of either direction: wrapped
   /// in a left-to-right isolate (U+2066 to U+2069), so a line that reads
   /// right to left prints "+$73.42" and "··4821" as written, never
   /// "$73.42+" and "4821··". Readers pass the marks over.
@@ -238,7 +238,7 @@ abstract final class LedgerFormat {
   ];
 
   /// A monogram's letters: the first letters of a name's first and last
-  /// words, or the first two of a one-word name: "Blue Fern Café" is "BC",
+  /// text, or the first two of a one-word name: "Blue Fern Café" is "BC",
   /// "Ursula K. Le Guin" is "UG", "Cloudbox" is "CL".
   static String initials(String name) {
     final words = name

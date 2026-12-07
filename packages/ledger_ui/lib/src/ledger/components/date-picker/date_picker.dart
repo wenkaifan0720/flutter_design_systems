@@ -57,10 +57,10 @@ enum LedgerDatePickerPresentation {
 /// raising its own picker in a sheet that commits on Done;
 /// [LedgerDatePickerPresentation.inline] is the month itself: its name in the
 /// serif with the two ringed arrows, the weekdays in the small capitals, the
-/// days in 44 point cells with the chosen one struck on the ink and [currentDate]
+/// days in 44 point cells with the chosen one struck on the text colour and [currentDate]
 /// ringed, closed on the accountant's double rule;
 /// [LedgerDatePickerPresentation.wheel] is the day, or the hour, the minute and
-/// AM or PM, as flat columns of figures that settle between two ink rules, as a
+/// AM or PM, as flat columns of figures that settle between two dark rules, as a
 /// ledger's column stands (never curved away like a drum). From 600 the month
 /// and the wheels stand at most 416 across (a desktop sheet's width), at the
 /// start of their slot; on a sheet's card they span the card. A day outside [firstDate] and [lastDate] is faint and takes
@@ -112,9 +112,9 @@ class LedgerDatePicker extends StatefulWidget {
   /// ```
   final VoidCallback? onClear;
 
-  /// What the picker is of: the compact line's words, its pills' and its
+  /// What the picker is of: the compact line's text, its pills' and its
   /// wheels' spoken names and its sheet's title. A compact line's pills say
-  /// it, so the words drawn before them are silent and it is heard once.
+  /// it, so the text drawn before them are silent and it is heard once.
   /// Null says `LedgerLocalizations.date` ("Date" in English).
   final String? labelText;
 
@@ -532,8 +532,8 @@ class _Dates {
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A value pill of the compact line: the mono words on the raised paper in a
-/// ring, 32 tall, laid out at the tap floor round it.
+/// A value pill of the compact line: the mono text on the raised paper in a
+/// ring, 32 tall, laid out at the minimum tap target round it.
 class _Pill extends StatelessWidget {
   const _Pill(
     this.text, {
@@ -550,8 +550,8 @@ class _Pill extends StatelessWidget {
   // The picker's style, over `components.calendar`.
   final LedgerStyle? style;
 
-  /// Whether it asks for a value none has chosen: its words in the second
-  /// ink.
+  /// Whether it asks for a value none has chosen: its text in the secondary
+  /// text colour.
   final bool unset;
 
   @override
@@ -847,7 +847,7 @@ class _Clock extends StatelessWidget {
   /// Null: the wheels are off, as their picker is.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Whether it takes only the room its wheels need (beside a day wheel).
+  /// Whether it takes only the space its wheels need (beside a day wheel).
   final bool shrink;
 
   DateTime _at(int hour, int minute) =>
@@ -988,7 +988,7 @@ class _DayWheel extends StatelessWidget {
 }
 
 /// One scrolling column, flat on the paper: [count] items of [text] settling
-/// between two ink rules, the chosen one in the ink and the rest in the faint.
+/// between two dark rules, the chosen one in the text colour and the rest in the faint.
 /// The column is ui_core's [RawPicker]: a tab stop and one adjustable
 /// value to a screen reader, the arrows, Page Up and Down, Home and End and
 /// typing turning it on ui_core's spring, a fling settling on a row; the
@@ -1011,7 +1011,7 @@ class _Wheel extends StatelessWidget {
   /// Null: the wheel is off, as its picker is.
   final ValueChanged<int>? onIndex;
 
-  /// Null takes the room the wheel is given.
+  /// Null takes the space the wheel is given.
   final double? width;
 
   @override

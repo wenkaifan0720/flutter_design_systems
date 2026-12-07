@@ -13,21 +13,21 @@ import '../../theme.dart';
 import '../../parts/entry_open.dart';
 
 /// A field written on a rule, as a ledger is: its [labelText] in the small
-/// capitals over the line, the words typed in the medium at 16 (its [hintText]
-/// in the third ink while it is empty), the ink rule under it (2 thick
+/// capitals over the line, the text typed in the medium at 16 (its [hintText]
+/// in the tertiary text colour while it is empty), the dark rule under it (2 thick
 /// while it has focus), its [helperText] or its [errorText] under the rule. No box:
 /// the rule is the field. 48 tall at [LedgerDensity.standard], each density
-/// step 4 less, the words centred in it on every platform.
+/// step 4 less, the text centred in it on every platform.
 ///
-/// [prefix] stands before the words in the serif (a currency sign) and makes
-/// the field a sum's: its words are typed in the serif at 22 too, as Ledger
+/// [prefix] stands before the text in the serif (a currency sign) and makes
+/// the field a sum's: its text is typed in the serif at 22 too, as Ledger
 /// sets money ([sumOf]), sign and figures left to right in either direction,
 /// across its column as every field is; [trailing] after them (a clear or a reveal
-/// button). [enabled] false holds it in the third ink on the light rule.
+/// button). [enabled] false holds it in the tertiary text colour on the light rule.
 /// In a `RawForm` (or Flutter's `Form`), give it a [validator] or [onSaved]
 /// and it takes part as `TextFormField` does: the form's `validate()` shows
-/// the validator's words as its error, and a failed submit moves the focus
-/// to it. The form keeps the error and the [controller] keeps the words:
+/// the validator's text as its error, and a failed submit moves the focus
+/// to it. The form keeps the error and the [controller] keeps the text:
 /// `reset()` takes the error away and leaves the controller's text as it
 /// is. To empty a form, call `reset()` and then clear the controllers
 /// (`controller.clear()`).
@@ -80,7 +80,7 @@ class LedgerTextField extends StatefulWidget {
   }) : assert(maxLines == null || maxLines > 0),
        assert(minLines == null || minLines > 0);
 
-  /// The words; the field's own when null.
+  /// The text; the field's own when null.
   final TextEditingController? controller;
 
   /// Its focus; the field's own when null.
@@ -90,7 +90,7 @@ class LedgerTextField extends StatefulWidget {
   /// name.
   final String? labelText;
 
-  /// Shown while it is empty, in the third ink.
+  /// Shown while it is empty, in the tertiary text colour.
   final String? hintText;
 
   /// Help under the rule.
@@ -100,11 +100,11 @@ class LedgerTextField extends StatefulWidget {
   /// fine.
   final String? errorText;
 
-  /// Before the words, in the serif: a currency sign, a unit. A field with
-  /// one is a sum's, its words typed in the serif ([sumOf]).
+  /// Before the text, in the serif: a currency sign, a unit. A field with
+  /// one is a sum's, its text typed in the serif ([sumOf]).
   final String? prefix;
 
-  /// After the words: a small button (a clear, a reveal).
+  /// After the text: a small button (a clear, a reveal).
   final Widget? trailing;
 
   /// Whether it must be filled: its label carries a mark, and a screen
@@ -114,10 +114,10 @@ class LedgerTextField extends StatefulWidget {
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether its words can be selected but not changed.
+  /// Whether its text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether the words are hidden (a password).
+  /// Whether the text is hidden (a password).
   final bool obscureText;
 
   /// {@macro ledger.autofocus}
@@ -126,13 +126,13 @@ class LedgerTextField extends StatefulWidget {
   /// The keyboard the field asks for.
   final TextInputType? keyboardType;
 
-  /// The keyboard's act key.
+  /// The keyboard's action key.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalizes the words.
+  /// How the keyboard capitalizes the text.
   final TextCapitalization textCapitalization;
 
-  /// Formatters run over the words as they are typed.
+  /// Formatters run over the text as they are typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// What the platform's autofill may fill in.
@@ -144,27 +144,27 @@ class LedgerTextField extends StatefulWidget {
   /// How many lines it stands at the least.
   final int? minLines;
 
-  /// Called with the words as they are typed.
+  /// Called with the text as they are typed.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the words when the keyboard submits them; the field gives
-  /// up the focus. A field that keeps the focus after the act key (one
+  /// Called with the text when the keyboard submits them; the field gives
+  /// up the focus. A field that keeps the focus after the action key (one
   /// adding another) takes it in [onEditingComplete] instead, never both:
   /// told of a submit while it keeps the focus, a field restarts its text
   /// input, and a browser's then takes no typing.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when the keyboard's act key is pressed, in place of the field
+  /// Called when the keyboard's action key is pressed, in place of the field
   /// giving up the focus; see [onSubmitted].
   final VoidCallback? onEditingComplete;
 
-  /// Checks the words when the enclosing `RawForm` (or Flutter's `Form`)
-  /// validates, as `TextFormField`'s validator does: the words it returns
+  /// Checks the text when the enclosing `RawForm` (or Flutter's `Form`)
+  /// validates, as `TextFormField`'s validator does: the text it returns
   /// show under the field as its [errorText] would. Null, with [onSaved]
   /// null too: the field takes no part in a form.
   final FormFieldValidator<String>? validator;
 
-  /// Given the words when the enclosing form saves.
+  /// Given the text when the enclosing form saves.
   final FormFieldSetter<String>? onSaved;
 
   /// When [validator] runs before the form is submitted; null: as the form
@@ -172,8 +172,8 @@ class LedgerTextField extends StatefulWidget {
   final AutovalidateMode? autovalidateMode;
 
   /// The field's look, over `components.textField`. Its `edge` is the rule's
-  /// ink, `fill` a paper behind the written line, `padding` round the line,
-  /// `foreground` the words' ink and `textStyle` the words'; a field is
+  /// colour, `fill` a paper behind the written line, `padding` round the line,
+  /// `foreground` the text colour and `textStyle` the text's; a field is
   /// `focused`, `error` or `disabled` as it stands.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -185,13 +185,13 @@ class LedgerTextField extends StatefulWidget {
   @Deprecated('Use textStyleOf. This was deprecated in ledger_ui 4.1.0.')
   static TextStyle wordsOf(LedgerThemeData t) => textStyleOf(t);
 
-  /// The words' style: the medium at 16 on a 24 line.
+  /// The text's style: the medium at 16 on a 24 line.
   static TextStyle textStyleOf(LedgerThemeData t) => t.rowTitle
       .sized(16)
       .line(24)
       .copyWith(leadingDistribution: TextLeadingDistribution.even);
 
-  /// A sum's words, and its prefix's: the serif at 22 on the same 24 line.
+  /// A sum's text, and its prefix's: the serif at 22 on the same 24 line.
   static TextStyle sumOf(LedgerThemeData t) => t.figureSmall
       .sized(22)
       .line(24)
@@ -549,6 +549,6 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
 
   static const double _gap = 6;
 
-  /// The room kept round a field that comes into view on taking the focus.
+  /// The space kept round a field that comes into view on taking the focus.
   static const double _revealRoom = 24;
 }

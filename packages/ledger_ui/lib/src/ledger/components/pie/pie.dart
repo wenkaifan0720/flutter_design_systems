@@ -20,7 +20,7 @@ class LedgerShare {
   /// A share worded [label] of [value].
   const LedgerShare(this.label, this.value) : assert(value >= 0);
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// Its amount.
@@ -28,10 +28,10 @@ class LedgerShare {
 }
 
 /// Shares of a whole (October's spending by category): a ring cut into its
-/// shares, each in one of Ledger's inks (the ink, the green, the vermilion,
-/// the second ink, the light rule), parted by a hair of the paper, the
+/// shares, each in one of Ledger's colours (the text colour, the green, the vermilion,
+/// the secondary text colour, the light rule), parted by a hair of the paper, the
 /// whole in the serif in its middle; beside or under it a key, each share's
-/// swatch, its words, its amount in the mono and its part of the whole.
+/// swatch, its text, its amount in the mono and its part of the whole.
 /// Five shares at most; fold the rest into one ("Other"). A screen reader
 /// hears the whole and each share with its part. The figures and parts are
 /// in the reader's digits; the word under the whole is [totalLabel].
@@ -323,7 +323,7 @@ class _Ring extends CustomPainter {
 }
 
 /// A figure's short history (a balance's last 30 days) as one fine line in
-/// the ink, its last point a dot, set beside a figure or in a row; with
+/// the text colour, its last point a dot, set beside a figure or in a row; with
 /// [baseline] a dotted rule where the figure started. It says its [label]
 /// and its first and last values to a screen reader.
 ///

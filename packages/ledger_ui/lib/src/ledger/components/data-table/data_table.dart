@@ -22,9 +22,9 @@ export 'package:ui_core/ui_core.dart'
     show RawSortDirection, RawDataColumn, RawDataTableController;
 
 /// A ruled table of records (a month's entries, a statement): the headings
-/// in the small capitals over the ink rule, each a press that sorts by it
-/// (its arrow saying which way), the rows ruled under in the body face with
-/// numeric columns in the figures' face at their end. A row is a press that
+/// in the small capitals over the dark rule, each a press that sorts by it
+/// (its arrow saying which way), the rows ruled under in the body typeface with
+/// numeric columns in the figures' surface at their end. A row is a press that
 /// selects it when [selectable] (its box drawn at its start, filled when
 /// chosen; the box over the headings chooses the page), else opens it with
 /// [onActivate]. When columns cannot fit whole words, the other fields appear

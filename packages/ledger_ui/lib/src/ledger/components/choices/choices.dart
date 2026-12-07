@@ -55,13 +55,13 @@ class LedgerMenuItem<T> {
   /// What choosing it gives the menu's `onChanged`.
   final T value;
 
-  /// The item's words.
+  /// The item's text.
   final String label;
 
   /// An amount at the item's end, in the mono.
   final num? amount;
 
-  /// Whether it can be chosen; a disabled item stands in the quiet ink.
+  /// Whether it can be chosen; a disabled item stands in the muted text colour.
   final bool enabled;
 
   /// The item's own key (its press target).
@@ -73,7 +73,7 @@ class LedgerMenuItem<T> {
 /// (the months Spending can show): each 46 tall, the chosen one checked
 /// in the green on the paper. Stand it 10 under the control that opens it
 /// (centred under it on a phone, at its start from 1024). One item at a
-/// time is marked under its words, the pointer's underline or the
+/// time is marked under its text, the pointer's underline or the
 /// keyboard's double rule, whichever moved last; with the keys in it, the
 /// pointer moves their place too. Read as its [semanticLabel], each item a
 /// button that says whether it is chosen. One choice, as Flutter's
@@ -105,7 +105,7 @@ class LedgerMenu<T> extends StatelessWidget {
   /// menu closes on any choice); null leaves the menu inert.
   final ValueChanged<T>? onChanged;
 
-  /// The mono words over the items, set in capitals.
+  /// The mono text over the items, set in capitals.
   final Widget? head;
 
   /// What a screen reader says the menu is.
@@ -311,7 +311,7 @@ class LedgerMenu<T> extends StatelessWidget {
 /// A suggested figure to take: the [amount] in the green
 /// serif, its [title] (semibold) over the [text] that says where it comes
 /// from, and a round [action] in the green mono capitals, on the green's
-/// faint wash in a green rule. The whole line is one button.
+/// faint overlay in a green rule. The whole line is one button.
 ///
 /// ```dart
 /// LedgerSuggestion(amount: 275, text: Text('Your September and October average, rounded to \$5.'), onTap: () {})
@@ -350,7 +350,7 @@ class LedgerSuggestion extends StatelessWidget {
   /// Null says `LedgerLocalizations.suggested` ("Suggested" in English).
   final Widget? title;
 
-  /// The act's words, in the green mono capitals.
+  /// The action's text, in the green mono capitals.
   /// Null says `LedgerLocalizations.use` ("Use" in English).
   final Widget? action;
 
@@ -541,7 +541,7 @@ class LedgerOption extends StatelessWidget {
   /// The option's glyph.
   final Widget icon;
 
-  /// The option's words.
+  /// The option's text.
   final Widget label;
 
   /// Chooses the option; null disables it.
@@ -684,7 +684,7 @@ class LedgerIconChoice {
 /// A form's choice of one glyph: its [choices] in rounds of
 /// 48, five to a line spread across it on a phone (16 apart from its start
 /// from 600), 10 between lines; the [value]
-/// one green on its wash, ringed out in the green past the paper. Read as
+/// one green on its overlay, ringed out in the green past the paper. Read as
 /// a group ([semanticLabel]), each glyph a radio named "Icon: plane",
 /// checked when chosen.
 ///
@@ -887,10 +887,10 @@ class LedgerWay {
   final Key? key;
 }
 
-/// The ways to move money, large: under an ink rule, two to a
-/// line on a phone (each its glyph ringed in the ink beside its title in
-/// the serif 24, its words under both, ruled apart), four in a line from
-/// 1024 (the glyph over the title over the words); from 600 each at most
+/// The ways to move money, large: under an dark rule, two to a
+/// line on a phone (each its glyph ringed in the text colour beside its title in
+/// the serif 24, its text under both, ruled apart), four in a line from
+/// 1024 (the glyph over the title over the text); from 600 each at most
 /// [cell] across, from the column's start. Each way is one link.
 ///
 /// ```dart
@@ -1290,7 +1290,7 @@ class LedgerAllocationRow extends StatelessWidget {
 
 /// A key's hatched swatch: a 1 px frame round repeating
 /// stripes (120° 0 .7 of 2.6; 60° .7 of 3 in the green; 120° .6 of 4.4 in
-/// the faint ink).
+/// the faint text colour).
 class _AllocSwatch extends CustomPainter {
   _AllocSwatch(this.tone, this.t);
 
@@ -1329,7 +1329,7 @@ class _AllocSwatch extends CustomPainter {
 
 // --- A row of two acts -----------------------------------------------------------
 
-/// Two acts side by side: each [children] item half
+/// Two actions side by side: each [children] item half
 /// the row, 12 apart (a sent transfer's Back to Home and View transfer).
 /// Give it `LedgerButton`s with `expand: true`.
 ///
@@ -1337,10 +1337,10 @@ class _AllocSwatch extends CustomPainter {
 /// LedgerButtonRow(children: [LedgerButton.filled(Text('Back to Home'), icon: Icon(LucideIcons.house), expand: true, onPressed: () {}), LedgerButton(Text('View transfer'), icon: Icon(LucideIcons.receipt), expand: true, onPressed: () {})])
 /// ```
 class LedgerButtonRow extends StatelessWidget {
-  /// Two acts side by side.
+  /// Two actions side by side.
   const LedgerButtonRow({required this.children, super.key});
 
-  /// The acts, each taking half the row.
+  /// The actions, each taking half the row.
   final List<Widget> children;
 
   @override

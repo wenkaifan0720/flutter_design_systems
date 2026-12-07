@@ -9,11 +9,11 @@ import 'face.dart';
 import 'styled.dart';
 
 /// A Ledger field as a ledger rules it: its label in the small capitals,
-/// then the [line] it is written on, ruled under in the ink (the
+/// then the [line] it is written on, ruled under in the text colour (the
 /// accountant's double rule while it has focus, the danger red when wrong,
 /// the light rule when it cannot be used), then its help or its error. The
 /// rule is painted over the line's foot, so focus and error never move a
-/// pixel of the page. Its ink changes in Ledger's one motion, and focus
+/// pixel of the page. Its text colour changes in Ledger's one motion, and focus
 /// draws the second line in from the reading start as a pen does. Plumbing
 /// of the text field and the select; pages never place one.
 class LedgerFieldFrame extends StatelessWidget {
@@ -31,10 +31,10 @@ class LedgerFieldFrame extends StatelessWidget {
 
   /// Whether the frame rules under the whole line; false leaves the line to
   /// rule its own parts (a code's slots, each on its own short rule), and
-  /// to draw the style's paper, ring, corners, sizes and room on them.
+  /// to draw the style's paper, ring, corners, sizes and space on them.
   final bool ruled;
 
-  /// What [RawInputDecorator] made: the words, the state, the control's node.
+  /// What [RawInputDecorator] made: the text, the state, the control's node.
   final RawInputDecoratorDetails parts;
 
   /// The visible caption when the control supplies its own accessible name.
@@ -50,7 +50,7 @@ class LedgerFieldFrame extends StatelessWidget {
   /// field's caret cursor, a select's click.
   final MouseCursor labelCursor;
 
-  /// The field's own style, over `components.textField`: its `edge` inks
+  /// The field's own style, over `components.textField`: its `edge` colours
   /// the rule, its `fill` lays a paper behind the line, its `side` rings
   /// the line in place of the rule, its corners (`shape`, `borderRadius`
   /// or `corners`) round the paper and the ring, its `shadows` (or

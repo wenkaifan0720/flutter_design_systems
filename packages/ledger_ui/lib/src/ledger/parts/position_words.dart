@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// "[noun] [position] of [count]" in English ("Page 2 of 9"), as Ledger's
-/// source words it; in another language, ui_core's position words for it
+/// source text it; in another language, ui_core's position text for it
 /// alone ("2 من 9" in Arabic), which name no noun.
 String ledgerPosition(
   BuildContext context,

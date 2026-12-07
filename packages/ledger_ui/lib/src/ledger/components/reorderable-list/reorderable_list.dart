@@ -17,7 +17,7 @@ import '../../parts/corners.dart';
 /// A list the reader puts in order (the accounts on Home, a budget's
 /// categories): each line ruled under, [itemBuilder]'s content beside a
 /// grip at its end. A press on the grip, or a long press anywhere on the
-/// line, lifts it on paper with the menu's shadow, the others making room
+/// line, lifts it on paper with the menu's shadow, the others making space
 /// in Ledger's one motion as it is dragged. A screen reader offers Move up
 /// and Move down on each line and hears where it landed. The list is only
 /// as tall as its lines: put it in the page's scroll.
@@ -52,7 +52,7 @@ class LedgerReorderableList<T extends Object> extends StatelessWidget {
   /// Tells items apart across moves; null: the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Its look, over `components.row`: each row's paper, rule, corners, room,
+  /// Its look, over `components.row`: each row's paper, rule, corners, space,
   /// height, handle glyph and touch target, and the lifted row's shadows.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

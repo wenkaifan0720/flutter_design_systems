@@ -19,24 +19,24 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// The serif at [px] on a [line], tracked [em]: the slips' words in the
+/// The serif at [px] on a [line], tracked [em]: the slips' text in the
 /// serif (`font: 400 <px>/<line> var(--serif)`).
 TextStyle _serif(LedgerThemeData t, double px, double line, double em) =>
     t.title.sized(px).line(line).tracked(em);
 
 /// A memo on its slip: a short verdict in the serif at 28 (its
-/// [text], then its [over] words in the vermilion italic, then
-/// [textAfter]) beside its [seal] (pressed at the memo's 92; under the words
+/// [text], then its [over] text in the vermilion italic, then
+/// [textAfter]) beside its [seal] (pressed at the memo's 92; under the text
 /// at a large text size), and under a
 /// hairline its foot: a [leading] (a monogram), the [note] (its [noteAmount]
-/// in the semibold mono ink, then [noteAfter]) and a chevron. With [onTap]
-/// the foot is one link. Line breaks in the words are the caller's (\n).
+/// in the semibold mono text colour, then [noteAfter]) and a chevron. With [onTap]
+/// the foot is one link. Line breaks in the text is the caller's (\n).
 ///
 /// ```dart
 /// LedgerMemo(text: Text('Dining out is\n'), over: Text('\$36.40 over'), textAfter: Text('\nbudget.'), seal: const LedgerSeal(kicker: Text('Dining'), value: Text('Over'), foot: Text('+\$36.40'), tone: LedgerSealTone.over), leading: const LedgerMonogram('Blue Fern Café', size: LedgerMonogramSize.dense), note: Text('13 visits to Blue Fern Café\ncame to '), noteAmount: Text('\$84.25'), noteAfter: Text('.'), onTap: () {})
 /// ```
 class LedgerMemo extends StatelessWidget {
-  /// A memo: its verdict's words beside its [seal], its [note] under them.
+  /// A memo: its verdict's text beside its [seal], its [note] under them.
   const LedgerMemo({
     required this.text,
     required this.seal,
@@ -53,28 +53,28 @@ class LedgerMemo extends StatelessWidget {
     super.key,
   });
 
-  /// The verdict's words before the over words.
+  /// The verdict's text before the over text.
   final Widget text;
 
-  /// The words set in the vermilion italic: how far over.
+  /// The text sets in the vermilion italic: how far over.
   final Widget? over;
 
-  /// The verdict's words after them.
+  /// The verdict's text after them.
   final Widget? textAfter;
 
   /// The verdict, pressed at the memo's size.
   final LedgerSeal seal;
 
-  /// The foot's mark before its words (a dense [LedgerMonogram]).
+  /// The foot's mark before its text (a dense [LedgerMonogram]).
   final Widget? leading;
 
-  /// The foot's words, then its amount and the words after it.
+  /// The foot's text, then its amount and the text after it.
   final Widget note;
 
-  /// The foot's amount, in the semibold mono ink.
+  /// The foot's amount, in the semibold mono text colour.
   final Widget? noteAmount;
 
-  /// The foot's words after its amount.
+  /// The foot's text after its amount.
   final Widget? noteAfter;
 
   /// Opens what the foot names (the merchant).
@@ -243,7 +243,7 @@ class LedgerMemo extends StatelessWidget {
 }
 
 /// A memo slip: a goal's standing as its [label] (in the
-/// second ink), the owner's own [note] in the serif at 22, and the
+/// secondary text colour), the owner's own [note] in the serif at 22, and the
 /// [actions] it offers (buttons, 10 apart, wrapping), on the light paper.
 ///
 /// ```dart
@@ -259,13 +259,13 @@ class LedgerMemoSlip extends StatelessWidget {
     super.key,
   });
 
-  /// The goal's standing (On track), in the second ink.
+  /// The goal's standing (On track), in the secondary text colour.
   final Widget label;
 
   /// The owner's own note, in the serif.
   final Widget note;
 
-  /// Its acts ([LedgerButton]s), in order.
+  /// Its actions ([LedgerButton]s), in order.
   final List<Widget> actions;
 
   /// Its look, over `components.slip`.
@@ -329,7 +329,7 @@ class LedgerMemoSlip extends StatelessWidget {
   }
 }
 
-/// A dialog's lead: what the act does, said plainly in
+/// A dialog's lead: what the action does, said plainly in
 /// the serif at 22 before what it does in detail; 12 above, 4 under. Each
 /// line of [text] (split at \n) its own paragraph.
 ///
@@ -340,7 +340,7 @@ class LedgerDialogLead extends StatelessWidget {
   /// A dialog's lead worded [text].
   const LedgerDialogLead(this.text, {this.style, super.key});
 
-  /// What the act does; each line (split at \
+  /// What the action does; each line (split at \
   /// ) its own paragraph.
   final Widget text;
 
@@ -470,8 +470,8 @@ class LedgerDoneHead extends StatelessWidget {
 }
 
 /// The row that sums what came before the rows shown: a
-/// dashed box with its [icon] (40 by 44, the faint ink), the [title] in
-/// the second ink on the dot leader to its [value], and its [subtitle] (how
+/// dashed box with its [icon] (40 by 44, the faint text colour), the [title] in
+/// the secondary text colour on the dot leader to its [value], and its [subtitle] (how
 /// many) under them; 14 above and below, as a ledger row.
 ///
 /// ```dart
@@ -488,7 +488,7 @@ class LedgerBeforeRow extends StatelessWidget {
     super.key,
   });
 
-  /// The row's words, in the second ink.
+  /// The row's text, in the secondary text colour.
   final Widget title;
 
   /// The sum (a [LedgerAmount]).

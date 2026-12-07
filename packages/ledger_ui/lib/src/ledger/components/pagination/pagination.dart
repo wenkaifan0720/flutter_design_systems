@@ -21,12 +21,12 @@ import '../../parts/styled.dart';
 
 /// The pages of a long register: the way back and the way on as ringed
 /// keys at the ends, between them the page figures in the mono, the page
-/// shown underlined in the accountant's double rule and set in the ink, the
-/// rest in the second ink, darkening under a pointer; a run of pages too
+/// shown underlined in the accountant's double rule and set in the text colour, the
+/// rest in the secondary text colour, darkening under a pointer; a run of pages too
 /// long to show folds into an ellipsis round the page shown. Where the
 /// figures do not fit (a phone at a large text size) it reads PAGE 2 OF 9
 /// between its keys. [page] counts from 1. Each figure is laid out at the
-/// tap floor; a screen reader hears each as "Page 3", the shown one as
+/// minimum tap target; a screen reader hears each as "Page 3", the shown one as
 /// selected.
 ///
 /// ```dart

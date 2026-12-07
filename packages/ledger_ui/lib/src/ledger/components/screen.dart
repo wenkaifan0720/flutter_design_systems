@@ -23,13 +23,13 @@ import '../parts/rules.dart';
 /// masthead heads every page (a pushed one's with its crumb) beside the
 /// sidebar. On a sheet's card the bar is the sheet's head.
 ///
-/// The body stands in the page's room: the 24 gutter on a phone (56 on the
+/// The body stands in the page's space: the 24 gutter on a phone (56 on the
 /// desktop), 28 under the masthead ([LedgerScreen.form]'s column 24 under
 /// a phone's bar), 40 under its last section (48 on a
 /// pushed page, 72 on the desktop), and over the tab bar the shell reserves
 /// ([RawShellInsets]). A [footer] (a review's send) stands in a band at the
 /// page's foot, never on a nav root: the tab bar owns that edge. [scrollable]
-/// false hands the body the room to scroll itself. Unset, the [topBar] is
+/// false hands the body the space to scroll itself. Unset, the [topBar] is
 /// derived ([LedgerTopBar] with the route's own exit); [LedgerTopBar.none]
 /// draws no head at all. A [backdrop] (Home's [LedgerWatermark]) stands
 /// behind the page's column, from under its bar, clipped to it.
@@ -58,7 +58,7 @@ class LedgerScreen extends StatelessWidget {
   /// page's first section stands 28; on the desktop both stand
   /// under the masthead's own 36. The column spans the page up to
   /// [LedgerLayout.formMeasure] (640), at its start, and its fields span
-  /// the column: one width for every field; a [footer]'s acts keep to it
+  /// the column: one width for every field; a [footer]'s actions keep to it
   /// too. A record's page (its details, a review) stands on it as well, so
   /// a desktop's rows never run its name and its value a window apart.
   const LedgerScreen.form({
@@ -79,19 +79,19 @@ class LedgerScreen extends StatelessWidget {
   /// The page's head; null derives it from the route.
   final Widget? topBar;
 
-  /// Acts pinned at the page's foot (a pushed or sheet page only).
+  /// Actions pinned at the page's foot (a pushed or sheet page only).
   final Widget? footer;
 
   /// Whether the screen scrolls the body (false: the body scrolls itself).
   final bool scrollable;
 
-  /// The room round the body; null is the page's own.
+  /// The space round the body; null is the page's own.
   final EdgeInsetsGeometry? padding;
 
   /// A drawing behind the page's column (which clips it), filling it from under the bar: it places its own art.
   final Widget? backdrop;
 
-  /// The footer band's room: 16 over its acts and 24 under them (the
+  /// The footer band's space: 16 over its actions and 24 under them (the
   /// device's inset when larger), the gutter at its sides.
   static const EdgeInsets footerInsets = EdgeInsets.fromLTRB(
     LedgerChromeMetrics.gutter,

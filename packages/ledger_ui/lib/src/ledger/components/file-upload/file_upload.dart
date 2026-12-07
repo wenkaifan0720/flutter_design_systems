@@ -48,12 +48,12 @@ class LedgerFile {
 
 /// Files attached to an entry: a slip ruled round in the dashed rule, a
 /// paperclip and [hintText] on it, that opens the app's picker ([onPick]) when
-/// pressed (its rule turns to the ink under a pointer, the stamp's sink
+/// pressed (its rule turns to the text colour under a pointer, the stamp's sink
 /// while held, the double rule with focus); then each of [files] on a line
 /// of its own, its name in the medium and its size in the mono, a rule
-/// filling under it in the ink as it goes up, its error in the vermilion,
+/// filling under it in the text colour as it goes up, its error in the vermilion,
 /// and the cross that takes it off ([onRemove]). Its [labelText] in the small
-/// capitals over the slip. [onPick] null holds the slip in the third ink.
+/// capitals over the slip. [onPick] null holds the slip in the tertiary text colour.
 ///
 /// ```dart
 /// LedgerFileUpload(labelText: 'Receipts', note: Text('Up to 10 MB each'), files: const [LedgerFile('Blue Fern.jpg', bytes: 182000)], onPick: () {}, onRemove: (f) {})
@@ -83,11 +83,11 @@ class LedgerFileUpload extends StatelessWidget {
   /// The small capitals over the slip.
   final String? labelText;
 
-  /// The slip's words.
+  /// The slip's text.
   /// Null says `LedgerLocalizations.attachHint` ("Attach a photo or a PDF" in English).
   final String? hintText;
 
-  /// The note under the slip's words, in the mono: the app's own limits
+  /// The note under the slip's text, in the mono: the app's own limits
   /// ("Up to 10 MB each"); null shows none.
   final Widget? note;
 

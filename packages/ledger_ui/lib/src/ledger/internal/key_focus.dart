@@ -7,7 +7,7 @@ import '../theme.dart';
 
 /// Keyboard reach for an adjustable control (the switch, the sliders, the
 /// stepper, the segmented strip): it takes focus, answers [keys], and rules
-/// the double rule in the ink under it ([LedgerFocusRing]) while the
+/// the double rule in the text colour under it ([LedgerFocusRing]) while the
 /// keyboard, not a pointer, holds focus.
 /// Plumbing of the controls; pages never place one.
 class LedgerKeyFocus extends StatefulWidget {

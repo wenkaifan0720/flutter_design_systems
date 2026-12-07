@@ -32,7 +32,7 @@ BorderRadius ledgerStep(LedgerThemeData t, RawCorner step) {
 /// over [step] on every corner, on [t]'s scale, as given. Start and end follow the
 /// text direction. An app's corners reach the start corners only with
 /// [start], the end ones only with [end] and the bottom ones only with
-/// [bottom]: a face joined to another at one side (a split button's halves,
+/// [bottom]: a surface joined to another at one side (a split button's halves,
 /// a sheet's foot on the screen's edge) keeps its joined corners its own.
 ///
 /// ```dart
@@ -121,7 +121,7 @@ bool ledgerGivesCorners(RawStyleOf so) =>
     so.shape != null || so.borderRadius != null || so.corners != null;
 
 /// [radius] in [direction] less [by] on every corner, never below 0: the
-/// face [by] inside another, its corners concentric with the outer's (a
+/// surface [by] inside another, its corners concentric with the outer's (a
 /// field's inner well, a split button's halves inside its rule).
 ///
 /// ```dart
@@ -143,7 +143,7 @@ BorderRadius ledgerInset(
   );
 }
 
-/// The corners of a fill standing [inset] inside a face whose corners are
+/// The corners of a fill standing [inset] inside a surface whose corners are
 /// [outer]: concentric with it, the outer's less the inset on every
 /// corner, never below 0. Only a shape on the nested part's own style
 /// ([own], the style given to that part itself) draws instead.

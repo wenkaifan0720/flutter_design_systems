@@ -17,7 +17,7 @@ import '../../parts/styled.dart';
 /// [hintText] in a round of the raised paper that opens the search page when
 /// pressed ([onTap]), and with [onFilterPressed] a square beside it that opens
 /// the filters, carrying the green count of those in force ([filterCount]). It
-/// takes no words itself; the page it opens does. One a page, over its first
+/// takes no text itself; the page it opens does. One a page, over its first
 /// section. Says its [semanticLabel] (the placeholder by default) as a link,
 /// and the filter by [filterLabel] and how many are in force.
 ///
@@ -42,7 +42,7 @@ class LedgerSearchEntry extends StatelessWidget {
   /// Opens the search.
   final VoidCallback onTap;
 
-  /// The words on the link (Search transactions); null is the shared words'
+  /// The text on the link (Search transactions); null is the shared text's
   /// Search, as on a [LedgerSearchField].
   final String? hintText;
 

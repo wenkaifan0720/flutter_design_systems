@@ -20,7 +20,7 @@ import '../../parts/styled.dart';
 /// darker paper stands in its place, engraved with fine hatching, a glyph in
 /// its middle. [caption] stands under it in the mono capitals. A screen
 /// reader hears [semanticLabel] as an image; without one the picture says
-/// nothing (the words round it say what it shows).
+/// nothing (the text round it say what it shows).
 ///
 /// ```dart
 /// LedgerMedia(image: const AssetImage('assets/photos/receipt.jpg'), caption: Text('Corner Market, Oct 27'), semanticLabel: 'The receipt from Corner Market')
@@ -46,7 +46,7 @@ class LedgerMedia extends StatelessWidget {
   /// Which part of the picture stays in view when it is cropped.
   final Alignment alignment;
 
-  /// The words under it.
+  /// The text under it.
   final Widget? caption;
 
   /// What a screen reader hears; null: nothing.

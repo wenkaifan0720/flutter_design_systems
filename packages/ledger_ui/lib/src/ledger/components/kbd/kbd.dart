@@ -13,7 +13,7 @@ import '../../parts/styled.dart';
 
 /// The keys of a shortcut, each printed as a ledger prints a mark: its
 /// name in the mono capitals on the light paper, ringed in the rule, with
-/// the heavier ink rule of the key's edge at its foot, 4 apart (⌘ K, Shift
+/// the darker text colour rule of the key's edge at its foot, 4 apart (⌘ K, Shift
 /// Enter). It is read, never pressed: a screen reader hears the keys
 /// joined, or [semanticLabel] (Command K) when the marks are symbols.
 ///
@@ -31,7 +31,7 @@ class LedgerKbd extends StatelessWidget {
 
   /// The keys of [shortcut] as the platform prints them, in ui_core's
   /// [rawShortcutKeys]: ⌘ K on macOS and iOS, Ctrl K elsewhere, the
-  /// named keys in the reader's words; a screen reader hears them spelled
+  /// named keys in the reader's text; a screen reader hears them spelled
   /// out ("Command+K", [rawShortcutLabel]).
   const LedgerKbd.shortcut(
     MenuSerializableShortcut this.shortcut, {

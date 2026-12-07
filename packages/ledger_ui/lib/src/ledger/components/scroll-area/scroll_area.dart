@@ -13,7 +13,7 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 
 /// A scrolling region (the terms of a transfer, a long note) whose scrollbar
-/// is a fine rule in the margin: the light ink 3 wide, the second ink and 5
+/// is a fine rule in the margin: the light text colour 3 wide, the secondary text colour and 5
 /// wide under a pointer or while dragged, fading after scrolling stops (at
 /// once with reduced motion). Its pointer target is 12 across. It is a tab
 /// stop the arrow keys scroll; while the keyboard is on it the double rule

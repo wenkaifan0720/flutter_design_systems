@@ -59,7 +59,7 @@ class LedgerAccount {
   /// The person's name, as the sidebar's foot prints it.
   final String name;
 
-  /// One or two letters, the avatar's face.
+  /// One or two letters, the avatar's surface.
   final String initials;
 
   /// The quiet line under the name.
@@ -87,7 +87,7 @@ class LedgerAccount {
   /// destination current, as Ledger's notifications light none.
   final String? notificationsLocation;
 
-  /// The words the desktop masthead's search pill shows ("Search activity");
+  /// The text the desktop masthead's search pill shows ("Search activity");
   /// with [onSearchPressed], every desktop masthead carries the pill.
   final String? searchHint;
 
@@ -464,7 +464,7 @@ class _BackLabel extends InheritedWidget {
 ///   pushed page on a phone has no masthead: its bar names it.
 ///
 /// On a sheet's card it is the sheet's head: the [title] in the serif over
-/// the ink rule, the ringed close at its end. Leave [leading] unset: the
+/// the dark rule, the ringed close at its end. Leave [leading] unset: the
 /// route's own exit appears ([autoLeading]); a page never authors its own
 /// back or close. The bell, avatar and search come from the app's
 /// [LedgerAccountScope], the wordmark's name from the app's title.
@@ -491,7 +491,7 @@ class LedgerTopBar extends StatelessWidget {
   /// The page's name (a tab's), or what the page is (a pushed page's).
   final Widget? title;
 
-  /// Words set in the italic after the [title], a space between.
+  /// Text set in the italic after the [title], a space between.
   final Widget? titleItalic;
 
   /// The masthead's line over the title (a tab's date), set in capitals.
@@ -517,7 +517,7 @@ class LedgerTopBar extends StatelessWidget {
   final Key? avatarKey;
 
   /// A control standing in the masthead's title place, in place of the
-  /// [title]'s words: Spending's month bar (`.monthbar`, the way to earlier
+  /// [title]'s text: Spending's month bar (`.monthbar`, the way to earlier
   /// months, the month opening its menu, the way to the next), the page's own
   /// part. It stands at the masthead's top on a phone (24), 10
   /// under the [meta] on the desktop. The
@@ -848,7 +848,7 @@ class LedgerTopBar extends StatelessWidget {
 
 /// The desktop masthead's search: a 264 by 40 pill of raised paper ringed
 /// in the rule, its glyph and its hint, opening the app's search. A search
-/// field's face: its paper, rule, corners and size follow
+/// field's surface: its paper, rule, corners and size follow
 /// `components.textField`, as [LedgerSearchEntry]'s do.
 class _SearchPill extends StatelessWidget {
   const _SearchPill({required this.hint, required this.onTap});
@@ -915,8 +915,8 @@ class _SearchPill extends StatelessWidget {
   }
 }
 
-/// The masthead's title, which breaks no word. It wraps between its words;
-/// where its longest word is wider than the room (a record's title on a
+/// The masthead's title, which breaks no word. It wraps between its text;
+/// where its longest word is wider than the space (a record's title on a
 /// page beside a list), it sets smaller, by what that word needs, down to
 /// three quarters of its size (the desktop's 40 to the phone's 30); a word
 /// wider still stands on one line cut with an ellipsis, as Material's
@@ -926,7 +926,7 @@ class _MastheadTitle extends StatelessWidget {
 
   final Widget? title;
 
-  /// Words set in the italic after [title], a space between.
+  /// Text set in the italic after [title], a space between.
   final Widget? italic;
 
   final TextStyle style;

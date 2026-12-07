@@ -21,7 +21,7 @@ import '../parts/content.dart';
 /// Groceries, Card number copied): the toast rising 12 clear of the tab bar
 /// on a tab's page (96 over its foot), 24 over the bottom edge elsewhere,
 /// 16 in from either side; at desktop width 380 wide at the window's bottom
-/// right, 32 in. It stays 4 seconds, 10 with its one inline act (Undo),
+/// right, 32 in. It stays 4 seconds, 10 with its one inline action (Undo),
 /// and a new toast replaces the one still showing. Its time stops
 /// while a pointer rests on it or the keyboard is in it; F6 takes the
 /// keyboard to it, Escape dismisses it, and a screen reader hears it. The
@@ -74,7 +74,7 @@ abstract final class LedgerToast {
   /// Every Ledger toast's id: a new one replaces the one showing.
   static const Object _oneAtATime = #ledgerToast;
 
-  /// Where a toast raised from [context] stands over [toaster]'s ground.
+  /// Where a toast raised from [context] stands over [toaster]'s background.
   static _Place _placeFor(BuildContext context, _LedgerToasterState? toaster) {
     final wide = LedgerLayout.isWide(context);
     if (wide) return const _Place(LedgerChromeMetrics.toastEdgeWide, true);
@@ -230,10 +230,10 @@ class _LedgerToasterState extends State<LedgerToaster> {
   }
 }
 
-/// The toast's face, drawn in place (a still of a toast on a showcase or a
-/// walkthrough frame): the ink slip, 6 at its corners, its deep drop under
-/// it; the [icon] in a 28 ring, the [message] in the raised paper's ink,
-/// and the one act's word ([actionLabel]) in pale green mono capitals at
+/// The toast's surface, drawn in place (a still of a toast on a showcase or a
+/// walkthrough frame): the text colour slip, 6 at its corners, its deep drop under
+/// it; the [icon] in a 28 ring, the [message] in the raised paper's colour,
+/// and the one action's word ([actionLabel]) in pale green mono capitals at
 /// its end. A page confirms through [LedgerToast.show], never by standing
 /// this in its body.
 ///
@@ -241,7 +241,7 @@ class _LedgerToasterState extends State<LedgerToaster> {
 /// LedgerToastCard(Text('Moved to Groceries'), actionLabel: Text('Undo'), onActionPressed: undo)
 /// ```
 class LedgerToastCard extends StatelessWidget {
-  /// A toast's face worded [message].
+  /// A toast's surface worded [message].
   const LedgerToastCard(
     this.message, {
     super.key,
@@ -263,7 +263,7 @@ class LedgerToastCard extends StatelessWidget {
   /// What the action does.
   final VoidCallback? onActionPressed;
 
-  /// The toast's look, over `components.toast`. Its act keeps the toast's own.
+  /// The toast's look, over `components.toast`. Its action keeps the toast's own.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,

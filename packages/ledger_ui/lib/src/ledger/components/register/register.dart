@@ -45,7 +45,7 @@ typedef _Widths = ({
 /// 760 with the day and time, which Ledger's 1024 to 1180 board lacks
 /// (its grid spills to the right). Here the category and account columns
 /// give way first, then the time's, never below [_cellMin], so the
-/// merchant keeps [_nameMin] and the amount stands whole; a room wide
+/// merchant keeps [_nameMin] and the amount stands whole; a space wide
 /// enough keeps [w] as it is.
 _Widths _fit(_Widths w, double room) {
   final cells = [w.category, w.account].whereType<double>();
@@ -130,7 +130,7 @@ class _RegisterScope extends InheritedWidget {
 /// groups 20 apart (28 on the desktop), a month rule where it runs back
 /// into an earlier month. On the desktop its rows stand in columns (time,
 /// mark, merchant, category, account, amount, as [columns] keeps them)
-/// under the column [heads] (their words, the mark's column left blank);
+/// under the column [heads] (their text, the mark's column left blank);
 /// [searchResults] narrows the columns to the search's main column; [showDay]
 /// widens the first for rows that carry their day (Home's recent
 /// activity, with no day groups).
@@ -167,7 +167,7 @@ class LedgerRegister extends StatelessWidget {
   /// groups).
   final bool showDay;
 
-  /// The least room its desktop columns stand in with the payee whole (a
+  /// The least space its desktop columns stand in with the payee whole (a
   /// name and its tag, 200): under it, in a column beside another (Home's
   /// recent activity, a 1024 window's page), the register takes its phone
   /// form, as a receipt does, rather than cut every payee short.
@@ -176,7 +176,7 @@ class LedgerRegister extends StatelessWidget {
   /// Its look, over `components.row`.
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: the register is rows
-  /// between rules, with no face to round.
+  /// between rules, with no surface to round.
   ///
   /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -538,7 +538,7 @@ class LedgerDayGroup extends StatelessWidget {
 }
 
 /// One transaction in the register: its mark (the merchant's
-/// monogram, green on its wash for money in, a dashed [glyph] for a move
+/// monogram, green on its overlay for money in, a dashed [glyph] for a move
 /// between the owner's accounts), its [title] (a [pending] one tagged),
 /// under it its [category] and [when], its signed amount at the end; on
 /// the desktop in the register's columns, its [account] among them. One
@@ -591,7 +591,7 @@ class LedgerTransactionRow extends StatelessWidget {
   /// Whether it has not settled yet, tagged.
   final bool pending;
 
-  /// The pending tag's words.
+  /// The pending tag's text.
   /// Null says `LedgerLocalizations.pending` ("Pending" in English).
   final Widget? pendingLabel;
 

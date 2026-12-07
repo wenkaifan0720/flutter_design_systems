@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 /// The destinations ui_core's shell built (its navigation builder's), for a
 /// Ledger bar to lay out in place of presses of its own: [LedgerNavBar] and
-/// [LedgerSideBar] under [LedgerAppShell]. Each paints its face
+/// [LedgerSideBar] under [LedgerAppShell]. Each paints its surface
 /// through the bar's [LedgerDestinationFaces].
 class LedgerShellDestinations extends InheritedWidget {
   /// Publishes the shell's [destinations] to the bar in [child].
@@ -13,7 +13,7 @@ class LedgerShellDestinations extends InheritedWidget {
   });
 
   /// The shell's destinations, built: each presses, takes the keys and
-  /// speaks round the face its bar paints.
+  /// speaks round the surface its bar paints.
   final List<Widget> destinations;
 
   /// The shell's destinations over [context]; null outside the frame.
@@ -26,7 +26,7 @@ class LedgerShellDestinations extends InheritedWidget {
       !identical(destinations, oldWidget.destinations);
 }
 
-/// Paints the face of the shell's destination [index] in [states].
+/// Paints the surface of the shell's destination [index] in [states].
 typedef LedgerDestinationPainter = Widget Function(
   BuildContext context,
   int index,
@@ -50,10 +50,10 @@ class LedgerDestinationFaces extends InheritedWidget {
       paint != oldWidget.paint;
 }
 
-/// A destination's face in ui_core's shell: whatever the bar it stands in
+/// A destination's surface in ui_core's shell: whatever the bar it stands in
 /// paints for it.
 class LedgerShellDestination extends StatelessWidget {
-  /// The face of destination [index] in [states].
+  /// The surface of destination [index] in [states].
   const LedgerShellDestination({
     required this.index,
     required this.states,

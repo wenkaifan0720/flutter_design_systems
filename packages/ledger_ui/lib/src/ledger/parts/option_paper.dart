@@ -46,10 +46,10 @@ BoxDecoration ledgerMenuPaper(LedgerThemeData t, RawStyleOf so) => so.paper(
   ),
 );
 
-/// One suggestion on the paper, 48 tall: its words in the medium, a
+/// One suggestion on the paper, 48 tall: its text in the medium, a
 /// hairline over it after the first. The one that is the value stands on
-/// the menu's paper, its words semibold, the green tick at its end; the
-/// pointer's or the keyboard's marks run under its words alone
+/// the menu's paper, its text semibold, the green tick at its end; the
+/// pointer's or the keyboard's marks run under its text alone
 /// ([LedgerOptionLabel]).
 class LedgerOptionRow extends StatelessWidget {
   /// A suggestion worded [label] for [states].
@@ -60,7 +60,7 @@ class LedgerOptionRow extends StatelessWidget {
     super.key,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// The note at its end, in the mono (a balance, a count).
@@ -133,14 +133,14 @@ class LedgerOptionRow extends StatelessWidget {
   static const double _gap = LedgerSpacing.s12;
 }
 
-/// An option's words in an open list (a select's, a menu's, a combobox's or
+/// An option's text in an open list (a select's, a menu's, a combobox's or
 /// a tag field's), marked for its [states] on its own row: semibold when
 /// it is the chosen one (its row on the menu's paper, the green tick at
-/// its end); under a pointer or a finger they take the ink underline, as a
-/// frameless act's words do, drawn twice as heavy while the pointer is
+/// its end); under a pointer or a finger they take the text colour underline, as a
+/// frameless action's text does, drawn twice as heavy while the pointer is
 /// held down; while the keyboard is on the option they stand on the
 /// accountant's double rule, Ledger's focus. The marks run
-/// under the words alone, inside their row, so neither reads as a rule
+/// under the text alone, inside their row, so neither reads as a rule
 /// between options or as a second choice, and each comes and goes in
 /// Ledger's one motion. Plumbing of the lists.
 class LedgerOptionLabel extends StatelessWidget {
@@ -153,16 +153,16 @@ class LedgerOptionLabel extends StatelessWidget {
     super.key,
   });
 
-  /// The words.
+  /// The text.
   final Widget label;
 
   /// Highlighted (focused, the keyboard's), hovered, pressed, selected.
   final Set<WidgetState> states;
 
-  /// The words' style, in their ink.
+  /// The text's style, in their text colour.
   final TextStyle style;
 
-  /// The most lines the words take before they end in an ellipsis; null
+  /// The most lines the text takes before they end in an ellipsis; null
   /// lets them wrap whole.
   final int? maxLines;
 
@@ -230,7 +230,7 @@ class LedgerOptionWords extends LedgerOptionLabel {
   });
 }
 
-/// The paper's line when nothing matches: the words in the third ink.
+/// The paper's line when nothing matches: the text in the tertiary text colour.
 class LedgerNoOption extends StatelessWidget {
   /// The line worded [label].
   const LedgerNoOption(this.label, {super.key});

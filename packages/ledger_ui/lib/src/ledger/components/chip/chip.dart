@@ -16,8 +16,8 @@ import '../../parts/content.dart';
 
 /// A choice token: a pill ringed in the rule on the raised paper, 32 tall
 /// (4 off each density step, as the controls beside it step),
-/// its [label] in the mono medium; the chosen one is set in the ink with
-/// the paper's words. An [icon] stands before the words and a [count] (how
+/// its [label] in the mono medium; the chosen one is set in the text colour with
+/// the paper's text. An [icon] stands before the text and a [count] (how
 /// many things it matches) after them, in the mono. A null [onTap] shows it
 /// without letting it change. Says its label, its count and whether it is
 /// chosen. Set several in a [LedgerChipRow].
@@ -37,7 +37,7 @@ class LedgerChip extends StatelessWidget {
     super.key,
   }) : assert(count == null || count >= 0);
 
-  /// The chip's words.
+  /// The chip's text.
   final Widget label;
 
   /// Whether it is the chosen one.
@@ -46,10 +46,10 @@ class LedgerChip extends StatelessWidget {
   /// What a press does; null shows it without letting it change.
   final VoidCallback? onTap;
 
-  /// A glyph before the words, drawn at 14.
+  /// A glyph before the text, drawn at 14.
   final Widget? icon;
 
-  /// How many things it matches, after the words.
+  /// How many things it matches, after the text.
   final int? count;
 
   /// This chip's look, over `components.chip`. `selected` is among its states.
@@ -184,7 +184,7 @@ class LedgerChip extends StatelessWidget {
   }
 
   // DERIVED from the filter pill (`.filter`: 32 tall, 0 13, 500 11/30).
-  /// How tall a chip's face stands at [t]'s density: 32 at standard, 4 off
+  /// How tall a chip's surface stands at [t]'s density: 32 at standard, 4 off
   /// each step, never under 24.
   static double heightOf(LedgerThemeData t) =>
       t.density.height(_height, least: _floor);
@@ -202,7 +202,7 @@ class LedgerChip extends StatelessWidget {
 
 /// Chips set in a row that wraps rather than overflows, 6 apart each way,
 /// naming the set to a screen reader by [semanticLabel]. Each chip keeps its own
-/// press and lays out at the tap floor; the row only lays them out and holds
+/// press and lays out at the minimum tap target; the row only lays them out and holds
 /// them together.
 ///
 /// ```dart

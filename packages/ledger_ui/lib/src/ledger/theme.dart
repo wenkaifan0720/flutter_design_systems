@@ -22,27 +22,27 @@ import 'style.dart';
 /// widget reads via `context.ledgerTheme`. Pages never write raw numbers, hex
 /// colours or TextStyles; everything routes through this file's names.
 ///
-/// Ledger's own book is [LedgerThemeData.light] by day and
-/// [LedgerThemeData.dark] by lamplight: its paper and ink (its colours
+/// Ledger's own book is [LedgerThemeData.light] in light mode and
+/// [LedgerThemeData.dark] by lamplight: its paper and text colour (its colours
 /// written in `_Source` at the end of this file under the stylesheet names
 /// they came from, with the role mapping and the choices behind it in its
 /// header; its dark appearance, the same book by lamplight, in `_Night`).
 /// An app's own colours come through [LedgerThemeData.from], which draws
-/// every role from a paper, an ink and an accent.
+/// every role from a paper, a text colour and an accent.
 ///
 /// The comments here and in the parts call Ledger's source stylesheet "the
 /// source". A value it holds no instance of is marked and a role it
-/// fills only by a choice (one ink standing for two roles).
+/// fills only by a choice (one text colour standing for two roles).
 
 /// The spacing scale: the steps Ledger pads and gaps by. The page
 /// gutter is 24 on a phone and 56 on the desktop; a section stands 48 under
 /// the one before it (56 on the desktop, 28 under the masthead); a row pads
 /// 14 above and below.
 abstract final class LedgerSpacing {
-  /// 2: a link's chevron from its words.
+  /// 2: a link's chevron from its text.
   static const double s2 = 2;
 
-  /// 4: the tightest gap between a glyph and its words.
+  /// 4: the tightest gap between a glyph and its text.
   static const double s4 = 4;
 
   /// 6: a title under its meta, a tab's glyph over its label.
@@ -51,19 +51,19 @@ abstract final class LedgerSpacing {
   /// 8: what follows a head, a sheet's body under its head.
   static const double s8 = 8;
 
-  /// 10: a button's glyph from its words.
+  /// 10: a button's glyph from its text.
   static const double s10 = 10;
 
-  /// 12: two acts side by side, the parts of a toast.
+  /// 12: two actions side by side, the parts of a toast.
   static const double s12 = 12;
 
   /// 14: a row's padding above and below.
   static const double s14 = 14;
 
-  /// 16: the padding of a slip's side room.
+  /// 16: the padding of a slip's side space.
   static const double s16 = 16;
 
-  /// 20: over a sheet's acts, the side bar's side padding.
+  /// 20: over a sheet's actions, the side bar's side padding.
   static const double s20 = 20;
 
   /// 24: the page gutter on a phone.
@@ -192,7 +192,7 @@ class LedgerMotion with Diagnosticable {
   /// for reduced motion on any platform, or a `RawMotionScope` turns motion
   /// off. [context] builds again when the answer changes; iOS's change comes
   /// as a build, never as `didChangeDependencies`, so a State reads it in
-  /// `build` or as it acts.
+  /// `build` or as it actions.
   static bool isReduced(BuildContext context) =>
       rawReduceMotionOf(context) ||
       RawMotionScope.of(context) == RawMotionMode.off;
@@ -241,7 +241,7 @@ class LedgerMotion with Diagnosticable {
 
 /// The paddings Ledger's parts use, on the spacing scale.
 abstract final class LedgerInsets {
-  /// A page's room round its content on a phone: the 24 gutter at its
+  /// A page's space round its content on a phone: the 24 gutter at its
   /// sides, 40 under its last section (48 on a pushed page, which has no
   /// tab bar under it).
   static const EdgeInsets screen = EdgeInsets.fromLTRB(
@@ -251,7 +251,7 @@ abstract final class LedgerInsets {
     LedgerSpacing.s40,
   );
 
-  /// A pushed page's room on a phone: as [screen], 48 under.
+  /// A pushed page's space on a phone: as [screen], 48 under.
   static const EdgeInsets screenPushed = EdgeInsets.fromLTRB(
     LedgerSpacing.s24,
     0,
@@ -259,7 +259,7 @@ abstract final class LedgerInsets {
     LedgerSpacing.s48,
   );
 
-  /// A page's room on the desktop: 40 above, the 56 gutter at its sides,
+  /// A page's space on the desktop: 40 above, the 56 gutter at its sides,
   /// 72 under.
   static const EdgeInsets screenWide = EdgeInsets.fromLTRB(
     LedgerSpacing.s56,
@@ -278,21 +278,21 @@ abstract final class LedgerLayout {
   static const double wide = 1024;
 
   /// A hairline rule's width: the one point Ledger draws every rule at,
-  /// and the paper a knockout keeps round its words so no rule touches them.
+  /// and the paper a knockout keeps round its text so no rule touches them.
   static const double hairline = 1;
 
-  /// The window width from which a control (a stepper, a block act) stands
+  /// The window width from which a control (a stepper, a block action) stands
   /// at its own measure instead of across its column: the rail's 600.
   static const double measuredFrom = 600;
 
-  /// The most a stepper or a block act stands across from [measuredFrom]
-  /// (unless its words need more): sized to what it holds, never the column
+  /// The most a stepper or a block action stands across from [measuredFrom]
+  /// (unless its text needs more): sized to what it holds, never the column
   /// or the page. A form's fields don't keep to it: they take the form's
   /// column ([formMeasure]).
   static const double fieldMeasure = 320;
 
   /// The widest a form's column stands ([LedgerScreen.form]'s; a sheet's
-  /// 640): every field in it, words, a select, a sum, a date, takes the
+  /// 640): every field in it, text, a select, a sum, a date, takes the
   /// column's width, one width for all, as the lines of a paper form run
   /// to one margin.
   static const double formMeasure = 640;
@@ -329,9 +329,9 @@ abstract final class LedgerLayout {
   /// Whether a control keeps to its own width here: from [measuredFrom],
   /// outside a narrow preview. A button, a row of buttons and a stepper do
   /// (at the start of their slot, at most [fieldMeasure] across unless their
-  /// words need more), so a wide column never draws one as a banner; under
-  /// it they span their column, as a phone's block act does, and so do a
-  /// sheet's and a dialog's acts at any width (the card is their measure).
+  /// text needs more), so a wide column never draws one as a banner; under
+  /// it they span their column, as a phone's block action does, and so do a
+  /// sheet's and a dialog's actions at any width (the card is their measure).
   static bool keepsMeasure(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= measuredFrom &&
       !LedgerNarrowScope.isIn(context) &&
@@ -366,19 +366,19 @@ abstract final class LedgerLayout {
       isWide(context) ? LedgerSpacing.s56 : LedgerSpacing.s24;
 }
 
-/// How an amount or a figure is inked, as Ledger tells money apart:
-/// [plain] in the page ink, [moneyIn] green, [over] vermilion (spent past a
-/// budget, and only then) and [move] the quiet ink of money moved between
+/// How an amount or a figure is coloured, as Ledger tells money apart:
+/// [plain] in the page's text colour, [moneyIn] green, [over] vermilion (spent past a
+/// budget, and only then) and [move] the muted text colour of money moved between
 /// the owner's own accounts.
 ///
 /// The tones say what the money did, so a theme keeps each tied to its
 /// source: `LedgerThemeData.moneyIn` is the accent's green, `over` the
-/// over colour's vermilion and `move` the third ink. `LedgerThemeData.from`
+/// over colour's vermilion and `move` the tertiary text colour. `LedgerThemeData.from`
 /// and the presets derive them so. Given apart in `copyWith`, they break the
-/// meaning: a `moneyIn` that is not the accent no longer matches the act
+/// meaning: a `moneyIn` that is not the accent no longer matches the action
 /// that brought the money, and a red one reads income as overspending.
 enum LedgerTone {
-  /// In the page ink.
+  /// In the page's text colour.
   plain,
 
   /// Green: money received.
@@ -387,7 +387,7 @@ enum LedgerTone {
   /// Vermilion: spent past a budget, and only then.
   over,
 
-  /// The quiet ink: money moved between the owner's own accounts.
+  /// The muted text colour: money moved between the owner's own accounts.
   move,
 }
 
@@ -510,7 +510,7 @@ final class LedgerThemeData with Diagnosticable {
   /// [LedgerThemeData.from] built.
   final String id;
 
-  /// Whether this is the day book or the night book.
+  /// Whether this is the light theme or the dark theme.
   final Brightness brightness;
 
   // ---- the shared roles ---------------------------------------------------
@@ -522,11 +522,11 @@ final class LedgerThemeData with Diagnosticable {
   /// link.
   final Color surface;
 
-  /// Sunken paper: the sidebar's column, a pill's quiet ground, a pressed
+  /// Sunken paper: the sidebar's column, a pill's quiet background, a pressed
   /// row.
   final Color surfaceAlt;
 
-  /// The inverse ground: the toast and the ink button.
+  /// The inverse background: the toast and the ink button.
   final Color surfaceInverse;
 
   /// The rule: a ringed button's ring, a field's edge, the tab bar's top.
@@ -536,58 +536,58 @@ final class LedgerThemeData with Diagnosticable {
   /// checkbox's empty ring, at 3:1 on every paper.
   final Color borderStrong;
 
-  /// The first ink: words, figures, the head rule.
+  /// The primary text colour: text, figures, the head rule.
   final Color textPrimary;
 
-  /// The second ink: a key, a crumb, a section's quiet words.
+  /// The secondary text colour: a key, a crumb, a section's quiet text.
   final Color textSecondary;
 
-  /// The third ink: meta lines, sub lines, an amount's cents, idle tabs.
+  /// The tertiary text colour: meta lines, sub lines, an amount's cents, idle tabs.
   final Color textTertiary;
 
-  /// Words on [surfaceInverse].
+  /// Text on [surfaceInverse].
   final Color textInverse;
 
-  /// The one green: the primary act, the current tab's tick and glyph, a
+  /// The one green: the primary action, the current tab's tick and glyph, a
   /// section's link, the pace line and the seal.
   final Color accent;
 
-  /// Words and glyphs on [accent].
+  /// Text and icons on [accent].
   final Color onAccent;
 
-  /// The green's wash: a green pill's ground, a money-in monogram's fill.
+  /// The green's overlay: a green pill's background, a money-in monogram's fill.
   final Color accentSubtle;
 
   /// Money in.
   final Color success;
 
-  /// Words on [success].
+  /// Text on [success].
   final Color onSuccess;
 
-  /// Money in's wash.
+  /// Money in's overlay.
   final Color successSubtle;
 
   /// The caution: an ink pill (a goal behind), never an amber. Where a
-  /// palette inks money in as its ink (Carbon), the caution is the second
-  /// ink, so the two read apart.
+  /// palette colours money in as its text colour (Carbon), the caution is the secondary
+  /// text colour, so the two read apart.
   final Color warning;
 
-  /// The caution pill's wash.
+  /// The caution pill's overlay.
   final Color warningSubtle;
 
   /// Vermilion: over budget, and nothing else.
   final Color danger;
 
-  /// Words on [danger].
+  /// Text on [danger].
   final Color onDanger;
 
-  /// Vermilion's wash.
+  /// Vermilion's overlay.
   final Color dangerSubtle;
 
   /// The scrim under a sheet or a dialog.
   final Color overlay;
 
-  /// Green words: a section's link, a footnote's mark.
+  /// Green text: a section's link, a footnote's mark.
   final Color accentText;
 
   // ---- Ledger's own roles --------------------------------------------------
@@ -595,11 +595,11 @@ final class LedgerThemeData with Diagnosticable {
   /// The hairline between rows and under the top bar.
   final Color hairline;
 
-  /// The faint ink: dot leaders, a tag's ring, a dashed move glyph, the
+  /// The faint text colour: dot leaders, a tag's ring, a dashed move glyph, the
   /// grip, a quiet chevron.
   final Color textFaint;
 
-  /// The ink rule over a section's head, under a sheet's head and in a
+  /// The dark rule over a section's head, under a sheet's head and in a
   /// statement's double rule.
   final Color headRule;
 
@@ -607,8 +607,8 @@ final class LedgerThemeData with Diagnosticable {
   /// ring.
   final Color accentRule;
 
-  /// Money in ([LedgerTone.moneyIn]): the [accent]'s green as it reads in
-  /// words. It means money received, so it stays the accent's ink: change
+  /// Money in ([LedgerTone.moneyIn]): the [accent]'s green as it reads as
+  /// text. It means money received, so it stays the accent's colour: change
   /// both together (`LedgerThemeData.from` does). Never red: a red `moneyIn`
   /// reads income as overspending.
   final Color moneyIn;
@@ -617,16 +617,16 @@ final class LedgerThemeData with Diagnosticable {
   final Color moneyInCents;
 
   /// Over budget ([LedgerTone.over]): the over colour (`LedgerThemeData
-  /// .from`'s `over`, the [danger] vermilion) as it reads in words, for
+  /// .from`'s `over`, the [danger] vermilion) as it reads as text, for
   /// spending past a limit and nothing else. It is the book's one red, so
-  /// an ordinary spend stays in the page ink.
+  /// an ordinary spend stays in the page's text colour.
   final Color over;
 
   /// Over budget's cents: [over] veiled.
   final Color overCents;
 
-  /// A move between the owner's own accounts ([LedgerTone.move]): the third
-  /// ink, quiet, since nothing was earned or spent. Keep it an ink, neither
+  /// A move between the owner's own accounts ([LedgerTone.move]): the tertiary
+  /// text colour, quiet, since nothing was earned or spent. Keep it a text colour, neither
   /// the green nor the red.
   final Color move;
 
@@ -636,32 +636,32 @@ final class LedgerThemeData with Diagnosticable {
   /// The pace line on a spending chart.
   final Color pace;
 
-  /// The seal's three inks: green, over, and the ink of a blank page.
+  /// The seal's three colours: green, over, and the text colour of a blank page.
   final Color seal;
 
-  /// The over seal's ink.
+  /// The over seal's colour.
   final Color sealOver;
 
-  /// The blank page's seal ink.
+  /// The blank page's seal colour.
   final Color sealColor;
 
-  /// The blank page's seal ink.
+  /// The blank page's seal colour.
   @Deprecated('Use sealColor. This was deprecated in ledger_ui 4.1.0.')
   Color get sealInk => sealColor;
 
   /// The three hatches Ledger tells parts apart by (it gives the
-  /// categories glyphs, never hues): close ink, open green and pale ink.
+  /// categories glyphs, never hues): close text colour, open green and pale text colour.
   final Color hatchColor;
 
   /// The three hatches Ledger tells parts apart by (it gives the
-  /// categories glyphs, never hues): close ink, open green and pale ink.
+  /// categories glyphs, never hues): a dark hatch, an open green one and a pale one.
   @Deprecated('Use hatchColor. This was deprecated in ledger_ui 4.1.0.')
   Color get hatchInk => hatchColor;
 
   /// The open green hatch.
   final Color hatchGreen;
 
-  /// The pale ink hatch.
+  /// The pale text colour hatch.
   final Color hatchPale;
 
   /// The phone's top bar: the page's paper, opaque.
@@ -685,25 +685,25 @@ final class LedgerThemeData with Diagnosticable {
   /// The ring round the bell's dot.
   final Color dotRing;
 
-  /// The avatar's ground.
+  /// The avatar's background.
   final Color avatar;
 
   /// The avatar's initials.
   final Color onAvatar;
 
-  /// The toast's ground.
+  /// The toast's background.
   final Color toast;
 
-  /// The toast's words.
+  /// The toast's text.
   final Color onToast;
 
-  /// The toast's act.
+  /// The toast's action.
   final Color onToastAction;
 
   /// The ring round the toast's glyph.
   final Color toastRing;
 
-  /// The chosen item's ground in a menu.
+  /// The chosen item's background in a menu.
   final Color menuSelected;
 
   /// A memo slip's shadow: a 1 px edge, a contact shade and a soft drop.
@@ -721,14 +721,14 @@ final class LedgerThemeData with Diagnosticable {
   /// A toast's shadow.
   final List<BoxShadow> toastShadow;
 
-  /// A drop under the primary act (`LedgerButton.filled` and a filled
-  /// `LedgerSplitButton`). Empty in every Ledger theme: a filled act is ink
-  /// printed on the page, and ink casts no shadow. Give one only for an app
-  /// whose acts stand above the page.
+  /// A drop under the primary action (`LedgerButton.filled` and a filled
+  /// `LedgerSplitButton`). Empty in every Ledger theme: a filled action is text colour
+  /// printed on the page, and text colour casts no shadow. Give one only for an app
+  /// whose actions stand above the page.
   final List<BoxShadow> primaryShadow;
 
   /// A drop under the tab bar's Move disc. Empty in every Ledger theme: the
-  /// disc is the green printed on the page, as a filled act is, and ink
+  /// disc is the green printed on the page, as a filled action is, and text colour
   /// casts no shadow. Give one only for an app whose disc stands above the
   /// page.
   final List<BoxShadow> discShadow;
@@ -769,11 +769,11 @@ final class LedgerThemeData with Diagnosticable {
   final TextStyle bodySmall;
 
   /// The caps rubric of a section's head (11 on 16, semibold, tracked.
-  /// 14em). Set its words in capitals.
+  /// 14em). Set its text in capitals.
   final TextStyle label;
 
   /// The mono meta line: dates, notes, counts (11 on 16, tracked .04em).
-  /// Set its words in capitals.
+  /// Set its text in capitals.
   final TextStyle meta;
 
   /// The ledger amount (14 on 20, mono medium, tracked −.02em).
@@ -782,10 +782,10 @@ final class LedgerThemeData with Diagnosticable {
   /// A tab's name (11 on 12, medium).
   final TextStyle tab;
 
-  /// A button's words (15, semibold).
+  /// A button's text (15, semibold).
   final TextStyle button;
 
-  /// A quiet button's words (13, medium).
+  /// A quiet button's text (13, medium).
   final TextStyle buttonSmall;
 
   /// A sidebar link (14.5, medium).
@@ -794,17 +794,17 @@ final class LedgerThemeData with Diagnosticable {
   /// A section's mono link (11 on 16, medium, tracked .04em). Capitals.
   final TextStyle link;
 
-  /// A pill's mono words (12, medium).
+  /// A pill's mono text (12, medium).
   final TextStyle pill;
 
   /// A tag's mono capitals (11 on 12, medium, tracked .06em).
   final TextStyle tag;
 
-  /// A toast's words (15 on 20, medium) and its mono act (12, tracked .06em,
+  /// A toast's text (15 on 20, medium) and its mono action (12, tracked .06em,
   /// capitals).
   final TextStyle toastText;
 
-  /// A toast's mono act (12, tracked .06em, capitals).
+  /// A toast's mono action (12, tracked .06em, capitals).
   final TextStyle toastAction;
 
   /// A monogram's italic serif (16, tracked .03em).
@@ -816,7 +816,7 @@ final class LedgerThemeData with Diagnosticable {
   /// A footnote's mono mark (11 on 12, medium).
   final TextStyle footnote;
 
-  /// A search field's words (15).
+  /// A search field's text (15).
   final TextStyle search;
 
   // ---- shape --------------------------------------------------------------
@@ -827,7 +827,7 @@ final class LedgerThemeData with Diagnosticable {
   /// dialog large; extra large is an app's, for the roundest paper it
   /// wants. What the hand holds (a button, a chip, a field, a search) is
   /// full: round at any height, or at most the scale's fullMaxRadius when an
-  /// app gives one. Ledger's rules are ink to be read, so it opens no
+  /// app gives one. Ledger's rules are text colour to be read, so it opens no
   /// stroke of its own; its paper lies nearly flat. An app's scheme, stroke and
   /// shadows are drawn as given; [shapeRanges] names where Ledger's presets
   /// keep them.
@@ -863,7 +863,7 @@ final class LedgerThemeData with Diagnosticable {
     ),
   );
 
-  /// The ranges in which every end still reads as paper and ink (the table
+  /// The ranges in which every end still reads as paper and text colour (the table
   /// on [shapeScheme]): Ledger's presets keep within them. Nothing applies
   /// them: an app's scheme is drawn as given, and `describe` lists what of
   /// one lies outside.
@@ -890,10 +890,10 @@ final class LedgerThemeData with Diagnosticable {
   /// A part's own `style:` goes over its theme here.
   final LedgerComponentThemes components;
 
-  /// The faces every word is set in ([LedgerTypeface]): Ledger's bundled
+  /// The typefaces every word is set in ([LedgerTypeface]): Ledger's bundled
   /// Inter Tight, Instrument Serif and Plex Mono unless given. The theme's
   /// text styles are set in them; `copyWith(typeface:)` sets them again in
-  /// the faces given, at Ledger's sizes, weights and tracking.
+  /// the typefaces given, at Ledger's sizes, weights and tracking.
   ///
   /// ```dart
   /// LedgerThemeData.light().copyWith(typeface: const LedgerTypeface(sans: RawTypeface(family: 'Manrope', capHeight: .72)))
@@ -930,7 +930,7 @@ final class LedgerThemeData with Diagnosticable {
   /// The app's extension of type [T] on this theme, or null.
   T? extension<T>() => extensions.get<T>();
 
-  /// The bundled faces: Inter Tight for every word of the interface,
+  /// The bundled typefaces: Inter Tight for every word of the interface,
   /// Instrument Serif (regular and italic) for figures, titles and
   /// monograms, and Plex Mono for amounts, dates and numbers.
   static const String fontFamily = 'InterTight';
@@ -954,7 +954,7 @@ final class LedgerThemeData with Diagnosticable {
   static const String monoFace = monoFontFamily;
 
   /// Ledger's own palette, Quire, as a palette picker shows it: the seal's
-  /// green and the warm paper, by day and by lamplight. The theme it names
+  /// green and the warm paper, in light mode and by lamplight. The theme it names
   /// is [LedgerThemeData.light] and [LedgerThemeData.dark]; an app that
   /// offers more palettes lists this one beside its own and builds each with
   /// [LedgerThemeData.fromPalette].
@@ -972,9 +972,9 @@ final class LedgerThemeData with Diagnosticable {
   /// The theme of [palette] in [brightness]: [defaultPalette] is Ledger's
   /// own book ([LedgerThemeData.light], [LedgerThemeData.dark]); an app's own
   /// is [LedgerThemeData.from] its swatches, the first the accent and the
-  /// second, when it has one, the paper (by day from
-  /// [RawNamedPalette.swatches], by night from
-  /// [RawNamedPalette.darkSwatches]), in Ledger's ink.
+  /// second, when it has one, the paper (in light mode from
+  /// [RawNamedPalette.swatches], in dark mode from
+  /// [RawNamedPalette.darkSwatches]), in Ledger's colour.
   ///
   /// ```dart
   /// LedgerThemeData.fromPalette(
@@ -1226,7 +1226,7 @@ final class LedgerThemeData with Diagnosticable {
   /// two Material themes: colours, type and shadows blend, and the [id] and
   /// [brightness] switch half-way. [AnimatedLedgerTheme] animates through it.
   /// Its ends are [a] and [b] themselves: a text style blended all the way
-  /// is not always equal to its end (a bundled face's fallbacks).
+  /// is not always equal to its end (a bundled typeface's fallbacks).
   static LedgerThemeData lerp(LedgerThemeData a, LedgerThemeData b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -1644,13 +1644,13 @@ final class LedgerThemeData with Diagnosticable {
   /// Whether this is a dark appearance.
   bool get isDark => brightness == Brightness.dark;
 
-  /// How an ink pressed into the paper (a seal's engraving, its words and
-  /// its wash) lays over what is under it: multiplied into a light paper,
+  /// How a text colour pressed into the paper (a seal's engraving, its text and
+  /// its overlay) lays over what is under it: multiplied into a light paper,
   /// as Ledger sets it, and screened onto a dark one, where a multiply
-  /// would sink the ink into the night paper.
+  /// would sink the text colour into the dark-mode paper.
   BlendMode get pressBlend => isDark ? BlendMode.screen : BlendMode.multiply;
 
-  /// The ink of an amount or a figure in [tone], and of its cents.
+  /// The text colour of an amount or a figure in [tone], and of its cents.
   ({Color ink, Color cents}) inks(LedgerTone tone) => switch (tone) {
     LedgerTone.plain => (ink: textPrimary, cents: textTertiary),
     LedgerTone.moneyIn => (ink: moneyIn, cents: moneyInCents),
@@ -1658,7 +1658,7 @@ final class LedgerThemeData with Diagnosticable {
     LedgerTone.move => (ink: move, cents: moveCents),
   };
 
-  /// Ledger's type scale: each slot's face, size, line, weight and
+  /// Ledger's type scale: each slot's surface, size, line, weight and
   /// tracking (in em), and the token slot a token set sizes it by.
   static const _scale = (
     figure: _Slot(_Face.serif, 88, 88 * .84, 400, -.012),
@@ -1782,7 +1782,7 @@ final class LedgerThemeData with Diagnosticable {
     );
   }
 
-  /// The book by day: warm paper, the ink and the green seal. [density]
+  /// The book in light mode: warm paper, the text colour and the green seal. [density]
   /// defaults to the
   /// platform's.
   ///
@@ -1797,7 +1797,7 @@ final class LedgerThemeData with Diagnosticable {
     density ?? LedgerDensity.adaptivePlatformDensity,
   )._shaped(shapeScheme);
 
-  /// The same book by lamplight: a warm umber paper, cream ink and a jade
+  /// The same book by lamplight: a warm umber paper, cream text colour and a jade
   /// seal, designed rather than inverted. [density] defaults to the
   /// platform's.
   factory LedgerThemeData.dark({
@@ -1813,35 +1813,35 @@ final class LedgerThemeData with Diagnosticable {
       scheme == null ? this : copyWith(shapeScheme: scheme);
 
   /// A Ledger theme in an app's own colours: its [paper] (the page), its
-  /// [ink] (words and rules) and its [accent] (the one act, money in and the
+  /// [ink] (text and rules) and its [accent] (the one action, money in and the
   /// seal), with [over] for amounts past a limit (Ledger's vermilion by
   /// default). The raised and sunken papers, the second, third and faint
-  /// inks, the rules and the washes follow from them as Ledger's do from
-  /// its own. The [ink] and [paper] are drawn as given; the inks that
-  /// follow from them and the [accent] set as words take the nearest tone of
+  /// colours, the rules and the overlays follow from them as Ledger's do from
+  /// its own. The [text] and [paper] colours are drawn as given; the colours that
+  /// follow from them and the [accent] set as text takes the nearest tone of
   /// their hue that reads on every paper ([RawPalette.readableTone]).
   ///
-  /// A light paper with a dark ink is a day book, a dark paper with a light
-  /// ink a night book; [brightness] (the book's own side by default) says
-  /// which side to build. Asked for the other side, the same book turns: a
-  /// day book's night takes a deep tone of the paper's hue for its paper (a
+  /// A light paper with a dark text colour is a light theme, a dark paper with a light
+  /// text colour a dark theme; [brightness] (the theme's own side by default) says
+  /// which side to build. Asked for the other side, the same theme turns: a
+  /// light theme's dark side takes a deep tone of the paper's hue for its paper (a
   /// cream page goes to a warm charcoal), the paper's own light tone for its
-  /// ink and the accent at the nearest tone that reads on them;
-  /// [nightPaper], [nightInk] and [nightAccent] replace any of the three. A
-  /// night book's day takes a light tone of its paper's hue and a deep tone
-  /// of its ink's.
+  /// text colour and the accent at the nearest tone that reads on them;
+  /// [darkPaper], [darkText] and [darkAccent] replace any of the three. A
+  /// dark theme's light side takes a light tone of its paper's hue and a deep tone
+  /// of its text colour's.
   ///
-  /// The app's own faces go here too ([typeface]: its words, its heads and
+  /// The app's own typefaces go here too ([typeface]: its text, its heads and
   /// figures, its amounts, each a `RawTypeface` by the family its pubspec
   /// declares); null keeps Ledger's (Inter Tight, Instrument Serif, IBM Plex
   /// Mono). Name them here rather than with a style's
   /// `copyWith(fontFamily:)`, which keeps Ledger's package on the name and
-  /// finds no such face. [marks] sets the book's marks ([LedgerMarks]).
+  /// finds no such surface. [marks] sets the book's marks ([LedgerMarks]).
   ///
   /// ```dart
   /// LedgerThemeData.from(
   ///   paper: const Color(0xFFF4F1EA),
-  ///   ink: const Color(0xFF1B2433),
+  ///   text: const Color(0xFF1B2433),
   ///   accent: const Color(0xFF2B4C9B),
   ///   brightness: Brightness.dark,
   /// )
@@ -1978,7 +1978,7 @@ final class LedgerThemeData with Diagnosticable {
   static LedgerThemeData _withDensity(LedgerThemeData t, LedgerDensity d) =>
       t.density == d ? t : t.copyWith(density: d);
 
-  /// Ledger's day inks, from `_Source`.
+  /// Ledger's light-mode colours, from `_Source`.
   static final _Inks _dayInks = (
     paper: _Source.paper,
     paperHi: _Source.paperHi,
@@ -2003,7 +2003,7 @@ final class LedgerThemeData with Diagnosticable {
     toastRing: _Source.toastRing,
   );
 
-  /// The designed night inks, from `_Night`.
+  /// The designed dark-mode colours, from `_Night`.
   static final _Inks _nightInks = (
     paper: _Night.paper,
     paperHi: _Night.paperHi,
@@ -2036,7 +2036,7 @@ final class LedgerThemeData with Diagnosticable {
     brightness == Brightness.dark ? _nightInks : _dayInks,
   );
 
-  /// The whole theme from one set of inks: Ledger's roles, rules and
+  /// The whole theme from one set of colours: Ledger's roles, rules and
   /// type, in [i].
   static LedgerThemeData _build(
     String id,
@@ -2185,7 +2185,7 @@ final class LedgerThemeData with Diagnosticable {
 
 enum _Face { sans, serif, italic, mono }
 
-/// One set of inks a Ledger theme is built from: the papers, the inks, the
+/// One set of colours a Ledger theme is built from: the papers, the colours, the
 /// rules, the seal's green and the vermilion, and the toast's.
 typedef _Inks = ({
   Color paper,
@@ -2245,7 +2245,7 @@ class _LedgerScope extends InheritedTheme {
 /// does. It is the whole install: put one in any app's `builder:`, under a
 /// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` alike. Under it,
 /// Flutter's own text field wears Ledger's caret, selection and handles with
-/// no ink, and every text has Ledger's body style to fall back on. Another
+/// no text colour, and every text has Ledger's body style to fall back on. Another
 /// one restyles a part of the tree. An `InheritedTheme`, so what a route or
 /// an overlay captures keeps the Ledger it was raised in.
 ///
@@ -2374,8 +2374,8 @@ class LedgerTheme extends StatelessWidget {
   };
 
   /// What Flutter's own widgets under Ledger read (a text field's caret,
-  /// selection and handles, a route's ground and its page motion), in
-  /// Ledger's colours and motion, with no ink, splash or highlight, and
+  /// selection and handles, a route's background and its page motion), in
+  /// Ledger's colours and motion, with no text colour, splash or highlight, and
   /// Material's density pinned to standard so a desktop never shrinks a part
   /// a second time ([LedgerDensity] is the look's one density). Private: an
   /// app never sees a Material type in Ledger's API, and no Ledger part reads
@@ -2436,7 +2436,7 @@ class LedgerTheme extends StatelessWidget {
 
 /// How a scroll looks under Ledger, as `MaterialScrollBehavior` is
 /// Material's: on a desktop a fine rule in the margin for a bar, [thumb]
-/// (the faint ink) 3 wide; the stretch on Android; and nothing of
+/// (the faint text colour) 3 wide; the stretch on Android; and nothing of
 /// Material's. [LedgerTheme] installs it for every scroll view under it, so
 /// an app's own `ListView` wears Ledger's bar; [LedgerScrollArea] draws its
 /// own rule and turns this one off for its view.
@@ -2605,18 +2605,18 @@ extension LedgerTextStyle on TextStyle {
 }
 
 /// The `quire` preset's values: its papers (the page, the raised paper, the
-/// sunken one), its four inks, its two rules, its green and its vermilion,
+/// sunken one), its four colours, its two rules, its green and its vermilion,
 /// and the literal colours of its chrome. Each role takes the colour that
-/// plays it: the raised paper for a slip, a sheet and a menu; the ink for a
+/// plays it: the raised paper for a slip, a sheet and a menu; the text colour for a
 /// section's head and the strong border; one green for the accent and for
 /// money in; the vermilion only for over budget; the ink pill, never an
 /// amber, for its one caution. Its categories are told apart by glyphs and
 /// by three hatches, never by hues. The top bar and the tab bar are opaque
-/// paper, and the primary act and the Move disc cast no shadow: both are
+/// paper, and the primary action and the Move disc cast no shadow: both are
 /// green printed on the page.
 ///
 /// Dark is designed in `_Night`: the same book kept by lamplight rather than
-/// the ink and the paper swapped. The tests hold every appearance to the
+/// the text colour and the paper swapped. The tests hold every appearance to the
 /// contrast bars.
 abstract final class _Source {
   static const Color paper = Color(0xFFF2EDE3);
@@ -2641,7 +2641,7 @@ abstract final class _Source {
   /// `.amt.in .c` and `.amt.over .c`: opacity .72.
   static const double centsVeil = .72;
 
-  /// `stack_bar`'s stroke opacities: .85 for ink and green, .35 pale.
+  /// `stack_bar`'s stroke opacities: .85 for text colour and green, .35 pale.
   static const double hatchStrong = .85;
   static const double hatchPale = .35;
 
@@ -2653,7 +2653,7 @@ abstract final class _Source {
   /// The scrim under a sheet.
   static const Color scrim = Color.fromRGBO(20, 26, 31, .44);
 
-  /// A toast's act and its glyph's ring.
+  /// A toast's action and its glyph's ring.
   static const Color toastAction = Color(0xFFBFD8C9);
   static const Color toastRing = Color.fromRGBO(249, 246, 240, .4);
 
@@ -2704,28 +2704,28 @@ abstract final class _Source {
       );
 }
 
-/// The designed dark appearance of `quire`: the same book of records kept by
+/// Ledger's designed dark appearance: the same book of records kept by
 /// lamplight. Written from Ledger's principles rather than inverted:
 ///
-/// - the papers stay paper: a warm umber night (#1A1815), the raised slip a
+/// - the papers stay paper: a warm umber (#1A1815), the raised slip a
 ///   step lighter (#22201C), the sunken paper a step deeper (#13120F), so
 ///   the warmth of the day's cream survives (the old derived dark stood on
-///   the ink's cool blue-black);
-/// - the inks are the day's cream turned to ink, warm and on the day's
-///   ladder: the ink 14:1 on the paper, the second 8:1, the third 5.8:1 (it
-///   sets the meta lines' words), the faint 2.6:1 (leaders, rings and
-///   chevrons only, as by day);
-/// - the rules keep the day's alphas (14%, 8%) in the night ink;
+///   the text colour's cool blue-black);
+/// - the colours are the day's cream turned to text colour, warm and on the day's
+///   ladder: the text colour 14:1 on the paper, the second 8:1, the third 5.8:1 (it
+///   sets the meta lines' text), the faint 2.6:1 (leaders, rings and
+///   chevrons only, as in light mode);
+/// - the rules keep the day's alphas (14%, 8%) in the dark-mode text colour;
 /// - the green seal is a jade (#6FAA8C) that reads 6:1 as a word and a mark
-///   on every paper and carries the night paper's ink on the primary act
-///   (7:1), one green for the act, the seal and money in, as by day; the
-///   vermilion is lifted to #E57F68 the same way; their washes are their hue
+///   on every paper and carries the dark-mode paper's colour on the primary action
+///   (7:1), one green for the action, the seal and money in, as in light mode; the
+///   vermilion is lifted to #E57F68 the same way; their overlays are their hue
 ///   16% over the paper;
-/// - the toast is a raised slip of the paper (#2E2B26) ringed in the ink at
-///   16%, with the ink's words and the jade's act, so the act stays the
-///   page's one bright face; the avatar keeps the day's relation (the ink's
+/// - the toast is a raised slip of the paper (#2E2B26) ringed in the text colour at
+///   16%, with the text colour's text and the jade's action, so the action stays the
+///   page's one bright surface; the avatar keeps the day's relation (the text colour's
 ///   disc, the paper's initials);
-/// - shadows fall in black at twice the day's alpha, and the act's and the
+/// - shadows fall in black at twice the day's alpha, and the action's and the
 ///   Move disc's green drops become black drops at the same geometry.
 abstract final class _Night {
   static const Color paper = Color(0xFF1A1815);
@@ -2736,7 +2736,7 @@ abstract final class _Night {
   static const Color ink3 = Color(0xFF9A9386);
   static const Color ink4 = Color(0xFF5F5A51);
 
-  /// The night ink at Ledger's rule alphas (14%, 8%).
+  /// The dark-mode text colour at Ledger's rule alphas (14%, 8%).
   static const Color rule = Color.fromRGBO(238, 232, 220, .14);
   static const Color rule2 = Color.fromRGBO(238, 232, 220, .08);
   static const Color green = Color(0xFF6FAA8C);
@@ -2747,7 +2747,7 @@ abstract final class _Night {
   static const Color red = Color(0xFFE57F68);
   static const Color redWash = Color(0xFF3A2822);
 
-  /// The words on the jade and the vermilion: the deepest paper.
+  /// The text on the jade and the vermilion: the deepest paper.
   static const Color onSeal = Color(0xFF13120F);
   static const Color scrim = Color.fromRGBO(0, 0, 0, .56);
 

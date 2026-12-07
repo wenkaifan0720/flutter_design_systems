@@ -17,7 +17,7 @@ export 'package:ui_core/ui_core.dart' show RawOverlayAnchor;
 /// A slip of detail anchored to a control (how a figure was reached, a
 /// payee's details beside its name): the raised paper in the rule, at most
 /// [width] wide, its [title] in the medium over the [child], below the
-/// anchor (above it when there is no room), lining up with its reading
+/// anchor (above it when there is no space), lining up with its reading
 /// start. [anchor] builds the control from its [RawOverlayAnchor]: its
 /// press calls `toggle`, and its `isOpen` is the control's expanded state.
 /// The slip fades and settles in on Ledger's spring (at once with reduced

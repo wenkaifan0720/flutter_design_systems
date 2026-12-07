@@ -9,7 +9,7 @@ import 'sheet.dart';
 /// The go_router [Page] whose route is Ledger's page sheet, created on the
 /// root navigator so it rises over the shell's bar. [drawer] stands it as
 /// tall as its content, [confirm] as the narrower dialog of a question at
-/// desktop width; [fullScreen] raises a full-screen cover on the ground
+/// desktop width; [fullScreen] raises a full-screen cover on the background
 /// instead, with no barrier, drawn as a pushed page whose exit is the close.
 /// Either publishes `RawRoutePresentation.sheet` around its child, so the screen
 /// inside derives its close, or with [back] the way back.
@@ -35,7 +35,7 @@ class LedgerSheetPage<T> extends Page<T> {
   /// As tall as its content (at most the sheet's tallest).
   final bool drawer;
 
-  /// A question its foot's acts answer: at desktop width the dialog stands
+  /// A question its foot's actions answer: at desktop width the dialog stands
   /// 440 wide to a task's 480.
   final bool confirm;
 

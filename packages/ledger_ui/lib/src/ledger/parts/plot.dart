@@ -31,7 +31,7 @@ class LedgerPlotLabel {
   /// `translate(-100%, -50%)`).
   final Offset shift;
 
-  /// The label's words.
+  /// The label's text.
   final Widget child;
 }
 
@@ -153,7 +153,7 @@ class _LabelLayout extends MultiChildLayoutDelegate {
 /// The labels' type, as Ledger sets each kind over its plots. Plumbing
 /// of the engravings.
 extension LedgerPlotType on LedgerThemeData {
-  /// `.ylab`: 400 10 on 12 in the mono, the third ink (11 from 1024).
+  /// `.ylab`: 400 10 on 12 in the mono, the tertiary text colour (11 from 1024).
   TextStyle plotScale(bool wide) =>
       meta.sized(wide ? 11 : 10).line(12).tracked(0).colored(textTertiary);
 
@@ -165,17 +165,17 @@ extension LedgerPlotType on LedgerThemeData {
   TextStyle get plotMark =>
       meta.medium.sized(11).line(12).tracked(0).colored(pace);
 
-  /// `.anno`: 400 11 on 13, the second ink.
+  /// `.anno`: 400 11 on 13, the secondary text colour.
   TextStyle get plotNote =>
       meta.sized(11).line(13).tracked(0).colored(textSecondary);
 
-  /// A plot's caption: 11 on 12, the second ink.
+  /// A plot's caption: 11 on 12, the secondary text colour.
   TextStyle get plotCaption =>
       meta.sized(11).line(12).tracked(0).colored(textSecondary);
 }
 
-/// [text] with its `**strong**` runs at 500 in the ink, as a plot's labels
-/// set their `<b>`: a Text's words so marked, under its own style over
+/// [text] with its `**strong**` runs at 500 in the text colour, as a plot's labels
+/// set their `<b>`: a Text's text so marked, under its own style over
 /// [style]; any other widget laid out as given under [style]. Plumbing of
 /// the engravings.
 Widget ledgerPlotText(
@@ -209,9 +209,9 @@ Widget ledgerPlotText(
   );
 }
 
-/// One label of a day ruler under a month's plot: its words, the
+/// One label of a day ruler under a month's plot: its text, the
 /// x it stands centred on, and whether it is the first (set from the
-/// start, unshifted) or today's (in the ink, medium).
+/// start, unshifted) or today's (in the text colour, medium).
 typedef LedgerRulerMark = ({String text, double x, bool first, bool today});
 
 /// The day ruler under a month's plot: 4 under it, 14 tall,
@@ -342,7 +342,7 @@ class LedgerDayRulerLabels extends StatelessWidget {
 
 /// The keys under a plot of months: 8 under it, one per month
 /// centred in its column, a [gutter] at the end left empty (the scale's
-/// column); the [now] month green, the [end] month in the ink. Plumbing of
+/// column); the [now] month green, the [end] month in the text colour. Plumbing of
 /// the engravings.
 class LedgerMonthKeys extends StatelessWidget {
   /// The month [keys] under a plot.
@@ -357,13 +357,13 @@ class LedgerMonthKeys extends StatelessWidget {
   /// One key per month, in order.
   final List<String> keys;
 
-  /// The room left empty at the end (the scale's column).
+  /// The space left empty at the end (the scale's column).
   final double gutter;
 
   /// The index of the key that is now, in the green.
   final int? now;
 
-  /// The index of the key that ends the plot, in the ink.
+  /// The index of the key that ends the plot, in the text colour.
   final int? end;
 
   @override

@@ -13,9 +13,9 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 
 /// A list fetched again by a pull from its top (the register's bank feed):
-/// as it is pulled, a rule of the ink draws out from the middle in the room
+/// as it is pulled, a rule of the text colour draws out from the middle in the space
 /// opened above the list, reaching the width when a letting go would fetch,
-/// and the words under it change from Pull to fetch to Let go to fetch;
+/// and the text under it change from Pull to fetch to Let go to fetch;
 /// while [onRefresh] runs the ring turns there with Fetching, then the list
 /// settles back. A screen reader offers the fetch as an action and hears
 /// when it starts and ends. [child] is the scroll view.
@@ -102,8 +102,8 @@ class LedgerPullToRefresh extends StatelessWidget {
   static const double _rest = 56;
   static const double _rule = 64;
 
-  /// Its look, over `components.progress`: the pull's rule (its ink and
-  /// size), its words, and the ring it hands it to while it fetches.
+  /// Its look, over `components.progress`: the pull's rule (its text colour and
+  /// size), its text, and the ring it hands it to while it fetches.
   ///
   /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`
   /// and `textStyle`.

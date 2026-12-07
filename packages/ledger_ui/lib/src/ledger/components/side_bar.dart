@@ -26,7 +26,7 @@ import '../parts/styled.dart';
 
 /// The desktop's sidebar, as Ledger's `.sidebar` draws it in its 248
 /// column of sunken paper, a rule down its end: the wordmark at 30, the
-/// green act (the tab bar's disc, Move money, or the shell's act), the
+/// green action (the tab bar's disc, Move money, or the shell's action), the
 /// other destinations as links of 40 (the current one on raised paper,
 /// ringed in the hairline, its glyph green), and at its foot over a rule
 /// the owner (the avatar, the name, the meta line and a chevron), which
@@ -35,7 +35,7 @@ import '../parts/styled.dart';
 /// destination is current.
 ///
 /// With [extended] false it is the tablet's rail, [railWidth] wide: the
-/// brand mark, the green act as a disc, each destination its glyph alone
+/// brand mark, the green action as a disc, each destination its glyph alone
 /// (named for a screen reader), the owner's avatar at the foot.
 ///
 /// ```dart
@@ -77,7 +77,7 @@ class LedgerSideBar extends StatelessWidget {
   /// Called with the index of the destination pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The shell's act, standing as the green act.
+  /// The shell's action, standing as the green action.
   final LedgerShellAction? action;
 
   /// The app's name for the wordmark; null draws none.
@@ -376,7 +376,7 @@ class LedgerSideBar extends StatelessWidget {
 }
 
 /// A rail's mark: a destination's glyph alone in a 48 circle (the current
-/// one on raised paper, its glyph green), or the green act's disc.
+/// one on raised paper, its glyph green), or the green action's disc.
 class _RailMark extends StatelessWidget {
   const _RailMark({
     required this.icon,
@@ -467,10 +467,10 @@ class _RailMark extends StatelessWidget {
   }
 }
 
-/// The sidebar's green act: 44 tall, round, its glyph and its
-/// words in the raised paper, the green drop under it; current, a ring of
+/// The sidebar's green action: 44 tall, round, its glyph and its
+/// text in the raised paper, the green drop under it; current, a ring of
 /// the sidebar's paper and a green ring past it instead. It is the app's
-/// primary act: its fill, ink, corners and height follow
+/// primary action: its fill, text colour, corners and height follow
 /// `components.filledButton` over `components.button`.
 class _SideAct extends StatelessWidget {
   const _SideAct({

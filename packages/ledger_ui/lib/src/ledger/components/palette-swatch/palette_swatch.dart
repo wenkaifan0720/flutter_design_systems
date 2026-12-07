@@ -7,17 +7,17 @@ import '../../theme.dart';
 /// One of an app's palettes ([LedgerThemeData.defaultPalette], Ledger's own,
 /// or a [RawNamedPalette] of the app's) as a palette choice draws it beside
 /// the palette's name: a slip of the
-/// palette's paper with its seal pressed in the middle, as they show by day
+/// palette's paper with its seal pressed in the middle, as they show in light mode
 /// or by lamplight.
 ///
-/// The slip is ruled round in the second ink
+/// The slip is ruled round in the secondary text colour
 /// ([LedgerThemeData.textSecondary]), 3:1 or more against every paper a
 /// choice stands on (the page, the raised paper, a chosen or a hovered row,
-/// the side bar) in every palette, by day and by night, so it keeps its
+/// the side bar) in every palette, in light and dark mode, so it keeps its
 /// edge whatever its own paper, the page's own palette included. [size] is
-/// its height, 20 by default (the line of a [LedgerRadio]'s words), the slip
+/// its height, 20 by default (the line of a [LedgerRadio]'s text), the slip
 /// 1.4 times as wide; it goes where a choice's mark goes: a [LedgerRadio]'s
-/// `leading`, a [LedgerRow]'s. The words beside it name the palette: the
+/// `leading`, a [LedgerRow]'s. The text beside it name the palette: the
 /// swatch is left out of the semantics tree unless given a [semanticLabel].
 ///
 /// ```dart
@@ -53,12 +53,12 @@ class LedgerPaletteSwatch extends StatelessWidget {
   /// Its height; the slip is 1.4 times as wide.
   final double size;
 
-  /// Whether it shows the palette by day or by lamplight; null follows the
+  /// Whether it shows the palette in light mode or by lamplight; null follows the
   /// theme in scope.
   final Brightness? brightness;
 
   /// What a screen reader says for it alone; null leaves it out, for the
-  /// words beside it name the palette.
+  /// text beside it name the palette.
   final String? semanticLabel;
 
   @override
@@ -95,7 +95,7 @@ class LedgerPaletteSwatch extends StatelessWidget {
   static const double _ratio = 1.4;
 }
 
-/// The slip: its paper ruled round, the seal's disc in a fine ring of its ink
+/// The slip: its paper ruled round, the seal's disc in a fine ring of its text colour
 /// at the middle.
 class _SlipPainter extends CustomPainter {
   const _SlipPainter({

@@ -44,7 +44,7 @@ abstract final class _LastInput {
   }
 }
 
-/// Which row of one menu is lit, and by what.
+/// Which row of one menu is highlighted, and by what.
 class _Marks extends ChangeNotifier {
   _Marks(this.region);
 
@@ -193,7 +193,7 @@ class _LedgerMenuMarksState extends State<LedgerMenuMarks> {
 
 /// A row of a [LedgerMenuMarks] menu: [builder] gets the pressable's
 /// [states] with its hover and focus replaced by the one current row's
-/// mark (hovered while the pointer lit it, focused while the keys did).
+/// mark (hovered while the pointer highlighted it, focused while the keys did).
 /// Under no [LedgerMenuMarks], [states] as they are.
 class LedgerMenuRow extends StatefulWidget {
   /// The row whose pressable is [states].
@@ -207,10 +207,10 @@ class LedgerMenuRow extends StatefulWidget {
   /// The pressable's states.
   final Set<WidgetState> states;
 
-  /// Whether the row can be lit.
+  /// Whether the row can be highlighted.
   final bool enabled;
 
-  /// The row's face for its marked states.
+  /// The row's surface for its marked states.
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
   @override

@@ -1,10 +1,10 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child] centred in the room it is given, as [Center] does, on whole
-/// device pixels: a card centred on an odd remainder of room would stand
+/// [child] centred in the space it is given, as [Center] does, on whole
+/// device pixels: a card centred on an odd remainder of space would stand
 /// on a half pixel, and every hairline in it would print as two rows of
-/// half ink.
+/// half text colour.
 class LedgerPixelCenter extends SingleChildRenderObjectWidget {
   /// Centres [child] on a whole device pixel.
   const LedgerPixelCenter({super.child, super.key});

@@ -15,9 +15,9 @@ import '../../parts/face.dart';
 
 /// In-page sections, peers of one page: a strip 44 tall over the page's
 /// hairline, each [tabs] label set in the sans medium with an optional
-/// [counts] figure after it in the mono, the chosen one in the ink under
-/// one ink rule and the rest in the second ink. A strip
-/// wider than its room scrolls sideways, keeping the chosen tab in view.
+/// [counts] figure after it in the mono, the chosen one in the text colour under
+/// one dark rule and the rest in the secondary text colour. A strip
+/// wider than its space scrolls sideways, keeping the chosen tab in view.
 /// The strip is ui_core's [RawTabBar]: one tab stop, the arrow keys
 /// (mirrored right to left, wrapping) and Home and End move the choice and
 /// the focus with it, and the change runs on ui_core's spring, the old
@@ -49,7 +49,7 @@ class LedgerTabs extends StatefulWidget {
        ),
        assert(children == null || children.length == tabs.length);
 
-  /// The tabs' words, in order.
+  /// The tabs' text, in order.
   final List<Widget> tabs;
 
   /// The chosen tab.
@@ -216,7 +216,7 @@ class _Tab extends StatelessWidget {
     this.style,
   });
 
-  /// The room of the gap its press takes before and after its words.
+  /// The space of the gap its press takes before and after its text.
   final double before;
   final double after;
   final Widget label;

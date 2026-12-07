@@ -47,7 +47,7 @@ class _RenderWholeAspect extends RenderAspectRatio {
 
 /// Its [child] at its own size, standing in a box of the nearest whole
 /// height (the child at its top; a fraction over hangs, unclipped). For a
-/// row whose parts of other faces share a baseline.
+/// row whose parts of other surfaces share a baseline.
 class LedgerWholeHeight extends SingleChildRenderObjectWidget {
   /// Stands its child in a box of whole height.
   const LedgerWholeHeight({super.child, super.key});

@@ -54,7 +54,7 @@ class LedgerPasswordField extends StatefulWidget {
   /// The small capitals over the rule.
   final String? labelText;
 
-  /// The third ink's words while it is empty.
+  /// The tertiary text colour's text while it is empty.
   final String? hintText;
 
   /// The note under the rule.
@@ -63,7 +63,7 @@ class LedgerPasswordField extends StatefulWidget {
   /// What is wrong, under the rule in the vermilion; it replaces [helperText].
   final String? errorText;
 
-  /// The words typed; null: the field's own.
+  /// The text typed; null: the field's own.
   final TextEditingController? controller;
 
   /// The field's focus; null: the field's own.
@@ -72,7 +72,7 @@ class LedgerPasswordField extends StatefulWidget {
   /// Whether the label carries the required mark.
   final bool isRequired;
 
-  /// Whether it takes words; false holds it, and its eye, in the third ink.
+  /// Whether it takes text; false holds it, and its eye, in the tertiary text colour.
   final bool enabled;
 
   /// Whether a shown password hides when focus leaves the field.
@@ -81,25 +81,25 @@ class LedgerPasswordField extends StatefulWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// The keyboard's act key.
+  /// The keyboard's action key.
   final TextInputAction? textInputAction;
 
   /// What a password manager fills it with.
   final Iterable<String>? autofillHints;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's act key is pressed.
+  /// Called when the keyboard's action key is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Checks the words when the enclosing `RawForm` (or Flutter's `Form`)
-  /// validates, as `TextFormField`'s validator does: the words it returns
+  /// Checks the text when the enclosing `RawForm` (or Flutter's `Form`)
+  /// validates, as `TextFormField`'s validator does: the text it returns
   /// show under the field as its [errorText] would. Null, with [onSaved]
   /// null too: the field takes no part in a form.
   final FormFieldValidator<String>? validator;
 
-  /// Given the words when the enclosing form saves.
+  /// Given the text when the enclosing form saves.
   final FormFieldSetter<String>? onSaved;
 
   /// When [validator] runs before the form is submitted; null: as the form
@@ -107,8 +107,8 @@ class LedgerPasswordField extends StatefulWidget {
   final AutovalidateMode? autovalidateMode;
 
   /// The field's look, over `components.textField`. Its `edge` is the rule's
-  /// ink, `fill` a paper behind the written line, `padding` round the line,
-  /// `foreground` the words' ink and `textStyle` the words'; a field is
+  /// colour, `fill` a paper behind the written line, `padding` round the line,
+  /// `foreground` the text colour and `textStyle` the text's; a field is
   /// `focused`, `error` or `disabled` as it stands.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

@@ -19,43 +19,43 @@ import '../../parts/content.dart';
 /// How tall a [LedgerButton] stands, at [LedgerDensity.standard] (each
 /// density step takes 4 off).
 enum LedgerButtonSize {
-  /// 32, its words 13: the small act at a section head's end or in a row.
+  /// 32, its text 13: the small action at a section head's end or in a row.
   small,
 
-  /// 40, its words 14: acts side by side under a slip.
+  /// 40, its text 14: actions side by side under a slip.
   medium,
 
-  /// 48, its words 15: a page's or a sheet's act.
+  /// 48, its text 15: a page's or a sheet's action.
   large,
 }
 
 enum _Face { ringed, filled, ink, text }
 
-/// A round button: its [label] and an optional [icon] (before the words, or
+/// A round button: its [label] and an optional [icon] (before the text, or
 /// after with [iconAfter]; a left or right chevron or arrow turns the other
-/// way in a right-to-left page). [expand] stretches it across its room: its
+/// way in a right-to-left page). [expand] stretches it across its space: its
 /// column on a phone; from 600 up to 320 (`LedgerLayout.fieldMeasure`),
-/// wider only for longer words, at the start of its slot; in a
+/// wider only for longer text, at the start of its slot; in a
 /// [LedgerButtonRow], its share of the row.
 ///
-/// - `LedgerButton(label)` is the ordinary act, ringed in the ink (at
+/// - `LedgerButton(label)` is the ordinary action, ringed in the text colour (at
 ///   [LedgerButtonSize.small], ringed in the rule on the raised paper).
-/// - `LedgerButton.filled` is the page's one act: the accent green printed
-///   on the page, its words in the raised paper.
-/// - `LedgerButton.ink` is a firm act on a raised surface (a sheet's or a
-///   dialog's confirm): filled with the ink.
-/// - `LedgerButton.text` has no frame: its words alone.
+/// - `LedgerButton.filled` is the page's one action: the accent green printed
+///   on the page, its text in the raised paper.
+/// - `LedgerButton.ink` is a firm action on a raised surface (a sheet's or a
+///   dialog's confirm): filled with the text colour.
+/// - `LedgerButton.text` has no frame: its text alone.
 ///
 /// [isDestructiveAction] draws any of them in the danger red. A null
-/// [onPressed] disables it: written in pencil, not ink (no fill, the light
-/// rule round it, its words in the third ink). Held, the face stays where
-/// it is and its ink deepens a shade, as a stamp pressed harder leaves
-/// more ([LedgerImpression]); a ringed one's paper takes a wash of the ink,
-/// and a frameless one's words take the ink underline. The touch target is
-/// the tap floor (40 for a finger) at every size and density; what shrinks is
-/// the drawn face.
-/// [semanticLabel] names it for a screen reader when its words say less
-/// than the act ("Change category" for a Change).
+/// [onPressed] disables it: written in pencil, not text colour (no fill, the light
+/// rule round it, its text in the tertiary text colour). Held, the surface stays where
+/// it is and its text colour deepens a shade, as a stamp pressed harder leaves
+/// more ([LedgerImpression]); a ringed one's paper takes an overlay of the text colour,
+/// and a frameless one's text takes the text colour underline. The touch target is
+/// the minimum tap target (40 for a finger) at every size and density; what shrinks is
+/// the drawn surface.
+/// [semanticLabel] names it for a screen reader when its text says less
+/// than the action ("Change category" for a Change).
 ///
 /// ```dart
 /// LedgerButton.filled(Text('Move money'), icon: Icon(LucideIcons.arrowRightLeft), onPressed: () {})
@@ -73,7 +73,7 @@ enum _Face { ringed, filled, ink, text }
 /// LedgerButton.text(Text('View all'), onPressed: () {})
 /// ```
 class LedgerButton extends StatelessWidget {
-  /// The ordinary act, ringed in the ink.
+  /// The ordinary action, ringed in the text colour.
   const LedgerButton(
     this.label, {
     required this.onPressed,
@@ -89,7 +89,7 @@ class LedgerButton extends StatelessWidget {
     super.key,
   }) : _face = _Face.ringed;
 
-  /// The page's one act, filled in the accent green.
+  /// The page's one action, filled in the accent green.
   const LedgerButton.filled(
     this.label, {
     required this.onPressed,
@@ -105,7 +105,7 @@ class LedgerButton extends StatelessWidget {
     super.key,
   }) : _face = _Face.filled;
 
-  /// A firm act on a raised surface, filled with the ink.
+  /// A firm action on a raised surface, filled with the text colour.
   const LedgerButton.ink(
     this.label, {
     required this.onPressed,
@@ -121,7 +121,7 @@ class LedgerButton extends StatelessWidget {
     super.key,
   }) : _face = _Face.ink;
 
-  /// An act with no frame: its words alone, in the ink.
+  /// An action with no frame: its text alone, in the text colour.
   const LedgerButton.text(
     this.label, {
     required this.onPressed,
@@ -137,22 +137,22 @@ class LedgerButton extends StatelessWidget {
     super.key,
   }) : _face = _Face.text;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// What a press does; null disables it.
   final VoidCallback? onPressed;
 
-  /// A Lucide glyph beside the words.
+  /// A Lucide glyph beside the text.
   final Widget? icon;
 
-  /// Whether the glyph follows the words.
+  /// Whether the glyph follows the text.
   final bool iconAfter;
 
-  /// Whether it fills its room's width.
+  /// Whether it fills its space's width.
   final bool expand;
 
-  /// Whether the act destroys or removes something: drawn in the danger
+  /// Whether the action destroys or removes something: drawn in the danger
   /// red.
   final bool isDestructiveAction;
 

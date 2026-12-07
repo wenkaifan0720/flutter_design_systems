@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 
 import '../../theme.dart';
 
-/// A number set anew when it changes, as a clerk re-inks a figure: engraved
+/// A number set anew when it changes, as a clerk re-colours a figure: engraved
 /// in the serif, and only the characters that changed are rewritten, each
-/// fading out where it stands as its successor inks in over it, in
+/// fading out where it stands as its successor colours in over it, in
 /// [LedgerMotion.slow]; nothing rolls or slides. Characters are aligned from
 /// the end, so the units stay put when a new leading digit is written in, and
 /// every digit takes the width of the widest one so the figure never shivers.
@@ -18,7 +18,7 @@ import '../../theme.dart';
 /// LedgerCounter(streak, format: (v) => '\$v days')
 /// ```
 class LedgerCounter extends StatelessWidget {
-  /// A number at [value] that is re-inked when it changes.
+  /// A number at [value] that is redrawn when it changes.
   const LedgerCounter(this.value, {this.style, this.format, super.key});
 
   /// The number shown.
@@ -93,7 +93,7 @@ class LedgerCounter extends StatelessWidget {
 }
 
 /// One character's place: when its character changes, the old one fades out
-/// where it stands and the new one inks in over it.
+/// where it stands and the new one colours in over it.
 class _Place extends StatelessWidget {
   const _Place({
     required super.key,

@@ -48,10 +48,10 @@ class LedgerTimelineEntry {
 
 /// What happened to a record, in order (a transfer sent, cleared, posted):
 /// a rule down the reading start with a mark at each entry, a disc of the
-/// ink for one done, a ring of the ink for the one under way and a ring of
-/// the light rule for one to come, the rule inked down to the one under way;
+/// text colour for one done, a ring of the text colour for the one under way and a ring of
+/// the light rule for one to come, the rule darkened down to the one under way;
 /// beside each mark its time in the mono capitals, its title in the medium
-/// and its note in the second ink. A screen reader hears each entry whole,
+/// and its note in the secondary text colour. A screen reader hears each entry whole,
 /// with where it stands.
 ///
 /// ```dart

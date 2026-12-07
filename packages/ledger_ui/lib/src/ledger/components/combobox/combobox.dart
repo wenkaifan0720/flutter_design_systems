@@ -20,13 +20,13 @@ import '../../parts/styled.dart';
 /// a Ledger field on its rule, the chevron at its end, and under it, as
 /// soon as it has focus, the matching [options] on the select's raised
 /// paper, 48 a line, a hairline between, the [value] on the menu's paper,
-/// its words semibold and ticked in the accent. A pointer underlines a
-/// line's words and the keyboard's line doubles the rule under them, on
+/// its text semibold and ticked in the accent. A pointer underlines a
+/// line's text and the keyboard's line doubles the rule under them, on
 /// that line alone. Up and down walk the list, Enter takes the line,
 /// Escape closes it; with nothing matching the paper says so. [displayStringForOption]
-/// words each option (its `toString` otherwise) and [noteOf] puts a note
+/// text each option (its `toString` otherwise) and [noteOf] puts a note
 /// at its end (a count, a balance). [requireSelection] holds the field to
-/// an option, giving back the chosen words on blur. With a [search] in
+/// an option, giving back the chosen text on blur. With a [search] in
 /// place of [options] (a payee looked up as it is typed), the paper says
 /// it is looking while the search runs, and when it fails says so with a
 /// "Try again" line the keys reach with Down, as ui_core's combobox runs
@@ -60,7 +60,7 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
   /// What it suggests from, when there is no [search].
   final Iterable<T> options;
 
-  /// Finds the options for the words typed, in place of filtering
+  /// Finds the options for the text typed, in place of filtering
   /// [options]; it may take time and fail.
   final RawOptionSearch<T>? search;
 
@@ -70,7 +70,7 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
   /// The small capitals over the line.
   final String? labelText;
 
-  /// Words in the third ink while it is empty.
+  /// Text in the tertiary text colour while it is empty.
   final String? hintText;
 
   /// The note under the rule.
@@ -82,7 +82,7 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
   /// The option taken, ticked on the paper.
   final T? value;
 
-  /// Each option's words; null: its `toString`.
+  /// Each option's text; null: its `toString`.
   final String Function(T option)? displayStringForOption;
 
   /// A note at an option's end, in the mono; null: none.
@@ -91,16 +91,16 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
   /// Called with an option when one is taken.
   final ValueChanged<T>? onSelected;
 
-  /// Whether the words must be an option's.
+  /// Whether the text must be an option's.
   final bool requireSelection;
 
-  /// Its words; null: its own.
+  /// Its text; null: its own.
   final TextEditingController? controller;
 
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes words.
+  /// Whether it takes text.
   final bool enabled;
 
   String _words(T option) =>

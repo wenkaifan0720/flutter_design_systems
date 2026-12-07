@@ -23,13 +23,13 @@ import '../../parts/corners.dart';
 
 /// Several values (the categories a rule files under, the people a bill is
 /// split with) chosen as tags on one Ledger field: each tag a ringed pill of
-/// the mono capitals with its cross, the words typed after the last on the
+/// the mono capitals with its cross, the text typed after the last on the
 /// same rule, and the matching [options] on the select's raised paper as
 /// they are typed. Enter, a comma or a tab takes the highlighted line (or,
-/// with [onCreate], makes a tag of the words); Backspace in the empty field
+/// with [onCreate], makes a tag of the text); Backspace in the empty field
 /// walks onto the last tag and takes it off, the arrows walk the tags. Each
-/// cross is laid out at the tap floor, and a tag the keyboard is on is
-/// ringed in the ink. [maxTags] stops it taking more.
+/// cross is laid out at the minimum tap target, and a tag the keyboard is on is
+/// ringed in the text colour. [maxTags] stops it taking more.
 ///
 /// ```dart
 /// LedgerMultiSelect<String>(labelText: 'Split with', values: const ['Maren'], options: const ['Maren', 'Theo', 'Ana'], onChanged: (v) {})
@@ -65,7 +65,7 @@ class LedgerMultiSelect<T extends Object> extends StatefulWidget {
   /// The small capitals over the line.
   final String? labelText;
 
-  /// Words in the third ink while it is empty.
+  /// Text in the tertiary text colour while it is empty.
   final String? hintText;
 
   /// The note under the rule.
@@ -74,10 +74,10 @@ class LedgerMultiSelect<T extends Object> extends StatefulWidget {
   /// What is wrong, in the vermilion; it replaces [helperText].
   final String? errorText;
 
-  /// Each value's words; null: its `toString`.
+  /// Each value's text; null: its `toString`.
   final String Function(T value)? displayStringForOption;
 
-  /// Makes a value of typed words; null: only options are taken.
+  /// Makes a value of typed text; null: only options are taken.
   final T? Function(String text)? onCreate;
 
   /// The most tags it takes; null: no limit.
@@ -302,7 +302,7 @@ class _LedgerMultiSelectState<T extends Object>
 }
 
 /// One tag: a 28 pill ringed in the rule, the mono capitals and a cross
-/// laid out at the tap floor; ringed in the ink while the keyboard is on it.
+/// laid out at the minimum tap target; ringed in the text colour while the keyboard is on it.
 class _Tag extends StatelessWidget {
   const _Tag({
     required this.words,

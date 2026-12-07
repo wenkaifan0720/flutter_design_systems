@@ -14,7 +14,7 @@ import '../../parts/content.dart';
 import '../../parts/end_glyph.dart';
 
 /// The box a [LedgerCheckbox] and a [LedgerRadio] stand in: the mark
-/// alone, or the mark and its words on one line of the control height
+/// alone, or the mark and its text on one line of the control height
 /// (48 at [LedgerDensity.standard]), the whole line one target.
 class _Choice extends StatelessWidget {
   const _Choice({
@@ -148,9 +148,9 @@ class _Choice extends StatelessWidget {
   static const double _off = .45;
 }
 
-/// A checkbox: a 20 square ringed in the ink, filled with the ink and
+/// A checkbox: a 20 square ringed in the text colour, filled with the text colour and
 /// ticked in the paper when [value] is true, a dash when it is null (with
-/// [tristate]). With a [label] the words stand after it on its line (two or
+/// [tristate]). With a [label] the text stands after it on its line (two or
 /// more when they wrap), and the line is the target. [isError] rings it in the danger red; a null
 /// [onChanged] disables it.
 ///
@@ -181,10 +181,10 @@ class LedgerCheckbox extends StatelessWidget {
   /// Whether it passes through a partly-ticked state (null).
   final bool tristate;
 
-  /// Its words, after it on its line.
+  /// Its text, after it on its line.
   final Widget? label;
 
-  /// The spoken name, when the words are not it (or there are none).
+  /// The spoken name, when the text is not it (or there are none).
   final String? semanticLabel;
 
   /// Whether what it holds is wrong.
@@ -326,11 +326,11 @@ class LedgerCheckbox extends StatelessWidget {
   static const double _radius = 4;
 }
 
-/// A radio: a 20 ring in the ink, an ink dot in it when [value] is the
-/// group's choice. With a [label] the words stand after it on one line, and
+/// A radio: a 20 ring in the text colour, an dark dot in it when [value] is the
+/// group's choice. With a [label] the text stands after it on one line, and
 /// the line is the target; with [toggleable] a press on the chosen one
 /// clears the choice (null). A [leading] part (a palette's colour) stands
-/// between the ring and the words.
+/// between the ring and the text.
 ///
 /// Under a RadioGroup it is one of the group's radios, as Flutter's Radio
 /// is: the group holds the choice and takes it, Tab reaches the group at its
@@ -361,9 +361,9 @@ class LedgerRadio<T> extends StatelessWidget {
     super.key,
   });
 
-  /// Drawn between the ring and the words, 12 from each: what the words
-  /// name, seen (a palette's colour, an account's mark). A screen reader
-  /// hears the words alone, so it adds nothing to the radio's name.
+  /// Drawn between the ring and the text, 12 from each: what the text
+  /// names, seen (a palette's colour, an account's mark). A screen reader
+  /// hears the text alone, so it adds nothing to the radio's name.
   final Widget? leading;
 
   /// What choosing it sets.
@@ -383,10 +383,10 @@ class LedgerRadio<T> extends StatelessWidget {
   /// Whether a press on the chosen one clears the choice.
   final bool toggleable;
 
-  /// Its words, after it on its line.
+  /// Its text, after it on its line.
   final Widget? label;
 
-  /// The spoken name, when the words are not it (or there are none).
+  /// The spoken name, when the text is not it (or there are none).
   final String? semanticLabel;
 
   /// The radio's focus; never disposed when given.

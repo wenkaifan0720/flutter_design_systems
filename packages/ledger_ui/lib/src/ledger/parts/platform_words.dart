@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart'
 // material_ui's and cupertino_ui's own translations for the locales they
 // know, English for the rest.
 
-/// Material's words for any locale: material_ui's translation where it has
+/// Material's localized strings for any locale: material_ui's translation where it has
 /// one, else English.
 @Deprecated(
   "Removed in ledger_ui 5.0: LedgerApp and LedgerTheme install what Ledger's parts need; give your own Material or Cupertino widgets flutter_localizations' delegates. This was deprecated in ledger_ui 4.1.0.",
@@ -40,7 +40,7 @@ class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
   bool shouldReload(_MaterialWords old) => false;
 }
 
-/// Cupertino's words for any locale: cupertino_ui's translation where it has
+/// Cupertino's localized strings for any locale: cupertino_ui's translation where it has
 /// one, else English. A text field's menu on iOS reads them.
 @Deprecated(
   "Removed in ledger_ui 5.0: LedgerApp and LedgerTheme install what Ledger's parts need; give your own Material or Cupertino widgets flutter_localizations' delegates. This was deprecated in ledger_ui 4.1.0.",

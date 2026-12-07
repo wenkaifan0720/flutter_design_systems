@@ -14,10 +14,10 @@ import '../../style.dart';
 import '../../parts/face.dart';
 import '../../parts/styled.dart';
 
-/// How a [LedgerGlyph] is inked: [plain] on the light paper in a fine
+/// How a [LedgerGlyph] is coloured: [plain] on the light paper in a fine
 /// ring, [move] (a move between the owner's own accounts) dashed and
-/// open, [moneyIn] on the green wash, [inked] ringed in the ink (a firm
-/// state: declined), [selected] ringed in the green on its wash (the chosen
+/// open, [moneyIn] on the green overlay, [inked] ringed in the text colour (a firm
+/// state: declined), [selected] ringed in the green on its overlay (the chosen
 /// option of a list).
 enum LedgerGlyphTone {
   /// On the light paper, in a fine ring.
@@ -26,13 +26,13 @@ enum LedgerGlyphTone {
   /// Dashed and open: a move between the owner's own accounts.
   move,
 
-  /// On the green wash: money in.
+  /// On the green overlay: money in.
   moneyIn,
 
-  /// Ringed in the ink: a firm state (declined).
+  /// Ringed in the text colour: a firm state (declined).
   inked,
 
-  /// `.opt.is-on .glyph`: border, glyph and wash all the green's.
+  /// `.opt.is-on .glyph`: border, glyph and overlay all the green's.
   selected,
 }
 
@@ -91,7 +91,7 @@ class LedgerGlyph extends StatelessWidget {
   /// The Lucide glyph it wears.
   final Widget icon;
 
-  /// How it is inked.
+  /// How it is coloured.
   final LedgerGlyphTone tone;
 
   /// How large it stands.
@@ -170,19 +170,19 @@ class LedgerGlyph extends StatelessWidget {
   }
 }
 
-/// How a [LedgerMonogram] is inked: [plain] on the light paper, [moneyIn]
-/// green on the green wash (who paid the owner), [inked] the paper's
-/// letters on a disc of the ink, ringed 3 out in the slip's paper and 1 in
-/// the ink (the account holder's, on the member card).
+/// How a [LedgerMonogram] is coloured: [plain] on the light paper, [moneyIn]
+/// green on the green overlay (who paid the owner), [inked] the paper's
+/// letters on a disc of the text colour, ringed 3 out in the slip's paper and 1 in
+/// the text colour (the account holder's, on the member card).
 enum LedgerMonogramTone {
   /// On the light paper.
   plain,
 
-  /// Green on the green wash: who paid the owner.
+  /// Green on the green overlay: who paid the owner.
   moneyIn,
 
-  /// Ink ground, raised-paper letters, ringed 3 in the raised paper and 1
-  /// in the ink past it: the member card's.
+  /// Dark background, raised-paper letters, ringed 3 in the raised paper and 1
+  /// in the text colour past it: the member card's.
   inked,
 }
 
@@ -198,7 +198,7 @@ enum LedgerMonogramSize {
   /// 56, its letters 21: a person to send to or split with.
   person(56, 21),
 
-  /// 56 in the ink's ring, 64 on the desktop, its letters 22 (24): a
+  /// 56 in the text colour's ring, 64 on the desktop, its letters 22 (24): a
   /// record's head.
   record(56, 22, 64, 24),
 
@@ -228,8 +228,8 @@ enum LedgerMonogramSize {
 }
 
 /// A merchant's or a person's initials in the italic serif inside a fine
-/// ring: "BF" for Blue Fern Café, green on its wash for who paid
-/// the owner, the paper's letters on the ink for the account holder
+/// ring: "BF" for Blue Fern Café, green on its overlay for who paid
+/// the owner, the paper's letters on the text colour for the account holder
 /// ([LedgerMonogramTone.inked]). [selected] rings a chosen person in the
 /// green, the paper between. It names nothing to a screen reader; the row
 /// says who.
@@ -258,13 +258,13 @@ class LedgerMonogram extends StatelessWidget {
     super.key,
   });
 
-  /// Whose initials: the first letters of its first and last words.
+  /// Whose initials: the first letters of its first and last text.
   final String name;
 
   /// The letters, when not the name's own (a person's chosen pair).
   final String? initials;
 
-  /// How it is inked.
+  /// How it is coloured.
   final LedgerMonogramTone tone;
 
   /// How large it stands.
@@ -399,8 +399,8 @@ class LedgerMonogram extends StatelessWidget {
   static const double _ringGap = 2;
 }
 
-/// A frame of the faint ink's dashes round its [child] (`border: 1px
-/// dashed var(--ink-4)`, 6 round): what is not yet there. A new goal's
+/// A frame of the faint text colour's dashes round its [child] (`border: 1px
+/// dashed var(--text colour-4)`, 6 round): what is not yet there. A new goal's
 /// tile, the blank goal a form previews, the empty mark of a row before
 /// it is saved. Dashed as Chrome dashes a border, 3 on about 2 off, fitted
 /// round its corners. It says nothing; its child speaks.
@@ -569,8 +569,8 @@ enum LedgerPillSize {
   small,
 }
 
-/// A figure's change or a record's state in the mono on its wash, round
-///: +3.86%, −6% vs September, Autopay on. It never acts.
+/// A figure's change or a record's state in the mono on its overlay, round
+///: +3.86%, −6% vs September, Autopay on. It never actions.
 ///
 /// ```dart
 /// LedgerPill(Text('+3.86%'))
@@ -589,10 +589,10 @@ class LedgerPill extends StatelessWidget {
     super.key,
   });
 
-  /// The pill's words.
+  /// The pill's text.
   final Widget text;
 
-  /// Which wash it stands on.
+  /// Which overlay it stands on.
   final LedgerSealTone tone;
 
   /// How large it stands.
@@ -688,10 +688,10 @@ Color _plainInk(LedgerThemeData t) {
 
 const double _plainChroma = 6;
 
-/// How a [LedgerTag] is ringed: [plain] in the faint ink (Pending), or
+/// How a [LedgerTag] is ringed: [plain] in the faint text colour (Pending), or
 /// [unread] in the green (New).
 enum LedgerTagTone {
-  /// Ringed in the faint ink (Pending).
+  /// Ringed in the faint text colour (Pending).
   plain,
 
   /// Ringed in the green (New).
@@ -714,7 +714,7 @@ class LedgerTag extends StatelessWidget {
     super.key,
   });
 
-  /// The tag's words, set in capitals.
+  /// The tag's text, set in capitals.
   final Widget text;
 
   /// How it is ringed.

@@ -16,21 +16,21 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 ///
 /// A part reads each slot from its own `style:` first, then from its
 /// component theme on `LedgerThemeData.components`, then from the theme's
-/// own roles (its inks, papers, rules and corners). A slot that is null, or
+/// own roles (its colours, papers, rules and corners). A slot that is null, or
 /// resolves to null for the states at hand, falls through to the next.
 ///
 /// | slot | what it sets in Ledger |
 /// |---|---|
-/// | `fill` | the paper of the face |
-/// | `foreground` | the ink of its words and glyphs |
-/// | `edge` | the rule round it, at the face's own width |
-/// | `overlay` | a wash over the face in the states it names |
-/// | `side` | the whole rule, ink and width; it wins over `edge` |
+/// | `fill` | the paper of the surface |
+/// | `foreground` | the text colour of its text and glyphs |
+/// | `edge` | the rule round it, at the surface's own width |
+/// | `overlay` | an overlay over the surface in the states it names |
+/// | `side` | the whole rule, text colour and width; it wins over `edge` |
 /// | `corners` | a step of the theme's corner scale at each corner, start and end as the text reads |
 /// | `shape` | the outline as drawn (a rounded rectangle, a stadium, a circle); it wins over `corners` |
-/// | `padding` | the room between the rule and what stands inside |
-/// | `minimumSize` | the least the face stands; its tap target stays the tap floor round it |
-/// | `textStyle` | the words' style, merged over Ledger's (its ink comes from `foreground`) |
+/// | `padding` | the space between the rule and what stands inside |
+/// | `minimumSize` | the least the surface stands; its tap target stays the minimum tap target round it |
+/// | `textStyle` | the text's style, merged over Ledger's (its text colour comes from `foreground`) |
 /// | `iconSize` | a glyph's size |
 ///
 /// Each part's doc says which slots it reads.
@@ -133,16 +133,16 @@ class LedgerComponentThemes with Diagnosticable {
     this.fileUpload,
   });
 
-  /// `LedgerButton`, the ringed act.
+  /// `LedgerButton`, the ringed action.
   final LedgerStyle? button;
 
-  /// `LedgerButton.filled`, the page's one act.
+  /// `LedgerButton.filled`, the page's one action.
   final LedgerStyle? filledButton;
 
-  /// `LedgerButton.ink`, the firm act on a raised surface.
+  /// `LedgerButton.ink`, the firm action on a raised surface.
   final LedgerStyle? inkButton;
 
-  /// `LedgerButton.text`, words alone.
+  /// `LedgerButton.text`, text alone.
   final LedgerStyle? textButton;
 
   /// `LedgerIconButton` and `LedgerBell`.
@@ -160,7 +160,7 @@ class LedgerComponentThemes with Diagnosticable {
   /// `LedgerSwitch`'s track.
   final LedgerStyle? switchTheme;
 
-  /// `LedgerSegmentedControl`'s chosen face.
+  /// `LedgerSegmentedControl`'s chosen segment's surface.
   final LedgerStyle? segmentedControl;
 
   /// Each pill of `LedgerToggleGroup` and `LedgerFilters`.
@@ -226,7 +226,7 @@ class LedgerComponentThemes with Diagnosticable {
   /// `LedgerLeaderLine` and `LedgerLeaderFill`.
   final LedgerStyle? leader;
 
-  /// `LedgerAvatar`, `LedgerMonogram` and each face of `LedgerAvatarStack`.
+  /// `LedgerAvatar`, `LedgerMonogram` and each surface of `LedgerAvatarStack`.
   final LedgerStyle? avatar;
 
   /// `LedgerSlider` and `LedgerRangeSlider`.
@@ -268,7 +268,7 @@ class LedgerComponentThemes with Diagnosticable {
   /// A record's rows: `LedgerRow`, `LedgerKeyValue`, the register's and the settings' rows.
   final LedgerStyle? row;
 
-  /// `LedgerQuickActions`: each way's ring, words and rules.
+  /// `LedgerQuickActions`: each way's ring, text and rules.
   final LedgerStyle? quickActions;
 
   /// The notes and flags a page sets in its run: `LedgerNoteRow`, `LedgerFlag`, `LedgerFrozenBanner`.
@@ -283,25 +283,25 @@ class LedgerComponentThemes with Diagnosticable {
   /// `LedgerStepper`: its rings and its sum.
   final LedgerStyle? stepper;
 
-  /// `LedgerDivider`: its rule and its words.
+  /// `LedgerDivider`: its rule and its text.
   final LedgerStyle? divider;
 
   /// `LedgerMedia`: its frame, its corners and its caption.
   final LedgerStyle? media;
 
-  /// `LedgerSwipeActions`: each act's paper, ink, words, glyph and width.
+  /// `LedgerSwipeActions`: each action's paper, text colour, text, glyph and width.
   final LedgerStyle? swipeActions;
 
-  /// `LedgerScrollArea`: its thumb's ink, thickness and corners, and the area's focus ring.
+  /// `LedgerScrollArea`: its thumb's colour, thickness and corners, and the area's focus ring.
   final LedgerStyle? scrollbar;
 
-  /// `LedgerActionBar`: its band's or card's paper, rule, corners, lift, room and height, and its summary's words.
+  /// `LedgerActionBar`: its band's or card's paper, rule, corners, lift, space and height, and its summary's text.
   final LedgerStyle? actionBar;
 
-  /// `LedgerCarousel`: its slides' corners and room, its height, its focus ring and its arrows' glyphs.
+  /// `LedgerCarousel`: its slides' corners and space, its height, its focus ring and its arrows' glyphs.
   final LedgerStyle? carousel;
 
-  /// `LedgerFileUpload`: its drop zone's dashed rule, ink, paper, corners, room, height, words and glyph.
+  /// `LedgerFileUpload`: its drop zone's dashed rule, text colour, paper, corners, space, height, text and glyph.
   final LedgerStyle? fileUpload;
 
   List<LedgerStyle?> get _all => [

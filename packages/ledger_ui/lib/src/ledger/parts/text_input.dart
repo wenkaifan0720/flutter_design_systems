@@ -25,28 +25,28 @@ class LedgerTextInput extends StatefulWidget {
     super.key,
   });
 
-  /// The words' style.
+  /// The text's style.
   final TextStyle style;
 
   /// The placeholder's style.
   final TextStyle hintStyle;
 
-  /// The words typed; the input makes its own when none is given, and never
+  /// The text typed; the input makes its own when none is given, and never
   /// disposes one it was given.
   final TextEditingController? controller;
 
   /// What stands while the input is empty.
   final String? hintText;
 
-  /// Called with the words as they are typed.
+  /// Called with the text as they are typed.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the words when the keyboard submits them; the input gives
+  /// Called with the text when the keyboard submits them; the input gives
   /// up the focus.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called on the keyboard's act key in place of the input giving up the
-  /// focus. An input that keeps the focus takes the act here, never in
+  /// Called on the keyboard's action key in place of the input giving up the
+  /// focus. An input that keeps the focus takes the action here, never in
   /// [onSubmitted] too: told of a submit while it keeps the focus, it
   /// restarts its text input, and a browser's then takes no typing.
   final VoidCallback? onEditingComplete;
@@ -60,7 +60,7 @@ class LedgerTextInput extends StatefulWidget {
   /// The keyboard the input asks for.
   final TextInputType? keyboardType;
 
-  /// The keyboard's act key.
+  /// The keyboard's action key.
   final TextInputAction? textInputAction;
 
   /// How many lines it grows to; 1 keeps it to one.

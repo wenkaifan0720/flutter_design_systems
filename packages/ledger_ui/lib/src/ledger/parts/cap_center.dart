@@ -4,7 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import '../faces.dart';
 import '../theme.dart';
 
-/// Each Ledger face's capitals over its em (OS/2 `sCapHeight` over
+/// Each Ledger typeface's capitals over its em (OS/2 `sCapHeight` over
 /// `unitsPerEm`, read from the bundled files): Inter Tight 1490/2048,
 /// Instrument Serif 720/1000, Plex Mono 698/1000.
 const Map<String, double> _capHeights = {
@@ -13,10 +13,10 @@ const Map<String, double> _capHeights = {
   'PlexMono': .698,
 };
 
-/// The cap height, over its size, of the face [style] sets (its family
-/// with or without the package's prefix): the `capHeight` an app's face
+/// The cap height, over its size, of the surface [style] sets (its family
+/// with or without the package's prefix): the `capHeight` an app's typeface
 /// gives in [faces] (the theme's [LedgerTypeface]), else Ledger's own
-/// faces', else Inter Tight's.
+/// typefaces', else Inter Tight's.
 double ledgerCapHeight(TextStyle? style, [LedgerTypeface? faces]) {
   final family = style?.fontFamily ?? '';
   final bare = family.substring(family.lastIndexOf('/') + 1);
@@ -32,7 +32,7 @@ double ledgerCapHeight(TextStyle? style, [LedgerTypeface? faces]) {
 }
 
 /// [label], a one-line label set in [style], drawn with its capitals on its
-/// box's middle: every face's label in Ledger's own widgets goes through it,
+/// box's middle: every surface's label in Ledger's own widgets goes through it,
 /// never an icon.
 Widget ledgerCapCenter(TextStyle? style, Widget label) => Builder(
   builder: (context) => RawCapCenter(

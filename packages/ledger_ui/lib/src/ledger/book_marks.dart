@@ -369,14 +369,14 @@ class LedgerStamp with Diagnosticable {
   /// Its outline.
   final LedgerStampShape shape;
 
-  /// Its ink; null takes the seal's tone (green, red or the ink).
+  /// Its text colour; null takes the seal's tone (green, red or the text colour).
   final Color? color;
 
-  /// Its ink; null takes the seal's tone (green, red or the ink).
+  /// Its colour; null takes the seal's tone (green, red or the text colour).
   @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
   Color? get ink => color;
 
-  /// How worn its face is: 0 crisp, 1 patchy.
+  /// How worn its surface is: 0 crisp, 1 patchy.
   final double wear;
 
   /// Its turn in degrees; null takes the seal's own.
@@ -397,7 +397,7 @@ class LedgerStamp with Diagnosticable {
     tilt: tilt ?? this.tilt,
   );
 
-  /// Between [a] and [b]: the ink, the wear and the tilt move, the shape
+  /// Between [a] and [b]: the text colour, the wear and the tilt move, the shape
   /// turns at the middle.
   static LedgerStamp lerp(LedgerStamp a, LedgerStamp b, double t) =>
       identical(a, b)

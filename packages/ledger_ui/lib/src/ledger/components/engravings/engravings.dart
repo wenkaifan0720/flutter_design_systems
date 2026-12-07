@@ -13,7 +13,7 @@ import '../../theme.dart';
 /// waves) at .45 and twelve inside (r 100 ± 9, sixteen waves) at .4, in
 /// [color] (the green by default). Another [form] (the theme's
 /// [LedgerPaper.guilloche]) engraves a medallion of waves or the lathe's
-/// turned rings instead. Drawn behind a card's face and as a page's watermark; it
+/// turned rings instead. Drawn behind a card's surface and as a page's watermark; it
 /// says nothing to a screen reader.
 ///
 /// ```dart
@@ -26,7 +26,7 @@ class LedgerGuilloche extends StatelessWidget {
   /// Its width and height.
   final double size;
 
-  /// Its ink; null takes the green.
+  /// Its text colour; null takes the green.
   final Color? color;
 
   /// Its form; null takes the theme's ([LedgerPaper.guilloche]: the
@@ -203,7 +203,7 @@ class LedgerGuillocheBand extends StatelessWidget {
   /// The band's height.
   final double height;
 
-  /// Its ink; null takes the green.
+  /// Its text colour; null takes the green.
   final Color? color;
 
   @override
@@ -286,7 +286,7 @@ class LedgerCardChip extends StatelessWidget {
   /// The chip's height.
   final double height;
 
-  /// Its ink.
+  /// Its text colour.
   final Color color;
 
   @override
@@ -354,7 +354,7 @@ class _ChipPainter extends CustomPainter {
 }
 
 /// A tear line of punched holes: a hole of the darker paper,
-/// shaded by the rule's ink, 2.1
+/// shaded by the rule's colour, 2.1
 /// round (fading out by 2.6) every 9 along a strip 6 tall, whole holes
 /// only, the spare length split between its ends (a hole cut at an end
 /// reads as sliced by a slip's notch); [vertical] runs it down. Another

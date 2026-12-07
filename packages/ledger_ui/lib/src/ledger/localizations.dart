@@ -1,22 +1,22 @@
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 
-/// The words only Ledger's parts say when the caller gives none: a statement
+/// The text only Ledger's parts say when the caller gives none: a statement
 /// slip's "Statement balance", a composer's "Send", a card's "Card number", a
-/// chart's name. The words every look shares (Cancel, Close, Loading, the
+/// chart's name. The text every look shares (Cancel, Close, Loading, the
 /// months) are ui_core's `RawWidgetsLocalizations`, in its 30 languages.
 ///
 /// English is built in. An app in another language extends this class,
-/// overrides the words it translates, and registers it with [delegateOf]:
+/// overrides the text it translates, and registers it with [delegateOf]:
 ///
 /// ```dart
 /// MaterialApp(localizationsDelegates: [LedgerLocalizations.delegateOf(germanWords, isSupported: (l) => l.languageCode == 'de'), RawWidgetsLocalizations.delegate], home: const HomePage())
 /// ```
 class LedgerLocalizations {
-  /// Ledger's words in English, for a subclass to override.
+  /// Ledger's text in English, for a subclass to override.
   const LedgerLocalizations();
 
-  /// The words in force at [context]: the app's own when its
+  /// The text in force at [context]: the app's own when its
   /// `localizationsDelegates` load a [LedgerLocalizations] ([delegateOf]),
   /// else English.
   static LedgerLocalizations of(BuildContext context) =>
@@ -120,7 +120,7 @@ class LedgerLocalizations {
   /// The name of the ways to move money (`LedgerWays`).
   String get waysToMoveMoney => 'Ways to move money';
 
-  /// An action bar's words while it works (`LedgerActionBar`).
+  /// An action bar's text while it works (`LedgerActionBar`).
   String get working => 'Working…';
 
   /// A transaction that has not cleared (`LedgerTransactionRow`).

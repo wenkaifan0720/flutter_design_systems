@@ -1,7 +1,7 @@
 import 'package:ui_core/ui_core.dart' show RawDensity;
 
 /// How tightly Ledger sets its controls and rows, as ui_core's [RawDensity]
-/// (Flutter's `VisualDensity` in a look's words): `RawDensity.standard` is
+/// (Flutter's `VisualDensity` in a look's text): `RawDensity.standard` is
 /// the touch size the look is drawn at (a 48 button, a 48 field, a 52 row);
 /// each step of `vertical` takes `heightStep` (4) off each, so
 /// `RawDensity.comfortable` takes 4 and `RawDensity.compact` 8, and any
@@ -11,8 +11,8 @@ import 'package:ui_core/ui_core.dart' show RawDensity;
 ///
 /// The default, `RawDensity.adaptivePlatformDensity`, is compact under a pointer
 /// (macOS, Windows, Linux) and standard on touch. A tap target stays on
-/// ui_core's floor (40 by 40 by default) at every density: what shrinks is
-/// the drawn face, never the reach.
+/// ui_core's minimum (40 by 40 by default) at every density: what shrinks is
+/// the drawn surface, never the reach.
 ///
 /// ```dart
 /// LedgerTheme(

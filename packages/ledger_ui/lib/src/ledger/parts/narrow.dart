@@ -16,13 +16,13 @@ class LedgerNarrowScope extends InheritedWidget {
   bool updateShouldNotify(LedgerNarrowScope oldWidget) => false;
 }
 
-/// Lifts the measure for the acts under it: in a sheet's or a dialog's foot
-/// the card is the measure, so one act takes the card's width and two share
+/// Lifts the measure for the actions under it: in a sheet's or a dialog's foot
+/// the card is the measure, so one action takes the card's width and two share
 /// it evenly, as on a phone ([LedgerLayout.keepsMeasure] reads false under
-/// it). Without it a desktop sheet's two acts each hugged their words at the
+/// it). Without it a desktop sheet's two actions each hugged their text at the
 /// start of their half, off the card's middle. Plumbing of the parts.
 class LedgerCardActsScope extends InheritedWidget {
-  /// Lifts the measure for the acts in [child].
+  /// Lifts the measure for the actions in [child].
   const LedgerCardActsScope({required super.child, super.key});
 
   /// Whether [context] stands under one.

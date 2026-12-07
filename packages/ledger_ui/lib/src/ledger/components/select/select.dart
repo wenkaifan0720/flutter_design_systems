@@ -17,7 +17,7 @@ import '../text-field/text_field.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// One choice of a [LedgerSelect]: its [value] and the words it shows.
+/// One choice of a [LedgerSelect]: its [value] and the text it shows.
 @immutable
 class LedgerSelectItem<T> {
   /// A choice of [value], worded [label].
@@ -31,10 +31,10 @@ class LedgerSelectItem<T> {
   /// What choosing it sets.
   final T value;
 
-  /// Its words, in the field and in the list.
+  /// Its text, in the field and in the list.
   final String label;
 
-  /// A Lucide glyph before its words in the list.
+  /// A Lucide glyph before its text in the list.
   final Widget? icon;
 
   /// Whether it can be chosen.
@@ -42,7 +42,7 @@ class LedgerSelectItem<T> {
 }
 
 /// A choice among [items], written on a rule as [LedgerTextField] is: the
-/// chosen item's words on the line (its [hintText] in the third ink while none
+/// chosen item's text on the line (its [hintText] in the tertiary text colour while none
 /// is), a chevron at the end. A press opens the list under it on the raised
 /// paper, ruled between its rows, the chosen one on the menu's paper and
 /// ticked in the accent. Enter, Space or Down opens it too; open, the
@@ -54,8 +54,8 @@ class LedgerSelectItem<T> {
 /// field does ([LedgerScreen.form] keeps a form's column to
 /// [LedgerLayout.formMeasure]). Its list is the field's width, on the field's
 /// leading edge, wider only to fit its widest option (at most 320, as
-/// ui_core holds every list from a field). The field's words stand on the
-/// rule with no inset; the list's rows keep their 16, so its words stand 16
+/// ui_core holds every list from a field). The field's text stands on the
+/// rule with no inset; the list's rows keep their 16, so its text stands 16
 /// in from the field's.
 ///
 /// ```dart
@@ -91,7 +91,7 @@ class LedgerSelect<T> extends StatefulWidget {
   final String? labelText;
 
   /// Shown while nothing is chosen; "Choose one" when null (in English:
-  /// the shared words have no such prompt).
+  /// the shared text has no such prompt).
   final String? hintText;
 
   /// Help under the rule.
@@ -341,7 +341,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     super.dispose();
   }
 
-  /// A letter typed in the list goes to the next option its words start
+  /// A letter typed in the list goes to the next option its text starts
   /// with, round from the last to the first.
   KeyEventResult _typed(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {

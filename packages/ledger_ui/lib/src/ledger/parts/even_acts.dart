@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// The acts at a card's foot: each takes an even share of the row, [gap]
-/// apart, the first at the reading start. When one act's words would not
-/// fit its share (a card narrower than a phone's sheet, the words at twice
+/// The actions at a card's foot: each takes an even share of the row, [gap]
+/// apart, the first at the reading start. When one action's text would not
+/// fit its share (a card narrower than a phone's sheet, the text at twice
 /// their size), they stand one above another across the whole width
 /// instead, the last (the confirm) on top, or the first when [lastOnTop] is
-/// false (a row that leads with its main act): an act is never cut short to
+/// false (a row that leads with its main action): an action is never cut short to
 /// an ellipsis. Plumbing of the parts.
 class LedgerEvenActs extends MultiChildRenderObjectWidget {
   /// Lays [children] evenly in a row, or stacked when one doesn't fit.
@@ -19,10 +19,10 @@ class LedgerEvenActs extends MultiChildRenderObjectWidget {
     super.key,
   });
 
-  /// The room between two acts, across or down.
+  /// The space between two actions, across or down.
   final double gap;
 
-  /// Whether, stacked, the last act stands on top (a confirm after its
+  /// Whether, stacked, the last action stands on top (a confirm after its
   /// cancel) rather than the first.
   final bool lastOnTop;
 
@@ -80,7 +80,7 @@ class _RenderEvenActs extends RenderBox
   double _share(double width, int count) =>
       (width - _gap * (count - 1)) / count;
 
-  /// Whether every act's words fit its even share of [width] (half a point
+  /// Whether every action's text fits its even share of [width] (half a point
   /// of slack for rounding).
   bool _fits(double width) {
     final acts = _acts;

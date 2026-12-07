@@ -10,19 +10,19 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
-/// What a [LedgerSwipeAction] stands for, and so what ground it is struck on.
+/// What a [LedgerSwipeAction] stands for, and so what background it is struck on.
 enum LedgerSwipeTone {
-  /// A quiet act: the ink ground, the paper's words (snooze, more).
+  /// A quiet action: the dark background, the paper's text (snooze, more).
   plain,
 
-  /// The act that finishes the thing: the green (done, pay, keep).
+  /// The action that finishes the thing: the green (done, pay, keep).
   accent,
 
-  /// The act that cannot be taken back: the vermilion (delete).
+  /// The action that cannot be taken back: the vermilion (delete).
   destructive,
 }
 
-/// One act a [LedgerSwipeActions] row holds under it: a square the row's full
+/// One action a [LedgerSwipeActions] row holds under it: a square the row's full
 /// height filled with its [tone], its [icon]
 /// over its [label] in the small capitals. The label is also what a screen
 /// reader offers as the row's custom action.
@@ -31,7 +31,7 @@ enum LedgerSwipeTone {
 /// LedgerSwipeAction('Delete', icon: Icon(LucideIcons.trash2), tone: LedgerSwipeTone.destructive, onPressed: delete)
 /// ```
 class LedgerSwipeAction {
-  /// An act worded [label] that calls [onPressed].
+  /// An action worded [label] that calls [onPressed].
   const LedgerSwipeAction(
     this.label, {
     required this.onPressed,
@@ -42,24 +42,24 @@ class LedgerSwipeAction {
   /// The word on the square, and the name of its custom action.
   final String label;
 
-  /// Called when the act is taken; the row closes as it acts.
+  /// Called when the action is taken; the row closes as it actions.
   final VoidCallback onPressed;
 
-  /// The act's glyph, over its label.
+  /// The action's glyph, over its label.
   final Widget? icon;
 
-  /// The act's colour.
+  /// The action's colour.
   final LedgerSwipeTone tone;
 }
 
-/// A list row that opens on its acts when dragged aside: [leading] acts wait
-/// under its start edge and [trailing] acts under its end, squares the row's
+/// A list row that opens on its actions when dragged aside: [leading] actions wait
+/// under its start edge and [trailing] actions under its end, squares the row's
 /// full height, butted edge to edge in their tones with no gap. The row snaps
-/// open past a share of its acts' width and shut below it, resists a drag
+/// open past a share of its actions' width and shut below it, resists a drag
 /// past them, and while open a tap on it closes it rather than opening the
-/// record; an act closes the row as it acts. Every act is also offered to a
+/// record; an action closes the row as it actions. Every action is also offered to a
 /// screen reader as a custom action on the row, so nothing here needs the
-/// gesture. [initiallyOpen] starts it open on its trailing acts (its leading
+/// gesture. [initiallyOpen] starts it open on its trailing actions (its leading
 /// ones when it has none): a preview, or a hint that the row swipes. Right to
 /// left mirrors the edges. The drag, the snap and the actions are ui_core's
 /// [RawSwipeActions]; the squares are Ledger's.
@@ -68,7 +68,7 @@ class LedgerSwipeAction {
 /// LedgerSwipeActions(trailing: [LedgerSwipeAction('Delete', icon: Icon(LucideIcons.trash2), tone: LedgerSwipeTone.destructive, onPressed: delete)], child: row)
 /// ```
 class LedgerSwipeActions extends StatelessWidget {
-  /// A row of [child] that opens on its [leading] and [trailing] acts.
+  /// A row of [child] that opens on its [leading] and [trailing] actions.
   const LedgerSwipeActions({
     required this.child,
     this.leading = const [],
@@ -78,22 +78,22 @@ class LedgerSwipeActions extends StatelessWidget {
     super.key,
   });
 
-  /// The row. It lays no paper of its own: its acts are built only in the
-  /// strip a drag uncovers, so at rest it shows the ground it stands on.
+  /// The row. It lays no paper of its own: its actions are built only in the
+  /// strip a drag uncovers, so at rest it shows the background it stands on.
   final Widget child;
 
-  /// Acts revealed by dragging toward the end edge, the first nearest the
+  /// Actions revealed by dragging toward the end edge, the first nearest the
   /// start edge.
   final List<LedgerSwipeAction> leading;
 
-  /// Acts revealed by dragging toward the start edge, the first nearest the
+  /// Actions revealed by dragging toward the start edge, the first nearest the
   /// end edge.
   final List<LedgerSwipeAction> trailing;
 
-  /// Starts with the trailing acts shown (the leading ones with none).
+  /// Starts with the trailing actions shown (the leading ones with none).
   final bool initiallyOpen;
 
-  /// The minimum width of an action when there is room.
+  /// The minimum width of an action when there is space.
   static const double actionWidth = 76;
 
   static RawSwipeAction _design(LedgerSwipeAction a) => RawSwipeAction(

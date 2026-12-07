@@ -89,7 +89,7 @@ Paint ledgerStroke(Color color, double width) => Paint()
   ..strokeWidth = width
   ..color = color;
 
-/// `art.fade`: the hatch's ink fading from [a0] of [color] at [y0] to [a1]
+/// `art.fade`: the hatch's colour fading from [a0] of [color] at [y0] to [a1]
 /// at [y1] (a userSpaceOnUse linear gradient).
 Shader ledgerFade(
   Color color,
@@ -103,7 +103,7 @@ Shader ledgerFade(
 ]);
 
 /// `art.dotted`: a grid line at [y] from [x0] to [x1], dashes of 1 every 4,.
-/// 8 wide, the ink at .28.
+/// 8 wide, the text colour at .28.
 void ledgerDotted(
   Canvas canvas,
   double y,
@@ -137,7 +137,7 @@ void ledgerDoubleRule(
 }
 
 /// `art.engraved_area`'s two hatches under the line through [points]: the
-/// fill (45°, [spacing] apart, 2.2 under the line, inked by the fade) and,
+/// fill (45°, [spacing] apart, 2.2 under the line, coloured by the fade) and,
 /// with [band], the engraver's shadow under the line (135°, 1.15 times as
 /// far apart, 13 deep). Heavy: computed once per size and kept.
 ({Path fill, Path? band}) ledgerEngravedArea(
@@ -359,6 +359,6 @@ void ledgerRulerTicks(
   }
 }
 
-/// The days ahead: [box] shaded faintly (the ink at .035).
+/// The days ahead: [box] shaded faintly (the text colour at .035).
 void ledgerAhead(Canvas canvas, Rect box, Color ink) =>
     canvas.drawRect(box, Paint()..color = ledgerWithOpacity(ink, .035));

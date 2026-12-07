@@ -22,7 +22,7 @@ import '../../parts/corners.dart';
 /// the [title] in the medium on a line 48 tall with a hairline under it and
 /// the chevron at its end, pointing down while open; a press opens or folds
 /// it, the [child] unrolling under the line in Ledger's one motion (at once
-/// with reduced motion). A pointer over the line darkens its words; the
+/// with reduced motion). A pointer over the line darkens its text; the
 /// keyboard's focus rules the double rule under it. A screen reader hears
 /// the line as a button that is expanded or collapsed. [note] stands in the
 /// mono at the line's end before the chevron (a sum, a count).
@@ -42,7 +42,7 @@ class LedgerDisclosure extends StatefulWidget {
     super.key,
   });
 
-  /// The line's words.
+  /// The line's text.
   final Widget title;
 
   /// What it folds.

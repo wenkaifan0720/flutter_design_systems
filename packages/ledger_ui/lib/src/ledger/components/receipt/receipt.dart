@@ -29,7 +29,7 @@ class LedgerSlip extends StatelessWidget {
   /// What is printed on the slip.
   final Widget child;
 
-  /// The room round [child]; null takes the style's, then the slip's own.
+  /// The space round [child]; null takes the style's, then the slip's own.
   final EdgeInsetsGeometry? padding;
 
   /// The slip's look, over `components.slip`.
@@ -102,12 +102,12 @@ class _SlipCorners extends InheritedWidget {
 }
 
 /// The slip's sides: 20 (36 from 1024), as a receipt and a cheque inset
-/// their words.
+/// their text.
 double _side(bool wide) => wide ? 36 : 20;
 
 /// A slip's band of guilloche across its head: 14 tall,
 /// the green at .5, its top corners the slip's. It stands first on a
-/// [LedgerSlip], edge to edge (outside the slip's side room), over a
+/// [LedgerSlip], edge to edge (outside the slip's side space), over a
 /// [LedgerSlipHead]: how a page prints its own slip (a new goal's form, a
 /// member's card) as the receipt, the cheque and the statement are
 /// printed. It says nothing.
@@ -265,7 +265,7 @@ class _NotchPainter extends CustomPainter {
 /// A slip's head: what the slip is ([start]: its kind)
 /// and its number, date or class at the far side ([end]), in the mono
 /// capitals at 10; 12 under the [LedgerSlipBand] (16 from 1024), 18 over
-/// what follows (26). Inside the slip's side room.
+/// what follows (26). Inside the slip's side space.
 ///
 /// ```dart
 /// LedgerSlipHead(Text('Wren · New goal'), Text('Savings'))

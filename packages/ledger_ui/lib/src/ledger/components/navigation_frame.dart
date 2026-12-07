@@ -32,7 +32,7 @@ import '../parts/content.dart';
 /// as the navigation menu. The page keeps its state as the window crosses a
 /// width, and toasts keep clear of the tab bar.
 ///
-/// The middle of five [destinations] is the green act (a disc in the tab
+/// The middle of five [destinations] is the green action (a disc in the tab
 /// bar, the side bar's green button); an [action] stands there instead (in
 /// the tab bar it is a button beside the tabs, not one of them).
 ///
@@ -112,7 +112,7 @@ class LedgerAppShell extends StatelessWidget {
   /// The app's name, for the side bar's wordmark.
   final Widget? brand;
 
-  /// The app's act beside its places.
+  /// The app's action beside its places.
   final LedgerShellAction? action;
 
   /// The width from which the rail replaces the tab bar.

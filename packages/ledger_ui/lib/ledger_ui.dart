@@ -1,4 +1,4 @@
-/// Ledger: records kept in ink. Warm paper, ink rules and dot leaders,
+/// Ledger: records kept in ink. Warm paper, dark rules and dot leaders,
 /// engraved serif figures, mono amounts and a green seal.
 library;
 

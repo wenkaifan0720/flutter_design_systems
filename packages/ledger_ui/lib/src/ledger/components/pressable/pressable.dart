@@ -11,7 +11,7 @@ import '../../theme.dart';
 
 /// What a [LedgerPressable] is to assistive technology.
 enum LedgerPressRole {
-  /// A button: it acts.
+  /// A button: it actions.
   button,
 
   /// A link: it goes somewhere.
@@ -22,15 +22,15 @@ enum LedgerPressRole {
 /// [RawButton]: the tap, the pointer's click cursor, keyboard focus
 /// with Enter and Space, and the semantics of the control it makes (a
 /// button or a link, enabled or not, selected, checked or toggled). Ledger
-/// says each state in its rules and its ink, never in light or depth: a
-/// press leaves the face where it is and deepens its marks a shade toward
-/// the ink, like a stamp pressed harder, and the bare paper of its box (its
-/// corners [borderRadius]) takes the same ink under them, so a face drawn
-/// in the ink itself still shows it ([LedgerImpression]); keyboard
-/// focus rules the accountant's double rule in the ink under the face
+/// says each state in its rules and its text colour, never in light or depth: a
+/// press leaves the surface where it is and deepens its marks a shade toward
+/// the text colour, like a stamp pressed harder, and the bare paper of its box (its
+/// corners [borderRadius]) takes the same text colour under them, so a surface drawn
+/// in the text colour itself still shows it ([LedgerImpression]); keyboard
+/// focus rules the accountant's double rule in the text colour under the surface
 /// ([LedgerFocusRing]), only while the keyboard moved focus; a hover or a
-/// press inks a row's dot leader in ([LedgerPressStates] carries them to
-/// the face). Each change moves in Ledger's one motion ([LedgerEase],
+/// press colours a row's dot leader in ([LedgerPressStates] carries them to
+/// the surface). Each change moves in Ledger's one motion ([LedgerEase],
 /// [LedgerSurface]): the impression fades in and out, the rule is drawn in as
 /// a pen draws it, and a change mid-way turns from where it is. Plumbing of
 /// the components; a page places one only to make a row or card it
@@ -72,7 +72,7 @@ class LedgerPressable extends StatelessWidget {
   /// What a long press does, when anything.
   final VoidCallback? onLongPress;
 
-  /// The control's face.
+  /// The control's surface.
   final Widget child;
 
   /// The spoken name; null leaves the child's own semantics.
@@ -109,25 +109,25 @@ class LedgerPressable extends StatelessWidget {
   /// What it holds is wrong: the node says so.
   final bool isError;
 
-  /// The face's corners: the focus rule keeps to the straight run of its
-  /// foot, and a press's wash of the paper takes them.
+  /// The surface's corners: the focus rule keeps to the straight run of its
+  /// foot, and a press's overlay of the paper takes them.
   final BorderRadiusGeometry borderRadius;
 
-  /// How far inside the child's box the face stands.
+  /// How far inside the child's box the surface stands.
   final EdgeInsetsGeometry ringInsets;
 
-  /// Whether keyboard focus rules the double rule under the face. False
-  /// where the face writes focus in its own words instead (an option in an
-  /// open list doubles the rule under its words, on its own row, where a
+  /// Whether keyboard focus rules the double rule under the surface. False
+  /// where the surface writes focus in its own text instead (an option in an
+  /// open list doubles the rule under its text, on its own row, where a
   /// rule across the list would read as a break between options); such a
-  /// face reads focus from [LedgerPressStates].
+  /// surface reads focus from [LedgerPressStates].
   final bool rulesFocus;
 
   /// Whether the child's own semantics are replaced by [semanticLabel].
   final bool excludeChild;
 
-  /// The face's opacity while a finger is down; 1, the default, deepens its
-  /// ink instead ([LedgerImpression]).
+  /// The surface's opacity while a finger is down; 1, the default, deepens its
+  /// text colour instead ([LedgerImpression]).
   final double pressedOpacity;
 
   /// The caller's focus node, which the caller disposes; null keeps one of
@@ -434,11 +434,11 @@ class _LedgerRadioPressState<T> extends State<LedgerRadioPress<T>> {
 }
 
 /// The states of the nearest [LedgerPressable] above (hovered, pressed,
-/// focused, selected), for a face that answers them in its own ink: a
-/// row's dot leader inks in, a frameless button's words take the underline.
+/// focused, selected), for a surface that answers them in its own text colour: a
+/// row's dot leader colours in, a frameless button's text takes the underline.
 /// Plumbing of the controls; pages never place one.
 class LedgerPressStates extends InheritedWidget {
-  /// [states] for the faces under [child].
+  /// [states] for the surfaces under [child].
   const LedgerPressStates({
     required this.states,
     required super.child,
@@ -473,14 +473,14 @@ class LedgerPressStates extends InheritedWidget {
 
 /// The focus mark a Ledger control wears: the accountant's double rule,
 /// two lines of [LedgerChromeMetrics.focusRing] in [color],
-/// [LedgerChromeMetrics.focusGap] apart and twice that under the face
-/// standing [insets] inside [child]'s box, clear of the face's drop. It is
-/// centred under the face and as long as the face less the larger of the
+/// [LedgerChromeMetrics.focusGap] apart and twice that under the surface
+/// standing [insets] inside [child]'s box, clear of the surface's drop. It is
+/// centred under the surface and as long as the surface less the larger of the
 /// corners of its foot ([borderRadius]), never shorter than three quarters
-/// of the face. It is drawn in
+/// of the surface. It is drawn in
 /// from the reading start as a pen draws it, in [LedgerMotion.base], and
 /// drawn back out when focus leaves. Painted over the child, it takes no
-/// room and no taps.
+/// space and no taps.
 /// Plumbing of the controls; pages never place one.
 class LedgerFocusRing extends StatelessWidget {
   /// The double rule under [child].
@@ -493,13 +493,13 @@ class LedgerFocusRing extends StatelessWidget {
     super.key,
   });
 
-  /// The corners of the face it rules under.
+  /// The corners of the surface it rules under.
   final BorderRadiusGeometry borderRadius;
 
-  /// The rule's ink.
+  /// The rule's colour.
   final Color color;
 
-  /// How far the face stands inside the child's box.
+  /// How far the surface stands inside the child's box.
   final EdgeInsetsGeometry insets;
 
   /// The control the rule stands under.
@@ -557,7 +557,7 @@ class LedgerFocusRing extends StatelessWidget {
   }
 }
 
-/// Two rules of [LedgerChromeMetrics.focusRing], centred under a face of
+/// Two rules of [LedgerChromeMetrics.focusRing], centred under a surface of
 /// corner [radius], [drawn] of the way along from the reading start.
 class _DoubleRule extends CustomPainter {
   const _DoubleRule(this.color, this.radius, this.drawn, {required this.rtl});

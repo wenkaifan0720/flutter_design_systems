@@ -7,10 +7,10 @@ import 'face.dart';
 import '../theme.dart';
 import 'corners.dart';
 
-/// A part's style layers over the face Ledger would draw: what each part
+/// A part's style layers over the surface Ledger would draw: what each part
 /// reads of a `LedgerStyle`. Plumbing of the controls; pages never use it.
 extension LedgerStyled on RawStyleOf {
-  /// Whether no layer is set: the face stays the book's.
+  /// Whether no layer is set: the surface stays the book's.
   bool get isBare => layers.every((l) => l == null);
 
   // The states that speak for themselves: their rim keeps its own colour
@@ -27,7 +27,7 @@ extension LedgerStyled on RawStyleOf {
       states.any(_speaking.contains) &&
       slot(RawStyleOf(layers, states.difference(_speaking))) == slot(this);
 
-  /// [side] for a part whose rim is [own] in its present state: in an error
+  /// [side] for a part whose border is [own] in its present state: in an error
   /// or disabled state a plain side (one the style gives at rest too) keeps
   /// its width and style in [own], the state's colour; a side the style
   /// gives for that state wins whole. Null where the style gives no side.
@@ -37,7 +37,7 @@ extension LedgerStyled on RawStyleOf {
     return _plainIn((s) => s.side) ? given.copyWith(color: own) : given;
   }
 
-  /// [sideColor] over [own], a rim's colour in the present state: in an error or
+  /// [sideColor] over [own], a border's colour in the present state: in an error or
   /// disabled state a plain edge (one the style gives at rest too) leaves
   /// [own]; an edge the style gives for that state wins.
   Color edgeOver(Color own) {
@@ -46,9 +46,9 @@ extension LedgerStyled on RawStyleOf {
     return given;
   }
 
-  /// [face] with this style's paper, ink, rule, corners, shadows and wash
-  /// over it. A [nested] face (one standing inside another) keeps the
-  /// ground's corners, concentric with its outer's ([ledgerNested]); its
+  /// [face] with this style's paper, text colour, rule, corners, shadows and overlay
+  /// over it. A [nested] surface (one standing inside another) keeps the
+  /// background's corners, concentric with its outer's ([ledgerNested]); its
   /// shape's rule still draws.
   LedgerSurfaceStyle dress(LedgerSurfaceStyle face, {bool nested = false}) {
     if (isBare) return face;
@@ -107,8 +107,8 @@ extension LedgerStyled on RawStyleOf {
     );
   }
 
-  /// [paper] with this style's fill, rule, corners and wash over it: a
-  /// surface's ground, with no ink of its own.
+  /// [paper] with this style's fill, rule, corners and overlay over it: a
+  /// surface's background, with no text colour of its own.
   BoxDecoration paper(BoxDecoration paper) => isBare
       ? paper
       : dress(
@@ -140,7 +140,7 @@ extension LedgerStyled on RawStyleOf {
     );
   }
 
-  /// The shadows a face casts: this style's [shadows], else [own] at its
+  /// The shadows a surface casts: this style's [shadows], else [own] at its
   /// [depth] (0 flat, 1 as drawn, 2 twice as deep).
   List<BoxShadow>? lift(List<BoxShadow>? own) {
     final given = shadows;
@@ -176,8 +176,8 @@ extension LedgerStyled on RawStyleOf {
   @Deprecated('Use textStyleOver. This was deprecated in ledger_ui 4.1.0.')
   TextStyle wordsOver(TextStyle base) => textStyleOver(base);
 
-  /// [base] with this style's words merged over it, in its `foreground`
-  /// when it gives one: words that keep their own ink otherwise.
+  /// [base] with this style's text merged over it, in its `foreground`
+  /// when it gives one: text that keep their own text colour otherwise.
   TextStyle textStyleOver(TextStyle base) {
     final over = textStyle;
     final ink = foregroundColor;
@@ -199,8 +199,8 @@ extension LedgerStyled on RawStyleOf {
   @Deprecated('Use themeOver. This was deprecated in ledger_ui 4.1.0.')
   LedgerThemeData inked(LedgerThemeData t) => themeOver(t);
 
-  /// [t] with this style's inks, for a part that draws in the theme's
-  /// colours (a chart): [foregroundColor] its ink, [sideColor] its rules, [backgroundColor] its
+  /// [t] with this style's colours, for a part that draws in the theme's
+  /// colours (a chart): [foregroundColor] its text colour, [sideColor] its rules, [backgroundColor] its
   /// paper and [textStyle] over its labels' type. With none of them given it
   /// is [t] itself.
   LedgerThemeData themeOver(LedgerThemeData t) {
@@ -219,7 +219,7 @@ extension LedgerStyled on RawStyleOf {
     );
   }
 
-  /// [child] in this style's frame: its [padding], its sizes, a face where a
+  /// [child] in this style's frame: its [padding], its sizes, a surface where a
   /// fill, side, shape or shadows are given, and [iconSize] over its glyphs.
   /// With none given it is [child] itself.
   Widget framed(LedgerThemeData t, TextDirection direction, Widget child) {

@@ -17,7 +17,7 @@ enum LedgerDayMark {
   /// Passed without being done: its ring voided with a stroke through it.
   missed,
 
-  /// Today, still to do: ringed in the ink with its centre dotted.
+  /// Today, still to do: ringed in the text colour with its centre dotted.
   today,
 
   /// Not yet come: a single faint dot, as the leader sets one.
@@ -26,7 +26,7 @@ enum LedgerDayMark {
 
 /// A week at a glance, seven days in a row: each a mark over its letter in the
 /// mono capitals, [LedgerDayMark.kept] a green check, [LedgerDayMark.missed] a
-/// voided ring, [LedgerDayMark.today] a ring in the ink with its letter firm,
+/// voided ring, [LedgerDayMark.today] a ring in the text colour with its letter firm,
 /// [LedgerDayMark.upcoming] a dot. Read only (a day is changed on the page it
 /// summarises). One node for a screen reader: its [semanticLabel] and each day's name
 /// with how it stands. [letters] and [names] start where the week does (Monday

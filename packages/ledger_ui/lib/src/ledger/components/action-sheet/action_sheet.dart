@@ -1,4 +1,4 @@
-/// A short list of acts raised from the bottom of the screen, in Ledger's
+/// A short list of actions raised from the bottom of the screen, in Ledger's
 /// hand.
 library;
 
@@ -33,25 +33,25 @@ class LedgerSheetAct<T> {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What choosing it answers.
   final T value;
 
-  /// A glyph before its words.
+  /// A glyph before its text.
   final Widget? icon;
 
   /// Whether it cannot be taken back: set in the vermilion.
   final bool isDestructiveAction;
 }
 
-/// The acts of an action sheet (what to do with a receipt: Replace the
-/// photo, Download, Delete), drawn in place: [message] in the second ink
-/// over them, then each act a line 52 tall under a hairline, its glyph and
-/// its words in the medium, the vermilion for one that cannot be taken
+/// The actions of an action sheet (what to do with a receipt: Replace the
+/// photo, Download, Delete), drawn in place: [message] in the secondary text colour
+/// over them, then each action a line 52 tall under a hairline, its glyph and
+/// its text in the medium, the vermilion for one that cannot be taken
 /// back, the darker paper under a pointer or a press. [onSelected] gets the
-/// act's value. [LedgerActionSheet.show] raises them on a sheet with Cancel at
+/// action's value. [LedgerActionSheet.show] raises them on a sheet with Cancel at
 /// its foot.
 ///
 /// ```dart
@@ -77,10 +77,10 @@ class LedgerActionSheet<T> extends StatelessWidget {
   @Deprecated('Use actions. This was deprecated in ledger_ui 4.1.0.')
   List<LedgerSheetAction<T>> get acts => actions;
 
-  /// Called with the act chosen.
+  /// Called with the action chosen.
   final ValueChanged<T> onSelected;
 
-  /// The words over the acts.
+  /// The text over the actions.
   final Widget? message;
 
   /// Its look, over `components.menu`.
@@ -187,7 +187,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
 
   /// Raises [actions] on a sheet titled [title] (on a phone off the bottom edge,
   /// at desktop width as a dialog) with Cancel at its foot. Completes with the
-  /// value of the act chosen; null when it is cancelled or dismissed.
+  /// value of the action chosen; null when it is cancelled or dismissed.
   ///
   /// ```dart
   /// final act = await LedgerActionSheet.show<String>(context, title: 'Receipt', actions: const [LedgerSheetAction('Delete', value: 'delete', isDestructiveAction: true)]);

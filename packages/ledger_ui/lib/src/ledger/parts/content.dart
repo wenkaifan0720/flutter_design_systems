@@ -8,12 +8,12 @@ import 'package:flutter/widgets.dart';
 @Deprecated('Use ledgerTextOf. This was deprecated in ledger_ui 4.1.0.')
 String? ledgerWordsOf(Widget? slot) => ledgerTextOf(slot);
 
-/// The words [slot] spells: a Text's own, a rich Text's plain text, or null
+/// The text [slot] spells: a Text's own, a rich Text's plain text, or null
 /// for any other widget (and for none). A part reads them where it needs
-/// words rather than a widget: a semantic label, a measure, a type-ahead.
+/// text rather than a widget: a semantic label, a measure, a type-ahead.
 ///
 /// ```dart
-/// ledgerWordsOf(const Text('Rent')) == 'Rent'
+/// ledgerTextOf(const Text('Rent')) == 'Rent'
 /// ```
 String? ledgerTextOf(Widget? slot) => switch (slot) {
   Text(data: final data?) => data,
@@ -21,11 +21,11 @@ String? ledgerTextOf(Widget? slot) => switch (slot) {
   _ => null,
 };
 
-/// Whether [slot] is no words: none, or a Text of no characters.
+/// Whether [slot] is no text: none, or a Text of no characters.
 bool ledgerBlank(Widget? slot) =>
     slot == null || (ledgerTextOf(slot)?.isEmpty ?? false);
 
-/// [slot] as a span of a line Ledger sets: a Text's words (in capitals with
+/// [slot] as a span of a line Ledger sets: a Text's text (in capitals with
 /// [upper], as Ledger's rubrics are set) under its own style, a rich Text's
 /// span, or any other widget standing on the line's baseline.
 ///
@@ -59,7 +59,7 @@ bool ledgerSpanHoldsWidget(InlineSpan span) {
   return found;
 }
 
-/// [slot] set as a Ledger part sets its words: a Text keeps its own words
+/// [slot] set as a Ledger part sets its text: a Text keeps its own text
 /// (in capitals with [upper]), its own style merged over [style] and its own
 /// line rules over the part's; any other widget is laid out as given under
 /// [style] and the same rules.
@@ -141,7 +141,7 @@ Widget ledgerText(
   );
 }
 
-/// A content slot as the inspector shows it: a Text by its words in quotes
+/// A content slot as the inspector shows it: a Text by its text in quotes
 /// ("Save"), any other widget by its short name.
 ///
 /// ```dart

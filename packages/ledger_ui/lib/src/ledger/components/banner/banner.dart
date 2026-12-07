@@ -19,7 +19,7 @@ import '../../parts/end_glyph.dart';
 /// What a [LedgerBanner] says: news, a thing done, a thing to mind, or a
 /// thing gone wrong.
 enum LedgerBannerTone {
-  /// News (a statement is ready): the ink.
+  /// News (a statement is ready): the text colour.
   note,
 
   /// A thing done (the transfer cleared): the green.
@@ -34,7 +34,7 @@ enum LedgerBannerTone {
 
 /// A notice in the page's flow (a statement ready, a card declined): the raised
 /// paper in the rule with a stroke of its [tone] down its reading start, the
-/// tone's glyph, [title] in the medium and [text] in the second ink;
+/// tone's glyph, [title] in the medium and [text] in the secondary text colour;
 /// [actionLabel] a text button under them (pressing it calls [onAction]),
 /// [onDismiss] the ringed close at its end. A screen reader hears it as it
 /// appears when it is [LedgerBannerTone.wrong] or [LedgerBannerTone.mind].
@@ -68,18 +68,18 @@ class LedgerBanner extends StatelessWidget {
   /// What kind of notice it is.
   final LedgerBannerTone tone;
 
-  /// The words of the act under it.
+  /// The text of the action under it.
   final Widget? actionLabel;
 
-  /// What the act does.
+  /// What the action does.
   final VoidCallback? onAction;
 
   /// What its close does; null shows none.
   final VoidCallback? onDismiss;
 
   /// The banner's look, over `components.banner`. Its `foreground` is its
-  /// title's ink and `textStyle` its title's; a [LedgerBannerTone.wrong] banner
-  /// is in the `error` state. The tone's stroke and glyph keep their inks: they
+  /// title's colour and `textStyle` its title's; a [LedgerBannerTone.wrong] banner
+  /// is in the `error` state. The tone's stroke and glyph keep their colours: they
   /// carry its meaning.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,

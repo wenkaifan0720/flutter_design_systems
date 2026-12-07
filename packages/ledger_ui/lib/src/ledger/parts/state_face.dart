@@ -5,12 +5,12 @@ import '../components/pressable/pressable.dart';
 import '../theme.dart';
 import 'face.dart';
 
-/// What [LedgerPressable] draws round a face, for a face one of ui_core's
+/// What [LedgerPressable] draws round a surface, for a surface one of ui_core's
 /// behaviours presses (a toggle group's pill, a split button's half): the
 /// accountant's double rule under it while the keyboard holds it, and the
 /// stamp's impression while it is held, its marks a shade deeper and the
-/// bare paper of its box taking the same ink ([LedgerImpression]), each in
-/// Ledger's one motion. [states] also reach the face's own ink through
+/// bare paper of its box taking the same text colour ([LedgerImpression]), each in
+/// Ledger's one motion. [states] also reach the surface's own text colour through
 /// [LedgerPressStates].
 class LedgerStateSurface extends StatelessWidget {
   /// The states' marks round [child].
@@ -26,33 +26,33 @@ class LedgerStateSurface extends StatelessWidget {
     super.key,
   }) : showsOverlay = washes ?? showsOverlay;
 
-  /// The face's states, as the behaviour reports them.
+  /// The surface's states, as the behaviour reports them.
   final Set<WidgetState> states;
 
-  /// The face's corners, which the focus rule keeps clear of and a press's
-  /// wash takes.
+  /// The surface's corners, which the focus rule keeps clear of and a press's
+  /// overlay takes.
   final BorderRadiusGeometry borderRadius;
 
-  /// How far the face stands inside the box (the rule rules under the face).
+  /// How far the surface stands inside the box (the rule rules under the surface).
   final EdgeInsetsGeometry ringInsets;
 
-  /// Whether a press deepens the face's ink ([LedgerImpression]). False
-  /// where the face answers a press in its own fill, as a split button's
+  /// Whether a press deepens the surface's colour ([LedgerImpression]). False
+  /// where the surface answers a press in its own fill, as a split button's
   /// halves do.
   final bool sinks;
 
-  /// Whether a press also washes the bare paper of the face's box, its
+  /// Whether a press also overlays the bare paper of the surface's box, its
   /// corners [borderRadius]. False where the box holds more than the mark
   /// the press deepens, as the tab bar's disc column holds its name.
   final bool showsOverlay;
 
-  /// Whether a press also washes the bare paper of the face's box, its
+  /// Whether a press also tints the bare paper of the surface's box, its
   /// corners [borderRadius]. False where the box holds more than the mark
   /// the press deepens, as the tab bar's disc column holds its name.
   @Deprecated('Use showsOverlay. This was deprecated in ledger_ui 4.1.0.')
   bool get washes => showsOverlay;
 
-  /// The face.
+  /// The surface.
   final Widget child;
 
   @override

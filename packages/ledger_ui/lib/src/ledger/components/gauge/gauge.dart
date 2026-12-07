@@ -12,10 +12,10 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// How a [LedgerGauge] is inked: the [ink] (money spent) or the [accent]
+/// How a [LedgerGauge] is coloured: the [ink] (money spent) or the [accent]
 /// (money saved toward a goal).
 enum LedgerGaugeTone {
-  /// The ink: money spent.
+  /// The text colour: money spent.
   ink,
 
   /// The accent: money saved toward a goal.
@@ -24,10 +24,10 @@ enum LedgerGaugeTone {
 
 /// The hatched gauge (`art.gauge`), drawn on its 300 by 16 grid scaled to
 /// its width: a faint frame to the budget, the part spent hatched and
-/// edged in its ink to its mark, past the budget vermilion on its wash;
+/// edged in its text colour to its mark, past the budget vermilion on its overlay;
 /// the budget's [tick] across it; the month's [pace] as a green line on
 /// the paper. [budgetAt] places the budget along it (a category's stands
-/// at 250 of 300, room left for going over). Its [paceLabel] stands over
+/// at 250 of 300, space left for going over). Its [paceLabel] stands over
 /// the pace's line, its [startLabel] and [endLabel] under its ends, its
 /// [budgetLabel] under the budget. Spending past its end stops at its
 /// end, clipped to its box as Ledger's svg is. In right to left it runs
@@ -66,19 +66,19 @@ class LedgerGauge extends StatelessWidget {
   /// Whether the budget's tick stands across the gauge.
   final bool tick;
 
-  /// How the part spent or saved is inked.
+  /// How the part spent or saved is coloured.
   final LedgerGaugeTone tone;
 
-  /// Words over the pace's line (Today).
+  /// Text over the pace's line (Today).
   final Widget? paceLabel;
 
-  /// Words under the gauge's start.
+  /// Text under the gauge's start.
   final Widget? startLabel;
 
-  /// Words under the gauge's end.
+  /// Text under the gauge's end.
   final Widget? endLabel;
 
-  /// Words under the budget's tick.
+  /// Text under the budget's tick.
   final Widget? budgetLabel;
 
   /// What a screen reader says the gauge is, before the share.
@@ -349,7 +349,7 @@ class _GaugePainter extends CustomPainter {
 /// How a part of a [LedgerStackBar] is hatched: close in the [ink], wider
 /// in the [accent], wide and faint ([pale]).
 enum LedgerStackTone {
-  /// Hatched close in the ink.
+  /// Hatched close in the text colour.
   ink,
 
   /// Hatched wider in the accent.
@@ -501,7 +501,7 @@ class _StackPainter extends CustomPainter {
 
 /// A key's swatch, as Ledger draws each in a chart's legend.
 enum LedgerKeySwatch {
-  /// An inked line, 18 long.
+  /// A dark line, 18 long.
   line,
 
   /// The budget's pace, dashed green.
@@ -513,7 +513,7 @@ enum LedgerKeySwatch {
   /// A payday's green ring, 8 round.
   payday,
 
-  /// The budget's ink tick.
+  /// The budget's colour tick.
   tick,
 
   /// The suggestion's dashed green tick.
@@ -528,17 +528,17 @@ enum LedgerKeySwatch {
   /// A hatched bar in the green, 10 square: Savings' interest.
   barGreen,
 
-  /// An allocation's stocks, hatched in the ink, 12 square.
+  /// An allocation's stocks, hatched in the text colour, 12 square.
   allocationInk,
 
   /// An allocation's bonds, hatched the other way in the green.
   allocationGreen,
 
-  /// An allocation's cash, hatched sparse in the faint ink.
+  /// An allocation's cash, hatched sparse in the faint text colour.
   allocationPale,
 }
 
-/// One entry of a [LedgerChartKey]: its swatch and its words.
+/// One entry of a [LedgerChartKey]: its swatch and its text.
 ///
 /// ```dart
 /// LedgerKeyEntry(LedgerKeySwatch.pace, 'Budget pace')
@@ -547,15 +547,15 @@ class LedgerKeyEntry {
   /// An entry: [swatch] beside [label].
   const LedgerKeyEntry(this.swatch, this.label);
 
-  /// The mark drawn before the words.
+  /// The mark drawn before the text.
   final LedgerKeySwatch swatch;
 
   /// What the mark stands for.
   final String label;
 }
 
-/// A chart's key: each swatch 6 before its words in the third
-/// ink's mono, wrapping 16 apart (6 between lines).
+/// A chart's key: each swatch 6 before its text in the tertiary
+/// text colour's mono, wrapping 16 apart (6 between lines).
 ///
 /// ```dart
 /// LedgerChartKey(entries: const [LedgerKeyEntry(LedgerKeySwatch.line, 'Spent, cumulative'), LedgerKeyEntry(LedgerKeySwatch.pace, 'Budget pace')])

@@ -1,16 +1,16 @@
 # ledger_ui
 
 Ledger is a design system for Flutter written on warm paper, like an account book: ruled rows and tables, tabular
-amounts, a serif for heads and figures, across a full set of navigation, forms, money, lists, overlays and charts, by
-day and by night, in Ledger's own colours or yours.
+amounts, a serif for heads and figures, across a full set of navigation, forms, money, lists, overlays and charts, in
+light and dark mode, in Ledger's own colours or yours.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_light.webp" width="72.7%" alt="Ledger on a 1024 × 768 desktop by day: a side bar, the book list ruled on warm paper beside the open book's form under a serif heading.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_light.webp" width="25.2%" alt="Ledger on a 375 × 812 phone by day: the book list in ruled rows on warm paper, above a tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_light.webp" width="72.7%" alt="Ledger on a 1024 × 768 desktop in light mode: a side bar, the book list ruled on warm paper beside the open book's form under a serif heading.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_light.webp" width="25.2%" alt="Ledger on a 375 × 812 phone in light mode: the book list in ruled rows on warm paper, above a tab bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Ledger on a 1024 × 768 desktop by night: the same ruled list and form in cream on dark paper.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_dark.webp" width="25.2%" alt="Ledger on a 375 × 812 phone by night: the ruled book list and the tab bar on dark paper.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Ledger on a 1024 × 768 desktop in dark mode: the same ruled list and form in cream on dark paper.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_dark.webp" width="25.2%" alt="Ledger on a 375 × 812 phone in dark mode: the ruled book list and the tab bar on dark paper.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/) · [Try it in
@@ -39,7 +39,7 @@ void main() => runApp(
 );
 ```
 
-`LedgerApp` is a `WidgetsApp` with Ledger over it: the theme by day or by night, the paper, the body type, the page
+`LedgerApp` is a `WidgetsApp` with Ledger over it: the theme in light or dark mode, the paper, the body type, the page
 motion, the scroll bars and the toasts.
 
 ## What's inside
@@ -59,7 +59,7 @@ motion, the scroll bars and the toasts.
 
 ## Colour
 
-Ledger's own book, Quire, is a green seal on warm paper by day and cream writing on a dark paper by lamplight
+Ledger's own book, Quire, is a green seal on warm paper in light mode and cream writing on a dark paper by lamplight
 (`LedgerThemeData.light()` and `.dark()`, the default).
 
 ## Make it yours
@@ -105,7 +105,7 @@ Every value Ledger draws is open; an app that sets nothing draws Ledger's own bo
   'JPY').
 - **Dialogs and toasts.** `LedgerDialog.show` returns the reader's answer: true for the confirm, false for Cancel,
   null when dismissed (Escape, the scrim, system back).
-- **Labels and keyboard.** A control without words of its own takes a `semanticLabel`.
+- **Labels and keyboard.** A control without text of its own takes a `semanticLabel`.
 - **Touch and text size.** Every target stays at least 40 by 40 (ui_core's minimum) at every density.
 - **Languages and right to left.** The layout follows `Directionality`; money, masked account numbers and step counts
   keep their order right to left, and charts keep their left-to-right time axis.

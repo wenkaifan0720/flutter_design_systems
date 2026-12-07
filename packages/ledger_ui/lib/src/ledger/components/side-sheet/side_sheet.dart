@@ -24,7 +24,7 @@ export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 /// A side sheet's panel (a record's details beside its list, the filters of
 /// a register): the raised paper the screen's height, a hairline on its
 /// inner edge, its [title] in the serif with the ringed close at the head's
-/// end, the [child] scrolling under a hairline and [foot]'s acts at its
+/// end, the [child] scrolling under a hairline and [foot]'s actions at its
 /// foot. [LedgerSideSheet.show] stands it in from a side; drawn in place it
 /// is the same panel.
 ///
@@ -43,13 +43,13 @@ class LedgerSideSheet extends StatelessWidget {
     super.key,
   });
 
-  /// The head's words.
+  /// The head's text.
   final Widget title;
 
   /// The body, scrolling.
   final Widget child;
 
-  /// The acts at its foot: one takes the whole width, two share it.
+  /// The actions at its foot: one takes the whole width, two share it.
   final List<Widget> foot;
 
   /// What the close does; null pops the sheet's route.

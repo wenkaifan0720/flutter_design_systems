@@ -7,7 +7,7 @@ import '../../style.dart';
 import '../../parts/face.dart';
 import '../../parts/styled.dart';
 
-/// Several people as one line of marks: ink discs bearing their initials in
+/// Several people as one line of marks: dark discs bearing their initials in
 /// the italic serif, side by side a little apart as signatures stand on a
 /// form (one never laid over another), then the rest as a count in the mono
 /// ("+3"). Up to [max] show; [total] says how many there are when [names]

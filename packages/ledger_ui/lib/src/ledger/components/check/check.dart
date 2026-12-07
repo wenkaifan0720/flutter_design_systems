@@ -15,10 +15,10 @@ import '../../parts/styled.dart';
 /// draws across. A task, a habit, a line ticked off a list. [onChanged]
 /// null makes it a MARK, not a control (as a null callback holds any
 /// Flutter control): a finished line's tick, undimmed, that lets taps
-/// through. Give a check that stands without words a
-/// [semanticLabel], spoken and never printed. It lays out at the tap floor round its
+/// through. Give a check that stands without text a
+/// [semanticLabel], spoken and never printed. It lays out at the minimum tap target round its
 /// ring (40 for a finger, 24 for a pointer), and a tap anywhere in that
-/// room reaches it.
+/// space reaches it.
 ///
 /// ```dart
 /// LedgerCheck(value: done, semanticLabel: 'Pay rent', onChanged: (v) => setState(() => done = v))
@@ -55,7 +55,7 @@ class LedgerCheck extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// The ring's side: 26 in a row, 22 beside small words.
+  /// The ring's side: 26 in a row, 22 beside small text.
   final double size;
 
   /// What is being ticked off, spoken.

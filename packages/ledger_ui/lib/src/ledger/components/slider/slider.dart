@@ -9,8 +9,8 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A value along a ruled track: the ink rule up to the knob, the dot leader
-/// beyond it, the knob a ring of the ink holding the raised paper, flat on
+/// A value along a ruled track: the dark rule up to the knob, the dot leader
+/// beyond it, the knob a ring of the text colour holding the raised paper, flat on
 /// the rule (no shadow: only a slip of paper rises). Over it the [label] in
 /// the small capitals and the value in the mono, its [unit] after it. Tap the track or drag the knob; the arrow keys step it (one
 /// division, or a tenth of the range), Home and End jump to the ends, and a
@@ -19,7 +19,7 @@ import '../../parts/styled.dart';
 /// (`20`, `70%`), for the line and for a screen reader alike; without it a
 /// range of 0 to 1 prints as a percent and any other as the value, rounded
 /// to a whole number (a tenth on a span under 10). A null [onChanged] dims it.
-/// The touch strip stands on the tap floor.
+/// The touch strip stands on the minimum tap target.
 ///
 /// ```dart
 /// LedgerSlider(label: Text('Monthly budget'), value: budget, min: 100, max: 2000, divisions: 19, format: (v) => '\$${v.round()}', onChanged: (v) => setState(() => budget = v))
@@ -49,7 +49,7 @@ class LedgerSlider extends StatefulWidget {
   /// always spoken.
   final Widget label;
 
-  /// Whether [label] is printed (a slider beside its own words says it
+  /// Whether [label] is printed (a slider beside its own text says it
   /// only to a screen reader).
   final bool showLabel;
 
@@ -428,7 +428,7 @@ class _LedgerSliderState extends State<LedgerSlider> {
 }
 
 /// The track, its dot leader, the ticks of a stepped one and the knob, in
-/// one pass: the ink rule 2 thick, the
+/// one pass: the dark rule 2 thick, the
 /// leader's dots 5 apart as the leader tiles them, the knob 22 across.
 class _Track extends CustomPainter {
   _Track({

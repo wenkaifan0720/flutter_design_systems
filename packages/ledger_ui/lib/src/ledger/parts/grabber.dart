@@ -6,7 +6,7 @@ import '../theme.dart';
 import 'corners.dart';
 
 /// The grip at the top of a phone sheet: a 36 by 4 bar in the
-/// faint ink, 8 under the sheet's top. The desktop's dialog has none.
+/// faint text colour, 8 under the sheet's top. The desktop's dialog has none.
 /// Plumbing of the sheet.
 class LedgerGrabber extends StatelessWidget {
   /// The grip at a phone sheet's top.

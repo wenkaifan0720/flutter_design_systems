@@ -63,8 +63,8 @@ enum LedgerFigureSize {
 
 /// The engraved figure, a page's one amount as Ledger sets it in the
 /// serif: its `$` (and its sign) hung at the cap height at .34 of
-/// the size in the second ink, the dollars, and the cents raised to the
-/// same height and underlined like a cheque's. [tone] inks it; [showSign] puts
+/// the size in the secondary text colour, the dollars, and the cents raised to the
+/// same height and underlined like a cheque's. [tone] colours it; [showSign] puts
 /// the plus on money received; [showCents] false drops the cents (a goal's
 /// whole dollars). Read aloud as one amount.
 ///
@@ -93,7 +93,7 @@ class LedgerFigure extends StatelessWidget {
   /// How large it stands.
   final LedgerFigureSize size;
 
-  /// How it is inked.
+  /// How it is coloured.
   final LedgerTone tone;
 
   /// Whether a positive amount carries its plus.
@@ -104,8 +104,8 @@ class LedgerFigure extends StatelessWidget {
 
   /// Its look, over `components.figure`.
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: a figure is words, and
-  /// the rule under its cents is a line, not a face.
+  /// `shape`, `borderRadius` and `corners` don't apply: a figure is text, and
+  /// the rule under its cents is a line, not a surface.
   ///
   /// Reads only `foreground`, `side`, `padding` and `textStyle`.
   final LedgerStyle? style;
@@ -259,8 +259,8 @@ enum LedgerAmountSize {
 }
 
 /// The ledger amount, as Ledger sets money in its rows: the
-/// mono at 14 on 20, its sign and dollars in the [tone]'s ink, its cents
-/// receding (regular, in the tone's quieter ink): money out in the ink,
+/// mono at 14 on 20, its sign and dollars in the [tone]'s colour, its cents
+/// receding (regular, in the tone's more muted text colour): money out in the text colour,
 /// [LedgerTone.moneyIn] green, [LedgerTone.over] vermilion, a
 /// [LedgerTone.move] between the owner's own accounts quiet and regular.
 /// [showSign] puts the plus on a positive amount. Read aloud as one amount.
@@ -273,7 +273,7 @@ enum LedgerAmountSize {
 /// LedgerAmount(3412.50, tone: LedgerTone.moneyIn, showSign: true)
 /// ```
 class LedgerAmount extends StatelessWidget {
-  /// The ledger amount of [amount], inked by [tone].
+  /// The ledger amount of [amount], coloured by [tone].
   const LedgerAmount(
     this.amount, {
     this.tone = LedgerTone.plain,
@@ -304,7 +304,7 @@ class LedgerAmount extends StatelessWidget {
   /// The amount in dollars; a negative carries the true minus.
   final num amount;
 
-  /// How it is inked.
+  /// How it is coloured.
   final LedgerTone tone;
 
   /// Whether a positive amount carries its plus.
@@ -393,7 +393,7 @@ class LedgerAmount extends StatelessWidget {
 }
 
 /// The statement's total, an accountant's double rule (`.double`, two
-/// rules of the ink 4 apart outside to outside) and 14 under it the
+/// rules of the text colour 4 apart outside to outside) and 14 under it the
 /// [title] in the semibold on a dot leader to its [amount] (15 bold).
 ///
 /// ```dart
@@ -409,13 +409,13 @@ class LedgerStatementTotal extends StatelessWidget {
     super.key,
   });
 
-  /// The total's words (New balance).
+  /// The total's text (New balance).
   final Widget title;
 
   /// The total.
   final num amount;
 
-  /// How the total is inked.
+  /// How the total is coloured.
   final LedgerTone tone;
 
   /// Its look, over `components.figure`.
@@ -475,7 +475,7 @@ class LedgerStatementTotal extends StatelessWidget {
 }
 
 /// A line of a name and its value on one baseline, the dot leader between
-/// them: dots of the faint ink (the full ink while the row
+/// them: dots of the faint text colour (the primary text colour while the row
 /// above is hovered or pressed) every 5, 3 tall, standing on
 /// the baseline 8 clear of each, at least 16 long. The line fills its
 /// width; the [end] keeps its own, and the [start] gives way first. Where
@@ -486,7 +486,7 @@ class LedgerStatementTotal extends StatelessWidget {
 /// ([inset], [minLength]). [centred] stands the parts and the leader
 /// centred on the line instead (a goal's line: align-items
 /// center, the leader align-self center). [wrapsEnd] lets an [end] of
-/// words wrap beside a start that stands whole (a record's detail): the
+/// text wraps beside a start that stands whole (a record's detail): the
 /// end takes what the start and the leader's least leave, its first line on
 /// the start's, so the leader runs from the name to it; the line turns over
 /// only where the end's longest word cannot stand beside the start.
@@ -524,7 +524,7 @@ class LedgerLeaderLine extends StatelessWidget {
   /// than on one baseline.
   final bool centred;
 
-  /// Whether an [end] of words wraps beside the [start], which stands whole,
+  /// Whether an [end] of text wraps beside the [start], which stands whole,
   /// before the line turns over (at the reader's own text size).
   final bool wrapsEnd;
 
@@ -535,7 +535,7 @@ class LedgerLeaderLine extends StatelessWidget {
   /// Its look, over `components.leader`.
   ///
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
-  /// apply: a leader has no face, only its dots, whose ink is `foreground`.
+  /// apply: a leader has no surface, only its dots, whose text colour is `foreground`.
   ///
   /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LedgerStyle? style;

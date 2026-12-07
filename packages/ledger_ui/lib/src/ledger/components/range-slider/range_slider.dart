@@ -16,16 +16,16 @@ import '../../parts/styled.dart';
 /// A span's two values, low and high: ui_core's [RawRangeValues].
 typedef LedgerRangeValues = RawRangeValues;
 
-/// A span between two values (an amount from and to, a range of dates by
-/// day) set along the slider's ruled track: the ink rule between the two
-/// knobs, the dot leader outside them, each knob a ring of the ink holding
+/// A span between two values (an amount from and to, a range of dates in
+/// light mode) set along the slider's ruled track: the dark rule between the two
+/// knobs, the dot leader outside them, each knob a ring of the text colour holding
 /// the paper, flat on the rule. Over it the [label] in the small capitals
 /// and the span in the mono, its [unit] after it. Drag a knob, or tap the
 /// track to bring the nearer one; the arrow keys step the focused knob,
 /// which takes the accountant's double rule under it; a knob a pointer is
 /// over darkens its paper, a held one sinks a pixel. The knobs keep
 /// [minGap] apart; [divisions] snaps them and ticks the track. Each knob's
-/// target is the tap floor; a screen reader hears each knob by its own
+/// target is the minimum tap target; a screen reader hears each knob by its own
 /// label and value. A null [onChanged] dims it.
 ///
 /// ```dart
@@ -231,8 +231,8 @@ class LedgerRangeSlider extends StatelessWidget {
   static const double _off = .45;
 }
 
-/// A knob: the paper in a ring of the ink, 22 across; darker paper under a
-/// pointer, its ink a shade deeper while held ([LedgerImpression]), the
+/// A knob: the paper in a ring of the text colour, 22 across; darker paper under a
+/// pointer, its text colour a shade deeper while held ([LedgerImpression]), the
 /// double rule under it with focus.
 class _Knob extends StatelessWidget {
   const _Knob({required this.states, this.style});
@@ -315,7 +315,7 @@ class _Knob extends StatelessWidget {
       2 * LedgerChromeMetrics.focusGap + 2 * LedgerChromeMetrics.focusRing + 2;
 }
 
-/// The track: the ink rule between the knobs, the leader outside them and
+/// The track: the dark rule between the knobs, the leader outside them and
 /// the ticks of a stepped one.
 class _Span extends CustomPainter {
   _Span({

@@ -35,12 +35,12 @@ enum LedgerIconButtonSize {
   final double glyph;
 }
 
-/// A round button of one glyph in the ink, saying [semanticLabel]: bare,
+/// A round button of one glyph in the text colour, saying [semanticLabel]: bare,
 /// or with [LedgerIconButton.outlined] ringed in the rule (the way back, a
 /// sheet's close, the desktop's bell). [showBadge] marks it with the green
 /// dot ringed in the paper (unread notes). A null [onPressed] disables it:
-/// its glyph in pencil, the third ink. It lays out at the tap floor round
-/// its face at every size (40 for a finger, 24 for a pointer). A left or right chevron or arrow turns the other way in a
+/// its glyph in pencil, the tertiary text colour. It lays out at the minimum tap target round
+/// its surface at every size (40 for a finger, 24 for a pointer). A left or right chevron or arrow turns the other way in a
 /// right-to-left page, so a way back points to the reading start.
 ///
 /// ```dart
@@ -82,7 +82,7 @@ class LedgerIconButton extends StatelessWidget {
   /// Its glyph.
   final Widget icon;
 
-  /// Where the face stands in its tap target where the target is larger:
+  /// Where the surface stands in its tap target where the target is larger:
   /// centred, or on the edge a keyline runs ([AlignmentDirectional.centerStart]
   /// at the start of a column, [AlignmentDirectional.centerEnd] at its end),
   /// the target growing away from it.
@@ -117,7 +117,7 @@ class LedgerIconButton extends StatelessWidget {
   final bool autofocus;
 
   /// Its side at [size] under [t]'s density: what a line it shares with
-  /// words is made as tall as, so it stands on the line's middle.
+  /// text is made as tall as, so it stands on the line's middle.
   ///
   /// ```dart
   /// SizedBox(height: LedgerIconButton.sideOf(t, LedgerIconButtonSize.medium), child: row)

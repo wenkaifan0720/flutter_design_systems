@@ -24,7 +24,7 @@ import '../../parts/corners.dart';
 
 import '../../parts/face.dart';
 
-/// [text] with its `**strong**` runs set in [strong]: how a page's words
+/// [text] with its `**strong**` runs set in [strong]: how a page's text
 /// mark the part set in bold.
 TextSpan ledgerMarked(String text, TextStyle base, TextStyle strong) {
   final parts = text.split('**');
@@ -38,7 +38,7 @@ TextSpan ledgerMarked(String text, TextStyle base, TextStyle strong) {
   );
 }
 
-/// [slot] as [ledgerMarked] sets it: a Text's words marked so, under its
+/// [slot] as [ledgerMarked] sets it: a Text's text marked so, under its
 /// own style over [base]; a rich Text's span; any other widget on the line.
 ///
 /// ```dart
@@ -54,13 +54,13 @@ InlineSpan ledgerMarkedOf(Widget slot, TextStyle base, TextStyle strong) =>
       _ => TextSpan(style: base, children: [ledgerSpanOf(slot)]),
     };
 
-/// A section's head: the ink rule across the column, 11 under it
+/// A section's head: the dark rule across the column, 11 under it
 /// the [label] in the tracked capitals, a footnote mark beside it, and at
 /// its end a mono [note] (Balance, Day 28 of 31), the note as a green link
 /// with its chevron when [onTap] is set (All bills, View all), or a
 /// [trailing] control (the range chips). [LedgerHead.hero], a page's first
 /// head, centres its parts 10 under the rule; a [faintRule] head draws its
-/// rule in the hairline's ink. The label is read as a heading.
+/// rule in the hairline's colour. The label is read as a heading.
 ///
 /// ```dart
 /// LedgerHead(Text('Accounts'), note: Text('Balance'))
@@ -105,7 +105,7 @@ class LedgerHead extends StatelessWidget {
   /// The rubric, set in capitals.
   final Widget label;
 
-  /// The words at the head's end; a link's words when [onTap] is set.
+  /// The text at the head's end; a link's text when [onTap] is set.
   final Widget? note;
 
   /// Makes the [note] a link to where the section goes on.
@@ -122,7 +122,7 @@ class LedgerHead extends StatelessWidget {
 
   final bool _hero;
 
-  /// Ruled in the hairline's ink rather than the ink.
+  /// Ruled in the hairline's colour rather than the text colour.
   final bool faintRule;
 
   /// The walkthrough key set on the link's hit target (the note with
@@ -269,8 +269,8 @@ class LedgerHead extends StatelessWidget {
     );
   }
 
-  /// Whether the head's link takes the head's room, from its rule down to
-  /// the tap floor: when the floor is taller than the 11 over the line, the
+  /// Whether the head's link takes the head's space, from its rule down to
+  /// the minimum tap target: when the minimum is taller than the 11 over the line, the
   /// line and the 8 under it ([LedgerChromeMetrics.headAfter]) together, so
   /// a tap anywhere a finger lands beside the link reaches it. Its section
   /// then sets no gap of its own under the head.
@@ -304,7 +304,7 @@ class _HeadLink extends StatelessWidget {
     this.headBox,
   });
 
-  /// The press's box under the head's rule, when it takes the head's room.
+  /// The press's box under the head's rule, when it takes the head's space.
   final ({double box, double top})? headBox;
   final Widget words;
   final String? label;
@@ -338,7 +338,7 @@ class _HeadLink extends StatelessWidget {
 /// "See all 13 visits"): its [label] in
 /// the green mono capitals (500 11 on 16, tracked .04em), the 14 chevron 2
 /// after them; the link a head's note draws, outside a head. [semanticLabel] names
-/// it when its words say too little; its key sits on its hit target.
+/// it when its text says too little; its key sits on its hit target.
 ///
 /// ```dart
 /// LedgerMoreLink(Text('See all 13 visits'), onTap: () => open('/activity/search'))
@@ -353,7 +353,7 @@ class LedgerMoreLink extends StatelessWidget {
     super.key,
   }) : _headBox = null;
 
-  /// A head's link: its press the [box] tall from the head's rule, its words
+  /// A head's link: its press the [box] tall from the head's rule, its text
   /// [top] under it, so the head's rubric and the link share a baseline.
   const LedgerMoreLink._inHead(
     this.child,
@@ -368,14 +368,14 @@ class LedgerMoreLink extends StatelessWidget {
   /// The link's label, set in capitals.
   final Widget child;
 
-  /// The link's words, set in capitals.
+  /// The link's text, set in capitals.
   @Deprecated('Use child. This was deprecated in ledger_ui 4.1.0.')
   Widget get words => child;
 
   /// Where it goes; null draws it inert.
   final VoidCallback? onTap;
 
-  /// Its spoken name; null speaks its words.
+  /// Its spoken name; null speaks its text.
   final String? semanticLabel;
 
   /// Its look, over `components.head`.
@@ -485,7 +485,7 @@ class LedgerSection extends StatelessWidget {
 
 /// A ledger's rows: one under another, the hairline between
 /// each, none after the last. [divided] false stands them with no rules
-/// (a list of lit rows).
+/// (a list of highlighted rows).
 ///
 /// ```dart
 /// LedgerRows(children: [for (final a in accounts) LedgerRow(title: Text(a.name), value: LedgerAmount(a.balance))])
@@ -550,7 +550,7 @@ class LedgerRows extends StatelessWidget {
 /// the [title] joined to its [value] by the dot leader, and under them two sub
 /// lines, [subtitle] and [trailingSubtitle] (in the mono, or green, as their
 /// tones say), 14 above and below. [onTap] makes the whole row one link;
-/// [semanticLabel] names it when its words say too little. Stand rows in
+/// [semanticLabel] names it when its text says too little. Stand rows in
 /// [LedgerRows] for the hairlines between them.
 ///
 /// ```dart
@@ -577,28 +577,28 @@ class LedgerRow extends StatelessWidget {
     super.key,
   });
 
-  /// The row's words, joined to its [value] by the dot leader.
+  /// The row's text, joined to its [value] by the dot leader.
   final Widget title;
 
-  /// A mark before the words (a glyph, a monogram).
+  /// A mark before the text (a glyph, a monogram).
   final Widget? leading;
 
   /// The value at the line's end, on the leader (a [LedgerAmount]).
   final Widget? value;
 
-  /// The sub line's start words.
+  /// The sub line's start text.
   final Widget? subtitle;
 
-  /// The sub line's end words.
+  /// The sub line's end text.
   final Widget? trailingSubtitle;
 
-  /// The start words in the mono (an account's kind and mask).
+  /// The start text in the mono (an account's kind and mask).
   final bool subtitleMonospace;
 
-  /// The ink of the sub line's start words.
+  /// The text colour of the sub line's start text.
   final LedgerTone subtitleTone;
 
-  /// The ink of the sub line's end words.
+  /// The text colour of the sub line's end text.
   final LedgerTone trailingSubtitleTone;
 
   /// A tag after the title (Pending).
@@ -616,7 +616,7 @@ class LedgerRow extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// What a screen reader says when the row's words say too little.
+  /// What a screen reader says when the row's text says too little.
   final String? semanticLabel;
 
   /// Its look, over `components.row`.
@@ -812,10 +812,10 @@ Widget ledgerTitle(
   return maxLines == null ? _WholeWords(child: words) : words;
 }
 
-/// Lays its words out no narrower than their longest word, as CSS breaks
-/// no word: a lone word wider than the room stands
+/// Lays its text out no narrower than their longest word, as CSS breaks
+/// no word: a lone word wider than the space stands
 /// whole and runs past its box's end, into the leader's margin, where
-/// Flutter would break it letter by letter. Its own box keeps the room it
+/// Flutter would break it letter by letter. Its own box keeps the space it
 /// was given, so the leader and the value stand where they would.
 class _WholeWords extends SingleChildRenderObjectWidget {
   const _WholeWords({required super.child});
@@ -839,7 +839,7 @@ class _RenderWholeWords extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  /// The room, widened to the longest word when that is wider.
+  /// The space, widened to the longest word when that is wider.
   BoxConstraints _inner(RenderBox words, BoxConstraints c) {
     if (!c.hasBoundedWidth) return c;
     final word = words.getMinIntrinsicWidth(double.infinity);
@@ -881,8 +881,8 @@ class _RenderWholeWords extends RenderShiftedBox {
   }
 }
 
-/// A row's sub line (`.sub`, 13 on 18 in the third ink): its start words
-/// and its end words at the far side, 12 apart at least; null with
+/// A row's sub line (`.sub`, 13 on 18 in the tertiary text colour): its start text
+/// and its end text at the far side, 12 apart at least; null with
 /// neither. Plumbing of the rows.
 Widget? ledgerSubLine(
   BuildContext context, {
@@ -979,7 +979,7 @@ const double _mono = 12;
 const double _gap = 12;
 
 /// A record's key and its value on the dot leader: the key in the
-/// second ink, the value medium (in the mono when [monospace]: a mask), and an
+/// secondary text colour, the value medium (in the mono when [monospace]: a mask), and an
 /// [action] 10 beside it (Change), 11 above and below. The key and the
 /// value read as one line; the action is its own button beside it. Stand
 /// them in [LedgerRows].
@@ -1002,7 +1002,7 @@ class LedgerKeyValue extends StatelessWidget {
     super.key,
   });
 
-  /// The detail's name, in the second ink.
+  /// The detail's name, in the secondary text colour.
   final Widget name;
 
   /// The detail's value.
@@ -1011,7 +1011,7 @@ class LedgerKeyValue extends StatelessWidget {
   /// Whether the value is set in the mono (a mask, a number).
   final bool monospace;
 
-  /// A quiet act beside the value (Change).
+  /// A quiet action beside the value (Change).
   final Widget? action;
 
   /// Its look, over `components.row`.
@@ -1103,7 +1103,7 @@ class LedgerKeyValue extends StatelessWidget {
 
 /// How a [LedgerFacts] stands its facts: [two] across (one under another
 /// on the desktop's margin), [three] across (likewise), or [pair]: two
-/// across everywhere, under the ink rule only where no head
+/// across everywhere, under the dark rule only where no head
 /// stands over it ([LedgerFacts.ruled]), as on a phone.
 enum LedgerFactColumns {
   /// Two across; one under another on the desktop's margin.
@@ -1112,7 +1112,7 @@ enum LedgerFactColumns {
   /// Three across; one under another on the desktop's margin.
   three,
 
-  /// Two across everywhere, under the ink rule only where no head stands over
+  /// Two across everywhere, under the dark rule only where no head stands over
   /// it.
   pair,
 }
@@ -1151,7 +1151,7 @@ class LedgerFact {
   /// The fact's name, in the capitals.
   final String label;
 
-  /// The fact's words, when it is not money.
+  /// The fact's text, when it is not money.
   final String? text;
 
   /// The fact's money, when it is ([LedgerFact.money]).
@@ -1171,11 +1171,11 @@ class LedgerFact {
 }
 
 /// A record's facts at a glance: each a label, a figure in the
-/// serif and a note, ruled in a grid of [columns] (the ink rule over them
+/// serif and a note, ruled in a grid of [columns] (the dark rule over them
 /// when [ruled]: no head stands above them), on a phone and in a desktop
-/// column with room for them; one under another in a desktop's side column
+/// column with space for them; one under another in a desktop's side column
 /// narrower than [stackUnder] (a [LedgerFactColumns.pair] two across there
-/// too, under the ink rule when [ruled]). Read fact by fact.
+/// too, under the dark rule when [ruled]). Read fact by fact.
 ///
 /// ```dart
 /// LedgerFacts(facts: [LedgerFact.money('Left', 213.88, note: '3 days to go'), LedgerFact('Pace', '90%', note: 'Day 28 of 31')])
@@ -1196,17 +1196,17 @@ class LedgerFacts extends StatelessWidget {
   /// How the facts stand.
   final LedgerFactColumns columns;
 
-  /// Whether the ink rule stands over them (no head stands above).
+  /// Whether the dark rule stands over them (no head stands above).
   final bool ruled;
 
-  /// The room under which, on a desktop, the facts stand one under another:
+  /// The space under which, on a desktop, the facts stand one under another:
   /// a side column's, not a page's.
   static const double stackUnder = 480;
 
   /// Its look, over `components.figure`.
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: the facts are cells
-  /// between rules, with no face to round.
+  /// between rules, with no surface to round.
   ///
   /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -1440,7 +1440,7 @@ class _Fact extends StatelessWidget {
   static const double _noteTop = 2;
 }
 
-/// One footnote of a [LedgerNotes]: its [mark] and its words.
+/// One footnote of a [LedgerNotes]: its [mark] and its text.
 ///
 /// ```dart
 /// LedgerNote('1', 'Sum of five accounts.')
@@ -1452,12 +1452,12 @@ class LedgerNote {
   /// The footnote's mark, matching a head's `footnote`.
   final String mark;
 
-  /// Its words, `**strong**` runs set in the ink.
+  /// Its text, `**strong**` runs set in the text colour.
   final String text;
 }
 
 /// A page's footnotes: each mark in the green mono hung in its
-/// 10 wide column, its words in the second ink, 8 apart: marginalia on the
+/// 10 wide column, its text in the secondary text colour, 8 apart: marginalia on the
 /// desktop, under the section on a phone.
 ///
 /// ```dart
@@ -1561,10 +1561,10 @@ class LedgerRecordHead extends StatelessWidget {
   /// The record's name, read as a heading.
   final Widget name;
 
-  /// The words under the name.
+  /// The text under the name.
   final Widget? subtitle;
 
-  /// Words set in the mono after the [subtitle] (`··9015`).
+  /// Text set in the mono after the [subtitle] (`··9015`).
   final String? mono;
 
   /// Its look, over `components.head`.
@@ -1660,7 +1660,7 @@ class LedgerRecordHead extends StatelessWidget {
 }
 
 /// Where a register runs back into an earlier month: the
-/// ink rule, 12 under it the month in the capitals and a mono [note] at
+/// dark rule, 12 under it the month in the capitals and a mono [note] at
 /// the end (Last month).
 ///
 /// ```dart
@@ -1673,7 +1673,7 @@ class LedgerMonthRule extends StatelessWidget {
   /// The month, in the capitals.
   final Widget month;
 
-  /// Words at the rule's end, in the mono (Last month).
+  /// Text at the rule's end, in the mono (Last month).
   final Widget? note;
 
   /// Its look, over `components.head`.
@@ -1744,7 +1744,7 @@ class LedgerMonthRule extends StatelessWidget {
   static const double _gap = 12;
 }
 
-/// A flag under a section: a vermilion bead, the words with
+/// A flag under a section: a vermilion bead, the text with
 /// their `**strong**` part in the vermilion (Dining out is **over by
 /// $36.40**), and a chevron at the end; the whole line one link.
 ///
@@ -1755,7 +1755,7 @@ class LedgerFlag extends StatelessWidget {
   /// A flag worded [text].
   const LedgerFlag(this.text, {this.onTap, this.style, super.key});
 
-  /// The flag's words, their `**strong**` part in the vermilion.
+  /// The flag's text, their `**strong**` part in the vermilion.
   final Widget text;
 
   /// Makes the flag one link.
@@ -1858,7 +1858,7 @@ class LedgerFlag extends StatelessWidget {
   static const double _chevron = 16;
 }
 
-/// One way of a [LedgerQuickActions]: its glyph, its words, where it
+/// One way of a [LedgerQuickActions]: its glyph, its text, where it
 /// goes, and the walkthrough [key] its link carries (Ledger's
 /// `.action` links).
 ///
@@ -1872,7 +1872,7 @@ class LedgerQuickAction {
   /// The way's glyph.
   final Widget icon;
 
-  /// The way's words.
+  /// The way's text.
   final String label;
 
   /// Where the way goes.
@@ -1884,8 +1884,8 @@ class LedgerQuickAction {
 }
 
 /// The ways to move money: on a phone a strip ruled above
-/// and below, each way a 44 ink ring over its words, hairlines between;
-/// in the desktop's margin a list, each a 36 ring, its words and a
+/// and below, each way a 44 text colour ring over its text, hairlines between;
+/// in the desktop's margin a list, each a 36 ring, its text and a
 /// chevron, the hairline under each. Every way is a link.
 ///
 /// ```dart
@@ -2061,13 +2061,13 @@ class LedgerQuickActions extends StatelessWidget {
 
 /// A figure's change under it: an optional [rise] in the green
 /// after its arrow, then each of [details] (their `**strong**` runs in the
-/// ink), then a [pill], wrapping 10 apart, in the second ink at 15.
+/// text colour), then a [pill], wrapping 10 apart, in the secondary text colour at 15.
 ///
 /// ```dart
-/// LedgerDelta(rise: Text('\$2,904.18'), words: [Text('this month')], pill: LedgerPill(Text('+3.86%')))
+/// LedgerDelta(rise: Text('\$2,904.18'), details: [Text('this month')], pill: LedgerPill(Text('+3.86%')))
 /// ```
 class LedgerDelta extends StatelessWidget {
-  /// A change: a [rise], [words] and a [pill].
+  /// A change: a [rise], [details] and a [pill].
   const LedgerDelta({
     this.rise,
     List<Widget> details = const [],
@@ -2081,14 +2081,14 @@ class LedgerDelta extends StatelessWidget {
   /// The amount the figure rose by, set green after the arrow.
   final Widget? rise;
 
-  /// The words after the rise, their `**strong**` runs in the ink.
+  /// The text after the rise, their `**strong**` runs in the text colour.
   final List<Widget> details;
 
-  /// The words after the rise, their `**strong**` runs in the ink.
+  /// The text after the rise, its `**strong**` runs in the text colour.
   @Deprecated('Use details. This was deprecated in ledger_ui 4.1.0.')
   List<Widget> get words => details;
 
-  /// A pill after the words (the percentage).
+  /// A pill after the text (the percentage).
   final Widget? pill;
 
   /// Its look, over `components.figure`.

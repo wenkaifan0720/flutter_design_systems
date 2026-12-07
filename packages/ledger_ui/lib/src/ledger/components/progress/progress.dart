@@ -16,10 +16,10 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 
 /// How far a piece of work has gone along a rule: the light rule its whole
-/// length, the ink filling it from the reading start to [value] in Ledger's
+/// length, the text colour filling it from the reading start to [value] in Ledger's
 /// one motion. With no [value] it is under way without a measure: a short
-/// stroke of the ink runs the rule's length and starts again (with reduced
-/// motion a third of the rule stands inked). A screen reader hears its
+/// stroke of the text colour runs the rule's length and starts again (with reduced
+/// motion a third of the rule stands coloured). A screen reader hears its
 /// [label] and how far it is ("60%").
 ///
 /// ```dart
@@ -194,8 +194,8 @@ class _Rule extends CustomPainter {
 }
 
 /// How far a piece of work has gone round a ring: the light ring whole, the
-/// ink closing it clockwise from the top to [value]; the figure in the mono
-/// inside it when [showValue]. With no [value] a quarter of the ink turns
+/// text colour closing it clockwise from the top to [value]; the figure in the mono
+/// inside it when [showValue]. With no [value] a quarter of the text colour turns
 /// round the ring (still, with reduced motion). [size] is its across. A
 /// screen reader hears its [label] and how far it is.
 ///
@@ -332,10 +332,10 @@ class _Ring extends CustomPainter {
     required this.ink,
   });
 
-  /// Where the ink starts, in turns from the top.
+  /// Where the text colour starts, in turns from the top.
   final double start;
 
-  /// How much of the ring is inked, in turns.
+  /// How much of the ring is coloured, in turns.
   final double sweep;
   final Color track;
   final Color ink;
@@ -379,7 +379,7 @@ class _Ring extends CustomPainter {
 }
 
 /// The paper's placeholder while a page loads: [lines] bars of the darker
-/// paper in the shape of the words to come (the last one short), a slow
+/// paper in the shape of the text to come (the last one short), a slow
 /// sheen passing over them, still with reduced motion; [avatar] puts a disc
 /// before them, as a row's initials stand. A screen reader hears "Loading"
 /// once for the whole placeholder.

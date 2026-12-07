@@ -5,7 +5,7 @@ import '../chrome_metrics.dart';
 import '../theme.dart';
 
 /// The rule over a total, as the theme's [LedgerRules.totals] draws it: two
-/// rules 4 apart (Ledger's own), one, or none, in the head rule's ink,
+/// rules 4 apart (Ledger's own), one, or none, in the head rule's colour,
 /// standing 4 tall either way so the total keeps its place. Says nothing.
 /// Plumbing of the totals.
 Widget ledgerTotalRule(LedgerThemeData t) => ExcludeSemantics(
@@ -28,7 +28,7 @@ Widget ledgerTotalRule(LedgerThemeData t) => ExcludeSemantics(
 
 /// [figure] closed as an accountant closes a column, where the theme asks
 /// for it ([LedgerRules.underlineTotals]): two rules under it, 2 apart, in
-/// the head rule's ink. Plumbing of the totals.
+/// the head rule's colour. Plumbing of the totals.
 Widget ledgerClosedFigure(LedgerThemeData t, Widget figure) =>
     !t.marks.rules.underlineTotals
     ? figure
@@ -53,7 +53,7 @@ const double _under = 1;
 /// the red double margin rule down its start ([LedgerRules.margin]) at
 /// [margin] from the start edge: laid lines (close lines across, chain
 /// lines down), feint lines every 24, or a grid every 16, in the faint
-/// rule's ink. Plumbing of the screen.
+/// rule's colour. Plumbing of the screen.
 class LedgerPaperPainter extends CustomPainter {
   /// The paper's [grain] in [color], with the margin rule in [marginColor]
   /// at [margin] from the start ([rtl]: from the right).
@@ -68,13 +68,13 @@ class LedgerPaperPainter extends CustomPainter {
   /// The grain.
   final LedgerPaperGrain grain;
 
-  /// The grain's ink.
+  /// The grain's colour.
   final Color color;
 
   /// Where the margin rule stands from the start edge; null draws none.
   final double? margin;
 
-  /// The margin rule's ink.
+  /// The margin rule's colour.
   final Color marginColor;
 
   /// Whether the start is the right edge.

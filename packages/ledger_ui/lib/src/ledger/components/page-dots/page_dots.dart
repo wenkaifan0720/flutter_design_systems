@@ -16,8 +16,8 @@ import '../../parts/corners.dart';
 
 /// Which of a few pages shows (a welcome's cards, a carousel's slips): a
 /// short rule for each page in the light rule, the page shown a longer one
-/// in the ink that runs to the next in Ledger's one motion, as a ruler marks
-/// its place. With [onChanged] each mark is a key laid out at the tap floor
+/// in the text colour that runs to the next in Ledger's one motion, as a ruler marks
+/// its place. With [onChanged] each mark is a key laid out at the minimum tap target
 /// that turns to its page, darkening under a pointer; without, the marks
 /// only show the place. A screen reader hears "Page 2 of 5".
 ///

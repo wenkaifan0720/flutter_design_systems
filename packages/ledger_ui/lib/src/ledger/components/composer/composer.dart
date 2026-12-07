@@ -21,30 +21,30 @@ import '../../parts/styled.dart';
 /// How a [LedgerComposer] sits.
 enum LedgerComposerKind {
   /// A message box in one round of the raised paper, 46 tall, growing to five
-  /// lines: attach at its start, the words, then send, voice or stop.
+  /// lines: attach at its start, the text, then send, voice or stop.
   messages,
 
-  /// A slip for a longer ask: the words on top (two lines to six), a toolbar
+  /// A slip for a longer ask: the text on top (two lines to six), a toolbar
   /// of the page's own chips under them and the send at the foot.
   assistant,
 }
 
 /// The message input that docks at the foot of a conversation: a ringed round
 /// of the raised paper holding the field, [onAttachPressed] before it, and at
-/// its end the green send once there are words to send, [onVoicePressed] while
-/// there are none, and the ink stop while [sending] runs ([onStopPressed] ends
+/// its end the green send once there are text to send, [onVoicePressed] while
+/// there are none, and the text colour stop while [sending] runs ([onStopPressed] ends
 /// it). Enter sends from a hardware keyboard on a single line field; the field
-/// grows with its words. Stand it as a `LedgerScreen(footer:)` or in a sheet's
-/// foot, where the band owns the room round it. [LedgerComposerKind.assistant]
+/// grows with its text. Stand it as a `LedgerScreen(footer:)` or in a sheet's
+/// foot, where the band owns the space round it. [LedgerComposerKind.assistant]
 /// is the larger slip for an ask to an assistant, with a [toolbar] under the
-/// words. Says its [semanticLabel] (the hint by default), and each act its own
+/// text. Says its [semanticLabel] (the hint by default), and each action its own
 /// name.
 ///
 /// ```dart
 /// LedgerComposer(controller: reply, hintText: 'Write a reply', onAttachPressed: pick, onSubmitted: () => send(reply.text))
 /// ```
 class LedgerComposer extends StatefulWidget {
-  /// A message input that sends its words with [onSubmitted].
+  /// A message input that sends its text with [onSubmitted].
   const LedgerComposer({
     this.controller,
     this.hintText,
@@ -63,7 +63,7 @@ class LedgerComposer extends StatefulWidget {
     super.key,
   });
 
-  /// The words typed; null gives the composer one of its own.
+  /// The text typed; null gives the composer one of its own.
   final TextEditingController? controller;
 
   /// What stands in the field while it is empty.
@@ -73,7 +73,7 @@ class LedgerComposer extends StatefulWidget {
   /// How the composer sits.
   final LedgerComposerKind kind;
 
-  /// Sends the words; null leaves the send inert.
+  /// Sends the text; null leaves the send inert.
   final VoidCallback? onSubmitted;
 
   /// Ends the send in flight (shown while [sending]).
@@ -88,7 +88,7 @@ class LedgerComposer extends StatefulWidget {
   /// Whether a send is in flight: the stop shows in the send's place.
   final bool sending;
 
-  /// The assistant slip's chips under the words.
+  /// The assistant slip's chips under the text.
   final List<Widget> toolbar;
 
   /// What a screen reader says the send is.
@@ -105,7 +105,7 @@ class LedgerComposer extends StatefulWidget {
   final bool autofocus;
 
   /// Its look, over `components.textField`: the box's paper, rule, corners,
-  /// height and room, its words, and its rings' glyphs. Its rings keep
+  /// height and space, its text, and its rings' glyphs. Its rings keep
   /// concentric with corners it gives, each the corner less its inset.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -497,7 +497,7 @@ class _End extends StatelessWidget {
   /// Its glyph's size; null keeps the ring's own.
   final double? glyph;
 
-  /// Its touch target; null, the floor's.
+  /// Its touch target; null, the minimum's.
   final Size? target;
 
   @override
@@ -554,7 +554,7 @@ class _End extends StatelessWidget {
   }
 }
 
-/// A round act of the composer: 36 across at standard and 4 off each
+/// A round action of the composer: 36 across at standard and 4 off each
 /// density step, as the small icon button beside it is (or [side] across),
 /// a glyph in its middle; filled, or [ringed] in the rule as that button.
 class _Disc extends StatelessWidget {

@@ -3,11 +3,11 @@ import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
 
-/// Ledger's three faces, each a ui_core [RawTypeface]: [sans] for every word
+/// Ledger's three typefaces, each a ui_core [RawTypeface]: [sans] for every word
 /// of the interface, [serif] for figures, titles and monograms (its italic
 /// too) and [mono] for amounts, dates and numbers. Ledger's own
-/// ([standard]) are the faces it bundles: Inter Tight, Instrument Serif and
-/// IBM Plex Mono. An app's face is set by the family its pubspec declares,
+/// ([standard]) are the typefaces it bundles: Inter Tight, Instrument Serif and
+/// IBM Plex Mono. An app's typeface is set by the family its pubspec declares,
 /// with its own fallbacks, at Ledger's sizes, weights and tracking; its
 /// `capHeight` centres a label by its capitals as Ledger's are (else Inter
 /// Tight's).
@@ -17,14 +17,14 @@ import 'fonts.dart';
 /// ```
 @immutable
 class LedgerTypeface with Diagnosticable {
-  /// The three faces; each left out is Ledger's own.
+  /// The three typefaces; each left out is Ledger's own.
   const LedgerTypeface({
     this.sans = interTight,
     this.serif = instrumentSerif,
     this.mono = plexMono,
   });
 
-  /// Ledger's own: the faces it bundles.
+  /// Ledger's own: the typefaces it bundles.
   static const LedgerTypeface standard = LedgerTypeface();
 
   /// Inter Tight, bundled: every word of the interface.
@@ -58,7 +58,7 @@ class LedgerTypeface with Diagnosticable {
   /// Amounts, dates and numbers.
   final RawTypeface mono;
 
-  /// These faces with the given ones replaced.
+  /// These typefaces with the given ones replaced.
   LedgerTypeface copyWith({
     RawTypeface? sans,
     RawTypeface? serif,
@@ -69,7 +69,7 @@ class LedgerTypeface with Diagnosticable {
     mono: mono ?? this.mono,
   );
 
-  /// [a] before half way, [b] from there: a face does not blend.
+  /// [a] before half way, [b] from there: a typeface does not blend.
   static LedgerTypeface lerp(LedgerTypeface a, LedgerTypeface b, double t) =>
       t < .5 ? a : b;
 

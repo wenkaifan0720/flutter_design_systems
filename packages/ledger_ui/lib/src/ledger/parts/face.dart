@@ -4,10 +4,10 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// What a face is in one set of states, whole: its [ground] (the fill, the
-/// rim and the drop as one decoration), the [ink] of its words and glyphs,
-/// the [quiet] ink beside them (a count's) and the [rule] under its words
-/// (an underline's ink; null for none).
+/// What a surface is in one set of states, whole: its [decoration] (the fill, the
+/// border and the drop as one decoration), the [foregroundColor] of its text and glyphs,
+/// the [quiet] text colour beside them (a count's) and the [rule] under its text
+/// (an underline's colour; null for none).
 /// Plumbing of the controls; pages never make one.
 // ignore: deprecated_member_use_from_same_package
 typedef LedgerSurfaceStyle = LedgerFaceStyle;
@@ -16,7 +16,7 @@ typedef LedgerSurfaceStyle = LedgerFaceStyle;
 @Deprecated('Use LedgerSurfaceStyle. This was deprecated in ledger_ui 4.1.0.')
 @immutable
 class LedgerFaceStyle {
-  /// A face of [ink] on [ground].
+  /// A surface of [foregroundColor] on [decoration].
   const LedgerFaceStyle({
     Color? foregroundColor,
     @Deprecated('Use foregroundColor. This was deprecated in ledger_ui 4.1.0.')
@@ -33,24 +33,24 @@ class LedgerFaceStyle {
        ),
        foregroundColor = (foregroundColor ?? ink) as Color;
 
-  /// The fill, the rim and the drop.
+  /// The fill, the border and the drop.
   final BoxDecoration decoration;
 
-  /// The fill, the rim and the drop.
+  /// The fill, the border and the shadow.
   @Deprecated('Use decoration. This was deprecated in ledger_ui 4.1.0.')
   BoxDecoration get ground => decoration;
 
-  /// The words' and the glyphs' ink.
+  /// The text's and the glyphs' colour.
   final Color foregroundColor;
 
-  /// The words' and the glyphs' ink.
+  /// The colour of the text and icons.
   @Deprecated('Use foregroundColor. This was deprecated in ledger_ui 4.1.0.')
   Color get ink => foregroundColor;
 
-  /// The quieter ink beside the words (a count's); null for none.
+  /// The more muted text colour beside the text (a count's); null for none.
   final Color? quiet;
 
-  /// The ink of the rule under the words; null draws none.
+  /// The text colour of the rule under the text; null draws none.
   final Color? rule;
 
   /// The style [t] of the way from [a] to [b]: every part of it at once.
@@ -74,17 +74,17 @@ class LedgerFaceStyle {
   int get hashCode => Object.hash(ground, ink, quiet, rule);
 }
 
-/// Ledger's one motion for a change of state. A face resolves its
+/// Ledger's one motion for a change of state. A surface resolves its
 /// [LedgerSurfaceStyle] for its states and hands it here; when the states
-/// change, the face goes from the style it shows to the new one whole (the
-/// fill, the rim, the drop and the ink together), as ink fades in on paper,
+/// change, the surface goes from the style it shows to the new one whole (the
+/// fill, the border, the drop and the text colour together), as text colour fades in on paper,
 /// in [duration] (null: the theme's [LedgerMotion.fast]) on its curve. A change that comes mid-way turns
-/// from where the face is, never jumping back; with the platform's reduced
+/// from where the surface is, never jumping back; with the platform's reduced
 /// motion on, it switches at once. [builder] draws the
-/// face in the style of the moment. Plumbing of the controls; pages never
+/// surface in the style of the moment. Plumbing of the controls; pages never
 /// place one.
 class LedgerSurface extends StatelessWidget {
-  /// A face in [style], drawn by [builder].
+  /// A surface in [style], drawn by [builder].
   const LedgerSurface({
     required this.style,
     required this.builder,
@@ -93,10 +93,10 @@ class LedgerSurface extends StatelessWidget {
     super.key,
   });
 
-  /// The style the face is going to.
+  /// The style the surface is going to.
   final LedgerSurfaceStyle style;
 
-  /// Draws the face in the style of the moment, round [child].
+  /// Draws the surface in the style of the moment, round [child].
   final Widget Function(
     BuildContext context,
     LedgerSurfaceStyle style,
@@ -107,7 +107,7 @@ class LedgerSurface extends StatelessWidget {
   /// How long a change takes; null: the theme's [LedgerMotion.fast].
   final Duration? duration;
 
-  /// What stands inside the face and never changes with its style.
+  /// What stands inside the surface and never changes with its style.
   final Widget? child;
 
   @override
@@ -187,21 +187,21 @@ class _FaceTween extends Tween<LedgerSurfaceStyle> {
   LedgerSurfaceStyle lerp(double t) => LedgerSurfaceStyle.lerp(begin!, end!, t);
 }
 
-/// The impression a held face takes, as a stamp pressed harder leaves more
-/// ink: every mark [child] paints (its fill, its rule, its words and
+/// The impression a held surface takes, as a stamp pressed harder leaves more
+/// text colour: every mark [child] paints (its fill, its rule, its text and
 /// glyphs) goes [depth] of the way toward [color], where it stands. With a
-/// [borderRadius], the bare paper of the face (its box, its corners [borderRadius] round)
-/// takes the same ink under the marks, so a face drawn in the ink itself,
+/// [borderRadius], the bare paper of the surface (its box, its corners [borderRadius] round)
+/// takes the same text colour under the marks, so a surface drawn in the text colour itself,
 /// whose marks can go no deeper, still shows its press; without one the
 /// paper round the marks keeps its colour. Nothing moves, so a pressed
 /// control stays registered to the page. At a [depth] of 0 [child] paints
 /// as it is, with no layer of its own.
 ///
-/// [LedgerPressable] lays [pressed] over a held face, eased in and out in
+/// [LedgerPressable] lays [pressed] over a held surface, eased in and out in
 /// Ledger's one motion ([LedgerEase]). Plumbing of the controls; pages
 /// never place one.
 class LedgerImpression extends SingleChildRenderObjectWidget {
-  /// [child]'s marks taken [depth] of the way toward [ink].
+  /// [child]'s marks taken [depth] of the way toward [foregroundColor].
   const LedgerImpression({
     Color? color,
     @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
@@ -217,25 +217,25 @@ class LedgerImpression extends SingleChildRenderObjectWidget {
        color = (color ?? ink) as Color,
        assert(depth >= 0 && depth <= 1);
 
-  /// How far a held face's marks go toward the ink: 12%, about as deep as
+  /// How far a held surface's marks go toward the text colour: 12%, about as deep as
   /// Material's 10% pressed state layer.
   static const double pressed = .12;
 
-  /// The ink the marks deepen toward: the theme's text ink.
+  /// The text colour the marks deepen toward: the theme's text text colour.
   final Color color;
 
-  /// The ink the marks deepen toward: the theme's text ink.
+  /// The colour the marks deepen toward: the theme's text colour.
   @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
   Color get ink => color;
 
-  /// How far, from 0 (as drawn) to 1 (all ink).
+  /// How far, from 0 (as drawn) to 1 (all text colour).
   final double depth;
 
-  /// The corners of the face's paper, which takes the ink under the marks
+  /// The corners of the surface's paper, which takes the text colour under the marks
   /// as deep as they go; null leaves the paper as it is.
   final BorderRadius? borderRadius;
 
-  /// The corners of the face's paper, which takes the ink under the marks
+  /// The corners of the surface's paper, which takes the colour under the marks
   /// as deep as they go; null leaves the paper as it is.
   @Deprecated('Use borderRadius. This was deprecated in ledger_ui 4.1.0.')
   BorderRadius? get wash => borderRadius;
@@ -328,7 +328,7 @@ class _RenderImpression extends RenderProxyBox {
 }
 
 /// A value on its way to [value], moving in Ledger's one motion (as
-/// [LedgerSurface] moves a whole face): a press's impression, a rule drawn in. A
+/// [LedgerSurface] moves a whole surface): a press's impression, a rule drawn in. A
 /// change mid-way turns from where it is; with reduced motion on, it lands
 /// at once. Plumbing of the controls.
 class LedgerEase extends StatelessWidget {

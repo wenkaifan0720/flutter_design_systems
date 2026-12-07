@@ -18,11 +18,11 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 
 /// How far through a run of steps a person is (Payee, Amount, Review): each
-/// step a numbered mark on one rule, a step done a disc of the ink with its
-/// tick, the step at hand ringed in the ink round its figure, the steps to
-/// come ringed in the light rule round theirs; the rule inked up to the
+/// step a numbered mark on one rule, a step done a disc of the text colour with its
+/// tick, the step at hand ringed in the text colour round its figure, the steps to
+/// come ringed in the light rule round theirs; the rule darkened up to the
 /// step at hand. Each step's name in the mono capitals under its mark (the
-/// one at hand in the ink). A screen reader hears it as one line: "Step 2
+/// one at hand in the text colour). A screen reader hears it as one line: "Step 2
 /// of 3, Amount". The marks move in Ledger's one motion as [currentStep]
 /// changes. On a phone with more steps than fit, the names under the marks
 /// give way to the step at hand's name alone.

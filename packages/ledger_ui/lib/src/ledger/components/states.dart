@@ -20,8 +20,8 @@ import '../parts/styled.dart';
 /// What a page shows while its records come: its [message] in the mono
 /// capitals, then a dot leader that draws itself in, dot by dot, like a
 /// line waiting for its figure (standing whole when motion is reduced), on
-/// its room's start where the first record will stand, as the error's and
-/// the empty page's words stand on theirs.
+/// its space's start where the first record will stand, as the error's and
+/// the empty page's text stands on theirs.
 ///
 /// ```dart
 /// LedgerLoadingState(message: Text('Loading activity'))
@@ -30,7 +30,7 @@ class LedgerLoadingState extends StatelessWidget {
   /// A wait worded [message].
   const LedgerLoadingState({this.message, this.style, super.key});
 
-  /// The words before the leader; null is the shared words' Loading
+  /// The text before the leader; null is the shared text's Loading
   /// ([RawWidgetsLocalizations.loadingLabel]).
   final Widget? message;
 
@@ -112,7 +112,7 @@ class LedgerErrorState extends StatelessWidget {
   /// More of it, under the title.
   final Widget? message;
 
-  /// Tries again; null draws no act.
+  /// Tries again; null draws no action.
   final VoidCallback? onRetryPressed;
 
   /// Its look, over `components.emptyState`.
@@ -162,8 +162,8 @@ class LedgerErrorState extends StatelessWidget {
 /// draws it: a blank page of ledger paper (ruled every 32, its double green
 /// margin rule down its start) stamped with the [seal] at its end, the
 /// [title] in the serif at 32 ([titleItalic] after it in the italic), the
-/// [body] in the second ink and the one act ([actionLabel], ringed in the
-/// ink) that gets the person somewhere. From 1024 the page is the
+/// [body] in the secondary text colour and the one action ([actionLabel], ringed in the
+/// text colour) that gets the person somewhere. From 1024 the page is the
 /// desktop's: padded 36 36 32 56, ruled every 36, its
 /// margin rules at 28 and 32, the title at 44 on 46.
 ///
@@ -188,25 +188,25 @@ class LedgerEmptyState extends StatelessWidget {
   /// What is not there, in the serif.
   final Widget title;
 
-  /// Words set in the italic after the [title], a space between.
+  /// Text set in the italic after the [title], a space between.
   final Widget? titleItalic;
 
-  /// More of it, in the second ink.
+  /// More of it, in the secondary text colour.
   final Widget? body;
 
   /// The stamp at the page's top end.
   final LedgerSeal? seal;
 
-  /// The act's words; null draws no act.
+  /// The action's text; null draws no action.
   final Widget? actionLabel;
 
-  /// The act's glyph.
+  /// The action's glyph.
   final Widget? actionIcon;
 
-  /// Called when the act is pressed.
+  /// Called when the action is pressed.
   final VoidCallback? onActionPressed;
 
-  /// The walkthrough key set on the act.
+  /// The walkthrough key set on the action.
   final Key? actionKey;
 
   /// Its look, over `components.emptyState`.
@@ -264,8 +264,8 @@ class LedgerEmptyState extends StatelessWidget {
 /// page's is. The [title] is written in the head, its last line on the
 /// page's first rule; the ruling runs from there to the slip's foot, a
 /// hairline every 32, and every other word stands on it: each line of the
-/// [body] on the next rules, the [act]'s words on a rule clear of them, on
-/// its own paper (ink never lies over ink). From 1024 it is the desktop's:
+/// [body] on the next rules, the [act]'s text on a rule clear of them, on
+/// its own paper (text colour never lies overspent text colour). From 1024 it is the desktop's:
 /// ruled every 36, its margin rules at 28 and 32, padded 36 36 32 56, its
 /// title 44 on 46.
 class _BlankPage extends StatelessWidget {
@@ -441,9 +441,9 @@ enum _Part { seal, title, body, act }
 /// The blank page's paper, ruled and written: the [seal] at the head's end,
 /// the [title]'s last line on the first rule, the [body]'s lines on the
 /// rules after it ([bodyLine] apart, a whole number of rules) and the
-/// [act]'s words on the first rule that leaves it clear of the words over
+/// [act]'s text on the first rule that leaves it clear of the text over
 /// it. Rules every [pitch] from the first down, a 1 [lines] hairline under
-/// each line's words, and the two [margin] rules down its start at [rules]
+/// each line's text, and the two [margin] rules down its start at [rules]
 /// (its right in a right-to-left page).
 class _RuledPage extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
   const _RuledPage({
@@ -800,7 +800,7 @@ class _LeaderState extends State<_Leader> with SingleTickerProviderStateMixin {
 }
 
 /// The leader's dots up to the [drawn] share of its length, in whole dots,
-/// drawn on from the words: from its right in a right-to-left page ([rtl]).
+/// drawn on from the text: from its right in a right-to-left page ([rtl]).
 class _DrawnLeader extends CustomPainter {
   _DrawnLeader(this.drawn, this.color, this.leader, {required this.rtl})
     : super(repaint: drawn);

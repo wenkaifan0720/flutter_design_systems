@@ -27,7 +27,7 @@ class LedgerGridLine {
   /// Where the line stands, on the plot's scale.
   final double value;
 
-  /// The scale's words for it, at the plot's end.
+  /// The scale's text for it, at the plot's end.
   final String label;
 }
 
@@ -44,18 +44,18 @@ class LedgerChartMark {
   /// The day of the month (its index on a month's bars).
   final int day;
 
-  /// The mark's words.
+  /// The mark's text.
   final String text;
 
-  /// Whether the words stand under the point (a card's payment) rather than
+  /// Whether the text stands under the point (a card's payment) rather than
   /// over it.
   final bool below;
 }
 
 /// A note hung on a plot's point on a leader [lift] above it:
 /// the rent's jump on day 1, a large bill's step; its `**strong**` run in
-/// the ink. [deskLift] stands it on the desktop's plot, and [deskText]
-/// words it there (a phone's note may break where the desktop's runs on).
+/// the text colour. [deskLift] stands it on the desktop's plot, and [deskText]
+/// text it there (a phone's note may break where the desktop's runs on).
 ///
 /// ```dart
 /// LedgerChartNote(0, '**Rent**\n\$1,150.00 · Nov 1', lift: 40, deskLift: 46, deskText: '**Rent** \$1,150.00 · Nov 1')
@@ -75,7 +75,7 @@ class LedgerChartNote {
   /// Which point it hangs on (a step's index; 0 for the first day).
   final int index;
 
-  /// The note's words, its `**strong**` run in the ink.
+  /// The note's text, its `**strong**` run in the text colour.
   final String text;
 
   /// How far above its point the note stands, on a leader.
@@ -84,7 +84,7 @@ class LedgerChartNote {
   /// The lift on the desktop's plot.
   final double deskLift;
 
-  /// The note's words on the desktop.
+  /// The note's text on the desktop.
   final String deskText;
 }
 
@@ -251,7 +251,7 @@ LedgerPlotLabel _markLabel(
 
 /// The day ruler's labels as `art.day_ruler` picks them: the 1st, the 8th,
 /// the 15th, the 22nd (unless today is within 4 of it), today and the
-/// last day; today read "Today" on the desktop (the shared words'
+/// last day; today read "Today" on the desktop (the shared text's
 /// [RawWidgetsLocalizations.currentDateLabel]).
 List<LedgerRulerMark> _dayRuler(
   BuildContext context,
@@ -312,7 +312,7 @@ class _WithRuler extends StatelessWidget {
 }
 
 /// The net worth over a year of month ends (`art.net_worth`): an engraved
-/// area under the inked line, each month ringed, today's point green with
+/// area under the dark line, each month ringed, today's point green with
 /// its halo and a dotted drop, the [grid] dotted across with its scale,
 /// and today's [endLabel] beside its point; [months] keys each month under
 /// it (the last green), each key centred under its point and whole however
@@ -342,7 +342,7 @@ class LedgerNetWorthChart extends StatelessWidget {
   /// Each month end's net worth, the last today's.
   final List<double> values;
 
-  /// The plot's floor.
+  /// The plot's minimum.
   final double low;
 
   /// The plot's ceiling.
@@ -351,7 +351,7 @@ class LedgerNetWorthChart extends StatelessWidget {
   /// The dotted lines across, with their scale.
   final List<LedgerGridLine> grid;
 
-  /// Today's words beside its point.
+  /// Today's text beside its point.
   final Widget endLabel;
 
   /// A key under each point, the last green; an empty key draws nothing.
@@ -529,8 +529,8 @@ class _PointKeys extends StatelessWidget {
   static const double _top = 8;
 }
 
-/// A month's spending summed day by day against its budget
-/// (`art.cumulative`): the engraved area under the inked line, the budget
+/// A month's spending summed day in light mode against its budget
+/// (`art.cumulative`): the engraved area under the dark line, the budget
 /// as a double rule with its label, the budget's pace as a dashed green
 /// line from nothing to the budget at the month's end, the days ahead
 /// shaded, today's point and its dotted drop, the rent day's [note], and
@@ -572,7 +572,7 @@ class LedgerCumulativeChart extends StatelessWidget {
   /// The dotted lines across, with their scale.
   final List<LedgerGridLine> grid;
 
-  /// The budget rule's words.
+  /// The budget rule's text.
   final Widget budgetLabel;
 
   /// A note hung on a day (the rent's jump).
@@ -738,7 +738,7 @@ class LedgerCumulativeChart extends StatelessWidget {
   }
 }
 
-/// A month's spending by day as hatched bars (`art.day_bars`): one bar per
+/// A month's spending in light mode as hatched bars (`art.day_bars`): one bar per
 /// day so far, as tall as the money spent that day, on the month's ruler; a
 /// bar past [cap] broken the way an engraver breaks an axis and labelled
 /// with its amount from [capLabels]; [marks] ring the paydays along the top
@@ -780,7 +780,7 @@ class LedgerDayBars extends StatelessWidget {
   /// The height past which a bar is broken; null breaks none.
   final double? cap;
 
-  /// A broken bar's words by its day (`**$1,172.40** Oct 1, rent day`).
+  /// A broken bar's text by its day (`**$1,172.40** Oct 1, rent day`).
   final Map<int, String> capLabels;
 
   /// The days ringed along the top (the paydays).
@@ -795,7 +795,7 @@ class LedgerDayBars extends StatelessWidget {
   /// The plot's ceiling; null takes the tallest bar's (or the [cap]).
   final double? high;
 
-  /// How the bars are inked.
+  /// How the bars are coloured.
   final LedgerGaugeTone tone;
 
   /// The month shown (its year and month; the day is not read): the ruler's
@@ -1025,7 +1025,7 @@ class LedgerDayBars extends StatelessWidget {
 
 /// A month as a line (`art.month_line`): an account's balance or a
 /// portfolio by the end of each day from its [start], engraved under the
-/// inked line on the month's ruler, its [marks] ringed (a payday above, a
+/// dark line on the month's ruler, its [marks] ringed (a payday above, a
 /// card's payment below), today ringed green with its [endLabel] (above
 /// its ring with [endAbove]), the days ahead shaded, the [grid] dotted.
 /// 342 by 196 on a phone, 712 by 300 from 1024, or [height] / [deskHeight].
@@ -1063,7 +1063,7 @@ class LedgerMonthLine extends StatelessWidget {
   /// How many days the month has.
   final int days;
 
-  /// The plot's floor.
+  /// The plot's minimum.
   final double low;
 
   /// The plot's ceiling.
@@ -1072,13 +1072,13 @@ class LedgerMonthLine extends StatelessWidget {
   /// The dotted lines across, with their scale.
   final List<LedgerGridLine> grid;
 
-  /// Today's words beside its ring.
+  /// Today's text beside its ring.
   final Widget? endLabel;
 
   /// The days ringed and labelled (a payday, a card's payment).
   final List<LedgerChartMark> marks;
 
-  /// Whether today's words stand above its ring.
+  /// Whether today's text stands above its ring.
   final bool endAbove;
 
   /// The month shown (its year and month; the day is not read): the ruler's
@@ -1235,7 +1235,7 @@ class LedgerMonthLine extends StatelessWidget {
   }
 }
 
-/// The bracket over a run of [LedgerMonthBars] and its words.
+/// The bracket over a run of [LedgerMonthBars] and its text.
 ///
 /// ```dart
 /// LedgerChartBracket(2, 11, '2026 to date **\$667.75**')
@@ -1250,13 +1250,13 @@ class LedgerChartBracket {
   /// The last bar's index.
   final int last;
 
-  /// The bracket's words, its `**strong**` run in the ink.
+  /// The bracket's text, its `**strong**` run in the text colour.
   final String text;
 }
 
 /// Months as bars (`art.month_bars`): one hatched bar per month, the
 /// latest solid, on a double rule; a [bracket] over a run of them with its
-/// words, [marks] labelling a bar's top (the latest's ending on its right
+/// text, [marks] labelling a bar's top (the latest's ending on its right
 /// side). Green by default. 342 by 164 on a phone (its bars 58 under the
 /// top), 712 by 240 from 1024 (64).
 ///
@@ -1287,7 +1287,7 @@ class LedgerMonthBars extends StatelessWidget {
   /// Each mark's [LedgerChartMark.day] is a bar's index.
   final List<LedgerChartMark> marks;
 
-  /// How the bars are inked; green by default.
+  /// How the bars are coloured; green by default.
   final LedgerGaugeTone tone;
 
   /// The plot's ceiling; null takes the tallest bar's.
@@ -1455,7 +1455,7 @@ class LedgerMonthBars extends StatelessWidget {
 }
 
 /// A month of bills summed as they fall due (`art.step_total`): the
-/// running total steps up on each due date, engraved under the inked
+/// running total steps up on each due date, engraved under the dark
 /// steps, each step ringed, the large bills' [notes] hung on leaders, the
 /// [grid] dotted, the month's ruler under it (1, 8, 15, 22, the last day).
 /// 342 by 220 on a phone, 712 by 320 from 1024.
@@ -1644,7 +1644,7 @@ class LedgerStepTotal extends StatelessWidget {
 }
 
 /// A goal's saving over time (`art.goal_chart`): the months saved engraved
-/// in the green under the inked line, each ringed, today green with its
+/// in the green under the dark line, each ringed, today green with its
 /// halo; the [target] as a double rule with its label; the [projection]
 /// on as a dashed green line to a ring at the goal's date over the shaded
 /// months ahead, its [endLabel] at the foot; or, with no projection, the
@@ -1690,7 +1690,7 @@ class LedgerGoalChart extends StatelessWidget {
   /// The goal's target, drawn as a double rule.
   final double target;
 
-  /// The plot's floor.
+  /// The plot's minimum.
   final double low;
 
   /// The plot's ceiling.
@@ -1699,13 +1699,13 @@ class LedgerGoalChart extends StatelessWidget {
   /// The dotted lines across, with their scale.
   final List<LedgerGridLine> grid;
 
-  /// The target rule's words.
+  /// The target rule's text.
   final Widget targetLabel;
 
-  /// The projection's words at its foot.
+  /// The projection's text at its foot.
   final Widget? endLabel;
 
-  /// With no projection, the words of the gap from today to the target.
+  /// With no projection, the text of the gap from today to the target.
   final Widget? gapLabel;
 
   /// Each month's key under the plot, and which is now (green).

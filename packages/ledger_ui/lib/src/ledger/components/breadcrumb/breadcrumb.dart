@@ -19,7 +19,7 @@ class LedgerCrumb {
   /// A step worded [label].
   const LedgerCrumb(this.label, {this.onTap});
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// Goes there; null for the page itself.
@@ -27,10 +27,10 @@ class LedgerCrumb {
 }
 
 /// Where a page stands (Accounts / Everyday / October): each step in the
-/// mono capitals, the ways back in the second ink and the page itself in
-/// the ink, a slash between them in the faint ink. A way back underlines
+/// mono capitals, the ways back in the secondary text colour and the page itself in
+/// the text colour, a slash between them in the faint text colour. A way back underlines
 /// under a pointer and takes the double rule with focus; each is laid out
-/// at the tap floor. A long trail wraps rather than cuts a word, and a
+/// at the minimum tap target. A long trail wraps rather than cuts a word, and a
 /// screen reader hears it as one navigation, the last step as the current
 /// page.
 ///
@@ -48,7 +48,7 @@ class LedgerBreadcrumb extends StatelessWidget {
   /// Its look, over `components.topBar`.
   ///
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
-  /// apply: a breadcrumb is words and slashes, with no face.
+  /// apply: a breadcrumb is text and slashes, with no surface.
   ///
   /// Reads only `foreground`, `edge`, `padding`, `textStyle` and
   /// `tapTargetSize`.

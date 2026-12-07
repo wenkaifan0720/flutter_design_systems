@@ -10,7 +10,7 @@ import 'theme.dart';
 
 /// The chrome's measures, by the part that draws them.
 abstract final class LedgerChromeMetrics {
-  /// Diameter of the selected day, with room for two digits and a gap between adjacent days.
+  /// Diameter of the selected day, with space for two digits and a gap between adjacent days.
   static double calendarDayDiameter(double cellWidth, double digitSize) => math
       .max(0.0, math.min(cellWidth - 2, math.max(36.0, digitSize * 1.5 + 6)));
 
@@ -22,18 +22,18 @@ abstract final class LedgerChromeMetrics {
   /// The page gutter from 1024.
   static const double gutterWide = 56;
 
-  /// `.main`: the room under the last section, 40 under a tab's page, 48
+  /// `.main`: the space under the last section, 40 under a tab's page, 48
   /// under a pushed page, 72 on the desktop; 40 over the
   /// desktop's masthead.
   static const double pageFoot = 40;
 
-  /// The room under a pushed page's last section.
+  /// The space under a pushed page's last section.
   static const double pageFootPushed = 48;
 
-  /// The room under the last section on the desktop.
+  /// The space under the last section on the desktop.
   static const double pageFootWide = 72;
 
-  /// The room over the desktop's masthead.
+  /// The space over the desktop's masthead.
   static const double pageTopWide = 40;
 
   /// A section stands 48 under the one before (56 on
@@ -46,11 +46,11 @@ abstract final class LedgerChromeMetrics {
   /// The first section's distance under the masthead.
   static const double firstSectionGap = 28;
 
-  /// A footer band's room: 16 over its acts, 24 under them. (the
-  /// source stands its acts in the page).
+  /// A footer band's space: 16 over its actions, 24 under them. (the
+  /// source stands its actions in the page).
   static const double footerTop = 16;
 
-  /// A footer band's room under its acts.
+  /// A footer band's space under its actions.
   static const double footerFoot = 24;
 
   // ---- the masthead ----------------------------------------------------------
@@ -59,7 +59,7 @@ abstract final class LedgerChromeMetrics {
   /// title and its tools 24 apart at their feet.
   static const double mastTop = 24;
 
-  /// The room under the masthead on the desktop.
+  /// The space under the masthead on the desktop.
   static const double mastFootWide = 36;
 
   /// The distance between the masthead's title and its tools, at their feet.
@@ -81,16 +81,16 @@ abstract final class LedgerChromeMetrics {
   /// follows on that line, 6 past a faint dot.
   static const double crumbToMeta = 6;
 
-  /// `.crumb`: its chevron 15, 4 from its words, hung 4 into the gutter.
+  /// `.crumb`: its chevron 15, 4 from its text, hung 4 into the gutter.
   static const double crumbGlyph = 15;
 
-  /// The crumb's chevron's distance from its words.
+  /// The crumb's chevron's distance from its text.
   static const double crumbGap = 4;
 
   /// How far the crumb hangs into the gutter.
   static const double crumbHang = 4;
 
-  /// `.masthead .tools` 12 apart; `.masthead .search` 264 by 40, its words
+  /// `.masthead .tools` 12 apart; `.masthead .search` 264 by 40, its text
   /// 14; the phone's `.tools` 4 apart.
   static const double deskToolsGap = 12;
 
@@ -100,14 +100,14 @@ abstract final class LedgerChromeMetrics {
   /// The desktop masthead's search height.
   static const double deskSearchHeight = 40;
 
-  /// The desktop masthead's search words' size.
+  /// The desktop masthead's search text's size.
   static const double deskSearchText = 14;
 
   /// The phone's masthead tools' distance apart.
   static const double toolsGap = 4;
 
   /// `.search`: 46 tall on a page, padded 16, its glyph 18 and 10 from its
-  /// words.
+  /// text.
   static const double searchHeight = 46;
 
   /// A page's search field's side padding.
@@ -116,13 +116,13 @@ abstract final class LedgerChromeMetrics {
   /// A page's search field's glyph size.
   static const double searchGlyph = 18;
 
-  /// A page's search field's glyph distance from its words.
+  /// A page's search field's glyph distance from its text.
   static const double searchGap = 10;
 
   // ---- the top bar (phone) -----------------------------------------------------
 
   /// The phone's top bar: 60 tall, the page's paper, a hairline under it;
-  /// its faces on the page's 24 gutter at both sides, a detail's too.
+  /// its surfaces on the page's 24 gutter at both sides, a detail's too.
   static const double topBarHeight = 60;
 
   /// The top bar's side padding, on the page's gutter.
@@ -178,7 +178,7 @@ abstract final class LedgerChromeMetrics {
   /// The tab bar's side padding.
   static const double tabBarSide = 8;
 
-  /// The tab bar's room under its tabs, over the home indicator.
+  /// The tab bar's space under its tabs, over the home indicator.
   static const double tabBarFoot = 22;
 
   /// `.tab`: glyph 22, its parts 6 apart; the tick 4 across, drawn 2 up
@@ -194,14 +194,14 @@ abstract final class LedgerChromeMetrics {
   /// How far the tick is drawn up into the gap above it.
   static const double tickLift = 2;
 
-  /// The tab bar's act: the 52 green disc, ringed 5 in the raised paper,
+  /// The tab bar's action: the 52 green disc, ringed 5 in the raised paper,
   /// standing 2 into the gap under it.
   static const double disc = 52;
 
-  /// The raised-paper ring round the act's disc.
+  /// The raised-paper ring round the action's disc.
   static const double discRing = 5;
 
-  /// How far the act's disc stands into the gap under it.
+  /// How far the action's disc stands into the gap under it.
   static const double discSink = 2;
 
   /// An accessory the shell stands over the tab bar rides 8 over it.
@@ -214,7 +214,7 @@ abstract final class LedgerChromeMetrics {
   static const double sideWidth = 248;
 
   /// `.sidebar`: padded 30 over, 20 at its sides and foot, its parts 28
-  /// apart. Its faces (the act, the chosen row, the rule) stand on its
+  /// apart. Its surfaces (the action, the chosen row, the rule) stand on its
   /// column; the mark, the nav glyphs and the avatar on one inner keyline,
   /// the nav's 12 inside it (Ledger pads the brand and the profile 8,
   /// so the mark, the glyphs and the avatar stood on three lines).
@@ -229,8 +229,8 @@ abstract final class LedgerChromeMetrics {
   /// The inset of the side bar's brand, on the nav's inner keyline.
   static const double sideBrandInset = navPad;
 
-  /// The sidebar's act: 44 tall, its words 14, its glyph 18 and 10 from its
-  /// words; when current, a 3 ring of the sidebar's paper and a 1 green ring
+  /// The sidebar's action: 44 tall, its text 14, its glyph 18 and 10 from its
+  /// text; when current, a 3 ring of the sidebar's paper and a 1 green ring
   /// past it.
   static const double sideAction = 44;
 
@@ -238,21 +238,21 @@ abstract final class LedgerChromeMetrics {
   @Deprecated('Use sideAction. This was deprecated in ledger_ui 4.1.0.')
   static const double sideAct = sideAction;
 
-  /// The side bar act's words' size.
+  /// The side bar action's text's size.
   static const double sideActionText = 14;
 
   /// The same as [sideActionText].
   @Deprecated('Use sideActionText. This was deprecated in ledger_ui 4.1.0.')
   static const double sideActText = sideActionText;
 
-  /// The gap between the current side bar act and its green ring.
+  /// The gap between the current side bar action and its green ring.
   static const double sideActionRingGap = 2;
 
   /// The same as [sideActionRingGap].
   @Deprecated('Use sideActionRingGap. This was deprecated in ledger_ui 4.1.0.')
   static const double sideActRingGap = sideActionRingGap;
 
-  /// The green ring round the current side bar act.
+  /// The green ring round the current side bar action.
   static const double sideActionRing = 1;
 
   /// The same as [sideActionRing].
@@ -260,7 +260,7 @@ abstract final class LedgerChromeMetrics {
   static const double sideActRing = sideActionRing;
 
   /// `.nav`: links 2 apart, each 40 tall, padded 12, its glyph 18 and 12
-  /// from its words.
+  /// from its text.
   static const double navGap = 2;
 
   /// A side bar link's height.
@@ -272,7 +272,7 @@ abstract final class LedgerChromeMetrics {
   /// A side bar link's glyph size.
   static const double navGlyph = 18;
 
-  /// A side bar link's glyph distance from its words.
+  /// A side bar link's glyph distance from its text.
   static const double navGlyphGap = 12;
 
   /// The sidebar's foot: padded 16 over (on the side bar's inner keyline at
@@ -294,14 +294,14 @@ abstract final class LedgerChromeMetrics {
   /// sides and 32 under.
   static const double sheetMaxShare = 0.9;
 
-  /// A phone sheet's room under its content.
+  /// A phone sheet's space under its content.
   static const double sheetFoot = 32;
 
   /// A sheet on the desktop: a dialog 480 wide (440 for a dialog of
-  /// acts), at most 84% of the window, padded 32 at its sides and under.
+  /// actions), at most 84% of the window, padded 32 at its sides and under.
   static const double dialogWidth = 480;
 
-  /// The desktop dialog's width for a dialog of acts.
+  /// The desktop dialog's width for a dialog of actions.
   static const double dialogNarrow = 440;
 
   /// The largest share of the window the desktop dialog stands.
@@ -320,23 +320,23 @@ abstract final class LedgerChromeMetrics {
   static const double gripTop = 8;
 
   /// A sheet's head: 14 over its title (26 on the desktop), 12 under, an
-  /// ink rule under it; its title and close 12 apart; its close hung 6 into
+  /// dark rule under it; its title and close 12 apart; its close hung 6 into
   /// the gutter.
   static const double sheetHeadTop = 14;
 
-  /// The room over the sheet head's title on the desktop.
+  /// The space over the sheet head's title on the desktop.
   static const double sheetHeadTopWide = 26;
 
-  /// The room under the sheet head's title.
+  /// The space under the sheet head's title.
   static const double sheetHeadFoot = 12;
 
   /// The distance between the sheet head's title and its close.
   static const double sheetHeadGap = 12;
 
-  /// A sheet's body stands 8 under its head; its foot 20 over the acts.
+  /// A sheet's body stands 8 under its head; its foot 20 over the actions.
   static const double sheetBodyTop = 8;
 
-  /// The room over a sheet's acts.
+  /// The space over a sheet's actions.
   static const double sheetFootTop = 20;
 
   // ---- the toast -------------------------------------------------------------------
@@ -359,7 +359,7 @@ abstract final class LedgerChromeMetrics {
   static const double toastWidth = 380;
 
   /// A toast: at least 56 tall, padded 10 (14 at its start), its parts 12
-  /// apart; its glyph's ring 28 round, the glyph 15; its act 36 tall, padded
+  /// apart; its glyph's ring 28 round, the glyph 15; its action 36 tall, padded
   /// 14.
   static const double toastMinHeight = 56;
 
@@ -378,14 +378,14 @@ abstract final class LedgerChromeMetrics {
   /// The glyph in the toast's mark.
   static const double toastGlyph = 15;
 
-  /// The toast act's height.
+  /// The toast action's height.
   static const double toastAction = 36;
 
   /// The same as [toastAction].
   @Deprecated('Use toastAction. This was deprecated in ledger_ui 4.1.0.')
   static const double toastAct = toastAction;
 
-  /// The toast act's padding.
+  /// The toast action's padding.
   static const double toastActionPadding = 14;
 
   /// The same as [toastActionPadding].
@@ -396,8 +396,8 @@ abstract final class LedgerChromeMetrics {
   /// rises 12 as it comes.
   static const Duration toastDwell = Duration(seconds: 4);
 
-  /// How long a toast with an act stays: 10 s, time to read it and reach
-  /// the act (Undo) with a finger, a pointer or the keyboard.
+  /// How long a toast with an action stays: 10 s, time to read it and reach
+  /// the action (Undo) with a finger, a pointer or the keyboard.
   static const Duration toastDwellAction = Duration(seconds: 10);
 
   /// How far a toast rises as it comes.
@@ -405,7 +405,7 @@ abstract final class LedgerChromeMetrics {
 
   // ---- buttons ---------------------------------------------------------------------
 
-  /// No control's face shorter than this at any density: a button's, an
+  /// No control's surface shorter than this at any density: a button's, an
   /// icon button's, a sign-in's, the desk search's.
   static const double minimumControlHeight = 28;
 
@@ -415,7 +415,7 @@ abstract final class LedgerChromeMetrics {
   )
   static const double densityFloor = minimumControlHeight;
 
-  /// `.btn`: 48 tall, padded 22, its glyph 18 and 10 from its words.
+  /// `.btn`: 48 tall, padded 22, its glyph 18 and 10 from its text.
   static const double button = 48;
 
   /// A button's side padding.
@@ -424,10 +424,10 @@ abstract final class LedgerChromeMetrics {
   /// A button's glyph size.
   static const double buttonGlyph = 18;
 
-  /// A button's glyph distance from its words.
+  /// A button's glyph distance from its text.
   static const double buttonGap = 10;
 
-  /// A quiet button: 32 tall, padded 12, its glyph 15 and 6 from its words.
+  /// A quiet button: 32 tall, padded 12, its glyph 15 and 6 from its text.
   static const double quietButton = 32;
 
   /// A small button's side padding.
@@ -436,10 +436,10 @@ abstract final class LedgerChromeMetrics {
   /// A small button's glyph size.
   static const double quietGlyph = 15;
 
-  /// A small button's glyph distance from its words.
+  /// A small button's glyph distance from its text.
   static const double quietGap = 6;
 
-  /// Two acts side by side stand 12 apart.
+  /// Two actions side by side stand 12 apart.
   static const double buttonRowGap = 12;
 
   /// A disabled button's opacity: .38.
@@ -447,7 +447,7 @@ abstract final class LedgerChromeMetrics {
 
   // ---- sections --------------------------------------------------------------------
 
-  /// `.head`: 11 under its ink rule, its rubric and note 16 apart; the
+  /// `.head`: 11 under its dark rule, its rubric and note 16 apart; the
   /// first thing after it 8 under.
   static const double headTop = 11;
 
@@ -457,11 +457,11 @@ abstract final class LedgerChromeMetrics {
   /// The first thing after a head stands this far under it.
   static const double headAfter = 8;
 
-  /// A head's link: its chevron 14, 2 from its words, its ink ending on the
+  /// A head's link: its chevron 14, 2 from its text, its text colour ending on the
   /// column's end.
   static const double linkGlyph = 14;
 
-  /// A head link's chevron distance from its words.
+  /// A head link's chevron distance from its text.
   static const double linkGap = 2;
 
   // ---- figures -------------------------------------------------------------------
@@ -516,7 +516,7 @@ abstract final class LedgerChromeMetrics {
   /// The hero figure's distance under what stands over it on the desktop.
   static const double heroFigureTopWide = 30;
 
-  /// `.double`: two ink rules 4 apart outside to outside; `.total` 14 under
+  /// `.double`: two dark rules 4 apart outside to outside; `.total` 14 under
   /// them, its amount 15 bold.
   static const double doubleRule = 4;
 
@@ -533,7 +533,7 @@ abstract final class LedgerChromeMetrics {
   /// The dot leader's height.
   static const double leaderHeight = 3;
 
-  /// The dot leader's distance from the words at its ends.
+  /// The dot leader's distance from the text at its ends.
   static const double leaderInset = 8;
 
   /// The distance between the dot leader's dots.
@@ -575,7 +575,7 @@ abstract final class LedgerChromeMetrics {
 
   /// An empty page's title: 18 under the seal, set 32 on 34. The title's last line
   /// stands on the page's first rule, the body's lines on the rules under
-  /// it and the act's words on a rule clear of them.
+  /// it and the action's text on a rule clear of them.
   static const double emptyTitleTop = 18;
 
   /// An empty state's title size.
@@ -585,8 +585,8 @@ abstract final class LedgerChromeMetrics {
   static const double emptyTitleLine = 34;
 
   /// `.seal`: 112 round, pressed 7° off square (6° the other way over, 5°
-  /// in ink); its words 7.5 on 10 tracked .2em, 19 on 17 italic, 8.5 on 10
-  /// mono; the over and ink seals' middle line 24 on 20 and 24 on 21.
+  /// in the text colour); its text 7.5 on 10 tracked .2em, 19 on 17 italic, 8.5 on 10
+  /// mono; the over and plain seals' middle line 24 on 20 and 24 on 21.
   static const double seal = 112;
 
   /// The seal's turn off square, in degrees.
@@ -595,20 +595,20 @@ abstract final class LedgerChromeMetrics {
   /// The over seal's turn off square, in degrees.
   static const double sealTurnOver = 6;
 
-  /// The ink seal's turn off square, in degrees.
+  /// The plain seal's turn off square, in degrees.
   static const double plainSealTurn = -5;
 
   /// The same as [plainSealTurn].
   @Deprecated('Use plainSealTurn. This was deprecated in ledger_ui 4.1.0.')
   static const double sealTurnInk = plainSealTurn;
 
-  /// A kit's waiting ring's size.
+  /// A loading ring's size.
   static const double loadingRing = 28;
 
-  /// A kit's waiting ring's stroke.
+  /// A loading ring's stroke.
   static const double loadingStroke = 1.5;
 
-  /// Focus: the accountant's double rule in the ink under the control, each
+  /// Focus: the accountant's double rule in the text colour under the control, each
   /// of its two lines this thick.
   static const double focusRing = 1.5;
 

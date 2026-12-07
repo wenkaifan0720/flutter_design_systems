@@ -12,15 +12,15 @@ import 'host.dart';
 /// A Ledger app, as `CupertinoApp` is Cupertino's: a [WidgetsApp] with
 /// Ledger mounted over its navigator, so an app depends on Ledger alone.
 ///
-/// It mounts a [LedgerHost] (the theme by day and by night, the paper
-/// ground, the toasts, the status bar's ink, the app's [currency]) above the
+/// It mounts a [LedgerHost] (the theme in light and dark mode, the paper
+/// background, the toasts, the status bar's colour, the app's [currency]) above the
 /// app's navigator or router, and through it Ledger's scroll behaviour
 /// ([LedgerScrollBehavior]: the margin rule for a bar on a desktop), its
-/// body style for text that sets none, and the words the platform's own
+/// body style for text that sets none, and the text the platform's own
 /// parts say (a text field's copy and paste menu) wherever the app gives
 /// none. A page the navigator pushes for [routes], [onGenerateRoute] or
 /// [Navigator.push] is laid down in Ledger's page motion
-/// ([LedgerPageRoute]), and a [Hero] flies between pages. ui_core's words
+/// ([LedgerPageRoute]), and a [Hero] flies between pages. ui_core's text
 /// for Ledger's parts come in the language in force
 /// ([RawWidgetsLocalizations], 30 languages), and a right-to-left language
 /// lays the app out right to left.
@@ -183,14 +183,14 @@ class LedgerApp extends StatefulWidget {
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// The app's colour in the task switcher; null is the day theme's accent.
+  /// The app's colour in the task switcher; null is the light theme's accent.
   final Color? color;
 
-  /// The theme by day; null is Ledger's own book, [LedgerThemeData.light]
+  /// The theme in light mode; null is Ledger's own book, [LedgerThemeData.light]
   /// (an app's own colours: [LedgerThemeData.from]).
   final LedgerThemeData? theme;
 
-  /// The theme by night; null is Ledger's own book by lamplight,
+  /// The theme in dark mode; null is Ledger's own book by lamplight,
   /// [LedgerThemeData.dark].
   final LedgerThemeData? darkTheme;
 
@@ -201,7 +201,7 @@ class LedgerApp extends StatefulWidget {
   /// null follows the device's.
   final TargetPlatform? platform;
 
-  /// How tightly controls and rows are set, by day and by night; null keeps
+  /// How tightly controls and rows are set, in light and dark mode; null keeps
   /// each theme's own (compact on a desktop).
   final LedgerDensity? density;
 
@@ -209,8 +209,8 @@ class LedgerApp extends StatefulWidget {
   /// against [supportedLocales].
   final Locale? locale;
 
-  /// The app's own words and the languages it adds (its
-  /// [LedgerLocalizations], Flutter's own translations). ui_core's words
+  /// The app's own text and the languages it adds (its
+  /// [LedgerLocalizations], Flutter's own translations). ui_core's text
   /// for Ledger's parts come after them.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 

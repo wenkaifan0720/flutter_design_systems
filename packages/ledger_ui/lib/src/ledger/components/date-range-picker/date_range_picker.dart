@@ -28,8 +28,8 @@ typedef LedgerDateRange = RawDateRange;
 /// TO in the small capitals over each date in the serif, the nights between
 /// in the mono; then the month in the bar's title with its two ways on the
 /// reading end, the weekdays in the mono's capitals and the days in cells
-/// at the tap floor. The first press sets the start, the next the end: each end a
-/// disc of the ink, the days between on a band of the darker paper running
+/// at the minimum tap target. The first press sets the start, the next the end: each end a
+/// disc of the text colour, the days between on a band of the darker paper running
 /// from one to the other, today ringed; a pointer over a day draws where
 /// the span would end in the band's lighter tint. The keyboard walks the
 /// days (arrows, Page Up and Down for months, Home and End for the week),

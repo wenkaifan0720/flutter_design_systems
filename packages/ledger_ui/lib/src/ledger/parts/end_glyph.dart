@@ -5,9 +5,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme.dart';
 
-/// A Lucide glyph at the end of a line with its ink, not its box, on the
+/// A Lucide glyph at the end of a line with its text colour, not its box, on the
 /// line's end. Lucide draws on a 24 grid inside a margin, so a 16 chevron's
-/// box runs 5.3 past its ink, and a row ending in one would end short of the
+/// box runs 5.3 past its text colour, and a row ending in one would end short of the
 /// rule and the switch above it. Laid out at its box; painted moved toward
 /// the end by the glyph's margin (its tap box, the row, is unchanged).
 /// In a right-to-left page a left or right chevron or arrow turns the other
@@ -36,8 +36,8 @@ class LedgerEndGlyph extends StatelessWidget {
   /// The glyph's colour.
   final Color color;
 
-  /// The empty part of the 24 grid after [icon]'s ink, its stroke's half
-  /// counted as ink; 0 for a glyph not listed.
+  /// The empty part of the 24 grid after [icon]'s colour, its stroke's half
+  /// counted as text colour; 0 for a glyph not listed.
   static double marginOf(IconData icon) => _margins[icon] ?? 0;
 
   static final Map<IconData, double> _margins = {
@@ -115,7 +115,7 @@ class LedgerRoleGlyph extends StatelessWidget {
   /// Its size; null: the [IconTheme]'s.
   final double? size;
 
-  /// Its ink; null: the [IconTheme]'s.
+  /// Its text colour; null: the [IconTheme]'s.
   final Color? color;
 
   @override

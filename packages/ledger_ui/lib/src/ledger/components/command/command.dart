@@ -1,4 +1,4 @@
-/// Every act of the app found by typing, in Ledger's hand, over ui_core's
+/// Every action of the app found by typing, in Ledger's hand, over ui_core's
 /// [RawCommandPalette].
 library;
 
@@ -19,13 +19,13 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// One act a palette offers: ui_core's [RawCommand] (its label, what it
+/// One action a palette offers: ui_core's [RawCommand] (its label, what it
 /// runs, its group, its shortcut's keys).
 typedef LedgerCommand = RawCommand;
 
-/// Every act of the app found by typing (New entry, Export October, Go to
+/// Every action of the app found by typing (New entry, Export October, Go to
 /// Budgets): a field on its rule with the search glyph, and under it the
-/// acts matching what is typed on the select's raised paper, gathered under
+/// actions matching what is typed on the select's raised paper, gathered under
 /// their groups' small capitals, each 48 a line with its shortcut's keys at
 /// its end. Up and down walk the list, Enter runs the line, Escape closes
 /// it; with nothing matching the paper says so, and a screen reader hears
@@ -46,21 +46,21 @@ class LedgerCommandPalette extends StatelessWidget {
     super.key,
   });
 
-  /// The acts it offers.
+  /// The actions it offers.
   final List<LedgerCommand> commands;
 
-  /// Takes the chosen act; null runs its own.
+  /// Takes the chosen action; null runs its own.
   final ValueChanged<LedgerCommand>? onSelected;
 
-  /// The field's words while it is empty.
-  /// Null says `LedgerLocalizations.commandHint` ("Type an act or a place" in English).
+  /// The field's text while it is empty.
+  /// Null says `LedgerLocalizations.commandHint` ("Type an action or a place" in English).
   final String? hintText;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.menu`: the search line's room, height, rule,
-  /// words and glyph, the group heads' words, and (in [show]) the paper's.
+  /// Its look, over `components.menu`: the search line's space, height, rule,
+  /// text and glyph, the group heads' text, and (in [show]) the paper's.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -225,7 +225,7 @@ class LedgerCommandPalette extends StatelessWidget {
   static const double _glyph = 18;
 
   /// Opens a [LedgerCommandPalette] of [commands] over the page on its raised
-  /// paper, 560 wide at most; an act runs once the palette has closed.
+  /// paper, 560 wide at most; an action runs once the palette has closed.
   static Future<void> show(
     BuildContext context, {
     required List<LedgerCommand> commands,
