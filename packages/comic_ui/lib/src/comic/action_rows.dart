@@ -1,30 +1,30 @@
-// The action rows the shared inventory adds: the floating action button, a button group, a toggle group
-// and a split button on ui_core's behaviour, and a keyboard key. Each stands on the look's own parts: the act
-// button's face, the segmented control's trough, the menu's raised face.
+// Comic's floating action button, button group, toggle group and split button on ui_core's behaviour, and a
+// keyboard key. Each is built from Comic's own parts: the button's surface, the segmented control's track, the
+// menu's panel.
 import 'package:flutter/foundation.dart';
 
-import '../component_themes.dart';
+import 'component_themes.dart';
 
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../parts/track.dart';
+import 'parts/track.dart';
 
-import '../press.dart';
-import '../raised.dart';
-import '../styled.dart';
-import '../theme.dart';
-import '../parts/cap_label.dart';
-import '../parts/lettering.dart' show comicDisplayFor;
-import '../parts/menu_rows.dart';
-import '../parts/style_guard.dart';
-import '../knobs.dart' show ComicSpace;
-import '../parts/corners.dart';
-import '../parts/content.dart';
-import '../parts/glyph_box.dart';
-import '../parts/glyph.dart';
+import 'press.dart';
+import 'raised.dart';
+import 'styled.dart';
+import 'theme.dart';
+import 'parts/cap_label.dart';
+import 'parts/lettering.dart' show comicDisplayFor;
+import 'parts/menu_rows.dart';
+import 'parts/style_guard.dart';
+import 'knobs.dart' show ComicSpace;
+import 'parts/corners.dart';
+import 'parts/content.dart';
+import 'parts/glyph_box.dart';
+import 'parts/glyph.dart';
 
 /// One action in a [ComicButtonGroup].
 @immutable

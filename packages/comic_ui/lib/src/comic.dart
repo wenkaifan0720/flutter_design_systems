@@ -87,11 +87,11 @@ export 'comic/chrome_metrics.dart';
 
 export 'comic/chart.dart';
 
-export 'comic/inventory/action_rows.dart' hide comicRaisedSurface;
-export 'comic/inventory/inputs.dart' hide ComicBareEditor;
-export 'comic/inventory/overlays.dart';
-export 'comic/inventory/reading.dart';
-export 'comic/inventory/structure.dart';
+export 'comic/action_rows.dart' hide comicRaisedSurface;
+export 'comic/inputs.dart' hide ComicBareEditor;
+export 'comic/overlays.dart';
+export 'comic/reading.dart';
+export 'comic/structure.dart';
 
 // ui_core's value types a Comic row takes or gives.
 export 'package:ui_core/ui_core.dart'

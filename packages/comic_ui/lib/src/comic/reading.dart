@@ -1,23 +1,23 @@
-// The reading rows the shared inventory adds: a divider, a timeline, a description list, a status view
-// over the look's own loading, empty, error and success states, and an action sheet on the bottom sheet's face.
+// Comic's divider, timeline, description list, a status view over Comic's loading, empty, error and success
+// states, and an action sheet on the bottom sheet's surface.
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
-import '../component_themes.dart';
-import '../parts/style_guard.dart';
+import 'component_themes.dart';
+import 'parts/style_guard.dart';
 
-import '../chrome.dart';
-import '../controls.dart';
-import '../parts/reach.dart' show ComicOutward;
-import '../localizations.dart';
-import '../press.dart';
-import '../raised.dart';
-import '../signatures/empty.dart';
-import '../tell.dart';
-import '../theme.dart';
-import '../parts/content.dart';
-import '../knobs.dart' show ComicSpace;
+import 'chrome.dart';
+import 'controls.dart';
+import 'parts/reach.dart' show ComicOutward;
+import 'localizations.dart';
+import 'press.dart';
+import 'raised.dart';
+import 'signatures/empty.dart';
+import 'tell.dart';
+import 'theme.dart';
+import 'parts/content.dart';
+import 'knobs.dart' show ComicSpace;
 
 /// A drawn rule between parts of a page: across ([Axis.horizontal]) or down a row. With [label] the words stand in
 /// the middle of the rule, in the lettering ("or", a date).

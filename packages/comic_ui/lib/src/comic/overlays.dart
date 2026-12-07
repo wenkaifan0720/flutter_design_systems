@@ -1,5 +1,5 @@
-// The raised rows the shared inventory adds: a side sheet, a popover and a hover card. ui_core runs
-// the route and the anchoring; each surface is a Comic panel, inked in the shape family's corners.
+// Comic's side sheet, popover and hover card. ui_core runs the route and the anchoring; each surface is a Comic
+// panel with the shape scheme's corners.
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -7,19 +7,19 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import '../component_themes.dart';
-import '../controls.dart';
-import '../layout.dart';
-import '../raised.dart';
-import '../rows.dart';
-import '../styled.dart';
-import '../theme.dart';
-import '../parts/style_guard.dart';
-import '../parts/lettering.dart' show comicDisplayFor;
-import '../knobs.dart' show ComicSpace;
-import '../parts/content.dart';
-import '../parts/corners.dart';
-import '../parts/glyph.dart';
+import 'component_themes.dart';
+import 'controls.dart';
+import 'layout.dart';
+import 'raised.dart';
+import 'rows.dart';
+import 'styled.dart';
+import 'theme.dart';
+import 'parts/style_guard.dart';
+import 'parts/lettering.dart' show comicDisplayFor;
+import 'knobs.dart' show ComicSpace;
+import 'parts/content.dart';
+import 'parts/corners.dart';
+import 'parts/glyph.dart';
 
 /// Raises [builder]'s [ComicSheet] from the screen's side: the end edge unless [edge] says otherwise. A tap on the
 /// scrim or a drag toward the edge closes it. Completes with what the sheet popped.

@@ -1,37 +1,37 @@
-// The structural rows the shared inventory adds: the menu bar, the command palette, the data table, the
-// scroll area, a resizable split, a reorderable list, swipe actions, pull to refresh and a tree. ui_core keeps
-// the behaviour; every part here is Comic's ink: a rim, a caption fill for what is lit, a ring for the keyboard.
+// Comic's menu bar, command palette, data table, scroll area, resizable split, reorderable list, swipe actions, pull
+// to refresh and tree. ui_core provides the behaviour; each part here draws Comic's border, a caption fill for the
+// highlighted item and a focus ring for the keyboard.
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
-import '../component_themes.dart';
+import 'component_themes.dart';
 
-import '../controls.dart';
-import '../parts/lettering.dart' show comicDisplayFor;
-import '../parts/swipe_rule.dart';
-import '../layout.dart';
-import '../localizations.dart';
-import '../moves.dart';
-import '../parts/pop.dart';
-import '../parts/reach.dart' show ComicRingInClip;
-import '../parts/row_frame.dart' show ComicRowFrame, ComicRowReach;
-import '../frames.dart' show comicPanelInset;
-import '../press.dart';
-import '../raised.dart';
-import '../rows.dart';
-import '../styled.dart';
-import '../tell.dart';
-import '../theme.dart';
-import '../knobs.dart' show ComicSpace;
-import '../parts/cap_label.dart';
-import '../parts/style_guard.dart';
-import '../parts/menu_rows.dart';
+import 'controls.dart';
+import 'parts/lettering.dart' show comicDisplayFor;
+import 'parts/swipe_rule.dart';
+import 'layout.dart';
+import 'localizations.dart';
+import 'moves.dart';
+import 'parts/pop.dart';
+import 'parts/reach.dart' show ComicRingInClip;
+import 'parts/row_frame.dart' show ComicRowFrame, ComicRowReach;
+import 'frames.dart' show comicPanelInset;
+import 'press.dart';
+import 'raised.dart';
+import 'rows.dart';
+import 'styled.dart';
+import 'tell.dart';
+import 'theme.dart';
+import 'knobs.dart' show ComicSpace;
+import 'parts/cap_label.dart';
+import 'parts/style_guard.dart';
+import 'parts/menu_rows.dart';
 import 'action_rows.dart' show comicRaisedSurface;
 import 'inputs.dart' show ComicBareEditor;
-import '../parts/corners.dart';
-import '../parts/glyph_box.dart' show ComicGlyphBox;
-import '../parts/glyph.dart';
+import 'parts/corners.dart';
+import 'parts/glyph_box.dart' show ComicGlyphBox;
+import 'parts/glyph.dart';
 
 bool _lit(Set<WidgetState> states) =>
     !states.contains(WidgetState.disabled) &&
