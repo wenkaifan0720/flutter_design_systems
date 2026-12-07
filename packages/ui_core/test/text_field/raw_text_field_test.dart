@@ -5,7 +5,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -446,6 +446,115 @@ void main() {
         ),
       );
       expect(details.errorText, 'Taken');
+    });
+  });
+
+  group('RawTextFieldHint', () {
+    // The distance from the screen's top to a box's alphabetic baseline.
+    double baselineOf(WidgetTester tester, RenderBox box) =>
+        box.localToGlobal(Offset.zero).dy +
+        box.getDryBaseline(box.constraints, TextBaseline.alphabetic)!;
+
+    Widget hinted({
+      TextEditingController? controller,
+      TextStyle hintStyle = const TextStyle(fontSize: 10, height: 1),
+      TextDirection direction = TextDirection.ltr,
+    }) => _app(
+      Directionality(
+        textDirection: direction,
+        child: RawTextField(
+          controller: controller,
+          hintText: 'Hi',
+          style: const TextStyle(fontSize: 20, height: 1),
+          builder: (context, field) => RawTextFieldHint(
+            field: field,
+            hint: Text('Hi', style: hintStyle),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets(
+      'stands the hint on the text\'s baseline, as InputDecorator does',
+      (tester) async {
+        for (final size in [10.0, 40.0]) {
+          await tester.pumpWidget(
+            hinted(hintStyle: TextStyle(fontSize: size, height: 1)),
+          );
+          final hint = tester.renderObject<RenderParagraph>(find.text('Hi'));
+          final text = tester.renderObject<RenderEditable>(
+            find.byWidgetPredicate(
+              (w) => w.runtimeType.toString() == '_Editable',
+            ),
+          );
+          expect(
+            baselineOf(tester, hint),
+            moreOrLessEquals(baselineOf(tester, text)),
+          );
+          // The box holds the taller of the two.
+          final box = tester.getSize(find.byType(RawTextFieldHint));
+          expect(box.height, moreOrLessEquals(size > 20 ? 40 : 20));
+        }
+      },
+    );
+
+    testWidgets('shows the hint while empty, fading it as the text comes', (
+      tester,
+    ) async {
+      final controller = _controller('');
+      await tester.pumpWidget(hinted(controller: controller));
+      double opacity() => tester
+          .widget<AnimatedOpacity>(
+            find.ancestor(
+              of: find.text('Hi'),
+              matching: find.byType(AnimatedOpacity),
+            ),
+          )
+          .opacity;
+      expect(opacity(), 1);
+      controller.text = 'typed';
+      await tester.pump();
+      expect(opacity(), 0);
+      expect(
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).duration,
+        const Duration(milliseconds: 20),
+      );
+    });
+
+    testWidgets('leaves the hint\'s words to the field\'s node', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(hinted());
+      expect(find.bySemanticsLabel('Hi'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byType(EditableText)),
+        matchesSemantics(
+          label: 'Hi',
+          isTextField: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('stands the hint at the start, and takes no tap on it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(hinted(direction: TextDirection.rtl));
+      final box = tester.getRect(find.byType(RawTextFieldHint));
+      final hint = tester.getRect(find.text('Hi'));
+      expect(hint.right, moreOrLessEquals(box.right));
+      final result = HitTestResult();
+      tester.binding.hitTestInView(result, hint.center, tester.view.viewId);
+      expect(
+        result.path.any((entry) => entry.target is RenderParagraph),
+        isFalse,
+      );
     });
   });
 

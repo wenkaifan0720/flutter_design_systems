@@ -79,6 +79,223 @@ class RawTextFieldDetails {
   final bool obscureText;
 }
 
+/// A [RawTextField]'s typed text with its [hint] under it, laid as
+/// `TextField`'s `InputDecorator` lays its hint: on the text's baseline, at
+/// its start, as wide as the text at most; shown while the field is empty,
+/// fading over [fadeDuration]; the box as tall as the taller of the two. The
+/// hint is left out of the semantics tree: give its words to
+/// [RawTextField.hintText], and the field says them.
+///
+/// For a [RawTextFieldBuilder], in place of [RawTextFieldDetails.editableText]:
+///
+/// ```dart
+/// RawTextField(
+///   hintText: 'Your name',
+///   builder: (context, field) => RawTextFieldHint(
+///     field: field,
+///     hint: Text(field.hintText!, style: const TextStyle(color: Color(0xFF8A8A8A))),
+///   ),
+/// )
+/// ```
+///
+/// {@category Forms & fields}
+class RawTextFieldHint extends StatelessWidget {
+  /// [field]'s text with [hint] under it.
+  const RawTextFieldHint({
+    super.key,
+    required this.field,
+    required this.hint,
+    this.fadeDuration = const Duration(milliseconds: 20),
+  });
+
+  /// The field, from the builder.
+  final RawTextFieldDetails field;
+
+  /// What shows while the field is empty, often a [Text] in a dimmer colour.
+  final Widget hint;
+
+  /// How long the hint takes to fade in and out; `InputDecoration`'s
+  /// `hintFadeDuration` is 20 ms by default.
+  final Duration fadeDuration;
+
+  @override
+  Widget build(BuildContext context) => _HintLayout(
+    textDirection: Directionality.of(context),
+    children: [
+      ExcludeSemantics(
+        child: AnimatedOpacity(
+          opacity: field.isEmpty ? 1 : 0,
+          duration: fadeDuration,
+          curve: Curves.fastOutSlowIn,
+          child: hint,
+        ),
+      ),
+      field.editableText,
+    ],
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Duration>(
+        'fadeDuration',
+        fadeDuration,
+        defaultValue: const Duration(milliseconds: 20),
+      ),
+    );
+  }
+}
+
+// The hint (first child) and the text (second) on one baseline.
+class _HintLayout extends MultiChildRenderObjectWidget {
+  const _HintLayout({required this.textDirection, required super.children});
+
+  final TextDirection textDirection;
+
+  @override
+  _RenderHintLayout createRenderObject(BuildContext context) =>
+      _RenderHintLayout(textDirection);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderHintLayout renderObject,
+  ) {
+    renderObject.textDirection = textDirection;
+  }
+}
+
+class _RenderHintLayout extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, MultiChildLayoutParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, MultiChildLayoutParentData> {
+  _RenderHintLayout(this._textDirection);
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _hint => firstChild!;
+  RenderBox get _text => lastChild!;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! MultiChildLayoutParentData) {
+      child.parentData = MultiChildLayoutParentData();
+    }
+  }
+
+  // Where each child stands: both on the lower of their two baselines.
+  ({Size size, Offset hint, Offset text, double baseline}) _place(
+    BoxConstraints constraints,
+    ChildLayouter layoutChild,
+    double? Function(RenderBox, BoxConstraints) baselineOf,
+  ) {
+    final textSize = layoutChild(_text, constraints);
+    final hintConstraints = BoxConstraints(maxWidth: textSize.width);
+    final hintSize = layoutChild(_hint, hintConstraints);
+    final textBaseline = baselineOf(_text, constraints) ?? textSize.height;
+    final hintBaseline = baselineOf(_hint, hintConstraints) ?? hintSize.height;
+    final baseline = textBaseline > hintBaseline ? textBaseline : hintBaseline;
+    final textTop = baseline - textBaseline;
+    final hintTop = baseline - hintBaseline;
+    final height = constraints.constrainHeight(
+      textTop + textSize.height > hintTop + hintSize.height
+          ? textTop + textSize.height
+          : hintTop + hintSize.height,
+    );
+    final width = constraints.constrainWidth(textSize.width);
+    final hintLeft = switch (_textDirection) {
+      TextDirection.ltr => 0.0,
+      TextDirection.rtl => width - hintSize.width,
+    };
+    return (
+      size: Size(width, height),
+      hint: Offset(hintLeft, hintTop),
+      text: Offset(0, textTop),
+      baseline: baseline,
+    );
+  }
+
+  @override
+  void performLayout() {
+    final placed = _place(constraints, (child, constraints) {
+      child.layout(constraints, parentUsesSize: true);
+      return child.size;
+    }, (child, _) => child.getDistanceToBaseline(TextBaseline.alphabetic));
+    size = placed.size;
+    (_hint.parentData! as MultiChildLayoutParentData).offset = placed.hint;
+    (_text.parentData! as MultiChildLayoutParentData).offset = placed.text;
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => _place(
+    constraints,
+    ChildLayoutHelper.dryLayoutChild,
+    (child, constraints) =>
+        child.getDryBaseline(constraints, TextBaseline.alphabetic),
+  ).size;
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => _place(
+    constraints,
+    ChildLayoutHelper.dryLayoutChild,
+    (child, constraints) => child.getDryBaseline(constraints, baseline),
+  ).baseline;
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final data = _text.parentData! as MultiChildLayoutParentData;
+    final textBaseline = _text.getDistanceToActualBaseline(baseline);
+    return textBaseline == null ? null : data.offset.dy + textBaseline;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _text.getMinIntrinsicWidth(height);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _text.getMaxIntrinsicWidth(height);
+
+  @override
+  double computeMinIntrinsicHeight(double width) {
+    final text = _text.getMinIntrinsicHeight(width);
+    final hint = _hint.getMinIntrinsicHeight(width);
+    return text > hint ? text : hint;
+  }
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    final text = _text.getMaxIntrinsicHeight(width);
+    final hint = _hint.getMaxIntrinsicHeight(width);
+    return text > hint ? text : hint;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  // The hint takes no pointer: a tap on it reaches the field round it.
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final data = _text.parentData! as MultiChildLayoutParentData;
+    return result.addWithPaintOffset(
+      offset: data.offset,
+      position: position,
+      hitTest: (result, transformed) =>
+          _text.hitTest(result, position: transformed),
+    );
+  }
+}
+
 /// Lays out a [RawTextField]: its frame, placeholder, prefix and suffix,
 /// counter and error, around [RawTextFieldDetails.editableText].
 ///
