@@ -122,6 +122,7 @@ class RawTextFieldHint extends StatelessWidget {
   Widget build(BuildContext context) => _HintLayout(
     textDirection: Directionality.of(context),
     children: [
+      field.editableText,
       ExcludeSemantics(
         child: AnimatedOpacity(
           opacity: field.isEmpty ? 1 : 0,
@@ -130,7 +131,6 @@ class RawTextFieldHint extends StatelessWidget {
           child: hint,
         ),
       ),
-      field.editableText,
     ],
   );
 
@@ -147,7 +147,8 @@ class RawTextFieldHint extends StatelessWidget {
   }
 }
 
-// The hint (first child) and the text (second) on one baseline.
+// The text (first child) and the hint (second) on one baseline; the hint is
+// painted first, under the text, as InputDecorator paints it.
 class _HintLayout extends MultiChildRenderObjectWidget {
   const _HintLayout({required this.textDirection, required super.children});
 
@@ -179,8 +180,8 @@ class _RenderHintLayout extends RenderBox
     markNeedsLayout();
   }
 
-  RenderBox get _hint => firstChild!;
-  RenderBox get _text => lastChild!;
+  RenderBox get _text => firstChild!;
+  RenderBox get _hint => lastChild!;
 
   @override
   void setupParentData(RenderBox child) {
@@ -280,8 +281,12 @@ class _RenderHintLayout extends RenderBox
   }
 
   @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in [_hint, _text]) {
+      final data = child.parentData! as MultiChildLayoutParentData;
+      context.paintChild(child, offset + data.offset);
+    }
+  }
 
   // The hint takes no pointer: a tap on it reaches the field round it.
   @override
