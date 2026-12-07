@@ -205,15 +205,15 @@ class RetroDesktopMenuBar extends StatelessWidget {
             (level == RawMenuLevel.bar &&
                 states.contains(WidgetState.pressed)) ||
             (level == RawMenuLevel.menu &&
-                retroDesktopMenuRowLit(states, enabled: enabled));
+                retroDesktopMenuRowHighlighted(states, enabled: enabled));
         if (level == RawMenuLevel.bar) {
           return RetroDesktopHighlight(
             shape: retroDesktopItemShape(t),
             focused: states.contains(WidgetState.focused) && !lit,
             inside: true,
-            child: retroDesktopLitRow(
+            child: retroDesktopHighlightRow(
               context,
-              lit: lit,
+              highlighted: lit,
               enabled: enabled,
               padding: const EdgeInsets.symmetric(
                 horizontal: RetroDesktopSpacing.s10,
@@ -244,13 +244,13 @@ class RetroDesktopMenuBar extends StatelessWidget {
         // takes the keys' place as it moves, so the keys go on from the row it lit.
         return RetroDesktopPointerFocus(
           enabled: enabled,
-          child: retroDesktopHeldGround(
+          child: retroDesktopHeldWell(
             t,
             held: entry.checked == true && !lit,
             sink: false,
-            child: retroDesktopLitRow(
+            child: retroDesktopHighlightRow(
               context,
-              lit: lit,
+              highlighted: lit,
               enabled: enabled,
               shape: const RoundedRectangleBorder(),
               padding: const EdgeInsets.symmetric(
@@ -527,7 +527,7 @@ class RetroDesktopActionSheetAction {
     this.icon,
   });
 
-  /// The choice's words.
+  /// The choice's text.
   final String label;
 
   /// What it does.
@@ -536,7 +536,7 @@ class RetroDesktopActionSheetAction {
   /// Whether it destroys something (its button is the danger button).
   final bool destructive;
 
-  /// A glyph before the words.
+  /// A glyph before the text.
   final Widget? icon;
 }
 
@@ -567,7 +567,7 @@ class RetroDesktopActionSheet extends StatelessWidget {
   /// A line more under [title].
   final Widget? message;
 
-  /// The cancel button's words; null shows none.
+  /// The cancel button's text; null shows none.
   final Widget? cancelLabel;
 
   /// What cancel does.
@@ -594,7 +594,7 @@ class RetroDesktopActionSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (title != null)
-          RetroDesktopWords(
+          RetroDesktopSlotText(
             title!,
             textAlign: TextAlign.center,
             style: t.textTheme.chrome.copyWith(color: t.colors.text),
@@ -602,7 +602,7 @@ class RetroDesktopActionSheet extends StatelessWidget {
         if (message != null)
           Padding(
             padding: const EdgeInsets.only(top: RetroDesktopSpacing.s2),
-            child: RetroDesktopWords(
+            child: RetroDesktopSlotText(
               message!,
               textAlign: TextAlign.center,
               style: t.textTheme.meta,
@@ -729,7 +729,7 @@ Future<void> showRetroDesktopActionSheet(
   ),
 );
 
-/// A small raised panel under a button, holding a few controls or words: it opens on the press, closes on Escape or a
+/// A small raised panel under a button, holding a few controls or text: it opens on the press, closes on Escape or a
 /// press outside, and keeps focus inside while open. ui_core's anchored overlay carries the placement, the flip at the
 /// screen's edge, focus and its return.
 ///
@@ -752,7 +752,7 @@ class RetroDesktopPopover extends StatelessWidget {
   /// What the panel holds.
   final WidgetBuilder content;
 
-  /// The button's words, when no [anchorBuilder] draws the anchor.
+  /// The button's text, when no [anchorBuilder] draws the anchor.
   final Widget? label;
 
   /// The button's glyph.

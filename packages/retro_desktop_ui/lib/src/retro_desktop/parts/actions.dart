@@ -20,7 +20,7 @@ class RetroDesktopActionBar extends StatelessWidget {
     this.apart,
   });
 
-  /// The room between two buttons, across a row and down a column.
+  /// The space between two buttons, across a row and down a column.
   final double spacing;
 
   /// The index of the button that stands apart at the row's start (the destructive one), or null.
@@ -48,7 +48,7 @@ class RetroDesktopActionBar extends StatelessWidget {
   }
 }
 
-/// Whether [context] stands in a [RetroDesktopActionBar]: a button there keeps to its words in the row, and takes the
+/// Whether [context] stands in a [RetroDesktopActionBar]: a button there keeps to its text in the row, and takes the
 /// column's width when the bar stacks the buttons.
 bool retroDesktopInActionBar(BuildContext context) =>
     context.getInheritedWidgetOfExactType<_InActionBar>() != null;

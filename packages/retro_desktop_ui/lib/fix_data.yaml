@@ -1373,3 +1373,354 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'leaveCurve'
+
+  # 4.1.0: plain names for coined ones (the old names are deprecated).
+  - title: "Rename to 'controlSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      constructor: ''
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'controlFace'
+        newName: 'controlSurface'
+  - title: "Rename to 'controlSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      method: 'copyWith'
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'controlFace'
+        newName: 'controlSurface'
+  - title: "Rename to 'controlSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'controlFace'
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'rename'
+        newName: 'controlSurface'
+  - title: "Rename to 'highlightSurfaceTop'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      constructor: ''
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'highlightFaceTop'
+        newName: 'highlightSurfaceTop'
+  - title: "Rename to 'highlightSurfaceTop'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      method: 'copyWith'
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'highlightFaceTop'
+        newName: 'highlightSurfaceTop'
+  - title: "Rename to 'highlightSurfaceTop'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'highlightFaceTop'
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'rename'
+        newName: 'highlightSurfaceTop'
+  - title: "Rename to 'highlightSurfaceMiddle'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      constructor: ''
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'highlightFaceMiddle'
+        newName: 'highlightSurfaceMiddle'
+  - title: "Rename to 'highlightSurfaceMiddle'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      method: 'copyWith'
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'highlightFaceMiddle'
+        newName: 'highlightSurfaceMiddle'
+  - title: "Rename to 'highlightSurfaceMiddle'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'highlightFaceMiddle'
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'rename'
+        newName: 'highlightSurfaceMiddle'
+  - title: "Rename to 'highlightSurfaceBottom'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      constructor: ''
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'highlightFaceBottom'
+        newName: 'highlightSurfaceBottom'
+  - title: "Rename to 'highlightSurfaceBottom'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      method: 'copyWith'
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'highlightFaceBottom'
+        newName: 'highlightSurfaceBottom'
+  - title: "Rename to 'highlightSurfaceBottom'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'highlightFaceBottom'
+      inClass: 'RetroDesktopColors'
+    changes:
+      - kind: 'rename'
+        newName: 'highlightSurfaceBottom'
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'lit'
+      inClass: 'RetroDesktopTitleBar'
+    changes:
+      - kind: 'rename'
+        newName: 'highlighted'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      constructor: 'bitmap'
+      inClass: 'RetroDesktopPattern'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'ink'
+      inClass: 'RetroDesktopPattern'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'spanLabel'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      constructor: ''
+      inClass: 'RetroDesktopHatchBars'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'spanWords'
+        newName: 'spanLabel'
+  - title: "Rename to 'spanLabel'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'spanWords'
+      inClass: 'RetroDesktopHatchBars'
+    changes:
+      - kind: 'rename'
+        newName: 'spanLabel'
+  - title: "Rename to 'minTextWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      constructor: ''
+      inClass: 'RetroDesktopBeside'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'minWords'
+        newName: 'minTextWidth'
+  - title: "Rename to 'minTextWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'minWords'
+      inClass: 'RetroDesktopBeside'
+    changes:
+      - kind: 'rename'
+        newName: 'minTextWidth'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'words'
+      inClass: 'RetroDesktopBarNote'
+    changes:
+      - kind: 'rename'
+        newName: 'text'
+  - title: "Rename to 'colors'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'inks'
+      inClass: 'RetroDesktopArtPainter'
+    changes:
+      - kind: 'rename'
+        newName: 'colors'
+  - title: "Rename to 'RetroDesktopTooltipSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      class: 'RetroDesktopTooltipFace'
+    changes:
+      - kind: 'rename'
+        newName: 'RetroDesktopTooltipSurface'
+  - title: "Rename to 'RetroDesktopSlotText'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      class: 'RetroDesktopWords'
+    changes:
+      - kind: 'rename'
+        newName: 'RetroDesktopSlotText'
+  - title: "Rename to 'minimumSize'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      method: 'floor'
+      inClass: 'RetroDesktopReach'
+    changes:
+      - kind: 'rename'
+        newName: 'minimumSize'
+  - title: "Rename to 'retroDesktopCheckSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopCheckFace'
+    changes:
+      - kind: 'rename'
+        newName: 'retroDesktopCheckSurface'
+  - title: "Rename to 'retroDesktopSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopFace'
+    changes:
+      - kind: 'rename'
+        newName: 'retroDesktopSurface'
+  - title: "Rename to 'retroDesktopEdgeWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopFaceRim'
+    changes:
+      - kind: 'rename'
+        newName: 'retroDesktopEdgeWidth'
+  - title: "Rename to 'retroDesktopButtonSurfaceHeight'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopButtonFaceHeight'
+    changes:
+      - kind: 'rename'
+        newName: 'retroDesktopButtonSurfaceHeight'
+  - title: "Rename to 'retroDesktopSmallButtonSurfaceHeight'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopSmallButtonFaceHeight'
+    changes:
+      - kind: 'rename'
+        newName: 'retroDesktopSmallButtonSurfaceHeight'
+  - title: "Rename to 'retroDesktopMenuRowHighlighted'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopMenuRowLit'
+    changes:
+      - kind: 'rename'
+        newName: 'retroDesktopMenuRowHighlighted'
+  - title: "Rename to 'retroDesktopHighlightRow'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopLitRow'
+    changes:
+      - kind: 'rename'
+        newName: 'retroDesktopHighlightRow'
+  - title: "Rename to 'retroDesktopHeldWell'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopHeldGround'
+    changes:
+      - kind: 'rename'
+        newName: 'retroDesktopHeldWell'
+  - title: "Rename to 'retroDesktopTextOr'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopWordsOr'
+    changes:
+      - kind: 'rename'
+        newName: 'retroDesktopTextOr'
+  - title: "Rename to 'outlineWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopJoinedRing'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'outlineWidth'
+  - title: "Rename to 'retroDesktopWidgetsLocalizationsDelegate'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      variable: 'retroDesktopWidgetsWords'
+    changes:
+      - kind: 'rename'
+        newName: 'retroDesktopWidgetsLocalizationsDelegate'
+  - title: "Rename to 'typefaces'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      getter: 'faces'
+      inClass: 'RetroDesktopTypeface'
+    changes:
+      - kind: 'rename'
+        newName: 'typefaces'
+  - title: "Rename to 'RetroDesktopSurfaceScale'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      class: 'RetroDesktopFaceScale'
+    changes:
+      - kind: 'rename'
+        newName: 'RetroDesktopSurfaceScale'
+  - title: "Rename to 'hintWidget'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopBareEditor'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'hintWords'
+        newName: 'hintWidget'
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-06
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      function: 'retroDesktopHighlightRow'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'highlighted'

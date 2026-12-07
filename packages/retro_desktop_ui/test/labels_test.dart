@@ -95,8 +95,9 @@ void main() {
             final report = await const DesignLabelCheck(
               label: 'Retro Desktop',
               drawnTolerance: 0.5,
-              // Faces whose pixels don't show their edge, taken by their box.
-              faces: {RetroDesktopFaceBounds},
+              // Faces whose pixels don't show their edge, taken by their box: a well, and the faces that have no widget
+              // of their own (a Chisel face on the window's grey, a tab over the panel's rule, a row's check box).
+              faces: {RetroDesktopWell, RetroDesktopFaceBounds},
             ).check(tester.binding.rootElement!, runAsync: tester.runAsync);
             for (final p in report.problems) {
               debugPrint(

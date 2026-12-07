@@ -124,7 +124,7 @@ class _TilePainter extends RetroDesktopPixelPainter {
       o.side != side;
 }
 
-/// A day off a pad: the month and year on a coloured band, the day big enough to read across a room, the weekday under
+/// A day off a pad: the month and year on a coloured band, the day big enough to read across a space, the weekday under
 /// it, with two more sheets behind and rings on top. Small in an inactive window, and on a phone unless the page is
 /// whole.
 ///
@@ -346,7 +346,7 @@ class RetroDesktopDayTile extends StatelessWidget {
                             RetroDesktopSpacing.s4,
                             RetroDesktopSpacing.s12,
                           ),
-                          child: RetroDesktopWords(
+                          child: RetroDesktopSlotText(
                             weekday!,
                             style: t.textTheme.chrome
                                 .merge(slot((s) => s.textStyle))
@@ -389,7 +389,7 @@ class RetroDesktopDayTile extends StatelessWidget {
   }
 }
 
-/// One big reading in the system face, with its small unit raised after it. Small in an inactive window, and on a phone
+/// One big reading in the system typeface, with its small unit raised after it. Small in an inactive window, and on a phone
 /// unless the page is whole. A long reading scales down rather than break.
 ///
 /// ```dart
@@ -447,7 +447,7 @@ class RetroDesktopBigFigure extends StatelessWidget {
             if (unit != null)
               Transform.translate(
                 offset: const Offset(-2, 0),
-                child: RetroDesktopWords(unit!, style: rest, maxLines: 1),
+                child: RetroDesktopSlotText(unit!, style: rest, maxLines: 1),
               ),
           ],
         ),
@@ -475,7 +475,7 @@ class RetroDesktopBigFigure extends StatelessWidget {
 
 /// The body of an active window: an object beside what it says. The object is usually a `RetroDesktopDayTile`. It
 /// stands beside a small line, the page's sentence, a progress bar and a flag, with the stats under all of them on a
-/// phone and under the words on a desktop. In a window of its own it needs nothing else.
+/// phone and under the text on a desktop. In a window of its own it needs nothing else.
 ///
 /// ```dart
 /// RetroDesktopHeroHeader(object: const RetroDesktopDayTile(month: Text('NOV'), day: '11'), eyebrow: Text('Good morning'), title: Text('4 left today'), progress: .2, progressLabel: '1 of 5 done', stats: const [('Open', '18', null)])
@@ -696,9 +696,9 @@ class RetroDesktopFigureHero extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: RetroDesktopSpacing.s4,
       children: [
-        RetroDesktopWords(title, style: head),
+        RetroDesktopSlotText(title, style: head),
         if (subtitle != null)
-          RetroDesktopWords(
+          RetroDesktopSlotText(
             subtitle!,
             style: t.textTheme.text(
               14,
@@ -837,9 +837,9 @@ class RetroDesktopReadingHead extends StatelessWidget {
       child: RetroDesktopColumn(
         gap: 2,
         children: [
-          RetroDesktopWords(title, style: t.textTheme.big),
+          RetroDesktopSlotText(title, style: t.textTheme.big),
           if (subtitle != null)
-            RetroDesktopWords(
+            RetroDesktopSlotText(
               subtitle!,
               style: t.textTheme.text(13, 18, color: t.colors.textSecondary),
             ),

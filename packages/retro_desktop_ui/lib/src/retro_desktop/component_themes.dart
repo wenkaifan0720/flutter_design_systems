@@ -12,15 +12,15 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// | slot | what it sets |
 /// |---|---|
-/// | `fill` | the face or plate |
-/// | `foreground` | the words and icons on it |
-/// | `edge` | the rim's colour, at the look's width |
-/// | `overlay` | a wash over the face in the states it resolves for (the period drew none on hover) |
-/// | `side` | the whole rim, colour and width; it wins over `edge` (the look's widths are 1 and 2) |
+/// | `fill` | the surface or plate |
+/// | `foreground` | the text and icons on it |
+/// | `edge` | the edge's colour, at the look's width |
+/// | `overlay` | an overlay over the surface in the states it resolves for (the period drew none on hover) |
+/// | `side` | the whole edge, colour and width; it wins over `edge` (the look's widths are 1 and 2) |
 /// | `shape` | the outline: by default the appearance's at the part's step (`RetroDesktopShapes`) |
-/// | `padding` | the room between the rim and what stands inside |
-/// | `minimumSize` | the least the face stands; the tap target stays the touch floor (`RawTapTargets`, 40) on touch, the desk's 40 high elsewhere |
-/// | `textStyle` | the words' style, merged over the look's (its colour comes from `foreground`) |
+/// | `padding` | the space between the edge and what stands inside |
+/// | `minimumSize` | the least the surface stands; the tap target stays the minimum touch target (`RawTapTargets`, 40) on touch, the desk's 40 high elsewhere |
+/// | `textStyle` | the text's style, merged over the look's (its colour comes from `foreground`) |
 /// | `iconSize` | an icon's size |
 ///
 /// `merge` keeps a slot whole, as `ButtonStyle.merge` does; [RawStyle.layered] falls through within a slot, state by
@@ -28,8 +28,8 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// The look's bounds: a `shape` is held to the period's outlines on the pixel grid (`RetroDesktopShapes.onGrid`): a
 /// `RetroDesktopBorder`, a circle, or a round of up to 8 on whole pixels where the appearance rounds (square in
-/// Chisel); a stadium, a superellipse or a larger radius keeps the part's own outline, and a shape's rim is at most 2
-/// wide. A soft shadow or a hover wash leaves the look too. Colours are free where the look has one: a face, its words,
+/// Chisel); a stadium, a superellipse or a larger radius keeps the part's own outline, and a shape's edge is at most 2
+/// wide. A soft shadow or a hover overlay leaves the look too. Colours are free where the look has one: a surface, its text,
 /// the highlight.
 ///
 /// ```dart
@@ -267,7 +267,7 @@ class RetroDesktopComponentThemes with Diagnosticable {
   /// A colour picker's appearance.
   final RetroDesktopStyle colorPicker;
 
-  /// The desktop's ground appearance.
+  /// The desktop's background appearance.
   final RetroDesktopStyle desktop;
 
   static const List<String> _names = [

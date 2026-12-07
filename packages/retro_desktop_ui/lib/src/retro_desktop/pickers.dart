@@ -14,8 +14,8 @@ import 'entries.dart';
 
 import 'glyphs.dart';
 import 'parts/caps.dart';
-import 'parts/face.dart' show retroDesktopFaceRim;
-import 'parts/common.dart' show retroDesktopHeldGround, retroDesktopSunkenBox;
+import 'parts/face.dart' show retroDesktopEdgeWidth;
+import 'parts/common.dart' show retroDesktopHeldWell, retroDesktopSunkenBox;
 import 'parts/layout.dart' show RetroDesktopReach;
 import 'localizations.dart';
 import 'press.dart';
@@ -572,7 +572,7 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
                                                 focused: states.contains(
                                                   WidgetState.focused,
                                                 ),
-                                                child: retroDesktopHeldGround(
+                                                child: retroDesktopHeldWell(
                                                   t,
                                                   held:
                                                       !chosen &&
@@ -645,7 +645,7 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
   }
 }
 
-/// A month's measures: a day's slot (a whole target: the touch floor under a finger, the desk's reach under a
+/// A month's measures: a day's slot (a whole target: the minimum touch target under a finger, the desk's reach under a
 /// pointer), the sunken box's side padding and the box's whole frame across.
 ({double slot, double side, double frame}) _monthMeasures(
   BuildContext context,
@@ -669,7 +669,7 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
   // The density rounds a padding to whole pixels: the side is reckoned in them, so what the box takes is what it is
   // asked for.
   final side = (pad * t.density.horizontal).roundToDouble();
-  return (slot: slot, side: side, frame: 2 * (side + retroDesktopFaceRim(t)));
+  return (slot: slot, side: side, frame: 2 * (side + retroDesktopEdgeWidth(t)));
 }
 
 /// Opens a date dialog; Cancel, Escape and the barrier return null. [today] is the day outlined as today and the one

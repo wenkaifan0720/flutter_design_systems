@@ -834,7 +834,7 @@ void main() {
               message: 'Raised',
               anchor: const Rect.fromLTWH(40, 80, 100, 40),
             );
-            face = find.byType(RetroDesktopTooltipFace);
+            face = find.byType(RetroDesktopTooltipSurface);
           case 'snack':
             handle = showRetroDesktopSnackBar(
               source,
@@ -912,7 +912,7 @@ void main() {
         anchor: anchor,
       );
       await tester.pumpAndSettle();
-      final rect = tester.getRect(find.byType(RetroDesktopTooltipFace));
+      final rect = tester.getRect(find.byType(RetroDesktopTooltipSurface));
       expect(rect.left, greaterThanOrEqualTo(30));
       expect(rect.top, greaterThanOrEqualTo(50));
       expect(rect.right, lessThanOrEqualTo(780));

@@ -12,12 +12,12 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import '../chrome_metrics.dart';
 
-/// A control's reach, ui_core's `RawTapTargetPadding` at the look's floors: the area a press reaches, the box a screen
-/// reader outlines and the layout are one. On a phone at least the touch floor each way
+/// A control's reach, ui_core's `RawTapTargetPadding` at the look's minimums: the area a press reaches, the box a screen
+/// reader outlines and the layout are one. On a phone at least the minimum touch target each way
 /// (`RawTapTargets.of(context).touch`, 40 by default) to a finger, its drawing unchanged at [alignment] in it (the
 /// middle, unless the drawing must keep an edge where it was); on a desk at least [RetroDesktopChromeMetrics.target]
-/// logical pixels high and at least the pointer's floor wide (`RawTapTargets`, 24), so a face starts where its column
-/// does. A control [inside] another's face (a field's eye or clear button) is laid out at the pointer's floor both ways
+/// logical pixels high and at least the pointer's minimum wide (`RawTapTargets`, 24), so a surface starts where its column
+/// does. A control [inside] another's surface (a field's eye or clear button) is laid out at the pointer's minimum both ways
 /// on a desk, which the field's line holds, so it never makes the field taller. A press anywhere in the reach lands on
 /// the drawing. The width a stretching parent gives passes through, so a control that fills its row still does. Not
 /// exported: the controls wear it themselves.
@@ -39,23 +39,28 @@ class RetroDesktopReach extends StatelessWidget {
   /// Where the content sits within its available space.
   final AlignmentGeometry alignment;
 
-  /// Whether the control stands inside another's face: on a desk its reach is the pointer's floor both ways.
+  /// Whether the control stands inside another's surface: on a desk its reach is the pointer's minimum both ways.
   final bool inside;
 
   /// Whether a press past the drawing lands on the nearest point of it rather than its middle: a field's caret goes
   /// where the press was.
   final bool keepsPoint;
 
-  /// The least the reach is laid out, raised from [floor] (a style's tap target size). It raises the reach, never
-  /// lowers it under the floor: [Size.zero] keeps the floor.
+  /// The least the reach is laid out, raised from [minimumSize] (a style's tap target size). It raises the reach, never
+  /// lowers it under the minimum: [Size.zero] keeps the minimum.
   final Size? tapTargetSize;
 
   /// The control's drawing.
   final Widget? child;
 
-  /// The least the reach is laid out, both ways: a finger's reach on a touch screen; on a desk the pointer's floor
-  /// across, and down the desk's reach (the pointer's floor for a control [inside] another's face).
-  static Size floor(BuildContext context, {bool inside = false}) {
+  /// The same as [minimumSize].
+  @Deprecated('Use minimumSize. This was deprecated in retro_desktop_ui 4.1.0.')
+  static Size floor(BuildContext context, {bool inside = false}) =>
+      minimumSize(context, inside: inside);
+
+  /// The least the reach is laid out, both ways: a finger's reach on a touch screen; on a desk the pointer's minimum
+  /// across, and down the desk's reach (the pointer's minimum for a control [inside] another's surface).
+  static Size minimumSize(BuildContext context, {bool inside = false}) {
     final reach = least(context);
     if (padsAcross(context)) return Size.square(reach);
     final pointer = RawTapTargets.of(context).pointer;
@@ -67,13 +72,13 @@ class RetroDesktopReach extends StatelessWidget {
       RetroDesktopChromeMetrics.targetOf(context);
 
   /// Whether the reach is laid out across as well as down: on a touch screen, where Flutter's tap-target guidelines
-  /// read a target by its box (as a padded Material target is); on a desk the face keeps its own width.
+  /// read a target by its box (as a padded Material target is); on a desk the surface keeps its own width.
   static bool padsAcross(BuildContext context) =>
       RetroDesktopChromeMetrics.touchOf(context);
 
   @override
   Widget build(BuildContext context) {
-    final least = floor(context, inside: inside);
+    final least = minimumSize(context, inside: inside);
     final asked = tapTargetSize;
     final reach = asked == null
         ? least
@@ -234,7 +239,7 @@ class _RenderRetroDesktopReach extends RenderShiftedBox {
   /// Creates a [_RenderRetroDesktopReach].
   _RenderRetroDesktopReach(this._floor, this._alignment) : super(null);
 
-  /// The least the reach is laid out ([RetroDesktopReach.floor]).
+  /// The least the reach is laid out ([RetroDesktopReach.minimumSize]).
   Size get floor => _floor;
   Size _floor;
   set floor(Size v) {
@@ -321,8 +326,8 @@ class _RenderRetroDesktopReach extends RenderShiftedBox {
 
 /// A part with its own size keeps it, whatever its parent asks. A stretching Column or Row hands tight constraints,
 /// which a SizedBox can't refuse: a paint that reads its declared size and a `Center` that reads the real width come
-/// apart. Here the part stands at [alignment] in the room (the start edge unless it is centred by design: left in LTR,
-/// mirrored in RTL) and, if the room is smaller than the part, scales down whole. Give one side, or none, for a part
+/// apart. Here the part stands at [alignment] in the space (the start edge unless it is centred by design: left in LTR,
+/// mirrored in RTL) and, if the space is smaller than the part, scales down whole. Give one side, or none, for a part
 /// whose other side follows its content.
 Widget retroDesktopOwnSize({
   double? width,
@@ -341,10 +346,10 @@ Widget retroDesktopOwnSize({
         );
 }
 
-/// A part that fills the width it is given, up to [maxWidth], and past that stands in the middle of the room. With an
+/// A part that fills the width it is given, up to [maxWidth], and past that stands in the middle of the space. With an
 /// [aspect] it keeps it whatever it is handed: a stretching Row asks for a height as well, and a bare AspectRatio gives
 /// in and distorts the art. A Row with no width to give gets [loneWidth], so the part stands small and leaves the row
-/// its words.
+/// its text.
 ///
 /// ```dart
 /// RetroDesktopFill(maxWidth: 480, child: const Text('Readable content'))
@@ -1671,8 +1676,8 @@ Widget retroDesktopWholeWords(String text, TextStyle style, Widget child) =>
       },
     );
 
-/// An object beside its words: a fob, a medal, a vault, a small chart or picture. The object keeps its size up to
-/// [maxObject] of the width; the words take the rest. If the words would get under [minWords], they go under the object
+/// An object beside its text: a fob, a medal, a vault, a small chart or picture. The object keeps its size up to
+/// [maxObject] of the width; the text takes the rest. If the text would get under [minTextWidth], they go under the object
 /// instead, so a column never crushes to a letter a line. Never write this as a `Row` with an `Expanded`.
 ///
 /// ```dart
@@ -1685,27 +1690,38 @@ class RetroDesktopBeside extends MultiChildRenderObjectWidget {
     required Widget object,
     required Widget child,
     this.gap = 16,
-    this.minWords = 140,
+    double minTextWidth = 140,
+    @Deprecated(
+      'Use minTextWidth. This was deprecated in retro_desktop_ui 4.1.0.',
+    )
+    double? minWords,
     this.maxObject = .42,
     this.objectAtEnd = false,
-  }) : super(children: [object, child]);
+  }) : minTextWidth = minWords ?? minTextWidth,
+       super(children: [object, child]);
 
   /// Space between adjacent items in logical pixels.
   final double gap;
 
-  /// The minimum width reserved for readable words.
-  final double minWords;
+  /// The minimum width reserved for readable text.
+  final double minTextWidth;
 
-  /// The maximum width reserved for the object beside the words.
+  /// The same as [minTextWidth].
+  @Deprecated(
+    'Use minTextWidth. This was deprecated in retro_desktop_ui 4.1.0.',
+  )
+  double get minWords => minTextWidth;
+
+  /// The maximum width reserved for the object beside the text.
   final double maxObject;
 
-  /// The object after the words, not before them.
+  /// The object after the text, not before them.
   final bool objectAtEnd;
   @override
   RenderObject createRenderObject(BuildContext context) =>
       _RenderRetroDesktopBeside(
         gap,
-        minWords,
+        minTextWidth,
         maxObject,
         objectAtEnd,
         Directionality.of(context),
@@ -1714,7 +1730,7 @@ class RetroDesktopBeside extends MultiChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderRetroDesktopBeside)
       .._gap = gap
-      .._minWords = minWords
+      .._minWords = minTextWidth
       .._maxObject = maxObject
       .._atEnd = objectAtEnd
       .._dir = Directionality.of(context)
@@ -1726,7 +1742,7 @@ class RetroDesktopBeside extends MultiChildRenderObjectWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('gap', gap, defaultValue: 16))
-      ..add(DoubleProperty('minWords', minWords, defaultValue: 140))
+      ..add(DoubleProperty('minTextWidth', minTextWidth, defaultValue: 140))
       ..add(DoubleProperty('maxObject', maxObject, defaultValue: .42))
       ..add(
         FlagProperty('objectAtEnd', value: objectAtEnd, ifTrue: 'objectAtEnd'),
@@ -1815,22 +1831,22 @@ abstract class RetroDesktopFlush {}
 /// banner.
 const double retroDesktopHugFrom = 600;
 
-/// From [retroDesktopHugFrom] up, the widest room a button fills (a form
+/// From [retroDesktopHugFrom] up, the widest space a button fills (a form
 /// grid's cell, an action sheet's column); in a wider one it keeps to its
-/// words.
+/// text.
 const double retroDesktopHugMost = 320;
 
 /// Whether controls keep to their content on [context]'s screen.
 bool retroDesktopHugs(BuildContext context) =>
     (MediaQuery.maybeSizeOf(context)?.width ?? 0) >= retroDesktopHugFrom;
 
-/// Fills finite horizontal room below [retroDesktopHugFrom], and from it up a
-/// room at most [retroDesktopHugMost] wide; in a wider room from
-/// [retroDesktopHugFrom] up, and in an unbounded row, the face takes its
-/// content's width at the room's leading edge, and a press anywhere in the
-/// room still reaches it (a test that presses a button's box at its middle
-/// reaches it). With [always] the face takes its content's width at every width
-/// and in any room (a quiet button, whose words stand on the column's edge).
+/// Fills finite horizontal space below [retroDesktopHugFrom], and from it up a
+/// space at most [retroDesktopHugMost] wide; in a wider space from
+/// [retroDesktopHugFrom] up, and in an unbounded row, the surface takes its
+/// content's width at the space's leading edge, and a press anywhere in the
+/// space still reaches it (a test that presses a button's box at its middle
+/// reaches it). With [always] the surface takes its content's width at every width
+/// and in any space (a quiet button, whose text stands on the column's edge).
 /// Internal button layout; hidden from the public barrel.
 Widget retroDesktopButtonFill({required Widget child, bool always = false}) =>
     _ButtonWidth(always: always, child: child);

@@ -1,0 +1,63 @@
+// Each name retro_desktop_ui 4.1.0 renamed, used once; dart fix renames it (plain_names.dart.expect).
+import 'package:retro_desktop_ui/retro_desktop_parts.dart';
+
+dynamic any;
+
+void constructors(BuildContext context, RetroDesktopThemeData t) {
+  RetroDesktopPattern.bitmap(const ['10'], color: any);
+  RetroDesktopHatchBars(values: any, spanLabel: any);
+  RetroDesktopBeside(object: any, child: any, minTextWidth: 120);
+  RetroDesktopTooltipSurface(message: '');
+  RetroDesktopSlotText(any);
+  retroDesktopCheckSurface(context, true);
+  retroDesktopSurface(child: any, states: any, component: any);
+  retroDesktopEdgeWidth(t);
+  retroDesktopButtonSurfaceHeight(context);
+  retroDesktopSmallButtonSurfaceHeight(context);
+  retroDesktopMenuRowHighlighted(any, enabled: true);
+  retroDesktopHighlightRow(context, child: any, highlighted: true, enabled: true);
+  retroDesktopHeldWell(t, held: true, child: any);
+  retroDesktopTextOr(any, 'Name');
+  retroDesktopJoinedRing(shape: any, child: any, outlineWidth: 1);
+  retroDesktopBareEditor(
+    context,
+    controller: any,
+    focusNode: any,
+    hintWidget: any,
+  );
+  RetroDesktopReach.minimumSize(context);
+  Localizations(
+    locale: const Locale('en'),
+    delegates: const [retroDesktopWidgetsLocalizationsDelegate],
+  );
+}
+
+void members(
+  RetroDesktopColors c,
+  RetroDesktopTitleBar bar,
+  RetroDesktopPattern pattern,
+  RetroDesktopHatchBars hatch,
+  RetroDesktopBeside beside,
+  RetroDesktopBarNote note,
+  RetroDesktopArtPainter art,
+  RetroDesktopTypeface typeface,
+  RetroDesktopSurfaceScale scale,
+) {
+  c.controlSurface;
+  c.highlightSurfaceTop;
+  c.highlightSurfaceMiddle;
+  c.highlightSurfaceBottom;
+  c.copyWith(
+    controlSurface: any,
+    highlightSurfaceTop: any,
+    highlightSurfaceMiddle: any,
+    highlightSurfaceBottom: any,
+  );
+  bar.highlighted;
+  pattern.color;
+  hatch.spanLabel;
+  beside.minTextWidth;
+  note.text;
+  art.colors;
+  typeface.typefaces;
+}

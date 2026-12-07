@@ -83,7 +83,7 @@ class RetroDesktopUtility {
   /// The text displayed by this part.
   final String text;
 
-  /// Its glyph, usually an `Icon`, at 15 in the menu bar's ink (or the highlight).
+  /// Its glyph, usually an `Icon`, at 15 in the menu bar's text colour (or the highlight's).
   final Widget? icon;
 
   /// Whether this item receives the active highlight.

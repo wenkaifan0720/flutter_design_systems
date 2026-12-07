@@ -19,7 +19,7 @@ import 'desk.dart' show RetroDesktopDesk;
 import 'tokens.dart' show RetroDesktopDensity;
 
 /// The app's one mount, around its navigator (an app's `builder:`): Retro Desktop's theme for the room's light, [theme]
-/// by day and [darkTheme] by night (the platform's, a preview frame's, or [brightness] when given), each left out
+/// in light mode and [darkTheme] in dark mode (the platform's, a preview frame's, or [brightness] when given), each left out
 /// [palette]'s colours; the desk's colour under the pages; and the toaster, so a notice stands over the app, above its
 /// strip. A change of appearance or palette is at once, as every Retro Desktop change of state is; an app that wants it
 /// to cross-fade gives a [duration] (at once under Reduce Motion all the same).
@@ -27,9 +27,9 @@ import 'tokens.dart' show RetroDesktopDensity;
 /// [RetroDesktopApp] stands it above its navigator itself; an app on `MaterialApp`, `CupertinoApp` or `WidgetsApp`
 /// gives it as the `builder:`.
 ///
-/// Which theme: by day [theme], or, when it is null, [palette]'s by day at [density]
-/// ([RetroDesktopThemeData.fromPalette]; [RetroDesktopThemeData.defaultPalette] when [palette] is null); by night
-/// [darkTheme], or the same by night. A given [theme] or [darkTheme] is used whole: [palette] and [density] don't
+/// Which theme: in light mode [theme], or, when it is null, [palette]'s in light mode at [density]
+/// ([RetroDesktopThemeData.fromPalette]; [RetroDesktopThemeData.defaultPalette] when [palette] is null); in dark mode
+/// [darkTheme], or the same in dark mode. A given [theme] or [darkTheme] is used whole: [palette] and [density] don't
 /// change it. The window's width picks the parts whichever theme it is: the tiled desk from 1024 wide
 /// ([RetroDesktopThemeData.desk]), the phone's strip and pages below. A null [density] follows the platform (compact on
 /// macOS, Windows and Linux, standard on touch), as [RetroDesktopThemeData.density] does.
@@ -55,13 +55,13 @@ class RetroDesktopHost extends StatelessWidget {
   /// null: the default.
   final RawNamedPalette? palette;
 
-  /// The theme by day; [palette]'s by day when null.
+  /// The theme in light mode; [palette]'s in light mode when null.
   final RetroDesktopThemeData? theme;
 
-  /// The theme by night; [palette]'s by night when null.
+  /// The theme in dark mode; [palette]'s in dark mode when null.
   final RetroDesktopThemeData? darkTheme;
 
-  /// Day or night, whatever the platform says; by the platform when null.
+  /// Light or dark, whatever the platform says; by the platform when null.
   final Brightness? brightness;
 
   /// The platform whose behaviour the app follows (scroll physics, text selection, back gestures), as
@@ -75,7 +75,7 @@ class RetroDesktopHost extends StatelessWidget {
   /// How long a change of appearance or palette takes; at once by default.
   final Duration duration;
 
-  /// How much room the parts take in the themes the host builds from [palette]; by the platform when null.
+  /// How much space the parts take in the themes the host builds from [palette]; by the platform when null.
   final RetroDesktopDensity? density;
 
   @override
@@ -184,7 +184,7 @@ class RetroDesktopHost extends StatelessWidget {
 /// How an app's lists scroll under Retro Desktop, what [RetroDesktopApp] gives every scroll view in it: no overscroll
 /// glow or stretch (the period's lists stop at their ends), a mouse never drags a list (the wheel, the bar and the keys
 /// scroll it, as on a desk), and a scrollbar on desktop. The bar is the look's, drawn by [RetroDesktopTheme] in the
-/// appearance's colours and shape (a slim highlight thumb in Platinum, a grey square outlined in ink in Chisel), one to
+/// appearance's colours and shape (a slim highlight thumb in Platinum, a grey square outlined in the text colour in Chisel), one to
 /// a scroll view: never Material's bar, never Flutter's grey default. A part with a bar of its own (the scroll area, a
 /// menu, a list box) turns this one off for its view.
 ///
@@ -208,13 +208,13 @@ class RetroDesktopScrollBehavior extends ScrollBehavior {
 
 /// An app in Retro Desktop, as `CupertinoApp` is one in Cupertino: Flutter's `WidgetsApp` with everything the look
 /// needs above the navigator, so an app imports Retro Desktop and nothing else. It installs [RetroDesktopHost] (the
-/// theme by day and by night, the desk, the toaster), builds [home], [routes] and [onGenerateRoute]'s pages as
+/// theme in light and dark mode, the desk, the toaster), builds [home], [routes] and [onGenerateRoute]'s pages as
 /// [RetroDesktopPageRoute]s (each stands in its place at once, as the period's screens changed), scrolls the app's
-/// lists by [RetroDesktopScrollBehavior], and gives the words every part reads: ui_core's (30 languages), Retro
-/// Desktop's dates and numbers in the app's locale, and the words a text field's copy and paste menu shows. An app's
+/// lists by [RetroDesktopScrollBehavior], and gives the text every part reads: ui_core's (30 languages), Retro
+/// Desktop's dates and numbers in the app's locale, and the text a text field's copy and paste menu shows. An app's
 /// own [localizationsDelegates] come first.
 ///
-/// Day or night follows the device, or [brightness] when given; the themes are [theme] and [darkTheme], or [palette]'s
+/// Light or dark follows the device, or [brightness] when given; the themes are [theme] and [darkTheme], or [palette]'s
 /// at [density] (as [RetroDesktopHost] builds them). An app already on `MaterialApp` or `CupertinoApp` keeps it and
 /// gives [RetroDesktopHost] as its `builder:` instead.
 ///
@@ -368,23 +368,23 @@ class RetroDesktopApp extends StatefulWidget {
   /// The app's colour in the platform's task switcher; the theme's highlight when null.
   final Color? color;
 
-  /// The theme by day; [palette]'s by day when null.
+  /// The theme in light mode; [palette]'s in light mode when null.
   final RetroDesktopThemeData? theme;
 
-  /// The theme by night; [palette]'s by night when null.
+  /// The theme in dark mode; [palette]'s in dark mode when null.
   final RetroDesktopThemeData? darkTheme;
 
   /// The palette both appearances are built from: [RetroDesktopThemeData.defaultPalette] or one of the app's own;
   /// null: the default.
   final RawNamedPalette? palette;
 
-  /// Day or night, whatever the device says; by the device when null.
+  /// Light or dark, whatever the device says; by the device when null.
   final Brightness? brightness;
 
   /// The platform whose behaviour the app follows, as [RetroDesktopHost.platform]; null follows the device's.
   final TargetPlatform? platform;
 
-  /// How much room the parts take in the themes built from [palette]; by the platform when null.
+  /// How much space the parts take in the themes built from [palette]; by the platform when null.
   final RetroDesktopDensity? density;
 
   /// How long a change of appearance or palette takes; at once by default.
@@ -393,7 +393,7 @@ class RetroDesktopApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
-  /// The app's own words, before the look's: ui_core's, Retro Desktop's, and the text field menu's.
+  /// The app's own text, before the look's: ui_core's, Retro Desktop's, and the text field menu's.
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -658,8 +658,10 @@ class _RetroDesktopAppState extends State<RetroDesktopApp> {
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
     RetroDesktopLocalizations.delegate,
-    retroDesktopWidgetsWords,
+    retroDesktopWidgetsLocalizationsDelegate,
+    // ignore: deprecated_member_use_from_same_package
     retroDesktopMaterialWords,
+    // ignore: deprecated_member_use_from_same_package
     retroDesktopCupertinoWords,
   ];
 

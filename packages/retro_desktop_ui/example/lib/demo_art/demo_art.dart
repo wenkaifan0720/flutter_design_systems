@@ -1,11 +1,11 @@
-// Catalog and example illustrations; excluded from retro_desktop_ui by design.demoArt.
+// The example's illustrations: decorative pictures the gallery shows, kept out of retro_desktop_ui itself.
 import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
 
 import 'package:retro_desktop_ui/retro_desktop_parts.dart';
 
-/// Decorative desktop object used by the catalog examples.
+/// A decorative desktop object the gallery's examples show.
 enum RetroDesktopDeskMark {
   /// The disk illustration used only as example content.
   disk,
@@ -486,7 +486,7 @@ class RetroDesktopObjectArt extends StatelessWidget {
   }
 }
 
-/// A catalog folder illustration. A library folder grid accepts any widget.
+/// A folder illustration for the gallery. A library folder grid accepts any widget.
 ///
 /// ```dart
 /// RetroDesktopFolderArt(selected: true)
@@ -538,7 +538,7 @@ class RetroDesktopFolderArt extends StatelessWidget {
   }
 }
 
-/// A catalog document illustration. A library file grid accepts any widget.
+/// A document illustration for the gallery. A library file grid accepts any widget.
 ///
 /// ```dart
 /// RetroDesktopFilePageArt(kind: RetroDesktopFileArt.text)
@@ -609,7 +609,7 @@ const _rockShape = [
   '###################',
 ];
 
-/// A decorative lighthouse for a catalog picture slot; it plots no data.
+/// A decorative lighthouse for a picture slot in the gallery; it plots no data.
 ///
 /// ```dart
 /// RetroDesktopBeaconArt()

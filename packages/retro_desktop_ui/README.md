@@ -2,16 +2,16 @@
 
 Retro Desktop is a design system for Flutter that draws an app as a desktop from the pixel era: square windows with
 striped title bars, one-pixel bevels lit from the top left, a pixel font for the chrome and a clear one for the
-reading, across a full set of navigation, forms, lists, menus and charts, in two appearances, by day and by night, in
+reading, across a full set of navigation, forms, lists, menus and charts, in two appearances, in light and dark mode, in
 its own colours or your brand's.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_light.webp" width="72.7%" alt="Retro Desktop on a 1024 × 768 desktop by day: the menu bar, the book list window beside the open book's form window, square bevelled fields, a default Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_light.webp" width="25.2%" alt="Retro Desktop on a 375 × 812 phone by day: the book list in ruled rows with status tags, above the strip of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_light.webp" width="72.7%" alt="Retro Desktop on a 1024 × 768 desktop in light mode: the menu bar, the book list window beside the open book's form window, square bevelled fields, a default Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_light.webp" width="25.2%" alt="Retro Desktop on a 375 × 812 phone in light mode: the book list in ruled rows with status tags, above the strip of places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Retro Desktop on a 1024 × 768 desktop by night: the same list and form windows in graphite, a lit indigo highlight.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_dark.webp" width="25.2%" alt="Retro Desktop on a 375 × 812 phone by night: the book list and the strip of places in graphite.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Retro Desktop on a 1024 × 768 desktop in dark mode: the same list and form windows in graphite, a bright indigo highlight.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_dark.webp" width="25.2%" alt="Retro Desktop on a 375 × 812 phone in dark mode: the book list and the strip of places in graphite.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/) · [Try it in
@@ -63,8 +63,8 @@ dialog answered, and settings with the appearance and Retro Desktop's palette be
 
 ## Colour
 
-Retro Desktop ships one palette, Classic, by day and by night: grey windows on a muted indigo desk with an indigo
-highlight, and graphite with a lit indigo at night (`RetroDesktopThemeData.classic(brightness)`).
+Retro Desktop ships one palette, Classic, in light and dark mode: grey windows on a muted indigo desk with an indigo
+highlight, and graphite with a bright indigo in dark mode (`RetroDesktopThemeData.classic(brightness)`).
 
 - **Your brand's highlight.** `RetroDesktopThemeData.from(primary:, surface:, brightness:)` derives a whole palette
   from one brand colour.
@@ -116,11 +116,11 @@ rest.
   the ui_core types the parts take, so a page needs no other import; name icons from
   `package:lucide_icons_flutter/lucide_icons.dart`. `package:retro_desktop_ui/retro_desktop_parts.dart` carries what a
   part is built from, for parts of your own.
-- **The app and the host.** `RetroDesktopApp` is the one mount: `RetroDesktopHost` (the theme by day and by night, the
+- **The app and the host.** `RetroDesktopApp` is the one mount: `RetroDesktopHost` (the light and dark themes, the
   palette, the desk's colour under the pages and the notices, which stand over the app above its bars), Retro
   Desktop's page change, its scroll bar (`RetroDesktopScrollBehavior`: one bar to a scroll view, the theme's, and no
-  glow or stretch), ui_core's words, the direction of the app's language and the Material and Cupertino words a text
-  field's menu reads.
+  glow or stretch), ui_core's localizations, the direction of the app's language and the Material and Cupertino
+  localizations a text field's menu reads.
 - **The shell.** `RetroDesktopAppShell` puts its destinations in a strip at a phone's foot and, from 1024 wide, in the
   menu bar across the top with the app's `brand` at its start.
 - **Pages and rows.** A `RetroDesktopScaffold` is an app bar and a body that stands in a window on the desktop from
@@ -131,7 +131,7 @@ rest.
 - **Touch and motion.** Every control takes at least 40 by 40 under a finger (ui_core's minimum, or the app's
   `RawTapTargetScope`), and the desk's rows and buttons stand at least 40 tall under a pointer.
 - **Languages and right to left.** In a right-to-left locale every part mirrors, digits keeping their order. Give
-  `RetroDesktopApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`: it loads the words every look shares
+  `RetroDesktopApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`: it loads the labels every look shares
   (Cancel, Close, Today) in ui_core's 30 languages, Retro Desktop's own (a pager's name, a stepper's More and Less)
   with its dates and numbers in the app's locale, and the direction of the app's language, so no
   `flutter_localizations` is needed; an app's own `localizationsDelegates` come first and win.
@@ -139,7 +139,7 @@ rest.
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.1.0 and
-builds on material_ui, cupertino_ui, intl and lucide_icons_flutter.
+builds on material_ui, cupertino_ui and lucide_icons_flutter.
 
 ## Licence and notices
 

@@ -174,9 +174,9 @@ class RetroDesktopBadge extends StatelessWidget {
     final badge = Semantics(
       label: semanticLabel ?? countText,
       child: ExcludeSemantics(
-        child: retroDesktopFace(
+        child: retroDesktopSurface(
           states: const {WidgetState.selected},
-          scale: RetroDesktopFaceScale.mark,
+          scale: RetroDesktopSurfaceScale.mark,
           component: t.badgeTheme,
           style: style,
           padding: const EdgeInsets.symmetric(
@@ -246,7 +246,7 @@ class RetroDesktopCircularProgressIndicator extends StatefulWidget {
   /// The visible or accessible name of this part.
   final String? semanticLabel;
 
-  /// The size of the visible face; minimum interactive reach is retained.
+  /// The size of the visible surface; minimum interactive reach is retained.
   final double size;
   @override
   State<RetroDesktopCircularProgressIndicator> createState() =>
@@ -360,7 +360,7 @@ class _ProgressState extends State<RetroDesktopCircularProgressIndicator>
   }
 }
 
-/// Placeholder bars in the period's 50% grey: a checkerboard of the shadow ink (the light bevel by night), one logical
+/// Placeholder bars in the period's 50% grey: a checkerboard of the shadow colour (the light bevel in dark mode), one logical
 /// pixel a cell, as a screen with no grey to spare drew a dimmed thing. They stand still; nothing shimmers.
 ///
 /// ```dart
@@ -529,7 +529,7 @@ class RetroDesktopSuccessState extends StatelessWidget {
                   color: t.colors.text,
                 ),
             const SizedBox(height: RetroDesktopSpacing.s12),
-            RetroDesktopWords(
+            RetroDesktopSlotText(
               title,
               textAlign: TextAlign.center,
               style: t.textTheme.head,
@@ -537,7 +537,7 @@ class RetroDesktopSuccessState extends StatelessWidget {
             if (message != null)
               Padding(
                 padding: const EdgeInsets.only(top: RetroDesktopSpacing.s8),
-                child: RetroDesktopWords(
+                child: RetroDesktopSlotText(
                   message!,
                   textAlign: TextAlign.center,
                   style: t.textTheme.body,
@@ -576,7 +576,7 @@ class RetroDesktopSuccessState extends StatelessWidget {
   }
 }
 
-/// An empty area with caller-owned words, optional artwork and a next action.
+/// An empty area with caller-owned text, optional artwork and a next action.
 ///
 /// ```dart
 /// RetroDesktopEmptyState(title: Text('No documents'), message: Text('Create a document to get started.'))
@@ -634,7 +634,7 @@ class RetroDesktopEmptyState extends StatelessWidget {
               color: t.colors.textSecondary,
             ),
           const SizedBox(height: RetroDesktopSpacing.s12),
-          RetroDesktopWords(
+          RetroDesktopSlotText(
             title,
             textAlign: TextAlign.center,
             style: t.textTheme.head,
@@ -642,7 +642,7 @@ class RetroDesktopEmptyState extends StatelessWidget {
           if (message != null)
             Padding(
               padding: const EdgeInsets.only(top: RetroDesktopSpacing.s8),
-              child: RetroDesktopWords(
+              child: RetroDesktopSlotText(
                 message!,
                 textAlign: TextAlign.center,
                 style: t.textTheme.body,

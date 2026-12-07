@@ -7,7 +7,7 @@ import '../parts/words.dart';
 import '../component_themes.dart' show RetroDesktopStyle;
 import '../parts/face.dart' show retroDesktopPartStyled;
 
-/// A window with nothing in it yet: an optional drawing, a title in the system face and a line.
+/// A window with nothing in it yet: an optional drawing, a title in the system typeface and a line.
 ///
 /// ```dart
 /// RetroDesktopEmpty(title: Text('Nothing here yet'), body: Text('Notes you file here show up in this window.'))
@@ -56,13 +56,13 @@ class RetroDesktopEmpty extends StatelessWidget {
             art!,
             const SizedBox(height: RetroDesktopSpacing.s8),
           ],
-          RetroDesktopWords(
+          RetroDesktopSlotText(
             title,
             textAlign: TextAlign.center,
             style: t.textTheme.small,
           ),
           const SizedBox(height: RetroDesktopSpacing.s4),
-          RetroDesktopWords(
+          RetroDesktopSlotText(
             body,
             textAlign: TextAlign.center,
             style: t.textTheme.note,

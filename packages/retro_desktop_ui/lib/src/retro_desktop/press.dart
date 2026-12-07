@@ -19,7 +19,7 @@ import 'shapes.dart';
 /// RetroDesktopPressable(label: 'Open', onPressed: open, child: tile)
 /// ```
 class RetroDesktopPressable extends StatelessWidget {
-  /// Gives a face interaction and a padded touch target.
+  /// Gives a surface interaction and a padded touch target.
   const RetroDesktopPressable({
     super.key,
     this.child,
@@ -50,10 +50,10 @@ class RetroDesktopPressable extends StatelessWidget {
     this.tapTargetSize,
   }) : assert(child != null || builder != null);
 
-  /// A face with no state-dependent drawing.
+  /// A surface with no state-dependent drawing.
   final Widget? child;
 
-  /// Draws the face for hovered, focused, pressed, disabled, selected and error states.
+  /// Draws the surface for hovered, focused, pressed, disabled, selected and error states.
   final Widget Function(BuildContext, Set<WidgetState>)? builder;
 
   /// Tap, Enter, Space and semantic activation.
@@ -98,7 +98,7 @@ class RetroDesktopPressable extends StatelessWidget {
   /// Whether a tri-state checkbox is indeterminate.
   final bool mixed;
 
-  /// Keeps the existing focus and face while ignoring activation.
+  /// Keeps the existing focus and surface while ignoring activation.
   final bool busy;
 
   /// Optional externally managed focus.
@@ -110,10 +110,10 @@ class RetroDesktopPressable extends StatelessWidget {
   /// Requests focus when mounted.
   final bool autofocus;
 
-  /// Where the face stands in its padded target.
+  /// Where the surface stands in its padded target.
   final AlignmentGeometry alignment;
 
-  /// The outline of the focus feedback when no face inside draws its own;
+  /// The outline of the focus feedback when no surface inside draws its own;
   /// defaults to the control step.
   final OutlinedBorder? focusShape;
 
@@ -125,13 +125,13 @@ class RetroDesktopPressable extends StatelessWidget {
   /// disabled or busy part always shows the basic one.
   final MouseCursor? cursor;
 
-  /// Whether the part stands inside another's face (a field's eye or clear
-  /// button): on a desk its reach is only pressed, so the face keeps its height.
+  /// Whether the part stands inside another's surface (a field's eye or clear
+  /// button): on a desk its reach is only pressed, so the surface keeps its height.
   final bool inside;
 
   /// The least area a press reaches, raised from the look's reach (a style's
   /// [RetroDesktopStyle.tapTargetSize]): it never lowers the reach under the
-  /// look's floor (40 under a finger), so [Size.zero] keeps the floor.
+  /// look's minimum (40 under a finger), so [Size.zero] keeps the minimum.
   final Size? tapTargetSize;
 
   // What a screen reader hears it as: a link, a switch, one of a group, a
@@ -251,8 +251,8 @@ class RetroDesktopPressable extends StatelessWidget {
   }
 }
 
-/// What a [RetroDesktopPressable] stands round its face, for a press ui_core builds (a tab of its RawTabBar): the
-/// reach a finger needs, the focus ring a face under it claims (else round [child] in [focusShape]), and the dimming
+/// What a [RetroDesktopPressable] stands round its surface, for a press ui_core builds (a tab of its RawTabBar): the
+/// reach a finger needs, the focus ring a surface under it claims (else round [child] in [focusShape]), and the dimming
 /// while [states] is disabled. Not exported: the look's own.
 Widget retroDesktopPressChrome(
   BuildContext context,
@@ -287,8 +287,8 @@ Widget retroDesktopPressChrome(
 }
 
 /// Which part under a [RetroDesktopPressable] draws its focus feedback.
-/// The first face whose states include the press's states claims it, so the
-/// feedback takes that face's exact outline; with no claim, the press draws it
+/// The first surface whose states include the press's states claims it, so the
+/// feedback takes that surface's exact outline; with no claim, the press draws it
 /// around its own box in its focus shape.
 class RetroDesktopHighlightClaim {
   RetroDesktopHighlightClaim._(this.states);
@@ -297,19 +297,19 @@ class RetroDesktopHighlightClaim {
   final Set<WidgetState> states;
   Object? _owner;
 
-  /// Whether a face has claimed the feedback.
+  /// Whether a surface has claimed the feedback.
   bool get claimed => _owner != null;
 
   /// The nearest press's claim above [context], if any.
   static RetroDesktopHighlightClaim? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_HighlightScope>()?.claim;
 
-  /// Claims the feedback for [owner], a face drawn for [faceStates]; returns
-  /// whether [owner] draws it. A face whose states lack the press's (a static
+  /// Claims the feedback for [owner], a surface drawn for [surfaceStates]; returns
+  /// whether [owner] draws it. A surface whose states lack the press's (a static
   /// mark in a pressable row) never claims.
-  bool claim(Object owner, Set<WidgetState> faceStates) {
+  bool claim(Object owner, Set<WidgetState> surfaceStates) {
     if (_owner == owner) return true;
-    if (_owner != null || !faceStates.containsAll(states)) return false;
+    if (_owner != null || !surfaceStates.containsAll(states)) return false;
     _owner = owner;
     return true;
   }
@@ -357,7 +357,7 @@ class _ClaimedHighlight extends StatelessWidget {
 /// the gap outside, or minus it inside for Chisel's dotted rectangle).
 /// Hover draws nothing unless [hoverColor] is given: desktops of the period
 /// showed no hover, and the pointer's cursor already says what presses.
-/// Faces draw it from their own resolved outline; a custom part can draw it
+/// Surfaces draw it from their own resolved outline; a custom part can draw it
 /// the same way.
 ///
 /// ```dart
@@ -377,11 +377,11 @@ class RetroDesktopHighlight extends StatelessWidget {
     this.child,
   });
 
-  /// The colour of a ring drawn inside the face in place of the theme's,
-  /// where the theme's would not show: the face's label colour for Chisel's
+  /// The colour of a ring drawn inside the surface in place of the theme's,
+  /// where the theme's would not show: the surface's label colour for Chisel's
   /// dots (on any fill, as the PC's inverted dots did) and for a ring inside a
-  /// face filled with the ring's own colour (a chosen cell). A ring outside
-  /// the face keeps the theme's colour.
+  /// surface filled with the ring's own colour (a chosen cell). A ring outside
+  /// the surface keeps the theme's colour.
   final Color? insideColor;
 
   /// How far outside [shape] the part draws a ring of its own (a default

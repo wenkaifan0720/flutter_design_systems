@@ -23,7 +23,7 @@ import 'words.dart';
 
 /// Whether the last input was a key (else the pointer's press or move): a menu lights its focused row only for the
 /// keyboard, as the period's menus lit the row the keys moved to; opened by the pointer, the focus a menu puts on its
-/// first row stays unlit (lit, it read as chosen), and the row under the pointer is the lit one.
+/// first row stays unlit (lit, it read as chosen), and the row under the pointer is the highlighted one.
 abstract final class RetroDesktopLastInput {
   static bool _listening = false;
   static bool _byKey = false;
@@ -58,11 +58,21 @@ abstract final class RetroDesktopLastInput {
   }
 }
 
+/// The same as [retroDesktopMenuRowHighlighted].
+@Deprecated(
+  'Use retroDesktopMenuRowHighlighted. This was deprecated in retro_desktop_ui 4.1.0.',
+)
+bool retroDesktopMenuRowLit(Set<WidgetState> states, {required bool enabled}) =>
+    retroDesktopMenuRowHighlighted(states, enabled: enabled);
+
 /// Whether a menu's row stands lit: the keyboard's row once a key was the last input, else the row under the
 /// pointer. The look draws the two alike, in the highlight's bar, so a menu has one current row, as the period's had:
 /// with the pointer resting on one row and the keys on another, the keys' row alone. Opened by a click a menu lights
 /// none until the pointer or the keys move (the focus ui_core puts on its first row is the keys' place, unlit).
-bool retroDesktopMenuRowLit(Set<WidgetState> states, {required bool enabled}) =>
+bool retroDesktopMenuRowHighlighted(
+  Set<WidgetState> states, {
+  required bool enabled,
+}) =>
     enabled &&
     (RetroDesktopLastInput.byKey
         ? states.contains(WidgetState.focused)
@@ -84,7 +94,7 @@ Widget retroDesktopPanel(
   RetroDesktopStyle? component,
 }) {
   final t = RetroDesktopTheme.of(context);
-  return retroDesktopFace(
+  return retroDesktopSurface(
     shadows: [
       BoxShadow(
         color: t.colors.shade.withValues(
@@ -101,7 +111,7 @@ Widget retroDesktopPanel(
     ),
     style: style,
     padding: padding,
-    scale: RetroDesktopFaceScale.surface,
+    scale: RetroDesktopSurfaceScale.surface,
     child: child,
   );
 }
@@ -117,9 +127,10 @@ OutlinedBorder retroDesktopItemShape(RetroDesktopThemeData t) =>
       t.shapes.small,
     );
 
-/// A row of a menu, a list of options or a palette: lit in the highlight when
-/// [lit] (the keyboard's row, or the row a menu bar has open), its words in
-/// the highlight's ink; quieter when disabled. Hover changes nothing.
+/// The same as [retroDesktopHighlightRow].
+@Deprecated(
+  'Use retroDesktopHighlightRow. This was deprecated in retro_desktop_ui 4.1.0.',
+)
 Widget retroDesktopLitRow(
   BuildContext context, {
   required Widget child,
@@ -130,14 +141,36 @@ Widget retroDesktopLitRow(
     vertical: 10,
   ),
   OutlinedBorder? shape,
+}) => retroDesktopHighlightRow(
+  context,
+  child: child,
+  highlighted: lit,
+  enabled: enabled,
+  padding: padding,
+  shape: shape,
+);
+
+/// A row of a menu, a list of options or a palette: lit in the highlight when
+/// [lit] (the keyboard's row, or the row a menu bar has open), its text in
+/// the colour on the highlight; quieter when disabled. Hover changes nothing.
+Widget retroDesktopHighlightRow(
+  BuildContext context, {
+  required Widget child,
+  required bool highlighted,
+  bool enabled = true,
+  EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 10,
+  ),
+  OutlinedBorder? shape,
 }) {
   final t = RetroDesktopTheme.of(context);
   final c = t.colors;
-  final ink = lit ? c.onHighlight : (enabled ? c.text : c.textTertiary);
+  final ink = highlighted ? c.onHighlight : (enabled ? c.text : c.textTertiary);
   return DecoratedBox(
     decoration: ShapeDecoration(
       shape: shape ?? retroDesktopItemShape(t),
-      color: lit ? c.highlight : null,
+      color: highlighted ? c.highlight : null,
     ),
     child: DefaultTextStyle.merge(
       style: t.textTheme.body.copyWith(color: ink),
@@ -160,17 +193,39 @@ Widget retroDesktopLitRow(
   );
 }
 
-/// A segment's ground while it is held or chosen: Platinum's darker grey, or
-/// Chisel's sunken face over its held grey. Null draws nothing extra. Its words
-/// sink a pixel with the face unless [sink] is false (a list's chosen row,
-/// whose words stay on the list's one line).
+/// The same as [retroDesktopHeldWell].
+@Deprecated(
+  'Use retroDesktopHeldWell. This was deprecated in retro_desktop_ui 4.1.0.',
+)
+Widget retroDesktopHeldGround(
+  RetroDesktopThemeData t, {
+  required bool held,
+  required Widget child,
+  double bleed = 0,
+  OutlinedBorder? outline,
+  EdgeInsets reach = EdgeInsets.zero,
+  bool sink = true,
+}) => retroDesktopHeldWell(
+  t,
+  held: held,
+  child: child,
+  bleed: bleed,
+  outline: outline,
+  reach: reach,
+  sink: sink,
+);
+
+/// A segment's background while it is held or chosen: Platinum's darker grey, or
+/// Chisel's sunken surface over its held grey. Null draws nothing extra. Its text
+/// sinks a pixel with the surface unless [sink] is false (a list's chosen row,
+/// whose text stays on the list's one line).
 ///
 /// Platinum's well is a rectangle [bleed] taller than [child] above and below;
 /// given an [outline] (a frame's, square where the well meets no corner of it)
 /// it fills that outline's inner path instead, over [child] grown by [reach]:
 /// concentric with the frame, its corners the frame's less the outline's width,
 /// its turned-in bevel following them.
-Widget retroDesktopHeldGround(
+Widget retroDesktopHeldWell(
   RetroDesktopThemeData t, {
   required bool held,
   required Widget child,
@@ -235,7 +290,7 @@ Widget retroDesktopHeldGround(
 }
 
 /// A menu's row that takes the keyboard's focus as the pointer moves over it, so the keys go on from the row the
-/// pointer lit (beside [retroDesktopMenuRowLit]). Only a move does: a row that comes to stand under a resting pointer
+/// pointer lit (beside [retroDesktopMenuRowHighlighted]). Only a move does: a row that comes to stand under a resting pointer
 /// (a menu opened from the keys) leaves the keys where they are. Built inside the row's own [Focus]; it draws nothing.
 class RetroDesktopPointerFocus extends StatelessWidget {
   /// [child], a row that takes the focus under a moving pointer while [enabled].
@@ -439,7 +494,7 @@ Widget retroDesktopSunkenBox(
   final box = t.textFieldTheme.over(
     RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(t.colors.paper)),
   );
-  return retroDesktopFace(
+  return retroDesktopSurface(
     states: states,
     component: component?.over(box) ?? box,
     style: style,
@@ -462,6 +517,8 @@ Widget retroDesktopBareEditor(
   required TextEditingController controller,
   required FocusNode focusNode,
   String? hint,
+  Widget? hintWidget,
+  @Deprecated('Use hintWidget. This was deprecated in retro_desktop_ui 4.1.0.')
   Widget? hintWords,
   bool enabled = true,
   bool autofocus = false,
@@ -474,6 +531,7 @@ Widget retroDesktopBareEditor(
   String? semanticHint,
   bool? expanded,
 }) {
+  hintWidget ??= hintWords;
   final t = RetroDesktopTheme.of(context);
   final c = t.colors;
   // The text field's type and height: what is typed and hinted is set as the
@@ -527,11 +585,11 @@ Widget retroDesktopBareEditor(
               border: InputBorder.none,
               constraints: BoxConstraints(minHeight: least),
               contentPadding: EdgeInsets.symmetric(vertical: pad),
-              hintText: hintWords == null ? hint : null,
-              hint: hintWords == null
+              hintText: hintWidget == null ? hint : null,
+              hint: hintWidget == null
                   ? null
                   : RetroDesktopWords(
-                      hintWords,
+                      hintWidget,
                       style: style.copyWith(color: c.textTertiary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -548,8 +606,8 @@ Widget retroDesktopBareEditor(
 
 /// [child] hung [start] over its box's start edge: its box begins [start] in
 /// from the child's, which paints and is hit over the edge. A part with no
-/// surface at rest (a quiet button) keeps its words on its column's edge, and
-/// the face it shows held or focused stands out past it by its padding.
+/// surface at rest (a quiet button) keeps its text on its column's edge, and
+/// the surface it shows held or focused stands out past it by its padding.
 Widget retroDesktopOutdent({required double start, required Widget child}) =>
     start <= 0 ? child : _Outdent(start: start, child: child);
 

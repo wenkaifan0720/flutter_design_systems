@@ -1,4 +1,4 @@
-/// Shared host for the Retro Desktop gallery's demo screens and catalog specimens.
+/// Shared host for the Retro Desktop gallery's demo screens and specimens.
 ///
 /// Every demo renders inside the environment a Retro Desktop page gets live: a
 /// [RetroDesktopApp], themed by the preset the lab applied
@@ -352,7 +352,7 @@ class KitDesk extends StatelessWidget {
   );
 }
 
-/// Where a catalog specimen sits on its stage (the specimen's `frame` in
+/// Where a specimen sits on its stage (the specimen's `frame` in
 /// metadata.yaml names the same band): the bottom or top edge, a band across
 /// the middle, or the whole phone.
 class KitFrame {
@@ -375,7 +375,7 @@ class KitFrame {
 
 enum _KitPlace { bottom, top, band, screen }
 
-/// The stage a catalog specimen renders on: the host themed by [style] (a
+/// The stage a specimen renders on: the host themed by [style] (a
 /// preset resolved at runtime, so one compile draws every preset) in
 /// [brightness], on the page's ground, with [child] placed by [frame]. A
 /// specimen builder never names a style: the stage decides it.

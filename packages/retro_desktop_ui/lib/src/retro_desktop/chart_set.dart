@@ -38,7 +38,7 @@ class RetroDesktopLineChart extends StatelessWidget {
   /// The plot's height.
   final double height;
 
-  /// A value's words; null uses the number.
+  /// A value's text; null uses the number.
   final String Function(double)? format;
 
   /// What the chart says, for a screen reader.
@@ -121,7 +121,7 @@ class RetroDesktopBarChart extends StatelessWidget {
   /// The plot's height.
   final double height;
 
-  /// A value's words; null uses the number.
+  /// A value's text; null uses the number.
   final String Function(double)? format;
 
   /// What the chart says, for a screen reader.
@@ -173,7 +173,7 @@ class RetroDesktopBarChart extends StatelessWidget {
   }
 }
 
-/// A running amount as a line with the ground under it tinted: storage used, a balance.
+/// A running amount as a line with the background under it tinted: storage used, a balance.
 ///
 /// ```dart
 /// const RetroDesktopAreaChart(semanticLabel: 'Disk used', series: [RetroDesktopChartSeries('Disk used', [12, 15, 21, 24, 30])], labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'])
@@ -204,7 +204,7 @@ class RetroDesktopAreaChart extends StatelessWidget {
   /// The plot's height.
   final double height;
 
-  /// A value's words; null uses the number.
+  /// A value's text; null uses the number.
   final String Function(double)? format;
 
   /// What the chart says, for a screen reader.
@@ -287,7 +287,7 @@ class RetroDesktopPieChart extends StatelessWidget {
   /// The ring's height.
   final double height;
 
-  /// A value's words; null uses the number.
+  /// A value's text; null uses the number.
   final String Function(double)? format;
 
   /// What the chart says, for a screen reader.

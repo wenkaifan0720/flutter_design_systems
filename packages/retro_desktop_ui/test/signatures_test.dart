@@ -903,7 +903,7 @@ void main() {
         ],
         spanFrom: 1,
         spanTo: 50,
-        spanWords: const Text(longLine),
+        spanLabel: const Text(longLine),
         divider: 3,
         nowAt: 2,
       ),

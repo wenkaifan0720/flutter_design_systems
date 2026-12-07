@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -56,10 +55,7 @@ class _Delegate extends LocalizationsDelegate<RetroDesktopLocalizations> {
   @override
   bool isSupported(Locale locale) => true;
   @override
-  Future<RetroDesktopLocalizations> load(Locale locale) async {
-    await initializeDateFormatting('de');
-    return const _Words();
-  }
+  Future<RetroDesktopLocalizations> load(Locale locale) async => const _Words();
 
   @override
   bool shouldReload(_Delegate old) => false;
@@ -84,7 +80,7 @@ void main() {
 
   test('English fallback formats dates before any delegate loads', () {
     const words = RetroDesktopLocalizationsEn();
-    expect(words.formatDate(DateTime(2026, 11, 6)), 'November 6, 2026');
+    expect(words.formatDate(DateTime(2026, 11, 6)), 'Friday, November 6, 2026');
     expect(words.formatMonthYear(DateTime(2026, 11)), 'November 2026');
     expect(words.months.first, 'January');
     expect(words.weekdays.first, 'Mon');
@@ -98,7 +94,10 @@ void main() {
         const Locale('en', 'GB'),
       );
       expect(words.localeName, 'en_GB');
-      expect(words.formatDate(DateTime(2026, 11, 6)), '6 November 2026');
+      expect(
+        words.formatDate(DateTime(2026, 11, 6)),
+        'Friday, 6 November 2026',
+      );
       expect(words.weekdays.first, 'Mon');
       expect(words.weekdaysShort.first, 'Mo');
       expect(() => words.months.add('extra'), throwsUnsupportedError);
@@ -107,13 +106,15 @@ void main() {
 
   test(
     'custom words share locale-aware number, percent and date formatting',
-    () async {
-      await initializeDateFormatting('de');
+    () {
       const words = _Words();
       expect(words.formatNumber(1234.5), '1.234,5');
       expect(words.formatPercent(.25), '25\u00a0%');
       expect(words.formatInteger(6, digits: 2), '06');
-      expect(words.formatDate(DateTime(2026, 11, 6)), '6. November 2026');
+      expect(
+        words.formatDate(DateTime(2026, 11, 6)),
+        'Freitag, 6. November 2026',
+      );
       expect(words.months[2], 'März');
     },
   );

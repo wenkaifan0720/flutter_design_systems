@@ -207,7 +207,7 @@ class _HandlePainter extends CustomPainter {
 }
 
 /// The menu over a selection: Cut, Copy, Paste, Select all and what else the platform offers, as a bevelled strip on a
-/// phone and a card of rows by a desktop's pointer. Its words are `RetroDesktopLocalizations`'.
+/// phone and a card of rows by a desktop's pointer. Its text is `RetroDesktopLocalizations`'.
 ///
 /// ```dart
 /// TextField(contextMenuBuilder: RetroDesktopTextContextMenu.editable)
@@ -220,7 +220,7 @@ class RetroDesktopTextContextMenu extends StatelessWidget {
     required this.buttonItems,
   });
 
-  /// Where the selection is: the menu stands above it, or below when there is no room.
+  /// Where the selection is: the menu stands above it, or below when there is no space.
   final TextSelectionToolbarAnchors anchors;
 
   /// What the menu offers.
@@ -236,7 +236,7 @@ class RetroDesktopTextContextMenu extends StatelessWidget {
       );
 
   /// The menu for the field at [field], standing in the overlay at [context]:
-  /// it keeps the field's type scale, motion, words and look.
+  /// it keeps the field's type scale, motion, text and look.
   static Widget forField(
     BuildContext context,
     BuildContext field, {
@@ -262,7 +262,7 @@ class RetroDesktopTextContextMenu extends StatelessWidget {
     ),
   );
 
-  /// The words for [item]: its own label, else the part's word for its kind.
+  /// The text for [item]: its own label, else the part's word for its kind.
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
     if (item.label != null) return item.label!;
     final w = RetroDesktopLocalizations.of(context);

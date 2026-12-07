@@ -10,7 +10,7 @@ import '../fonts.dart';
 import '../theme.dart';
 
 /// The capitals' height over the size of [family] (a [TextStyle.fontFamily], a package-qualified name included): its
-/// face's in the theme's [RawTypefaceScope], else the reading face's.
+/// typeface's in the theme's [RawTypefaceScope], else the reading typeface's.
 double retroDesktopCapHeight(BuildContext context, String? family) {
   final scoped = RawTypefaceScope.capHeightOf(context, family);
   return scoped ?? _readingCaps(context);
@@ -21,7 +21,7 @@ double _readingCaps(BuildContext context) =>
     RetroDesktopTheme.of(context).typeface.body.capHeight ??
     RetroDesktopTypeface.atkinsonNext.capHeight!;
 
-/// [child], one line of words on a face, drawn with its capitals on its box's middle, found by the label's own face.
+/// [child], one line of text on a typeface, drawn with its capitals on its box's middle, found by the label's own typeface.
 class RetroDesktopCaps extends StatelessWidget {
   /// Wraps [child].
   const RetroDesktopCaps(this.child, {super.key});
@@ -34,7 +34,7 @@ class RetroDesktopCaps extends StatelessWidget {
       RawCapCenter(capHeightFactor: _readingCaps(context), child: child);
 }
 
-/// The first line of words in [style] (merged over the place's default) at the reader's text size: its height, and
+/// The first line of text in [style] (merged over the place's default) at the reader's text size: its height, and
 /// how far down it the middle of its capitals stands as the engine draws them, on the baseline it rounds to a whole
 /// pixel.
 ({double line, double middle}) retroDesktopCapsLine(
@@ -61,14 +61,14 @@ class RetroDesktopCaps extends StatelessWidget {
   return (line: line, middle: (baseline + .5).floorToDouble() - caps / 2);
 }
 
-/// A mark before a block of words, its middle on the capitals of their first line at the reader's text size, however
-/// tall the words are drawn: a fixed top offset put it above the line once the text grew. [style] is the words' style
+/// A mark before a block of text, its middle on the capitals of their first line at the reader's text size, however
+/// tall the text is drawn: a fixed top offset put it above the line once the text grew. [style] is the text's style
 /// (the place's default when null). It stands one line tall; the mark may reach over the lines above and below.
 class RetroDesktopOnCaps extends StatelessWidget {
-  /// Puts [child] on the first line of words in [style].
+  /// Puts [child] on the first line of text in [style].
   const RetroDesktopOnCaps({super.key, this.style, required this.child});
 
-  /// The words' style; null takes the place's default.
+  /// The text's style; null takes the place's default.
   final TextStyle? style;
 
   /// The mark.

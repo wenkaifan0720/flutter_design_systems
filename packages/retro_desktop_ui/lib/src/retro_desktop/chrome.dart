@@ -63,7 +63,7 @@ class RetroDesktopSystemMark extends StatelessWidget {
   /// Creates a [RetroDesktopSystemMark].
   const RetroDesktopSystemMark({super.key, this.size = 16});
 
-  /// The size of the visible face; minimum interactive reach is retained.
+  /// The size of the visible surface; minimum interactive reach is retained.
   final double size;
   @override
   Widget build(BuildContext context) => retroDesktopOwnSize(
@@ -435,7 +435,7 @@ class RetroDesktopNavigationBar extends StatelessWidget {
           onPressed: onDestinationSelected == null
               ? item.onPressed
               : () => onDestinationSelected!(index),
-          builder: (context, states) => retroDesktopFace(
+          builder: (context, states) => retroDesktopSurface(
             states: states,
             style: style,
             component: t.navigationBarTheme.over(
@@ -479,7 +479,7 @@ class RetroDesktopNavigationBar extends StatelessWidget {
     return RawToasterKeepClear(
       child: Semantics(
         container: true,
-        child: retroDesktopFace(
+        child: retroDesktopSurface(
           states: const {},
           style: style,
           component: t.navigationBarTheme.over(
@@ -487,7 +487,7 @@ class RetroDesktopNavigationBar extends StatelessWidget {
               backgroundColor: WidgetStatePropertyAll(c.platinum),
             ),
           ),
-          scale: RetroDesktopFaceScale.surface,
+          scale: RetroDesktopSurfaceScale.surface,
           padding: EdgeInsets.fromLTRB(
             8,
             7,
@@ -580,7 +580,7 @@ class _ModulePainter extends RetroDesktopPixelPainter {
 }
 
 /// A desktop's small live facts in a row of modules, flush to the screen's edge under the windows, ending in a grip.
-/// Three to five. A phone hasn't the room: give the same facts to a window as well if they matter there.
+/// Three to five. A phone hasn't the space: give the same facts to a window as well if they matter there.
 ///
 /// ```dart
 /// RetroDesktopDeskStrip(items: const [RetroDesktopStripItem('Sunrise 07:22', icon: Icon(RetroDesktopGlyphs.sunrise), highlighted: true), RetroDesktopStripItem('SW 24 km/h', icon: Icon(RetroDesktopGlyphs.wind))])
@@ -611,11 +611,11 @@ class RetroDesktopDeskStrip extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
       heightFactor: 1,
-      child: retroDesktopFace(
+      child: retroDesktopSurface(
         states: const {},
         component: t.toolbarTheme,
         style: style,
-        scale: RetroDesktopFaceScale.surface,
+        scale: RetroDesktopSurfaceScale.surface,
         padding: EdgeInsets.zero,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -1009,7 +1009,7 @@ class _StripPlace extends StatelessWidget {
       maxLines: wide ? 1 : null,
       overflow: wide ? TextOverflow.ellipsis : null,
     );
-    return retroDesktopFace(
+    return retroDesktopSurface(
       states: states,
       component: t.navigationBarTheme.over(
         RetroDesktopStyle(
@@ -1067,14 +1067,14 @@ class _ShellStrip extends StatelessWidget {
       ],
     );
     return RawToasterKeepClear(
-      child: retroDesktopFace(
+      child: retroDesktopSurface(
         states: const {},
         component: t.navigationBarTheme.over(
           RetroDesktopStyle(
             backgroundColor: WidgetStatePropertyAll(c.platinum),
           ),
         ),
-        scale: RetroDesktopFaceScale.surface,
+        scale: RetroDesktopSurfaceScale.surface,
         padding: EdgeInsets.fromLTRB(
           8,
           7,
@@ -1138,14 +1138,14 @@ class _ShellColumn extends StatelessWidget {
     final act = action;
     return SizedBox(
       width: width,
-      child: retroDesktopFace(
+      child: retroDesktopSurface(
         states: const {},
         component: t.navigationBarTheme.over(
           RetroDesktopStyle(
             backgroundColor: WidgetStatePropertyAll(c.platinum),
           ),
         ),
-        scale: RetroDesktopFaceScale.surface,
+        scale: RetroDesktopSurfaceScale.surface,
         padding: EdgeInsets.fromLTRB(
           8,
           8 + MediaQuery.paddingOf(context).top,
@@ -1666,7 +1666,7 @@ class _PageScrollState extends State<_PageScroll> {
 }
 
 /// The way out of a pushed page or a sheet: a raised triangle or cross. In the menu bar it's a small one, on a phone
-/// with room around it for a thumb.
+/// with space around it for a thumb.
 ///
 /// ```dart
 /// RetroDesktopBackButton(onPressed: () => Navigator.maybePop(context))
@@ -1824,10 +1824,10 @@ class RetroDesktopAppBar extends StatelessWidget {
               );
             },
           );
-    return retroDesktopFace(
+    return retroDesktopSurface(
       states: const {},
       style: style,
-      scale: RetroDesktopFaceScale.surface,
+      scale: RetroDesktopSurfaceScale.surface,
       component: t.appBarTheme.over(
         RetroDesktopStyle(
           backgroundColor: WidgetStatePropertyAll(t.colors.platinumLight),
@@ -1865,7 +1865,7 @@ class RetroDesktopAppBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (title != null)
-                      RetroDesktopWords(
+                      RetroDesktopSlotText(
                         title!,
                         style: t.textTheme.sub
                             .merge(words)
@@ -1875,7 +1875,7 @@ class RetroDesktopAppBar extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     if (subtitle != null)
-                      RetroDesktopWords(
+                      RetroDesktopSlotText(
                         subtitle!,
                         style: t.textTheme.meta
                             .merge(words)
@@ -1943,7 +1943,7 @@ class _PhotoEdge extends RetroDesktopPixelPainter {
 }
 
 /// A picture from [image], in a hairline frame; until it loads, or if it never does, a panel with the system's mark
-/// ([placeholder] stands in for it), one step off the machine by day and dark at night, so pictures read as a set. It takes the width it's
+/// ([placeholder] stands in for it), one step off the machine in light mode and dark in dark mode, so pictures read as a set. It takes the width it's
 /// given and sets its height by [aspect].
 ///
 /// ```dart
@@ -2088,7 +2088,7 @@ class RetroDesktopMedia extends StatelessWidget {
   }
 }
 
-/// A picture over its words, the picture bleeding to a small raised frame: one piece of a collection, a place, a
+/// A picture over its text, the picture bleeding to a small raised frame: one piece of a collection, a place, a
 /// person. The picture is [image]. A piece with no picture of its own takes an [art] instead, drawn large in
 /// the picture's place: never a shelf of missing pictures. Lay them out in `RetroDesktopGridOf`, inside a window.
 ///
@@ -2133,7 +2133,7 @@ class RetroDesktopPictureCard extends StatelessWidget {
   /// Secondary information displayed with the main content.
   final Widget? subtitle;
 
-  /// A number that belongs to the piece, in the system face.
+  /// A number that belongs to the piece, in the system typeface.
   final Widget? figure;
 
   /// A `RetroDesktopFlag` or `RetroDesktopChip`.
@@ -2156,11 +2156,11 @@ class RetroDesktopPictureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
-    Widget card(Set<WidgetState> states) => retroDesktopFace(
+    Widget card(Set<WidgetState> states) => retroDesktopSurface(
       states: states,
       component: t.cardTheme,
       style: style,
-      scale: RetroDesktopFaceScale.surface,
+      scale: RetroDesktopSurfaceScale.surface,
       padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(RetroDesktopSpacing.px),
@@ -2206,9 +2206,9 @@ class RetroDesktopPictureCard extends StatelessWidget {
                 child: RetroDesktopColumn(
                   gap: 2,
                   children: [
-                    RetroDesktopWords(title, style: t.textTheme.row),
+                    RetroDesktopSlotText(title, style: t.textTheme.row),
                     if (subtitle != null)
-                      RetroDesktopWords(subtitle!, style: t.textTheme.meta),
+                      RetroDesktopSlotText(subtitle!, style: t.textTheme.meta),
                     if (figure != null || trailing != null)
                       Padding(
                         padding: const EdgeInsets.only(
@@ -2217,7 +2217,7 @@ class RetroDesktopPictureCard extends StatelessWidget {
                         child: RetroDesktopSplit(
                           start: figure == null
                               ? const SizedBox.shrink()
-                              : RetroDesktopWords(
+                              : RetroDesktopSlotText(
                                   figure!,
                                   style: t.textTheme.small,
                                 ),
@@ -2352,13 +2352,13 @@ class RetroDesktopLoadingState extends StatelessWidget {
                       child: RetroDesktopCircularProgressIndicator(size: 32),
                     ),
                     const SizedBox(height: RetroDesktopSpacing.s10),
-                    RetroDesktopWords(
+                    RetroDesktopSlotText(
                       name,
                       style: t.textTheme.head,
                       textAlign: TextAlign.center,
                     ),
                     if (message != null)
-                      RetroDesktopWords(
+                      RetroDesktopSlotText(
                         message!,
                         style: t.textTheme.body,
                         textAlign: TextAlign.center,

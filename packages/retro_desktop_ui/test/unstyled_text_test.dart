@@ -20,7 +20,7 @@ import 'shape_fit_test.dart' show shapeSpecimens;
 import 'support.dart';
 
 Set<String> faces(RetroDesktopThemeData theme) => {
-  for (final face in theme.typeface.faces) ?face.fontFamily,
+  for (final face in theme.typeface.typefaces) ?face.fontFamily,
   retroDesktopFontFamily('Jersey15'),
 };
 

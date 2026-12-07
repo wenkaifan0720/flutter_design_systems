@@ -219,7 +219,7 @@ class _SideNavigation extends StatelessWidget {
                     // places: no button face, the chosen one in the
                     // selection fill, a held one a shade darker; focus rings
                     // inside the row, which meets its neighbours.
-                    builder: (context, states) => retroDesktopFace(
+                    builder: (context, states) => retroDesktopSurface(
                       states: states,
                       bevel: false,
                       ringInside: true,
@@ -414,10 +414,10 @@ class _PageDotsState extends State<RetroDesktopPageDots> {
                         minWidth: 12,
                         minHeight: 12,
                       ),
-                      child: retroDesktopFace(
+                      child: retroDesktopSurface(
                         states: states,
                         // A status dot: round wherever the family rounds.
-                        scale: RetroDesktopFaceScale.mark,
+                        scale: RetroDesktopSurfaceScale.mark,
                         component: t.badgeTheme,
                         style: widget.style,
                         padding: EdgeInsets.zero,

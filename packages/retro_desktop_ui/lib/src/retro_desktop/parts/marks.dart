@@ -13,16 +13,20 @@ import '../pixels.dart';
 import '../theme.dart';
 import '../tone.dart';
 
-/// Draws [rows] (one character a cell, `.` empty) in [inks], centred in its box, in whole cells where the box allows.
+/// Draws [rows] (one character a cell, `.` empty) in [colors], centred in its box, in whole cells where the box allows.
 class RetroDesktopArtPainter extends RetroDesktopPixelPainter {
   /// Creates a [RetroDesktopArtPainter].
-  const RetroDesktopArtPainter(this.rows, this.inks);
+  const RetroDesktopArtPainter(this.rows, this.colors);
 
   /// The picture, one string a row, one character a cell.
   final List<String> rows;
 
   /// The colour each character stands for; a character without one is left empty.
-  final Map<String, Color> inks;
+  final Map<String, Color> colors;
+
+  /// The same as [colors].
+  @Deprecated('Use colors. This was deprecated in retro_desktop_ui 4.1.0.')
+  Map<String, Color> get inks => colors;
 
   @override
   void paint(RetroDesktopPixelGrid px, Size size) {
@@ -36,7 +40,7 @@ class RetroDesktopArtPainter extends RetroDesktopPixelPainter {
       final row = rows[y];
       var x = 0;
       while (x < row.length) {
-        final ink = inks[row[x]];
+        final ink = colors[row[x]];
         var end = x + 1;
         while (end < row.length && row[end] == row[x]) {
           end++;
@@ -59,7 +63,7 @@ class RetroDesktopArtPainter extends RetroDesktopPixelPainter {
 
   @override
   bool shouldRepaint(RetroDesktopArtPainter old) {
-    if (old.rows.length != rows.length || old.inks.length != inks.length) {
+    if (old.rows.length != rows.length || old.colors.length != colors.length) {
       return true;
     }
     for (var i = 0; i < rows.length; i++) {
@@ -67,8 +71,8 @@ class RetroDesktopArtPainter extends RetroDesktopPixelPainter {
         return true;
       }
     }
-    for (final MapEntry(:key, :value) in inks.entries) {
-      if (old.inks[key] != value) {
+    for (final MapEntry(:key, :value) in colors.entries) {
+      if (old.colors[key] != value) {
         return true;
       }
     }
@@ -170,7 +174,7 @@ final _stopOctagon = _stop(true);
 final _stopDisc = _stop(false);
 
 /// The picture an alert of [tone] opens with, [size] square: the note balloon (information), the balloon with a tick
-/// (success), the caution triangle (warning) or the stop sign (danger), in [t]'s appearance and alert inks.
+/// (success), the caution triangle (warning) or the stop sign (danger), in [t]'s appearance and alert text colours.
 Widget retroDesktopAlertArt(
   RetroDesktopThemeData t,
   RetroDesktopTone tone, {

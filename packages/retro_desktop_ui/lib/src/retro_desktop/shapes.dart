@@ -260,10 +260,10 @@ class RetroDesktopBorder extends OutlinedBorder {
 
 /// How a bevel is drawn: the light along the top and the start, the shade along the bottom and the end.
 ///
-/// Platinum's is [soft]: one step [depth] wide inside a dark outline, its face darkening when pressed. Chisel's is
+/// Platinum's is [soft]: one step [depth] wide inside a dark outline, its surface darkening when pressed. Chisel's is
 /// [chiselled]: [hard], two steps each [depth] wide with no outline round them, the whole bevel turned inside out and
 /// the label moved a pixel while pressed ([insetOnPress]). A [hard] bevel is the mid-90s PC's hand throughout: flat
-/// faces, sunken fields and chosen segments, a frame of two steps round a window.
+/// surfaces, sunken fields and chosen segments, a frame of two steps round a window.
 ///
 /// ```dart
 /// const RetroDesktopBevel(depth: 2, hard: true, insetOnPress: true)
@@ -292,7 +292,7 @@ class RetroDesktopBevel with Diagnosticable {
   /// Whether the bevel is the hard two-step kind (the mid-90s PC's), not Platinum's soft one.
   final bool hard;
 
-  /// Whether a pressed face turns its bevel inside out and moves its label a pixel down and toward the end.
+  /// Whether a pressed surface turns its bevel inside out and moves its label a pixel down and toward the end.
   final bool insetOnPress;
 
   /// A copy with the given values replaced.
@@ -344,10 +344,10 @@ enum RetroDesktopTitleFinish {
   /// Platinum's horizontal pinstripes, the bevel's light and shade a line apart.
   pinstripes,
 
-  /// One solid band in the highlight, the title in the highlight's ink: Chisel's.
+  /// One solid band in the highlight, the title in the colour on the highlight: Chisel's.
   band,
 
-  /// The highlight running into its lighter mid tone across the bar, the title in the highlight's ink.
+  /// The highlight running into its lighter mid tone across the bar, the title in the colour on the highlight.
   gradient,
 
   /// A 50% dither of the highlight on the window's grey, one pixel a cell.
@@ -400,8 +400,12 @@ class RetroDesktopTitleBar with Diagnosticable {
   /// The window's controls.
   final RetroDesktopTitleControls controls;
 
-  /// Whether the active bar is filled with the highlight, so its title takes the highlight's ink.
-  bool get lit =>
+  /// The same as [highlighted].
+  @Deprecated('Use highlighted. This was deprecated in retro_desktop_ui 4.1.0.')
+  bool get lit => highlighted;
+
+  /// Whether the active bar is filled with the highlight, so its title takes the colour on the highlight.
+  bool get highlighted =>
       finish == RetroDesktopTitleFinish.band ||
       finish == RetroDesktopTitleFinish.gradient;
 
@@ -484,8 +488,8 @@ class RetroDesktopAppearance with Diagnosticable {
   });
 
   /// The mid-90s PC: square corners everywhere, a hard two-step bevel (light above and toward the start, dark below
-  /// and toward the end; fields sunk the other way), a pressed face that inverts its bevel and moves its label one
-  /// pixel, a dotted focus rectangle inside the face, an hourglass, and a solid title bar with the title at its start
+  /// and toward the end; fields sunk the other way), a pressed surface that inverts its bevel and moves its label one
+  /// pixel, a dotted focus rectangle inside the surface, an hourglass, and a solid title bar with the title at its start
   /// and square buttons at its end.
   static const RetroDesktopAppearance chisel = RetroDesktopAppearance(
     name: 'chisel',
@@ -497,7 +501,7 @@ class RetroDesktopAppearance with Diagnosticable {
   );
 
   /// The late-90s platinum desktop, the default: grey plates in a one-pixel dark outline round a soft one-step bevel,
-  /// push buttons and popups in a small rounded rectangle, windows and fields square, a pressed face that darkens
+  /// push buttons and popups in a small rounded rectangle, windows and fields square, a pressed surface that darkens
   /// without moving, a two-pixel focus ring outside the part in the accent, a wristwatch, and a pinstriped title bar
   /// with the title centred and a close box at its start.
   static const RetroDesktopAppearance platinum = RetroDesktopAppearance(
@@ -513,7 +517,7 @@ class RetroDesktopAppearance with Diagnosticable {
   /// The outlines by role.
   final RetroDesktopShapes shapes;
 
-  /// The bevel every raised and sunken face draws.
+  /// The bevel every raised and sunken surface draws.
   final RetroDesktopBevel bevel;
 
   /// The keyboard focus ring; its colour, when it gives none, the theme's.
@@ -852,20 +856,21 @@ class RetroDesktopShapes with Diagnosticable {
     TextDirection textDirection = TextDirection.ltr,
   }) => _offset(outline, amount, textDirection);
 
-  /// [inner] unless its rounded corners have shrunk below [floor]'s, then
-  /// [floor]: a highlight set well inside a rounded surface (a menu item)
+  /// [inner] unless its rounded corners have shrunk below [minimum]'s, then
+  /// [minimum]: a highlight set well inside a rounded surface (a menu item)
   /// keeps the family's control corners rather than going square. Square and
   /// cut families are left as they are: their menus select in square bars.
   static OutlinedBorder atLeast(
     OutlinedBorder inner,
-    OutlinedBorder floor, {
+    OutlinedBorder minimum, {
     TextDirection textDirection = TextDirection.ltr,
   }) {
-    if (inner is! RoundedRectangleBorder || floor is! RoundedRectangleBorder) {
+    if (inner is! RoundedRectangleBorder ||
+        minimum is! RoundedRectangleBorder) {
       return inner;
     }
     final have = inner.borderRadius.resolve(textDirection);
-    final want = floor.borderRadius.resolve(textDirection);
+    final want = minimum.borderRadius.resolve(textDirection);
     Radius most(Radius a, Radius b) =>
         Radius.elliptical(math.max(a.x, b.x), math.max(a.y, b.y));
     return inner.copyWith(

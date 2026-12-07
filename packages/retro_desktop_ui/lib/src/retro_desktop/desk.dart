@@ -8,11 +8,11 @@ import 'component_themes.dart' show RetroDesktopStyle;
 import 'parts/face.dart' show retroDesktopPartStyled;
 
 /// What the desk under the windows is drawn with: one colour, a small bitmap tiled as the period's pattern editor drew
-/// one (each set bit a pixel of [ink] on [paper]), or a tiled picture. A [Decoration], so an app also paints it
+/// one (each set bit a pixel of [color] on [paper]), or a tiled picture. A [Decoration], so an app also paints it
 /// anywhere with a `DecoratedBox`.
 ///
 /// The default desk is [RetroDesktopPattern.solid] in the theme's `colors.desktop`. A colour left null takes the
-/// theme's where the desk is drawn ([RetroDesktopDesk]): the paper its `desktop`, the ink its `desktopThreadDark`.
+/// theme's where the desk is drawn ([RetroDesktopDesk]): the paper its `desktop`, the set pixels its `desktopThreadDark`.
 ///
 /// ```dart
 /// RetroDesktopThemeData(colors: colors, desktop: RetroDesktopPattern.bricks)
@@ -22,24 +22,27 @@ class RetroDesktopPattern extends Decoration {
   /// One colour; the theme's desktop when null.
   const RetroDesktopPattern.solid({Color? color})
     : paper = color,
-      ink = null,
+      color = null,
       rows = const [],
       cell = 1,
       image = null;
 
-  /// A bitmap tiled across the desk: [rows] of '1' (a pixel of [ink]) and '0' (a pixel of [paper]), all of one length,
+  /// A bitmap tiled across the desk: [rows] of '1' (a pixel of [color]) and '0' (a pixel of [paper]), all of one length,
   /// each pixel [cell] logical pixels square (drawn on whole device pixels).
   const RetroDesktopPattern.bitmap(
     this.rows, {
-    this.ink,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in retro_desktop_ui 4.1.0.')
+    Color? ink,
     this.paper,
     this.cell = 1,
-  }) : assert(cell > 0),
+  }) : color = color ?? ink,
+       assert(cell > 0),
        image = null;
 
   /// A picture tiled across the desk over [paper], at its own size, drawn without smoothing.
   const RetroDesktopPattern.image(ImageProvider this.image, {this.paper})
-    : ink = null,
+    : color = null,
       rows = const [],
       cell = 1;
 
@@ -85,13 +88,17 @@ class RetroDesktopPattern extends Decoration {
     '11000001',
   ]);
 
-  /// The bitmap's rows, '1' ink and '0' paper; empty for a solid desk or a picture.
+  /// The bitmap's rows, '1' [color] and '0' [paper]; empty for a solid desk or a picture.
   final List<String> rows;
 
-  /// The bitmap's ink; the theme's `desktopThreadDark` when null.
-  final Color? ink;
+  /// The bitmap's colour; the theme's `desktopThreadDark` when null.
+  final Color? color;
 
-  /// The ground; the theme's `desktop` when null.
+  /// The same as [color].
+  @Deprecated('Use color. This was deprecated in retro_desktop_ui 4.1.0.')
+  Color? get ink => color;
+
+  /// The background; the theme's `desktop` when null.
   final Color? paper;
 
   /// A bitmap pixel's side in logical pixels.
@@ -110,7 +117,7 @@ class RetroDesktopPattern extends Decoration {
     }
     return RetroDesktopPattern.bitmap(
       rows,
-      ink: ink ?? colors.desktopThreadDark,
+      color: color ?? colors.desktopThreadDark,
       paper: paper ?? colors.desktop,
       cell: cell,
     );
@@ -136,13 +143,13 @@ class RetroDesktopPattern extends Decoration {
   bool operator ==(Object other) =>
       other is RetroDesktopPattern &&
       listEquals(other.rows, rows) &&
-      other.ink == ink &&
+      other.color == color &&
       other.paper == paper &&
       other.cell == cell &&
       other.image == image;
   @override
   int get hashCode =>
-      Object.hash(Object.hashAll(rows), ink, paper, cell, image);
+      Object.hash(Object.hashAll(rows), color, paper, cell, image);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -151,7 +158,7 @@ class RetroDesktopPattern extends Decoration {
       ..add(
         IterableProperty<String>('rows', rows, defaultValue: const <String>[]),
       )
-      ..add(ColorProperty('ink', ink, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null))
       ..add(ColorProperty('paper', paper, defaultValue: null))
       ..add(DoubleProperty('cell', cell, defaultValue: 1))
       ..add(
@@ -176,7 +183,7 @@ class _PatternPainter extends BoxPainter {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     final ink = Paint()
-      ..color = pattern.ink ?? const Color(0xFF000000)
+      ..color = pattern.color ?? const Color(0xFF000000)
       ..isAntiAlias = false;
     for (var y = 0; y < rows.length; y++) {
       final row = rows[y];

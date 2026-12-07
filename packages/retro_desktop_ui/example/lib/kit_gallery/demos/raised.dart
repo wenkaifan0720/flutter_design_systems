@@ -159,7 +159,7 @@ Widget kitSpecimenTooltip() => kitAction(
   ),
 );
 Widget kitTooltipFace() =>
-    const RetroDesktopTooltipFace(message: 'Search every document');
+    const RetroDesktopTooltipSurface(message: 'Search every document');
 Widget kitSpecimenSnackBar() => kitDismissible(
   'snack bar',
   (close) => RetroDesktopSnackBar(

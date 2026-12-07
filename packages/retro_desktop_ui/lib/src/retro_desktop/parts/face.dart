@@ -18,38 +18,46 @@ import 'glyph.dart';
 import 'words.dart';
 import 'face_bounds.dart';
 
-/// Internal surface scale; public shape slots remain OutlinedBorder values.
+/// The scale a surface is drawn at: its corners and outline follow it; public shape slots remain [OutlinedBorder]
+/// values.
+// ignore: deprecated_member_use_from_same_package
+typedef RetroDesktopSurfaceScale = RetroDesktopFaceScale;
+
+/// The same as [RetroDesktopSurfaceScale].
+@Deprecated(
+  'Use RetroDesktopSurfaceScale. This was deprecated in retro_desktop_ui 4.1.0.',
+)
 enum RetroDesktopFaceScale {
-  /// A compact interactive control face: a field, a checkbox, a stepper.
+  /// A compact interactive control surface: a field, a checkbox, a stepper.
   control,
 
   /// A push button, popup or chip: the appearance's button outline.
   button,
 
-  /// A content surface with the look's rim.
+  /// A content surface with the look's edge.
   surface,
 
-  /// A desktop window face.
+  /// A desktop window surface.
   window,
 
-  /// A small identifying mark or avatar face.
+  /// A small identifying mark or avatar surface.
   mark,
 }
 
-/// The outline that content flush inside the nearest face meets, so a row's
+/// The outline that content flush inside the nearest surface meets, so a row's
 /// fill and highlight take the group's corners on its first and last rows.
 class RetroDesktopInnerOutline extends InheritedWidget {
-  /// Provides [outline] to the face's content.
+  /// Provides [outline] to the surface's content.
   const RetroDesktopInnerOutline({
     super.key,
     required this.outline,
     required super.child,
   });
 
-  /// The face's outline, inset by its rim and padding.
+  /// The surface's outline, inset by its edge and padding.
   final OutlinedBorder outline;
 
-  /// The nearest face's inner outline, if any.
+  /// The nearest surface's inner outline, if any.
   static OutlinedBorder? maybeOf(BuildContext context) => context
       .getInheritedWidgetOfExactType<RetroDesktopInnerOutline>()
       ?.outline;
@@ -108,9 +116,9 @@ OutlinedBorder retroDesktopRowShape(BuildContext context) {
   );
 }
 
-/// The outline of content flush inside the nearest face, [inset] further in:
-/// the face's inner corners on the [top] and [bottom] edges it meets, square
-/// on the others (concentric with the face where they meet it).
+/// The outline of content flush inside the nearest surface, [inset] further in:
+/// the surface's inner corners on the [top] and [bottom] edges it meets, square
+/// on the others (concentric with the surface where they meet it).
 OutlinedBorder retroDesktopEdgeShape(
   BuildContext context, {
   required bool top,
@@ -143,31 +151,80 @@ OutlinedBorder retroDesktopEdgeShape(
       : const RoundedRectangleBorder();
 }
 
-/// Draws the shared state-resolved face for a control or surface, in the
-/// theme's appearance: Platinum's outline and soft one-step bevel (a [gradient]
-/// face, darkened when pressed), or Chisel's hard two-step bevel on a [flat]
-/// face whose label moves a pixel down and toward the end (away from the
-/// light, at the top start) when pressed.
-/// [openBottom] joins a selected folder tab to its panel without covering content;
-/// [openDepth] is how far the tab's foot reaches into the panel below the
-/// panel's outline, where the tab's sides stop (its outline at the panel's
-/// rule, its bevel a row lower, meeting the panel's).
-/// [defaultRing] draws the appearance's default-button ring outside the face;
-/// with [ringInBox] the ring stands inside the part's box, the face giving it
-/// its room, so the part shows the size of every button beside it. [ringColor]
-/// inks the ring in place of the frame's.
-///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-/// `foregroundBuilder`.
+/// The same as [retroDesktopSurface].
+@Deprecated(
+  'Use retroDesktopSurface. This was deprecated in retro_desktop_ui 4.1.0.',
+)
 Widget retroDesktopFace({
   required Widget child,
   required Set<WidgetState> states,
   required RetroDesktopStyle component,
   RetroDesktopStyle? style,
   RetroDesktopFaceScale scale = RetroDesktopFaceScale.control,
+  bool sunken = false,
+  bool bevel = true,
+  bool dashed = false,
+  bool openBottom = false,
+  double openDepth = 0,
+  bool ringInside = false,
+  bool defaultRing = false,
+  bool ringInBox = false,
+  Color? ringColor,
+  ({Color light, Color shade})? bevelTint,
+  Gradient? gradient,
+  Color? flat,
+  List<BoxShadow>? shadows,
+  EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 8,
+  ),
+}) => retroDesktopSurface(
+  child: child,
+  states: states,
+  component: component,
+  style: style,
+  scale: scale,
+  sunken: sunken,
+  bevel: bevel,
+  dashed: dashed,
+  openBottom: openBottom,
+  openDepth: openDepth,
+  ringInside: ringInside,
+  defaultRing: defaultRing,
+  ringInBox: ringInBox,
+  ringColor: ringColor,
+  bevelTint: bevelTint,
+  gradient: gradient,
+  flat: flat,
+  shadows: shadows,
+  padding: padding,
+);
+
+/// Draws the shared state-resolved surface for a control or surface, in the
+/// theme's appearance: Platinum's outline and soft one-step bevel (a [gradient]
+/// surface, darkened when pressed), or Chisel's hard two-step bevel on a [flat]
+/// surface whose label moves a pixel down and toward the end (away from the
+/// light, at the top start) when pressed.
+/// [openBottom] joins a selected folder tab to its panel without covering content;
+/// [openDepth] is how far the tab's foot reaches into the panel below the
+/// panel's outline, where the tab's sides stop (its outline at the panel's
+/// rule, its bevel a row lower, meeting the panel's).
+/// [defaultRing] draws the appearance's default-button ring outside the surface;
+/// with [ringInBox] the ring stands inside the part's box, the surface giving it
+/// its space, so the part shows the size of every button beside it. [ringColor]
+/// text colours the ring in place of the frame's.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
+/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+/// `foregroundBuilder`.
+Widget retroDesktopSurface({
+  required Widget child,
+  required Set<WidgetState> states,
+  required RetroDesktopStyle component,
+  RetroDesktopStyle? style,
+  RetroDesktopSurfaceScale scale = RetroDesktopSurfaceScale.control,
   bool sunken = false,
   bool bevel = true,
   bool dashed = false,
@@ -207,15 +264,15 @@ Widget retroDesktopFace({
   child: child,
 );
 
-/// A field's note under it: its helper in the meta grey, or its error in ink
-/// after the warning sign. The look has no red; the sign and the darker words
-/// are how an error reads as one, in both appearances.
+/// A field's note under it: its helper in the meta grey, or its error in the text colour
+/// after the warning sign. The look has no red; the sign and the darker text
+/// is how an error reads as one, in both appearances.
 Widget retroDesktopFieldNote(
   RetroDesktopThemeData t,
-  Widget words, {
+  Widget child, {
   required bool error,
 }) {
-  if (!error) return RetroDesktopWords(words, style: t.textTheme.meta);
+  if (!error) return RetroDesktopSlotText(child, style: t.textTheme.meta);
   final style = t.textTheme.meta.copyWith(color: t.colors.text);
   final size = (style.fontSize ?? 12) + 2;
   return Row(
@@ -228,15 +285,15 @@ Widget retroDesktopFieldNote(
         child: Icon(RetroDesktopGlyphs.warning, size: size, color: style.color),
       ),
       const SizedBox(width: RetroDesktopSpacing.s4 + RetroDesktopSpacing.px),
-      Expanded(child: RetroDesktopWords(words, style: style)),
+      Expanded(child: RetroDesktopSlotText(child, style: style)),
     ],
   );
 }
 
-/// A field's box while its value is wrong: a 2 lp line in the words' ink round it, over its sunk edge, as the note
-/// under it gains the warning sign. The look has no red; the heavier edge is how the box itself reads as wrong, by day
-/// and by night, and it stays inside the box, so the focus ring outside it still shows. It stands round the box with or
-/// without an error, drawing only while [on], so an error that turns up leaves the box's editor, its words and its
+/// A field's box while its value is wrong: a 2 lp line in the text colour round it, over its sunk edge, as the note
+/// under it gains the warning sign. The look has no red; the heavier edge is how the box itself reads as wrong, in light
+/// and dark mode, and it stays inside the box, so the focus ring outside it still shows. It stands round the box with or
+/// without an error, drawing only while [on], so an error that turns up leaves the box's editor, its text and its
 /// focus where they are.
 Widget retroDesktopErrorEdge(
   RetroDesktopThemeData t,
@@ -256,13 +313,13 @@ Widget retroDesktopErrorEdge(
 );
 
 /// The fill of a Chisel checkbox or radio while the pointer holds it: the PC
-/// greyed the white box until the button came up. By night the box is darker
-/// than the face, so it lifts to the lighter grey.
+/// greyed the white box until the button came up. In dark mode the box is darker
+/// than the surface, so it lifts to the lighter grey.
 Color retroDesktopChiselHeldBox(RetroDesktopColors c) =>
     c.brightness == Brightness.dark ? c.platinumLight : c.platinum;
 
 /// The one flat tone a part's [gradient] stands for: its colour half way along. No part fades (the material law); a
-/// part keeps its tones as a gradient so a pressed face and a default face read as they did, and paints this one.
+/// part keeps its tones as a gradient so a pressed surface and a default surface read as they did, and paints this one.
 Color retroDesktopMiddleTone(Gradient gradient) {
   final colors = gradient.colors;
   if (colors.length == 1) return colors.single;
@@ -280,9 +337,9 @@ Color retroDesktopMiddleTone(Gradient gradient) {
 }
 
 /// A plain glyph that presses, inside a field's box at its end: a password's
-/// eye, a search's clear. It has no face of its own (the field is its face),
-/// its glyph in the field's secondary ink, the ink's own colour while held;
-/// on a desk its reach is the pointer's floor, which the field's line holds,
+/// eye, a search's clear. It has no surface of its own (the field is its surface),
+/// its glyph in the field's secondary text colour, the text colour itself while held;
+/// on a desk its reach is the pointer's minimum, which the field's line holds,
 /// its glyph on the field's end inset.
 Widget retroDesktopFieldButton(
   BuildContext context, {
@@ -309,8 +366,14 @@ Widget retroDesktopFieldButton(
   );
 }
 
-/// The rim a face draws around its content: its outline and its bevel.
-double retroDesktopFaceRim(RetroDesktopThemeData t) =>
+/// The same as [retroDesktopEdgeWidth].
+@Deprecated(
+  'Use retroDesktopEdgeWidth. This was deprecated in retro_desktop_ui 4.1.0.',
+)
+double retroDesktopFaceRim(RetroDesktopThemeData t) => retroDesktopEdgeWidth(t);
+
+/// The edge a surface draws around its content: its outline and its bevel.
+double retroDesktopEdgeWidth(RetroDesktopThemeData t) =>
     t.strokes.regular + retroDesktopBevelWidth(t);
 
 /// How wide a raised part's bevel is drawn: the theme's hairline times its bevel's depth.
@@ -319,15 +382,19 @@ double retroDesktopBevelWidth(RetroDesktopThemeData t) =>
 
 /// The focus ring of a part joined to its neighbours (a folder tab, a place on the menu bar, a stepper's value): inside
 /// the part, as a segmented button's cell draws it, so it crosses no neighbour and no outline it shares. Platinum's
-/// ring, outside a part that stands alone, here takes its gap inside [rim] (the part's own outline and bevel; none for
-/// a part that draws neither); Chisel's dotted rectangle stands inside every face already and keeps its place. With no
-/// [focused], the ring follows the press above and takes its feedback ahead of the face in [child], which then draws
-/// none: build it in the press's builder, as a face is, so it reads the press's states as they change.
+/// ring, outside a part that stands alone, here takes its gap inside [outlineWidth] (the part's own outline and bevel; none for
+/// a part that draws neither); Chisel's dotted rectangle stands inside every surface already and keeps its place. With no
+/// [focused], the ring follows the press above and takes its feedback ahead of the surface in [child], which then draws
+/// none: build it in the press's builder, as a surface is, so it reads the press's states as they change.
 Widget retroDesktopJoinedRing({
   required OutlinedBorder shape,
   required Widget child,
   bool? focused,
-  double rim = 0,
+  double outlineWidth = 0,
+  @Deprecated(
+    'Use outlineWidth. This was deprecated in retro_desktop_ui 4.1.0.',
+  )
+  double? rim,
   Color? insideColor,
 }) => Builder(
   builder: (context) {
@@ -338,7 +405,7 @@ Widget retroDesktopJoinedRing({
       if (claim == null || !claim.claim(context, claim.states)) return child;
       on = claim.states.contains(WidgetState.focused);
     }
-    final inset = t.focus.inside ? 0.0 : rim;
+    final inset = t.focus.inside ? 0.0 : (rim ?? outlineWidth);
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -366,11 +433,18 @@ Widget retroDesktopJoinedRing({
   },
 );
 
-/// The height a button's face shows, a line button's: one line of its words,
-/// its padding at the theme's density, and its rim. Every control that stands
+/// The same as [retroDesktopButtonSurfaceHeight].
+@Deprecated(
+  'Use retroDesktopButtonSurfaceHeight. This was deprecated in retro_desktop_ui 4.1.0.',
+)
+double retroDesktopButtonFaceHeight(BuildContext context) =>
+    retroDesktopButtonSurfaceHeight(context);
+
+/// The height a button's surface shows, a line button's: one line of its text,
+/// its padding at the theme's density, and its edge. Every control that stands
 /// in a row with buttons (a popup, an icon button, a joined strip) shows it,
 /// so a row has one top and one bottom.
-double retroDesktopButtonFaceHeight(BuildContext context) {
+double retroDesktopButtonSurfaceHeight(BuildContext context) {
   final t = RetroDesktopTheme.of(context);
   final style = t.textTheme.chrome;
   final line =
@@ -384,13 +458,20 @@ double retroDesktopButtonFaceHeight(BuildContext context) {
         TextDirection.ltr,
       )
       .top;
-  return line + 2 * pad + 2 * retroDesktopFaceRim(t);
+  return line + 2 * pad + 2 * retroDesktopEdgeWidth(t);
 }
 
-/// The height a small line button's face shows: one line of its words, its
-/// small padding at the theme's density, and its rim. A small icon button that
+/// The same as [retroDesktopSmallButtonSurfaceHeight].
+@Deprecated(
+  'Use retroDesktopSmallButtonSurfaceHeight. This was deprecated in retro_desktop_ui 4.1.0.',
+)
+double retroDesktopSmallButtonFaceHeight(BuildContext context) =>
+    retroDesktopSmallButtonSurfaceHeight(context);
+
+/// The height a small line button's surface shows: one line of its text, its
+/// small padding at the theme's density, and its edge. A small icon button that
 /// stands beside one (a month head's arrows beside its Today) shows it too.
-double retroDesktopSmallButtonFaceHeight(BuildContext context) {
+double retroDesktopSmallButtonSurfaceHeight(BuildContext context) {
   final t = RetroDesktopTheme.of(context);
   final style = t.textTheme.chrome;
   final line =
@@ -404,10 +485,10 @@ double retroDesktopSmallButtonFaceHeight(BuildContext context) {
         TextDirection.ltr,
       )
       .top;
-  return line + 2 * pad + 2 * retroDesktopFaceRim(t);
+  return line + 2 * pad + 2 * retroDesktopEdgeWidth(t);
 }
 
-/// How far outside a default button's face the appearance's ring reaches:
+/// How far outside a default button's surface the appearance's ring reaches:
 /// Chisel's one more black line, Platinum's heavier ring a pixel away.
 double retroDesktopDefaultRingExtent(RetroDesktopThemeData t) =>
     t.chisel ? t.strokes.hairline : 1 + 2 * t.strokes.regular;
@@ -541,7 +622,7 @@ class _Face extends StatelessWidget {
   final Set<WidgetState> states;
   final RetroDesktopStyle component;
   final RetroDesktopStyle? style;
-  final RetroDesktopFaceScale scale;
+  final RetroDesktopSurfaceScale scale;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -595,11 +676,11 @@ class _Face extends StatelessWidget {
         .styled(
           slot((s) => s.shape),
           switch (scale) {
-            RetroDesktopFaceScale.control => theme.shapes.small,
-            RetroDesktopFaceScale.button => theme.shapes.button,
-            RetroDesktopFaceScale.surface => theme.shapes.medium,
-            RetroDesktopFaceScale.window => theme.shapes.large,
-            RetroDesktopFaceScale.mark => theme.shapes.full,
+            RetroDesktopSurfaceScale.control => theme.shapes.small,
+            RetroDesktopSurfaceScale.button => theme.shapes.button,
+            RetroDesktopSurfaceScale.surface => theme.shapes.medium,
+            RetroDesktopSurfaceScale.window => theme.shapes.large,
+            RetroDesktopSurfaceScale.mark => theme.shapes.full,
           },
           radius: slot((s) => s.borderRadius),
           corners: slot((s) => s.corners),
@@ -683,7 +764,7 @@ class _Face extends StatelessWidget {
     // The box is the face, as the eye sees it on the grey ground. Buttons
     // only: a raised surface or window holds items the checks read inside it.
     final raisedChisel =
-        chisel && bevel && scale == RetroDesktopFaceScale.button;
+        chisel && bevel && scale == RetroDesktopSurfaceScale.button;
     final face = TweenAnimationBuilder<OutlinedBorder>(
       tween: _OutlineTween(begin: shape, end: shape),
       duration: stateTime,
@@ -982,9 +1063,9 @@ class _Face extends StatelessWidget {
   }
 }
 
-/// The default button's ring, [extent] outside its face: [gap] clear, then the
-/// ring, concentric with the face (its radius the face's plus the distance).
-/// On the device's grid like the face, so both its sides are as crisp.
+/// The default button's ring, [extent] outside its surface: [gap] clear, then the
+/// ring, concentric with the surface (its radius the surface's plus the distance).
+/// On the device's grid like the surface, so both its sides are as crisp.
 class _DefaultRingPainter extends RetroDesktopPixelPainter {
   const _DefaultRingPainter(
     this.shape,
@@ -1091,10 +1172,10 @@ class _SurfacePainter extends RetroDesktopPixelPainter {
       decoration != old.decoration || direction != old.direction;
 }
 
-/// Both the outer rim and the inset bevel follow the supplied outline at the
-/// current size. Platinum: the outline's own rim, then a one-step bevel.
-/// Chisel ([chisel] set): two steps, the rim's width then the bevel's, each
-/// light above and toward the start and dark below and toward the end; a coloured rim
+/// Both the outer edge and the inset bevel follow the supplied outline at the
+/// current size. Platinum: the outline's own edge, then a one-step bevel.
+/// Chisel ([chisel] set): two steps, the edge's width then the bevel's, each
+/// light above and toward the start and dark below and toward the end; a coloured edge
 /// ([keepSide]) stands in for the outer step.
 class _BevelPainter extends RetroDesktopPixelPainter {
   const _BevelPainter(
@@ -1334,7 +1415,7 @@ class RetroDesktopArrowButtonPainter extends RetroDesktopPixelPainter {
 }
 
 /// A step [across] and [down] away from a light at the top start of [direction]:
-/// down and toward the end. A held face's words sink by (1, 1), a raised part's
+/// down and toward the end. A held surface's text sinks by (1, 1), a raised part's
 /// shadow falls by (2, 2): to the right left to right, to the left right to left.
 Offset retroDesktopFall(TextDirection direction, double across, double down) =>
     Offset(direction == TextDirection.rtl ? -across : across, down);
@@ -1379,10 +1460,10 @@ void retroDesktopBevelStep(
   canvas.restore();
 }
 
-/// A part with no face of its own, styled: [style] over [component] (its part theme), resolved for [states]. The fill
+/// A part with no surface of its own, styled: [style] over [component] (its part theme), resolved for [states]. The fill
 /// and the side draw behind it in the shape given (the small shape when none is), the padding stands round it, its box
-/// takes the minimum, maximum and fixed sizes as a button's does ([retroDesktopStyleSizes]), and its words and glyphs
-/// that set no ink of their own take the foreground, the text style and the icon size. A part that sizes its own marks
+/// takes the minimum, maximum and fixed sizes as a button's does ([retroDesktopStyleSizes]), and its text and glyphs
+/// that set no colour of their own take the foreground, the text style and the icon size. A part that sizes its own marks
 /// by the style (a rating's stars, a step bar's steps) passes [sized] false, and its box is left to them. Untouched
 /// (every slot null) it is [child] as it was.
 ///
@@ -1487,7 +1568,7 @@ BoxConstraints retroDesktopStyleSizes(
 }
 
 /// Whether [layers] set a shape of their own (a shape, a radius or corners). A mark the look draws round (a radio's dot)
-/// then follows the face's own outline inward, concentric with it.
+/// then follows the surface's own outline inward, concentric with it.
 ///
 /// ```dart
 /// retroDesktopShapeSet([style, theme.radioTheme], states)

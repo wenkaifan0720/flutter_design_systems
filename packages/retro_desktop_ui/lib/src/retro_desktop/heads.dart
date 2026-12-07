@@ -112,7 +112,7 @@ class RetroDesktopEyebrow extends StatelessWidget {
   }
 }
 
-/// A page's sentence in the system face, 30 lp to 34: what the active window is saying. One to a window.
+/// A page's sentence in the system typeface, 30 lp to 34: what the active window is saying. One to a window.
 ///
 /// ```dart
 /// RetroDesktopHeadline('4 left today')
@@ -134,7 +134,7 @@ class RetroDesktopHeadline extends StatelessWidget {
   }
 }
 
-/// A small head in the system face, with its line: inside a window, over what belongs to it.
+/// A small head in the system typeface, with its line: inside a window, over what belongs to it.
 ///
 /// ```dart
 /// RetroDesktopSectionHeader(Text('Storage and sync'), subtitle: Text('All changes saved'), trailing: RetroDesktopButton(Text('Manage'), size: RetroDesktopButtonSize.small))
@@ -159,7 +159,7 @@ class RetroDesktopSectionHeader extends StatelessWidget {
   /// Optional content after the main content in reading order.
   final Widget? trailing;
 
-  /// A drawing before the words, about 40 square: a `RetroDesktopDeskArt`.
+  /// A drawing before the text, about 40 square: a `RetroDesktopDeskArt`.
   final Widget? leading;
 
   /// {@macro retro_desktop.style}
@@ -186,10 +186,10 @@ class RetroDesktopSectionHeader extends StatelessWidget {
         Semantics(
           container: true,
           header: true,
-          child: RetroDesktopWords(title, style: t.textTheme.pixel(18, 18)),
+          child: RetroDesktopSlotText(title, style: t.textTheme.pixel(18, 18)),
         ),
         if (subtitle != null)
-          RetroDesktopWords(
+          RetroDesktopSlotText(
             subtitle!,
             style: t.textTheme.meta.copyWith(color: t.colors.textSecondary),
           ),
@@ -294,7 +294,7 @@ class RetroDesktopPartHead extends StatelessWidget {
                 const SizedBox(width: RetroDesktopSpacing.s8),
               ],
               Expanded(
-                child: RetroDesktopWords(
+                child: RetroDesktopSlotText(
                   title,
                   style: t.textTheme.pixel(18, 18),
                   maxLines: 1,
@@ -305,7 +305,7 @@ class RetroDesktopPartHead extends StatelessWidget {
             ],
           ),
           if (subtitle != null)
-            RetroDesktopWords(
+            RetroDesktopSlotText(
               subtitle!,
               style: t.textTheme.caption.copyWith(color: t.colors.textTertiary),
               maxLines: 1,
@@ -364,7 +364,7 @@ class RetroDesktopLabel extends StatelessWidget {
   }
 }
 
-/// Whose it is: two letters on a small ink chip, at the menu bar's end or a row's start.
+/// Whose it is: two letters on a small chip in the text colour, at the menu bar's end or a row's start.
 ///
 /// ```dart
 /// RetroDesktopMonogram('AC')

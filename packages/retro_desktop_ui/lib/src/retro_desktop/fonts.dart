@@ -1,4 +1,4 @@
-/// Where Retro Desktop's faces come from. The `retro_desktop_ui` package bundles Jersey and Atkinson and names them
+/// Where Retro Desktop's typefaces come from. The `retro_desktop_ui` package bundles Jersey and Atkinson and names them
 /// by its own package, so an app needs no font setup of its own.
 library;
 
@@ -22,7 +22,7 @@ String retroDesktopFontFamily(String family) =>
     ? family
     : 'packages/$_retroDesktopFontPackage/$family';
 
-/// The faces Retro Desktop bundles, by family, each file's name under `assets/fonts/`.
+/// The typefaces Retro Desktop bundles, by family, each file's name under `assets/fonts/`.
 const Map<String, List<String>> _faces = {
   'Jersey15': ['Jersey15-OneFace'],
   'AtkinsonNext': [
@@ -34,7 +34,7 @@ const Map<String, List<String>> _faces = {
   'AtkinsonMono': ['AtkinsonMono-400', 'AtkinsonMono-600', 'AtkinsonMono-700'],
 };
 
-/// Loads the faces Retro Desktop bundles, and its icon face into a widget test.
+/// Loads the typefaces Retro Desktop bundles, and its icon typeface into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and
 /// on the web before the first frame. `flutter_test` doesn't, and draws text in
@@ -56,7 +56,7 @@ Future<void> retroDesktopLoadFonts() async {
   ]);
 }
 
-/// The glyphs' face, as Flutter registers it from its package.
+/// The glyphs' typeface, as Flutter registers it from its package.
 const String _iconFamily = 'packages/lucide_icons_flutter/Lucide';
 const String _iconAsset = 'packages/lucide_icons_flutter/assets/lucide.ttf';
 
@@ -83,17 +83,17 @@ Future<ByteData> _fetch(String asset) async {
   }
 }
 
-/// The look's faces, each a [RawTypeface] with its cap height: Jersey 15 for its chrome and display words, Atkinson
+/// The look's typefaces, each a [RawTypeface] with its cap height: Jersey 15 for its chrome and display text, Atkinson
 /// Hyperlegible Next for reading, Atkinson Hyperlegible Mono for figures that line up. A brand's fonts, or a script
 /// these lack, replace them here. The theme puts the three in a [RawTypefaceScope], so a label in any of them centres
-/// its capitals by that face's own; a face given without a cap height centres by the reading face's.
+/// its capitals by that typeface's own; a typeface given without a cap height centres by the reading typeface's.
 ///
 /// ```dart
 /// RetroDesktopTypeface(body: RawTypeface(family: 'Inter', capHeight: .728))
 /// ```
 @immutable
 class RetroDesktopTypeface with Diagnosticable {
-  /// The faces, the look's own where none is given.
+  /// The typefaces, the look's own where none is given.
   const RetroDesktopTypeface({
     this.chrome = jersey15,
     this.body = atkinsonNext,
@@ -101,44 +101,48 @@ class RetroDesktopTypeface with Diagnosticable {
     this.fallback = const [],
   });
 
-  /// Jersey 15, the pixel face of the chrome and the display words, bundled with the look.
+  /// Jersey 15, the pixel typeface of the chrome and the display text, bundled with the look.
   static const RawTypeface jersey15 = RawTypeface(
     family: 'Jersey15',
     package: _retroDesktopFontPackage,
     capHeight: 750 / 1350,
   );
 
-  /// Atkinson Hyperlegible Next, the reading face, bundled with the look.
+  /// Atkinson Hyperlegible Next, the reading typeface, bundled with the look.
   static const RawTypeface atkinsonNext = RawTypeface(
     family: 'AtkinsonNext',
     package: _retroDesktopFontPackage,
     capHeight: .668,
   );
 
-  /// Atkinson Hyperlegible Mono, the face of figures that line up, bundled with the look.
+  /// Atkinson Hyperlegible Mono, the typeface of figures that line up, bundled with the look.
   static const RawTypeface atkinsonMono = RawTypeface(
     family: 'AtkinsonMono',
     package: _retroDesktopFontPackage,
     capHeight: .668,
   );
 
-  /// The face of the chrome and display words: title bars, buttons, tabs, menus, heads.
+  /// The typeface of the chrome and display text: title bars, buttons, tabs, menus, heads.
   final RawTypeface chrome;
 
-  /// The face to read.
+  /// The typeface to read.
   final RawTypeface body;
 
-  /// The face of figures that must line up.
+  /// The typeface of figures that must line up.
   final RawTypeface mono;
 
-  /// Faces every face falls back on, after its own ([RawTypeface.fallback]), for a glyph the faces lack. Every text
+  /// Typefaces every typeface falls back on, after its own ([RawTypeface.fallback]), for a glyph the typefaces lack. Every text
   /// style the theme builds names them (`TextStyle.fontFamilyFallback`), and so does the Material theme under the
-  /// look's parts, as Material's `ThemeData.fontFamilyFallback` does: on the web a face the app loads at run time (a
+  /// look's parts, as Material's `ThemeData.fontFamilyFallback` does: on the web a typeface the app loads at run time (a
   /// Noto Sans JP subset, say) draws only where a style names it.
   final List<String> fallback;
 
-  /// The three faces, for a [RawTypefaceScope].
-  List<RawTypeface> get faces => [chrome, body, mono];
+  /// The three typefaces, for a [RawTypefaceScope].
+  List<RawTypeface> get typefaces => [chrome, body, mono];
+
+  /// The same as [typefaces].
+  @Deprecated('Use typefaces. This was deprecated in retro_desktop_ui 4.1.0.')
+  List<RawTypeface> get faces => typefaces;
 
   /// Returns a copy with the supplied values replaced.
   RetroDesktopTypeface copyWith({

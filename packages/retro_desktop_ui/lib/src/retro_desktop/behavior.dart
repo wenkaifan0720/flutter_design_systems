@@ -336,7 +336,7 @@ class RetroDesktopFocusRing {
   /// Platinum's: two pixels of the highlight, a pixel outside the part.
   static const RetroDesktopFocusRing platinum = RetroDesktopFocusRing(gap: 1);
 
-  /// Chisel's: a dotted rectangle of the text's ink, three pixels inside the face.
+  /// Chisel's: a dotted rectangle of the text's colour, three pixels inside the surface.
   static const RetroDesktopFocusRing chisel = RetroDesktopFocusRing(
     width: 1,
     gap: 3,
@@ -344,7 +344,7 @@ class RetroDesktopFocusRing {
     dotted: true,
   );
 
-  /// Outline ink; when null, the theme's: the highlight outside a part, the text's ink inside one. The theme's
+  /// Outline colour; when null, the theme's: the highlight outside a part, the text's colour inside one. The theme's
   /// `focus` always gives one.
   final Color? color;
 
@@ -355,7 +355,7 @@ class RetroDesktopFocusRing {
   /// part's plus this (outside) or minus it (inside).
   final double gap;
 
-  /// Whether the ring stands inside the part's face, as the Chisel appearance's
+  /// Whether the ring stands inside the part's surface, as the Chisel appearance's
   /// dotted focus rectangle does, rather than outside it.
   final bool inside;
 

@@ -159,7 +159,7 @@ class RetroDesktopThumbGauge extends StatelessWidget {
   }
 }
 
-/// A gauge and its words: the amount big, of what, a share at the end; the bar; a small line each end under it.
+/// A gauge and its text: the amount big, of what, a share at the end; the bar; a small line each end under it.
 ///
 /// ```dart
 /// RetroDesktopGaugeBlock(value: '1.38 GB', of: 'of 5 GB', share: .28, endLabel: Text('28%'), footStart: Text('Used'), footEnd: Text('3.62 GB free'))
@@ -235,7 +235,7 @@ class RetroDesktopGaugeBlock extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             if (endLabel != null)
-              RetroDesktopWords(endLabel!, style: smallPx, maxLines: 1),
+              RetroDesktopSlotText(endLabel!, style: smallPx, maxLines: 1),
           ],
         ),
         RetroDesktopThumbGauge(share: share),
@@ -245,7 +245,7 @@ class RetroDesktopGaugeBlock extends StatelessWidget {
             gap: 8,
             fillShare: .3,
             children: [
-              RetroDesktopWords(
+              RetroDesktopSlotText(
                 footStart ?? const Text(''),
                 style: t.textTheme.caption,
                 maxLines: 1,
@@ -253,7 +253,7 @@ class RetroDesktopGaugeBlock extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               if (footEnd != null)
-                RetroDesktopWords(
+                RetroDesktopSlotText(
                   footEnd!,
                   style: t.textTheme.caption,
                   maxLines: 1,
@@ -438,7 +438,7 @@ class RetroDesktopMonthHead extends StatelessWidget {
     // one bottom across the three (Chisel's small icon button stood shorter).
     final arrow = RetroDesktopStyle(
       minimumSize: WidgetStatePropertyAll(
-        Size.square(retroDesktopSmallButtonFaceHeight(context)),
+        Size.square(retroDesktopSmallButtonSurfaceHeight(context)),
       ),
     );
     return Padding(
@@ -452,7 +452,7 @@ class RetroDesktopMonthHead extends StatelessWidget {
         spacing: RetroDesktopSpacing.s6,
         runSpacing: RetroDesktopSpacing.s6,
         children: [
-          RetroDesktopWords(
+          RetroDesktopSlotText(
             title,
             style: t.textTheme.big,
             maxLines: 1,
@@ -529,7 +529,7 @@ class RetroDesktopMonthGrid extends StatelessWidget
     this.onDay,
   });
 
-  /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -926,7 +926,7 @@ enum RetroDesktopLegendMark {
   send,
 }
 
-/// The sky of an hour, in the words a forecast gives. Each draws its own tone and sprites in a `RetroDesktopPixelSky`.
+/// The sky of an hour, in the text a forecast gives. Each draws its own tone and sprites in a `RetroDesktopPixelSky`.
 enum RetroDesktopSkyCondition {
   /// Rain weather or its drawing color.
   rain,
@@ -975,7 +975,7 @@ class RetroDesktopHour {
   /// The number the stepped line rides.
   final double value;
 
-  /// That number in words: '8°'.
+  /// That number as text: '8°'.
   final String reading;
 
   /// The visual category used to draw this item.
@@ -1665,7 +1665,7 @@ class RetroDesktopHourStrip extends StatelessWidget
     this.art,
   });
 
-  /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -2011,8 +2011,8 @@ class _RangePainter extends RetroDesktopPixelPainter {
       !_same(o.days, days);
 }
 
-/// A run of days in pixels: each day a block of flat tone from its low to its high, its own ink line round it, one
-/// pixel of ground between two days, with the readings over and under each day, the first day framed as today. The tone
+/// A run of days in pixels: each day a block of flat tone from its low to its high, its own outline round it, one
+/// pixel of background between two days, with the readings over and under each day, the first day framed as today. The tone
 /// is how wet it is, so a key says dry to wet. Its cells are whole pixels. It brings its well, and its days share the
 /// well's width.
 ///
@@ -2032,7 +2032,7 @@ class RetroDesktopRangeShape extends StatelessWidget
     this.wet,
   });
 
-  /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -2338,7 +2338,7 @@ class RetroDesktopRangeShape extends StatelessWidget
                               gap: 8,
                               fillShare: .3,
                               children: [
-                                RetroDesktopWords(
+                                RetroDesktopSlotText(
                                   keyLabel ?? const Text(''),
                                   style: t.textTheme.caption.copyWith(
                                     color: c.textTertiary,
@@ -2358,7 +2358,7 @@ class RetroDesktopRangeShape extends StatelessWidget
                                     crossAxisAlignment:
                                         WrapCrossAlignment.center,
                                     children: [
-                                      RetroDesktopWords(
+                                      RetroDesktopSlotText(
                                         dry!,
                                         style: t.textTheme.caption.copyWith(
                                           color: c.textTertiary,
@@ -2376,7 +2376,7 @@ class RetroDesktopRangeShape extends StatelessWidget
                                           ),
                                         ),
                                       ),
-                                      RetroDesktopWords(
+                                      RetroDesktopSlotText(
                                         wet ?? const Text(''),
                                         style: t.textTheme.caption.copyWith(
                                           color: c.textTertiary,
@@ -2481,20 +2481,24 @@ class _RulePainter extends RetroDesktopPixelPainter {
 TextStyle _noteStyle(RetroDesktopThemeData t) =>
     t.textTheme.mono(11, 12, weight: FontWeight.w600);
 
-/// A note on a `RetroDesktopHatchBars`: words over one bar.
+/// A note on a `RetroDesktopHatchBars`: text over one bar.
 class RetroDesktopBarNote {
   /// Creates a [RetroDesktopBarNote].
-  const RetroDesktopBarNote(this.index, this.words) : assert(index >= 0);
+  const RetroDesktopBarNote(this.index, this.text) : assert(index >= 0);
 
   /// The index of the active data position.
   final int index;
 
   /// The labels describing the plotted values.
-  final String words;
+  final String text;
+
+  /// The same as [text].
+  @Deprecated('Use text. This was deprecated in retro_desktop_ui 4.1.0.')
+  String get words => text;
 }
 
 /// Hatched bars over an axis, one for each number. The first is now, in the highlight; a value of 0 is a thin line; a
-/// span of bars ([spanFrom] to [spanTo]) can carry [spanWords] (dry from here to here), a [divider] marks a turn in the
+/// span of bars ([spanFrom] to [spanTo]) can carry [spanLabel] (dry from here to here), a [divider] marks a turn in the
 /// run. It brings its well.
 ///
 /// ```dart
@@ -2513,12 +2517,15 @@ class RetroDesktopHatchBars extends StatelessWidget
     this.notes = const [],
     this.spanFrom,
     this.spanTo,
-    this.spanWords,
+    Widget? spanLabel,
+    @Deprecated('Use spanLabel. This was deprecated in retro_desktop_ui 4.1.0.')
+    Widget? spanWords,
     this.divider,
     this.nowAt = 0,
-  }) : assert(max == null || max > 0);
+  }) : spanLabel = spanLabel ?? spanWords,
+       assert(max == null || max > 0);
 
-  /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -2552,7 +2559,11 @@ class RetroDesktopHatchBars extends StatelessWidget
   final int? divider;
 
   /// The label describing the highlighted interval.
-  final Widget? spanWords;
+  final Widget? spanLabel;
+
+  /// The label describing the highlighted interval.
+  @Deprecated('Use spanLabel. This was deprecated in retro_desktop_ui 4.1.0.')
+  Widget? get spanWords => spanLabel;
 
   /// The position of the current-time marker.
   final int nowAt;
@@ -2596,7 +2607,7 @@ class RetroDesktopHatchBars extends StatelessWidget
     for (final note in notes) {
       if (note.index >= values.length) continue;
       final tp = TextPainter(
-        text: TextSpan(text: note.words, style: _noteStyle(t)),
+        text: TextSpan(text: note.text, style: _noteStyle(t)),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         maxLines: 1,
@@ -2726,8 +2737,8 @@ class RetroDesktopHatchBars extends StatelessWidget
                                       ),
                                     ),
                                     child: Center(
-                                      child: RetroDesktopWords(
-                                        spanWords ?? const Text(''),
+                                      child: RetroDesktopSlotText(
+                                        spanLabel ?? const Text(''),
                                         style: t.textTheme.text(
                                           12,
                                           14,
@@ -2755,7 +2766,7 @@ class RetroDesktopHatchBars extends StatelessWidget
                                             (height - 1) +
                                         4,
                                     child: Text(
-                                      note.words,
+                                      note.text,
                                       style: noteStyle,
                                       maxLines: 1,
                                       softWrap: false,
@@ -2833,8 +2844,8 @@ class RetroDesktopHatchBars extends StatelessWidget
       ..add(IntProperty('divider', divider, defaultValue: null))
       ..add(
         StringProperty(
-          'spanWords',
-          retroDesktopPlainText(spanWords),
+          'spanLabel',
+          retroDesktopPlainText(spanLabel),
           defaultValue: null,
         ),
       )
@@ -3167,7 +3178,7 @@ class _ScalePainter extends RetroDesktopPixelPainter {
     canvas.drawPath(
       shape.getOuterPath(rr),
       // Flat: no part fades (the material law).
-      Paint()..color = c.highlightFaceMiddle,
+      Paint()..color = c.highlightSurfaceMiddle,
     );
     shape.paint(canvas, rr);
     canvas.drawRect(

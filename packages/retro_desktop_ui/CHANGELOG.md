@@ -1,3 +1,38 @@
+## 4.1.0
+
+Plain names, plain docs, less Material. Nothing breaks: every old name still works, marked deprecated, and
+`dart fix --apply` moves your code to the new one.
+
+- **Renamed** (the old names are deprecated):
+  - `RetroDesktopColors`: `controlFace` and `highlightFaceTop`, `highlightFaceMiddle` and `highlightFaceBottom` are
+    `controlSurface` and `highlightSurfaceTop`, `highlightSurfaceMiddle` and `highlightSurfaceBottom`, in `copyWith`
+    too.
+  - `RetroDesktopTitleBar.lit` is `highlighted`; `RetroDesktopPattern.ink` is `color`, in `RetroDesktopPattern.bitmap`
+    too; `RetroDesktopHatchBars.spanWords` is `spanLabel`; `RetroDesktopBarNote.words` is `text`;
+    `RetroDesktopTypeface.faces` is `typefaces`.
+  - `retroDesktopWidgetsWords` is `retroDesktopWidgetsLocalizationsDelegate`.
+  - In `retro_desktop_parts.dart`: `RetroDesktopTooltipFace`, `RetroDesktopWords` and `RetroDesktopFaceScale` are
+    `RetroDesktopTooltipSurface`, `RetroDesktopSlotText` and `RetroDesktopSurfaceScale`; `retroDesktopCheckFace`,
+    `retroDesktopFace`, `retroDesktopFaceRim`, `retroDesktopButtonFaceHeight`, `retroDesktopSmallButtonFaceHeight`,
+    `retroDesktopMenuRowLit`, `retroDesktopLitRow` (its `lit` is `highlighted`), `retroDesktopHeldGround` and
+    `retroDesktopWordsOr` are `retroDesktopCheckSurface`, `retroDesktopSurface`, `retroDesktopEdgeWidth`,
+    `retroDesktopButtonSurfaceHeight`, `retroDesktopSmallButtonSurfaceHeight`, `retroDesktopMenuRowHighlighted`,
+    `retroDesktopHighlightRow`, `retroDesktopHeldWell` and `retroDesktopTextOr`; `RetroDesktopReach.floor` is
+    `minimumSize`; `RetroDesktopBeside.minWords` is `minTextWidth`; `RetroDesktopArtPainter.inks` is `colors`;
+    `retroDesktopBareEditor(hintWords:)` is `hintWidget`; `retroDesktopJoinedRing(rim:)` is `outlineWidth`.
+- **Deprecated, going in 5.0:** `retroDesktopMaterialWords` and `retroDesktopCupertinoWords`. `RetroDesktopApp` and
+  `RetroDesktopTheme` install what Retro Desktop's parts need; your own Material or Cupertino widgets take
+  flutter_localizations' delegates.
+- No `intl`: `RetroDesktopLocalizations` formats dates, numbers and percentages with ui_core's
+  `RawWidgetsLocalizations`, with no `initializeDateFormatting`. A calendar day's accessible name is ui_core's full
+  date, with its weekday ("Friday, November 6, 2026"); a range calendar's readout shows its days as the look's date
+  field does ("Nov 6, 2026").
+- A chart shows its focus ring only when the keyboard moved the focus there, as every other part does.
+- The parts hear of a window resize when the window class changes, not at every pixel: `RetroDesktopTheme` sets the
+  theme for the window once, where it stands.
+- `RetroDesktopWell` is a face to ui_core's keyline checks in its own right, with no marker around it.
+- The API docs use plain Flutter words: text colour, surface, typeface, background, edge, light and dark mode.
+
 ## 4.0.0
 
 Retro Desktop on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

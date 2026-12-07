@@ -54,7 +54,7 @@ Widget _labelled(
           // it is heard once.
           child: ExcludeSemantics(
             excluding: said,
-            child: RetroDesktopWords(
+            child: RetroDesktopSlotText(
               label,
               style: group ? t.textTheme.small : t.textTheme.body,
             ),
@@ -80,8 +80,8 @@ Widget _labelled(
 /// A day in a form. Its box, sunk as a text field's, shows the day in the one medium date ("Oct 2, 2026", in the
 /// device's language), or [hintText] while [value] is null, the calendar glyph at its end; a press opens the date
 /// dialog ([showRetroDesktopDatePicker]) on the day shown. [labelText] stands above the box and is its spoken name. In
-/// a `RawForm` a [validator] checks the day, as a text field's checks its words; an error draws the field's heavier
-/// edge and the warning sign before its words.
+/// a `RawForm` a [validator] checks the day, as a text field's checks its text; an error draws the field's heavier
+/// edge and the warning sign before its text.
 ///
 /// ```dart
 /// RetroDesktopDateField(labelText: 'Started', hintText: 'Not yet', value: started, onChanged: (day) => setState(() => started = day))
@@ -130,7 +130,7 @@ class RetroDesktopDateField extends StatefulWidget {
   /// The hint as a widget, drawn in its place; it wins over [hintText].
   final Widget? hint;
 
-  /// Supporting words under the box; an error takes their place.
+  /// Supporting text under the box; an error takes their place.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
@@ -310,7 +310,7 @@ class _DateFieldState extends State<RetroDesktopDateField> {
     ValueChanged<DateTime>? changed,
   ) {
     final error = errorText ?? retroDesktopPlainText(widget.error);
-    final errorWords = retroDesktopWordsOr(widget.error, errorText);
+    final errorWords = retroDesktopTextOr(widget.error, errorText);
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final day = widget.value;
@@ -350,7 +350,7 @@ class _DateFieldState extends State<RetroDesktopDateField> {
       focusShape: shape,
       onPressed: changed == null ? null : () => _open(changed),
       builder: (context, states) {
-        final face = retroDesktopFace(
+        final face = retroDesktopSurface(
           states: states,
           sunken: true,
           component: t.textFieldTheme.over(
@@ -369,7 +369,7 @@ class _DateFieldState extends State<RetroDesktopDateField> {
             child: Row(
               children: [
                 Expanded(
-                  child: RetroDesktopWords(
+                  child: RetroDesktopSlotText(
                     shown == null ? widget.hint ?? Text(hint) : Text(shown),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -399,9 +399,9 @@ class _DateFieldState extends State<RetroDesktopDateField> {
         );
       },
     );
-    final label = retroDesktopWordsOr(widget.label, widget.labelText);
+    final label = retroDesktopTextOr(widget.label, widget.labelText);
     final note =
-        errorWords ?? retroDesktopWordsOr(widget.helper, widget.helperText);
+        errorWords ?? retroDesktopTextOr(widget.helper, widget.helperText);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -411,7 +411,7 @@ class _DateFieldState extends State<RetroDesktopDateField> {
           Padding(
             padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
             child: ExcludeSemantics(
-              child: RetroDesktopWords(label, style: t.textTheme.body),
+              child: RetroDesktopSlotText(label, style: t.textTheme.body),
             ),
           ),
         press,
@@ -913,8 +913,8 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
     final c = t.colors;
     final error = widget.errorText ?? retroDesktopPlainText(widget.error),
         helper = widget.helperText ?? retroDesktopPlainText(widget.helper);
-    final errorWords = retroDesktopWordsOr(widget.error, widget.errorText),
-        helperWords = retroDesktopWordsOr(widget.helper, widget.helperText);
+    final errorWords = retroDesktopTextOr(widget.error, widget.errorText),
+        helperWords = retroDesktopTextOr(widget.helper, widget.helperText);
     final enabled = widget.enabled;
     final digit = t.textTheme.text(16, 20);
     final line = MediaQuery.textScalerOf(context).scale(16) * 1.25;
@@ -973,7 +973,7 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
       ),
       slotBuilder: (context, s) {
         final here = s.focused && s.active;
-        final box = retroDesktopFace(
+        final box = retroDesktopSurface(
           states: {
             if (!s.enabled) WidgetState.disabled,
             if (s.isError) WidgetState.error,
@@ -1035,7 +1035,7 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
         Padding(
           padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
           child: ExcludeSemantics(
-            child: RetroDesktopWords(
+            child: RetroDesktopSlotText(
               widget.label ?? Text(widget.labelText),
               style: t.textTheme.body,
             ),
@@ -1272,7 +1272,7 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
             // window's grey by night, and read from the pixels the face
             // started a row late.
             ? RetroDesktopFaceBounds(
-                child: retroDesktopFace(
+                child: retroDesktopSurface(
                   states: states,
                   sunken: true,
                   component: t.optionTheme.over(
@@ -1316,9 +1316,9 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
                 ),
               )
             // Platinum's: a popup button, its double arrow at its end.
-            : retroDesktopFace(
+            : retroDesktopSurface(
                 states: states,
-                scale: RetroDesktopFaceScale.button,
+                scale: RetroDesktopSurfaceScale.button,
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
@@ -1356,15 +1356,15 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
     return _labelled(
       context,
       press,
-      label: retroDesktopWordsOr(widget.label, widget.labelText),
+      label: retroDesktopTextOr(widget.label, widget.labelText),
       said: true,
-      helper: retroDesktopWordsOr(widget.helper, widget.helperText),
-      error: retroDesktopWordsOr(widget.error, widget.errorText),
+      helper: retroDesktopTextOr(widget.helper, widget.helperText),
+      error: retroDesktopTextOr(widget.error, widget.errorText),
     );
   }
 }
 
-/// The choice on a select's face, its glyph and words, in the face's room.
+/// The choice on a select's surface, its glyph and text, in the surface's space.
 class _SelectChoice<T> extends StatelessWidget {
   const _SelectChoice({
     required this.options,
@@ -1391,7 +1391,7 @@ class _SelectChoice<T> extends StatelessWidget {
           ],
           Expanded(
             child: RetroDesktopCaps(
-              RetroDesktopWords(shownWords ?? Text(shown)),
+              RetroDesktopSlotText(shownWords ?? Text(shown)),
             ),
           ),
         ],
@@ -1401,7 +1401,7 @@ class _SelectChoice<T> extends StatelessWidget {
   }
 }
 
-/// A switch's face: a sunken track, lit when on, and a raised grey lever at the end it stands for.
+/// A switch's surface: a sunken track, lit when on, and a raised grey lever at the end it stands for.
 class _SwitchFace extends StatelessWidget {
   const _SwitchFace({required this.value, required this.states, this.style});
   final bool value;
@@ -1453,9 +1453,9 @@ class _SwitchFace extends StatelessWidget {
       child: SizedBox(
         width: track.width,
         height: track.height,
-        child: retroDesktopFace(
+        child: retroDesktopSurface(
           states: states,
-          scale: RetroDesktopFaceScale.mark,
+          scale: RetroDesktopSurfaceScale.mark,
           sunken: true,
           component: t.switchTheme.over(
             RetroDesktopStyle(
@@ -1479,11 +1479,11 @@ class _SwitchFace extends StatelessWidget {
             child: SizedBox(
               width: 18 * lever,
               height: 20 * lever,
-              child: retroDesktopFace(
+              child: retroDesktopSurface(
                 states: {
                   if (states.contains(WidgetState.pressed)) WidgetState.pressed,
                 },
-                scale: RetroDesktopFaceScale.mark,
+                scale: RetroDesktopSurfaceScale.mark,
                 component: RetroDesktopStyle(
                   shape: WidgetStatePropertyAll(leverShape),
                   backgroundColor: leverInk == null
@@ -1656,7 +1656,7 @@ class RetroDesktopSwitchRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                RetroDesktopWords(
+                RetroDesktopSlotText(
                   label,
                   style: RetroDesktopTheme.of(context).textTheme.body,
                 ),
@@ -1863,8 +1863,8 @@ class RetroDesktopRadioGroup<T> extends StatelessWidget {
           ),
         ),
       ),
-      label: showLabel ? retroDesktopWordsOr(label, labelText) : null,
-      error: retroDesktopWordsOr(error, errorText),
+      label: showLabel ? retroDesktopTextOr(label, labelText) : null,
+      error: retroDesktopTextOr(error, errorText),
       group: true,
     );
   }
@@ -2005,17 +2005,17 @@ class RetroDesktopSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// Chisel's focus mark on a radio, where the PC drew it: the dotted rectangle round the option's words, a pixel clear
-/// of them and inside the option's reach, so the disc keeps its bevel and its dot. The words take the press's feedback,
-/// so neither the disc nor the press draws a second mark. The rectangle is painted over the words' surroundings, so the
-/// words keep their place whether or not the option has focus.
+/// Chisel's focus mark on a radio, where the PC drew it: the dotted rectangle round the option's text, a pixel clear
+/// of them and inside the option's reach, so the disc keeps its bevel and its dot. The text takes the press's feedback,
+/// so neither the disc nor the press draws a second mark. The rectangle is painted over the text's surroundings, so the
+/// text keeps their place whether or not the option has focus.
 class _WordsFocus extends StatelessWidget {
   const _WordsFocus({required this.states, required this.child});
 
   /// The option's press states, as its builder hands them on.
   final Set<WidgetState> states;
 
-  /// The option's words.
+  /// The option's text.
   final Text child;
 
   @override
@@ -2077,7 +2077,7 @@ Widget _hugged(BuildContext context, Widget group) => retroDesktopHugs(context)
     : group;
 
 /// One option of a [RetroDesktopRadioGroup]: the appearance's disc and the
-/// option's words, pressed as one part on the focus node the group gives it.
+/// option's text, pressed as one part on the focus node the group gives it.
 class _RadioOption<T> extends StatefulWidget {
   const _RadioOption({
     super.key,
@@ -2187,7 +2187,7 @@ class _RadioOptionState<T> extends State<_RadioOption<T>>
                             // disc. A black dot in either. Platinum's focus ring
                             // follows the disc; Chisel's goes round the words, so
                             // the disc is drawn without it.
-                            child: retroDesktopFace(
+                            child: retroDesktopSurface(
                               states: t.chisel
                                   ? states.difference({WidgetState.focused})
                                   : states,
@@ -2200,7 +2200,7 @@ class _RadioOptionState<T> extends State<_RadioOption<T>>
                                         ? t.colors.platinumLight
                                         : states.contains(WidgetState.pressed)
                                         ? retroDesktopChiselHeldBox(t.colors)
-                                        : t.colors.controlFace,
+                                        : t.colors.controlSurface,
                                   ),
                                   foregroundColor: WidgetStatePropertyAll(
                                     t.colors.text,
@@ -2294,11 +2294,11 @@ class _Choice<T> {
   final bool enabled;
 }
 
-/// The words of a group that hugs its widest choice from 600 (a segmented button's segments, a radio group's
-/// options), built afresh each time the system's fonts change. A web app draws a script its faces lack (Arabic) in a
-/// face the browser fetches after the first frame, and Flutter's text keeps the width it measured for its parent
-/// before that face came: the group kept the narrower width and its words, drawn in the new face, broke onto a line
-/// the segment cut off. Built afresh, they measure in the face they are drawn in.
+/// The text of a group that hugs its widest choice from 600 (a segmented button's segments, a radio group's
+/// options), built afresh each time the system's fonts change. A web app draws a script its typefaces lack (Arabic) in a
+/// surface the browser fetches after the first frame, and Flutter's text keeps the width it measured for its parent
+/// before that surface came: the group kept the narrower width and its text, drawn in the new surface, broke onto a line
+/// the segment cut off. Built afresh, they measure in the surface they are drawn in.
 mixin _WordsAfterFonts<W extends StatefulWidget> on State<W> {
   int _fonts = 0;
 
@@ -2462,7 +2462,7 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>>
     final faceHeight = retroDesktopStyleBox(
       [widget.style, t.segmentedButtonTheme],
       const {},
-      Size(0, retroDesktopButtonFaceHeight(context)),
+      Size(0, retroDesktopButtonSurfaceHeight(context)),
     ).height;
     final cellHeight = faceHeight - 2 * rim;
     final reachHeight = math.max(RetroDesktopReach.least(context), faceHeight);
@@ -2516,7 +2516,7 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>>
                       constraints: vertical
                           ? BoxConstraints(minHeight: reachHeight)
                           : BoxConstraints.tightFor(height: cellHeight),
-                      child: retroDesktopFace(
+                      child: retroDesktopSurface(
                         // The chosen cell stays pressed in; its label never moves.
                         states: chosen
                             ? {...states, WidgetState.selected}
@@ -2622,9 +2622,9 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>>
               Positioned.fill(
                 top: vertical ? 0 : frameTop,
                 bottom: vertical ? 0 : reachHeight - frameTop - faceHeight,
-                child: retroDesktopFace(
+                child: retroDesktopSurface(
                   states: const {},
-                  scale: RetroDesktopFaceScale.button,
+                  scale: RetroDesktopSurfaceScale.button,
                   bevel: false,
                   component: t.segmentedButtonTheme.over(
                     RetroDesktopStyle(
@@ -2951,7 +2951,7 @@ class _SliderState extends State<RetroDesktopSlider> {
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   children: [
-                    RetroDesktopWords(
+                    RetroDesktopSlotText(
                       widget.label,
                       style: t.textTheme.body.merge(words),
                     ),

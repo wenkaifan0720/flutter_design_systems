@@ -24,20 +24,20 @@ import 'palette_swatch.dart' show RetroDesktopPaletteSwatch;
 /// The width where the phone's stack of windows becomes the 12-column tiled desktop.
 const double retroDesktopDeskWidth = 1024;
 
-/// The look's colours by role: the machine's greys and bevels, the paper, the text, the highlight, and the inks the
+/// The look's colours by role: the machine's greys and bevels, the paper, the text, the highlight, and the text colours the
 /// period's pictures draw with.
 ///
 /// Which roles are free: the desktop ([desktop] and its threads), the paper ([paper], [paperDim]), the text and the
 /// highlight (one hue: the act and now) change without leaving the look, and [RetroDesktopColors.from] derives the rest
 /// from one brand colour. The machine's greys ([platinum], [platinumLight], [platinumDark]), the bevel roles
 /// ([bevelLight], [bevelDark], [bevelDarker]) and the outlines ([outline], [control], [pixelOutline]) are parts of the
-/// bevel, not free colours: each is a step of light on one face, lit from the top start (the top left, or the top right
+/// bevel, not free colours: each is a step of light on one surface, lit from the top start (the top left, or the top right
 /// right to left), so retune them together (a lighter or darker machine) or not at all. A bevel lit from below, or a
-/// light outline on a light face, reads as a hole or as nothing.
+/// light outline on a light surface, reads as a hole or as nothing.
 @immutable
 class RetroDesktopColors {
   /// Derives the machine, paper and highlight roles from an opaque [primary], over [surface] when given; the
-  /// pictures' inks keep the classic preset's.
+  /// pictures' text colours keep the classic preset's.
   factory RetroDesktopColors.from({
     required Color primary,
     required Brightness brightness,
@@ -51,7 +51,7 @@ class RetroDesktopColors {
   /// Creates a [RetroDesktopColors].
   ///
   /// [tones] is kept as given, not copied: it must not be changed afterwards. [chartTones], when given, are the data
-  /// inks as given; left out, [chartTones] derives them from the highlight.
+  /// text colours as given; left out, [chartTones] derives them from the highlight.
   const RetroDesktopColors({
     required this.brightness,
     required this.desktop,
@@ -66,7 +66,11 @@ class RetroDesktopColors {
     required this.bevelDarker,
     required this.outline,
     required this.control,
-    required this.controlFace,
+    Color? controlSurface,
+    @Deprecated(
+      'Use controlSurface. This was deprecated in retro_desktop_ui 4.1.0.',
+    )
+    Color? controlFace,
     required this.paper,
     required this.paperDim,
     required this.divider,
@@ -78,9 +82,21 @@ class RetroDesktopColors {
     required this.highlightMid,
     required this.highlightContainer,
     required this.onHighlight,
-    required this.highlightFaceTop,
-    required this.highlightFaceMiddle,
-    required this.highlightFaceBottom,
+    Color? highlightSurfaceTop,
+    @Deprecated(
+      'Use highlightSurfaceTop. This was deprecated in retro_desktop_ui 4.1.0.',
+    )
+    Color? highlightFaceTop,
+    Color? highlightSurfaceMiddle,
+    @Deprecated(
+      'Use highlightSurfaceMiddle. This was deprecated in retro_desktop_ui 4.1.0.',
+    )
+    Color? highlightFaceMiddle,
+    Color? highlightSurfaceBottom,
+    @Deprecated(
+      'Use highlightSurfaceBottom. This was deprecated in retro_desktop_ui 4.1.0.',
+    )
+    Color? highlightFaceBottom,
     required this.thumbTop,
     required this.thumbBottom,
     required this.hatch,
@@ -98,12 +114,33 @@ class RetroDesktopColors {
     required this.tones,
     this._chartTones,
     required this.illustration,
-  });
+  }) : assert(
+         highlightSurfaceBottom != null || highlightFaceBottom != null,
+         'highlightSurfaceBottom is required',
+       ),
+       highlightSurfaceBottom =
+           (highlightSurfaceBottom ?? highlightFaceBottom) as Color,
+       assert(
+         highlightSurfaceMiddle != null || highlightFaceMiddle != null,
+         'highlightSurfaceMiddle is required',
+       ),
+       highlightSurfaceMiddle =
+           (highlightSurfaceMiddle ?? highlightFaceMiddle) as Color,
+       assert(
+         highlightSurfaceTop != null || highlightFaceTop != null,
+         'highlightSurfaceTop is required',
+       ),
+       highlightSurfaceTop = (highlightSurfaceTop ?? highlightFaceTop) as Color,
+       assert(
+         controlSurface != null || controlFace != null,
+         'controlSurface is required',
+       ),
+       controlSurface = (controlSurface ?? controlFace) as Color;
 
-  /// Day or night: [Brightness.dark] for the night colours.
+  /// Light or dark: [Brightness.dark] for the dark colours.
   final Brightness brightness;
 
-  /// The desktop's ground.
+  /// The desktop's background.
   final Color desktop;
 
   /// The light thread of the desktop's weave.
@@ -112,25 +149,25 @@ class RetroDesktopColors {
   /// The dark thread of the desktop's weave.
   final Color desktopThreadDark;
 
-  /// A lighter ground, for a host that marks a place on the desk (the look's own desk is flat: nothing glows).
+  /// A lighter background, for a host that marks a place on the desk (the look's own desk is flat: nothing glows).
   final Color desktopGlow;
 
   /// The machine's grey for window bodies, named for the late-90s platinum desktop, whose grey plates these are
   /// (Chisel draws its plates in them too).
   final Color platinum;
 
-  /// The machine's grey for raised faces.
+  /// The machine's grey for raised surfaces.
   final Color platinumLight;
 
-  /// The machine's grey for pressed faces.
+  /// The machine's grey for pressed surfaces.
   final Color platinumDark;
 
   /// The bevel on the top and the start. A part of the bevel, not a free colour: retuned, it keeps its order of light
-  /// against the face, lighter than [bevelDark] and [bevelDarker].
+  /// against the surface, lighter than [bevelDark] and [bevelDarker].
   final Color bevelLight;
 
   /// The bevel on the bottom and the end. A part of the bevel, not a free colour: retuned, it keeps its order of light
-  /// against the face, darker than [bevelLight], lighter than [bevelDarker].
+  /// against the surface, darker than [bevelLight], lighter than [bevelDarker].
   final Color bevelDark;
 
   /// The bevel's deeper shade, on ridges and grips. A part of the bevel, not a free colour: retuned, it stays the
@@ -143,10 +180,16 @@ class RetroDesktopColors {
   /// The line round a control: a token of its own, so night can lift it off the graphite.
   final Color control;
 
-  /// The fill of Chisel's checkbox and radio wells: the paper, as a field's, so a well reads as one by night too.
-  final Color controlFace;
+  /// The fill of Chisel's checkbox and radio wells: the paper, as a field's, so a well reads as one in dark mode too.
+  final Color controlSurface;
 
-  /// Your content's ground: wells, fields and the page of a document.
+  /// The fill of Chisel's checkbox and radio wells: the paper, as a field's, so a well reads as one by night too.
+  @Deprecated(
+    'Use controlSurface. This was deprecated in retro_desktop_ui 4.1.0.',
+  )
+  Color get controlFace => controlSurface;
+
+  /// Your content's background: wells, fields and the page of a document.
   final Color paper;
 
   /// A dimmer paper beside [paper].
@@ -173,37 +216,55 @@ class RetroDesktopColors {
   /// A middle step of [highlight].
   final Color highlightMid;
 
-  /// The ground of a selected or lit part, tinted by [highlight]: pale by day, deep by night.
+  /// The background of a selected or lit part, tinted by [highlight]: pale in light mode, deep in dark mode.
   final Color highlightContainer;
 
   /// Words and glyphs that stand on [highlight].
   final Color onHighlight;
 
-  /// The default button's face at its top.
-  final Color highlightFaceTop;
+  /// The default button's surface at its top.
+  final Color highlightSurfaceTop;
 
-  /// The default button's face at its middle.
-  final Color highlightFaceMiddle;
+  /// The same as [highlightSurfaceTop].
+  @Deprecated(
+    'Use highlightSurfaceTop. This was deprecated in retro_desktop_ui 4.1.0.',
+  )
+  Color get highlightFaceTop => highlightSurfaceTop;
 
-  /// The default button's face at its bottom.
-  final Color highlightFaceBottom;
+  /// The default button's surface at its middle.
+  final Color highlightSurfaceMiddle;
 
-  /// The scroll thumb's face at its top.
+  /// The same as [highlightSurfaceMiddle].
+  @Deprecated(
+    'Use highlightSurfaceMiddle. This was deprecated in retro_desktop_ui 4.1.0.',
+  )
+  Color get highlightFaceMiddle => highlightSurfaceMiddle;
+
+  /// The default button's surface at its bottom.
+  final Color highlightSurfaceBottom;
+
+  /// The same as [highlightSurfaceBottom].
+  @Deprecated(
+    'Use highlightSurfaceBottom. This was deprecated in retro_desktop_ui 4.1.0.',
+  )
+  Color get highlightFaceBottom => highlightSurfaceBottom;
+
+  /// The scroll thumb's surface at its top.
   final Color thumbTop;
 
-  /// The scroll thumb's face at its bottom.
+  /// The scroll thumb's surface at its bottom.
   final Color thumbBottom;
 
-  /// The ink hatch of a data bar.
+  /// The hatch colour of a data bar.
   final Color hatch;
 
   /// The colour of window shadows.
   final Color shade;
 
-  /// The lamp's glow at night (nothing by day).
+  /// The lamp's glow in dark mode (nothing in light mode).
   final Color glow;
 
-  /// The ground under a desktop mark's name.
+  /// The background under a desktop mark's name.
   final Color markLabel;
 
   /// A document icon's page.
@@ -215,30 +276,30 @@ class RetroDesktopColors {
   /// The lines on a document icon.
   final Color iconLine;
 
-  /// A title bar box's face while it is pressed; at rest the face is midway between this and [titleBoxLight].
+  /// A title bar box's surface while it is pressed; at rest the surface is midway between this and [titleBoxLight].
   final Color titleBoxDark;
 
-  /// The lighter end of a title bar box's face: at rest the box is painted midway between [titleBoxDark] and this.
+  /// The lighter end of a title bar box's surface: at rest the box is painted midway between [titleBoxDark] and this.
   final Color titleBoxLight;
 
-  /// The lighter end of a binder ring's face: the ring is painted midway between this and [binderRingDark].
+  /// The lighter end of a binder ring's surface: the ring is painted midway between this and [binderRingDark].
   final Color binderRingLight;
 
-  /// The darker end of a binder ring's face: the ring is painted midway between [binderRingLight] and this.
+  /// The darker end of a binder ring's surface: the ring is painted midway between [binderRingLight] and this.
   final Color binderRingDark;
 
-  /// The ink line round a pixel silhouette.
+  /// The outline colour round a pixel silhouette.
   final Color pixelOutline;
 
-  /// Flat illustration tones, from dry to wet; [chartTones] supplies data inks.
+  /// Flat illustration tones, from dry to wet; [chartTones] supplies data text colours.
   /// Not to be changed once given.
   final List<Color> tones;
 
   final List<Color>? _chartTones;
 
-  /// Five data inks: the ones the palette gives, as given; else five hues a fifth of the wheel apart from the
-  /// highlight's, all at one tone (CIE L*, ui_core's `RawHct`): dark by day, light by night, so each reads as well as
-  /// the next on every plot and panel ground. Matching dash and hatch patterns also distinguish series without colour.
+  /// Five data text colours: the ones the palette gives, as given; else five hues a fifth of the wheel apart from the
+  /// highlight's, all at one tone (CIE L*, ui_core's `RawHct`): dark in light mode, light in dark mode, so each reads as well as
+  /// the next on every plot and panel background. Matching dash and hatch patterns also distinguish series without colour.
   List<Color> get chartTones {
     final given = _chartTones;
     if (given != null) return given;
@@ -257,7 +318,7 @@ class RetroDesktopColors {
     ]);
   }
 
-  /// The inks the pixel sky, its weather and what stands under it draw with.
+  /// The text colours the pixel sky, its weather and what stands under it draw with.
   final RetroDesktopIllustrationColors illustration;
 
   /// The same palette with named colours replaced; a [tones] given here is copied.
@@ -275,6 +336,10 @@ class RetroDesktopColors {
     Color? bevelDarker,
     Color? outline,
     Color? control,
+    Color? controlSurface,
+    @Deprecated(
+      'Use controlSurface. This was deprecated in retro_desktop_ui 4.1.0.',
+    )
     Color? controlFace,
     Color? paper,
     Color? paperDim,
@@ -287,8 +352,20 @@ class RetroDesktopColors {
     Color? highlightMid,
     Color? highlightContainer,
     Color? onHighlight,
+    Color? highlightSurfaceTop,
+    @Deprecated(
+      'Use highlightSurfaceTop. This was deprecated in retro_desktop_ui 4.1.0.',
+    )
     Color? highlightFaceTop,
+    Color? highlightSurfaceMiddle,
+    @Deprecated(
+      'Use highlightSurfaceMiddle. This was deprecated in retro_desktop_ui 4.1.0.',
+    )
     Color? highlightFaceMiddle,
+    Color? highlightSurfaceBottom,
+    @Deprecated(
+      'Use highlightSurfaceBottom. This was deprecated in retro_desktop_ui 4.1.0.',
+    )
     Color? highlightFaceBottom,
     Color? thumbTop,
     Color? thumbBottom,
@@ -321,7 +398,7 @@ class RetroDesktopColors {
     bevelDarker: bevelDarker ?? this.bevelDarker,
     outline: outline ?? this.outline,
     control: control ?? this.control,
-    controlFace: controlFace ?? this.controlFace,
+    controlSurface: controlSurface ?? controlFace ?? this.controlSurface,
     paper: paper ?? this.paper,
     paperDim: paperDim ?? this.paperDim,
     divider: divider ?? this.divider,
@@ -333,9 +410,16 @@ class RetroDesktopColors {
     highlightMid: highlightMid ?? this.highlightMid,
     highlightContainer: highlightContainer ?? this.highlightContainer,
     onHighlight: onHighlight ?? this.onHighlight,
-    highlightFaceTop: highlightFaceTop ?? this.highlightFaceTop,
-    highlightFaceMiddle: highlightFaceMiddle ?? this.highlightFaceMiddle,
-    highlightFaceBottom: highlightFaceBottom ?? this.highlightFaceBottom,
+    highlightSurfaceTop:
+        highlightSurfaceTop ?? highlightFaceTop ?? this.highlightSurfaceTop,
+    highlightSurfaceMiddle:
+        highlightSurfaceMiddle ??
+        highlightFaceMiddle ??
+        this.highlightSurfaceMiddle,
+    highlightSurfaceBottom:
+        highlightSurfaceBottom ??
+        highlightFaceBottom ??
+        this.highlightSurfaceBottom,
     thumbTop: thumbTop ?? this.thumbTop,
     thumbBottom: thumbBottom ?? this.thumbBottom,
     hatch: hatch ?? this.hatch,
@@ -391,7 +475,7 @@ class RetroDesktopColors {
       bevelDarker: Color.lerp(a.bevelDarker, b.bevelDarker, t)!,
       outline: Color.lerp(a.outline, b.outline, t)!,
       control: Color.lerp(a.control, b.control, t)!,
-      controlFace: Color.lerp(a.controlFace, b.controlFace, t)!,
+      controlSurface: Color.lerp(a.controlSurface, b.controlSurface, t)!,
       paper: Color.lerp(a.paper, b.paper, t)!,
       paperDim: Color.lerp(a.paperDim, b.paperDim, t)!,
       divider: Color.lerp(a.divider, b.divider, t)!,
@@ -407,15 +491,19 @@ class RetroDesktopColors {
         t,
       )!,
       onHighlight: Color.lerp(a.onHighlight, b.onHighlight, t)!,
-      highlightFaceTop: Color.lerp(a.highlightFaceTop, b.highlightFaceTop, t)!,
-      highlightFaceMiddle: Color.lerp(
-        a.highlightFaceMiddle,
-        b.highlightFaceMiddle,
+      highlightSurfaceTop: Color.lerp(
+        a.highlightSurfaceTop,
+        b.highlightSurfaceTop,
         t,
       )!,
-      highlightFaceBottom: Color.lerp(
-        a.highlightFaceBottom,
-        b.highlightFaceBottom,
+      highlightSurfaceMiddle: Color.lerp(
+        a.highlightSurfaceMiddle,
+        b.highlightSurfaceMiddle,
+        t,
+      )!,
+      highlightSurfaceBottom: Color.lerp(
+        a.highlightSurfaceBottom,
+        b.highlightSurfaceBottom,
         t,
       )!,
       thumbTop: Color.lerp(a.thumbTop, b.thumbTop, t)!,
@@ -461,7 +549,7 @@ class RetroDesktopColors {
           bevelDarker == other.bevelDarker &&
           outline == other.outline &&
           control == other.control &&
-          controlFace == other.controlFace &&
+          controlSurface == other.controlSurface &&
           paper == other.paper &&
           paperDim == other.paperDim &&
           divider == other.divider &&
@@ -473,9 +561,9 @@ class RetroDesktopColors {
           highlightMid == other.highlightMid &&
           highlightContainer == other.highlightContainer &&
           onHighlight == other.onHighlight &&
-          highlightFaceTop == other.highlightFaceTop &&
-          highlightFaceMiddle == other.highlightFaceMiddle &&
-          highlightFaceBottom == other.highlightFaceBottom &&
+          highlightSurfaceTop == other.highlightSurfaceTop &&
+          highlightSurfaceMiddle == other.highlightSurfaceMiddle &&
+          highlightSurfaceBottom == other.highlightSurfaceBottom &&
           thumbTop == other.thumbTop &&
           thumbBottom == other.thumbBottom &&
           hatch == other.hatch &&
@@ -509,7 +597,7 @@ class RetroDesktopColors {
     bevelDarker,
     outline,
     control,
-    controlFace,
+    controlSurface,
     paper,
     paperDim,
     divider,
@@ -521,9 +609,9 @@ class RetroDesktopColors {
     highlightMid,
     highlightContainer,
     onHighlight,
-    highlightFaceTop,
-    highlightFaceMiddle,
-    highlightFaceBottom,
+    highlightSurfaceTop,
+    highlightSurfaceMiddle,
+    highlightSurfaceBottom,
     thumbTop,
     thumbBottom,
     hatch,
@@ -544,7 +632,7 @@ class RetroDesktopColors {
   ]);
 }
 
-/// The inks the period's pictures draw with: the thirteen tones of a pixel sky, its weather, what stands under it,
+/// The text colours the period's pictures draw with: the thirteen tones of a pixel sky, its weather, what stands under it,
 /// and the alert pictures. A preset sets them; [RetroDesktopColors.from] keeps the classic preset's.
 @immutable
 class RetroDesktopIllustrationColors {
@@ -627,7 +715,7 @@ class RetroDesktopIllustrationColors {
   /// The blue of the note balloon's mark and of the tick, in the alert pictures.
   final Color note;
 
-  /// The same inks with the named ones replaced; a [sky] given here is copied.
+  /// The same text colours with the named ones replaced; a [sky] given here is copied.
   RetroDesktopIllustrationColors copyWith({
     List<Color>? sky,
     Color? cloud,
@@ -668,7 +756,7 @@ class RetroDesktopIllustrationColors {
     note: note ?? this.note,
   );
 
-  /// Interpolates every ink, and the sky tone by tone.
+  /// Interpolates every colour, and the sky tone by tone.
   static RetroDesktopIllustrationColors lerp(
     RetroDesktopIllustrationColors a,
     RetroDesktopIllustrationColors b,
@@ -753,7 +841,7 @@ class RetroDesktopIllustrationColors {
   );
 }
 
-/// One preset by day or by night: what a designer picks. Everything else in [RetroDesktopColors] is worked out from
+/// One preset in light or dark mode: what a designer picks. Everything else in [RetroDesktopColors] is worked out from
 /// these, in [_Palette._colors], so no colour lives outside a seed.
 class _Seed {
   const _Seed({
@@ -800,7 +888,7 @@ class _Seed {
   final Color thumbTop, thumbBot, shade, markLabel, outline;
   final List<Color> tones, sky, art;
 
-  /// The data inks 1.0 drew this palette's charts in, kept as they were.
+  /// The data text colours 1.0 drew this palette's charts in, kept as they were.
   final List<Color>? chartTones;
 
   /// The art's tones, turned to this hue and scaled by [saturation]. The classic preset leaves it alone.
@@ -927,7 +1015,7 @@ class _Palette {
       bevelDarker: s.lo2,
       outline: s.edge,
       control: s.ctl,
-      controlFace: s.ctlFace,
+      controlSurface: s.ctlFace,
       paper: s.paper,
       paperDim: s.paper2,
       divider: s.rule,
@@ -939,9 +1027,9 @@ class _Palette {
       highlightMid: s.hlMid,
       highlightContainer: s.hlTint,
       onHighlight: s.hlInk,
-      highlightFaceTop: s.hlFaceTop,
-      highlightFaceMiddle: s.hl,
-      highlightFaceBottom: s.hlFaceBot,
+      highlightSurfaceTop: s.hlFaceTop,
+      highlightSurfaceMiddle: s.hl,
+      highlightSurfaceBottom: s.hlFaceBot,
       thumbTop: s.thumbTop,
       thumbBottom: s.thumbBot,
       hatch: s.ink.withValues(alpha: dark ? .78 : .8),
@@ -1072,7 +1160,7 @@ final _Palette _classic = _Palette(
 /// A line height on the whole-pixel grid: Flutter ceils a paragraph's height where Blink keeps fractions.
 double _exact(double size, double px) => px / size;
 
-/// An app's own text styles, role by role, merged over the ones the look derives from its colours, its faces and the
+/// An app's own text styles, role by role, merged over the ones the look derives from its colours, its surfaces and the
 /// window's width (a style given here keeps the look's for what it leaves null). A role left null is the look's.
 ///
 /// ```dart
@@ -1260,7 +1348,7 @@ class RetroDesktopTextStyles with Diagnosticable {
   }
 }
 
-/// Type. Two families and a mono: Jersey 15 is the system face (chrome, heads, numerals), Atkinson the reading face,
+/// Type. Two families and a mono: Jersey 15 is the system typeface (chrome, heads, numerals), Atkinson the reading typeface,
 /// Atkinson Mono only where numbers must align. Jersey has one weight: write no `fontWeight` on it, it does nothing.
 class RetroDesktopTextTheme {
   RetroDesktopTextTheme._(
@@ -1540,13 +1628,13 @@ class RetroDesktopThemeData with Diagnosticable {
   // The settings beside the colours: the appearance and each choice an app made over it.
   final _Options _o;
 
-  /// A theme on [colors], an app's own: every colour Retro Desktop draws with, by day or by night as
+  /// A theme on [colors], an app's own: every colour Retro Desktop draws with, in light or dark mode as
   /// [RetroDesktopColors.brightness] says. Start from the default's (`RetroDesktopThemeData.classic().colors`) and
   /// `copyWith` what the app changes, or give each one; [RetroDesktopThemeData.from] derives them from one colour.
   ///
   /// Each other setting is the [appearance]'s when left null: [shapes], [bevel], [focus], [titleBar], [busy] and
   /// [scrollArrows]; [strokes] the look's 1 and 2, [desktop] the flat `colors.desktop`, [motion] instant
-  /// ([RetroDesktopMotion.still]), [tapTargets] ui_core's floors (40 under a finger), [components] every part's own.
+  /// ([RetroDesktopMotion.still]), [tapTargets] ui_core's minimums (40 under a finger), [components] every part's own.
   ///
   /// ```dart
   /// RetroDesktopThemeData(colors: RetroDesktopThemeData.classic().colors.copyWith(desktop: const Color(0xFF2F7F86)))
@@ -1598,8 +1686,8 @@ class RetroDesktopThemeData with Diagnosticable {
     ),
   );
 
-  /// Retro Desktop's own palette, the default: a periwinkle desktop with an indigo highlight by day, graphite with the
-  /// indigo lit as a lamp by night.
+  /// Retro Desktop's own palette, the default: a periwinkle desktop with an indigo highlight in light mode, graphite with the
+  /// indigo lit as a lamp in dark mode.
   factory RetroDesktopThemeData.classic([
     Brightness brightness = Brightness.light,
   ]) => _cache[('classic', brightness)] ??= _built(
@@ -1646,11 +1734,13 @@ class RetroDesktopThemeData with Diagnosticable {
   /// The resolved text styles for this theme.
   final RetroDesktopTextTheme textTheme;
 
-  /// The width in logical pixels.
+  /// The window width this theme is set for, in logical pixels: the type and the window class follow it.
+  /// [RetroDesktopTheme] sets it from the window and tells the parts under it when the window class changes, not at
+  /// every pixel of a resize; a part that follows the window's every pixel reads `MediaQuery.widthOf`.
   final double width;
 
   /// Retro Desktop's own palette, the default, for an app's palette menu: its id (`classic`), its name, and its
-  /// swatches by day and by night, the desk, the highlight and the platinum (what [RetroDesktopPaletteSwatch] draws).
+  /// swatches in light and dark mode, the desk, the highlight and the platinum (what [RetroDesktopPaletteSwatch] draws).
   /// An app's own palettes go beside it as [RawNamedPalette]s; [RetroDesktopThemeData.fromPalette] turns any of them
   /// into a theme, and `RetroDesktopApp(palette:)` and `RetroDesktopHost(palette:)` take the stored choice.
   ///
@@ -1689,7 +1779,7 @@ class RetroDesktopThemeData with Diagnosticable {
   /// True from 1024 wide up: the tiled desktop.
   bool get desk => width >= retroDesktopDeskWidth;
 
-  /// Day or night, as its [colors] are.
+  /// Light or dark, as its [colors] are.
   Brightness get brightness => colors.brightness;
 
   /// The palette for what stands on the highlight: a selected row, the default button, today.
@@ -1713,7 +1803,7 @@ class RetroDesktopThemeData with Diagnosticable {
         bevelDarker: on,
         outline: c.outline,
         control: on,
-        controlFace: c.controlFace,
+        controlSurface: c.controlSurface,
         paper: c.highlight,
         paperDim: c.highlight,
         divider: on.withValues(alpha: .35),
@@ -1725,9 +1815,9 @@ class RetroDesktopThemeData with Diagnosticable {
         highlightMid: c.highlightMid,
         highlightContainer: c.highlightContainer,
         onHighlight: c.highlight,
-        highlightFaceTop: c.highlightFaceTop,
-        highlightFaceMiddle: c.highlightFaceMiddle,
-        highlightFaceBottom: c.highlightFaceBottom,
+        highlightSurfaceTop: c.highlightSurfaceTop,
+        highlightSurfaceMiddle: c.highlightSurfaceMiddle,
+        highlightSurfaceBottom: c.highlightSurfaceBottom,
         thumbTop: c.thumbTop,
         thumbBottom: c.thumbBottom,
         hatch: on,
@@ -1756,8 +1846,8 @@ class RetroDesktopThemeData with Diagnosticable {
   /// makes, the theme can override: [shapes], [bevel], [focus], [titleBar], [busy], [scrollArrows].
   RetroDesktopAppearance get appearance => _o.appearance;
 
-  /// Whether the parts draw in the hard two-step hand (the mid-90s PC's): [bevel]'s `hard`. Flat faces, sunken fields
-  /// and chosen segments, a pressed face turned inside out.
+  /// Whether the parts draw in the hard two-step hand (the mid-90s PC's): [bevel]'s `hard`. Flat surfaces, sunken fields
+  /// and chosen segments, a pressed surface turned inside out.
   bool get chisel => bevel.hard;
 
   /// The outlines by role, for a part drawn in the look's hand: the app's ([RetroDesktopThemeData.new]'s `shapes`),
@@ -1768,7 +1858,7 @@ class RetroDesktopThemeData with Diagnosticable {
   /// The look's line widths: the app's, else 1 and 2 as the period drew them.
   RetroDesktopStrokes get strokes => _o.strokes ?? RetroDesktopStrokes.standard;
 
-  /// How raised and sunken faces are bevelled: the app's, else the [appearance]'s.
+  /// How raised and sunken surfaces are bevelled: the app's, else the [appearance]'s.
   RetroDesktopBevel get bevel => _o.bevel ?? appearance.bevel;
 
   /// A window's title bar: the app's, else the [appearance]'s.
@@ -1786,12 +1876,12 @@ class RetroDesktopThemeData with Diagnosticable {
       _o.desktop ?? const RetroDesktopPattern.solid();
 
   /// The tap targets the parts stand on, when the app set them here: a [RawTapTargetScope] of them stands under
-  /// [RetroDesktopTheme]. Null keeps an app's scope above, else ui_core's floors (40 square under a finger).
+  /// [RetroDesktopTheme]. Null keeps an app's scope above, else ui_core's minimums (40 square under a finger).
   RawTapTargets? get tapTargets => _o.tapTargets;
 
-  /// How much room the parts give their contents; unless the app chose one,
+  /// How much space the parts give their contents; unless the app chose one,
   /// the platform's ([RetroDesktopDensity.adaptivePlatformDensity]). Touch
-  /// targets keep their floor.
+  /// targets keep their minimum.
   RetroDesktopDensity get density =>
       _o.density ?? RetroDesktopDensity.adaptivePlatformDensity;
 
@@ -1827,8 +1917,8 @@ class RetroDesktopThemeData with Diagnosticable {
         });
 
   /// The keyboard focus ring: the app's ([RetroDesktopThemeData.new]'s `focus`), else the [appearance]'s (Platinum's
-  /// accent ring outside the part, Chisel's dotted rectangle inside its face). A ring that gives no colour takes the
-  /// highlight outside a part and the text's ink inside one; any colour, width and gap draw as given.
+  /// accent ring outside the part, Chisel's dotted rectangle inside its surface). A ring that gives no colour takes the
+  /// highlight outside a part and the text's colour inside one; any colour, width and gap draw as given.
   RetroDesktopFocusRing get focus {
     final ring = _o.focus ?? appearance.focus;
     return ring.color != null
@@ -2218,7 +2308,7 @@ class RetroDesktopThemeData with Diagnosticable {
   /// A colour picker's appearance.
   RetroDesktopStyle get colorPickerTheme => _components.colorPicker;
 
-  /// The desktop's ground appearance.
+  /// The desktop's background appearance.
   RetroDesktopStyle get desktopTheme => _components.desktop;
 }
 
@@ -2237,7 +2327,14 @@ class _RetroDesktopScope extends InheritedTheme {
   Widget wrap(BuildContext context, Widget child) =>
       _RetroDesktopScope(data: data, child: child);
   @override
-  bool updateShouldNotify(_RetroDesktopScope old) => old.data != data;
+  bool updateShouldNotify(_RetroDesktopScope old) {
+    if (identical(data, old.data)) return false;
+    // A resize inside one window class tells no part: the type and the layout follow the class, and a part that follows
+    // every pixel reads MediaQuery, as under Material's Theme.
+    return data.window != old.data.window ||
+        data.desk != old.data.desk ||
+        data.atWidth(old.data.width) != old.data;
+  }
 }
 
 /// Installs Retro Desktop under MaterialApp, CupertinoApp or WidgetsApp.
@@ -2260,13 +2357,13 @@ class RetroDesktopTheme extends StatelessWidget {
   static RetroDesktopThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_RetroDesktopScope>()?.data;
 
-  /// The nearest installed theme, else the look's default (classic, by day) at the screen's width, as `Theme.of`
+  /// The nearest installed theme, else the look's default (classic, in light mode) at the screen's width, as `Theme.of`
   /// falls back: a part built above the theme (a text field's selection handles in the root overlay, when the theme
   /// sits under the app's home rather than in its builder) still draws. [maybeOf] gives null there.
   static RetroDesktopThemeData of(BuildContext context) {
     final installed = maybeOf(context);
     if (installed != null) return installed;
-    final width = MediaQuery.maybeSizeOf(context)?.width;
+    final width = MediaQuery.maybeWidthOf(context);
     return width == null ? _default : _default.atWidth(width);
   }
 
@@ -2287,12 +2384,14 @@ class RetroDesktopTheme extends StatelessWidget {
             MaterialLocalizations,
           ) ==
           null)
+        // ignore: deprecated_member_use_from_same_package
         retroDesktopMaterialWords,
       if (Localizations.of<CupertinoLocalizations>(
             context,
             CupertinoLocalizations,
           ) ==
           null)
+        // ignore: deprecated_member_use_from_same_package
         retroDesktopCupertinoWords,
     ];
     if (missing.isNotEmpty) {
@@ -2327,10 +2426,11 @@ class RetroDesktopTheme extends StatelessWidget {
     // The faces in use, so a label in any of them centres by its own capitals; an app's own faces above stay below
     // them.
     under = RawTypefaceScope.merge(
-      typefaces: data.typeface.faces,
+      typefaces: data.typeface.typefaces,
       child: under,
     );
-    final scoped = data.atWidth(MediaQuery.sizeOf(context).width);
+    // The theme set for the window's width, resolved here once: the parts under it read only the theme.
+    final scoped = data.atWidth(MediaQuery.widthOf(context));
     return _RetroDesktopScope(
       data: scoped,
       child: Theme(
@@ -2602,7 +2702,7 @@ class RetroDesktopOnHighlight extends StatelessWidget {
 }
 
 /// Internal, not exported: [child] back in [data], the theme from outside a lit row, so a control in a chosen row keeps
-/// its own face (on the highlight's theme a task's checkbox lost its paper and read as a hollow outline).
+/// its own surface (on the highlight's theme a task's checkbox lost its paper and read as a hollow outline).
 class RetroDesktopOffHighlight extends StatelessWidget {
   /// Puts [child] back in [data].
   const RetroDesktopOffHighlight({
@@ -2611,7 +2711,7 @@ class RetroDesktopOffHighlight extends StatelessWidget {
     required this.child,
   });
 
-  /// The theme from outside the lit row.
+  /// The theme from outside the highlighted row.
   final RetroDesktopThemeData data;
 
   /// The control.
@@ -2689,7 +2789,7 @@ RetroDesktopColors _retroDesktopColorsFrom({
     bevelDarker: mix(machine, const Color(0xff000000), .55),
     outline: edge,
     control: edge,
-    controlFace: paper,
+    controlSurface: paper,
     paper: paper,
     paperDim: paper2,
     divider: mix(ink, paper, .7),
@@ -2701,9 +2801,9 @@ RetroDesktopColors _retroDesktopColorsFrom({
     highlightMid: mix(accent, paper, .4),
     highlightContainer: mix(accent, paper, .85),
     onHighlight: onAccent,
-    highlightFaceTop: accent,
-    highlightFaceMiddle: accent,
-    highlightFaceBottom: accent,
+    highlightSurfaceTop: accent,
+    highlightSurfaceMiddle: accent,
+    highlightSurfaceBottom: accent,
     thumbTop: mix(machine, paper, .5),
     thumbBottom: machine,
     hatch: accent,
@@ -2987,7 +3087,7 @@ RetroDesktopColors _withoutChartTones(RetroDesktopColors c) =>
       bevelDarker: c.bevelDarker,
       outline: c.outline,
       control: c.control,
-      controlFace: c.controlFace,
+      controlSurface: c.controlSurface,
       paper: c.paper,
       paperDim: c.paperDim,
       divider: c.divider,
@@ -2999,9 +3099,9 @@ RetroDesktopColors _withoutChartTones(RetroDesktopColors c) =>
       highlightMid: c.highlightMid,
       highlightContainer: c.highlightContainer,
       onHighlight: c.onHighlight,
-      highlightFaceTop: c.highlightFaceTop,
-      highlightFaceMiddle: c.highlightFaceMiddle,
-      highlightFaceBottom: c.highlightFaceBottom,
+      highlightSurfaceTop: c.highlightSurfaceTop,
+      highlightSurfaceMiddle: c.highlightSurfaceMiddle,
+      highlightSurfaceBottom: c.highlightSurfaceBottom,
       thumbTop: c.thumbTop,
       thumbBottom: c.thumbBottom,
       hatch: c.hatch,

@@ -1,9 +1,7 @@
-// The published package's twin of lib/src/retro_desktop/parts/platform_words.dart (in the module,
-// lib/design_system/platinum/parts/platform_words.dart): the Material and Cupertino
-// words the theme gives the parts' machinery (a text field's editable, its selection handles, a route) when the app
-// supplies none of material_ui's or cupertino_ui's own. An app's flutter_localizations gives package:flutter's types,
-// never these, so the look loads material_ui's and cupertino_ui's translations itself, in the app's language where
-// they have it, and English elsewhere: a missing set never throws.
+// The Material and Cupertino localizations the theme gives the parts' machinery (a text field's editable, its selection
+// handles, a route) when the app supplies none of material_ui's or cupertino_ui's own. An app's flutter_localizations
+// gives package:flutter's types, never these, so the look loads material_ui's and cupertino_ui's translations itself,
+// in the app's language where they have it, and English elsewhere: a missing set never throws.
 import 'package:cupertino_ui/cupertino_ui.dart'
     show
         CupertinoLocalizations,
@@ -12,12 +10,22 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:material_ui/material_ui.dart';
 
-/// Material's words for the parts' machinery (a field's editable, its selection handles, a route): material_ui's
-/// translation in the app's language, else English. Typed loosely so the parts library names no Material type.
+/// Material's localizations for the parts' machinery (a field's editable, its selection handles, a route):
+/// material_ui's translation in the app's language, else English. Typed loosely so the parts library names no
+/// Material type.
+@Deprecated(
+  "Removed in retro_desktop_ui 5.0: RetroDesktopApp and RetroDesktopTheme install what Retro Desktop's parts need; give "
+  "your own Material or Cupertino widgets flutter_localizations' delegates. This was deprecated in retro_desktop_ui 4.1.0.",
+)
 const LocalizationsDelegate<Object?> retroDesktopMaterialWords =
     _MaterialWords();
 
-/// Cupertino's words for the parts' machinery: cupertino_ui's translation in the app's language, else English.
+/// Cupertino's localizations for the parts' machinery: cupertino_ui's translation in the app's language, else
+/// English.
+@Deprecated(
+  "Removed in retro_desktop_ui 5.0: RetroDesktopApp and RetroDesktopTheme install what Retro Desktop's parts need; give "
+  "your own Material or Cupertino widgets flutter_localizations' delegates. This was deprecated in retro_desktop_ui 4.1.0.",
+)
 const LocalizationsDelegate<Object?> retroDesktopCupertinoWords =
     _CupertinoWords();
 
@@ -47,10 +55,18 @@ class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
   bool shouldReload(_CupertinoWords old) => false;
 }
 
-/// Flutter's widget words for any locale: English, read in the direction of the locale's language (right to left for
+/// Flutter's widgets localizations for any locale: English, read in the direction of the locale's language (right to left for
 /// Arabic, Persian, Hebrew, Urdu and the like), so a `RetroDesktopApp` in such a language lays out from the right
 /// without the app adding Flutter's own translations. An app's own `WidgetsLocalizations` delegate comes first and wins.
-const LocalizationsDelegate<Object?> retroDesktopWidgetsWords = _WidgetsWords();
+const LocalizationsDelegate<Object?> retroDesktopWidgetsLocalizationsDelegate =
+    _WidgetsWords();
+
+/// The same as [retroDesktopWidgetsLocalizationsDelegate].
+@Deprecated(
+  'Use retroDesktopWidgetsLocalizationsDelegate. This was deprecated in retro_desktop_ui 4.1.0.',
+)
+const LocalizationsDelegate<Object?> retroDesktopWidgetsWords =
+    retroDesktopWidgetsLocalizationsDelegate;
 
 class _WidgetsWords extends LocalizationsDelegate<WidgetsLocalizations> {
   const _WidgetsWords();

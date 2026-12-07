@@ -23,7 +23,7 @@ import 'tone.dart';
 import 'parts/face.dart';
 import 'parts/caps.dart';
 import 'tokens.dart';
-import 'parts/common.dart' show RetroDesktopLastInput, retroDesktopHeldGround;
+import 'parts/common.dart' show RetroDesktopLastInput, retroDesktopHeldWell;
 
 import 'glyphs.dart' show RetroDesktopGlyph;
 import 'parts/modal.dart';
@@ -385,14 +385,14 @@ class _RaisedSurface extends StatelessWidget {
     required this.componentTheme,
     this.style,
     this.padding = const EdgeInsets.all(RetroDesktopSpacing.s16),
-    this.scale = RetroDesktopFaceScale.surface,
+    this.scale = RetroDesktopSurfaceScale.surface,
     this.atFoot = false,
   });
   final Widget child;
   final RetroDesktopStyle componentTheme;
   final RetroDesktopStyle? style;
   final EdgeInsetsGeometry padding;
-  final RetroDesktopFaceScale scale;
+  final RetroDesktopSurfaceScale scale;
 
   /// Set on the screen's foot: square bottom corners unless a theme or
   /// style names the shape.
@@ -400,7 +400,7 @@ class _RaisedSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
-    return retroDesktopFace(
+    return retroDesktopSurface(
       shadows: [
         BoxShadow(
           color: t.colors.shade.withValues(
@@ -584,7 +584,7 @@ class RetroDesktopDialog extends StatelessWidget {
                 explicitChildNodes: true,
                 child: _RaisedSurface(
                   componentTheme: t.dialogTheme,
-                  scale: RetroDesktopFaceScale.window,
+                  scale: RetroDesktopSurfaceScale.window,
                   style: style,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -611,7 +611,7 @@ class RetroDesktopDialog extends StatelessWidget {
                                     child: retroDesktopWholeWords(
                                       (retroDesktopPlainText(title) ?? ''),
                                       t.textTheme.head,
-                                      RetroDesktopWords(
+                                      RetroDesktopSlotText(
                                         title,
                                         style: t.textTheme.head,
                                       ),
@@ -622,7 +622,7 @@ class RetroDesktopDialog extends StatelessWidget {
                                       padding: const EdgeInsets.only(
                                         top: RetroDesktopSpacing.s12,
                                       ),
-                                      child: RetroDesktopWords(message!),
+                                      child: RetroDesktopSlotText(message!),
                                     ),
                                 ],
                               );
@@ -866,7 +866,7 @@ class RetroDesktopBottomSheet extends StatelessWidget {
       label: retroDesktopPlainText(inPlace ? null : title),
       child: _RaisedSurface(
         componentTheme: t.sheetTheme,
-        scale: RetroDesktopFaceScale.window,
+        scale: RetroDesktopSurfaceScale.window,
         // A sheet at the foot stands on the foot: on a phone across it, from
         // 600 up a column of at most 560 in its middle.
         atFoot: !floating,
@@ -1148,7 +1148,7 @@ class _SheetLayoutState extends State<_SheetLayout> {
 
 /// A heading, a body and a footer, the heading and footer at their own height
 /// and the body taking what they leave (all of it where [fill], else up to
-/// it); never an overflow: past the room it clips. Tells [onPinned] the
+/// it); never an overflow: past the space it clips. Tells [onPinned] the
 /// heading's and footer's height after each layout.
 class _Pinned extends MultiChildRenderObjectWidget {
   const _Pinned({
@@ -1541,7 +1541,7 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
                             // The chosen row, unlit, stands in the look's held well, as a chosen toggle does, its
                             // words on the list's line and its tick at the end: seen at a glance while the pointer
                             // or the keyboard lights another row in the highlight's bar, which no well resembles.
-                            return retroDesktopHeldGround(
+                            return retroDesktopHeldWell(
                               t,
                               held: chosen && !lit,
                               sink: false,
@@ -1916,11 +1916,11 @@ class _OverlayTransitionState extends State<_OverlayTransition>
 /// The tooltip's paper label, in the family's control shape. Usually shown by [RetroDesktopTooltip].
 ///
 /// ```dart
-/// RetroDesktopTooltipFace(message: 'Save this document')
+/// RetroDesktopTooltipSurface(message: 'Save this document')
 /// ```
-class RetroDesktopTooltipFace extends StatelessWidget {
-  /// Creates a [RetroDesktopTooltipFace].
-  const RetroDesktopTooltipFace({
+class RetroDesktopTooltipSurface extends StatelessWidget {
+  /// Creates a [RetroDesktopTooltipSurface].
+  const RetroDesktopTooltipSurface({
     super.key,
     required this.message,
     this.content,
@@ -1930,7 +1930,7 @@ class RetroDesktopTooltipFace extends StatelessWidget {
   /// The message displayed to the user.
   final String message;
 
-  /// The tip as a widget, drawn on the face in [message]'s place.
+  /// The tip as a widget, drawn on the surface in [message]'s place.
   final Widget? content;
 
   /// {@macro retro_desktop.style}
@@ -1950,13 +1950,13 @@ class RetroDesktopTooltipFace extends StatelessWidget {
     heightFactor: 1,
     child: _RaisedSurface(
       componentTheme: RetroDesktopTheme.of(context).tooltipTheme,
-      scale: RetroDesktopFaceScale.control,
+      scale: RetroDesktopSurfaceScale.control,
       style: style,
       padding: const EdgeInsets.symmetric(
         horizontal: RetroDesktopSpacing.s10,
         vertical: RetroDesktopSpacing.s6,
       ),
-      child: RetroDesktopWords(content ?? Text(message)),
+      child: RetroDesktopSlotText(content ?? Text(message)),
     ),
   );
 
@@ -1974,6 +1974,20 @@ class RetroDesktopTooltipFace extends StatelessWidget {
         ),
       );
   }
+}
+
+/// The same as [RetroDesktopTooltipSurface].
+@Deprecated(
+  'Use RetroDesktopTooltipSurface. This was deprecated in retro_desktop_ui 4.1.0.',
+)
+class RetroDesktopTooltipFace extends RetroDesktopTooltipSurface {
+  /// The same as [RetroDesktopTooltipSurface.new].
+  const RetroDesktopTooltipFace({
+    super.key,
+    required super.message,
+    super.content,
+    super.style,
+  });
 }
 
 /// Opens a tooltip near a global rectangle without taking keyboard focus.
@@ -2019,7 +2033,7 @@ RetroDesktopRaised showRetroDesktopTooltip(
                       carried.direction,
                       tooltip: true,
                     ),
-                    child: RetroDesktopTooltipFace(
+                    child: RetroDesktopTooltipSurface(
                       message: message,
                       style: style,
                     ),
@@ -2058,7 +2072,7 @@ class RetroDesktopTooltip extends StatelessWidget {
   /// The message displayed to the user.
   final String message;
 
-  /// The tip as a widget, drawn on the tip's face in [message]'s place; [message] stays what a screen reader reads.
+  /// The tip as a widget, drawn on the tip's surface in [message]'s place; [message] stays what a screen reader reads.
   final Widget? content;
 
   /// The widget displayed inside this part.
@@ -2090,7 +2104,7 @@ class RetroDesktopTooltip extends StatelessWidget {
             showing: animation,
             builder: (context, presence) => _RaisedPresence(
               presence: presence,
-              child: RetroDesktopTooltipFace(
+              child: RetroDesktopTooltipSurface(
                 message: message,
                 content: content,
                 style: style,
@@ -2293,7 +2307,7 @@ class RetroDesktopSnackBar extends StatelessWidget {
               : CrossAxisAlignment.stretch,
           children: [
             if (title != null) ...[
-              RetroDesktopWords(title!, style: t.textTheme.sub),
+              RetroDesktopSlotText(title!, style: t.textTheme.sub),
               const SizedBox(height: RetroDesktopSpacing.s6),
             ],
             _NoticeLine(
@@ -2304,7 +2318,7 @@ class RetroDesktopSnackBar extends StatelessWidget {
                   child: Center(child: retroDesktopAlertArt(t, tone, size: 16)),
                 ),
               ),
-              message: RetroDesktopWords(message),
+              message: RetroDesktopSlotText(message),
               keys: actionLabel == null && onDismissed == null
                   ? null
                   : Wrap(
@@ -2379,9 +2393,9 @@ class RetroDesktopSnackBar extends StatelessWidget {
   }
 }
 
-/// A notice's mark, words and keys: on one line when the words, unbroken, and the keys fit beside each other, the keys
-/// at the line's end; else the words under the mark and the keys below them at the end. The line is as wide as it
-/// needs, or as its room when that is tight.
+/// A notice's mark, text and keys: on one line when the text, unbroken, and the keys fit beside each other, the keys
+/// at the line's end; else the text under the mark and the keys below them at the end. The line is as wide as it
+/// needs, or as its space when that is tight.
 class _NoticeLine extends MultiChildRenderObjectWidget {
   _NoticeLine({required Widget mark, required Widget message, Widget? keys})
     : super(children: [mark, message, ?keys]);
@@ -2522,7 +2536,7 @@ class _RenderNoticeLine extends RenderBox
 /// Every notice's id: a new one replaces the one showing.
 const Object _oneNotice = #retroDesktopNotice;
 
-/// What a notice wears beyond its words, and the caller's preferences it carries to the toaster.
+/// What a notice wears beyond its text, and the caller's preferences it carries to the toaster.
 @immutable
 class _NoticeLook {
   const _NoticeLook(this.carried, this.tone, this.dismissLabel, this.style);
@@ -2885,7 +2899,7 @@ class RetroDesktopDialogAction<T> extends StatelessWidget {
   /// Whether this action receives the primary emphasis.
   final bool isDefaultAction;
 
-  /// Whether the action destroys something (Discard, Don't Save): it carries the stop sign before its words, as a
+  /// Whether the action destroys something (Discard, Don't Save): it carries the stop sign before its text, as a
   /// destructive [RetroDesktopButton] does, and stands apart at the row's start, as the period's alerts set Don't
   /// Save, so it never reads as Cancel beside it. Word it with the loss itself, never OK.
   final bool isDestructiveAction;

@@ -29,7 +29,6 @@ import 'desk.dart' show RetroDesktopPattern;
 import 'tokens.dart';
 import 'parts/glyph.dart';
 import 'parts/words.dart';
-import 'parts/face_bounds.dart';
 
 /// What a window's content may ask: is this the active window, and should a star draw small.
 ///
@@ -92,7 +91,7 @@ Widget retroDesktopTitleBar({
   ),
 );
 
-/// The room between a window's frame and its title bar and body, in [t]'s appearance.
+/// The space between a window's frame and its title bar and body, in [t]'s appearance.
 EdgeInsets retroDesktopWindowFrame(RetroDesktopThemeData t) => t.chisel
     ? const EdgeInsets.all(RetroDesktopSpacing.s2 + RetroDesktopSpacing.px)
     : const EdgeInsets.fromLTRB(
@@ -126,7 +125,7 @@ class _BoxPainter extends RetroDesktopPixelPainter {
   final int kind;
   final OutlinedBorder shape;
 
-  /// Held: the box turns in, its face a step darker and its inner line in the frame's ink on the top and the start (the
+  /// Held: the box turns in, its surface a step darker and its inner line in the frame's colour on the top and the start (the
   /// light stands at the top start: the top right right to left).
   final bool pressed;
   @override
@@ -193,8 +192,8 @@ class _Stripes extends RetroDesktopPixelPainter {
 }
 
 /// How far below the middle of [style]'s line box its capitals' middle is drawn. The engine puts a line's baseline on a
-/// whole logical pixel from the line's top. Jersey 15's capitals are 750 of its 1350 units; another face's are taken as
-/// 0.7 of its size. A title bar centres its words by their capitals and puts its glyph's middle on theirs.
+/// whole logical pixel from the line's top. Jersey 15's capitals are 750 of its 1350 units; another surface's are taken as
+/// 0.7 of its size. A title bar centres its text by their capitals and puts its glyph's middle on theirs.
 double _capsBelowMiddle(TextStyle style, TextScaler scaler) {
   final words = TextPainter(
     text: TextSpan(text: 'H', style: style),
@@ -235,10 +234,10 @@ class _BarLayout extends MultiChildLayoutDelegate {
   /// Whether the close box stands at the bar's start; without it the start's stripes run from the bar's edge.
   final bool close;
 
-  /// How far the close box's press reaches across the stripes: the finger's floor in effect.
+  /// How far the close box's press reaches across the stripes: the finger's minimum in effect.
   final double reach;
 
-  /// Whether the zoom and shade boxes stand at the bar's end; without them the end keeps the close box's room, so the
+  /// Whether the zoom and shade boxes stand at the bar's end; without them the end keeps the close box's space, so the
   /// title stays on the window's middle and the stripes run alike on both sides.
   final bool boxes;
 
@@ -348,7 +347,7 @@ class _BarLayout extends MultiChildLayoutDelegate {
       o.center != center;
 }
 
-/// A title bar. Active: pinstripes, the boxes that act and full ink. Inactive: flat, no boxes, quieter words, in the
+/// A title bar. Active: pinstripes, the boxes that act and the full text colour. Inactive: flat, no boxes, quieter text, in the
 /// same place.
 class _TitleBar extends StatelessWidget {
   const _TitleBar({
@@ -403,7 +402,7 @@ class _TitleBar extends StatelessWidget {
           (s) => s.foregroundColor,
           states,
         ) ??
-        (t.titleBar.lit && active
+        (t.titleBar.highlighted && active
             ? c.onHighlight
             : active || strong
             ? c.text
@@ -459,7 +458,7 @@ class _TitleBar extends StatelessWidget {
               const SizedBox(width: RetroDesktopSpacing.s6),
             ],
             Flexible(
-              child: _heading(RetroDesktopWords(title, style: wordsStyle)),
+              child: _heading(RetroDesktopSlotText(title, style: wordsStyle)),
             ),
           ],
         ),
@@ -612,7 +611,7 @@ Color _titleFill(
     ) ??
     (active ? t.colors.highlight : t.colors.platinumDark);
 
-/// [child] on the title bar's ground: [fill] for a band, [fill] running to the machine's grey toward the end for a
+/// [child] on the title bar's background: [fill] for a band, [fill] running to the machine's grey toward the end for a
 /// gradient, and the bar's own grey for the other finishes.
 Widget _titleGround(
   RetroDesktopThemeData t,
@@ -646,7 +645,7 @@ Widget _titleRun(RetroDesktopThemeData t, bool active) {
     RetroDesktopTitleFinish.dither => DecoratedBox(
       decoration: RetroDesktopPattern.bitmap(
         const ['10', '01'],
-        ink: c.bevelDark,
+        color: c.bevelDark,
         paper: c.platinum,
       ),
     ),
@@ -770,7 +769,7 @@ extension _ChiselTitleBar on _TitleBar {
                           Transform.translate(
                             offset: Offset(0, -lift),
                             child: _heading(
-                              RetroDesktopWords(
+                              RetroDesktopSlotText(
                                 title,
                                 style: wordsStyle,
                                 maxLines: 1,
@@ -838,7 +837,7 @@ extension _ChiselTitleBar on _TitleBar {
 }
 
 /// A Chisel caption button: a raised square with a minimise bar (2), a
-/// maximise frame (1) or a close cross (0) in ink.
+/// maximise frame (1) or a close cross (0) in the text colour.
 class _CaptionPainter extends RetroDesktopPixelPainter {
   const _CaptionPainter(this.c, this.kind);
   final RetroDesktopColors c;
@@ -924,7 +923,7 @@ class _GrowBox extends RetroDesktopPixelPainter {
   bool shouldRepaint(_GrowBox o) => o.c != c;
 }
 
-/// `*words*` in a string go to full ink and bold, as a status line sets its figures.
+/// `*words*` in a string go to the full text colour and bold, as a status line sets its figures.
 List<InlineSpan> _starred(String text, TextStyle strong) {
   final out = <InlineSpan>[];
   final parts = text.split('*');
@@ -987,7 +986,7 @@ class RetroDesktopWindow extends StatelessWidget {
   /// The count at the start of the strip under the title bar.
   final Widget? info;
 
-  /// The words at the end of the strip under the title bar.
+  /// The text at the end of the strip under the title bar.
   final Widget? infoEnd;
 
   /// An inverted chip in the strip under the title bar, before [infoEnd].
@@ -996,7 +995,7 @@ class RetroDesktopWindow extends StatelessWidget {
   /// A `RetroDesktopToolbar`.
   final Widget? toolbar;
 
-  /// The foot's facts, split by a rule; `*words*` go to full ink. On a desktop a grow box stands at its end.
+  /// The foot's facts, split by a rule; `*words*` go to the full text colour. On a desktop a grow box stands at its end.
   final List<Widget> status;
 
   /// A small `RetroDesktopButton` in the foot.
@@ -1052,11 +1051,11 @@ class RetroDesktopWindow extends StatelessWidget {
     return Semantics(
       container: true,
       label: retroDesktopPlainText(titleNamedByRoute ? null : title),
-      child: retroDesktopFace(
+      child: retroDesktopSurface(
         shadows: _shadows(c, active),
         states: states,
         style: style,
-        scale: RetroDesktopFaceScale.window,
+        scale: RetroDesktopSurfaceScale.window,
         component: t.windowTheme.over(
           RetroDesktopStyle(
             backgroundColor: WidgetStatePropertyAll(c.platinum),
@@ -1173,7 +1172,7 @@ class _InfoStrip extends StatelessWidget {
   const _InfoStrip({this.info, this.end, this.flag, required this.inset});
   final Widget? info, end, flag;
 
-  /// The window content's insets: its words start and end on them.
+  /// The window content's insets: its text starts and end on them.
   final EdgeInsets inset;
   @override
   Widget build(BuildContext context) {
@@ -1205,7 +1204,7 @@ class _InfoStrip extends StatelessWidget {
                 children: [
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: box.maxWidth),
-                    child: RetroDesktopWords(
+                    child: RetroDesktopSlotText(
                       info ?? const Text(''),
                       style: t.textTheme.caption,
                       maxLines: 1,
@@ -1233,7 +1232,7 @@ class _InfoStrip extends StatelessWidget {
                                     RetroDesktopSpacing.s4,
                                     0,
                                   ),
-                                  child: RetroDesktopWords(
+                                  child: RetroDesktopSlotText(
                                     flag!,
                                     style: t.textTheme.pixel(
                                       15,
@@ -1251,7 +1250,7 @@ class _InfoStrip extends StatelessWidget {
                           ],
                           if (end != null)
                             Flexible(
-                              child: RetroDesktopWords(
+                              child: RetroDesktopSlotText(
                                 end!,
                                 style: t.textTheme.caption,
                                 maxLines: 1,
@@ -1342,7 +1341,7 @@ class _Status extends StatelessWidget {
                               children: _starred(data, strong),
                             ),
                           ),
-                          final other => RetroDesktopWords(
+                          final other => RetroDesktopSlotText(
                             other,
                             style: t.textTheme.caption,
                           ),
@@ -1426,22 +1425,18 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
-    // To ui_core's keyline check the well is one item at its frame, whatever
-    // it holds (a table's heads and rows have the well's own keylines).
-    return RetroDesktopFaceBounds(
-      child: retroDesktopFace(
-        states: const {},
-        component: t.wellTheme.over(
-          RetroDesktopStyle(
-            backgroundColor: WidgetStatePropertyAll(t.colors.paper),
-          ),
+    return retroDesktopSurface(
+      states: const {},
+      component: t.wellTheme.over(
+        RetroDesktopStyle(
+          backgroundColor: WidgetStatePropertyAll(t.colors.paper),
         ),
-        scale: RetroDesktopFaceScale.surface,
-        sunken: true,
-        style: style,
-        padding: padding ?? EdgeInsets.zero,
-        child: child,
       ),
+      scale: RetroDesktopSurfaceScale.surface,
+      sunken: true,
+      style: style,
+      padding: padding ?? EdgeInsets.zero,
+      child: child,
     );
   }
 
@@ -1466,7 +1461,7 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
   }
 }
 
-/// A bar of controls under the title bar: wrap each in nothing, and put `Expanded` round the one that takes the room,
+/// A bar of controls under the title bar: wrap each in nothing, and put `Expanded` round the one that takes the space,
 /// or a `Spacer` where it parts. With no `Expanded`, the controls before the `Spacer` wrap rather than overflow.
 ///
 /// ```dart
@@ -1547,7 +1542,7 @@ class RetroDesktopToolbar extends StatelessWidget {
         ],
       );
     }
-    return retroDesktopFace(
+    return retroDesktopSurface(
       states: const {},
       component: t.toolbarTheme.over(
         const RetroDesktopStyle(
@@ -1621,7 +1616,7 @@ class RetroDesktopToolRule extends StatelessWidget {
   );
 }
 
-/// A small fact among the tools, from 1024 wide: a phone hasn't the room. Its icon is set in quiet ink.
+/// A small fact among the tools, from 1024 wide: a phone hasn't the space. Its icon is set in a quieter text colour.
 ///
 /// ```dart
 /// RetroDesktopToolNote('Synced', icon: Icon(RetroDesktopGlyphs.cloudCheck))
@@ -1651,7 +1646,7 @@ class RetroDesktopToolNote extends StatelessWidget {
             retroDesktopGlyph(icon, size: 14, color: t.colors.textSecondary),
             const SizedBox(width: RetroDesktopSpacing.s6),
           ],
-          RetroDesktopWords(
+          RetroDesktopSlotText(
             content ?? Text(text),
             style: t.textTheme.caption,
             maxLines: 1,
@@ -1949,11 +1944,11 @@ class RetroDesktopWindowShade extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
-    final bar = retroDesktopFace(
+    final bar = retroDesktopSurface(
       shadows: _shadows(c, false),
       states: const {},
       style: style,
-      scale: RetroDesktopFaceScale.window,
+      scale: RetroDesktopSurfaceScale.window,
       padding: EdgeInsets.zero,
       component: t.windowShadeTheme
           .over(t.windowTheme)
@@ -2017,8 +2012,8 @@ class RetroDesktopWindowShade extends StatelessWidget {
 }
 
 /// An alert box: a double frame, an icon, a head, a line and its buttons, the last usually a `RetroDesktopButton`. Put
-/// it first in a tile and on a desktop it lays itself over its neighbour for depth, but only over empty paper: if words
-/// stand there it stays in its own column, so it never hides anything, on any data. On a phone it is a card in the
+/// it first in a tile and on a desktop it lays itself over its neighbour for depth, but only over empty paper: if text
+/// stands there it stays in its own column, so it never hides anything, on any data. On a phone it is a card in the
 /// stack.
 ///
 /// ```dart
@@ -2089,11 +2084,11 @@ class RetroDesktopAlert extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: liveRegion,
-      child: retroDesktopFace(
+      child: retroDesktopSurface(
         shadows: floating ? _shadows(c, true) : null,
         states: const {},
         style: style,
-        scale: RetroDesktopFaceScale.window,
+        scale: RetroDesktopSurfaceScale.window,
         component: t.noticeTheme.over(
           RetroDesktopStyle(
             backgroundColor: WidgetStatePropertyAll(c.platinum),
@@ -2164,10 +2159,10 @@ class RetroDesktopAlert extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      RetroDesktopWords(title, style: titleStyle),
+                      RetroDesktopSlotText(title, style: titleStyle),
                       if (body != null) ...[
                         const SizedBox(height: RetroDesktopSpacing.s4),
-                        RetroDesktopWords(
+                        RetroDesktopSlotText(
                           body!,
                           style: t.textTheme.note
                               .merge(words)
@@ -2202,7 +2197,7 @@ class RetroDesktopAlert extends StatelessWidget {
                   runGap: 8,
                   start: meta == null
                       ? const SizedBox.shrink()
-                      : RetroDesktopWords(
+                      : RetroDesktopSlotText(
                           meta!,
                           style: t.textTheme.caption.copyWith(
                             color: c.textTertiary,

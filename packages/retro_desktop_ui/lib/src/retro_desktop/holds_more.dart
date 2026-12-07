@@ -70,11 +70,11 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
   /// The rows, columns, sort, page and selection; the caller disposes it.
   final RawDataTableController<R> controller;
 
-  /// A cell's words.
+  /// A cell's text.
   final String Function(R row, RawDataColumn<R> column) cellText;
 
   /// A cell as a widget, drawn in the cell in [cellText]'s place (a [Text] one line, cut with an ellipsis, as its
-  /// words are); [cellText] stays what sorting and a screen reader read.
+  /// text is); [cellText] stays what sorting and a screen reader read.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)?
   cellBuilder;
 
@@ -154,7 +154,7 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
         shape: const RoundedRectangleBorder(),
         focused: states.contains(WidgetState.focused),
         inside: true,
-        child: retroDesktopHeldGround(
+        child: retroDesktopHeldWell(
           t,
           held: states.contains(WidgetState.pressed),
           child: Padding(
@@ -204,7 +204,7 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
           alignment: column.numeric
               ? AlignmentDirectional.centerEnd
               : AlignmentDirectional.centerStart,
-          child: RetroDesktopWords(
+          child: RetroDesktopSlotText(
             cellBuilder?.call(context, row, column) ??
                 Text(cellText(row, column)),
             maxLines: 1,
@@ -219,7 +219,7 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
           focused: row.states.contains(WidgetState.focused),
           inside: true,
           insideColor: lit ? c.onHighlight : null,
-          child: retroDesktopHeldGround(
+          child: retroDesktopHeldWell(
             t,
             held: !lit && row.states.contains(WidgetState.pressed),
             child: DecoratedBox(
@@ -432,11 +432,11 @@ class RetroDesktopScrollArea extends StatelessWidget {
       thumbBuilder: (context, thumb) => _alongArrows(
         t.scrollArrows,
         thumb,
-        retroDesktopFace(
+        retroDesktopSurface(
           states: {
             if (thumb.states.contains(WidgetState.pressed)) WidgetState.pressed,
           },
-          scale: RetroDesktopFaceScale.mark,
+          scale: RetroDesktopSurfaceScale.mark,
           style: style,
           gradient: LinearGradient(
             begin: axis == Axis.vertical
@@ -520,9 +520,9 @@ class RetroDesktopScrollArea extends StatelessWidget {
                 ),
               );
             },
-            builder: (context, states) => retroDesktopFace(
+            builder: (context, states) => retroDesktopSurface(
               states: states,
-              scale: RetroDesktopFaceScale.mark,
+              scale: RetroDesktopSurfaceScale.mark,
               component: RetroDesktopTheme.of(context).scrollArrowTheme,
               padding: EdgeInsets.zero,
               child: Center(
@@ -754,7 +754,7 @@ class RetroDesktopResizable extends StatelessWidget {
       dividerBuilder: (context, states, axis) => RetroDesktopHighlight(
         shape: const RoundedRectangleBorder(),
         focused: states.contains(WidgetState.focused),
-        child: retroDesktopHeldGround(
+        child: retroDesktopHeldWell(
           t,
           held: states.contains(WidgetState.pressed),
           child: DecoratedBox(
@@ -1243,10 +1243,10 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
   /// The roots, what is open and what is chosen; the caller disposes it.
   final RawTreeController<T> controller;
 
-  /// A node's words.
+  /// A node's text.
   final String Function(T node) labelOf;
 
-  /// A node's label as a widget, drawn in the row in [labelOf]'s place (a [Text] one line, in the row's ink);
+  /// A node's label as a widget, drawn in the row in [labelOf]'s place (a [Text] one line, in the row's text colour);
   /// [labelOf] stays what type-ahead and a screen reader read.
   final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
   labelBuilder;
@@ -1292,7 +1292,7 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
             focused: item.states.contains(WidgetState.focused),
             inside: true,
             insideColor: lit ? ink : null,
-            child: retroDesktopHeldGround(
+            child: retroDesktopHeldWell(
               t,
               held: !lit && item.states.contains(WidgetState.pressed),
               child: DecoratedBox(
@@ -1341,7 +1341,7 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
                           const SizedBox(width: RetroDesktopSpacing.s6),
                         ],
                         Expanded(
-                          child: RetroDesktopWords(
+                          child: RetroDesktopSlotText(
                             labelBuilder?.call(context, item.row.node, {
                                   if (lit) WidgetState.selected,
                                 }) ??
@@ -1410,7 +1410,7 @@ class RetroDesktopTimelineEntry {
   final bool current;
 }
 
-/// What happened, in order, down a line: each step a square on it, filled in ink once done, lit while it is the one
+/// What happened, in order, down a line: each step a square on it, filled in the text colour once done, lit while it is the one
 /// now, open while it is to come.
 ///
 /// ```dart
@@ -1560,7 +1560,7 @@ class RetroDesktopTag extends StatelessWidget {
   /// Creates a [RetroDesktopTag].
   const RetroDesktopTag(this.label, {super.key, this.icon, this.style});
 
-  /// The words on the tag.
+  /// The text on the tag.
   final Widget label;
 
   /// A glyph before them, usually an `Icon`.
@@ -1585,9 +1585,9 @@ class RetroDesktopTag extends StatelessWidget {
       widthFactor: 1,
       heightFactor: 1,
       // Flat in its outline, no bevel: a bevel is what a desktop drew on what presses.
-      child: retroDesktopFace(
+      child: retroDesktopSurface(
         states: const {},
-        scale: RetroDesktopFaceScale.mark,
+        scale: RetroDesktopSurfaceScale.mark,
         bevel: false,
         component: t.tagTheme
             .over(t.badgeTheme)
@@ -1614,7 +1614,7 @@ class RetroDesktopTag extends StatelessWidget {
               ),
               const SizedBox(width: RetroDesktopSpacing.s4),
             ],
-            RetroDesktopCaps(RetroDesktopWords(label)),
+            RetroDesktopCaps(RetroDesktopSlotText(label)),
           ],
         ),
       ),
@@ -1721,7 +1721,7 @@ class RetroDesktopStatusView extends StatelessWidget {
       action: action,
     ),
     RetroDesktopStatus.success => RetroDesktopSuccessState(
-      title: RetroDesktopWords(title!),
+      title: RetroDesktopSlotText(title!),
       message: message,
       action: action,
     ),

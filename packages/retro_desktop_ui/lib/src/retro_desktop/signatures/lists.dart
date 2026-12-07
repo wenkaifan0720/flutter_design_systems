@@ -15,7 +15,7 @@ import '../glyphs.dart';
 
 import '../controls.dart';
 import '../frames.dart';
-import '../parts/face.dart' show RetroDesktopFaceScale, retroDesktopFace;
+import '../parts/face.dart' show RetroDesktopSurfaceScale, retroDesktopSurface;
 import '../parts/modal.dart' show RetroDesktopModalWatch;
 import '../parts/layout.dart';
 import '../acts.dart' show RetroDesktopButtonSize;
@@ -156,9 +156,9 @@ class _SidewaysBar extends StatelessWidget {
                           top: 0,
                           bottom: 0,
                           width: width.roundToDouble(),
-                          child: retroDesktopFace(
+                          child: retroDesktopSurface(
                             states: const {},
-                            scale: RetroDesktopFaceScale.mark,
+                            scale: RetroDesktopSurfaceScale.mark,
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
@@ -212,9 +212,9 @@ class _SidewaysRidges extends CustomPainter {
   bool shouldRepaint(_SidewaysRidges old) => old.c != c;
 }
 
-/// A column of a `RetroDesktopListTable`. No [width] means it takes the room. [sorted] marks the one it's sorted by.
-/// [figures] sets its cells in the fixed-width face, as sizes and times are; false sets words (a kind, a date written
-/// out) in the text face. [end] stands its cells and head at its end, so amounts and sizes line up there.
+/// A column of a `RetroDesktopListTable`. No [width] means it takes the space. [sorted] marks the one it's sorted by.
+/// [figures] sets its cells in the fixed-width surface, as sizes and times are; false sets text (a kind, a date written
+/// out) in the text surface. [end] stands its cells and head at its end, so amounts and sizes line up there.
 class RetroDesktopListTableColumn {
   /// Creates a [RetroDesktopListTableColumn].
   const RetroDesktopListTableColumn(
@@ -234,7 +234,7 @@ class RetroDesktopListTableColumn {
   /// Whether this column identifies the active sort order.
   final bool sorted;
 
-  /// Whether its cells are figures, in the fixed-width face.
+  /// Whether its cells are figures, in the fixed-width surface.
   final bool figures;
 
   /// Whether its cells and head stand at its end.
@@ -332,7 +332,7 @@ class _ColumnHead extends StatefulWidget {
   final double height;
 
   /// Sorts by this column. On a desk the head presses at its drawn height, as the list's rows do: the list is one focus
-  /// stop, and the keyboard sorts from the application's View menu. On a phone it is a control of its own, its face
+  /// stop, and the keyboard sorts from the application's View menu. On a phone it is a control of its own, its surface
   /// filling a finger's reach.
   final VoidCallback? onPressed;
 
@@ -521,7 +521,7 @@ class _ScrollBarPainter extends RetroDesktopPixelPainter {
       o.c != c || o.shown != shown || o.rtl != rtl;
 }
 
-/// A row's ground: [tint] over the span [span] (left to right, as painted), a [rule] over it and an [under] rule.
+/// A row's background: [tint] over the span [span] (left to right, as painted), a [rule] over it and an [under] rule.
 class _CellTint extends RetroDesktopPixelPainter {
   const _CellTint(this.rule, this.tint, this.span, {this.under});
   final Color? rule, under;
@@ -591,7 +591,7 @@ class RetroDesktopListTable extends StatefulWidget
   }) : assert(total == null || total >= 0),
        assert(selected == null || selected >= 0);
 
-  /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -1035,7 +1035,7 @@ class RetroDesktopTableColumn {
   /// The relative share of remaining layout space.
   final double flex;
 
-  /// Whether its cells are figures, in the fixed-width face.
+  /// Whether its cells are figures, in the fixed-width surface.
   final bool figures;
 
   /// Whether this column identifies the active sort order.
@@ -1045,7 +1045,7 @@ class RetroDesktopTableColumn {
   final bool end;
 }
 
-/// A table: heads in the system face, the first column tinted and heavier, a total row. Nothing wraps: a cell too long
+/// A table: heads in the system typeface, the first column tinted and heavier, a total row. Nothing wraps: a cell too long
 /// ends in an ellipsis. Give it a window's whole width: it brings its well. It only reads: a list to choose from is a
 /// [RetroDesktopListTable], records to sort, select and page a `RetroDesktopDataTable`.
 ///
@@ -1064,7 +1064,7 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
     this.due,
   });
 
-  /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -1079,8 +1079,8 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
   /// The rows displayed in order.
   final List<List<String>> rows;
 
-  /// A body cell as a widget, by its row and column in [rows], drawn in the cell in its words' place (a [Text] in
-  /// the column's type, one line); the words in [rows] stay what the table's widths and a screen reader read.
+  /// A body cell as a widget, by its row and column in [rows], drawn in the cell in its text's place (a [Text] in
+  /// the column's type, one line); the text in [rows] stay what the table's widths and a screen reader read.
   final Widget Function(BuildContext context, int row, int column)? cellBuilder;
 
   /// The total value displayed after the items.
@@ -1231,7 +1231,7 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
                   RetroDesktopSpacing.s8,
                   RetroDesktopSpacing.s6 + RetroDesktopSpacing.px,
                 ),
-                child: RetroDesktopWords(
+                child: RetroDesktopSlotText(
                   switch ((row, cellBuilder)) {
                     (final row?, final build?) => build(context, row, k),
                     _ => Text(word),
@@ -1332,8 +1332,8 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
   }
 }
 
-/// The amount due at a table's foot: a double rule over it, the label in the text face, the figure larger in the
-/// fixed-width face at the end, under the column of amounts.
+/// The amount due at a table's foot: a double rule over it, the label in the text surface, the figure larger in the
+/// fixed-width surface at the end, under the column of amounts.
 class _Due extends StatelessWidget {
   const _Due({
     required this.label,
@@ -1449,7 +1449,7 @@ class RetroDesktopFolderGrid extends StatelessWidget
   /// Creates a [RetroDesktopFolderGrid].
   const RetroDesktopFolderGrid({super.key, this.style, required this.items});
 
-  /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -1583,7 +1583,7 @@ class RetroDesktopFolderGrid extends StatelessWidget
   }
 }
 
-/// One file of a `RetroDesktopFileGrid`: its name, its kind on a small ink tab, and a note.
+/// One file of a `RetroDesktopFileGrid`: its name, its kind on a small tab in the text colour, and a note.
 class RetroDesktopFile {
   /// Creates a [RetroDesktopFile].
   const RetroDesktopFile(
@@ -1629,7 +1629,7 @@ class RetroDesktopFileGrid extends StatelessWidget
   /// Creates a [RetroDesktopFileGrid].
   const RetroDesktopFileGrid({super.key, this.style, required this.items});
 
-  /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -1914,7 +1914,7 @@ class RetroDesktopTreeRow {
   final bool? isExpanded;
 }
 
-/// What takes the room: a tree of names, each with a hatched bar for its share and its figure at the end, a total under
+/// What takes the space: a tree of names, each with a hatched bar for its share and its figure at the end, a total under
 /// them.
 ///
 /// ```dart
@@ -2257,7 +2257,7 @@ class RetroDesktopChecklist extends StatelessWidget {
     final share = items.isEmpty ? 0.0 : done / items.length;
     return RetroDesktopGroupBox(
       style: style,
-      title: RetroDesktopWords(title),
+      title: RetroDesktopSlotText(title),
       icon: icon,
       count: Text(
         RetroDesktopLocalizations.of(context)
@@ -2272,7 +2272,7 @@ class RetroDesktopChecklist extends StatelessWidget {
             children: [
               RetroDesktopLinearProgressIndicator(
                 value: share,
-                label: RetroDesktopWords(title),
+                label: RetroDesktopSlotText(title),
               ),
               Text(
                 RetroDesktopLocalizations.of(context).formatPercent(share),
@@ -2356,7 +2356,7 @@ class _CheckLine extends StatelessWidget {
       // (the line's middle left it a device pixel high).
       check = RetroDesktopOnCaps(
         style: t.textTheme.text(15, 21),
-        child: retroDesktopCheckFace(context, item.value),
+        child: retroDesktopCheckSurface(context, item.value),
       );
     } else {
       // A list that only shows: the box is the control and keeps its own reach, so the row stands as tall as it.
@@ -2448,7 +2448,7 @@ class RetroDesktopDocument extends StatelessWidget
     this.children = const [],
   });
 
-  /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -2475,7 +2475,7 @@ class RetroDesktopDocument extends StatelessWidget
   /// The outlined chip that adds a tag.
   final String? addTag;
 
-  /// What stands after the words: a `RetroDesktopChecklist`, `RetroDesktopDisclosure`s.
+  /// What stands after the text: a `RetroDesktopChecklist`, `RetroDesktopDisclosure`s.
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {

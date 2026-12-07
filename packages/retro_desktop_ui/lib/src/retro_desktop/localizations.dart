@@ -1,22 +1,18 @@
 // The words only Retro Desktop's parts say, and its date and number formats. The words every look says (Cancel, Close,
 // Today, Next month, Loading) are ui_core's RawWidgetsLocalizations, under MaterialLocalizations' names: the parts read
 // them there, so an app translates them once for every look by extending DefaultRawWidgetsLocalizations.
-import 'dart:async';
-
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:intl/intl.dart';
-import 'package:intl/date_symbol_data_local.dart';
 
-/// The words only Retro Desktop's parts say when the caller gives none (a pager's name, a time picker's wheels, a
+/// The text only Retro Desktop's parts say when the caller gives none (a pager's name, a time picker's wheels, a
 /// stepper's buttons), and the locale its dates and numbers are formatted in. English ships
 /// ([RetroDesktopLocalizationsEn]); another language is a subclass and a delegate that loads it. [delegate] takes every
-/// locale: in another language than English it loads the English words with the app's locale's dates and numbers, and
-/// with no delegate installed the parts speak English. Either way, a text menu says the app's own editing words, and a
-/// time picker's words ([hour], [minute], [period], [am], [pm]) are the app's `RawWidgetsLocalizations`' (ui_core's in the
-/// app's language, where it installs none). The words every look shares come from `RawWidgetsLocalizations` instead.
+/// locale: in another language than English it loads the English text with the app's locale's dates and numbers, and
+/// with no delegate installed the parts speak English. Either way, a text menu says the app's own editing labels, and a
+/// time picker's text ([hour], [minute], [period], [am], [pm]) are the app's `RawWidgetsLocalizations`' (ui_core's in the
+/// app's language, where it installs none). The text every look shares come from `RawWidgetsLocalizations` instead.
 ///
 /// ```dart
 /// MaterialApp(localizationsDelegates: const [RetroDesktopLocalizations.delegate], home: home)
@@ -25,7 +21,7 @@ abstract class RetroDesktopLocalizations {
   /// Const constructor, for subclasses.
   const RetroDesktopLocalizations();
 
-  /// The words in force at [context]: the installed delegate's, else English.
+  /// The text in force at [context]: the installed delegate's, else English.
   static RetroDesktopLocalizations of(BuildContext context) {
     final installed = Localizations.of<RetroDesktopLocalizations>(
       context,
@@ -48,34 +44,43 @@ abstract class RetroDesktopLocalizations {
     );
   }
 
-  /// Loads Retro Desktop's words for any locale: English, with the locale's dates and numbers.
+  /// Loads Retro Desktop's text for any locale: English, with the locale's dates and numbers.
   static const LocalizationsDelegate<RetroDesktopLocalizations> delegate =
       _RetroDesktopLocalizationsDelegate();
 
-  /// Intl locale used by the built-in number and date formatters.
+  /// The locale the built-in number and date formats follow, written as [Locale.toString] writes it ('en_US', 'de').
   String get localeName => 'en_US';
 
-  /// Formats a count or reading with the locale's decimal separators.
-  String formatNumber(num value) =>
-      NumberFormat.decimalPattern(localeName).format(value);
+  // ui_core's formats in [localeName]'s language: its digits, separators, month names and date orders.
+  RawWidgetsLocalizations get _formats =>
+      RawWidgetsLocalizations.forLocale(_localeFromName(localeName));
 
-  /// Formats calendar and clock digits without grouping.
+  /// A count or reading with the locale's digits, grouping and decimal separator, to three decimals at most:
+  /// "1,234.5" in English, "1.234,5" in German.
+  String formatNumber(num value) => _formats.formatDecimal(
+    value is int ? value : (value * 1000).round() / 1000,
+  );
+
+  /// Calendar and clock digits, ungrouped and zero-padded to [digits], in the locale's digits: "07" ("٠٧" in
+  /// Arabic).
   String formatInteger(int value, {int digits = 1}) {
     assert(digits > 0);
-    return NumberFormat('0' * digits, localeName).format(value);
+    final shown = StringBuffer(value < 0 ? '-' : '');
+    for (final unit in value.abs().toString().padLeft(digits, '0').codeUnits) {
+      shown.write(_formats.formatDecimal(unit - 0x30));
+    }
+    return shown.toString();
   }
 
-  /// A month heading in the locale's date order.
-  String formatMonthYear(DateTime value) =>
-      DateFormat.yMMMM(localeName).format(value);
+  /// A month heading in the locale's date order: "November 2026".
+  String formatMonthYear(DateTime value) => _formats.formatMonthYear(value);
 
-  /// A complete date for a calendar cell's accessible name.
-  String formatDate(DateTime value) =>
-      DateFormat.yMMMMd(localeName).format(value);
+  /// A complete date for a calendar cell's accessible name, as ui_core's `RawWidgetsLocalizations.formatFullDate`
+  /// writes it: "Thursday, November 26, 2026".
+  String formatDate(DateTime value) => _formats.formatFullDate(value);
 
-  /// A ratio spoken as a localized percent.
-  String formatPercent(double value) =>
-      NumberFormat.percentPattern(localeName).format(value);
+  /// A ratio as a percent in the locale's form: "42%" ("42 %" in French).
+  String formatPercent(double value) => _formats.formatPercent(value);
 
   /// Describes a priority level without relying on its bar drawing.
   String priorityLabel(int level) => 'Priority ${formatInteger(level)}';
@@ -157,7 +162,7 @@ abstract class RetroDesktopLocalizations {
   /// `timePickerDialHelpText`.
   String get chooseTime;
 
-  /// A time picker's hours. With no Retro Desktop words for the app's language, `RawWidgetsLocalizations`'
+  /// A time picker's hours. With no Retro Desktop text for the app's language, `RawWidgetsLocalizations`'
   /// `timePickerHourLabel`.
   String get hour;
 
@@ -179,7 +184,7 @@ abstract class RetroDesktopLocalizations {
   /// The tabs' name.
   String get tabs;
 
-  /// The arrows of a row of tabs too wide for its room: show the tabs before, and after, those in view.
+  /// The arrows of a row of tabs too wide for its space: show the tabs before, and after, those in view.
   String get earlierTabs;
 
   /// See [earlierTabs].
@@ -188,7 +193,7 @@ abstract class RetroDesktopLocalizations {
   /// A chart's average line.
   String get average;
 
-  /// The text menu's words: cut, copy, paste, select all, delete, look up, search the web, share, scan text.
+  /// The text menu's text: cut, copy, paste, select all, delete, look up, search the web, share, scan text.
   String get cut;
 
   /// The text menu's Copy.
@@ -222,7 +227,7 @@ abstract class RetroDesktopLocalizations {
   List<String> get weekdaysShort;
 }
 
-/// Retro Desktop's English words.
+/// Retro Desktop's English text.
 class RetroDesktopLocalizationsEn extends RetroDesktopLocalizations {
   /// English, as the delegate loads it.
   const RetroDesktopLocalizationsEn({this.localeName = 'en_US'});
@@ -281,21 +286,21 @@ class RetroDesktopLocalizationsEn extends RetroDesktopLocalizations {
   @override
   List<String> get months => List.unmodifiable([
     for (var month = 1; month <= 12; month++)
-      DateFormat.MMMM(localeName).format(DateTime(2024, month)),
+      _formats.formatMonth(DateTime(2024, month)),
   ]);
   @override
-  List<String> get weekdays => List.unmodifiable([
-    for (var day = 1; day <= 7; day++)
-      DateFormat.E(localeName).format(DateTime(2024, 1, day)),
-  ]);
+  // English says its three-letter names; another language says ui_core's calendar names for its days.
+  List<String> get weekdays => List.unmodifiable(
+    _localeFromName(localeName).languageCode == 'en'
+        ? const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        : [
+            for (var day = DateTime.monday; day <= DateTime.sunday; day++)
+              _formats.formatShortWeekday(day),
+          ],
+  );
   @override
   List<String> get weekdaysShort => List.unmodifiable([
-    for (var day = 1; day <= 7; day++)
-      DateFormat.E(localeName)
-          .format(DateTime(2024, 1, day))
-          .characters
-          .take(2)
-          .toString(),
+    for (final name in weekdays) name.characters.take(2).toString(),
   ]);
 }
 
@@ -310,16 +315,9 @@ class _RetroDesktopLocalizationsDelegate
 
   @override
   Future<RetroDesktopLocalizations> load(Locale locale) {
-    // The dates' data ships with intl and is set up at once (the future only reports it done), so the words load in
-    // the frame that asks for them: an app's first frame shows its page, not an empty one while a future settles.
-    unawaited(initializeDateFormatting());
-    final name =
-        Intl.verifiedLocale(
-          Intl.canonicalizedLocale(locale.toLanguageTag()),
-          DateFormat.localeExists,
-          onFailure: (_) => null,
-        ) ??
-        'en_US';
+    // The formats are ui_core's, set up at once, so the words load in the frame that asks for them: an app's first
+    // frame shows its page, not an empty one while a future settles.
+    final name = locale.toString();
     return SynchronousFuture<RetroDesktopLocalizations>(
       locale.languageCode == 'en'
           ? RetroDesktopLocalizationsEn(localeName: name)
@@ -406,4 +404,16 @@ class _WidgetWords extends RetroDesktopLocalizationsEn {
       widgets?.shareButtonLabel ?? material?.shareButtonLabel ?? super.share;
   @override
   String get scanText => material?.scanTextButtonLabel ?? super.scanText;
+}
+
+// [name] ('en_US', 'zh_Hans_CN', 'de') as a locale.
+Locale _localeFromName(String name) {
+  final parts = name.split(RegExp('[-_]'));
+  final script = parts.length > 1 && parts[1].length == 4 ? parts[1] : null;
+  final country = parts.length > (script == null ? 1 : 2) ? parts.last : null;
+  return Locale.fromSubtags(
+    languageCode: parts.first,
+    scriptCode: script,
+    countryCode: country,
+  );
 }

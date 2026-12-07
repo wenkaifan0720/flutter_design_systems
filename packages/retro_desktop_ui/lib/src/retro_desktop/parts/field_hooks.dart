@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The widest a field stands, its label and its note with it: about seventy characters of the reading face, a line
-/// that reads. Across a wide window a form's fields keep to it at the window's start; a narrower room takes them whole.
+/// The widest a field stands, its label and its note with it: about seventy characters of the reading typeface, a line
+/// that reads. Across a wide window a form's fields keep to it at the window's start; a narrower space takes them whole.
 const double retroDesktopFieldMeasure = 520;
 
-/// [field] at most [retroDesktopFieldMeasure] wide, at the start of a wider room: a parent that centres its children
+/// [field] at most [retroDesktopFieldMeasure] wide, at the start of a wider space: a parent that centres its children
 /// centres it.
 Widget retroDesktopMeasured(Widget field) => Align(
   alignment: AlignmentDirectional.topStart,
@@ -17,7 +17,7 @@ Widget retroDesktopMeasured(Widget field) => Align(
   ),
 );
 
-/// How a form that says a field's words itself wires the text field under
+/// How a form that says a field's text itself wires the text field under
 /// it: the look's own fields (a search field's input, a code field's) and kit
 /// adapters, never a page. A text field reads the nearest one.
 class RetroDesktopFieldHooks extends InheritedWidget {
@@ -31,7 +31,7 @@ class RetroDesktopFieldHooks extends InheritedWidget {
   });
 
   /// Wraps the editable in the form's own name and hint. The field then says
-  /// none of its words itself.
+  /// none of its text itself.
   final Widget Function(Widget editable)? decorate;
 
   /// Wraps the drawn error line, which is then no live region of its own.

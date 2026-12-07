@@ -11,7 +11,7 @@ import 'parts/layout.dart' show retroDesktopOwnSize;
 import 'theme.dart';
 
 /// [RetroDesktopThemeData.defaultPalette] or an app's own [RawNamedPalette], as a settings choice draws it beside the
-/// palette's name: a little desk in the palette's colours, as it shows by day or by night. The desk fills it, a
+/// palette's name: a little desk in the palette's colours, as it shows in light or dark mode. The desk fills it, a
 /// platinum window stands on it toward the trailing corner, its title bar in the highlight, all on whole pixels in
 /// the look's 1-pixel outline. A palette's swatches are read as [RetroDesktopThemeData.defaultPalette]'s are: the desk,
 /// the highlight, the platinum (a palette with fewer gives the desk for the highlight and the theme's platinum for
@@ -40,7 +40,7 @@ class RetroDesktopPaletteSwatch extends StatelessWidget {
   /// Its width and height; null takes the ambient [IconTheme]'s size, 16 when none is set.
   final double? size;
 
-  /// Whether it shows the palette by day or by night; null follows the theme in scope.
+  /// Whether it shows the palette in light or dark mode; null follows the theme in scope.
   final Brightness? brightness;
 
   /// What a screen reader says for it alone; null leaves it out, for the name beside it says it.

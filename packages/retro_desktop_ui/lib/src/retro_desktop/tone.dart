@@ -1,4 +1,4 @@
-/// A notice's meaning, expressed through its glyph and words in the desktop palette.
+/// A notice's meaning, expressed through its glyph and text in the desktop palette.
 enum RetroDesktopTone {
   /// General information.
   info,

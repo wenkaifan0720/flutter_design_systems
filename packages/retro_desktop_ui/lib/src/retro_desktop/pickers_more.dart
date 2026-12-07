@@ -14,7 +14,7 @@ import 'parts/caps.dart';
 import 'parts/face.dart';
 import 'parts/common.dart';
 import 'parts/layout.dart' show RetroDesktopReach;
-import 'localizations.dart';
+import 'format.dart' show RetroDesktopFormat;
 import 'press.dart';
 import 'theme.dart';
 import 'tokens.dart';
@@ -23,7 +23,7 @@ import 'component_themes.dart' show RetroDesktopStyle;
 
 /// A slider's grip, in the appearance's hand: Platinum's grey block with its
 /// ridges, Chisel's bevelled block. Held, it shows its press (Platinum's
-/// darker grey, Chisel's sunken face).
+/// darker grey, Chisel's sunken surface).
 // A slider's grip at its own size (16 by 24), the focus ring round it.
 Widget _gripWithRing(RetroDesktopThemeData t, Set<WidgetState> states) =>
     SizedBox(
@@ -180,7 +180,7 @@ class RetroDesktopRangeSlider extends StatelessWidget {
   /// How many steps the scale has; null is continuous.
   final int? divisions;
 
-  /// The words above the slider.
+  /// The text above the slider.
   final Widget? label;
 
   /// Formats a grip's value as a screen reader speaks it, as [RetroDesktopSlider.valueLabel] does; null speaks the
@@ -262,7 +262,7 @@ class RetroDesktopRangeSlider extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ExcludeSemantics(
-          child: RetroDesktopWords(label!, style: t.textTheme.body),
+          child: RetroDesktopSlotText(label!, style: t.textTheme.body),
         ),
         const SizedBox(height: RetroDesktopSpacing.s4),
         ranged,
@@ -698,7 +698,7 @@ Widget _day(
     ),
   );
   if (states.contains(WidgetState.pressed) && !lit) {
-    cell = retroDesktopHeldGround(t, held: true, child: cell);
+    cell = retroDesktopHeldWell(t, held: true, child: cell);
   }
   return RetroDesktopHighlight(
     shape: const RoundedRectangleBorder(),
@@ -900,7 +900,7 @@ class RetroDesktopCalendar extends StatelessWidget {
   /// The narrowest a day may be, so it keeps its target in a narrow month.
   final double minDayWidth;
 
-  /// The room between two months side by side.
+  /// The space between two months side by side.
   static const double _monthGap = 16;
 
   /// {@macro retro_desktop.style}
@@ -966,7 +966,7 @@ class RetroDesktopCalendar extends StatelessWidget {
     // From 600 up a month keeps its own width (seven days), at its column's
     // start, rather than its column's.
     if (MediaQuery.sizeOf(context).width < 600) return box;
-    final rim = retroDesktopFaceRim(t);
+    final rim = retroDesktopEdgeWidth(t);
     return Align(
       alignment: AlignmentDirectional.topStart,
       widthFactor: 1,
@@ -1132,7 +1132,7 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
   /// Reports each change of the range; null shows it still.
   final ValueChanged<RawDateRange?>? onChanged;
 
-  /// The words above the readout.
+  /// The text above the readout.
   final String? labelText;
 
   /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
@@ -1212,7 +1212,6 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
 
   Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
-    final words = RetroDesktopLocalizations.of(context);
     return LayoutBuilder(
       builder: (context, box) => ListenableBuilder(
         listenable: _calendar,
@@ -1221,17 +1220,18 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
           final readout = range == null
               ? '—'
               : range.end == null
-              ? words.formatDate(range.start)
-              : '${words.formatDate(range.start)} – ${words.formatDate(range.end!)}';
+              ? RetroDesktopFormat.mediumDate(context, range.start)
+              : '${RetroDesktopFormat.mediumDate(context, range.start)} – '
+                    '${RetroDesktopFormat.mediumDate(context, range.end!)}';
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (retroDesktopWordsOr(widget.label, widget.labelText)
+              if (retroDesktopTextOr(widget.label, widget.labelText)
                   case final label?)
                 ExcludeSemantics(
                   excluding: widget.labelText != null,
-                  child: RetroDesktopWords(label, style: t.textTheme.body),
+                  child: RetroDesktopSlotText(label, style: t.textTheme.body),
                 ),
               Padding(
                 padding: const EdgeInsets.symmetric(

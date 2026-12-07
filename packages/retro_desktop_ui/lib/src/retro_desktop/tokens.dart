@@ -3,8 +3,8 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// How much room the parts give their contents, as a share of the look's own. A part's padding and gaps scale with it,
-/// each to a whole logical pixel; its touch target keeps its floor.
+/// How much space the parts give their contents, as a share of the look's own. A part's padding and gaps scale with it,
+/// each to a whole logical pixel; its touch target keeps its minimum.
 ///
 /// The three steps are [standard], [comfortable] and [compact]; an app passes any share of its own
 /// (`RetroDesktopDensity(0.9)`, `RetroDesktopDensity(1.5)`): each padding and gap still lands on a whole pixel.
@@ -13,19 +13,19 @@ import 'package:flutter/widgets.dart';
 /// Linux), [standard] on touch.
 @immutable
 class RetroDesktopDensity with Diagnosticable {
-  /// A density that gives the parts [share] of the look's own room: 1 is [standard].
+  /// A density that gives the parts [share] of the look's own space: 1 is [standard].
   const RetroDesktopDensity(this.share);
 
   /// The look's own spacing.
   static const RetroDesktopDensity standard = RetroDesktopDensity(1);
 
-  /// A fifth more room: for reading, or for hands less sure of a pointer.
+  /// A fifth more space: for reading, or for hands less sure of a pointer.
   static const RetroDesktopDensity comfortable = RetroDesktopDensity(1.2);
 
-  /// A fifth less room: a desktop's denser rows and toolbars.
+  /// A fifth less space: a desktop's denser rows and toolbars.
   static const RetroDesktopDensity compact = RetroDesktopDensity(.8);
 
-  /// The share of the look's own room: 1 is [standard].
+  /// The share of the look's own space: 1 is [standard].
   final double share;
 
   double get _factor => share;
@@ -49,9 +49,9 @@ class RetroDesktopDensity with Diagnosticable {
   double get vertical => _factor;
 
   /// [value] with its sides scaled by this density, each to a whole logical
-  /// pixel: a face keeps a whole height, and what stands under it the pixel
+  /// pixel: a surface keeps a whole height, and what stands under it the pixel
   /// grid (a fifth of 7 left a button 37.2 high, every row below it a fifth
-  /// of a pixel off the grid and its words half a device pixel off its face's
+  /// of a pixel off the grid and its text half a device pixel off its surface's
   /// middle).
   EdgeInsets apply(EdgeInsetsGeometry value, TextDirection direction) {
     final resolved = value.resolve(direction);

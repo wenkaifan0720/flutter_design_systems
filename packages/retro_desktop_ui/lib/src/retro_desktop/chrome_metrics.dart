@@ -12,8 +12,8 @@ import 'package:ui_core/ui_core.dart';
 /// ```
 abstract final class RetroDesktopChromeMetrics {
   /// The least height a control reaches under a pointer: the look's press
-  /// height on a desk, round its 38 px faces. Across, a desk control reaches
-  /// the pointer's floor (`RawTapTargets`, 24).
+  /// height on a desk, round its 38 px surfaces. Across, a desk control reaches
+  /// the pointer's minimum (`RawTapTargets`, 24).
   static const double target = 40;
 
   /// Whether a finger reaches the controls at [context]: by the app's
@@ -22,9 +22,9 @@ abstract final class RetroDesktopChromeMetrics {
       RawTapTargets.of(context).inputOn(Theme.of(context).platform) ==
       RawInput.touch;
 
-  /// The least a control reaches at [context]: the finger's floor in effect
+  /// The least a control reaches at [context]: the finger's minimum in effect
   /// where a finger reaches the controls, else the desk's [target] (never
-  /// under the pointer's floor in effect).
+  /// under the pointer's minimum in effect).
   static double targetOf(BuildContext context) {
     final floors = RawTapTargets.of(context);
     return touchOf(context)

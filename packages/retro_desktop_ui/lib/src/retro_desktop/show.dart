@@ -36,7 +36,7 @@ class RetroDesktopAvatar extends StatelessWidget {
   /// The image to display, with the component's fallback when unavailable.
   final ImageProvider? image;
 
-  /// The size of the visible face; minimum interactive reach is retained.
+  /// The size of the visible surface; minimum interactive reach is retained.
   final double size;
 
   /// Whether the part represents the current selection.
@@ -103,10 +103,10 @@ class RetroDesktopAvatar extends StatelessWidget {
         child: retroDesktopOwnSize(
           width: width,
           height: height,
-          child: retroDesktopFace(
+          child: retroDesktopSurface(
             states: states,
             component: t.avatarTheme,
-            scale: RetroDesktopFaceScale.mark,
+            scale: RetroDesktopSurfaceScale.mark,
             style: style,
             padding: EdgeInsets.zero,
             child: ClipPath(
@@ -275,10 +275,10 @@ class RetroDesktopPicture extends StatelessWidget {
       child: ExcludeSemantics(
         child: AspectRatio(
           aspectRatio: aspectRatio,
-          child: retroDesktopFace(
+          child: retroDesktopSurface(
             states: const {},
             component: t.cardTheme,
-            scale: RetroDesktopFaceScale.surface,
+            scale: RetroDesktopSurfaceScale.surface,
             style: style,
             padding: EdgeInsets.zero,
             child: ClipPath(
@@ -386,7 +386,7 @@ class RetroDesktopSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
-    Widget face(Set<WidgetState> states) => retroDesktopFace(
+    Widget face(Set<WidgetState> states) => retroDesktopSurface(
       shadows: floating
           ? [
               BoxShadow(
@@ -398,7 +398,7 @@ class RetroDesktopSurface extends StatelessWidget {
             ]
           : null,
       component: t.cardTheme,
-      scale: RetroDesktopFaceScale.surface,
+      scale: RetroDesktopSurfaceScale.surface,
       style: style,
       padding: padding,
       states: {
@@ -500,7 +500,7 @@ class RetroDesktopCard extends StatelessWidget {
             Semantics(
               container: true,
               header: true,
-              child: RetroDesktopWords(title!, style: t.textTheme.sub),
+              child: RetroDesktopSlotText(title!, style: t.textTheme.sub),
             ),
           body,
         ],
@@ -574,7 +574,7 @@ class RetroDesktopListSection extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s8),
             child: Semantics(
               header: true,
-              child: RetroDesktopWords(title!, style: t.textTheme.small),
+              child: RetroDesktopSlotText(title!, style: t.textTheme.small),
             ),
           ),
         RetroDesktopSurface(
@@ -599,7 +599,7 @@ class RetroDesktopListSection extends StatelessWidget {
         if (footer != null)
           Padding(
             padding: const EdgeInsets.only(top: RetroDesktopSpacing.s8),
-            child: RetroDesktopWords(footer!, style: t.textTheme.note),
+            child: RetroDesktopSlotText(footer!, style: t.textTheme.note),
           ),
       ],
     );
@@ -909,7 +909,7 @@ class RetroDesktopAmount extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (label != null)
-              RetroDesktopWords(label!, style: t.textTheme.note),
+              RetroDesktopSlotText(label!, style: t.textTheme.note),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.end,
               spacing: RetroDesktopSpacing.s6,
@@ -923,7 +923,7 @@ class RetroDesktopAmount extends StatelessWidget {
                   },
                 ),
                 if (unit != null)
-                  RetroDesktopWords(unit!, style: t.textTheme.body),
+                  RetroDesktopSlotText(unit!, style: t.textTheme.body),
                 if (was != null)
                   Text(
                     was!,
@@ -1009,7 +1009,7 @@ class RetroDesktopMeter extends StatelessWidget {
   final double max;
   @override
   Widget build(BuildContext context) => RetroDesktopLinearProgressIndicator(
-    label: RetroDesktopWords(label),
+    label: RetroDesktopSlotText(label),
     style: style,
     value: (value - min) / (max - min),
   );

@@ -32,7 +32,7 @@ class _FirstRow extends InheritedWidget {
       context.getInheritedWidgetOfExactType<_FirstRow>() != null;
 }
 
-/// One row's ground and the rule above it, unless it's the first.
+/// One row's background and the rule above it, unless it's the first.
 class _RowFrame extends StatelessWidget {
   const _RowFrame({
     required this.child,
@@ -68,7 +68,7 @@ class _RowFrame extends StatelessWidget {
       // darker fill, Chisel a sunken two-step bevel over the row, its words
       // unmoved. A chosen row keeps the highlight.
       final held = states.contains(WidgetState.pressed) && !selected;
-      final face = retroDesktopFace(
+      final face = retroDesktopSurface(
         states: states,
         style: style,
         bevel: false,
@@ -191,8 +191,8 @@ class RetroDesktopList extends StatelessWidget {
   }
 }
 
-/// A list row with its action: words at the start, a `RetroDesktopButton` at the end, or under the words on a phone.
-/// [leading] keeps its width; [trailing] is held to a share of the row; [figure] is one big number in the system face.
+/// A list row with its action: text at the start, a `RetroDesktopButton` at the end, or under the text on a phone.
+/// [leading] keeps its width; [trailing] is held to a share of the row; [figure] is one big number in the system typeface.
 /// The row is for a well, and takes the highlight when [selected].
 ///
 /// ```dart
@@ -230,7 +230,7 @@ class RetroDesktopListTile extends StatelessWidget {
 
   /// Whether a row that opens something ([onPressed] set) can be opened now;
   /// when false it is dimmed and takes no input. A row with no [onPressed] is
-  /// a still row of words and is never dimmed.
+  /// a still row of text and is never dimmed.
   final bool enabled;
 
   /// The heading displayed above the content.
@@ -431,7 +431,7 @@ class RetroDesktopListTile extends StatelessWidget {
           );
           final big = figure == null
               ? null
-              : RetroDesktopWords(
+              : RetroDesktopSlotText(
                   figure!,
                   style: t.textTheme.pixel(28, 24),
                   maxLines: 1,
@@ -683,7 +683,7 @@ class RetroDesktopTaskRow extends StatelessWidget {
           );
           final metaLine = subtitle == null
               ? null
-              : RetroDesktopWords(
+              : RetroDesktopSlotText(
                   subtitle!,
                   style: t.textTheme.meta,
                   maxLines: 1,
@@ -699,7 +699,7 @@ class RetroDesktopTaskRow extends StatelessWidget {
               const SizedBox(width: RetroDesktopSpacing.s6),
             if (time != null)
               Flexible(
-                child: RetroDesktopWords(
+                child: RetroDesktopSlotText(
                   time!,
                   style: t.textTheme.mono(
                     12,
@@ -900,7 +900,7 @@ class RetroDesktopFact {
   /// The glyph shown with the content.
   final Widget? icon;
 
-  /// Whether [value] is set in the fixed-width face, as a figure is.
+  /// Whether [value] is set in the fixed-width surface, as a figure is.
   final bool figures;
 }
 
@@ -1207,7 +1207,7 @@ class _StatRule extends RetroDesktopPixelPainter {
       o.c != c || o.across != across || o.rtl != rtl;
 }
 
-/// Three or four figures in a row, the system face over a small label, under an etched line. A figure never breaks: if
+/// Three or four figures in a row, the system typeface over a small label, under an etched line. A figure never breaks: if
 /// the row can't hold them they take two rows. `(label, value)`, or `(label, value, unit)`.
 ///
 /// ```dart
@@ -1489,7 +1489,7 @@ class _Blank extends RetroDesktopPixelPainter {
   bool shouldRepaint(_Blank o) => false;
 }
 
-/// The reading faces have no subscript digits: 'O₃' sets its 3 small and low.
+/// The reading typefaces have no subscript digits: 'O₃' sets its 3 small and low.
 TextSpan _subscripted(String text, TextStyle style, TextStyle small) {
   final out = <InlineSpan>[];
   final run = StringBuffer();
@@ -1590,7 +1590,7 @@ class RetroDesktopMeasures extends StatelessWidget {
             // A sunk cell in the family's control shape, its bevel following it,
             // framed as a well is: without its outline the bevel's light edges,
             // white on white paper, left the cell open at its foot and end.
-            retroDesktopFace(
+            retroDesktopSurface(
               states: const {},
               sunken: true,
               component: t.wellTheme.over(

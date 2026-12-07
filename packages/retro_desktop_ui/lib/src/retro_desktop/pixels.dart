@@ -150,7 +150,7 @@ class RenderRetroDesktopPixelPaint extends RenderProxyBox {
 
 /// Internal, not exported (apps draw on the grid through RetroDesktopPixelPaint): the device's grid under [box], drawn
 /// in [direction]. The focus ring's custom paint hands it to its painter, and stays a custom paint so a checker reading
-/// faces still finds the face under it.
+/// surfaces still finds the surface under it.
 RetroDesktopPixelGrid retroDesktopGridUnder(
   RenderBox box,
   Canvas canvas, [
@@ -222,7 +222,7 @@ class RetroDesktopPixelGrid {
   // it snaps to the right one: so a part drawn right to left lands on the grid as the mirror of itself left to right.
   late bool _halfDown;
 
-  /// A step [across] and [down] away from the light: down and to the end. A pressed face's words sink by `fall(1, 1)`;
+  /// A step [across] and [down] away from the light: down and to the end. A pressed surface's text sinks by `fall(1, 1)`;
   /// a shadow falls by `fall(2, 2)`.
   Offset fall(double across, double down) =>
       Offset(_fromRight ? -across : across, down);
@@ -469,7 +469,7 @@ void retroDesktopDiagonal(
   canvas.restore();
 }
 
-/// The desktop: the ground and its weave.
+/// The desktop: the background and its weave.
 class RetroDesktopDeskPainter extends CustomPainter {
   /// Creates a [RetroDesktopDeskPainter].
   RetroDesktopDeskPainter(this.colors);

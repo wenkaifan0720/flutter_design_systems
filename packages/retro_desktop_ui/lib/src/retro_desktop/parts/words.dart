@@ -1,18 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The words a part draws from a slot that takes a widget (a button's label, a window's title). A [Text] child is drawn
+/// The text a part draws from a slot that takes a widget (a button's label, a window's title). A [Text] child is drawn
 /// as that text in the part's [style] (its own style merged over the part's, so what it sets wins) and with the part's
 /// line rules ([maxLines], [overflow], [textAlign]...) where it sets none: the look's lettering, centred on its
-/// capitals as the part centres its own words. Any other widget is laid out as given, under the part's text style and
-/// with the words' colour for its icons.
+/// capitals as the part centres its own text. Any other widget is laid out as given, under the part's text style and
+/// with the text's colour for its icons.
 ///
 /// ```dart
-/// const RetroDesktopWords(Text('Save'), style: TextStyle(fontSize: 12), maxLines: 1)
+/// const RetroDesktopSlotText(Text('Save'), style: TextStyle(fontSize: 12), maxLines: 1)
 /// ```
-class RetroDesktopWords extends StatelessWidget {
-  /// Draws [child] as a part's words.
-  const RetroDesktopWords(
+class RetroDesktopSlotText extends StatelessWidget {
+  /// Draws [child] as a part's text.
+  const RetroDesktopSlotText(
     this.child, {
     super.key,
     this.style,
@@ -27,7 +27,7 @@ class RetroDesktopWords extends StatelessWidget {
     this.textHeightBehavior,
   });
 
-  /// The words: a [Text], or any widget.
+  /// The text: a [Text], or any widget.
   final Widget child;
 
   /// The part's text style, under the [Text]'s own.
@@ -39,7 +39,7 @@ class RetroDesktopWords extends StatelessWidget {
   /// The part's alignment, where the [Text] sets none.
   final TextAlign? textAlign;
 
-  /// Whether the part's words wrap, where the [Text] doesn't say.
+  /// Whether the part's text wraps, where the [Text] doesn't say.
   final bool? softWrap;
 
   /// The part's overflow, where the [Text] sets none.
@@ -167,25 +167,54 @@ class RetroDesktopWords extends StatelessWidget {
   }
 }
 
-/// The plain text of a words slot: a [Text]'s data or its span's text, a [RichText]'s; null for any other widget (it
+/// The same as [RetroDesktopSlotText].
+@Deprecated(
+  'Use RetroDesktopSlotText. This was deprecated in retro_desktop_ui 4.1.0.',
+)
+class RetroDesktopWords extends RetroDesktopSlotText {
+  /// The same as [RetroDesktopSlotText.new].
+  const RetroDesktopWords(
+    super.child, {
+    super.key,
+    super.style,
+    super.strutStyle,
+    super.textAlign,
+    super.softWrap,
+    super.overflow,
+    super.textScaler,
+    super.maxLines,
+    super.semanticsLabel,
+    super.textWidthBasis,
+    super.textHeightBehavior,
+  });
+}
+
+/// The plain text of a text slot: a [Text]'s data or its span's text, a [RichText]'s; null for any other widget (it
 /// reads itself to a screen reader). What a part measures, matches and names its node with.
 ///
 /// ```dart
 /// retroDesktopPlainText(const Text('Save')) == 'Save'
 /// ```
-String? retroDesktopPlainText(Widget? words) => switch (words) {
+String? retroDesktopPlainText(Widget? widget) => switch (widget) {
   Text(:final data?) => data,
   Text(:final textSpan?) => textSpan.toPlainText(),
   RichText(:final text) => text.toPlainText(),
-  RetroDesktopWords(:final child) => retroDesktopPlainText(child),
+  RetroDesktopSlotText(:final child) => retroDesktopPlainText(child),
   _ => null,
 };
 
-/// The words a slot draws: [words] when given, else [text] as a [Text], else null. A field's `label` beside its
+/// The same as [retroDesktopTextOr].
+@Deprecated(
+  'Use retroDesktopTextOr. This was deprecated in retro_desktop_ui 4.1.0.',
+)
+Widget? retroDesktopWordsOr(Widget? words, String? text) =>
+    retroDesktopTextOr(words, text);
+
+/// The text a slot draws: [words] when given, else [text] as a [Text], else null. A field's `label` beside its
 /// `labelText` reads through this, the widget winning.
 ///
 /// ```dart
-/// retroDesktopWordsOr(null, 'Name')
+/// retroDesktopTextOr(null, 'Name')
 /// ```
-Widget? retroDesktopWordsOr(Widget? words, String? text) =>
-    words ?? (text == null ? null : Text(text));
+Widget? retroDesktopTextOr(Widget? widget, String? text) =>
+    widget ?? (text == null ? null : Text(text));

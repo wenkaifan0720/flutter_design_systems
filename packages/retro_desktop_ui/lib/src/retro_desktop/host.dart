@@ -189,10 +189,10 @@ class RetroDesktopSheetPage<T> extends Page<T> {
           data: currentTheme,
           child: RawRoutePresentationScope(
             presentation: RawRoutePresentation.sheet,
-            child: retroDesktopFace(
+            child: retroDesktopSurface(
               states: const {},
               component: currentTheme.sheetTheme,
-              scale: RetroDesktopFaceScale.window,
+              scale: RetroDesktopSurfaceScale.window,
               padding: EdgeInsets.zero,
               child: Material(
                 type: MaterialType.transparency,

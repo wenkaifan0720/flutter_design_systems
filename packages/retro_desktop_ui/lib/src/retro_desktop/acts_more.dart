@@ -23,7 +23,7 @@ import 'parts/glyph.dart';
 import 'parts/words.dart';
 import 'parts/face_bounds.dart';
 
-/// The style a joined strip was given: its frame's, and its segments' sizes, padding, words and glyphs.
+/// The style a joined strip was given: its frame's, and its segments' sizes, padding, text and glyphs.
 class _StripStyle extends InheritedWidget {
   const _StripStyle({required this.style, required super.child});
 
@@ -40,7 +40,7 @@ class _StripStyle extends InheritedWidget {
 double _stripFaceHeight(BuildContext context) => retroDesktopStyleBox(
   [_StripStyle.of(context), RetroDesktopTheme.of(context).buttonTheme],
   const {},
-  Size(0, retroDesktopButtonFaceHeight(context)),
+  Size(0, retroDesktopButtonSurfaceHeight(context)),
 ).height;
 
 /// How far a joined strip's frame stands in from its segments' reach, above
@@ -57,26 +57,26 @@ Widget _cell(BuildContext context, Widget shown) => Padding(
   child: RetroDesktopFaceBounds(
     child: Padding(
       padding: EdgeInsets.symmetric(
-        vertical: retroDesktopFaceRim(RetroDesktopTheme.of(context)),
+        vertical: retroDesktopEdgeWidth(RetroDesktopTheme.of(context)),
       ),
       child: shown,
     ),
   ),
 );
 
-/// A segment's reach: the look's floor, raised by a style's tap target size, never lowered.
+/// A segment's reach: the look's minimum, raised by a style's tap target size, never lowered.
 Size _segmentReach(double least, Size? target) => Size(
   math.max(least, target?.width ?? 0),
   math.max(least, target?.height ?? 0),
 );
 
-/// The frame joined segments share: one raised face, a rule between them,
+/// The frame joined segments share: one raised surface, a rule between them,
 /// a button's height; the segments' reach runs past it above and below.
 Widget _joined(BuildContext context, List<Widget> segments) {
   final t = RetroDesktopTheme.of(context);
   final c = t.colors;
   final inset = _stripInset(context);
-  final rim = retroDesktopFaceRim(t);
+  final rim = retroDesktopEdgeWidth(t);
   // The frame's outline, for the segments at its ends: a held one's well meets
   // it there concentric (Platinum's rounded frame; Chisel's is square).
   // The strip's style draws the frame (its fill, edge, side, shape, depth and shadows), over the button theme's.
@@ -155,9 +155,9 @@ Widget _joined(BuildContext context, List<Widget> segments) {
         Positioned.fill(
           top: inset,
           bottom: inset,
-          child: retroDesktopFace(
+          child: retroDesktopSurface(
             states: const {},
-            scale: RetroDesktopFaceScale.button,
+            scale: RetroDesktopSurfaceScale.button,
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -230,8 +230,8 @@ Widget _joined(BuildContext context, List<Widget> segments) {
   );
 }
 
-/// One segment's words and glyph on its ground: held or chosen, the appearance's
-/// press (Platinum's darker grey, Chisel's sunken face).
+/// One segment's text and glyph on its background: held or chosen, the appearance's
+/// press (Platinum's darker grey, Chisel's sunken surface).
 Widget _segment(
   BuildContext context,
   Set<WidgetState> states, {
@@ -281,7 +281,7 @@ Widget _segment(
       if (label != null)
         Flexible(
           child: RetroDesktopCaps(
-            RetroDesktopWords(
+            RetroDesktopSlotText(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -305,7 +305,7 @@ Widget _segment(
   if (foreground != null) words = foreground(context, states, words);
   final shown = ConstrainedBox(
     constraints: BoxConstraints(
-      minHeight: _stripFaceHeight(context) - 2 * retroDesktopFaceRim(t),
+      minHeight: _stripFaceHeight(context) - 2 * retroDesktopEdgeWidth(t),
       minWidth: across.minWidth,
       maxWidth: across.maxWidth,
     ),
@@ -330,12 +330,12 @@ Widget _segment(
       RetroDesktopHighlightClaim.maybeOf(context)?.claim(context, states);
       final shape = end == null
           ? retroDesktopItemShape(t)
-          : RetroDesktopShapes.inset(end.outline, retroDesktopFaceRim(t));
+          : RetroDesktopShapes.inset(end.outline, retroDesktopEdgeWidth(t));
       final drawn = RetroDesktopHighlight(
         shape: shape,
         focused: states.contains(WidgetState.focused),
         inside: true,
-        child: retroDesktopHeldGround(
+        child: retroDesktopHeldWell(
           t,
           held: held,
           // Over the frame's bevel, to its outline.
@@ -372,7 +372,7 @@ class _JoinedEnd extends InheritedWidget {
       old.outline != outline || old.left != left || old.right != right;
 }
 
-/// One action of a [RetroDesktopButtonGroup]: words, a glyph, or both.
+/// One action of a [RetroDesktopButtonGroup]: text, a glyph, or both.
 @immutable
 class RetroDesktopButtonGroupItem {
   /// Creates a [RetroDesktopButtonGroupItem].
@@ -383,7 +383,7 @@ class RetroDesktopButtonGroupItem {
     this.tooltip,
   }) : assert(label != null || icon != null);
 
-  /// The words on the segment.
+  /// The text on the segment.
   final String? label;
 
   /// The glyph on the segment.
@@ -511,7 +511,7 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
   /// Reports the new set; null disables the group.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Each value's words (its accessible name when [showLabels] is false).
+  /// Each value's text (its accessible name when [showLabels] is false).
   final String Function(T value) labelOf;
 
   /// An item's label as a widget, drawn in its segment in [labelOf]'s place (a [Text] in the segment's capitals);
@@ -522,7 +522,7 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
   /// Each value's glyph, if any.
   final Widget? Function(T value)? iconOf;
 
-  /// Whether the words stand on the segments; false shows glyphs alone.
+  /// Whether the text stands on the segments; false shows glyphs alone.
   final bool showLabels;
 
   /// Whether more than one can be held in at once.
@@ -626,7 +626,7 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// A button with its own menu: the main action on its face, the others behind the arrow beside it. ui_core's split
+/// A button with its own menu: the main action on its surface, the others behind the arrow beside it. ui_core's split
 /// button carries the menu, its keys and focus.
 ///
 /// ```dart
@@ -644,7 +644,7 @@ class RetroDesktopSplitButton extends StatelessWidget {
     this.menuLabel,
   });
 
-  /// The main action's words.
+  /// The main action's text.
   final Widget label;
 
   /// The main action; null disables the button.
@@ -724,9 +724,9 @@ class RetroDesktopSplitButton extends StatelessWidget {
       // keys' place as it moves (see RetroDesktopMenuBar).
       itemBuilder: (context, action, states) => RetroDesktopPointerFocus(
         enabled: action.onPressed != null,
-        child: retroDesktopLitRow(
+        child: retroDesktopHighlightRow(
           context,
-          lit: retroDesktopMenuRowLit(
+          highlighted: retroDesktopMenuRowHighlighted(
             states,
             enabled: action.onPressed != null,
           ),

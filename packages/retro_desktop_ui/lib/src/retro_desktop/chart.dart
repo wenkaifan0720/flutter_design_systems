@@ -12,7 +12,7 @@ import 'localizations.dart';
 import 'parts/layout.dart';
 import 'press.dart';
 import 'tokens.dart';
-import 'raised.dart' show RetroDesktopTooltipFace;
+import 'raised.dart' show RetroDesktopTooltipSurface;
 
 /// A named series. Missing values leave a gap in a line and no bar.
 @immutable
@@ -154,7 +154,17 @@ class RetroDesktopChart extends StatefulWidget {
 
 class _ChartState extends State<RetroDesktopChart> {
   int? _at;
+  // Whether the chart shows its focus: focused, and the last input a key (ui_core's RawFocusShown).
   bool _focused = false;
+  late final RawFocusShown _focusShown = RawFocusShown((shown) {
+    if (mounted && shown != _focused) setState(() => _focused = shown);
+  });
+
+  @override
+  void dispose() {
+    _focusShown.dispose();
+    super.dispose();
+  }
 
   int get _count => widget.kind == RetroDesktopChartType.donut
       ? (widget.series.isEmpty ? 0 : widget.series.first.values.length)
@@ -293,7 +303,7 @@ class _ChartState extends State<RetroDesktopChart> {
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
-                child: retroDesktopFace(
+                child: retroDesktopSurface(
                   states: const {},
                   component: theme.chartTheme.over(
                     RetroDesktopStyle(
@@ -303,7 +313,7 @@ class _ChartState extends State<RetroDesktopChart> {
                     ),
                   ),
                   style: style,
-                  scale: RetroDesktopFaceScale.surface,
+                  scale: RetroDesktopSurfaceScale.surface,
                   padding: EdgeInsets.zero,
                   child: widget.loading || empty
                       ? CustomPaint(
@@ -373,7 +383,7 @@ class _ChartState extends State<RetroDesktopChart> {
                       -1,
                     ),
                     child: IgnorePointer(
-                      child: RetroDesktopTooltipFace(message: reading(at)),
+                      child: RetroDesktopTooltipSurface(message: reading(at)),
                     ),
                   ),
                 ),
@@ -384,10 +394,10 @@ class _ChartState extends State<RetroDesktopChart> {
     );
     plot = Focus(
       canRequestFocus: !empty && !widget.loading,
-      onFocusChange: (on) => setState(() {
-        _focused = on;
-        if (!on) _at = null;
-      }),
+      onFocusChange: (on) {
+        _focusShown.onFocusChange(on);
+        if (!on && _at != null) setState(() => _at = null);
+      },
       onKeyEvent: (_, event) {
         if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
           return KeyEventResult.ignored;
@@ -412,10 +422,7 @@ class _ChartState extends State<RetroDesktopChart> {
       },
       child: RetroDesktopHighlight(
         shape: theme.shapes.medium,
-        focused:
-            _focused &&
-            FocusManager.instance.highlightMode ==
-                FocusHighlightMode.traditional,
+        focused: _focused,
         child: plot,
       ),
     );

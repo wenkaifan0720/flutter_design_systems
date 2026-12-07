@@ -31,7 +31,7 @@ class RetroDesktopBreadcrumbItem {
   /// The place's name.
   final String label;
 
-  /// Goes to this place; null leaves it as words.
+  /// Goes to this place; null leaves it as text.
   final VoidCallback? onPressed;
 }
 
@@ -104,7 +104,7 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
               // as tall as its links' reach, so a trail that wraps keeps one
               // rhythm and one start when it takes a line of its own.
               RawTapTargetPadding(
-                minSize: Size(0, RetroDesktopReach.floor(context).height),
+                minSize: Size(0, RetroDesktopReach.minimumSize(context).height),
                 child: Semantics(
                   selected: i == items.length - 1,
                   child: Text(
@@ -248,7 +248,7 @@ class RetroDesktopPagination extends StatelessWidget {
               (MediaQuery.textScalerOf(context).scale(figure.fontSize ?? 14) *
                           (figure.height ?? 1.2) +
                       2 * 4 * t.density.vertical +
-                      2 * retroDesktopFaceRim(t))
+                      2 * retroDesktopEdgeWidth(t))
                   .ceilToDouble();
           // A place is a whole reach, or the arrows' square where that is wider (51 at twice the text size).
           final place = math.max(RetroDesktopReach.least(context), cell);
@@ -314,15 +314,15 @@ class RetroDesktopPagination extends StatelessWidget {
                           minWidth: 32,
                           minHeight: cell,
                         ),
-                        child: retroDesktopFace(
+                        child: retroDesktopSurface(
                           states: states,
                           // In Chisel a page is a raised button as the arrows
                           // beside it are, its box its face: as a control its
                           // bevel stood 2 px inside the arrows' top and foot.
                           // Platinum keeps a segment's outline.
                           scale: t.chisel
-                              ? RetroDesktopFaceScale.button
-                              : RetroDesktopFaceScale.control,
+                              ? RetroDesktopSurfaceScale.button
+                              : RetroDesktopSurfaceScale.control,
                           component: t.paginationTheme.over(
                             t.segmentedButtonTheme,
                           ),
@@ -800,7 +800,7 @@ class RetroDesktopFileUpload extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          retroDesktopFace(
+          retroDesktopSurface(
             states: {if (active) WidgetState.selected},
             component: t.wellTheme.over(
               RetroDesktopStyle(
@@ -814,7 +814,7 @@ class RetroDesktopFileUpload extends StatelessWidget {
               ),
             ),
             style: style,
-            scale: RetroDesktopFaceScale.surface,
+            scale: RetroDesktopSurfaceScale.surface,
             // A sunken well with a solid line: a dotted one is the look's focus mark.
             sunken: true,
             padding: const EdgeInsets.fromLTRB(

@@ -27,7 +27,7 @@ import 'parts/words.dart';
 
 const _clear = Color(0x00000000);
 
-/// The size of a button's visible face; padded hit targets keep their minimum.
+/// The size of a button's visible surface; padded hit targets keep their minimum.
 enum RetroDesktopButtonSize {
   /// The compact visual size.
   small,
@@ -39,21 +39,21 @@ enum RetroDesktopButtonSize {
   large,
 }
 
-/// A button, in Cupertino's pattern. The plain one has a raised grey face. [isDefaultAction] is THE default button:
-/// the highlight's face in a ringed frame, the one thing Return would press, one a window, on the action that matters.
-/// [RetroDesktopButton.text] has no face at rest (its words stand on the column's edge) and shows its edge on keyboard
-/// focus and while pressed. [isDestructiveAction] marks an action that destroys with the stop sign before its words,
-/// the period's own picture for a loss (its alerts' stop sign, small), on the face it would have anyway: the language
+/// A button, in Cupertino's pattern. The plain one has a raised grey surface. [isDefaultAction] is THE default button:
+/// the highlight's surface in a ringed frame, the one thing Return would press, one a window, on the action that matters.
+/// [RetroDesktopButton.text] has no surface at rest (its text stands on the column's edge) and shows its edge on keyboard
+/// focus and while pressed. [isDestructiveAction] marks an action that destroys with the stop sign before its text,
+/// the period's own picture for a loss (its alerts' stop sign, small), on the surface it would have anyway: the language
 /// had no red button. An [icon] or [mark] given takes its place.
 ///
-/// It keeps to its words; [wide] fills its column below 600 wide (a phone's block button), and from 600 up a room at
+/// It keeps to its text; [wide] fills its column below 600 wide (a phone's block button), and from 600 up a space at
 /// most 320 wide. With [iconOnPhone] and an [icon], a raised button on a phone shows the icon alone.
 ///
 /// ```dart
 /// RetroDesktopButton(Text('Save'), isDefaultAction: true, onPressed: () {})
 /// ```
 class RetroDesktopButton extends StatelessWidget {
-  /// Creates a button with a raised face.
+  /// Creates a button with a raised surface.
   const RetroDesktopButton(
     this.label, {
     super.key,
@@ -72,9 +72,9 @@ class RetroDesktopButton extends StatelessWidget {
     this.style,
   }) : _text = false;
 
-  /// Creates a button with no face at rest, as Material's `TextButton`. Its words stand on its box's start; held or
-  /// focused, its face stands out past that start by its padding (16, 10 when small), so beside another button give it
-  /// that much room before it.
+  /// Creates a button with no surface at rest, as Material's `TextButton`. Its text stands on its box's start; held or
+  /// focused, its surface stands out past that start by its padding (16, 10 when small), so beside another button give it
+  /// that much space before it.
   const RetroDesktopButton.text(
     this.label, {
     super.key,
@@ -104,14 +104,14 @@ class RetroDesktopButton extends StatelessWidget {
   /// Whether this is the window's default action, the one Return presses (CupertinoDialogAction's flag).
   final bool isDefaultAction;
 
-  /// Whether the action destroys something (CupertinoDialogAction's flag): the stop sign stands before its words.
+  /// Whether the action destroys something (CupertinoDialogAction's flag): the stop sign stands before its text.
   final bool isDestructiveAction;
 
-  /// The size of the visible face; minimum interactive reach is retained.
+  /// The size of the visible surface; minimum interactive reach is retained.
   final RetroDesktopButtonSize size;
 
-  /// Whether the face fills its available width below 600 wide (a phone's
-  /// block button); from 600 up it keeps to its words, at the room's start.
+  /// Whether the surface fills its available width below 600 wide (a phone's
+  /// block button); from 600 up it keeps to its text, at the space's start.
   final bool wide;
 
   /// Whether the action is in progress and further activation is blocked.
@@ -297,15 +297,15 @@ class _DefaultButton extends StatelessWidget {
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
 
-  /// The size of the visible face; minimum interactive reach is retained.
+  /// The size of the visible surface; minimum interactive reach is retained.
   final RetroDesktopButtonSize size;
 
-  /// Whether the face fills its available width below 600 wide (a phone's
-  /// block button); from 600 up it keeps to its words, at the room's start.
+  /// Whether the surface fills its available width below 600 wide (a phone's
+  /// block button); from 600 up it keeps to its text, at the space's start.
   /// Whether the action is in progress and further activation is blocked.
   final bool wide, busy;
 
-  /// In a window that isn't the front one: a plain grey face in a grey ring, in the same box.
+  /// In a window that isn't the front one: a plain grey surface in a grey ring, in the same box.
   final bool quiet;
 
   /// Overrides whether the busy indicator is drawn; busy behavior is unchanged.
@@ -374,10 +374,10 @@ class _DefaultButton extends StatelessWidget {
                         ),
                 ),
         ),
-        child: retroDesktopFace(
+        child: retroDesktopSurface(
           states: states,
           style: style,
-          scale: RetroDesktopFaceScale.button,
+          scale: RetroDesktopSurfaceScale.button,
           defaultRing: true,
           // The ring is the button's outline: beside a plain button it shows
           // the same top and bottom.
@@ -394,7 +394,7 @@ class _DefaultButton extends StatelessWidget {
               ? null
               : (
                   light: Color.lerp(
-                    c.highlightFaceTop,
+                    c.highlightSurfaceTop,
                     const Color(0xFFFFFFFF),
                     .5,
                   )!,
@@ -415,14 +415,14 @@ class _DefaultButton extends StatelessWidget {
                   stops: const [0, .6, 1],
                   colors: states.contains(WidgetState.pressed)
                       ? [
-                          c.highlightFaceBottom,
-                          c.highlightFaceBottom,
-                          c.highlightFaceMiddle,
+                          c.highlightSurfaceBottom,
+                          c.highlightSurfaceBottom,
+                          c.highlightSurfaceMiddle,
                         ]
                       : [
-                          c.highlightFaceTop,
-                          c.highlightFaceMiddle,
-                          c.highlightFaceBottom,
+                          c.highlightSurfaceTop,
+                          c.highlightSurfaceMiddle,
+                          c.highlightSurfaceBottom,
                         ],
                 ),
 
@@ -496,11 +496,11 @@ class _PlainButton extends StatelessWidget {
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
 
-  /// The size of the visible face; minimum interactive reach is retained.
+  /// The size of the visible surface; minimum interactive reach is retained.
   final RetroDesktopButtonSize size;
 
-  /// Whether the face fills its available width below 600 wide (a phone's
-  /// block button); from 600 up it keeps to its words, at the room's start.
+  /// Whether the surface fills its available width below 600 wide (a phone's
+  /// block button); from 600 up it keeps to its text, at the space's start.
   /// Whether the action is in progress and further activation is blocked.
   final bool wide, busy;
 
@@ -565,10 +565,10 @@ class _PlainButton extends StatelessWidget {
                         ),
                 ),
         ),
-        child: retroDesktopFace(
+        child: retroDesktopSurface(
           states: states,
           style: style,
-          scale: RetroDesktopFaceScale.button,
+          scale: RetroDesktopSurfaceScale.button,
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -663,10 +663,10 @@ class _ExtraButton extends StatelessWidget {
             states.contains(WidgetState.focused) ||
             states.contains(WidgetState.pressed);
         final inset = bevel ? 0.0 : t.strokes.hairline;
-        return retroDesktopFace(
+        return retroDesktopSurface(
           states: states,
           bevel: bevel,
-          scale: RetroDesktopFaceScale.button,
+          scale: RetroDesktopSurfaceScale.button,
           flat: isDefaultAction ? t.colors.text : null,
           component: isDefaultAction
               ? t.defaultButtonTheme.over(
@@ -741,7 +741,7 @@ class _ExtraButton extends StatelessWidget {
             start:
                 (size == RetroDesktopButtonSize.small ? 10 : 16) *
                     t.density.horizontal +
-                retroDesktopFaceRim(t),
+                retroDesktopEdgeWidth(t),
             child: face,
           );
     // It keeps to its words in a column that stretches it, at every width: on
@@ -803,7 +803,7 @@ class RetroDesktopLink extends StatelessWidget {
       onPressed: onPressed,
       button: false,
       link: true,
-      builder: (context, states) => RetroDesktopWords(
+      builder: (context, states) => RetroDesktopSlotText(
         label,
         style:
             (RetroDesktopStyle.first(
