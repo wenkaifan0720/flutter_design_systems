@@ -325,7 +325,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tap(find.text('Night'));
+      await tap(find.text('Dark'));
       expect(
         tester.element(find.byType(BrutalAppBar)).brutalTheme.brightness,
         Brightness.dark,

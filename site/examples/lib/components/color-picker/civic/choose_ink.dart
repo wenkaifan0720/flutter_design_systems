@@ -7,10 +7,10 @@ class ChooseInk extends StatefulWidget {
 }
 
 class _ChooseInkState extends State<ChooseInk> {
-  final ink = RawColorController(const Color(0xFF1D70B8));
+  final color = RawColorController(const Color(0xFF1D70B8));
   @override
   void dispose() {
-    ink.dispose();
+    color.dispose();
     super.dispose();
   }
 
@@ -21,13 +21,13 @@ class _ChooseInkState extends State<ChooseInk> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
-        CivicColorPicker(labelText: 'Ink', controller: ink),
+        CivicColorPicker(labelText: 'Colour', controller: color),
         ValueListenableBuilder(
-          valueListenable: ink,
+          valueListenable: color,
           builder: (context, _, _) {
-            final rgb = ink.color.toARGB32() & 0xFFFFFF;
+            final rgb = color.color.toARGB32() & 0xFFFFFF;
             return Text(
-              'Ink: #${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}',
+              'Colour: #${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}',
             );
           },
         ),

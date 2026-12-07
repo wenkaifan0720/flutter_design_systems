@@ -470,8 +470,8 @@ class StintWords {
       _w('Next week', 'الأسبوع التالي', '次の週', 'Nächste Woche');
   String get appearance => _w('Theme', 'المظهر', 'テーマ', 'Erscheinungsbild');
   String get system => _w('System', 'النظام', 'システム', 'System');
-  String get day => _w('Day', 'نهاري', 'ライト', 'Hell');
-  String get night => _w('Night', 'ليلي', 'ダーク', 'Dunkel');
+  String get day => _w('Light', 'فاتح', 'ライト', 'Hell');
+  String get night => _w('Dark', 'داكن', 'ダーク', 'Dunkel');
   String get textSize => _w('Text size', 'حجم النص', '文字サイズ', 'Textgröße');
 
   /// A text size as a percentage, in the language's digits and sign.

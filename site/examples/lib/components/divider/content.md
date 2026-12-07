@@ -1,6 +1,6 @@
 # Divider
 
-A divider marks a boundary inside a short run of content. Keep the words on both sides meaningful even when the rule is invisible.
+A divider marks a boundary inside a short run of content. Keep the text on both sides meaningful even when the rule is invisible.
 
 ## Read a receipt
 

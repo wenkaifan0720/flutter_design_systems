@@ -55,7 +55,7 @@ function renderSettings() {
       button.setAttribute('aria-pressed', button.dataset.width === state.width);
     }
     const settings = {
-      theme: [state.theme === 'night', 'Night', 'Day'],
+      theme: [state.theme === 'night', 'Dark', 'Light'],
       dir: [state.dir === 'rtl', 'RTL', 'LTR'],
       scale: [state.scale === '2', '200%', '100%'],
     };

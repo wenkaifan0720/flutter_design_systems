@@ -155,7 +155,7 @@ Map<String, Component> discoverComponents() {
     }
     if (component.order < 1 || !orders.add(component.order)) {
       throw StateError(
-        '$slug needs a unique positive inventory row number: ${component.order}',
+        '$slug needs a unique positive checklist row number: ${component.order}',
       );
     }
     if (component.previewHeight case final height? when height <= 0) {
@@ -384,7 +384,7 @@ String bodyFor(
     <div class="tools" aria-label="Preview settings">
       ${frameButtons('Frame width', desktopPressed: true)}
       <div class="environment">
-        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>

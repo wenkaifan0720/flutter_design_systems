@@ -7,7 +7,7 @@ class ChooseInk extends StatefulWidget {
 }
 
 class _ChooseInkState extends State<ChooseInk> {
-  Color ink = const Color(0xff32628c);
+  Color color = const Color(0xff32628c);
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -15,8 +15,8 @@ class _ChooseInkState extends State<ChooseInk> {
     child: SingleChildScrollView(
       // The picker prints the chosen colour's hex under its plane.
       child: ClayColorPicker(
-        value: ink,
-        onChanged: (next) => setState(() => ink = next),
+        value: color,
+        onChanged: (next) => setState(() => color = next),
       ),
     ),
   );

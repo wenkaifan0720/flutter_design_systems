@@ -4,7 +4,7 @@
     "destinations": "The destinations.",
     "selectedIndex": "The current place.",
     "onDestinationSelected": "Called with the place chosen.",
-    "header": "What sits above the destinations: the app's name, one line. Its text uses `CarbonTextTheme.title` unless they say otherwise, in a band as tall as a desk's `CarbonAppBar` with their capitals on its middle, so the name's baseline is the page title's beside it and `Text('Shelf')` is enough.",
+    "header": "What sits above the destinations: the app's name, one line. Its text uses `CarbonTextTheme.headingCompact01` unless it sets its own style, in a band as tall as a desktop `CarbonAppBar` with its capitals centred, so the name's baseline is the page title's beside it and `Text('Shelf')` is enough.",
     "action": "A key under the header (a screen's main action).",
     "footer": "What sits at the foot of the column.",
     "style": "Overrides, over `CarbonThemeData.navigationStyle`: the column's fill (`RawStyle.backgroundColor`), the rule along it (`RawStyle.side`, else `RawStyle.sideColor`), its width (`RawStyle.fixedSize`, at most `RawStyle.maximumSize`; `width` of its own); each destination, for its state (selected for the current one, hovered, pressed, focused): its overlay (`RawStyle.overlayColor`), its icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its name (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its height (`RawStyle.minimumSize`), its padding (`RawStyle.padding`; a side column's rows), its pointer (`RawStyle.mouseCursor`) and the mark round the current place: its line (`RawStyle.side`, else `RawStyle.sideColor`, for the selected state), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`."

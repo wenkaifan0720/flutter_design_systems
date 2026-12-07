@@ -219,7 +219,7 @@
     "fontLoader": "carbonLoadFonts",
     "theme": "CarbonThemeData",
     "sheetOnBar": true,
-    "sheetNote": "Carbon’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
+    "sheetNote": "Carbon’s sheet opens above the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
     "note": "An independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by IBM.",
     "version": "0.1.2",
     "styles": {
@@ -668,7 +668,7 @@
     "fontLoader": "cyberdeckLoadFonts",
     "theme": "CyberdeckThemeData",
     "sheetOnBar": true,
-    "sheetNote": "Cyberdeck’s sheet stands on the bar on phones; from 600 px wide it opens as a dialog in the middle of the window.",
+    "sheetNote": "Cyberdeck’s sheet opens above the bottom bar on phones; from 600 px wide it opens as a dialog in the middle of the window.",
     "version": "2.2.0",
     "styles": {
       "default": "Default",
@@ -1201,7 +1201,7 @@
     "fontLoader": "lacquerLoadFonts",
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
-    "sheetNote": "Lacquer’s sheet stands on the scaffold’s bar of places on a phone; from 1024 px wide it opens as the dialog.",
+    "sheetNote": "Lacquer’s sheet opens above the scaffold’s navigation bar on a phone; from 1024 px wide it opens as the dialog.",
     "version": "2.1.1",
     "styles": {
       "default": "Default",
@@ -1833,7 +1833,7 @@
     "fontLoader": "sketchLoadFonts",
     "theme": "SketchThemeData",
     "sheetOnBar": true,
-    "sheetNote": "Sketch’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
+    "sheetNote": "Sketch’s sheet opens above the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
     "version": "2.1.1",
     "styles": {
       "default": "Default",

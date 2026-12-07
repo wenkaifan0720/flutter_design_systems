@@ -5,7 +5,7 @@
     "selectedIndex": "The current place.",
     "onDestinationSelected": "Called with the place chosen.",
     "body": "The app's own pages (`CarbonScaffold`); null for `CarbonScaffold.branches`.",
-    "header": "The side column's header (from 1024): the app's name, one line, such as `const Text('Shelf')`. Its text uses `CarbonTextTheme.headline` unless they say otherwise, their baseline on the page's `CarbonAppBar` title beside it (`CarbonSideNavigation.header`).",
+    "header": "The side column's header (from 1024): the app's name, one line, such as `const Text('Shelf')`. Its text uses `CarbonTextTheme.headingCompact01` unless it sets its own style, its baseline on the page's `CarbonAppBar` title beside it (`CarbonSideNavigation.header`).",
     "action": "A key over the rail's destinations (600 to 1024): the main action.",
     "wideAction": "The same action as a button with a label, under the side column's header.",
     "sideFooter": "The side column's foot.",

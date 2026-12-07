@@ -307,7 +307,7 @@ void main() {
     await show(t, const StintLaunch(), repo: StintRepository(empty: true));
     expect(text('No tasks here'), findsOneWidget);
     await show(t, const StintLaunch(place: Place.settings));
-    await tap(t, text('Night'));
+    await tap(t, text('Dark'));
     await tap(t, text('العربية'));
     const ar = StintWords(StintLanguage.ar);
     await tap(t, find.widgetWithText(CivicLink, ar.signOut));

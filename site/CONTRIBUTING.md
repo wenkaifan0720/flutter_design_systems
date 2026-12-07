@@ -1,10 +1,10 @@
 # Contributing a component
 
-Keep the entire contribution in `site/examples/lib/components/<component>/`. The site discovers those folders, generates the navigation in inventory order, and compiles each example into its look’s deferred library. Two people adding different components can commit their folders independently.
+Keep the entire contribution in `site/examples/lib/components/<component>/`. The site discovers those folders, generates the navigation in checklist order, and compiles each example into its look’s deferred library. Two people adding different components can commit their folders independently.
 
 ## Add the page
 
-1. Pick the component’s row in `RawInventoryRow.all` in `packages/ui_core/lib/src/inventory.dart`. The first row is 1. Use its group and a short kebab-case folder name, which becomes the page URL.
+1. Pick the component’s row in `RawInventoryRow.all` in `site/packages/ui_core_inventory/lib/src/inventory.dart`, the site’s component checklist. The first row is 1. Use its group and a short kebab-case folder name, which becomes the page URL.
 2. Add `component.json` with the row number, group, page title and examples in reading order. The example key becomes the link and Flutter route. For instance, this is the Button page’s manifest.
 
    ```json
@@ -19,7 +19,7 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
    For a calendar or another tall control, add an optional positive `previewHeight` in logical pixels. The frame leaves space below its trigger and grows at double text size.
 
 3. Add `content.md` with a `#` title and an introductory paragraph explaining when to use the component. Give each example a `##` heading that matches its manifest title exactly and explain what to try. End with `## Shared behaviour`. Describe the keyboard, focus, screen reader, RTL and text scaling behaviour readers can observe. Check shared claims against the examples.
-4. For each look ID in `site/looks.json`, add a subfolder named for that ID. Check the published look’s inventory and public widget API. A present component gets an `api.json` and one Dart file per example. For `save-draft`, the path is `<look>/save_draft.dart` and the file exports a widget with a const zero-argument constructor, `SaveDraft`. The site displays and copies the exact file it compiles.
+4. For each look ID in `site/looks.json`, add a subfolder named for that ID. Check the published look’s public widget API. A present component gets an `api.json` and one Dart file per example. For `save-draft`, the path is `<look>/save_draft.dart` and the file exports a widget with a const zero-argument constructor, `SaveDraft`. The site displays and copies the exact file it compiles.
 
    ```json
    {
@@ -34,7 +34,7 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
 
    Use `keyboardNote` for a look-specific interaction or accessibility detail. The widget or function name links to its API page on pub.dev. Set `library` when pub.dev lists the symbol under a different library from the package’s main library.
 
-5. For a deliberately absent component, write only `{"gap": "<reason from this look’s inventory>"}` in its `api.json`. The page displays “Not in <look>: <reason>”.
+5. For a deliberately absent component, write only `{"gap": "<why this look leaves it out>"}` in its `api.json`. The page displays “Not in <look>: <reason>”.
 
    `material` and `cupertino` are Flutter’s own libraries, `material_ui` and `cupertino_ui`, marked `reference` in `site/looks.json`. They show beside the design systems for comparison, in a group of their own, with no style presets or palettes of ours. Write their examples as a Flutter developer would with that library. When it has no widget for a component, the gap is one plain sentence, such as `"Material has no hover card."`, and the page displays it as written, with no stand-in. The generator checks every look and reports a missing manifest or example file. The [Button](examples/lib/components/button), [Dialog](examples/lib/components/dialog) and [Tabs](examples/lib/components/tabs) folders are working examples.
 

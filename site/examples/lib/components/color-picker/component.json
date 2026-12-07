@@ -3,7 +3,7 @@
   "group": "Inputs",
   "title": "Color picker",
   "examples": {
-    "choose-ink": "Choose an ink colour"
+    "choose-ink": "Choose a colour"
   },
   "previewHeight": 340
 }

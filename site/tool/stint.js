@@ -90,11 +90,11 @@ function targetsNote(app, look) {
   if (app?.raised !== '1') return 'Tap targets: green meets ' + floorWords(app, look.tapFloor) + ', ' + rest;
   const own = Number(app.lookTouchFloor)
     ? ', raised from ' + (look.tapFloor ? look.tapFloor + ' ' : '') + square(app.lookTouchFloor)
-    : '; ' + look.name + ' sets no floor of its own';
+    : '; ' + look.name + ' sets no minimum of its own';
   const lead = 'Larger tap targets: 40 by 40 under a finger' + own + '. ';
   if (app.input !== 'pointer') return lead + 'Green meets it, ' + rest;
   if (!Number(app.floor)) return lead + 'A pointer reaches the controls here, at ' + look.name + '’s own sizes.';
-  return lead + 'A pointer reaches the controls here: green meets the ' + square(app.floor) + ' pointer floor, ' + rest;
+  return lead + 'A pointer reaches the controls here: green meets the ' + square(app.floor) + ' pointer minimum, ' + rest;
 }
 
 // The floor the app judges its controls against, named by what reaches them here: a pointer's
@@ -102,12 +102,12 @@ function targetsNote(app, look) {
 // the look's own floor where it has a source ("Compose's minimum").
 function floorWords(app, name) {
   const square = n => n + ' × ' + n;
-  if (!app?.floor) return 'the tap-target floor';
+  if (!app?.floor) return 'the minimum tap target';
   if (app.input === 'pointer') {
-    return 'the ' + square(app.floor) + ' pointer floor' +
+    return 'the ' + square(app.floor) + ' pointer minimum' +
       (app.touchFloor ? ' (' + square(app.touchFloor) + ' on touch' + (name ? ', ' + name : '') + ')' : '');
   }
-  return 'the ' + square(app.floor) + (app.input === 'touch' ? ' touch' : '') + ' floor' + (name ? ' (' + name + ')' : '');
+  return 'the ' + square(app.floor) + (app.input === 'touch' ? ' touch' : '') + ' minimum' + (name ? ' (' + name + ')' : '');
 }
 
 // The palette row lists the palettes the running edition offers, the look's own first, each with

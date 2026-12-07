@@ -7,7 +7,7 @@ class ChooseInk extends StatefulWidget {
 }
 
 class _ChooseInkState extends State<ChooseInk> {
-  Color ink = const Color(0xff32628c);
+  Color color = const Color(0xff32628c);
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -17,12 +17,12 @@ class _ChooseInkState extends State<ChooseInk> {
         mainAxisSize: MainAxisSize.min,
         children: [
           FrostedColorPicker(
-            value: ink,
-            onChanged: (next) => setState(() => ink = next),
+            value: color,
+            onChanged: (next) => setState(() => color = next),
           ),
           const SizedBox(height: 12),
           Text(
-            "Ink: #${(ink.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}",
+            "Colour: #${(color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}",
           ),
         ],
       ),

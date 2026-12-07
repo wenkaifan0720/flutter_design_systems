@@ -74,7 +74,7 @@ const SAMPLE = 2;
 const CHOICE_GROUPS = [
   ['Low', 'Normal', 'High'],
   ['Planning', 'Review', 'Fieldwork'],
-  ['System', 'Day', 'Night'],
+  ['System', 'Light', 'Dark'],
   ['100%', '150%', '200%'],
   ['Standard', 'Compact'],
   ['All', 'Open', 'Done'],
@@ -501,11 +501,11 @@ async function run(browser, edition, width) {
 // phone. A look whose floor under a finger is below 40 has it raised to 40 by 40 there, as an app would; the rest
 // say 40 by 40 under a finger and 24 by 24 for a pointer. [desktop, phone].
 const tapNotes = {
-  fluent2: ['Larger tap targets: 40 by 40 under a finger, raised from Fluent’s own 24 × 24. A pointer reaches the controls here: green meets the 24 × 24 pointer floor',
+  fluent2: ['Larger tap targets: 40 by 40 under a finger, raised from Fluent’s own 24 × 24. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
     'Larger tap targets: 40 by 40 under a finger, raised from Fluent’s own 24 × 24. Green meets it'],
-  carbon: ['Larger tap targets: 40 by 40 under a finger; Carbon sets no floor of its own. A pointer reaches the controls here, at Carbon’s own sizes.',
-    'Larger tap targets: 40 by 40 under a finger; Carbon sets no floor of its own. Green meets it'],
-  material_expressive: ['the 48 × 48 pointer floor (48 × 48 on touch, Compose’s minimum)', 'the 48 × 48 touch floor (Compose’s minimum)'],
+  carbon: ['Larger tap targets: 40 by 40 under a finger; Carbon sets no minimum of its own. A pointer reaches the controls here, at Carbon’s own sizes.',
+    'Larger tap targets: 40 by 40 under a finger; Carbon sets no minimum of its own. Green meets it'],
+  material_expressive: ['the 48 × 48 pointer minimum (48 × 48 on touch, Compose’s minimum)', 'the 48 × 48 touch minimum (Compose’s minimum)'],
 };
 
 async function checkPage(browser) {
@@ -575,7 +575,7 @@ async function checkPage(browser) {
       await page.waitForFunction(() => /tap targets/i.test(document.querySelector('#quick-note').textContent),
         null, {timeout: 15000}).catch(() => {});
       const note = await page.textContent('#quick-note');
-      const want = (tapNotes[first] ?? ['the 24 × 24 pointer floor (40 × 40 on touch)', 'the 40 × 40 touch floor'])[phone ? 1 : 0];
+      const want = (tapNotes[first] ?? ['the 24 × 24 pointer minimum (40 × 40 on touch)', 'the 40 × 40 touch minimum'])[phone ? 1 : 0];
       record(width, 'Tap targets note', note.includes(want) ? null : 'says "' + note + '", not "' + want + '"');
       if (phone) {
         // The drawer keeps Tab inside; Esc, the scrim and Close shut it and give focus back.

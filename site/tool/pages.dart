@@ -190,7 +190,7 @@ void renderDirectories() {
         '''
       <div class="home-intro"><div>
       <h1>Flutter Design Systems</h1>
-      <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, <code>ui_core</code>. Start with the look’s app widget and its default palette. Explore its style presets or bring your own colours, by day and by night.</p>
+      <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, <code>ui_core</code>. Start with the look’s app widget and its default palette. Explore its style presets or bring your own colours, in light and dark themes.</p>
       <ol class="start" data-start="$start">
         <li><h2>Pick a look</h2><div class="look-chips" role="group" aria-label="Design system">$chips</div></li>
         <li><h2>Add its package</h2><div class="pub-add"><code>flutter pub add <span data-start-package>$startPackage</span></code><button type="button" class="copy">Copy</button></div></li>
@@ -333,8 +333,8 @@ String lookFacts(String id, Json look) {
 <section class="look-facts" id="styles"><h2>Style presets</h2>
 <p>Compare the same Stint workspace in $name’s default style and a preset. Choose a palette for both, or keep each preset’s own colours.</p>
 <div class="gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset')}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
-    ['day', 'Day'],
-    ['night', 'Night'],
+    ['day', 'Light'],
+    ['night', 'Dark'],
   ])}</div></div></div>
 <div class="preset-pair"><figure><figcaption>Default</figcaption><div class="mini-app" aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>
 <figure><figcaption id="preset-name"></figcaption><div class="mini-app" aria-busy="true"><iframe title="Selected preset in Stint"></iframe></div></figure></div>
@@ -417,8 +417,8 @@ String studyPanel() {
         ['390', 'Phone', 'phone'],
       ])}'
       '${row('theme', 'Theme', [
-        ['day', 'Day'],
-        ['night', 'Night'],
+        ['day', 'Light'],
+        ['night', 'Dark'],
       ])}'
       '${row('scale', 'Text', [
         ['1', '100%'],

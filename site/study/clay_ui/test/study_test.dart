@@ -415,7 +415,7 @@ void main() {
           matching: find.text('System'),
         ),
       );
-      await press(tester, find.text('Night').hitTestable().last);
+      await press(tester, find.text('Dark').hitTestable().last);
       await press(tester, find.text('Compact').hitTestable().last);
       await press(
         tester,

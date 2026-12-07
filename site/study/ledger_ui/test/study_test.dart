@@ -495,7 +495,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tap(find.text('Night', findRichText: true));
+      await tap(find.text('Dark', findRichText: true));
       expect(
         tester.element(find.byType(LedgerTopBar)).ledgerTheme.brightness,
         Brightness.dark,

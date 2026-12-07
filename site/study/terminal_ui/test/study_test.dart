@@ -313,7 +313,7 @@ void main() {
       t,
       find.byWidgetPredicate((v) => v is TermSelect && v.labelText == 'Theme'),
     );
-    await tap(t, find.text('Night').hitTestable().last);
+    await tap(t, find.text('Dark').hitTestable().last);
     await tap(
       t,
       find.byWidgetPredicate(

@@ -8,10 +8,10 @@ class ChooseInk extends StatefulWidget {
 }
 
 class _ChooseInkState extends State<ChooseInk> {
-  final ink = RawColorController(const Color(0xff32628c));
+  final color = RawColorController(const Color(0xff32628c));
   @override
   void dispose() {
-    ink.dispose();
+    color.dispose();
     super.dispose();
   }
 
@@ -23,17 +23,17 @@ class _ChooseInkState extends State<ChooseInk> {
         mainAxisSize: MainAxisSize.min,
         children: [
           ListenableBuilder(
-            listenable: ink,
+            listenable: color,
             builder: (context, _) => CyberdeckColorPicker(
-              value: ink.color,
-              onChanged: (next) => ink.color = next,
+              value: color.color,
+              onChanged: (next) => color.color = next,
             ),
           ),
           const SizedBox(height: 12),
           ListenableBuilder(
-            listenable: ink,
+            listenable: color,
             builder: (context, _) => Text(
-              "Ink: #${(ink.color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}",
+              "Colour: #${(color.color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}",
             ),
           ),
         ],
