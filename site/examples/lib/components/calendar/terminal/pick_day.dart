@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -37,7 +36,7 @@ class _PickDayState extends State<PickDay> {
               return Text(
                 day == null
                     ? 'Choose a day'
-                    : 'Selected: ${MaterialLocalizations.of(context).formatCompactDate(day)}',
+                    : 'Selected: ${RawWidgetsLocalizations.of(context).formatMediumDate(day)}',
               );
             },
           ),

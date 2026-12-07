@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -24,9 +24,9 @@ class _BookDatesState extends State<BookDates> {
     final start = stay.selectedRange?.start;
     final end = stay.selectedRange?.end;
     if (start == null) return 'Choose an arrival date';
-    final dates = MaterialLocalizations.of(context);
-    if (end == null) return 'Arrival: ${dates.formatCompactDate(start)}';
-    return 'Stay: ${dates.formatCompactDate(start)} – ${dates.formatCompactDate(end)}';
+    final dates = RawWidgetsLocalizations.of(context);
+    if (end == null) return 'Arrival: ${dates.formatMediumDate(start)}';
+    return 'Stay: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
   }
 
   @override

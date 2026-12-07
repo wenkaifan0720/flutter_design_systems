@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class SetDueDate extends StatefulWidget {
@@ -26,7 +25,7 @@ class _SetDueDateState extends State<SetDueDate> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Due: ${MaterialLocalizations.of(context).formatCompactDate(due)}',
+            'Due: ${RawWidgetsLocalizations.of(context).formatMediumDate(due)}',
           ),
         ],
       ),

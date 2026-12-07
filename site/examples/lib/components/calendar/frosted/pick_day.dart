@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});
@@ -26,7 +26,7 @@ class _PickDayState extends State<PickDay> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Selected: ${MaterialLocalizations.of(context).formatCompactDate(day)}',
+            'Selected: ${RawWidgetsLocalizations.of(context).formatMediumDate(day)}',
           ),
         ],
       ),

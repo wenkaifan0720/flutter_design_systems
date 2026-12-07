@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class BookDates extends StatefulWidget {
@@ -15,9 +14,9 @@ class _BookDatesState extends State<BookDates> {
     final start = arrival;
     final end = departure;
     if (start == null) return 'Choose an arrival date';
-    final dates = MaterialLocalizations.of(context);
-    if (end == null) return 'Arrival: ${dates.formatCompactDate(start)}';
-    return 'Stay: ${dates.formatCompactDate(start)} – ${dates.formatCompactDate(end)}';
+    final dates = RawWidgetsLocalizations.of(context);
+    if (end == null) return 'Arrival: ${dates.formatMediumDate(start)}';
+    return 'Stay: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
   }
 
   @override

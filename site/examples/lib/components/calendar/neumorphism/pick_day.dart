@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class PickDay extends StatefulWidget {
@@ -36,7 +35,7 @@ class _PickDayState extends State<PickDay> {
               return Text(
                 day == null
                     ? 'Choose a day'
-                    : 'Selected: ${MaterialLocalizations.of(context).formatCompactDate(day)}',
+                    : 'Selected: ${RawWidgetsLocalizations.of(context).formatMediumDate(day)}',
               );
             },
           ),

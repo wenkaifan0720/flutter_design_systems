@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:clay_ui/clay_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});
@@ -27,7 +27,7 @@ class _SetDueDateState extends State<SetDueDate> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Due: ${MaterialLocalizations.of(context).formatCompactDate(due)}',
+            'Due: ${RawWidgetsLocalizations.of(context).formatMediumDate(due)}',
           ),
         ],
       ),

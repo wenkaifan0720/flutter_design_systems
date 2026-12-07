@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:comic_ui/comic_ui.dart';
 
 class PickDay extends StatefulWidget {
@@ -33,7 +32,7 @@ class _PickDayState extends State<PickDay> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Selected: ${MaterialLocalizations.of(context).formatCompactDate(schedule.selectedDate!)}',
+            'Selected: ${RawWidgetsLocalizations.of(context).formatMediumDate(schedule.selectedDate!)}',
           ),
         ],
       ),
