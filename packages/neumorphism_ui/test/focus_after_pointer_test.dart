@@ -33,7 +33,7 @@ Widget _page({VoidCallback? onDelete}) => RepaintBoundary(
         NeumorphicHost(brightness: Brightness.light, child: app!),
     home: Builder(
       builder: (context) => ColoredBox(
-        color: NeumorphicTheme.of(context).colors.ground,
+        color: NeumorphicTheme.of(context).colors.background,
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(

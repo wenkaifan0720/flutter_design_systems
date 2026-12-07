@@ -88,8 +88,8 @@ void main() {
             NeumorphicBay(name: 'Desk', figure: '21'),
           ]),
         ],
-        ground: [
-          NeumorphicGroundNote('All quiet', icon: Icon(NeumorphicGlyphs.house)),
+        notes: [
+          NeumorphicReliefNote('All quiet', icon: Icon(NeumorphicGlyphs.house)),
         ],
       ),
     ),

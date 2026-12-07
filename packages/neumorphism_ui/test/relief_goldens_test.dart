@@ -51,7 +51,7 @@ Future<void> _pump(
             child: RepaintBoundary(
               key: _stage,
               child: ColoredBox(
-                color: theme.colors.ground,
+                color: theme.colors.background,
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: build(theme),

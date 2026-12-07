@@ -3,16 +3,15 @@
 // part speaks it.
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawSortDirection;
 import 'package:ui_core/ui_core.dart'
-    show RawWidgetsLocalizations, RawPickerWords;
-import 'package:intl/date_symbol_data_local.dart' show initializeDateFormatting;
-import 'package:intl/intl.dart';
+    show RawWidgetsLocalizations, RawPickerWords, RawTimeOfDay;
 
-/// The words Neumorphism's parts say when the caller gives none. English ships ([NeumorphicLocalizationsEn]); another language is a
+/// The strings Neumorphism's parts say when the caller gives none. English ships ([NeumorphicLocalizationsEn]); another language is a
 /// subclass and a delegate that loads it. The shipped [delegate] serves every locale: its dates and numbers are the
-/// locale's, and the words every look shares (the time picker's among them) are ui_core's [RawWidgetsLocalizations] in the
+/// locale's, and the strings every look shares (the time picker's among them) are ui_core's [RawWidgetsLocalizations] in the
 /// reader's language. With no delegate installed, the parts speak English.
 ///
 /// ```dart
@@ -22,9 +21,9 @@ abstract class NeumorphicLocalizations {
   /// Const constructor, for subclasses.
   const NeumorphicLocalizations();
 
-  /// The words in force at [context]. The words every look shares (Cancel, Close, Today, "3 of 10" and the rest) come
+  /// The strings in force at [context]. The strings every look shares (Cancel, Close, Today, "3 of 10" and the rest) come
   /// from ui_core's [RawWidgetsLocalizations], which an app translates by extending `DefaultRawWidgetsLocalizations`; the
-  /// shipped delegate adds only intl's dates and numbers in its locale. An app's own subclass speaks for itself.
+  /// shipped delegate adds only the dates and numbers of its locale. An app's own subclass speaks for itself.
   static NeumorphicLocalizations of(BuildContext context) {
     final installed = Localizations.of<NeumorphicLocalizations>(
       context,
@@ -43,34 +42,42 @@ abstract class NeumorphicLocalizations {
     );
   }
 
-  /// The intl locale the dates and numbers are written in. A custom delegate
-  /// initializes its date symbols with `initializeDateFormatting` before loading.
+  /// The locale the dates and numbers are written in, as a locale name ('en_US', 'de').
   String get localeName => 'en_US';
+
+  // The dates and numbers below are ui_core's, in [localeName].
+  RawWidgetsLocalizations get _shared =>
+      RawWidgetsLocalizations.forLocale(_localeFromName(localeName));
 
   /// A number using this locale's digits, grouping and decimal separator; with the shipped delegate, ui_core's
   /// `formatDecimal` in the reader's language (Arabic's in Arabic-Indic digits).
-  String formatNumber(num value, {int maximumFractionDigits = 1}) =>
-      (NumberFormat.decimalPattern(
-        localeName,
-      )..maximumFractionDigits = maximumFractionDigits).format(value);
+  String formatNumber(num value, {int maximumFractionDigits = 1}) {
+    final scale = math.pow(10, maximumFractionDigits);
+    final rounded = value is int ? value : (value * scale).round() / scale;
+    return _shared.formatDecimal(
+      rounded,
+      fractionDigits: maximumFractionDigits == 0 ? 0 : null,
+    );
+  }
 
   /// A calendar day's visible number.
-  String formatDay(DateTime date) => DateFormat.d(localeName).format(date);
+  String formatDay(DateTime date) =>
+      _shared.formatDecimal(date.day, fractionDigits: 0);
 
   /// A date's full spoken label, including its month and year.
-  String formatFullDate(DateTime date) =>
-      DateFormat.yMMMMEEEEd(localeName).format(date);
+  String formatFullDate(DateTime date) => _shared.formatFullDate(date);
 
   /// A date picker's month heading.
-  String formatMonthYear(DateTime date) =>
-      DateFormat.yMMMM(localeName).format(date);
+  String formatMonthYear(DateTime date) => _shared.formatMonthYear(date);
 
   /// A value from zero to one, spoken as a percentage.
-  String formatPercent(num value) =>
-      NumberFormat.percentPattern(localeName).format(value);
+  String formatPercent(num value) => _shared.formatPercent(value.toDouble());
 
   /// An hour and minute in the day tray's 24-hour scale.
-  String formatTime(DateTime time) => DateFormat.Hm(localeName).format(time);
+  String formatTime(DateTime time) => _shared.formatTimeOfDay(
+    RawTimeOfDay(hour: time.hour, minute: time.minute),
+    alwaysUse24HourFormat: true,
+  );
 
   /// A chart's empty-data message.
   String get nothingToShow => 'Nothing to show yet';
@@ -108,14 +115,11 @@ abstract class NeumorphicLocalizations {
       'Step ${formatNumber(step)} of ${formatNumber(count)}';
 
   /// A date range's length after its dates: '1 night', '4 nights'. Concrete, so a delegate written before it still
-  /// builds. A translation gives each plural form its language has, through [Intl.plural] in its [localeName]
-  /// (Polish: one '1 noc', few '2 noce', many '5 nocy').
-  String nights(int count) => Intl.plural(
-    count,
-    one: '${formatNumber(count)} night',
-    other: '${formatNumber(count)} nights',
-    locale: localeName,
-  );
+  /// builds. A translation gives each plural form its language has (Polish: one '1 noc', few '2 noce', many
+  /// '5 nocy').
+  String nights(int count) => count == 1
+      ? '${formatNumber(count)} night'
+      : '${formatNumber(count)} nights';
 
   /// Pagination's step back a page.
   String get previousPage => 'Previous page';
@@ -146,8 +150,7 @@ abstract class NeumorphicLocalizations {
   String get releaseToAdd => 'Release to add';
 
   /// DateTime weekday of the locale's first day of the week, Monday 1 to Sunday 7.
-  int get firstDayOfWeek =>
-      DateFormat.E(localeName).dateSymbols.FIRSTDAYOFWEEK + 1;
+  int get firstDayOfWeek => _shared.firstDayOfWeek;
 
   // The words of the action and overlay parts. Concrete, so a delegate written before them still builds.
 
@@ -169,8 +172,8 @@ abstract class NeumorphicLocalizations {
   /// A combobox's, command palette's or multi-select's list with nothing in it.
   String get noResults => 'No results';
 
-  /// A multi-select's offer to add the words typed: 'Add "Design"'.
-  String create(String words) => 'Add "$words"';
+  /// A multi-select's offer to add the text typed: 'Add "Design"'.
+  String create(String text) => 'Add "$text"';
 
   /// A pull-to-refresh while it is pulled, but not far enough.
   String get pullToRefresh => 'Pull to refresh';
@@ -262,9 +265,9 @@ abstract class NeumorphicLocalizations {
   /// A meter's spoken note when its value is past the good range.
   String get outOfRange => 'Outside the usual range';
 
-  /// Loads Neumorphism's English words, with dates and numbers in the app's
+  /// Loads Neumorphism's English strings, with dates and numbers in the app's
   /// locale, for every locale: an app in any language installs it beside
-  /// `RawWidgetsLocalizations.delegate`, and the words the two share come from
+  /// `RawWidgetsLocalizations.delegate`, and the strings the two share come from
   /// `RawWidgetsLocalizations` in the reader's language.
   static const LocalizationsDelegate<NeumorphicLocalizations> delegate =
       _NeumorphicLocalizationsDelegate();
@@ -346,7 +349,7 @@ abstract class NeumorphicLocalizations {
   /// A chart's average line.
   String get average;
 
-  /// The text menu's words: cut, copy, paste, select all, delete, look up, search the web, share, scan text.
+  /// The text menu's strings: cut, copy, paste, select all, delete, look up, search the web, share, scan text.
   String get cut;
 
   /// The text menu's Copy.
@@ -380,10 +383,10 @@ abstract class NeumorphicLocalizations {
   List<String> get weekdaysShort;
 }
 
-/// Neumorphism's English words.
+/// Neumorphism's English strings.
 class NeumorphicLocalizationsEn extends NeumorphicLocalizations {
-  /// English, as the delegate loads it. The default uses intl's built-in
-  /// English data, so fallback widgets work without an installed delegate.
+  /// English, as the delegate loads it, with its dates and numbers written as in [localeName] (en_US unless given),
+  /// so the parts work without an installed delegate.
   const NeumorphicLocalizationsEn({this.localeName = 'en_US'});
   @override
   final String localeName;
@@ -488,24 +491,16 @@ class _NeumorphicLocalizationsDelegate
   bool isSupported(Locale locale) => true;
 
   @override
-  Future<NeumorphicLocalizations> load(Locale locale) async {
-    await initializeDateFormatting();
-    // intl's name for the locale, else its language's, else English: intl
-    // lacks a few of the languages ui_core speaks.
-    final name = Intl.verifiedLocale(
-      Intl.canonicalizedLocale(locale.toString()),
-      DateFormat.localeExists,
-      onFailure: (_) => 'en_US',
-    )!;
-    return NeumorphicLocalizationsEn(localeName: name);
-  }
+  Future<NeumorphicLocalizations> load(Locale locale) => SynchronousFuture(
+    NeumorphicLocalizationsEn(localeName: locale.toString()),
+  );
 
   @override
   bool shouldReload(_NeumorphicLocalizationsDelegate old) => false;
 }
 
-/// The shipped English, with the words every look shares read from ui_core's [RawWidgetsLocalizations] (an app translates
-/// them by extending `DefaultRawWidgetsLocalizations`) and the editing words from the app's [WidgetsLocalizations].
+/// The shipped English, with the strings every look shares read from ui_core's [RawWidgetsLocalizations] (an app translates
+/// them by extending `DefaultRawWidgetsLocalizations`) and the editing strings from the app's [WidgetsLocalizations].
 class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   const _FallbackLocalizations(
     this.widgets,
@@ -516,7 +511,7 @@ class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   final WidgetsLocalizations? widgets;
   final RawWidgetsLocalizations design;
 
-  /// Whether the app reads English: then the time picker and the words below
+  /// Whether the app reads English: then the time picker and the strings below
   /// it are Neumorphism's own ("Morning or evening" over the day's halves),
   /// else [design]'s in the reader's language.
   final bool english;
@@ -538,20 +533,9 @@ class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   @override
   String get chooseTime =>
       english ? super.chooseTime : design.timePickerDialHelpText;
-  // Numbers in the reader's digits and separators, ui_core's: Arabic's in Arabic-Indic digits, where intl's patterns
-  // wrote Western ones.
+  // The dates and numbers in the reader's language, ui_core's in force.
   @override
-  String formatNumber(num value, {int maximumFractionDigits = 1}) {
-    final scale = math.pow(10, maximumFractionDigits);
-    final rounded = value is int ? value : (value * scale).round() / scale;
-    return design.formatDecimal(
-      rounded,
-      fractionDigits: maximumFractionDigits == 0 ? 0 : null,
-    );
-  }
-
-  @override
-  String formatPercent(num value) => design.formatPercent(value.toDouble());
+  RawWidgetsLocalizations get _shared => design;
   @override
   String get tryAgain => english ? super.tryAgain : design.retryButtonLabel;
   @override
@@ -633,4 +617,16 @@ class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   String get searchWeb => widgets?.searchWebButtonLabel ?? super.searchWeb;
   @override
   String get share => widgets?.shareButtonLabel ?? super.share;
+}
+
+// [name] ('en_US', 'zh_Hans_CN', 'de') as a locale.
+Locale _localeFromName(String name) {
+  final parts = name.split(RegExp('[-_]'));
+  final script = parts.length > 1 && parts[1].length == 4 ? parts[1] : null;
+  final country = parts.length > (script == null ? 1 : 2) ? parts.last : null;
+  return Locale.fromSubtags(
+    languageCode: parts.first,
+    scriptCode: script,
+    countryCode: country,
+  );
 }

@@ -178,7 +178,7 @@ void main() {
           );
           final (w, h, px) = await stagePixels(tester);
           final y = h ~/ 2;
-          final ground = t.colors.ground;
+          final ground = t.colors.background;
           double lum(int i) {
             return Color.fromARGB(
               255,

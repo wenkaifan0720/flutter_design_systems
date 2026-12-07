@@ -12,11 +12,11 @@ import 'helpers/moulded.dart';
 /// A palette (ui_core's [RawNamedPalette]: an id, a label and its swatches)
 /// as a palette choice shows it beside the palette's name: a round well
 /// pressed into the palette's plaster, its pigment set in the middle as a
-/// bead, as they show by day or by night.
+/// bead, as they show in light or dark mode.
 ///
 /// The well is lit as every part is, from the top start of the reading
 /// direction, and ringed in a hairline of [NeumorphicColors.quiet], the mark
-/// that stands clear on every face and well, so the plaster of a palette as
+/// that stands clear on every surface and well, so the plaster of a palette as
 /// pale or as dark as the wall still reads as a well. [size] is its
 /// diameter, 24 by default (a radio's mark); it goes in a [NeumorphicRadio]'s
 /// `suffix` or a row's leading place. The name beside it says which palette
@@ -56,12 +56,12 @@ class NeumorphicPaletteSwatch extends StatelessWidget {
   /// Its diameter.
   final double size;
 
-  /// Whether it shows the palette by day or by night; null follows the theme
+  /// Whether it shows the palette in light or dark mode; null follows the theme
   /// in scope.
   final Brightness? brightness;
 
   /// What a screen reader says for it alone; null leaves it out, for the
-  /// words beside it name the palette.
+  /// text beside it name the palette.
   final String? semanticLabel;
 
   /// The swatch's own style, over the theme's [NeumorphicThemeData.swatchStyle]: its size is the well's, its side's
@@ -95,7 +95,7 @@ class NeumorphicPaletteSwatch extends StatelessWidget {
         size: well,
         child: CustomPaint(
           painter: _Well(
-            plaster: swatches.length > 1 ? swatches[1] : c.ground,
+            plaster: swatches.length > 1 ? swatches[1] : c.background,
             pigment: swatches.first,
             ring: look.side?.color ?? c.quiet,
             away: c.lit(const Offset(1, 1)),

@@ -10,8 +10,8 @@ import 'package:flutter/widgets.dart';
 
 /// A part with its own size keeps it, whatever its parent asks. A stretching Column or Row hands tight constraints, which a
 /// SizedBox can't refuse: a paint that reads its declared size and a `Center` that reads the real width come apart. Here the
-/// part stands at [alignment] in the room (the start edge unless it is centred by design: left in LTR, mirrored in RTL) and,
-/// if the room is smaller than the part, scales down whole. Give one side, or none, for a part whose other side follows its
+/// part stands at [alignment] in the space (the start edge unless it is centred by design: left in LTR, mirrored in RTL) and,
+/// if the space is smaller than the part, scales down whole. Give one side, or none, for a part whose other side follows its
 /// content.
 Widget neumorphicOwnSize({
   double? width,
@@ -30,9 +30,9 @@ Widget neumorphicOwnSize({
         );
 }
 
-/// A part that fills the width it is given, up to [maxWidth], and past that stands in the middle of the room. With an
+/// A part that fills the width it is given, up to [maxWidth], and past that stands in the middle of the space. With an
 /// [aspect] it keeps it whatever it is handed: a stretching Row asks for a height as well, and a bare AspectRatio gives in
-/// and distorts the art. A Row with no width to give gets [loneWidth], so the part stands small and leaves the row its words.
+/// and distorts the art. A Row with no width to give gets [loneWidth], so the part stands small and leaves the row its text.
 ///
 /// ```dart
 /// NeumorphicFill(maxWidth: 640, child: Text('A bounded column'))
@@ -59,7 +59,7 @@ class NeumorphicFill extends SingleChildRenderObjectWidget {
   /// The fallback width when the parent offers no bounded width.
   final double loneWidth;
 
-  /// Where the part stands in a room wider than [maxWidth]: the middle by default (a hero), the start for a part that
+  /// Where the part stands in a space wider than [maxWidth]: the middle by default (a hero), the start for a part that
   /// follows its heading (a chart).
   final AlignmentGeometry alignment;
   @override
@@ -697,7 +697,7 @@ class NeumorphicFitRow extends MultiChildRenderObjectWidget {
   /// How the children align on the cross axis.
   final NeumorphicFitAlign align;
 
-  /// Whether the row hugs its children when room remains.
+  /// Whether the row hugs its children when space remains.
   final bool shrink;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -1053,8 +1053,8 @@ double neumorphicWidestWord(
   return widest;
 }
 
-/// An object beside its words: a fob, a medal, a vault, a small chart or picture. The object keeps its size up to
-/// [maxObject] of the width; the words take the rest. If the words would get under [minWords], they go under the
+/// An object beside its text: a fob, a medal, a vault, a small chart or picture. The object keeps its size up to
+/// [maxObject] of the width; the text takes the rest. If the text would get under [minTextWidth], they go under the
 /// object instead, so a column never crushes to a letter a line. Never write this as a `Row` with an `Expanded`.
 ///
 /// ```dart
@@ -1067,11 +1067,16 @@ class NeumorphicBeside extends MultiChildRenderObjectWidget {
     required Widget object,
     required Widget child,
     this.gap = 16,
-    this.minWords = 140,
+    double minTextWidth = 140,
+    @Deprecated(
+      'Use minTextWidth. This was deprecated in neumorphism_ui 4.1.0.',
+    )
+    double? minWords,
     this.maxObject = .42,
     this.objectAtEnd = false,
-  }) : assert(gap >= 0),
-       assert(minWords >= 0),
+  }) : minTextWidth = minWords ?? minTextWidth,
+       assert(gap >= 0),
+       assert((minWords ?? minTextWidth) >= 0),
        assert(maxObject >= 0 && maxObject <= 1),
        super(children: [object, child]);
 
@@ -1079,18 +1084,22 @@ class NeumorphicBeside extends MultiChildRenderObjectWidget {
   final double gap;
 
   /// The minimum width reserved for the text column.
-  final double minWords;
+  final double minTextWidth;
+
+  /// The minimum width reserved for the text column.
+  @Deprecated('Use minTextWidth. This was deprecated in neumorphism_ui 4.1.0.')
+  double get minWords => minTextWidth;
 
   /// The maximum fraction of width reserved for the object.
   final double maxObject;
 
-  /// The object after the words, not before them.
+  /// The object after the text, not before them.
   final bool objectAtEnd;
   @override
   RenderObject createRenderObject(BuildContext context) =>
       _RenderNeumorphicBeside(
         gap,
-        minWords,
+        minTextWidth,
         maxObject,
         objectAtEnd,
         Directionality.of(context),
@@ -1099,7 +1108,7 @@ class NeumorphicBeside extends MultiChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderNeumorphicBeside)
       .._gap = gap
-      .._minWords = minWords
+      .._minWords = minTextWidth
       .._maxObject = maxObject
       .._atEnd = objectAtEnd
       .._dir = Directionality.of(context)
@@ -1111,7 +1120,7 @@ class NeumorphicBeside extends MultiChildRenderObjectWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('gap', gap, defaultValue: 16))
-      ..add(DoubleProperty('minWords', minWords, defaultValue: 140))
+      ..add(DoubleProperty('minTextWidth', minTextWidth, defaultValue: 140))
       ..add(DoubleProperty('maxObject', maxObject, defaultValue: .42))
       ..add(
         DiagnosticsProperty<bool>(

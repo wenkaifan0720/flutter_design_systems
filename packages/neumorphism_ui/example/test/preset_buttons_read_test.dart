@@ -116,7 +116,7 @@ void main() {
               child: RepaintBoundary(
                 key: _shot,
                 child: ColoredBox(
-                  color: theme.colors.ground,
+                  color: theme.colors.background,
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(

@@ -74,7 +74,7 @@ void main() {
     ])
       for (final brightness in Brightness.values)
         '$ground ${brightness.name}': NeumorphicThemeData.from(
-          ground: ground,
+          background: ground,
           pigment: const Color(0xFF777777),
           brightness: brightness,
         ),

@@ -10,8 +10,6 @@ import 'package:neumorphism_ui/src/neumorphism/frames.dart'
     show neumorphicTones;
 import 'package:neumorphism_ui/src/neumorphism/styled.dart'
     show NeumorphicStatesScope;
-import 'package:neumorphism_ui/src/neumorphism/controls.dart'
-    show NeumorphicTapFace;
 
 import 'support.dart';
 
@@ -307,7 +305,7 @@ void main() {
       final capture = tester.renderObject<RenderRepaintBoundary>(
         find.byKey(_capture),
       );
-      final faces = find.byType(NeumorphicTapFace);
+      final faces = find.byType(NeumorphicTapSurface);
       final main = tester
           .getRect(faces.first)
           .shift(-capture.localToGlobal(Offset.zero));
@@ -417,7 +415,7 @@ void main() {
     ),
     (
       'tooltip',
-      (s) => NeumorphicTooltipFace(style: s, message: 'Content'),
+      (s) => NeumorphicTooltipSurface(style: s, message: 'Content'),
       (t, s) => t.copyWith(tooltipStyle: s),
     ),
     (

@@ -9,7 +9,12 @@ import 'palettes.dart';
 import 'support.dart';
 
 NeumorphicBay _bay(int i, {String name = 'A room', double lit = 0}) =>
-    NeumorphicBay(figure: '${18 + i}°', name: name, note: 'A note', lit: lit);
+    NeumorphicBay(
+      figure: '${18 + i}°',
+      name: name,
+      note: 'A note',
+      windowLight: lit,
+    );
 
 void main() {
   setUpAll(() async {
@@ -224,7 +229,7 @@ void main() {
             _bay(3, lit: .8),
             const NeumorphicBay(
               name: 'A',
-              lit: .8,
+              windowLight: .8,
               flag: Icon(NeumorphicGlyphs.bell),
             ),
             _bay(5),
@@ -235,10 +240,10 @@ void main() {
             _bay(8),
           ]),
         ],
-        ground: const [
-          NeumorphicGroundNote('A note', icon: Icon(NeumorphicGlyphs.trees)),
-          NeumorphicGroundNote('Another'),
-          NeumorphicGroundNote('A third'),
+        notes: const [
+          NeumorphicReliefNote('A note', icon: Icon(NeumorphicGlyphs.trees)),
+          NeumorphicReliefNote('Another'),
+          NeumorphicReliefNote('A third'),
         ],
       ),
     );
@@ -275,9 +280,9 @@ void main() {
               _bay(i, name: long, lit: i.isEven ? .5 : 0),
           ]),
         ],
-        ground: const [
-          NeumorphicGroundNote(longLine),
-          NeumorphicGroundNote(longLine),
+        notes: const [
+          NeumorphicReliefNote(longLine),
+          NeumorphicReliefNote(longLine),
         ],
       ),
     );

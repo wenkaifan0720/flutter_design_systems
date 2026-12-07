@@ -96,7 +96,7 @@ void main() {
                       disableAnimations: true,
                     ),
                     child: ColoredBox(
-                      color: theme.colors.ground,
+                      color: theme.colors.background,
                       child: Padding(
                         padding: const EdgeInsets.all(32),
                         child: Column(
@@ -242,7 +242,7 @@ void main() {
               home: NeumorphicTheme(
                 data: theme,
                 child: ColoredBox(
-                  color: theme.colors.ground,
+                  color: theme.colors.background,
                   child: Padding(
                     padding: const EdgeInsets.all(40),
                     child: RepaintBoundary(

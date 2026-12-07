@@ -26,6 +26,7 @@ import 'helpers/cap_label.dart';
 import 'helpers/moulded.dart';
 import 'helpers/corners.dart';
 import 'helpers/slot.dart';
+import 'rows.dart' show NeumorphicListPosition;
 
 export 'package:ui_core/ui_core.dart' show RawBranchBackBehavior;
 
@@ -177,7 +178,10 @@ class _RailPainter extends CustomPainter {
     canvas.drawRect(
       box,
       Paint()
-        ..shader = neumorphicLinearGradient(box, 90, [c.faceStart, c.faceEnd]),
+        ..shader = neumorphicLinearGradient(box, 90, [
+          c.surfaceStart,
+          c.surfaceEnd,
+        ]),
     );
     if (!flat && rule > 0) {
       // The shaded edge's crease; at the right, the lit edge toward the page also takes its catch-light, so the
@@ -189,7 +193,7 @@ class _RailPainter extends CustomPainter {
       if (rtl) {
         canvas.drawRect(
           Rect.fromLTWH(0, 0, rule, s.height),
-          neumorphicFillPaint(c.rim),
+          neumorphicFillPaint(c.innerHighlight),
         );
       }
     }
@@ -210,7 +214,7 @@ class _NavRow extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     return NeumorphicTap(
       onPressed: item.onPressed,
-      semanticLabel: neumorphicWordsOf(item.label),
+      semanticLabel: neumorphicStringOf(item.label),
       selected: on,
       style: style,
       themeStyle: neumorphicUnsized(t.segmentedButtonStyle),
@@ -230,7 +234,7 @@ class _Rail extends StatelessWidget {
     this.room,
   });
 
-  /// The room round the sidebar's parts; null: 20 at the sides, 32 at the ends.
+  /// The space round the sidebar's parts; null: 20 at the sides, 32 at the ends.
   final EdgeInsets? room;
 
   /// What heads it: the app's brand.
@@ -297,7 +301,7 @@ class _Rail extends StatelessWidget {
 /// A section of the sidebar: a small label over its parts.
 ///
 /// ```dart
-/// NeumorphicRailSet(label: Text('People'), children: [NeumorphicWhoRow(initials: 'MA', name: Text('A name'), isFirst: true)])
+/// NeumorphicRailSet(label: Text('People'), children: [NeumorphicWhoRow(initials: 'MA', name: Text('A name'))])
 /// ```
 class NeumorphicRailSet extends StatelessWidget {
   /// Creates a [NeumorphicRailSet].
@@ -358,7 +362,7 @@ class NeumorphicRailSet extends StatelessWidget {
                   ),
                   end: trailing!,
                 ),
-        ...children,
+        ...NeumorphicListPosition.wrapAll(children),
       ],
     );
   }
@@ -394,7 +398,7 @@ class NeumorphicRailLink extends StatelessWidget {
     this.style,
   });
 
-  /// Face, words and spacing before the navigation component theme.
+  /// Surface, text and spacing before the navigation component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -430,7 +434,7 @@ class NeumorphicRailLink extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: neumorphicWordsOf(label),
+      semanticLabel: neumorphicStringOf(label),
       selected: selected,
       style: style,
       themeStyle: neumorphicUnsized(t.segmentedButtonStyle),
@@ -461,8 +465,8 @@ class NeumorphicRailLink extends StatelessWidget {
                               ? FontWeight.w700
                               : FontWeight.w600,
                           color: selected
-                              ? t.colors.ink
-                              : t.colors.inkSecondary,
+                              ? t.colors.text
+                              : t.colors.textSecondary,
                         )
                         .merge(look.textStyle)
                         .copyWith(color: look.foregroundColor),
@@ -571,7 +575,7 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
   }) : assert(selectedIndex >= 0),
        assert(width > 0);
 
-  /// Destination faces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
+  /// Destination surfaces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
   /// destination's).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -721,7 +725,7 @@ class NeumorphicNavigationRail extends StatelessWidget {
   }) : assert(selectedIndex >= 0),
        assert(width > 0);
 
-  /// Destination faces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
+  /// Destination surfaces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
   /// destination's).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -847,7 +851,7 @@ class NeumorphicNavigationRail extends StatelessWidget {
 }
 
 /// The phone's tab bar: raised, its shoulders on the slab's radius. The current tab is pressed with the accent in its glyph and heavier
-/// words, so it reads with no shadow. The app's act stands in the middle as a small accent key.
+/// text, so it reads with no shadow. The app's action stands in the middle as a small accent key.
 /// Destinations keep their text size and wrap into additional rows when they no longer fit.
 ///
 /// ```dart
@@ -865,7 +869,7 @@ class NeumorphicNavigationBar extends StatelessWidget {
     this.header,
   }) : assert(selectedIndex >= 0);
 
-  /// Destination faces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
+  /// Destination surfaces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
   /// destination's).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -875,7 +879,7 @@ class NeumorphicNavigationBar extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
-  /// What stands over the tabs in the same slab: a screen's own foot (a cart's total and its act). Two bars at the foot
+  /// What stands over the tabs in the same slab: a screen's own foot (a cart's total and its action). Two bars at the foot
   /// are cast as one piece, one light and one shadow; a second slab on the tab bar stacked its shadow on it.
   final Widget? header;
 
@@ -926,7 +930,7 @@ class NeumorphicNavigationBar extends StatelessWidget {
             );
             final pen = TextPainter(
               text: TextSpan(
-                text: neumorphicWordsOf(item.short ?? item.label) ?? '',
+                text: neumorphicStringOf(item.short ?? item.label) ?? '',
                 style: t.textTheme.micro
                     .copyWith(
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
@@ -1083,7 +1087,7 @@ class _TabFace extends StatelessWidget {
             neumorphicIconSlot(
               item.icon,
               size: look.iconSize ?? 22,
-              color: look.foregroundColor ?? (on ? c.pigment : c.inkTertiary),
+              color: look.foregroundColor ?? (on ? c.pigment : c.textTertiary),
             ),
             // Held by its foot on the icon's shoulder, so a larger text grows it up and away from the icon: held
             // by its top, twice the text hung it down over the whole icon.
@@ -1103,7 +1107,7 @@ class _TabFace extends StatelessWidget {
             style: t.textTheme.micro
                 .copyWith(
                   fontWeight: on ? FontWeight.w700 : FontWeight.w600,
-                  color: on ? c.ink : c.inkTertiary,
+                  color: on ? c.text : c.textTertiary,
                 )
                 .merge(look.textStyle)
                 .copyWith(color: look.foregroundColor),
@@ -1161,7 +1165,7 @@ class _NavRowFace extends StatelessWidget {
         neumorphicIconSlot(
           item.icon,
           size: look.iconSize ?? 20,
-          color: look.foregroundColor ?? (on ? c.pigment : c.inkSecondary),
+          color: look.foregroundColor ?? (on ? c.pigment : c.textSecondary),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -1171,7 +1175,7 @@ class _NavRowFace extends StatelessWidget {
               style: t.textTheme.body
                   .copyWith(
                     fontWeight: on ? FontWeight.w700 : FontWeight.w600,
-                    color: on ? c.ink : c.inkSecondary,
+                    color: on ? c.text : c.textSecondary,
                   )
                   .merge(look.textStyle)
                   .copyWith(color: look.foregroundColor),
@@ -1232,7 +1236,7 @@ class _TabBarPainter extends CustomPainter {
   /// A style's own shadows, cast in place of the plate's light.
   final List<BoxShadow>? shadows;
 
-  /// A style's rim round the plate.
+  /// A style's edge round the plate.
   final BorderSide? side;
 
   /// The plate's outline: the look's round top corners (its foot square on the screen's edge), or a style's own shape.
@@ -1279,7 +1283,10 @@ class _TabBarPainter extends CustomPainter {
       shape,
       Paint()
         ..isAntiAlias = true
-        ..shader = neumorphicLinearGradient(box, 180, [c.faceStart, c.faceEnd]),
+        ..shader = neumorphicLinearGradient(box, 180, [
+          c.surfaceStart,
+          c.surfaceEnd,
+        ]),
     );
     if (!flat) {
       canvas.save();
@@ -1289,7 +1296,7 @@ class _TabBarPainter extends CustomPainter {
           ..fillType = PathFillType.evenOdd
           ..addRect(box.inflate(4))
           ..addPath(shape, const Offset(0, 1)),
-        neumorphicFillPaint(c.rim),
+        neumorphicFillPaint(c.innerHighlight),
       );
       canvas.restore();
     } else {
@@ -1341,8 +1348,8 @@ class _Tab extends StatelessWidget {
     final radius = this.radius ?? t.shapes.control;
     return NeumorphicTap(
       radius: radius,
-      semanticLabel: neumorphicWordsOf(item.label),
-      semanticValue: item.badgeLabel ?? neumorphicWordsOf(item.badge),
+      semanticLabel: neumorphicStringOf(item.label),
+      semanticValue: item.badgeLabel ?? neumorphicStringOf(item.badge),
       key: item.key,
       onPressed: onPressed ?? item.onPressed,
       selected: on,
@@ -1398,7 +1405,7 @@ class _ActKey extends StatelessWidget {
                       : NeumorphicSurfaceLevel.part,
                   round: true,
                   child: Center(
-                    child: Icon(action.icon, size: 20, color: c.ink),
+                    child: Icon(action.icon, size: 20, color: c.text),
                   ),
                 ),
               ),
@@ -1429,11 +1436,14 @@ class NeumorphicScaffold extends StatelessWidget {
     this.scrollController,
     this.rail = const [],
     this.railFoot = const [],
-    this.railAct,
+    Widget? railAction,
+    @Deprecated('Use railAction. This was deprecated in neumorphism_ui 4.1.0.')
+    Widget? railAct,
     this.lead,
     this.actions = const [],
     this.maxWidth = neumorphicPageMaxWidth,
-  }) : assert(maxWidth > 0);
+  }) : railAction = railAction ?? railAct,
+       assert(maxWidth > 0);
 
   /// The main page content.
   final Widget body;
@@ -1459,8 +1469,12 @@ class NeumorphicScaffold extends StatelessWidget {
   /// What stands at the sidebar's foot, at the bottom of the wall.
   final List<Widget> railFoot;
 
+  /// A wide action above the nav, on the sidebar. If it's there, it's the page's one act on a desktop.
+  final Widget? railAction;
+
   /// A wide act above the nav, on the sidebar. If it's there, it's the page's one act on a desktop.
-  final Widget? railAct;
+  @Deprecated('Use railAction. This was deprecated in neumorphism_ui 4.1.0.')
+  Widget? get railAct => railAction;
 
   /// What stands in the brand's place at a phone root's top (under a [NeumorphicAppShell], the shell's header's place): a
   /// way back, on a page that's a root of its tab and also a child of another. A phone or a tablet only, under the
@@ -1472,12 +1486,12 @@ class NeumorphicScaffold extends StatelessWidget {
   final List<Widget> actions;
 
   /// How wide the page grows, its margins included: on a wider window it stands centred at this width, and a pushed
-  /// page's [topBar] and the [footer]'s acts line up with it. A reading page reads best narrower (760 holds a list
+  /// page's [topBar] and the [footer]'s actions line up with it. A reading page reads best narrower (760 holds a list
   /// and a form at a comfortable measure).
   final double maxWidth;
 
   /// The page's own style, over the theme's [NeumorphicThemeData.scaffoldStyle]: its fill is the wall's, its padding
-  /// the page's margins, its most or fixed width the page's measure, its words and icons the page's defaults, and its
+  /// the page's margins, its most or fixed width the page's measure, its text and icons the page's defaults, and its
   /// shape the footer's plate.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -1668,7 +1682,7 @@ class NeumorphicScaffold extends StatelessWidget {
       );
     }
     return ColoredBox(
-      color: look.backgroundColor ?? t.colors.ground,
+      color: look.backgroundColor ?? t.colors.background,
       // The pilaster and the page are two traversal groups: Tab walks the pilaster, then the page from its top, and never
       // jumps across between rows that happen to stand level (a page's second field beside a pilaster's place).
       child: showRail
@@ -1700,7 +1714,7 @@ class NeumorphicScaffold extends StatelessWidget {
                           ),
                       ],
                       action:
-                          railAct ??
+                          railAction ??
                           (chrome.action == null
                               ? null
                               : _WideAct(action: chrome.action!)),
@@ -1845,7 +1859,7 @@ class _PhoneTop extends StatelessWidget {
   }
 }
 
-/// A page's sections, one under another on the page's gap: 28, the air a soft shadow needs.
+/// A page's sections, one under another on the page's gap: 28, the space a soft shadow needs.
 ///
 /// ```dart
 /// NeumorphicSections(children: [NeumorphicPageHead(title: Text('A page')), NeumorphicRow(spans: const [7, 5], children: [a, b])])
@@ -2071,7 +2085,7 @@ class NeumorphicAppBar extends StatelessWidget {
 }
 
 /// A photograph from [image], on the control radius; until it loads, or if it never does, the wall one
-/// step off the card with the look's mark pressed into it: it stays dark at night, so a shelf of them isn't a wall of
+/// step off the card with the look's mark pressed into it: it stays dark in dark mode, so a shelf of them isn't a wall of
 /// lit blocks. It takes the width it's given and sets its height by [aspect]. A piece with no photograph of its own is
 /// drawn, not missed: [glyph] puts its sign on a raised cap in the same well, so a shelf of them reads as things and
 /// not as holes. Keep the missing state for one.
@@ -2136,7 +2150,7 @@ class NeumorphicMedia extends StatelessWidget {
       t.mediaStyle,
     ], NeumorphicStatesScope.of(context));
     // The frame takes the style's face; a shape the style gives cuts the picture too.
-    final face = neumorphicFaceStyle([style, t.mediaStyle]);
+    final face = neumorphicSurfaceStyle([style, t.mediaStyle]);
     final shaped =
         look.shape != null || look.corners != null || look.borderRadius != null;
     final cut = neumorphicCut(context, look, t.shapes.corner(t.shapes.control));
@@ -2247,7 +2261,7 @@ class _MediaCut extends StatelessWidget {
   }
 }
 
-/// A picture over its words, on a slab: one piece of a collection, a destination, a person. The picture is your media slot, or the piece's
+/// A picture over its text, on a slab: one piece of a collection, a destination, a person. The picture is your media slot, or the piece's
 /// [glyph] when it has no photograph. Lay them out in `NeumorphicGridOf`, or a `NeumorphicRow` of `[4, 4, 4]`.
 ///
 /// ```dart
@@ -2324,7 +2338,7 @@ class NeumorphicPictureCard extends StatelessWidget {
             image: image,
             glyph: glyph,
             aspect: aspect,
-            semanticLabel: neumorphicWordsOf(title),
+            semanticLabel: neumorphicStringOf(title),
           ),
           // The words start where the picture does: one keyline down the card.
           NeumorphicGrow(
@@ -2364,7 +2378,7 @@ class NeumorphicPictureCard extends StatelessWidget {
               focusNode: focusNode,
               autofocus: autofocus,
               onPressed: onPressed,
-              semanticLabel: neumorphicWordsOf(title),
+              semanticLabel: neumorphicStringOf(title),
               child: card,
             ),
     );
@@ -2405,7 +2419,7 @@ class NeumorphicPictureCard extends StatelessWidget {
   }
 }
 
-/// A piece drawn by its sign: a raised cap in the well with the glyph printed on it, in ink. A thumbnail keeps only the glyph.
+/// A piece drawn by its sign: a raised cap in the well with the glyph printed on it, in the text colour. A thumbnail keeps only the glyph.
 class _GlyphArt extends StatelessWidget {
   const _GlyphArt(this.glyph, {this.small = false});
   final Widget glyph;
@@ -2415,7 +2429,7 @@ class _GlyphArt extends StatelessWidget {
     final c = NeumorphicTheme.of(context).colors;
     if (small) {
       return Center(
-        child: neumorphicIconSlot(glyph, size: 22, color: c.inkSecondary),
+        child: neumorphicIconSlot(glyph, size: 22, color: c.textSecondary),
       );
     }
     return LayoutBuilder(
@@ -2432,7 +2446,7 @@ class _GlyphArt extends StatelessWidget {
                 child: neumorphicIconSlot(
                   glyph,
                   size: cap * .44,
-                  color: c.inkSecondary,
+                  color: c.textSecondary,
                 ),
               ),
             ),
@@ -2496,7 +2510,7 @@ class NeumorphicLoadingState extends StatelessWidget {
 }
 
 /// When a page's data could not load: what happened, and a way to try again. The empty state's sibling: the same well
-/// and dome, the dome carrying [icon] (the warning mark, in the ink, as a field that fails carries it), then the words
+/// and dome, the dome carrying [icon] (the warning mark, in the text colour, as a field that fails carries it), then the text
 /// and a key to try again.
 ///
 /// ```dart
@@ -2523,7 +2537,7 @@ class NeumorphicErrorState extends StatelessWidget {
   /// Called when the retry action is activated.
   final VoidCallback? onRetry;
 
-  /// The retry action's words; null: Try again.
+  /// The retry action's text; null: Try again.
   final Widget? retryLabel;
 
   /// The glyph on the dome that says what failed (a lost connection's, a lock's); null: the theme's warning glyph.
@@ -2560,7 +2574,7 @@ class NeumorphicErrorState extends StatelessWidget {
                   neumorphicIconSlot(
                     icon ?? neumorphicGlyph(context, RawGlyph.warning),
                     size: look.iconSize ?? 14,
-                    color: look.foregroundColor ?? t.colors.inkSecondary,
+                    color: look.foregroundColor ?? t.colors.textSecondary,
                   ),
                 ],
               ),
@@ -2709,7 +2723,7 @@ class NeumorphicAppShell extends StatefulWidget {
   final double sidebarWidth;
 
   /// The destinations' style, over the theme's [NeumorphicThemeData.segmentedButtonStyle], as a
-  /// [NeumorphicNavigationBar]'s: its faces and words; its padding is the tab bar's and the sidebar's room, its most or
+  /// [NeumorphicNavigationBar]'s: its surfaces and text; its padding is the tab bar's and the sidebar's space, its most or
   /// fixed width the sidebar's.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -2794,7 +2808,7 @@ class _NeumorphicAppShellState extends State<NeumorphicAppShell> {
         destinations: [
           for (final d in widget.destinations)
             RawNavigationDestination(
-              label: neumorphicWordsOf(d.label) ?? '',
+              label: neumorphicStringOf(d.label) ?? '',
               labelWidget: d.label,
               icon: _noGlyph,
               enabled: d.enabled,
@@ -2857,7 +2871,7 @@ class _ShellBar extends StatelessWidget {
 
   final RawNavigationDetails details;
 
-  /// The room round the destinations; null: the plate's inset, over the home indicator.
+  /// The space round the destinations; null: the plate's inset, over the home indicator.
   final EdgeInsets? room;
 
   @override
@@ -2927,7 +2941,7 @@ class _ShellPlace extends StatelessWidget {
         : t.shapes.control;
     return NeumorphicStatesScope(
       states: states,
-      child: NeumorphicTapFace(
+      child: NeumorphicTapSurface(
         states: states,
         radius: radius,
         style: style,

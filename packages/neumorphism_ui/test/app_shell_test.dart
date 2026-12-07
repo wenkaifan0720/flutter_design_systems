@@ -200,7 +200,7 @@ void main() {
     final wall = neumorphicPaletteTheme(
       neumorphicPalettes.first.id,
       Brightness.dark,
-    ).colors.ground;
+    ).colors.background;
     // Nothing between the host's wall and the bar paints the app's own
     // canvas: the box under the shell is the host's.
     final grounds = t

@@ -156,7 +156,7 @@ class Library extends ChangeNotifier {
 /// night, each built once.
 NeumorphicThemeData _sage(Brightness brightness) =>
     _sageThemes[brightness] ??= NeumorphicThemeData.from(
-      ground: const Color(0xFFE3E9E3),
+      background: const Color(0xFFE3E9E3),
       pigment: const Color(0xFF14694F),
       brightness: brightness,
     );
@@ -175,8 +175,8 @@ RawNamedPalette _named(
   return RawNamedPalette(
     id: id,
     label: label,
-    swatches: [day.accent, day.ground],
-    darkSwatches: [night.accent, night.ground],
+    swatches: [day.accent, day.background],
+    darkSwatches: [night.accent, night.background],
   );
 }
 

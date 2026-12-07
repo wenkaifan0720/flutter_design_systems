@@ -242,7 +242,7 @@ class _KitStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: context.neumorphicTheme.colors.ground,
+    color: context.neumorphicTheme.colors.background,
     child: switch (frame._place) {
       // A bar on the screen's foot or head: the picture's edge there is the screen's, and its other edge is left to
       // the bar's cast.

@@ -13,18 +13,16 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'palettes.dart';
 import 'support.dart';
 
-import 'package:neumorphism_ui/src/neumorphism/controls.dart'
-    show NeumorphicTapFace;
 import 'package:neumorphism_ui/src/neumorphism/helpers/cell_bank.dart'
-    show NeumorphicCellFace;
+    show NeumorphicCellSurface;
 
 // What draws a face: the widgets the look casts its relief around (a
 // tab's face is the tab bar's own, private one).
 bool _isFace(Widget w) =>
-    w is NeumorphicTapFace ||
+    w is NeumorphicTapSurface ||
     w is NeumorphicSurface ||
     w is NeumorphicWell ||
-    w is NeumorphicCellFace ||
+    w is NeumorphicCellSurface ||
     w.runtimeType.toString() == '_TabFace';
 
 Finder _faces() => find.byWidgetPredicate(_isFace);

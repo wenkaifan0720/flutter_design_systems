@@ -10,7 +10,8 @@ import 'controls.dart';
 import 'component_themes.dart';
 import 'styled.dart';
 import 'entries.dart';
-import 'helpers/cell_bank.dart' show neumorphicControlWidth, neumorphicWideRoom;
+import 'helpers/cell_bank.dart'
+    show neumorphicControlWidth, neumorphicWideButtonSpace;
 import 'localizations.dart';
 import 'raised.dart';
 import 'chrome_metrics.dart';
@@ -266,7 +267,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
   @override
   // Its figures grow with the text only so far (1.3), as the calendar's do: at twice the text its days would run
   // together (2324252627) and its chosen day outgrow its cell.
-  Widget build(BuildContext context) => neumorphicWideRoom(
+  Widget build(BuildContext context) => neumorphicWideButtonSpace(
     AlignmentDirectional.topStart,
     Listener(
       onPointerHover: (_) {
@@ -463,7 +464,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
                                             off: !enabled,
                                             // A figure on the picker's surface; the chosen day alone is a
                                             // well, today only its figure and underline in the pigment.
-                                            child: NeumorphicDayFace(
+                                            child: NeumorphicDaySurface(
                                               style: widget.style,
                                               themeStyle: t.datePickerStyle,
                                               shape: t.shapes.corner(
@@ -492,7 +493,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
                                                                     today
                                                                 ? t
                                                                       .colors
-                                                                      .pigmentInk
+                                                                      .pigmentText
                                                                 : null,
                                                             fontWeight:
                                                                 selected ||

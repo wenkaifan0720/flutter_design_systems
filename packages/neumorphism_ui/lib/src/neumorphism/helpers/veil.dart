@@ -6,4 +6,4 @@ import 'dart:ui' show Color;
 import '../theme.dart';
 
 /// The veil over the page behind a called-up surface: the wall's colour at 72%.
-Color neumorphicVeil(NeumorphicColors c) => c.ground.withValues(alpha: .72);
+Color neumorphicVeil(NeumorphicColors c) => c.background.withValues(alpha: .72);

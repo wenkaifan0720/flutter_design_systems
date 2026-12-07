@@ -140,7 +140,7 @@ void main() {
                 key: key,
                 child: Builder(
                   builder: (context) => ColoredBox(
-                    color: NeumorphicTheme.of(context).colors.ground,
+                    color: NeumorphicTheme.of(context).colors.background,
                     child: Center(
                       child: KeyedSubtree(
                         key: const ValueKey('act'),

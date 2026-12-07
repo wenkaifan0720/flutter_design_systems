@@ -94,7 +94,7 @@ void main() {
     final others = <String, NeumorphicColors Function(Brightness)>{
       'porcelain': (b) => NeumorphicThemeData.porcelain(b).colors,
       'brand': (b) => NeumorphicThemeData.from(
-        ground: const Color(0xFFDDE3E8),
+        background: const Color(0xFFDDE3E8),
         pigment: const Color(0xFF8D315B),
         brightness: b,
       ).colors,

@@ -10,7 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'frames.dart';
 import 'format.dart';
 import 'helpers/part_layout.dart';
-import 'controls.dart' show NeumorphicTapFace;
+import 'controls.dart' show NeumorphicTapSurface;
 import 'localizations.dart';
 import 'raised.dart';
 import 'rows.dart';
@@ -473,7 +473,13 @@ Color _atLightness(Color ink, double lightness) {
 }
 
 _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
-  final grounds = [c.ground, c.faceStart, c.faceEnd, c.wellStart, c.wellEnd];
+  final grounds = [
+    c.background,
+    c.surfaceStart,
+    c.surfaceEnd,
+    c.wellStart,
+    c.wellEnd,
+  ];
   double limit(double opacity) {
     final wash = c.quiet.withValues(alpha: opacity);
     final luminances = [
@@ -565,7 +571,7 @@ void _seriesLine(Canvas canvas, Offset a, Offset b, int index, Paint paint) {
   }
 }
 
-/// A series' key: a stroke sample for a line or an area, a square in the bar's ink and corner for bars.
+/// A series' key: a stroke sample for a line or an area, a square in the bar's colour and corner for bars.
 class _SeriesKeyPainter extends CustomPainter {
   const _SeriesKeyPainter(
     this.index,
@@ -762,7 +768,7 @@ class _ChartPainter extends CustomPainter {
         Offset(x, area.top),
         Offset(x, area.bottom),
         Paint()
-          ..color = colors.inkTertiary
+          ..color = colors.textTertiary
           ..strokeWidth = 1,
       );
     }
@@ -888,7 +894,7 @@ double _plotX(Rect area, int i, int count, NeumorphicChartKind kind) {
 
 /// The plot with its readout: the sample ui_core's RawChart picked is marked and its values raised above the
 /// plot, following the sample and staying inside the plot. The values are the chart's node's already, so the readout
-/// itself is not announced. Keyboard focus lifts the plot, as it lifts every face of the look.
+/// itself is not announced. Keyboard focus lifts the plot, as it lifts every surface of the look.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.selected,
@@ -906,7 +912,7 @@ class _Readout extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => NeumorphicTapFace(
+  Widget build(BuildContext context) => NeumorphicTapSurface(
     states: {if (focused) WidgetState.focused},
     child: LayoutBuilder(
       builder: (context, box) {
@@ -937,7 +943,7 @@ class _Readout extends StatelessWidget {
                   -1,
                 ),
                 child: IgnorePointer(
-                  child: NeumorphicTooltipFace(message: text),
+                  child: NeumorphicTooltipSurface(message: text),
                 ),
               ),
           ],
@@ -998,8 +1004,8 @@ class NeumorphicPieSlice {
   int get hashCode => Object.hash(label, value);
 }
 
-/// Shares of a whole as a ring in a pressed well, its key beside it (below it when narrow). The three chart inks
-/// tell the first three slices apart; slices four to six are the same inks drawn hollow. The middle holds the total,
+/// Shares of a whole as a ring in a pressed well, its key beside it (below it when narrow). The three chart text colours
+/// tell the first three slices apart; slices four to six are the same text colours drawn hollow. The middle holds the total,
 /// or the slice under the mouse or the last touch. [loading] shows a skeleton; a sum of zero shows the empty state.
 ///
 /// ```dart
@@ -1029,7 +1035,7 @@ class NeumorphicPieChart extends StatefulWidget {
   /// The figure in the middle; null prints the formatted sum.
   final String? total;
 
-  /// The words under the middle figure.
+  /// The text under the middle figure.
   final String? caption;
 
   /// An optional spoken summary; null reads every slice and its share.
@@ -1142,7 +1148,7 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
             (ringRadius - ringWidth / 2 - 6) / (widget.size / 2),
           ),
           onActiveSliceChanged: (index) => setState(() => _selected = index),
-          builder: (context, pie) => NeumorphicTapFace(
+          builder: (context, pie) => NeumorphicTapSurface(
             states: {
               if (pie.states.contains(WidgetState.focused)) WidgetState.focused,
             },
@@ -1212,7 +1218,7 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
                     child: Text(
                       s.label,
                       style: t.textTheme.caption.copyWith(
-                        color: i == selected ? t.colors.ink : null,
+                        color: i == selected ? t.colors.text : null,
                       ),
                     ),
                   ),
@@ -1397,7 +1403,7 @@ class _SliceKeyPainter extends CustomPainter {
       old.index != index || old.colors != colors;
 }
 
-/// A word-sized trend line with no axes, for a stat or a row: the first chart ink, its last value marked. Fewer than
+/// A word-sized trend line with no axes, for a stat or a row: the first chart text colour, its last value marked. Fewer than
 /// two values draw a level dash.
 ///
 /// ```dart
@@ -1497,7 +1503,7 @@ class _SparkPainter extends CustomPainter {
   final List<double> points;
   final NeumorphicColors colors;
 
-  /// The line's ink; null: the first chart ink.
+  /// The line's colour; null: the first chart text colour.
   final Color? ink;
 
   /// Whether the line runs right to left, the latest value at the left.
@@ -1511,7 +1517,7 @@ class _SparkPainter extends CustomPainter {
         area.centerLeft,
         area.centerRight,
         Paint()
-          ..color = colors.inkTertiary
+          ..color = colors.textTertiary
           ..strokeWidth = 1.5
           ..strokeCap = StrokeCap.round,
       );

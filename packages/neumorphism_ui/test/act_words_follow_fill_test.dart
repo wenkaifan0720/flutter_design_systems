@@ -58,8 +58,8 @@ Future<void> _pump(
 /// The look's two inks for a face, ordered by how well they read on [face]: the better first.
 (Color, Color) _byReading(NeumorphicColors c, Color face) {
   final onAccent = RawPalette.contrastRatio(c.onAccent, face);
-  final ink = RawPalette.contrastRatio(c.ink, face);
-  return onAccent >= ink ? (c.onAccent, c.ink) : (c.ink, c.onAccent);
+  final ink = RawPalette.contrastRatio(c.text, face);
+  return onAccent >= ink ? (c.onAccent, c.text) : (c.text, c.onAccent);
 }
 
 const _act = NeumorphicButton.filled(
@@ -102,20 +102,20 @@ void main() {
       testWidgets(
         'every button\'s style filled with the wall: the act\'s words and glyph take the wall\'s ink',
         (tester) async {
-          final theme = own.copyWith(buttonStyle: _filled(c.ground));
+          final theme = own.copyWith(buttonStyle: _filled(c.background));
           await _pump(tester, theme, _act);
-          expect(_inks(tester, find.byType(NeumorphicButton)), {c.ink});
+          expect(_inks(tester, find.byType(NeumorphicButton)), {c.text});
           await _pump(tester, theme, _cap);
-          expect(_inks(tester, find.byType(NeumorphicRoundButton)), {c.ink});
+          expect(_inks(tester, find.byType(NeumorphicRoundButton)), {c.text});
         },
       );
 
       testWidgets(
         'the filled button\'s own style filled with the wall reads the same',
         (tester) async {
-          final theme = own.copyWith(filledButtonStyle: _filled(c.ground));
+          final theme = own.copyWith(filledButtonStyle: _filled(c.background));
           await _pump(tester, theme, _act);
-          expect(_inks(tester, find.byType(NeumorphicButton)), {c.ink});
+          expect(_inks(tester, find.byType(NeumorphicButton)), {c.text});
         },
       );
 
@@ -126,12 +126,12 @@ void main() {
           tester,
           own,
           NeumorphicButton.filled(
-            style: _filled(c.ground),
+            style: _filled(c.background),
             onPressed: _none,
             child: const Text('Turn off'),
           ),
         );
-        expect(_inks(tester, find.byType(NeumorphicButton)), {c.ink});
+        expect(_inks(tester, find.byType(NeumorphicButton)), {c.text});
       });
 
       testWidgets('filled with the accent, the act keeps the accent\'s ink', (
@@ -167,7 +167,7 @@ void main() {
       testWidgets('a foreground the style gives still wins', (tester) async {
         const mine = Color(0xFF7A1F5C);
         final theme = own.copyWith(
-          buttonStyle: _filled(c.ground, foreground: mine),
+          buttonStyle: _filled(c.background, foreground: mine),
         );
         await _pump(tester, theme, _act);
         expect(_inks(tester, find.byType(NeumorphicButton)), {mine});
@@ -187,10 +187,10 @@ void main() {
         expect(_inks(tester, find.byType(NeumorphicSplitButton)), {c.onAccent});
         await _pump(
           tester,
-          own.copyWith(buttonStyle: _filled(c.ground)),
+          own.copyWith(buttonStyle: _filled(c.background)),
           split,
         );
-        expect(_inks(tester, find.byType(NeumorphicSplitButton)), {c.ink});
+        expect(_inks(tester, find.byType(NeumorphicSplitButton)), {c.text});
       });
 
       testWidgets('the send key follows the icon keys\' fill', (tester) async {
@@ -199,10 +199,10 @@ void main() {
         expect(_inks(tester, find.byType(NeumorphicSendButton)), {c.onAccent});
         await _pump(
           tester,
-          own.copyWith(iconButtonStyle: _filled(c.ground)),
+          own.copyWith(iconButtonStyle: _filled(c.background)),
           send,
         );
-        expect(_inks(tester, find.byType(NeumorphicSendButton)), {c.ink});
+        expect(_inks(tester, find.byType(NeumorphicSendButton)), {c.text});
       });
 
       testWidgets('a slid row\'s act follows its fill; its destructive '
@@ -230,14 +230,14 @@ void main() {
         );
         await _pump(tester, own, row);
         expect(inksOf('Archive'), {c.onAccent});
-        expect(inksOf('Delete'), {c.ink});
+        expect(inksOf('Delete'), {c.text});
         await _pump(
           tester,
-          own.copyWith(swipeActionsStyle: _filled(c.ground)),
+          own.copyWith(swipeActionsStyle: _filled(c.background)),
           row,
         );
-        expect(inksOf('Archive'), {c.ink});
-        expect(inksOf('Delete'), {c.ink});
+        expect(inksOf('Archive'), {c.text});
+        expect(inksOf('Delete'), {c.text});
       });
     });
   }

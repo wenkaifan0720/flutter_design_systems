@@ -183,7 +183,7 @@ class _NeumorphicTextFormFieldState extends FormFieldState<String> {
 }
 
 /// A day in a field's groove, picked from the look's calendar: the label over the groove, the day in it with its year
-/// ([NeumorphicFormat.mediumDate]: "Nov 26, 2026"), or the [hintText] in the tertiary ink while there is none, and a
+/// ([NeumorphicFormat.mediumDate]: "Nov 26, 2026"), or the [hintText] in the tertiary text colour while there is none, and a
 /// calendar glyph at its end. A press raises [showNeumorphicDatePicker] on the day, between [firstDate] and [lastDate];
 /// the day chosen comes back through [onChanged], and a cancel changes nothing. A null [value] is no day yet; a null
 /// [onChanged] leaves the field out of use. In a column it takes the column, as every field does. A screen reader
@@ -209,7 +209,7 @@ class NeumorphicDateField extends StatefulWidget {
     super.key,
   });
 
-  /// The words over the groove, the field's spoken name and the calendar's title.
+  /// The text over the groove, the field's spoken name and the calendar's title.
   final String labelText;
 
   /// The day shown; null shows the [hintText].
@@ -239,7 +239,7 @@ class NeumorphicDateField extends StatefulWidget {
   /// Whether the field takes focus when it first appears.
   final bool autofocus;
 
-  /// The groove's face and words, before the text-field component theme.
+  /// The groove's surface and text, before the text-field component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -368,7 +368,9 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
                             style: words.copyWith(
                               color:
                                   look.foregroundColor ??
-                                  (shown == null ? t.colors.inkTertiary : null),
+                                  (shown == null
+                                      ? t.colors.textTertiary
+                                      : null),
                             ),
                           ),
                         ),
@@ -389,7 +391,7 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
                                   size: look.iconSize ?? 18,
                                   color:
                                       look.foregroundColor ??
-                                      t.colors.inkSecondary,
+                                      t.colors.textSecondary,
                                 ),
                               ),
                       ),
@@ -411,8 +413,8 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // The one label style, lit in the pigment's ink while focused, as a text field's.
-          NeumorphicLabelInk(
-            lit: _focused,
+          NeumorphicFieldLabel(
+            focused: _focused,
             style: t.textTheme.caption.copyWith(fontWeight: FontWeight.w700),
             child: ExcludeSemantics(child: Text(widget.labelText)),
           ),

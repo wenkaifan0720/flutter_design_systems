@@ -15,7 +15,7 @@ class NeumorphicBrand {
 }
 
 /// A destination of a [NeumorphicAppShell]: its name and its icon, any widget (an `Icon`), drawn at the destination's size
-/// and ink.
+/// and text colour.
 ///
 /// ```dart
 /// NeumorphicDestination(label: Text('Books'), icon: Icon(NeumorphicGlyphs.house))

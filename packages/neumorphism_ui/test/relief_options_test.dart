@@ -81,7 +81,7 @@ void main() {
       // Past the face's bottom end corner, where only the shadow reaches.
       expect(await _at(tester, face.bottomRight + const Offset(10, 10)), red);
       // Before its top start, where the relief's light would be: the wall.
-      final ground = NeumorphicThemeData.porcelain().colors.ground;
+      final ground = NeumorphicThemeData.porcelain().colors.background;
       expect(await _at(tester, face.topLeft - const Offset(6, 6)), ground);
     },
   );
@@ -94,7 +94,7 @@ void main() {
       _slab(const NeumorphicStyle(depth: WidgetStatePropertyAll(0))),
     );
     final face = tester.getRect(find.byType(NeumorphicSurface));
-    final ground = NeumorphicThemeData.porcelain().colors.ground;
+    final ground = NeumorphicThemeData.porcelain().colors.background;
     expect(await _at(tester, face.bottomRight + const Offset(4, 4)), ground);
     expect(await _at(tester, face.topLeft - const Offset(3, 3)), ground);
     // Raised, the same spot is in the shadow.
@@ -109,7 +109,7 @@ void main() {
     "the theme's intensity of 0 shows no relief; its form shapes the face",
     (tester) async {
       final porcelain = NeumorphicThemeData.porcelain();
-      final ground = porcelain.colors.ground;
+      final ground = porcelain.colors.background;
       await _pump(
         tester,
         _slab(null),

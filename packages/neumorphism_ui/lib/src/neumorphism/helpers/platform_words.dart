@@ -15,28 +15,43 @@ import 'package:material_ui/material_ui.dart'
         MaterialLocalizations,
         WidgetsLocalizations;
 
-/// Material's words in the app's language where material_ui has it, English elsewhere.
+/// Material's localized strings in the app's language where material_ui has it, English elsewhere.
+@Deprecated(
+  "Removed in neumorphism_ui 5.0: NeumorphicApp and NeumorphicTheme install what Neumorphism's parts need; give your own "
+  "Material or Cupertino widgets flutter_localizations' delegates. This was deprecated in neumorphism_ui 4.1.0.",
+)
 const LocalizationsDelegate<MaterialLocalizations> neumorphicMaterialWords =
     _InLanguage<MaterialLocalizations>(
       GlobalMaterialLocalizations.delegate,
       DefaultMaterialLocalizations.delegate,
     );
 
-/// Flutter's widgets words in the app's language (its reading direction: right to left in Arabic or Hebrew), from
-/// the translations material_ui carries.
-final LocalizationsDelegate<WidgetsLocalizations> neumorphicWidgetsWords =
-    GlobalMaterialLocalizations.delegates
-        .whereType<LocalizationsDelegate<WidgetsLocalizations>>()
-        .first;
+/// Flutter's widgets localizations in the app's language (its reading direction: right to left in Arabic or Hebrew),
+/// from the translations material_ui carries.
+final LocalizationsDelegate<WidgetsLocalizations>
+neumorphicWidgetsLocalizationsDelegate = GlobalMaterialLocalizations.delegates
+    .whereType<LocalizationsDelegate<WidgetsLocalizations>>()
+    .first;
 
-/// Cupertino's words in the app's language where cupertino_ui has it, English elsewhere.
+/// The same as [neumorphicWidgetsLocalizationsDelegate].
+@Deprecated(
+  'Use neumorphicWidgetsLocalizationsDelegate. This was deprecated in neumorphism_ui 4.1.0.',
+)
+final LocalizationsDelegate<WidgetsLocalizations> neumorphicWidgetsWords =
+    neumorphicWidgetsLocalizationsDelegate;
+
+/// Cupertino's localized strings in the app's language where cupertino_ui has it, English elsewhere.
+@Deprecated(
+  "Removed in neumorphism_ui 5.0: NeumorphicApp and NeumorphicTheme install what Neumorphism's parts need; give your own "
+  "Material or Cupertino widgets flutter_localizations' delegates. This was deprecated in neumorphism_ui 4.1.0.",
+)
 const LocalizationsDelegate<CupertinoLocalizations> neumorphicCupertinoWords =
     _InLanguage<CupertinoLocalizations>(
       GlobalCupertinoLocalizations.delegate,
       DefaultCupertinoLocalizations.delegate,
     );
 
-/// [translated]'s words for a locale it supports, else [english]'s in English.
+/// [translated]'s strings for a locale it supports, else [english]'s in English.
 class _InLanguage<T> extends LocalizationsDelegate<T> {
   const _InLanguage(this.translated, this.english);
 

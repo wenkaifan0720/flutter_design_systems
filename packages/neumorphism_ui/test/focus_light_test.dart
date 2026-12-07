@@ -65,7 +65,7 @@ Future<(_Shot, Rect, Color)> _focused(
           key: stage,
           child: Builder(
             builder: (context) {
-              ground = NeumorphicTheme.of(context).colors.ground;
+              ground = NeumorphicTheme.of(context).colors.background;
               return ColoredBox(
                 color: ground,
                 child: Padding(

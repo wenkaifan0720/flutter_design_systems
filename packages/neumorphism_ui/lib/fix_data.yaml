@@ -2061,3 +2061,733 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'neumorphicRadialGradient'
+
+  # 4.1.0: plain names for coined ones (the old names are deprecated).
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'ground'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      method: 'copyWith'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'surfaceStart'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'faceStart'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'surfaceStart'
+  - title: "Rename to 'surfaceStart'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      method: 'copyWith'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceStart'
+        newName: 'surfaceStart'
+  - title: "Rename to 'surfaceEnd'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'faceEnd'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'surfaceEnd'
+  - title: "Rename to 'surfaceEnd'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      method: 'copyWith'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceEnd'
+        newName: 'surfaceEnd'
+  - title: "Rename to 'innerHighlight'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'rim'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'innerHighlight'
+  - title: "Rename to 'innerHighlight'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      method: 'copyWith'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'innerHighlight'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'ink'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'text'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      method: 'copyWith'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+  - title: "Rename to 'textSecondary'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'inkSecondary'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textSecondary'
+  - title: "Rename to 'textSecondary'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      method: 'copyWith'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkSecondary'
+        newName: 'textSecondary'
+  - title: "Rename to 'textTertiary'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'inkTertiary'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textTertiary'
+  - title: "Rename to 'textTertiary'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      method: 'copyWith'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkTertiary'
+        newName: 'textTertiary'
+  - title: "Rename to 'accentText'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'accentInk'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'accentText'
+  - title: "Rename to 'pigmentText'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'pigmentInk'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'pigmentText'
+  - title: "Rename to 'pigmentText'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      method: 'copyWith'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'pigmentInk'
+        newName: 'pigmentText'
+  - title: "Rename to 'pigmentTextOnTint'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'pigmentInkLit'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'pigmentTextOnTint'
+  - title: "Rename to 'pigmentTextOnTint'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      method: 'copyWith'
+      inClass: 'NeumorphicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'pigmentInkLit'
+        newName: 'pigmentTextOnTint'
+  - title: "Rename to 'railAction'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicScaffold'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'railAct'
+        newName: 'railAction'
+  - title: "Rename to 'railAction'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'railAct'
+      inClass: 'NeumorphicScaffold'
+    changes:
+      - kind: 'rename'
+        newName: 'railAction'
+  - title: "Rename to 'surfaceAlignment'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicTap'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceAlignment'
+        newName: 'surfaceAlignment'
+  - title: "Rename to 'surfaceAlignment'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'faceAlignment'
+      inClass: 'NeumorphicTap'
+    changes:
+      - kind: 'rename'
+        newName: 'surfaceAlignment'
+  - title: "Rename to 'surfaceOutset'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicTap'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceOutset'
+        newName: 'surfaceOutset'
+  - title: "Rename to 'surfaceOutset'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'faceOutset'
+      inClass: 'NeumorphicTap'
+    changes:
+      - kind: 'rename'
+        newName: 'surfaceOutset'
+  - title: "Rename to 'surfaceAlignment'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicTapFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceAlignment'
+        newName: 'surfaceAlignment'
+  - title: "Rename to 'surfaceAlignment'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'faceAlignment'
+      inClass: 'NeumorphicTapFace'
+    changes:
+      - kind: 'rename'
+        newName: 'surfaceAlignment'
+  - title: "Rename to 'surfaceOutset'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicTapFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceOutset'
+        newName: 'surfaceOutset'
+  - title: "Rename to 'surfaceOutset'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'faceOutset'
+      inClass: 'NeumorphicTapFace'
+    changes:
+      - kind: 'rename'
+        newName: 'surfaceOutset'
+  - title: "Rename to 'onTint'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicLiveText'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'onTint'
+  - title: "Rename to 'onTint'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'lit'
+      inClass: 'NeumorphicLiveText'
+    changes:
+      - kind: 'rename'
+        newName: 'onTint'
+  - title: "Rename to 'windowLight'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicBay'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'windowLight'
+  - title: "Rename to 'windowLight'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'lit'
+      inClass: 'NeumorphicBay'
+    changes:
+      - kind: 'rename'
+        newName: 'windowLight'
+  - title: "Rename to 'notes'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicRelief'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'notes'
+  - title: "Rename to 'notes'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'ground'
+      inClass: 'NeumorphicRelief'
+    changes:
+      - kind: 'rename'
+        newName: 'notes'
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicMenu'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fieldWords'
+        newName: 'textStart'
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'fieldWords'
+      inClass: 'NeumorphicMenu'
+    changes:
+      - kind: 'rename'
+        newName: 'textStart'
+  - title: "Rename to 'minTextWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicBesideOrUnder'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'leastWords'
+        newName: 'minTextWidth'
+  - title: "Rename to 'minTextWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'leastWords'
+      inClass: 'NeumorphicBesideOrUnder'
+    changes:
+      - kind: 'rename'
+        newName: 'minTextWidth'
+  - title: "Rename to 'minTextWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicBeside'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'minWords'
+        newName: 'minTextWidth'
+  - title: "Rename to 'minTextWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'minWords'
+      inClass: 'NeumorphicBeside'
+    changes:
+      - kind: 'rename'
+        newName: 'minTextWidth'
+  - title: "Rename to 'focused'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicLabelInk'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'focused'
+  - title: "Rename to 'focused'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'lit'
+      inClass: 'NeumorphicLabelInk'
+    changes:
+      - kind: 'rename'
+        newName: 'focused'
+  - title: "Rename to 'shadingOnly'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicPanelRowRaise'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'shadingOnly'
+  - title: "Rename to 'shadingOnly'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'rim'
+      inClass: 'NeumorphicPanelRowRaise'
+    changes:
+      - kind: 'rename'
+        newName: 'shadingOnly'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'words'
+      inClass: 'NeumorphicLiveText'
+    changes:
+      - kind: 'rename'
+        newName: 'text'
+  - title: "Rename to 'label'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'words'
+      inClass: 'NeumorphicTrayFree'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'words'
+      inClass: 'NeumorphicGroundNote'
+    changes:
+      - kind: 'rename'
+        newName: 'text'
+  - title: "Rename to 'surface'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicPaintRaised'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'surface'
+  - title: "Rename to 'surfaceAngle'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicPaintRaised'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceDeg'
+        newName: 'surfaceAngle'
+  - title: "Rename to 'innerHighlight'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicPaintRaised'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'innerHighlight'
+  - title: "Rename to 'surface'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicPaintPressed'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'surface'
+  - title: "Rename to 'surfaceAngle'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicPaintPressed'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceDeg'
+        newName: 'surfaceAngle'
+  - title: "Rename to 'surface'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicPaintCast'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'surface'
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'showNeumorphicMenu'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fieldWords'
+        newName: 'textStart'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: 'from'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'neumorphicFormSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicFormFace'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicFormSurface'
+  - title: "Rename to 'neumorphicIsColourSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicIsColourFace'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicIsColourSurface'
+  - title: "Rename to 'neumorphicForegroundOn'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicInkOn'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicForegroundOn'
+  - title: "Rename to 'neumorphicWideButtonSpace'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicWideRoom'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicWideButtonSpace'
+  - title: "Rename to 'neumorphicStateColors'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicStateInk'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicStateColors'
+  - title: "Rename to 'neumorphicSurfaceStyle'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicFaceStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicSurfaceStyle'
+  - title: "Rename to 'neumorphicFieldTextStart'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicFieldWords'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicFieldTextStart'
+  - title: "Rename to 'neumorphicStringOf'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicWordsOf'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicStringOf'
+  - title: "Rename to 'neumorphicTextOr'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicWordsOr'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicTextOr'
+  - title: "Rename to 'neumorphicBorderSide'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      function: 'neumorphicRim'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicBorderSide'
+  - title: "Rename to 'neumorphicWidgetsLocalizationsDelegate'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      variable: 'neumorphicWidgetsWords'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicWidgetsLocalizationsDelegate'
+  - title: "Rename to 'NeumorphicTapSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      class: 'NeumorphicTapFace'
+    changes:
+      - kind: 'rename'
+        newName: 'NeumorphicTapSurface'
+  - title: "Rename to 'NeumorphicCellSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      class: 'NeumorphicCellFace'
+    changes:
+      - kind: 'rename'
+        newName: 'NeumorphicCellSurface'
+  - title: "Rename to 'NeumorphicDaySurface'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      class: 'NeumorphicDayFace'
+    changes:
+      - kind: 'rename'
+        newName: 'NeumorphicDaySurface'
+  - title: "Rename to 'NeumorphicSurfacePlace'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      class: 'NeumorphicFacePlace'
+    changes:
+      - kind: 'rename'
+        newName: 'NeumorphicSurfacePlace'
+  - title: "Rename to 'NeumorphicFieldLabel'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      class: 'NeumorphicLabelInk'
+    changes:
+      - kind: 'rename'
+        newName: 'NeumorphicFieldLabel'
+  - title: "Rename to 'NeumorphicTooltipSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      class: 'NeumorphicTooltipFace'
+    changes:
+      - kind: 'rename'
+        newName: 'NeumorphicTooltipSurface'
+  - title: "Rename to 'NeumorphicReliefNote'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      class: 'NeumorphicGroundNote'
+    changes:
+      - kind: 'rename'
+        newName: 'NeumorphicReliefNote'
+  - title: "Rename to 'surfaceAlignment'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicTapSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceAlignment'
+        newName: 'surfaceAlignment'
+  - title: "Rename to 'surfaceAlignment'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'faceAlignment'
+      inClass: 'NeumorphicTapSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'surfaceAlignment'
+  - title: "Rename to 'surfaceOutset'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicTapSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceOutset'
+        newName: 'surfaceOutset'
+  - title: "Rename to 'surfaceOutset'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'faceOutset'
+      inClass: 'NeumorphicTapSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'surfaceOutset'
+  - title: "Rename to 'focused'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      constructor: ''
+      inClass: 'NeumorphicFieldLabel'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'focused'
+  - title: "Rename to 'focused'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      getter: 'lit'
+      inClass: 'NeumorphicFieldLabel'
+    changes:
+      - kind: 'rename'
+        newName: 'focused'

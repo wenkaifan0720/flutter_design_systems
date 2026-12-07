@@ -10,8 +10,8 @@ import 'package:flutter/painting.dart';
 
 /// How compact the controls stand, in Material's `VisualDensity` steps: each step of [vertical] takes 4 from a control's
 /// height and each step of [horizontal] 2 from its padding at either side, the look's own from -4 (tightest) to 4 (roomiest), any other drawn as given. The touch
-/// target does not move: the touch floor on every platform, whatever the density, so a compact face
-/// stands in the same target with room around it. A theme that sets none takes [adaptivePlatformDensity].
+/// target does not move: the minimum touch target on every platform, whatever the density, so a compact surface
+/// stands in the same target with space around it. A theme that sets none takes [adaptivePlatformDensity].
 ///
 /// ```dart
 /// final theme = NeumorphicThemeData.porcelain().copyWith(density: NeumorphicDensity.compact);
@@ -113,7 +113,7 @@ class NeumorphicDensity with Diagnosticable {
 
 /// The two faces the type is set in: [display] for heads, numerals and the balance (the look's Manrope), [text] for
 /// everything read (the look's Manrope), each from [displayPackage] and [textPackage] (the package that bundles it, null
-/// for the app's own fonts). Sizes are the look's, scaled by the platform's text scale. The look's faces are the default; an app's
+/// for the app's own fonts). Sizes are the look's, scaled by the platform's text scale. The look's typefaces are the default; an app's
 /// own fonts work when it declares them in its pubspec and loads them before the first frame.
 ///
 /// ```dart
@@ -123,7 +123,7 @@ class NeumorphicDensity with Diagnosticable {
 /// ```
 @immutable
 class NeumorphicTypeface with Diagnosticable {
-  /// The look's faces unless named.
+  /// The look's typefaces unless named.
   const NeumorphicTypeface({
     this.display = 'Manrope',
     this.text = 'Manrope',
@@ -132,7 +132,7 @@ class NeumorphicTypeface with Diagnosticable {
     this.fallback = const [],
   });
 
-  /// The app's own faces, from its own assets: no package.
+  /// The app's own typefaces, from its own assets: no package.
   const NeumorphicTypeface.app({
     required this.display,
     required this.text,
@@ -143,10 +143,10 @@ class NeumorphicTypeface with Diagnosticable {
   /// The look's: Manrope, at the look's sizes.
   static const NeumorphicTypeface look = NeumorphicTypeface();
 
-  /// The display face's family.
+  /// The display typeface's family.
   final String display;
 
-  /// The text face's family.
+  /// The text typeface's family.
   final String text;
 
   /// The package that bundles [display]; null for the app's own.
@@ -155,9 +155,9 @@ class NeumorphicTypeface with Diagnosticable {
   /// The package that bundles [text]; null for the app's own.
   final String? textPackage;
 
-  /// Faces to fall back on, in order, for a glyph the faces lack: the app's own families. Every text style the theme
+  /// Typefaces to fall back on, in order, for a glyph the typefaces lack: the app's own families. Every text style the theme
   /// builds names them (`TextStyle.fontFamilyFallback`), and so does the Material theme under the look's parts, as
-  /// Material's `ThemeData.fontFamilyFallback` does: on the web a face the app loads at run time (a Noto Sans JP
+  /// Material's `ThemeData.fontFamilyFallback` does: on the web a typeface the app loads at run time (a Noto Sans JP
   /// subset, say) draws only where a style names it.
   final List<String> fallback;
 
@@ -174,7 +174,7 @@ class NeumorphicTypeface with Diagnosticable {
     fallback: fallback ?? this.fallback,
   );
 
-  /// Between [a] and [b]: the faces change at the middle.
+  /// Between [a] and [b]: the typefaces change at the middle.
   static NeumorphicTypeface lerp(
     NeumorphicTypeface a,
     NeumorphicTypeface b,

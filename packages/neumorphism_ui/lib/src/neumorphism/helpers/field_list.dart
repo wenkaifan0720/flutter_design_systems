@@ -4,7 +4,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// How far a field's open list stands from the field, on whichever side it opens: clear of the field's face, so the
+/// How far a field's open list stands from the field, on whichever side it opens: clear of the field's surface, so the
 /// panel's own relief never meets the field's.
 const double neumorphicFieldListGap = 8;
 

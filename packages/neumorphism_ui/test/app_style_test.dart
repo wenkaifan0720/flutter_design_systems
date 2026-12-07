@@ -20,7 +20,7 @@ final bool _recorded =
 /// The app's one style: 12 corners, a plain 2 px side, and a size where given.
 NeumorphicStyle _app(NeumorphicColors c, {Size? size}) => NeumorphicStyle(
   shape: const WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 12)),
-  side: WidgetStatePropertyAll(BorderSide(color: c.inkTertiary, width: 2)),
+  side: WidgetStatePropertyAll(BorderSide(color: c.textTertiary, width: 2)),
   fixedSize: size == null ? null : WidgetStatePropertyAll(size),
 );
 

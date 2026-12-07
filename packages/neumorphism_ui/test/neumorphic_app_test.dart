@@ -174,7 +174,7 @@ void main() {
         final ink = paragraph.text.style?.color;
         final ground = NeumorphicTheme.of(t.element(find.text('Middlemarch')))
             .colors
-            .ground;
+            .background;
         expect(ink, isNotNull, reason: when);
         debugPrint(
           'BARETEXT $when: ${contrast(ink!, ground).toStringAsFixed(2)}',
@@ -196,15 +196,17 @@ void main() {
       await t.pumpAndSettle();
       check('by night');
       final sage = NeumorphicThemeData.from(
-        ground: const Color(0xFFE3E9E3),
+        background: const Color(0xFFE3E9E3),
         pigment: const Color(0xFF14694F),
       );
       await t.pumpWidget(app(Brightness.light, sage));
       await t.pumpAndSettle();
       check('after a change to your own colours');
       expect(
-        NeumorphicTheme.of(t.element(find.text('Middlemarch'))).colors.ground,
-        sage.colors.ground,
+        NeumorphicTheme.of(t.element(find.text('Middlemarch')))
+            .colors
+            .background,
+        sage.colors.background,
       );
     },
   );

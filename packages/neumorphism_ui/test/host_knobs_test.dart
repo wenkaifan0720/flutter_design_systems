@@ -36,8 +36,8 @@ void main() {
       expect(seen.density, NeumorphicDensity.compact);
       expect(seen.shapeScheme.depth, 1.25);
       expect(
-        seen.colors.ground,
-        neumorphicPaletteTheme(palette.id, brightness).colors.ground,
+        seen.colors.background,
+        neumorphicPaletteTheme(palette.id, brightness).colors.background,
       );
     });
   }

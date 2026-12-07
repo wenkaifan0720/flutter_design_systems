@@ -11,7 +11,7 @@ import 'theme.dart';
 /// theme for the brightness in force (the platform's, or [brightness]),
 /// publishes it as a [NeumorphicTheme] (a change of brightness or theme
 /// eases through [AnimatedNeumorphicTheme]), paints the wall behind
-/// the app, gives words and icons the look's ink and holds the toasts
+/// the app, gives text and icons the look's colour and holds the toasts
 /// ([showNeumorphicSnackBar]) over the app.
 ///
 /// ```dart
@@ -42,18 +42,18 @@ class NeumorphicHost extends StatelessWidget {
   /// [NeumorphicThemeData.porcelain].
   final NeumorphicThemeData? theme;
 
-  /// The dark theme; null is Neumorphism's own by night,
+  /// The dark theme; null is Neumorphism's own in dark mode,
   /// [NeumorphicThemeData.porcelain].
   final NeumorphicThemeData? darkTheme;
 
   /// Pins the appearance; null follows the platform (or a preview's frame).
   final Brightness? brightness;
 
-  /// How tight the controls stand, by day and by night; null keeps the theme's own (the platform's: compact with a
+  /// How tight the controls stand, in light and dark mode; null keeps the theme's own (the platform's: compact with a
   /// pointer, standard on touch).
   final NeumorphicDensity? density;
 
-  /// The corners and the depth, by day and by night; null keeps the theme's own. Drawn as given
+  /// The corners and the depth, in light and dark mode; null keeps the theme's own. Drawn as given
   /// ([NeumorphicThemeData.shapeRanges] names the look's own ranges).
   final RawShapeScheme? shapeScheme;
 
@@ -80,11 +80,11 @@ class NeumorphicHost extends StatelessWidget {
         builder: (context) {
           final t = NeumorphicTheme.of(context);
           return ColoredBox(
-            color: t.colors.ground,
+            color: t.colors.background,
             child: DefaultTextStyle(
               style: t.textTheme.body,
               child: IconTheme(
-                data: IconThemeData(color: t.colors.ink, size: 22),
+                data: IconThemeData(color: t.colors.text, size: 22),
                 child: NeumorphicToaster(child: child),
               ),
             ),

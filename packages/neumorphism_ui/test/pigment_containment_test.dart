@@ -128,7 +128,7 @@ void main() {
                 child: RepaintBoundary(
                   key: flatStage,
                   child: ColoredBox(
-                    color: t.colors.ground,
+                    color: t.colors.background,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

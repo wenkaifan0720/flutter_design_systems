@@ -7,8 +7,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/controls.dart'
-    show NeumorphicTapFace;
 
 import 'support.dart';
 
@@ -248,8 +246,8 @@ void main() {
         (tester) async {
           if (_shapeOnPress.contains(name)) {
             await _shot(tester, build(_shaped), direction);
-            final faces = tester.widgetList<NeumorphicTapFace>(
-              find.byType(NeumorphicTapFace),
+            final faces = tester.widgetList<NeumorphicTapSurface>(
+              find.byType(NeumorphicTapSurface),
             );
             expect(faces, isNotEmpty);
             for (final face in faces) {

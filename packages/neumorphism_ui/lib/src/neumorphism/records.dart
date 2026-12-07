@@ -40,7 +40,7 @@ class NeumorphicTimelineStop {
   /// What happened, or happens.
   final Widget title;
 
-  /// When, as the caller words it.
+  /// When, as the caller writes it.
   final Widget? time;
 
   /// A line more under the title.
@@ -51,7 +51,7 @@ class NeumorphicTimelineStop {
 }
 
 /// What happened in order: each stop a dot on one engraved line, the current one in the pigment, those ahead an
-/// open ring. A screen reader hears each stop's state with its words.
+/// open ring. A screen reader hears each stop's state with its text.
 ///
 /// ```dart
 /// NeumorphicTimeline(stops: [NeumorphicTimelineStop(time: Text('18:00'), title: Text('Booked')), NeumorphicTimelineStop(time: Text('19:45'), title: Text('Seated'), state: NeumorphicStepStatus.live)])
@@ -103,7 +103,7 @@ class NeumorphicTimeline extends StatelessWidget {
                   final stop = stops[i];
                   final live = stop.state == NeumorphicStepStatus.live;
                   // The dot stands on the middle of the stop's first line at the reader's size, and grows with it as
-                  // the kit's glyphs do (to 1.5): at 17 it sat over a time set at twice the size.
+                  // the look's glyphs do (to 1.5): at 17 it sat over a time set at twice the size.
                   final first = stop.time != null
                       ? t.textTheme.micro
                       : t.textTheme.body;
@@ -151,8 +151,8 @@ class NeumorphicTimeline extends StatelessWidget {
                                   style: t.textTheme.micro.tabular
                                       .copyWith(
                                         color: live
-                                            ? c.pigmentInk
-                                            : c.inkTertiary,
+                                            ? c.pigmentText
+                                            : c.textTertiary,
                                         fontWeight: FontWeight.w700,
                                       )
                                       .merge(look.textStyle)
@@ -164,10 +164,10 @@ class NeumorphicTimeline extends StatelessWidget {
                                     .copyWith(
                                       color: switch (stop.state) {
                                         NeumorphicStepStatus.live =>
-                                          c.pigmentInk,
-                                        NeumorphicStepStatus.past => c.ink,
+                                          c.pigmentText,
+                                        NeumorphicStepStatus.past => c.text,
                                         NeumorphicStepStatus.next =>
-                                          c.inkSecondary,
+                                          c.textSecondary,
                                       },
                                       fontWeight: live
                                           ? FontWeight.w700
@@ -181,7 +181,7 @@ class NeumorphicTimeline extends StatelessWidget {
                                 neumorphicText(
                                   stop.body!,
                                   style: t.textTheme.caption
-                                      .copyWith(color: c.inkSecondary)
+                                      .copyWith(color: c.textSecondary)
                                       .merge(look.textStyle)
                                       .copyWith(color: look.foregroundColor),
                                 ),
@@ -224,7 +224,7 @@ class _TimelineRail extends CustomPainter {
     required this.k,
   });
 
-  /// The words start this far in: the line and its dots stand in the gap.
+  /// The text starts this far in: the line and its dots stand in the gap.
   static const gutter = 32.0;
   static const _x = 11.0;
 
@@ -235,7 +235,7 @@ class _TimelineRail extends CustomPainter {
   /// Where the dot stands, down the stop: the middle of its first line.
   final double dotY;
 
-  /// How much the dot has grown with the words.
+  /// How much the dot has grown with the text.
   final double k;
 
   @override
@@ -254,7 +254,7 @@ class _TimelineRail extends CustomPainter {
       if (!flat) {
         canvas.drawRect(
           Rect.fromLTWH(lit > 0 ? x : x - 1, from, 1, to - from),
-          neumorphicFillPaint(c.rim),
+          neumorphicFillPaint(c.innerHighlight),
         );
       }
     }
@@ -264,7 +264,7 @@ class _TimelineRail extends CustomPainter {
     final mid = Offset(x, dotY);
     switch (state) {
       case NeumorphicStepStatus.past:
-        canvas.drawCircle(mid, 5 * k, neumorphicFillPaint(c.inkTertiary));
+        canvas.drawCircle(mid, 5 * k, neumorphicFillPaint(c.textTertiary));
       case NeumorphicStepStatus.live:
         canvas.drawCircle(mid, 7 * k, neumorphicFillPaint(c.pigment));
         canvas.drawCircle(mid, 2.5 * k, neumorphicFillPaint(c.onPigment));
@@ -272,7 +272,7 @@ class _TimelineRail extends CustomPainter {
         canvas.drawCircle(
           mid,
           4.5 * k,
-          neumorphicStrokePaint(c.inkTertiary, 2),
+          neumorphicStrokePaint(c.textTertiary, 2),
         );
     }
   }
@@ -305,7 +305,7 @@ class NeumorphicDescription {
   /// What it is.
   final Widget details;
 
-  /// Whether the details are live: pigment words.
+  /// Whether the details are live: pigment text.
   final bool live;
 }
 
@@ -315,7 +315,7 @@ const double _descriptionMeasure = 760;
 
 /// Terms and their details, a ruled row each, the details bold at the end; when the two can't share a line the
 /// details drop under the term. For a record's facts: an order, a booking, a device. It takes its column's width up
-/// to a reading page's measure (760), so on a reading page its details end where the page's words end, and on a wider
+/// to a reading page's measure (760), so on a reading page its details end where the page's text ends, and on a wider
 /// card it keeps to that measure at the start, a detail never at the far side of the card from its term.
 ///
 /// ```dart
@@ -395,8 +395,8 @@ class NeumorphicDescriptionList extends StatelessWidget {
 }
 
 /// A measure inside a known range (a battery, a quota, a reading): a groove filled to the value, notches at [low]
-/// and [high], the fill in the pigment while the value sits on [optimum]'s side of them and in the ink past them,
-/// with the reading said in words as well. For a task's progress, use [NeumorphicLinearProgressIndicator].
+/// and [high], the fill in the pigment while the value sits on [optimum]'s side of them and in the text colour past them,
+/// with the reading said as text as well. For a task's progress, use [NeumorphicLinearProgressIndicator].
 ///
 /// ```dart
 /// NeumorphicMeter(label: Text('Storage'), value: 42, max: 50, high: 45, valueLabel: Text('42 of 50 GB'))
@@ -435,7 +435,7 @@ class NeumorphicMeter extends StatelessWidget {
   /// Where the reading is best; null: between [low] and [high].
   final double? optimum;
 
-  /// The reading in words; null: a percentage of the range.
+  /// The reading as text; null: a percentage of the range.
   final Widget? valueLabel;
 
   /// Whether the reading is outside the good range, per [low], [high] and [optimum].
@@ -468,8 +468,8 @@ class NeumorphicMeter extends StatelessWidget {
     final groove = neumorphicSizeOf(look, const Size(double.infinity, 10));
     return Semantics(
       container: true,
-      label: neumorphicWordsOf(label),
-      value: neumorphicWordsOf(reading),
+      label: neumorphicStringOf(label),
+      value: neumorphicStringOf(reading),
       hint: off ? words.outOfRange : null,
       child: ExcludeSemantics(
         child: NeumorphicColumn(
@@ -486,7 +486,7 @@ class NeumorphicMeter extends StatelessWidget {
                 reading,
                 style: t.textTheme.caption.tabular
                     .copyWith(
-                      color: off ? c.ink : c.inkSecondary,
+                      color: off ? c.text : c.textSecondary,
                       fontWeight: off ? FontWeight.w700 : FontWeight.w500,
                     )
                     .merge(look.textStyle)
@@ -583,7 +583,7 @@ class _MeterPainter extends CustomPainter {
     // than the groove beside it. Painted before the mirror: the groove's light is already where the light stands.
     final reach = value * size.width;
     if (reach > 0) {
-      final colour = off ? colors.ink : tone ?? colors.pigment;
+      final colour = off ? colors.text : tone ?? colors.pigment;
       final span = Rect.fromLTWH(
         rtl ? size.width - reach : 0,
         0,
@@ -604,7 +604,7 @@ class _MeterPainter extends CustomPainter {
         light: (const Offset(-1, -1), 2),
         dark: (const Offset(1, 1), 2),
         tone: colour,
-        face: neumorphicLinearGradient(span, 90, [colour, colour]),
+        surface: neumorphicLinearGradient(span, 90, [colour, colour]),
         flat: flat,
         elevation: elevation,
       );
@@ -621,7 +621,7 @@ class _MeterPainter extends CustomPainter {
       final x = (m * size.width).roundToDouble();
       canvas.drawRect(
         Rect.fromLTWH(x - 1, 0, 1.5, size.height),
-        neumorphicFillPaint(colors.ground),
+        neumorphicFillPaint(colors.background),
       );
       canvas.drawRect(
         Rect.fromLTWH(x + .5, 0, 1, size.height),
@@ -716,7 +716,7 @@ class NeumorphicStatusView extends StatelessWidget {
   /// A line more.
   final Widget? message;
 
-  /// The action's words.
+  /// The action's text.
   final Widget? actionLabel;
 
   /// The action: retry, or go on.
@@ -743,7 +743,7 @@ class NeumorphicStatusView extends StatelessWidget {
         }
         return Semantics(
           liveRegion: true,
-          label: neumorphicWordsOf(title) ?? words.loading,
+          label: neumorphicStringOf(title) ?? words.loading,
           child: Center(
             child: Padding(
               padding:

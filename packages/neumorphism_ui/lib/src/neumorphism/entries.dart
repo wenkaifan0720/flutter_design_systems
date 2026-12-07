@@ -20,10 +20,10 @@ import 'helpers/geometry.dart'
     show neumorphicLinearGradient, neumorphicStrokePaint;
 import 'helpers/cell_bank.dart';
 import 'helpers/eased_lines.dart';
-import 'helpers/reach.dart' show NeumorphicFacePlace, NeumorphicOwnRoot;
+import 'helpers/reach.dart' show NeumorphicSurfacePlace, NeumorphicOwnRoot;
 import 'helpers/error_line.dart';
 import 'helpers/field_hooks.dart';
-import 'helpers/panel.dart' show neumorphicFieldWords;
+import 'helpers/panel.dart' show neumorphicFieldTextStart;
 import 'editing.dart';
 import 'frames.dart';
 import 'localizations.dart';
@@ -845,7 +845,7 @@ class NeumorphicSelect<T> extends StatefulWidget {
     this.style,
   });
 
-  /// Field face and words before the text-field component theme.
+  /// Field surface and text before the text-field component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -934,7 +934,7 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
       anchor: box.localToGlobal(Offset.zero) & box.size,
       label: widget.labelText,
       matchWidth: true,
-      fieldWords: neumorphicFieldWords(NeumorphicTheme.of(context)),
+      textStart: neumorphicFieldTextStart(NeumorphicTheme.of(context)),
       items: [
         for (final item in widget.options)
           if (item.divider)
@@ -982,8 +982,8 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
         children: [
           if (label != null) ...[
             // A focused select names itself in the pigment's ink, as a focused text field does.
-            NeumorphicLabelInk(
-              lit: _focused,
+            NeumorphicFieldLabel(
+              focused: _focused,
               style: t.textTheme.caption.copyWith(fontWeight: FontWeight.w700),
               child: ExcludeSemantics(child: Text(label)),
             ),
@@ -1015,7 +1015,7 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
           var widest = 0.0;
           for (final o in [
             for (final o in widget.options)
-              if (!o.divider) neumorphicWordsOf(o.label) ?? '',
+              if (!o.divider) neumorphicStringOf(o.label) ?? '',
             // The prompt too, so choosing never moves the face's end.
             widget.hintText ?? NeumorphicLocalizations.of(context).choose,
           ]) {
@@ -1065,7 +1065,7 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
     },
     semanticLabel: [
       if (widget.labelText != null) widget.labelText!,
-      ?neumorphicWordsOf(value),
+      ?neumorphicStringOf(value),
     ].join(', '),
     onPressed: widget.onChanged == null ? null : _show,
     // The arrows open it too, as Enter and Space do: its list opens on the chosen option, or the first, and the
@@ -1157,8 +1157,8 @@ class NeumorphicCheckbox extends StatelessWidget {
     this.style,
   }) : _round = false;
 
-  /// The round form: a raised button that presses in, with an ink tick, when checked. It has no mixed state. In a row
-  /// that names it, the row's words are its label; [semanticLabel] names one that stands alone.
+  /// The round form: a raised button that presses in, with a text colour tick, when checked. It has no mixed state. In a row
+  /// that names it, the row's text is its label; [semanticLabel] names one that stands alone.
   ///
   /// ```dart
   /// NeumorphicCheckbox.round(value: done, onChanged: change)
@@ -1177,7 +1177,7 @@ class NeumorphicCheckbox extends StatelessWidget {
 
   final bool _round;
 
-  /// Mark face, ink and outline before the checkbox theme.
+  /// Mark surface, text colour and outline before the checkbox theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1230,7 +1230,7 @@ class NeumorphicCheckbox extends StatelessWidget {
     // Laid out at its target (RawTapTargetPadding), the mark on the start keyline unless its slot says otherwise: the
     // press, the one spoken node and the box are one, so the words or key beside it never take a press a screen reader
     // says is the mark's. Handed a column's whole width, it stands at the start.
-    final place = NeumorphicFacePlace.of(context);
+    final place = NeumorphicSurfacePlace.of(context);
     return NeumorphicOwnRoot(
       child: RawTapTargetPadding(
         minSize: NeumorphicChromeMetrics.targetOf(context),
@@ -1251,7 +1251,7 @@ class NeumorphicCheckbox extends StatelessWidget {
               (NeumorphicChromeMetrics.targetOf(context).width - 28) / 2,
           // The box is a socket: keyboard focus deepens it, as it does a field's well, and nothing rises round it.
           showFocus: false,
-          faceAlignment: place,
+          surfaceAlignment: place,
           onPressed: onChanged == null ? null : () => onChanged!(_next),
           child: SizedBox.fromSize(
             size: NeumorphicChromeMetrics.targetOf(context),
@@ -1302,7 +1302,7 @@ class NeumorphicCheckbox extends StatelessWidget {
   }
 }
 
-/// The round form of [NeumorphicCheckbox] ([NeumorphicCheckbox.round]): open it's raised, done it's pressed with an ink
+/// The round form of [NeumorphicCheckbox] ([NeumorphicCheckbox.round]): open it's raised, done it's pressed with a text colour
 /// tick. High contrast adds a printed ring.
 class _RoundCheck extends StatelessWidget {
   const _RoundCheck({
@@ -1316,7 +1316,7 @@ class _RoundCheck extends StatelessWidget {
 
   final String? semanticLabel;
 
-  /// Mark face and ink before the checkbox component theme.
+  /// Mark surface and text colour before the checkbox component theme.
   final NeumorphicStyle? style;
 
   /// Whether the check is selected.
@@ -1336,7 +1336,7 @@ class _RoundCheck extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final flat = NeumorphicFlatScope.of(context);
-    final place = NeumorphicFacePlace.of(context);
+    final place = NeumorphicSurfacePlace.of(context);
     return RawTapTargetPadding(
       minSize: Size.square(
         math.max(NeumorphicChromeMetrics.targetOf(context).width, 28.0),
@@ -1360,7 +1360,7 @@ class _RoundCheck extends StatelessWidget {
               (math.max(NeumorphicChromeMetrics.targetOf(context).width, 28.0) -
                   28) /
               2,
-          faceAlignment: place,
+          surfaceAlignment: place,
           child: Builder(
             builder: (context) {
               final states = {
@@ -1411,13 +1411,13 @@ class _RoundCheck extends StatelessWidget {
                               flat: flat,
                               elevation: neumorphicElevation(t, look),
                               tone:
-                                  neumorphicIsColourFace(
+                                  neumorphicIsColourSurface(
                                     look.backgroundColor,
                                     c,
                                   )
                                   ? look.backgroundColor
                                   : null,
-                              face: look.backgroundColor == null
+                              surface: look.backgroundColor == null
                                   ? null
                                   : neumorphicLinearGradient(
                                       Offset.zero & s,
@@ -1437,7 +1437,7 @@ class _RoundCheck extends StatelessWidget {
                               dark: (const Offset(3, 3), 6),
                               flat: flat,
                               elevation: neumorphicElevation(t, look),
-                              face: look.backgroundColor == null
+                              surface: look.backgroundColor == null
                                   ? null
                                   : neumorphicLinearGradient(
                                       Offset.zero & s,
@@ -1452,7 +1452,7 @@ class _RoundCheck extends StatelessWidget {
                               mid,
                               7,
                               neumorphicStrokePaint(
-                                look.foregroundColor ?? c.inkTertiary,
+                                look.foregroundColor ?? c.textTertiary,
                                 2,
                               ),
                             );
@@ -1486,7 +1486,7 @@ class _RoundCheck extends StatelessWidget {
                                     RawGlyph.check,
                                     size: look.iconSize ?? 16,
                                     color:
-                                        look.foregroundColor ?? c.inkSecondary,
+                                        look.foregroundColor ?? c.textSecondary,
                                   ),
                                 ),
                               ),
@@ -1543,7 +1543,7 @@ class _CheckMark extends StatelessWidget {
         ? NeumorphicStyle(
             sideColor: WidgetStateProperty.resolveWith(
               (states) =>
-                  states.contains(WidgetState.error) ? t.colors.ink : null,
+                  states.contains(WidgetState.error) ? t.colors.text : null,
             ),
           )
         : null;
@@ -1574,7 +1574,7 @@ class _CheckMark extends StatelessWidget {
                         size: look.iconSize ?? 16,
                         color:
                             look.foregroundColor ??
-                            (pigmented ? t.colors.onPigment : t.colors.ink),
+                            (pigmented ? t.colors.onPigment : t.colors.text),
                       ),
                     ),
             ),
@@ -1585,7 +1585,7 @@ class _CheckMark extends StatelessWidget {
   }
 }
 
-/// A check and its words as one target and one spoken control.
+/// A check and its text as one target and one spoken control.
 ///
 /// ```dart
 /// NeumorphicCheckRow(label: Text('Remember this'), value: remember, onChanged: change)
@@ -1605,7 +1605,7 @@ class NeumorphicCheckRow extends StatelessWidget {
     this.style,
   });
 
-  /// Checkbox mark and row words before the checkbox theme.
+  /// Checkbox mark and row text before the checkbox theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1655,14 +1655,14 @@ class NeumorphicCheckRow extends StatelessWidget {
       // A row that holds a control passes its press to the control: the row stays flat and the control moves.
       pressRelief: false,
       shape: cell?.border,
-      faceOutset: cell?.outset ?? EdgeInsets.zero,
+      surfaceOutset: cell?.outset ?? EdgeInsets.zero,
       focusReach: cell == null ? 1 : .5,
       showFocus: cell != null,
 
       button: false,
       semanticLabel: [
-        ?neumorphicWordsOf(label),
-        ?neumorphicWordsOf(subtitle),
+        ?neumorphicStringOf(label),
+        ?neumorphicStringOf(subtitle),
       ].join(', '),
       onPressed: onChanged == null
           ? null
@@ -1769,7 +1769,7 @@ class NeumorphicCheckRow extends StatelessWidget {
 }
 
 /// One radio choice; the group holds the selected value. [trailingText] is a figure at the end of the label's line: a
-/// delivery's or a plan's price. [suffix] follows the words right beside them: a palette's swatches.
+/// delivery's or a plan's price. [suffix] follows the text right beside them: a palette's swatches.
 ///
 /// ```dart
 /// NeumorphicRadio('next', label: Text('Next day'), note: Text('Tomorrow by 18:00'), trailingText: Text('£6.00'))
@@ -1798,7 +1798,7 @@ class NeumorphicRadio<T> {
   /// A figure at the end of the label's line, on its baseline: a price. A long label wraps before it moves the figure.
   final Widget? trailingText;
 
-  /// What follows the words, right beside them at any width, as an input's suffix follows its text: a palette's
+  /// What follows the text, right beside them at any width, as an input's suffix follows its text: a palette's
   /// swatches, so they read as that palette's colours. It is drawn, not read: the [label] names the choice.
   final Widget? suffix;
 
@@ -1834,7 +1834,7 @@ class NeumorphicRadioGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// Mark face and group words before the radio theme.
+  /// Mark surface and group text before the radio theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1913,7 +1913,7 @@ class NeumorphicRadioGroup<T> extends StatelessWidget {
 
 /// One option of a [NeumorphicRadioGroup]: Flutter's [RawRadio] on the group's registry, which takes the focus, the tap
 /// and the keys and says the option is checked and one of a group, drawing the look's row: a socket whose dot carries
-/// the choice, the words beside it.
+/// the choice, the text beside it.
 class _NeumorphicRadioOption<T> extends StatefulWidget {
   const _NeumorphicRadioOption({
     super.key,
@@ -1966,16 +1966,16 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
           final selected = radio.value ?? widget.chosen;
           return Semantics(
             label: [
-              ?neumorphicWordsOf(o.label),
-              ?neumorphicWordsOf(o.trailingText),
-              ?neumorphicWordsOf(o.note),
+              ?neumorphicStringOf(o.label),
+              ?neumorphicStringOf(o.trailingText),
+              ?neumorphicStringOf(o.note),
             ].join(', '),
             child: ExcludeSemantics(
               // All of it takes a press, its gaps too, as RawRadio's
               // detector finds only what the face paints.
               child: Listener(
                 behavior: HitTestBehavior.opaque,
-                child: NeumorphicTapFace(
+                child: NeumorphicTapSurface(
                   // RawRadio's hover, focus and out of use, and pressed while a press is down on it. The row draws the
                   // choice itself, in the socket's dot.
                   states: {
@@ -2172,7 +2172,7 @@ class NeumorphicButtonSegment<T> {
   /// The glyph displayed with the content.
   final Widget? icon;
 
-  /// Spoken words when the visible abbreviation needs expansion.
+  /// Spoken text when the visible abbreviation needs expansion.
   final String? semanticLabel;
 
   /// Whether the control accepts user interaction.
@@ -2189,24 +2189,24 @@ class NeumorphicButtonSegment<T> {
   int get hashCode => Object.hash(value, label, icon, semanticLabel, enabled);
 }
 
-/// Whether two inks differ enough to tell a state by colour alone: more than a tenth of the range, summed over the
+/// Whether two text colours differ enough to tell a state by colour alone: more than a tenth of the range, summed over the
 /// channels.
 bool _toldApart(Color a, Color b) =>
     (a.r - b.r).abs() + (a.g - b.g).abs() + (a.b - b.b).abs() > .1;
 
 /// Whether a chosen segment's tint can't tell it from the wall: the pigment is a grey (no hue between its channels), or
-/// its lit ink is the ink's own colour. The choice would rest on the well's depth alone, which by night on a grey wall
+/// its lit text colour is the text colour's own colour. The choice would rest on the well's depth alone, which in dark mode on a grey wall
 /// barely shows.
 bool _greyChoice(NeumorphicColors c) {
   final p = c.pigment;
   final hue =
       math.max(p.r, math.max(p.g, p.b)) - math.min(p.r, math.min(p.g, p.b));
-  return hue < .04 || !_toldApart(c.pigmentInkLit, c.ink);
+  return hue < .04 || !_toldApart(c.pigmentTextOnTint, c.text);
 }
 
 /// A bank of segments choosing one value, with a roving keyboard path. The bank is one raised part split by
 /// full-height engraved seams into equal cells; the chosen segment is its whole cell pressed in, flush to the bank's
-/// rim and the seams, under one even tint of the pigment. Its outer corners are the bank's own, concentric, and its
+/// edge and the seams, under one even tint of the pigment. Its outer corners are the bank's own, concentric, and its
 /// inner corners are square. The bank is as tall as a field; when its cells can't share a row, up to four stand one
 /// to a row, and more wrap into even rows. A screen reader meets the bank as a
 /// radio group named by [semanticLabel] and each segment as a radio of it,
@@ -2226,7 +2226,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// Segment faces and words before the segmented-button theme.
+  /// Segment surfaces and text before the segmented-button theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -2264,7 +2264,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
     TextStyle words(bool selected) => t.textTheme.body
         .copyWith(
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          color: selected ? t.colors.ink : t.colors.inkTertiary,
+          color: selected ? t.colors.text : t.colors.textTertiary,
         )
         .merge(bankLook.textStyle);
     final scaler = MediaQuery.textScalerOf(context);
@@ -2286,7 +2286,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
       least = math.max(
         least,
         neumorphicWidestWord(
-              neumorphicWordsOf(o.label) ?? '',
+              neumorphicStringOf(o.label) ?? '',
               words(true),
               textScaler: scaler,
             ) +
@@ -2315,7 +2315,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
             corners: bankLook.corners,
             shape: bankLook.shape,
             cell: neumorphicGivenSize(bankLook),
-            // In a row with no bound the bank takes the kit's 104 a choice, its total whatever the labels; cells
+            // In a row with no bound the bank takes the look's 104 a choice, its total whatever the labels; cells
             // whose widest word won't fit that wrap to a second row rather than squeeze it.
             naturalWidth: segments.length * 104.0,
             contentHeight: (cellWidth) {
@@ -2324,7 +2324,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
                 final painter =
                     TextPainter(
                       text: TextSpan(
-                        text: neumorphicWordsOf(o.label) ?? '',
+                        text: neumorphicStringOf(o.label) ?? '',
                         style: words(true),
                       ),
                       textDirection: dir,
@@ -2362,13 +2362,13 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
                   pressRelief: !selected,
                   focusNode: node,
                   onKeyEvent: (_, e) => key(e),
-                  semanticLabel: o.semanticLabel ?? neumorphicWordsOf(o.label),
+                  semanticLabel: o.semanticLabel ?? neumorphicStringOf(o.label),
                   selected: selected,
                   checked: selected,
                   inMutuallyExclusiveGroup: true,
                   button: false,
                   onPressed: enabled ? () => onChanged!(o.value) : null,
-                  child: NeumorphicCellFace(
+                  child: NeumorphicCellSurface(
                     child: Builder(
                       builder: (context) {
                         final states = {
@@ -2398,8 +2398,8 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
                                       color:
                                           look.foregroundColor ??
                                           (selected
-                                              ? t.colors.pigmentInkLit
-                                              : t.colors.inkTertiary),
+                                              ? t.colors.pigmentTextOnTint
+                                              : t.colors.textTertiary),
                                     ),
                                     const SizedBox(width: 8),
                                   ],
@@ -2410,7 +2410,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
                                       ConstrainedBox(
                                         constraints: BoxConstraints(
                                           minWidth: boldWidth(
-                                            neumorphicWordsOf(o.label) ?? '',
+                                            neumorphicStringOf(o.label) ?? '',
                                           ),
                                         ),
                                         child: neumorphicText(
@@ -2431,10 +2431,12 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
                                                 decorationColor:
                                                     RawPalette.mostReadable(
                                                       [
-                                                        t.colors.pigmentInkLit,
-                                                        t.colors.ink,
+                                                        t
+                                                            .colors
+                                                            .pigmentTextOnTint,
+                                                        t.colors.text,
                                                       ],
-                                                      on: [t.colors.ground],
+                                                      on: [t.colors.background],
                                                     ),
                                                 decorationThickness: 2,
                                               ),
@@ -2710,7 +2712,7 @@ class NeumorphicRating extends StatelessWidget {
     final target =
         look.tapTargetSize?.width ??
         math.max(size + 16, NeumorphicChromeMetrics.targetOf(context).width);
-    final place = NeumorphicFacePlace.of(context);
+    final place = NeumorphicSurfacePlace.of(context);
     // A star held down sinks ([_StarTarget]). The rating's focus raises the whole row of stars ([_RatingRise]): the
     // rating is one stop, and the stars filled say the score the keys move.
     return own(
@@ -2732,14 +2734,14 @@ class NeumorphicRating extends StatelessWidget {
             itemBuilder: (context, item) => _StarTarget(
               item: item,
               lit: lit,
-              builder: (context, states) => NeumorphicTapFace(
+              builder: (context, states) => NeumorphicTapSurface(
                 states: states,
                 shape: neumorphicCut(context, look, t.shapes.circle()),
                 round: true,
                 // A press sinks a disc 6 round the star wherever the star stands in its target.
                 focusInset: (target - size) / 2,
-                faceOutset: const EdgeInsets.all(6),
-                faceAlignment: place,
+                surfaceOutset: const EdgeInsets.all(6),
+                surfaceAlignment: place,
                 child: SizedBox.square(
                   dimension: target,
                   child: Align(
@@ -2771,7 +2773,7 @@ class NeumorphicRating extends StatelessWidget {
   }
 }
 
-/// One star's target in a [NeumorphicRating]: the face's states for it. A finger or a button held down on a star sinks
+/// One star's target in a [NeumorphicRating]: the surface's states for it. A finger or a button held down on a star sinks
 /// that star alone: the star [RawRating] reports pressed (the one under the pointer, a drag's too), or the one this
 /// target heard go down first.
 class _StarTarget extends StatefulWidget {
@@ -2821,7 +2823,7 @@ class _StarTargetState extends State<_StarTarget> {
 }
 
 /// A rating's keyboard focus: its row of stars rises off the wall as one part ([neumorphicPaintFocusLift] round a
-/// capsule 6 past the stars' faces), as a raised part rises. The stars stay as they are.
+/// capsule 6 past the stars' surfaces), as a raised part rises. The stars stay as they are.
 class _RatingRise extends StatefulWidget {
   const _RatingRise({
     required this.count,
@@ -2922,7 +2924,7 @@ class _RatingRisePainter extends CustomPainter {
 }
 
 /// A star in relief: given, it stands raised and lit in the pigment; not given, it is pressed into the wall. Flat (a
-/// washed-out screen, a rating out of use) the given star keeps the pigment and the rest keep a quiet outline.
+/// tinted-out screen, a rating out of use) the given star keeps the pigment and the rest keep a quiet outline.
 class _StarPainter extends CustomPainter {
   const _StarPainter(
     this.fill,
@@ -2937,7 +2939,7 @@ class _StarPainter extends CustomPainter {
   /// Whether the stars run right to left: a part-given star fills from its start, the right.
   final bool rtl;
 
-  /// A given star's colour; null: the pigment's moulded face.
+  /// A given star's colour; null: the pigment's moulded surface.
   final Color? tone;
   final double fill, rule;
   final NeumorphicColors colors;
@@ -2980,7 +2982,7 @@ class _StarPainter extends CustomPainter {
         colors,
         light: (const Offset(-1, -1) * d, 2 * d),
         dark: (const Offset(1.2, 1.2) * d, 2.4 * d),
-        face: LinearGradient(
+        surface: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [floor, floor],
@@ -3019,7 +3021,7 @@ class _StarPainter extends CustomPainter {
         light: (const Offset(-1.2, -1.2) * d, 2.4 * d),
         dark: (const Offset(1.4, 1.4) * d, 3 * d),
         lightColor: Color.lerp(colors.highlight, colors.pigmentHi, .35),
-        face: LinearGradient(
+        surface: LinearGradient(
           begin: colors.light,
           end: -colors.light,
           colors: [
@@ -3049,7 +3051,7 @@ class _StarPainter extends CustomPainter {
 
 /// Where files are dropped or chosen: a pressed well with an upload mark, a title and a hint, and a button that
 /// opens the chooser. The host listens for drags (a drop package on the web and desktop) and sets [active] while
-/// files are held over it; the well then lifts its rim and says to let go. Chosen files list under it as chips
+/// files are held over it; the well then lifts its edge and says to let go. Chosen files list under it as chips
 /// that [onRemove] takes away.
 ///
 /// ```dart
@@ -3075,7 +3077,7 @@ class NeumorphicFileUpload extends StatelessWidget {
   /// What the well takes: kinds and sizes.
   final Widget? hint;
 
-  /// The chooser button's words; null says 'Choose files'.
+  /// The chooser button's text; null says 'Choose files'.
   final Widget? buttonLabel;
 
   /// Opens the file chooser. Null disables the button.
@@ -3113,8 +3115,8 @@ class NeumorphicFileUpload extends StatelessWidget {
       children: [
         Semantics(
           container: true,
-          label: neumorphicWordsOf(heading),
-          hint: neumorphicWordsOf(hint),
+          label: neumorphicStringOf(heading),
+          hint: neumorphicStringOf(hint),
           explicitChildNodes: true,
           child: neumorphicSized(
             look,
@@ -3124,7 +3126,7 @@ class NeumorphicFileUpload extends StatelessWidget {
                   : NeumorphicSurfaceLevel.groove,
               radius: t.shapes.well,
               outlined: active,
-              style: neumorphicFaceStyle([style, t.fileUploadStyle]),
+              style: neumorphicSurfaceStyle([style, t.fileUploadStyle]),
               states: {if (active) WidgetState.selected},
               padding:
                   look.padding(Directionality.of(context)) ??

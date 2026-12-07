@@ -24,7 +24,7 @@ class NeumorphicActionBar extends StatelessWidget {
   );
 }
 
-/// Whether [context] stands in a [NeumorphicActionBar]: a key there keeps to its words side by side, and takes the
+/// Whether [context] stands in a [NeumorphicActionBar]: a key there keeps to its text side by side, and takes the
 /// slab's width when the bar stacks the keys.
 bool neumorphicInActionBar(BuildContext context) =>
     context.getInheritedWidgetOfExactType<_InActionBar>() != null;

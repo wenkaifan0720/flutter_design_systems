@@ -731,7 +731,9 @@ void main() {
               'NeumorphicMenu' =>
                 w is CustomPaint &&
                     [w.painter, w.foregroundPainter].any(
-                      (p) => p is NeumorphicPanelRowRaise && (p.focus || p.rim),
+                      (p) =>
+                          p is NeumorphicPanelRowRaise &&
+                          (p.focus || p.shadingOnly),
                     ),
               // The slider lifts its thumb, the raised part that moves (its
               // groove stays a hollow), and the rating its row of stars; the

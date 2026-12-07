@@ -127,7 +127,7 @@ class NeumorphicBanner extends StatelessWidget {
                   context,
                   glyph,
                   size: glyphSize,
-                  color: t.colors.ink,
+                  color: t.colors.text,
                 ),
               ),
             ),
@@ -140,7 +140,7 @@ class NeumorphicBanner extends StatelessWidget {
                 context,
                 glyph,
                 size: glyphSize + 4,
-                color: t.colors.ink,
+                color: t.colors.text,
               ),
             ),
           );
@@ -315,7 +315,7 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
   /// An accessible description of the operation.
   final String? semanticLabel;
 
-  /// An optional colour overriding the pigment of the arc (a busy button gives its own words' colour).
+  /// An optional colour overriding the pigment of the arc (a busy button gives its own text's colour).
   final Color? color;
 
   /// The indicator diameter in logical pixels.
@@ -418,8 +418,9 @@ class _CircleProgressPainter extends CustomPainter {
       light: (const Offset(-1, -1), 2),
       dark: (const Offset(1, 1), 2),
       // A busy action supplies its own material beneath the progress ring.
-      face: const LinearGradient(colors: [Color(0x00000000), Color(0x00000000)])
-          .createShader(rect),
+      surface: const LinearGradient(
+        colors: [Color(0x00000000), Color(0x00000000)],
+      ).createShader(rect),
       flat: flat,
       elevation: elevation,
     );
@@ -532,8 +533,8 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
       role: progress == null
           ? SemanticsRole.loadingSpinner
           : SemanticsRole.progressBar,
-      label: neumorphicWordsOf(label),
-      hint: neumorphicWordsOf(note),
+      label: neumorphicStringOf(label),
+      hint: neumorphicStringOf(note),
       minValue: progress == null ? null : '0',
       maxValue: progress == null ? null : '100',
       value: progress == null ? null : (progress * 100).round().toString(),
@@ -700,8 +701,9 @@ class _LineProgressPainter extends CustomPainter {
       colors,
       light: light,
       dark: dark,
-      face: const LinearGradient(colors: [Color(0x00000000), Color(0x00000000)])
-          .createShader(fill),
+      surface: const LinearGradient(
+        colors: [Color(0x00000000), Color(0x00000000)],
+      ).createShader(fill),
       tone: tone ?? colors.pigment,
       flat: flat,
       elevation: elevation,
@@ -897,7 +899,7 @@ class _SkeletonPainter extends CustomPainter {
       colors,
       light: (const Offset(-2, -2) * k, 4 * k),
       dark: (const Offset(2, 2) * k, 4 * k),
-      face: well,
+      surface: well,
       flat: flat,
       elevation: elevation,
     );
@@ -994,7 +996,7 @@ class NeumorphicSuccessState extends StatelessWidget {
                       context,
                       RawGlyph.check,
                       size: look.iconSize ?? 30,
-                      color: look.foregroundColor ?? t.colors.ink,
+                      color: look.foregroundColor ?? t.colors.text,
                     ),
                   ),
                 ),
@@ -1046,7 +1048,7 @@ class NeumorphicSuccessState extends StatelessWidget {
 /// portrait or a key: two bumps of one surface stand side by side and never stack.
 const double _badgeOverlap = 0;
 
-/// A count on a small raised bead, its figure in the ink. A count that goes up warms the bead with the pigment for a
+/// A count on a small raised bead, its figure in the text colour. A count that goes up warms the bead with the pigment for a
 /// moment, the look's sign of something new. Zero disappears, and large counts use a plus sign.
 ///
 /// ```dart
@@ -1093,7 +1095,7 @@ class NeumorphicBadge extends StatelessWidget {
     final look = neumorphicStyleOf([style, t.badgeStyle], const {});
     var shape = neumorphicCut(context, look, t.shapes.capsule);
     final text = t.textTheme.micro
-        .copyWith(color: t.colors.ink, fontWeight: FontWeight.w700)
+        .copyWith(color: t.colors.text, fontWeight: FontWeight.w700)
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
     final padding =

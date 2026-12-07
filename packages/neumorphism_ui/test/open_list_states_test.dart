@@ -17,7 +17,7 @@ Set<String> _painters(WidgetTester tester, Finder of) => {
     find.descendant(of: of, matching: find.byType(CustomPaint)),
   ))
     for (final q in [p.painter, p.foregroundPainter])
-      if (q is NeumorphicPanelRowRaise && (q.focus || q.rim))
+      if (q is NeumorphicPanelRowRaise && (q.focus || q.shadingOnly))
         _keys
       else if (q != null)
         q.runtimeType.toString(),

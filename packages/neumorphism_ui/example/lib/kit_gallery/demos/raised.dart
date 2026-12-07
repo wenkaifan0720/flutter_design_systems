@@ -72,7 +72,7 @@ class _RaisedScreen extends StatelessWidget {
               // the wall and turn a layer's light cast into a halo on every side.
               if (scrim)
                 ColoredBox(
-                  color: context.neumorphicTheme.colors.ground.withValues(
+                  color: context.neumorphicTheme.colors.background.withValues(
                     alpha: .72,
                   ),
                 ),
@@ -216,7 +216,7 @@ Widget kitSpecimenTooltip() => const SizedBox(
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        NeumorphicTooltipFace(message: 'About this space'),
+        NeumorphicTooltipSurface(message: 'About this space'),
         SizedBox(height: 12),
         NeumorphicRoundButton(
           Icon(NeumorphicGlyphs.info),

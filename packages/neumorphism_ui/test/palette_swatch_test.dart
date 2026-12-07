@@ -32,14 +32,14 @@ void main() {
       for (final brightness in Brightness.values) {
         final c = neumorphicPaletteTheme(palette.id, brightness).colors;
         final grounds = {
-          'ground': c.ground,
-          'faceStart': c.faceStart,
-          'faceEnd': c.faceEnd,
+          'ground': c.background,
+          'faceStart': c.surfaceStart,
+          'faceEnd': c.surfaceEnd,
           'wellStart': c.wellStart,
           'wellEnd': c.wellEnd,
         };
         for (final MapEntry(key: name, value: ground) in grounds.entries) {
-          final paper = Color.alphaBlend(ground, c.ground);
+          final paper = Color.alphaBlend(ground, c.background);
           final ratio = _contrast(c.quiet, paper);
           if (ratio < 3) {
             short.add(

@@ -814,7 +814,7 @@ void main() {
                       disableAnimations: true,
                     ),
                     child: ColoredBox(
-                      color: theme.colors.ground,
+                      color: theme.colors.background,
                       child: Align(
                         alignment: Alignment.topCenter,
                         child: Padding(
@@ -952,7 +952,7 @@ void main() {
                       disableAnimations: true,
                     ),
                     child: ColoredBox(
-                      color: theme.colors.ground,
+                      color: theme.colors.background,
                       child: Align(
                         alignment: Alignment.topCenter,
                         child: Padding(
@@ -1022,7 +1022,7 @@ void main() {
               child: MediaQuery(
                 data: MediaQueryData(size: size, disableAnimations: true),
                 child: ColoredBox(
-                  color: theme.colors.ground,
+                  color: theme.colors.background,
                   child: Align(
                     alignment: Alignment.topCenter,
                     child: Padding(

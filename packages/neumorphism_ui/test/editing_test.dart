@@ -247,7 +247,7 @@ void main() {
             .first,
       );
       final decoration = face.decoration as ShapeDecoration;
-      expect(decoration.color, day.colors.ground);
+      expect(decoration.color, day.colors.background);
       // No printed rim: the relief draws the menu's edge.
       expect((decoration.shape as OutlinedBorder).side, BorderSide.none);
       expect(decoration.shadows!.map((shadow) => shadow.color), [

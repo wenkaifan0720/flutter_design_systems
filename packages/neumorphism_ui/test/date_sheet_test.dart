@@ -18,10 +18,10 @@ Finder _day(int day) => find.byWidgetPredicate(
 List<int> _hovered(WidgetTester tester) => [
   for (var d = 1; d <= 30; d++)
     if (tester
-        .widgetList<NeumorphicDayFace>(
+        .widgetList<NeumorphicDaySurface>(
           find.descendant(
             of: _day(d),
-            matching: find.byType(NeumorphicDayFace),
+            matching: find.byType(NeumorphicDaySurface),
           ),
         )
         .any((f) => f.hovered || f.states.contains(WidgetState.hovered)))

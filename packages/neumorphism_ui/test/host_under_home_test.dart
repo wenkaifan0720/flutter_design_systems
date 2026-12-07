@@ -61,7 +61,7 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: NeumorphicTheme.of(context).colors.ground,
+    color: NeumorphicTheme.of(context).colors.background,
     child: Center(
       child: SizedBox(
         width: 320,

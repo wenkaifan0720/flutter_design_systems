@@ -25,7 +25,7 @@ void main() {
       expect(desk.colors, text.colors);
       expect(desk.typeface, text.typeface);
       final inNight = text.copyWith(colors: night.colors);
-      expect(inNight.body.color, night.colors.ink);
+      expect(inNight.body.color, night.colors.text);
       expect(inNight.desk, text.desk);
     });
 
@@ -35,7 +35,7 @@ void main() {
       expect(NeumorphicTextTheme.lerp(a, b, 0), a);
       expect(NeumorphicTextTheme.lerp(a, b, 1), b);
       final half = NeumorphicTextTheme.lerp(a, b, .5);
-      expect(half.body.color, Color.lerp(a.colors.ink, b.colors.ink, .5));
+      expect(half.body.color, Color.lerp(a.colors.text, b.colors.text, .5));
       expect(NeumorphicTextTheme.lerp(a, b, .4).desk, isFalse);
       expect(half.desk, isTrue);
     });
@@ -46,10 +46,10 @@ void main() {
       final c = day.colors;
       expect(c.copyWith(), c);
       const red = Color(0xFFD03030);
-      final inked = c.copyWith(ink: red, dark: true);
-      expect(inked.ink, red);
+      final inked = c.copyWith(text: red, dark: true);
+      expect(inked.text, red);
       expect(inked.dark, isTrue);
-      expect(inked.ground, c.ground);
+      expect(inked.background, c.background);
       expect(inked.accent, c.accent);
       expect(inked, isNot(c));
     });
@@ -60,16 +60,16 @@ void main() {
       final painted = c.copyWith(pigment: green, onPigment: white);
       expect(painted.accent, green);
       expect(painted.onAccent, white);
-      expect(painted.accentInk, c.accentInk);
-      final inked = c.copyWith(pigmentInk: white);
-      expect(inked.accentInk, white);
+      expect(painted.accentText, c.accentText);
+      final inked = c.copyWith(pigmentText: white);
+      expect(inked.accentText, white);
       expect(inked.accent, c.accent);
     });
 
     test('a theme takes the copy', () {
-      final colors = day.colors.copyWith(ground: const Color(0xFFE8E3ED));
+      final colors = day.colors.copyWith(background: const Color(0xFFE8E3ED));
       final theme = day.copyWith(colors: colors);
-      expect(theme.colors.ground, const Color(0xFFE8E3ED));
+      expect(theme.colors.background, const Color(0xFFE8E3ED));
       expect(theme.textTheme.colors, colors);
     });
   });

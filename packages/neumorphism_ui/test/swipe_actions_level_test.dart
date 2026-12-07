@@ -82,7 +82,7 @@ void main() {
             ))!;
             image.dispose();
           });
-          final ground = NeumorphicTheme.of(delete).colors.ground;
+          final ground = NeumorphicTheme.of(delete).colors.background;
           int channel(double c) => (c * 255).round();
           final g = [channel(ground.r), channel(ground.g), channel(ground.b)];
           // The painted rows of a column just inside a face's start edge, clear of its words: its rim or its pigment

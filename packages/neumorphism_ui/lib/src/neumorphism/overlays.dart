@@ -56,7 +56,7 @@ class NeumorphicPopover extends StatelessWidget {
   /// What the popover holds.
   final Widget content;
 
-  /// The side of the trigger it opens on; it flips when there is no room.
+  /// The side of the trigger it opens on; it flips when there is no space.
   final RawPopoverSide side;
 
   /// How it lines up with the trigger along that side.
@@ -133,7 +133,7 @@ class NeumorphicPopover extends StatelessWidget {
 }
 
 /// A preview on a raised panel while the pointer rests on [child] (or focus reaches it), gone when both leave: a
-/// person's card over their name. Touch has no hover: give the same words a page of their own.
+/// person's card over their name. Touch has no hover: give the same text a page of their own.
 ///
 /// ```dart
 /// NeumorphicHoverCard(content: const Text('Host since 2019'), child: NeumorphicLink(onPressed: openMarta, child: Text('Marta')))
@@ -261,7 +261,7 @@ class NeumorphicSheet extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: neumorphicWordsOf(title),
+      label: neumorphicStringOf(title),
       child: NeumorphicSurface(
         cast: NeumorphicSurfaceLevel.slab,
         style: style,
@@ -396,8 +396,8 @@ class NeumorphicCommand extends StatelessWidget {
   final bool autofocus;
 
   /// The palette's own style, over the theme's [NeumorphicThemeData.commandStyle]: its rows take it over the menu
-  /// style, its most or fixed height is the list's, its words the group names' and the empty note's, its icon size and
-  /// ink the search glyph's.
+  /// style, its most or fixed height is the list's, its text the group names' and the empty note's, its icon size and
+  /// text colour the search glyph's.
   ///
   /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
@@ -484,7 +484,7 @@ RawCommandPalette _palette({
             size: look.iconSize ?? 18,
             color:
                 look.foregroundColor ??
-                NeumorphicTheme.of(context).colors.inkTertiary,
+                NeumorphicTheme.of(context).colors.textTertiary,
           );
         },
       ),
@@ -658,7 +658,7 @@ class NeumorphicMenuBar extends StatelessWidget {
                       entry.label,
                       style: t.textTheme.body
                           .copyWith(
-                            color: entry.enabled ? c.ink : c.inkTertiary,
+                            color: entry.enabled ? c.text : c.textTertiary,
                             fontWeight: open
                                 ? FontWeight.w700
                                 : FontWeight.w500,
@@ -740,7 +740,7 @@ Widget _menuRow(
 /// A menu of commands over [child], where the user asks for one: a right click or a long press opens it at the pointer,
 /// Shift+F10 or the Menu key at the focused control inside, and a screen reader finds Show menu among the region's
 /// actions. Its rows are a menu bar's: commands with their keys, checks, submenus and engraved dividers; the pointer's
-/// row is the lit one, and a letter jumps. Escape or a tap outside closes it and the focus goes back; a command closes it,
+/// row is the highlighted one, and a letter jumps. Escape or a tap outside closes it and the focus goes back; a command closes it,
 /// then runs. On the web the browser's own menu stays shut over [child].
 ///
 /// ```dart

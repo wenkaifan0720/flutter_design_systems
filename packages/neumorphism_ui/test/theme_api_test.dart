@@ -67,7 +67,7 @@ void main() {
       );
       await tester.tap(find.text('Custom action'));
       expect(calls, 1);
-      expect(day.colors.accentInk.a, 1);
+      expect(day.colors.accentText.a, 1);
       expect(tester.takeException(), isNull);
     },
   );
@@ -95,10 +95,10 @@ void main() {
     );
     final mid = NeumorphicThemeData.lerp(day, night, .5);
     expect(
-      mid.colors.ground,
-      Color.lerp(day.colors.ground, night.colors.ground, .5),
+      mid.colors.background,
+      Color.lerp(day.colors.background, night.colors.background, .5),
     );
-    expect(mid.colors.ink, Color.lerp(day.colors.ink, night.colors.ink, .5));
+    expect(mid.colors.text, Color.lerp(day.colors.text, night.colors.text, .5));
   });
 
   test('every preset lerps to every other without a fault', () {
@@ -110,7 +110,7 @@ void main() {
             neumorphicPaletteTheme(b, Brightness.dark),
             t,
           );
-          expect(m.colors.ground.a, 1.0);
+          expect(m.colors.background.a, 1.0);
         }
       }
     }
@@ -230,7 +230,7 @@ void main() {
       expect(pressed, 1);
       expect(find.byType(InkWell), findsNothing, reason: 'no ink anywhere');
       final editable = tester.widget<EditableText>(find.byType(EditableText));
-      expect(editable.cursorColor, day.colors.ink);
+      expect(editable.cursorColor, day.colors.text);
     });
   }
 
@@ -252,8 +252,8 @@ void main() {
     expect(seen!.colors, day.colors);
     await tester.pumpWidget(build(night));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(seen!.colors.ground, isNot(day.colors.ground));
-    expect(seen!.colors.ground, isNot(night.colors.ground));
+    expect(seen!.colors.background, isNot(day.colors.background));
+    expect(seen!.colors.background, isNot(night.colors.background));
     await tester.pump(const Duration(milliseconds: 100));
     expect(seen!.colors, night.colors);
   });

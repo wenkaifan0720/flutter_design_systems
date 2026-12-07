@@ -210,7 +210,8 @@ class NeumorphicDisclosure extends StatefulWidget {
   /// Whether the control accepts user interaction.
   final bool enabled;
 
-  /// Whether this is the first row, without a preceding separator.
+  /// No rule above, whatever its list says. False (the default) asks the list ([NeumorphicListPosition]):
+  /// [NeumorphicList] and [NeumorphicRailSet] tell their first row.
   final bool isFirst;
 
   /// An optional externally owned focus node.
@@ -308,7 +309,7 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
       t.disclosureStyle,
     ], const {}).side;
     return NeumorphicRuled(
-      rule: !widget.isFirst,
+      rule: !NeumorphicListPosition.isFirst(context, widget.isFirst),
       style: rule == null
           ? null
           : NeumorphicStyle(side: WidgetStatePropertyAll(rule)),
@@ -319,8 +320,8 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
           NeumorphicTap(
             autofocus: widget.autofocus,
             semanticLabel: [
-              ?neumorphicWordsOf(widget.title),
-              ?neumorphicWordsOf(widget.subtitle),
+              ?neumorphicStringOf(widget.title),
+              ?neumorphicStringOf(widget.subtitle),
             ].join(', '),
             expanded: _open,
             focusNode: _headFocus,
@@ -374,7 +375,7 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
                           child: neumorphicGlyph(
                             context,
                             RawGlyph.expand,
-                            color: look.foregroundColor ?? t.colors.ink,
+                            color: look.foregroundColor ?? t.colors.text,
                             size: look.iconSize ?? 20,
                           ),
                         ),
@@ -562,7 +563,7 @@ class NeumorphicTable extends StatelessWidget {
       [
         for (var i = 0; i < row.cells.length && i < columns.length; i++)
           if (row.cells[i] is! Widget)
-            '${neumorphicWordsOf(columns[i].label) ?? ''}: ${row.cells[i]}',
+            '${neumorphicStringOf(columns[i].label) ?? ''}: ${row.cells[i]}',
       ].join(', ');
   Widget _row(
     BuildContext context,

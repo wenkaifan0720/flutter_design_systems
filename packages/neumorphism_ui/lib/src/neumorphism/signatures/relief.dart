@@ -32,10 +32,12 @@ class NeumorphicBay {
     this.figure,
     this.note,
     this.noteIcon,
-    this.lit = 0,
+    double windowLight = 0,
+    @Deprecated('Use windowLight. This was deprecated in neumorphism_ui 4.1.0.')
+    double? lit,
     this.flag,
     this.onPressed,
-  });
+  }) : windowLight = lit ?? windowLight;
 
   /// The name displayed for this item.
   final String name;
@@ -50,7 +52,11 @@ class NeumorphicBay {
   final Widget? noteIcon;
 
   /// 0 to 1: how much light is in its window. Over 0 it's live: an LED at the crown, its note in the pigment.
-  final double lit;
+  final double windowLight;
+
+  /// 0 to 1: how much light is in its window. Over 0 it's live: an LED at the crown, its note in the pigment.
+  @Deprecated('Use windowLight. This was deprecated in neumorphism_ui 4.1.0.')
+  double get lit => windowLight;
 
   /// A glyph on the pigment at the window's crown: this one wants you. Use it for one bay.
   final Widget? flag;
@@ -99,9 +105,9 @@ void _paintBand(
     light: light,
     dark: dark,
     darkColor: darkColor,
-    face: neumorphicLinearGradient(box, 180, [c.faceStart, c.faceEnd]),
+    surface: neumorphicLinearGradient(box, 180, [c.surfaceStart, c.surfaceEnd]),
     flat: flat,
-    rim: false,
+    innerHighlight: false,
   );
   if (flat) {
     canvas.drawPath(shape, neumorphicStrokePaint(c.quiet, 1));
@@ -111,7 +117,7 @@ void _paintBand(
   canvas.clipPath(shape);
   canvas.drawRect(
     Rect.fromLTWH(box.left, box.top, box.width, 1),
-    neumorphicFillPaint(c.rim),
+    neumorphicFillPaint(c.innerHighlight),
   );
   canvas.drawRect(
     Rect.fromLTWH(box.left, box.bottom - 1, box.width, 1),
@@ -183,8 +189,8 @@ class _WallPainter extends CustomPainter {
       box,
       Paint()
         ..shader = neumorphicLinearGradient(box, c.litAngle(145), [
-          c.faceStart,
-          c.faceEnd,
+          c.surfaceStart,
+          c.surfaceEnd,
         ]),
     );
     if (flat) {
@@ -199,7 +205,7 @@ class _WallPainter extends CustomPainter {
           1,
           box.height,
         ),
-        neumorphicFillPaint(c.rim),
+        neumorphicFillPaint(c.innerHighlight),
       );
       canvas.drawRect(
         Rect.fromLTWH(
@@ -308,16 +314,18 @@ class _BayCell extends StatelessWidget {
       weight: FontWeight.w700,
       tracking: -.01,
     );
-    final live = bay.lit > 0 || bay.flag != null;
+    final live = bay.windowLight > 0 || bay.flag != null;
     final noteStyle = t.textTheme.micro.copyWith(
-      color: live ? c.pigmentInk : c.inkTertiary,
+      color: live ? c.pigmentText : c.textTertiary,
     );
     final flat = NeumorphicFlatScope.of(context);
     final foot = desk ? 14.0 : 10.0;
     Widget window = Stack(
       children: [
         Positioned.fill(
-          child: CustomPaint(painter: _WindowPainter(c, flat, bay.lit, foot)),
+          child: CustomPaint(
+            painter: _WindowPainter(c, flat, bay.windowLight, foot),
+          ),
         ),
         if (bay.flag != null)
           Align(
@@ -345,7 +353,7 @@ class _BayCell extends StatelessWidget {
               ),
             ),
           )
-        else if (bay.lit > 0)
+        else if (bay.windowLight > 0)
           const Align(alignment: Alignment(0, -.1), child: NeumorphicLed()),
       ],
     );
@@ -415,7 +423,7 @@ class _BayCell extends StatelessWidget {
   }
 }
 
-/// Words at the foot, the window taking every pixel above them, however tall the bay is stretched.
+/// Text at the foot, the window taking every pixel above them, however tall the bay is stretched.
 class _WindowAbove extends MultiChildRenderObjectWidget {
   _WindowAbove({
     required Widget window,
@@ -621,11 +629,11 @@ class _MiniElevation extends CustomPainter {
           dark: (const Offset(1, 1), 3),
           flat: flat,
         );
-        if (bays[b].lit > 0 || bays[b].flag != null) {
+        if (bays[b].windowLight > 0 || bays[b].flag != null) {
           canvas.drawPath(
             shape,
             neumorphicFillPaint(
-              c.art.lamp.withValues(alpha: .32 + bays[b].lit * .4),
+              c.art.lamp.withValues(alpha: .32 + bays[b].windowLight * .4),
             ),
           );
         }
@@ -640,8 +648,8 @@ class _MiniElevation extends CustomPainter {
 }
 
 /// The hero of a home page: a set of grouped things as one moulded casting, on the wall and not in a card. Each
-/// [courses] entry is a floor of bays with its name on a string course; [title] and [subtitle] are cast in the
-/// pediment. Use one on an app, on its home. [compact]: on a phone a small elevation beside the words, about 130 tall.
+/// [courses] entry is a minimum of bays with its name on a string course; [title] and [subtitle] are cast in the
+/// pediment. Use one on an app, on its home. [compact]: on a phone a small elevation beside the text, about 130 tall.
 ///
 /// ```dart
 /// NeumorphicRelief(title: '14', subtitle: 'A place', count: '*5 of 9* on', courses: const [NeumorphicCourse('Upper', [NeumorphicBay(name: 'A room', figure: '18.2', note: 'Off')])])
@@ -657,11 +665,13 @@ class NeumorphicRelief extends StatelessWidget {
     this.subtitle,
     this.count,
     this.courses = const [],
-    this.ground = const [],
+    List<NeumorphicReliefNote> notes = const [],
+    @Deprecated('Use notes. This was deprecated in neumorphism_ui 4.1.0.')
+    List<NeumorphicGroundNote>? ground,
     this.compact = false,
     this.onPressed,
     this.headerArt,
-  });
+  }) : notes = ground ?? notes;
 
   /// Optional decorative header. The app owns this art; the package supplies
   /// no static illustration. Words remain separate and grow with text scale.
@@ -676,11 +686,15 @@ class NeumorphicRelief extends StatelessWidget {
   /// Over the pediment's right slope, with an LED: how many are live. `*bold*` the count.
   final String? count;
 
-  /// Top floor first. The last one's name goes on the plinth.
+  /// Top minimum first. The last one's name goes on the plinth.
   final List<NeumorphicCourse> courses;
 
+  /// The background band's text. On a phone the middle of three goes.
+  final List<NeumorphicReliefNote> notes;
+
   /// The ground band's words. On a phone the middle of three goes.
-  final List<NeumorphicGroundNote> ground;
+  @Deprecated('Use notes. This was deprecated in neumorphism_ui 4.1.0.')
+  List<NeumorphicGroundNote> get ground => notes;
 
   /// Whether to use the compact arrangement.
   final bool compact;
@@ -749,7 +763,7 @@ class NeumorphicRelief extends StatelessWidget {
         )
         .copyWith(color: look.foregroundColor);
     final sub = (desk ? t.textTheme.caption : t.textTheme.micro)
-        .copyWith(fontWeight: FontWeight.w700, color: c.inkSecondary)
+        .copyWith(fontWeight: FontWeight.w700, color: c.textSecondary)
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
     final heading = Column(
@@ -773,7 +787,7 @@ class NeumorphicRelief extends StatelessWidget {
                   style: (desk ? t.textTheme.caption : t.textTheme.micro)
                       .copyWith(
                         fontWeight: FontWeight.w600,
-                        color: c.inkSecondary,
+                        color: c.textSecondary,
                       )
                       .merge(look.textStyle)
                       .copyWith(color: look.foregroundColor),
@@ -924,8 +938,8 @@ class NeumorphicRelief extends StatelessWidget {
       ),
     );
     final shown = [
-      for (var i = 0; i < ground.length; i++)
-        if (desk || ground.length < 3 || i != 1) ground[i],
+      for (var i = 0; i < notes.length; i++)
+        if (desk || notes.length < 3 || i != 1) notes[i],
     ];
     return NeumorphicColumn(
       children: [
@@ -971,10 +985,10 @@ class NeumorphicRelief extends StatelessWidget {
         ),
       )
       ..add(
-        IterableProperty<NeumorphicGroundNote>(
-          'ground',
-          ground,
-          defaultValue: const <NeumorphicGroundNote>[],
+        IterableProperty<NeumorphicReliefNote>(
+          'notes',
+          notes,
+          defaultValue: const <NeumorphicReliefNote>[],
         ),
       )
       ..add(DiagnosticsProperty<bool>('compact', compact, defaultValue: false))
@@ -992,13 +1006,24 @@ class NeumorphicRelief extends StatelessWidget {
   }
 }
 
-/// A short fact on the ground band under a relief.
+/// A short fact on the band under a relief.
+// ignore: deprecated_member_use_from_same_package
+typedef NeumorphicReliefNote = NeumorphicGroundNote;
+
+/// The same as [NeumorphicReliefNote].
+@Deprecated(
+  'Use NeumorphicReliefNote. This was deprecated in neumorphism_ui 4.1.0.',
+)
 class NeumorphicGroundNote {
-  /// Creates a [NeumorphicGroundNote].
-  const NeumorphicGroundNote(this.words, {this.icon});
+  /// Creates a [NeumorphicReliefNote].
+  const NeumorphicGroundNote(this.text, {this.icon});
 
   /// The text displayed by this indicator.
-  final String words;
+  final String text;
+
+  /// The same as [text].
+  @Deprecated('Use text. This was deprecated in neumorphism_ui 4.1.0.')
+  String get words => text;
 
   /// The glyph displayed with the content.
   final Widget? icon;
@@ -1006,13 +1031,13 @@ class NeumorphicGroundNote {
 
 class _GroundText extends StatelessWidget {
   const _GroundText(this.note, {this.end = false});
-  final NeumorphicGroundNote note;
+  final NeumorphicReliefNote note;
   final bool end;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final style = t.textTheme.micro
-        .copyWith(color: t.colors.inkSecondary)
+        .copyWith(color: t.colors.textSecondary)
         .tabular;
     return Text.rich(
       TextSpan(
@@ -1025,11 +1050,11 @@ class _GroundText extends StatelessWidget {
                 child: neumorphicIconSlot(
                   note.icon,
                   size: 16,
-                  color: t.colors.inkSecondary,
+                  color: t.colors.textSecondary,
                 ),
               ),
             ),
-          TextSpan(text: note.words),
+          TextSpan(text: note.text),
         ],
       ),
       textAlign: end ? TextAlign.end : TextAlign.start,

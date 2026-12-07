@@ -288,7 +288,10 @@ void main() {
         NeumorphicTheme.of(raised).colors,
         NeumorphicTheme.of(host).colors,
       );
-      expect(NeumorphicTheme.of(raised).colors.ground, nested.colors.ground);
+      expect(
+        NeumorphicTheme.of(raised).colors.background,
+        nested.colors.background,
+      );
       expect(Directionality.of(raised), TextDirection.rtl);
       expect(MediaQuery.textScalerOf(raised).scale(10), 20);
       expect(
@@ -540,10 +543,10 @@ void main() {
     await mouse.moveTo(tester.getCenter(find.text('Control')));
     await tester.pump(const Duration(milliseconds: 450));
     await tester.pumpAndSettle();
-    expect(find.byType(NeumorphicTooltipFace), findsOneWidget);
+    expect(find.byType(NeumorphicTooltipSurface), findsOneWidget);
     await mouse.moveTo(Offset.zero);
     await tester.pumpAndSettle();
-    expect(find.byType(NeumorphicTooltipFace), findsNothing);
+    expect(find.byType(NeumorphicTooltipSurface), findsNothing);
     await mouse.removePointer();
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTraditional;
@@ -553,7 +556,7 @@ void main() {
     );
     focus.requestFocus();
     await tester.pumpAndSettle();
-    expect(find.byType(NeumorphicTooltipFace), findsOneWidget);
+    expect(find.byType(NeumorphicTooltipSurface), findsOneWidget);
     focus.unfocus();
     await tester.pumpAndSettle();
     final hold = await tester.startGesture(
@@ -561,14 +564,14 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(find.byType(NeumorphicTooltipFace), findsOneWidget);
+    expect(find.byType(NeumorphicTooltipSurface), findsOneWidget);
     await hold.up();
     await tester.pump();
     // It stays a moment after the finger lifts (ui_core's touch delay), time to read it, then goes.
-    expect(find.byType(NeumorphicTooltipFace), findsOneWidget);
+    expect(find.byType(NeumorphicTooltipSurface), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1600));
     await tester.pumpAndSettle();
-    expect(find.byType(NeumorphicTooltipFace), findsNothing);
+    expect(find.byType(NeumorphicTooltipSurface), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

@@ -134,7 +134,7 @@ class GalleryCustom {
         ? NeumorphicThemeData.porcelain(brightness)
         : NeumorphicThemeData.from(
             pigment: pair.pigment,
-            ground: pair.ground,
+            background: pair.ground,
             brightness: brightness,
           );
     return base.copyWith(
@@ -262,7 +262,7 @@ class _GalleryAppState extends State<GalleryApp> {
         child: DefaultTextStyle(
           style: t.textTheme.body,
           child: IconTheme(
-            data: IconThemeData(color: t.colors.ink, size: 22),
+            data: IconThemeData(color: t.colors.text, size: 22),
             child: NeumorphicNavigationDrawer(
               key: const Key('gallery-drawer'),
               width: math.min(320, MediaQuery.sizeOf(drawerContext).width - 56),
@@ -329,7 +329,7 @@ class _GalleryAppState extends State<GalleryApp> {
       child: NeumorphicScaffold(
         scroll: false,
         fullBleed: true,
-        railAct: NeumorphicButton(
+        railAction: NeumorphicButton(
           key: const Key('gallery-customize'),
           icon: const Icon(NeumorphicGlyphs.slidersHorizontal),
           wide: true,

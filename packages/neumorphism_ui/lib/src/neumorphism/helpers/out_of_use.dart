@@ -5,16 +5,16 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// How far a part out of use moves each colour it paints toward the ground: its words land near the quiet ink.
+/// How far a part out of use moves each colour it paints toward the background: its text lands near the quiet text colour.
 const double _towardGround = .5;
 
-/// Out of use, in the material: every colour the part paints moves halfway to the ground. Its words read in the quiet
-/// ink, its pigment pales, and its light and shade come out half as strong, so a raised face stands shallow and a well
-/// stays a shallow well. Nothing is faded or removed: the ground under it stays the ground, nothing shows through, and
+/// Out of use, in the material: every colour the part paints moves halfway to the background. Its text reads in the quiet
+/// text colour, its pigment pales, and its light and shade come out half as strong, so a raised surface stands shallow and a well
+/// stays a shallow well. Nothing is faded or removed: the background under it stays the background, nothing shows through, and
 /// the part keeps its shape. In use it changes nothing and adds no layer, and the wrapper stays in the tree either way,
 /// so turning a part off never remounts it.
 ///
-/// Inside another part that is out of use it adds nothing: the colours move toward the ground once.
+/// Inside another part that is out of use it adds nothing: the colours move toward the background once.
 ///
 /// ```dart
 /// NeumorphicOutOfUse(off: onPressed == null, child: face)
@@ -34,7 +34,7 @@ class NeumorphicOutOfUse extends StatelessWidget {
     final under =
         context.dependOnInheritedWidgetOfExactType<_Off>()?.active ?? false;
     final motion = NeumorphicMotion.of(context);
-    final ground = NeumorphicTheme.of(context).colors.ground;
+    final ground = NeumorphicTheme.of(context).colors.background;
     // Going out of use and back is one motion: the colours, and with them the light and shade, ease toward the ground
     // together. The wrappers stay in the tree, so nothing remounts.
     return TweenAnimationBuilder<double>(
@@ -51,7 +51,7 @@ class NeumorphicOutOfUse extends StatelessWidget {
   }
 }
 
-/// Marks a subtree whose colours already move toward the ground.
+/// Marks a subtree whose colours already move toward the background.
 class _Off extends InheritedWidget {
   const _Off({required this.active, required super.child});
   final bool active;

@@ -77,7 +77,7 @@ Future<void> pumpFlat(
           child: RepaintBoundary(
             key: flatStage,
             child: ColoredBox(
-              color: theme.colors.ground,
+              color: theme.colors.background,
               child: Center(child: NeumorphicFlatScope(child: part)),
             ),
           ),

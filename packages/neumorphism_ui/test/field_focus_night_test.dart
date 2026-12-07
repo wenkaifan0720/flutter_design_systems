@@ -36,7 +36,7 @@ Future<double> _deepening(WidgetTester tester, {required bool dark}) async {
         key: key,
         child: Builder(
           builder: (context) {
-            ground = NeumorphicTheme.of(context).colors.ground;
+            ground = NeumorphicTheme.of(context).colors.background;
             return ColoredBox(
               color: ground,
               child: Center(

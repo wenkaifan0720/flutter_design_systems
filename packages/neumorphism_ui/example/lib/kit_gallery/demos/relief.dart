@@ -29,29 +29,34 @@ Widget kitSpecimenRelief() => kitHeldPart(
           name: 'Meeting room',
           figure: '31',
           note: 'On, 80%',
-          lit: .8,
+          windowLight: .8,
           flag: Icon(NeumorphicGlyphs.bell),
         ),
         NeumorphicBay(name: 'Office', figure: '7', note: 'Free'),
       ]),
       NeumorphicCourse('Lower', [
-        NeumorphicBay(name: 'Hall', figure: '15', note: 'On, 40%', lit: .4),
+        NeumorphicBay(
+          name: 'Hall',
+          figure: '15',
+          note: 'On, 40%',
+          windowLight: .4,
+        ),
         NeumorphicBay(
           name: 'Main room',
           figure: '42',
           note: 'On, 40%',
-          lit: .4,
+          windowLight: .4,
         ),
         NeumorphicBay(
           name: 'Front desk',
           figure: '6',
           note: 'On, 20%',
-          lit: .2,
+          windowLight: .2,
         ),
       ]),
     ],
-    ground: [
-      NeumorphicGroundNote('Outside 7°', icon: Icon(NeumorphicGlyphs.trees)),
+    notes: [
+      NeumorphicReliefNote('Outside 7°', icon: Icon(NeumorphicGlyphs.trees)),
     ],
   ),
 );

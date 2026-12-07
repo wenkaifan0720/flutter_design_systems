@@ -2,8 +2,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/controls.dart'
-    show NeumorphicTapFace;
 
 import 'support.dart';
 
@@ -28,9 +26,9 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          final faces = find.byType(NeumorphicTapFace);
+          final faces = find.byType(NeumorphicTapSurface);
           Iterable<bool> pressed() => tester
-              .widgetList<NeumorphicTapFace>(faces)
+              .widgetList<NeumorphicTapSurface>(faces)
               .map((f) => f.states.contains(WidgetState.pressed));
           for (final star in [1, 3]) {
             final held = await tester.startGesture(

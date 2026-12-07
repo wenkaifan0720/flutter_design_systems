@@ -15,7 +15,7 @@ Widget neumorphicPartsBoard({
   bool error = false,
 }) => Builder(
   builder: (context) => ColoredBox(
-    color: NeumorphicTheme.of(context).colors.ground,
+    color: NeumorphicTheme.of(context).colors.background,
     child: SizedBox(
       width: width,
       child: Padding(

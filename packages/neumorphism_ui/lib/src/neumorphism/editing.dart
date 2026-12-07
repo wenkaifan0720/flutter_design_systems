@@ -26,7 +26,7 @@ bool _touchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.linux => false,
 };
 
-/// Neumorphism's selection handles: a rounded drop on a stem in the ink, under the selection's ends. On a desktop there are
+/// Neumorphism's selection handles: a rounded drop on a stem in the text colour, under the selection's ends. On a desktop there are
 /// none, as a pointer selects by dragging.
 ///
 /// ```dart
@@ -67,7 +67,7 @@ class NeumorphicTextSelectionControls extends TextSelectionControls
     VoidCallback? onTap,
   ]) {
     if (!_touch) return const SizedBox.shrink();
-    final color = NeumorphicTheme.of(context).colors.ink;
+    final color = NeumorphicTheme.of(context).colors.text;
     // The overlay that stands it takes the drags and taps, as it does Material's.
     return SizedBox.square(
       dimension: _side,
@@ -111,7 +111,7 @@ class _SelectionLayout extends TextSelectionToolbarLayoutDelegate {
 }
 
 /// The menu over a selection: Cut, Copy, Paste, Select all and what else the platform offers, as a soft strip on a
-/// phone and a card of rows by a desktop's pointer. Its words are `NeumorphicLocalizations`'.
+/// phone and a card of rows by a desktop's pointer. Its text is `NeumorphicLocalizations`'.
 ///
 /// ```dart
 /// TextField(contextMenuBuilder: NeumorphicTextContextMenu.editable)
@@ -132,7 +132,7 @@ class NeumorphicTextContextMenu extends StatelessWidget {
   /// `textStyle`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// Where the selection is: the menu stands above it, or below when there is no room.
+  /// Where the selection is: the menu stands above it, or below when there is no space.
   final TextSelectionToolbarAnchors anchors;
 
   /// What the menu offers.
@@ -145,7 +145,7 @@ class NeumorphicTextContextMenu extends StatelessWidget {
         buttonItems: state.contextMenuButtonItems,
       );
 
-  /// The words for [item]: its own label, else the part's word for its kind.
+  /// The text for [item]: its own label, else the part's word for its kind.
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
     if (item.label != null) return item.label!;
     final w = NeumorphicLocalizations.of(context);
@@ -190,7 +190,7 @@ class NeumorphicTextContextMenu extends StatelessWidget {
         color.withValues(alpha: math.min(1.0, color.a * relief.strength));
     Widget frame(Widget child) => DecoratedBox(
       decoration: ShapeDecoration(
-        color: look.backgroundColor ?? c.ground,
+        color: look.backgroundColor ?? c.background,
         shape: border,
         shadows:
             relief.shadows ??
@@ -244,7 +244,7 @@ class NeumorphicTextContextMenu extends StatelessWidget {
                     labelOf(context, item),
                     style: t.textTheme.caption
                         .merge(look.textStyle)
-                        .copyWith(color: look.foregroundColor ?? c.ink),
+                        .copyWith(color: look.foregroundColor ?? c.text),
                   ),
                 ),
               ),

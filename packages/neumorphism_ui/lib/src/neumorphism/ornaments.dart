@@ -125,7 +125,7 @@ void neumorphicPaintLed(
   );
 }
 
-/// Words in the pigment: this is on, now, running. The one way a page writes in it. Say what's live in the words themselves
+/// Text in the pigment: this is on, now, running. The one way a page writes in it. Say what's live in the text themselves
 /// ('On, 30%', 'Since 19:45'), and only for what's live.
 ///
 /// ```dart
@@ -134,17 +134,23 @@ void neumorphicPaintLed(
 class NeumorphicLiveText extends StatelessWidget {
   /// Creates a [NeumorphicLiveText].
   const NeumorphicLiveText(
-    this.words, {
+    this.text, {
     super.key,
     this.style,
     this.icon,
     this.large = false,
     this.led = false,
-    this.lit = false,
-  });
+    bool onTint = false,
+    @Deprecated('Use onTint. This was deprecated in neumorphism_ui 4.1.0.')
+    bool? lit,
+  }) : onTint = lit ?? onTint;
 
   /// The text displayed by this indicator.
-  final String words;
+  final String text;
+
+  /// The same as [text].
+  @Deprecated('Use text. This was deprecated in neumorphism_ui 4.1.0.')
+  String get words => text;
 
   /// The glyph displayed with the content.
   final Widget? icon;
@@ -152,11 +158,15 @@ class NeumorphicLiveText extends StatelessWidget {
   /// A caption's size, not a micro's.
   final bool large;
 
-  /// An LED before the words.
+  /// An LED before the text.
   final bool led;
 
+  /// Standing on a tint of the pigment: a deeper text colour.
+  final bool onTint;
+
   /// Standing on a wash of the pigment: a deeper ink.
-  final bool lit;
+  @Deprecated('Use onTint. This was deprecated in neumorphism_ui 4.1.0.')
+  bool get lit => onTint;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.labelStyle].
   ///
@@ -170,7 +180,8 @@ class NeumorphicLiveText extends StatelessWidget {
       style,
       t.labelStyle,
     ], NeumorphicStatesScope.of(context));
-    final ink = look.foregroundColor ?? (lit ? c.pigmentInkLit : c.pigmentInk);
+    final ink =
+        look.foregroundColor ?? (onTint ? c.pigmentTextOnTint : c.pigmentText);
     final type = (large ? t.textTheme.caption : t.textTheme.micro)
         .copyWith(fontWeight: large ? FontWeight.w600 : FontWeight.w700)
         .merge(look.textStyle)
@@ -183,7 +194,7 @@ class NeumorphicLiveText extends StatelessWidget {
           size: look.iconSize ?? (large ? 16 : 14),
           color: ink,
         ),
-      Text(words, style: type.tabular),
+      Text(text, style: type.tabular),
     ];
     return NeumorphicFitRow(
       fill: parts.length - 1,
@@ -200,11 +211,11 @@ class NeumorphicLiveText extends StatelessWidget {
       DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
     );
     properties
-      ..add(StringProperty('words', words))
+      ..add(StringProperty('text', text))
       ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('large', large, defaultValue: false))
       ..add(DiagnosticsProperty<bool>('led', led, defaultValue: false))
-      ..add(DiagnosticsProperty<bool>('lit', lit, defaultValue: false));
+      ..add(DiagnosticsProperty<bool>('onTint', onTint, defaultValue: false));
   }
 }
 
@@ -249,7 +260,7 @@ class NeumorphicShapeMark extends StatelessWidget {
       style,
       t.markStyle,
     ], NeumorphicStatesScope.of(context));
-    final ink = look.foregroundColor ?? c.inkSecondary;
+    final ink = look.foregroundColor ?? c.textSecondary;
     final box = neumorphicSizeOf(look, Size.square(size));
     return neumorphicPaint(box.width, box.height, (ink, shape, box), (
       canvas,
@@ -311,7 +322,7 @@ class NeumorphicMonogram extends StatelessWidget {
   /// The initials shown when no usable image is available.
   final String initials;
 
-  /// The face diameter in logical pixels.
+  /// The surface diameter in logical pixels.
   final double size;
 
   /// Whether to show the live indicator.
@@ -321,7 +332,7 @@ class NeumorphicMonogram extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     final look = neumorphicStyleOf([style, t.avatarStyle], const {});
     final words = t.textTheme.micro
-        .copyWith(fontWeight: FontWeight.w700, color: t.colors.inkSecondary)
+        .copyWith(fontWeight: FontWeight.w700, color: t.colors.textSecondary)
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
     final measure = TextPainter(
@@ -410,7 +421,7 @@ class NeumorphicMonogram extends StatelessWidget {
   }
 }
 
-/// A glyph in a small pressed round well. [live] sets the pigment in it: this thing is on. Off, it's an ink glyph.
+/// A glyph in a small pressed round well. [live] sets the pigment in it: this thing is on. Off, it's a text colour glyph.
 /// The glyph grows with the reader's text, and the well round it.
 ///
 /// ```dart
@@ -427,7 +438,7 @@ class NeumorphicIconWell extends StatelessWidget {
     this.style,
   }) : assert(size > 0);
 
-  /// Mark face before the icon-button component theme.
+  /// Mark surface before the icon-button component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -440,7 +451,7 @@ class NeumorphicIconWell extends StatelessWidget {
   /// Whether to emphasize the active state with the pigment colour.
   final bool live;
 
-  /// The square face size in logical pixels.
+  /// The square surface size in logical pixels.
   final double size;
 
   /// A square well on the control radius, for something like art: what's playing, a kind of file.
@@ -478,7 +489,7 @@ class NeumorphicIconWell extends StatelessWidget {
           child: neumorphicIconSlot(
             icon,
             size: glyph,
-            color: look.foregroundColor ?? (live ? c.pigment : c.inkSecondary),
+            color: look.foregroundColor ?? (live ? c.pigment : c.textSecondary),
           ),
         ),
       ),
@@ -689,7 +700,7 @@ void neumorphicPaintDome(
     light: (Offset(-light, -light), light * 2.3),
     dark: (Offset(dark, dark), dark * 2.5),
     lightColor: c.highlightSoft,
-    face: neumorphicRadialGradient(
+    surface: neumorphicRadialGradient(
       box,
       c.litAcross(.34),
       .28,
@@ -771,7 +782,7 @@ void neumorphicPaintEngraved(
   if (!flat) {
     canvas.drawRect(
       (at + Offset(0, thickness)) & Size(width, thickness),
-      neumorphicFillPaint(c.rim),
+      neumorphicFillPaint(c.innerHighlight),
     );
   }
 }

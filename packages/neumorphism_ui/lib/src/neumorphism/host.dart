@@ -11,7 +11,7 @@ import 'chrome_items.dart';
 import 'helpers/veil.dart';
 import 'helpers/page_motion.dart';
 
-/// The app-level act beside the tabs: a small round key in the tab bar's middle on a phone, the sidebar's wide act on a desktop.
+/// The app-level action beside the tabs: a small round key in the tab bar's middle on a phone, the sidebar's wide act on a desktop.
 /// A plain moulded key when [accent] is off. A [NeumorphicChromeScope] carries it to the chrome.
 @immutable
 class NeumorphicShellAction {
@@ -24,19 +24,19 @@ class NeumorphicShellAction {
     this.key,
   });
 
-  /// The glyph the act wears.
+  /// The glyph the action wears.
   final IconData icon;
 
-  /// What the act does, run with a context under the app's navigator (or router).
+  /// What the action does, run with a context under the app's navigator (or router).
   final void Function(BuildContext context) onPressed;
 
-  /// What the act does, announced for an icon-only key, and printed beside the glyph on a desktop's sidebar.
+  /// What the action does, announced for an icon-only key, and printed beside the glyph on a desktop's sidebar.
   final String? label;
 
-  /// Whether the act is the app's standing invitation, drawn in the accent rather than as a plain moulded key.
+  /// Whether the action is the app's standing invitation, drawn in the accent rather than as a plain moulded key.
   final bool accent;
 
-  /// A key set on the act's hit target, so a test or a driver can find and tap it; null sets none.
+  /// A key set on the action's hit target, so a test or a driver can find and tap it; null sets none.
   final Key? key;
 }
 
@@ -95,7 +95,7 @@ class NeumorphicChromeScope extends InheritedWidget {
   }
 }
 
-/// The router's page for a route pushed off a root, on the theme's ground.
+/// The router's page for a route pushed off a root, on the theme's background.
 class NeumorphicPage<T> extends Page<T> {
   /// Creates a [NeumorphicPage].
   const NeumorphicPage({required this.child, super.key, super.name});
@@ -113,7 +113,7 @@ class NeumorphicPage<T> extends Page<T> {
       pageBuilder: (context, _, _) {
         final settings = ModalRoute.of(context)?.settings;
         return ColoredBox(
-          color: NeumorphicTheme.of(context).colors.ground,
+          color: NeumorphicTheme.of(context).colors.background,
           child: settings is NeumorphicPage<T> ? settings.child : child,
         );
       },
@@ -207,7 +207,7 @@ class NeumorphicSheetPage<T> extends Page<T> {
                       top: Radius.circular(t.shapes.corner(24).radius),
                     ),
               child: ColoredBox(
-                color: t.colors.ground,
+                color: t.colors.background,
                 child: Material(
                   type: MaterialType.transparency,
                   child: current(sheetContext),
@@ -230,7 +230,7 @@ class NeumorphicSheetPage<T> extends Page<T> {
         pageBuilder: (sheetContext, _, _) => RawRoutePresentationScope(
           presentation: RawRoutePresentation.sheet,
           child: ColoredBox(
-            color: t.colors.ground,
+            color: t.colors.background,
             child: current(sheetContext),
           ),
         ),

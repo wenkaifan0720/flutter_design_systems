@@ -86,7 +86,7 @@ Future<_Shot> _shoot(
         key: _key,
         child: Builder(
           builder: (context) {
-            ground = NeumorphicTheme.of(context).colors.ground;
+            ground = NeumorphicTheme.of(context).colors.background;
             return ColoredBox(
               color: ground,
               child: Padding(padding: const EdgeInsets.all(16), child: chart),

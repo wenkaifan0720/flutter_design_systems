@@ -77,7 +77,7 @@ void main() {
   ]) {
     for (final brightness in Brightness.values) {
       final theme = NeumorphicThemeData.from(
-        ground: ground,
+        background: ground,
         pigment: pigment,
         brightness: brightness,
       );
@@ -92,15 +92,15 @@ void main() {
               : const Color(0xFFFFFFFF);
           expect(c.pigment, Color.alphaBlend(pigment, paper));
           for (final colour in [
-            c.ground,
-            c.faceStart,
-            c.faceEnd,
+            c.background,
+            c.surfaceStart,
+            c.surfaceEnd,
             c.wellStart,
             c.wellEnd,
-            c.ink,
-            c.inkSecondary,
-            c.inkTertiary,
-            c.pigmentInk,
+            c.text,
+            c.textSecondary,
+            c.textTertiary,
+            c.pigmentText,
             c.onPigment,
           ]) {
             expect(colour.a, 1);

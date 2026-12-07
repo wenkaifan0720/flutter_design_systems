@@ -21,7 +21,7 @@ import 'shapes.dart';
 import 'glyphs.dart';
 import 'localizations.dart';
 import 'theme.dart';
-import 'helpers/reach.dart' show NeumorphicFacePlace, neumorphicAtEnd;
+import 'helpers/reach.dart' show NeumorphicSurfacePlace, neumorphicAtEnd;
 import 'helpers/cap_label.dart';
 import 'helpers/whole_words.dart';
 import 'helpers/actions.dart';
@@ -87,7 +87,7 @@ class _Carried {
               child: DefaultTextStyle(
                 style: theme.textTheme.body,
                 child: IconTheme(
-                  data: IconThemeData(color: theme.colors.ink, size: 20),
+                  data: IconThemeData(color: theme.colors.text, size: 20),
                   child: child,
                 ),
               ),
@@ -325,7 +325,7 @@ class NeumorphicDialog extends StatelessWidget {
     this.style,
   });
 
-  /// Face, outline and spacing before the component theme.
+  /// Surface, outline and spacing before the component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -392,7 +392,7 @@ class NeumorphicDialog extends StatelessWidget {
                               style: _titleStyle(t),
                               textScaler: neumorphicWholeWordScaler(
                                 context,
-                                neumorphicWordsOf(title) ?? '',
+                                neumorphicStringOf(title) ?? '',
                                 _titleStyle(t),
                                 box.maxWidth,
                               ),
@@ -689,7 +689,7 @@ class NeumorphicBottomSheet extends StatelessWidget {
     this.style,
   }) : assert(child == null || slivers == null);
 
-  /// Face, outline and spacing before the component theme.
+  /// Surface, outline and spacing before the component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -779,7 +779,7 @@ class NeumorphicBottomSheet extends StatelessWidget {
                           style: _titleStyle(t),
                           textScaler: neumorphicWholeWordScaler(
                             context,
-                            neumorphicWordsOf(title) ?? '',
+                            neumorphicStringOf(title) ?? '',
                             _titleStyle(t),
                             box.maxWidth,
                           ),
@@ -967,19 +967,27 @@ class NeumorphicMenu<T> extends StatefulWidget {
     this.semanticLabel,
     this.autofocus = true,
     this.style,
-    this.fieldWords,
-  }) : assert((width ?? 1) > 0);
+    double? textStart,
+    @Deprecated('Use textStart. This was deprecated in neumorphism_ui 4.1.0.')
+    double? fieldWords,
+  }) : textStart = textStart ?? fieldWords,
+       assert((width ?? 1) > 0);
 
-  /// Face, outline and spacing before the component theme.
+  /// Surface, outline and spacing before the component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
+  /// Where the field it opens from (a select) starts its value: its options' text starts there too, and the chosen
+  /// one carries its check at its end. Null for a menu, whose check and glyphs keep a column before the text.
+  final double? textStart;
+
   /// Where the field it opens from (a select) starts its value: its options' words start there too, and the chosen
   /// one carries its check at its end. Null for a menu, whose check and glyphs keep a column before the words.
-  final double? fieldWords;
+  @Deprecated('Use textStart. This was deprecated in neumorphism_ui 4.1.0.')
+  double? get fieldWords => textStart;
 
   /// The menu entries, in display order.
   final List<NeumorphicMenuItem<T>> items;
@@ -1009,7 +1017,7 @@ class NeumorphicMenu<T> extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(DoubleProperty('fieldWords', fieldWords, defaultValue: null))
+      ..add(DoubleProperty('textStart', textStart, defaultValue: null))
       ..add(IterableProperty<NeumorphicMenuItem<T>>('items', items))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
       ..add(DoubleProperty('width', width, defaultValue: null))
@@ -1110,7 +1118,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
       );
       for (var offset = 1; offset <= enabled.length; offset++) {
         final candidate = enabled[(at + offset) % enabled.length];
-        if ((neumorphicWordsOf(widget.items[candidate].label) ?? '')
+        if ((neumorphicStringOf(widget.items[candidate].label) ?? '')
             .toLowerCase()
             .startsWith(_search)) {
           target = candidate;
@@ -1139,11 +1147,11 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
     final own = t.shapes.corner(t.shapes.slab);
     // A field's list whose options carry no glyph starts their words on the field's value.
     final field =
-        widget.fieldWords == null ||
+        widget.textStart == null ||
             widget.items.any((item) => item.icon != null)
         ? null
         : neumorphicFieldListInsets(
-            widget.fieldWords!,
+            widget.textStart!,
             frame:
                 menuLook.shape?.dimensions
                     .resolve(Directionality.of(context))
@@ -1185,7 +1193,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
             width: widget.width ?? 280,
             // A field's list starts at the field's width and widens to fit its widest entry, the chosen one in bold
             // with its check: an option's words never break onto a second line.
-            least: widget.fieldWords != null && widget.width != null,
+            least: widget.textStart != null && widget.width != null,
             inset: inset,
             child: SingleChildScrollView(
               // Room round the list so nearby recessed field edges do not peek through the popup's short cast
@@ -1219,7 +1227,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                           }
                         },
                         child: NeumorphicTap(
-                          semanticLabel: neumorphicWordsOf(
+                          semanticLabel: neumorphicStringOf(
                             widget.items[i].label,
                           ),
                           shape: rowBorderOf(i),
@@ -1270,7 +1278,8 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                     ? _MenuRowRelief(
                                         t.colors,
                                         neumorphicElevation(t, look),
-                                        look.backgroundColor ?? t.colors.ground,
+                                        look.backgroundColor ??
+                                            t.colors.background,
                                         rowBorderOf(i),
                                       )
                                     : over || (keys && !chosen)
@@ -1286,7 +1295,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                         t.colors,
                                         neumorphicElevation(t, look),
                                         rowBorderOf(i),
-                                        rim: true,
+                                        shadingOnly: true,
                                       )
                                     : null,
                                 // Keep the face 48px tall on pointer platforms too;
@@ -1313,7 +1322,9 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                                   RawGlyph.check,
                                                   color:
                                                       look.foregroundColor ??
-                                                      t.colors.pigmentInkLit,
+                                                      t
+                                                          .colors
+                                                          .pigmentTextOnTint,
                                                   size: look.iconSize,
                                                 )
                                               // A row that destroys says so at its start: its own glyph, or the
@@ -1344,8 +1355,8 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                             style: t.textTheme.body
                                                 .copyWith(
                                                   color: widget.items[i].enabled
-                                                      ? t.colors.ink
-                                                      : t.colors.inkTertiary,
+                                                      ? t.colors.text
+                                                      : t.colors.textTertiary,
                                                   fontWeight:
                                                       widget.items[i].selected
                                                       ? FontWeight.w700
@@ -1388,7 +1399,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                           RawGlyph.check,
                                           color:
                                               look.foregroundColor ??
-                                              t.colors.pigmentInkLit,
+                                              t.colors.pigmentTextOnTint,
                                           size: look.iconSize,
                                         ),
                                       ],
@@ -1432,15 +1443,18 @@ class _MenuRowRelief extends CustomPainter {
     final shape = border.getOuterPath(box);
     final tint =
         fill ??
-        Color.alphaBlend(colors.pigment.withValues(alpha: .08), colors.ground);
+        Color.alphaBlend(
+          colors.pigment.withValues(alpha: .08),
+          colors.background,
+        );
     neumorphicPaintPressed(
       canvas,
       shape,
       colors,
       light: (const Offset(-1, -1), 3),
       dark: (const Offset(1, 1), 3),
-      face: LinearGradient(colors: [tint, tint]).createShader(box),
-      tone: neumorphicIsColourFace(fill, colors) ? fill : null,
+      surface: LinearGradient(colors: [tint, tint]).createShader(box),
+      tone: neumorphicIsColourSurface(fill, colors) ? fill : null,
       elevation: elevation,
     );
   }
@@ -1576,8 +1590,11 @@ Future<T?> showNeumorphicMenu<T>(
   String? label,
   String? closeLabel,
   NeumorphicStyle? style,
+  double? textStart,
+  @Deprecated('Use textStart. This was deprecated in neumorphism_ui 4.1.0.')
   double? fieldWords,
 }) {
+  textStart ??= fieldWords;
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   final box = navigator.context.findRenderObject() as RenderBox;
   final local = anchor.shift(-box.localToGlobal(Offset.zero));
@@ -1597,13 +1614,13 @@ Future<T?> showNeumorphicMenu<T>(
             carried.direction,
             media.padding + EdgeInsets.only(bottom: media.viewInsets.bottom),
             width: matchWidth ? anchor.width : width,
-            widens: matchWidth && fieldWords != null,
+            widens: matchWidth && textStart != null,
             // A field's list stands clear of its field, as every field's list does.
-            gap: fieldWords != null ? neumorphicFieldListGap : 4,
+            gap: textStart != null ? neumorphicFieldListGap : 4,
           ),
           child: NeumorphicMenu<T>(
             style: style,
-            fieldWords: fieldWords,
+            textStart: textStart,
             items: items,
             width: matchWidth ? anchor.width : width,
             semanticLabel: label,
@@ -1720,13 +1737,17 @@ class _OverlayMotionState extends State<_OverlayMotion>
 /// The small soft panel drawn by a tooltip.
 ///
 /// ```dart
-/// NeumorphicTooltipFace(message: 'Share this view')
+/// NeumorphicTooltipSurface(message: 'Share this view')
 /// ```
-class NeumorphicTooltipFace extends StatelessWidget {
-  /// Creates a [NeumorphicTooltipFace].
-  const NeumorphicTooltipFace({super.key, required this.message, this.style});
+class NeumorphicTooltipSurface extends StatelessWidget {
+  /// Creates a [NeumorphicTooltipSurface].
+  const NeumorphicTooltipSurface({
+    super.key,
+    required this.message,
+    this.style,
+  });
 
-  /// Face, outline and spacing before the component theme.
+  /// Surface, outline and spacing before the component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -1762,7 +1783,7 @@ class NeumorphicTooltipFace extends StatelessWidget {
                     style,
                     NeumorphicTheme.of(context).tooltipStyle,
                   ], const {}).foregroundColor ??
-                  NeumorphicTheme.of(context).colors.ink,
+                  NeumorphicTheme.of(context).colors.text,
             ),
       ),
     ),
@@ -1783,8 +1804,17 @@ class NeumorphicTooltipFace extends StatelessWidget {
   }
 }
 
-/// Centred words as narrow as their line count allows, so a wrapped tooltip ends with no word alone ('A tooltip says
-/// one / thing'); the face shrinks round them.
+/// The same as [NeumorphicTooltipSurface].
+@Deprecated(
+  'Use NeumorphicTooltipSurface. This was deprecated in neumorphism_ui 4.1.0.',
+)
+class NeumorphicTooltipFace extends NeumorphicTooltipSurface {
+  /// The same as [NeumorphicTooltipSurface.new].
+  const NeumorphicTooltipFace({super.key, required super.message, super.style});
+}
+
+/// Centred text as narrow as their line count allows, so a wrapped tooltip ends with no word alone ('A tooltip says
+/// one / thing'); the surface shrinks round them.
 class _Balanced extends StatelessWidget {
   const _Balanced(this.text, {required this.style});
 
@@ -1826,8 +1856,8 @@ class _Balanced extends StatelessWidget {
   );
 }
 
-/// A raised face shown in place (a menu, a tooltip, a toast in a page's column) keeps the width it takes raised, from
-/// [least] to [most], at the start of its column: never the column's whole width, so the same face looks the same
+/// A raised surface shown in place (a menu, a tooltip, a toast in a page's column) keeps the width it takes raised, from
+/// [least] to [most], at the start of its column: never the column's whole width, so the same surface looks the same
 /// inline and raised. Raised, its route already gives it no more than [most], so this changes nothing there.
 Widget _keepsRaisedWidth(
   Widget face, {
@@ -1885,7 +1915,7 @@ NeumorphicRaised showNeumorphicTooltip(
                 MediaQuery.paddingOf(context),
                 tooltip: true,
               ),
-              child: NeumorphicTooltipFace(message: message, style: style),
+              child: NeumorphicTooltipSurface(message: message, style: style),
             ),
           ),
         ),
@@ -1898,7 +1928,7 @@ NeumorphicRaised showNeumorphicTooltip(
 
 /// Shows help on pointer hover, keyboard focus or a long press, on Flutter's [RawTooltip]: the pointer may move onto
 /// the tip and it stays, Escape hides it, and a screen reader hears the message as the control's tooltip. The tip is
-/// the look's raised face, faded in above the control (below where there is no room), its tail never drawn.
+/// the look's raised surface, faded in above the control (below where there is no space), its tail never drawn.
 ///
 /// ```dart
 /// NeumorphicTooltip(message: 'Share', child: NeumorphicRoundButton(Icon(NeumorphicGlyphs.info), semanticLabel: 'Share', onPressed: share))
@@ -1913,7 +1943,7 @@ class NeumorphicTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// State-resolved face styling passed to the raised tooltip.
+  /// State-resolved surface styling passed to the raised tooltip.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -1944,7 +1974,7 @@ class NeumorphicTooltip extends StatelessWidget {
             showing: animation,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 280),
-              child: NeumorphicTooltipFace(message: message, style: style),
+              child: NeumorphicTooltipSurface(message: message, style: style),
             ),
           ),
         ),
@@ -1952,7 +1982,7 @@ class NeumorphicTooltip extends StatelessWidget {
         child: RawTooltipFocusTrigger(
           // The tip points at the child's middle: a round key under it stands its face there, not at its target's
           // start.
-          child: NeumorphicFacePlace(
+          child: NeumorphicSurfacePlace(
             alignment: AlignmentDirectional.center,
             child: child,
           ),
@@ -2074,7 +2104,7 @@ class NeumorphicSnackBar extends StatelessWidget {
   /// Whether it announces itself when it appears; the toaster announces its own.
   final bool live;
 
-  /// Face, outline and spacing before the component theme.
+  /// Surface, outline and spacing before the component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,

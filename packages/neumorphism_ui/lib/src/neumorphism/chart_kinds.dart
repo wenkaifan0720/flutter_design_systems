@@ -108,7 +108,7 @@ class NeumorphicLineChart extends StatelessWidget {
   }
 }
 
-/// Values side by side as columns, one ink a series, in the chart's pressed well, with its gridlines, labels, key and
+/// Values side by side as columns, one text colour a series, in the chart's pressed well, with its gridlines, labels, key and
 /// readout.
 ///
 /// ```dart

@@ -77,13 +77,13 @@ class _Swatches extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = NeumorphicTheme.of(context).colors;
     final colours = <(String, Color)>[
-      ('Wall', c.ground),
-      ('Face', c.faceStart),
+      ('Wall', c.background),
+      ('Face', c.surfaceStart),
       ('Well', c.wellStart),
-      ('Rim', c.rim),
-      ('Ink', c.ink),
-      ('Second ink', c.inkSecondary),
-      ('Third ink', c.inkTertiary),
+      ('Rim', c.innerHighlight),
+      ('Ink', c.text),
+      ('Second ink', c.textSecondary),
+      ('Third ink', c.textTertiary),
       ('Lamp', c.art.lamp),
     ];
     return kitGrid(
@@ -123,11 +123,11 @@ final RawNamedPalette kitPorcelainPalette = RawNamedPalette(
   label: 'Porcelain',
   swatches: [
     NeumorphicThemeData.porcelain().colors.accent,
-    NeumorphicThemeData.porcelain().colors.ground,
+    NeumorphicThemeData.porcelain().colors.background,
   ],
   darkSwatches: [
     NeumorphicThemeData.porcelain(Brightness.dark).colors.accent,
-    NeumorphicThemeData.porcelain(Brightness.dark).colors.ground,
+    NeumorphicThemeData.porcelain(Brightness.dark).colors.background,
   ],
 );
 
@@ -167,7 +167,7 @@ class _Palettes extends StatelessWidget {
                       Expanded(
                         child: Text(
                           palette.id[0].toUpperCase() + palette.id.substring(1),
-                          style: t.textTheme.caption.copyWith(color: c.ink),
+                          style: t.textTheme.caption.copyWith(color: c.text),
                         ),
                       ),
                     ],
@@ -211,11 +211,11 @@ class _Palettes extends StatelessWidget {
   }
 
   static List<Color> _strip(NeumorphicColors p) => [
-    p.ground,
-    p.faceStart,
+    p.background,
+    p.surfaceStart,
     p.wellStart,
     p.accent,
-    p.accentInk,
-    p.ink,
+    p.accentText,
+    p.text,
   ];
 }

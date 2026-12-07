@@ -32,7 +32,7 @@ class _Stage {
           key: key,
           child: Builder(
             builder: (context) {
-              ground = NeumorphicTheme.of(context).colors.ground;
+              ground = NeumorphicTheme.of(context).colors.background;
               return ColoredBox(
                 color: ground,
                 child: Center(child: SizedBox(width: 320, child: child)),

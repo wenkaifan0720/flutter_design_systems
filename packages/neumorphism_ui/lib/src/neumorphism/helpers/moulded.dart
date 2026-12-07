@@ -13,17 +13,24 @@ RawStyleOf neumorphicStyleOf(
   Set<WidgetState> states,
 ) => RawStyleOf(layers, states);
 
-/// [look] with its state's own ink kept: an app's side or edge colour that holds in every state sets the outline's
-/// width and shape, and a part in error draws them in the look's failure ink ([NeumorphicColors.danger]), as Material's
+/// The same as [neumorphicStateColors].
+@Deprecated(
+  'Use neumorphicStateColors. This was deprecated in neumorphism_ui 4.1.0.',
+)
+RawStyleOf neumorphicStateInk(RawStyleOf look, NeumorphicColors c) =>
+    neumorphicStateColors(look, c);
+
+/// [look] with its state's own text colour kept: an app's side or edge colour that holds in every state sets the outline's
+/// width and shape, and a part in error draws them in the look's failure text colour ([NeumorphicColors.danger]), as Material's
 /// InputDecorator does with a plain border and no error border. A value the app gives the error state itself (a
 /// [WidgetStateProperty] that answers [WidgetState.error] with its own value) stays as given. Out of use, a part's
-/// colours, the app's outline among them, move toward the ground ([NeumorphicOutOfUse]), so that state keeps its
+/// colours, the app's outline among them, move toward the background ([NeumorphicOutOfUse]), so that state keeps its
 /// signal too.
 ///
 /// ```dart
-/// final look = neumorphicStateInk(neumorphicStyleOf([style, theme.textFieldStyle], states), theme.colors);
+/// final look = neumorphicStateColors(neumorphicStyleOf([style, theme.textFieldStyle], states), theme.colors);
 /// ```
-RawStyleOf neumorphicStateInk(RawStyleOf look, NeumorphicColors c) {
+RawStyleOf neumorphicStateColors(RawStyleOf look, NeumorphicColors c) {
   if (!look.states.contains(WidgetState.error)) return look;
   final calm = RawStyleOf(
     look.layers,
@@ -69,9 +76,16 @@ BoxConstraints neumorphicSizeConstraints(
   return constraints;
 }
 
-/// The face slots of [layers], for the well or plate a part sets its content on: its fill, rim, outline, corners, room
-/// and relief, without the part's sizes, words, cursor or motion (the part keeps those for itself).
-NeumorphicStyle neumorphicFaceStyle(List<NeumorphicStyle?> layers) {
+/// The same as [neumorphicSurfaceStyle].
+@Deprecated(
+  'Use neumorphicSurfaceStyle. This was deprecated in neumorphism_ui 4.1.0.',
+)
+NeumorphicStyle neumorphicFaceStyle(List<NeumorphicStyle?> layers) =>
+    neumorphicSurfaceStyle(layers);
+
+/// The surface slots of [layers], for the well or plate a part sets its content on: its fill, edge, outline, corners, space
+/// and relief, without the part's sizes, text, cursor or motion (the part keeps those for itself).
+NeumorphicStyle neumorphicSurfaceStyle(List<NeumorphicStyle?> layers) {
   final s = NeumorphicStyle.layered(layers);
   return NeumorphicStyle(
     backgroundColor: s.backgroundColor,
@@ -97,7 +111,7 @@ Size neumorphicSizeOf(RawStyleOf look, Size base) =>
     neumorphicSizeConstraints(look).normalize().constrain(base);
 
 /// [style] without its sizes (`fixedSize`, `minimumSize`, `maximumSize`): for the row round a control that takes
-/// them, so a radio's or a checkbox's size sets its mark and never squeezes the row its words stand in.
+/// them, so a radio's or a checkbox's size sets its mark and never squeezes the row its text stands in.
 NeumorphicStyle? neumorphicUnsized(NeumorphicStyle? style) => style == null
     ? null
     : NeumorphicStyle(

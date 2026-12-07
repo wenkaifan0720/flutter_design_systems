@@ -2,15 +2,15 @@
 
 Neumorphism is a design system for Flutter that moulds every part from one background colour, raised or pressed in by
 paired light and shadow, with one accent colour for what is live, across a full set of navigation, forms, lists,
-overlays, dials and charts, by day and by night in its own palette or yours.
+overlays, dials and charts, in light and dark mode in its own palette or yours.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/desktop_light.webp" width="72.7%" alt="Neumorphism on a 1024 × 768 desktop by day: a sidebar, the book list on a raised panel beside the open book's form, pressed-in fields, a blue Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/phone_light.webp" width="25.2%" alt="Neumorphism on a 375 × 812 phone by day: the book list with monograms and status pills, above a raised tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/desktop_light.webp" width="72.7%" alt="Neumorphism on a 1024 × 768 desktop in light mode: a sidebar, the book list on a raised panel beside the open book's form, pressed-in fields, a blue Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/phone_light.webp" width="25.2%" alt="Neumorphism on a 375 × 812 phone in light mode: the book list with monograms and status pills, above a raised tab bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Neumorphism on a 1024 × 768 desktop by night: the same list and form moulded from blue-slate, a cobalt Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/phone_dark.webp" width="25.2%" alt="Neumorphism on a 375 × 812 phone by night: the book list and the tab bar moulded from blue-slate.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Neumorphism on a 1024 × 768 desktop in dark mode: the same list and form moulded from blue-slate, a cobalt Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/phone_dark.webp" width="25.2%" alt="Neumorphism on a 375 × 812 phone in dark mode: the book list and the tab bar moulded from blue-slate.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/) · [Try it in
@@ -65,17 +65,17 @@ dialog answered, and settings with Neumorphism's palette and Shelf's own.
 
 ## Colour
 
-Neumorphism ships one palette, Porcelain, designed by day and by night: ultramarine on a cool porcelain wall, lit to a
-clear cobalt on a blue-slate wall at night.
+Neumorphism ships one palette, Porcelain, designed in light and dark mode: ultramarine on a cool porcelain wall, lit to a
+clear cobalt on a blue-slate wall in dark mode.
 
 ```dart
 NeumorphicApp(
   theme: NeumorphicThemeData.from(
-    ground: const Color(0xFFE3E9E3),
+    background: const Color(0xFFE3E9E3),
     pigment: const Color(0xFF14694F),
   ),
   darkTheme: NeumorphicThemeData.from(
-    ground: const Color(0xFFE3E9E3),
+    background: const Color(0xFFE3E9E3),
     pigment: const Color(0xFF14694F),
     brightness: Brightness.dark,
   ),
@@ -91,8 +91,8 @@ NeumorphicApp(
 Every part is yours to restyle, the way Material's are: give the theme a style for a kind of part, or give one part
 its own `style:`.
 
-- **Presets.** Five presets show how far the look goes, each its own structure and its own colours by day and by
-  night, as code to copy into your app from `example/lib/presets/neumorphic_presets.dart`.
+- **Presets.** Five presets show how far the look goes, each its own structure and its own colours in light and dark mode,
+  as code to copy into your app from `example/lib/presets/neumorphic_presets.dart`.
 - **A style for every part, on the theme.** `NeumorphicThemeData` has a style for every kind of part (`buttonStyle`,
   `textFieldStyle`, `checkboxStyle`, `switchStyle`, `chipStyle`, `appBarStyle`, `listTileStyle` and more, 54 in all).
 - **One part's own style.** A widget's `style:` (`NeumorphicStyle`) wins over the theme's, property by property, each
@@ -101,12 +101,12 @@ its own `style:`.
 - **Light and dark.** `NeumorphicApp(brightness:)` (and `NeumorphicHost`'s) left null follows the platform;
   `Brightness.light` or `Brightness.dark` pins it.
 - **Your settings over a theme.** `NeumorphicApp(density:, shapeScheme:)` (and `NeumorphicHost`'s) stand over its
-  themes by day and by night, so an app's palette and a depth from its settings go together.
+  themes in light and dark mode, so an app's palette and a depth from its settings go together.
 - **Type.** A theme's `typeface` (`NeumorphicTypeface`) sets other typefaces, `NeumorphicTypeface.app` uses fonts your
   app supplies, and its `fallback` typefaces reach every text style for a script Manrope lacks.
 - **Density.** The platform's by default: compact with a pointer, standard on touch.
 - **Corners and depth.** `shapeScheme` takes any corners and depth, drawn as given.
-- **Words and icons.** A part's label, title and message are widgets.
+- **Text and icons.** A part's label, title and message are widgets.
 - **Copying a part.** To change a part beyond its style, copy its file from `lib/src/neumorphism/`, rename it and
   import `package:neumorphism_ui/neumorphism_parts.dart` in place of its sibling imports.
 
@@ -129,7 +129,7 @@ its own `style:`.
 - **States, focus and hover.** States show as depth, not lines or fades.
 - **Touch and motion.** Every control takes at least 40 by 40 (ui_core's `RawTapTargets`; an app's `RawTapTargetScope`
   raises it).
-- **Telling states apart.** In Porcelain, words read clearly on every surface and well by day and by night.
+- **Telling states apart.** In Porcelain, text reads clearly on every surface and well in light and dark mode.
 - **Languages and right to left.** In a right-to-left locale every part mirrors and the light moves to the top right;
   figures, times and codes stay left to right.
 

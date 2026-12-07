@@ -361,7 +361,7 @@ class NeumorphicCellBorder extends OutlinedBorder {
   /// How far the bank's rectangle runs past the cell's, side by side.
   final EdgeInsets reach;
 
-  /// How far inside the bank's outline the cell's face starts: the width of the bank's rim.
+  /// How far inside the bank's outline the cell's surface starts: the width of the bank's edge.
   final double frame;
 
   /// The bank's rectangle around a cell drawn in [rect].
@@ -496,7 +496,7 @@ class NeumorphicShapes {
   /// The theme's corner steps.
   final RawCornerScale corners;
 
-  /// The least corner ([NeumorphicRadii.least]), the extra small step: fixed, the floor every concentric inset stops at.
+  /// The least corner ([NeumorphicRadii.least]), the extra small step: fixed, the minimum every concentric inset stops at.
   double get least => corners.extraSmall;
 
   /// A latch's cap inside its bank, a small mark holding a figure ([NeumorphicRadii.cap]): the small step.
@@ -511,7 +511,7 @@ class NeumorphicShapes {
     control - (NeumorphicRadii.control - NeumorphicRadii.chip),
   );
 
-  /// A well holding words or a chart, a bank of buttons ([NeumorphicRadii.well]): as far over [control] as the look's
+  /// A well holding text or a chart, a bank of buttons ([NeumorphicRadii.well]): as far over [control] as the look's
   /// own, so a control stays concentric in it.
   double get well => control + (NeumorphicRadii.well - NeumorphicRadii.control);
 
@@ -542,7 +542,7 @@ class NeumorphicShapes {
   static OutlinedBorder outset(OutlinedBorder border, double gap) =>
       inset(border, -gap);
 
-  /// A concentric inner face, whose radius is the outer radius minus [inset] around the same centres, never below
+  /// A concentric inner surface, whose radius is the outer radius minus [inset] around the same centres, never below
   /// [least]: the look's least corner ([NeumorphicRadii.least]) for its own parts, since a moulded surface has no sharp
   /// corner. A corner made square stays square, inside or out.
   static OutlinedBorder inset(

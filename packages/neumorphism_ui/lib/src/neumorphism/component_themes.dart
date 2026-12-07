@@ -26,15 +26,15 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// | slot | what it sets |
 /// |---|---|
-/// | [fill] | the face or plate |
-/// | [foreground] | the words and icons on it |
-/// | [edge] | the rim's colour, at the look's width: off the look's rule (relief is the only edge), as the fine outline is what high contrast draws, so keep it for a high-contrast rim of your own |
-/// | [overlay] | a wash over the face for the states you name; the look draws none (hover changes nothing, a press sinks) |
-/// | [side] | the whole rim, colour and width; it wins over [edge], and is off the look's rule as [edge] is |
+/// | [fill] | the surface or plate |
+/// | [foreground] | the text and icons on it |
+/// | [edge] | the edge's colour, at the look's width: off the look's rule (relief is the only edge), as the fine outline is what high contrast draws, so keep it for a high-contrast edge of your own |
+/// | [overlay] | a tint over the surface for the states you name; the look draws none (hover changes nothing, a press sinks) |
+/// | [side] | the whole edge, colour and width; it wins over [edge], and is off the look's rule as [edge] is |
 /// | [shape] | the outline, drawn as given: Neumorphism's own borders carry the relief (a rounded border, each corner its own if wanted, a stadium, a circle) |
-/// | [padding] | the room between the rim and what stands inside |
-/// | [minimumSize] | the least the face stands; the touch target stays at the touch floor on every platform |
-/// | [textStyle] | the words' style, merged over the look's (its colour comes from [foreground]) |
+/// | [padding] | the space between the edge and what stands inside |
+/// | [minimumSize] | the least the surface stands; the touch target stays at the minimum touch target on every platform |
+/// | [textStyle] | the text's style, merged over the look's (its colour comes from [foreground]) |
 /// | [iconSize] | an icon's size |
 ///
 /// Each part's doc says which slots it reads. Its shape animates when a state changes it, as a Material 3 button's

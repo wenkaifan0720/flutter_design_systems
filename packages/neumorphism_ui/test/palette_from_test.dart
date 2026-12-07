@@ -22,18 +22,18 @@ void main() {
       "the wall keeps $ground's hue in the material's band by ${brightness.name}",
       () {
         final c = NeumorphicThemeData.from(
-          ground: ground,
+          background: ground,
           pigment: const Color(0xff7542a3),
           brightness: brightness,
         ).colors;
-        final tone = RawHct.fromColor(c.ground).tone;
+        final tone = RawHct.fromColor(c.background).tone;
         if (brightness == Brightness.light) {
           expect(tone, inInclusiveRange(84.5, 93.5));
         } else {
           expect(tone, inInclusiveRange(9.5, 20.5));
         }
         if (RawHct.fromColor(ground).chroma > 8) {
-          expect(_hueGap(c.ground, ground), lessThan(12));
+          expect(_hueGap(c.background, ground), lessThan(12));
         }
       },
     );
@@ -51,14 +51,14 @@ void main() {
         "the pigment $pigment is the fill as given, its words the look's, by ${brightness.name}",
         () {
           final c = NeumorphicThemeData.from(
-            ground: const Color(0xffe4e8ee),
+            background: const Color(0xffe4e8ee),
             pigment: pigment,
             brightness: brightness,
           ).colors;
           expect(c.accent, pigment);
-          expect(_hueGap(c.accentInk, pigment), lessThan(12));
+          expect(_hueGap(c.accentText, pigment), lessThan(12));
           expect(
-            RawHct.fromColor(c.accentInk).tone,
+            RawHct.fromColor(c.accentText).tone,
             closeTo(brightness == Brightness.light ? 40 : 80, 1),
           );
           expect(
@@ -74,7 +74,7 @@ void main() {
 
   test("a pigment's words: white on a deep fill, the wall's near-black on a pale one", () {
     Color on(Color pigment) => NeumorphicThemeData.from(
-      ground: const Color(0xffe4e8ee),
+      background: const Color(0xffe4e8ee),
       pigment: pigment,
     ).colors.onAccent;
     expect(on(const Color(0xff1f3a68)), const Color(0xffffffff));

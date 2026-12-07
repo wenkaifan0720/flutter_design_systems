@@ -124,7 +124,10 @@ void main() {
       ),
     );
     expect(maybe, isNull);
-    expect(theme.colors.ground, NeumorphicThemeData.porcelain().colors.ground);
+    expect(
+      theme.colors.background,
+      NeumorphicThemeData.porcelain().colors.background,
+    );
     expect(tester.takeException(), isNull);
   });
 }

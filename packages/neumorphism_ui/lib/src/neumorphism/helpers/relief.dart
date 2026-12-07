@@ -11,7 +11,7 @@ import '../theme.dart';
 
 /// How far a surface's light and shadow stand off it ([depth], 1 as the look was designed), how much of them shows
 /// ([strength]: 1 as designed, 0 none, more stronger; a part rising, sinking or fading moves it), how wide they blur
-/// ([blur], a multiple of the look's own), the form of its face ([form]; null: the part's own), and an app's own
+/// ([blur], a multiple of the look's own), the form of its surface ([form]; null: the part's own), and an app's own
 /// shadows in their place ([shadows]), and how far a focused part rises ([focusLift]).
 @immutable
 class NeumorphicReliefDepth {
@@ -28,16 +28,16 @@ class NeumorphicReliefDepth {
   /// Offset multiplier.
   final double depth;
 
-  /// Opacity multiplier; never changes the face or its printed boundary.
+  /// Opacity multiplier; never changes the surface or its printed boundary.
   final double strength;
 
   /// Blur multiplier, over [depth]'s.
   final double blur;
 
-  /// The face's form; null: the part's own.
+  /// The surface's form; null: the part's own.
   final NeumorphicForm? form;
 
-  /// Shadows drawn as given in place of the relief's pair: round a raised face, inside a pressed one.
+  /// Shadows drawn as given in place of the relief's pair: round a raised surface, inside a pressed one.
   final List<BoxShadow>? shadows;
 
   /// How far a part rises for keyboard focus, a multiple of the look's own lift and its least throw; 0 none.

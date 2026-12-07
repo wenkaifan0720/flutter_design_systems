@@ -152,8 +152,8 @@ class _GablePainter extends CustomPainter {
       stack,
       Paint()
         ..shader = neumorphicLinearGradient(stack.outerRect, 90, [
-          c.faceStart,
-          c.faceEnd,
+          c.surfaceStart,
+          c.surfaceEnd,
         ]),
     );
     if (!flat) {
@@ -163,8 +163,8 @@ class _GablePainter extends CustomPainter {
       capRect,
       Paint()
         ..shader = neumorphicLinearGradient(capRect.outerRect, 90, [
-          c.faceStart,
-          c.faceEnd,
+          c.surfaceStart,
+          c.surfaceEnd,
         ]),
     );
     if (!flat) {
@@ -172,7 +172,7 @@ class _GablePainter extends CustomPainter {
       canvas.drawLine(
         const Offset(453, 22.5),
         const Offset(495, 22.5),
-        neumorphicStrokePaint(c.rim, 1),
+        neumorphicStrokePaint(c.innerHighlight, 1),
       );
     }
 
@@ -195,7 +195,7 @@ class _GablePainter extends CustomPainter {
     final faceShader = ui.Gradient.linear(
       const Offset(140, 0),
       const Offset(520, 176),
-      [c.faceStart, c.faceEnd],
+      [c.surfaceStart, c.surfaceEnd],
     );
     canvas.drawPath(
       sil,
@@ -237,14 +237,17 @@ class _GablePainter extends CustomPainter {
           ..moveTo(from.dx, from.dy)
           ..lineTo(top.start.dx, top.start.dy)
           ..arcToPoint(top.mid, radius: Radius.circular(top.radius)),
-        neumorphicStrokePaint(c.rim, 2),
+        neumorphicStrokePaint(c.innerHighlight, 2),
       );
       canvas.drawPath(
         Path()
           ..moveTo(top.mid.dx, top.mid.dy)
           ..arcToPoint(top.end, radius: Radius.circular(top.radius))
           ..lineTo(to.dx, to.dy),
-        neumorphicStrokePaint(c.rim.withValues(alpha: c.rim.a * .55), 1.2),
+        neumorphicStrokePaint(
+          c.innerHighlight.withValues(alpha: c.innerHighlight.a * .55),
+          1.2,
+        ),
       );
     }
 
@@ -266,7 +269,7 @@ class _GablePainter extends CustomPainter {
           Offset(_w / 2, may + 1.5),
           Offset(mrx, _h + 1.5),
         ], close: false),
-        neumorphicStrokePaint(c.rim, 1.4, round: false),
+        neumorphicStrokePaint(c.innerHighlight, 1.4, round: false),
       );
     }
 

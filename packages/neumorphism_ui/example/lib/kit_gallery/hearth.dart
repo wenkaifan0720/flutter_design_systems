@@ -433,7 +433,7 @@ class _HearthAppState extends State<HearthApp> {
     if (t.desk) return scope;
     if (width >= 600) {
       return ColoredBox(
-        color: t.colors.ground,
+        color: t.colors.background,
         child: Row(
           children: [
             NeumorphicNavigationRail(
@@ -470,7 +470,7 @@ class _HearthAppState extends State<HearthApp> {
       );
     }
     return ColoredBox(
-      color: t.colors.ground,
+      color: t.colors.background,
       child: Column(
         children: [
           Expanded(child: scope),
@@ -647,17 +647,17 @@ class _HomeScreen extends StatelessWidget {
                   name: kitSay(context, r.name),
                   figure: hearthDegrees(r.now),
                   note: i == home.room ? kitSay(context, 'Here') : null,
-                  lit: _lit(home.inRoom(r.name)),
+                  windowLight: _lit(home.inRoom(r.name)),
                   onPressed: () => home.change(() => home.room = i),
                 ),
           ]),
       ],
-      ground: [
-        NeumorphicGroundNote(
+      notes: [
+        NeumorphicReliefNote(
           kitSay(context, 'Door locked'),
           icon: const Icon(NeumorphicGlyphs.lock),
         ),
-        NeumorphicGroundNote(
+        NeumorphicReliefNote(
           kitSay(context, 'Garden'),
           icon: const Icon(NeumorphicGlyphs.trees),
         ),
@@ -968,7 +968,7 @@ class _DevicesScreenState extends State<_DevicesScreen> {
                   trailing: Text(
                     d.stateIn(context),
                     style: t.textTheme.caption.copyWith(
-                      color: d.on ? t.colors.ink : t.colors.inkTertiary,
+                      color: d.on ? t.colors.text : t.colors.textTertiary,
                       fontWeight: d.on ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),

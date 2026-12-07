@@ -7,8 +7,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/controls.dart'
-    show NeumorphicTapFace;
 import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart';
 
 import 'support.dart';
@@ -235,7 +233,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final halves = find.byType(NeumorphicTapFace);
+      final halves = find.byType(NeumorphicTapSurface);
       final button = tester
           .getRect(halves.first)
           .expandToInclude(tester.getRect(halves.last));
@@ -262,8 +260,8 @@ void main() {
       final label = tester.getRect(find.text('Save a copy'));
       // The row keeps 10 round its words, and an icon's column before them.
       expect(label.left - row.left, closeTo(withIcon ? 40 : 10, .5));
-      final main = tester.widget<NeumorphicTapFace>(halves.first);
-      final toggle = tester.widget<NeumorphicTapFace>(halves.last);
+      final main = tester.widget<NeumorphicTapSurface>(halves.first);
+      final toggle = tester.widget<NeumorphicTapSurface>(halves.last);
       expect(main.states, isNot(contains(WidgetState.pressed)));
       expect(toggle.states, contains(WidgetState.pressed));
       expect(

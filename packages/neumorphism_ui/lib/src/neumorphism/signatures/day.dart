@@ -54,23 +54,23 @@ class NeumorphicTrayEvent {
   /// The kind it belongs to, told by shape.
   final NeumorphicMarkShape? mark;
 
-  /// It's over: quieter words.
+  /// It's over: quieter text.
   final bool isPast;
 
-  /// It's on now: a wash of the pigment over the time gone, a bar of it at its edge.
+  /// It's on now: a tint of the pigment over the time gone, a bar of it at its edge.
   final bool isCurrent;
 
   /// Called when the item is activated.
   final VoidCallback? onPressed;
 }
 
-/// A gap to show as free, in words, between two times.
+/// A gap to show as free, as text, between two times.
 class NeumorphicTrayFree {
   /// Creates a [NeumorphicTrayFree].
   const NeumorphicTrayFree(
     this.start,
     this.end,
-    this.words, {
+    this.label, {
     this.isLimited = false,
   });
 
@@ -81,7 +81,11 @@ class NeumorphicTrayFree {
   final String end;
 
   /// The text identifying the free interval.
-  final String words;
+  final String label;
+
+  /// The same as [label].
+  @Deprecated('Use label. This was deprecated in neumorphism_ui 4.1.0.')
+  String get words => label;
 
   /// Stand at the foot of the gap: for one an hour's line would strike through.
   final bool isLimited;
@@ -110,9 +114,9 @@ class _RailPainter extends CustomPainter {
       c,
       light: (const Offset(-2, -2), 5),
       dark: (const Offset(4, 3), 9),
-      face: neumorphicLinearGradient(box, c.litAngle(90), [
-        c.faceStart,
-        c.faceEnd,
+      surface: neumorphicLinearGradient(box, c.litAngle(90), [
+        c.surfaceStart,
+        c.surfaceEnd,
       ]),
       flat: flat,
     );
@@ -193,7 +197,7 @@ class _Tile extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final desk = t.desk;
-    final titleInk = e.isPast ? c.inkSecondary : c.ink;
+    final titleInk = e.isPast ? c.textSecondary : c.text;
     final tiny = minutes <= 15;
     final short = minutes <= 30;
     final titleStyle = (tiny && !desk)
@@ -204,7 +208,7 @@ class _Tile extends StatelessWidget {
         : t.textTheme.text(14, 18, weight: FontWeight.w700, color: titleInk);
     final detail = t.textTheme.micro
         .copyWith(
-          color: e.isCurrent ? c.pigmentInkLit : c.inkSecondary,
+          color: e.isCurrent ? c.pigmentTextOnTint : c.textSecondary,
           fontWeight: FontWeight.w600,
         )
         .tabular;
@@ -320,7 +324,7 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// How wide a short overlapping tile's words stand.
+/// How wide a short overlapping tile's text stands.
 double _tinyWidth(NeumorphicTrayEvent e, NeumorphicThemeData t) {
   double words(String text, TextStyle style) {
     final p = TextPainter(
@@ -409,7 +413,7 @@ class NeumorphicDayTray extends StatelessWidget {
     final tmRight = desk ? 10.0 : 8.0;
     double y(double minutes) => (minutes - first * 60) * _hour / 60;
     final nowM = now == null ? null : _minutes(now!);
-    final tm = t.textTheme.micro.copyWith(color: c.inkSecondary).tabular;
+    final tm = t.textTheme.micro.copyWith(color: c.textSecondary).tabular;
 
     // Lanes: the first of an overlap keeps the whole width; each one that starts within it takes the right half.
     final placed = <(NeumorphicTrayEvent, double, double, bool, bool)>[];
@@ -540,7 +544,7 @@ class NeumorphicDayTray extends StatelessWidget {
                         child: Padding(
                           padding: EdgeInsets.only(bottom: f.isLimited ? 6 : 0),
                           child: Text(
-                            f.words,
+                            f.label,
                             maxLines: 1,
                             style: t.textTheme.micro,
                           ),
@@ -583,7 +587,7 @@ class NeumorphicDayTray extends StatelessWidget {
                       maxLines: 1,
                       textAlign: TextAlign.end,
                       style: tm.copyWith(
-                        color: c.pigmentInk,
+                        color: c.pigmentText,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -656,7 +660,7 @@ class _ReadableDayTray extends StatelessWidget {
             event.title,
             style: t.textTheme.body.copyWith(
               fontWeight: FontWeight.w700,
-              color: event.isPast ? t.colors.inkSecondary : t.colors.ink,
+              color: event.isPast ? t.colors.textSecondary : t.colors.text,
             ),
           ),
           if (event.subtitle != null)
@@ -697,7 +701,7 @@ class _ReadableDayTray extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.all(8),
           child: Text(
-            '${gap.start} – ${gap.end}\n${gap.words}',
+            '${gap.start} – ${gap.end}\n${gap.label}',
             style: t.textTheme.caption,
           ),
         ),
@@ -710,7 +714,7 @@ class _ReadableDayTray extends StatelessWidget {
         if (now != null)
           Text(
             now!,
-            style: t.textTheme.value.copyWith(color: t.colors.pigmentInk),
+            style: t.textTheme.value.copyWith(color: t.colors.pigmentText),
           ),
         for (final entry in entries) entry.$2,
       ],
@@ -796,7 +800,7 @@ class NeumorphicMonth extends StatelessWidget {
     }
     final day = t.textTheme.text(14, 18, weight: FontWeight.w600).tabular;
     final muted = t.textTheme
-        .text(14, 18, weight: FontWeight.w500, color: c.inkTertiary)
+        .text(14, 18, weight: FontWeight.w500, color: c.textTertiary)
         .tabular;
     final words = NeumorphicLocalizations.of(context);
     Widget cell((DateTime, bool) e) {
@@ -815,7 +819,7 @@ class NeumorphicMonth extends StatelessWidget {
               maxLines: 1,
               style: isToday
                   ? day.copyWith(
-                      color: c.pigmentInk,
+                      color: c.pigmentText,
                       fontWeight: FontWeight.w800,
                     )
                   : (inMonth ? day : muted),
@@ -833,7 +837,7 @@ class NeumorphicMonth extends StatelessWidget {
                 decoration: mark
                     ? BoxDecoration(
                         shape: BoxShape.circle,
-                        color: isToday ? c.pigmentInk : c.inkTertiary,
+                        color: isToday ? c.pigmentText : c.textTertiary,
                       )
                     : null,
               ),
@@ -885,7 +889,7 @@ class NeumorphicMonth extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: t.textTheme.micro.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: c.inkSecondary,
+                      color: c.textSecondary,
                     ),
                   ),
                 ),
@@ -1074,7 +1078,7 @@ class NeumorphicPushGroup extends StatelessWidget {
                       child: neumorphicIconSlot(
                         p.icon,
                         size: iconSize,
-                        color: p.selected ? c.pigment : c.ink,
+                        color: p.selected ? c.pigment : c.text,
                       ),
                     ),
                   ),
@@ -1102,7 +1106,9 @@ class NeumorphicPushGroup extends StatelessWidget {
                 p.note!,
                 textAlign: TextAlign.center,
                 style: t.textTheme.micro
-                    .copyWith(color: p.selected ? c.pigmentInk : c.inkTertiary)
+                    .copyWith(
+                      color: p.selected ? c.pigmentText : c.textTertiary,
+                    )
                     .tabular,
               ),
             ],
@@ -1181,7 +1187,7 @@ class NeumorphicPushGroup extends StatelessWidget {
   }
 }
 
-/// A small note in a well: an aside, or what's next. The words stay short, and a well this small stays on the control radius.
+/// A small note in a well: an aside, or what's next. The text stays short, and a well this small stays on the control radius.
 ///
 /// ```dart
 /// NeumorphicNote(icon: Icon(NeumorphicGlyphs.zap), title: 'A short note about the page.')
@@ -1208,7 +1214,7 @@ class NeumorphicNote extends StatelessWidget {
   /// The glyph displayed with the content.
   final Widget? icon;
 
-  /// A small line over the words.
+  /// A small line over the text.
   final String? overline;
 
   /// The primary heading.
@@ -1228,7 +1234,7 @@ class NeumorphicNote extends StatelessWidget {
         ? null
         : well
         ? NeumorphicIconWell(icon!)
-        : neumorphicIconSlot(icon, size: 18, color: c.inkTertiary);
+        : neumorphicIconSlot(icon, size: 18, color: c.textTertiary);
     return NeumorphicWell(
       style: style,
       small: true,
@@ -1248,10 +1254,10 @@ class NeumorphicNote extends StatelessWidget {
                   style: strong
                       ? t.textTheme.caption.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: c.ink,
+                          color: c.text,
                         )
                       : t.textTheme.caption
-                            .copyWith(color: c.inkSecondary)
+                            .copyWith(color: c.textSecondary)
                             .tabular,
                 ),
                 if (subtitle != null)

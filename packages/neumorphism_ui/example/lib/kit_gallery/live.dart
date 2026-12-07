@@ -377,7 +377,7 @@ class _LiveExampleState extends State<LiveExample> {
           Text(
             'Every part is moulded from the ground it stands on. Raised is off, pressed in is on, and the pigment '
             'means live.',
-            style: t.textTheme.body.copyWith(color: t.colors.inkSecondary),
+            style: t.textTheme.body.copyWith(color: t.colors.textSecondary),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -531,7 +531,7 @@ class _LiveExampleState extends State<LiveExample> {
               Text(
                 "A style's corners round this card's top corners and its button's to the largest step and their "
                 'bottom corners to the least. The filled act keeps its round.',
-                style: t.textTheme.body.copyWith(color: t.colors.inkSecondary),
+                style: t.textTheme.body.copyWith(color: t.colors.textSecondary),
               ),
               Wrap(
                 spacing: 12,
@@ -1731,7 +1731,7 @@ class _LiveExampleState extends State<LiveExample> {
         ],
         onSelected: (v) => _say('Menu: $v'),
       ),
-      const NeumorphicTooltipFace(message: 'A tooltip says one thing'),
+      const NeumorphicTooltipSurface(message: 'A tooltip says one thing'),
       NeumorphicSnackBar(
         message: Text('The thermostat is back online'),
         title: Text('Connected'),
@@ -2045,7 +2045,9 @@ class _LiveExampleState extends State<LiveExample> {
       DecoratedBox(
         decoration: ShapeDecoration(
           color: color,
-          shape: t.shapes.circle(28).copyWith(side: BorderSide(color: c.rim)),
+          shape: t.shapes
+              .circle(28)
+              .copyWith(side: BorderSide(color: c.innerHighlight)),
         ),
         child: const SizedBox.square(dimension: 28),
       ),
@@ -2084,15 +2086,15 @@ class _LiveExampleState extends State<LiveExample> {
       // The tiles share the column's width in equal columns: at 150 each the grid stopped short of the column's edge.
       _part('Colour roles', [
         _grid(150, [
-          swatch('Ground', c.ground),
-          swatch('Face', c.faceStart),
+          swatch('Ground', c.background),
+          swatch('Face', c.surfaceStart),
           swatch('Well', c.wellStart),
           swatch('Light', c.highlight),
           swatch('Shadow', c.shadow),
-          swatch('Rim', c.rim),
-          swatch('Ink', c.ink),
-          swatch('Ink 2', c.inkSecondary),
-          swatch('Ink 3', c.inkTertiary),
+          swatch('Rim', c.innerHighlight),
+          swatch('Ink', c.text),
+          swatch('Ink 2', c.textSecondary),
+          swatch('Ink 3', c.textTertiary),
           swatch('Quiet', c.quiet),
           swatch('Edge', c.edge),
           // The pigment is the look's one live colour; on the palette it is a sample as the others are, the same size.
@@ -2380,14 +2382,14 @@ class _LiveExampleState extends State<LiveExample> {
                 name: 'Study',
                 figure: '20.5°',
                 note: 'On',
-                lit: .8,
+                windowLight: .8,
                 onPressed: () => _say('Study'),
               ),
               NeumorphicBay(
                 name: 'Bath',
                 figure: '22.0°',
                 note: 'On',
-                lit: .4,
+                windowLight: .4,
                 onPressed: () => _say('Bath'),
               ),
             ]),
@@ -2396,14 +2398,14 @@ class _LiveExampleState extends State<LiveExample> {
                 name: 'Kitchen',
                 figure: '21.0°',
                 note: 'On',
-                lit: .6,
+                windowLight: .6,
                 onPressed: () => _say('Kitchen'),
               ),
               NeumorphicBay(
                 name: 'Living room',
                 figure: '21.5°',
                 note: 'On',
-                lit: 1,
+                windowLight: 1,
                 onPressed: () => _say('Living room'),
               ),
               NeumorphicBay(
@@ -2414,10 +2416,10 @@ class _LiveExampleState extends State<LiveExample> {
               ),
             ]),
           ],
-          ground: const [
-            NeumorphicGroundNote('Garden', icon: Icon(NeumorphicGlyphs.trees)),
-            NeumorphicGroundNote('Door locked'),
-            NeumorphicGroundNote('Car charging'),
+          notes: const [
+            NeumorphicReliefNote('Garden', icon: Icon(NeumorphicGlyphs.trees)),
+            NeumorphicReliefNote('Door locked'),
+            NeumorphicReliefNote('Car charging'),
           ],
         ),
         // Named, as every part of the page is: bare under the house they read as copy left behind.
@@ -2444,7 +2446,7 @@ class _LiveExampleState extends State<LiveExample> {
     Text(
       'One of each part in its own shape, so their corners read side by side: a field, a bank, a track, choices, '
       'tabs, rows, chips, a card\'s list and buttons.',
-      style: _t.textTheme.body.copyWith(color: _t.colors.inkSecondary),
+      style: _t.textTheme.body.copyWith(color: _t.colors.textSecondary),
     ),
     NeumorphicTextField(labelText: 'Display name', controller: _name),
     NeumorphicSegmentedButton<String>(
@@ -2585,9 +2587,9 @@ class _LiveExampleState extends State<LiveExample> {
     return DefaultTextStyle(
       style: theme.textTheme.body,
       child: IconTheme(
-        data: IconThemeData(color: theme.colors.ink),
+        data: IconThemeData(color: theme.colors.text),
         child: ColoredBox(
-          color: theme.colors.ground,
+          color: theme.colors.background,
           child: SingleChildScrollView(
             key: const Key('live-scroll'),
             // The look's own page insets: NeumorphicScaffold's at each width.
@@ -2606,7 +2608,7 @@ class _LiveExampleState extends State<LiveExample> {
                   if (page.id != 'overview')
                     Text(page.title, style: theme.textTheme.page),
                   child,
-                  // What the last part tried said, as the kit says where a thing stands: a check and the answer.
+                  // What the last part tried said, as the look says where a thing stands: a check and the answer.
                   // As a labelled line ('Last answer  Saved') it read as debug output left on the page.
                   if (_status.isNotEmpty)
                     Semantics(

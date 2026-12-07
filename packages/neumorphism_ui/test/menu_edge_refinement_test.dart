@@ -54,7 +54,7 @@ void main() {
             key: stage,
             child: neumorphicApp(
               ColoredBox(
-                color: colors.ground,
+                color: colors.background,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -155,7 +155,7 @@ void main() {
           key: stage,
           child: neumorphicApp(
             ColoredBox(
-              color: theme.colors.ground,
+              color: theme.colors.background,
               child: Center(
                 child: NeumorphicCheckbox(
                   value: false,
@@ -178,7 +178,7 @@ void main() {
         box.center.dy.round(),
       );
       expect(
-        _contrast(color, theme.colors.ground),
+        _contrast(color, theme.colors.background),
         greaterThan(1.05),
         reason: 'the inset should extend into the empty well, without a printed outline',
       );

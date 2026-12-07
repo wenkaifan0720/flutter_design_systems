@@ -12,7 +12,7 @@ import 'theme.dart';
 import 'helpers/slot.dart';
 import 'helpers/icon_slot.dart';
 
-/// One choice of a [NeumorphicActionSheet]: its [value], its words, a glyph, whether it destroys something.
+/// One choice of a [NeumorphicActionSheet]: its [value], its text, a glyph, whether it destroys something.
 @immutable
 class NeumorphicActionSheetAction<T> {
   /// A choice returning [value], named [label].
@@ -27,13 +27,13 @@ class NeumorphicActionSheetAction<T> {
   /// What choosing it returns.
   final T value;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
-  /// A glyph before its words.
+  /// A glyph before its text.
   final Widget? icon;
 
-  /// Whether it destroys something: a warning mark after its words, and it stands last before Cancel.
+  /// Whether it destroys something: a warning mark after its text, and it stands last before Cancel.
   final bool destructive;
 
   /// Whether it can be chosen now.
@@ -75,7 +75,7 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
   /// Called by Cancel; null: no Cancel.
   final VoidCallback? onCancel;
 
-  /// Cancel's words; null: the localized Cancel.
+  /// Cancel's text; null: the localized Cancel.
   final Widget? cancelLabel;
 
   /// The panels' own style, before the menu theme.
@@ -97,7 +97,7 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
       bool danger = false,
     }) => RawButton(
       onPressed: onPressed,
-      semanticLabel: neumorphicWordsOf(label),
+      semanticLabel: neumorphicStringOf(label),
       excludeSemantics: true,
       builder: (context, states, _) => NeumorphicPanelRow(
         label: label,
@@ -123,7 +123,7 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
             children: [
               NeumorphicPanel(
                 style: style,
-                semanticLabel: neumorphicWordsOf(title),
+                semanticLabel: neumorphicStringOf(title),
                 maxHeight: MediaQuery.sizeOf(context).height * .6,
                 child: SingleChildScrollView(
                   child: Column(
@@ -142,7 +142,7 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
                                     title!,
                                     textAlign: TextAlign.center,
                                     style: t.textTheme.caption.copyWith(
-                                      color: c.inkSecondary,
+                                      color: c.textSecondary,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -152,7 +152,7 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
                                   message!,
                                   textAlign: TextAlign.center,
                                   style: t.textTheme.micro.copyWith(
-                                    color: c.inkTertiary,
+                                    color: c.textTertiary,
                                   ),
                                 ),
                             ],

@@ -88,7 +88,7 @@ void main() {
                   child: RepaintBoundary(
                     key: stage,
                     child: ColoredBox(
-                      color: base.colors.ground,
+                      color: base.colors.background,
                       child: const Padding(
                         padding: EdgeInsets.all(20),
                         child: NeumorphicFlatScope(
@@ -138,7 +138,7 @@ void main() {
             );
             strongest = math.max(
               strongest,
-              contrast(pixel, base.colors.ground),
+              contrast(pixel, base.colors.background),
             );
           }
           image!.dispose();
@@ -176,7 +176,7 @@ void main() {
                       child: RepaintBoundary(
                         key: stage,
                         child: ColoredBox(
-                          color: base.colors.ground,
+                          color: base.colors.background,
                           child: Padding(
                             padding: const EdgeInsets.all(20),
                             // Isolate the track from its soft shadow pair.
@@ -211,7 +211,7 @@ void main() {
               final data = await tester.runAsync(
                 () => image!.toByteData(format: ui.ImageByteFormat.rawRgba),
               );
-              final ground = base.colors.ground.computeLuminance();
+              final ground = base.colors.background.computeLuminance();
               var strongest = 1.0;
               for (var i = 0; i < data!.lengthInBytes; i += 4) {
                 final luminance = Color.fromARGB(

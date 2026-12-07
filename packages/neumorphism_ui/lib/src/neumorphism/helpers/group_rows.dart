@@ -26,10 +26,10 @@ class NeumorphicGroupRowScope extends InheritedWidget {
   /// Whether nothing stands between the row and the card's bottom.
   final bool bottom;
 
-  /// The space between this row and the next, where the next row's rule starts: the row's face runs down to it.
+  /// The space between this row and the next, where the next row's rule starts: the row's surface runs down to it.
   final double gap;
 
-  /// Whether the row in [context] is the first of its card with nothing above it: the card's rim closes it.
+  /// Whether the row in [context] is the first of its card with nothing above it: the card's edge closes it.
   static bool firstOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<NeumorphicGroupRowScope>()
@@ -40,10 +40,10 @@ class NeumorphicGroupRowScope extends InheritedWidget {
   /// the row, so that side's corners are square.
   static const double far = 4096;
 
-  /// How far inside the card's rim a row's band stands.
+  /// How far inside the card's edge a row's band stands.
   static const double breath = 6;
 
-  /// The face of a row standing in [context]: its outline, a cell of its card, and how far that face runs past the
+  /// The surface of a row standing in [context]: its outline, a cell of its card, and how far that surface runs past the
   /// row's own box, side by side. Null outside a grouped list.
   static ({NeumorphicCellBorder border, EdgeInsets outset})? cellOf(
     BuildContext context,

@@ -14,14 +14,13 @@ import 'rows.dart'
     show
         NeumorphicKvRow,
         NeumorphicLevelRow,
-        NeumorphicList,
         NeumorphicStepRow,
         NeumorphicTodoRow,
         NeumorphicTotalRow;
 import 'theme.dart';
 import 'helpers/geometry.dart';
 import 'helpers/cap_label.dart';
-import 'helpers/reach.dart' show NeumorphicFacePlace;
+import 'helpers/reach.dart' show NeumorphicSurfacePlace;
 import 'helpers/moulded.dart';
 import 'helpers/slot.dart';
 
@@ -43,10 +42,10 @@ class NeumorphicText extends StatelessWidget {
   /// The text to display.
   final String text;
 
-  /// The text style used to draw the words.
+  /// The text style used to draw the text.
   final TextStyle style;
 
-  /// The horizontal alignment of the words.
+  /// The horizontal alignment of the text.
   final TextAlign? textAlign;
 
   /// The maximum number of displayed text lines.
@@ -67,7 +66,7 @@ class NeumorphicText extends StatelessWidget {
                 style: i.isOdd
                     ? style.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: NeumorphicTheme.of(context).colors.ink,
+                        color: NeumorphicTheme.of(context).colors.text,
                       )
                     : style,
               ),
@@ -89,7 +88,7 @@ class NeumorphicText extends StatelessWidget {
   }
 }
 
-/// A small line over a section: 'Household, all home'. 12/16 in the third ink.
+/// A small line over a section: 'Household, all home'. 12/16 in the third text colour.
 ///
 /// ```dart
 /// NeumorphicEyebrow('TODAY')
@@ -101,7 +100,7 @@ class NeumorphicEyebrow extends StatelessWidget {
   /// The text to display.
   final String text;
 
-  /// The horizontal alignment of the words.
+  /// The horizontal alignment of the text.
   final TextAlign? textAlign;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.labelStyle].
@@ -138,7 +137,7 @@ class NeumorphicEyebrow extends StatelessWidget {
   }
 }
 
-/// A section's head: a bold title and its meta on one baseline, the meta dropping under when there's no room.
+/// A section's head: a bold title and its meta on one baseline, the meta dropping under when there's no space.
 ///
 /// ```dart
 /// NeumorphicSectionHeader(title: Text('This week'), subtitle: Text('3 of 7 done'))
@@ -162,8 +161,8 @@ class NeumorphicSectionHeader extends StatelessWidget {
   /// A widget in the meta's place.
   final Widget? trailing;
 
-  /// Overrides the heading's words. Only foreground and textStyle apply;
-  /// the containing card owns the face, inset and shape.
+  /// Overrides the heading's text. Only foreground and textStyle apply;
+  /// the containing card owns the surface, inset and shape.
   ///
   /// Reads only `foreground` and `textStyle`.
   final NeumorphicStyle? style;
@@ -221,7 +220,7 @@ class NeumorphicSectionHeader extends StatelessWidget {
 }
 
 /// A slab with its head: the part most screens are built from. Its children stack on an 18 gap, and a `NeumorphicGrow` among
-/// them takes a stretched card's spare height. A run of ruled rows stands together as one list, so each row's words sit
+/// them takes a stretched card's spare height. A run of ruled rows stands together as one list, so each row's text sits
 /// midway between its rules. Radius 20; it takes no radius or colour of its own.
 ///
 /// ```dart
@@ -291,7 +290,7 @@ class NeumorphicCard extends StatelessWidget {
     var run = <Widget>[];
     void close() {
       if (run.isEmpty) return;
-      out.add(run.length == 1 ? run.single : NeumorphicList(children: run));
+      out.add(run.length == 1 ? run.single : NeumorphicColumn(children: run));
       run = <Widget>[];
     }
 
@@ -552,7 +551,7 @@ class NeumorphicPageHead extends StatelessWidget {
             // A key at the head's end stands its face on the end keyline.
             children: [
               words,
-              NeumorphicFacePlace(
+              NeumorphicSurfacePlace(
                 alignment: AlignmentDirectional.centerEnd,
                 child: trailing!,
               ),
@@ -622,7 +621,7 @@ class NeumorphicLabel extends StatelessWidget {
   }
 }
 
-/// Where a thing stands, in words. Live is the pigment's: an LED and pigment words. Any other state is plain ink.
+/// Where a thing stands, as text. Live is the pigment's: an LED and pigment text. Any other state is plain text colour.
 ///
 /// ```dart
 /// NeumorphicStatus(label: Text('On, 30%'), live: true)
@@ -654,7 +653,7 @@ class NeumorphicStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     if (live) {
-      return neumorphicWordsOr(
+      return neumorphicTextOr(
         label,
         (words) => NeumorphicLiveText(
           words,
@@ -677,7 +676,7 @@ class NeumorphicStatus extends StatelessWidget {
           neumorphicIconSlot(
             icon,
             size: look.iconSize ?? 14,
-            color: look.foregroundColor ?? t.colors.inkTertiary,
+            color: look.foregroundColor ?? t.colors.textTertiary,
           ),
         neumorphicText(
           label,
@@ -711,7 +710,7 @@ class NeumorphicTag extends StatelessWidget {
   /// Creates a [NeumorphicTag].
   const NeumorphicTag({required this.label, super.key, this.style});
 
-  /// Chip plate and words before the chip component theme.
+  /// Chip plate and text before the chip component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -730,14 +729,14 @@ class NeumorphicTag extends StatelessWidget {
       t.chipStyle,
     ], NeumorphicStatesScope.of(context));
     final words = t.textTheme.micro
-        .copyWith(color: t.colors.inkSecondary)
+        .copyWith(color: t.colors.textSecondary)
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
     const padding = EdgeInsets.fromLTRB(8, 3, 8, 3);
     final shape = neumorphicInlineRoleShape(
       context,
       shape: t.shapes.capsule,
-      text: neumorphicWordsOf(label) ?? '',
+      text: neumorphicStringOf(label) ?? '',
       textStyle: words,
       width: box.hasBoundedWidth ? box.maxWidth : double.infinity,
       padding: look.padding(Directionality.of(context)) ?? padding,

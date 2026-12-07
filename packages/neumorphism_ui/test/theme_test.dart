@@ -49,11 +49,11 @@ void main() {
           b == Brightness.dark ? Brightness.light : Brightness.dark,
         ).colors;
         expect(c.pigment, isNot(other.pigment));
-        expect(c.ground, isNot(other.ground));
+        expect(c.background, isNot(other.background));
         // Mud: a well inside a dark slab is darker than the wall, and a catch-light carries the edge.
         expect(
           c.wellEnd.computeLuminance(),
-          lessThan(c.faceStart.computeLuminance()),
+          lessThan(c.surfaceStart.computeLuminance()),
         );
       });
     }
@@ -65,7 +65,7 @@ void main() {
       for (final b in Brightness.values) {
         final c = neumorphicPaletteTheme(id, b).colors;
         expect(
-          grounds.add(c.ground.toARGB32()),
+          grounds.add(c.background.toARGB32()),
           isTrue,
           reason: '$id ${b.name}',
         );
@@ -80,7 +80,7 @@ void main() {
     for (final id in neumorphicPalettes.map((p) => p.id)) {
       final c = neumorphicPaletteTheme(id, Brightness.light).colors;
       expect(
-        seen.add('${c.ground.toARGB32()}-${c.pigment.toARGB32()}'),
+        seen.add('${c.background.toARGB32()}-${c.pigment.toARGB32()}'),
         isTrue,
         reason: id,
       );

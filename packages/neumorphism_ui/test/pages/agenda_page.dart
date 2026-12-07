@@ -160,7 +160,7 @@ class AgendaPage extends StatelessWidget {
           ],
         ),
       ],
-      railAct: NeumorphicButton.filled(
+      railAction: NeumorphicButton.filled(
         icon: const Icon(NeumorphicGlyphs.plus),
         wide: true,
         onPressed: () {},

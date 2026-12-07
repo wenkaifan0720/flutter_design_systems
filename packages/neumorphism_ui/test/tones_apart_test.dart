@@ -96,8 +96,8 @@ void main() {
         final c = neumorphicPaletteTheme(p.id, b).colors;
         for (final (name, act) in [
           ('pigment', c.pigment),
-          ('pigment ink', c.pigmentInk),
-          ('lit pigment ink', c.pigmentInkLit),
+          ('pigment ink', c.pigmentText),
+          ('lit pigment ink', c.pigmentTextOnTint),
         ]) {
           expect(
             _apart(c.danger, act),

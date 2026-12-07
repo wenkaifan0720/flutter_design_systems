@@ -23,7 +23,7 @@ import '../helpers/relief.dart';
 /// How a key's swatch is drawn.
 /// The visual key used by a chart legend.
 enum NeumorphicLegendSwatch {
-  /// A solid mark in the neutral ink.
+  /// A solid mark in the neutral text colour.
   ink,
 
   /// A solid mark in the active pigment.
@@ -48,7 +48,7 @@ class NeumorphicLegendItem {
   final NeumorphicLegendSwatch kind;
 }
 
-/// A chart's key: a swatch and words per series. A note with no swatch needs [NeumorphicLegendItem.kind] ink and a blank.
+/// A chart's key: a swatch and text per series. A note with no swatch needs [NeumorphicLegendItem.kind] text colour and a blank.
 ///
 /// ```dart
 /// NeumorphicLegend(const [NeumorphicLegendItem('Used'), NeumorphicLegendItem('Made', kind: NeumorphicLegendSwatch.live)])
@@ -115,7 +115,7 @@ class NeumorphicLegend extends StatelessWidget {
                       ? ShapeDecoration(
                           color: k.kind == NeumorphicLegendSwatch.live
                               ? c.pigment
-                              : c.inkSecondary,
+                              : c.textSecondary,
                           shape: neumorphicCut(
                             context,
                             look,
@@ -125,7 +125,7 @@ class NeumorphicLegend extends StatelessWidget {
                       : BoxDecoration(
                           color: k.kind == NeumorphicLegendSwatch.live
                               ? c.pigment
-                              : c.inkSecondary,
+                              : c.textSecondary,
                           shape: BoxShape.circle,
                         ),
                 ),
@@ -177,7 +177,7 @@ class _LineSwatch extends CustomPainter {
   bool shouldRepaint(_LineSwatch old) => old.color != color;
 }
 
-/// The one ink a chart's bars are printed in: the middle of the theme's bar pair, flat from top to foot, so a bar
+/// The one text colour a chart's bars are printed in: the middle of the theme's bar pair, flat from top to foot, so a bar
 /// reads as a mark on the wall, never a lit, shaded tube.
 Color _barInk(NeumorphicColors c) => Color.lerp(c.barStart, c.barEnd, .5)!;
 
@@ -188,7 +188,7 @@ class _Xaxis extends StatelessWidget {
   final Map<double, String> labels;
   final (double, String)? now;
 
-  /// The chart's style's type and ink for the words; null: the look's.
+  /// The chart's style's type and text colour for the text; null: the look's.
   final TextStyle? words;
   final Color? ink;
   @override
@@ -196,7 +196,7 @@ class _Xaxis extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     final style = t.textTheme.micro.tabular.merge(words).copyWith(color: ink);
     final nowStyle = style.copyWith(
-      color: t.colors.pigmentInk,
+      color: t.colors.pigmentText,
       fontWeight: FontWeight.w800,
     );
     // As tall as its words at the reader's size: held at 16, twice the text hung its words over the key below.
@@ -295,7 +295,7 @@ class _TwoWayPainter extends CustomPainter {
       canvas.drawLine(
         const Offset(0, _axis + 3),
         const Offset(480, _axis + 3),
-        neumorphicStrokePaint(c.rim, 1.5, round: false),
+        neumorphicStrokePaint(c.innerHighlight, 1.5, round: false),
       );
     }
     final nowSlot = now?.floor();
@@ -365,7 +365,7 @@ class _TwoWayPainter extends CustomPainter {
       o.rtl != rtl;
 }
 
-/// Two directions per slot across a day, mirrored over an engraved axis: what went one way above in ink, what came back below in the pigment.
+/// Two directions per slot across a day, mirrored over an engraved axis: what went one way above in the text colour, what came back below in the pigment.
 /// Slots still to come are dots. The dashed line and its bead are now. Bars mean a count in that slot.
 ///
 /// ```dart
@@ -434,7 +434,7 @@ class NeumorphicTwoWayBars extends StatelessWidget {
       t.chartStyle,
     ], NeumorphicStatesScope.of(context));
     // The chart's well takes the style's face (fill, rim, corners, room, relief); the chart keeps its sizes and words.
-    final well = neumorphicFaceStyle([style, t.chartStyle]);
+    final well = neumorphicSurfaceStyle([style, t.chartStyle]);
     return neumorphicSized(
       look,
       NeumorphicFill(
@@ -491,7 +491,7 @@ class NeumorphicTwoWayBars extends StatelessWidget {
                               maxLines: 1,
                               style: t.textTheme.micro
                                   .copyWith(
-                                    color: c.ink,
+                                    color: c.text,
                                     fontWeight: FontWeight.w700,
                                   )
                                   .tabular
@@ -672,7 +672,7 @@ class _ColumnPainter extends CustomPainter {
       o.rtl != rtl;
 }
 
-/// A few periods side by side, in a well, each in ink; the one that's [now] goes to the pigment, with a dashed open cap for where it's heading.
+/// A few periods side by side, in a well, each in the text colour; the one that's [now] goes to the pigment, with a dashed open cap for where it's heading.
 /// Gridlines stand on round steps from zero, each labelled beside the plot, and a key under it says what the pigment
 /// column is ([nowLabel]) and what its dashed cap is ([forecastLabel]). In a stretched card it stands at the well's foot.
 ///
@@ -754,7 +754,7 @@ class NeumorphicColumnBars extends StatelessWidget {
       t.chartStyle,
     ], NeumorphicStatesScope.of(context));
     // The chart's well takes the style's face (fill, rim, corners, room, relief); the chart keeps its sizes and words.
-    final well = neumorphicFaceStyle([style, t.chartStyle]);
+    final well = neumorphicSurfaceStyle([style, t.chartStyle]);
     final tickStyle = t.textTheme.micro.tabular
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
@@ -773,7 +773,7 @@ class NeumorphicColumnBars extends StatelessWidget {
     gutter = gutter.ceilToDouble();
     const gap = 8.0;
     final shown = now != null && now! >= 0 && now! < values.length;
-    // As wide as the kit's other charts (680): at 520 its well stopped short of theirs, a ragged edge down the column.
+    // As wide as the look's other charts (680): at 520 its well stopped short of theirs, a ragged edge down the column.
     return neumorphicSized(
       look,
       NeumorphicFill(
@@ -872,7 +872,7 @@ class NeumorphicColumnBars extends StatelessWidget {
                               ? t.textTheme.micro
                                     .merge(look.textStyle)
                                     .copyWith(
-                                      color: c.pigmentInk,
+                                      color: c.pigmentText,
                                       fontWeight: FontWeight.w800,
                                     )
                               : t.textTheme.micro
@@ -992,14 +992,14 @@ class _StepPainter extends CustomPainter {
           ),
       );
       _steps(canvas);
-      canvas.drawPath(line, neumorphicStrokePaint(c.ink, 2.4));
+      canvas.drawPath(line, neumorphicStrokePaint(c.text, 2.4));
     } else {
       _steps(canvas);
     }
     if (now != null && readings.isNotEmpty) {
       final at = Offset(_x(readings.last.$1), _y(readings.last.$2));
       canvas.drawCircle(at, 5.5, neumorphicFillPaint(c.pigment));
-      canvas.drawCircle(at, 5.5, neumorphicStrokePaint(c.faceStart, 2.5));
+      canvas.drawCircle(at, 5.5, neumorphicStrokePaint(c.surfaceStart, 2.5));
     }
     canvas.restore();
   }
@@ -1056,7 +1056,7 @@ class _StepPainter extends CustomPainter {
       o.rtl != rtl;
 }
 
-/// A reading over a day against what was set: the reading a curve in ink that never overshoots a point, the set point a stepped line in the
+/// A reading over a day against what was set: the reading a curve in the text colour that never overshoots a point, the set point a stepped line in the
 /// pigment, solid to now and dashed after. Use it where a target moves in steps.
 ///
 /// ```dart
@@ -1137,7 +1137,7 @@ class NeumorphicStepLine extends StatelessWidget {
       t.chartStyle,
     ], NeumorphicStatesScope.of(context));
     // The chart's well takes the style's face (fill, rim, corners, room, relief); the chart keeps its sizes and words.
-    final well = neumorphicFaceStyle([style, t.chartStyle]);
+    final well = neumorphicSurfaceStyle([style, t.chartStyle]);
     final tick = t.textTheme.micro.tabular
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
@@ -1282,7 +1282,7 @@ class NeumorphicShare {
   final double share;
 }
 
-/// How a total splits: a word and its figure over a groove with a bar in ink. Longest first. No pigment: these are shares, not live.
+/// How a total splits: a word and its figure over a groove with a bar in the text colour. Longest first. No pigment: these are shares, not live.
 ///
 /// ```dart
 /// NeumorphicShareBars(rows: const [NeumorphicShare('A kind', '9.4', .53), NeumorphicShare('Another', '3.1', .17)])
@@ -1349,7 +1349,7 @@ class NeumorphicShareBars extends StatelessWidget {
                   r.figure,
                   textAlign: TextAlign.end,
                   style: t.textTheme.caption
-                      .copyWith(fontWeight: FontWeight.w700, color: c.ink)
+                      .copyWith(fontWeight: FontWeight.w700, color: c.text)
                       .tabular
                       .merge(look.textStyle)
                       .copyWith(color: look.foregroundColor),

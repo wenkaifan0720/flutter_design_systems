@@ -42,34 +42,39 @@ class HomePage extends StatelessWidget {
             figure: '31',
             name: 'Meeting room',
             note: 'On, 80%',
-            lit: .8,
+            windowLight: .8,
             flag: Icon(NeumorphicGlyphs.bell),
           ),
           NeumorphicBay(figure: '9', name: 'Kitchen', note: 'Closed'),
         ]),
         NeumorphicCourse('Lower', [
-          NeumorphicBay(figure: '15', name: 'Hall', note: 'On, 40%', lit: .4),
+          NeumorphicBay(
+            figure: '15',
+            name: 'Hall',
+            note: 'On, 40%',
+            windowLight: .4,
+          ),
           NeumorphicBay(
             figure: '42',
             name: 'Main room',
             note: 'On, 40%',
-            lit: .4,
+            windowLight: .4,
           ),
           NeumorphicBay(
             figure: '6',
             name: 'Front desk',
             note: 'On, 20%',
-            lit: .2,
+            windowLight: .2,
           ),
         ]),
       ],
-      ground: [
-        NeumorphicGroundNote('Outside 7°', icon: Icon(NeumorphicGlyphs.trees)),
-        NeumorphicGroundNote(
+      notes: [
+        NeumorphicReliefNote('Outside 7°', icon: Icon(NeumorphicGlyphs.trees)),
+        NeumorphicReliefNote(
           'Two doors open',
           icon: Icon(NeumorphicGlyphs.doorOpen),
         ),
-        NeumorphicGroundNote('9 areas, 23 items'),
+        NeumorphicReliefNote('9 areas, 23 items'),
       ],
     );
     final nudge = NeumorphicNudge(

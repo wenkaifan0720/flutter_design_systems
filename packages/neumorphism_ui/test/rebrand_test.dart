@@ -22,7 +22,7 @@ final bool _recorded =
 /// Harbor: the brand.
 NeumorphicThemeData harbor(Brightness brightness) {
   final base = NeumorphicThemeData.from(
-    ground: const Color(0xFFDCE3E8),
+    background: const Color(0xFFDCE3E8),
     pigment: const Color(0xFF1F4E79),
     brightness: brightness,
   );

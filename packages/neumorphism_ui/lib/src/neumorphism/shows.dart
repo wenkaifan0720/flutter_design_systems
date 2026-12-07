@@ -48,7 +48,7 @@ class NeumorphicAvatar extends StatelessWidget {
     this.style,
   }) : assert(size > 0);
 
-  /// Portrait frame and fallback words before the avatar theme.
+  /// Portrait frame and fallback text before the avatar theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -76,7 +76,7 @@ class NeumorphicAvatar extends StatelessWidget {
     final states = {if (selected) WidgetState.selected};
     final look = neumorphicStyleOf([style, t.avatarStyle], states);
     final words = t.textTheme.micro
-        .copyWith(fontWeight: FontWeight.w700, color: t.colors.ink)
+        .copyWith(fontWeight: FontWeight.w700, color: t.colors.text)
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
     final measure = TextPainter(
@@ -203,7 +203,7 @@ class NeumorphicFace {
 
 /// A few people as one moulded cluster: their faces are bumps cast in one piece of the wall, like drops that ran
 /// together before they set, joined by a soft neck where neighbours meet, and the number of people beyond them is the
-/// cluster's last bump. The first face sits in front: a faint crease runs along its rim. Raised from the wall as one
+/// cluster's last bump. The first face sits in front: a faint crease runs along its edge. Raised from the wall as one
 /// piece, with one light and one shadow; with [onPressed] it is a button, and a press sinks the whole cluster.
 ///
 /// ```dart
@@ -225,7 +225,7 @@ class NeumorphicAvatarGroup extends StatelessWidget {
   }) : assert(most >= 0),
        assert(size > 0);
 
-  /// The cluster's face and the words of its initials and count, before the avatar theme. The cluster keeps its own
+  /// The cluster's face and the text of its initials and count, before the avatar theme. The cluster keeps its own
   /// round outline: a shape is for a lone [NeumorphicAvatar].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -255,7 +255,7 @@ class NeumorphicAvatarGroup extends StatelessWidget {
   /// filleted necks into one moulded body, and every face sits whole on its own lobe.
   static const double step = .85;
 
-  /// How far a picture stands in from its lobe's rim and from the neck to the next lobe.
+  /// How far a picture stands in from its lobe's edge and from the neck to the next lobe.
   static const double inset = 3;
 
   /// An optional focus node for the control; it uses its own when null.
@@ -291,7 +291,7 @@ class NeumorphicAvatarGroup extends StatelessWidget {
     );
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final letters = t.textTheme.micro
-        .copyWith(fontWeight: FontWeight.w700, color: t.colors.ink)
+        .copyWith(fontWeight: FontWeight.w700, color: t.colors.text)
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
     final names = [

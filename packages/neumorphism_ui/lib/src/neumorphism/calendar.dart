@@ -144,7 +144,7 @@ Widget _day(
               : null,
           child: NeumorphicOutOfUse(
             off: !enabled,
-            child: NeumorphicDayFace(
+            child: NeumorphicDaySurface(
               shape: cell,
               hovered: run == null && states.contains(WidgetState.hovered),
               pressed: states.contains(WidgetState.pressed),
@@ -252,7 +252,7 @@ class _Channel extends CustomPainter {
           ));
     final face = Color.alphaBlend(
       c.pigment.withValues(alpha: preview ? .05 : .10),
-      c.ground,
+      c.background,
     );
     canvas.save();
     canvas.clipRect(Offset.zero & size);
@@ -262,7 +262,7 @@ class _Channel extends CustomPainter {
       c,
       light: (const Offset(-2, -2), 5),
       dark: (const Offset(2, 2), 5),
-      face: LinearGradient(colors: [face, face])
+      surface: LinearGradient(colors: [face, face])
           .createShader(channel.getBounds()),
       flat: flat,
       elevation: elevation.copyWith(
@@ -292,10 +292,10 @@ TextStyle _figureStyle(
     .copyWith(
       // The chosen days' and today's figures are in the pigment: the well says chosen, the underline says today.
       color: end || day.isToday
-          ? t.colors.pigmentInk
+          ? t.colors.pigmentText
           : day.inMonth
-          ? t.colors.ink
-          : t.colors.inkTertiary,
+          ? t.colors.text
+          : t.colors.textTertiary,
       fontWeight: end || day.isToday ? FontWeight.w800 : FontWeight.w500,
     )
     .merge(look.textStyle)
@@ -409,7 +409,7 @@ class NeumorphicCalendar extends StatefulWidget {
   /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// The narrowest a month is laid out: seven cells of 44, room for a day's cap with its figure and dash at a 1.3 text
+  /// The narrowest a month is laid out: seven cells of 44, space for a day's cap with its figure and dash at a 1.3 text
   /// scale. A column narrower than the months scrolls them sideways instead of crushing them.
   static const double minMonthWidth = 7 * 44;
 
@@ -617,7 +617,7 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
 }
 
 /// A range of days picked on the calendar, first end then second, with the span written above it ("14 June – 18 June, 4
-/// nights"). Two months side by side when there is room, one when there is not. [showNeumorphicDateRangePicker] raises
+/// nights"). Two months side by side when there is space, one when there is not. [showNeumorphicDateRangePicker] raises
 /// one in a dialog. A [controller] is the caller's, made once (in a State's initState, as
 /// `RawCalendarController(firstDate: start, lastDate: end, mode: RawCalendarMode.range)`) and disposed with it.
 /// Without one the picker keeps a range between [firstDate] and [lastDate] on a controller of its own, starting on
@@ -663,7 +663,7 @@ class NeumorphicDateRangePicker extends StatefulWidget {
   /// Called when the range changes.
   final ValueChanged<RawDateRange?>? onChanged;
 
-  /// The span's words after its dates; null: the look's words, [NeumorphicLocalizations.nights].
+  /// The span's text after its dates; null: the look's text, [NeumorphicLocalizations.nights].
   final String Function(int nights)? nightsLabel;
 
   /// The day cells' own style, before the date picker's theme.

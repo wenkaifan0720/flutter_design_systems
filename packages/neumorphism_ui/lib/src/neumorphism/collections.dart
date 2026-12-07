@@ -34,7 +34,7 @@ OutlinedBorder _rowShape(NeumorphicThemeData t) =>
     t.shapes.corner(t.shapes.control);
 
 /// A row between engraved rules: pressed in when [sunk], lifted when the keyboard is on it. The 4 px around it leave the
-/// lift room clear of the rules and of the list's edge.
+/// lift space clear of the rules and of the list's edge.
 Widget _row(
   BuildContext context, {
   required Set<WidgetState> states,
@@ -83,7 +83,7 @@ Widget _row(
 /// NeumorphicDataTable<Map<String, String>>(semanticLabel: 'Bookings', controller: bookings, cell: (booking, column) => booking[column.id] ?? '')
 /// ```
 class NeumorphicDataTable<R> extends StatelessWidget {
-  /// A table of [controller]'s rows, whose words are [cell]'s.
+  /// A table of [controller]'s rows, whose text is [cell]'s.
   const NeumorphicDataTable({
     super.key,
     this.style,
@@ -98,11 +98,11 @@ class NeumorphicDataTable<R> extends StatelessWidget {
   /// The rows, columns, sort, selection and page.
   final RawDataTableController<R> controller;
 
-  /// A cell's words: what it shows unless [cellBuilder] draws it, what sets the columns' least width, and what a check
+  /// A cell's text: what it shows unless [cellBuilder] draws it, what sets the columns' least width, and what a check
   /// names its row by.
   final String Function(R row, RawDataColumn<R> column) cell;
 
-  /// A cell drawn in place of [cell]'s words (a [Text] takes the table's lettering).
+  /// A cell drawn in place of [cell]'s text (a [Text] takes the table's lettering).
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)?
   cellBuilder;
 
@@ -224,8 +224,8 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                                 style: t.textTheme.caption
                                     .copyWith(
                                       color: sort == null
-                                          ? c.inkTertiary
-                                          : c.ink,
+                                          ? c.textTertiary
+                                          : c.text,
                                       fontWeight: FontWeight.w700,
                                     )
                                     .merge(head.textStyle)
@@ -242,7 +242,7 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                                   context,
                                   RawGlyph.expand,
                                   size: head.iconSize ?? 14,
-                                  color: c.pigmentInkLit,
+                                  color: c.pigmentTextOnTint,
                                 ),
                               ),
                             ],
@@ -310,7 +310,7 @@ class NeumorphicDataTable<R> extends StatelessWidget {
 
   /// The least width at which every column holds its longest word on one line, at the reader's text size: the columns
   /// share the width by their flex, so the narrowest share sets it. Under it the table scrolls sideways; at twice the
-  /// text on a phone the shares would break words ('Hea / t', 'Bedro / om').
+  /// text on a phone the shares would break text ('Hea / t', 'Bedro / om').
   double _least(BuildContext context, NeumorphicThemeData t) {
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
@@ -388,7 +388,7 @@ class NeumorphicDataTable<R> extends StatelessWidget {
   }
 }
 
-/// A table at its [least] width, scrolling sideways when its room is narrower.
+/// A table at its [least] width, scrolling sideways when its space is narrower.
 class _Sideways extends StatelessWidget {
   const _Sideways({required this.least, required this.child});
 
@@ -407,7 +407,7 @@ class _Sideways extends StatelessWidget {
   );
 }
 
-/// A scrolling region with the look's own bar: a capsule in the quiet ink that shows while it scrolls or the pointer is
+/// A scrolling region with the look's own bar: a capsule in the quiet text colour that shows while it scrolls or the pointer is
 /// over the region, and the keyboard's ring around the region when it has focus (arrows, Page Up and Down, Home and End
 /// scroll it).
 ///
@@ -453,8 +453,8 @@ class NeumorphicScrollArea extends StatefulWidget {
   /// Whether the bar always shows.
   final bool thumbVisibility;
 
-  /// The scroll bar's own style, over the theme's [NeumorphicThemeData.scrollbarStyle]: its thumb's fill, rim and
-  /// shape, the room round the thumb, and its fixed or most width the bar's thickness.
+  /// The scroll bar's own style, over the theme's [NeumorphicThemeData.scrollbarStyle]: its thumb's fill, edge and
+  /// shape, the space round the thumb, and its fixed or most width the bar's thickness.
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
   /// `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
@@ -556,7 +556,8 @@ class _NeumorphicScrollAreaState extends State<NeumorphicScrollArea> {
                 const EdgeInsets.all(3),
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: own.backgroundColor ?? (held ? c.inkSecondary : c.quiet),
+                color:
+                    own.backgroundColor ?? (held ? c.textSecondary : c.quiet),
                 shape: neumorphicCut(
                   context,
                   own,
@@ -587,13 +588,13 @@ class _NeumorphicScrollAreaState extends State<NeumorphicScrollArea> {
 }
 
 /// Two panels with a groove between them and a raised knob on it, which drags (or, with the keyboard on it, arrows) to
-/// share the room.
+/// share the space.
 ///
 /// ```dart
 /// NeumorphicResizable(first: list, second: detail, minFirst: 240, minSecond: 320)
 /// ```
 class NeumorphicResizable extends StatelessWidget {
-  /// Two panels, [first] and [second], sharing the room.
+  /// Two panels, [first] and [second], sharing the space.
   const NeumorphicResizable({
     super.key,
     this.style,
@@ -658,7 +659,7 @@ class NeumorphicResizable extends StatelessWidget {
         final side = axis == Axis.horizontal;
         final look = neumorphicStyleOf([style, t.resizableStyle], states);
         // The groove and the knob take the style's face; its size is the knob's.
-        final face = neumorphicFaceStyle([style, t.resizableStyle]);
+        final face = neumorphicSurfaceStyle([style, t.resizableStyle]);
         final knob = neumorphicCut(context, look, t.shapes.capsule);
         final grip = neumorphicSizeOf(
           look,
@@ -788,7 +789,7 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
       t.listTileStyle,
     ], NeumorphicStatesScope.of(context));
     // The lifted row takes the style's face.
-    final lifted = neumorphicFaceStyle([style, t.listTileStyle]);
+    final lifted = neumorphicSurfaceStyle([style, t.listTileStyle]);
     return RawReorderableList<T>(
       items: items,
       onReorder: onReorder,
@@ -838,7 +839,7 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
                         context,
                         RawGlyph.dragHandle,
                         size: look.iconSize ?? 18,
-                        color: look.foregroundColor ?? t.colors.inkTertiary,
+                        color: look.foregroundColor ?? t.colors.textTertiary,
                       ),
                     ),
                   ),
@@ -879,7 +880,7 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
 }
 
 /// A row that slides aside to show what can be done to it (Archive, Delete): drag it, and a full swipe runs the
-/// outermost action. An action is a face of the pigment; one that destroys something is a face of the ink. The row is
+/// outermost action. An action is a surface in the pigment; one that destroys something is a surface in the text colour. The row is
 /// square and slides inside its own box: in a card, give the card 8 of padding so the rows clear its round corners.
 ///
 /// ```dart
@@ -962,7 +963,7 @@ class NeumorphicSwipeActions extends StatelessWidget {
               (action.isDestructiveAction ? null : c.pigment);
           final words =
               own.foregroundColor ??
-              (fill == null ? c.ink : neumorphicInkOn(fill, c));
+              (fill == null ? c.text : neumorphicForegroundOn(fill, c));
           // Each action is a face of a control's corners, a little in from its neighbours and the row: the strip the
           // row uncovers is square at its ends while it slides, and a face held inside it never shows that.
           final face = neumorphicCut(
@@ -995,7 +996,7 @@ class NeumorphicSwipeActions extends StatelessWidget {
                   state.armed
                       ? Color.alphaBlend(
                           words.withValues(alpha: fill == null ? .08 : .16),
-                          fill ?? c.ground,
+                          fill ?? c.background,
                         )
                       : fill,
                   neumorphicElevation(t, own),
@@ -1025,7 +1026,7 @@ class NeumorphicSwipeActions extends StatelessWidget {
         // a broken scrap of text ("p, on until eleven") rather than a row half out of view.
         child: _SinkingEdge(
           child: ColoredBox(
-            color: c.ground,
+            color: c.background,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: child,
@@ -1067,17 +1068,17 @@ class NeumorphicSwipeActions extends StatelessWidget {
   }
 }
 
-/// How far an action's face stands in from the strip the row uncovers: half the gap between two faces.
+/// How far an action's surface stands in from the strip the row uncovers: half the gap between two surfaces.
 const double _bandInset = 4;
 
-/// How far the face at the row's edge stands in from it: the row's own inset, so it ends on the words' keyline. The
-/// innermost face stands as far in from the edge the row uncovers, past its relief's reach (6).
+/// How far the surface at the row's edge stands in from it: the row's own inset, so it ends on the text's keyline. The
+/// innermost surface stands as far in from the edge the row uncovers, past its relief's reach (6).
 const double _edgeInset = 8;
 
-/// How far a slid row's words take to sink under the edge they pass: a faded scroll's edge.
+/// How far a slid row's text takes to sink under the edge they pass: a faded scroll's edge.
 const double _sinkFade = 32;
 
-/// The box a swipe row slides in, clipped at its sides only: the edges the row's words sink under. Above and below,
+/// The box a swipe row slides in, clipped at its sides only: the edges the row's text sinks under. Above and below,
 /// nothing slides past it, and an action's light and shadow (and its focus lift) reach past the strip there: clipped
 /// to the box, they would be cut flat 4 pt out.
 class _SwipeFrame extends SingleChildRenderObjectWidget {
@@ -1095,7 +1096,7 @@ class _RenderSwipeFrame extends RenderClipRect {
       );
 }
 
-/// A swipe row whose words fade out over [_sinkFade] where they pass under its frame's edge. The slide is the row's
+/// A swipe row whose text fades out over [_sinkFade] where they pass under its frame's edge. The slide is the row's
 /// own place in the frame, read as it paints, so it follows the drag and the open and close without a listener.
 class _SinkingEdge extends SingleChildRenderObjectWidget {
   const _SinkingEdge({super.child});
@@ -1150,13 +1151,13 @@ class _RenderSinkingEdge extends RenderProxyBox {
   }
 }
 
-/// A swipe action's face: [fill] moulded as a filled key's face is, its light and shade a few pixels deep.
+/// A swipe action's surface: [fill] moulded as a filled key's surface is, its light and shade a few pixels deep.
 class _ActionFace extends CustomPainter {
   _ActionFace(this.c, this.shape, this.fill, this.elevation, this.flat);
   final NeumorphicColors c;
   final OutlinedBorder shape;
 
-  /// The face's colour; null is the wall's own face.
+  /// The surface's colour; null is the wall's own surface.
   final Color? fill;
   final NeumorphicReliefDepth elevation;
   final bool flat;
@@ -1172,7 +1173,7 @@ class _ActionFace extends CustomPainter {
       dark: (const Offset(2, 2), 5),
       // Lit from the light at the top start and deeper away from it, as a filled key's face (pigment to its deep tone):
       // shaded toward the wall's shadow, which is lighter than ink or pigment, the faces read lit from below.
-      face: fill == null
+      surface: fill == null
           ? null
           : neumorphicLinearGradient(box, c.litAngle(145), [
               fill!,
@@ -1183,7 +1184,7 @@ class _ActionFace extends CustomPainter {
             ]),
       elevation: elevation,
       flat: flat,
-      rim: false,
+      innerHighlight: false,
     );
   }
 
@@ -1219,10 +1220,10 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
   /// The roots, the children, and which are open and chosen.
   final RawTreeController<T> controller;
 
-  /// A row's words.
+  /// A row's text.
   final String Function(T node) labelOf;
 
-  /// A row's words drawn in place of [labelOf]'s (a [Text] takes the row's lettering); [labelOf] still names the row
+  /// A row's text drawn in place of [labelOf]'s (a [Text] takes the row's lettering); [labelOf] still names the row
   /// for a screen reader and type-to-find.
   final Widget Function(BuildContext context, T node)? labelBuilder;
 
@@ -1326,7 +1327,7 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
                                         size: own.iconSize ?? 16,
                                         color:
                                             own.foregroundColor ??
-                                            c.inkSecondary,
+                                            c.textSecondary,
                                       ),
                                     ),
                                   ),
@@ -1340,7 +1341,9 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
                         size: own.iconSize ?? 18,
                         color:
                             own.foregroundColor ??
-                            (item.selected ? c.pigmentInkLit : c.inkSecondary),
+                            (item.selected
+                                ? c.pigmentTextOnTint
+                                : c.textSecondary),
                       ),
                       const SizedBox(width: 8),
                     ],

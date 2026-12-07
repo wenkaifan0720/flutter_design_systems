@@ -11,9 +11,9 @@ import '../theme.dart';
 
 /// [child] (a figure) on its holder's surface, under a soft bump while [hovered] and a shallow well while [pressed] or
 /// [chosen]. The bump and the well are cut by [shape].
-class NeumorphicDayFace extends StatelessWidget {
-  /// A figure with no face of its own until it is pointed at, pressed or chosen.
-  const NeumorphicDayFace({
+class NeumorphicDaySurface extends StatelessWidget {
+  /// A figure with no surface of its own until it is pointed at, pressed or chosen.
+  const NeumorphicDaySurface({
     super.key,
     required this.shape,
     required this.hovered,
@@ -37,10 +37,10 @@ class NeumorphicDayFace extends StatelessWidget {
   /// Whether it is the chosen one: a well under its figure.
   final bool chosen;
 
-  /// The part's own style and its component theme, for the well's face.
+  /// The part's own style and its component theme, for the well's surface.
   final NeumorphicStyle? style, themeStyle;
 
-  /// The part's states, for the well's face.
+  /// The part's states, for the well's surface.
   final Set<WidgetState> states;
 
   /// The figure.
@@ -87,4 +87,23 @@ class NeumorphicDayFace extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The same as [NeumorphicDaySurface].
+@Deprecated(
+  'Use NeumorphicDaySurface. This was deprecated in neumorphism_ui 4.1.0.',
+)
+class NeumorphicDayFace extends NeumorphicDaySurface {
+  /// The same as [NeumorphicDaySurface.new].
+  const NeumorphicDayFace({
+    super.key,
+    required super.shape,
+    required super.hovered,
+    required super.pressed,
+    super.chosen = false,
+    super.style,
+    super.themeStyle,
+    super.states = const {},
+    required super.child,
+  });
 }

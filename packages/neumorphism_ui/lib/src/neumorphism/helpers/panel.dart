@@ -39,33 +39,40 @@ OutlinedBorder _panelRowShape(BuildContext context, {double inset = 12}) {
 /// menu's), so the one sunk row stands concentric in it, the same distance from every edge.
 const double neumorphicMenuInset = 6;
 
-/// A field's open list (a select's, a combobox's, a multi-select's) starts its options' words where the field starts
+/// A field's open list (a select's, a combobox's, a multi-select's) starts its options' text where the field starts
 /// its value, [words] in from the field's edge: the panel's inset, its shape's own [frame]
 /// (the content-safe inset a surface adds for a shape it is given) and its rows' make up [words], the rows keeping 4 to
-/// 10 of their own round their words, and the chosen row, pressed in, carries its check at its end.
+/// 10 of their own round their text, and the chosen row, pressed in, carries its check at its end.
 ({double panel, double row}) neumorphicFieldListInsets(
-  double words, {
+  double textStart, {
   double frame = 0,
 }) {
-  // The rows take most of the words' inset, so a sunk row keeps room round its words, and the panel a tight one.
-  final row = (words - 5).clamp(4.0, 10.0);
-  return (panel: math.max(0.0, words - row - frame), row: row);
+  // The rows take most of the textStart' inset, so a sunk row keeps room round its textStart, and the panel a tight one.
+  final row = (textStart - 5).clamp(4.0, 10.0);
+  return (panel: math.max(0.0, textStart - row - frame), row: row);
 }
 
 /// [neumorphicFieldListInsets] for a [NeumorphicPanel], whose shape keeps its own inset.
 ({double panel, double row}) neumorphicFieldPanelInsets(BuildContext context) {
   final t = NeumorphicTheme.of(context);
   return neumorphicFieldListInsets(
-    neumorphicFieldWords(t),
+    neumorphicFieldTextStart(t),
     frame: _panelShape(t).dimensions.resolve(Directionality.of(context)).left,
   );
 }
 
-/// Where a field (a text field's groove, a select's face) starts its value at [t]'s density.
+/// The same as [neumorphicFieldTextStart].
+@Deprecated(
+  'Use neumorphicFieldTextStart. This was deprecated in neumorphism_ui 4.1.0.',
+)
 double neumorphicFieldWords(NeumorphicThemeData t) =>
+    neumorphicFieldTextStart(t);
+
+/// Where a field (a text field's groove, a select's surface) starts its value at [t]'s density.
+double neumorphicFieldTextStart(NeumorphicThemeData t) =>
     t.density.padding(const EdgeInsets.symmetric(horizontal: 14)).left;
 
-/// Keyboard focus on a part shaped [border] that draws its own face: it rises off the wall, its paired shadows deeper
+/// Keyboard focus on a part shaped [border] that draws its own surface: it rises off the wall, its paired shadows deeper
 /// and crisper ([neumorphicPaintFocusLift]). [reach] scales it to a small part among others.
 CustomPainter neumorphicFocusLift(
   NeumorphicThemeData t,
@@ -199,10 +206,10 @@ class NeumorphicPanel extends StatelessWidget {
 }
 
 /// One row of a menu-like list in a [NeumorphicPanel], for a ui_core item's [states]. The rows lie flat in their one
-/// raised panel. [checked], the chosen row is pressed in under the pigment's wash, its words bold and its check in the
+/// raised panel. [checked], the chosen row is pressed in under the pigment's tint, its text bold and its check in the
 /// pigment; the pointer's row, or one whose menu is open ([highlighted]), sinks a little into the panel, in its
 /// concentric outline; the keyboard's place sinks the same way, a little deeper; a row held under a finger presses in
-/// deeper, under a breath of the pigment, while it is held. Out of use, its words are in the quiet ink.
+/// deeper, under a breath of the pigment, while it is held. Out of use, its text is in the quiet text colour.
 class NeumorphicPanelRow extends StatelessWidget {
   /// A row named [label].
   const NeumorphicPanelRow({
@@ -223,26 +230,26 @@ class NeumorphicPanelRow extends StatelessWidget {
     this.reserveIconSpace = true,
   });
 
-  /// Its own inset round its words.
+  /// Its own inset round its text.
   final double inset;
 
   /// Its panel's inset, which its outline keeps concentric with.
   final double panelInset;
 
-  /// Whether its check stands at its end (a field's list, whose words start on the field's value) instead of in a
-  /// column before its words.
+  /// Whether its check stands at its end (a field's list, whose text starts on the field's value) instead of in a
+  /// column before its text.
   final bool checkAtEnd;
 
   /// Keeps the labels in a column when another row has a leading icon.
   final bool reserveIconSpace;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// The item's states from its behaviour.
   final Set<WidgetState> states;
 
-  /// A glyph before its words.
+  /// A glyph before its text.
   final Widget? icon;
 
   /// Whether it carries the check: a chosen value, a ticked option.
@@ -254,7 +261,7 @@ class NeumorphicPanelRow extends StatelessWidget {
   /// What stands at its end (a shortcut).
   final Widget? trailing;
 
-  /// A note under its words.
+  /// A note under its text.
   final Widget? note;
 
   /// Whether it opens a menu of its own: a chevron at its end.
@@ -301,7 +308,7 @@ class NeumorphicPanelRow extends StatelessWidget {
             (place != true && states.contains(WidgetState.hovered)) ||
             states.contains(WidgetState.selected));
     final border = _panelRowShape(context, inset: panelInset);
-    final ink = enabled ? c.ink : c.inkTertiary;
+    final ink = enabled ? c.text : c.textTertiary;
     final words = t.textTheme.body
         .copyWith(
           color: ink,
@@ -319,7 +326,7 @@ class NeumorphicPanelRow extends StatelessWidget {
           ? NeumorphicPanelRowRelief(
               c,
               neumorphicElevation(t, look),
-              look.backgroundColor ?? c.ground,
+              look.backgroundColor ?? c.background,
               border,
             )
           : raised || (keys && !chosen)
@@ -336,7 +343,7 @@ class NeumorphicPanelRow extends StatelessWidget {
               neumorphicElevation(t, look),
               border,
               focus: true,
-              rim: true,
+              shadingOnly: true,
             )
           : null,
       child: Container(
@@ -367,7 +374,7 @@ class NeumorphicPanelRow extends StatelessWidget {
                         context,
                         RawGlyph.check,
                         size: look.iconSize,
-                        color: look.foregroundColor ?? c.pigmentInkLit,
+                        color: look.foregroundColor ?? c.pigmentTextOnTint,
                       )
                     : glyph == null
                     ? null
@@ -389,7 +396,7 @@ class NeumorphicPanelRow extends StatelessWidget {
                     neumorphicText(
                       note!,
                       style: t.textTheme.micro.copyWith(
-                        color: enabled ? c.inkTertiary : c.quiet,
+                        color: enabled ? c.textTertiary : c.quiet,
                       ),
                     ),
                 ],
@@ -404,7 +411,7 @@ class NeumorphicPanelRow extends StatelessWidget {
                   // (a neutral, as ⌘ is) went to the paragraph's side, "N ⌘".
                   textDirection: TextDirection.ltr,
                   style: t.textTheme.micro.tabular.copyWith(
-                    color: enabled ? c.inkTertiary : c.quiet,
+                    color: enabled ? c.textTertiary : c.quiet,
                   ),
                 ),
               ),
@@ -424,7 +431,7 @@ class NeumorphicPanelRow extends StatelessWidget {
                 context,
                 RawGlyph.check,
                 size: look.iconSize,
-                color: look.foregroundColor ?? c.pigmentInkLit,
+                color: look.foregroundColor ?? c.pigmentTextOnTint,
               ),
             ],
           ],
@@ -517,10 +524,10 @@ class _MenuPlaceScope extends InheritedWidget {
 }
 
 /// The pointer's row, or one whose menu is open, in a raised panel: it sinks a little into the panel, one quiet soft
-/// sink in its exact outline (concentric with the panel, the same inset all round), its face the panel's own and no
-/// pigment, so it never reads as the chosen row (pressed in under the wash) or as a raised key in the raised panel.
-/// [focus], the keyboard's place: the same sink a little deeper. [rim] paints that deeper sink's shading alone, over a
-/// row that draws its own face (the chosen row).
+/// sink in its exact outline (concentric with the panel, the same inset all round), its surface the panel's own and no
+/// pigment, so it never reads as the chosen row (pressed in under the tint) or as a raised key in the raised panel.
+/// [focus], the keyboard's place: the same sink a little deeper. [shadingOnly] paints that deeper sink's shading alone, over a
+/// row that draws its own surface (the chosen row).
 class NeumorphicPanelRowRaise extends CustomPainter {
   /// The sink of a row shaped [border].
   const NeumorphicPanelRowRaise(
@@ -528,8 +535,10 @@ class NeumorphicPanelRowRaise extends CustomPainter {
     this.elevation,
     this.border, {
     this.focus = false,
-    this.rim = false,
-  });
+    bool shadingOnly = false,
+    @Deprecated('Use shadingOnly. This was deprecated in neumorphism_ui 4.1.0.')
+    bool? rim,
+  }) : shadingOnly = rim ?? shadingOnly;
 
   /// The palette.
   final NeumorphicColors colors;
@@ -543,15 +552,19 @@ class NeumorphicPanelRowRaise extends CustomPainter {
   /// Whether the keyboard's place is here: the sink a little deeper.
   final bool focus;
 
+  /// Whether only the deeper sink's shading is painted, over a surface of the row's own.
+  final bool shadingOnly;
+
   /// Whether only the deeper sink's shading is painted, over a face of the row's own.
-  final bool rim;
+  @Deprecated('Use shadingOnly. This was deprecated in neumorphism_ui 4.1.0.')
+  bool get rim => shadingOnly;
 
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
     final shape = border.getOuterPath(box);
     // The keys' place sinks the same, a little deeper and darker.
-    final deep = focus || rim;
+    final deep = focus || shadingOnly;
     const clear = Color(0x00000000);
     neumorphicPaintPressed(
       canvas,
@@ -564,7 +577,7 @@ class NeumorphicPanelRowRaise extends CustomPainter {
               alpha: math.min(1, colors.shadowInset.a * 1.6),
             )
           : null,
-      face: rim
+      surface: shadingOnly
           ? const LinearGradient(colors: [clear, clear]).createShader(box)
           : null,
       elevation: elevation,
@@ -577,10 +590,10 @@ class NeumorphicPanelRowRaise extends CustomPainter {
       old.elevation != elevation ||
       old.border != border ||
       old.focus != focus ||
-      old.rim != rim;
+      old.shadingOnly != shadingOnly;
 }
 
-/// A row pressed in a little, in its exact outline, its face [fill] (a breath of the pigment when none is given).
+/// A row pressed in a little, in its exact outline, its surface [fill] (a breath of the pigment when none is given).
 class NeumorphicPanelRowRelief extends CustomPainter {
   /// The relief of a row shaped [border].
   const NeumorphicPanelRowRelief(
@@ -608,15 +621,18 @@ class NeumorphicPanelRowRelief extends CustomPainter {
     final shape = border.getOuterPath(box);
     final tint =
         fill ??
-        Color.alphaBlend(colors.pigment.withValues(alpha: .08), colors.ground);
+        Color.alphaBlend(
+          colors.pigment.withValues(alpha: .08),
+          colors.background,
+        );
     neumorphicPaintPressed(
       canvas,
       shape,
       colors,
       light: (const Offset(-1, -1), 3),
       dark: (const Offset(1, 1), 3),
-      face: LinearGradient(colors: [tint, tint]).createShader(box),
-      tone: neumorphicIsColourFace(fill, colors) ? fill : null,
+      surface: LinearGradient(colors: [tint, tint]).createShader(box),
+      tone: neumorphicIsColourSurface(fill, colors) ? fill : null,
       elevation: elevation,
     );
   }

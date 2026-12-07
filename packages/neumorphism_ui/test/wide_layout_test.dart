@@ -16,18 +16,16 @@ import 'package:neumorphism_ui/src/neumorphism/helpers/reach.dart'
 
 import 'support.dart';
 
-import 'package:neumorphism_ui/src/neumorphism/controls.dart'
-    show NeumorphicTapFace;
 import 'package:neumorphism_ui/src/neumorphism/helpers/cell_bank.dart'
-    show NeumorphicCellFace;
+    show NeumorphicCellSurface;
 
 // What draws a face: the widgets the look casts its relief around (a
 // tab's face is the tab bar's own, private one).
 bool _isFace(Widget w) =>
-    w is NeumorphicTapFace ||
+    w is NeumorphicTapSurface ||
     w is NeumorphicSurface ||
     w is NeumorphicWell ||
-    w is NeumorphicCellFace ||
+    w is NeumorphicCellSurface ||
     w.runtimeType.toString() == '_TabFace';
 
 Finder _faces() => find.byWidgetPredicate(_isFace);
@@ -151,7 +149,7 @@ void main() {
             ],
             onSelected: (_) {},
           ),
-          const NeumorphicTooltipFace(message: 'A tooltip says one thing'),
+          const NeumorphicTooltipSurface(message: 'A tooltip says one thing'),
           const NeumorphicSnackBar(
             message: Text('The thermostat is back online'),
             title: Text('Connected'),
@@ -169,7 +167,7 @@ void main() {
     );
     for (final (type, most) in [
       (NeumorphicMenu<String>, 320.0),
-      (NeumorphicTooltipFace, 280.0),
+      (NeumorphicTooltipSurface, 280.0),
       (NeumorphicSnackBar, 560.0),
       (NeumorphicActionSheet<String>, 560.0),
     ]) {

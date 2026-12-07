@@ -11,7 +11,7 @@ import 'icon_slot.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-/// The warning glyph in the danger ink on a bead of the material, [size] across.
+/// The warning glyph in the danger text colour on a bead of the material, [size] across.
 class NeumorphicErrorMark extends StatelessWidget {
   /// An error mark [size] across, its glyph [glyphSize].
   const NeumorphicErrorMark({super.key, this.size = 24, this.glyphSize = 14});
@@ -57,7 +57,7 @@ class NeumorphicErrorMark extends StatelessWidget {
   }
 }
 
-/// A bead (a badge's, an error's mark): raised off what it sits on, its face the material's (or an app's fill), its lit side and face
+/// A bead (a badge's, an error's mark): raised off what it sits on, its surface the material's (or an app's fill), its lit side and surface
 /// warmed by the pigment while the count is [fresh].
 class NeumorphicBeadPainter extends CustomPainter {
   /// A bead of [border]'s shape in [c]'s material; [fresh] (0 to 1) warms it with the pigment.
@@ -76,7 +76,7 @@ class NeumorphicBeadPainter extends CustomPainter {
   /// The material's colours.
   final NeumorphicColors c;
 
-  /// An app's own face; null is the material's.
+  /// An app's own surface; null is the material's.
   final Color? fill;
 
   /// How warm the bead stands, from 0 (the material's) to 1 (warmed by the pigment).
@@ -100,11 +100,11 @@ class NeumorphicBeadPainter extends CustomPainter {
       light: (const Offset(-1.5, -1.5), 3),
       dark: (const Offset(1.5, 1.5), 4),
       lightColor: warm,
-      face: fill == null
+      surface: fill == null
           ? LinearGradient(
               begin: c.light,
               end: -c.light,
-              colors: [c.faceStart, c.faceEnd],
+              colors: [c.surfaceStart, c.surfaceEnd],
             ).createShader(box)
           : LinearGradient(colors: [fill!, fill!]).createShader(box),
       flat: flat,

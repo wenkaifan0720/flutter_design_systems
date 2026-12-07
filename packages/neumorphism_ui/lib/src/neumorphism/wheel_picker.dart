@@ -11,7 +11,7 @@ import 'theme.dart';
 import 'helpers/out_of_use.dart';
 
 /// One value from a short ordered list, turned on a wheel in a well: the chosen row stands on a raised lens across
-/// the middle, in the ink and bold; the rest curve away in the quiet ink. On ui_core's [RawPicker]: drag or
+/// the middle, in the text colour and bold; the rest curve away in the quiet text colour. On ui_core's [RawPicker]: drag or
 /// flick it, tap a row, or focus it and use Up and Down, Page Up and Page Down, Home and End, or type a row's first
 /// letters; a screen reader adjusts it up and down. For a date or a time, use the date and time pickers.
 ///
@@ -46,7 +46,7 @@ class NeumorphicWheelPicker<T> extends StatelessWidget {
   /// What a screen reader calls it.
   final String semanticLabel;
 
-  /// A value's words; null: its `toString()`.
+  /// A value's text; null: its `toString()`.
   final String Function(T value)? displayStringForOption;
 
   /// How many rows show: odd, so one stands in the middle.
@@ -154,7 +154,7 @@ class NeumorphicWheelPicker<T> extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.textTheme.body.tabular.copyWith(
-                color: c.ink,
+                color: c.text,
                 fontWeight: FontWeight.w700,
               ),
             ),

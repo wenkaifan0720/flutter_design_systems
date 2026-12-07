@@ -1,4 +1,4 @@
-/// Where Neumorphism's faces come from: Manrope, bundled in the package, and [neumorphicLoadFonts], which loads them
+/// Where Neumorphism's typefaces come from: Manrope, bundled in the package, and [neumorphicLoadFonts], which loads them
 /// before the first frame.
 library;
 
@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'helpers/fonts.dart';
 
-/// The faces Neumorphism bundles, by family, each file's name under `assets/fonts/`.
+/// The typefaces Neumorphism bundles, by family, each file's name under `assets/fonts/`.
 const Map<String, List<String>> _faces = {
   'Manrope': [
     'Manrope-250',
@@ -19,7 +19,7 @@ const Map<String, List<String>> _faces = {
   ],
 };
 
-/// Loads the faces Neumorphism bundles and the Lucide icon font its glyphs
+/// Loads the typefaces Neumorphism bundles and the Lucide icon font its glyphs
 /// ([NeumorphicGlyphs]) are drawn in into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and

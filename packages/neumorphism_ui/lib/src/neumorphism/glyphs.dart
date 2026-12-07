@@ -9,7 +9,7 @@ abstract final class NeumorphicGlyphs {
   /// The armchair glyph.
   static const IconData armchair = LucideIcons.armchair;
 
-  /// The arrowRight glyph: it points the way the words read (left in a right-to-left app).
+  /// The arrowRight glyph: it points the way the text reads (left in a right-to-left app).
   static const IconData arrowRight = LucideIcons.arrowRightDir;
 
   /// The bell glyph.
@@ -108,7 +108,7 @@ abstract final class NeumorphicGlyphs {
   /// The lock glyph.
   static const IconData lock = LucideIcons.lock;
 
-  /// The logOut glyph: it leaves the way the words read.
+  /// The logOut glyph: it leaves the way the text reads.
   static const IconData logOut = LucideIcons.logOutDir;
 
   /// The minus glyph.
@@ -132,10 +132,10 @@ abstract final class NeumorphicGlyphs {
   /// The search glyph.
   static const IconData search = LucideIcons.search;
 
-  /// The send glyph: it flies the way the words read.
+  /// The send glyph: it flies the way the text reads.
   static const IconData send = LucideIcons.sendDir;
 
-  /// The sendHorizontal glyph: it flies the way the words read.
+  /// The sendHorizontal glyph: it flies the way the text reads.
   static const IconData sendHorizontal = LucideIcons.sendHorizontalDir;
 
   /// The settings glyph.
@@ -324,10 +324,10 @@ abstract final class NeumorphicGlyphs {
   /// What was done before: a timeline.
   static const IconData history = LucideIcons.history;
 
-  /// Things that act together: a group of boxes.
+  /// Things that action together: a group of boxes.
   static const IconData group = LucideIcons.group;
 
-  /// A field: a box with words in it.
+  /// A field: a box with text in it.
   static const IconData rectangleEllipsis = LucideIcons.rectangleEllipsis;
 
   /// A tree of rows.

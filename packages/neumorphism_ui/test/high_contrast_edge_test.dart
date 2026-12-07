@@ -94,7 +94,7 @@ void main() {
         ('custom saturated', const Color(0xFF00FF00), const Color(0xFFFF00FF)),
       ])
         name: (b) => NeumorphicThemeData.from(
-          ground: ground,
+          background: ground,
           pigment: pigment,
           brightness: b,
         ),

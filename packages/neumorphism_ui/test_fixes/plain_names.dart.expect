@@ -1,0 +1,124 @@
+// Each name neumorphism_ui 4.1.0 renamed, used once; dart fix renames it (plain_names.dart.expect).
+import 'package:neumorphism_ui/neumorphism_parts.dart';
+
+dynamic any;
+
+void constructors() {
+  NeumorphicScaffold(body: any, railAction: any);
+  NeumorphicTap(child: any, surfaceAlignment: any, surfaceOutset: any);
+  NeumorphicTapSurface(states: any, surfaceAlignment: any, surfaceOutset: any);
+  NeumorphicLiveText('', onTint: true);
+  NeumorphicBay(name: '', windowLight: 0.5);
+  NeumorphicRelief(title: any, notes: any);
+  NeumorphicMenu(items: any, textStart: 16);
+  NeumorphicBesideOrUnder(
+    need: any,
+    centre: any,
+    minTextWidth: 80,
+    children: any,
+  );
+  NeumorphicBeside(object: any, child: any, minTextWidth: 120);
+  NeumorphicFieldLabel(focused: true, style: any, child: any);
+  NeumorphicPanelRowRaise(any, any, any, shadingOnly: true);
+  NeumorphicCellSurface(child: any);
+  NeumorphicDaySurface(shape: any, hovered: false, pressed: false, child: any);
+  NeumorphicSurfacePlace(alignment: any, child: any);
+  NeumorphicTooltipSurface(message: '');
+  NeumorphicThemeData.from(background: any, pigment: any);
+  NeumorphicReliefNote('');
+}
+
+void members(
+  NeumorphicColors c,
+  NeumorphicScaffold scaffold,
+  NeumorphicTap tap,
+  NeumorphicTapSurface surface,
+  NeumorphicLiveText live,
+  NeumorphicTrayFree free,
+  NeumorphicBay bay,
+  NeumorphicRelief relief,
+  NeumorphicReliefNote note,
+  NeumorphicMenu<int> menu,
+  NeumorphicBesideOrUnder besideOrUnder,
+  NeumorphicBeside beside,
+  NeumorphicFieldLabel label,
+  NeumorphicPanelRowRaise raise,
+) {
+  c.background;
+  c.surfaceStart;
+  c.surfaceEnd;
+  c.innerHighlight;
+  c.text;
+  c.textSecondary;
+  c.textTertiary;
+  c.accentText;
+  c.pigmentText;
+  c.pigmentTextOnTint;
+  c.copyWith(
+    background: any,
+    surfaceStart: any,
+    surfaceEnd: any,
+    innerHighlight: any,
+    text: any,
+    textSecondary: any,
+    textTertiary: any,
+    pigmentText: any,
+    pigmentTextOnTint: any,
+  );
+  scaffold.railAction;
+  tap.surfaceAlignment;
+  tap.surfaceOutset;
+  surface.surfaceAlignment;
+  surface.surfaceOutset;
+  live.text;
+  live.onTint;
+  free.label;
+  bay.windowLight;
+  relief.notes;
+  note.text;
+  menu.textStart;
+  besideOrUnder.minTextWidth;
+  beside.minTextWidth;
+  label.focused;
+  raise.shadingOnly;
+}
+
+void functions(BuildContext context, Canvas canvas, Path shape) {
+  neumorphicFormSurface(any, any, any);
+  neumorphicIsColourSurface(any, any);
+  neumorphicForegroundOn(any, any);
+  neumorphicWideButtonSpace(any, any);
+  neumorphicStateColors(any, any);
+  neumorphicSurfaceStyle(any);
+  neumorphicFieldTextStart(any);
+  neumorphicStringOf(any);
+  neumorphicTextOr(any, any);
+  neumorphicBorderSide(any, any, any);
+  neumorphicPaintRaised(
+    canvas,
+    shape,
+    any,
+    light: any,
+    dark: any,
+    surface: any,
+    surfaceAngle: 145,
+    innerHighlight: true,
+  );
+  neumorphicPaintPressed(
+    canvas,
+    shape,
+    any,
+    light: any,
+    dark: any,
+    surface: any,
+    surfaceAngle: 145,
+  );
+  neumorphicPaintCast(canvas, shape, any, any, surface: any);
+  showNeumorphicMenu<int>(
+    context,
+    anchor: Rect.zero,
+    items: any,
+    textStart: 16,
+  );
+  neumorphicWidgetsLocalizationsDelegate;
+}

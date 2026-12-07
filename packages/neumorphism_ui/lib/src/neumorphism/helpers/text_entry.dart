@@ -8,7 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [style] as a field's words and hint both take it: even leading, so a line's box is centred on its glyphs.
+/// [style] as a field's text and hint both take it: even leading, so a line's box is centred on its glyphs.
 TextStyle neumorphicEntryStyle(TextStyle style) =>
     style.copyWith(leadingDistribution: TextLeadingDistribution.even);
 
@@ -18,8 +18,8 @@ double neumorphicLineHeight(BuildContext context, TextStyle style) =>
     MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
     (style.height ?? 1);
 
-/// A glyph of [size] that stands beside words grows with them, up to half again: at twice the text a button's 18 px
-/// glyph would stand small and lost beside its words.
+/// A glyph of [size] that stands beside text grows with them, up to half again: at twice the text a button's 18 px
+/// glyph would stand small and lost beside its text.
 double neumorphicGlyphBeside(BuildContext context, double size) =>
     size * (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 1.5);
 
@@ -53,7 +53,7 @@ class NeumorphicEntrySeat extends StatelessWidget {
   /// The box's control height.
   final double height;
 
-  /// The height of one line of the field's words, for [lines] > 1.
+  /// The height of one line of the field's text, for [lines] > 1.
   final double line;
 
   /// How many lines the editable shows.
@@ -121,8 +121,8 @@ class NeumorphicEntrySeat extends StatelessWidget {
   }
 }
 
-/// A field's box whose every press reaches its words, as Material's TextField takes one anywhere in its decoration. A
-/// press that lands on nothing that answers it (the box's side air, a glyph beside the words, the gap before a key)
+/// A field's box whose every press reaches its text, as Material's TextField takes one anywhere in its decoration. A
+/// press that lands on nothing that answers it (the box's side space, a glyph beside the text, the gap before a key)
 /// goes to the nearest point of the seat inside ([NeumorphicEntrySeat]) at the press's own height, or for one line at
 /// its middle: it focuses the field and the caret lands at the nearest character. A key in the box keeps its own
 /// presses.
@@ -201,7 +201,7 @@ class _RenderSeatMark extends RenderProxyBox {
   bool middle;
 }
 
-/// The seat's ground: a press on it, off the words, focuses the field. The box's reach looks past it to the words.
+/// The seat's background: a press on it, off the text, focuses the field. The box's reach looks past it to the text.
 class _SeatFill extends SingleChildRenderObjectWidget {
   const _SeatFill({super.child});
 

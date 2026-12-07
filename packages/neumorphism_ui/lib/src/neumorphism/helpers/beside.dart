@@ -4,12 +4,12 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A row's words and its figure: the figure beside them, at most [share] of the row, while the words keep [need] (the
+/// A row's text and its figure: the figure beside them, at most [share] of the row, while the text keeps [need] (the
 /// title's longest word), the figure stands on one line in its share and, unless it is a mark, standing beside costs
-/// the words no line; else under them at the start. A figure is never broken: at 390 and twice the text a price beside
-/// its words would break as £32.0 over 0, and a status as On · over 70%.
+/// the text no line; else under them at the start. A figure is never broken: at 390 and twice the text a price beside
+/// its text would break as £32.0 over 0, and a status as On · over 70%.
 class NeumorphicBesideOrUnder extends MultiChildRenderObjectWidget {
-  /// Lays out [children]: the words, then the figure.
+  /// Lays out [children]: the text, then the figure.
   const NeumorphicBesideOrUnder({
     super.key,
     required this.need,
@@ -17,41 +17,53 @@ class NeumorphicBesideOrUnder extends MultiChildRenderObjectWidget {
     this.mark = 48,
     this.topFrom = double.infinity,
     this.firstLine = 0,
-    this.leastWords,
+    double? minTextWidth,
+    @Deprecated(
+      'Use minTextWidth. This was deprecated in neumorphism_ui 4.1.0.',
+    )
+    double? leastWords,
     this.reach = 0,
     required super.children,
-  });
+  }) : minTextWidth = minTextWidth ?? leastWords;
 
-  /// The widest word the words must keep beside the figure.
+  /// The widest word the text must keep beside the figure.
   final double need;
 
-  /// Whether, beside the words, the figure stands on their middle (else on their top).
+  /// Whether, beside the text, the figure stands on their middle (else on their top).
   final bool centre;
 
-  /// The widest a mark stands (an onward glyph, a dot): a mark never moves under the words. 0 for a figure in words
-  /// however short (a toast's act).
+  /// The widest a mark stands (an onward glyph, a dot): a mark never moves under the text. 0 for a figure as text
+  /// however short (a toast's action).
   final double mark;
 
   /// Words at least this tall stand a [centre]d figure on the middle of their first line ([firstLine] tall), not on
   /// their middle: beside three lines it stands where a list tile's key and mark stand.
   final double topFrom;
 
-  /// The height of the words' first line, for [topFrom].
+  /// The height of the text's first line, for [topFrom].
   final double firstLine;
+
+  /// For a list's rows: the least space the text keeps beside the figure. Where they keep it beside the figure's largest
+  /// [share], every figure stands beside; narrower, a figure stands beside while it fits on one line in its share and
+  /// leaves the text this space, else under them, and a mark stands beside at every width. The title's text never
+  /// decide, so the rows of a list whose figures fit (its statuses, a live one with its LED too) stand them alike. Null
+  /// decides by [need], row by row.
+  final double? minTextWidth;
 
   /// For a list's rows: the least room the words keep beside the figure. Where they keep it beside the figure's largest
   /// [share], every figure stands beside; narrower, a figure stands beside while it fits on one line in its share and
   /// leaves the words this room, else under them, and a mark stands beside at every width. The title's words never
   /// decide, so the rows of a list whose figures fit (its statuses, a live one with its LED too) stand them alike. Null
   /// decides by [need], row by row.
-  final double? leastWords;
+  @Deprecated('Use minTextWidth. This was deprecated in neumorphism_ui 4.1.0.')
+  double? get leastWords => minTextWidth;
 
-  /// How far a figure standing on the first line of words [topFrom] tall may stand above this box, into the row's
-  /// padding, as the row's mark does there: the words then keep the box's top, so their first line stands level with
+  /// How far a figure standing on the first line of text [topFrom] tall may stand above this box, into the row's
+  /// padding, as the row's mark does there: the text then keep the box's top, so their first line stands level with
   /// the mark beside them, and go lower only by what the figure needs beyond [reach].
   final double reach;
 
-  /// The most of the width the figure takes beside the words.
+  /// The most of the width the figure takes beside the text.
   static const share = .4;
 
   @override
@@ -62,7 +74,7 @@ class NeumorphicBesideOrUnder extends MultiChildRenderObjectWidget {
     mark,
     topFrom,
     firstLine,
-    leastWords,
+    minTextWidth,
     reach,
   );
 
@@ -75,7 +87,7 @@ class NeumorphicBesideOrUnder extends MultiChildRenderObjectWidget {
         ..mark = mark
         ..topFrom = topFrom
         ..firstLine = firstLine
-        ..leastWords = leastWords
+        ..leastWords = minTextWidth
         ..reach = reach;
 }
 
@@ -302,9 +314,9 @@ class _RenderBesideOrUnder extends RenderBox
     markNeedsLayout();
   }
 
-  /// Whether the figure stands beside the words in [width]: on one line in its share, the words keeping [need] beside
+  /// Whether the figure stands beside the text in [width]: on one line in its share, the text keeping [need] beside
   /// it and, for a price or a status, keeping their lines. Otherwise, at twice the text a bulb row would keep £8.00
-  /// beside its words and break 'Warm white, £4.00 each' over three lines, while the lamp's £32.00 above it stands
+  /// beside its text and break 'Warm white, £4.00 each' over three lines, while the lamp's £32.00 above it stands
   /// under its own.
   /// (The intrinsic sizes' reading; layout measures the same by laying out.)
   bool _beside(double width) {

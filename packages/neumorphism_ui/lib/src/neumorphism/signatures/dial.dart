@@ -11,7 +11,7 @@ import '../controls.dart';
 import '../localizations.dart';
 import '../frames.dart';
 import '../helpers/geometry.dart';
-import '../helpers/reach.dart' show NeumorphicFacePlace;
+import '../helpers/reach.dart' show NeumorphicSurfacePlace;
 import '../chrome_metrics.dart';
 import '../helpers/part_layout.dart';
 import '../theme.dart';
@@ -25,11 +25,11 @@ double _ang(double v, double lo, double hi) =>
 /// One tick of a dial's scale, in the 400 unit box.
 typedef _Tick = ({double deg, int rank, bool on});
 
-/// How far an instrument face's scale numerals grow with the text: they stand between ticks, and at twice the size they
+/// How far an instrument surface's scale numerals grow with the text: they stand between ticks, and at twice the size they
 /// ran into them. Its readout grows in full (see [_instrument]).
 const double _faceTextScale = 1.3;
 
-/// An instrument face: [build] runs with the text scale held at [_faceTextScale] for the scale's numerals, and is handed
+/// An instrument surface: [build] runs with the text scale held at [_faceTextScale] for the scale's numerals, and is handed
 /// the reader's own scaler for the readout and supporting text.
 Widget _instrument(
   BuildContext context,
@@ -42,7 +42,7 @@ Widget _instrument(
   );
 }
 
-/// [child] at the reader's own text scale, inside an instrument face.
+/// [child] at the reader's own text scale, inside an instrument surface.
 Widget _atReader(BuildContext context, TextScaler reader, Widget child) =>
     MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: reader),
@@ -118,7 +118,7 @@ class _DialPainter extends CustomPainter {
       final color = t.on
           ? c.pigment
           : t.rank == 2
-          ? c.ink
+          ? c.text
           : c.quiet;
       canvas.drawLine(
         at(r0, t.deg),
@@ -154,7 +154,7 @@ class _DialPainter extends CustomPainter {
       canvas.drawLine(
         at(162, notch!),
         at(196, notch!),
-        neumorphicStrokePaint(c.ink, 3 * k.clamp(.8, 1.2)),
+        neumorphicStrokePaint(c.text, 3 * k.clamp(.8, 1.2)),
       );
     }
 
@@ -192,7 +192,7 @@ class _DialPainter extends CustomPainter {
       light: (Offset(-u(4, 6), -u(4, 6)), u(10, 14)),
       lightColor: c.highlightSoft,
       dark: (Offset(u(7, 11), u(7, 11)), u(16, 24)),
-      face: neumorphicRadialGradient(
+      surface: neumorphicRadialGradient(
         dome,
         c.litAcross(.34),
         .28,
@@ -214,7 +214,7 @@ class _DialPainter extends CustomPainter {
         lightColor: c.highlightSoft,
         dark: (const Offset(3, 3), 7),
         darkColor: c.shadowDeep,
-        face: neumorphicLinearGradient(box, c.litAngle(145), [
+        surface: neumorphicLinearGradient(box, c.litAngle(145), [
           c.domeLight,
           c.domeMid,
         ]),
@@ -334,10 +334,10 @@ Widget _dialReadout({
 }
 
 /// The hero of a page you set something on: a fluted dial on the wall, 340 on a phone, 530 on a desktop, not in a card. The pigment arc runs
-/// to the [value] you've set, a long ink tick marks [now], the ticks between them are lit: what's still to come. Two round keys stand in the
-/// corners a circle leaves. [compact]: on a phone a small dial beside its words, about 130 tall, for a page where this isn't the job.
+/// to the [value] you've set, a long text colour tick marks [now], the ticks between them are lit: what's still to come. Two round keys stand in the
+/// corners a circle leaves. [compact]: on a phone a small dial beside its text, about 130 tall, for a page where this isn't the job.
 /// At larger text sizes the setting has priority in the centre. Longer supporting
-/// text moves below the dial. A value wider than the face appears above it.
+/// text moves below the dial. A value wider than the surface appears above it.
 ///
 /// ```dart
 /// NeumorphicDial(value: 21.5, min: 10, max: 30, now: 21, label: 'Rising to', labelIcon: Icon(NeumorphicGlyphs.flame), figure: '21.5°', sub: 'Now 21.0°', onDecrease: () {}, onIncrease: () {})
@@ -471,7 +471,7 @@ class NeumorphicDial extends StatelessWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              NeumorphicFacePlace(
+              NeumorphicSurfacePlace(
                 alignment: AlignmentDirectional.centerStart,
                 child: NeumorphicRoundButton(
                   neumorphicGlyph(context, RawGlyph.remove),
@@ -481,7 +481,7 @@ class NeumorphicDial extends StatelessWidget {
                 ),
               ),
               SizedBox(width: _pairGap(context)),
-              NeumorphicFacePlace(
+              NeumorphicSurfacePlace(
                 alignment: AlignmentDirectional.centerEnd,
                 child: NeumorphicRoundButton(
                   neumorphicGlyph(context, RawGlyph.add),
@@ -539,11 +539,11 @@ class NeumorphicDial extends StatelessWidget {
       t.dialStyle,
     ], NeumorphicStatesScope.of(context));
     final labelStyle = (large ? t.textTheme.body : t.textTheme.micro)
-        .copyWith(fontWeight: FontWeight.w700, color: c.pigmentInk)
+        .copyWith(fontWeight: FontWeight.w700, color: c.pigmentText)
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
     final subStyle = (large ? t.textTheme.body : t.textTheme.micro)
-        .copyWith(fontWeight: FontWeight.w600, color: c.inkTertiary)
+        .copyWith(fontWeight: FontWeight.w600, color: c.textTertiary)
         .tabular
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
@@ -563,7 +563,7 @@ class NeumorphicDial extends StatelessWidget {
                   ))
             .copyWith(color: look.foregroundColor);
     final numbers = (large ? t.textTheme.caption : t.textTheme.micro)
-        .copyWith(fontWeight: FontWeight.w700, color: c.inkSecondary)
+        .copyWith(fontWeight: FontWeight.w700, color: c.textSecondary)
         .tabular
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
@@ -731,7 +731,7 @@ class NeumorphicDial extends StatelessWidget {
             Positioned(
               left: 0,
               bottom: 0,
-              child: NeumorphicFacePlace(
+              child: NeumorphicSurfacePlace(
                 alignment: _left(context),
                 child: NeumorphicRoundButton(
                   neumorphicGlyph(context, RawGlyph.remove),
@@ -745,7 +745,7 @@ class NeumorphicDial extends StatelessWidget {
             Positioned(
               right: 0,
               bottom: 0,
-              child: NeumorphicFacePlace(
+              child: NeumorphicSurfacePlace(
                 alignment: _right(context),
                 child: NeumorphicRoundButton(
                   neumorphicGlyph(context, RawGlyph.add),
@@ -856,7 +856,7 @@ class _Say extends StatelessWidget {
 
 /// The same dial counting a span of time: what's on now. 240 on a phone, 300 on a desktop. A tick a minute; the arc to where you are; the
 /// minutes still to come lit in the pigment. The span's two ends stand in the corners a circle leaves. [compact]: on a phone a small
-/// dial beside its words, about 130 tall, so the page's own job shows on the first screen.
+/// dial beside its text, about 130 tall, so the page's own job shows on the first screen.
 ///
 /// ```dart
 /// NeumorphicSpanDial(start: '12:30', end: '13:15', elapsed: 35, total: 45, tag: '13:05', figure: '10', unit: 'min left', title: 'A thing that is on now', note: 'A place')
@@ -993,12 +993,12 @@ class NeumorphicSpanDial extends StatelessWidget {
         ),
     ];
     final tagStyle = (large ? t.textTheme.caption : t.textTheme.micro)
-        .copyWith(fontWeight: FontWeight.w700, color: c.pigmentInk)
+        .copyWith(fontWeight: FontWeight.w700, color: c.pigmentText)
         .tabular
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
     final subStyle = (large ? t.textTheme.caption : t.textTheme.micro)
-        .copyWith(fontWeight: FontWeight.w600, color: c.inkTertiary)
+        .copyWith(fontWeight: FontWeight.w600, color: c.textTertiary)
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
     final big =
@@ -1017,7 +1017,7 @@ class NeumorphicSpanDial extends StatelessWidget {
                   ))
             .copyWith(color: look.foregroundColor);
     final ends = t.textTheme.micro
-        .copyWith(fontWeight: FontWeight.w700, color: c.inkSecondary)
+        .copyWith(fontWeight: FontWeight.w700, color: c.textSecondary)
         .tabular
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
@@ -1154,13 +1154,13 @@ class _MiniPainter extends CustomPainter {
     }
     canvas.drawPath(
       neumorphicDialArc(mid.dx, mid.dy, 49 * k, -135, to),
-      neumorphicStrokePaint(live ? c.pigment : c.inkSecondary, 8 * k),
+      neumorphicStrokePaint(live ? c.pigment : c.textSecondary, 8 * k),
     );
     if (tick != null) {
       canvas.drawLine(
         neumorphicDialPoint(mid.dx, mid.dy, 41.5 * k, tick!),
         neumorphicDialPoint(mid.dx, mid.dy, 56.5 * k, tick!),
-        neumorphicStrokePaint(c.ink, 2.6 * k),
+        neumorphicStrokePaint(c.text, 2.6 * k),
       );
     }
     final dome = Rect.fromCircle(center: mid, radius: s.width * .31);
@@ -1171,7 +1171,7 @@ class _MiniPainter extends CustomPainter {
       light: (const Offset(-3, -3), 7),
       lightColor: c.highlightSoft,
       dark: (const Offset(4, 4), 10),
-      face: neumorphicRadialGradient(
+      surface: neumorphicRadialGradient(
         dome,
         c.litAcross(.34),
         .28,
@@ -1192,8 +1192,8 @@ class _MiniPainter extends CustomPainter {
       o.live != live;
 }
 
-/// The small dial, by itself: a moat, an arc in it to what's set, an ink tick at the reading, a dome with the figure. 104 by default. [live]: the arc
-/// is in the pigment, for the one that's running. Off, it's ink.
+/// The small dial, by itself: a moat, an arc in it to what's set, a text colour tick at the reading, a dome with the figure. 104 by default. [live]: the arc
+/// is in the pigment, for the one that's running. Off, it's colour.
 ///
 /// ```dart
 /// NeumorphicMiniDial(value: 21.5, min: 10, max: 30, now: 21, figure: '21.0°', live: true)
@@ -1405,7 +1405,7 @@ class NeumorphicGauge extends StatelessWidget {
       t.dialStyle,
     ], NeumorphicStatesScope.of(context));
     final noteStyle = t.textTheme.micro
-        .copyWith(color: live ? c.pigmentInk : c.inkTertiary)
+        .copyWith(color: live ? c.pigmentText : c.textTertiary)
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
     // Its own width where it is given room (a row, a wrap), so its face and ring hug the dial; a grid cell's tight
@@ -1534,7 +1534,7 @@ class _KnobPainter extends CustomPainter {
       c,
       light: (const Offset(-3, -3), 7),
       dark: (const Offset(4, 4), 9),
-      face: neumorphicRadialGradient(
+      surface: neumorphicRadialGradient(
         cap,
         c.litAcross(.34),
         .28,
@@ -1684,7 +1684,7 @@ class NeumorphicKnobRow extends StatelessWidget {
   }
 }
 
-/// A signature's compact form: the object beside its words, straight into the wall, about 130 tall on a phone. The stars draw one with `compact: true`.
+/// A signature's compact form: the object beside its text, straight into the wall, about 130 tall on a phone. The stars draw one with `compact: true`.
 ///
 /// ```dart
 /// NeumorphicHeroBand(object: NeumorphicMiniDial(value: 40, figure: '40'), overline: 'Now', title: 'A title', body: 'A line about it')
@@ -1736,7 +1736,7 @@ class NeumorphicHeroBand extends StatelessWidget {
       child: NeumorphicBeside(
         object: object,
         gap: 18,
-        minWords: 130,
+        minTextWidth: 130,
         maxObject: .5,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1748,7 +1748,7 @@ class NeumorphicHeroBand extends StatelessWidget {
                 style: t.textTheme.micro
                     .copyWith(
                       fontWeight: FontWeight.w700,
-                      color: t.colors.pigmentInk,
+                      color: t.colors.pigmentText,
                     )
                     .merge(look.textStyle)
                     .copyWith(color: look.foregroundColor),
@@ -1788,9 +1788,9 @@ class NeumorphicHeroBand extends StatelessWidget {
   }
 }
 
-/// The room between a pair of round keys laid out in their boxes, the first's face at its start and the second's
-/// at its end, so the faces stand ten apart: both boxes' air between the faces makes up the rest. A round key's box is
-/// its face, never under the touch floor and as tall as the medium line ([NeumorphicChromeMetrics.lineOf]).
+/// The space between a pair of round keys laid out in their boxes, the first's surface at its start and the second's
+/// at its end, so the surfaces stand ten apart: both boxes' space between the surfaces makes up the rest. A round key's box is
+/// its surface, never under the minimum touch target and as tall as the medium line ([NeumorphicChromeMetrics.lineOf]).
 double _pairGap(BuildContext context) {
   final face = NeumorphicTheme.of(context).density.height(44);
   final box = math.max(
@@ -1800,7 +1800,7 @@ double _pairGap(BuildContext context) {
   return math.max(0, 10 - 2 * (box - face));
 }
 
-/// A face on the left, or on the right, whichever way the words read: a dial is not mirrored.
+/// A surface on the left, or on the right, whichever way the text reads: a dial is not mirrored.
 AlignmentDirectional _left(BuildContext context) =>
     Directionality.of(context) == TextDirection.rtl
     ? AlignmentDirectional.centerEnd

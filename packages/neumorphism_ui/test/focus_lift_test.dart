@@ -36,7 +36,7 @@ Future<Uint8List> _shot(
           child: RepaintBoundary(
             key: _stage,
             child: ColoredBox(
-              color: theme.colors.ground,
+              color: theme.colors.background,
               child: Padding(
                 padding: const EdgeInsets.all(40),
                 child: NeumorphicButton(

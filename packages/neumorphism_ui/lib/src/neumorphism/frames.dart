@@ -42,19 +42,19 @@ enum NeumorphicSurfaceLevel {
 
 /// What a surface really draws, once it knows what it stands on.
 enum NeumorphicDraw {
-  /// A shallow raised face.
+  /// A shallow raised surface.
   part,
 
-  /// A raised card face.
+  /// A raised card surface.
   slab,
 
-  /// A deeply raised object face.
+  /// A deeply raised object surface.
   casting,
 
-  /// Raised nothing: a face with a catch-light. A part on a part.
+  /// Raised nothing: a surface with a catch-light. A part on a part.
   step,
 
-  /// A shallow pressed face.
+  /// A shallow pressed surface.
   groove,
 
   /// A deeply pressed surface.
@@ -64,7 +64,7 @@ enum NeumorphicDraw {
   floor,
 }
 
-/// Paints no cast shadow, catch-light or inset under it, leaving only faces and marks: what a washed-out screen leaves.
+/// Paints no cast shadow, catch-light or inset under it, leaving only surfaces and marks: what a tinted-out screen leaves.
 /// For checks: a state must still read here.
 ///
 /// ```dart
@@ -129,7 +129,7 @@ Paint _facePaint(Color ground, Shader? face) {
 }
 
 /// [face] as the relief's form gives it: the part's own when [elevation] has no form; else the form in [base]'s tones,
-/// or in the ground's for a plain face (no [face] of its own). A face that carries colours of its own and names no
+/// or in the background's for a plain surface (no [face] of its own). A surface that carries colours of its own and names no
 /// [base] (a switch's lit track, a slider's span, a star) keeps them: a form shades a colour only where the part names
 /// it.
 Shader? _formed(
@@ -141,19 +141,30 @@ Shader? _formed(
 ) {
   final form = elevation.form;
   if (form == null || (face != null && base == null)) return face;
-  return neumorphicFormFace(box, c, form, base);
+  return neumorphicFormSurface(box, c, form, base);
 }
 
-/// A face of [box] in [form], in [base]'s own tones (the ground's when null): null where the face is the ground's one
-/// tone.
+/// The same as [neumorphicFormSurface].
+@Deprecated(
+  'Use neumorphicFormSurface. This was deprecated in neumorphism_ui 4.1.0.',
+)
 Shader? neumorphicFormFace(
   Rect box,
   NeumorphicColors c,
   NeumorphicForm form, [
   Color? base,
+]) => neumorphicFormSurface(box, c, form, base);
+
+/// A surface of [box] in [form], in [base]'s own tones (the background's when null): null where the surface is the background's one
+/// tone.
+Shader? neumorphicFormSurface(
+  Rect box,
+  NeumorphicColors c,
+  NeumorphicForm form, [
+  Color? base,
 ]) {
-  final hi = base == null ? c.faceStart : _shade(base, .08);
-  final lo = base == null ? c.faceEnd : _shade(base, -.1);
+  final hi = base == null ? c.surfaceStart : _shade(base, .08);
+  final lo = base == null ? c.surfaceEnd : _shade(base, -.1);
   return switch (form) {
     NeumorphicForm.flat =>
       base == null ? null : neumorphicLinearGradient(box, 0, [base, base]),
@@ -203,7 +214,7 @@ Path _spread(Path shape, Rect box, double spread) {
 /// ([NeumorphicLightPlacement.lit]), and a CSS blur.
 typedef NeumorphicThrow = (Offset, double);
 
-/// Raises [shape]: a dark shadow, a light shadow, the face, a catch-light and a crease.
+/// Raises [shape]: a dark shadow, a light shadow, the surface, a catch-light and a crease.
 void neumorphicPaintRaised(
   Canvas canvas,
   Path shape,
@@ -212,13 +223,24 @@ void neumorphicPaintRaised(
   required NeumorphicThrow dark,
   Color? lightColor,
   Color? darkColor,
+  Shader? surface,
+  @Deprecated('Use surface. This was deprecated in neumorphism_ui 4.1.0.')
   Shader? face,
   Color? base,
-  double faceDeg = 145,
+  double surfaceAngle = 145,
+  @Deprecated('Use surfaceAngle. This was deprecated in neumorphism_ui 4.1.0.')
+  double? faceDeg,
   bool flat = false,
-  bool rim = false,
+  bool innerHighlight = false,
+  @Deprecated(
+    'Use innerHighlight. This was deprecated in neumorphism_ui 4.1.0.',
+  )
+  bool? rim,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
+  innerHighlight = rim ?? innerHighlight;
+  surfaceAngle = faceDeg ?? surfaceAngle;
+  surface ??= face;
   final box = shape.getBounds();
   final given = elevation.shadows;
   if (!flat && given != null) {
@@ -231,7 +253,7 @@ void neumorphicPaintRaised(
   } else if (!flat && elevation.depth > 0) {
     Color strength(Color color) =>
         color.withValues(alpha: math.min(1.0, color.a * elevation.strength));
-    // By night the light side stays close to the face, a rim and not a halo: it never reaches further than the dark
+    // By night the light side stays close to the surface, a innerHighlight and not a halo: it never reaches further than the dark
     // side's own offset.
     final lit = c.dark && lightColor == null
         ? (light.$1 * .4, light.$2 * .45)
@@ -253,9 +275,9 @@ void neumorphicPaintRaised(
   }
   canvas.drawPath(
     shape,
-    _facePaint(c.ground, _formed(box, c, elevation, face, base)),
+    _facePaint(c.background, _formed(box, c, elevation, surface, base)),
   );
-  if (!flat && rim) _paintEdges(canvas, shape, box, c);
+  if (!flat && innerHighlight) _paintEdges(canvas, shape, box, c);
 }
 
 void _paintEdges(
@@ -269,7 +291,9 @@ void _paintEdges(
   canvas.clipPath(shape);
   canvas.drawPath(
     _outside(shape, box, c.lit(const Offset(1, 1)), 4),
-    neumorphicFillPaint(c.rim.withValues(alpha: c.rim.a * opacity)),
+    neumorphicFillPaint(
+      c.innerHighlight.withValues(alpha: c.innerHighlight.a * opacity),
+    ),
   );
   canvas.drawPath(
     _outside(shape, box, c.lit(const Offset(-1, -1)), 4),
@@ -283,7 +307,7 @@ Path _outside(Path shape, Rect box, Offset by, double pad) => Path()
   ..addRect(box.inflate(pad))
   ..addPath(shape, by);
 
-/// Paints the pressed face and its two inset shadows. Each shadow fades across the face beneath its content.
+/// Paints the pressed surface and its two inset shadows. Each shadow fades across the surface beneath its content.
 void neumorphicPaintPressed(
   Canvas canvas,
   Path shape,
@@ -293,21 +317,27 @@ void neumorphicPaintPressed(
   Color? lightColor,
   Color? darkColor,
   Color? tone,
+  Shader? surface,
+  @Deprecated('Use surface. This was deprecated in neumorphism_ui 4.1.0.')
   Shader? face,
   Color? base,
-  double faceDeg = 145,
+  double surfaceAngle = 145,
+  @Deprecated('Use surfaceAngle. This was deprecated in neumorphism_ui 4.1.0.')
+  double? faceDeg,
   bool flat = false,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
+  surfaceAngle = faceDeg ?? surfaceAngle;
+  surface ??= face;
   final box = shape.getBounds();
   canvas.drawPath(
     shape,
-    _facePaint(c.ground, _formed(box, c, elevation, face, base)),
+    _facePaint(c.background, _formed(box, c, elevation, surface, base)),
   );
   if (flat) return;
   final given = elevation.shadows;
   if (given != null) {
-    // An app's own shadows, inside the pressed face.
+    // An app's own shadows, inside the pressed surface.
     canvas.save();
     canvas.clipPath(shape);
     for (final s in given) {
@@ -323,7 +353,7 @@ void neumorphicPaintPressed(
   if (elevation.depth == 0) return;
   Color strength(Color color) =>
       color.withValues(alpha: math.min(1.0, color.a * elevation.strength));
-  // A coloured face keeps its colour: its light and shade inside are its own lighter and darker tones, never the
+  // A coloured surface keeps its colour: its light and shade inside are its own lighter and darker tones, never the
   // ground's white wash over it.
   if (tone != null) {
     final (hi, lo) = neumorphicTones(tone, c);
@@ -356,10 +386,10 @@ void neumorphicPaintPressed(
   canvas.restore();
 }
 
-/// A coloured face's own lighter and darker tones, for the light and shade inside it: the pigment's own when the face
+/// A coloured surface's own lighter and darker tones, for the light and shade inside it: the pigment's own when the surface
 /// is the pigment, else the colour moved toward white and black.
-(Color, Color) neumorphicTones(Color face, NeumorphicColors c) {
-  final opaque = face.withValues(alpha: 1);
+(Color, Color) neumorphicTones(Color surface, NeumorphicColors c) {
+  final opaque = surface.withValues(alpha: 1);
   if (opaque == c.pigment.withValues(alpha: 1)) {
     return (
       c.pigmentHi.withValues(alpha: .55),
@@ -379,24 +409,38 @@ void neumorphicPaintPressed(
   );
 }
 
-/// Whether [fill] is a colour of its own (a pigment face), not the ground or a tint of it.
-bool neumorphicIsColourFace(Color? fill, NeumorphicColors c) {
+/// The same as [neumorphicIsColourSurface].
+@Deprecated(
+  'Use neumorphicIsColourSurface. This was deprecated in neumorphism_ui 4.1.0.',
+)
+bool neumorphicIsColourFace(Color? fill, NeumorphicColors c) =>
+    neumorphicIsColourSurface(fill, c);
+
+/// Whether [fill] is a colour of its own (a pigment surface), not the background or a tint of it.
+bool neumorphicIsColourSurface(Color? fill, NeumorphicColors c) {
   if (fill == null || fill.a < .5) return false;
-  final g = c.ground;
+  final g = c.background;
   final d = (fill.r - g.r).abs() + (fill.g - g.g).abs() + (fill.b - g.b).abs();
   return d > .3 && HSLColor.fromColor(fill).saturation > .2;
 }
 
-/// The words and glyph on an act's face of [fill], when the part's style names no foreground: the accent's ink on the
-/// accent (and with no fill, whose face is the accent), the wall's ink on the wall, and on any other colour whichever
+/// The same as [neumorphicForegroundOn].
+@Deprecated(
+  'Use neumorphicForegroundOn. This was deprecated in neumorphism_ui 4.1.0.',
+)
+Color neumorphicInkOn(Color? fill, NeumorphicColors c) =>
+    neumorphicForegroundOn(fill, c);
+
+/// The text and glyph on an action's surface of [fill], when the part's style names no foreground: the accent's colour on the
+/// accent (and with no fill, whose surface is the accent), the wall's colour on the wall, and on any other colour whichever
 /// of the two reads better on it. A translucent fill is read as laid over the wall. A foreground the style gives wins
 /// over it, as given.
-Color neumorphicInkOn(Color? fill, NeumorphicColors c) {
+Color neumorphicForegroundOn(Color? fill, NeumorphicColors c) {
   if (fill == null) return c.onPigment;
-  final face = fill.a == 1 ? fill : Color.alphaBlend(fill, c.ground);
+  final face = fill.a == 1 ? fill : Color.alphaBlend(fill, c.background);
   if (face == c.pigment) return c.onPigment;
-  if (face == c.ground) return c.ink;
-  return RawPalette.mostReadable([c.onPigment, c.ink], on: [face]);
+  if (face == c.background) return c.text;
+  return RawPalette.mostReadable([c.onPigment, c.text], on: [face]);
 }
 
 /// One level on [shape], by name: each [NeumorphicDraw] is its own pair of shadows, the light one thrown up toward the
@@ -408,11 +452,14 @@ void neumorphicPaintCast(
   NeumorphicDraw draw,
   NeumorphicColors c, {
   bool flat = false,
+  Shader? surface,
+  @Deprecated('Use surface. This was deprecated in neumorphism_ui 4.1.0.')
   Shader? face,
   Color? base,
   Color? tone,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
+  surface ??= face;
   switch (draw) {
     case NeumorphicDraw.part:
       neumorphicPaintRaised(
@@ -421,7 +468,7 @@ void neumorphicPaintCast(
         c,
         light: (const Offset(-4, -4), 10),
         dark: (const Offset(5, 5), 12),
-        face: face,
+        surface: surface,
         base: base,
         flat: flat,
         elevation: elevation,
@@ -431,13 +478,13 @@ void neumorphicPaintCast(
         canvas,
         shape,
         c,
-        // The brighter dark-mode highlight belongs near the face. A wide
+        // The brighter dark-mode highlight belongs near the surface. A wide
         // throw can wash over a caption sitting above a card on the wall.
         light: c.dark
             ? (const Offset(-5, -5), 12)
             : (const Offset(-10, -10), 24),
         dark: (const Offset(12, 12), 28),
-        face: face,
+        surface: surface,
         base: base,
         flat: flat,
         elevation: elevation,
@@ -450,7 +497,7 @@ void neumorphicPaintCast(
         light: (const Offset(-16, -16), 36),
         dark: (const Offset(20, 20), 44),
         darkColor: c.shadowDeep,
-        face: face,
+        surface: surface,
         base: base,
         flat: flat,
         elevation: elevation,
@@ -462,7 +509,7 @@ void neumorphicPaintCast(
         c,
         light: (const Offset(-1, -1), 3),
         dark: (const Offset(1, 1), 3),
-        face: face,
+        surface: surface,
         base: base,
         flat: flat,
         elevation: elevation,
@@ -475,7 +522,7 @@ void neumorphicPaintCast(
         tone: tone,
         light: (const Offset(-3, -3), 7),
         dark: (const Offset(3, 3), 7),
-        face: face,
+        surface: surface,
         base: base,
         flat: flat,
         elevation: elevation,
@@ -488,7 +535,7 @@ void neumorphicPaintCast(
         tone: tone,
         light: (const Offset(-6, -6), 14),
         dark: (const Offset(6, 6), 14),
-        face: face,
+        surface: surface,
         base: base,
         flat: flat,
         elevation: elevation,
@@ -501,7 +548,7 @@ void neumorphicPaintCast(
         tone: tone,
         light: (const Offset(-1, -1), 3),
         dark: (const Offset(1, 1), 3),
-        face: face,
+        surface: surface,
         base: base,
         flat: flat,
         elevation: elevation,
@@ -512,8 +559,8 @@ void neumorphicPaintCast(
 /// Keyboard focus on a moulded part, said in the material: the part rises. Its two shadows go deeper and crisper, a
 /// wide pair (the part stands further off the wall) and a near pair close under its edge: the lit side brighter, the
 /// shaded side darker, in the wall's own light and shade, never the pigment and never a line. The near pair carries
-/// the focus clearly, its shade on a light ground and its light at night. Painted round [shape] and never over it, so
-/// the face and its words stay as they are. Never a press: pressed in means on. [amount] eases it in and out; [reach]
+/// the focus clearly, its shade on a light background and its light in dark mode. Painted round [shape] and never over it, so
+/// the surface and its text stays as they are. Never a press: pressed in means on. [amount] eases it in and out; [reach]
 /// scales the wide pair to a small part (a cell in its bank, a slider's thumb), the near pair keeping its width.
 /// [NeumorphicReliefDepth.focusLift] of [elevation] scales the whole lift, its least throw too; 0 draws none.
 void neumorphicPaintFocusLift(
@@ -537,7 +584,7 @@ void neumorphicPaintFocusLift(
   final shade = c.shadowDeep;
   final white = const Color(0xFFFFFFFF);
   // The lit side: the day's white, and at night the wall lit toward its ink, without the pigment's hue.
-  final lit = c.dark ? Color.lerp(c.ground, c.ink, .7)! : white;
+  final lit = c.dark ? Color.lerp(c.background, c.text, .7)! : white;
   // A small part (a checkbox's box) rises a little less, so its lit copy never reads as a second box beside it.
   final near = (math.min(box.width, box.height) * .22)
       .clamp(least, math.max(least, 9 * depth * math.sqrt(reach)))
@@ -583,15 +630,16 @@ void neumorphicPaintFocusLift(
   canvas.restore();
 }
 
-/// The lit lip of a well that deepens for focus, by [focus]. By day the light is already strong and the deeper shade
-/// carries the depth. By night that shade is lost on the dark ground, so the lip along the bottom and end lifts from
-/// the faint rim toward twice its reach: still a rim, never a glow. Null by day: the wall's own light.
-Color? _deeperLip(NeumorphicColors c, double focus) =>
-    c.dark && focus > 0 ? Color.lerp(c.ground, c.highlight, 1 + focus) : null;
+/// The lit lip of a well that deepens for focus, by [focus]. In light mode the light is already strong and the deeper shade
+/// carries the depth. In dark mode that shade is lost on the dark background, so the lip along the bottom and end lifts from
+/// the faint edge toward twice its reach: still a edge, never a glow. Null in light mode: the wall's own light.
+Color? _deeperLip(NeumorphicColors c, double focus) => c.dark && focus > 0
+    ? Color.lerp(c.background, c.highlight, 1 + focus)
+    : null;
 
 /// Keyboard focus on a hollow that has no deeper inset of its own (a switch's slot, a slider's groove): it stays a
-/// hollow and goes a little deeper, one more long, soft shade inside its rim, as a field's well deepens. No light pair
-/// and no line, and nothing outside the rim, so a focused hollow never reads as a slab. [amount] eases it in and out.
+/// hollow and goes a little deeper, one more long, soft shade inside its edge, as a field's well deepens. No light pair
+/// and no line, and nothing outside the edge, so a focused hollow never reads as a slab. [amount] eases it in and out.
 void neumorphicPaintHollowFocus(
   Canvas canvas,
   Path shape,
@@ -611,7 +659,7 @@ void neumorphicPaintHollowFocus(
   canvas.restore();
 }
 
-/// Eases a face's focus, depth and wash together.
+/// Eases a surface's focus, depth and tint together.
 class _FaceTween extends Tween<(double, double, double)> {
   _FaceTween({super.end});
 
@@ -648,7 +696,7 @@ class _CastPainter extends CustomPainter {
   final double radius;
   final bool round, flat, outlined, boundary;
 
-  /// How much of the pigment's wash lies on the face: 0 off, 1 on.
+  /// How much of the pigment's tint lies on the surface: 0 off, 1 on.
   final double live;
   final NeumorphicColors c;
   final double depression;
@@ -672,7 +720,7 @@ class _CastPainter extends CustomPainter {
           ),
         ));
     // A colour face (the pigment on a checked box, a filled key) keeps its colour when it sinks.
-    final tone = neumorphicIsColourFace(fill, c) ? fill : null;
+    final tone = neumorphicIsColourSurface(fill, c) ? fill : null;
     final face = fill == null
         ? null
         : neumorphicLinearGradient(box, 145, [fill!, fill!]);
@@ -696,7 +744,7 @@ class _CastPainter extends CustomPainter {
                 ((c.dark ? 1.15 : 1.35) + (c.dark ? .5 : .75) * f),
           ),
         ),
-        face: face,
+        surface: face,
         base: fill,
         tone: tone,
         flat: flat,
@@ -719,7 +767,7 @@ class _CastPainter extends CustomPainter {
         darkColor: c.shadowInset.withValues(
           alpha: math.min(1, c.shadowInset.a * (1 + .7 * f)),
         ),
-        face: face,
+        surface: face,
         base: fill,
         tone: tone,
         flat: flat,
@@ -732,7 +780,7 @@ class _CastPainter extends CustomPainter {
         draw,
         c,
         flat: flat,
-        face: face,
+        surface: face,
         base: fill,
         tone: tone,
         elevation: elevation,
@@ -744,7 +792,7 @@ class _CastPainter extends CustomPainter {
         pressedDraw,
         c,
         flat: flat,
-        face: face,
+        surface: face,
         base: fill,
         tone: tone,
         elevation: elevation,
@@ -761,14 +809,14 @@ class _CastPainter extends CustomPainter {
         c,
         light: (const Offset(-4, -4), 10),
         dark: (const Offset(5, 5), 12),
-        face: face,
+        surface: face,
         base: fill,
         elevation: elevation.copyWith(
           depth: elevation.depth * up,
           strength: elevation.strength * up,
         ),
         flat: flat || draw == NeumorphicDraw.step || up == 0,
-        rim: false,
+        innerHighlight: false,
       );
       neumorphicPaintPressed(
         canvas,
@@ -776,7 +824,7 @@ class _CastPainter extends CustomPainter {
         c,
         light: (const Offset(-3, -3), 7),
         dark: (const Offset(3, 3), 7),
-        face: face,
+        surface: face,
         base: fill,
         tone: tone,
         elevation: elevation.copyWith(
@@ -840,7 +888,7 @@ class _CastPainter extends CustomPainter {
 }
 
 /// What [child]'s surfaces stand on, with no surface of its own drawn. A carousel's frame seats its slides as on a
-/// face: a card in it casts as a part does, so its whole cast stays inside the frame, where a slab's cast (50 px) would
+/// surface: a card in it casts as a part does, so its whole cast stays inside the frame, where a slab's cast (50 px) would
 /// be cut by the frame into a tray under the slide.
 class NeumorphicSeat extends StatelessWidget {
   /// Seats [child]'s surfaces on [on].
@@ -882,7 +930,7 @@ class _SurfaceScope extends InheritedWidget {
       old.rim != rim;
 }
 
-/// The outline of the surface holding [context], how far inside it its content starts, and how wide its rim is: what
+/// The outline of the surface holding [context], how far inside it its content starts, and how wide its edge is: what
 /// a part needs to line its own outline up with its holder's, as a grouped list's rows do. Null outside a surface.
 /// Hidden from the barrel.
 ({OutlinedBorder border, EdgeInsets padding, double rim})? neumorphicHolder(
@@ -896,7 +944,7 @@ class _SurfaceScope extends InheritedWidget {
 }
 
 /// A surface of the material. Hidden from the barrel: pages use `NeumorphicSlab` and `NeumorphicWell`, and a part uses this.
-/// [round] is for an object: a dial's body, a knob, a push button. Anything holding words stays on [NeumorphicRadii].
+/// [round] is for an object: a dial's body, a knob, a push button. Anything holding text stays on [NeumorphicRadii].
 ///
 /// ```dart
 /// NeumorphicSurface(cast: NeumorphicSurfaceLevel.part, padding: EdgeInsets.all(16), child: Text('Raised content'))
@@ -930,10 +978,10 @@ class NeumorphicSurface extends StatelessWidget {
   /// Whether the fallback surface is circular.
   final bool round;
 
-  /// Space between the face and its content, before any shape inset.
+  /// Space between the surface and its content, before any shape inset.
   final EdgeInsetsGeometry padding;
 
-  /// A wash of the pigment: this surface is on.
+  /// A tint of the pigment: this surface is on.
   final bool live;
 
   /// Adds a printed boundary when the theme's high-contrast setting is enabled.
@@ -1021,7 +1069,7 @@ class NeumorphicSurface extends StatelessWidget {
     final c = theme.colors;
     final draw = resolve(cast, on(context));
     // An app's plain outline keeps its width and shape in error, in the look's failure ink.
-    final look = neumorphicStateInk(
+    final look = neumorphicStateColors(
       neumorphicStyleOf(
         [style, themeStyle],
         {...NeumorphicStatesScope.of(context), ...states},
@@ -1214,7 +1262,7 @@ class NeumorphicSlab extends StatelessWidget {
   /// The content placed inside this component.
   final Widget child;
 
-  /// Face, outline, padding, minimum size and inherited content styling,
+  /// Surface, outline, padding, minimum size and inherited content styling,
   /// before the card component theme. Explicit child styles keep precedence.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1259,8 +1307,8 @@ class NeumorphicSlab extends StatelessWidget {
   }
 }
 
-/// A well pressed in: a chart's bed, a list of times, a stat. Words and marks stand in it, on the same inks as anywhere. It
-/// takes no radius and no colour. A well inside a well comes out a plain floor, never a second inset.
+/// A well pressed in: a chart's bed, a list of times, a stat. Words and marks stand in it, on the same text colours as anywhere. It
+/// takes no radius and no colour. A well inside a well comes out a plain minimum, never a second inset.
 ///
 /// ```dart
 /// NeumorphicWell(padding: const EdgeInsets.all(14), child: NeumorphicStepRow(time: Text('09:00'), title: Text('A step')))
@@ -1278,10 +1326,10 @@ class NeumorphicWell extends StatelessWidget {
   /// The content placed inside this component.
   final Widget child;
 
-  /// Space between the face and its content, before any shape inset.
+  /// Space between the surface and its content, before any shape inset.
   final EdgeInsetsGeometry padding;
 
-  /// Face, outline, padding, minimum size and inherited content styling.
+  /// Surface, outline, padding, minimum size and inherited content styling.
   /// Explicit child styles keep precedence.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

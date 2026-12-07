@@ -46,10 +46,10 @@ Widget _pie() => neumorphicApp(
   ),
 );
 
-Finder get _readout => find.byType(NeumorphicTooltipFace);
+Finder get _readout => find.byType(NeumorphicTooltipSurface);
 
 String _said(WidgetTester tester) =>
-    tester.widget<NeumorphicTooltipFace>(_readout).message;
+    tester.widget<NeumorphicTooltipSurface>(_readout).message;
 
 void main() {
   setUpAll(loadNeumorphicFonts);

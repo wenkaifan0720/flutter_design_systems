@@ -5,7 +5,8 @@ import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:ui_core/ui_core.dart' show RawShapeScheme;
 
 import 'app_host.dart';
-import 'helpers/platform_words.dart' show neumorphicWidgetsWords;
+import 'helpers/platform_words.dart'
+    show neumorphicWidgetsLocalizationsDelegate;
 import 'knobs.dart' show NeumorphicDensity;
 import 'localizations.dart';
 import 'theme.dart';
@@ -14,14 +15,14 @@ import 'theme.dart';
 /// Neumorphism mounted over its navigator, so an app depends on Neumorphism
 /// alone.
 ///
-/// It mounts a [NeumorphicHost] (the theme by day and by night, the wall,
+/// It mounts a [NeumorphicHost] (the theme in light and dark mode, the wall,
 /// the toasts) above the app's navigator or router, and with it the look's
 /// scroll bar ([NeumorphicScrollBehavior]), its body style for text that sets
-/// none, and the words the platform's own parts say (a text field's copy and
+/// none, and the strings the platform's own parts say (a text field's copy and
 /// paste menu) wherever the app gives none. A page the navigator pushes for
 /// [routes], [onGenerateRoute] or [Navigator.push] changes with the look's
 /// page change ([NeumorphicPageRoute]), with iOS's swipe back, and a [Hero]
-/// flies between pages. ui_core's words and Neumorphism's own come in the
+/// flies between pages. ui_core's text and Neumorphism's own come in the
 /// language in force ([RawWidgetsLocalizations], [NeumorphicLocalizations]).
 ///
 /// [NeumorphicApp.router] takes a [Router]'s config (a go_router) for the
@@ -171,25 +172,25 @@ class NeumorphicApp extends StatefulWidget {
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// The app's colour in the task switcher; null is the day theme's accent.
+  /// The app's colour in the task switcher; null is the light theme's accent.
   final Color? color;
 
-  /// The theme by day; null is Neumorphism's own,
+  /// The theme in light mode; null is Neumorphism's own,
   /// [NeumorphicThemeData.porcelain] (an app's own colours:
   /// [NeumorphicThemeData.from]).
   final NeumorphicThemeData? theme;
 
-  /// The theme by night; null is Porcelain by night.
+  /// The theme in dark mode; null is Porcelain in dark mode.
   final NeumorphicThemeData? darkTheme;
 
   /// Pins the appearance; null follows the platform's light or dark.
   final Brightness? brightness;
 
-  /// How tight the controls stand, by day and by night; null keeps the
+  /// How tight the controls stand, in light and dark mode; null keeps the
   /// theme's own (the platform's: compact with a pointer, standard on touch).
   final NeumorphicDensity? density;
 
-  /// The corners and the depth, by day and by night; null keeps the theme's
+  /// The corners and the depth, in light and dark mode; null keeps the theme's
   /// own. Drawn as given ([NeumorphicThemeData.shapeRanges] names the look's
   /// own ranges).
   final RawShapeScheme? shapeScheme;
@@ -198,7 +199,7 @@ class NeumorphicApp extends StatefulWidget {
   /// against [supportedLocales].
   final Locale? locale;
 
-  /// The app's own words and the languages it adds. ui_core's words and
+  /// The app's own text and the languages it adds. ui_core's text and
   /// Neumorphism's come after them, so the app's own translations win.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
@@ -457,7 +458,7 @@ class _NeumorphicAppState extends State<NeumorphicApp> {
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
     NeumorphicLocalizations.delegate,
-    neumorphicWidgetsWords,
+    neumorphicWidgetsLocalizationsDelegate,
   ];
 
   // Neumorphism over the app's navigator: the app's own builder under the

@@ -47,14 +47,14 @@ class NeumorphicTabBar extends StatefulWidget {
   }) : assert(selectedIndex >= 0),
        assert(tabs.length == 0 || selectedIndex < tabs.length);
 
-  /// Tab faces and labels, before segmentedButtonStyle.
+  /// Tab surfaces and labels, before segmentedButtonStyle.
   ///
   /// Reads only `fill`, `foreground`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The view labels, in display order: a [Text] is drawn in the tab's lettering and read by its words; any other
+  /// The view labels, in display order: a [Text] is drawn in the tab's lettering and read by its text; any other
   /// widget is drawn as given and needs its own semantics.
   final List<Widget> tabs;
 
@@ -152,13 +152,13 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
     );
     // One weight in both states: a chosen label never reflows or moves.
     TextStyle words(bool selected) => t.textTheme.body.copyWith(
-      color: selected ? t.colors.pigmentInkLit : t.colors.ink,
+      color: selected ? t.colors.pigmentTextOnTint : t.colors.text,
       fontWeight: FontWeight.w600,
     );
     var least = 64.0;
     for (final tab in widget.tabs) {
       final painter = TextPainter(
-        text: TextSpan(text: neumorphicWordsOf(tab) ?? '', style: words(true)),
+        text: TextSpan(text: neumorphicStringOf(tab) ?? '', style: words(true)),
         textDirection: dir,
         textScaler: scaler,
         maxLines: 1,
@@ -192,7 +192,7 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
             if (selected) WidgetState.selected,
           },
         );
-        return NeumorphicTapFace(
+        return NeumorphicTapSurface(
           states: states,
           style: widget.style,
           themeStyle: t.segmentedButtonStyle,
@@ -201,7 +201,7 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
           pressRelief: !selected,
           // A tab's face is its cell, marked for ui_core's checks: read from its pixels, the chosen tab's well
           // reached into the bank's cast above it, and its words read 19 px under the well's middle under compact.
-          child: NeumorphicCellFace(
+          child: NeumorphicCellSurface(
             child: _faceWords(
               context,
               look,
@@ -242,7 +242,7 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
         semanticLabel: semanticLabel,
         tabs: [
           for (final tab in widget.tabs)
-            RawTab(label: neumorphicWordsOf(tab) ?? '', enabled: !off),
+            RawTab(label: neumorphicStringOf(tab) ?? '', enabled: !off),
         ],
         tabBuilder: (context, tab, details) => cell(
           details.index,
@@ -453,7 +453,7 @@ class _DotWell extends CustomPainter {
       );
     // An idle dot's floor is a little shaded toward the quiet ink: a well of the ground's own colour, this small, all
     // but vanished, by night most of all.
-    final floor = Color.lerp(c.ground, c.inkTertiary, .28)!;
+    final floor = Color.lerp(c.background, c.textTertiary, .28)!;
     final pill = tone ?? c.pigment;
     final face = Color.lerp(floor, pill, near)!;
     neumorphicPaintPressed(
@@ -462,7 +462,7 @@ class _DotWell extends CustomPainter {
       c,
       light: (const Offset(-1, -1), 1.5),
       dark: (const Offset(1, 1), 1.5),
-      face: LinearGradient(colors: [face, face]).createShader(box),
+      surface: LinearGradient(colors: [face, face]).createShader(box),
       tone: near > .5 ? pill : null,
       flat: flat,
       elevation: elevation,
@@ -771,8 +771,8 @@ class NeumorphicStepProgress extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: neumorphicWordsOf(name),
-      value: [position, ?neumorphicWordsOf(phase)].join(', '),
+      label: neumorphicStringOf(name),
+      value: [position, ?neumorphicStringOf(phase)].join(', '),
       child: ExcludeSemantics(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -942,7 +942,7 @@ class NeumorphicPagination extends StatelessWidget {
       child: neumorphicIconSlot(
         glyph,
         size: look.iconSize ?? (face * .46).clamp(18, 28).toDouble(),
-        color: look.foregroundColor ?? t.colors.ink,
+        color: look.foregroundColor ?? t.colors.text,
       ),
     );
     Widget back(AlignmentDirectional stand) => step(
@@ -1018,8 +1018,8 @@ class NeumorphicPagination extends StatelessWidget {
                       style: t.textTheme.caption.tabular
                           .copyWith(
                             color: p == page
-                                ? t.colors.ink
-                                : t.colors.inkSecondary,
+                                ? t.colors.text
+                                : t.colors.textSecondary,
                             fontWeight: p == page
                                 ? FontWeight.w700
                                 : FontWeight.w600,
@@ -1049,11 +1049,11 @@ class NeumorphicPagination extends StatelessWidget {
   }
 }
 
-/// One key of a [NeumorphicPagination], a page or a step: one face, one size and one target for every key in the row.
-/// The current page is pressed in. A press takes a key down toward the wall, its words a pixel down, but never to
-/// flush (a face with no relief left reads as out of use) nor into a well, and lets it back when it is let go: a key
+/// One key of a [NeumorphicPagination], a page or a step: one surface, one size and one target for every key in the row.
+/// The current page is pressed in. A press takes a key down toward the wall, its text a pixel down, but never to
+/// flush (a surface with no relief left reads as out of use) nor into a well, and lets it back when it is let go: a key
 /// held under a finger never reads as a second current page. Keyboard focus
-/// lifts the face (a deeper shadow, no line); the pointer over it changes nothing.
+/// lifts the surface (a deeper shadow, no line); the pointer over it changes nothing.
 class _PageKey extends StatefulWidget {
   const _PageKey({
     required this.label,
@@ -1069,7 +1069,7 @@ class _PageKey extends StatefulWidget {
   final String label;
   final double face, target;
 
-  /// The row's style: the key's face takes its fill, rim, shape and relief.
+  /// The row's style: the key's surface takes its fill, edge, shape and relief.
   final NeumorphicStyle? style;
   final Widget child;
   final bool selected;
@@ -1077,7 +1077,7 @@ class _PageKey extends StatefulWidget {
   /// A page: one choice of the row's, announced as chosen or not. A step is a plain button.
   final bool group;
 
-  /// Where the face stands in its target: in the middle, or on the row's edge when the key ends a row.
+  /// Where the surface stands in its target: in the middle, or on the row's edge when the key ends a row.
   final AlignmentDirectional stand;
   final VoidCallback? onPressed;
 
@@ -1107,7 +1107,7 @@ class _PageKeyState extends State<_PageKey> {
       look,
       t.shapes.corner(t.shapes.control),
     );
-    final face = neumorphicFaceStyle([widget.style, t.paginationStyle]);
+    final face = neumorphicSurfaceStyle([widget.style, t.paginationStyle]);
     return NeumorphicTap(
       shape: shape,
       onPressed: widget.onPressed,
@@ -1115,7 +1115,7 @@ class _PageKeyState extends State<_PageKey> {
       selected: widget.group ? widget.selected : null,
       inMutuallyExclusiveGroup: widget.group,
       focusSize: Size.square(widget.face),
-      faceAlignment: widget.stand,
+      surfaceAlignment: widget.stand,
       // The face draws its own press (down toward the wall), so the tap's paired inset never rings it.
       pressRelief: false,
       onDown: (down) => setState(() => _down = down),
@@ -1171,7 +1171,7 @@ class NeumorphicCrumb {
 }
 
 /// Where a record sits: its ancestors as underlined links, each followed by a chevron, then the current place in
-/// ink, not a link. Long trails wrap.
+/// the text colour, not a link. Long trails wrap.
 ///
 /// ```dart
 /// NeumorphicBreadcrumb(crumbs: [NeumorphicCrumb(label: Text('Home'), onPressed: home), NeumorphicCrumb(label: Text('Rooms'), onPressed: rooms), NeumorphicCrumb(label: Text('Kitchen'))])
@@ -1230,7 +1230,7 @@ class NeumorphicBreadcrumb extends StatelessWidget {
                   context,
                   RawGlyph.chevronEnd,
                   size: look.iconSize ?? 16,
-                  color: look.foregroundColor ?? t.colors.inkTertiary,
+                  color: look.foregroundColor ?? t.colors.textTertiary,
                 ),
               ),
             ] else
@@ -1242,7 +1242,7 @@ class NeumorphicBreadcrumb extends StatelessWidget {
                   crumb.label,
                   style: t.textTheme.caption
                       .copyWith(
-                        color: t.colors.ink,
+                        color: t.colors.text,
                         fontWeight: FontWeight.w700,
                       )
                       .merge(look.textStyle)
@@ -1265,7 +1265,7 @@ class NeumorphicBreadcrumb extends StatelessWidget {
   }
 }
 
-/// The carousel's frame: a slide at rest with the room its cast takes all round, in the slab's shape grown by that
+/// The carousel's frame: a slide at rest with the space its cast takes all round, in the slab's shape grown by that
 /// reach, concentric with the slide.
 class _SlideFrame extends CustomClipper<Path> {
   const _SlideFrame(this.shape, this.reach);

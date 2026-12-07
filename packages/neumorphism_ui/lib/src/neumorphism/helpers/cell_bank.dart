@@ -62,11 +62,21 @@ double neumorphicControlWidth(
   return math.min(available, own);
 }
 
-/// A wide button's room: its whole column on a phone, and from a medium window up a column no wider than half again a
+/// The same as [neumorphicWideButtonSpace].
+@Deprecated(
+  'Use neumorphicWideButtonSpace. This was deprecated in neumorphism_ui 4.1.0.',
+)
+Widget neumorphicWideRoom(
+  AlignmentGeometry alignment,
+  Widget child, {
+  double most = neumorphicWideControlMax,
+}) => neumorphicWideButtonSpace(alignment, child, most: most);
+
+/// A wide button's space: its whole column on a phone, and from a medium window up a column no wider than half again a
 /// control's most ([most], a control's unless a part needs more: a month's seven days of the medium line); in a wider one it takes
 /// that most, at [alignment]. Capped in a column a little wider than its most, it would stand at three quarters of it,
 /// under a card of that column and aligned to neither (a checkout's Pay key under its order).
-Widget neumorphicWideRoom(
+Widget neumorphicWideButtonSpace(
   AlignmentGeometry alignment,
   Widget child, {
   double most = neumorphicWideControlMax,
@@ -116,7 +126,7 @@ class NeumorphicCellBank extends StatelessWidget {
 
   /// A cell's size an app gives, from a style's `fixedSize`, `minimumSize` and `maximumSize`
   /// (neumorphicSizeConstraints), as Material's segmented button gives each segment its button style's sizes. A row
-  /// made lower than the touch floor reaches past its face to it. Null: the look's own.
+  /// made lower than the minimum touch target reaches past its surface to it. Null: the look's own.
   final BoxConstraints? cell;
 
   /// The cells, in reading order; not read with [strip].
@@ -126,7 +136,7 @@ class NeumorphicCellBank extends StatelessWidget {
   final int? count;
 
   /// Lays the cells out itself, one row of equal cells in reading order, in place of the bank placing [children]: for
-  /// ui_core's tab bar, whose tabs it lays out and drives. It is given `cell`, which wraps the face of the cell at an
+  /// ui_core's tab bar, whose tabs it lays out and drives. It is given `cell`, which wraps the surface of the cell at an
   /// index in its outline ([NeumorphicCellScope]), and stands where the cells would, their reach with them. A scrolling
   /// bank's ([scroll]) only.
   final Widget Function(Widget Function(int index, Widget face) cell)? strip;
@@ -146,7 +156,7 @@ class NeumorphicCellBank extends StatelessWidget {
   /// The bank's own outline width and colour, from a style.
   final BorderSide? side;
 
-  /// The rim's colour alone, from a style; it prints the rim at the look's width.
+  /// The edge's colour alone, from a style; it prints the edge at the look's width.
   final Color? edge;
 
   /// The width to take when the bank has no bound: the cells at their least, by default.
@@ -414,7 +424,7 @@ class _BankFace extends CustomPainter {
       o.flat != flat;
 }
 
-/// The bank's rim, drawn over the cells so the chosen one never covers it.
+/// The bank's edge, drawn over the cells so the chosen one never covers it.
 class _BankRim extends CustomPainter {
   _BankRim(this.shape, this.side);
   final OutlinedBorder shape;
@@ -428,7 +438,7 @@ class _BankRim extends CustomPainter {
   bool shouldRepaint(_BankRim o) => o.shape != shape || o.side != side;
 }
 
-/// The engraved seams between cells: a crease and a catch-light, full height between rims, clipped to the bank's
+/// The engraved seams between cells: a crease and a catch-light, full height between edges, clipped to the bank's
 /// inner outline. A short last row's cells share its width, so its seams stand where its own cells meet.
 class _Seams extends CustomPainter {
   _Seams(
@@ -448,7 +458,7 @@ class _Seams extends CustomPainter {
   final int columns, rows, count;
 
   /// The chosen cell: no seam is cut along its well. Its well is rounded where it meets a neighbour, and a straight
-  /// seam beside that round left a notch of the bank's face at each of its corners; without it the well reads as one
+  /// seam beside that round left a notch of the bank's surface at each of its corners; without it the well reads as one
   /// pressed shape set in the bank.
   final int chosen;
   final double cellWidth, rowHeight, width;
@@ -460,7 +470,7 @@ class _Seams extends CustomPainter {
     canvas.save();
     canvas.clipPath(outline);
     final dark = Paint()..color = flat ? c.quiet : c.crease;
-    final light = Paint()..color = c.rim;
+    final light = Paint()..color = c.innerHighlight;
     // A seam's crease on the light's side of it, its catch-light past it: the cut's far wall takes the light.
     final lit = c.lit(Offset(width, 0)).dx;
     void vertical(double x, double top, double bottom) {
@@ -534,11 +544,11 @@ class _Seams extends CustomPainter {
       o.outline != outline;
 }
 
-/// The chosen cell's face: the cell pressed in, edge to edge inside its outline, with one even tint of the pigment.
-/// It eases in and out with the theme's state motion. Unchosen, it paints nothing: the bank's raised face shows.
-class NeumorphicCellFace extends StatelessWidget {
-  /// The cell's face under [child].
-  const NeumorphicCellFace({super.key, required this.child, this.chosen});
+/// The chosen cell's surface: the cell pressed in, edge to edge inside its outline, with one even tint of the pigment.
+/// It eases in and out with the theme's state motion. Unchosen, it paints nothing: the bank's raised surface shows.
+class NeumorphicCellSurface extends StatelessWidget {
+  /// The cell's surface under [child].
+  const NeumorphicCellSurface({super.key, required this.child, this.chosen});
 
   /// What the cell shows: its label, glyph or mark.
   final Widget child;
@@ -572,8 +582,17 @@ class NeumorphicCellFace extends StatelessWidget {
   }
 }
 
-/// A chosen row's band: the chosen cell's well (the groove's pair inside [border], under the wash) behind [child], run
-/// [outset] past it (in, where negative), as a grouped list's row is a band of its card inside its rim.
+/// The same as [NeumorphicCellSurface].
+@Deprecated(
+  'Use NeumorphicCellSurface. This was deprecated in neumorphism_ui 4.1.0.',
+)
+class NeumorphicCellFace extends NeumorphicCellSurface {
+  /// The same as [NeumorphicCellSurface.new].
+  const NeumorphicCellFace({super.key, required super.child, super.chosen});
+}
+
+/// A chosen row's band: the chosen cell's well (the groove's pair inside [border], under the tint) behind [child], run
+/// [outset] past it (in, where negative), as a grouped list's row is a band of its card inside its edge.
 class NeumorphicChosenBand extends StatelessWidget {
   /// The band behind [child], in when [chosen].
   const NeumorphicChosenBand({
@@ -735,13 +754,13 @@ class _RenderContentWidth extends RenderShiftedBox {
 }
 
 /// [child] in a sideways scroll whose ends fade out where more lies beyond them, inside [padding]: for a part of
-/// another library (a table wider than its room). Hidden from the barrel.
+/// another library (a table wider than its space). Hidden from the barrel.
 Widget neumorphicFadedScroll({
   EdgeInsets padding = const EdgeInsets.all(8),
   required Widget child,
 }) => _FadedScroll(padding: padding, child: child);
 
-/// A sideways scroll whose ends fade out where more lies beyond them: a tab bar's bank, a table wider than its room.
+/// A sideways scroll whose ends fade out where more lies beyond them: a tab bar's bank, a table wider than its space.
 class _FadedScroll extends StatefulWidget {
   /// Scrolls [child] sideways inside [padding].
   const _FadedScroll({
@@ -749,7 +768,7 @@ class _FadedScroll extends StatefulWidget {
     required this.child,
   });
 
-  /// Room inside the scroll's clip round [child] (a bank's own cast).
+  /// Space inside the scroll's clip round [child] (a bank's own cast).
   final EdgeInsets padding;
 
   /// What scrolls.

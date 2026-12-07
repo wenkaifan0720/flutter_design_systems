@@ -150,7 +150,7 @@ Path neumorphicMonotonePath(List<Offset> pts) {
   return p;
 }
 
-/// A theme's pill becomes its rounded content frame when its words need more
+/// A theme's pill becomes its rounded content frame when its text needs more
 /// than one line. Explicit widget styles remain the caller's shape choice.
 OutlinedBorder? neumorphicInlineRoleShape(
   BuildContext context, {
@@ -177,9 +177,9 @@ OutlinedBorder? neumorphicInlineRoleShape(
   return wraps ? const NeumorphicRoundedBorder() : shape;
 }
 
-/// [padding] less a one-line face's [cut] (its shape's cut-in) at the top and bottom. The two are distances from the
+/// [padding] less a one-line surface's [cut] (its shape's cut-in) at the top and bottom. The two are distances from the
 /// same edge, so the line clears the larger of them, not their sum: a 36 pill holds its 20 line instead of standing
-/// 50 high. Sideways they still add, as the cut-in is where a stadium's ends round off and the padding is the air after.
+/// 50 high. Sideways they still add, as the cut-in is where a stadium's ends round off and the padding is the space after.
 EdgeInsets neumorphicClearOfCut(EdgeInsets padding, EdgeInsets cut) =>
     EdgeInsets.fromLTRB(
       padding.left,

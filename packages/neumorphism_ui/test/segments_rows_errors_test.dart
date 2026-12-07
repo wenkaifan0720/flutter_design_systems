@@ -95,10 +95,10 @@ void main() {
       TextStyle style(String w) =>
           t.renderObject<RenderParagraph>(find.text(w)).text.style!;
       expect(style('Light').fontWeight, FontWeight.w700);
-      expect(style('Light').color, c.ink);
+      expect(style('Light').color, c.text);
       for (final w in ['System', 'Dark']) {
         expect(style(w).fontWeight, FontWeight.w500);
-        expect(style(w).color, c.inkTertiary);
+        expect(style(w).color, c.textTertiary);
       }
     },
   );

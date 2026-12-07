@@ -4,21 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:intl/date_symbol_data_local.dart' show initializeDateFormatting;
-import 'package:intl/intl.dart' show Intl;
 
 /// An app's Polish, as a translation would write it: only the words this test reads differ from English.
 class _Polish extends NeumorphicLocalizationsEn {
   const _Polish() : super(localeName: 'pl');
   @override
-  String nights(int count) => Intl.plural(
-    count,
-    one: '${formatNumber(count)} noc',
-    few: '${formatNumber(count)} noce',
-    many: '${formatNumber(count)} nocy',
-    other: '${formatNumber(count)} nocy',
-    locale: localeName,
-  );
+  String nights(int count) {
+    final ones = count % 10, tens = count % 100;
+    final few = ones >= 2 && ones <= 4 && (tens < 12 || tens > 14);
+    final form = count == 1 ? 'noc' : (few ? 'noce' : 'nocy');
+    return '${formatNumber(count)} $form';
+  }
 }
 
 class _PolishDelegate extends LocalizationsDelegate<NeumorphicLocalizations> {
@@ -65,8 +61,6 @@ Future<String> _span(
 }
 
 void main() {
-  setUpAll(() => initializeDateFormatting('pl'));
-
   test('English: 1 night, 2 nights', () {
     const en = NeumorphicLocalizationsEn();
     expect(en.nights(1), '1 night');
@@ -74,7 +68,7 @@ void main() {
     expect(en.nights(0), '0 nights');
   });
 
-  test('Polish, through Intl.plural in its locale: one, few, many', () {
+  test('Polish, as its translation writes it: one, few, many', () {
     const pl = _Polish();
     expect(pl.nights(1), '1 noc');
     expect(pl.nights(2), '2 noce');

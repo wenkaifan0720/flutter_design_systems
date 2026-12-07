@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// How a form that says a field's words itself wires the text field under
+/// How a form that says a field's text itself wires the text field under
 /// it: the form's own parts (a combobox's input, a search field's) and kit
 /// adapters, never a page. A text field reads the nearest one.
 class NeumorphicFieldHooks extends InheritedWidget {
@@ -16,7 +16,7 @@ class NeumorphicFieldHooks extends InheritedWidget {
   });
 
   /// Wraps the editable in the form's own name and hint. The field then
-  /// says none of its words itself, and leaves its help out of the tree.
+  /// says none of its text itself, and leaves its help out of the tree.
   final Widget Function(Widget editable)? decorate;
 
   /// Wraps the drawn error line, which is then no live region of its own.
