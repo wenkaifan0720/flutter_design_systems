@@ -116,7 +116,7 @@ void main() {
       );
       expect(t.stroke, 3.5);
       expect(t.depth, 1.4);
-      expect(t.rim(), 3.5);
+      expect(t.borderWidth(), 3.5);
       expect(t.copyWith(), t);
       expect(t.copyWith().hashCode, t.hashCode);
       expect(t, isNot(ComicThemeData()));

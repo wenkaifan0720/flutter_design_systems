@@ -101,7 +101,7 @@ class ComicLink extends StatelessWidget {
               shape: (shape ?? const RoundedRectangleBorder()).copyWith(
                 side: look.side == null && look.sideColor == null
                     ? BorderSide.none
-                    : comicRim(t, look, t.colors.shadeText),
+                    : comicBorderSide(t, look, t.colors.shadeText),
               ),
             ),
             // The pointer's tint darkens the ground by day, so the link's own ink deepens toward the text's under it

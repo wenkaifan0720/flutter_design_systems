@@ -269,7 +269,8 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
           widget.lastDate == null ||
           !_day(widget.firstDate!).isAfter(_day(widget.lastDate!)),
     );
-    final t = ComicTheme.of(context), dates = RawWidgetsLocalizations.of(context);
+    final t = ComicTheme.of(context),
+        dates = RawWidgetsLocalizations.of(context);
     final (minimumDayWidth, narrowestDay) = _dayWidths(context, widget.style);
     final count = DateTime(_month.year, _month.month + 1, 0).day;
     final lead = (_month.weekday - widget.firstWeekday + 7) % 7;
@@ -291,7 +292,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
       [widget.style, t.components.datePickerStyle],
       {if (widget.onChanged == null) WidgetState.disabled},
     );
-    final rule = comicRim(t, rest, t.colors.divider, 1);
+    final rule = comicBorderSide(t, rest, t.colors.divider, 1);
     Widget cell(int day) {
       final date = DateTime(_month.year, _month.month, day),
           selected = widget.value != null && date == _day(widget.value!);
@@ -328,7 +329,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
           // The chosen day's lamp keeps the ink contour every lit fill has: the night line's cream on the yellow
           // all but vanished, the day's edge gone. At night the night line is laid over the ink's outer edge, which the
           // page swallowed (comicLampNightLine).
-          final rim = comicRim(
+          final rim = comicBorderSide(
             t,
             look,
             selected ? t.colors.onCaption : t.colors.divider,
@@ -343,7 +344,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
               (<WidgetState>{}, 1.0),
               ({WidgetState.selected}, 2.5),
             ])
-              comicRim(
+              comicBorderSide(
                 t,
                 comicStyleOf([widget.style, t.components.datePickerStyle], s),
                 t.colors.divider,
@@ -1267,7 +1268,7 @@ TextStyle _dayFigure(
   ]) {
     final look = comicStyleOf([style, t.components.datePickerStyle], states);
     final shape = comicPartShape(t, look, RawCorner.small);
-    final rim = comicRim(
+    final rim = comicBorderSide(
       t,
       look,
       t.colors.divider,

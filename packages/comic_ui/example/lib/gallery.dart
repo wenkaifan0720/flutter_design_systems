@@ -451,7 +451,7 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
                 border: Border(
                   bottom: BorderSide(
                     color: t.colors.nightLine,
-                    width: t.rim(3),
+                    width: t.borderWidth(3),
                   ),
                 ),
               ),

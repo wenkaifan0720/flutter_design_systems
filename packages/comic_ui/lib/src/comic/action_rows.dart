@@ -92,7 +92,7 @@ class ComicButtonGroup extends StatelessWidget {
           WidgetState.disabled,
       },
     );
-    final rim = comicRim(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.nightLine);
     final outer = comicPartShape(t, look, RawCorner.extraSmall);
     final inner = ComicTrack.cellShape(outer, rim);
     return comicSized(
@@ -107,7 +107,7 @@ class ComicButtonGroup extends StatelessWidget {
           heightFactor: 1,
           child: ComicTrack(
             shape: outer,
-            rim: rim,
+            side: rim,
             fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
             equal: false,
             cells: [
@@ -253,7 +253,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
       [style, t.components.segmentedButtonStyle],
       {if (onSelectionChanged == null) WidgetState.disabled},
     );
-    final rim = comicRim(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.nightLine);
     final outer = comicPartShape(t, look, RawCorner.extraSmall);
     final inner = ComicTrack.cellShape(outer, rim);
     final lit = comicStyleOf(
@@ -280,7 +280,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
           heightFactor: 1,
           child: ComicTrack(
             shape: outer,
-            rim: rim,
+            side: rim,
             fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
             cells: items,
           ),
@@ -435,7 +435,7 @@ class ComicSplitButton extends StatelessWidget {
       {if (onPressed == null) WidgetState.disabled},
     );
     final outer = comicPartShape(t, look, RawCorner.small);
-    final rim = comicFilledRim(t, look, c.nightLine);
+    final rim = comicFilledBorderSide(t, look, c.nightLine);
     final inner = comicInsetShape(outer, rim.width + 3);
     final height = t.density.height(48);
     return comicSized(
@@ -680,7 +680,7 @@ class ComicKbd extends StatelessWidget {
                       look.side ??
                       BorderSide(
                         color: look.sideColor ?? c.nightLine,
-                        width: t.rim(2),
+                        width: t.borderWidth(2),
                       ),
                 ),
           ),

@@ -3605,3 +3605,189 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'screenColor'
+
+  - title: "Rename to 'currentUserBackground'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'currentUserTint'
+        newName: 'currentUserBackground'
+  - title: "Rename to 'currentUserBackground'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      method: 'copyWith'
+      inClass: 'ComicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'currentUserTint'
+        newName: 'currentUserBackground'
+  - title: "Rename to 'currentUserBackground'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      getter: 'currentUserTint'
+      inClass: 'ComicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'currentUserBackground'
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      method: 'rim'
+      inClass: 'ComicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'borderWidth'
+  - title: "Rename to 'comicBorderSide'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicRim'
+    changes:
+      - kind: 'rename'
+        newName: 'comicBorderSide'
+  - title: "Rename to 'comicFilledBorderSide'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      function: 'comicFilledRim'
+    changes:
+      - kind: 'rename'
+        newName: 'comicFilledBorderSide'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicDisabledRowSide'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'side'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicTrack'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'side'
+  - title: "Rename to 'side'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_parts.dart']
+      getter: 'rim'
+      inClass: 'ComicTrack'
+    changes:
+      - kind: 'rename'
+        newName: 'side'
+  - title: "Rename to 'side'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicTrough'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'side'
+  - title: "Rename to 'side'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_parts.dart']
+      getter: 'rim'
+      inClass: 'ComicTrough'
+    changes:
+      - kind: 'rename'
+        newName: 'side'
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicCaption'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wordsAt'
+        newName: 'textStart'
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      getter: 'wordsAt'
+      inClass: 'ComicCaption'
+    changes:
+      - kind: 'rename'
+        newName: 'textStart'
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicMenu'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wordsAt'
+        newName: 'textStart'
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      getter: 'wordsAt'
+      inClass: 'ComicMenu'
+    changes:
+      - kind: 'rename'
+        newName: 'textStart'
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicChoiceBox'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wordsAt'
+        newName: 'textStart'
+  - title: "Rename to 'textStart'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      getter: 'wordsAt'
+      inClass: 'ComicChoiceBox'
+    changes:
+      - kind: 'rename'
+        newName: 'textStart'
+  - title: "Rename to 'minTextWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicBeside'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'minWords'
+        newName: 'minTextWidth'
+  - title: "Rename to 'minTextWidth'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      getter: 'minWords'
+      inClass: 'ComicBeside'
+    changes:
+      - kind: 'rename'
+        newName: 'minTextWidth'
+  - title: "Rename to 'comicWidgetsLocalizationsDelegate'"
+    date: 2026-12-06
+    element:
+      uris: ['comic_parts.dart']
+      variable: 'comicWidgetsWordsDelegate'
+    changes:
+      - kind: 'rename'
+        newName: 'comicWidgetsLocalizationsDelegate'

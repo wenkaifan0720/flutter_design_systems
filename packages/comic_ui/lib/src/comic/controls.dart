@@ -385,7 +385,7 @@ class _Filled extends StatelessWidget {
                 vertical: ComicSpace.near,
               ),
             );
-        final rim = comicFilledRim(t, look, c.nightLine);
+        final rim = comicFilledBorderSide(t, look, c.nightLine);
         return AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.small),
           builder: (context, shape) {
@@ -539,7 +539,7 @@ class _Outlined extends StatelessWidget {
                 vertical: ComicSpace.near,
               ),
             );
-        final rim = comicRim(t, look, c.nightLine);
+        final rim = comicBorderSide(t, look, c.nightLine);
         return AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.small),
           builder: (context, shape) {
@@ -722,8 +722,8 @@ class ComicIconButton extends StatelessWidget {
           final fill = look.backgroundColor;
           final rim =
               fill != null && fill.a == 1 && fill != c.card && fill != c.control
-              ? comicFilledRim(t, look, c.nightLine)
-              : comicRim(t, look, c.nightLine);
+              ? comicFilledBorderSide(t, look, c.nightLine)
+              : comicBorderSide(t, look, c.nightLine);
           return AnimatedComicShape(
             shape: comicPartShape(t, look, RawCorner.small),
             builder: (context, shape) => comicOwnSize(
@@ -1134,7 +1134,7 @@ class ComicTextField extends StatelessWidget {
     final inputHint = c.dark ? c.textSecondary : c.hint;
     // A talking field's rim is the night line too: by night the ink line vanished on the ground and the field read
     // 2.5 px shorter than the send button beside it (ui_core's DesignRowCheck); by day the two lines are one.
-    final rim = comicRim(t, look, wrong ? c.tones.danger : c.nightLine);
+    final rim = comicBorderSide(t, look, wrong ? c.tones.danger : c.nightLine);
     // Every field's words at one size: a reply's at 14 on a phone read as a different part beside a form's.
     final textStyle = t.type
         .text(
@@ -1858,7 +1858,7 @@ class ComicSelectField extends StatelessWidget {
         overlay: base.overlayColor,
         builder: (context, states) {
           final look = comicStyleOf(layers, states),
-              rim = comicRim(
+              rim = comicBorderSide(
                 t,
                 comicStyleOf(layers, states),
                 comicFieldInError(context) ? c.tones.danger : c.nightLine,
@@ -2065,7 +2065,7 @@ class ComicChip extends StatelessWidget {
       overlay: base.overlayColor,
       builder: (context, states) {
         final look = comicStyleOf(layers, states),
-            rim = comicRim(t, comicStyleOf(layers, states), c.nightLine);
+            rim = comicBorderSide(t, comicStyleOf(layers, states), c.nightLine);
         return AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.extraSmall),
           builder: (context, shape) => ComicStateDecoration.box(
@@ -2246,7 +2246,7 @@ class ComicChip extends StatelessWidget {
                           ? c.card
                           : c.control),
                   shape: (shape ?? const RoundedRectangleBorder()).copyWith(
-                    side: comicRim(t, look, c.nightLine),
+                    side: comicBorderSide(t, look, c.nightLine),
                   ),
                 ),
                 child: Row(
@@ -2471,7 +2471,7 @@ class ComicCheckbox extends StatelessWidget {
         builder: (context, states) {
           final look = comicStyleOf(layers, states);
           final box = comicCappedShape(t.shapes.small, 7);
-          final rim = comicRim(
+          final rim = comicBorderSide(
             t,
             look,
             isError || comicFieldInError(context)
@@ -2596,7 +2596,9 @@ class ComicChoiceBox extends StatelessWidget {
     required this.child,
     this.selected = false,
     this.padding = EdgeInsets.zero,
-    this.wordsAt,
+    double? textStart,
+    @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
+    double? wordsAt,
     this.onPressed,
     this.semanticLabel,
     this.focusNode,
@@ -2605,7 +2607,7 @@ class ComicChoiceBox extends StatelessWidget {
     this.many = false,
     this.inGroup = false,
     this.autofocus = false,
-  });
+  }) : textStart = textStart ?? wordsAt;
 
   /// Supporting accessibility information.
   final String? hint;
@@ -2625,9 +2627,13 @@ class ComicChoiceBox extends StatelessWidget {
   /// Space between the content and its boundary.
   final EdgeInsetsGeometry padding;
 
-  /// Where the words start from the box's outer edges, on either side: a text field's in a stack of fields
-  /// (ComicChoices sets it). Null keeps [padding] inside the rim.
-  final double? wordsAt;
+  /// Where the text starts from the box's outer edges, on either side: a text field's in a stack of fields
+  /// (ComicChoices sets it). Null keeps [padding] inside the border.
+  final double? textStart;
+
+  /// Where the text starts from the box's outer edges.
+  @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
+  double? get wordsAt => textStart;
 
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
@@ -2647,9 +2653,10 @@ class ComicChoiceBox extends StatelessWidget {
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
-  // The room inside the box: [wordsAt] on either side when set, the vertical room as computed.
-  EdgeInsets _inset(EdgeInsets room) =>
-      wordsAt == null ? room : room.copyWith(left: wordsAt, right: wordsAt);
+  // The room inside the box: [textStart] on either side when set, the vertical room as computed.
+  EdgeInsets _inset(EdgeInsets room) => textStart == null
+      ? room
+      : room.copyWith(left: textStart, right: textStart);
 
   /// {@macro comic.autofocus}
   final bool autofocus;
@@ -2677,7 +2684,11 @@ class ComicChoiceBox extends StatelessWidget {
         overlay: look.overlayColor,
         builder: (context, states) {
           final look = comicStyleOf(layers, states),
-              rim = comicRim(t, comicStyleOf(layers, states), c.nightLine);
+              rim = comicBorderSide(
+                t,
+                comicStyleOf(layers, states),
+                c.nightLine,
+              );
           return AnimatedComicShape(
             shape: comicPartShape(t, look, RawCorner.small),
             builder: (context, shape) => ComicStateDecoration(
@@ -2752,7 +2763,7 @@ class ComicChoiceBox extends StatelessWidget {
           defaultValue: EdgeInsets.zero,
         ),
       )
-      ..add(DoubleProperty('wordsAt', wordsAt, defaultValue: null))
+      ..add(DoubleProperty('textStart', textStart, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
@@ -2866,7 +2877,7 @@ class ComicChoices extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     vertical: ComicSpace.close,
                   ),
-                  wordsAt: pad,
+                  textStart: pad,
                   semanticLabel: o.label,
                   onPressed: onChanged == null
                       ? null
@@ -2943,7 +2954,7 @@ class ComicChoices extends StatelessWidget {
                 style: style,
                 selected: o.value == value,
                 padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
-                wordsAt: pad,
+                textStart: pad,
                 semanticLabel: o.label,
                 onPressed: onChanged == null ? null : () => onChanged!(o.value),
                 child: Builder(
@@ -3107,7 +3118,7 @@ class ComicNumberField extends StatelessWidget {
     });
     // One trough at a field's height: less and more are square cells at its ends, the count between them. A press
     // marks a cell in the trough's outline moved in by the rim and 2 px, so the marks are concentric with it.
-    final rim = comicRim(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.nightLine);
     final outer = comicPartShape(t, look, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
     final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);
@@ -3155,7 +3166,7 @@ class ComicNumberField extends StatelessWidget {
         .copyWith(color: ink);
     final Widget track = ComicTrack(
       shape: outer,
-      rim: rim,
+      side: rim,
       fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
       equal: false,
       grow: const {1},
@@ -3408,7 +3419,7 @@ class ComicSwitch extends StatelessWidget {
                         c,
                         fill: look.backgroundColor,
                         foreground: look.foregroundColor,
-                        side: comicRim(t, look, c.nightLine),
+                        side: comicBorderSide(t, look, c.nightLine),
                         shape: shape,
                         rtl: Directionality.of(context) == TextDirection.rtl,
                       ),
@@ -3529,7 +3540,7 @@ class _Action extends StatelessWidget {
         final ink =
             look.foregroundColor ??
             (isDestructiveAction ? t.colors.tones.danger : t.colors.shadeText);
-        final rim = comicRim(t, look, ink);
+        final rim = comicBorderSide(t, look, ink);
         final letters = comicDisplayFor(
           (comicWordsOf(label) ?? ''),
           size == ComicButtonSize.small ? t.type.buttonSmall : t.type.button,

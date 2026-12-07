@@ -789,7 +789,7 @@ void main() {
             );
             expect(
               (swatch.decoration! as ShapeDecoration).color,
-              ComicTheme.of(tester.element(entry)).colors.currentUserTint,
+              ComicTheme.of(tester.element(entry)).colors.currentUserBackground,
             );
           });
         }

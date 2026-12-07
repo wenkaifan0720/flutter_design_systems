@@ -32,7 +32,9 @@ class ComicTrack extends StatelessWidget {
   const ComicTrack({
     super.key,
     required this.shape,
-    required this.rim,
+    BorderSide? side,
+    @Deprecated('Use side. This was deprecated in comic_ui 4.1.0.')
+    BorderSide? rim,
     required this.fill,
     required this.cells,
     this.thumb,
@@ -44,16 +46,21 @@ class ComicTrack extends StatelessWidget {
     this.cellWidth,
     this.grow = const {},
     this.minHeight,
-  });
+  }) : assert(side != null || rim != null, 'A ComicTrack needs a side.'),
+       side = side ?? rim ?? BorderSide.none;
 
-  /// The gap between the thumb and the inside of the track rim.
+  /// The gap between the thumb and the inside of the track's border.
   static const double inset = 2;
 
   /// The trough's outline.
   final OutlinedBorder shape;
 
-  /// The trough's rim.
-  final BorderSide rim;
+  /// The trough's border.
+  final BorderSide side;
+
+  /// The trough's border.
+  @Deprecated('Use side. This was deprecated in comic_ui 4.1.0.')
+  BorderSide get rim => side;
 
   /// The trough's fill.
   final Color fill;
@@ -106,7 +113,7 @@ class ComicTrack extends StatelessWidget {
       comicWordsRoom(
         context,
         comicFieldText(t),
-        t.rim(2.5),
+        t.borderWidth(2.5),
         capHeight: t.typeface.text.capHeight ?? .7,
       ),
     );
@@ -121,7 +128,7 @@ class ComicTrack extends StatelessWidget {
     final lit = this.lit;
     return ComicTrough(
       shape: shape,
-      rim: rim,
+      side: rim,
       fill: fill,
       thumb: thumb,
       child: TweenAnimationBuilder<double>(
@@ -158,12 +165,15 @@ class ComicTrough extends StatelessWidget {
   const ComicTrough({
     super.key,
     required this.shape,
-    required this.rim,
+    BorderSide? side,
+    @Deprecated('Use side. This was deprecated in comic_ui 4.1.0.')
+    BorderSide? rim,
     required this.fill,
     required this.child,
     this.clip = false,
     this.thumb,
-  });
+  }) : assert(side != null || rim != null, 'A ComicTrough needs a side.'),
+       side = side ?? rim ?? BorderSide.none;
 
   /// The chosen cell's fill, which a focused chosen cell pops on.
   final Color? thumb;
@@ -171,8 +181,12 @@ class ComicTrough extends StatelessWidget {
   /// The trough's outline.
   final OutlinedBorder shape;
 
-  /// The trough's rim, drawn over the child.
-  final BorderSide rim;
+  /// The trough's border, drawn over the child.
+  final BorderSide side;
+
+  /// The trough's border, drawn over the child.
+  @Deprecated('Use side. This was deprecated in comic_ui 4.1.0.')
+  BorderSide get rim => side;
 
   /// The trough's fill.
   final Color fill;

@@ -573,7 +573,7 @@ class _ComicChartState extends State<ComicChart> {
                                   look.side ??
                                   BorderSide(
                                     color: look.sideColor ?? c.nightLine,
-                                    width: t.rim(2),
+                                    width: t.borderWidth(2),
                                   ),
                             ),
                       ),
@@ -661,7 +661,7 @@ class _ComicChartState extends State<ComicChart> {
                         entry(c.series[i % c.series.length], s.label),
                       // The band keys its own fill, as a series keys its ink.
                       if (widget.band?.label != null)
-                        entry(c.currentUserTint, widget.band!.label!),
+                        entry(c.currentUserBackground, widget.band!.label!),
                     ],
                   ),
                 ),
@@ -916,7 +916,7 @@ class _ChartInk extends CustomPainter {
     if (band != null) {
       canvas.drawRect(
         Rect.fromLTRB(plot.left, y(band!.high), plot.right, y(band!.low)),
-        Paint()..color = colors.currentUserTint,
+        Paint()..color = colors.currentUserBackground,
       );
     }
     if (at != null && count > 0) {

@@ -16,10 +16,18 @@ import 'package:material_ui/material_ui.dart'
         MaterialLocalizations;
 
 /// The Material localizations for the current locale, with English as the fallback.
+@Deprecated(
+  'ComicApp and ComicTheme install the Material localizations Comic\'s parts need; an app\'s own Material widgets take '
+  'GlobalMaterialLocalizations.delegate. This was deprecated in comic_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<MaterialLocalizations> comicMaterialWordsDelegate =
     _MaterialWords();
 
 /// The Cupertino localizations for the current locale, with English as the fallback.
+@Deprecated(
+  'ComicApp and ComicTheme install the Cupertino localizations Comic\'s parts need; an app\'s own Cupertino widgets take '
+  'GlobalCupertinoLocalizations.delegate. This was deprecated in comic_ui 4.1.0 and goes in 5.0.',
+)
 const LocalizationsDelegate<CupertinoLocalizations>
 comicCupertinoWordsDelegate = _CupertinoWords();
 
@@ -58,8 +66,15 @@ class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
 /// Flutter's widget words for any locale: English, read in the direction of the locale's language (right to left for
 /// Arabic, Persian, Hebrew, Urdu and the like), so a `ComicApp` in such a language lays out from the right without the
 /// app adding Flutter's own translations. An app's own `WidgetsLocalizations` delegate comes before it and wins.
+const LocalizationsDelegate<WidgetsLocalizations>
+comicWidgetsLocalizationsDelegate = _WidgetsWords();
+
+/// Flutter's widget words for any locale, read in the direction of the locale's language.
+@Deprecated(
+  'Use comicWidgetsLocalizationsDelegate. This was deprecated in comic_ui 4.1.0.',
+)
 const LocalizationsDelegate<WidgetsLocalizations> comicWidgetsWordsDelegate =
-    _WidgetsWords();
+    comicWidgetsLocalizationsDelegate;
 
 class _WidgetsWords extends LocalizationsDelegate<WidgetsLocalizations> {
   const _WidgetsWords();

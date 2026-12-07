@@ -19,7 +19,7 @@ import 'parts/lettering.dart' show comicDisplayFor, comicMarkedLeading;
 import 'component_themes.dart' show ComicStyle;
 import 'parts/content.dart';
 import 'parts/style_guard.dart';
-import 'styled.dart' show comicRim;
+import 'styled.dart' show comicBorderSide;
 import 'knobs.dart' show ComicSpace;
 import 'parts/glyph.dart';
 
@@ -658,7 +658,7 @@ class ComicTag extends StatelessWidget {
             t.shapes.capsule,
             t,
             RawCorner.extraSmall,
-          )).copyWith(side: comicRim(t, look, c.nightLine, 2)),
+          )).copyWith(side: comicBorderSide(t, look, c.nightLine, 2)),
         ),
         // Read as written: the capitals are only its lettering.
         child: Semantics(
@@ -873,7 +873,7 @@ class ComicRating extends StatelessWidget {
       [style, t.components.ratingStyle],
       {if (onChanged == null) WidgetState.disabled},
     );
-    final rim = comicRim(t, look, c.text);
+    final rim = comicBorderSide(t, look, c.text);
     final words = ComicLocalizations.of(context);
     // A rating always has a name: its own, the labelled field's around it, or the reader's word for one.
     final inField =

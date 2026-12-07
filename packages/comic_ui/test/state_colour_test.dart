@@ -1062,7 +1062,7 @@ void main() {
           sides.any(
             (side) =>
                 side.color == expected &&
-                side.width == (style == null ? theme.rim(2.5) : 2.0),
+                side.width == (style == null ? theme.borderWidth(2.5) : 2.0),
           ),
           isTrue,
           reason:

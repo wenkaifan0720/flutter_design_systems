@@ -42,7 +42,7 @@ class ComicPaletteSwatch extends StatelessWidget {
     final colors = palette.swatchesFor(brightness ?? t.brightness);
     // Inked as a part is, at the theme's small corner; the line that reads on a night page as on the day's.
     final shape = t.shapes.small.copyWith(
-      side: BorderSide(color: t.colors.nightLine, width: t.rim(2)),
+      side: BorderSide(color: t.colors.nightLine, width: t.borderWidth(2)),
     );
     final swatch = SizedBox.square(
       dimension: side,

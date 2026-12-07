@@ -348,7 +348,7 @@ Widget kitSpecimenCarousel() => LayoutBuilder(
     final padding = theme.desk
         ? const EdgeInsets.fromLTRB(24, 20, 24, 24)
         : const EdgeInsets.all(16);
-    final rim = 2 * theme.rim(3);
+    final rim = 2 * theme.borderWidth(3);
     final textWidth = math.max(
       1.0,
       itemWidth - ComicSpace.close - padding.horizontal - rim,

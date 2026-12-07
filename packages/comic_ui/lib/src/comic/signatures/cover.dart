@@ -47,7 +47,7 @@ class _Corner extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final c = t.colors;
-    final line = BorderSide(color: c.outline, width: t.rim(3));
+    final line = BorderSide(color: c.outline, width: t.borderWidth(3));
     final letters = you ? c.onPrimary : c.onPaper;
     final content = DecoratedBox(
       decoration: ShapeDecoration(

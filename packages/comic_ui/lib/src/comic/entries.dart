@@ -943,7 +943,11 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                               RawCorner.full,
                             ),
                             builder: (context, shape) {
-                              final rim = comicRim(t, look, t.colors.nightLine);
+                              final rim = comicBorderSide(
+                                t,
+                                look,
+                                t.colors.nightLine,
+                              );
                               final outline =
                                   shape ?? const RoundedRectangleBorder();
                               return Container(
@@ -1240,7 +1244,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
     final track = comicStyleOf(layers, {
       if (widget.onChanged == null) WidgetState.disabled,
     });
-    final rim = comicRim(t, track, c.nightLine);
+    final rim = comicBorderSide(t, track, c.nightLine);
     // One trough at a field's height and rim, the segments side by side in it with no dividers, one width each; the
     // chosen one is a thumb, the trough's own outline moved in by its rim and 4 px, and it slides.
     final shape = comicPartShape(t, track, RawCorner.extraSmall);
@@ -1263,7 +1267,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
       heightFactor: 1,
       child: ComicTrack(
         shape: outer,
-        rim: rim,
+        side: rim,
         fill: track.backgroundColor ?? (c.dark ? c.card : c.control),
         thumb: lit.backgroundColor ?? c.caption,
         lit: selected < 0 ? null : selected,
@@ -1483,7 +1487,7 @@ class _ComicFileDropState extends State<ComicFileUpload> {
     );
     final c = t.colors;
     final words = ComicLocalizations.of(context);
-    final rim = comicRim(t, look, wrong ? c.tones.danger : c.nightLine);
+    final rim = comicBorderSide(t, look, wrong ? c.tones.danger : c.nightLine);
     final corner = comicCornerInset(t.shapes.small, Directionality.of(context));
     final well = DragTarget<Object>(
       onWillAcceptWithDetails: (_) {
@@ -1500,7 +1504,7 @@ class _ComicFileDropState extends State<ComicFileUpload> {
         decoration: ShapeDecoration(
           color: _over
               ? look.at({WidgetState.hovered}).backgroundColor ??
-                    c.currentUserTint
+                    c.currentUserBackground
               : look.backgroundColor ?? c.inset,
           shape: (comicShapeOr(
             look,
@@ -1582,7 +1586,7 @@ class _ComicFileDropState extends State<ComicFileUpload> {
                     // An inked contour, as every box on the page has (a hairline read as a web page's).
                     side: BorderSide(
                       color: file.error != null ? c.tones.danger : c.nightLine,
-                      width: t.rim(2),
+                      width: t.borderWidth(2),
                     ),
                   ),
                 ),

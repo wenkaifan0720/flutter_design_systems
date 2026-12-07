@@ -345,7 +345,7 @@ class ComicEventPanel extends StatelessWidget {
             child: art,
           )
         : null;
-    final line = BorderSide(color: c.nightLine, width: t.rim(3));
+    final line = BorderSide(color: c.nightLine, width: t.borderWidth(3));
     final caption = ComicCaption(Text(when), icon: whenIcon);
     final Widget body;
     if (picture == null) {
@@ -573,7 +573,7 @@ class ComicMarkPanel extends StatelessWidget {
               decoration: BoxDecoration(
                 color: c.paper,
                 border: Border(
-                  top: BorderSide(color: c.outline, width: t.rim(3)),
+                  top: BorderSide(color: c.outline, width: t.borderWidth(3)),
                 ),
               ),
               child: Padding(
@@ -699,7 +699,7 @@ class ComicStepPanel extends StatelessWidget {
     final t = ComicTheme.of(context);
     final c = t.colors;
     final desk = t.desk;
-    final line = BorderSide(color: c.outline, width: t.rim(3));
+    final line = BorderSide(color: c.outline, width: t.borderWidth(3));
     final corner = Container(
       width: 30,
       height: 30,
@@ -708,7 +708,7 @@ class ComicStepPanel extends StatelessWidget {
       decoration: ShapeDecoration(
         color: c.caption,
         shape: t.shapes.small.copyWith(
-          side: BorderSide(color: c.outline, width: t.rim(2.5)),
+          side: BorderSide(color: c.outline, width: t.borderWidth(2.5)),
         ),
       ),
       child: FittedBox(
@@ -919,7 +919,7 @@ class ComicVoicePanel extends StatelessWidget {
               decoration: BoxDecoration(
                 color: c.paper,
                 border: Border(
-                  top: BorderSide(color: c.outline, width: t.rim(3)),
+                  top: BorderSide(color: c.outline, width: t.borderWidth(3)),
                 ),
               ),
               child: Padding(
@@ -1005,7 +1005,7 @@ class ComicChapterPanel extends StatelessWidget {
     final t = ComicTheme.of(context);
     final c = t.colors;
     final desk = t.desk;
-    final line = BorderSide(color: c.nightLine, width: t.rim(3));
+    final line = BorderSide(color: c.nightLine, width: t.borderWidth(3));
     return ComicPanel(
       style: style,
       bleed: true,

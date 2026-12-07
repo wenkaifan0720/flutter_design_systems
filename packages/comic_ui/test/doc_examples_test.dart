@@ -1572,7 +1572,7 @@ final Map<String, DocExample> _examples = {
       final theme = ComicTheme.of(context);
       const style = ComicStyle();
       final look = ComicStyleOf([style, theme.components.cardStyle], const {});
-      final rim = comicRim(theme, look, theme.colors.outline);
+      final rim = comicBorderSide(theme, look, theme.colors.outline);
     }
 
     return example;

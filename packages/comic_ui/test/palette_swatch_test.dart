@@ -55,7 +55,7 @@ void main() {
         );
         final edge = _edge(tester);
         expect(edge.color, t.colors.nightLine);
-        expect(edge.width, t.rim(2));
+        expect(edge.width, t.borderWidth(2));
         // The edge stands apart from the page it is on.
         expect(t.colors.nightLine, isNot(t.colors.background));
         expect(t.colors.nightLine, isNot(t.colors.card));

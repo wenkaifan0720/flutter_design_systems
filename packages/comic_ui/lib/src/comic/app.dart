@@ -299,7 +299,7 @@ class _ComicAppState extends State<ComicApp> {
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
     ComicLocalizations.delegate,
-    comicWidgetsWordsDelegate,
+    comicWidgetsLocalizationsDelegate,
     comicMaterialWordsDelegate,
     comicCupertinoWordsDelegate,
   ];

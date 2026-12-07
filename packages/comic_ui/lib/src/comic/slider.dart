@@ -360,7 +360,7 @@ class _ComicSliderState extends State<ComicSlider> {
                           t.focus,
                           fill: look.backgroundColor,
                           foreground: look.foregroundColor,
-                          side: comicRim(t, look, t.colors.nightLine, 2),
+                          side: comicBorderSide(t, look, t.colors.nightLine, 2),
                           shape: shape,
                           thumb: t.shapes.full,
                         ),

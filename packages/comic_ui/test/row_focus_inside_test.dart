@@ -142,7 +142,7 @@ Rect _fill(WidgetTester tester, _Kind kind, int index) {
   final tile = tester.getRect(find.byType(ComicListTile).at(index));
   if (kind == _Kind.bare) return tile.shift(-frame);
   final panel = tester.getRect(find.byType(ComicPanel));
-  final rim = ComicTheme.of(tester.element(find.byType(ComicPanel))).rim(3);
+  final rim = ComicTheme.of(tester.element(find.byType(ComicPanel))).borderWidth(3);
   const gap = 4.0;
   return Rect.fromLTRB(
     panel.left + rim + gap,

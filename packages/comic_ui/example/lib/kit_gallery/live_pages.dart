@@ -869,7 +869,7 @@ Widget _eased(bool night, Color pageLine) => Builder(
           decoration: ShapeDecoration(
             color: t.colors.background,
             shape: t.shapes.medium.copyWith(
-              side: BorderSide(color: pageLine, width: t.rim(2.5)),
+              side: BorderSide(color: pageLine, width: t.borderWidth(2.5)),
             ),
           ),
           child: Padding(

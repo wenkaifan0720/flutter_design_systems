@@ -183,23 +183,40 @@ typedef ComicStyleOf = RawStyleOf;
 ///
 /// ```dart
 /// final look = ComicStyleOf([style, theme.components.cardStyle], const {});
-/// final rim = comicRim(theme, look, theme.colors.outline);
+/// final rim = comicBorderSide(theme, look, theme.colors.outline);
 /// ```
+BorderSide comicBorderSide(
+  ComicThemeData theme,
+  ComicStyleOf look,
+  Color fallback, [
+  double own = 2.5,
+]) => _comicBorderSide(theme, look, fallback, own, comicDisabledScreen);
+
+/// A part's border.
+@Deprecated('Use comicBorderSide. This was deprecated in comic_ui 4.1.0.')
 BorderSide comicRim(
   ComicThemeData theme,
   ComicStyleOf look,
   Color fallback, [
   double own = 2.5,
-]) => _comicRim(theme, look, fallback, own, comicDisabledScreen);
+]) => comicBorderSide(theme, look, fallback, own);
 
-/// The rim on an solid-filled action. Its disabled line screens back like the fill beneath it.
+/// The border of a filled action. Disabled, its line fades like the fill beneath it.
+BorderSide comicFilledBorderSide(
+  ComicThemeData theme,
+  ComicStyleOf look,
+  Color fallback,
+) => _comicBorderSide(theme, look, fallback, 2.5, comicDisabledFillScreen);
+
+/// The border of a filled action.
+@Deprecated('Use comicFilledBorderSide. This was deprecated in comic_ui 4.1.0.')
 BorderSide comicFilledRim(
   ComicThemeData theme,
   ComicStyleOf look,
   Color fallback,
-) => _comicRim(theme, look, fallback, 2.5, comicDisabledFillScreen);
+) => comicFilledBorderSide(theme, look, fallback);
 
-BorderSide _comicRim(
+BorderSide _comicBorderSide(
   ComicThemeData theme,
   ComicStyleOf look,
   Color fallback,
@@ -211,7 +228,8 @@ BorderSide _comicRim(
   final error = look.states.contains(WidgetState.error);
   final disabled = look.states.contains(WidgetState.disabled);
   if ((side == null && edge == null) || (!error && !disabled)) {
-    return side ?? BorderSide(color: edge ?? fallback, width: theme.rim(own));
+    return side ??
+        BorderSide(color: edge ?? fallback, width: theme.borderWidth(own));
   }
   final rest = look.at(
     look.states.difference(const {WidgetState.error, WidgetState.disabled}),
@@ -219,7 +237,7 @@ BorderSide _comicRim(
   final explicit = side != null && side.color != rest.side?.color
       ? side.color
       : (edge != null && edge != rest.sideColor ? edge : null);
-  final geometry = side ?? BorderSide(width: theme.rim(own));
+  final geometry = side ?? BorderSide(width: theme.borderWidth(own));
   final danger = theme.colors.tones.danger;
   if (disabled) {
     final plain = side?.color ?? edge!;
@@ -230,17 +248,22 @@ BorderSide _comicRim(
   return geometry.copyWith(color: explicit ?? danger);
 }
 
-/// The rim on a disabled row when an app asks for one.
+/// The border on a disabled row when an app asks for one, in [color] (else the secondary text colour).
 BorderSide? comicDisabledRowSide(
   ComicThemeData theme,
   ComicStyleOf look, {
-  Color? ink,
+  Color? color,
+  @Deprecated('Use color. This was deprecated in comic_ui 4.1.0.') Color? ink,
 }) {
   if (!look.states.contains(WidgetState.disabled) ||
       (look.side == null && look.sideColor == null)) {
     return null;
   }
-  return comicRim(theme, look, ink ?? theme.colors.textSecondary);
+  return comicBorderSide(
+    theme,
+    look,
+    color ?? ink ?? theme.colors.textSecondary,
+  );
 }
 
 /// Extra inset that keeps a rectangular content box clear of a rounded corner.

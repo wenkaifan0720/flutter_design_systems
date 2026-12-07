@@ -74,7 +74,7 @@ class ComicMenuBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
     final look = comicStyleOf([style, t.components.menuStyle], _none);
-    final rim = comicRim(t, look, c.nightLine, 3);
+    final rim = comicBorderSide(t, look, c.nightLine, 3);
     final shape = (comicPartShape(
       t,
       look,
@@ -608,7 +608,7 @@ class ComicDataTable<R> extends StatelessWidget {
                 look.side ??
                 BorderSide(
                   color: look.sideColor ?? c.nightLine,
-                  width: t.rim(3),
+                  width: t.borderWidth(3),
                 ),
           ),
         ),
@@ -655,7 +655,7 @@ class ComicDataTable<R> extends StatelessWidget {
           decoration: BoxDecoration(
             color: row.selected
                 ? look.at({WidgetState.selected}).backgroundColor ??
-                      c.currentUserTint
+                      c.currentUserBackground
                 : look.backgroundColor,
             border: row.index == controller.pageRows.length - 1
                 ? null
@@ -941,7 +941,7 @@ class ComicResizable extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
     final look = comicStyleOf([style, t.components.dividerStyle], const {});
-    final thickness = t.rim(3);
+    final thickness = t.borderWidth(3);
     return RawSplitView(
       focusNode: focusNode,
       autofocus: autofocus,
@@ -1109,7 +1109,10 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
         .copyWith(
           side:
               look.side ??
-              BorderSide(color: look.sideColor ?? c.nightLine, width: t.rim(3)),
+              BorderSide(
+                color: look.sideColor ?? c.nightLine,
+                width: t.borderWidth(3),
+              ),
         );
     return comicSized(
       look,

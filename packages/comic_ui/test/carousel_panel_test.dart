@@ -66,7 +66,7 @@ void main() {
   ) async {
     await _pump(tester, const Size(390, 844), 360);
     final t = ComicTheme.of(tester.element(find.byType(ComicCarouselView)));
-    final rim = BorderSide(color: t.colors.nightLine, width: t.rim(3));
+    final rim = BorderSide(color: t.colors.nightLine, width: t.borderWidth(3));
     final (grounds, rims) = _round(tester, find.text('Hall'));
     expect(grounds, contains(t.colors.card));
     expect(rims, contains(rim));

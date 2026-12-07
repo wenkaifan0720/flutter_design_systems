@@ -53,7 +53,7 @@ Widget comicTabItem(
               color: on ? c.caption : null,
               shape: t.shapes.small.copyWith(
                 side: on
-                    ? BorderSide(color: c.nightLine, width: t.rim(2.5))
+                    ? BorderSide(color: c.nightLine, width: t.borderWidth(2.5))
                     : BorderSide.none,
               ),
             ),
@@ -141,7 +141,7 @@ Widget comicLinkItem(
         ? ShapeDecoration(
             color: c.caption,
             shape: t.shapes.small.copyWith(
-              side: BorderSide(color: c.nightLine, width: t.rim(2.5)),
+              side: BorderSide(color: c.nightLine, width: t.borderWidth(2.5)),
             ),
           )
         // The same rim, clear: a link takes the room the lit one takes, so the places stand still as the choice moves.
@@ -149,7 +149,7 @@ Widget comicLinkItem(
             shape: t.shapes.small.copyWith(
               side: BorderSide(
                 color: const Color(0x00000000),
-                width: t.rim(2.5),
+                width: t.borderWidth(2.5),
               ),
             ),
           ),
@@ -201,7 +201,7 @@ Widget comicRailItem(
               color: on ? c.caption : null,
               shape: t.shapes.small.copyWith(
                 side: on
-                    ? BorderSide(color: c.nightLine, width: t.rim(2.5))
+                    ? BorderSide(color: c.nightLine, width: t.borderWidth(2.5))
                     : BorderSide.none,
               ),
             ),

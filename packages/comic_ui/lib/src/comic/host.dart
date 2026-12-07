@@ -176,7 +176,10 @@ class ComicSheetPage<T> extends Page<T> {
               decoration: ShapeDecoration(
                 color: t.colors.card,
                 shape: t.shapes.large.copyWith(
-                  side: BorderSide(color: t.colors.nightLine, width: t.rim(3)),
+                  side: BorderSide(
+                    color: t.colors.nightLine,
+                    width: t.borderWidth(3),
+                  ),
                 ),
               ),
               child: Material(

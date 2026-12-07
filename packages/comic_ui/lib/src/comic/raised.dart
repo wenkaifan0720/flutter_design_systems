@@ -639,7 +639,7 @@ class ComicBottomSheet extends StatelessWidget {
     final t = ComicTheme.of(context),
         safe = MediaQuery.paddingOf(context).bottom;
     final look = comicStyleOf([style, t.components.sheetStyle], const {}),
-        rim = comicRim(
+        rim = comicBorderSide(
           t,
           comicStyleOf([style, t.components.sheetStyle], const {}),
           t.colors.nightLine,
@@ -847,8 +847,11 @@ class ComicMenu<T> extends StatefulWidget {
     required this.items,
     this.onSelected,
     this.autofocus = false,
-    this.wordsAt,
-  }) : _raised = false,
+    double? textStart,
+    @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
+    double? wordsAt,
+  }) : textStart = textStart ?? wordsAt,
+       _raised = false,
        _quiet = false;
 
   /// The menu [showComicMenu] raises: standing on its plate over the page, scrolling inside its rim.
@@ -858,7 +861,7 @@ class ComicMenu<T> extends StatefulWidget {
     required this.items,
     this.onSelected,
     this.autofocus = false,
-    this.wordsAt,
+    this.textStart,
     this._quiet = false,
   }) : _raised = true;
 
@@ -870,9 +873,13 @@ class ComicMenu<T> extends StatefulWidget {
   /// Options in reading order.
   final List<ComicMenuItem<T>> items;
 
-  /// Where each row's words start, from the menu's outer edge. A menu opened from a field puts them on the field's
-  /// words ([showComicMenu] does, with `matchAnchorWidth`); null keeps the menu's own inset.
-  final double? wordsAt;
+  /// Where each row's text starts, from the menu's outer edge. A menu opened from a field lines it up with the field's
+  /// text ([showComicMenu] does, with `matchAnchorWidth`); null keeps the menu's own inset.
+  final double? textStart;
+
+  /// Where each row's text starts, from the menu's outer edge.
+  @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
+  double? get wordsAt => textStart;
 
   /// Called for an enabled option; absent means the whole menu is disabled.
   final ValueChanged<T>? onSelected;
@@ -894,7 +901,7 @@ class ComicMenu<T> extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<ComicMenuItem<T>>('items', items))
-      ..add(DoubleProperty('wordsAt', wordsAt, defaultValue: null))
+      ..add(DoubleProperty('textStart', textStart, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
       ..add(
         FlagProperty(
@@ -1113,12 +1120,12 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
     final frame = comicPartShape(t, look, RawCorner.medium);
     // A row sits 4 px inside the rim, so its corner is the menu's minus that inset: concentric, never a square
     // block inside a rounded menu. Its wash takes the same outline.
-    final inset = comicRim(t, look, t.colors.nightLine, 3).width + 4;
+    final inset = comicBorderSide(t, look, t.colors.nightLine, 3).width + 4;
     final row = comicInsetShape(frame, inset);
     // The words' start inside a row: the menu's own 12, or the field's words when it opened from one.
-    final start = widget.wordsAt == null
+    final start = widget.textStart == null
         ? 12.0
-        : math.max(6.0, widget.wordsAt! - inset);
+        : math.max(6.0, widget.textStart! - inset);
     // A raised menu stands on its plate over the page, and a long one scrolls inside its rim.
     return _RaisedFrame(
       style: widget.style,
@@ -1358,7 +1365,7 @@ Future<T?> showComicMenu<T>(
         quiet: quiet,
         items: items,
         // A select's list sets its words on the field's (a list that opens from a field).
-        wordsAt: matchAnchorWidth
+        textStart: matchAnchorWidth
             ? comicFieldInset(ComicTheme.of(context)).start
             : null,
         onSelected: (value) => Navigator.of(context).pop(value),
@@ -2014,7 +2021,7 @@ class ComicSnackBar extends StatelessWidget {
             ],
           );
     final surface = comicStyleOf([style, t.components.snackBarStyle], const {});
-    final rim = comicRim(t, surface, t.colors.nightLine, 3);
+    final rim = comicBorderSide(t, surface, t.colors.nightLine, 3);
     final inset = t.desk ? ComicSpace.wide : ComicSpace.gap;
     final pad =
         (surface.padding(Directionality.of(context)) ?? EdgeInsets.all(inset))
@@ -2706,7 +2713,7 @@ class _RaisedFrame extends StatelessWidget {
           [style, theme],
           {if (disabled) WidgetState.disabled},
         );
-    final rim = comicRim(t, look, t.colors.nightLine, 3);
+    final rim = comicBorderSide(t, look, t.colors.nightLine, 3);
     final fill = look.backgroundColor ?? t.colors.card;
     final direction = Directionality.of(context);
     final inner = look.padding(direction) ?? padding ?? comicPanelInset(t);
@@ -2864,7 +2871,7 @@ class ComicRaisedFrame extends StatelessWidget {
 /// [style] reads only `edge` and `side`.
 double comicFieldListWords(ComicThemeData t, [ComicStyle? style]) {
   final look = comicStyleOf([style, t.components.menuStyle], const {});
-  final inset = comicRim(t, look, t.colors.nightLine, 3).width + 4;
+  final inset = comicBorderSide(t, look, t.colors.nightLine, 3).width + 4;
   return math.max(6.0, comicFieldInset(t).start - inset);
 }
 
@@ -2874,7 +2881,7 @@ OutlinedBorder comicMenuRowShape(ComicThemeData t) {
   final look = comicStyleOf([t.components.menuStyle], const {});
   return comicInsetShape(
     comicPartShape(t, look, RawCorner.medium),
-    comicRim(t, look, t.colors.nightLine, 3).width + 4,
+    comicBorderSide(t, look, t.colors.nightLine, 3).width + 4,
   );
 }
 

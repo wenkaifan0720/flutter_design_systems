@@ -41,8 +41,8 @@ void main() {
     expect(own.shapes, const ComicShapes());
     expect(own.stroke, 2.5);
     expect(own.depth, 1);
-    expect(own.rim(), 2.5);
-    expect(own.rim(3), 3);
+    expect(own.borderWidth(), 2.5);
+    expect(own.borderWidth(3), 3);
     expect(own.rule(), 2);
     expect(own.focus.width, 3);
   });
@@ -86,7 +86,7 @@ void main() {
       final least = ComicThemeData.offset().copyWith(shapeScheme: _least);
       expect(least.shapeScheme, _least);
       expect(least.shapes, const ComicShapes());
-      expect(least.rim(), 2);
+      expect(least.borderWidth(), 2);
       expect(least.focus.width, closeTo(2.4, 1e-9));
 
       final most = ComicThemeData.offset().copyWith(shapeScheme: _most);
@@ -97,8 +97,8 @@ void main() {
       expect(_radius(most.shapes.large), 16);
       expect(most.shapes.full, const StadiumBorder());
       // A heavier pen draws every line heavier in proportion: a 4 rim, 3.2 rules, a 4.8 ring.
-      expect(most.rim(), 4);
-      expect(most.rim(3), closeTo(4.8, 1e-9));
+      expect(most.borderWidth(), 4);
+      expect(most.borderWidth(3), closeTo(4.8, 1e-9));
       expect(most.rule(), closeTo(3.2, 1e-9));
       expect(most.focus.width, closeTo(4.8, 1e-9));
     },

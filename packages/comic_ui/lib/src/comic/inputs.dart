@@ -65,7 +65,7 @@ Widget _fieldFrame(
           states.contains(WidgetState.error) || comicFieldInError(context),
       focused = states.contains(WidgetState.focused);
   final shape = comicPartShape(t, look, RawCorner.small);
-  final rim = comicRim(t, look, error ? c.tones.danger : c.nightLine);
+  final rim = comicBorderSide(t, look, error ? c.tones.danger : c.nightLine);
   return ComicScreened(
     on: states.contains(WidgetState.disabled),
     child: ComicHighlight(
@@ -993,7 +993,7 @@ class _ComicMultiSelectState<T extends Object>
           t.components.textFieldStyle,
         ], states);
         final tagInset =
-            comicRim(t, style, t.colors.nightLine).strokeInset +
+            comicBorderSide(t, style, t.colors.nightLine).strokeInset +
             ComicSpace.close;
         final tagShape = comicInsetShape(
           comicPartShape(t, style, RawCorner.small),
@@ -1316,7 +1316,7 @@ class ComicRangeSlider extends StatelessWidget {
             fill:
                 look.backgroundColor ??
                 (live ? c.primaryText : c.textSecondary),
-            rim: comicRim(t, look, c.nightLine, 2),
+            rim: comicBorderSide(t, look, c.nightLine, 2),
             shape: comicPartShape(t, look, RawCorner.extraSmall),
           ),
         ),
@@ -1500,7 +1500,6 @@ class _RailInk extends CustomPainter {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-
 
 /// A calendar for selecting a day, a range of dates or several days.
 /// The controller sets the selection mode. Arrow keys move by day or week,
@@ -1751,7 +1750,7 @@ class _CalendarDay extends StatelessWidget {
             color: end
                 ? c.caption
                 : between
-                ? c.currentUserTint
+                ? c.currentUserBackground
                 : null,
             shape: shape.copyWith(side: rim),
           ),
@@ -2261,7 +2260,7 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
           position: DecorationPosition.foreground,
           decoration: ShapeDecoration(
             shape: frame.copyWith(
-              side: comicRim(
+              side: comicBorderSide(
                 t,
                 look,
                 c.nightLine,
@@ -2559,7 +2558,7 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
         if (!slot.enabled) WidgetState.disabled,
       },
     );
-    final rim = comicRim(
+    final rim = comicBorderSide(
       t,
       look,
       slot.isError || comicFieldInError(context) ? c.tones.danger : c.nightLine,

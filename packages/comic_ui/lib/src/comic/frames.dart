@@ -67,12 +67,18 @@ class ComicCaption extends StatelessWidget {
     this.tone = ComicSpeaker.narrator,
     this.free = false,
     this.tight = false,
-    this.wordsAt,
-  });
+    double? textStart,
+    @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
+    double? wordsAt,
+  }) : textStart = textStart ?? wordsAt;
 
-  /// How far in from the caption's start edge its words begin. A panel sets it to its own inset, so the caption's words
-  /// stand on the keyline its rows' words do. Null keeps the caption's own padding.
-  final double? wordsAt;
+  /// How far in from the caption's start edge its text begins. A panel sets it to its own inset, so the caption's text
+  /// lines up with its rows' text. Null keeps the caption's own padding.
+  final double? textStart;
+
+  /// How far in from the caption's start edge its text begins.
+  @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
+  double? get wordsAt => textStart;
 
   /// Surface appearance above the badge theme.
   ///
@@ -104,7 +110,7 @@ class ComicCaption extends StatelessWidget {
       t.components.captionStyle,
       t.components.badgeStyle,
     ], const {});
-    final line = comicRim(t, look, t.colors.nightLine);
+    final line = comicBorderSide(t, look, t.colors.nightLine);
     final size = tight ? 11.0 : 12.0;
     return comicSized(
       look,
@@ -159,7 +165,7 @@ class ComicCaption extends StatelessWidget {
                             : const EdgeInsets.all(ComicSpace.close),
                       )
                       .resolve(Directionality.of(context))
-                      .startAt(wordsAt, Directionality.of(context)),
+                      .startAt(textStart, Directionality.of(context)),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -198,7 +204,7 @@ class ComicCaption extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DoubleProperty('wordsAt', wordsAt, defaultValue: null))
+      ..add(DoubleProperty('textStart', textStart, defaultValue: null))
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('words', words))
       ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
@@ -439,7 +445,7 @@ class ComicPanel extends StatelessWidget {
           t.components.panelStyle,
           t.components.cardStyle,
         ], states),
-        rim = comicRim(
+        rim = comicBorderSide(
           t,
           comicStyleOf([
             style,
@@ -478,7 +484,7 @@ class ComicPanel extends StatelessWidget {
                     tone: captionTone,
                     tight: slantStart + slantEnd > 0,
                     // The caption's words on the keyline of the panel's own words.
-                    wordsAt: bleed ? null : _startOf(inset, context),
+                    textStart: bleed ? null : _startOf(inset, context),
                   ),
                 ),
               if (body != null) ComicGrow(child: body),
@@ -496,7 +502,7 @@ class ComicPanel extends StatelessWidget {
         switch (fill) {
           ComicPanelFill.inset => c.inset,
           ComicPanelFill.dots => c.shadeTint,
-          ComicPanelFill.currentUserDots => c.currentUserTint,
+          ComicPanelFill.currentUserDots => c.currentUserBackground,
           ComicPanelFill.lamp => c.caption,
           _ => c.card,
         };
@@ -891,7 +897,7 @@ class ComicWell extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
     final look = comicStyleOf([style, t.components.cardStyle], const {});
-    final rim = comicRim(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.nightLine);
     Widget inside = lamp
         ? ComicLetteringScope(c.onCaption, child: child)
         : child;

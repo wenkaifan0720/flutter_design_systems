@@ -485,7 +485,7 @@ class ComicBalloon extends StatelessWidget {
     final c = t.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final look = comicStyleOf([style, t.components.balloonStyle], const {}),
-        rim = comicRim(t, look, c.outline);
+        rim = comicBorderSide(t, look, c.outline);
     final themed = look.shape;
     final form =
         this.form ??

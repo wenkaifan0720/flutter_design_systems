@@ -89,7 +89,7 @@ void main() {
             );
             await tester.pumpAndSettle();
             final panel = tester.getRect(find.byType(ComicPanel));
-            final rim = ComicTheme.of(tester.element(find.text(title))).rim(3);
+            final rim = ComicTheme.of(tester.element(find.text(title))).borderWidth(3);
             final rimLeft = panel.left + rim, rimRight = panel.right - rim;
             final row = find.ancestor(
               of: find.text(title),

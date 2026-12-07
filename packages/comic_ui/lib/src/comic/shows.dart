@@ -178,7 +178,7 @@ class ComicAvatar extends StatelessWidget {
           style,
           t.components.avatarStyle,
         ], comicStates(selected: selected)),
-        rim = comicRim(
+        rim = comicBorderSide(
           t,
           comicStyleOf([
             style,
@@ -807,7 +807,9 @@ class _ComicCarouselState extends State<ComicCarouselView> {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: ShapeDecoration(
-        shape: shape.copyWith(side: comicRim(t, look, t.colors.nightLine, 3)),
+        shape: shape.copyWith(
+          side: comicBorderSide(t, look, t.colors.nightLine, 3),
+        ),
       ),
       child: ClipPath(
         clipper: ShapeBorderClipper(

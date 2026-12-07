@@ -1,0 +1,48 @@
+// The names comic_ui 4.1.0 says in plain words: a border is a side and its width borderWidth, where text starts is
+// textStart. plain_words.dart calls them as before `dart fix --apply`, plain_words.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable
+import 'package:comic_ui/comic_parts.dart';
+
+void calls(
+  ComicThemeData theme,
+  ComicStyleOf look,
+  ComicTrack track,
+  ComicTrough trough,
+  ComicCaption caption,
+  ComicMenu<String> menu,
+  ComicChoiceBox box,
+  ComicBeside beside,
+) {
+  final colors = theme.colors.copyWith(currentUserBackground: const Color(0xFFFFC6DE));
+  print(colors.currentUserBackground);
+  final width = theme.borderWidth(2);
+  final side = comicBorderSide(theme, look, colors.outline);
+  final filled = comicFilledBorderSide(theme, look, colors.outline);
+  final disabled = comicDisabledRowSide(theme, look, color: colors.divider);
+  final newTrack = ComicTrack(
+    shape: const RoundedRectangleBorder(),
+    side: side,
+    fill: colors.card,
+    cells: const [],
+  );
+  final newTrough = ComicTrough(
+    shape: const RoundedRectangleBorder(),
+    side: side,
+    fill: colors.card,
+    child: const SizedBox(),
+  );
+  print([track.side, trough.side]);
+  const newCaption = ComicCaption(Text('Meanwhile'), textStart: 12);
+  print(caption.textStart);
+  final newMenu = ComicMenu<String>(items: const [], textStart: 12);
+  print(menu.textStart);
+  final newBox = ComicChoiceBox(textStart: 12, child: const Text('Mild'));
+  print(box.textStart);
+  final newBeside = ComicBeside(
+    object: const SizedBox(),
+    minTextWidth: 120,
+    child: const Text('Text beside'),
+  );
+  print(beside.minTextWidth);
+  const delegate = comicWidgetsLocalizationsDelegate;
+}

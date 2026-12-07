@@ -1402,7 +1402,7 @@ double comicWidestWord(
 }
 
 /// An object beside its words: a portrait, a mark, a small chart or picture. The object keeps its size up to
-/// [maxObject] of the width; the words take the rest. If the words would get under [minWords], they go under the
+/// [maxObject] of the width; the words take the rest. If the words would get under [minTextWidth], they go under the
 /// object instead, so a column never crushes to a letter a line. Never write this as a `Row` with an `Expanded`.
 ///
 /// ```dart
@@ -1415,16 +1415,23 @@ class ComicBeside extends MultiChildRenderObjectWidget {
     required Widget object,
     required Widget child,
     this.gap = 16,
-    this.minWords = 140,
+    double minTextWidth = 140,
+    @Deprecated('Use minTextWidth. This was deprecated in comic_ui 4.1.0.')
+    double? minWords,
     this.maxObject = .42,
     this.objectAtEnd = false,
-  }) : super(children: [object, child]);
+  }) : minTextWidth = minWords ?? minTextWidth,
+       super(children: [object, child]);
 
   /// Space between adjacent children in logical pixels.
   final double gap;
 
-  /// The minimum width kept for the words before reflowing.
-  final double minWords;
+  /// The minimum width kept for the text before the object moves above it.
+  final double minTextWidth;
+
+  /// The minimum width kept for the text.
+  @Deprecated('Use minTextWidth. This was deprecated in comic_ui 4.1.0.')
+  double get minWords => minTextWidth;
 
   /// The maximum width reserved for the object beside its words.
   final double maxObject;
@@ -1434,7 +1441,7 @@ class ComicBeside extends MultiChildRenderObjectWidget {
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderComicBeside(
     gap,
-    minWords,
+    minTextWidth,
     maxObject,
     objectAtEnd,
     Directionality.of(context),
@@ -1443,7 +1450,7 @@ class ComicBeside extends MultiChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderComicBeside)
       .._gap = gap
-      .._minWords = minWords
+      .._minTextWidth = minTextWidth
       .._maxObject = maxObject
       .._atEnd = objectAtEnd
       .._dir = Directionality.of(context)
@@ -1455,7 +1462,7 @@ class ComicBeside extends MultiChildRenderObjectWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('gap', gap, defaultValue: 16))
-      ..add(DoubleProperty('minWords', minWords, defaultValue: 140))
+      ..add(DoubleProperty('minTextWidth', minTextWidth, defaultValue: 140))
       ..add(DoubleProperty('maxObject', maxObject, defaultValue: .42))
       ..add(
         FlagProperty(
@@ -1478,12 +1485,12 @@ class _RenderComicBeside extends RenderBox
   /// Creates a `_RenderComicBeside`.
   _RenderComicBeside(
     this._gap,
-    this._minWords,
+    this._minTextWidth,
     this._maxObject,
     this._atEnd,
     this._dir,
   );
-  double _gap, _minWords, _maxObject;
+  double _gap, _minTextWidth, _maxObject;
   bool _atEnd;
   TextDirection _dir;
   @override
@@ -1503,7 +1510,7 @@ class _RenderComicBeside extends RenderBox
     final wd = words.parentData as _BesideData;
     final ltr = _dir == TextDirection.ltr;
     final rest = w - object.size.width - _gap;
-    if (rest < _minWords) {
+    if (rest < _minTextWidth) {
       words.layout(BoxConstraints(maxWidth: w), parentUsesSize: true);
       od.offset = Offset(ltr ? 0 : w - object.size.width, 0);
       wd.offset = Offset(

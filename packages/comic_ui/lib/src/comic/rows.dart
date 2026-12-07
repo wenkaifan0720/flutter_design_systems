@@ -34,7 +34,7 @@ ComicStyle? _disabledRuleStyle(ComicThemeData theme, ComicStyleOf part) {
     ...part.layers,
     theme.components.dividerStyle,
   ], part.states);
-  final side = comicDisabledRowSide(theme, look, ink: theme.colors.divider);
+  final side = comicDisabledRowSide(theme, look, color: theme.colors.divider);
   if (side == null) return null;
   return ComicStyle(
     side: WidgetStatePropertyAll(
@@ -81,7 +81,7 @@ class ComicRuled extends StatelessWidget {
     final side = strong ? null : look.side;
     return _Ruled(
       color: strong ? c.nightLine : side?.color ?? look.sideColor ?? c.divider,
-      thickness: strong ? t.rim(3) : side?.width ?? t.rule(2),
+      thickness: strong ? t.borderWidth(3) : side?.width ?? t.rule(2),
       lights: ComicRowFrame.lightsOf(context),
       swiped: ComicSwipeRuleAnchor.on(context),
       child: child,
@@ -399,7 +399,7 @@ class ComicKvRow extends StatelessWidget {
                                         look.side ??
                                         BorderSide(
                                           color: c.nightLine,
-                                          width: t.rim(2),
+                                          width: t.borderWidth(2),
                                         ),
                                   ),
                             ),
@@ -988,7 +988,7 @@ class ComicListTile extends StatelessWidget {
     }
     final plateFill =
         look.backgroundColor ?? (selected ? t.colors.caption : null);
-    final disabledSide = comicDisabledRowSide(t, look, ink: t.colors.divider);
+    final disabledSide = comicDisabledRowSide(t, look, color: t.colors.divider);
     if (plateFill != null) {
       final plate = ShapeDecoration(
         color: plateFill,
@@ -1693,13 +1693,13 @@ class ComicFacts extends StatelessWidget {
                           look.side ??
                           BorderSide(
                             color: look.sideColor ?? c.nightLine,
-                            width: t.rim(3),
+                            width: t.borderWidth(3),
                           ),
                     ),
             ),
             child: Padding(
               padding: EdgeInsets.only(
-                top: bare ? 0 : (look.side?.width ?? t.rim(3)),
+                top: bare ? 0 : (look.side?.width ?? t.borderWidth(3)),
               ),
               child: ComicColumn(
                 children: [

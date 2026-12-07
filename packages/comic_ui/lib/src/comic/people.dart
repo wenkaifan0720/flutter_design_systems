@@ -131,7 +131,7 @@ class ComicPerson extends StatelessWidget {
     final look = comicStyleOf([style, t.components.avatarStyle], const {});
     final c = t.colors;
     // The ring's weight goes by the size asked for; the head grows with the reader's text.
-    final ring = this.size <= 30 ? t.rule(2) : t.rim(2.5);
+    final ring = this.size <= 30 ? t.rule(2) : t.borderWidth(2.5);
     final size = sizeIn(context);
     final fill =
         look.backgroundColor ?? (isCurrentUser ? c.currentUserHead : c.head);
@@ -429,7 +429,7 @@ class ComicLineup extends StatelessWidget {
                               look.side ??
                               BorderSide(
                                 color: look.sideColor ?? c.outline,
-                                width: t.rim(3),
+                                width: t.borderWidth(3),
                               ),
                           start: i == 0
                               ? BorderSide.none

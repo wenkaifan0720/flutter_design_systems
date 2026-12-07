@@ -273,7 +273,11 @@ class ComicColors with Diagnosticable {
     required this.onPrimary,
     required this.primaryText,
     required this.primaryLargeText,
-    required this.currentUserTint,
+    Color? currentUserBackground,
+    @Deprecated(
+      'Use currentUserBackground. This was deprecated in comic_ui 4.1.0.',
+    )
+    Color? currentUserTint,
     required this.shade,
     required this.onShade,
     required this.shadeText,
@@ -311,7 +315,12 @@ class ComicColors with Diagnosticable {
     required this.check,
     required this.ray,
     this._scene,
-  });
+  }) : assert(
+         currentUserBackground != null || currentUserTint != null,
+         'ComicColors needs a currentUserBackground.',
+       ),
+       currentUserBackground =
+           currentUserBackground ?? currentUserTint ?? const Color(0x00000000);
 
   /// The colour of the Ben-Day screen over the page behind an open surface, its alpha the share of the page the dots
   /// cover, a quarter. Denser, the dots run together into a checker.
@@ -372,8 +381,14 @@ class ComicColors with Diagnosticable {
   /// [primary]'s meaning as words on a panel.
   final Color primaryText;
 
-  /// The pale background of what's yours.
-  final Color currentUserTint;
+  /// The pale background of the current user's own items (a sent message, your row).
+  final Color currentUserBackground;
+
+  /// The pale background of the current user's own items.
+  @Deprecated(
+    'Use currentUserBackground. This was deprecated in comic_ui 4.1.0.',
+  )
+  Color get currentUserTint => currentUserBackground;
 
   /// You, as big lettering: stays lit on dots, where [primaryText] gives way to the colour. Large type only, its bar is 3.
   final Color primaryLargeText;
@@ -502,6 +517,10 @@ class ComicColors with Diagnosticable {
     Color? onPrimary,
     Color? primaryText,
     Color? primaryLargeText,
+    Color? currentUserBackground,
+    @Deprecated(
+      'Use currentUserBackground. This was deprecated in comic_ui 4.1.0.',
+    )
     Color? currentUserTint,
     Color? shade,
     Color? onShade,
@@ -556,7 +575,8 @@ class ComicColors with Diagnosticable {
     onPrimary: onPrimary ?? this.onPrimary,
     primaryText: primaryText ?? this.primaryText,
     primaryLargeText: primaryLargeText ?? this.primaryLargeText,
-    currentUserTint: currentUserTint ?? this.currentUserTint,
+    currentUserBackground:
+        currentUserBackground ?? currentUserTint ?? this.currentUserBackground,
     shade: shade ?? this.shade,
     onShade: onShade ?? this.onShade,
     shadeText: shadeText ?? this.shadeText,
@@ -616,7 +636,11 @@ class ComicColors with Diagnosticable {
       onPrimary: Color.lerp(a.onPrimary, b.onPrimary, t)!,
       primaryText: Color.lerp(a.primaryText, b.primaryText, t)!,
       primaryLargeText: Color.lerp(a.primaryLargeText, b.primaryLargeText, t)!,
-      currentUserTint: Color.lerp(a.currentUserTint, b.currentUserTint, t)!,
+      currentUserBackground: Color.lerp(
+        a.currentUserBackground,
+        b.currentUserBackground,
+        t,
+      )!,
       shade: Color.lerp(a.shade, b.shade, t)!,
       onShade: Color.lerp(a.onShade, b.onShade, t)!,
       shadeText: Color.lerp(a.shadeText, b.shadeText, t)!,
@@ -695,7 +719,7 @@ class ComicColors with Diagnosticable {
           other.onPrimary == onPrimary &&
           other.primaryText == primaryText &&
           other.primaryLargeText == primaryLargeText &&
-          other.currentUserTint == currentUserTint &&
+          other.currentUserBackground == currentUserBackground &&
           other.shade == shade &&
           other.onShade == onShade &&
           other.shadeText == shadeText &&
@@ -751,7 +775,7 @@ class ComicColors with Diagnosticable {
     onPrimary,
     primaryText,
     primaryLargeText,
-    currentUserTint,
+    currentUserBackground,
     shade,
     onShade,
     shadeText,
@@ -1066,7 +1090,7 @@ class _Seed {
     required this.primary,
     required this.onPrimary,
     required this.primaryText,
-    required this.currentUserTint,
+    required this.currentUserBackground,
     required this.shade,
     required this.onShade,
     required this.shadeText,
@@ -1089,7 +1113,7 @@ class _Seed {
       primary,
       onPrimary,
       primaryText;
-  final Color currentUserTint,
+  final Color currentUserBackground,
       shade,
       onShade,
       shadeText,
@@ -1138,7 +1162,7 @@ ComicColors _dress(_Seed s, {required bool dark}) {
   final sc = s.scene;
   final monogramTertiary = dark
       ? _mix(s.primary, _white, .5)
-      : s.currentUserTint;
+      : s.currentUserBackground;
   final inactive = dark ? _mix(s.background, s.paper, .55) : s.inset;
   final colors = ComicColors(
     brightness: dark ? Brightness.dark : Brightness.light,
@@ -1157,7 +1181,7 @@ ComicColors _dress(_Seed s, {required bool dark}) {
     onPrimary: s.onPrimary,
     primaryText: s.primaryText,
     primaryLargeText: s.primaryText,
-    currentUserTint: s.currentUserTint,
+    currentUserBackground: s.currentUserBackground,
     shade: s.shade,
     onShade: s.onShade,
     shadeText: s.shadeText,
@@ -1191,7 +1215,9 @@ ComicColors _dress(_Seed s, {required bool dark}) {
     coverDotSecondary: dark ? s.shade : s.caption,
     head: dark ? _mix(s.shade, _white, .55) : s.shadeTint,
     headRing: dark ? lit : s.outline,
-    currentUserHead: dark ? _mix(s.primary, _white, .55) : s.currentUserTint,
+    currentUserHead: dark
+        ? _mix(s.primary, _white, .55)
+        : s.currentUserBackground,
     currentUserHeadRing: dark ? s.primary : s.outline,
     monogramSecondary: dark ? _mix(s.shade, _white, .3) : s.shadeTint,
     monogramTertiary: monogramTertiary,
@@ -1199,7 +1225,9 @@ ComicColors _dress(_Seed s, {required bool dark}) {
         s.art1 ??
         (dark ? _mix(_black, s.caption, .22) : _mix(s.caption, _white, .4)),
     art2: dark ? _mix(s.card, s.shade, .22) : s.shadeTint,
-    art3: s.art3 ?? (dark ? _mix(_black, s.primary, .26) : s.currentUserTint),
+    art3:
+        s.art3 ??
+        (dark ? _mix(_black, s.primary, .26) : s.currentUserBackground),
     art4: s.art4 ?? _mix(s.shade, _black, dark ? .6 : .55),
     artDot: dark
         ? _white.withValues(alpha: .09)
@@ -1282,7 +1310,7 @@ final _Palette _offset = _Palette(
     primary: Color(0xFFFF3E92),
     onPrimary: Color(0xFF15121C),
     primaryText: Color(0xFFC8136A),
-    currentUserTint: Color(0xFFFFC6DE),
+    currentUserBackground: Color(0xFFFFC6DE),
     shade: Color(0xFF1D63D1),
     onShade: Color(0xFFFFFFFF),
     shadeText: Color(0xFF1D63D1),
@@ -1321,7 +1349,7 @@ final _Palette _offset = _Palette(
     primary: Color(0xFFFF4FA0),
     onPrimary: Color(0xFF15121C),
     primaryText: Color(0xFFFF6FB1),
-    currentUserTint: Color(0xFF7A2453),
+    currentUserBackground: Color(0xFF7A2453),
     shade: Color(0xFF5B8CFF),
     onShade: Color(0xFF06081A),
     shadeText: Color(0xFF8FB0FF),
@@ -1739,7 +1767,11 @@ class ComicThemeData with Diagnosticable {
 
   /// A contour's width: [own], the part's drawing at a 2.5 [stroke], in proportion to the stroke (a heavier pen draws
   /// every line heavier, each as much as the next).
-  double rim([double own = 2.5]) => own * stroke / 2.5;
+  double borderWidth([double own = 2.5]) => own * stroke / 2.5;
+
+  /// A border's width: [own] scaled by [stroke].
+  @Deprecated('Use borderWidth. This was deprecated in comic_ui 4.1.0.')
+  double rim([double own = 2.5]) => borderWidth(own);
 
   /// A rule's width inside a part: [own] at a 2.5 [stroke], in proportion to it, as [rim].
   double rule([double own = 2]) => own * stroke / 2.5;
@@ -2077,7 +2109,7 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
       onPrimary: c.onPrimary,
       primaryText: c.textSecondary == textSecondary ? c.primaryText : ink,
       primaryLargeText: c.primaryLargeText,
-      currentUserTint: c.currentUserTint,
+      currentUserBackground: c.currentUserBackground,
       shade: c.shade,
       onShade: c.onShade,
       shadeText: c.textSecondary == textSecondary ? c.shadeText : ink,
@@ -2209,6 +2241,10 @@ class _FieldTrouble extends InheritedWidget {
 }
 
 /// Supplies missing Material and Cupertino localizations to an overlay route.
+@Deprecated(
+  'ComicApp and ComicTheme install the localizations Comic\'s parts need; an app\'s own Material and Cupertino widgets '
+  'take flutter_localizations\' delegates. This was deprecated in comic_ui 4.1.0 and goes in 5.0.',
+)
 List<LocalizationsDelegate<dynamic>> comicMaterialWords(BuildContext context) {
   if (Localizations.maybeLocaleOf(context) == null) return const [];
   return [
@@ -2995,7 +3031,7 @@ ComicColors _comicFrom(
     onShade: onShade,
     shadeText: shadeFill,
     shadeTint: tint,
-    currentUserTint: you,
+    currentUserBackground: you,
     drama: drama,
     paper: paper,
     onPaper: onPaper,

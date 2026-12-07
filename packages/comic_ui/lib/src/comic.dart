@@ -142,6 +142,7 @@ export 'comic/styled.dart'
         comicCornerInset,
         comicInsetShape,
         comicOutsetShape,
+        comicBorderSide,
         comicRim;
 export 'comic/shapes.dart';
 export 'comic/knobs.dart';

@@ -277,7 +277,7 @@ class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
                 // The line's colour, cream at night: the hero burst keeps black because its fill is lit, but this star's
                 // inactive track is navy, and a black contour would sink it into the night ground.
                 look.side?.color ?? look.sideColor ?? c.nightLine,
-                t.rim(1.5),
+                t.borderWidth(1.5),
               ),
             ),
           ),
@@ -472,7 +472,7 @@ class _ComicLinearProgressIndicatorState
                         look.side ??
                         BorderSide(
                           color: look.sideColor ?? c.nightLine,
-                          width: t.rim(2),
+                          width: t.borderWidth(2),
                         ),
                   ),
             ),
@@ -480,7 +480,7 @@ class _ComicLinearProgressIndicatorState
               clipper: ShapeBorderClipper(
                 shape: comicInsetShape(
                   comicShapeOr(look, t.shapes.capsule, t, RawCorner.extraSmall),
-                  look.side?.width ?? t.rim(2),
+                  look.side?.width ?? t.borderWidth(2),
                 ),
               ),
               child: Align(
@@ -501,7 +501,7 @@ class _ComicLinearProgressIndicatorState
                           t,
                           RawCorner.extraSmall,
                         ),
-                        look.side?.width ?? t.rim(2),
+                        look.side?.width ?? t.borderWidth(2),
                       ),
                     ),
                   ),
@@ -669,7 +669,7 @@ class ComicBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.badgeStyle], const {}),
-        rim = comicRim(
+        rim = comicBorderSide(
           t,
           comicStyleOf([style, t.components.badgeStyle], const {}),
           t.colors.nightLine,
