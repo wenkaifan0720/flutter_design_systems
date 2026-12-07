@@ -526,6 +526,10 @@ const Map<String, String> _frameless = {
   'MinimalStatusView': 'the four centred states by name',
   'MinimalTooltip': 'an overlay: its body is shapes.small',
   'MinimalMenu': 'opens a menu card on shapes.medium',
+  'MinimalTextSelectionMenu':
+      'shows the menu card (MinimalKitPanel) over a selection, on '
+      'shapes.medium',
+  'MinimalTextMagnifier': "a lens on the menu card's shapes.medium",
   'MinimalCommand': 'a palette of rows on shapes.small',
   'MinimalBottomSheet': 'a sheet on shapes.large',
   'MinimalSheetFooter': 'the sheet footer band',

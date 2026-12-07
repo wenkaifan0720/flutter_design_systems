@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/scrolling_host.dart';
@@ -24,13 +24,13 @@ void main() {
           ),
         ),
       );
-      await tester.enterText(find.byType(TextField), 'run');
+      await tester.enterText(find.byType(RawTextField), 'run');
       await tester.pump();
       expect(find.text('run'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Clear'));
       await tester.pump();
       expect(typed, ['run', '']);
-      await tester.enterText(find.byType(TextField), 'read');
+      await tester.enterText(find.byType(RawTextField), 'read');
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
@@ -52,9 +52,9 @@ void main() {
         ),
       );
       expect(find.text('Cancel'), findsNothing);
-      await tester.tap(find.byType(TextField));
+      await tester.tap(find.byType(RawTextField));
       await tester.pump();
-      await tester.enterText(find.byType(TextField), 'water');
+      await tester.enterText(find.byType(RawTextField), 'water');
       await tester.pump();
       await tester.tap(find.text('Cancel'));
       await tester.pump();
@@ -96,7 +96,7 @@ void main() {
       final box = tester.getRect(
         find
             .ancestor(
-              of: find.byType(TextField),
+              of: find.byType(RawTextField),
               matching: find.byWidgetPredicate(
                 (w) => w is Container && w.decoration is BoxDecoration,
               ),
@@ -116,7 +116,10 @@ void main() {
       await tester.pumpWidget(
         scrollingHost(const MinimalSearchField(enabled: false)),
       );
-      expect(tester.widget<TextField>(find.byType(TextField)).enabled, false);
+      expect(
+        tester.widget<RawTextField>(find.byType(RawTextField)).enabled,
+        false,
+      );
     });
   });
 }

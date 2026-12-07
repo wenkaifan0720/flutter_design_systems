@@ -527,9 +527,6 @@ class _MinimalTextFieldState extends State<MinimalTextField>
     if (open != null) field = Semantics(expanded: open, child: field);
     final fieldBuilder = widget.fieldBuilder;
     if (fieldBuilder != null) field = fieldBuilder(field);
-    if (Material.maybeOf(context) == null) {
-      field = Material(type: MaterialType.transparency, child: field);
-    }
     // At a finger the bare line stands in a band as tall as the floor, so a
     // title and the note under it each keep a finger's height.
     if (bare) return MinimalTapBand(child: field);

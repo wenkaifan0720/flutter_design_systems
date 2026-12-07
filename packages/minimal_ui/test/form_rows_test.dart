@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/scrolling_host.dart';
@@ -96,7 +96,7 @@ void main() {
       );
       final node = tester.getSemantics(find.bySemanticsLabel('Goal'));
       expect(node.getSemanticsData().flagsCollection.isTextField, isTrue);
-      await tester.enterText(find.byType(TextField), '30');
+      await tester.enterText(find.byType(RawTextField), '30');
       expect(typed, ['30']);
       expect(find.text('Between 1 and 240 minutes.'), findsOneWidget);
       handle.dispose();

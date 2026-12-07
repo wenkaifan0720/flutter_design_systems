@@ -94,6 +94,7 @@ export 'minimal/components/table.dart';
 export 'minimal/components/tabs.dart';
 export 'minimal/components/tag.dart';
 export 'minimal/components/text_area.dart';
+export 'minimal/components/text_selection.dart';
 export 'minimal/components/time_picker.dart';
 export 'minimal/components/toast.dart';
 export 'minimal/components/toggle.dart';

@@ -1,9 +1,9 @@
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -19,7 +19,7 @@ void main() {
           SizedBox(width: 360, child: MinimalComposer(onSend: sent.add)),
         ),
       );
-      await tester.enterText(find.byType(TextField), '  Knee held up.  ');
+      await tester.enterText(find.byType(RawTextField), '  Knee held up.  ');
       await tester.pump();
       await tester.tap(find.bySemanticsLabel('Send message'));
       await tester.pump();
@@ -42,7 +42,7 @@ void main() {
         tester.getSize(find.byType(MinimalComposer)).height,
         MinimalLayout.tapTargets.touch.height,
       );
-      await tester.enterText(find.byType(TextField), 'one\ntwo\nthree');
+      await tester.enterText(find.byType(RawTextField), 'one\ntwo\nthree');
       await tester.pump();
       expect(
         faceOf(tester, find.byType(MinimalComposer)).height,
@@ -65,7 +65,7 @@ void main() {
           hasEnabledState: true,
         ),
       );
-      await tester.enterText(find.byType(TextField), 'Done');
+      await tester.enterText(find.byType(RawTextField), 'Done');
       await tester.pump();
       final ready = tester
           .getSemantics(find.bySemanticsLabel('Send message'))
@@ -84,11 +84,11 @@ void main() {
           SizedBox(width: 360, child: MinimalComposer(onSend: sent.add)),
         ),
       );
-      await tester.enterText(find.byType(TextField), 'First');
+      await tester.enterText(find.byType(RawTextField), 'First');
       await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
-      await tester.enterText(find.byType(TextField), 'Second');
+      await tester.enterText(find.byType(RawTextField), 'Second');
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
@@ -138,7 +138,7 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('Voice message'));
       expect(voice, 1);
-      await tester.enterText(find.byType(TextField), 'Hi');
+      await tester.enterText(find.byType(RawTextField), 'Hi');
       await tester.pump();
       expect(find.bySemanticsLabel('Voice message'), findsNothing);
       expect(find.bySemanticsLabel('Send message'), findsOneWidget);
@@ -203,7 +203,7 @@ void main() {
         final what = chip ? 'under a chip' : 'beside a grown draft';
         if (!chip) {
           expect(
-            tester.getSize(find.byType(TextField)).height,
+            tester.getSize(find.byType(RawTextField)).height,
             greaterThan(40),
             reason: 'a grown draft',
           );
@@ -239,7 +239,10 @@ void main() {
           ),
         ),
       );
-      expect(tester.widget<TextField>(find.byType(TextField)).enabled, false);
+      expect(
+        tester.widget<RawTextField>(find.byType(RawTextField)).enabled,
+        false,
+      );
       // Its controls cannot be used, so they say nothing.
       expect(find.bySemanticsLabel('Send message'), findsNothing);
       await tester.tap(find.byType(MinimalComposerAction), warnIfMissed: false);

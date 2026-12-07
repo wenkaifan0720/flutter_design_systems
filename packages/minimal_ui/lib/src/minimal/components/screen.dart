@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../helpers/page_measure.dart';
+import '../internal/material_text.dart';
 import '../theme.dart';
 import 'shell_frame.dart';
 import 'states.dart';
@@ -335,24 +336,27 @@ class MinimalScaffold extends StatelessWidget {
 
     final page = Scaffold(
       backgroundColor: t.background,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: frame),
-                if (!follows) ?footerBar,
-              ],
+      body: DefaultTextStyle(
+        style: minimalMaterialBody(t),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: frame),
+                  if (!follows) ?footerBar,
+                ],
+              ),
             ),
-          ),
-          if (floating != null)
-            PositionedDirectional(
-              end: MinimalChromeMetrics.gutter,
-              bottom: foot + MinimalChromeMetrics.floatingGap,
-              child: floating!,
-            ),
-        ],
+            if (floating != null)
+              PositionedDirectional(
+                end: MinimalChromeMetrics.gutter,
+                bottom: foot + MinimalChromeMetrics.floatingGap,
+                child: floating!,
+              ),
+          ],
+        ),
       ),
     );
     final measure = maxWidth;
@@ -406,6 +410,7 @@ class _SheetScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     type: MaterialType.transparency,
+    textStyle: minimalMaterialBody(context.minimalTheme),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

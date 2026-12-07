@@ -23,6 +23,7 @@ import '../helpers/row_trailing.dart';
 import '../localizations.dart';
 import '../shapes.dart';
 import '../helpers/slots.dart';
+import '../internal/material_text.dart';
 import '../theme.dart';
 import 'code.dart';
 import 'pressable.dart';
@@ -666,6 +667,7 @@ class _PopoverRoute<T> extends PopupRoute<T> {
                   ),
                   child: Material(
                     type: MaterialType.transparency,
+                    textStyle: minimalMaterialBody(context.minimalTheme),
                     child: Container(
                       decoration: minimalFrame(
                         shape,

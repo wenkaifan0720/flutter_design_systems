@@ -303,9 +303,6 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
     // The line by its capitals, as every label beside it: caret, hint and
     // taps move with it.
     input = minimalCapLabel(input);
-    if (Material.maybeOf(context) == null) {
-      input = Material(type: MaterialType.transparency, child: input);
-    }
 
     // The rim lerps to each state: focus, rest.
     final field = MinimalAnimatedBox(

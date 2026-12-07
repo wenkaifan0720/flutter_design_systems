@@ -260,11 +260,11 @@ void main() {
         // line, as ui_core keeps it (it moves as lines come and go).
         final field = find.ancestor(
           of: text.first,
-          matching: find.byType(TextField),
+          matching: find.byType(RawTextField),
         );
         final wraps =
             field.evaluate().isNotEmpty &&
-            (tester.widget<TextField>(field.first).maxLines ?? 0) != 1;
+            (tester.widget<RawTextField>(field.first).maxLines ?? 0) != 1;
         final middle = wraps
             ? rect.center.dy
             : _capitalsMiddle(tester.renderObject(text.first));

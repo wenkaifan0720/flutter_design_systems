@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -44,11 +44,11 @@ void main() {
       await tester.pump();
       expect(find.text('HABITS'), findsOneWidget);
       expect(find.text('NAVIGATE'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'create');
+      await tester.enterText(find.byType(RawTextField), 'create');
       await tester.pump();
       expect(find.bySemanticsLabel('New habit, N'), findsOneWidget);
       expect(find.text('Go to Today'), findsNothing);
-      await tester.enterText(find.byType(TextField), 'invoice');
+      await tester.enterText(find.byType(RawTextField), 'invoice');
       await tester.pump();
       expect(find.text('No results'), findsOneWidget);
     });

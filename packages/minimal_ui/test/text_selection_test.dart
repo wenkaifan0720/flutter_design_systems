@@ -1,0 +1,134 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:minimal_ui/minimal_ui.dart';
+
+Future<TextEditingController> _pump(WidgetTester tester) async {
+  final c = TextEditingController(text: 'Select some words here');
+  addTearDown(c.dispose);
+  await tester.pumpWidget(
+    MinimalApp(
+      home: Center(
+        child: SizedBox(
+          width: 320,
+          child: MinimalTextField(controller: c, labelText: 'Note'),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return c;
+}
+
+Offset _onWords(WidgetTester tester) {
+  final box = tester.getRect(find.byType(EditableText).first);
+  return Offset(box.left + 115, box.center.dy);
+}
+
+void main() {
+  testWidgets(
+    'a double tap on a phone shows the look\'s bar, and Copy copies',
+    (tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final c = await _pump(tester);
+      final at = _onWords(tester);
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tapAt(at);
+      await tester.pumpAndSettle();
+      expect(find.byType(MinimalTextSelectionMenu), findsOneWidget);
+      // The bar stands above the field, on one line.
+      final copy = find.descendant(
+        of: find.byType(MinimalTextSelectionMenu),
+        matching: find.text('Copy'),
+      );
+      final cut = find.descendant(
+        of: find.byType(MinimalTextSelectionMenu),
+        matching: find.text('Cut'),
+      );
+      expect(tester.getCenter(copy).dy, tester.getCenter(cut).dy);
+      expect(
+        tester.getBottomLeft(copy).dy,
+        lessThan(tester.getTopLeft(find.byType(EditableText).first).dy),
+      );
+      final word = c.selection.textInside(c.text);
+      await tester.tap(copy);
+      await tester.pumpAndSettle();
+      expect(copied, [word]);
+      expect(find.byType(MinimalTextSelectionMenu), findsNothing);
+    },
+  );
+
+  testWidgets('a right click on a desktop shows the look\'s list', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final g = await tester.startGesture(
+      _onWords(tester),
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryMouseButton,
+    );
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(MinimalTextSelectionMenu), findsOneWidget);
+    final cut = find.descendant(
+      of: find.byType(MinimalTextSelectionMenu),
+      matching: find.text('Cut'),
+    );
+    final copy = find.descendant(
+      of: find.byType(MinimalTextSelectionMenu),
+      matching: find.text('Copy'),
+    );
+    // A column of rows.
+    expect(tester.getTopLeft(copy).dy, greaterThan(tester.getTopLeft(cut).dy));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('the look\'s handles on a phone, none on a desktop', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final controls = tester
+        .widget<EditableText>(find.byType(EditableText).first)
+        .selectionControls;
+    expect(
+      identical(controls, MinimalTextSelectionControls.touch),
+      switch (defaultTargetPlatform) {
+        TargetPlatform.android ||
+        TargetPlatform.fuchsia ||
+        TargetPlatform.iOS => true,
+        _ => false,
+      },
+      reason: '$defaultTargetPlatform',
+    );
+  }, variant: TargetPlatformVariant.all());
+
+  testWidgets('a long press dragged on a phone shows the look\'s lens', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final g = await tester.startGesture(_onWords(tester));
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+    await g.moveBy(const Offset(12, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(MinimalTextMagnifier), findsOneWidget);
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(MinimalTextMagnifier), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+}

@@ -392,14 +392,19 @@ void main() {
       expect(find.text('Inbox page'), findsNothing);
     });
 
-    testWidgets('an app\'s own page route under MinimalTheme alone moves '
-        'Minimal\'s way on every platform', (tester) async {
+    testWidgets('an app\'s own page route moves Minimal\'s way on every '
+        'platform with minimalPageTransitions in its theme', (tester) async {
       for (final platform in TargetPlatform.values) {
         final why = '$platform';
         await tester.pumpWidget(
           MaterialApp(
             key: ValueKey(platform),
-            theme: ThemeData(platform: platform),
+            theme: ThemeData(
+              platform: platform,
+              pageTransitionsTheme: const PageTransitionsTheme(
+                builders: minimalPageTransitions,
+              ),
+            ),
             builder: (context, navigator) =>
                 MinimalTheme(data: _light, child: navigator!),
             home: Builder(

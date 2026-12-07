@@ -1,8 +1,8 @@
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -37,7 +37,7 @@ void main() {
           hasFocusAction: true,
         ),
       );
-      await tester.enterText(find.byType(TextField), 'Stretch');
+      await tester.enterText(find.byType(RawTextField), 'Stretch');
       expect(typed, ['Stretch']);
       handle.dispose();
     });
@@ -76,14 +76,14 @@ void main() {
           MinimalTextField(labelText: 'Name', onFocusChange: focus.add),
         ),
       );
-      await tester.tap(find.byType(TextField));
+      await tester.tap(find.byType(RawTextField));
       await tester.pump();
       expect(focus, [true]);
       await tester.pump(const Duration(milliseconds: 200));
       Container box() => tester.widget<Container>(
         find
             .ancestor(
-              of: find.byType(TextField),
+              of: find.byType(RawTextField),
               matching: find.byType(Container),
             )
             .first,
@@ -127,7 +127,7 @@ void main() {
         ),
       );
       final boxes = find.ancestor(
-        of: find.byType(TextField),
+        of: find.byType(RawTextField),
         matching: find.byWidgetPredicate(
           (w) => w is Container && w.decoration is BoxDecoration,
         ),
@@ -220,7 +220,7 @@ void main() {
         final box = tester.getRect(
           find
               .ancestor(
-                of: find.byType(TextField),
+                of: find.byType(RawTextField),
                 matching: find.byWidgetPredicate(
                   (w) => w is Container && w.decoration is BoxDecoration,
                 ),
@@ -254,7 +254,7 @@ void main() {
           ),
         ),
       );
-      await tester.enterText(find.byType(TextField), '12a34567');
+      await tester.enterText(find.byType(RawTextField), '12a34567');
       expect(typed.last, '123456');
       await tester.testTextInput.receiveAction(TextInputAction.next);
       expect(completed, 1);
@@ -304,7 +304,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
       expect(
-        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        tester.widget<RawTextField>(find.byType(RawTextField)).obscureText,
         isFalse,
       );
       handle.dispose();
@@ -313,8 +313,9 @@ void main() {
     testWidgets('suggestions follow obscure unless the caller says', (
       tester,
     ) async {
-      bool suggests() =>
-          tester.widget<TextField>(find.byType(TextField)).enableSuggestions;
+      bool suggests() => tester
+          .widget<RawTextField>(find.byType(RawTextField))
+          .enableSuggestions;
       await tester.pumpWidget(scrollingHost(const MinimalTextField()));
       expect(suggests(), isTrue);
       await tester.pumpWidget(
@@ -327,7 +328,7 @@ void main() {
       );
       expect(suggests(), isFalse);
       expect(
-        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        tester.widget<RawTextField>(find.byType(RawTextField)).obscureText,
         isFalse,
       );
     });
@@ -342,7 +343,7 @@ void main() {
       final box = tester.widget<Container>(
         find
             .ancestor(
-              of: find.byType(TextField),
+              of: find.byType(RawTextField),
               matching: find.byWidgetPredicate(
                 (w) => w is Container && w.decoration is BoxDecoration,
               ),
@@ -365,7 +366,7 @@ void main() {
                           .widget<Container>(
                             find
                                 .ancestor(
-                                  of: find.byType(TextField),
+                                  of: find.byType(RawTextField),
                                   matching: find.byWidgetPredicate(
                                     (w) =>
                                         w is Container &&

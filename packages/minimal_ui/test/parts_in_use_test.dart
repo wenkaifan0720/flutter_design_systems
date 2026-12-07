@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTextField;
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -216,7 +217,7 @@ void main() {
       // The host's 24 px margins leave the group 132 px.
       expect(tester.getSize(find.byType(MinimalInputGroup)).width, 132);
       expect(
-        tester.getSize(find.byType(TextField)).width,
+        tester.getSize(find.byType(RawTextField)).width,
         greaterThanOrEqualTo(MinimalLayout.tapTargets.touch.width),
         reason: 'the field keeps a touch target\'s width',
       );

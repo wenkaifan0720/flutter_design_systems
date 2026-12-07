@@ -27,10 +27,8 @@ import 'shapes.dart';
 /// colours ([MinimalThemeData.from]), and [MinimalThemeData.copyWith] moves it
 /// toward a brand.
 ///
-/// Material's `ThemeData` is not the token carrier: [MinimalTheme] installs
-/// a thin one for the platform primitives beneath it (a text field's caret
-/// and selection, a divider, a scaffold's background), and no Minimal component
-/// reads it for a token.
+/// Minimal reads no Material `ThemeData`: every part takes its tokens from
+/// [MinimalTheme].
 
 /// The spacing scale: steps of 4 px, with 2 px for a hairline's space.
 abstract final class MinimalSpacing {
@@ -1967,13 +1965,11 @@ class _MinimalScope extends InheritedTheme {
 /// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` alike, and every look
 /// installs the same way (`<Look>Theme(data: <Look>ThemeData.standard())`).
 /// [MinimalApp] puts one in for an app that is Minimal alone.
-/// Under it, Flutter's own text field and scroll bar wear Minimal's caret,
-/// selection, handles and bar, with no colour, every text has Minimal's body
-/// style to fall back on, and a page route the app pushes (a
-/// `MaterialPageRoute`, a router's page, of the Material Minimal stands on)
-/// moves Minimal's way on every platform ([minimalPageTransitions]), not the
-/// platform's slide or zoom; an app on Flutter's own `MaterialApp` puts the
-/// same map in its `ThemeData`, as [minimalPageTransitions] shows.
+/// Under it, any editable text wears Minimal's caret and selection colours,
+/// a scroll bar Minimal's bar, and every text has Minimal's body style to
+/// fall back on. Minimal's own page routes move Minimal's way on every
+/// platform; an app on Flutter's own `MaterialApp` puts the same map in its
+/// `ThemeData` for its own routes, as [minimalPageTransitions] shows.
 /// Another one restyles a part of the tree. An `InheritedTheme`, so what a
 /// route or an overlay captures keeps the Minimal it was raised in.
 ///
@@ -2054,18 +2050,13 @@ class MinimalTheme extends StatelessWidget {
     // in scope, so stepping the theme reaches them all.
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     final shown = contrast ? data.highContrast : data;
-    // The bridge keeps the platform of the theme it stands under (an app
-    // that sets one, the platform a debug session switches to): a field's
-    // handles and menu are that platform's.
-    final platform = Theme.of(context).platform;
     return _MinimalScope(
       data: shown,
       dark: contrast ? darkData?.highContrast : darkData,
-      child: Theme(
-        data: (_bridges[shown] ??= {})[platform] ??= _materialUnder(
-          shown,
-          platform,
-        ),
+      // The caret and the selection of any editable text under the look.
+      child: DefaultSelectionStyle(
+        cursorColor: shown.primary,
+        selectionColor: shown.primary.withValues(alpha: 0.24),
         child: ScrollConfiguration(
           behavior: MinimalScrollBehavior(shown.borderStrong),
           child: IconTheme.merge(
@@ -2090,74 +2081,6 @@ class MinimalTheme extends StatelessWidget {
       ),
     );
   }
-
-  static const PageTransitionsTheme _pageTransitions = PageTransitionsTheme(
-    builders: minimalPageTransitions,
-  );
-
-  static final Expando<Map<TargetPlatform, ThemeData>> _bridges =
-      Expando<Map<TargetPlatform, ThemeData>>('minimal');
-
-  /// What Flutter's own widgets under Minimal read (a text field's caret,
-  /// selection and handles, a divider, a scaffold's background), in Minimal's
-  /// colours, with no ink, splash or highlight. Private: an app never sees
-  /// a Material type in Minimal's API, and no Minimal part reads a token
-  /// from it.
-  static ThemeData _materialUnder(
-    MinimalThemeData t,
-    TargetPlatform platform,
-  ) => ThemeData(
-    useMaterial3: true,
-    platform: platform,
-    brightness: t.brightness,
-    fontFamily: t.body.fontFamily,
-    fontFamilyFallback: t.body.fontFamilyFallback,
-    scaffoldBackgroundColor: t.background,
-    canvasColor: t.background,
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: const Color(0x00000000),
-    hoverColor: const Color(0x00000000),
-    splashColor: const Color(0x00000000),
-    focusColor: t.ring,
-    materialTapTargetSize: MaterialTapTargetSize.padded,
-    // Minimal's push and pop on every platform: a web build or a desktop
-    // would otherwise slide or zoom an app's own page routes in.
-    pageTransitionsTheme: _pageTransitions,
-    // The theme's density is read by Minimal's own parts, at its own step.
-    // Material's default is compact on a desktop (and a web build opened on
-    // one), which would move a text field's line 4 px under its box there.
-    visualDensity: VisualDensity.standard,
-    textSelectionTheme: TextSelectionThemeData(
-      cursorColor: t.primary,
-      selectionColor: t.primary.withValues(alpha: 0.24),
-      selectionHandleColor: t.primary,
-    ),
-    // Material's parts print the scheme's primary and error as words (a text
-    // button's label, a field's error line) as well as filling under
-    // onPrimary and onError, so by night each is the tone's ink with the
-    // dark ground on it, as Material's dark schemes pair them.
-    colorScheme:
-        ColorScheme.fromSeed(
-          seedColor: t.isLightAppearance ? t.primary : t.primaryText,
-          brightness: t.brightness,
-          surface: t.background,
-        ).copyWith(
-          primary: t.isLightAppearance ? t.primary : t.primaryText,
-          onPrimary: t.isLightAppearance ? t.primaryForeground : t.textInverse,
-          onSurface: t.foreground,
-          error: t.isLightAppearance ? t.destructive : t.destructiveText,
-          onError: t.isLightAppearance
-              ? t.destructiveForeground
-              : t.textInverse,
-          outline: t.borderStrong,
-          outlineVariant: t.border,
-        ),
-    dividerTheme: DividerThemeData(
-      color: t.border,
-      thickness: t.hairline,
-      space: t.hairline,
-    ),
-  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

@@ -18,8 +18,15 @@ Plain names, plain docs, tidier runtime. Nothing breaks: every old name still wo
     `minimalBandTapTargetHeight`, `minimalFieldTextStart`, `minimalText`, `minimalLinePadding`,
     `minimalPressColor` and `minimalWidgetsLocalizationsDelegate`; `face`, `ink`, `ground` and `wash`
     parameters are `backgroundColor`, `foregroundColor`, `gapColor` and `overlayColor`.
-- **Deprecated, going in 5.0:** `minimalMissingWords`. `MinimalApp` and `MinimalTheme` install what Minimal's
-  parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
+- **Text fields on ui_core's `RawTextField`**, with Minimal's own selection menu (`MinimalTextSelectionMenu`),
+  handles (`MinimalTextSelectionControls`) and lens (`MinimalTextMagnifier`), where 4.0.0 showed Material's and
+  Cupertino's.
+- **`MinimalTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Minimal's colours
+  and `minimalPageTransitions` if you want them.
+- **Deprecated, going in 5.0:** `minimalMissingWords`. `MinimalApp` and `MinimalTheme` still install Material's
+  and Cupertino's words; 5.0 stops, and an app with Material or Cupertino widgets adds flutter_localizations'
+  delegates itself.
 - `MinimalThemeData.from` keeps the last 16 themes it built instead of every one ever asked for, so a colour picker
   driving it no longer grows memory.
 - The reorder grip, the date picker's keyboard day, the rating and the charts show their focus ring as every other

@@ -244,9 +244,6 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
     );
     // The line by its capitals: caret, hint and taps move with it.
     field = minimalCapLabel(field);
-    if (Material.maybeOf(context) == null) {
-      field = Material(type: MaterialType.transparency, child: field);
-    }
 
     Widget addOn(String text, {required bool start}) {
       final side = minimalLineSide(t.border, t.hairline);

@@ -15,6 +15,7 @@ import '../helpers/kit_paint.dart';
 import '../helpers/sheet_header.dart';
 import '../helpers/styled.dart';
 import '../localizations.dart';
+import '../internal/material_text.dart';
 import '../theme.dart';
 import 'button.dart';
 import 'icon_button.dart';
@@ -543,6 +544,7 @@ class MinimalBottomSheet extends StatelessWidget {
     // defaults. It paints nothing and takes no shape.
     return Material(
       type: MaterialType.transparency,
+      textStyle: minimalMaterialBody(context.minimalTheme),
       child: Container(
         width: double.infinity,
         constraints: box == const BoxConstraints() ? null : box,

@@ -20,6 +20,10 @@ import 'flutter_test_config.dart' show longWalkLeakTesting;
 /// floor's margin through a box that stops taps; no gallery page needs it.
 const _hostOnly = {'MinimalHitTarget'};
 
+/// A field's selection shows them (its menu and its lens); every field on
+/// the pages carries them, and no page holds a selection open.
+const _onASelection = {'MinimalTextSelectionMenu', 'MinimalTextMagnifier'};
+
 /// Every public widget class the package's library declares, outside the
 /// building blocks under its parts (helpers/, which the parts library
 /// carries for a copied part, as the shape contract reads them).
@@ -175,7 +179,12 @@ void main() {
     final exported = _exportedWidgets();
     expect(exported, isNotEmpty);
     expect(
-      exported.difference(built).difference(_hostOnly).toList()..sort(),
+      exported
+          .difference(built)
+          .difference(_hostOnly)
+          .difference(_onASelection)
+          .toList()
+        ..sort(),
       isEmpty,
       reason: 'each of these needs a live demo on one of the example pages',
     );

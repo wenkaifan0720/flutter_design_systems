@@ -16,6 +16,7 @@ import '../helpers/controls.dart';
 import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../helpers/slots.dart';
+import '../internal/material_text.dart';
 import '../theme.dart';
 import 'code.dart';
 import 'search.dart';
@@ -387,6 +388,7 @@ class _Card extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: _CommandMetrics.width),
         child: Material(
           type: MaterialType.transparency,
+          textStyle: minimalMaterialBody(context.minimalTheme),
           child: DecoratedBox(
             decoration: minimalFrame(
               shape,

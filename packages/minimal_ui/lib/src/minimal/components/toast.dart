@@ -17,6 +17,7 @@ import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../shapes.dart';
 import '../helpers/slots.dart';
+import '../internal/material_text.dart';
 import '../theme.dart';
 import 'pressable.dart';
 import 'shell_frame.dart' show MinimalShellInsets;
@@ -178,6 +179,7 @@ class _MinimalToasterState extends State<MinimalToaster> {
       // supplies the text defaults the card would otherwise lack.
       child: Material(
         type: MaterialType.transparency,
+        textStyle: minimalMaterialBody(context.minimalTheme),
         child: Container(
           foregroundDecoration: v.focused
               ? minimalStateLayer(t, shape, const {

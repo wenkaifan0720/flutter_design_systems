@@ -1,28 +1,23 @@
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        cupertinoDesktopTextSelectionHandleControls,
-        cupertinoTextSelectionHandleControls;
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart' show TextInputFormatter;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
+import '../components/text_selection.dart';
 import '../theme.dart';
 import 'field.dart';
 
-/// The one way Minimal uses Flutter's `TextField`: the look draws the box
-/// (its border, fill, ring, side space and a minimum height from a control's
-/// height), and the editable inside it is bare, exactly one line of text
-/// tall, placed by alignment. A line then stands where the look put it under
-/// any configuration: the platform's density, Material 2 or 3, larger text,
-/// or an app's own `InputDecorationTheme` between the look and the field.
+/// The one way Minimal edits text, on ui_core's [RawTextField]: the look
+/// draws the box (its border, fill, ring, side space and a minimum height
+/// from a control's height), and the editable inside it is bare, exactly one
+/// line of text tall, placed by alignment. A line then stands where the look
+/// put it at any density and text size.
 ///
-/// Its decoration is collapsed, with every field that could size or draw it
-/// set, so no theme default reaches it: no padding, no borders, no fill,
-/// standard density (a collapsed decorator nets the density's offset to zero
-/// only when it is negative) and no constraints (an unset one takes the
-/// theme's). Icons, buttons, add-ons, counters, help and error are the
-/// look's own widgets beside or under the box, never the decoration's. The
-/// caret is the theme's primary, [MinimalFieldMetrics.cursor] wide, and the
-/// handles are [minimalSelectionControls]. The rest is `TextField`'s.
+/// Icons, buttons, add-ons, counters, help and error are the look's own
+/// widgets beside or under the box. The caret is the theme's primary,
+/// [MinimalFieldMetrics.cursor] wide; the selection menu is
+/// [MinimalTextSelectionMenu], the handles [minimalSelectionControls] and
+/// the lens [MinimalTextMagnifier]. The rest is [RawTextField]'s.
 class MinimalBareTextField extends StatelessWidget {
   /// A bare field showing [hint] in [hintStyle] while empty.
   const MinimalBareTextField({
@@ -120,9 +115,11 @@ class MinimalBareTextField extends StatelessWidget {
   final VoidCallback? onEditingComplete;
 
   @override
-  Widget build(BuildContext context) => TextField(
+  Widget build(BuildContext context) => RawTextField(
     controller: controller,
+    contextMenuBuilder: MinimalTextSelectionMenu.editable,
     selectionControls: minimalSelectionControls(context),
+    magnifierConfiguration: MinimalTextMagnifier.configuration,
     focusNode: focusNode,
     enabled: enabled,
     readOnly: readOnly,
@@ -141,27 +138,40 @@ class MinimalBareTextField extends StatelessWidget {
     onSubmitted: onSubmitted,
     onEditingComplete: onEditingComplete,
     cursorColor: context.minimalTheme.primary,
+    selectionColor: minimalSelectionColor(context.minimalTheme),
     cursorWidth: MinimalFieldMetrics.cursor,
-    style: style,
-    decoration: InputDecoration(
-      isCollapsed: true,
-      isDense: false,
-      contentPadding: EdgeInsets.zero,
-      hintText: hint,
-      hintStyle: hintStyle,
-      hintMaxLines: hintMaxLines,
-      filled: false,
-      border: InputBorder.none,
-      enabledBorder: InputBorder.none,
-      focusedBorder: InputBorder.none,
-      disabledBorder: InputBorder.none,
-      errorBorder: InputBorder.none,
-      focusedErrorBorder: InputBorder.none,
-      visualDensity: VisualDensity.standard,
-      constraints: const BoxConstraints(),
-    ),
+    keyboardAppearance: _brightness(context),
+    style: _materialBase.merge(style),
+    hintText: hint,
+    builder: (context, field) => hint == null
+        ? field.editableText
+        : RawTextFieldHint(
+            field: field,
+            hint: Text(
+              hint!,
+              style: _materialBase.merge(hintStyle),
+              maxLines: hintMaxLines,
+              overflow: hintMaxLines == null ? null : TextOverflow.ellipsis,
+            ),
+          ),
   );
 }
+
+// What Material's TextField laid under the look's style (its theme's bodyLarge): every value Minimal's own style sets
+// wins. inherit: false keeps an ambient DefaultTextStyle out, as TextField's theme did.
+const TextStyle _materialBase = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);
+
+// The keyboard's look, as TextField took it from the theme.
+Brightness _brightness(BuildContext context) => context.minimalTheme.brightness;
 
 /// The height one line of [style] takes at the text scale in [context]: the
 /// look's styles set a line height and even leading, so a line's box is its
@@ -200,76 +210,13 @@ double minimalLineAir({
   least: least,
 );
 
-/// The platform's selection handles, as `TextField` picks them for
-/// `selectionControls: null` (Material's on Android, Cupertino's on iOS, the
-/// desktops' own, which draw none), with one change: a handle the field
-/// hides takes no tap. Flutter keeps a focused field's handles in the
-/// overlay while hidden, faded to nothing, and the drop under its caret
-/// still took a tap, so a tap on the top of the field below a focused one
-/// (a form's next line) went to a handle no one could see.
+/// Minimal's selection handles for the platform
+/// ([MinimalTextSelectionControls.forPlatform]): a pin under each end of the
+/// selection on a phone or a tablet, none on a desktop. A handle the field
+/// hides takes no tap.
 TextSelectionControls minimalSelectionControls(BuildContext context) =>
-    switch (Theme.of(context).platform) {
-      TargetPlatform.iOS => _iosHandles,
-      TargetPlatform.macOS => _macHandles,
-      TargetPlatform.android || TargetPlatform.fuchsia => _materialHandles,
-      TargetPlatform.linux || TargetPlatform.windows => _desktopHandles,
-    };
+    MinimalTextSelectionControls.forPlatform(defaultTargetPlatform);
 
-final TextSelectionControls _iosHandles = _ShownHandles(
-  cupertinoTextSelectionHandleControls,
-);
-final TextSelectionControls _macHandles = _ShownHandles(
-  cupertinoDesktopTextSelectionHandleControls,
-);
-final TextSelectionControls _materialHandles = _ShownHandles(
-  materialTextSelectionHandleControls,
-);
-final TextSelectionControls _desktopHandles = _ShownHandles(
-  desktopTextSelectionHandleControls,
-);
-
-/// [platform]'s handles, each taking taps only while it shows.
-class _ShownHandles extends TextSelectionControls
-    with TextSelectionHandleControls {
-  _ShownHandles(this.platform);
-
-  final TextSelectionControls platform;
-
-  @override
-  Widget buildHandle(
-    BuildContext context,
-    TextSelectionHandleType type,
-    double textLineHeight, [
-    VoidCallback? onTap,
-  ]) => _WhileShown(
-    child: platform.buildHandle(context, type, textLineHeight, onTap),
-  );
-
-  @override
-  Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight) =>
-      platform.getHandleAnchor(type, textLineHeight);
-
-  @override
-  Size getHandleSize(double textLineHeight) =>
-      platform.getHandleSize(textLineHeight);
-}
-
-/// [child], ignoring the pointer while the fade Flutter shows and hides a
-/// handle with stands at nothing.
-class _WhileShown extends StatelessWidget {
-  const _WhileShown({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final fade = context.findAncestorWidgetOfExactType<FadeTransition>();
-    if (fade == null) return child;
-    return ValueListenableBuilder<double>(
-      valueListenable: fade.opacity,
-      builder: (context, opacity, child) =>
-          IgnorePointer(ignoring: opacity == 0, child: child),
-      child: child,
-    );
-  }
-}
+/// The colour behind selected text: the primary at 24%.
+Color minimalSelectionColor(MinimalThemeData t) =>
+    t.primary.withValues(alpha: 0.24);

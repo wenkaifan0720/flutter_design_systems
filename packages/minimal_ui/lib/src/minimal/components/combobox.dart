@@ -714,9 +714,6 @@ class _MinimalMultiSelectState<T extends Object>
         );
         // The input says whether the suggestions are showing.
         text = Semantics(label: label, expanded: field.isOpen, child: text);
-        if (Material.maybeOf(context) == null) {
-          text = Material(type: MaterialType.transparency, child: text);
-        }
         return text;
       },
       optionBuilder: (context, option, states) => MinimalKitRow(

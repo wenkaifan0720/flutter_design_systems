@@ -19,6 +19,7 @@ import '../helpers/tap_band.dart';
 import '../helpers/text_entry.dart';
 import '../localizations.dart';
 import '../shapes.dart';
+import '../internal/material_text.dart';
 import '../theme.dart';
 import 'button.dart';
 import 'icon_button.dart';
@@ -532,6 +533,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
 
     return Material(
       type: MaterialType.transparency,
+      textStyle: minimalMaterialBody(context.minimalTheme),
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,

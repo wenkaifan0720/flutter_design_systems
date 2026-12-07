@@ -16,6 +16,7 @@ import '../helpers/sheet_header.dart';
 import '../helpers/slots.dart';
 import '../helpers/styled.dart';
 import '../localizations.dart';
+import '../internal/material_text.dart';
 import '../theme.dart';
 import 'icon_button.dart';
 import 'sheet.dart';
@@ -135,6 +136,7 @@ class MinimalSheet extends StatelessWidget {
     return so.sized(
       Material(
         type: MaterialType.transparency,
+        textStyle: minimalMaterialBody(context.minimalTheme),
         child: DecoratedBox(
           decoration: minimalFrame(
             shape,
