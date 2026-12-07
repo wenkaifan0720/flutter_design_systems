@@ -12,6 +12,8 @@ import 'shared/entry_parts.dart' show ClayFieldDecorator;
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
+import 'shared/field_text.dart';
+import 'text_selection.dart';
 
 /// A field's label: [label] in the label style, 8 px above its field, its
 /// words over the field's own ([ClayMetrics.fieldInset] in). Over parts
@@ -476,34 +478,37 @@ class _ClayTextFieldState extends State<ClayTextField> {
               widget.labelText ??
               clayTextOf(widget.label),
           hint: widget.hintText ?? clayTextOf(widget.hint),
-          child: Material(
-            type: MaterialType.transparency,
-            child: TextField(
-              controller: _controller,
-              focusNode: _focus,
-              decoration: null,
-              style: words,
-              cursorColor: c.accentText,
-              cursorWidth: 2,
-              cursorRadius: const Radius.circular(1),
-              obscureText: widget.obscureText,
-              keyboardType: widget.keyboardType,
-              textInputAction: widget.textInputAction,
-              textCapitalization: widget.textCapitalization,
-              autofillHints: widget.autofillHints,
-              inputFormatters: [
-                ...?widget.inputFormatters,
-                if (widget.maxLength != null)
-                  LengthLimitingTextInputFormatter(widget.maxLength),
-              ],
-              onChanged: widget.onChanged,
-              onSubmitted: widget.onSubmitted,
-              enabled: widget.enabled,
-              readOnly: widget.readOnly,
-              autofocus: widget.autofocus,
-              maxLines: widget.maxLines,
-              minLines: widget.minLines,
+          child: RawTextField(
+            controller: _controller,
+            focusNode: _focus,
+            style: clayFieldBaseStyle(theme).merge(words),
+            cursorColor: c.accentText,
+            cursorWidth: 2,
+            cursorRadius: const Radius.circular(1),
+            obscureText: widget.obscureText,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
+            textCapitalization: widget.textCapitalization,
+            autofillHints: widget.autofillHints,
+            inputFormatters: [
+              ...?widget.inputFormatters,
+              if (widget.maxLength != null)
+                LengthLimitingTextInputFormatter(widget.maxLength),
+            ],
+            onChanged: widget.onChanged,
+            onSubmitted: widget.onSubmitted,
+            enabled: widget.enabled,
+            readOnly: widget.readOnly,
+            autofocus: widget.autofocus,
+            maxLines: widget.maxLines,
+            minLines: widget.minLines,
+            selectionColor: c.accent.withValues(alpha: 0.32),
+            keyboardAppearance: c.brightness,
+            contextMenuBuilder: ClayTextSelectionMenu.editable,
+            selectionControls: ClayTextSelectionControls.forPlatform(
+              defaultTargetPlatform,
             ),
+            magnifierConfiguration: ClayTextMagnifier.configuration,
           ),
         ),
       ),

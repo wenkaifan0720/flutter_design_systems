@@ -6,8 +6,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-// The example's own Material (its routes read its Theme).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_parts.dart';
@@ -553,7 +551,7 @@ void main() {
 
       testWidgets('a pushed page inflates in place and goes back the same '
           'way', (tester) async {
-        Route<void> page() => MaterialPageRoute<void>(
+        Route<void> page() => ClayPageRoute<void>(
           builder: (context) => ColoredBox(
             color: context.clayTheme.colors.background,
             child: const Center(child: Text('Drink water')),

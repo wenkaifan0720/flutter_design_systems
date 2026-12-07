@@ -2644,9 +2644,9 @@ class ClayThemeData with Diagnosticable {
 }
 
 /// Clay's theme for [child] and everything below: its colours, type,
-/// density, minimum tap targets, spacing grid, the Material theme its parts draw with
-/// inside (no text colour, no splash, the look's own selection), and the text for
-/// everything below. Put it once in an app's `builder:`, above the
+/// density, minimum tap targets, spacing grid, the look's own selection,
+/// and the text for everything below. It installs no Material theme:
+/// Material widgets of an app's own under it wear Material's defaults. Put it once in an app's `builder:`, above the
 /// navigator, with a `ClayToaster` inside it.
 ///
 /// ```dart
@@ -2677,37 +2677,25 @@ class ClayTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    final base = _bridges[data] ??= _materialUnder(data);
-    // An app's own choice of page transitions stays; Flutter's default
-    // becomes Clay's.
-    final host = Theme.of(context).pageTransitionsTheme;
-    final material = host == const PageTransitionsTheme()
-        ? base
-        : base.copyWith(pageTransitionsTheme: host);
     Widget under = _InheritedClayTheme(
       theme: this,
-      child: Theme(
-        data: material,
-        // Clay's own thin bar on a desktop, never Material's or Flutter's grey
-        // one, whatever app widget hosts it.
-        child: ScrollConfiguration(
-          behavior: ClayScrollBehavior(colors.textSecondary),
-          child: RawTypefaceScope(
-            typefaces: [data.typeface],
-            child: RawSpacingScope(
-              // Clay keeps ui_core's 4 px grid.
-              spacing: RawSpacing.fallback,
-              child: RawTapTargetScope(
-                targets: data.tapTargets,
-                child: DefaultSelectionStyle(
-                  cursorColor: colors.accentText,
-                  selectionColor: colors.accent.withValues(alpha: 0.32),
-                  child: IconTheme(
-                    data: IconThemeData(color: colors.text, size: 20),
-                    child: DefaultTextStyle(
-                      style: data.textTheme.body,
-                      child: child,
-                    ),
+      child: ScrollConfiguration(
+        behavior: ClayScrollBehavior(colors.textSecondary),
+        child: RawTypefaceScope(
+          typefaces: [data.typeface],
+          child: RawSpacingScope(
+            // Clay keeps ui_core's 4 px grid.
+            spacing: RawSpacing.fallback,
+            child: RawTapTargetScope(
+              targets: data.tapTargets,
+              child: DefaultSelectionStyle(
+                cursorColor: colors.accentText,
+                selectionColor: colors.accent.withValues(alpha: 0.32),
+                child: IconTheme(
+                  data: IconThemeData(color: colors.text, size: 20),
+                  child: DefaultTextStyle(
+                    style: data.textTheme.body,
+                    child: child,
                   ),
                 ),
               ),
@@ -2716,8 +2704,8 @@ class ClayTheme extends StatelessWidget {
         ),
       ),
     );
-    // Clay's text field asks for the words of the Material library it is
-    // built on, and its menu on iOS for Cupertino's. An app with neither gets
+    // Material's and Cupertino's words, for an app's own Material and
+    // Cupertino widgets under it. An app with neither gets
     // Clay's own (English), never a throw; an app that has them keeps its
     // own.
     final missing = Localizations.maybeLocaleOf(context) == null
@@ -2747,42 +2735,6 @@ class ClayTheme extends StatelessWidget {
       );
     }
     return under;
-  }
-
-  static final Expando<ThemeData> _bridges = Expando('ClayTheme bridges');
-
-  static ThemeData _materialUnder(ClayThemeData data) {
-    final colors = data.colors;
-    return ThemeData(
-      brightness: colors.brightness,
-      useMaterial3: true,
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: const Color(0x00000000),
-      splashColor: const Color(0x00000000),
-      hoverColor: const Color(0x00000000),
-      focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.background,
-      canvasColor: colors.background,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: clayPageTransitions,
-      ),
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: colors.accent,
-        brightness: colors.brightness,
-        primary: colors.accentText,
-        onPrimary: colors.onAccent,
-        surface: colors.background,
-        onSurface: colors.text,
-        error: colors.dangerText,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: colors.accentText,
-        selectionColor: colors.accent.withValues(alpha: 0.32),
-        selectionHandleColor: colors.accentText,
-      ),
-    );
   }
 
   @override

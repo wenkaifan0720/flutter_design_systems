@@ -12,6 +12,8 @@ import '../text_field.dart' show ClayFieldLabel;
 import '../theme.dart';
 import 'slot.dart';
 import 'corners.dart';
+import 'field_text.dart';
+import '../text_selection.dart';
 
 /// The well a field is typed in, for its [states] (focused, disabled,
 /// error): the text field's own, coloured by [fill] and rimmed by [edge]
@@ -207,29 +209,32 @@ class ClayEntryText extends StatelessWidget {
           Semantics(
             label: semanticLabel,
             hint: hintText ?? clayTextOf(hint),
-            child: Material(
-              type: MaterialType.transparency,
-              child: TextField(
-                controller: controller,
-                focusNode: focusNode,
-                decoration: null,
-                style: words,
-                textAlign: textAlign,
-                cursorColor: c.accentText,
-                cursorWidth: 2,
-                cursorRadius: const Radius.circular(1),
-                obscureText: obscureText,
-                keyboardType: keyboardType,
-                textInputAction: textInputAction,
-                inputFormatters: inputFormatters,
-                autofillHints: autofillHints,
-                onChanged: onChanged,
-                onSubmitted: onSubmitted,
-                onEditingComplete: onEditingComplete,
-                enabled: enabled,
-                readOnly: readOnly,
-                autofocus: autofocus,
+            child: RawTextField(
+              controller: controller,
+              focusNode: focusNode,
+              style: clayFieldBaseStyle(theme).merge(words),
+              textAlign: textAlign,
+              cursorColor: c.accentText,
+              cursorWidth: 2,
+              cursorRadius: const Radius.circular(1),
+              obscureText: obscureText,
+              keyboardType: keyboardType,
+              textInputAction: textInputAction,
+              inputFormatters: inputFormatters,
+              autofillHints: autofillHints,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              onEditingComplete: onEditingComplete,
+              enabled: enabled,
+              readOnly: readOnly,
+              autofocus: autofocus,
+              selectionColor: c.accent.withValues(alpha: 0.32),
+              keyboardAppearance: c.brightness,
+              contextMenuBuilder: ClayTextSelectionMenu.editable,
+              selectionControls: ClayTextSelectionControls.forPlatform(
+                defaultTargetPlatform,
               ),
+              magnifierConfiguration: ClayTextMagnifier.configuration,
             ),
           ),
         ),

@@ -794,7 +794,7 @@ class ClayPage<T> extends Page<T> {
 /// A Clay page pushed with `Navigator.push`, as `MaterialPageRoute` is a
 /// Material app's: an opaque page on Clay's background, changed by
 /// [ClayPageTransitionsBuilder] (with iOS's swipe back from the leading edge
-/// on iOS) whatever the app's Material theme says. [ClayApp] raises its home
+/// on iOS). [ClayApp] raises its home
 /// and its named routes in it, and a [ClayPage] is its page in a router's
 /// list.
 ///
