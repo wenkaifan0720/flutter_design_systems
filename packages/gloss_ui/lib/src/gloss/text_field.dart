@@ -2,20 +2,21 @@
 /// base, the label above it and help or an error under it.
 library;
 
-import 'parts/part_style.dart';
-import 'parts/content.dart';
-
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
+import 'parts/content.dart';
+import 'parts/corners.dart';
 import 'parts/entry_parts.dart';
 import 'parts/field_frame.dart';
+import 'parts/field_text.dart';
 import 'parts/glaze_state.dart';
+import 'parts/part_style.dart';
+import 'text_selection.dart';
 import 'theme.dart';
-import 'parts/corners.dart';
 
 /// A field's label: [text] in the label style, 8 px above its field.
 ///
@@ -407,30 +408,33 @@ class _GlossTextFieldState extends State<GlossTextField> {
       child: Semantics(
         label: widget.semanticLabel ?? widget.labelText,
         hint: widget.hintText,
-        child: Material(
-          type: MaterialType.transparency,
-          child: TextField(
-            controller: _controller,
-            focusNode: _focus,
-            decoration: null,
-            style: words,
-            cursorColor: c.jadeText,
-            cursorWidth: 2,
-            cursorRadius: const Radius.circular(1),
-            obscureText: widget.obscureText,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            textCapitalization: widget.textCapitalization,
-            autofillHints: widget.autofillHints,
-            inputFormatters: widget.inputFormatters,
-            onChanged: widget.onChanged,
-            onSubmitted: widget.onSubmitted,
-            enabled: widget.enabled,
-            readOnly: widget.readOnly,
-            autofocus: widget.autofocus,
-            maxLines: widget.maxLines,
-            minLines: widget.minLines,
+        child: RawTextField(
+          controller: _controller,
+          focusNode: _focus,
+          style: glossFieldBaseStyle(theme).merge(words),
+          cursorColor: c.jadeText,
+          cursorWidth: 2,
+          cursorRadius: const Radius.circular(1),
+          obscureText: widget.obscureText,
+          keyboardType: widget.keyboardType,
+          textInputAction: widget.textInputAction,
+          textCapitalization: widget.textCapitalization,
+          autofillHints: widget.autofillHints,
+          inputFormatters: widget.inputFormatters,
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+          enabled: widget.enabled,
+          readOnly: widget.readOnly,
+          autofocus: widget.autofocus,
+          maxLines: widget.maxLines,
+          minLines: widget.minLines,
+          selectionColor: c.jadeTop.withValues(alpha: 0.32),
+          keyboardAppearance: c.brightness,
+          contextMenuBuilder: GlossTextSelectionMenu.editable,
+          selectionControls: GlossTextSelectionControls.forPlatform(
+            defaultTargetPlatform,
           ),
+          magnifierConfiguration: GlossTextMagnifier.configuration,
         ),
       ),
     );

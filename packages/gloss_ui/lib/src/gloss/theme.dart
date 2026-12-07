@@ -2304,35 +2304,19 @@ class GlossTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    // The Material parts Gloss draws with inside (an editable's selection,
-    // its handles) take the look's colours and stand at the look's own
-    // density, never the platform's; a push plays Gloss's own motion.
-    final base = _bridges[data] ??= _materialUnder(data);
-    // An app's own choice of page transitions stays; Flutter's default
-    // becomes Gloss's.
-    final host = Theme.of(context).pageTransitionsTheme;
-    final material = host == const PageTransitionsTheme()
-        ? base
-        : base.copyWith(pageTransitionsTheme: host);
     Widget under = _InheritedGlossTheme(
       theme: this,
-      child: Theme(
-        data: material,
-        child: RawSpacingScope(
-          // Gloss keeps ui_core's 4 px grid.
-          spacing: RawSpacing.fallback,
-          child: RawTapTargetScope(
-            targets: data.tapTargets,
-            child: DefaultSelectionStyle(
-              cursorColor: colors.jadeText,
-              selectionColor: colors.jadeTop.withValues(alpha: 0.32),
-              child: IconTheme(
-                data: IconThemeData(color: colors.text, size: 20),
-                child: DefaultTextStyle(
-                  style: data.textTheme.body,
-                  child: child,
-                ),
-              ),
+      child: RawSpacingScope(
+        // Gloss keeps ui_core's 4 px grid.
+        spacing: RawSpacing.fallback,
+        child: RawTapTargetScope(
+          targets: data.tapTargets,
+          child: DefaultSelectionStyle(
+            cursorColor: colors.jadeText,
+            selectionColor: colors.jadeTop.withValues(alpha: 0.32),
+            child: IconTheme(
+              data: IconThemeData(color: colors.text, size: 20),
+              child: DefaultTextStyle(style: data.textTheme.body, child: child),
             ),
           ),
         ),
@@ -2342,8 +2326,8 @@ class GlossTheme extends StatelessWidget {
     if (data.motion == GlossMotion.none) {
       under = RawMotionScope(mode: RawMotionMode.off, child: under);
     }
-    // Gloss's text field asks for the words of the Material library it is
-    // built on, and its menu on iOS for Cupertino's. An app with neither gets
+    // Material's and Cupertino's words, for an app's own Material and
+    // Cupertino widgets under it. An app with neither gets
     // Gloss's own (English), never a throw; an app that has them keeps its
     // own. A Localizations sets the direction from its locale, so the app's
     // own direction is kept.
@@ -2374,42 +2358,6 @@ class GlossTheme extends StatelessWidget {
       );
     }
     return under;
-  }
-
-  static final Expando<ThemeData> _bridges = Expando('GlossTheme bridges');
-
-  static ThemeData _materialUnder(GlossThemeData data) {
-    final colors = data.colors;
-    return ThemeData(
-      brightness: colors.brightness,
-      useMaterial3: true,
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: const Color(0x00000000),
-      splashColor: const Color(0x00000000),
-      hoverColor: const Color(0x00000000),
-      focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.page,
-      canvasColor: colors.page,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: glossPageTransitions,
-      ),
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: colors.jade,
-        brightness: colors.brightness,
-        primary: colors.jadeText,
-        onPrimary: colors.onJade,
-        surface: colors.page,
-        onSurface: colors.text,
-        error: colors.danger,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: colors.jadeText,
-        selectionColor: colors.jadeTop.withValues(alpha: 0.32),
-        selectionHandleColor: colors.jadeText,
-      ),
-    );
   }
 
   @override

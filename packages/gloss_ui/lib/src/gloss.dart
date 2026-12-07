@@ -29,6 +29,7 @@ export 'gloss/surface.dart'
         glossOutline,
         paintGlossHalo;
 export 'gloss/text_field.dart';
+export 'gloss/text_selection.dart';
 export 'gloss/theme.dart';
 export 'gloss/wayfinding.dart';
 export 'gloss/words.dart';

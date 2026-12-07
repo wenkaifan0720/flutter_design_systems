@@ -6,7 +6,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_parts.dart';
@@ -546,7 +545,7 @@ void main() {
 
       testWidgets('a pushed page rises a short way into place and goes back '
           'the same way', (tester) async {
-        Route<void> page() => MaterialPageRoute<void>(
+        Route<void> page() => GlossPageRoute<void>(
           builder: (context) => ColoredBox(
             color: context.glossTheme.colors.page,
             child: const Center(child: Text('Lemon risotto')),

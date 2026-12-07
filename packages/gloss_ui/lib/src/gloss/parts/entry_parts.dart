@@ -2,18 +2,19 @@
 /// in, and the input itself, with no decoration of its own.
 library;
 
-import 'package:ui_core/ui_core.dart';
-
-import 'content.dart';
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../fonts.dart';
 import '../surface.dart';
+import '../text_selection.dart';
 import '../theme.dart';
-import 'glaze_state.dart';
+import 'content.dart';
 import 'corners.dart';
+import 'field_text.dart';
+import 'glaze_state.dart';
 
 /// The well a field is typed in, for its [states] (focused, disabled,
 /// error), glazed by [fill] and rimmed by [edge] when a style gives them.
@@ -169,28 +170,31 @@ class GlossEntryText extends StatelessWidget {
           label: semanticLabel,
           hint: hint,
           expanded: expanded,
-          child: Material(
-            type: MaterialType.transparency,
-            child: TextField(
-              controller: controller,
-              focusNode: focusNode,
-              decoration: null,
-              style: words,
-              cursorColor: c.jadeText,
-              cursorWidth: 2,
-              cursorRadius: const Radius.circular(1),
-              obscureText: obscureText,
-              keyboardType: keyboardType,
-              textInputAction: textInputAction,
-              inputFormatters: inputFormatters,
-              autofillHints: autofillHints,
-              onChanged: onChanged,
-              onSubmitted: onSubmitted,
-              onEditingComplete: onEditingComplete,
-              enabled: enabled,
-              readOnly: readOnly,
-              autofocus: autofocus,
+          child: RawTextField(
+            controller: controller,
+            focusNode: focusNode,
+            style: glossFieldBaseStyle(theme).merge(words),
+            cursorColor: c.jadeText,
+            cursorWidth: 2,
+            cursorRadius: const Radius.circular(1),
+            obscureText: obscureText,
+            keyboardType: keyboardType,
+            textInputAction: textInputAction,
+            inputFormatters: inputFormatters,
+            autofillHints: autofillHints,
+            onChanged: onChanged,
+            onSubmitted: onSubmitted,
+            onEditingComplete: onEditingComplete,
+            enabled: enabled,
+            readOnly: readOnly,
+            autofocus: autofocus,
+            selectionColor: c.jadeTop.withValues(alpha: 0.32),
+            keyboardAppearance: c.brightness,
+            contextMenuBuilder: GlossTextSelectionMenu.editable,
+            selectionControls: GlossTextSelectionControls.forPlatform(
+              defaultTargetPlatform,
             ),
+            magnifierConfiguration: GlossTextMagnifier.configuration,
           ),
         ),
       ),

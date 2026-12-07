@@ -6,6 +6,12 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
 - **Renamed** (the old names are deprecated): `GlossMetrics.rimRoom` is `borderPadding`, `GlossMetrics.frameRim` is
   `frameBorderWidth`, `glossSocketRim` is `glossSocketBorderColor`, `GlossButton.isWordsOnly` is `isTextOnly`,
   `glossRowPlate(lit:)` is `highlighted:` and `glossRowGlaze(lit:)` is `highlight:`.
+- **Text fields on ui_core's `RawTextField`**, with Gloss's own selection menu (`GlossTextSelectionMenu`),
+  handles (`GlossTextSelectionControls`) and lens (`GlossTextMagnifier`), where 4.0.0 showed Material's and
+  Cupertino's.
+- **`GlossTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Gloss's colours
+  and `glossPageTransitions` if you want them.
 - **Deprecated, going in 5.0:** `glossMaterialWords` and `glossCupertinoWords`. `GlossApp` and `GlossTheme` install
   what Gloss's parts need; your own Material or Cupertino widgets take flutter_localizations' delegates.
 - The API docs use plain Flutter words: border, surface, background, text colour, highlighted, light and dark mode.
