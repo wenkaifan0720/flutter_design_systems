@@ -1,7 +1,6 @@
-// The input rows the shared inventory adds: a password field, an input group, a multi-select, a range
-// slider, a calendar and a date range, and a wheel picker. Each stands
-// on the look's own parts: the text field's inked frame, the slider's rail and knob, the date picker's caption cells,
-// the menu's raised face.
+// Comic's other inputs: a password field, an input group, a multi-select, a range slider, a calendar and a date
+// range, and a wheel picker. Each is built from Comic's own parts: the text field's frame, the slider's track and
+// thumb, the date picker's day cells, the menu's panel.
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -13,30 +12,29 @@ import 'package:material_ui/material_ui.dart'
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
-import '../component_themes.dart';
-import '../controls.dart';
-import '../parts/cap_label.dart';
-import '../parts/day_color.dart';
-import '../parts/field_icon.dart';
-import '../parts/lamp_line.dart';
-import '../parts/list_open.dart';
-import '../parts/lettering.dart' show comicCalendarScaleMost, comicDisplayFor;
-import '../parts/pop.dart';
-import '../parts/track.dart';
-import '../editing.dart';
-import '../localizations.dart';
-import '../pickers.dart' show ComicDatePicker;
-import '../press.dart';
-import '../raised.dart';
-import '../slider.dart' show ComicSlider;
-import '../styled.dart';
-import '../theme.dart';
-import '../parts/style_guard.dart';
-import '../knobs.dart' show ComicSpace;
-import '../parts/corners.dart';
-import '../parts/glyph.dart';
+import 'component_themes.dart';
+import 'controls.dart';
+import 'parts/cap_label.dart';
+import 'parts/day_color.dart';
+import 'parts/field_icon.dart';
+import 'parts/lamp_line.dart';
+import 'parts/list_open.dart';
+import 'parts/lettering.dart' show comicCalendarScaleMost, comicDisplayFor;
+import 'parts/pop.dart';
+import 'parts/track.dart';
+import 'editing.dart';
+import 'localizations.dart';
+import 'pickers.dart' show ComicDatePicker;
+import 'press.dart';
+import 'raised.dart';
+import 'slider.dart' show ComicSlider;
+import 'styled.dart';
+import 'theme.dart';
+import 'parts/style_guard.dart';
+import 'knobs.dart' show ComicSpace;
+import 'parts/corners.dart';
+import 'parts/glyph.dart';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The text field's parts, shared by the rows that hold an editor inside a frame of their own.
@@ -1503,16 +1501,6 @@ class _RailInk extends CustomPainter {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-String _locale(BuildContext context) {
-  final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'en_US';
-  // intl knows only en_US until the app loads its date data (Comic's delegate does, as Flutter's global ones do);
-  // before then asking after any other locale throws, so the dates read in English.
-  try {
-    return DateFormat.localeExists(locale) ? locale : 'en_US';
-  } on Exception {
-    return 'en_US';
-  }
-}
 
 /// A calendar for selecting a day, a range of dates or several days.
 /// The controller sets the selection mode. Arrow keys move by day or week,
@@ -1563,7 +1551,6 @@ class ComicCalendar extends StatelessWidget {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.datePickerStyle], const {});
     final words = ComicLocalizations.of(context);
-    final locale = _locale(context);
     final calendar = RawCalendarDatePicker(
       controller: controller,
       onChanged: onChanged,
@@ -1572,8 +1559,6 @@ class ComicCalendar extends StatelessWidget {
       autofocus: autofocus,
       showOutsideDays: false,
       minDayWidth: comicTargetOf(context),
-      dayLabel: (day) => DateFormat.yMMMMEEEEd(locale).format(day),
-      monthLabel: (month) => DateFormat.yMMMM(locale).format(month),
       weekdayLabel: (weekday) => words.weekdaysShort[(weekday - 1) % 7],
       headerBuilder: (context, header) => Row(
         children: [
@@ -2001,8 +1986,7 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    final full = DateFormat.yMMMd(_locale(context));
-    final short = DateFormat.MMMd(_locale(context));
+    final dates = RawWidgetsLocalizations.of(context);
     final span = _calendar.selectedRange;
     final end = span?.end;
     // Material's range picker's rule: the start drops its year when the end shares it, the end when both are this
@@ -2010,8 +1994,8 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
     final year = (widget.currentDate ?? DateTime.now()).year;
     final words = span == null
         ? ComicLocalizations.of(context).chooseDate
-        : '${(end == null || end.year == span.start.year ? short : full).format(span.start)} – '
-              '${end == null ? '…' : (end.year == span.start.year && end.year == year ? short : full).format(end)}';
+        : '${(end == null || end.year == span.start.year ? dates.formatShortMonthDay : dates.formatMediumDate)(span.start)} – '
+              '${end == null ? '…' : (end.year == span.start.year && end.year == year ? dates.formatShortMonthDay : dates.formatMediumDate)(end)}';
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

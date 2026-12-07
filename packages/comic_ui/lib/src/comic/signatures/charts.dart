@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner;
-import 'package:intl/intl.dart' show Bidi;
 
 import '../balloons.dart';
 import '../parts/geometry.dart';
@@ -221,7 +220,7 @@ class ComicBar extends StatelessWidget {
                   Text(
                     count,
                     textAlign: TextAlign.end,
-                    textDirection: Bidi.startsWithRtl(count)
+                    textDirection: _startsRightToLeft(count)
                         ? TextDirection.rtl
                         : TextDirection.ltr,
                     style: comicWordsStyle(t.type.data, look),
@@ -2418,3 +2417,12 @@ class ComicProgressCells extends StatelessWidget {
       ..add(IntProperty('started', started, defaultValue: 0));
   }
 }
+
+// Whether [text]'s first letter or digit with a direction of its own reads right to left (Hebrew, Arabic and its
+// digits, Syriac, Thaana, N'Ko), as the bidi algorithm takes a paragraph's direction from it.
+bool _startsRightToLeft(String text) => _rightToLeftStart.hasMatch(text);
+
+final RegExp _rightToLeftStart = RegExp(
+  '^[^A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02B8\u0300-\u0590\u0800-\u1FFF\u2C00-\uFB1C'
+  '\uFDFE-\uFE6F\uFEFD-\uFFFF]*[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]',
+);

@@ -190,15 +190,12 @@ class ComicSheetPage<T> extends Page<T> {
     }
 
     if (fullScreen) {
-      return MaterialPageRoute<T>(
+      return ComicPageRoute<T>(
         settings: this,
         fullscreenDialog: true,
         builder: (sheetContext) => RawRoutePresentationScope(
           presentation: RawRoutePresentation.sheet,
-          child: ColoredBox(
-            color: t.colors.background,
-            child: current(sheetContext),
-          ),
+          child: current(sheetContext),
         ),
       );
     }

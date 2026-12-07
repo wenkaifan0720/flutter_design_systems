@@ -9,7 +9,6 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 import 'controls.dart';
 import 'entries.dart';
@@ -30,16 +29,6 @@ import 'parts/corners.dart';
 import 'parts/glyph.dart';
 
 DateTime _day(DateTime day) => DateTime(day.year, day.month, day.day);
-String _locale(BuildContext context) {
-  final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'en_US';
-  // intl knows only en_US until the app loads its date data (Comic's delegate does, as Flutter's global ones do);
-  // before then asking after any other locale throws, so the dates read in English.
-  try {
-    return DateFormat.localeExists(locale) ? locale : 'en_US';
-  } on Exception {
-    return 'en_US';
-  }
-}
 
 /// A seven-column month that grows to fit the scaled day numbers. Arrows move by day
 /// or week; Page Up and Down change month.
@@ -280,12 +269,12 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
           widget.lastDate == null ||
           !_day(widget.firstDate!).isAfter(_day(widget.lastDate!)),
     );
-    final t = ComicTheme.of(context), locale = _locale(context);
+    final t = ComicTheme.of(context), dates = RawWidgetsLocalizations.of(context);
     final (minimumDayWidth, narrowestDay) = _dayWidths(context, widget.style);
     final count = DateTime(_month.year, _month.month + 1, 0).day;
     final lead = (_month.weekday - widget.firstWeekday + 7) % 7;
     final heading = widget.monthNames == null
-        ? DateFormat.yMMMM(locale).format(_month)
+        ? dates.formatMonthYear(_month)
         : '${widget.monthNames![_month.month - 1]} ${_month.year}';
     final canBack =
         widget.firstDate == null ||
@@ -310,7 +299,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
       _nodes[day - 1].skipTraversal = date != _cursor;
       return ComicPressable(
         look: rest,
-        semanticLabel: DateFormat.yMMMMd(locale).format(date),
+        semanticLabel: dates.formatFullDate(date),
         selected: selected,
         focusNode: _nodes[day - 1],
         autofocus: widget.autofocus && date == _cursor,
@@ -662,11 +651,19 @@ class ComicTime {
   /// Minute, 0 through 59.
   final int minute;
 
-  /// Formats the time with intl in an initialized locale.
-  String format({bool use24hFormat = false, String locale = 'en_US'}) =>
-      (use24hFormat ? DateFormat.Hm(locale) : DateFormat.jm(locale)).format(
-        DateTime(2000, 1, 1, hour, minute),
-      );
+  /// The time as [locale]'s clock writes it ("7:30 PM" in `en_US`), on a 24-hour clock when [use24hFormat]
+  /// ("19:30"). [locale] is a language tag with `_` or `-` (`en_US`, `de`, `pt-BR`); the text comes from ui_core's
+  /// `RawWidgetsLocalizations.forLocale`.
+  String format({bool use24hFormat = false, String locale = 'en_US'}) {
+    final parts = locale.split(RegExp('[_-]'));
+    return RawWidgetsLocalizations.forLocale(
+      Locale(parts.first, parts.length > 1 ? parts[1] : null),
+    ).formatTimeOfDay(
+      RawTimeOfDay(hour: hour, minute: minute),
+      alwaysUse24HourFormat: use24hFormat,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is ComicTime && other.hour == hour && other.minute == minute;

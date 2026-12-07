@@ -3,12 +3,9 @@
 // minute and half of the day) are ui_core's RawWidgetsLocalizations; in another language a picker's title is ui_core's too
 // (RawPickerWords). A part takes the caller's words when given, and these
 // otherwise. Comic's delegate supports every locale: English, with the words ui_core shares in the locale's language.
-import 'dart:async' show unawaited;
-
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:intl/date_symbol_data_local.dart' show initializeDateFormatting;
 
 /// The words only Comic's parts say when the caller gives none; the shared ones are `RawWidgetsLocalizations`. English
 /// ships ([ComicLocalizationsEn]); in any other language the parts say English but for the words ui_core says too (a
@@ -333,12 +330,8 @@ class _ComicLocalizationsDelegate
   bool isSupported(Locale locale) => true;
 
   @override
-  Future<ComicLocalizations> load(Locale locale) {
-    // intl's local date data is set the moment it is asked for (its future only ends the call), so the words load at
-    // once and an app's first frame is drawn with them.
-    unawaited(initializeDateFormatting(locale.toString()));
-    return SynchronousFuture(ComicLocalizations.forLocale(locale));
-  }
+  Future<ComicLocalizations> load(Locale locale) =>
+      SynchronousFuture(ComicLocalizations.forLocale(locale));
 
   @override
   bool shouldReload(_ComicLocalizationsDelegate old) => false;
