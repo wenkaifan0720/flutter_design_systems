@@ -3,8 +3,9 @@ import 'dart:js_interop';
 import 'dart:ui' as ui;
 import 'dart:ui' show CheckedState, Tristate;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart' show SystemChannels;
+import 'package:flutter/services.dart' show BrowserContextMenu, SystemChannels;
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -16,6 +17,9 @@ import 'generated/studies.dart' as studies;
 void runStudy(String look) {
   setUrlStrategy(null);
   WidgetsFlutterBinding.ensureInitialized();
+  // Stint's fields open the design system's own menu on a right click or a
+  // long press, as the app would, instead of the browser's.
+  if (kIsWeb) BrowserContextMenu.disableContextMenu().ignore();
   final launch = StintLaunch.fromUri(Uri.base);
   final fragment = Uri.tryParse(Uri.base.fragment);
   final host = _Host({

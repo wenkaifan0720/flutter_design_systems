@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show CachingAssetBundle;
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart'
+    show BrowserContextMenu, CachingAssetBundle;
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -32,6 +34,10 @@ void runPreview(Map<String, Future<PreviewLook> Function()> lookLoaders) {
   // The fragment addresses the specimen. Opening a modal uses an in-app
   // Navigator and must leave that public address intact.
   setUrlStrategy(null);
+  WidgetsFlutterBinding.ensureInitialized();
+  // A right click or a long press in a text field opens the design system's
+  // own menu, as it does in an app, instead of the browser's.
+  if (kIsWeb) BrowserContextMenu.disableContextMenu().ignore();
   runApp(Preview(lookLoaders: lookLoaders));
 }
 
