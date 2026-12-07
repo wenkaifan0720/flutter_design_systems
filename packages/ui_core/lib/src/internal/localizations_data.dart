@@ -10,6 +10,7 @@ class RawLocaleData {
   const RawLocaleData({
     required this.plural,
     required this.words,
+    this.appleWords = const <String, String>{},
     required this.plurals,
     required this.eras,
     required this.months,
@@ -48,6 +49,12 @@ class RawLocaleData {
   /// Each message without a count, by its RawWidgetsLocalizations name, with
   /// `{name}` placeholders.
   final Map<String, String> words;
+
+  /// The words iOS and macOS say otherwise, by name: the text selection
+  /// menu's, as `CupertinoLocalizations` has them where they differ from
+  /// [words] (Material's), since Material's text field takes them from
+  /// Cupertino there.
+  final Map<String, String> appleWords;
 
   /// Each counted message's forms, by selector: `=0`, `=1`, … for an exact
   /// count, else the count's plural category (`one`, `few`, …, `other`).
@@ -308,6 +315,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'en': RawLocaleData(
     plural: 'one',
     words: _englishWords,
+    appleWords: <String, String>{
+      'selectAllButtonLabel': 'Select All',
+      'shareButtonLabel': 'Share...',
+    },
     plurals: _englishPlurals,
     eras: <String>['BC', 'AD'],
     months: <String>[
@@ -533,6 +544,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'الإشعارات',
       'treeLevelHint': 'المستوى {level}، {position} من {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'مشاركة…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'few': '{count} نقاط',
@@ -825,6 +837,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'বিজ্ঞপ্তি',
       'treeLevelHint': 'লেভেল {level}, {count}-এর মধ্যে {position}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'শেয়ার করুন...'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count}টি পয়েন্ট',
@@ -1087,6 +1100,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Oznámení',
       'treeLevelHint': 'úroveň {level}, {position} z {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'Sdílet…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'few': '{count} body',
@@ -1344,6 +1358,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Benachrichtigungen',
       'treeLevelHint': 'Ebene {level}, {position} von {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'Teilen…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} Datenpunkt',
@@ -1594,6 +1609,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Ειδοποιήσεις',
       'treeLevelHint': 'επίπεδο {level}, {position} από {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'Κοινοποίηση…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} σημείο',
@@ -1851,6 +1867,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Notificaciones',
       'treeLevelHint': 'nivel {level}, {position} de {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'Compartir...'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} punto',
@@ -2109,6 +2126,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'اعلان‌ها',
       'treeLevelHint': 'سطح {level}، {position} از {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'هم‌رسانی…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} نقطه',
@@ -2371,6 +2389,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Mga notification',
       'treeLevelHint': 'level {level}, {position} sa {count}',
     },
+    appleWords: <String, String>{
+      'selectAllButtonLabel': 'Piliin Lahat',
+      'shareButtonLabel': 'Ibahagi...',
+    },
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} punto',
@@ -2627,6 +2649,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Notifications',
       'treeLevelHint': 'niveau {level}, {position} sur {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'Partager…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} point',
@@ -2893,6 +2916,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'התראות',
       'treeLevelHint': 'רמה {level}, {position} מתוך {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'שיתוף…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': 'נקודה אחת',
@@ -3168,6 +3192,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'सूचनाएं',
       'treeLevelHint': 'लेवल {level}, {count} में से {position}',
     },
+    appleWords: <String, String>{
+      'selectAllButtonLabel': 'सभी चुनें',
+      'shareButtonLabel': 'शेयर करें…',
+    },
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} पॉइंट',
@@ -3431,6 +3459,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Notifikasi',
       'treeLevelHint': 'level {level}, {position} dari {count}',
     },
+    appleWords: <String, String>{
+      'selectAllButtonLabel': 'Pilih Semua',
+      'shareButtonLabel': 'Bagikan...',
+    },
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{'other': '{count} titik'},
       'chartSeriesCountLabel': <String, String>{'other': '{count} seri'},
@@ -3676,6 +3708,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Notifiche',
       'treeLevelHint': 'livello {level}, {position} di {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'Condividi…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} punto',
@@ -3932,6 +3965,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': '通知',
       'treeLevelHint': 'レベル {level}、{count} 件中 {position} 件目',
     },
+    appleWords: <String, String>{'shareButtonLabel': '共有...'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{'other': '{count} 個のデータ点'},
       'chartSeriesCountLabel': <String, String>{'other': '{count} 系列'},
@@ -4159,6 +4193,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': '알림',
       'treeLevelHint': '수준 {level}, {count}개 중 {position}번째',
     },
+    appleWords: <String, String>{'shareButtonLabel': '공유...'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{'other': '데이터 포인트 {count}개'},
       'chartSeriesCountLabel': <String, String>{'other': '계열 {count}개'},
@@ -4387,6 +4422,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'timePickerMinuteLabel': 'Minit',
       'toasterRegionLabel': 'Pemberitahuan',
       'treeLevelHint': 'tahap {level}, {position} daripada {count}',
+    },
+    appleWords: <String, String>{
+      'selectAllButtonLabel': 'Pilih Semua',
+      'shareButtonLabel': 'Kongsi...',
     },
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{'other': '{count} titik'},
@@ -4635,6 +4674,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Meldingen',
       'treeLevelHint': 'niveau {level}, {position} van {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'Delen...'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} punt',
@@ -4882,6 +4922,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'timePickerMinuteLabel': 'Minuta',
       'toasterRegionLabel': 'Powiadomienia',
       'treeLevelHint': 'poziom {level}, {position} z {count}',
+    },
+    appleWords: <String, String>{
+      'selectAllButtonLabel': 'Wybierz wszystkie',
+      'shareButtonLabel': 'Udostępnij…',
     },
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
@@ -5161,6 +5205,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Notificações',
       'treeLevelHint': 'nível {level}, {position} de {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'Compartilhar…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} ponto',
@@ -5424,6 +5469,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'timePickerMinuteLabel': 'Minut',
       'toasterRegionLabel': 'Notificări',
       'treeLevelHint': 'nivelul {level}, {position} din {count}',
+    },
+    appleWords: <String, String>{
+      'selectAllButtonLabel': 'Selectează tot',
+      'shareButtonLabel': 'Trimiteți…',
     },
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
@@ -5962,6 +6011,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Aviseringar',
       'treeLevelHint': 'nivå {level}, {position} av {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'Dela …'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
         'one': '{count} punkt',
@@ -6226,6 +6276,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'การแจ้งเตือน',
       'treeLevelHint': 'ระดับ {level}, {position} จาก {count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'แชร์...'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{'other': '{count} จุด'},
       'chartSeriesCountLabel': <String, String>{'other': '{count} ชุดข้อมูล'},
@@ -6470,6 +6521,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'timePickerMinuteLabel': 'Dakika',
       'toasterRegionLabel': 'Bildirimler',
       'treeLevelHint': 'düzey {level}, {position}/{count}',
+    },
+    appleWords: <String, String>{
+      'selectAllButtonLabel': 'Tümünü Seç',
+      'shareButtonLabel': 'Paylaş...',
     },
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
@@ -6724,6 +6779,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'timePickerMinuteLabel': 'Хвилини',
       'toasterRegionLabel': 'Сповіщення',
       'treeLevelHint': 'рівень {level}, {position} з {count}',
+    },
+    appleWords: <String, String>{
+      'selectAllButtonLabel': 'Вибрати все',
+      'shareButtonLabel': 'Поділитися…',
     },
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
@@ -6986,6 +7045,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'timePickerMinuteLabel': 'منٹ',
       'toasterRegionLabel': 'اطلاعات',
       'treeLevelHint': 'سطح {level}، {count} میں سے {position}',
+    },
+    appleWords: <String, String>{
+      'selectAllButtonLabel': 'سبھی منتخب کریں',
+      'shareButtonLabel': 'اشتراک کریں...',
     },
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
@@ -7251,6 +7314,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': 'Thông báo',
       'treeLevelHint': 'cấp {level}, {position}/{count}',
     },
+    appleWords: <String, String>{'shareButtonLabel': 'Chia sẻ...'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{'other': '{count} điểm'},
       'chartSeriesCountLabel': <String, String>{'other': '{count} chuỗi'},
@@ -7511,6 +7575,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': '通知',
       'treeLevelHint': '第 {level} 级，第 {position} 项，共 {count} 项',
     },
+    appleWords: <String, String>{'shareButtonLabel': '共享…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{'other': '{count} 个数据点'},
       'chartSeriesCountLabel': <String, String>{'other': '{count} 个系列'},
@@ -7737,6 +7802,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'toasterRegionLabel': '通知',
       'treeLevelHint': '第 {level} 層，第 {position} 項，共 {count} 項',
     },
+    appleWords: <String, String>{'shareButtonLabel': '分享…'},
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{'other': '{count} 個資料點'},
       'chartSeriesCountLabel': <String, String>{'other': '{count} 個系列'},
@@ -7849,6 +7915,11 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'en_AU': RawLocaleData(
     plural: 'one',
     words: _englishWords,
+    appleWords: <String, String>{
+      'lookUpButtonLabel': 'Look up',
+      'shareButtonLabel': 'Share...',
+      'noSpellCheckReplacementsLabel': 'No replacements found',
+    },
     plurals: _englishPlurals,
     eras: <String>['BC', 'AD'],
     months: <String>[
@@ -7959,6 +8030,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'en_CA': RawLocaleData(
     plural: 'one',
     words: _englishWords,
+    appleWords: <String, String>{'shareButtonLabel': 'Share...'},
     plurals: _englishPlurals,
     eras: <String>['BC', 'AD'],
     months: <String>[
@@ -8069,6 +8141,11 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'en_GB': RawLocaleData(
     plural: 'one',
     words: _englishWords,
+    appleWords: <String, String>{
+      'lookUpButtonLabel': 'Look up',
+      'shareButtonLabel': 'Share...',
+      'noSpellCheckReplacementsLabel': 'No replacements found',
+    },
     plurals: _englishPlurals,
     eras: <String>['BC', 'AD'],
     months: <String>[
@@ -8179,6 +8256,11 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'en_IE': RawLocaleData(
     plural: 'one',
     words: _englishWords,
+    appleWords: <String, String>{
+      'lookUpButtonLabel': 'Look up',
+      'shareButtonLabel': 'Share...',
+      'noSpellCheckReplacementsLabel': 'No replacements found',
+    },
     plurals: _englishPlurals,
     eras: <String>['BC', 'AD'],
     months: <String>[
@@ -8289,6 +8371,11 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'en_IN': RawLocaleData(
     plural: 'one',
     words: _englishWords,
+    appleWords: <String, String>{
+      'lookUpButtonLabel': 'Look up',
+      'shareButtonLabel': 'Share...',
+      'noSpellCheckReplacementsLabel': 'No replacements found',
+    },
     plurals: _englishPlurals,
     eras: <String>['BC', 'AD'],
     months: <String>[
@@ -8399,6 +8486,11 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'en_NZ': RawLocaleData(
     plural: 'one',
     words: _englishWords,
+    appleWords: <String, String>{
+      'lookUpButtonLabel': 'Look up',
+      'shareButtonLabel': 'Share...',
+      'noSpellCheckReplacementsLabel': 'No replacements found',
+    },
     plurals: _englishPlurals,
     eras: <String>['BC', 'AD'],
     months: <String>[
@@ -8509,6 +8601,11 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'en_SG': RawLocaleData(
     plural: 'one',
     words: _englishWords,
+    appleWords: <String, String>{
+      'lookUpButtonLabel': 'Look up',
+      'shareButtonLabel': 'Share...',
+      'noSpellCheckReplacementsLabel': 'No replacements found',
+    },
     plurals: _englishPlurals,
     eras: <String>['BC', 'AD'],
     months: <String>[
@@ -8619,6 +8716,11 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'en_ZA': RawLocaleData(
     plural: 'one',
     words: _englishWords,
+    appleWords: <String, String>{
+      'lookUpButtonLabel': 'Look up',
+      'shareButtonLabel': 'Share...',
+      'noSpellCheckReplacementsLabel': 'No replacements found',
+    },
     plurals: _englishPlurals,
     eras: <String>['BC', 'AD'],
     months: <String>[

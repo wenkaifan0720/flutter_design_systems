@@ -728,8 +728,8 @@ void main() {
       );
 
       if (isTargetPlatformiOS) {
-        expect(find.text('Share'), findsOneWidget);
-        await tester.tap(find.text('Share'));
+        expect(find.text('Share...'), findsOneWidget);
+        await tester.tap(find.text('Share...'));
       } else {
         expect(find.text('Share'), findsOneWidget);
         await tester.tap(find.text('Share'));
@@ -15012,7 +15012,7 @@ void main() {
       );
 
       final selectAll = defaultTargetPlatform == TargetPlatform.macOS
-          ? 'Select all'
+          ? 'Select All'
           : 'Select all';
 
       expect(find.text(selectAll), findsNothing);
@@ -16319,7 +16319,7 @@ void main() {
       _expectCupertinoToolbarForCollapsedSelection();
 
       // Press select all.
-      await tester.tap(find.text('Select all'), kind: PointerDeviceKind.mouse);
+      await tester.tap(find.text('Select All'), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
       expect(
         controller.selection,
@@ -19012,14 +19012,14 @@ void _expectCupertinoToolbarForPartialSelection() {
       expect(find.text('Cut'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
-      expect(find.text('Share'), findsOneWidget);
-      expect(find.text('Select all'), findsOneWidget);
+      expect(find.text('Share...'), findsOneWidget);
+      expect(find.text('Select All'), findsOneWidget);
     case TargetPlatform.iOS:
       expect(findMenuButtons(), findsNWidgets(6));
       expect(find.text('Cut'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
-      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Share...'), findsOneWidget);
       expect(find.text('Look Up'), findsOneWidget);
       expect(find.text('Search Web'), findsOneWidget);
     case TargetPlatform.macOS:
@@ -19034,7 +19034,7 @@ void _expectCupertinoToolbarForPartialSelection() {
       expect(find.text('Cut'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
-      expect(find.text('Select all'), findsOneWidget);
+      expect(find.text('Select All'), findsOneWidget);
   }
 }
 
@@ -19052,13 +19052,13 @@ void _expectCupertinoToolbarForFullSelection() {
       expect(find.text('Cut'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
-      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Share...'), findsOneWidget);
     case TargetPlatform.iOS:
       expect(findMenuButtons(), findsNWidgets(6));
       expect(find.text('Cut'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
-      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Share...'), findsOneWidget);
       expect(find.text('Look Up'), findsOneWidget);
       expect(find.text('Search Web'), findsOneWidget);
     case TargetPlatform.fuchsia:
@@ -19085,11 +19085,11 @@ void _expectCupertinoToolbarForCollapsedSelection() {
       expect(find.text('Cut'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
-      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Share...'), findsOneWidget);
     case TargetPlatform.iOS:
       expect(findMenuButtons(), findsNWidgets(2));
       expect(find.text('Paste'), findsOneWidget);
-      expect(find.text('Select all'), findsOneWidget);
+      expect(find.text('Select All'), findsOneWidget);
     case TargetPlatform.fuchsia:
     case TargetPlatform.linux:
     case TargetPlatform.windows:

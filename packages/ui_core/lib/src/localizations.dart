@@ -8,6 +8,13 @@ import 'internal/decimal.dart' as decimal;
 import 'internal/localizations_data.dart';
 import 'internal/segments.dart';
 
+// iOS and macOS, where Material's text field takes its menu's words from
+// CupertinoLocalizations (AdaptiveTextSelectionToolbar.getButtonLabel).
+bool get _onApple => switch (defaultTargetPlatform) {
+  TargetPlatform.iOS || TargetPlatform.macOS => true,
+  _ => false,
+};
+
 /// The text a design system shows or says on its own. The behaviours' text:
 /// the names a screen reader hears for a part with no text of its own (a
 /// carousel, a sheet's barrier, a split view's handle) and the messages they
@@ -604,6 +611,9 @@ abstract class RawWidgetsLocalizations {
 
   // The words of a text field's menus and counter, added in 3.2.0. Each has
   // its English here too, so a class that extends this one keeps working.
+  // The menu's words follow the platform as Material's text field does: on
+  // iOS and macOS `CupertinoLocalizations`' words, elsewhere
+  // `MaterialLocalizations`'.
 
   /// The text selection menu entry that cuts the selection ("Cut"), as
   /// `MaterialLocalizations.cutButtonLabel`.
@@ -615,8 +625,10 @@ abstract class RawWidgetsLocalizations {
   /// The text selection menu entry that pastes ("Paste").
   String get pasteButtonLabel => 'Paste';
 
-  /// The text selection menu entry that selects all the text ("Select all").
-  String get selectAllButtonLabel => 'Select all';
+  /// The text selection menu entry that selects all the text: "Select All"
+  /// on iOS and macOS, as `CupertinoLocalizations.selectAllButtonLabel`, else
+  /// "Select all", as `MaterialLocalizations.selectAllButtonLabel`.
+  String get selectAllButtonLabel => _onApple ? 'Select All' : 'Select all';
 
   /// The text selection menu entry that shows the selection in the
   /// dictionary ("Look Up"), on iOS.
@@ -626,9 +638,11 @@ abstract class RawWidgetsLocalizations {
   /// ("Search Web"), on iOS and Android.
   String get searchWebButtonLabel => 'Search Web';
 
-  /// The text selection menu entry that shares the selection ("Share"), on iOS
-  /// and Android.
-  String get shareButtonLabel => 'Share';
+  /// The text selection menu entry that shares the selection, on iOS and
+  /// Android: "Share..." on iOS (and macOS), as
+  /// `CupertinoLocalizations.shareButtonLabel`,
+  /// else "Share", as `MaterialLocalizations.shareButtonLabel`.
+  String get shareButtonLabel => _onApple ? 'Share...' : 'Share';
 
   /// The text selection menu entry that types text the camera reads ("Scan
   /// text"), iOS's Live Text.
@@ -840,7 +854,7 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get pasteButtonLabel => 'Paste';
 
   @override
-  String get selectAllButtonLabel => 'Select all';
+  String get selectAllButtonLabel => _onApple ? 'Select All' : 'Select all';
 
   @override
   String get lookUpButtonLabel => 'Look Up';
@@ -849,7 +863,7 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get searchWebButtonLabel => 'Search Web';
 
   @override
-  String get shareButtonLabel => 'Share';
+  String get shareButtonLabel => _onApple ? 'Share...' : 'Share';
 
   @override
   String get scanTextButtonLabel => 'Scan text';
@@ -1274,6 +1288,11 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   String _word(String key, String english) => _data.words[key] ?? english;
 
+  // A text selection menu's word: Cupertino's on iOS and macOS where it
+  // differs from Material's.
+  String _menuWord(String key, String english) =>
+      (_onApple ? _data.appleWords[key] : null) ?? _word(key, english);
+
   // [template] with each {name} replaced: a number in the locale's digits.
   String _fill(String template, Map<String, Object> values) =>
       template.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) {
@@ -1527,37 +1546,39 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   String get requiredHint => _word('requiredHint', super.requiredHint);
 
   @override
-  String get cutButtonLabel => _word('cutButtonLabel', super.cutButtonLabel);
+  String get cutButtonLabel =>
+      _menuWord('cutButtonLabel', super.cutButtonLabel);
 
   @override
-  String get copyButtonLabel => _word('copyButtonLabel', super.copyButtonLabel);
+  String get copyButtonLabel =>
+      _menuWord('copyButtonLabel', super.copyButtonLabel);
 
   @override
   String get pasteButtonLabel =>
-      _word('pasteButtonLabel', super.pasteButtonLabel);
+      _menuWord('pasteButtonLabel', super.pasteButtonLabel);
 
   @override
   String get selectAllButtonLabel =>
-      _word('selectAllButtonLabel', super.selectAllButtonLabel);
+      _menuWord('selectAllButtonLabel', super.selectAllButtonLabel);
 
   @override
   String get lookUpButtonLabel =>
-      _word('lookUpButtonLabel', super.lookUpButtonLabel);
+      _menuWord('lookUpButtonLabel', super.lookUpButtonLabel);
 
   @override
   String get searchWebButtonLabel =>
-      _word('searchWebButtonLabel', super.searchWebButtonLabel);
+      _menuWord('searchWebButtonLabel', super.searchWebButtonLabel);
 
   @override
   String get shareButtonLabel =>
-      _word('shareButtonLabel', super.shareButtonLabel);
+      _menuWord('shareButtonLabel', super.shareButtonLabel);
 
   @override
   String get scanTextButtonLabel =>
       _word('scanTextButtonLabel', super.scanTextButtonLabel);
 
   @override
-  String get noSpellCheckReplacementsLabel => _word(
+  String get noSpellCheckReplacementsLabel => _menuWord(
     'noSpellCheckReplacementsLabel',
     super.noSpellCheckReplacementsLabel,
   );

@@ -394,7 +394,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tapAt(at);
       await tester.pumpAndSettle();
-      final labels = ['Cut', 'Copy', 'Paste', 'Look Up', 'Search Web', 'Share'];
+      final labels = [
+        'Cut',
+        'Copy',
+        'Paste',
+        'Look Up',
+        'Search Web',
+        'Share...',
+      ];
       final tops = {for (final l in labels) tester.getTopLeft(find.text(l)).dy};
       expect(tops, hasLength(1));
       expect(
@@ -406,20 +413,70 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
-  testWidgets('the menu speaks the app\'s language', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        RawTextField(controller: _controller('Hallo Welt')),
-        locale: const Locale('de'),
-      ),
-    );
-    await tester.longPressAt(
-      tester.getTopLeft(find.byType(EditableText)) + const Offset(10, 5),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Ausschneiden'), findsOneWidget);
-    expect(find.text('Einsetzen'), findsOneWidget);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  testWidgets(
+    'the menu speaks the app\'s language',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(
+          RawTextField(controller: _controller('Hallo Welt')),
+          locale: const Locale('de'),
+        ),
+      );
+      await tester.longPressAt(
+        tester.getTopLeft(find.byType(EditableText)) + const Offset(10, 5),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Ausschneiden'), findsOneWidget);
+      expect(find.text('Einsetzen'), findsOneWidget);
+      // Cupertino's word on iOS, Material's on Android, as TextField says it.
+      final ios = defaultTargetPlatform == TargetPlatform.iOS;
+      expect(find.text('Teilen…'), ios ? findsOneWidget : findsNothing);
+      expect(find.text('Teilen'), ios ? findsNothing : findsOneWidget);
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
+  testWidgets(
+    'the menu\'s words follow the platform: Cupertino\'s on iOS and macOS, '
+    'Material\'s elsewhere',
+    (tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      String label(ContextMenuButtonType type) => RawTextSelectionMenu.labelOf(
+        context,
+        ContextMenuButtonItem(type: type, onPressed: () {}),
+      );
+      final apple = switch (defaultTargetPlatform) {
+        TargetPlatform.iOS || TargetPlatform.macOS => true,
+        _ => false,
+      };
+      // AdaptiveTextSelectionToolbar.getButtonLabel: CupertinoLocalizations'
+      // words on iOS and macOS, MaterialLocalizations' elsewhere.
+      expect(label(ContextMenuButtonType.cut), 'Cut');
+      expect(label(ContextMenuButtonType.copy), 'Copy');
+      expect(label(ContextMenuButtonType.paste), 'Paste');
+      expect(
+        label(ContextMenuButtonType.selectAll),
+        apple ? 'Select All' : 'Select all',
+      );
+      expect(label(ContextMenuButtonType.lookUp), 'Look Up');
+      expect(label(ContextMenuButtonType.searchWeb), 'Search Web');
+      expect(label(ContextMenuButtonType.share), apple ? 'Share...' : 'Share');
+    },
+    variant: TargetPlatformVariant.all(),
+  );
 
   group('RawTextFormField', () {
     testWidgets('the validator\'s error reaches the builder and resets', (

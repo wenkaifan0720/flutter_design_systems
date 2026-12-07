@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -264,6 +265,86 @@ void main() {
       }
       expect(data.plurals.keys.toSet(), _counted.keys.toSet());
     }
+  });
+
+  test('the menu\'s words: Cupertino\'s on iOS and macOS, Material\'s '
+      'elsewhere, in every locale', () {
+    final menu = <String, String Function(RawWidgetsLocalizations l)>{
+      'cutButtonLabel': (l) => l.cutButtonLabel,
+      'copyButtonLabel': (l) => l.copyButtonLabel,
+      'pasteButtonLabel': (l) => l.pasteButtonLabel,
+      'selectAllButtonLabel': (l) => l.selectAllButtonLabel,
+      'lookUpButtonLabel': (l) => l.lookUpButtonLabel,
+      'searchWebButtonLabel': (l) => l.searchWebButtonLabel,
+      'shareButtonLabel': (l) => l.shareButtonLabel,
+      'noSpellCheckReplacementsLabel': (l) => l.noSpellCheckReplacementsLabel,
+    };
+    try {
+      for (final platform in TargetPlatform.values) {
+        debugDefaultTargetPlatformOverride = platform;
+        final apple =
+            platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+        for (final MapEntry(key: name, value: data) in rawLocaleData.entries) {
+          expect(
+            menu.keys.toSet().containsAll(data.appleWords.keys),
+            isTrue,
+            reason: '$name: an Apple word outside the menu',
+          );
+          final [language, ...region] = name.split('_');
+          final l = RawWidgetsLocalizations.forLocale(
+            Locale(language, region.firstOrNull),
+          );
+          for (final MapEntry(:key, :value) in menu.entries) {
+            expect(
+              value(l),
+              (apple ? data.appleWords[key] : null) ?? data.words[key],
+              reason: '$platform $name $key',
+            );
+          }
+        }
+      }
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  test('the menu\'s words, by platform: English, British English, German', () {
+    String share(TargetPlatform platform, Locale locale) {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        return RawWidgetsLocalizations.forLocale(locale).shareButtonLabel;
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    }
+
+    const en = Locale('en'), gb = Locale('en', 'GB'), de = Locale('de');
+    expect(share(TargetPlatform.iOS, en), 'Share...');
+    expect(share(TargetPlatform.android, en), 'Share');
+    expect(share(TargetPlatform.iOS, gb), 'Share...');
+    expect(share(TargetPlatform.iOS, de), 'Teilen…');
+    expect(share(TargetPlatform.android, de), 'Teilen');
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    try {
+      expect(
+        const DefaultRawWidgetsLocalizations().selectAllButtonLabel,
+        'Select All',
+      );
+      expect(
+        RawWidgetsLocalizations.forLocale(gb).selectAllButtonLabel,
+        'Select all',
+      );
+      expect(
+        RawWidgetsLocalizations.forLocale(gb).lookUpButtonLabel,
+        'Look up',
+      );
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+    expect(
+      const DefaultRawWidgetsLocalizations().selectAllButtonLabel,
+      'Select all',
+    );
   });
 
   test('English: the template ARB says what DefaultRawWidgetsLocalizations '
