@@ -22,8 +22,8 @@
     </div>
     <div class="source" role="tabpanel" id="set-due-date-code" aria-labelledby="set-due-date-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;date-picker&#47;keycap&#47;set_due_date.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> MaterialLocalizations;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span> <span class="hljs-keyword">show</span> RawWidgetsLocalizations;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetDueDate</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SetDueDate({<span class="hljs-keyword">super</span>.key});
@@ -51,7 +51,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(
-            <span class="hljs-string">'Due: <span class="hljs-subst">${MaterialLocalizations.of(context).formatCompactDate(due)}</span>'</span>,
+            <span class="hljs-string">'Due: <span class="hljs-subst">${RawWidgetsLocalizations.of(context).formatMediumDate(due)}</span>'</span>,
           ),
         ],
       ),
@@ -68,6 +68,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;4.0.0&#47;keycap_ui&#47;KeycapDatePicker-class.html">KeycapDatePicker API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;4.1.0&#47;keycap_ui&#47;KeycapDatePicker-class.html">KeycapDatePicker API ↗</a></div>
   <dl><div><dt><code>value</code></dt><dd>The day chosen.</dd></div><div><dt><code>firstDate</code></dt><dd>The first day that can be chosen.</dd></div><div><dt><code>lastDate</code></dt><dd>The last.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the day chosen; null turns it off.</dd></div><div><dt><code>labelText</code></dt><dd>The label above the key.</dd></div><div><dt><code>currentDate</code></dt><dd>Today; the clock&#39;s when null.</dd></div></dl>
 </section>

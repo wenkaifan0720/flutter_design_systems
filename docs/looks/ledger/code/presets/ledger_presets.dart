@@ -207,7 +207,7 @@ LedgerThemeData accountantStyle(LedgerThemeData theme) => _deepened(
 /// Buff paper, a green-black ink and a ledger green.
 LedgerThemeData accountantColors(Brightness brightness) => LedgerThemeData.from(
   paper: const Color(0xFFF3F0DE),
-  ink: const Color(0xFF1C2A24),
+  text: const Color(0xFF1C2A24),
   accent: const Color(0xFF2F6250),
   brightness: brightness,
 );
@@ -252,7 +252,7 @@ LedgerThemeData tillRollStyle(LedgerThemeData theme) => theme.copyWith(
 /// Thermal paper, a soft black and the till's violet.
 LedgerThemeData tillRollColors(Brightness brightness) => LedgerThemeData.from(
   paper: const Color(0xFFFAFAF6),
-  ink: const Color(0xFF242424),
+  text: const Color(0xFF242424),
   accent: const Color(0xFF5A4A8C),
   brightness: brightness,
 );
@@ -291,7 +291,7 @@ LedgerThemeData banknoteStyle(LedgerThemeData theme) => _deepened(
 /// A grey-green note paper, an intaglio ink and an engraver's blue.
 LedgerThemeData banknoteColors(Brightness brightness) => LedgerThemeData.from(
   paper: const Color(0xFFEDEFE6),
-  ink: const Color(0xFF1D2733),
+  text: const Color(0xFF1D2733),
   accent: const Color(0xFF34508F),
   brightness: brightness,
 );
@@ -345,7 +345,7 @@ LedgerThemeData plainStyle(LedgerThemeData theme) {
 /// White paper, a slate ink and a clear blue.
 LedgerThemeData plainColors(Brightness brightness) => LedgerThemeData.from(
   paper: const Color(0xFFFFFFFF),
-  ink: const Color(0xFF17212B),
+  text: const Color(0xFF17212B),
   accent: const Color(0xFF2556C6),
   brightness: brightness,
 );

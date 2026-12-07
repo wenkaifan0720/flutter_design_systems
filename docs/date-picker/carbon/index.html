@@ -69,8 +69,8 @@
     </div>
     <div class="source" role="tabpanel" id="set-due-date-code" aria-labelledby="set-due-date-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;date-picker&#47;carbon&#47;set_due_date.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> MaterialLocalizations;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/carbon_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/carbon_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span> <span class="hljs-keyword">show</span> RawWidgetsLocalizations;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetDueDate</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SetDueDate({<span class="hljs-keyword">super</span>.key});
@@ -98,7 +98,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(
-            <span class="hljs-string">'Due: <span class="hljs-subst">${MaterialLocalizations.of(context).formatCompactDate(due)}</span>'</span>,
+            <span class="hljs-string">'Due: <span class="hljs-subst">${RawWidgetsLocalizations.of(context).formatMediumDate(due)}</span>'</span>,
           ),
         ],
       ),
@@ -115,7 +115,7 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.2.0&#47;carbon_ui&#47;CarbonDatePicker-class.html">CarbonDatePicker API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.2.1&#47;carbon_ui&#47;CarbonDatePicker-class.html">CarbonDatePicker API ↗</a></div>
   <dl><div><dt><code>value</code></dt><dd>The chosen day; null shows <code>hintText</code>.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the day chosen, or null when it is cleared (<code>clearable</code>); null turns the field off.</dd></div><div><dt><code>firstDate</code></dt><dd>The first day it offers.</dd></div><div><dt><code>lastDate</code></dt><dd>The last day it offers.</dd></div><div><dt><code>labelText</code></dt><dd>What it asks for, over it.</dd></div><div><dt><code>label</code></dt><dd>What the field is, drawn over it in place of <code>labelText</code>.</dd></div><div><dt><code>hintText</code></dt><dd>Text shown while no day is chosen.</dd></div><div><dt><code>hint</code></dt><dd>Shown while it is empty, in place of <code>hintText</code>.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>helper</code></dt><dd>Help under it, in place of <code>helperText</code>.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>error</code></dt><dd>What is wrong, under it, in place of <code>errorText</code>; given, the field is wrong.</dd></div><div><dt><code>currentDate</code></dt><dd>Today; null: the clock&#39;s.</dd></div><div><dt><code>selectableDayPredicate</code></dt><dd>Whether a day may be chosen; null: every day between the bounds.</dd></div><div><dt><code>clearable</code></dt><dd>Whether a Clear key shows under the calendar while a day is chosen, calling <code>onChanged</code> with null. False for a day the field must hold.</dd></div><div><dt><code>style</code></dt><dd>Overrides for the field, over <code>CarbonThemeData.datePickerStyle</code> (then <code>CarbonThemeData.textFieldStyle</code>), as <code>CarbonSelect.style</code> reads them.</dd></div><div><dt><code>calendarStyle</code></dt><dd>Overrides for the calendar it opens, over <code>CarbonThemeData.calendarStyle</code>, as <code>CarbonCalendar.style</code> reads them; the sheet it opens in takes <code>CarbonThemeData.popoverStyle</code>.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>

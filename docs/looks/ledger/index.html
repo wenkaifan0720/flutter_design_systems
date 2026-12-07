@@ -722,23 +722,23 @@ import &#39;package:ui_core&#47;ui_core.dart&#39;;
 &#47;&#47; prussian does: a dark ink of the accent&#39;s own colour.
 LedgerThemeData _terracotta(Brightness brightness) =&gt; LedgerThemeData.from(
   paper: const Color(0xFFFBF7F0),
-  ink: const Color(0xFF3D180D),
+  text: const Color(0xFF3D180D),
   accent: const Color(0xFFA63F1F),
   &#47;&#47; A crimson for spending past a limit, so it never reads as the clay seal.
   over: const Color(0xFFA01848),
-  nightPaper: const Color(0xFF17120F),
-  nightInk: const Color(0xFFF6EEE3),
-  nightAccent: const Color(0xFFE08A57),
+  darkPaper: const Color(0xFF17120F),
+  darkText: const Color(0xFFF6EEE3),
+  darkAccent: const Color(0xFFE08A57),
   brightness: brightness,
 );
 
 LedgerThemeData _indigo(Brightness brightness) =&gt; LedgerThemeData.from(
   paper: const Color(0xFFF4F6FA),
-  ink: const Color(0xFF1B1C4B),
+  text: const Color(0xFF1B1C4B),
   accent: const Color(0xFF3A3FD8),
-  nightPaper: const Color(0xFF10141C),
-  nightInk: const Color(0xFFEDF1F7),
-  nightAccent: const Color(0xFF2E6BFF),
+  darkPaper: const Color(0xFF10141C),
+  darkText: const Color(0xFFEDF1F7),
+  darkAccent: const Color(0xFF2E6BFF),
   brightness: brightness,
 );
 
@@ -746,32 +746,32 @@ LedgerThemeData _verdigris(Brightness brightness) =&gt; LedgerThemeData.from(
   paper: const Color(0xFFF3F7F9),
   &#47;&#47; Less of the teal than the other two, so a goal behind (the second ink)
   &#47;&#47; stays apart from money in (the seal).
-  ink: const Color(0xFF172426),
+  text: const Color(0xFF172426),
   accent: const Color(0xFF0B7D8C),
-  nightPaper: const Color(0xFF0F1A1F),
-  nightInk: const Color(0xFFE9EFF4),
-  nightAccent: const Color(0xFF3FB6C6),
+  darkPaper: const Color(0xFF0F1A1F),
+  darkText: const Color(0xFFE9EFF4),
+  darkAccent: const Color(0xFF3FB6C6),
   brightness: brightness,
 );
 
 LedgerThemeData _carbon(Brightness brightness) =&gt; LedgerThemeData.from(
   paper: const Color(0xFFFFFFFF),
-  ink: const Color(0xFF111111),
+  text: const Color(0xFF111111),
   accent: const Color(0xFF111111),
   &#47;&#47; By lamplight the words a step down from white, so the seal stands out
   &#47;&#47; as the one bright mark.
-  nightPaper: const Color(0xFF141414),
-  nightInk: const Color(0xFFE0E0E0),
-  nightAccent: const Color(0xFFFFFFFF),
+  darkPaper: const Color(0xFF141414),
+  darkText: const Color(0xFFE0E0E0),
+  darkAccent: const Color(0xFFFFFFFF),
   brightness: brightness,
 );
 
 LedgerThemeData _prussian(Brightness brightness) =&gt; LedgerThemeData.from(
   paper: const Color(0xFFECE2C8),
-  ink: const Color(0xFF182640),
+  text: const Color(0xFF182640),
   accent: const Color(0xFF1F4E86),
-  nightPaper: const Color(0xFF0F1E33),
-  nightInk: const Color(0xFFECE2C8),
+  darkPaper: const Color(0xFF0F1E33),
+  darkText: const Color(0xFFECE2C8),
   brightness: brightness,
 );
 
@@ -820,7 +820,7 @@ final List&lt;RawNamedPalette&gt; ledgerPalettes = [
     ),
 ];
 </code></pre></details></section>
-<section class="look-facts"><h2>More in Ledger</h2><ul><li><a href="https://pub.dev/documentation/ledger_ui/4.0.0/ledger_ui/LedgerSeal-class.html"><code>LedgerSeal</code></a></li><li><a href="https://pub.dev/documentation/ledger_ui/4.0.0/ledger_ui/LedgerMonthRule-class.html"><code>LedgerMonthRule</code></a></li></ul></section>
+<section class="look-facts"><h2>More in Ledger</h2><ul><li><a href="https://pub.dev/documentation/ledger_ui/4.1.0/ledger_ui/LedgerSeal-class.html"><code>LedgerSeal</code></a></li><li><a href="https://pub.dev/documentation/ledger_ui/4.1.0/ledger_ui/LedgerMonthRule-class.html"><code>LedgerMonthRule</code></a></li></ul></section>
       <section class="directory-section"><h2>Components in Ledger</h2><div class="directory"><section><h3>Actions</h3><ul><li><a data-component="button" href="../../button/ledger/">Button</a></li><li><a data-component="icon-button" href="../../icon-button/ledger/">Icon button</a></li><li><a data-component="button-group" href="../../button-group/ledger/">Button group</a></li><li><a data-component="toggle-group" href="../../toggle-group/ledger/">Toggle group</a></li><li><a data-component="split-button" href="../../split-button/ledger/">Split button</a></li><li><a data-component="link" href="../../link/ledger/">Link</a></li><li><a data-component="keyboard-key" href="../../keyboard-key/ledger/">Keyboard key</a></li></ul></section><section><h3>Inputs</h3><ul><li><a data-component="text-field" href="../../text-field/ledger/">Text field</a></li><li><a data-component="text-area" href="../../text-area/ledger/">Text area</a></li><li><a data-component="search-field" href="../../search-field/ledger/">Search field</a></li><li><a data-component="password-field" href="../../password-field/ledger/">Password field</a></li><li><a data-component="input-group" href="../../input-group/ledger/">Input group</a></li><li><a data-component="one-time-code" href="../../one-time-code/ledger/">One-time code</a></li><li><a data-component="number-field" href="../../number-field/ledger/">Number field</a></li><li><a data-component="select" href="../../select/ledger/">Select</a></li><li><a data-component="combobox" href="../../combobox/ledger/">Combobox</a></li><li><a data-component="multi-select" href="../../multi-select/ledger/">Multi-select</a></li><li><a data-component="checkbox" href="../../checkbox/ledger/">Checkbox</a></li><li><a data-component="radio-group" href="../../radio-group/ledger/">Radio group</a></li><li><a data-component="switch" href="../../switch/ledger/">Switch</a></li><li><a data-component="slider" href="../../slider/ledger/">Slider</a></li><li><a data-component="range-slider" href="../../range-slider/ledger/">Range slider</a></li><li><a data-component="segmented-control" href="../../segmented-control/ledger/">Segmented control</a></li><li><a data-component="chips" href="../../chips/ledger/">Chips</a></li><li><a data-component="file-upload" href="../../file-upload/ledger/">File upload</a></li><li><a data-component="date-picker" href="../../date-picker/ledger/">Date picker</a></li><li><a data-component="date-range-picker" href="../../date-range-picker/ledger/">Date range picker</a></li><li><a data-component="time-picker" href="../../time-picker/ledger/">Time picker</a></li><li><a data-component="calendar" href="../../calendar/ledger/">Inline calendar</a></li><li><a data-component="wheel-picker" href="../../wheel-picker/ledger/">Wheel picker</a></li><li><a data-component="form-field" href="../../form-field/ledger/">Form field</a></li></ul></section><section><h3>Navigation</h3><ul><li><a data-component="app-bar" href="../../app-bar/ledger/">App bar</a></li><li><a data-component="navigation-bar" href="../../navigation-bar/ledger/">Bottom navigation bar</a></li><li><a data-component="navigation-rail" href="../../navigation-rail/ledger/">Navigation rail</a></li><li><a data-component="navigation-drawer" href="../../navigation-drawer/ledger/">Navigation drawer</a></li><li><a data-component="tabs" href="../../tabs/ledger/">Tabs</a></li><li><a data-component="breadcrumbs" href="../../breadcrumbs/ledger/">Breadcrumbs</a></li><li><a data-component="pagination" href="../../pagination/ledger/">Pagination</a></li><li><a data-component="step-progress" href="../../step-progress/ledger/">Step progress</a></li><li><a data-component="page-dots" href="../../page-dots/ledger/">Page indicator dots</a></li><li><a data-component="command-palette" href="../../command-palette/ledger/">Command palette</a></li><li><a data-component="app-shell" href="../../app-shell/ledger/">App shell</a></li></ul></section><section><h3>Containers</h3><ul><li><a data-component="card" href="../../card/ledger/">Card</a></li><li><a data-component="list-row" href="../../list-row/ledger/">List row</a></li><li><a data-component="grouped-list" href="../../grouped-list/ledger/">Grouped list</a></li><li><a data-component="section-header" href="../../section-header/ledger/">Section header</a></li><li><a data-component="disclosure" href="../../disclosure/ledger/">Disclosure</a></li><li><a data-component="table" href="../../table/ledger/">Table</a></li><li><a data-component="data-table" href="../../data-table/ledger/">Data table</a></li><li><a data-component="divider" href="../../divider/ledger/">Divider</a></li><li><a data-component="scroll-area" href="../../scroll-area/ledger/">Scroll area</a></li><li><a data-component="carousel" href="../../carousel/ledger/">Carousel</a></li><li><a data-component="reorderable-list" href="../../reorderable-list/ledger/">Reorderable list</a></li><li><a data-component="swipe-actions" href="../../swipe-actions/ledger/">Swipe actions</a></li><li><a data-component="pull-to-refresh" href="../../pull-to-refresh/ledger/">Pull to refresh</a></li><li><a data-component="timeline" href="../../timeline/ledger/">Timeline</a></li><li><a data-component="avatar" href="../../avatar/ledger/">Avatar</a></li><li><a data-component="avatar-group" href="../../avatar-group/ledger/">Avatar group</a></li><li><a data-component="badge" href="../../badge/ledger/">Count badge</a></li><li><a data-component="tag" href="../../tag/ledger/">Tag</a></li><li><a data-component="media" href="../../media/ledger/">Media with fallback</a></li><li><a data-component="empty-state" href="../../empty-state/ledger/">Empty state</a></li><li><a data-component="description-list" href="../../description-list/ledger/">Description list</a></li></ul></section><section><h3>Overlays</h3><ul><li><a data-component="dialog" href="../../dialog/ledger/">Dialog</a></li><li><a data-component="bottom-sheet" href="../../bottom-sheet/ledger/">Bottom sheet</a></li><li><a data-component="side-sheet" href="../../side-sheet/ledger/">Side sheet</a></li><li><a data-component="action-sheet" href="../../action-sheet/ledger/">Action sheet</a></li><li><a data-component="popover" href="../../popover/ledger/">Popover</a></li><li><a data-component="tooltip" href="../../tooltip/ledger/">Tooltip</a></li><li><a data-component="menu" href="../../menu/ledger/">Menu</a></li><li><a data-component="toast" href="../../toast/ledger/">Toast or snackbar</a></li><li><a data-component="banner" href="../../banner/ledger/">Banner</a></li></ul></section><section><h3>Feedback</h3><ul><li><a data-component="linear-progress" href="../../linear-progress/ledger/">Linear progress</a></li><li><a data-component="circular-progress" href="../../circular-progress/ledger/">Circular progress</a></li><li><a data-component="skeleton" href="../../skeleton/ledger/">Skeleton</a></li><li><a data-component="status-view" href="../../status-view/ledger/">Status view</a></li><li><a data-component="meter" href="../../meter/ledger/">Meter</a></li></ul></section><section><h3>Charts</h3><ul><li><a data-component="line-chart" href="../../line-chart/ledger/">Line chart</a></li><li><a data-component="bar-chart" href="../../bar-chart/ledger/">Bar chart</a></li><li><a data-component="area-chart" href="../../area-chart/ledger/">Area chart</a></li><li><a data-component="pie-chart" href="../../pie-chart/ledger/">Pie or donut chart</a></li><li><a data-component="sparkline" href="../../sparkline/ledger/">Sparkline</a></li></ul></section></div></section>
     </main>
   </div>

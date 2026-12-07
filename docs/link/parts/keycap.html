@@ -31,8 +31,8 @@
   Widget build(BuildContext context) =&gt; KeycapLink(
     child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Reading guide'</span>),
     onPressed: () =&gt; Navigator.of(context).push&lt;<span class="hljs-keyword">void</span>&gt;(
-      PageRouteBuilder&lt;<span class="hljs-keyword">void</span>&gt;(
-        pageBuilder: (context, animation, secondaryAnimation) =&gt; Padding(
+      KeycapPageRoute&lt;<span class="hljs-keyword">void</span>&gt;(
+        builder: (context) =&gt; Padding(
           padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">20</span>),
           child: Center(
             child: Column(
@@ -65,6 +65,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;4.0.0&#47;keycap_ui&#47;KeycapLink-class.html">KeycapLink API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;4.1.0&#47;keycap_ui&#47;KeycapLink-class.html">KeycapLink API ↗</a></div>
   <dl><div><dt><code>onPressed</code></dt><dd>Follows the link; null turns it off.</dd></div><div><dt><code>child</code></dt><dd>The text: usually a <code>Text</code>.</dd></div></dl>
 </section>

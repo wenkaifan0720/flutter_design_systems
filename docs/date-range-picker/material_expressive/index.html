@@ -69,8 +69,7 @@
     </div>
     <div class="source" role="tabpanel" id="book-dates-code" aria-labelledby="book-dates-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;date-range-picker&#47;material_expressive&#47;book_dates.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> MaterialLocalizations;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BookDates</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BookDates({<span class="hljs-keyword">super</span>.key});
@@ -86,9 +85,9 @@
     <span class="hljs-keyword">final</span> start = arrival;
     <span class="hljs-keyword">final</span> end = departure;
     <span class="hljs-keyword">if</span> (start == <span class="hljs-keyword">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">'Choose an arrival date'</span>;
-    <span class="hljs-keyword">final</span> dates = MaterialLocalizations.of(context);
-    <span class="hljs-keyword">if</span> (end == <span class="hljs-keyword">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">'Arrival: <span class="hljs-subst">${dates.formatCompactDate(start)}</span>'</span>;
-    <span class="hljs-keyword">return</span> <span class="hljs-string">'Stay: <span class="hljs-subst">${dates.formatCompactDate(start)}</span> – <span class="hljs-subst">${dates.formatCompactDate(end)}</span>'</span>;
+    <span class="hljs-keyword">final</span> dates = RawWidgetsLocalizations.of(context);
+    <span class="hljs-keyword">if</span> (end == <span class="hljs-keyword">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">'Arrival: <span class="hljs-subst">${dates.formatMediumDate(start)}</span>'</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-string">'Stay: <span class="hljs-subst">${dates.formatMediumDate(start)}</span> – <span class="hljs-subst">${dates.formatMediumDate(end)}</span>'</span>;
   }
 
   <span class="hljs-meta">@override</span>
@@ -127,7 +126,7 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;4.0.0&#47;material_expressive_ui&#47;ExpressiveDateRangePicker-class.html">ExpressiveDateRangePicker API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;4.1.0&#47;material_expressive_ui&#47;ExpressiveDateRangePicker-class.html">ExpressiveDateRangePicker API ↗</a></div>
   <dl><div><dt><code>start</code></dt><dd>First day of the stay.</dd></div><div><dt><code>end</code></dt><dd>Last day of the stay.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the endpoints as they are chosen.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>

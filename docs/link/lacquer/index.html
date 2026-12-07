@@ -78,8 +78,8 @@
   Widget build(BuildContext context) =&gt; LacquerLink(
     Text(<span class="hljs-string">'Reading guide'</span>),
     onPressed: () =&gt; Navigator.of(context).push&lt;<span class="hljs-keyword">void</span>&gt;(
-      PageRouteBuilder&lt;<span class="hljs-keyword">void</span>&gt;(
-        pageBuilder: (context, animation, secondaryAnimation) =&gt; Padding(
+      LacquerPageRoute&lt;<span class="hljs-keyword">void</span>&gt;(
+        builder: (context) =&gt; Padding(
           padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">20</span>),
           child: Center(
             child: Column(
@@ -112,7 +112,7 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;4.0.0&#47;lacquer_ui&#47;LacquerLink-class.html">LacquerLink API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;4.1.0&#47;lacquer_ui&#47;LacquerLink-class.html">LacquerLink API ↗</a></div>
   <dl><div><dt><code>label</code></dt><dd>The label text.</dd></div><div><dt><code>onPressed</code></dt><dd>What a press does; null turns it off.</dd></div><div><dt><code>focusNode</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div><div><dt><code>autofocus</code></dt><dd>Requests focus when the control first appears.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>LacquerThemeData.textButtonStyle</code>: <code>foregroundColor</code> the text, <code>textStyle</code> their style.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>

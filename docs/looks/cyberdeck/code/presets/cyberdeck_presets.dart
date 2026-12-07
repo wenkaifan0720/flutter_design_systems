@@ -181,7 +181,7 @@ CyberdeckColors neonLinePalette(Brightness brightness) {
   );
   return night
       ? inks.copyWith(
-          ground: const Color(0xFF09050F),
+          background: const Color(0xFF09050F),
           surface: const Color(0xFF120A1E),
         )
       : inks;

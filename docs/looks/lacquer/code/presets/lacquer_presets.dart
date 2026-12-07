@@ -70,7 +70,7 @@ LacquerThemeData salon(Brightness brightness) {
   final night = brightness == Brightness.dark;
   final theme = LacquerThemeData.from(
     brightness: brightness,
-    ground: night ? const Color(0xFF17100C) : const Color(0xFFF1E8D8),
+    background: night ? const Color(0xFF17100C) : const Color(0xFFF1E8D8),
     metal: night ? const Color(0xFFD2AC5C) : const Color(0xFF7C5A1E),
     lacquer: night ? const Color(0xFF8E2620) : const Color(0xFF7A1E1A),
     display: const RawTypeface(family: 'Playfair Display', capHeight: 0.708),
@@ -122,7 +122,7 @@ LacquerThemeData brandHouse(Brightness brightness) {
   );
   final theme = LacquerThemeData.from(
     brightness: brightness,
-    ground: night ? const Color(0xFF0F1513) : const Color(0xFFF2F0EA),
+    background: night ? const Color(0xFF0F1513) : const Color(0xFFF2F0EA),
     metal: night ? const Color(0xFFC4A766) : const Color(0xFF6E5A2C),
     lacquer: night ? const Color(0xFF2A7457) : const Color(0xFF1D5A43),
     text: const RawTypeface(family: 'Inter', capHeight: 0.727),
@@ -155,7 +155,7 @@ LacquerThemeData decoOffice(Brightness brightness) {
   final night = brightness == Brightness.dark;
   return LacquerThemeData.from(
     brightness: brightness,
-    ground: night ? const Color(0xFF17191C) : const Color(0xFFECECE8),
+    background: night ? const Color(0xFF17191C) : const Color(0xFFECECE8),
     metal: night ? const Color(0xFFA9A291) : const Color(0xFF625C4E),
     lacquer: night ? const Color(0xFF45556A) : const Color(0xFF34404E),
     text: const RawTypeface(family: 'Inter', capHeight: 0.727),

@@ -22,8 +22,8 @@
     </div>
     <div class="source" role="tabpanel" id="pick-day-code" aria-labelledby="pick-day-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;calendar&#47;sketch&#47;pick_day.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> MaterialLocalizations;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span> <span class="hljs-keyword">show</span> RawWidgetsLocalizations;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">PickDay</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> PickDay({<span class="hljs-keyword">super</span>.key});
@@ -50,7 +50,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(
-            <span class="hljs-string">'Selected: <span class="hljs-subst">${MaterialLocalizations.of(context).formatCompactDate(day)}</span>'</span>,
+            <span class="hljs-string">'Selected: <span class="hljs-subst">${RawWidgetsLocalizations.of(context).formatMediumDate(day)}</span>'</span>,
           ),
         ],
       ),
@@ -67,6 +67,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;4.0.0&#47;sketch_ui&#47;SketchCalendar-class.html">SketchCalendar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;4.1.0&#47;sketch_ui&#47;SketchCalendar-class.html">SketchCalendar API ↗</a></div>
   <dl><div><dt><code>firstDate</code></dt><dd>The first day it offers.</dd></div><div><dt><code>lastDate</code></dt><dd>The last day it offers.</dd></div><div><dt><code>onDateChanged</code></dt><dd>Called with the day chosen; null turns it off.</dd></div><div><dt><code>selectedDate</code></dt><dd>The chosen day.</dd></div><div><dt><code>currentDate</code></dt><dd>Today; null: the clock&#39;s.</dd></div><div><dt><code>selectableDayPredicate</code></dt><dd>Whether a day may be chosen; null: every day between the bounds.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether it takes focus when it first appears.</dd></div></dl>
 </section>

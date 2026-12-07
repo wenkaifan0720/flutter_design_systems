@@ -43,9 +43,9 @@
           <span class="hljs-keyword">final</span> choice = <span class="hljs-keyword">await</span> LedgerActionSheet.<span class="hljs-keyword">show</span>&lt;<span class="hljs-built_in">bool</span>&gt;(
             context,
             title: <span class="hljs-string">'File actions'</span>,
-            acts: <span class="hljs-keyword">const</span> [
-              LedgerSheetAct(<span class="hljs-string">'Pin'</span>, value: <span class="hljs-keyword">true</span>),
-              LedgerSheetAct(<span class="hljs-string">'Unpin'</span>, value: <span class="hljs-keyword">false</span>),
+            actions: <span class="hljs-keyword">const</span> [
+              LedgerSheetAction(<span class="hljs-string">'Pin'</span>, value: <span class="hljs-keyword">true</span>),
+              LedgerSheetAction(<span class="hljs-string">'Unpin'</span>, value: <span class="hljs-keyword">false</span>),
             ],
           );
           <span class="hljs-keyword">if</span> (mounted &amp;&amp; choice != <span class="hljs-keyword">null</span>) setState(() =&gt; pinned = choice);
@@ -67,6 +67,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;4.0.0&#47;ledger_ui&#47;LedgerActionSheet&#47;show.html">LedgerActionSheet.show API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>Names the item or set of actions.</dd></div><div><dt><code>acts</code></dt><dd>Lists the choices in reading order.</dd></div><div><dt><code>message</code></dt><dd>Optional explanation above the choices.</dd></div><div><dt><code>cancelLabel</code></dt><dd>The label on the cancel action.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;4.1.0&#47;ledger_ui&#47;LedgerActionSheet&#47;show.html">LedgerActionSheet.show API ↗</a></div>
+  <dl><div><dt><code>title</code></dt><dd>Names the item or set of actions.</dd></div><div><dt><code>actions</code></dt><dd>Lists the choices in reading order.</dd></div><div><dt><code>message</code></dt><dd>Optional explanation above the choices.</dd></div><div><dt><code>cancelLabel</code></dt><dd>The label on the cancel action.</dd></div></dl>
 </section>
