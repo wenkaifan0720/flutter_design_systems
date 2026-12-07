@@ -7,16 +7,13 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
 import 'ornaments.dart';
-import 'page_transitions.dart';
 
 /// How a [LacquerDecoBorder] cuts each corner: Lacquer's corners are cut,
 /// never rounded (a style's `shape` gives any other outline).
@@ -2590,9 +2587,7 @@ Widget lacquerGlyph(
 }
 
 /// Puts a [LacquerThemeData] over [child]: the lacquer, the type, the
-/// spacing, the tap targets and a Material theme under it for the few
-/// Material pieces the parts stand on (a text field's selection, the page
-/// transitions).
+/// spacing, the tap targets and the selection colours.
 ///
 /// ```dart
 /// LacquerTheme(data: LacquerThemeData.dark(), child: page)
@@ -2667,35 +2662,25 @@ class LacquerTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = _inlaid(data).colors;
-    final bridge = _bridges[data] ??= _materialUnder(data);
-    final outer = Theme.of(context).pageTransitionsTheme;
-    final material =
-        outer == const PageTransitionsTheme() ||
-            outer == bridge.pageTransitionsTheme
-        ? bridge
-        : bridge.copyWith(pageTransitionsTheme: outer);
     Widget under = _InheritedLacquerTheme(
       theme: this,
-      child: Theme(
-        data: material,
-        child: RawSpacingScope(
-          spacing: RawSpacing.fallback,
-          child: RawTapTargetScope(
-            targets: tapTargets,
-            child: DefaultSelectionStyle(
-              cursorColor: colors.metal,
-              selectionColor: colors.metal.withValues(alpha: 0.32),
-              child: IconTheme(
-                data: IconThemeData(color: colors.text, size: 20),
-                child: DefaultTextStyle(
-                  style: data.textTheme.body,
-                  child: RawTypefaceScope.merge(
-                    typefaces: [
-                      data.textTheme.typeface,
-                      data.textTheme.displayTypeface,
-                    ],
-                    child: child,
-                  ),
+      child: RawSpacingScope(
+        spacing: RawSpacing.fallback,
+        child: RawTapTargetScope(
+          targets: tapTargets,
+          child: DefaultSelectionStyle(
+            cursorColor: colors.metal,
+            selectionColor: colors.metal.withValues(alpha: 0.32),
+            child: IconTheme(
+              data: IconThemeData(color: colors.text, size: 20),
+              child: DefaultTextStyle(
+                style: data.textTheme.body,
+                child: RawTypefaceScope.merge(
+                  typefaces: [
+                    data.textTheme.typeface,
+                    data.textTheme.displayTypeface,
+                  ],
+                  child: child,
                 ),
               ),
             ),
@@ -2703,70 +2688,7 @@ class LacquerTheme extends StatelessWidget {
         ),
       ),
     );
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              const _MaterialWords(),
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              const _CupertinoWords(),
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
     return under;
-  }
-
-  static final Expando<ThemeData> _bridges = Expando('LacquerTheme bridges');
-
-  static ThemeData _materialUnder(LacquerThemeData data) {
-    final colors = data.colors;
-    return ThemeData(
-      brightness: colors.brightness,
-      fontFamily: data.textTheme.body.fontFamily,
-      useMaterial3: true,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: lacquerPageTransitions,
-      ),
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: const Color(0x00000000),
-      splashColor: const Color(0x00000000),
-      hoverColor: const Color(0x00000000),
-      focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.background,
-      canvasColor: colors.raised,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: colors.metal,
-        brightness: colors.brightness,
-        primary: colors.metal,
-        onPrimary: colors.onMetal,
-        surface: colors.surface,
-        onSurface: colors.text,
-        error: colors.danger,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: colors.metal,
-        selectionColor: colors.metal.withValues(alpha: 0.32),
-        selectionHandleColor: colors.metal,
-      ),
-    );
   }
 
   @override
@@ -2869,32 +2791,4 @@ class _AnimatedLacquerThemeState extends State<AnimatedLacquerTheme>
 extension LacquerThemeContext on BuildContext {
   /// [LacquerTheme.of] this context.
   LacquerThemeData get lacquerTheme => LacquerTheme.of(this);
-}
-
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
 }

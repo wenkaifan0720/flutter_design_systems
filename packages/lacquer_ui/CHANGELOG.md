@@ -16,6 +16,17 @@ moves your code to the new one.
     `lacquerPaintCheck(night:)` is `dark:`, `lacquerSelectionPlate(rim:)` is `bordered:` and `lacquerPlaque(ink:)`
     is `foregroundColor:`.
 - The API docs use plain Flutter words: typeface, surface, indicator, overlay, text colour, light and dark mode.
+- **Text fields on ui_core.** `LacquerTextField` and every Lacquer part that takes typing are ui_core's
+  `RawTextField`, with Lacquer's own copy and paste menu (`LacquerTextContextMenu`: menu rows on a raised lacquer
+  panel with a brass hairline, one line on a phone, a list on a desktop), selection handles
+  (`LacquerTextSelectionControls`: a brass lozenge on a stem) and lens (`LacquerTextMagnifier`), light and dark. The
+  text, the caret and the well are as before.
+- **No Material under Lacquer.** `LacquerTheme` no longer puts a Material `Theme` or Material's and Cupertino's
+  localizations under its parts: the menu's words come from ui_core's `RawWidgetsLocalizations`. Lacquer's own routes
+  (`LacquerApp`, `LacquerPageRoute`) change pages as before; an app on `MaterialApp` whose `MaterialPageRoute`s should
+  too gives its `ThemeData` `lacquerPageTransitions`.
+- **ui_core and Lucide alone.** lacquer_ui depends on ui_core ^3.2.0 and lucide_icons_flutter, no longer on
+  material_ui or cupertino_ui.
 
 ## 4.0.0
 

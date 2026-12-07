@@ -16,6 +16,7 @@ export 'lacquer/choices.dart'
         LacquerSwitchFace,
         LacquerSwitchIndicator;
 export 'lacquer/collections.dart';
+export 'lacquer/editing.dart';
 export 'lacquer/display.dart';
 export 'lacquer/entry.dart';
 export 'lacquer/feedback.dart';

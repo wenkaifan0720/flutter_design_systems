@@ -1,11 +1,11 @@
 // The well a Lacquer text entry stands in, without its label: the text
 // field's, and the search, password, add-on, combobox and tag fields'.
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:flutter/foundation.dart';
 
+import 'editing.dart';
 import 'corners.dart';
 import 'fonts.dart';
 import 'text_field.dart';
@@ -139,31 +139,34 @@ class LacquerEntryText extends StatelessWidget {
                 color: enabled ? c.textMuted : c.textDisabled,
               ),
             ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          decoration: null,
-          style: style,
-          textAlign: textAlign,
-          cursorColor: c.metal,
-          cursorWidth: 1.5,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          textCapitalization: textCapitalization,
-          autofillHints: autofillHints,
-          inputFormatters: inputFormatters,
-          onChanged: onChanged,
-          onSubmitted: onSubmitted,
-          onEditingComplete: onEditingComplete,
-          enabled: enabled,
-          readOnly: readOnly,
-          autofocus: autofocus,
-          maxLines: maxLines,
-          minLines: minLines,
+      child: RawTextField(
+        controller: controller,
+        focusNode: focusNode,
+        // What Material's field laid under the look's words, the words winning.
+        style: _materialBody.merge(style),
+        textAlign: textAlign,
+        cursorColor: c.metal,
+        cursorWidth: 1.5,
+        obscureText: obscureText,
+        keyboardType: keyboardType,
+        textInputAction: textInputAction,
+        textCapitalization: textCapitalization,
+        autofillHints: autofillHints,
+        inputFormatters: inputFormatters,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        onEditingComplete: onEditingComplete,
+        enabled: enabled,
+        readOnly: readOnly,
+        autofocus: autofocus,
+        maxLines: maxLines,
+        minLines: minLines,
+        keyboardAppearance: c.brightness,
+        contextMenuBuilder: LacquerTextContextMenu.editable,
+        selectionControls: LacquerTextSelectionControls.of(
+          defaultTargetPlatform,
         ),
+        magnifierConfiguration: LacquerTextMagnifier.configuration,
       ),
     );
     return Semantics(
@@ -462,3 +465,16 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
     );
   }
 }
+
+// What Material's text field laid under a style it was given (its theme's
+// body text): every value the given style sets wins over it.
+const TextStyle _materialBody = TextStyle(
+  inherit: false,
+  fontSize: 16,
+  fontWeight: FontWeight.w400,
+  letterSpacing: .5,
+  height: 1.5,
+  textBaseline: TextBaseline.alphabetic,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);

@@ -2,11 +2,7 @@
 /// installed in one widget under another app, in light or dark mode.
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -122,16 +118,14 @@ class LacquerHost extends StatelessWidget {
 /// * the body's type as the default text style;
 /// * a scroll that stretches at its end on Android, as Material's does, with
 ///   no glow, and Lacquer's bar on a desktop;
-/// * ui_core's text ([RawWidgetsLocalizations]), each language's reading
+/// * ui_core's text ([RawWidgetsLocalizations], which words a text field's
+///   copy and paste menu in 30 languages) and each language's reading
 ///   direction (Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu right to
-///   left), and English text for a text field's copy and paste menu in
-///   every language.
+///   left).
 ///
-/// An app's own [localizationsDelegates] come first and win: material_ui's
-/// `GlobalMaterialLocalizations.delegates` word the copy and paste menu in
-/// the app's language. List the languages the app speaks in
-/// [supportedLocales]; Flutter resolves the device's language to one of
-/// them.
+/// An app's own [localizationsDelegates] come first and win. List the
+/// languages the app speaks in [supportedLocales]; Flutter resolves the
+/// device's language to one of them.
 ///
 /// Load the bundled typefaces with [lacquerLoadFonts] after
 /// `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so
@@ -388,17 +382,11 @@ class _LacquerAppState extends State<LacquerApp> {
     super.dispose();
   }
 
-  // The app's own first, then ui_core's, the copy and paste menu's English
-  // words in any language, and each language's direction.
+  // The app's own first, then ui_core's (the copy and paste menu's words
+  // among them), and each language's direction.
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
-    const _EveryLocale<MaterialLocalizations>(
-      DefaultMaterialLocalizations.load,
-    ),
-    const _EveryLocale<CupertinoLocalizations>(
-      DefaultCupertinoLocalizations.load,
-    ),
     _ReadingDirection.delegate,
   ];
 
