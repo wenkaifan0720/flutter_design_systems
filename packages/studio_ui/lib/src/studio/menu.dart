@@ -23,7 +23,7 @@ import 'words.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
 
-/// One action in a menu: words, a glyph, its keys.
+/// One action in a menu: text, a glyph, its keys.
 ///
 /// ```dart
 /// StudioMenuItem(label: Text('Rename'), icon: const Icon(LucideIcons.pencil), onPressed: rename)
@@ -39,19 +39,19 @@ class StudioMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// What it does; null disables it.
   final VoidCallback? onPressed;
 
-  /// A glyph before its words.
+  /// A glyph before its text.
   final Widget? icon;
 
   /// The keys that do it too, printed at its end (`⌘ R`).
   final String? shortcut;
 
-  /// Whether it destroys something: its words in the danger colour.
+  /// Whether it destroys something: its text in the danger colour.
   final bool isDestructiveAction;
 }
 
@@ -186,7 +186,7 @@ class StudioMenuBarMenu {
 }
 
 /// A desktop's menu bar: the menus' titles engraved along a brushed
-/// faceplate; the open menu's title sits in a slot with its words lit, its
+/// faceplate; the open menu's title sits in a slot with its text lit, its
 /// list hanging below it. The arrows cross the bar and walk the lists.
 ///
 /// Built on ui_core's RawMenuBar.
@@ -249,8 +249,8 @@ class StudioMenuBar extends StatelessWidget {
           maxWidth: sized.maxWidth,
         ),
         child: StudioSurface(
-          face: bar.frameOn(
-            c.panelFace.copyWith(
+          decoration: bar.frameOn(
+            c.panelDecoration.copyWith(
               radius: theme.radiusSmall,
               fill: bar.backgroundColor,
               brushed: true,
@@ -295,7 +295,7 @@ class StudioMenuBar extends StatelessWidget {
           style: layered,
           states: states,
           motion: StudioTheme.of(context).motion.lamp,
-          face: c.recessFace.copyWith(
+          decoration: c.recessDecoration.copyWith(
             radius: theme.radiusSmall - 1,
             presence: open || states.contains(WidgetState.hovered) ? 1 : 0,
             focus: states.contains(WidgetState.focused)
@@ -373,7 +373,7 @@ class StudioCommand {
     this.keywords = const [],
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What it does; null disables it.
@@ -382,19 +382,19 @@ class StudioCommand {
   /// The heading it lists under.
   final String? group;
 
-  /// A glyph before its words.
+  /// A glyph before its text.
   final Widget? icon;
 
   /// The keys that do it too.
   final String? shortcut;
 
-  /// Other words that find it.
+  /// Other text that find it.
   final List<String> keywords;
 }
 
 /// A command palette: a search window over a glass list of commands,
 /// grouped under printed headings, that narrows as you type. The arrows
-/// walk the list and Enter runs the lit command; the search keeps the
+/// walk the list and Enter runs the highlighted command; the search keeps the
 /// keyboard throughout (Enter is taken in its editing-complete, never its
 /// submit, so on the web typing carries on).
 ///
@@ -511,7 +511,7 @@ class StudioCommandPalette extends StatelessWidget {
         const SizedBox(height: StudioSpacing.small),
         Flexible(
           child: StudioSurface(
-            face: StudioTheme.of(context).colors.displayFace
+            decoration: StudioTheme.of(context).colors.displayDecoration
                 .copyWith(radius: StudioTheme.of(context).radiusBank),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(
@@ -575,8 +575,8 @@ Widget _panel(BuildContext context, StudioStyle? style, Widget child) {
         ],
       ),
       child: StudioSurface(
-        face: layered.on(
-          c.panelFace.copyWith(radius: theme.radiusPanel, brushed: true),
+        decoration: layered.on(
+          c.panelDecoration.copyWith(radius: theme.radiusPanel, brushed: true),
         ),
         child: Padding(
           padding:

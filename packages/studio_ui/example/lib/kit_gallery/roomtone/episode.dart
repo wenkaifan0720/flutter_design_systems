@@ -38,7 +38,7 @@ class RoomtoneCover extends StatelessWidget {
         dimension: size,
         child: StudioSurface(
           // By night a smoked tile, so it parts from the dark glass.
-          face: theme.colors.readoutFace.copyWith(
+          decoration: theme.colors.readoutDecoration.copyWith(
             radius: size >= 80 ? theme.radiusDisplay : theme.radiusSmall,
             fill: theme.colors.brightness == Brightness.dark
                 ? Color.lerp(theme.colors.readout, theme.colors.onDisplay, 0.12)

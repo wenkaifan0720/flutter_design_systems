@@ -46,7 +46,7 @@ final _keys = <String, Widget Function(bool enabled)>{
   ),
 };
 
-Future<StudioFace> _face(
+Future<StudioDecoration> _face(
   WidgetTester tester,
   Widget key,
   Brightness brightness,
@@ -65,7 +65,7 @@ Future<StudioFace> _face(
   await tester.pumpAndSettle();
   return tester
       .widget<AnimatedStudioSurface>(find.byType(AnimatedStudioSurface).first)
-      .face;
+      .decoration;
 }
 
 void main() {

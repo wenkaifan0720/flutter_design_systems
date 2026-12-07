@@ -2,7 +2,7 @@
 /// stands over the page), [StudioKeyRow] (a toolbar: momentary keys in one
 /// recessed bank), [StudioToggleBank] (latching keys in a bank, each with its
 /// own lamp), [StudioSplitKey] (a key and a narrow key beside it that opens
-/// its other actions), [StudioLink] (printed words with an engraved rule)
+/// its other actions), [StudioLink] (printed text with an engraved rule)
 /// and [StudioKbd] (keyboard keys as small caps).
 library;
 
@@ -17,7 +17,7 @@ import 'parts/corners.dart';
 import 'parts/strip.dart';
 import 'menu.dart';
 import 'select.dart';
-import 'component_themes.dart' show studioTapFloor;
+import 'component_themes.dart' show studioMinTapTargetSize;
 import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
@@ -29,14 +29,14 @@ Color _ring(StudioColors c, Set<WidgetState> states) =>
     : c.focusRing.withValues(alpha: 0);
 
 // An ordinary key's face in [states]; [latched] holds it down.
-StudioFace _keyFace(
+StudioDecoration _keyFace(
   StudioColors c,
   Set<WidgetState> states, {
   bool latched = false,
   double? radius,
 }) {
   final disabled = states.contains(WidgetState.disabled);
-  return c.keyFace
+  return c.keyDecoration
       .copyWith(
         radius: radius,
         travel: latched || states.contains(WidgetState.pressed) ? 1 : 0,
@@ -58,10 +58,13 @@ StudioFace _keyFace(
 
 // The graphite main key's face in [states]; disabled, an ordinary disabled
 // key with its lamp out.
-StudioFace _litFace(StudioColors c, Set<WidgetState> states, double radius) =>
-    states.contains(WidgetState.disabled)
+StudioDecoration _litFace(
+  StudioColors c,
+  Set<WidgetState> states,
+  double radius,
+) => states.contains(WidgetState.disabled)
     ? _keyFace(c, states, radius: radius)
-    : c.litKeyFace.copyWith(
+    : c.litKeyDecoration.copyWith(
         radius: radius,
         travel: states.contains(WidgetState.pressed) ? 1 : 0,
         foreground: c.onLitKey,
@@ -191,7 +194,7 @@ class StudioFloatingKey extends StatelessWidget {
             child: AnimatedStudioSurface(
               style: layered,
               states: states,
-              face: face,
+              decoration: face,
               child: label == null
                   ? Center(child: glyph)
                   : Padding(
@@ -210,7 +213,7 @@ class StudioFloatingKey extends StatelessWidget {
                           const SizedBox(width: StudioSpacing.small),
                           RawCapCenter(
                             capHeightFactor: theme.capHeightFactor,
-                            child: StudioWords(
+                            child: StudioSlotText(
                               label!,
                               maxLines: 1,
                               style: theme.textTheme.label
@@ -334,7 +337,7 @@ class StudioKeyRow extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: StudioSurface(
-          face: c.recessFace.copyWith(
+          decoration: c.recessDecoration.copyWith(
             radius: theme.radiusBank,
             borderRadius: outer,
           ),
@@ -382,7 +385,7 @@ class StudioKeyRow extends StatelessWidget {
                             child: AnimatedStudioSurface.inBank(
                               style: layered,
                               states: states,
-                              face: face,
+                              decoration: face,
                               child: Padding(
                                 padding:
                                     layered.padding(
@@ -412,7 +415,7 @@ class StudioKeyRow extends StatelessWidget {
                                     if (!item.iconOnly)
                                       RawCapCenter(
                                         capHeightFactor: theme.capHeightFactor,
-                                        child: StudioWords(
+                                        child: StudioSlotText(
                                           item.label,
                                           maxLines: 1,
                                           style: theme.textTheme.label
@@ -497,7 +500,7 @@ class StudioToggleBank<T> extends StatelessWidget {
   /// Each key's legend (its name, when it shows a glyph).
   final String Function(T value) labelOf;
 
-  /// Each key's legend as a widget, in place of [labelOf]'s words (which stay its name): a `Text` is drawn in the
+  /// Each key's legend as a widget, in place of [labelOf]'s text (which stay its name): a `Text` is drawn in the
   /// key's lettering, its own style merged over it.
   final Widget Function(BuildContext context, T value)? labelBuilder;
 
@@ -540,7 +543,7 @@ class StudioToggleBank<T> extends StatelessWidget {
     return SizedBox(
       height: height,
       child: StudioSurface(
-        face: c.recessFace.copyWith(
+        decoration: c.recessDecoration.copyWith(
           radius: theme.radiusBank,
           borderRadius: outer,
         ),
@@ -601,7 +604,7 @@ class StudioToggleBank<T> extends StatelessWidget {
                   child: AnimatedStudioSurface.inBank(
                     style: layered,
                     states: states,
-                    face: face,
+                    decoration: face,
                     child: Padding(
                       padding:
                           layered.padding(Directionality.of(context)) ??
@@ -785,14 +788,14 @@ class StudioSplitKey extends StatelessWidget {
         final ink = face.foreground ?? c.onKey;
         final glowing = lit && !now.contains(WidgetState.disabled);
         return RawTapTargetPadding(
-          minSize: studioTapFloor(context, layered.tapTargetSize),
+          minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
           child: SizedBox(
             height: height,
             width: part == RawSplitPart.toggle ? height * 0.8 : null,
             child: AnimatedStudioSurface(
               style: layered,
               states: states,
-              face: face,
+              decoration: face,
               child: part == RawSplitPart.main
                   ? Padding(
                       padding:
@@ -813,7 +816,7 @@ class StudioSplitKey extends StatelessWidget {
                           ],
                           RawCapCenter(
                             capHeightFactor: theme.capHeightFactor,
-                            child: StudioWords(
+                            child: StudioSlotText(
                               label,
                               maxLines: 1,
                               style: theme.textTheme.label
@@ -889,7 +892,7 @@ class StudioSplitKey extends StatelessWidget {
   }
 }
 
-/// Words that go somewhere, printed in the legend's ink over a fine
+/// Words that go somewhere, printed in the legend's colour over a fine
 /// engraved rule. A press sinks a recess under them; the keyboard's link
 /// has the focus ring round it. A null [onPressed] greys it.
 ///
@@ -908,7 +911,7 @@ class StudioLink extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Where it goes; null greys it.
@@ -945,14 +948,14 @@ class StudioLink extends StatelessWidget {
             )
             .merge(layered.textStyle);
         return RawTapTargetPadding(
-          minSize: studioTapFloor(context, layered.tapTargetSize),
+          minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
           child: AnimatedStudioSurface(
             style: layered,
             states: states,
             // An app's outline, line, relief and shadows on the recess a
             // press shows.
-            face: layered.frameOn(
-              c.recessFace.copyWith(
+            decoration: layered.frameOn(
+              c.recessDecoration.copyWith(
                 radius: theme.radiusSmall,
                 presence: states.contains(WidgetState.pressed) ? 1 : 0,
                 focus: _ring(c, states),
@@ -962,7 +965,7 @@ class StudioLink extends StatelessWidget {
               padding:
                   layered.padding(Directionality.of(context)) ??
                   const EdgeInsets.symmetric(horizontal: StudioSpacing.hair),
-              child: StudioWords(label, style: text),
+              child: StudioSlotText(label, style: text),
             ),
           ),
         );
@@ -985,7 +988,7 @@ class StudioLink extends StatelessWidget {
 /// engraved: `StudioKbd(['Ctrl', 'K'])`. A screen reader hears
 /// [semanticLabel], or the keys one after another. [StudioKbd.shortcut]
 /// shows a whole shortcut, a cap a key, in the platform's order and the
-/// reader's words (ui_core's), and says it as a menu does.
+/// reader's text (ui_core's), and says it as a menu does.
 ///
 /// Reads [style]'s `fill`, `foreground`, `minimumSize` and `textStyle` for
 /// each cap, then [StudioComponentThemes.kbd].
@@ -999,8 +1002,8 @@ class StudioKbd extends StatelessWidget {
     : shortcut = null;
 
   /// A cap for each key of [shortcut], in the platform's order and the
-  /// reader's words; a screen reader hears it as a menu says it ("Ctrl+K").
-  /// Apple's keys are words (Command, Option): Barlow draws no ⌘ ⌥ ⇧ ⌃.
+  /// reader's text; a screen reader hears it as a menu says it ("Ctrl+K").
+  /// Apple's keys are text (Command, Option): Barlow draws no ⌘ ⌥ ⇧ ⌃.
   ///
   /// ```dart
   /// const StudioKbd.shortcut(SingleActivator(LogicalKeyboardKey.keyK, control: true))
@@ -1053,7 +1056,9 @@ class StudioKbd extends StatelessWidget {
             ConstrainedBox(
               constraints: BoxConstraints(minWidth: side, minHeight: side),
               child: StudioSurface(
-                face: layered.on(c.keyFace.copyWith(radius: theme.radiusSmall)),
+                decoration: layered.on(
+                  c.keyDecoration.copyWith(radius: theme.radiusSmall),
+                ),
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??

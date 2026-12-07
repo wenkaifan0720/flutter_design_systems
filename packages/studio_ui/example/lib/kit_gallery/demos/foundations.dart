@@ -18,12 +18,12 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) {
             final c = StudioTheme.of(context).colors;
-            Widget swatch(String name, StudioFace face) => Column(
+            Widget swatch(String name, StudioDecoration face) => Column(
               children: [
                 SizedBox(
                   width: 96,
                   height: 64,
-                  child: StudioSurface(face: face),
+                  child: StudioSurface(decoration: face),
                 ),
                 const SizedBox(height: StudioSpacing.small),
                 Text(name),
@@ -33,21 +33,25 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
               children: [
                 swatch(
                   'Raised',
-                  c.keyFace.copyWith(radius: context.studioTheme.radiusKey),
+                  c.keyDecoration.copyWith(
+                    radius: context.studioTheme.radiusKey,
+                  ),
                 ),
                 swatch(
                   'Level',
-                  c.panelFace.copyWith(radius: context.studioTheme.radiusPanel),
+                  c.panelDecoration.copyWith(
+                    radius: context.studioTheme.radiusPanel,
+                  ),
                 ),
                 swatch(
                   'Sunk',
-                  c.displayFace.copyWith(
+                  c.displayDecoration.copyWith(
                     radius: context.studioTheme.radiusDisplay,
                   ),
                 ),
                 swatch(
                   'Readout',
-                  c.readoutFace.copyWith(
+                  c.readoutDecoration.copyWith(
                     radius: context.studioTheme.radiusSmall,
                   ),
                 ),
@@ -293,7 +297,9 @@ class _PresetTile extends StatelessWidget {
                   // The readout glass and its figures: lit glass under dark
                   // figures by day, figures glowing on dark glass by night.
                   StudioSurface(
-                    face: c.readoutFace.copyWith(radius: theme.radiusKey),
+                    decoration: c.readoutDecoration.copyWith(
+                      radius: theme.radiusKey,
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: StudioSpacing.small - 2,

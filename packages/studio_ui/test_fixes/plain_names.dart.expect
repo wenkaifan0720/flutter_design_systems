@@ -1,0 +1,53 @@
+// Each name studio_ui 4.1.0 renamed, used once; dart fix renames it (plain_names.dart.expect).
+import 'package:studio_ui/studio_parts.dart';
+
+dynamic any;
+
+void constructors(StudioColors c, Canvas canvas, StudioLight light) {
+  const StudioDecoration(
+    fill: Color(0xFF000000),
+    fillLow: Color(0xFF000000),
+    depth: StudioDepth.raised,
+    edge: Color(0xFF000000),
+  );
+  StudioSurface(decoration: any);
+  AnimatedStudioSurface(decoration: any);
+  AnimatedStudioSurface.inBank(decoration: any);
+  StudioDecorationPainter(decoration: any, light: light);
+  const StudioDisplayTech(color: Color(0xFF000000), unlitColor: Color(0xFF000000));
+  StudioSegmentFigures(text: '12', height: 20, color: any, unlit: any);
+  const StudioSlotText(Text('Play'));
+  paintStudioDecoration(canvas, Rect.zero, any, light);
+  studioMinTapTargetSize(any, const Size(48, 48));
+  studioTextOr(null, 'Name');
+  StudioColors.textOn(const Color(0xFF000000));
+}
+
+void members(
+  StudioColors c,
+  StudioDecoration face,
+  StudioSurface surface,
+  AnimatedStudioSurface animated,
+  StudioDecorationPainter painter,
+  StudioDisplayTech tech,
+  StudioSegmentFigures figures,
+  RawStyleOf style,
+) {
+  face.edge;
+  face.copyWith(edge: any);
+  surface.decoration;
+  animated.decoration;
+  painter.decoration;
+  tech.color;
+  tech.unlitColor;
+  tech.copyWith(color: any, unlitColor: any);
+  figures.color;
+  c.keyDecoration;
+  c.litKeyDecoration;
+  c.litKeyDangerDecoration;
+  c.panelDecoration;
+  c.displayDecoration;
+  c.readoutDecoration;
+  c.recessDecoration;
+  style.edgeLight;
+}

@@ -92,8 +92,8 @@ class _Scope extends StatelessWidget {
           SizedBox(
             height: height,
             child: StudioSurface(
-              face: layered.reliefOn(
-                c.readoutFace.copyWith(radius: theme.radiusDisplay),
+              decoration: layered.reliefOn(
+                c.readoutDecoration.copyWith(radius: theme.radiusDisplay),
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -150,7 +150,7 @@ abstract class _AxesPainter extends CustomPainter {
   final List<StudioSeries> series;
   final TextDirection direction;
 
-  /// The reader's words, whose digits the scale's figures are set in; the
+  /// The reader's text, whose digits the scale's figures are set in; the
   /// chart gives them before the painter paints.
   late final RawWidgetsLocalizations words;
 

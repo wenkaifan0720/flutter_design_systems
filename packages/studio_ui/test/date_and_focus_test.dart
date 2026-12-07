@@ -132,7 +132,7 @@ bool _framed(WidgetTester tester) => tester
         matching: find.byType(StudioSurface),
       ),
     )
-    .any((s) => s.face.radius == StudioThemeData.light().radiusBank);
+    .any((s) => s.decoration.radius == StudioThemeData.light().radiusBank);
 
 void main() {
   setUpAll(studioLoadFonts);
@@ -275,7 +275,10 @@ void main() {
             )
             .first;
         // No ring drawn apart from the part.
-        expect(tester.widget<AnimatedStudioSurface>(face).face.focus.a, 0);
+        expect(
+          tester.widget<AnimatedStudioSurface>(face).decoration.focus.a,
+          0,
+        );
         _expectFittedLight(tester, face, before, after);
       });
     }
@@ -304,7 +307,7 @@ void main() {
             matching: find.byType(AnimatedStudioSurface),
           )
           .first;
-      expect(tester.widget<AnimatedStudioSurface>(slot).face.focus.a, 0);
+      expect(tester.widget<AnimatedStudioSurface>(slot).decoration.focus.a, 0);
       _expectFittedLight(tester, slot, before, after);
     });
   }

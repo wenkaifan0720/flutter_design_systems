@@ -35,7 +35,7 @@ Widget _panel(
     Directionality.of(context),
   );
   final face = layered.on(
-    c.panelFace.copyWith(radius: theme.radiusPanel, brushed: true),
+    c.panelDecoration.copyWith(radius: theme.radiusPanel, brushed: true),
   );
   return ConstrainedBox(
     constraints: layered.within(BoxConstraints(maxWidth: width)),
@@ -52,7 +52,7 @@ Widget _panel(
         ],
       ),
       child: StudioSurface(
-        face: face,
+        decoration: face,
         child: Padding(
           padding:
               layered.padding(Directionality.of(context)) ??
@@ -209,7 +209,7 @@ class StudioHoverCard extends StatelessWidget {
 ///
 /// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (above the thing,
-/// below where there is no room); Studio paints the readout, fading it in
+/// below where there is no space); Studio paints the readout, fading it in
 /// and out with the tooltip.
 ///
 /// Reads [style]'s `fill`, `foreground` and `textStyle`, its outline (`side`, `shape`, `borderRadius`,
@@ -232,7 +232,7 @@ class StudioTooltip extends StatelessWidget {
   final String message;
 
   /// What the tip shows in [message]'s place: a [Text] in the tip's lettering, or any widget (a shortcut's keys, a
-  /// glyph beside words). A screen reader still hears [message].
+  /// glyph beside text). A screen reader still hears [message].
   final Widget? content;
 
   /// What it names.
@@ -307,7 +307,7 @@ class StudioTooltip extends StatelessWidget {
                       color: layered.foregroundColor ?? c.onReadout,
                       size: layered.iconSize ?? StudioIconSizes.small,
                     ),
-                    child: StudioWords(
+                    child: StudioSlotText(
                       content ?? Text(message),
                       style: layered.text(
                         theme.textTheme.caption.copyWith(
@@ -419,7 +419,9 @@ class _SidePanel extends StatelessWidget {
         ],
       ),
       child: StudioSurface(
-        face: layered.on(c.panelFace.copyWith(radius: 0, brushed: true)),
+        decoration: layered.on(
+          c.panelDecoration.copyWith(radius: 0, brushed: true),
+        ),
         child: Padding(
           padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
           child: Column(
@@ -534,7 +536,7 @@ Future<T?> showStudioActionSheet<T>({
           SizedBox(
             height: theme.controlHeight + 4,
             child: StudioButton(
-              StudioWords(a.label),
+              StudioSlotText(a.label),
               icon: a.icon,
               isDestructiveAction: a.isDestructiveAction,
               onPressed: () => Navigator.of(context).pop(a.value),

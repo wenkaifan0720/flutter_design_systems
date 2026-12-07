@@ -85,7 +85,7 @@ List<Color> _rims(WidgetTester tester) => [
   for (final s in tester.widgetList<AnimatedStudioSurface>(
     find.byType(AnimatedStudioSurface),
   ))
-    s.face.rim,
+    s.decoration.edge,
 ];
 
 void main() {

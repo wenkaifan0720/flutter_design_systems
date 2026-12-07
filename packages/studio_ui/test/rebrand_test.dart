@@ -219,11 +219,11 @@ Future<void> _pump(WidgetTester tester, Brightness b, double width) async {
 }
 
 /// The face a part's surface moves to.
-List<StudioFace> _faces(WidgetTester tester, Finder part) => [
+List<StudioDecoration> _faces(WidgetTester tester, Finder part) => [
   for (final w in tester.widgetList<AnimatedStudioSurface>(
     find.descendant(of: part, matching: find.byType(AnimatedStudioSurface)),
   ))
-    w.face,
+    w.decoration,
 ];
 
 void main() {

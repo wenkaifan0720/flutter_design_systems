@@ -10,7 +10,7 @@ class StudioStepperGlyph extends StatelessWidget {
   /// A glyph in [color].
   const StudioStepperGlyph({super.key, required this.color});
 
-  /// The wedges' ink.
+  /// The wedges' colour.
   final Color color;
 
   @override

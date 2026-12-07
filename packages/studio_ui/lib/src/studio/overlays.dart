@@ -69,7 +69,7 @@ class _ClearOfKeyboard extends StatelessWidget {
 }
 
 /// Raises [builder]'s dialog (a [StudioDialog]) over the page on ui_core's
-/// RawModalDialogRoute: the room's lights lower and the module rises toward
+/// RawModalDialogRoute: the page dims and the module rises toward
 /// the light, from 96% of its size to its own, on a spring
 /// ([StudioMotion.overlay]); under Reduce Motion it fades. Focus
 /// moves into it and stays there, and goes back to what held it as it
@@ -221,7 +221,9 @@ class StudioDialog extends StatelessWidget {
               ],
             ),
             child: StudioSurface(
-              face: layered.on(c.panelFace.copyWith(radius: theme.radiusPanel)),
+              decoration: layered.on(
+                c.panelDecoration.copyWith(radius: theme.radiusPanel),
+              ),
               child: Padding(
                 padding:
                     layered.padding(Directionality.of(context)) ??
@@ -231,7 +233,7 @@ class StudioDialog extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     ExcludeSemantics(
-                      child: StudioWords(
+                      child: StudioSlotText(
                         title,
                         style: layered.text(
                           theme.textTheme.title.copyWith(
@@ -301,7 +303,7 @@ const double _leastActionWidth = 112;
 
 /// Raises [builder]'s content in a [StudioSheet] from the bottom edge on
 /// ui_core's RawBottomSheetRoute: a drawer of metal sliding out on its
-/// runners, the room's lights lowering; under Reduce Motion it fades. A drag
+/// runners, the page dimming; under Reduce Motion it fades. A drag
 /// takes it down with the finger; let go past half way, or flung, it closes.
 /// Tapping the scrim (when [barrierDismissible]), Escape or Back close it;
 /// its finger slot and its close key are a screen reader's ways out. Focus
@@ -467,7 +469,7 @@ class StudioSheetPage<T> extends Page<T> {
         reverseTransitionDuration: const Duration(milliseconds: 240),
         pageBuilder: (context, _, _) => scoped(
           StudioSurface(
-            face: theme.colors.panelFace.copyWith(radius: 0),
+            decoration: theme.colors.panelDecoration.copyWith(radius: 0),
             child: current(context),
           ),
         ),
@@ -596,8 +598,8 @@ class StudioSheet extends StatelessWidget {
                 : StudioCornerClipper(corners, Directionality.of(context)),
             borderRadius: BorderRadius.vertical(top: top),
             child: StudioSurface(
-              face: layered
-                  .on(c.panelFace.copyWith(radius: 0))
+              decoration: layered
+                  .on(c.panelDecoration.copyWith(radius: 0))
                   .copyWith(borderRadius: corners),
               child: SafeArea(
                 top: false,
@@ -622,7 +624,7 @@ class StudioSheet extends StatelessWidget {
                                   Expanded(
                                     child: Semantics(
                                       header: true,
-                                      child: StudioWords(
+                                      child: StudioSlotText(
                                         title!,
                                         style: layered.text(
                                           theme.textTheme.title.copyWith(
@@ -676,7 +678,7 @@ class StudioSheet extends StatelessWidget {
                                   height: _slotHeight,
                                   child: AnimatedStudioSurface(
                                     motion: StudioTheme.of(context).motion.lamp,
-                                    face: c.recessFace.copyWith(
+                                    decoration: c.recessDecoration.copyWith(
                                       radius: _slotHeight / 2,
                                       focus:
                                           states.contains(WidgetState.focused)
@@ -740,7 +742,7 @@ class _CloseKey extends StatelessWidget {
       builder: (context, states, _) => SizedBox.square(
         dimension: theme.controlHeight,
         child: AnimatedStudioSurface(
-          face: c.keyFace.copyWith(
+          decoration: c.keyDecoration.copyWith(
             radius: StudioTheme.of(context).radiusKey,
             travel: states.contains(WidgetState.pressed) ? 1 : 0,
             focus: states.contains(WidgetState.focused)
@@ -759,8 +761,8 @@ class _CloseKey extends StatelessWidget {
 }
 
 /// Hosts toasts over [child]: each a strip of readout glass (pale and lit
-/// from behind by day, dark by night) with its lamp lit, its message in the
-/// readout's words, its action a lit legend, rising from the foot of the
+/// from behind in light mode, dark in dark mode) with its lamp lit, its message in the
+/// readout's text, its action a lit legend, rising from the foot of the
 /// screen. Put it above the app's navigator (`WidgetsApp.builder`)
 /// and show one with [showStudioToast].
 ///
@@ -848,8 +850,8 @@ class _Toast extends StatelessWidget {
             ],
           ),
           child: StudioSurface(
-            face: layered.on(
-              c.readoutFace.copyWith(
+            decoration: layered.on(
+              c.readoutDecoration.copyWith(
                 radius: theme.radiusDisplay,
                 depth: StudioDepth.level,
                 focus: details.focused ? c.focusRing : null,
@@ -961,7 +963,7 @@ class _ToastKey extends StatelessWidget {
           maxWidth: square ? _keySide : double.infinity,
         ),
         child: AnimatedStudioSurface(
-          face: StudioFace(
+          decoration: StudioDecoration(
             fill: c.readoutLow,
             fillLow: c.readoutLow,
             depth: StudioDepth.sunk,

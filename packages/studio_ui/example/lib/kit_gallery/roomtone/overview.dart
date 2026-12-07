@@ -31,7 +31,7 @@ class RoomtoneOverview extends StatelessWidget {
     // The pitch's name stands over its card as the player's does over the
     // player, so on a desk the two cards' tops meet one line.
     final card = StudioSurface(
-      face: c.panelFace.copyWith(
+      decoration: c.panelDecoration.copyWith(
         radius: context.studioTheme.radiusPanel,
         brushed: false,
       ),

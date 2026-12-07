@@ -1,5 +1,5 @@
 /// A strip of keys or legends that scrolls sideways when it is wider than
-/// its room (a bank of keys at 200% text on a phone, say), and stands still
+/// its space (a bank of keys at 200% text on a phone, say), and stands still
 /// when it fits.
 library;
 
@@ -7,10 +7,10 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// [child] (a row of keys or legends) in its room, scrolled sideways when
-/// it is wider. With [fill] it stands at least as wide as its room (a
+/// [child] (a row of keys or legends) in its space, scrolled sideways when
+/// it is wider. With [fill] it stands at least as wide as its space (a
 /// strip whose line runs the width). Only a strip that scrolls is clipped
-/// (a focus ring drawn just outside the room still shows): one that fits
+/// (a focus ring drawn just outside the space still shows): one that fits
 /// keeps every glow and shadow round its keys.
 class StudioStrip extends StatefulWidget {
   /// A strip of [child].
@@ -19,7 +19,7 @@ class StudioStrip extends StatefulWidget {
   /// The row.
   final Widget child;
 
-  /// Whether it stands at least its room's width.
+  /// Whether it stands at least as wide as the space it has.
   final bool fill;
 
   @override
@@ -63,7 +63,7 @@ class _StudioStripState extends State<StudioStrip> {
 }
 
 // The room, grown by [by] on every side.
-/// How far a key's focus light reaches past its face: its lit edge and the
+/// How far a key's focus light reaches past its surface: its lit edge and the
 /// glow round it. A strip that scrolls clips this far out, no nearer.
 const double _focusReach = 2 + StudioMetrics.focusWidth;
 

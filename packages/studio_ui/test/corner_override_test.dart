@@ -181,33 +181,34 @@ StudioStyle _with(RawCorners c) =>
 const _part = ValueKey('part');
 
 // Every face under the part, where it stands on screen.
-List<(Rect, StudioFacePainter)> _faces(WidgetTester tester) => [
+List<(Rect, StudioDecorationPainter)> _faces(WidgetTester tester) => [
   for (final e
       in find
           .descendant(of: find.byKey(_part), matching: find.byType(CustomPaint))
           .evaluate())
     if (e.renderObject case final RenderCustomPaint ro
         when ro.hasSize &&
-            (ro.painter ?? ro.foregroundPainter) is StudioFacePainter)
+            (ro.painter ?? ro.foregroundPainter) is StudioDecorationPainter)
       (
         MatrixUtils.transformRect(
           ro.getTransformTo(null),
           Offset.zero & ro.size,
         ),
-        (ro.painter ?? ro.foregroundPainter)! as StudioFacePainter,
+        (ro.painter ?? ro.foregroundPainter)! as StudioDecorationPainter,
       ),
 ];
 
-(Rect, StudioFacePainter) _outer(List<(Rect, StudioFacePainter)> faces) =>
-    faces.reduce(
-      (a, b) => a.$1.width * a.$1.height >= b.$1.width * b.$1.height ? a : b,
-    );
+(Rect, StudioDecorationPainter) _outer(
+  List<(Rect, StudioDecorationPainter)> faces,
+) => faces.reduce(
+  (a, b) => a.$1.width * a.$1.height >= b.$1.width * b.$1.height ? a : b,
+);
 
-BorderRadius _radii(StudioFacePainter p) =>
-    p.face.borderRadius?.resolve(p.textDirection ?? TextDirection.ltr) ??
-    BorderRadius.circular(p.face.radius);
+BorderRadius _radii(StudioDecorationPainter p) =>
+    p.decoration.borderRadius?.resolve(p.textDirection ?? TextDirection.ltr) ??
+    BorderRadius.circular(p.decoration.radius);
 
-Future<List<(Rect, StudioFacePainter)>> _show(
+Future<List<(Rect, StudioDecorationPainter)>> _show(
   WidgetTester tester,
   Widget part,
   TextDirection direction, {

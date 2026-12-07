@@ -288,7 +288,7 @@ class _StudioFaderState extends State<StudioFader> {
     // An app's outline, rim, relief and shadows on the slot.
     final framed = layered
         .frameOn(
-          const StudioFace(
+          const StudioDecoration(
             fill: Color(0x00000000),
             fillLow: Color(0x00000000),
             depth: StudioDepth.sunk,
@@ -305,7 +305,7 @@ class _StudioFaderState extends State<StudioFader> {
         capRadius: StudioTheme.of(context).radiusCap,
         slotRadii: framed.borderRadius?.resolve(Directionality.of(context)),
         slotShape: framed.shape,
-        slotRim: framed.rim,
+        slotRim: framed.edge,
         relief: framed.relief,
         shadows: framed.shadows,
         t: _t,
@@ -561,17 +561,17 @@ class _FaderPainter extends CustomPainter {
       run + StudioFader.slot,
       StudioFader.slot,
     );
-    paintStudioFace(
+    paintStudioDecoration(
       canvas,
       slot,
-      StudioFace(
+      StudioDecoration(
         fill: c.slot,
         fillLow: Color.lerp(c.slot, c.shadow, 0.3)!,
         depth: StudioDepth.sunk,
         radius: StudioFader.slot / 2,
         borderRadius: radii,
         shape: slotShape,
-        rim: slotRim,
+        edge: slotRim,
         relief: relief,
         shadows: shadows,
       ),
@@ -616,10 +616,10 @@ class _FaderPainter extends CustomPainter {
       width: cap.width,
       height: cap.height,
     );
-    paintStudioFace(
+    paintStudioDecoration(
       canvas,
       capRect,
-      StudioFace(
+      StudioDecoration(
         fill: enabled ? c.cap : Color.lerp(c.cap, c.panelLow, 0.4)!,
         fillLow: enabled ? c.capLow : Color.lerp(c.capLow, c.panelLow, 0.4)!,
         depth: StudioDepth.raised,
@@ -1326,8 +1326,8 @@ class StudioMeter extends StatelessWidget {
           height: along ? sized.constrainHeight(thickness) : null,
           width: along ? null : sized.constrainWidth(thickness),
           child: StudioSurface(
-            face: layered.frameOn(
-              c.readoutFace.copyWith(radius: theme.radiusCap),
+            decoration: layered.frameOn(
+              c.readoutDecoration.copyWith(radius: theme.radiusCap),
             ),
             child: Padding(
               padding:

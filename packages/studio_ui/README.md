@@ -2,15 +2,15 @@
 
 Studio is a design system for Flutter that draws an app as audio hardware: brushed metal panels, keys that light,
 glass readouts, faders, meters and transport keys, across a full set of navigation, forms, lists, overlays and charts,
-by day and by night, in Studio's anodised finish or one of the app's own.
+in light and dark mode, in Studio's anodised finish or one of the app's own.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_light.webp" width="72.7%" alt="Studio on a 1024 × 768 desktop by day: a podcast's episodes on a pane of glass beside the open episode's form, on brushed silver, an amber-lit Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_light.webp" width="25.2%" alt="Studio on a 375 × 812 phone by day: the episodes list with status tags on brushed silver, above a bank of keys for the destinations.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_light.webp" width="72.7%" alt="Studio on a 1024 × 768 desktop in light mode: a podcast's episodes on a pane of glass beside the open episode's form, on brushed silver, an amber-lit Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_light.webp" width="25.2%" alt="Studio on a 375 × 812 phone in light mode: the episodes list with status tags on brushed silver, above a bank of keys for the destinations.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Studio on a 1024 × 768 desktop by night: the same episodes and form on graphite metal, amber lamps lit.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_dark.webp" width="25.2%" alt="Studio on a 375 × 812 phone by night: the episodes list and the bank of keys on graphite metal.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Studio on a 1024 × 768 desktop in dark mode: the same episodes and form on graphite metal, amber lamps lit.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_dark.webp" width="25.2%" alt="Studio on a 375 × 812 phone in dark mode: the episodes list and the bank of keys on graphite metal.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [Try it in
@@ -40,8 +40,8 @@ void main() => runApp(
 );
 ```
 
-`StudioApp` is the whole app: Studio's theme by day and by night (the platform's, or `brightness:`), its toasts and
-the metal under every page, Studio's page change for every route, its scroll bars, and the words every part says, the
+`StudioApp` is the whole app: Studio's light and dark themes (the platform's choice, or `brightness:`), its toasts and
+the metal under every page, Studio's page change for every route, its scroll bars, and the labels every part says, the
 text selection menu's included.
 
 `example/lib/main.dart` grows this into the app in the pictures, a podcast recorder.
@@ -59,7 +59,7 @@ text selection menu's included.
 
 ## Colour
 
-Studio's own finish is **anodised**: silver by day and graphite by night under amber lamps (`StudioThemeData.light()`
+Studio's own finish is **anodised**: silver in light mode and graphite in dark mode under amber lamps (`StudioThemeData.light()`
 and `.dark()`, what `StudioApp` wears when given no theme).
 
 ```dart
@@ -107,7 +107,7 @@ rest.
   detent, a lit bar's move, a lamp and an overlay.
 - **Tap areas and tokens of your own.** `tapTargets` (`RawTapTargets`) sets the least tap area for a finger and a
   pointer.
-- **Your own words and glyphs.** A label, title, message or note is a widget.
+- **Your own text and glyphs.** A label, title, message or note is a widget.
 - **Pages.** `StudioApp` opens its routes and named routes in Studio's way, the iOS back gesture included.
 
 One style for every checkbox and button:
@@ -154,7 +154,7 @@ StudioKnob(
   its name.
 - **Touch and motion.** Every target is at least ui_core's minimum, `RawTapTargets.of(context).floorOn()`: 40 by 40
   for a finger, 24 by 24 for a pointer.
-- **Languages and right to left.** `StudioApp` registers the words the parts say themselves (Cancel, Search, a
+- **Languages and right to left.** `StudioApp` registers the labels the parts say themselves (Cancel, Search, a
   picker's months) in ui_core's 30 languages, Studio's own (English; extend `DefaultStudioLocalizations` for another
   language, and pass its delegate in `localizationsDelegates`) and the text selection menu's.
 

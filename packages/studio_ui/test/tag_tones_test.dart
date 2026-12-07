@@ -35,7 +35,7 @@ Future<({Color ink, Color glass, bool lamp})> _tag(
   );
   return (
     ink: text.style!.color!,
-    glass: surface.face.fill,
+    glass: surface.decoration.fill,
     lamp: find
         .descendant(
           of: find.byType(StudioTag),

@@ -417,7 +417,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
                               style: layered,
                               states: states,
                               motion: StudioTheme.of(context).motion.lamp,
-                              face: StudioFace(
+                              decoration: StudioDecoration(
                                 fill: lit
                                     ? litFill
                                     : Color.lerp(c.displayLow, c.shadow, 0.06)!,
@@ -426,7 +426,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
                                     : Color.lerp(c.display, c.shadow, 0.03)!,
                                 depth: StudioDepth.sunk,
                                 radius: theme.radiusSmall,
-                                rim: c.indicator.withValues(
+                                edge: c.indicator.withValues(
                                   alpha: lit && !night && !focused ? 0.75 : 0,
                                 ),
                                 presence: end || pressed || focused ? 1 : 0,
@@ -503,8 +503,8 @@ class _StudioCalendarState extends State<StudioCalendar> {
     return ConstrainedBox(
       constraints: frame.box(Size.zero),
       child: StudioSurface(
-        face: frame.frameOn(
-          c.displayFace.copyWith(
+        decoration: frame.frameOn(
+          c.displayDecoration.copyWith(
             radius: theme.radiusBank,
             fill: frame.backgroundColor,
           ),
@@ -564,10 +564,10 @@ class _PickerWindow extends StatelessWidget {
         };
         final layered = RawStyleOf([theme.components.textField], now);
         final face = layered.on(
-          c.displayFace.copyWith(
+          c.displayDecoration.copyWith(
             radius: theme.radiusKey,
             // Focused, the light round the window is its one edge.
-            rim: error
+            edge: error
                 ? c.danger
                 : c.indicator.withValues(
                     alpha: states.contains(WidgetState.focused)
@@ -596,7 +596,7 @@ class _PickerWindow extends StatelessWidget {
             child: AnimatedStudioSurface(
               style: layered,
               states: states,
-              face: face,
+              decoration: face,
               motion: StudioTheme.of(context).motion.lamp,
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(
@@ -610,7 +610,7 @@ class _PickerWindow extends StatelessWidget {
                     Expanded(
                       child: RawCapCenter(
                         capHeightFactor: theme.capHeightFactor,
-                        child: StudioWords(
+                        child: StudioSlotText(
                           text == null ? hint : Text(text!),
                           style: theme.textTheme.body.copyWith(
                             color: !enabled
@@ -1168,7 +1168,7 @@ Widget _drums(
                   height: _drumRow,
                   child: AnimatedStudioSurface(
                     motion: StudioTheme.of(context).motion.lamp,
-                    face: StudioFace(
+                    decoration: StudioDecoration(
                       fill: Color.lerp(c.readout, c.shadow, 0.1)!,
                       fillLow: c.readout,
                       depth: StudioDepth.sunk,
@@ -1216,7 +1216,7 @@ Widget _housing(
   Widget child, {
   required RawStyleOf layered,
 }) => StudioSurface(
-  face: layered.reliefOn(c.readoutFace.copyWith(radius: radius)),
+  decoration: layered.reliefOn(c.readoutDecoration.copyWith(radius: radius)),
   child: ClipRRect(
     borderRadius: BorderRadius.circular(radius),
     child: Padding(
@@ -1267,7 +1267,7 @@ class StudioWheelPicker<T> extends StatelessWidget {
   /// Called as it settles; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Each item's words.
+  /// Each item's text.
   final String Function(T item) labelOf;
 
   /// What a screen reader calls it.
@@ -1555,10 +1555,10 @@ class _StudioColorPickerState extends State<StudioColorPicker> {
     // less the lip round it.
     const lip = StudioMetrics.recessInset - 1;
     Widget window(Widget child, double radius) => StudioSurface(
-      face: RawStyleOf([
+      decoration: RawStyleOf([
         widget.style,
         StudioTheme.of(context).components.colorPicker,
-      ], const {}).reliefOn(c.recessFace.copyWith(radius: radius)),
+      ], const {}).reliefOn(c.recessDecoration.copyWith(radius: radius)),
       child: Padding(
         padding: const EdgeInsets.all(lip),
         child: ClipRRect(
@@ -1607,7 +1607,7 @@ class _StudioColorPickerState extends State<StudioColorPicker> {
                 SizedBox.square(
                   dimension: theme.controlHeight,
                   child: StudioSurface(
-                    face: c.recessFace.copyWith(
+                    decoration: c.recessDecoration.copyWith(
                       radius: theme.controlHeight / 2,
                     ),
                     child: Padding(
@@ -1823,7 +1823,7 @@ class StudioRangeFader extends StatelessWidget {
     // An app's outline, rim, relief and shadows on the slot.
     final framed = frame
         .frameOn(
-          const StudioFace(
+          const StudioDecoration(
             fill: Color(0x00000000),
             fillLow: Color(0x00000000),
             depth: StudioDepth.sunk,
@@ -1863,7 +1863,7 @@ class StudioRangeFader extends StatelessWidget {
               ratio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
               slotRadii: framed.borderRadius?.resolve(direction),
               slotShape: framed.shape,
-              slotRim: framed.rim,
+              slotRim: framed.edge,
               relief: framed.relief,
               shadows: framed.shadows,
             ),
@@ -1880,7 +1880,7 @@ class StudioRangeFader extends StatelessWidget {
               width: cap.width,
               height: cap.height,
               child: StudioSurface(
-                face: StudioFace(
+                decoration: StudioDecoration(
                   fill: enabled ? c.cap : Color.lerp(c.cap, c.panelLow, 0.4)!,
                   fillLow: enabled
                       ? c.capLow
@@ -1958,17 +1958,17 @@ class _RangeSlotPainter extends CustomPainter {
       size.width + StudioFader.slot,
       size.height,
     );
-    paintStudioFace(
+    paintStudioDecoration(
       canvas,
       slot,
-      StudioFace(
+      StudioDecoration(
         fill: c.slot,
         fillLow: Color.lerp(c.slot, c.shadow, 0.3)!,
         depth: StudioDepth.sunk,
         radius: StudioFader.slot / 2,
         borderRadius: slotRadii,
         shape: slotShape,
-        rim: slotRim,
+        edge: slotRim,
         relief: relief,
         shadows: shadows,
       ),
@@ -2071,7 +2071,7 @@ class StudioChip extends StatelessWidget {
   /// Whether it can be pressed.
   final bool enabled;
 
-  /// The cross's name, before the chip's words ("Remove Interviews"); when
+  /// The cross's name, before the chip's text ("Remove Interviews"); when
   /// null, the localized [RawWidgetsLocalizations.tagInputDeleteLabel]
   /// ("Remove").
   final String? deleteLabel;
@@ -2115,7 +2115,7 @@ class StudioChip extends StatelessWidget {
               ? c.litLegend
               : c.onKey);
       final face = layered.on(
-        c.keyFace.copyWith(
+        c.keyDecoration.copyWith(
           radius: theme.radiusSmall,
           travel: selected || states.contains(WidgetState.pressed) ? 1 : 0,
           fill: disabled
@@ -2127,7 +2127,7 @@ class StudioChip extends StatelessWidget {
           foreground: ink,
           // Focus lights the rim, selected or not: the lamp means selected,
           // and a half-lit lamp would read as half selected.
-          rim: studioLitFocus(c, states, lit: true),
+          edge: studioLitFocus(c, states, lit: true),
         ),
       );
       // A style's sizes hold the face: its height Studio's reading of them, its width within the rest.
@@ -2138,7 +2138,7 @@ class StudioChip extends StatelessWidget {
           child: AnimatedStudioSurface(
             style: layered,
             states: states,
-            face: face,
+            decoration: face,
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??
@@ -2169,7 +2169,7 @@ class StudioChip extends StatelessWidget {
                   ],
                   RawCapCenter(
                     capHeightFactor: theme.capHeightFactor,
-                    child: StudioWords(
+                    child: StudioSlotText(
                       label,
                       maxLines: 1,
                       style: theme.textTheme.secondary
@@ -2199,7 +2199,7 @@ class StudioChip extends StatelessWidget {
             semanticSelected: selected,
             excludeSemantics: onDeleted == null,
             builder: (context, states, _) => RawTapTargetPadding(
-              minSize: studioTapFloor(
+              minSize: studioMinTapTargetSize(
                 context,
                 RawStyleOf(
                   [style, theme.components.chip],
@@ -2408,8 +2408,8 @@ class _StudioRatingState extends State<StudioRating> {
         child: AnimatedStudioSurface(
           motion: StudioTheme.of(context).motion.lamp,
           // An app's outline, rim, relief and shadows on each lens.
-          face: frame.frameOn(
-            c.recessFace.copyWith(
+          decoration: frame.frameOn(
+            c.recessDecoration.copyWith(
               radius: side / 2,
               presence: pressed ? 1 : 0,
               focus: here ? _ring(c, states) : _ring(c, const {}),
@@ -2442,7 +2442,7 @@ class _StudioRatingState extends State<StudioRating> {
         // The same room for a dead lens as a live one: a rating that stops
         // taking a score keeps its place.
         final cell = RawTapTargetPadding(
-          minSize: studioTapFloor(context, frame.tapTargetSize),
+          minSize: studioMinTapTargetSize(context, frame.tapTargetSize),
           child: Padding(
             padding:
                 frame.padding(Directionality.of(context)) ??
@@ -2600,11 +2600,11 @@ class StudioFileDrop extends StatelessWidget {
               ? ConstrainedBox(
                   constraints: frame.box(Size.zero),
                   child: StudioSurface(
-                    face: c.displayFace.copyWith(
+                    decoration: c.displayDecoration.copyWith(
                       radius: theme.radiusBank,
                       fill: frame.backgroundColor,
                       borderRadius: outer,
-                      rim: frame.rimLight,
+                      edge: frame.edgeLight,
                       relief: frame.depth,
                       shadows: frame.shadows,
                     ),
@@ -2638,10 +2638,10 @@ class StudioFileDrop extends StatelessWidget {
                               size: frame.iconSize ?? StudioIconSizes.large,
                               color: enabled ? c.onDisplayMuted : c.disabled,
                             ),
-                            if (studioWordsOr(hint, hintText)
+                            if (studioTextOr(hint, hintText)
                                 case final hint?) ...[
                               const SizedBox(height: StudioSpacing.small),
-                              StudioWords(
+                              StudioSlotText(
                                 hint,
                                 textAlign: TextAlign.center,
                                 style: frame.text(
@@ -2714,7 +2714,7 @@ class _FileRow extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final progress = file.progress;
     return StudioSurface(
-      face: c.displayFace.copyWith(radius: theme.radiusKey),
+      decoration: c.displayDecoration.copyWith(radius: theme.radiusKey),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(
           start: StudioSpacing.medium,

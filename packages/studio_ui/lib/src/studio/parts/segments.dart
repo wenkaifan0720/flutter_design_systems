@@ -27,7 +27,7 @@ bool studioHasSegments(String text) =>
         .split('')
         .every((ch) => _segments.containsKey(ch) || ch == ':' || ch == '.');
 
-/// [text] as seven-segment figures [height] tall (the line's height), in [ink], the unlit bars in [unlit], each lit
+/// [text] as seven-segment figures [height] tall (the line's height), in [color], the unlit bars in [unlit], each lit
 /// bar glowing at [glow] (0 none).
 class StudioSegmentFigures extends StatelessWidget {
   /// [text] in segments.
@@ -35,10 +35,13 @@ class StudioSegmentFigures extends StatelessWidget {
     super.key,
     required this.text,
     required this.height,
-    required this.ink,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in studio_ui 4.1.0.')
+    Color? ink,
     required this.unlit,
     this.glow = 1,
-  });
+  }) : assert(color != null || ink != null, 'color is required'),
+       color = (color ?? ink) as Color;
 
   /// The figures.
   final String text;
@@ -47,7 +50,11 @@ class StudioSegmentFigures extends StatelessWidget {
   final double height;
 
   /// The lit bars' colour.
-  final Color ink;
+  final Color color;
+
+  /// The same as [color].
+  @Deprecated('Use color. This was deprecated in studio_ui 4.1.0.')
+  Color get ink => color;
 
   /// The unlit bars' colour.
   final Color unlit;
@@ -60,7 +67,7 @@ class StudioSegmentFigures extends StatelessWidget {
     final painter = _SegmentPainter(
       text: text,
       height: height,
-      ink: ink,
+      ink: color,
       unlit: unlit,
       glow: glow,
     );

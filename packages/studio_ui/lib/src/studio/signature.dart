@@ -13,17 +13,17 @@ import 'theme.dart';
 
 /// The grain on a panel's metal or plastic.
 enum StudioGrain {
-  /// No grain: a smooth face.
+  /// No grain: a smooth surface.
   none,
 
-  /// Fine streaks along the face, as a brush leaves on aluminium (the look's).
+  /// Fine streaks along the surface, as a brush leaves on aluminium (the look's).
   brushed,
 
   /// A fine even stipple, as bead blasting or powder coat leaves.
   stipple,
 }
 
-/// What the panels are made of: the grain on their faces, how much their top edges catch the light, and wood cheeks at
+/// What the panels are made of: the grain on their surfaces, how much their top edges catch the light, and wood cheeks at
 /// a panel's ends.
 ///
 /// ```dart
@@ -72,7 +72,7 @@ class StudioPanelMaterial with Diagnosticable {
   /// Teak, for [cheeks].
   static const Color teak = Color(0xFF8A5A33);
 
-  /// The grain on the faces.
+  /// The grain on the surfaces.
   final StudioGrain grain;
 
   /// How strongly the grain shows, over the theme's `textureStrength`: 1 the material's own.
@@ -144,11 +144,11 @@ class StudioPanelMaterial with Diagnosticable {
 
 /// How a readout draws its figures.
 enum StudioFigures {
-  /// In the readout face (the look's tabular figures).
+  /// In the readout surface (the look's tabular figures).
   face,
 
   /// As seven-segment digits, the unlit segments faintly showing; characters a segment display has no form for are
-  /// set in the readout face.
+  /// set in the readout surface.
   segments,
 }
 
@@ -156,7 +156,7 @@ enum StudioFigures {
 /// figures' light and how they glow. Fields left null keep the theme's colours.
 ///
 /// ```dart
-/// StudioDisplayTech.vfd.copyWith(ink: const Color(0xFFFFB347))
+/// StudioDisplayTech.vfd.copyWith(color: const Color(0xFFFFB347))
 /// ```
 @immutable
 class StudioDisplayTech with Diagnosticable {
@@ -164,21 +164,26 @@ class StudioDisplayTech with Diagnosticable {
   const StudioDisplayTech({
     this.glassTone,
     this.glassLow,
-    this.ink,
-    this.unlitInk,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in studio_ui 4.1.0.')
+    Color? ink,
+    Color? unlitColor,
+    @Deprecated('Use unlitColor. This was deprecated in studio_ui 4.1.0.')
+    Color? unlitInk,
     this.glow = 1,
     this.figures = StudioFigures.face,
-  });
+  }) : unlitColor = unlitColor ?? unlitInk,
+       color = color ?? ink;
 
-  /// The look's glass: dark by night, lit from behind by day, in the theme's colours.
+  /// The look's glass: dark in dark mode, lit from behind in light mode, in the theme's colours.
   static const glass = StudioDisplayTech();
 
   /// A reflective liquid-crystal display: grey-green glass, dark figures, no glow.
   static const lcd = StudioDisplayTech(
     glassTone: Color(0xFFB4BE9F),
     glassLow: Color(0xFF9DA888),
-    ink: Color(0xFF1E2519),
-    unlitInk: Color(0x161E2519),
+    color: Color(0xFF1E2519),
+    unlitColor: Color(0x161E2519),
     glow: 0,
     figures: StudioFigures.segments,
   );
@@ -187,8 +192,8 @@ class StudioDisplayTech with Diagnosticable {
   static const vfd = StudioDisplayTech(
     glassTone: Color(0xFF0A1012),
     glassLow: Color(0xFF040708),
-    ink: Color(0xFF72F2DF),
-    unlitInk: Color(0x1472F2DF),
+    color: Color(0xFF72F2DF),
+    unlitColor: Color(0x1472F2DF),
     glow: 1.5,
   );
 
@@ -196,8 +201,8 @@ class StudioDisplayTech with Diagnosticable {
   static const ledSegment = StudioDisplayTech(
     glassTone: Color(0xFF1C0705),
     glassLow: Color(0xFF0F0302),
-    ink: Color(0xFFFF4130),
-    unlitInk: Color(0x22FF4130),
+    color: Color(0xFFFF4130),
+    unlitColor: Color(0x22FF4130),
     glow: 1.2,
     figures: StudioFigures.segments,
   );
@@ -206,8 +211,8 @@ class StudioDisplayTech with Diagnosticable {
   static const oled = StudioDisplayTech(
     glassTone: Color(0xFF000000),
     glassLow: Color(0xFF000000),
-    ink: Color(0xFFF2F2F2),
-    unlitInk: Color(0x00000000),
+    color: Color(0xFFF2F2F2),
+    unlitColor: Color(0x00000000),
     glow: 0,
   );
 
@@ -218,10 +223,18 @@ class StudioDisplayTech with Diagnosticable {
   final Color? glassLow;
 
   /// The figures' light; the theme's lit readout colour when null.
-  final Color? ink;
+  final Color? color;
 
-  /// The unlit segments of [StudioFigures.segments] (and a meter's unlit cells); a faint [ink] when null.
-  final Color? unlitInk;
+  /// The same as [color].
+  @Deprecated('Use color. This was deprecated in studio_ui 4.1.0.')
+  Color? get ink => color;
+
+  /// The unlit segments of [StudioFigures.segments] (and a meter's unlit cells); a faint [color] when null.
+  final Color? unlitColor;
+
+  /// The same as [unlitColor].
+  @Deprecated('Use unlitColor. This was deprecated in studio_ui 4.1.0.')
+  Color? get unlitInk => unlitColor;
 
   /// How strongly lit figures glow on dark glass: 1 the look's, 0 crisp.
   final double glow;
@@ -231,21 +244,25 @@ class StudioDisplayTech with Diagnosticable {
 
   /// The unlit segments' colour on [colors]' glass.
   Color unlitOn(StudioColors colors) =>
-      unlitInk ?? colors.readoutLit.withValues(alpha: 0.1);
+      unlitColor ?? colors.readoutLit.withValues(alpha: 0.1);
 
   /// A copy with the given fields replaced.
   StudioDisplayTech copyWith({
     Color? glassTone,
     Color? glassLow,
+    Color? color,
+    @Deprecated('Use color. This was deprecated in studio_ui 4.1.0.')
     Color? ink,
+    Color? unlitColor,
+    @Deprecated('Use unlitColor. This was deprecated in studio_ui 4.1.0.')
     Color? unlitInk,
     double? glow,
     StudioFigures? figures,
   }) => StudioDisplayTech(
     glassTone: glassTone ?? this.glassTone,
     glassLow: glassLow ?? this.glassLow,
-    ink: ink ?? this.ink,
-    unlitInk: unlitInk ?? this.unlitInk,
+    color: color ?? ink ?? this.color,
+    unlitColor: unlitColor ?? unlitInk ?? this.unlitColor,
     glow: glow ?? this.glow,
     figures: figures ?? this.figures,
   );
@@ -260,8 +277,8 @@ class StudioDisplayTech with Diagnosticable {
     return StudioDisplayTech(
       glassTone: Color.lerp(a.glassTone, b.glassTone, t),
       glassLow: Color.lerp(a.glassLow, b.glassLow, t),
-      ink: Color.lerp(a.ink, b.ink, t),
-      unlitInk: Color.lerp(a.unlitInk, b.unlitInk, t),
+      color: Color.lerp(a.color, b.color, t),
+      unlitColor: Color.lerp(a.unlitColor, b.unlitColor, t),
       glow: lerpDouble(a.glow, b.glow, t)!,
       figures: t < 0.5 ? a.figures : b.figures,
     );
@@ -272,21 +289,21 @@ class StudioDisplayTech with Diagnosticable {
       other is StudioDisplayTech &&
       other.glassTone == glassTone &&
       other.glassLow == glassLow &&
-      other.ink == ink &&
-      other.unlitInk == unlitInk &&
+      other.color == color &&
+      other.unlitColor == unlitColor &&
       other.glow == glow &&
       other.figures == figures;
 
   @override
   int get hashCode =>
-      Object.hash(glassTone, glassLow, ink, unlitInk, glow, figures);
+      Object.hash(glassTone, glassLow, color, unlitColor, glow, figures);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(ColorProperty('glassTone', glassTone, defaultValue: null))
-      ..add(ColorProperty('ink', ink, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null))
       ..add(DoubleProperty('glow', glow, defaultValue: 1))
       ..add(EnumProperty<StudioFigures>('figures', figures));
   }
@@ -294,13 +311,13 @@ class StudioDisplayTech with Diagnosticable {
 
 /// How a knob shows where it points.
 enum StudioKnobPointer {
-  /// A lit line from near the middle to the rim (the look's).
+  /// A lit line from near the middle to the edge (the look's).
   line,
 
-  /// A lit dot near the rim.
+  /// A lit dot near the edge.
   dot,
 
-  /// A short lit notch at the rim.
+  /// A short lit notch at the edge.
   notch,
 }
 
@@ -352,10 +369,10 @@ class StudioKnobForm with Diagnosticable {
     capInset: 3,
   );
 
-  /// How many grip ridges run round the rim; 0 none.
+  /// How many grip ridges run round the edge; 0 none.
   final int ridges;
 
-  /// How deep the ridges reach in from the rim.
+  /// How deep the ridges reach in from the edge.
   final double ridgeDepth;
 
   /// How many scallops the body's outline has; 0 a round body.
@@ -370,7 +387,7 @@ class StudioKnobForm with Diagnosticable {
   /// Whether the cap is a pointer-shaped bar over a round base (a chicken-head).
   final bool bar;
 
-  /// How far in from the rim the lit cap stands.
+  /// How far in from the edge the lit cap stands.
   final double capInset;
 
   /// A copy with the given fields replaced.
@@ -454,7 +471,7 @@ class StudioKeyForm with Diagnosticable {
     dome: 1,
   );
 
-  /// A membrane key: flush with the panel, a short travel, a matte face in a printed frame.
+  /// A membrane key: flush with the panel, a short travel, a matte surface in a printed frame.
   static const membrane = StudioKeyForm(
     travel: 0.3,
     height: 0.3,
@@ -480,17 +497,17 @@ class StudioKeyForm with Diagnosticable {
   /// How much its top edge catches the light: 1 the look's.
   final double sheen;
 
-  /// How far its sides slope out from its top, as a mechanical cap's do: its top is a dished face set in by this
+  /// How far its sides slope out from its top, as a mechanical cap's do: its top is a dished surface set in by this
   /// much on each side; 0 a cap with no sides showing.
   final double skirt;
 
-  /// Whether its face is matte: an even tone, no gloss gradient.
+  /// Whether its surface is matte: an even tone, no gloss gradient.
   final bool matte;
 
-  /// How much its face swells into a dome, lit at its crown, as a rubber pad's: 0 flat, 1 a full dome.
+  /// How much its surface swells into a dome, lit at its crown, as a rubber pad's: 0 flat, 1 a full dome.
   final double dome;
 
-  /// Whether a frame is printed round its face, as on a membrane keypad.
+  /// Whether a frame is printed round its surface, as on a membrane keypad.
   final bool printed;
 
   /// A copy with the given fields replaced.
@@ -557,17 +574,17 @@ class StudioKeyForm with Diagnosticable {
 
 /// How legends are put on the gear: on the keys and on the panels.
 enum StudioLegendPrint {
-  /// Printed on the face (the look's).
+  /// Printed on the surface (the look's).
   printed,
 
   /// Engraved and filled: a light lip under each stroke, a shadow in its top.
   engraved,
 
-  /// Lit from behind: each light stroke glows in its own ink. A dark legend on a light key is lit by daylight, not
+  /// Lit from behind: each light stroke glows in its own colour. A dark legend on a light key is lit by daylight, not
   /// from behind, and reads as printed.
   backlit;
 
-  /// The shadows that draw this print for words in [ink] on [colors]' metal; none for [printed].
+  /// The shadows that draw this print for text in [color] on [colors]' metal; none for [printed].
   List<Shadow>? shadows(StudioColors colors, Color ink) => switch (this) {
     printed => null,
     engraved => [

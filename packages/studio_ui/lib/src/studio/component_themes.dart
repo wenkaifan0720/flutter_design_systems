@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'surface.dart' show StudioDepth, StudioFace, StudioStyleFace;
+import 'surface.dart' show StudioDepth, StudioDecoration, StudioStyleFace;
 import 'theme.dart';
 
 /// Every part's style, as `ThemeData` holds Material's component themes: what [StudioThemeData.components] carries.
@@ -901,7 +901,7 @@ class StudioComponentThemes with Diagnosticable {
 }
 
 /// Puts [style] over [component] on [child], for a part Studio draws whole (a lamp ring, a chart, a timeline): the
-/// `foreground` and `textStyle` reach its words, `iconColor` (else `foreground`) and `iconSize` its glyphs,
+/// `foreground` and `textStyle` reach its text, `iconColor` (else `foreground`) and `iconSize` its glyphs,
 /// `alignment` places it, `padding` and the sizes (`minimumSize`, `maximumSize`, `fixedSize`) make its box, a
 /// `fill` or `shadows` (with `side`, or `edge` at 1, round `shape`, else `borderRadius`, else `corners` in the
 /// theme's scale) is laid behind it, the
@@ -994,14 +994,21 @@ Widget studioPartStyled(
   return out;
 }
 
-/// The least tap target a part takes when its style asks for [asked] (`tapTargetSize`): the floor for what reaches
+/// The same as [studioMinTapTargetSize].
+@Deprecated(
+  'Use studioMinTapTargetSize. This was deprecated in studio_ui 4.1.0.',
+)
+Size? studioTapFloor(BuildContext context, Size? asked) =>
+    studioMinTapTargetSize(context, asked);
+
+/// The least tap target a part takes when its style asks for [asked] (`tapTargetSize`): the minimum for what reaches
 /// the controls ([RawTapTargets.sizeOn]) raised to [asked] on either side, never lowered under it. Null when nothing
-/// is asked, so the part keeps the floor.
+/// is asked, so the part keeps the minimum.
 ///
 /// ```dart
-/// studioTapFloor(context, const Size(48, 48))
+/// studioMinTapTargetSize(context, const Size(48, 48))
 /// ```
-Size? studioTapFloor(BuildContext context, Size? asked) {
+Size? studioMinTapTargetSize(BuildContext context, Size? asked) {
   if (asked == null) return null;
   final floor = RawTapTargets.of(context).sizeOn();
   return Size(
@@ -1021,7 +1028,7 @@ BorderRadiusDirectional studioCornerRadii(
   RawCorners corners,
   double own,
 ) =>
-    StudioFace(
+    StudioDecoration(
           fill: const Color(0x00000000),
           fillLow: const Color(0x00000000),
           depth: StudioDepth.level,

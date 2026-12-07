@@ -108,7 +108,7 @@ class StudioSectionHeader extends StatelessWidget {
 const double _leastGroove = 24;
 
 /// Rows on one pane of glass, parted by fine rules that start where the
-/// rows' words do. A [header] stands above it as a [StudioSectionHeader], a
+/// rows' text does. A [header] stands above it as a [StudioSectionHeader], a
 /// [footer] under it in small print.
 ///
 /// ```dart
@@ -142,7 +142,7 @@ class StudioListGroup extends StatelessWidget {
   /// A note under it.
   final Widget? footer;
 
-  /// Where the rules between rows start: the rows' words' start.
+  /// Where the rules between rows start: the rows' text's start.
   final double dividerIndent;
 
   @override
@@ -200,7 +200,7 @@ class StudioListGroup extends StatelessWidget {
               start: StudioSpacing.regular,
               end: StudioSpacing.regular,
             ),
-            child: StudioWords(
+            child: StudioSlotText(
               footer!,
               style: theme.textTheme.caption.copyWith(color: c.legendMuted),
             ),
@@ -283,7 +283,7 @@ class StudioListTile extends StatelessWidget {
   /// row's). It takes its own width, up to two thirds of the line.
   final Widget? trailing;
 
-  /// A value at its end, in the muted ink.
+  /// A value at its end, in the muted text colour.
   final Widget? trailingText;
 
   /// What a press does.
@@ -321,7 +321,7 @@ class StudioListTile extends StatelessWidget {
 
   final _RowKind _kind;
 
-  /// How far a row's words stand from its start when it has a 24 px
+  /// How far a row's text stands from its start when it has a 24 px
   /// [leading] glyph.
   static const double leadingExtent = 24 + StudioSpacing.medium;
 
@@ -359,7 +359,7 @@ class StudioListTile extends StatelessWidget {
           showChevron ?? (!toggle && onTap != null && trailing == null);
       // An app's outline, rim, relief and shadows on the row's slot.
       final slot = layered.frameOn(
-        StudioFace(
+        StudioDecoration(
           fill:
               layered.backgroundColor ??
               Color.lerp(c.displayLow, c.shadow, 0.06)!,
@@ -374,7 +374,7 @@ class StudioListTile extends StatelessWidget {
       return AnimatedStudioSurface(
         style: layered,
         states: states,
-        face: slot,
+        decoration: slot,
         motion: StudioTheme.of(context).motion.lamp,
         child: ConstrainedBox(
           constraints: layered.within(
@@ -427,7 +427,7 @@ class StudioListTile extends StatelessWidget {
                         children: [
                           RawCapCenter(
                             capHeightFactor: theme.capHeightFactor,
-                            child: StudioWords(
+                            child: StudioSlotText(
                               title,
                               style: layered.text(
                                 theme.textTheme.body.copyWith(
@@ -449,7 +449,7 @@ class StudioListTile extends StatelessWidget {
                               padding: const EdgeInsets.only(
                                 top: StudioSpacing.hair,
                               ),
-                              child: StudioWords(
+                              child: StudioSlotText(
                                 subtitle!,
                                 style: theme.textTheme.secondary.copyWith(
                                   color: muted,
@@ -468,7 +468,7 @@ class StudioListTile extends StatelessWidget {
                             ? box.maxWidth * 0.45
                             : double.infinity,
                       ),
-                      child: StudioWords(
+                      child: StudioSlotText(
                         trailingText!,
                         semanticsLabel: control ? '' : null,
                         textAlign: TextAlign.end,

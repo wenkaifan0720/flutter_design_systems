@@ -122,12 +122,12 @@ class _StudioProgressBarState extends State<StudioProgressBar>
       child: SizedBox(
         height: 14,
         child: StudioSurface(
-          face:
+          decoration:
               RawStyleOf([
                 widget.style,
                 StudioTheme.of(context).components.progressBar,
               ], const {}).reliefOn(
-                c.readoutFace.copyWith(
+                c.readoutDecoration.copyWith(
                   radius: StudioTheme.of(context).radiusCap + 1,
                 ),
               ),
@@ -432,7 +432,7 @@ class _RingPainter extends CustomPainter {
 /// const StudioSkeleton(width: 200, height: 16)
 /// ```
 class StudioSkeleton extends StatefulWidget {
-  /// A [width] × [height] block (a line of words, a cover).
+  /// A [width] × [height] block (a line of text, a cover).
   const StudioSkeleton({
     super.key,
     this.width,
@@ -610,12 +610,12 @@ class StudioStatusView extends StatelessWidget {
       liveRegion: error,
       // What it says is read on glass (law 2), never on the bare metal.
       child: StudioSurface(
-        face:
+        decoration:
             RawStyleOf([
               style,
               StudioTheme.of(context).components.statusView,
             ], const {}).reliefOn(
-              c.displayFace.copyWith(
+              c.displayDecoration.copyWith(
                 radius: StudioTheme.of(context).radiusDisplay,
               ),
             ),
@@ -631,7 +631,7 @@ class StudioStatusView extends StatelessWidget {
                   // warm white, or red for a failure.
                   // By night a smoked window, so it parts from the dark
                   // glass it is set in.
-                  face: c.readoutFace.copyWith(
+                  decoration: c.readoutDecoration.copyWith(
                     radius: 36,
                     fill: c.brightness == Brightness.dark
                         ? Color.lerp(c.readout, c.onDisplay, 0.12)
@@ -676,7 +676,7 @@ class StudioStatusView extends StatelessWidget {
                     const SizedBox(width: StudioSpacing.small),
                   ],
                   Flexible(
-                    child: StudioWords(
+                    child: StudioSlotText(
                       title,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.title.copyWith(color: c.onDisplay),
@@ -688,7 +688,7 @@ class StudioStatusView extends StatelessWidget {
                 const SizedBox(height: StudioSpacing.small),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 360),
-                  child: StudioWords(
+                  child: StudioSlotText(
                     message!,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.secondary.copyWith(
@@ -700,7 +700,7 @@ class StudioStatusView extends StatelessWidget {
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(height: StudioSpacing.large),
                 StudioButton(
-                  StudioWords(actionLabel!),
+                  StudioSlotText(actionLabel!),
                   icon: error ? const Icon(LucideIcons.rotateCw) : null,
                   onPressed: onAction,
                 ),
@@ -722,7 +722,7 @@ class StudioStatusView extends StatelessWidget {
 }
 
 /// A notice across the page: a strip of glass with a lamp at its start
-/// (the indicator for news, red with [danger]), its words, and an action
+/// (the indicator for news, red with [danger]), its text, and an action
 /// and a close key at its end.
 ///
 /// ```dart
@@ -788,12 +788,12 @@ class StudioBanner extends StatelessWidget {
       liveRegion: true,
       child: StudioSurface(
         // Words are read on glass (law 2): the strip is a display's.
-        face:
+        decoration:
             RawStyleOf([
               style,
               StudioTheme.of(context).components.banner,
             ], const {}).reliefOn(
-              c.displayFace.copyWith(
+              c.displayDecoration.copyWith(
                 radius: theme.radiusKey + StudioSpacing.small,
               ),
             ),
@@ -832,7 +832,7 @@ class StudioBanner extends StatelessWidget {
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(width: StudioSpacing.small),
                 StudioButton.text(
-                  StudioWords(actionLabel!),
+                  StudioSlotText(actionLabel!),
                   onPressed: onAction,
                 ),
               ],

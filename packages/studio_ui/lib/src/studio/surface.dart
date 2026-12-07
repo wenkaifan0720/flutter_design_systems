@@ -2,7 +2,7 @@
 /// from the top, the indicator lamp, the readout window, the machined groove
 /// and the engraved legend. Every Studio part is drawn with [StudioSurface];
 /// a part that changes with its states draws [AnimatedStudioSurface], which
-/// moves from one [StudioFace] to the next on a spring.
+/// moves from one [StudioDecoration] to the next on a spring.
 library;
 
 import 'dart:math' as math;
@@ -37,9 +37,14 @@ enum StudioDepth {
 
 /// How a surface looks at one moment: what [StudioSurface] paints and what
 /// [AnimatedStudioSurface] moves between.
+// ignore: deprecated_member_use_from_same_package
+typedef StudioDecoration = StudioFace;
+
+/// The same as [StudioDecoration].
+@Deprecated('Use StudioDecoration. This was deprecated in studio_ui 4.1.0.')
 @immutable
 class StudioFace with Diagnosticable {
-  /// A face of [fill] falling to [fillLow], at [depth].
+  /// A surface of [fill] falling to [fillLow], at [depth].
   const StudioFace({
     required this.fill,
     required this.fillLow,
@@ -50,7 +55,8 @@ class StudioFace with Diagnosticable {
     this.borderRadius,
     this.travel = 0,
     this.glow = const Color(0x00000000),
-    this.rim = const Color(0x00000000),
+    Color edge = const Color(0x00000000),
+    @Deprecated('Use edge. This was deprecated in studio_ui 4.1.0.') Color? rim,
     this.focus = const Color(0x00000000),
     this.brushed = false,
     this.presence = 1,
@@ -58,9 +64,9 @@ class StudioFace with Diagnosticable {
     this.iconColor,
     this.relief,
     this.shadows,
-  });
+  }) : edge = rim ?? edge;
 
-  /// The face's colour at its top, where the light falls.
+  /// The surface's colour at its top, where the light falls.
   final Color fill;
 
   /// Its colour at its foot.
@@ -69,17 +75,17 @@ class StudioFace with Diagnosticable {
   /// Where it stands.
   final StudioDepth depth;
 
-  /// The words and glyphs on it; null leaves them as they are.
+  /// The text and glyphs on it; null leaves them as they are.
   final Color? foreground;
 
   /// Its corners, 6 by default (a key's, [StudioThemeData.radiusKey]). A
-  /// face set in another is concentric with it: its radius is the outer one
+  /// surface set in another is concentric with it: its radius is the outer one
   /// less the inset.
   final double radius;
 
   /// The step each corner takes when a part's style names its own
   /// (`RawStyle.corners`), drawn
-  /// at the theme's [StudioThemeData.shapeScheme] where the face is drawn
+  /// at the theme's [StudioThemeData.shapeScheme] where the surface is drawn
   /// ([resolveCorners]); a corner left null keeps [radius]. Null: every
   /// corner [radius].
   final RawCorners? corners;
@@ -87,32 +93,36 @@ class StudioFace with Diagnosticable {
   /// Each corner's own radius: what a part's style's
   /// `shape` gives (as Material's `ButtonStyle.shape` takes any border),
   /// or what [corners] resolve to. It wins over [corners] and [radius]; a
-  /// radius past half the face's shorter side stands at that half, so a
+  /// radius past half the surface's shorter side stands at that half, so a
   /// corner of `double.infinity` is a full round end.
   final BorderRadiusGeometry? borderRadius;
 
   /// An outline radii alone don't say: a part's style's `shape` when it is not a rounded rectangle (a bevel, a notch,
-  /// a star, a [RawCornerBorder] of another style). The face, its relief, its edge light and its focus light follow
+  /// a star, a [RawCornerBorder] of another style). The surface, its relief, its edge light and its focus light follow
   /// its path. It wins over [borderRadius], [corners] and [radius]. Null: the corners those give.
   final ShapeBorder? shape;
 
-  /// How far a raised face has sunk under a press: 0 at rest, 1 home.
+  /// How far a raised surface has sunk under a press: 0 at rest, 1 home.
   final double travel;
 
-  /// The light a lit face gives off round it; transparent for none.
+  /// The light a lit surface gives off round it; transparent for none.
   final Color glow;
 
-  /// A sunk face's inner rim, lit: a focused field's glass.
-  final Color rim;
+  /// A sunk surface's inner edge, lit: a focused field's glass.
+  final Color edge;
 
-  /// The keyboard backlight along the inside of the face. A transparent
+  /// The same as [edge].
+  @Deprecated('Use edge. This was deprecated in studio_ui 4.1.0.')
+  Color get rim => edge;
+
+  /// The keyboard backlight along the inside of the surface. A transparent
   /// color leaves the light off.
   final Color focus;
 
   /// Whether the metal shows its brush ([StudioThemeData.textureStrength]).
   final bool brushed;
 
-  /// How much of the face is there: 1 whole, 0 gone but for its focus light.
+  /// How much of the surface is there: 1 whole, 0 gone but for its focus light.
   /// A recess that only shows under a press (a key with no cap) fades in by
   /// it.
   final double presence;
@@ -120,12 +130,12 @@ class StudioFace with Diagnosticable {
   /// The glyphs' colour on it; null: [foreground]'s.
   final Color? iconColor;
 
-  /// The relief as a multiple of the look's (a style's `depth`): how far a raised face stands and travels and how deep
+  /// The relief as a multiple of the look's (a style's `depth`): how far a raised surface stands and travels and how deep
   /// a recess reaches; 0 is flat. Null: the theme's ([StudioLight.depth]).
   final double? relief;
 
-  /// Shadows as given (a style's `shadows`), drawn under the face along its outline in place of the cast shadow a
-  /// raised or level face throws; a recess keeps its walls. Null: the face's own.
+  /// Shadows as given (a style's `shadows`), drawn under the surface along its outline in place of the cast shadow a
+  /// raised or level surface throws; a recess keeps its walls. Null: the surface's own.
   final List<BoxShadow>? shadows;
 
   /// A copy with the given fields replaced.
@@ -139,7 +149,8 @@ class StudioFace with Diagnosticable {
     BorderRadiusGeometry? borderRadius,
     double? travel,
     Color? glow,
-    Color? rim,
+    Color? edge,
+    @Deprecated('Use edge. This was deprecated in studio_ui 4.1.0.') Color? rim,
     Color? focus,
     bool? brushed,
     double? presence,
@@ -157,7 +168,7 @@ class StudioFace with Diagnosticable {
     borderRadius: borderRadius ?? this.borderRadius,
     travel: travel ?? this.travel,
     glow: glow ?? this.glow,
-    rim: rim ?? this.rim,
+    edge: edge ?? rim ?? this.edge,
     focus: focus ?? this.focus,
     brushed: brushed ?? this.brushed,
     presence: presence ?? this.presence,
@@ -171,7 +182,7 @@ class StudioFace with Diagnosticable {
   BorderRadiusGeometry get _radii =>
       borderRadius ?? BorderRadius.all(Radius.circular(radius));
 
-  /// This face with its [corners] drawn at [theme]'s: each step set at [StudioThemeData.shapeScheme]'s radius, as [borderRadius]. A face
+  /// This surface with its [corners] drawn at [theme]'s: each step set at [StudioThemeData.shapeScheme]'s radius, as [borderRadius]. A surface
   /// with no [corners], or one whose [borderRadius] is given, is itself.
   /// [StudioSurface] calls it, so a part only names the steps.
   StudioFace resolveCorners(StudioThemeData theme) {
@@ -335,10 +346,10 @@ class StudioFace with Diagnosticable {
 }
 
 /// The light and shadow a surface is painted with, from the theme: how dark a
-/// shadow falls and how bright an edge catches the light in this room.
+/// shadow falls and how bright an edge catches the light in this theme.
 @immutable
 class StudioLight {
-  /// The light of [colors]'s room, the brush at [brush] (1 the look's), every corner cut in [cornerStyle], the lines
+  /// The light [colors] sets, the brush at [brush] (1 the look's), every corner cut in [cornerStyle], the lines
   /// [stroke] wide and the relief at [depth] (1 the look's).
   const StudioLight({
     required this.colors,
@@ -378,14 +389,14 @@ class StudioLight {
   /// How strongly the metal's brush shows.
   final double brush;
 
-  /// Whether every face also takes an outline, for high contrast.
+  /// Whether every surface also takes an outline, for high contrast.
   final bool highContrast;
 
-  /// How every face's corners are cut, from the theme's [RawShapeScheme]: a milled arc ([RawCornerStyle.round]) by
+  /// How every surface's corners are cut, from the theme's [RawShapeScheme]: a milled arc ([RawCornerStyle.round]) by
   /// default; a bevel, a notch, a step or a scoop are drawn as given, the relief and the light following the outline.
   final RawCornerStyle cornerStyle;
 
-  /// The width of the lines a face is drawn with (its lit edge, a recess's wall, a lit rim, the high-contrast
+  /// The width of the lines a surface is drawn with (its lit edge, a recess's wall, a lit edge, the high-contrast
   /// outline): 1 by default, the theme's [RawShapeScheme.stroke] when it gives one.
   final double stroke;
 
@@ -412,7 +423,7 @@ class StudioLight {
   );
 
   // This light at [face]'s own relief, where its style gives one.
-  StudioLight _for(StudioFace face) =>
+  StudioLight _for(StudioDecoration face) =>
       face.relief == null ? this : _withDepth(depth * face.relief!);
 
   bool get _night => colors.brightness == Brightness.dark;
@@ -453,38 +464,49 @@ class StudioLight {
   );
 }
 
-/// Paints [face] round [child]: the cast shadow or the recess, the face lit
-/// from the top (sunk by its [StudioFace.travel]), its glow, its lit rim and
+/// Paints [decoration] round [child]: the cast shadow or the recess, the surface lit
+/// from the top (sunk by its [StudioDecoration.travel]), its glow, its lit edge and
 /// its focus light round its edge.
 ///
-/// The surface's size is its face's: shadows, glows and the focus light fall
-/// outside it, so a raised face lines up with a sunk one beside it. Leave 6 px
-/// of room round a raised or lit face where a clip could cut it.
+/// The surface's size is its surface's: shadows, glows and the focus light fall
+/// outside it, so a raised surface lines up with a sunk one beside it. Leave 6 px
+/// of space round a raised or lit surface where a clip could cut it.
 ///
 /// It is the primitive every Studio part is drawn with, public so an app's own
 /// part can wear the look.
 ///
 /// ```dart
-/// StudioSurface(face: StudioFace(fill: colors.key, fillLow: colors.keyLow, depth: StudioDepth.raised), child: const Text('Key'))
+/// StudioSurface(decoration: StudioDecoration(fill: colors.key, fillLow: colors.keyLow, depth: StudioDepth.raised), child: const Text('Key'))
 /// ```
 class StudioSurface extends StatelessWidget {
-  /// [child] on [face].
-  const StudioSurface({super.key, required this.face, this.child})
-    : _inBank = false;
+  /// [child] on [decoration].
+  const StudioSurface({
+    super.key,
+    StudioDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
+    StudioFace? face,
+    this.child,
+  }) : assert(decoration != null || face != null, 'decoration is required'),
+       decoration = (decoration ?? face) as StudioDecoration,
+       _inBank = false;
 
-  const StudioSurface._(this._inBank, {required this.face, this.child});
+  const StudioSurface._(this._inBank, {required this.decoration, this.child});
 
   final bool _inBank;
 
   /// How it looks.
-  final StudioFace face;
+  final StudioDecoration decoration;
 
-  /// What stands on the face.
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
+  StudioFace get face => decoration;
+
+  /// What stands on the surface.
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    final face = this.face.resolveCorners(StudioTheme.of(context));
+    final face = decoration.resolveCorners(StudioTheme.of(context));
     final light = StudioLight.of(context)._for(face);
     final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     final sink = face.depth == StudioDepth.raised
@@ -505,9 +527,9 @@ class StudioSurface extends StatelessWidget {
       );
     }
     return CustomPaint(
-      painter: StudioFacePainter._(
+      painter: StudioDecorationPainter._(
         _inBank,
-        face: face,
+        decoration: face,
         light: light,
         ratio: ratio,
         textDirection: Directionality.maybeOf(context),
@@ -521,33 +543,46 @@ class StudioSurface extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<StudioFace>('face', face));
+    properties.add(
+      DiagnosticsProperty<StudioDecoration>('decoration', decoration),
+    );
   }
 }
 
-/// Paints a [StudioFace] in [light] over a box: what [StudioSurface] draws,
-/// public for a part that paints its own face round other paint.
-class StudioFacePainter extends CustomPainter {
-  /// [face] in [light], its brush at [ratio] device pixels a logical one.
-  StudioFacePainter({
-    required this.face,
+/// Paints a [StudioDecoration] in [light] over a box: what [StudioSurface] draws,
+/// public for a part that paints its own surface round other paint.
+class StudioDecorationPainter extends CustomPainter {
+  /// [decoration] in [light], its brush at [ratio] device pixels a logical one.
+  StudioDecorationPainter({
+    StudioDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
+    StudioFace? face,
     required this.light,
     this.ratio = 1,
     this.textDirection,
-  }) : _inBank = false;
+  }) : assert(decoration != null || face != null, 'decoration is required'),
+       decoration = (decoration ?? face) as StudioDecoration,
+       _inBank = false;
 
-  StudioFacePainter._(
+  StudioDecorationPainter._(
     this._inBank, {
-    required this.face,
+    StudioDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
+    StudioFace? face,
     required this.light,
     required this.ratio,
     this.textDirection,
-  });
+  }) : assert(decoration != null || face != null, 'decoration is required'),
+       decoration = (decoration ?? face) as StudioDecoration;
 
   final bool _inBank;
 
-  /// The face.
-  final StudioFace face;
+  /// The surface.
+  final StudioDecoration decoration;
+
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
+  StudioFace get face => decoration;
 
   /// The room's light.
   final StudioLight light;
@@ -555,7 +590,7 @@ class StudioFacePainter extends CustomPainter {
   /// Device pixels per logical pixel, for the brush.
   final double ratio;
 
-  /// Which way the face's own corners ([StudioFace.borderRadius]) read: a
+  /// Which way the surface's own corners ([StudioDecoration.borderRadius]) read: a
   /// start corner is the left one in left-to-right text. Null reads them
   /// left to right.
   final TextDirection? textDirection;
@@ -564,7 +599,7 @@ class StudioFacePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) => _paintFace(
     canvas,
     Offset.zero & size,
-    face,
+    decoration,
     light,
     ratio,
     _inBank,
@@ -572,20 +607,56 @@ class StudioFacePainter extends CustomPainter {
   );
 
   @override
-  bool shouldRepaint(StudioFacePainter old) =>
-      old.face != face ||
+  bool shouldRepaint(StudioDecorationPainter old) =>
+      old.decoration != decoration ||
       old.light != light ||
       old.ratio != ratio ||
       old.textDirection != textDirection ||
       old._inBank != _inBank;
 }
 
-/// Paints [face] in [light] over [rect] on [canvas]: what every Studio
-/// surface is.
+/// The same as [StudioDecorationPainter].
+@Deprecated(
+  'Use StudioDecorationPainter. This was deprecated in studio_ui 4.1.0.',
+)
+class StudioFacePainter extends StudioDecorationPainter {
+  /// The same as [StudioDecorationPainter.new].
+  StudioFacePainter({
+    super.decoration,
+    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
+    super.face,
+    required super.light,
+    super.ratio = 1,
+    super.textDirection,
+  });
+}
+
+/// The same as [paintStudioDecoration].
+@Deprecated(
+  'Use paintStudioDecoration. This was deprecated in studio_ui 4.1.0.',
+)
 void paintStudioFace(
   Canvas canvas,
   Rect rect,
   StudioFace face,
+  StudioLight light, {
+  double ratio = 1,
+  TextDirection? textDirection,
+}) => paintStudioDecoration(
+  canvas,
+  rect,
+  face,
+  light,
+  ratio: ratio,
+  textDirection: textDirection,
+);
+
+/// Paints [decoration] in [light] over [rect] on [canvas]: what every Studio
+/// surface is.
+void paintStudioDecoration(
+  Canvas canvas,
+  Rect rect,
+  StudioDecoration face,
   StudioLight light, {
   double ratio = 1,
   TextDirection? textDirection,
@@ -671,7 +742,7 @@ class _Outline {
 // or [StudioFace.radius] all round, each at most half the shorter side, cut in [style].
 _Outline _outline(
   Rect rect,
-  StudioFace face,
+  StudioDecoration face,
   TextDirection? direction,
   RawCornerStyle style,
 ) {
@@ -714,7 +785,7 @@ _Outline _outline(
 void _paintFace(
   Canvas canvas,
   Rect rect,
-  StudioFace face,
+  StudioDecoration face,
   StudioLight light,
   double ratio,
   bool inBank, [
@@ -743,7 +814,7 @@ void _paintFace(
     if (layered) canvas.restore();
   } else {
     // A capless key's lit rim, with no cap round it.
-    _paintRim(canvas, body, face.rim, light.stroke);
+    _paintRim(canvas, body, face.edge, light.stroke);
   }
   if (face.focus.a > 0) {
     _focusLight(canvas, body, face.focus, light, inside: inBank);
@@ -751,7 +822,7 @@ void _paintFace(
 }
 
 /// Lights the edge within [outline]. A key [inside] a bank uses the inner lip
-/// of its socket. The light stays on the face and follows [focus]'s opacity.
+/// of its socket. The light stays on the surface and follows [focus]'s opacity.
 void paintStudioFocusLight(
   Canvas canvas,
   RRect outline,
@@ -816,7 +887,7 @@ void _paintBody(
   Rect rect,
   _Outline body,
   _Outline rest,
-  StudioFace face,
+  StudioDecoration face,
   StudioLight light,
   double ratio,
   double sink,
@@ -1038,7 +1109,7 @@ void _paintBody(
             ..color = light.colors.legend,
         );
   }
-  _paintRim(canvas, body, face.rim, s);
+  _paintRim(canvas, body, face.edge, s);
 }
 
 void _paintRim(Canvas canvas, _Outline body, Color rim, double stroke) {
@@ -1264,41 +1335,53 @@ void _innerShadow(
   canvas.restore();
 }
 
-/// [StudioSurface] that moves to each new [face] on a critically damped
+/// [StudioSurface] that moves to each new [decoration] on a critically damped
 /// spring ([StudioMotion.press], or [motion]), from wherever it is: a press, a
-/// release, a focus, a lamp lighting. A new face mid-way turns from where the
+/// release, a focus, a lamp lighting. A new surface mid-way turns from where the
 /// surface stands, with no jump back. Under Reduce Motion the change is a
 /// short fade, as `RawMotionPolicy` says.
 ///
 /// ```dart
-/// AnimatedStudioSurface(face: pressed ? resting.copyWith(travel: 1) : resting, child: const Text('Play'))
+/// AnimatedStudioSurface(decoration: pressed ? resting.copyWith(travel: 1) : resting, child: const Text('Play'))
 /// ```
 class AnimatedStudioSurface extends StatefulWidget {
-  /// [child] on a face that moves to [face].
+  /// [child] on a surface that moves to [decoration].
   const AnimatedStudioSurface({
     super.key,
-    required this.face,
+    StudioDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
+    StudioFace? face,
     this.motion,
     this.style,
     this.states = const {},
     this.child,
-  }) : _inBank = false;
+  }) : assert(decoration != null || face != null, 'decoration is required'),
+       decoration = (decoration ?? face) as StudioDecoration,
+       _inBank = false;
 
   /// A key mounted in a recessed bank. Its outline stays concentric with
   /// the surrounding well as the light, shadow and legend respond to a press.
   const AnimatedStudioSurface.inBank({
     super.key,
-    required this.face,
+    StudioDecoration? decoration,
+    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
+    StudioFace? face,
     this.motion,
     this.style,
     this.states = const {},
     this.child,
-  }) : _inBank = true;
+  }) : assert(decoration != null || face != null, 'decoration is required'),
+       decoration = (decoration ?? face) as StudioDecoration,
+       _inBank = true;
 
   final bool _inBank;
 
-  /// The face to arrive at.
-  final StudioFace face;
+  /// The surface to arrive at.
+  final StudioDecoration decoration;
+
+  /// The same as [decoration].
+  @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
+  StudioFace get face => decoration;
 
   /// How it moves where [style] gives no `motion`; null: the theme's [StudioMotion.press].
   final RawMotion? motion;
@@ -1310,7 +1393,7 @@ class AnimatedStudioSurface extends StatefulWidget {
   /// The part's states, for [style].
   final Set<WidgetState> states;
 
-  /// What stands on the face.
+  /// What stands on the surface.
   final Widget? child;
 
   @override
@@ -1321,20 +1404,21 @@ class _AnimatedStudioSurfaceState extends State<AnimatedStudioSurface>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(vsync: this)
     ..value = 1;
-  late StudioFace _from = _held(widget.face);
-  late StudioFace _to = _from;
+  late StudioDecoration _from = _held(widget.decoration);
+  late StudioDecoration _to = _from;
 
   // A face's own corners as radii at the theme's, so a change of them moves
   // corner by corner on the spring rather than snapping.
-  StudioFace _held(StudioFace face) =>
+  StudioDecoration _held(StudioDecoration face) =>
       face.resolveCorners(StudioTheme.of(context));
 
-  StudioFace get _now => StudioFace.lerp(_from, _to, _controller.value);
+  StudioDecoration get _now =>
+      StudioDecoration.lerp(_from, _to, _controller.value);
 
   @override
   void didUpdateWidget(AnimatedStudioSurface old) {
     super.didUpdateWidget(old);
-    final next = _held(widget.face);
+    final next = _held(widget.decoration);
     if (next == _to) return;
     _from = _now;
     _to = next;
@@ -1355,7 +1439,7 @@ class _AnimatedStudioSurfaceState extends State<AnimatedStudioSurface>
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _controller,
     builder: (context, child) =>
-        StudioSurface._(widget._inBank, face: _now, child: child),
+        StudioSurface._(widget._inBank, decoration: _now, child: child),
     child: switch ((widget.child, widget.style)) {
       (final child?, final style?) => style.dress(
         context,
@@ -1368,32 +1452,36 @@ class _AnimatedStudioSurfaceState extends State<AnimatedStudioSurface>
 }
 
 /// A key latched in, in [StudioColors]' light.
-extension StudioBacklight on StudioFace {
-  /// This key's cap, backlit when [latched] by day: the cap keeps its tone
-  /// (barely warmed), the light leaking round its edge (a lit rim) and
+extension StudioBacklight on StudioDecoration {
+  /// This key's cap, backlit when [latched] in light mode: the cap keeps its tone
+  /// (barely warmed), the light leaking round its edge (a lit edge) and
   /// beyond it, with its legend and lamp lit, so a latched key reads lit
   /// rather than filled or switched off beside its bright neighbours. Its
-  /// legend still reads. By night the cap stays dark and its legend glows.
+  /// legend still reads. In dark mode the cap stays dark and its legend glows.
   ///
-  /// The lit rim is where a key's focus light falls, so a [focused] latched
+  /// The lit edge is where a key's focus light falls, so a [focused] latched
   /// key's edge light glows at full strength in [StudioColors.focusRing]
-  /// instead: the same rim, brighter, with nothing added round it.
-  StudioFace backlitIf(StudioColors c, bool latched, {bool focused = false}) {
+  /// instead: the same edge, brighter, with nothing added round it.
+  StudioDecoration backlitIf(
+    StudioColors c,
+    bool latched, {
+    bool focused = false,
+  }) {
     if (!latched || c.brightness == Brightness.dark) return this;
     return copyWith(
       fill: Color.lerp(c.key, c.indicator, 0.05),
       fillLow: Color.lerp(c.key, c.indicator, 0.14),
-      rim: focused ? c.focusRing : c.indicator.withValues(alpha: 0.75),
+      edge: focused ? c.focusRing : c.indicator.withValues(alpha: 0.75),
       glow: c.indicator.withValues(alpha: 0.4),
     );
   }
 }
 
-/// The faces of Studio's three materials in [StudioColors]: what the parts start
-/// from.
-extension StudioFaces on StudioColors {
+/// The decorations of Studio's three materials in [StudioColors]: what the parts
+/// start from.
+extension StudioDecorations on StudioColors {
   /// A key's cap at rest.
-  StudioFace get keyFace => StudioFace(
+  StudioDecoration get keyDecoration => StudioDecoration(
     fill: key,
     fillLow: keyLow,
     depth: StudioDepth.raised,
@@ -1402,7 +1490,7 @@ extension StudioFaces on StudioColors {
 
   /// The main key's cap: brushed graphite, its legend lit (the key itself
   /// gives off no light: amber fills nothing that is not lit).
-  StudioFace get litKeyFace => StudioFace(
+  StudioDecoration get litKeyDecoration => StudioDecoration(
     fill: litKey,
     fillLow: litKeyLow,
     depth: StudioDepth.raised,
@@ -1412,8 +1500,8 @@ extension StudioFaces on StudioColors {
 
   /// A destructive main key's cap: the graphite warmed by the danger light,
   /// so it stands apart from the main key and from the ordinary keys in
-  /// both rooms, its legend a warm white.
-  StudioFace get litKeyDangerFace => StudioFace(
+  /// light and dark mode, its legend a warm white.
+  StudioDecoration get litKeyDangerDecoration => StudioDecoration(
     fill: Color.lerp(litKey, danger, 0.35)!,
     fillLow: Color.lerp(litKeyLow, danger, 0.35)!,
     depth: StudioDepth.raised,
@@ -1422,7 +1510,7 @@ extension StudioFaces on StudioColors {
   );
 
   /// A panel module's metal.
-  StudioFace get panelFace => StudioFace(
+  StudioDecoration get panelDecoration => StudioDecoration(
     fill: panel,
     fillLow: panelLow,
     depth: StudioDepth.level,
@@ -1432,7 +1520,7 @@ extension StudioFaces on StudioColors {
   );
 
   /// A glass display pane.
-  StudioFace get displayFace => StudioFace(
+  StudioDecoration get displayDecoration => StudioDecoration(
     fill: display,
     fillLow: displayLow,
     depth: StudioDepth.sunk,
@@ -1440,8 +1528,8 @@ extension StudioFaces on StudioColors {
     foreground: onDisplay,
   );
 
-  /// A readout window's glass: dark by night, lit from behind by day.
-  StudioFace get readoutFace => StudioFace(
+  /// A readout window's glass: dark in dark mode, lit from behind in light mode.
+  StudioDecoration get readoutDecoration => StudioDecoration(
     fill: readout,
     fillLow: readoutLow,
     depth: StudioDepth.sunk,
@@ -1450,7 +1538,7 @@ extension StudioFaces on StudioColors {
   );
 
   /// A recess that holds keys (a bank, a rail, a slot).
-  StudioFace get recessFace => StudioFace(
+  StudioDecoration get recessDecoration => StudioDecoration(
     fill: Color.lerp(
       slot,
       panelLow,
@@ -1466,16 +1554,50 @@ extension StudioFaces on StudioColors {
   );
 }
 
-/// A part's two style layers ([RawStyleOf]) put on a [StudioFace]: the
-/// style's `fill` (both tones), its `foreground`, its `edge` for a lit rim,
+/// The same as [StudioDecorations], under its 4.0 names.
+@Deprecated('Use StudioDecorations. This was deprecated in studio_ui 4.1.0.')
+extension StudioFaces on StudioColors {
+  /// The same as [StudioDecorations.keyDecoration].
+  @Deprecated('Use keyDecoration. This was deprecated in studio_ui 4.1.0.')
+  StudioDecoration get keyFace => keyDecoration;
+
+  /// The same as [StudioDecorations.litKeyDecoration].
+  @Deprecated('Use litKeyDecoration. This was deprecated in studio_ui 4.1.0.')
+  StudioDecoration get litKeyFace => litKeyDecoration;
+
+  /// The same as [StudioDecorations.litKeyDangerDecoration].
+  @Deprecated(
+    'Use litKeyDangerDecoration. This was deprecated in studio_ui 4.1.0.',
+  )
+  StudioDecoration get litKeyDangerFace => litKeyDangerDecoration;
+
+  /// The same as [StudioDecorations.panelDecoration].
+  @Deprecated('Use panelDecoration. This was deprecated in studio_ui 4.1.0.')
+  StudioDecoration get panelFace => panelDecoration;
+
+  /// The same as [StudioDecorations.displayDecoration].
+  @Deprecated('Use displayDecoration. This was deprecated in studio_ui 4.1.0.')
+  StudioDecoration get displayFace => displayDecoration;
+
+  /// The same as [StudioDecorations.readoutDecoration].
+  @Deprecated('Use readoutDecoration. This was deprecated in studio_ui 4.1.0.')
+  StudioDecoration get readoutFace => readoutDecoration;
+
+  /// The same as [StudioDecorations.recessDecoration].
+  @Deprecated('Use recessDecoration. This was deprecated in studio_ui 4.1.0.')
+  StudioDecoration get recessFace => recessDecoration;
+}
+
+/// A part's two style layers ([RawStyleOf]) put on a [StudioDecoration]: the
+/// style's `fill` (both tones), its `foreground`, its `edge` for a lit edge,
 /// and its `corners` (a step per corner) or its `shape` (a shape wins), each
 /// drawn as given. The light and the depths are the look's.
 extension StudioStyleFace on RawStyleOf {
-  /// [face] in these layers' colours and corners.
-  StudioFace on(StudioFace face) {
+  /// [decoration] in these layers' colours and corners.
+  StudioDecoration on(StudioDecoration face) {
     final fill = backgroundColor;
     final foreground = foregroundColor;
-    final edge = rimLight;
+    final edge = edgeLight;
     final corners = this.corners;
     final shape = this.shape;
     // A shape wins over a radius, a radius over corners.
@@ -1509,29 +1631,33 @@ extension StudioStyleFace on RawStyleOf {
           ? null
           : Color.lerp(fill, const Color(0xFF000000), 0.12),
       foreground: foreground,
-      rim: edge,
+      edge: edge,
     );
   }
 
   /// [base] with these layers' `textStyle` over it.
   TextStyle text(TextStyle base) => base.merge(textStyle);
 
-  /// The rim a style's `side` (else its `edge`) lights, or null for the face's own. A side or edge the app gives
-  /// for every state lights it in every state but an error: there the face keeps its own rim (the danger colour), and
+  /// The edge a style's `side` (else its `edge`) lights, or null for the decoration's own. A side or edge the app gives
+  /// for every state lights it in every state but an error: there the surface keeps its own edge (the danger colour), and
   /// only a colour the style gives the error state itself is drawn.
-  Color? get rimLight {
+  Color? get edgeLight {
     final edge = side?.color ?? sideColor;
     if (edge == null || !states.contains(WidgetState.error)) return edge;
     final calm = RawStyleOf(layers, {...states}..remove(WidgetState.error));
     return (calm.side?.color ?? calm.sideColor) == edge ? null : edge;
   }
 
-  /// [face]'s outline and relief from these layers, its colours as they are: the `side` (else the `edge`) lights
-  /// its rim as [on] has it, a `shape`, `borderRadius` or `corners` give its corners, `depth` its relief and
+  /// The same as [edgeLight].
+  @Deprecated('Use edgeLight. This was deprecated in studio_ui 4.1.0.')
+  Color? get rimLight => edgeLight;
+
+  /// [decoration]'s outline and relief from these layers, its colours as they are: the `side` (else the `edge`) lights
+  /// its edge as [on] has it, a `shape`, `borderRadius` or `corners` give its corners, `depth` its relief and
   /// `shadows` its shadows. For a part whose `fill` lights something else (a switch's window). Untouched it is
-  /// [face].
-  StudioFace frameOn(StudioFace face) {
-    final edge = rimLight;
+  /// [decoration].
+  StudioDecoration frameOn(StudioDecoration face) {
+    final edge = edgeLight;
     final shape = this.shape;
     final radii =
         studioRadiiOf(shape, face.radius) ??
@@ -1549,7 +1675,7 @@ extension StudioStyleFace on RawStyleOf {
       return face;
     }
     return face.copyWith(
-      rim: edge,
+      edge: edge,
       borderRadius: radii,
       shape: outline,
       corners: corners,
@@ -1558,10 +1684,10 @@ extension StudioStyleFace on RawStyleOf {
     );
   }
 
-  /// [face] with these layers' `depth` as its relief and their `corners` as its steps: for a part whose colours and
-  /// outline are laid round it whole ([studioPartStyled]) while its own face (a key, a recess, a display) keeps
-  /// Studio's colours. Untouched (both null) it is [face].
-  StudioFace reliefOn(StudioFace face) {
+  /// [decoration] with these layers' `depth` as its relief and their `corners` as its steps: for a part whose colours and
+  /// outline are laid round it whole ([studioPartStyled]) while its own surface (a key, a recess, a display) keeps
+  /// Studio's colours. Untouched (both null) it is [decoration].
+  StudioDecoration reliefOn(StudioDecoration face) {
     final relief = depth;
     final corners = this.corners;
     if (relief == null && corners == null) return face;
@@ -1579,7 +1705,7 @@ extension StudioStyleFace on RawStyleOf {
     return height;
   }
 
-  /// The face's box for a part whose own least size is [least]: at least `minimumSize` (else [least]) and at most
+  /// The surface's box for a part whose own least size is [least]: at least `minimumSize` (else [least]) and at most
   /// `maximumSize`; a side of `fixedSize` holds that side within them (an infinite side leaves it free), as
   /// Material's `ButtonStyle` holds them.
   BoxConstraints box(Size least) {
@@ -1668,7 +1794,7 @@ extension StudioStyleFace on RawStyleOf {
 }
 
 /// A status dot.
-/// An indicator lamp: a dimple of unlit glass when off (by night its bezel
+/// An indicator lamp: a dimple of unlit glass when off (in dark mode its bezel
 /// catches the light, so it still reads as a lamp); lit, a small amber light
 /// that glows. It warms up and goes dark on a spring.
 ///
@@ -2002,8 +2128,8 @@ class _LampPainter extends CustomPainter {
 }
 
 /// A value display for figures.
-/// A readout window: by night dark glass, its figures glowing in the
-/// indicator light; by day pale glass lit from behind, its figures the
+/// A readout window: in dark mode dark glass, its figures glowing in the
+/// indicator light; in light mode pale glass lit from behind, its figures the
 /// indicator deepened to read there. Tabular figures, so they never jitter
 /// as they change.
 ///
@@ -2059,8 +2185,8 @@ class StudioReadout extends StatelessWidget {
       child: ConstrainedBox(
         constraints: layered.within(BoxConstraints(minWidth: minWidth)),
         child: StudioSurface(
-          face: layered.on(
-            theme.colors.readoutFace.copyWith(
+          decoration: layered.on(
+            theme.colors.readoutDecoration.copyWith(
               radius: StudioTheme.of(context).radiusSmall,
             ),
           ),
@@ -2125,7 +2251,7 @@ class StudioReadout extends StatelessWidget {
             StudioSegmentFigures(
               text: text,
               height: line,
-              ink: light,
+              color: light,
               unlit: theme.display.unlitOn(theme.colors),
               glow: theme.display.glow,
             ),
@@ -2217,20 +2343,20 @@ class StudioLegend extends StatelessWidget {
     this.maxLines = 1,
   });
 
-  /// The words, written in sentence case: a [Text] is set in the legend's capitals; any other widget is laid out as
+  /// The text, written in sentence case: a [Text] is set in the legend's capitals; any other widget is laid out as
   /// given in the legend's style.
   final Widget text;
 
-  /// Its style, over [StudioComponentThemes.legend]: `textStyle` over the theme's legend, `foreground` its ink.
+  /// Its style, over [StudioComponentThemes.legend]: `textStyle` over the theme's legend, `foreground` its text colour.
   ///
   /// Reads only `foreground` and `textStyle`.
   final StudioStyle? style;
 
-  /// Their ink; the style's `foreground`, else the theme's muted legend, when null.
+  /// Their text colour; the style's `foreground`, else the theme's muted legend, when null.
   final Color? color;
 
   /// The most lines it takes, cut with an ellipsis past them; null wraps it
-  /// onto as many as its words need.
+  /// onto as many as its text needs.
   final int? maxLines;
 
   /// Whether [text]'s script has capitals.
@@ -2267,7 +2393,7 @@ class StudioLegend extends StatelessWidget {
         ),
       _ => text,
     };
-    return StudioWords(
+    return StudioSlotText(
       words,
       style: shown,
       maxLines: maxLines,

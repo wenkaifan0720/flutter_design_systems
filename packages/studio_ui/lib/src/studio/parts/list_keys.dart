@@ -26,7 +26,7 @@ void _show(FocusNode node) {
 }
 
 /// Type-ahead over a list's rows: a letter moves the keyboard to the next row
-/// whose words start with it.
+/// whose text starts with it.
 class StudioTypeAhead extends StatelessWidget {
   /// Type-ahead over [child]'s rows.
   const StudioTypeAhead({
@@ -36,7 +36,7 @@ class StudioTypeAhead extends StatelessWidget {
     required this.child,
   }) : assert(labels.length == nodes.length);
 
-  /// The rows' words, top to bottom.
+  /// The rows' text, top to bottom.
   final List<String> labels;
 
   /// The rows' focus nodes; null for a row the keyboard skips.

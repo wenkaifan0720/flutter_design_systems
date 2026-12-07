@@ -6,7 +6,7 @@ import '../text_field.dart';
 
 /// A Studio field's frame: its label stamped over [child], its help or its
 /// error under it, all read on [child]'s node through ui_core's field, as
-/// Material's TextField reads its words: a screen reader on the control
+/// Material's TextField reads its text: a screen reader on the control
 /// hears its label, then the error or the help. Plumbing of Studio's fields.
 class StudioFieldFrame extends StatelessWidget {
   /// [child] framed as a field.
@@ -52,7 +52,7 @@ class StudioFieldFrame extends StatelessWidget {
   /// The control's focus.
   final FocusNode? focusNode;
 
-  /// How the label, the control and the words line up.
+  /// How the label, the control and the text lines up.
   final CrossAxisAlignment crossAxisAlignment;
 
   @override
@@ -61,8 +61,8 @@ class StudioFieldFrame extends StatelessWidget {
     final said = wrong == null || wrong.isEmpty
         ? studioPlainText(error)
         : wrong;
-    final shownLabel = studioWordsOr(label, labelText);
-    final shownError = studioWordsOr(error, wrong);
+    final shownLabel = studioTextOr(label, labelText);
+    final shownError = studioTextOr(error, wrong);
     return RawInputDecorator(
       labelText: labelText ?? studioPlainText(label),
       helperText: helperText ?? studioPlainText(helper),
@@ -88,7 +88,7 @@ class StudioFieldFrame extends StatelessWidget {
                 said.isEmpty ||
                 MediaQuery.supportsAnnounceOf(context),
             child: StudioFieldMessage(
-              helper: studioWordsOr(helper, helperText),
+              helper: studioTextOr(helper, helperText),
               error: shownError,
             ),
           ),

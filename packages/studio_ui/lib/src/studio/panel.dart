@@ -46,8 +46,8 @@ class StudioPanel extends StatelessWidget {
     final cheeks = theme.panel.cheeks;
     final cheekWidth = cheeks == null ? 0.0 : theme.panel.cheekWidth;
     final panel = StudioSurface(
-      face: layered.on(
-        theme.colors.panelFace.copyWith(
+      decoration: layered.on(
+        theme.colors.panelDecoration.copyWith(
           radius: StudioTheme.of(context).radiusPanel,
         ),
       ),
@@ -161,13 +161,13 @@ class _Cheeks extends CustomPainter {
 /// A card for content.
 /// A display: a pane of glass set into the metal, shadow falling inside it
 /// from its top edge. Content is read on it: an episode, a list, notes. Pale
-/// by day and dark by night; [readout] makes it a readout window's glass,
-/// lit in the indicator's hue from behind by day and dark by night.
+/// in light mode and dark in dark mode; [readout] makes it a readout window's glass,
+/// lit in the indicator's hue from behind in light mode and dark in dark mode.
 ///
-/// With [onTap] it is pressable as a whole (a card): a press lights its rim,
+/// With [onTap] it is pressable as a whole (a card): a press lights its edge,
 /// the keyboard focuses it with a ring outside it.
 ///
-/// Reads [style]'s `fill`, `foreground`, `edge` (the rim) and `padding`,
+/// Reads [style]'s `fill`, `foreground`, `edge` (the edge) and `padding`,
 /// then [StudioComponentThemes.display].
 ///
 /// ```dart
@@ -195,8 +195,8 @@ class StudioDisplay extends StatelessWidget {
   /// What a press does, when it is a card.
   final VoidCallback? onTap;
 
-  /// Whether it is a readout window's glass: lit from behind by day, dark by
-  /// night.
+  /// Whether it is a readout window's glass: lit from behind in light mode, dark in
+  /// dark mode.
   final bool readout;
 
   /// What a screen reader calls it when it is pressable.
@@ -214,14 +214,14 @@ class StudioDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    StudioFace faceIn(Set<WidgetState> states) {
+    StudioDecoration faceIn(Set<WidgetState> states) {
       final layered = RawStyleOf([style, theme.components.display], states);
       final base = readout
-          ? c.readoutFace.copyWith(
+          ? c.readoutDecoration.copyWith(
               radius: theme.radiusDisplay,
               foreground: c.onReadout,
             )
-          : c.displayFace.copyWith(
+          : c.displayDecoration.copyWith(
               radius: StudioTheme.of(context).radiusDisplay,
             );
       final pressed = states.contains(WidgetState.pressed);
@@ -230,7 +230,7 @@ class StudioDisplay extends StatelessWidget {
       return layered
           .on(base)
           .copyWith(
-            rim: c.indicator.withValues(
+            edge: c.indicator.withValues(
               alpha: pressed || focused
                   ? 0.85
                   : hovered
@@ -254,11 +254,11 @@ class StudioDisplay extends StatelessWidget {
         ),
       );
       return onTap == null
-          ? StudioSurface(face: face, child: body)
+          ? StudioSurface(decoration: face, child: body)
           : AnimatedStudioSurface(
               style: layered,
               states: states,
-              face: face,
+              decoration: face,
               motion: StudioTheme.of(context).motion.lamp,
               child: body,
             );

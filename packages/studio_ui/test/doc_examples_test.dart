@@ -146,7 +146,8 @@ final Map<String, DocExample> _examples = {
       child: timeline,
     );
   },
-  'studioTapFloor': (context) => studioTapFloor(context, const Size(48, 48)),
+  'studioTapFloor': (context) =>
+      studioMinTapTargetSize(context, const Size(48, 48)),
   'studioCornerRadii': (context) => studioCornerRadii(
     StudioTheme.of(context),
     const RawCorners.all(RawCorner.large),
@@ -157,19 +158,19 @@ final Map<String, DocExample> _examples = {
     cheeks: StudioPanelMaterial.walnut,
   ),
   'StudioDisplayTech': (context) =>
-      StudioDisplayTech.vfd.copyWith(ink: const Color(0xFFFFB347)),
+      StudioDisplayTech.vfd.copyWith(color: const Color(0xFFFFB347)),
   'StudioKnobForm': (context) =>
       StudioKnobForm.knurled.copyWith(pointer: StudioKnobPointer.dot),
   'StudioKeyForm': (context) => StudioKeyForm.mechanical.copyWith(travel: 1.5),
   'StudioLampForm': (context) => StudioLampForm.jewel.copyWith(glow: 1.5),
   // lettering.dart
-  'StudioWords': (context) => const StudioWords(
+  'StudioWords': (context) => const StudioSlotText(
     Text('Play'),
     style: TextStyle(fontSize: 12),
     maxLines: 1,
   ),
   'studioPlainText': (context) => studioPlainText(const Text('Save')) == 'Save',
-  'studioWordsOr': (context) => studioWordsOr(null, 'Name'),
+  'studioWordsOr': (context) => studioTextOr(null, 'Name'),
   'studioSpanOf': (context) =>
       Text.rich(studioSpanOf(const Text('dB'), prefix: ' ')),
   // fonts.dart
@@ -1047,7 +1048,7 @@ final Map<String, DocExample> _examples = {
   'StudioSurface': (context) {
     final colors = StudioTheme.of(context).colors;
     return StudioSurface(
-      face: StudioFace(
+      decoration: StudioDecoration(
         fill: colors.key,
         fillLow: colors.keyLow,
         depth: StudioDepth.raised,
@@ -1056,9 +1057,9 @@ final Map<String, DocExample> _examples = {
     );
   },
   'AnimatedStudioSurface': (context) {
-    final resting = StudioTheme.of(context).colors.keyFace;
+    final resting = StudioTheme.of(context).colors.keyDecoration;
     Widget key({required bool pressed}) => AnimatedStudioSurface(
-      face: pressed ? resting.copyWith(travel: 1) : resting,
+      decoration: pressed ? resting.copyWith(travel: 1) : resting,
       child: const Text('Play'),
     );
     return key(pressed: true);

@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Reveals [child] under a field; a new [id] fades the old words out and
+/// Reveals [child] under a field; a new [id] fades the old text out and
 /// the new in.
 class StudioMessageReveal extends StatelessWidget {
   /// Reveals [child], known by [id].

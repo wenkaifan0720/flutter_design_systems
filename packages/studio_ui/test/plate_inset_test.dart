@@ -217,7 +217,7 @@ void main() {
                             matching: find.byWidgetPredicate(
                               (w) =>
                                   w is StudioSurface &&
-                                  w.face.depth == StudioDepth.sunk,
+                                  w.decoration.depth == StudioDepth.sunk,
                             ),
                           )
                           .first,

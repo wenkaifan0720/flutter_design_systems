@@ -135,7 +135,7 @@ transforms:
       - kind: 'replacedBy'
         newElement:
           uris: ['studio_parts.dart']
-          class: 'StudioFacePainter'
+          class: 'StudioDecorationPainter'
 
   - title: "Import 'paintStudioFace' from studio_parts.dart"
     date: 2026-11-29
@@ -146,7 +146,7 @@ transforms:
       - kind: 'replacedBy'
         newElement:
           uris: ['studio_parts.dart']
-          function: 'paintStudioFace'
+          function: 'paintStudioDecoration'
 
   - title: "Import 'paintStudioFocusLight' from studio_parts.dart"
     date: 2026-11-29
@@ -268,3 +268,307 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'capHeight'
+
+  # 4.1.0: plain names for coined ones (the old names are deprecated).
+  - title: "Rename to 'edge'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'StudioFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'edge'
+  - title: "Rename to 'edge'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      method: 'copyWith'
+      inClass: 'StudioFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'edge'
+  - title: "Rename to 'edge'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'rim'
+      inClass: 'StudioFace'
+    changes:
+      - kind: 'rename'
+        newName: 'edge'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'face'
+      inClass: 'StudioSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: 'inBank'
+      inClass: 'AnimatedStudioSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'AnimatedStudioSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'face'
+      inClass: 'AnimatedStudioSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart']
+      constructor: ''
+      inClass: 'StudioFacePainter'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart']
+      getter: 'face'
+      inClass: 'StudioFacePainter'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'StudioDisplayTech'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      method: 'copyWith'
+      inClass: 'StudioDisplayTech'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'ink'
+      inClass: 'StudioDisplayTech'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'unlitColor'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'StudioDisplayTech'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'unlitInk'
+        newName: 'unlitColor'
+  - title: "Rename to 'unlitColor'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      method: 'copyWith'
+      inClass: 'StudioDisplayTech'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'unlitInk'
+        newName: 'unlitColor'
+  - title: "Rename to 'unlitColor'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'unlitInk'
+      inClass: 'StudioDisplayTech'
+    changes:
+      - kind: 'rename'
+        newName: 'unlitColor'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'StudioSegmentFigures'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'ink'
+      inClass: 'StudioSegmentFigures'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+  - title: "Rename to 'StudioDecorationPainter'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart']
+      class: 'StudioFacePainter'
+    changes:
+      - kind: 'rename'
+        newName: 'StudioDecorationPainter'
+  - title: "Rename to 'StudioSlotText'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      class: 'StudioWords'
+    changes:
+      - kind: 'rename'
+        newName: 'StudioSlotText'
+  - title: "Rename to 'paintStudioDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart']
+      function: 'paintStudioFace'
+    changes:
+      - kind: 'rename'
+        newName: 'paintStudioDecoration'
+  - title: "Rename to 'studioMinTapTargetSize'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      function: 'studioTapFloor'
+    changes:
+      - kind: 'rename'
+        newName: 'studioMinTapTargetSize'
+  - title: "Rename to 'studioTextOr'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      function: 'studioWordsOr'
+    changes:
+      - kind: 'rename'
+        newName: 'studioTextOr'
+  - title: "Rename to 'textOn'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      method: 'wordsOn'
+      inClass: 'StudioColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textOn'
+  - title: "Rename to 'StudioDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      class: 'StudioFace'
+    changes:
+      - kind: 'rename'
+        newName: 'StudioDecoration'
+  - title: "Rename to 'keyDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'keyFace'
+      inClass: 'StudioColors'
+    changes:
+      - kind: 'rename'
+        newName: 'keyDecoration'
+  - title: "Rename to 'litKeyDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'litKeyFace'
+      inClass: 'StudioColors'
+    changes:
+      - kind: 'rename'
+        newName: 'litKeyDecoration'
+  - title: "Rename to 'litKeyDangerDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'litKeyDangerFace'
+      inClass: 'StudioColors'
+    changes:
+      - kind: 'rename'
+        newName: 'litKeyDangerDecoration'
+  - title: "Rename to 'panelDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'panelFace'
+      inClass: 'StudioColors'
+    changes:
+      - kind: 'rename'
+        newName: 'panelDecoration'
+  - title: "Rename to 'displayDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'displayFace'
+      inClass: 'StudioColors'
+    changes:
+      - kind: 'rename'
+        newName: 'displayDecoration'
+  - title: "Rename to 'readoutDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'readoutFace'
+      inClass: 'StudioColors'
+    changes:
+      - kind: 'rename'
+        newName: 'readoutDecoration'
+  - title: "Rename to 'recessDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'recessFace'
+      inClass: 'StudioColors'
+    changes:
+      - kind: 'rename'
+        newName: 'recessDecoration'
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'StudioSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+  - title: "Rename to 'edgeLight'"
+    date: 2026-12-06
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'rimLight'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'edgeLight'

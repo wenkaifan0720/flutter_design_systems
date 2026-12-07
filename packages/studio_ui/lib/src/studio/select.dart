@@ -113,7 +113,7 @@ class StudioSelect<T> extends StatefulWidget {
   /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
   final Widget? error;
 
-  /// An option's words in the list and in the window when chosen, in place of its [StudioSelectItem.label] (which
+  /// An option's text in the list and in the window when chosen, in place of its [StudioSelectItem.label] (which
   /// stays its name for typeahead and a screen reader): a [Text] in the row's lettering, or any widget.
   final Widget Function(BuildContext context, T value)? optionBuilder;
 
@@ -231,12 +231,12 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
                   ? c.onDisplayMuted
                   : c.onDisplay);
           final face = layered.on(
-            c.displayFace.copyWith(
+            c.displayDecoration.copyWith(
               radius: theme.radiusKey,
               fill: enabled ? null : Color.lerp(c.display, c.panelLow, 0.4),
               // The window's rim lights as it opens; half lit under a
               // finger, before it does.
-              rim: invalid
+              edge: invalid
                   ? c.danger
                   : open
                   ? c.indicator.withValues(alpha: 0.9)
@@ -253,7 +253,7 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
             child: AnimatedStudioSurface(
               style: layered,
               states: states,
-              face: face,
+              decoration: face,
               motion: StudioTheme.of(context).motion.lamp,
               child: Row(
                 children: [
@@ -266,14 +266,14 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
                           ),
                       child: RawCapCenter(
                         capHeightFactor: theme.capHeightFactor,
-                        child: StudioWords(
+                        child: StudioSlotText(
                           chosen != null
                               ? widget.optionBuilder?.call(
                                       context,
                                       chosen.value,
                                     ) ??
                                     Text(chosen.label)
-                              : studioWordsOr(widget.hint, hint) ??
+                              : studioTextOr(widget.hint, hint) ??
                                     const Text(''),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -379,13 +379,13 @@ class StudioMenuEntry<T> {
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// A glyph before its words.
+  /// A glyph before its text.
   final Widget? icon;
 
   /// The keys that do it too, printed at its end (`⌘ S`).
   final String? shortcut;
 
-  /// Whether it destroys something: its words in the danger colour.
+  /// Whether it destroys something: its text in the danger colour.
   final bool isDestructiveAction;
 }
 
@@ -431,7 +431,7 @@ class StudioMenuList<T> extends StatefulWidget {
   /// Called with a row's value when it is chosen.
   final ValueChanged<T> onChosen;
 
-  /// Whether rows keep a lamp's room at their start (a select's list does;
+  /// Whether rows keep a lamp's space at their start (a select's list does;
   /// a menu of actions does not).
   final bool showLamps;
 
@@ -546,15 +546,15 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
   }
 }
 
-/// The bezel an open list stands in: glass framed by a 2 px metal rim, with
+/// The bezel an open list stands in: glass framed by a 2 px metal edge, with
 /// a soft shadow under it, clipped to its corners; [child] inset [padding]
 /// in the glass (4 px, the slots' inset, by default) so a row's slot is
 /// concentric with it.
 ///
-/// By day the rim is the bars' anodised tone and the shadow parts the list
-/// from the pale panel under it. By night the rim is the caps' brushed
+/// In light mode the edge is the bars' anodised tone and the shadow parts the list
+/// from the pale panel under it. In dark mode the edge is the caps' brushed
 /// aluminium with a lit top edge, so a list over a field's black glass or a
-/// pane still reads as a plate above it: the rim stands clear of the glass
+/// pane still reads as a plate above it: the edge stands clear of the glass
 /// on both sides of it.
 ///
 /// Every open list draws on it: a select's, a combobox's, a tag input's,
@@ -575,7 +575,7 @@ class StudioListBezel extends StatelessWidget {
   /// The list.
   final Widget child;
 
-  /// Room between the bezel and the list.
+  /// Space between the bezel and the list.
   final EdgeInsetsGeometry padding;
 
   @override
@@ -612,7 +612,7 @@ class StudioListBezel extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(_bezelRim),
           child: StudioSurface(
-            face: StudioFace(
+            decoration: StudioDecoration(
               fill: c.display,
               fillLow: c.displayLow,
               depth: StudioDepth.level,
@@ -734,7 +734,7 @@ class StudioMenuRow extends StatelessWidget {
   /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Its states: focused (the keyboard's row), hovered, pressed, selected,
@@ -750,7 +750,7 @@ class StudioMenuRow extends StatelessWidget {
   /// Whether it keeps a lamp at its end (a list that holds a value does).
   final bool showLamp;
 
-  /// A glyph before its words.
+  /// A glyph before its text.
   final Widget? icon;
 
   /// Something at its end: a shortcut, a count.
@@ -787,7 +787,7 @@ class StudioMenuRow extends StatelessWidget {
         ? c.dangerLegend
         : Color.lerp(c.onDisplay, c.litLegend, cue)!;
     final slot = RawStyleOf([style, theme.components.menuRow], states).reliefOn(
-      StudioFace(
+      StudioDecoration(
         fill: Color.lerp(c.displayLow, c.shadow, 0.06)!,
         fillLow: Color.lerp(c.display, c.shadow, 0.03)!,
         depth: StudioDepth.sunk,
@@ -799,7 +799,7 @@ class StudioMenuRow extends StatelessWidget {
     return SizedBox(
       height: height ?? theme.controlHeight,
       child: AnimatedStudioSurface(
-        face: slot,
+        decoration: slot,
         motion: StudioTheme.of(context).motion.lamp,
         // A row's words stand on the field's words (the list hangs from the
         // field's edge, inside its bezel); the lamp at the end.
@@ -826,7 +826,7 @@ class StudioMenuRow extends StatelessWidget {
               Expanded(
                 child: RawCapCenter(
                   capHeightFactor: theme.capHeightFactor,
-                  child: StudioWords(
+                  child: StudioSlotText(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

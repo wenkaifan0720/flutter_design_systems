@@ -1,7 +1,7 @@
 /// Studio's choices: [StudioCheckbox] (a latching square key whose check
-/// lights), [StudioCheckRow] (a checkbox and its words as one target),
+/// lights), [StudioCheckRow] (a checkbox and its text as one target),
 /// [StudioRadio] (a round latching key with a lamp), [StudioRadioGroup]
-/// (radios and their words, one choice, one Tab stop), [StudioSwitch]
+/// (radios and their text, one choice, one Tab stop), [StudioSwitch]
 /// (a slide toggle whose slot lights behind its cap) and
 /// [StudioSegmentedButton] (a bank of latching keys in a recess).
 library;
@@ -27,9 +27,9 @@ import 'lettering.dart';
 /// lit in the indicator light. A press sinks it; letting go latches it in or
 /// lets it out.
 ///
-/// A null [onChanged] disables it. [isError] lights its rim in the danger
-/// colour. Its tap target is the platform's floor round its 24 px key; with
-/// words beside it, use a [StudioCheckRow], whose whole row is the target.
+/// A null [onChanged] disables it. [isError] lights its edge in the danger
+/// colour. Its tap target is the platform's minimum round its 24 px key; with
+/// text beside it, use a [StudioCheckRow], whose whole row is the target.
 ///
 /// Reads [style]'s `fill` and `foreground` (the check's light), then
 /// [StudioComponentThemes.checkbox].
@@ -90,7 +90,7 @@ class StudioCheckbox extends StatelessWidget {
     isError: isError,
     semanticLabel: semanticLabel,
     builder: (context, states, _) => RawTapTargetPadding(
-      minSize: studioTapFloor(
+      minSize: studioMinTapTargetSize(
         context,
         RawStyleOf([
           style,
@@ -149,13 +149,13 @@ class _CheckKey extends StatelessWidget {
     final pressed = states.contains(WidgetState.pressed);
     final cue = studioControlLight(states);
     final face = layered.on(
-      c.keyFace
+      c.keyDecoration
           .copyWith(
             radius: theme.radiusSmall,
             travel: value || pressed ? 1 : 0,
             fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
             presence: disabled ? studioUnpowered : 1,
-            rim: isError ? c.danger : c.indicator.withValues(alpha: cue),
+            edge: isError ? c.danger : c.indicator.withValues(alpha: cue),
           )
           .backlitIf(
             c,
@@ -170,7 +170,7 @@ class _CheckKey extends StatelessWidget {
       child: AnimatedStudioSurface(
         style: layered,
         states: states,
-        face: face,
+        decoration: face,
         child: _Glyph(
           on: value,
           painter: (t) => _CheckPainter(
@@ -190,10 +190,10 @@ class _CheckKey extends StatelessWidget {
   }
 }
 
-/// A checkbox and its words as one target and one spoken control: a press
+/// A checkbox and its text as one target and one spoken control: a press
 /// anywhere on the row latches the key in or out, and keyboard focus lights
-/// the key's own edge. [note] stands under the words. A null [onChanged]
-/// disables it; [isError] lights the key's rim in the danger colour.
+/// the key's own edge. [note] stands under the text. A null [onChanged]
+/// disables it; [isError] lights the key's edge in the danger colour.
 ///
 /// Reads [style] as [StudioCheckbox] does.
 ///
@@ -289,7 +289,7 @@ class StudioCheckRow extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      StudioWords(
+                      StudioSlotText(
                         label,
                         style: layered.text(
                           theme.textTheme.label.copyWith(
@@ -298,7 +298,7 @@ class StudioCheckRow extends StatelessWidget {
                         ),
                       ),
                       if (note != null)
-                        StudioWords(
+                        StudioSlotText(
                           note!,
                           style: theme.textTheme.secondary.copyWith(
                             color: off ? c.disabled : c.legendMuted,
@@ -477,7 +477,7 @@ class StudioRadio<T> extends StatelessWidget {
       checked: chosen,
       semanticLabel: semanticLabel,
       builder: (context, states, _) => RawTapTargetPadding(
-        minSize: studioTapFloor(
+        minSize: studioMinTapTargetSize(
           context,
           RawStyleOf([
             style,
@@ -518,13 +518,13 @@ class _RadioKey extends StatelessWidget {
         .box(Size.zero)
         .constrain(const Size.square(StudioCheckbox.size));
     final face = layered.on(
-      c.keyFace
+      c.keyDecoration
           .copyWith(
             radius: drawn.shortestSide / 2,
             travel: chosen || pressed ? 1 : 0,
             fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
             presence: disabled ? studioUnpowered : 1,
-            rim: studioLitFocus(c, states, lit: chosen && !disabled),
+            edge: studioLitFocus(c, states, lit: chosen && !disabled),
           )
           .backlitIf(
             c,
@@ -537,7 +537,7 @@ class _RadioKey extends StatelessWidget {
       child: AnimatedStudioSurface(
         style: layered,
         states: states,
-        face: face,
+        decoration: face,
         child: Center(
           child: StudioControlLamp(
             on: chosen && !disabled,
@@ -550,8 +550,8 @@ class _RadioKey extends StatelessWidget {
   }
 }
 
-/// Radios and their words, one choice of [options]: each row a round key
-/// that latches in when chosen, its lamp lit, beside its words, the whole
+/// Radios and their text, one choice of [options]: each row a round key
+/// that latches in when chosen, its lamp lit, beside its text, the whole
 /// row one target. Tab reaches the group once, at its choice (the first
 /// choice that can be made, while none is or the chosen one is turned off);
 /// the arrows choose the next or the previous (mirrored right to left) and
@@ -587,12 +587,12 @@ class StudioRadioGroup<T> extends StatelessWidget {
   /// The one chosen; none when null.
   final T? value;
 
-  /// The words beside a choice's key, which a screen reader says too.
+  /// The text beside a choice's key, which a screen reader says too.
   final String Function(T value) labelOf;
 
-  /// What shows after a choice's words, as `RadioListTile.secondary` does
+  /// What shows after a choice's text, as `RadioListTile.secondary` does
   /// (a palette's swatches); null or a null return shows nothing. It only
-  /// shows: a screen reader hears the words.
+  /// shows: a screen reader hears the text.
   final Widget? Function(T value)? secondaryOf;
 
   /// Called with the choice the reader makes; null disables the group.
@@ -983,7 +983,7 @@ class _StudioSwitchState extends State<StudioSwitch>
           // An app's outline, rim, relief and shadows on the slot.
           final framed = layered
               .frameOn(
-                StudioFace(
+                StudioDecoration(
                   fill: const Color(0x00000000),
                   fillLow: const Color(0x00000000),
                   depth: StudioDepth.sunk,
@@ -992,7 +992,7 @@ class _StudioSwitchState extends State<StudioSwitch>
               )
               .resolveCorners(theme);
           return RawTapTargetPadding(
-            minSize: studioTapFloor(context, layered.tapTargetSize),
+            minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
             child: GestureDetector(
               onHorizontalDragStart: enabled
                   ? (_) => setState(() => _dragging = true)
@@ -1024,7 +1024,7 @@ class _StudioSwitchState extends State<StudioSwitch>
                         Directionality.of(context),
                       ),
                       slotShape: framed.shape,
-                      slotRim: framed.rim,
+                      slotRim: framed.edge,
                       relief: framed.relief,
                       shadows: framed.shadows,
                       capRadius: StudioTheme.of(context).radiusCap,
@@ -1130,17 +1130,17 @@ class _SwitchPainter extends CustomPainter {
     final c = light.colors;
     const lip = StudioSwitch.lip;
     final slot = Offset.zero & size;
-    paintStudioFace(
+    paintStudioDecoration(
       canvas,
       slot,
-      StudioFace(
+      StudioDecoration(
         fill: c.slot,
         fillLow: Color.lerp(c.slot, c.shadow, 0.3)!,
         depth: StudioDepth.sunk,
         radius: slotRadius,
         borderRadius: slotRadii,
         shape: slotShape,
-        rim: slotRim,
+        edge: slotRim,
         relief: relief,
         shadows: shadows,
       ),
@@ -1224,10 +1224,10 @@ class _SwitchPainter extends CustomPainter {
       );
     }
     // The metal cap, standing in the slot, with grip lines across it.
-    paintStudioFace(
+    paintStudioDecoration(
       canvas,
       capRect,
-      StudioFace(
+      StudioDecoration(
         fill: enabled ? c.cap : Color.lerp(c.cap, c.slot, 0.35)!,
         fillLow: enabled ? c.capLow : Color.lerp(c.capLow, c.slot, 0.35)!,
         depth: StudioDepth.raised,
@@ -1235,7 +1235,7 @@ class _SwitchPainter extends CustomPainter {
         borderRadius: _windowRadii,
         travel: pressed ? 0.6 : 0,
         brushed: true,
-        rim: capFocus,
+        edge: capFocus,
         relief: relief,
       ),
       light,
@@ -1311,7 +1311,7 @@ class StudioSegment<T> {
 /// RadioGroup does, and Home and End latch its ends.
 ///
 /// Below 600 logical pixels, the bank spans its column unless [expand]
-/// overrides this. Keys make room for the system text size and wrap onto
+/// overrides this. Keys make space for the system text size and wrap onto
 /// additional rows when their legends no longer fit side by side.
 ///
 /// Reads [style]'s `fill`, `foreground`, `padding`, `minimumSize` and
@@ -1440,7 +1440,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
       builder: (context, constraints) {
         final wide =
             (widget.expand ??
-                MediaQuery.sizeOf(context).width < StudioMetrics.tablet) ||
+                MediaQuery.widthOf(context) < StudioMetrics.tablet) ||
             hugged > constraints.maxWidth;
         final available = wide && constraints.hasBoundedWidth
             ? constraints.maxWidth - 2 * StudioSpacing.hair
@@ -1463,7 +1463,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
           child: SizedBox(
             width: available + 2 * StudioSpacing.hair,
             child: StudioSurface(
-              face: c.recessFace.copyWith(
+              decoration: c.recessDecoration.copyWith(
                 radius: theme.radiusBank,
                 borderRadius: outer,
               ),
@@ -1556,7 +1556,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
               ? c.litLegend
               : c.onKey);
       final keyed = layered.on(
-        c.keyFace
+        c.keyDecoration
             .copyWith(
               radius: theme.radiusBank - StudioMetrics.recessInset,
               travel: chosen || pressed ? 1 : 0,
@@ -1594,7 +1594,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
         child: AnimatedStudioSurface.inBank(
           style: layered,
           states: states,
-          face: face,
+          decoration: face,
           child: Padding(
             padding:
                 layered.padding(Directionality.of(context)) ??
@@ -1617,7 +1617,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
                 Flexible(
                   child: RawCapCenter(
                     capHeightFactor: theme.capHeightFactor,
-                    child: StudioWords(
+                    child: StudioSlotText(
                       s.label,
                       textAlign: TextAlign.center,
                       style: words.copyWith(
@@ -1676,7 +1676,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
 
 /// A palette as a settings choice shows it: a small plate of the palette's
 /// metal, raised under Studio's light and edged in the groove, with its lamp
-/// lit on it, by day or by night. The relief and the groove edge it on any
+/// lit on it, in light or dark mode. The relief and the groove edge it on any
 /// panel, a metal as pale or as dark as the panel included. Sized for a
 /// radio group's [StudioRadioGroup.secondaryOf], a menu row or a segment
 /// ([size], 36 by 20). Silent to a screen reader: the row names the palette.
@@ -1708,7 +1708,7 @@ class StudioPaletteSwatch extends StatelessWidget {
   /// The palette shown.
   final RawNamedPalette palette;
 
-  /// Which face of [palette] to show; null for the theme's (the one the app
+  /// Which surface of [palette] to show; null for the theme's (the one the app
   /// shows now).
   final Brightness? brightness;
 
@@ -1740,12 +1740,12 @@ class StudioPaletteSwatch extends StatelessWidget {
             border: Border.all(color: c.groove),
           ),
           child: StudioSurface(
-            face:
+            decoration:
                 RawStyleOf([
                   style,
                   StudioTheme.of(context).components.paletteSwatch,
                 ], const {}).reliefOn(
-                  StudioFace(
+                  StudioDecoration(
                     fill: metal,
                     fillLow: Color.lerp(metal, const Color(0xFF000000), 0.12)!,
                     depth: StudioDepth.raised,

@@ -1,4 +1,4 @@
-/// Studio's theme: its colours by day and by night, its type, its measures,
+/// Studio's theme: its colours in light and dark mode, its type, its measures,
 /// its motion, its density, and the [StudioTheme] every app installs once in
 /// its `builder:`.
 library;
@@ -35,7 +35,7 @@ typedef StudioStyle = RawStyle;
 
 /// How tight Studio's controls stand: [RawDensity.standard] (a 44 px
 /// key), [RawDensity.comfortable] (40) or [RawDensity.compact] (36). A
-/// control's tap target stays at the floor for the input whatever the
+/// control's tap target stays at the minimum for the input whatever the
 /// density.
 typedef StudioDensity = RawDensity;
 
@@ -50,7 +50,7 @@ abstract final class StudioMetrics {
   /// A list row's height on a display or a panel, before density.
   static const double rowHeight = 52;
 
-  /// The width of a focused face's lit edge, hugging its outline.
+  /// The width of a focused surface's lit edge, hugging its outline.
   static const double focusWidth = 1.5;
 
   /// How far a pressed key sinks.
@@ -67,7 +67,7 @@ abstract final class StudioMetrics {
   static const double recessInset = 4;
 
   /// The lip a fitted part leaves round what rides in it, thinner than a
-  /// recess (a lamp in its bezel, a photograph in its key's rim, a trace in
+  /// recess (a lamp in its bezel, a photograph in its key's edge, a trace in
   /// its readout window): fitted, not set in.
   static const double lip = 3;
 
@@ -75,10 +75,10 @@ abstract final class StudioMetrics {
   /// line of its title's capitals.
   static const double lampDrop = 5;
 
-  /// Below this an avatar's rim narrows from [lip] to a hair.
+  /// Below this an avatar's edge narrows from [lip] to a hair.
   static const double smallAvatar = 32;
 
-  /// The height from which a sunk face is a pane a page reads on (a
+  /// The height from which a sunk surface is a pane a page reads on (a
   /// display, a list's glass), not a slot: its lip casts a deeper shadow.
   static const double paneDepthFrom = 48;
 
@@ -96,7 +96,7 @@ abstract final class StudioIconSizes {
   /// A small affordance inside a field or a row (a chevron, a clear key).
   static const double small = 14;
 
-  /// A glyph beside words in a control.
+  /// A glyph beside text in a control.
   static const double medium = 18;
 
   /// A key's or a bar's glyph.
@@ -119,7 +119,7 @@ abstract final class StudioSpacing {
   /// title, the rows of the side panel, half the gap between a bank's keys.
   static const double hair = grid / 2;
 
-  /// Inside a control: a lamp and its words, an icon and its words.
+  /// Inside a control: a lamp and its text, an icon and its text.
   static const double tight = 4;
 
   /// Between a label and its field, between the lines of one item.
@@ -264,11 +264,11 @@ class StudioMotion with Diagnosticable {
 /// The metal is chrome: [chassis], [panel] and [bar] (each with its lower
 /// tone), printed with [legend] and [legendMuted], cut with [groove]. The
 /// glass is content: [display] with [onDisplay], and the [readout] windows:
-/// by night dark glass whose figures glow in [indicator], by day pale glass
+/// in dark mode dark glass whose figures glow in [indicator], in light mode pale glass
 /// lit from behind in [indicator]'s hue, its figures [readoutLit]. [indicator]
 /// is the one accent (amber in the anodised preset),
 /// the light of a lamp, a backlit key or a lit legend ([litLegend] where a lit
-/// word must still read on the metal by day). [danger] is the meaning of a
+/// word must still read on the metal in light mode). [danger] is the meaning of a
 /// live recording or a failure, nothing else.
 @immutable
 class StudioColors with Diagnosticable {
@@ -319,8 +319,8 @@ class StudioColors with Diagnosticable {
   });
 
   /// The gear in a bright room: light silver anodised panels, pale warm
-  /// glass displays with graphite words, readout windows of pale glass lit
-  /// amber from behind (as a backlit LCD is by day).
+  /// glass displays with graphite text, readout windows of pale glass lit
+  /// amber from behind (as a backlit LCD is in light mode).
   const StudioColors.light()
     : brightness = Brightness.light,
       chassis = const Color(0xFFBEC2C7),
@@ -368,7 +368,7 @@ class StudioColors with Diagnosticable {
       _keyDangerLegend = null;
 
   /// The same gear in low light: graphite panels, dark glass displays with
-  /// warm-white words, legends faintly backlit.
+  /// warm-white text, legends faintly backlit.
   const StudioColors.dark()
     : brightness = Brightness.dark,
       chassis = const Color(0xFF0E0F11),
@@ -412,7 +412,7 @@ class StudioColors with Diagnosticable {
       _readoutLit = null,
       _readoutDim = null;
 
-  /// Bright room or low light.
+  /// Light mode (a bright room) or dark mode (low light).
   final Brightness brightness;
 
   /// The frame round the panels: the page behind everything.
@@ -433,7 +433,7 @@ class StudioColors with Diagnosticable {
   /// The bar's lower tone.
   final Color barLow;
 
-  /// Words printed on the metal.
+  /// Text printed on the metal.
   final Color legend;
 
   /// Secondary print on the metal, readable on every metal it is printed on:
@@ -446,23 +446,23 @@ class StudioColors with Diagnosticable {
   /// The light catching a top edge (and a groove's lower lip).
   final Color edgeLight;
 
-  /// A glass display's face at its top.
+  /// A glass display's surface at its top.
   final Color display;
 
   /// The display's lower tone.
   final Color displayLow;
 
-  /// Words on a display.
+  /// Text on a display.
   final Color onDisplay;
 
-  /// Supporting words on a display, readable on its glass and on the metal
+  /// Supporting text on a display, readable on its glass and on the metal
   /// round it (a row laid on a panel or on the chassis).
   final Color onDisplayMuted;
 
   /// A rule between rows on a display.
   final Color displayLine;
 
-  /// A readout window's glass: by night dark, by day pale and lit from
+  /// A readout window's glass: in dark mode dark, in light mode pale and lit from
   /// behind by the indicator.
   final Color readout;
 
@@ -494,11 +494,11 @@ class StudioColors with Diagnosticable {
   /// one accent.
   final Color indicator;
 
-  /// Words on a lit key's cap.
+  /// Text on a lit key's cap.
   final Color onIndicator;
 
-  /// A lit legend on the metal, a display or a key: [indicator] by night, a
-  /// deeper amber by day, readable on each.
+  /// A lit legend on the metal, a display or a key: [indicator] in dark mode, a
+  /// deeper amber in light mode, readable on each.
   final Color litLegend;
 
   /// A lamp that is off: a dark dimple.
@@ -507,7 +507,7 @@ class StudioColors with Diagnosticable {
   /// A live recording, a failure, a destructive key's light.
   final Color danger;
 
-  /// Words on [danger].
+  /// Text on [danger].
   final Color onDanger;
 
   /// A destructive legend on the metal or a display, readable on each.
@@ -525,8 +525,8 @@ class StudioColors with Diagnosticable {
   final Color? _lampEdge, _onLitKey, _onReadoutMuted, _readoutLit, _readoutDim;
   final Color? _keyDangerLegend;
 
-  /// An unlit lamp's edge: the bezel round its dark glass, an unlit star's outline. The colour given, else by night
-  /// [lampOff] a third of the way to [legend] (the look's own night stores the edge 1.0 drew), by day [lampOff].
+  /// An unlit lamp's edge: the bezel round its dark glass, an unlit star's outline. The colour given, else in dark mode
+  /// [lampOff] a third of the way to [legend] (the look's own night stores the edge 1.0 drew), in light mode [lampOff].
   Color get lampEdge =>
       _lampEdge ??
       (brightness == Brightness.dark
@@ -537,9 +537,9 @@ class StudioColors with Diagnosticable {
   Color get keyDangerLegend => _keyDangerLegend ?? dangerLegend;
 
   /// The light where it shows through the dark: in a switch's or a fader's
-  /// slot, in the graphite main key's lamp and legend. [indicator], save by
-  /// day in a set under a white light: the silver is too bright for a white
-  /// light to read on, so there [indicator] is ink, and this is the white.
+  /// slot, in the graphite main key's lamp and legend. [indicator], save in
+  /// light mode in a set under a white light: the silver is too bright for a white
+  /// light to read on, so there [indicator] is text colour, and this is the white.
   Color get lightInDark {
     final light = RawHct.fromColor(indicator);
     return brightness == Brightness.light &&
@@ -549,7 +549,7 @@ class StudioColors with Diagnosticable {
         : indicator;
   }
 
-  /// The main key's cap: graphite in both rooms, so its legend can be lit.
+  /// The main key's cap: graphite in light and dark mode, so its legend can be lit.
   /// (Amber means on: the main key is not filled with it; its legend and
   /// its lamp are lit.)
   Color get litKey => brightness == Brightness.dark
@@ -573,19 +573,19 @@ class StudioColors with Diagnosticable {
   /// The main key's legend with no power: unlit, still readable.
   Color get onLitKeyOff => const Color(0xFFA19C92);
 
-  /// Whether the readout windows are pale glass lit from behind (by day)
-  /// rather than dark glass (by night), read off [readout] itself.
+  /// Whether the readout windows are pale glass lit from behind (in light mode)
+  /// rather than dark glass (in dark mode), read off [readout] itself.
   bool get litReadout => readout.computeLuminance() > 0.4;
 
-  /// Words on a readout window's glass: warm white on the dark glass; on the
+  /// Text on a readout window's glass: warm white on the dark glass; on the
   /// lit glass a near-black in the glass's own hue (warm on the look's amber
   /// pane).
   Color get onReadout => litReadout
       ? _paneInk(const Color(0xFF2A2116))
       : _nightInk(const Color(0xFFF1EBDF));
 
-  /// Supporting words on a readout window's glass (a drum's figures round the chosen one): the colour given, else the
-  /// look's muted ink in the glass's hue.
+  /// Supporting text on a readout window's glass (a drum's figures round the chosen one): the colour given, else the
+  /// look's muted text colour in the glass's hue.
   Color get onReadoutMuted =>
       _onReadoutMuted ??
       (litReadout
@@ -623,7 +623,7 @@ class StudioColors with Diagnosticable {
   bool get _hueFreeLight => RawHct.fromColor(indicator).chroma < _hueFreeChroma;
 
   /// A readout's lit figures and segments: the colour given, else [indicator] glowing on the dark glass, on the lit
-  /// glass the indicator half-way to the pane's ink (as a backlit LCD's figures are dark), under a white light the
+  /// glass the indicator half-way to the pane's colour (as a backlit LCD's figures are dark), under a white light the
   /// pane's own near-black ([onReadout]). The look's own day stores the figures 1.0 drew.
   Color get readoutLit =>
       _readoutLit ??
@@ -650,13 +650,16 @@ class StudioColors with Diagnosticable {
           ),
         ];
 
-  /// The dimming over a page under a dialog or a sheet: the room's lights
-  /// lowered.
+  /// The dimming over a page under a dialog or a sheet.
   Color get scrim =>
       shadow.withValues(alpha: brightness == Brightness.dark ? 0.62 : 0.38);
 
-  /// Black or white words, whichever reads better on [fill].
-  static Color wordsOn(Color fill) =>
+  /// The same as [textOn].
+  @Deprecated('Use textOn. This was deprecated in studio_ui 4.1.0.')
+  static Color wordsOn(Color fill) => textOn(fill);
+
+  /// Black or white text, whichever reads better on [fill].
+  static Color textOn(Color fill) =>
       RawPalette.contrastRatio(const Color(0xFF000000), fill) >=
           RawPalette.contrastRatio(const Color(0xFFFFFFFF), fill)
       ? const Color(0xFF1A1206)
@@ -875,11 +878,11 @@ class StudioColors with Diagnosticable {
   }
 }
 
-/// The face Studio sets its words in: Barlow unless an app gives its own. A [RawTypeface], so the theme takes any
-/// face an app builds ([RawTypeface.fromAsset] included) as it is.
+/// The surface Studio sets its text in: Barlow unless an app gives its own. A [RawTypeface], so the theme takes any
+/// surface an app builds ([RawTypeface.fromAsset] included) as it is.
 @immutable
 class StudioTypeface extends RawTypeface {
-  /// A face of [family], bundled by [package] (null when the app bundles it), whose capitals stand [capHeight] of
+  /// A surface of [family], bundled by [package] (null when the app bundles it), whose capitals stand [capHeight] of
   /// its size.
   const StudioTypeface({
     required String super.family,
@@ -966,7 +969,7 @@ class StudioTextTheme with Diagnosticable {
   /// What people read.
   final TextStyle body;
 
-  /// A control's words, sentence case.
+  /// A control's text, sentence case.
   final TextStyle label;
 
   /// Supporting lines.
@@ -1130,10 +1133,10 @@ class StudioThemeData with Diagnosticable {
   /// stay the look's.
   ///
   /// The indicator is used as given: the lamps, a lit key, the lit legends and the focus ring are that colour, and a
-  /// lit key's words over it are the look's dark ink or white, whichever stands further from it. An unlit lamp is the
-  /// same lamp, dark. By day the readout windows' pale glass is lit from behind by the indicator's hue and keeps the
-  /// look's brightness. The finish tints the metal at the metal's own tones, so by night a cream or a sand gives a warm
-  /// charcoal, never brown. No colour is moved to reach a contrast: an app that wants other words passes them on
+  /// lit key's text over it is the look's dark text colour or white, whichever stands further from it. An unlit lamp is the
+  /// same lamp, dark. In light mode the readout windows' pale glass is lit from behind by the indicator's hue and keeps the
+  /// look's brightness. The finish tints the metal at the metal's own tones, so in dark mode a cream or a sand gives a warm
+  /// charcoal, never brown. No colour is moved to reach a contrast: an app that wants other colours passes them on
   /// [StudioColors] (`copyWith`).
   ///
   /// ```dart
@@ -1170,7 +1173,7 @@ class StudioThemeData with Diagnosticable {
     // A light with no hue of its own (a white, a grey) keeps the set hue-free: a neutral black for the words on it,
     // and the glass lit as the light is, not in the look's cream.
     final hueFree = RawHct.fromColor(indicator).chroma < _hueFreeChroma;
-    final ink = StudioColors.wordsOn(indicator) == const Color(0xFFFFFFFF)
+    final ink = StudioColors.textOn(indicator) == const Color(0xFFFFFFFF)
         ? const Color(0xFFFFFFFF)
         : hueFree
         ? const Color(0xFF141414)
@@ -1255,7 +1258,7 @@ class StudioThemeData with Diagnosticable {
   /// The type, set in [typeface].
   final StudioTextTheme textTheme;
 
-  /// The face every word is set in: [StudioTypeface.barlow] unless an app gives its own.
+  /// The surface every word is set in: [StudioTypeface.barlow] unless an app gives its own.
   final RawTypeface typeface;
 
   /// How tight the controls stand. By default the platform's: compact under
@@ -1395,7 +1398,7 @@ class StudioThemeData with Diagnosticable {
   /// A row's height at this density.
   double get rowHeight => density.height(StudioMetrics.rowHeight);
 
-  /// The capitals' height as a fraction of the face's size: the typeface's own; null when it gives none (a
+  /// The capitals' height as a fraction of the surface's size: the typeface's own; null when it gives none (a
   /// [RawCapCenter] then finds it).
   double? get capHeightFactor => typeface.capHeight;
 
@@ -1644,8 +1647,8 @@ class StudioThemeData with Diagnosticable {
   }
 }
 
-/// Studio for [child]: the theme, the grid its spacing stands on, the tap
-/// floors its controls stand at, and the Material theme under its parts.
+/// Studio for [child]: the theme, the grid its spacing stands on, the minimum
+/// tap targets its controls stand at, and the Material theme under its parts.
 /// Install it once, in an app's `builder:`.
 ///
 /// ```dart
@@ -1663,7 +1666,7 @@ class StudioTheme extends StatelessWidget {
 
   static final StudioThemeData _fallback = StudioThemeData.light();
 
-  /// The theme above [context], or the look by day when there is none, as
+  /// The theme above [context], or the look in light mode when there is none, as
   /// `Theme.of` falls back to its default.
   static StudioThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
@@ -1906,7 +1909,7 @@ class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
 /// [colors] behind [display]: its readout glass and figures replaced where the display sets them. Kept here, beside
 /// the theme that calls it, so a copy of this file that owns [StudioColors] reads the display's tokens as given.
 StudioColors _behind(StudioDisplayTech display, StudioColors colors) {
-  final StudioDisplayTech(:glassTone, :glassLow, :ink) = display;
+  final StudioDisplayTech(:glassTone, :glassLow, color: ink) = display;
   if (glassTone == null && glassLow == null && ink == null) return colors;
   return colors.copyWith(
     readout: glassTone,

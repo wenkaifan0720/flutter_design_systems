@@ -140,7 +140,7 @@ void main() {
         expect(c.focusRing, light);
         expect(
           c.onIndicator,
-          StudioColors.wordsOn(light) == const Color(0xFFFFFFFF)
+          StudioColors.textOn(light) == const Color(0xFFFFFFFF)
               ? const Color(0xFFFFFFFF)
               : isNot(const Color(0xFFFFFFFF)),
         );

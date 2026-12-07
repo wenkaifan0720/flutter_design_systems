@@ -30,12 +30,12 @@ Color _ring(StudioColors c, Set<WidgetState> states) =>
     : c.focusRing.withValues(alpha: 0);
 
 // The slot a lit row or a pressed one sits in, pressed into the glass.
-StudioFace _slot(
+StudioDecoration _slot(
   StudioColors c, {
   required bool shown,
   required double radius,
   Color? focus,
-}) => StudioFace(
+}) => StudioDecoration(
   fill: Color.lerp(c.displayLow, c.shadow, 0.06)!,
   fillLow: Color.lerp(c.display, c.shadow, 0.03)!,
   depth: StudioDepth.sunk,
@@ -80,7 +80,7 @@ class StudioTableController<R> extends RawDataTableController<R> {
 /// Built on ui_core's RawDataTable: the arrows walk the rows, Space
 /// chooses one, Enter opens it ([onActivate]).
 ///
-/// A cell is [cell]'s words, or what [cellBuilder] builds in their place
+/// A cell is [cell]'s text, or what [cellBuilder] builds in their place
 /// (a lamp, a tag, a readout).
 ///
 /// Reads [style]'s `fill` (the glass) and `padding` (a cell's), then
@@ -105,12 +105,12 @@ class StudioDataTable<R> extends StatelessWidget {
   /// The rows, columns, sort, selection and page.
   final StudioTableController<R> controller;
 
-  /// A cell's words: `row`'s value in the column `columnId`.
+  /// A cell's text: `row`'s value in the column `columnId`.
   final String Function(R row, String columnId) cell;
 
-  /// A cell of the app's own in place of [cell]'s words: `row`'s cell in
+  /// A cell of the app's own in place of [cell]'s text: `row`'s cell in
   /// the column `columnId`, set in the cell's padding at its start (at its
-  /// end in a numeric column), or null for the words.
+  /// end in a numeric column), or null for the text.
   final Widget? Function(BuildContext context, R row, String columnId)?
   cellBuilder;
 
@@ -164,7 +164,7 @@ class StudioDataTable<R> extends StatelessWidget {
       onActivate: onActivate,
       headerBuilder: (context, column, sort, states) => AnimatedStudioSurface(
         motion: StudioTheme.of(context).motion.lamp,
-        face: _slot(
+        decoration: _slot(
           c,
           radius: StudioTheme.of(context).radiusSmall,
           shown: states.contains(WidgetState.pressed),
@@ -222,7 +222,7 @@ class StudioDataTable<R> extends StatelessWidget {
                   checked: page == RawDataTableSelection.all,
                   mixed: page == RawDataTableSelection.some,
                   builder: (context, states, _) => AnimatedStudioSurface(
-                    face: _slot(
+                    decoration: _slot(
                       c,
                       radius: StudioTheme.of(context).radiusSmall,
                       shown: false,
@@ -297,7 +297,7 @@ class StudioDataTable<R> extends StatelessWidget {
               style: layered,
               states: layered.states,
               motion: StudioTheme.of(context).motion.lamp,
-              face: _slot(
+              decoration: _slot(
                 c,
                 radius: StudioTheme.of(context).radiusSmall,
                 shown:
@@ -350,8 +350,8 @@ class StudioDataTable<R> extends StatelessWidget {
           ConstrainedBox(
             constraints: frame.box(Size.zero),
             child: StudioSurface(
-              face: frame.frameOn(
-                c.displayFace.copyWith(
+              decoration: frame.frameOn(
+                c.displayDecoration.copyWith(
                   radius: StudioTheme.of(context).radiusDisplay,
                   fill: frame.backgroundColor,
                 ),
@@ -502,12 +502,12 @@ class StudioScrollArea extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(StudioSpacing.hair),
             child: StudioSurface(
-              face:
+              decoration:
                   RawStyleOf([
                     style,
                     StudioTheme.of(context).components.scrollArea,
                   ], const {}).reliefOn(
-                    StudioFace(
+                    StudioDecoration(
                       fill: c.cap,
                       fillLow: c.capLow,
                       depth: StudioDepth.raised,
@@ -523,12 +523,12 @@ class StudioScrollArea extends StatelessWidget {
       // The frame is only its focus ring: the area lies on the glass it
       // scrolls in, and a face of its own would shade it.
       frameBuilder: (context, states, area) => AnimatedStudioSurface(
-        face:
+        decoration:
             RawStyleOf([
               style,
               StudioTheme.of(context).components.scrollArea,
             ], states).reliefOn(
-              StudioFace(
+              StudioDecoration(
                 fill: const Color(0x00000000),
                 fillLow: const Color(0x00000000),
                 depth: StudioDepth.level,
@@ -553,7 +553,7 @@ class StudioScrollArea extends StatelessWidget {
 }
 
 /// Two panes and a groove between them with a small brushed grip: drag
-/// the grip to share the room out; with the keyboard, the arrows move it.
+/// the grip to share the space out; with the keyboard, the arrows move it.
 ///
 /// Built on ui_core's RawSplitView.
 ///
@@ -660,12 +660,12 @@ class StudioSplitView extends StatelessWidget {
                 width: along ? 12 : 36,
                 height: along ? 36 : 12,
                 child: AnimatedStudioSurface(
-                  face:
+                  decoration:
                       RawStyleOf([
                         style,
                         StudioTheme.of(context).components.splitView,
                       ], states).reliefOn(
-                        StudioFace(
+                        StudioDecoration(
                           fill: c.cap,
                           fillLow: c.capLow,
                           depth: StudioDepth.raised,
@@ -784,12 +784,12 @@ class StudioCarousel extends StatelessWidget {
           AspectRatio(
             aspectRatio: aspectRatio,
             child: StudioSurface(
-              face:
+              decoration:
                   RawStyleOf([
                     style,
                     StudioTheme.of(context).components.carousel,
                   ], const {}).reliefOn(
-                    c.displayFace.copyWith(
+                    c.displayDecoration.copyWith(
                       radius: StudioTheme.of(context).radiusDisplay,
                       focus: controls.focused
                           ? c.focusRing
@@ -901,7 +901,7 @@ class StudioReorderableList<T extends Object> extends StatelessWidget {
   /// An item's row content.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// An item's words, for a screen reader.
+  /// An item's text, for a screen reader.
   final String Function(T item) labelOf;
 
   /// Whether it takes only its rows' height.
@@ -914,7 +914,7 @@ class StudioReorderableList<T extends Object> extends StatelessWidget {
     final night = c.brightness == Brightness.dark;
     final rowHeight = theme.controlHeight + 8;
     return StudioSurface(
-      face: c.displayFace.copyWith(radius: theme.radiusDisplay),
+      decoration: c.displayDecoration.copyWith(radius: theme.radiusDisplay),
       child: Padding(
         padding: const EdgeInsets.all(StudioMetrics.recessInset),
         child: RawReorderableList<T>(
@@ -943,7 +943,7 @@ class StudioReorderableList<T extends Object> extends StatelessWidget {
                 ],
               ),
               child: StudioSurface(
-                face: c.displayFace.copyWith(
+                decoration: c.displayDecoration.copyWith(
                   radius: theme.radiusDisplay - StudioMetrics.recessInset,
                 ),
                 // The rule above the row stays in the list: across the
@@ -1113,12 +1113,12 @@ class StudioSwipeRow extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(StudioSpacing.tight),
                 child: AnimatedStudioSurface(
-                  face:
+                  decoration:
                       RawStyleOf([
                         style,
                         StudioTheme.of(context).components.swipeRow,
                       ], details.states).reliefOn(
-                        c.keyFace.copyWith(
+                        c.keyDecoration.copyWith(
                           radius: StudioTheme.of(context).radiusKey,
                           travel: pressed || details.armed ? 1 : 0,
                           foreground: ink,
@@ -1149,7 +1149,7 @@ class StudioSwipeRow extends StatelessWidget {
                                   : null,
                             ),
                             const SizedBox(width: StudioSpacing.tight),
-                            StudioWords(
+                            StudioSlotText(
                               a.label,
                               maxLines: 1,
                               style: theme.textTheme.caption.copyWith(
@@ -1261,7 +1261,7 @@ class StudioPullToRefresh extends StatelessWidget {
               child: SizedBox.square(
                 dimension: 40,
                 child: StudioSurface(
-                  face: c.readoutFace.copyWith(radius: 20),
+                  decoration: c.readoutDecoration.copyWith(radius: 20),
                   child: Center(child: mark),
                 ),
               ),
@@ -1319,10 +1319,10 @@ class StudioTree<T extends Object> extends StatelessWidget {
   /// The nodes, open and chosen.
   final StudioTreeController<T> controller;
 
-  /// A node's words: its name for typeahead and a screen reader, and its row's words unless [labelBuilder] gives some.
+  /// A node's text: its name for typeahead and a screen reader, and its row's text unless [labelBuilder] gives some.
   final String Function(T node) labelOf;
 
-  /// A node's row words in place of [labelOf]'s, given the row's states (hovered, focused, selected): a [Text] in the
+  /// A node's row text in place of [labelOf]'s, given the row's states (hovered, focused, selected): a [Text] in the
   /// row's lettering, or any widget.
   final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
   labelBuilder;
@@ -1383,12 +1383,12 @@ class StudioTree<T extends Object> extends StatelessWidget {
               Expanded(
                 child: AnimatedStudioSurface(
                   motion: StudioTheme.of(context).motion.lamp,
-                  face:
+                  decoration:
                       RawStyleOf([
                         style,
                         StudioTheme.of(context).components.tree,
                       ], states).reliefOn(
-                        c.recessFace.copyWith(
+                        c.recessDecoration.copyWith(
                           radius: theme.radiusSmall,
                           presence:
                               item.selected ||
@@ -1462,7 +1462,7 @@ class StudioTree<T extends Object> extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                               vertical: StudioSpacing.hair,
                             ),
-                            child: StudioWords(
+                            child: StudioSlotText(
                               labelBuilder?.call(
                                     context,
                                     item.row.node,

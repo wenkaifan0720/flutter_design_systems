@@ -81,7 +81,7 @@ Rect _sunk(Rect key) => Rect.fromLTRB(
 );
 
 // Every surface in the frame, and its face.
-Map<Element, StudioFace> _faces() => {
+Map<Element, StudioDecoration> _faces() => {
   for (final element
       in find
           .descendant(
@@ -92,8 +92,8 @@ Map<Element, StudioFace> _faces() => {
           )
           .evaluate())
     element: switch (element.widget) {
-      AnimatedStudioSurface(:final face) => face,
-      StudioSurface(:final face) => face,
+      AnimatedStudioSurface(:final decoration) => decoration,
+      StudioSurface(:final decoration) => decoration,
       _ => throw StateError('not a surface'),
     },
 };
@@ -166,7 +166,7 @@ List<Rect> _focusBounds(WidgetTester tester, Widget part, String name) {
       return [
         box(find.byType(StudioLamp).first),
         for (final MapEntry(key: element, value: face) in _faces().entries)
-          if (face.rim == _rim(tester))
+          if (face.edge == _rim(tester))
             _sunk(box(find.byWidget(element.widget))),
       ];
     case 'fader':
@@ -199,8 +199,8 @@ List<Rect> _focusBounds(WidgetTester tester, Widget part, String name) {
         of: frame,
         matching: find.byWidgetPredicate(
           (w) =>
-              (w is AnimatedStudioSurface && w.face.focus.a > 0) ||
-              (w is StudioSurface && w.face.focus.a > 0),
+              (w is AnimatedStudioSurface && w.decoration.focus.a > 0) ||
+              (w is StudioSurface && w.decoration.focus.a > 0),
         ),
       );
       return [lit.evaluate().isEmpty ? bounds : box(lit.first)];
@@ -676,7 +676,7 @@ void main() {
         );
         double depth() => tester
             .widget<AnimatedStudioSurface>(find.byType(AnimatedStudioSurface))
-            .face
+            .decoration
             .presence;
         await show({});
         final (idle, _) = await _pixels(tester);

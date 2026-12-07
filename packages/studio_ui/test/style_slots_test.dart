@@ -24,24 +24,24 @@ Widget button(StudioStyle? style, {Widget? icon, String words = 'Save'}) =>
     StudioButton(Text(words), onPressed: () {}, icon: icon, style: style);
 
 // The face the button's surface is moving to.
-StudioFace faceOf(WidgetTester tester) => tester
+StudioDecoration faceOf(WidgetTester tester) => tester
     .widget<AnimatedStudioSurface>(
       find.descendant(
         of: find.byType(StudioButton),
         matching: find.byType(AnimatedStudioSurface),
       ),
     )
-    .face;
+    .decoration;
 
 // The face the button's surface stands at now.
-StudioFace drawnOf(WidgetTester tester) => tester
+StudioDecoration drawnOf(WidgetTester tester) => tester
     .widget<StudioSurface>(
       find.descendant(
         of: find.byType(StudioButton),
         matching: find.byType(StudioSurface),
       ),
     )
-    .face;
+    .decoration;
 
 @immutable
 class _Brand extends RawThemeExtension<_Brand> {

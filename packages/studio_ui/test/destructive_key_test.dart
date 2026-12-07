@@ -7,7 +7,7 @@ import 'package:ui_core_test/ui_core_test.dart';
 
 import 'palettes.dart';
 
-Future<StudioFace> _cap(
+Future<StudioDecoration> _cap(
   WidgetTester tester,
   StudioThemeData theme,
   StudioButton key,
@@ -31,7 +31,7 @@ Future<StudioFace> _cap(
             )
             .first,
       )
-      .face;
+      .decoration;
 }
 
 void main() {

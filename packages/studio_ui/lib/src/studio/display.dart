@@ -1,5 +1,5 @@
 /// Studio's display parts: [StudioDisclosure] (a row that opens to show
-/// more), [StudioTable] (rows of words on glass), [StudioDescriptionList]
+/// more), [StudioTable] (rows of text on glass), [StudioDescriptionList]
 /// (terms printed as legends, their values beside them), [StudioTimeline]
 /// (lamps down an engraved line), [StudioAvatar] and [StudioAvatarGroup]
 /// (portholes), [StudioBadge] (a count in a small readout), [StudioTag] (a
@@ -105,12 +105,12 @@ class _StudioDisclosureState extends State<StudioDisclosure> {
           excludeSemantics: true,
           builder: (context, states, _) => AnimatedStudioSurface(
             motion: StudioTheme.of(context).motion.lamp,
-            face:
+            decoration:
                 RawStyleOf([
                   widget.style,
                   theme.components.disclosure,
                 ], states).reliefOn(
-                  c.recessFace.copyWith(
+                  c.recessDecoration.copyWith(
                     radius: theme.radiusSmall,
                     presence: states.contains(WidgetState.pressed) ? 1 : 0,
                     focus: states.contains(WidgetState.focused)
@@ -127,7 +127,7 @@ class _StudioDisclosureState extends State<StudioDisclosure> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: StudioWords(
+                      child: StudioSlotText(
                         widget.title,
                         style: theme.textTheme.body.copyWith(
                           color: c.legend,
@@ -197,7 +197,7 @@ class StudioTableColumn {
   final int flex;
 }
 
-/// Rows of words on a glass panel: the columns' names printed small along
+/// Rows of text on a glass panel: the columns' names printed small along
 /// the top, the rows parted by fine lines, figures to the end. It only
 /// shows; [StudioDataTable] sorts and chooses.
 ///
@@ -224,7 +224,7 @@ class StudioTable extends StatelessWidget {
   /// The columns.
   final List<StudioTableColumn> columns;
 
-  /// Each row's words, one per column.
+  /// Each row's text, one per column.
   final List<List<String>> rows;
 
   @override
@@ -250,10 +250,10 @@ class StudioTable extends StatelessWidget {
       ],
     );
     return StudioSurface(
-      face: RawStyleOf(
+      decoration: RawStyleOf(
         [style, theme.components.table],
         const {},
-      ).reliefOn(c.displayFace.copyWith(radius: theme.radiusDisplay)),
+      ).reliefOn(c.displayDecoration.copyWith(radius: theme.radiusDisplay)),
       child: Padding(
         padding: const EdgeInsets.all(StudioMetrics.recessInset),
         child: Column(
@@ -271,7 +271,7 @@ class StudioTable extends StatelessWidget {
                           ? AlignmentDirectional.centerEnd
                           : AlignmentDirectional.centerStart,
                       child: StudioLegend(
-                        StudioWords(col.label),
+                        StudioSlotText(col.label),
                         color: c.onDisplayMuted,
                       ),
                     ),
@@ -331,7 +331,7 @@ class StudioDescription {
 }
 
 /// Terms and their values, as a spec plate: each term printed small as a
-/// legend, its value in the body's words beside it (under it on a narrow
+/// legend, its value in the body's text beside it (under it on a narrow
 /// column), the pairs parted by fine grooves.
 ///
 /// ```dart
@@ -389,7 +389,7 @@ class StudioDescriptionList extends StatelessWidget {
                             top: side ? 3 : 0,
                             bottom: side ? 0 : StudioSpacing.tight,
                           ),
-                          child: StudioLegend(StudioWords(e.term)),
+                          child: StudioLegend(StudioSlotText(e.term)),
                         ),
                       ),
                       if (side)
@@ -460,7 +460,7 @@ class StudioTimeline extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.timeline].
   ///
-  /// `depth` doesn't apply: a timeline stands on no face of its own, and its lit line glows rather than stands.
+  /// `depth` doesn't apply: a timeline stands on no surface of its own, and its lit line glows rather than stands.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -543,7 +543,7 @@ class StudioTimeline extends StatelessWidget {
                             textBaseline: TextBaseline.alphabetic,
                             children: [
                               Expanded(
-                                child: StudioWords(
+                                child: StudioSlotText(
                                   e.title,
                                   style: theme.textTheme.body.copyWith(
                                     color: c.legend,
@@ -552,7 +552,7 @@ class StudioTimeline extends StatelessWidget {
                                 ),
                               ),
                               if (e.time != null)
-                                StudioWords(
+                                StudioSlotText(
                                   e.time!,
                                   style: theme.textTheme.caption.copyWith(
                                     color: c.legendMuted,
@@ -568,7 +568,7 @@ class StudioTimeline extends StatelessWidget {
                               padding: const EdgeInsets.only(
                                 top: StudioSpacing.tight,
                               ),
-                              child: StudioWords(
+                              child: StudioSlotText(
                                 e.detail!,
                                 style: theme.textTheme.secondary.copyWith(
                                   color: c.legendMuted,
@@ -602,8 +602,8 @@ String _initials(String name) {
   return letters.first + letters.last;
 }
 
-/// A person: a round porthole of readout glass (pale and lit from behind by
-/// day, dark by night) set in a metal bezel, their picture in it or, without
+/// A person: a round porthole of readout glass (pale and lit from behind in
+/// light mode, dark in dark mode) set in a metal bezel, their picture in it or, without
 /// one, their initials in it.
 ///
 /// ```dart
@@ -633,7 +633,7 @@ class StudioAvatar extends StatelessWidget {
   /// Their picture.
   final ImageProvider? image;
 
-  /// Its diameter. One under 40 grows with the reader's text, as the words
+  /// Its diameter. One under 40 grows with the reader's text, as the text
   /// beside it do, up to 40.
   final double size;
 
@@ -672,10 +672,10 @@ class StudioAvatar extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: StudioSurface(
-          face: RawStyleOf([
+          decoration: RawStyleOf([
             style,
             theme.components.avatar,
-          ], const {}).reliefOn(c.keyFace.copyWith(radius: size / 2)),
+          ], const {}).reliefOn(c.keyDecoration.copyWith(radius: size / 2)),
           child: Padding(
             padding: EdgeInsets.all(
               size < StudioMetrics.smallAvatar
@@ -773,10 +773,10 @@ class StudioAvatarGroup extends StatelessWidget {
                 child: SizedBox.square(
                   dimension: size,
                   child: StudioSurface(
-                    face: RawStyleOf([
-                      style,
-                      theme.components.avatar,
-                    ], const {}).reliefOn(c.keyFace.copyWith(radius: size / 2)),
+                    decoration: RawStyleOf(
+                      [style, theme.components.avatar],
+                      const {},
+                    ).reliefOn(c.keyDecoration.copyWith(radius: size / 2)),
                     child: Padding(
                       padding: const EdgeInsets.all(StudioMetrics.lip),
                       child: ClipOval(
@@ -936,10 +936,10 @@ class StudioBadge extends StatelessWidget {
 
 /// How a [StudioTag] reads.
 enum StudioTagTone {
-  /// Unlit: neutral words on the display's glass.
+  /// Unlit: neutral text on the display's glass.
   plain,
 
-  /// Its lamp lit: something live (new, on air).
+  /// Its lamp lit: something live (new, on space).
   lit,
 
   /// Its lamp red: something wrong.
@@ -947,10 +947,10 @@ enum StudioTagTone {
 }
 
 /// A small legend window: a few words behind glass, a state or a kind. A
-/// plain tag is unlit, its words neutral on the display's glass; a
-/// [StudioTagTone.lit] one glows, its lamp on and its words in the palette's
+/// plain tag is unlit, its text neutral on the display's glass; a
+/// [StudioTagTone.lit] one glows, its lamp on and its text in the palette's
 /// lit legend on the readout's backlit glass; a [StudioTagTone.danger] one
-/// shows a red lamp and red words. Each reads on its glass. It is
+/// shows a red lamp and red text. Each reads on its glass. It is
 /// not a key.
 ///
 /// Reads [style]'s `fill`, `foreground` and `textStyle`, then
@@ -968,7 +968,7 @@ class StudioTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// How it reads.
@@ -1001,11 +1001,13 @@ class StudioTag extends StatelessWidget {
                 ? c.danger
                 : Color.lerp(c.danger, const Color(0xFFFFFFFF), 0.35)!,
         };
-    final glass = tone == StudioTagTone.plain ? c.displayFace : c.readoutFace;
+    final glass = tone == StudioTagTone.plain
+        ? c.displayDecoration
+        : c.readoutDecoration;
     final face = layered.on(glass.copyWith(radius: theme.radiusCap + 1));
     final tag = StudioSurface(
       // A fill of the app's falls to the glass's own foot, as in 2.0.
-      face: layered.backgroundColor == null
+      decoration: layered.backgroundColor == null
           ? face
           : face.copyWith(fillLow: glass.fillLow),
       child: Padding(
@@ -1027,7 +1029,7 @@ class StudioTag extends StatelessWidget {
               const SizedBox(width: StudioSpacing.tight + 2),
             ],
             Flexible(
-              child: StudioWords(
+              child: StudioSlotText(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1118,12 +1120,12 @@ class StudioMedia extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: aspectRatio,
         child: StudioSurface(
-          face:
+          decoration:
               RawStyleOf([
                 style,
                 StudioTheme.of(context).components.media,
               ], const {}).reliefOn(
-                c.recessFace.copyWith(
+                c.recessDecoration.copyWith(
                   radius: StudioTheme.of(context).radiusDisplay,
                 ),
               ),

@@ -60,7 +60,7 @@ class _Shape {
   final String name;
   final RRect box;
   final List<_Clip> clips;
-  final StudioFace? face;
+  final StudioDecoration? face;
 
   bool paints(Offset p) => box.contains(p) && clips.every((c) => c.contains(p));
 
@@ -97,10 +97,10 @@ List<_Shape> _shapes(Element root) {
         e is RenderObjectElement) {
       String? name;
       var radius = BorderRadius.zero;
-      StudioFace? face;
+      StudioDecoration? face;
       Path? clip;
-      if (ro is RenderCustomPaint && ro.painter is StudioFacePainter) {
-        face = (ro.painter! as StudioFacePainter).face;
+      if (ro is RenderCustomPaint && ro.painter is StudioDecorationPainter) {
+        face = (ro.painter! as StudioDecorationPainter).decoration;
         if (face.presence > 0.01 &&
             (face.fill.a > 0.01 || face.depth == StudioDepth.sunk)) {
           name = 'face(${face.depth.name}, r${face.radius})';

@@ -56,8 +56,8 @@ void main() {
         final plate = tester.widget<StudioSurface>(
           find.descendant(of: swatch, matching: find.byType(StudioSurface)),
         );
-        expect(plate.face.fill, shown.last);
-        expect(plate.face.depth, StudioDepth.raised);
+        expect(plate.decoration.fill, shown.last);
+        expect(plate.decoration.depth, StudioDepth.raised);
         // Edged in the theme's groove, painted over the plate, so a metal as
         // pale or as dark as the panel still stands apart from it.
         final c = StudioTheme.of(tester.element(swatch)).colors;

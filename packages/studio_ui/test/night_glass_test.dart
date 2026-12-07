@@ -33,7 +33,7 @@ Future<List<double>> _column(
             child: RepaintBoundary(
               key: stage,
               child: StudioSurface(
-                face: StudioTheme.of(context).colors.panelFace,
+                decoration: StudioTheme.of(context).colors.panelDecoration,
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: subject,

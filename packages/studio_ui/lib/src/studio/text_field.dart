@@ -15,7 +15,7 @@ import 'theme.dart';
 import 'parts/message_reveal.dart';
 
 /// A field's label, printed on the metal above it: sentence case, in the
-/// legend's ink.
+/// legend's colour.
 ///
 /// ```dart
 /// const StudioFieldLabel(Text('Episode title'))
@@ -24,7 +24,7 @@ class StudioFieldLabel extends StatelessWidget {
   /// The label [text].
   const StudioFieldLabel(this.text, {super.key, this.enabled = true});
 
-  /// The words: a [Text] or any widget.
+  /// The text: a [Text] or any widget.
   final Widget text;
 
   /// Whether the field it names is on; off, its print dims.
@@ -35,7 +35,7 @@ class StudioFieldLabel extends StatelessWidget {
     final theme = StudioTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: StudioSpacing.small),
-      child: StudioWords(
+      child: StudioSlotText(
         text,
         style: theme.textTheme.label.copyWith(
           fontSize: 14,
@@ -97,7 +97,7 @@ class StudioFieldMessage extends StatelessWidget {
               ),
               const SizedBox(width: StudioSpacing.small),
             ],
-            Expanded(child: StudioWords(words, style: style)),
+            Expanded(child: StudioSlotText(words, style: style)),
           ],
         ),
       ),
@@ -105,17 +105,17 @@ class StudioFieldMessage extends StatelessWidget {
   }
 }
 
-/// A text field: a recessed window of glass in the metal, its words on the
-/// glass. Focused, the window's rim lights and the caret glows; with an
-/// [errorText], the rim lights red and the error stands under it beside a lamp.
+/// A text field: a recessed window of glass in the metal, its text on the
+/// glass. Focused, the window's edge lights and the caret glows; with an
+/// [errorText], the edge lights red and the error stands under it beside a lamp.
 ///
-/// It takes Flutter's `TextField` words: [controller] (yours to dispose; it
+/// It takes Flutter's `TextField` parameters: [controller] (yours to dispose; it
 /// makes and disposes its own when none is given), [onChanged],
 /// [onSubmitted], [obscureText], [keyboardType]. [labelText] stands above it,
 /// [hintText] in it while it is empty (a format, never the label), [helperText] or
 /// [errorText] under it. [enabled] false dims it.
 ///
-/// Reads [style]'s `fill`, `foreground`, `edge` (the lit rim), `minimumSize`
+/// Reads [style]'s `fill`, `foreground`, `edge` (the lit edge), `minimumSize`
 /// and `textStyle`, then [StudioComponentThemes.textField].
 ///
 /// ```dart
@@ -155,7 +155,7 @@ class StudioTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The words; yours to dispose.
+  /// The text; yours to dispose.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -192,25 +192,25 @@ class StudioTextField extends StatefulWidget {
   /// Something at its end: a unit, a key that clears it.
   final Widget? suffix;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the words are submitted.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
   /// Called when editing completes.
   final VoidCallback? onEditingComplete;
 
-  /// Whether it takes words.
+  /// Whether it takes text.
   final bool enabled;
 
-  /// Whether its words can be read and selected but not changed.
+  /// Whether its text can be read and selected but not changed.
   final bool readOnly;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether its words are hidden (a password).
+  /// Whether its text is hidden (a password).
   final bool obscureText;
 
   /// The keyboard it asks for.
@@ -228,7 +228,7 @@ class StudioTextField extends StatefulWidget {
   /// What autofill may put in it.
   final Iterable<String>? autofillHints;
 
-  /// Its most lines; null grows with its words.
+  /// Its most lines; null grows with its text.
   final int? maxLines;
 
   /// Its fewest lines.
@@ -329,9 +329,9 @@ class _StudioTextFieldState extends State<StudioTextField> {
         ? c.indicator.withValues(alpha: 0.9)
         : c.indicator.withValues(alpha: 0);
     final face = layered.on(
-      c.displayFace.copyWith(
+      c.displayDecoration.copyWith(
         radius: theme.radiusKey,
-        rim: rim,
+        edge: rim,
         foreground: words.color,
         // A disabled window is unlit glass, near the metal's tone.
         fill: widget.enabled ? null : Color.lerp(c.display, c.panelLow, 0.6),
@@ -344,8 +344,8 @@ class _StudioTextFieldState extends State<StudioTextField> {
       minHeight: layered.heightOf(theme.controlHeight),
       controller: _controller,
       maxLines: widget.maxLines,
-      hint: switch (studioWordsOr(widget.hint, widget.hintText)) {
-        final hint? => StudioWords(
+      hint: switch (studioTextOr(widget.hint, widget.hintText)) {
+        final hint? => StudioSlotText(
           hint,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -419,7 +419,7 @@ class _StudioTextFieldState extends State<StudioTextField> {
             children: [
               Positioned.fill(
                 child: AnimatedStudioSurface(
-                  face: face,
+                  decoration: face,
                   motion: StudioTheme.of(context).motion.lamp,
                   child: const SizedBox.expand(),
                 ),
@@ -493,7 +493,7 @@ class _StudioTextFieldState extends State<StudioTextField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         box,
-        StudioFieldMessage(error: studioWordsOr(widget.error, error)),
+        StudioFieldMessage(error: studioTextOr(widget.error, error)),
       ],
     );
   }

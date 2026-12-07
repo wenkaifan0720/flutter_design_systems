@@ -1,11 +1,11 @@
-/// The words Studio's own parts say beyond ui_core's ([RawWidgetsLocalizations]):
+/// The labels Studio's own parts say beyond ui_core's ([RawWidgetsLocalizations]):
 /// [StudioLocalizations], every count a real plural in the app's language.
 library;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 
-/// What Studio's parts say on their own that ui_core's words do not hold:
+/// What Studio's parts say on their own that ui_core's localizations do not hold:
 /// the names and hints a part gives when its app passes none (a stepper's
 /// keys, an empty list's line, a field's hint), and counts, each a real
 /// plural (one row, two rows), never a number glued to a noun.
@@ -14,7 +14,7 @@ import 'package:flutter/widgets.dart';
 /// from here.
 ///
 /// English ships ([DefaultStudioLocalizations]). An app in another language
-/// extends it, words each count in its language's plural forms (one, few,
+/// extends it, labels each count in its language's plural forms (one, few,
 /// many, other as the language has them), and adds a delegate that loads
 /// its subclass, as it does for `WidgetsLocalizations`. With none installed
 /// the parts speak English.
@@ -26,14 +26,14 @@ abstract class StudioLocalizations {
   /// Const constructor, for subclasses.
   const StudioLocalizations();
 
-  /// The words in force at [context]: the installed delegate's, else
+  /// The labels in force at [context]: the installed delegate's, else
   /// English.
   static StudioLocalizations of(BuildContext context) =>
       Localizations.of<StudioLocalizations>(context, StudioLocalizations) ??
       const DefaultStudioLocalizations();
 
-  /// Loads Studio's English words for any locale, so the parts never go
-  /// without words; an app in another language adds its own delegate
+  /// Loads Studio's English labels for any locale, so the parts never go
+  /// without labels; an app in another language adds its own delegate
   /// before it.
   static const LocalizationsDelegate<StudioLocalizations> delegate =
       _StudioLocalizationsDelegate();
@@ -47,7 +47,7 @@ abstract class StudioLocalizations {
   /// A stepper's add key (`StudioStepper.increaseLabel`): "More".
   String get stepperIncreaseLabel;
 
-  /// A combobox's list when nothing matches its words
+  /// A combobox's list when nothing matches its text
   /// (`StudioCombobox.emptyText`): "Nothing matches".
   String get comboboxEmptyLabel;
 
@@ -88,7 +88,7 @@ abstract class StudioLocalizations {
   String get paginationLabel;
 }
 
-/// Studio's words in English.
+/// Studio's labels in English.
 class DefaultStudioLocalizations extends StudioLocalizations {
   /// English.
   const DefaultStudioLocalizations();

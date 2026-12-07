@@ -418,7 +418,7 @@ void main() {
     for (final b in Brightness.values) {
       final desk = presetTheme(broadcastDesk, b);
       expect(desk.panel, StudioPanelMaterial.anodised);
-      expect(desk.display.ink, const Color(0xFFFFB347));
+      expect(desk.display.color, const Color(0xFFFFB347));
       expect(desk.knob, StudioKnobForm.encoder);
       expect(desk.key, StudioKeyForm.mechanical);
       expect(desk.legend, StudioLegendPrint.engraved);

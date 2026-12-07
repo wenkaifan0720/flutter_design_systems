@@ -32,14 +32,14 @@ import 'glyphs.dart';
 // A window's face for [states]: the glass, its rim lit while focused and
 // red with an error, dimmed when off. Focus lights its edge as it does a
 // key's: however it came, it is where the typing goes.
-StudioFace _window(StudioThemeData theme, Set<WidgetState> states) {
+StudioDecoration _window(StudioThemeData theme, Set<WidgetState> states) {
   final c = theme.colors;
   final error = states.contains(WidgetState.error);
   final focused = states.contains(WidgetState.focused);
   final disabled = states.contains(WidgetState.disabled);
-  return c.displayFace.copyWith(
+  return c.displayDecoration.copyWith(
     radius: theme.radiusKey,
-    rim: error
+    edge: error
         ? c.danger
         : focused
         ? c.indicator.withValues(alpha: 0.9)
@@ -94,7 +94,7 @@ class _Entry extends StatelessWidget {
         controller: controller,
         hint: hint == null
             ? null
-            : StudioWords(
+            : StudioSlotText(
                 hint!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -146,14 +146,14 @@ class _WindowKey extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: label,
       builder: (context, states, _) => RawTapTargetPadding(
-        minSize: studioTapFloor(
+        minSize: studioMinTapTargetSize(
           context,
           RawStyleOf([style, theme.components.textField], states).tapTargetSize,
         ),
         child: SizedBox.square(
           dimension: 28,
           child: AnimatedStudioSurface(
-            face: c.recessFace.copyWith(
+            decoration: c.recessDecoration.copyWith(
               radius: StudioTheme.of(context).radiusSmall,
               presence: states.contains(WidgetState.pressed) ? 1 : 0,
               focus: states.contains(WidgetState.focused)
@@ -180,7 +180,7 @@ class _WindowKey extends StatelessWidget {
 }
 
 /// A search field: a glass window with a lens at its start and, once it
-/// has words, a key at its end that clears them. Submitting gives up the
+/// has text, a key at its end that clears them. Submitting gives up the
 /// keyboard, as a search does.
 ///
 /// Reads [style] as [StudioTextField] does, then
@@ -206,7 +206,7 @@ class StudioSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The words; yours to dispose.
+  /// The text; yours to dispose.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -219,13 +219,13 @@ class StudioSearchField extends StatefulWidget {
   /// The hint as a widget, in [hintText]'s place (the widget wins).
   final Widget? hint;
 
-  /// Called as the words change (cleared included).
+  /// Called as the text changes (cleared included).
   final ValueChanged<String>? onChanged;
 
-  /// Called when the words are submitted.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes words.
+  /// Whether it takes text.
   final bool enabled;
 
   /// {@macro design.autofocus}
@@ -328,7 +328,7 @@ class _StudioSearchFieldState extends State<StudioSearchField> {
   }
 }
 
-/// A password field: its words hidden as dots, with a key at its end that
+/// A password field: its text hidden as dots, with a key at its end that
 /// shows them while it is pressed in, and hides them again when the field
 /// loses the keyboard.
 ///
@@ -359,7 +359,7 @@ class StudioPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The words; yours to dispose.
+  /// The text; yours to dispose.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -384,19 +384,19 @@ class StudioPasswordField extends StatelessWidget {
   /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
   final Widget? error;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the words are submitted.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes words.
+  /// Whether it takes text.
   final bool enabled;
 
   /// What autofill may put in it.
   final Iterable<String>? autofillHints;
 
-  /// The reveal key's name while the words are hidden; when null, the
+  /// The reveal key's name while the text is hidden; when null, the
   /// localized [RawWidgetsLocalizations.showPasswordLabel] ("Show password").
   final String? showLabel;
 
@@ -454,8 +454,8 @@ class StudioPasswordField extends StatelessWidget {
 }
 
 /// A field with add-ons in one window: [leading] and [trailing] stand as
-/// engraved plates at its ends (a scheme, a unit), parted from the words by
-/// a groove; the window's rim and edge light while the words have the
+/// engraved plates at its ends (a scheme, a unit), parted from the text by
+/// a groove; the window's edge and edge light while the text has the
 /// keyboard.
 ///
 /// Built on ui_core's RawInputGroup; reads [style]'s `fill` and `edge`,
@@ -488,16 +488,16 @@ class StudioInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The words; yours to dispose.
+  /// The text; yours to dispose.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The add-on before the words.
+  /// The add-on before the text.
   final Widget? leading;
 
-  /// The add-on after the words.
+  /// The add-on after the text.
   final Widget? trailing;
 
   /// The label above it.
@@ -525,10 +525,10 @@ class StudioInputGroup extends StatefulWidget {
   /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
   final Widget? error;
 
-  /// Called as the words change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the words are submitted.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
   /// The keyboard it asks for.
@@ -537,7 +537,7 @@ class StudioInputGroup extends StatefulWidget {
   /// What it lets through.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether it takes words.
+  /// Whether it takes text.
   final bool enabled;
 
   /// Its style, over [StudioComponentThemes.textField].
@@ -638,7 +638,7 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
             return AnimatedStudioSurface(
               style: layered,
               states: states,
-              face: layered.on(_window(theme, states)),
+              decoration: layered.on(_window(theme, states)),
               motion: StudioTheme.of(context).motion.lamp,
               child: child,
             );
@@ -661,7 +661,7 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
                     child: _Entry(
                       controller: _controller,
                       focusNode: _focus,
-                      hint: studioWordsOr(widget.hint, widget.hintText),
+                      hint: studioTextOr(widget.hint, widget.hintText),
                       enabled: widget.enabled,
                       textStyle: frame.textStyle,
                       minHeight: frame.heightOf(theme.controlHeight),
@@ -688,7 +688,7 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
 }
 
 /// A one-time code: one small readout window per figure, the figures lit
-/// in the indicator; the window the next figure goes in has its rim lit.
+/// in the indicator; the window the next figure goes in has its edge lit.
 /// Paste fills them all; Backspace walks back.
 ///
 /// Built on ui_core's RawOtpField (one input under the windows, so a
@@ -816,14 +816,14 @@ class StudioCodeField extends StatelessWidget {
             height: 52,
             child: AnimatedStudioSurface(
               motion: StudioTheme.of(context).motion.lamp,
-              face:
+              decoration:
                   RawStyleOf([
                     style,
                     StudioTheme.of(context).components.codeField,
                   ], const {}).reliefOn(
-                    c.readoutFace.copyWith(
+                    c.readoutDecoration.copyWith(
                       radius: StudioTheme.of(context).radiusSmall,
-                      rim: slot.isError
+                      edge: slot.isError
                           ? c.danger
                           : slot.active && slot.focused
                           ? c.readoutLit.withValues(alpha: 0.9)
@@ -1008,14 +1008,14 @@ class StudioStepper extends StatelessWidget {
                 ExcludeSemantics(
                   child: AnimatedStudioSurface(
                     motion: StudioTheme.of(context).motion.lamp,
-                    face:
+                    decoration:
                         RawStyleOf([
                           style,
                           StudioTheme.of(context).components.stepper,
                         ], const {}).reliefOn(
-                          c.readoutFace.copyWith(
+                          c.readoutDecoration.copyWith(
                             radius: StudioTheme.of(context).radiusSmall,
-                            rim: focused
+                            edge: focused
                                 ? c.readoutLit.withValues(alpha: 0.9)
                                 : c.readoutLit.withValues(alpha: 0),
                           ),
@@ -1169,7 +1169,7 @@ class StudioFormField extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (studioWordsOr(label, parts.labelText) case final shown?)
+          if (studioTextOr(label, parts.labelText) case final shown?)
             ExcludeSemantics(child: StudioFieldLabel(shown, enabled: enabled)),
           parts.control,
           if ((error ?? parts.error) case final wrong?)
@@ -1372,8 +1372,8 @@ Widget _failed(BuildContext context, RawSearchError error) {
   );
 }
 
-/// A field that suggests: type, and the options whose words match open in
-/// a glass list under it; the arrows walk them, Enter takes the lit one and
+/// A field that suggests: type, and the options whose text matches open in
+/// a glass list under it; the arrows walk them, Enter takes the highlighted one and
 /// the field keeps the keyboard. With [requireSelection] only an option may
 /// stand in it. Given [search] in place of [options], it asks for the options
 /// as the typing rests ([debounceDuration]): while it looks the list says so,
@@ -1415,17 +1415,17 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
   /// What may be chosen, when there is no [search].
   final Iterable<T> options;
 
-  /// Finds the options for the words typed, in place of filtering [options]
+  /// Finds the options for the text typed, in place of filtering [options]
   /// (a lookup on a server).
   final RawOptionSearch<T>? search;
 
   /// How long the typing rests before [search] runs; null runs it at once.
   final Duration? debounceDuration;
 
-  /// Each option's words.
+  /// Each option's text.
   final String Function(T option) labelOf;
 
-  /// An option's words in the list, in place of [labelOf]'s (which stays its name for typing and a screen reader): a
+  /// An option's text in the list, in place of [labelOf]'s (which stays its name for typing and a screen reader): a
   /// [Text] in the row's lettering, or any widget.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
@@ -1467,7 +1467,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
   /// Whether only an option may stand in it.
   final bool requireSelection;
 
-  /// Whether it takes words.
+  /// Whether it takes text.
   final bool enabled;
 
   /// Whether `option` may be taken.
@@ -1568,7 +1568,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
 
 /// Values as small engraved plates in one glass window, with an entry after
 /// them that suggests from [options] (and, given [onCreate], makes a new
-/// value of its words on Enter or a comma). Each plate's cross removes it;
+/// value of its text on Enter or a comma). Each plate's cross removes it;
 /// Backspace in the empty entry takes the last. Enter keeps the keyboard in
 /// the entry for the next. Given [search] in place of [options], it asks for
 /// suggestions as the typing rests ([debounceDuration]), the list saying
@@ -1616,21 +1616,21 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
   /// What may be suggested, when there is no [search].
   final Iterable<T> options;
 
-  /// Finds suggestions for the words typed, in place of filtering
+  /// Finds suggestions for the text typed, in place of filtering
   /// [options] (a lookup on a server).
   final RawOptionSearch<T>? search;
 
   /// How long the typing rests before [search] runs; null runs it at once.
   final Duration? debounceDuration;
 
-  /// Each value's words.
+  /// Each value's text.
   final String Function(T value) labelOf;
 
-  /// An option's words in the list, in place of [labelOf]'s (which stays its name for typing and a screen reader): a
+  /// An option's text in the list, in place of [labelOf]'s (which stays its name for typing and a screen reader): a
   /// [Text] in the row's lettering, or any widget.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
-  /// Makes a value of typed words; null takes only [options].
+  /// Makes a value of typed text; null takes only [options].
   final T? Function(String words)? onCreate;
 
   /// The label above it.
@@ -1667,7 +1667,7 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
   /// Whether `option` may be taken.
   final bool Function(T option)? isOptionEnabled;
 
-  /// A plate's cross's name, before the plate's words ("Remove
+  /// A plate's cross's name, before the plate's text ("Remove
   /// Interviews"); when null, the localized
   /// [RawWidgetsLocalizations.tagInputDeleteLabel] ("Remove").
   final String? removeLabel;
@@ -1764,7 +1764,7 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
               style: layered,
               states: states,
               motion: StudioTheme.of(context).motion.lamp,
-              face: layered.on(
+              decoration: layered.on(
                 _window(theme, states).copyWith(
                   radius: theme.radiusSmall + StudioMetrics.recessInset,
                 ),
@@ -1810,7 +1810,7 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
               focusNode: field.focusNode,
               enabled: widget.enabled,
               hint: widget.values.isEmpty
-                  ? studioWordsOr(widget.hint, widget.hintText)
+                  ? studioTextOr(widget.hint, widget.hintText)
                   : null,
               semanticLabel: widget.labelText ?? studioPlainText(widget.label),
               textStyle: layered.textStyle,
@@ -1889,7 +1889,7 @@ class _Plate extends StatelessWidget {
         children: [
           AnimatedStudioSurface(
             motion: StudioTheme.of(context).motion.lamp,
-            face: c.keyFace.copyWith(
+            decoration: c.keyDecoration.copyWith(
               radius: StudioTheme.of(context).radiusSmall,
               focus: focused ? c.focusRing : c.focusRing.withValues(alpha: 0),
               fill: enabled ? null : Color.lerp(c.key, c.panelLow, 0.5),

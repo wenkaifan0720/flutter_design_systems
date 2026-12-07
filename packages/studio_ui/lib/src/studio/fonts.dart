@@ -1,4 +1,4 @@
-/// [studioLoadFonts]: Studio's faces and glyphs, loaded before the first
+/// [studioLoadFonts]: Studio's surfaces and glyphs, loaded before the first
 /// frame.
 library;
 
@@ -14,7 +14,7 @@ const List<(String, int)> _faces = [
   ('Barlow-Bold.ttf', 700),
 ];
 
-/// Loads Barlow, the Arabic chart face and Lucide, the glyphs every part draws
+/// Loads Barlow, the Arabic chart surface and Lucide, the glyphs every part draws
 /// ([LucideIcons]), for the first frame into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and

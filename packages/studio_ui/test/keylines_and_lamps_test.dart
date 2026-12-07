@@ -238,17 +238,17 @@ void main() {
 
   group('by night', () {
     // The metals and glass a lamp is set in.
-    final housings = <String, StudioFace Function(StudioColors)>{
-      'a key': (c) => c.keyFace,
-      'a panel': (c) => c.panelFace,
-      'the bar': (c) => StudioFace(
+    final housings = <String, StudioDecoration Function(StudioColors)>{
+      'a key': (c) => c.keyDecoration,
+      'a panel': (c) => c.panelDecoration,
+      'the bar': (c) => StudioDecoration(
         fill: c.bar,
         fillLow: c.barLow,
         depth: StudioDepth.level,
         radius: 0,
         brushed: true,
       ),
-      'a display': (c) => c.displayFace,
+      'a display': (c) => c.displayDecoration,
     };
     final stage = GlobalKey();
 
@@ -292,7 +292,7 @@ void main() {
                   child: RepaintBoundary(
                     key: stage,
                     child: StudioSurface(
-                      face: housing(StudioTheme.of(context).colors)
+                      decoration: housing(StudioTheme.of(context).colors)
                           .copyWith(radius: 0),
                       child: SizedBox(
                         width: 160,
@@ -352,7 +352,7 @@ void main() {
                   child: RepaintBoundary(
                     key: stage,
                     child: StudioSurface(
-                      face: housing(StudioTheme.of(context).colors)
+                      decoration: housing(StudioTheme.of(context).colors)
                           .copyWith(radius: 0),
                       child: Padding(
                         padding: const EdgeInsets.all(16),

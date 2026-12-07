@@ -1,21 +1,21 @@
-/// The words in a part's widget slots: a [Text] drawn in the part's lettering, any other widget laid out as given.
+/// The text in a part's widget slots: a [Text] drawn in the part's lettering, any other widget laid out as given.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The words a part draws from a slot that takes a widget (a key's legend, a dialog's title). A [Text] child is drawn
+/// The text a part draws from a slot that takes a widget (a key's legend, a dialog's title). A [Text] child is drawn
 /// as that text in the part's [style] (its own style merged over the part's, so what it sets wins) and with the part's
 /// line rules ([maxLines], [overflow], [textAlign]...) where it sets none: the look's lettering, printed, engraved or
-/// lit as the part draws its own words. Any other widget is laid out as given, under the part's text style and
-/// with the words' colour for its icons.
+/// lit as the part draws its own text. Any other widget is laid out as given, under the part's text style and
+/// with the text's colour for its icons.
 ///
 /// ```dart
-/// const StudioWords(Text('Play'), style: TextStyle(fontSize: 12), maxLines: 1)
+/// const StudioSlotText(Text('Play'), style: TextStyle(fontSize: 12), maxLines: 1)
 /// ```
-class StudioWords extends StatelessWidget {
-  /// Draws [child] as a part's words.
-  const StudioWords(
+class StudioSlotText extends StatelessWidget {
+  /// Draws [child] as a part's text.
+  const StudioSlotText(
     this.child, {
     super.key,
     this.style,
@@ -30,7 +30,7 @@ class StudioWords extends StatelessWidget {
     this.textHeightBehavior,
   });
 
-  /// The words: a [Text], or any widget.
+  /// The text: a [Text], or any widget.
   final Widget child;
 
   /// The part's text style, under the [Text]'s own.
@@ -42,7 +42,7 @@ class StudioWords extends StatelessWidget {
   /// The part's alignment, where the [Text] sets none.
   final TextAlign? textAlign;
 
-  /// Whether the part's words wrap, where the [Text] doesn't say.
+  /// Whether the part's text wraps, where the [Text] doesn't say.
   final bool? softWrap;
 
   /// The part's overflow, where the [Text] sets none.
@@ -170,7 +170,27 @@ class StudioWords extends StatelessWidget {
   }
 }
 
-/// The plain text of a words slot: a [Text]'s data or its span's text, a [RichText]'s, a [Row]'s or a [Column]'s words
+/// The same as [StudioSlotText].
+@Deprecated('Use StudioSlotText. This was deprecated in studio_ui 4.1.0.')
+class StudioWords extends StudioSlotText {
+  /// The same as [StudioSlotText.new].
+  const StudioWords(
+    super.child, {
+    super.key,
+    super.style,
+    super.strutStyle,
+    super.textAlign,
+    super.softWrap,
+    super.overflow,
+    super.textScaler,
+    super.maxLines,
+    super.semanticsLabel,
+    super.textWidthBasis,
+    super.textHeightBehavior,
+  });
+}
+
+/// The plain text of a text slot: a [Text]'s data or its span's text, a [RichText]'s, a [Row]'s or a [Column]'s text
 /// (an icon beside a name reads as the name); null for any other widget (it reads itself to a screen reader). What a part measures, matches and names its node with.
 ///
 /// ```dart
@@ -180,7 +200,7 @@ String? studioPlainText(Widget? words) => switch (words) {
   Text(:final data?) => data,
   Text(:final textSpan?) => textSpan.toPlainText(),
   RichText(:final text) => text.toPlainText(),
-  StudioWords(:final child) => studioPlainText(child),
+  StudioSlotText(:final child) => studioPlainText(child),
   Flex(:final children) => switch ([
     for (final c in children) ?studioPlainText(c),
   ].join(' ')) {
@@ -190,17 +210,21 @@ String? studioPlainText(Widget? words) => switch (words) {
   _ => null,
 };
 
-/// The words a slot draws: [words] when given, else [text] as a [Text], else null. A field's `label` beside its
+/// The same as [studioTextOr].
+@Deprecated('Use studioTextOr. This was deprecated in studio_ui 4.1.0.')
+Widget? studioWordsOr(Widget? words, String? text) => studioTextOr(words, text);
+
+/// The text a slot draws: [words] when given, else [text] as a [Text], else null. A field's `label` beside its
 /// `labelText` reads through this, the widget winning.
 ///
 /// ```dart
-/// studioWordsOr(null, 'Name')
+/// studioTextOr(null, 'Name')
 /// ```
-Widget? studioWordsOr(Widget? words, String? text) =>
+Widget? studioTextOr(Widget? words, String? text) =>
     words ?? (text == null ? null : Text(text));
 
-/// [words] as a span in a run of text: a plain [Text]'s words (with [prefix] and [suffix] round them) in [style] under
-/// the Text's own; a rich [Text]'s span; any other widget set in the line on the words' baseline as [StudioWords]. A
+/// [words] as a span in a run of text: a plain [Text]'s text (with [prefix] and [suffix] round them) in [style] under
+/// the Text's own; a rich [Text]'s span; any other widget set in the line on the text's baseline as [StudioSlotText]. A
 /// part that runs several slots into one paragraph (a banner's title and message, a readout's unit) reads them
 /// through this.
 ///
@@ -233,7 +257,7 @@ InlineSpan studioSpanOf(
           if (prefix.isNotEmpty) TextSpan(text: prefix),
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
-            child: StudioWords(words, style: style),
+            child: StudioSlotText(words, style: style),
           ),
           if (suffix.isNotEmpty) TextSpan(text: suffix),
         ],

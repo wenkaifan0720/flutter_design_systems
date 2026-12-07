@@ -56,7 +56,7 @@ class _Faceplate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
-    final face = StudioFace(
+    final face = StudioDecoration(
       fill: c.bar,
       fillLow: c.barLow,
       depth: StudioDepth.level,
@@ -65,7 +65,7 @@ class _Faceplate extends StatelessWidget {
       brushed: true,
     );
     return RepaintBoundary(
-      child: StudioSurface(face: style?.on(face) ?? face, child: child),
+      child: StudioSurface(decoration: style?.on(face) ?? face, child: child),
     );
   }
 }
@@ -154,7 +154,7 @@ class StudioAppBar extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final layered = RawStyleOf([style, theme.components.appBar], const {});
     final height = layered.heightOf(_barHeight(theme));
-    final margin = StudioSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    final margin = StudioSpacing.pageMargin(MediaQuery.widthOf(context));
     final lead =
         leading ?? (automaticallyImplyLeading ? autoLeading(context) : null);
     return _Faceplate(
@@ -190,7 +190,7 @@ class StudioAppBar extends StatelessWidget {
                                   header: true,
                                   child: RawCapCenter(
                                     capHeightFactor: theme.capHeightFactor,
-                                    child: StudioWords(
+                                    child: StudioSlotText(
                                       title!,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -306,7 +306,7 @@ class _BankFace extends StatelessWidget {
     final pressed = states.contains(WidgetState.pressed);
     final ink = layered.foregroundColor ?? (selected ? c.litLegend : c.onKey);
     final face = layered.on(
-      c.keyFace
+      c.keyDecoration
           .copyWith(
             radius: theme.radiusBank - StudioMetrics.recessInset,
             travel: selected || pressed ? 1 : 0,
@@ -324,7 +324,7 @@ class _BankFace extends StatelessWidget {
     return AnimatedStudioSurface.inBank(
       style: layered,
       states: states,
-      face: face,
+      decoration: face,
       child: Stack(
         children: [
           PositionedDirectional(
@@ -360,7 +360,7 @@ class _BankFace extends StatelessWidget {
                     maxScaleFactor: 1.5,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: StudioWords(
+                      child: StudioSlotText(
                         destination.label,
                         maxLines: 1,
                         textAlign: TextAlign.center,
@@ -486,7 +486,7 @@ class StudioNavigationBar extends StatelessWidget {
             container: _places == null,
             explicitChildNodes: true,
             child: StudioSurface(
-              face: theme.colors.recessFace.copyWith(
+              decoration: theme.colors.recessDecoration.copyWith(
                 radius: StudioTheme.of(context).radiusBank,
               ),
               child: Padding(
@@ -621,7 +621,7 @@ class StudioNavigationRail extends StatelessWidget {
                   container: true,
                   explicitChildNodes: true,
                   child: StudioSurface(
-                    face: theme.colors.recessFace.copyWith(
+                    decoration: theme.colors.recessDecoration.copyWith(
                       radius: StudioTheme.of(context).radiusBank,
                     ),
                     child: Padding(
@@ -668,7 +668,7 @@ class StudioNavigationRail extends StatelessWidget {
 /// The desktop's side navigation: a panel at the start with the app's name
 /// ([header]) and its places as a column of keys set in a recess, the
 /// rack's key column. The chosen place's key is latched in, its legend and
-/// lamp lit (by day its cap backlit), as the phone's key bank and the
+/// lamp lit (in light mode its cap backlit), as the phone's key bank and the
 /// tablet's rail are. A key does not light under the pointer.
 ///
 /// Reads [style]'s `fill`, `foreground` and `minimumSize` (a row's height),
@@ -791,7 +791,7 @@ class StudioSideNavigation extends StatelessWidget {
                   container: true,
                   explicitChildNodes: true,
                   child: StudioSurface(
-                    face: c.recessFace.copyWith(
+                    decoration: c.recessDecoration.copyWith(
                       radius: StudioTheme.of(context).radiusBank,
                     ),
                     child: Padding(
@@ -904,7 +904,7 @@ class _SideFace extends StatelessWidget {
     // and the rail's are.
     final ink = layered.foregroundColor ?? (selected ? c.litLegend : c.onKey);
     final face = layered.on(
-      c.keyFace
+      c.keyDecoration
           .copyWith(
             radius: theme.radiusBank - StudioMetrics.recessInset,
             travel: selected || pressed ? 1 : 0,
@@ -924,7 +924,7 @@ class _SideFace extends StatelessWidget {
       child: AnimatedStudioSurface.inBank(
         style: layered,
         states: states,
-        face: face,
+        decoration: face,
         child: Padding(
           padding:
               layered.padding(Directionality.of(context)) ??
@@ -944,7 +944,7 @@ class _SideFace extends StatelessWidget {
               Expanded(
                 child: RawCapCenter(
                   capHeightFactor: theme.capHeightFactor,
-                  child: StudioWords(
+                  child: StudioSlotText(
                     destination.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -991,7 +991,7 @@ class StudioTabBar extends StatefulWidget {
     this.style,
   });
 
-  /// The tabs, in order: each a [Text] or any widget, drawn in the legend's ink and size.
+  /// The tabs, in order: each a [Text] or any widget, drawn in the legend's colour and size.
   final List<Widget> tabs;
 
   /// The chosen tab.
@@ -1156,7 +1156,7 @@ class _StudioTabBarState extends State<StudioTabBar>
                           : layered.foregroundColor ?? c.legendMuted;
                     }
                     return RawTapTargetPadding(
-                      minSize: studioTapFloor(
+                      minSize: studioMinTapTargetSize(
                         context,
                         RawStyleOf([
                           widget.style,
@@ -1207,7 +1207,7 @@ class _StudioTabBarState extends State<StudioTabBar>
                                         context,
                                         tab.label,
                                       ),
-                                      child: StudioWords(
+                                      child: StudioSlotText(
                                         widget.tabs[i],
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -1456,7 +1456,7 @@ class StudioScaffold extends StatelessWidget {
   Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final width = MediaQuery.sizeOf(context).width;
+    final width = MediaQuery.widthOf(context);
     final places = destinations.isNotEmpty && onDestinationSelected != null;
     final branches = this.branches;
     Widget pageOf(Widget body) => Column(
@@ -1466,12 +1466,12 @@ class StudioScaffold extends StatelessWidget {
         Expanded(
           child: RepaintBoundary(
             child: StudioSurface(
-              face:
+              decoration:
                   RawStyleOf([
                     style,
                     StudioTheme.of(context).components.screen,
                   ], const {}).reliefOn(
-                    StudioFace(
+                    StudioDecoration(
                       fill: c.panel,
                       fillLow: c.panelLow,
                       depth: StudioDepth.level,

@@ -116,7 +116,7 @@ class _RoomtoneLibraryState extends State<RoomtoneLibrary> {
     final margin = StudioSpacing.pageMargin(MediaQuery.sizeOf(context).width);
     final c = theme.colors;
     return StudioSurface(
-      face: StudioFace(
+      decoration: StudioDecoration(
         fill: c.panel,
         fillLow: c.panelLow,
         depth: StudioDepth.level,

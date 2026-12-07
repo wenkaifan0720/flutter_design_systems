@@ -1,3 +1,24 @@
+## 4.1.0
+
+Plain names, plain docs. Nothing breaks: every old name still works, marked deprecated, and `dart fix --apply` moves
+your code to the new one.
+
+- **Renamed** (the old names are deprecated):
+  - `StudioFace` is `StudioDecoration` (a surface's fill, edge, depth, glow and corners at one moment, as a
+    `BoxDecoration` describes a box), its `rim` is `edge`; `StudioSurface.face` and `AnimatedStudioSurface.face`
+    are `decoration`; the `StudioFaces` getters on `StudioColors` (`keyFace`, `litKeyFace`, `litKeyDangerFace`,
+    `panelFace`, `displayFace`, `readoutFace`, `recessFace`) are `keyDecoration`, `litKeyDecoration`, and so on, in
+    `StudioDecorations`; a style's `rimLight` is `edgeLight`.
+  - `StudioColors.wordsOn` is `textOn`; `StudioDisplayTech.ink` and `unlitInk` are `color` and `unlitColor`.
+  - `StudioWords` is `StudioSlotText`; `studioWordsOr` is `studioTextOr`; `studioTapFloor` is
+    `studioMinTapTargetSize`.
+  - In `studio_parts.dart`: `StudioFacePainter` is `StudioDecorationPainter` (its `face` is `decoration`),
+    `paintStudioFace` is `paintStudioDecoration`, `StudioSegmentFigures.ink` is `color`.
+- The app frame reads only the window's width, padding and keyboard inset, and the parts that sort by width read the
+  width alone, so other changes to the window don't rebuild them.
+- The API docs use plain Flutter words: text, colour, surface, decoration, edge, light and dark mode. Studio's lamps,
+  legends and lit keys keep their names: they are the gear the look draws.
+
 ## 4.0.0
 
 Studio on ui_core alone: pictures from an `ImageProvider`, every public name with the look's prefix, and nothing

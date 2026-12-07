@@ -9,17 +9,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 // The faces under [part], the whole app when null.
-List<StudioFace> _faces(WidgetTester tester, [Finder? part]) {
+List<StudioDecoration> _faces(WidgetTester tester, [Finder? part]) {
   Finder all(Type type) => part == null
       ? find.byType(type)
       : find.descendant(of: part, matching: find.byType(type));
   return [
     for (final s in tester.widgetList<StudioSurface>(all(StudioSurface)))
-      s.face,
+      s.decoration,
     for (final s in tester.widgetList<AnimatedStudioSurface>(
       all(AnimatedStudioSurface),
     ))
-      s.face,
+      s.decoration,
   ];
 }
 

@@ -99,7 +99,7 @@ final StudioPreset broadcastDesk = (
       theme.copyWith(
         density: StudioDensity.compact,
         panel: StudioPanelMaterial.anodised,
-        display: StudioDisplayTech.vfd.copyWith(ink: theme.colors.indicator),
+        display: StudioDisplayTech.vfd.copyWith(color: theme.colors.indicator),
         knob: StudioKnobForm.encoder,
         key: StudioKeyForm.mechanical,
         legend: StudioLegendPrint.engraved,

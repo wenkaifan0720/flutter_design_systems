@@ -7,7 +7,7 @@ import '../surface.dart';
 import '../theme.dart';
 
 /// Lights the inner edge of [child] for keyboard focus. The edge follows
-/// the rounded face and moves with its [sink] when the key is held.
+/// the rounded surface and moves with its [sink] when the key is held.
 /// A transparent [edge] turns off the light.
 class StudioFocusLight extends StatefulWidget {
   /// [child] lit in [edge].
@@ -22,13 +22,13 @@ class StudioFocusLight extends StatefulWidget {
   /// The edge light; transparent when the part has no focus.
   final Color edge;
 
-  /// The face's corners.
+  /// The surface's corners.
   final double radius;
 
-  /// How far the face has sunk into its socket.
+  /// How far the surface has sunk into its socket.
   final double sink;
 
-  /// The face.
+  /// The surface.
   final Widget child;
 
   @override

@@ -12,7 +12,7 @@ import '../theme.dart';
 /// The radii [shape] gives a part when round corners say it all, or null when they don't: a rounded rectangle's or a
 /// continuous rectangle's radii as given, a round [RawCornerBorder]'s, a stadium's or a circle's as full rounds (a
 /// corner past half the shorter side stands at the half, a pill). Any other border (a bevel, a notch, a star) is
-/// drawn as its own outline: [StudioStyleFace] puts it on the face as [StudioFace.shape]. [own] is the part's own
+/// drawn as its own outline: [StudioStyleFace] puts it on the surface as [StudioDecoration.shape]. [own] is the part's own
 /// corner, kept for a caller that compares.
 BorderRadiusGeometry? studioRadiiOf(ShapeBorder? shape, double own) =>
     switch (shape) {
@@ -77,7 +77,7 @@ BorderRadiusDirectional? studioOuterCorners(
   if (radii != null) return _directional(radii, direction);
   final corners = frame.corners;
   if (corners == null) return null;
-  final face = StudioFace(
+  final face = StudioDecoration(
     fill: const Color(0x00000000),
     fillLow: const Color(0x00000000),
     depth: StudioDepth.level,
@@ -111,7 +111,7 @@ BorderRadiusDirectional studioKeyCorners(
   );
 }
 
-/// [radii] as a face draws them: a corner past half the shorter side stands
+/// [radii] as a surface draws them: a corner past half the shorter side stands
 /// at the half. A part's shadow, cast by the corners an app gave it.
 class StudioCornerShape extends ShapeBorder {
   /// A shape with [radii].
@@ -187,7 +187,7 @@ Decoration studioShadowed({
         shadows: shadows,
       );
 
-/// Clips to [radii] as a face is drawn with them: a corner past half the
+/// Clips to [radii] as a surface is drawn with them: a corner past half the
 /// shorter side stands at the half. What a part holds (a dialog's body, a
 /// list on its glass) stays inside the corners an app gave it.
 class StudioCornerClipper extends CustomClipper<RRect> {

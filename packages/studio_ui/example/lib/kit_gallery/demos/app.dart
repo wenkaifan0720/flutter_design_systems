@@ -55,7 +55,7 @@ class _Framed extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     height: height,
     child: StudioSurface(
-      face: context.studioTheme.colors.recessFace.copyWith(
+      decoration: context.studioTheme.colors.recessDecoration.copyWith(
         radius: context.studioTheme.radiusBank,
       ),
       child: Padding(
@@ -138,7 +138,7 @@ Widget kitSpecimenAppShell() => kitState<int>(
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              StudioWords(
+              StudioSlotText(
                 _places[index].label,
                 style: t.textTheme.headline.copyWith(color: t.colors.legend),
               ),

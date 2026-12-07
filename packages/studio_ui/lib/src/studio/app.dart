@@ -27,18 +27,18 @@ import 'lettering.dart';
 /// in Cupertino: it installs everything an app needs from the look, so
 /// nothing else is set up.
 ///
-/// - **The look.** A [StudioHost] under the navigator: [theme] by day and
-///   [darkTheme] by night (Studio's own when null), picked by [brightness]
+/// - **The look.** A [StudioHost] under the navigator: [theme] in light mode and
+///   [darkTheme] in dark mode (Studio's own when null), picked by [brightness]
 ///   or the device, moving between them smoothly, both at [density] when
-///   one is given, the chassis under every page, the words' style and
+///   one is given, the chassis under every page, the text's style and
 ///   colour, and the toasts.
 /// - **Pages.** [home], [routes] and named routes change in Studio's way
 ///   (the next panel slides in over the last, iOS's edge swipe included).
 /// - **Scrolling.** [StudioScrollBehavior], unless [scrollBehavior] is given.
-/// - **Words.** ui_core's words ([RawWidgetsLocalizations]) and Studio's own
+/// - **Words.** ui_core's text ([RawWidgetsLocalizations]) and Studio's own
 ///   ([StudioLocalizations]) in the app's [locale], its reading direction
 ///   (right to left in Arabic, Hebrew, Persian, Urdu and the other languages
-///   written so), and the words a text field's selection menu says. A
+///   written so), and the text a text field's selection menu says. A
 ///   delegate in [localizationsDelegates] wins over these.
 ///
 /// [StudioApp.router] takes a [RouterConfig] (go_router's, say), or a
@@ -135,16 +135,16 @@ class StudioApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The theme by day; Studio's own ([StudioThemeData.light]) when null.
+  /// The theme in light mode; Studio's own ([StudioThemeData.light]) when null.
   final StudioThemeData? theme;
 
-  /// The theme by night; Studio's own ([StudioThemeData.dark]) when null.
+  /// The theme in dark mode; Studio's own ([StudioThemeData.dark]) when null.
   final StudioThemeData? darkTheme;
 
-  /// Day or night, whatever the device says; the device's when null.
+  /// Light or dark, whatever the device says; the device's when null.
   final Brightness? brightness;
 
-  /// How tight the controls stand, by day and by night alike; each theme's
+  /// How tight the controls stand, in light and dark mode alike; each theme's
   /// own when null.
   final StudioDensity? density;
 
@@ -197,7 +197,7 @@ class StudioApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the platform's task switcher; the day theme's
+  /// The app's colour in the platform's task switcher; the light theme's
   /// indicator when null.
   final Color? color;
 
@@ -471,8 +471,8 @@ class StudioScrollBehavior extends ScrollBehavior {
   };
 }
 
-/// Studio for [child] by the light it is read in: [theme] by day,
-/// [darkTheme] by night (the platform's, a preview frame's, or [brightness]
+/// Studio for [child] by the light it is read in: [theme] in light mode,
+/// [darkTheme] in dark mode (the platform's, a preview frame's, or [brightness]
 /// when given), each Studio's own ([StudioThemeData.light],
 /// [StudioThemeData.dark]) when left out, with its toasts and the chassis
 /// under every page. It sets both at [density] when one is given, and moves
@@ -497,17 +497,17 @@ class StudioHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The theme by day; Studio's own ([StudioThemeData.light]) when null.
+  /// The theme in light mode; Studio's own ([StudioThemeData.light]) when null.
   final StudioThemeData? theme;
 
-  /// The theme by night; Studio's own ([StudioThemeData.dark]) when null.
+  /// The theme in dark mode; Studio's own ([StudioThemeData.dark]) when null.
   final StudioThemeData? darkTheme;
 
   /// The brightness to draw in; null follows the preview's or the
   /// platform's.
   final Brightness? brightness;
 
-  /// How tight the controls stand, by day and by night alike, whatever the
+  /// How tight the controls stand, in light and dark mode alike, whatever the
   /// window's width; null keeps each theme's own.
   ///
   /// ```dart
@@ -642,8 +642,8 @@ class StudioScreen extends StatelessWidget {
   Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final media = MediaQuery.of(context);
-    final width = media.size.width;
+    final width = MediaQuery.widthOf(context);
+    final padding = MediaQuery.paddingOf(context);
     final margin = StudioSpacing.pageMargin(width);
     final sheet =
         RawRoutePresentation.of(context) == RawRoutePresentation.sheet;
@@ -651,8 +651,8 @@ class StudioScreen extends StatelessWidget {
     final foot = footer;
     // What the page keeps clear: the status bar with no bar over it, the
     // shell's act over a root, the home indicator with no footer under it.
-    final top = bar == null && !sheet ? media.padding.top : 0.0;
-    final bottom = foot == null ? media.padding.bottom : 0.0;
+    final top = bar == null && !sheet ? padding.top : 0.0;
+    final bottom = foot == null ? padding.bottom : 0.0;
     final Widget page = fullBleed
         ? body
         : Padding(
@@ -697,12 +697,12 @@ class StudioScreen extends StatelessWidget {
           // footer buttons.
           RawToasterKeepClear(
             child: StudioSurface(
-              face:
+              decoration:
                   RawStyleOf([
                     style,
                     StudioTheme.of(context).components.screen,
                   ], const {}).reliefOn(
-                    StudioFace(
+                    StudioDecoration(
                       fill: c.bar,
                       fillLow: c.barLow,
                       depth: StudioDepth.level,
@@ -715,7 +715,7 @@ class StudioScreen extends StatelessWidget {
                   margin,
                   StudioSpacing.medium,
                   margin,
-                  StudioSpacing.medium + media.padding.bottom,
+                  StudioSpacing.medium + padding.bottom,
                 ),
                 child: framed
                     // At the end of the page's column, under the body's end.
@@ -739,7 +739,7 @@ class StudioScreen extends StatelessWidget {
       ],
     );
     final Widget frame = Padding(
-      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: sheet
           ? LayoutBuilder(
               builder: (context, constraints) =>
@@ -749,7 +749,7 @@ class StudioScreen extends StatelessWidget {
     );
     if (sheet) return frame;
     return StudioSurface(
-      face: StudioFace(
+      decoration: StudioDecoration(
         fill: c.panel,
         fillLow: c.panelLow,
         depth: StudioDepth.level,
@@ -993,7 +993,7 @@ class StudioAppShell extends StatelessWidget {
   );
 
   Widget _build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
+    final width = MediaQuery.widthOf(context);
     final phone = width < StudioMetrics.tablet;
     final places = showPlaces || !phone;
     final name = brand;
@@ -1071,7 +1071,7 @@ class _Brand extends StatelessWidget {
               child: narrow
                   ? FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: StudioWords(
+                      child: StudioSlotText(
                         name,
                         maxLines: 1,
                         textAlign: TextAlign.center,
@@ -1081,7 +1081,7 @@ class _Brand extends StatelessWidget {
                         ),
                       ),
                     )
-                  : StudioWords(
+                  : StudioSlotText(
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1108,7 +1108,7 @@ class _ActOverRoot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final act = action;
-    final margin = StudioSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    final margin = StudioSpacing.pageMargin(MediaQuery.widthOf(context));
     return Stack(
       children: [
         Positioned.fill(
@@ -1185,7 +1185,7 @@ class StudioShellAction with Diagnosticable {
   /// What it does, run with a context under the app's navigator.
   final void Function(BuildContext context) onPressed;
 
-  /// Its words, its tooltip and its spoken name; null says "New".
+  /// Its text, its tooltip and its spoken name; null says "New".
   final String? label;
 
   /// Whether it is the app's standing invitation: the graphite key, lit.
@@ -1222,8 +1222,8 @@ class StudioLoadingState extends StatelessWidget {
   /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// The word under the lamps, which a screen reader says too; null takes the
-  /// design kit's ("Loading").
+  /// The word under the lamps, which a screen reader says too; null takes
+  /// Studio's label ("Loading").
   final Widget? label;
 
   @override
@@ -1252,7 +1252,7 @@ class StudioLoadingState extends StatelessWidget {
               children: [
                 const StudioSpinner(size: 32),
                 const SizedBox(height: StudioSpacing.regular),
-                StudioWords(
+                StudioSlotText(
                   words,
                   style: theme.textTheme.caption.copyWith(
                     color: theme.colors.legendMuted,
@@ -1311,7 +1311,7 @@ class StudioErrorState extends StatelessWidget {
   /// Tries again; null draws no retry.
   final VoidCallback? onRetry;
 
-  /// The retry's words; null takes the design kit's ("Try again").
+  /// The retry's label; null takes Studio's ("Try again").
   final Widget? retryLabel;
 
   /// An action of the app's in place of the retry.

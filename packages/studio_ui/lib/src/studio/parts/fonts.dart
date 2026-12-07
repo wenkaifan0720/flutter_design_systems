@@ -1,9 +1,9 @@
-/// Where Studio's faces come from: the `studio_ui` package bundles them and
+/// Where Studio's surfaces come from: the `studio_ui` package bundles them and
 /// names itself in [studioFontPackage]. A part copied out of the package sets
-/// its words in them through these names, as Studio's theme and charts do.
+/// its text in them through these names, as Studio's theme and charts do.
 library;
 
-/// The package that bundles Studio's face, or null when the app does. Every
+/// The package that bundles Studio's surface, or null when the app does. Every
 /// Studio text style passes it as `TextStyle.package`.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? studioFontPackage = 'studio_ui';
@@ -18,6 +18,6 @@ const double studioCapHeightFactor = 0.7;
 
 /// [family] under the name Flutter registers it by: `Barlow` when the app
 /// bundles it, `packages/studio_ui/Barlow` from the package. A test that
-/// loads the face itself loads it under this name.
+/// loads the typeface itself loads it under this name.
 String studioRegisteredFamily(String family) =>
     studioFontPackage == null ? family : 'packages/$studioFontPackage/$family';

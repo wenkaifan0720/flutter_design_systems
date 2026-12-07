@@ -29,16 +29,16 @@ class StudioCrumb {
   /// are).
   const StudioCrumb(this.label, {this.onPressed});
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
   /// Goes there; null for the page you are on.
   final VoidCallback? onPressed;
 }
 
-/// The way here: each place printed in the legend's ink, a small engraved
+/// The way here: each place printed in the legend's colour, a small engraved
 /// chevron between them, the last (where you are) heavier and not a key.
-/// A place you can go back to sinks a recess under its words when pressed.
+/// A place you can go back to sinks a recess under its text when pressed.
 ///
 /// Reads [style]'s `foreground` and `textStyle`, then
 /// [StudioComponentThemes.breadcrumb].
@@ -99,7 +99,7 @@ class StudioBreadcrumb extends StatelessWidget {
                       const EdgeInsets.symmetric(
                         horizontal: StudioSpacing.hair,
                       ),
-                  child: StudioWords(
+                  child: StudioSlotText(
                     crumb.label,
                     style:
                         RawStyleOf(
@@ -126,14 +126,17 @@ class StudioBreadcrumb extends StatelessWidget {
                     theme.components.breadcrumb,
                   ], states);
                   return RawTapTargetPadding(
-                    minSize: studioTapFloor(context, layered.tapTargetSize),
+                    minSize: studioMinTapTargetSize(
+                      context,
+                      layered.tapTargetSize,
+                    ),
                     child: AnimatedStudioSurface(
                       style: layered,
                       states: states,
                       // An app's outline, line, relief and shadows on the
                       // recess a press shows.
-                      face: layered.frameOn(
-                        c.recessFace.copyWith(
+                      decoration: layered.frameOn(
+                        c.recessDecoration.copyWith(
                           radius: theme.radiusSmall,
                           presence: states.contains(WidgetState.pressed)
                               ? 1
@@ -149,7 +152,7 @@ class StudioBreadcrumb extends StatelessWidget {
                             const EdgeInsets.symmetric(
                               horizontal: StudioSpacing.hair,
                             ),
-                        child: StudioWords(
+                        child: StudioSlotText(
                           crumb.label,
                           style: layered.text(
                             theme.textTheme.secondary.copyWith(
@@ -305,7 +308,7 @@ class StudioStepProgress extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.stepProgress].
   ///
-  /// `depth` doesn't apply: the steps stand on no face of their own, and the lit run between them glows rather than stands.
+  /// `depth` doesn't apply: the steps stand on no surface of their own, and the lit run between them glows rather than stands.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -411,7 +414,7 @@ class StudioStepProgress extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: StudioSpacing.small),
-                          StudioWords(
+                          StudioSlotText(
                             name,
                             textAlign: TextAlign.center,
                             maxLines: 2,
@@ -447,7 +450,7 @@ class StudioStepProgress extends StatelessWidget {
 }
 
 /// Where you are among pages: a row of small lamps, the current one lit.
-/// Given [onChanged], each lamp is a key (a target at the tap floor round it) that goes
+/// Given [onChanged], each lamp is a key (a target at the minimum tap target round it) that goes
 /// to its page.
 ///
 /// ```dart
@@ -513,7 +516,7 @@ class StudioPageDots extends StatelessWidget {
                       final theme = StudioTheme.of(context);
                       final c = theme.colors;
                       return RawTapTargetPadding(
-                        minSize: studioTapFloor(
+                        minSize: studioMinTapTargetSize(
                           context,
                           RawStyleOf([
                             style,

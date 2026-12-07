@@ -44,7 +44,7 @@ void main() {
                 matching: find.byType(StudioSurface),
               ),
             )
-            .face
+            .decoration
             .radius;
 
         await tester.pumpWidget(host(StudioThemeData.defaultShapeScheme));

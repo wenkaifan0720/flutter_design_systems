@@ -6,7 +6,7 @@ import '../theme.dart';
 /// How much of a key's body shows once it has no power: it no longer stands
 /// proud of the metal (its cap, its lift and its shadow fade into the panel),
 /// so it reads as a key that can't be pressed. Its legend takes the disabled
-/// ink.
+/// text colour.
 const double studioUnpowered = 0.4;
 
 /// Intensity of the pilot light for the control's current state.
@@ -16,9 +16,9 @@ double studioControlLight(Set<WidgetState> states) {
   return states.contains(WidgetState.hovered) ? 0.14 : 0;
 }
 
-/// The rim light of a part whose lamp is already [lit], on focus: a brighter
-/// lamp would barely show, so the part's rim glows at full strength, as a
-/// focused latched key's does by day. Clear when the part is unfocused,
+/// The edge light of a part whose lamp is already [lit], on focus: a brighter
+/// lamp would barely show, so the part's edge glows at full strength, as a
+/// focused latched key's does in light mode. Clear when the part is unfocused,
 /// disabled or its lamp is out.
 Color studioLitFocus(
   StudioColors c,

@@ -565,7 +565,7 @@ class RoomtonePage extends StatelessWidget {
     final margin = StudioSpacing.pageMargin(MediaQuery.sizeOf(context).width);
     final pad = MediaQuery.paddingOf(context);
     return StudioSurface(
-      face: StudioFace(
+      decoration: StudioDecoration(
         fill: c.panel,
         fillLow: c.panelLow,
         depth: StudioDepth.level,
@@ -605,7 +605,7 @@ class RoomtonePage extends StatelessWidget {
           ),
           if (bottom != null)
             StudioSurface(
-              face: StudioFace(
+              decoration: StudioDecoration(
                 fill: c.bar,
                 fillLow: c.barLow,
                 depth: StudioDepth.level,

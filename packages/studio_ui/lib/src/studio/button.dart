@@ -70,7 +70,7 @@ class StudioButton extends StatelessWidget {
   }) : _kind = _KeyKind.lit;
 
   /// A quiet action: its legend on the metal with no cap; a press shows the
-  /// recess under it. Its words stand on the line its neighbours start on.
+  /// recess under it. Its text stands on the line its neighbours start on.
   const StudioButton.text(
     this.label, {
     super.key,
@@ -166,15 +166,15 @@ class StudioButton extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           child: RawCapCenter(
             capHeightFactor: theme.capHeightFactor,
-            child: StudioWords(label),
+            child: StudioSlotText(label),
           ),
         );
         return RawTapTargetPadding(
-          minSize: studioTapFloor(context, layered.tapTargetSize),
+          minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
           child: ConstrainedBox(
             constraints: layered.box(Size(0, theme.controlHeight)),
             child: AnimatedStudioSurface(
-              face: face,
+              decoration: face,
               style: layered,
               states: states,
               child: Padding(
@@ -228,7 +228,7 @@ class StudioButton extends StatelessWidget {
     },
   ];
 
-  StudioFace _face(StudioThemeData theme, Set<WidgetState> states) {
+  StudioDecoration _face(StudioThemeData theme, Set<WidgetState> states) {
     final c = theme.colors;
     final disabled = states.contains(WidgetState.disabled);
     final disabledInk = c.brightness == Brightness.light
@@ -247,10 +247,10 @@ class StudioButton extends StatelessWidget {
     );
     switch (_kind) {
       case _KeyKind.text:
-        return c.recessFace.copyWith(
+        return c.recessDecoration.copyWith(
           radius: theme.radiusKey,
           presence: pressed ? 1 : 0,
-          rim: edge,
+          edge: edge,
           foreground: disabled
               ? disabledInk
               : isDestructiveAction
@@ -258,10 +258,10 @@ class StudioButton extends StatelessWidget {
               : legend(c.legend),
         );
       case _KeyKind.plain:
-        return c.keyFace.copyWith(
+        return c.keyDecoration.copyWith(
           radius: theme.radiusKey,
           travel: pressed ? 1 : 0,
-          rim: edge,
+          edge: edge,
           foreground: disabled
               ? disabledInk
               : isDestructiveAction
@@ -274,9 +274,9 @@ class StudioButton extends StatelessWidget {
         // The graphite key. Disabled, it is an ordinary disabled key with
         // its lamp out: every key that can't be pressed looks the same.
         if (disabled) {
-          return c.keyFace.copyWith(
+          return c.keyDecoration.copyWith(
             radius: theme.radiusKey,
-            rim: edge,
+            edge: edge,
             foreground: disabledInk,
             fill: Color.lerp(c.key, c.panelLow, 0.5),
             presence: studioUnpowered,
@@ -284,11 +284,13 @@ class StudioButton extends StatelessWidget {
         }
         // A destructive one is warmed by the danger light, apart from the
         // main key and from the key beside it.
-        return (isDestructiveAction ? c.litKeyDangerFace : c.litKeyFace)
+        return (isDestructiveAction
+                ? c.litKeyDangerDecoration
+                : c.litKeyDecoration)
             .copyWith(
               radius: theme.radiusKey,
               travel: pressed ? 1 : 0,
-              rim: edge,
+              edge: edge,
             );
     }
   }
@@ -386,7 +388,7 @@ class StudioIconButton extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         final latched = selected ?? false;
         final face = layered.on(
-          c.keyFace
+          c.keyDecoration
               .copyWith(
                 radius: StudioTheme.of(context).radiusKey,
                 travel: pressed || latched ? 1 : 0,
@@ -409,11 +411,11 @@ class StudioIconButton extends StatelessWidget {
         );
         final side = layered.minimumSize?.height ?? theme.controlHeight;
         return RawTapTargetPadding(
-          minSize: studioTapFloor(context, layered.tapTargetSize),
+          minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
           child: SizedBox.fromSize(
             size: layered.size(Size.square(side)),
             child: AnimatedStudioSurface(
-              face: face,
+              decoration: face,
               style: layered,
               states: states,
               child: Center(
@@ -524,7 +526,7 @@ class StudioTransportKey extends StatelessWidget {
       builder: (context, states, _) {
         final disabled = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
-        final base = lit && !record ? c.litKeyFace : c.keyFace;
+        final base = lit && !record ? c.litKeyDecoration : c.keyDecoration;
         final face = base.copyWith(
           radius: size / 2,
           travel: pressed ? 1 : 0,
@@ -542,18 +544,18 @@ class StudioTransportKey extends StatelessWidget {
               : c.focusRing.withValues(alpha: 0),
           // Its lamp is already lit while it plays or records, so focus
           // lights its rim as well.
-          rim: studioLitFocus(c, states, lit: lit),
+          edge: studioLitFocus(c, states, lit: lit),
         );
         final layered = RawStyleOf([
           style,
           theme.components.transportKey,
         ], states);
         return RawTapTargetPadding(
-          minSize: studioTapFloor(context, layered.tapTargetSize),
+          minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
           child: SizedBox.square(
             dimension: size,
             child: AnimatedStudioSurface(
-              face: layered.reliefOn(face),
+              decoration: layered.reliefOn(face),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
