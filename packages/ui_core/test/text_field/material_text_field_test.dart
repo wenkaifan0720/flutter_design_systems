@@ -52,26 +52,26 @@ void main() {
 
   setUp(() async {
     debugResetSemanticsIdCounter();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      mockClipboard.handleMethodCall,
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          SystemChannels.platform,
+          mockClipboard.handleMethodCall,
+        );
     // Fill the clipboard so that the Paste option is available in the text
     // selection menu.
     await Clipboard.setData(const ClipboardData(text: 'Clipboard data'));
   });
 
   tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      null,
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null);
   });
 
   final Key textFieldKey = UniqueKey();
   Widget textFieldBuilder({int? maxLines = 1, int? minLines}) {
     return boilerplate(
-      child: RawTextField(builder: materialFrame, 
+      child: RawTextField(
+        builder: materialFrame,
         key: textFieldKey,
         style: const TextStyle(color: TestColors.black, fontSize: 34.0),
         maxLines: maxLines,
@@ -81,38 +81,45 @@ void main() {
     );
   }
 
-  testWidgets('Live Text button shows and hides correctly when LiveTextStatus changes', (
-    WidgetTester tester,
-  ) async {
-    final liveTextInputTester = LiveTextInputTester();
-    addTearDown(liveTextInputTester.dispose);
-    final TextEditingController controller = _textEditingController();
-    const Key key = ValueKey<String>('RawTextField');
-    final FocusNode focusNode = _focusNode();
-    final Widget app = TestApp(
-      theme: const TestTheme(),
-      home: TestScaffold(
-        body: Center(
-          child: RawTextField(builder: materialFrame, key: key, controller: controller, focusNode: focusNode),
+  testWidgets(
+    'Live Text button shows and hides correctly when LiveTextStatus changes',
+    (WidgetTester tester) async {
+      final liveTextInputTester = LiveTextInputTester();
+      addTearDown(liveTextInputTester.dispose);
+      final TextEditingController controller = _textEditingController();
+      const Key key = ValueKey<String>('RawTextField');
+      final FocusNode focusNode = _focusNode();
+      final Widget app = TestApp(
+        theme: const TestTheme(),
+        home: TestScaffold(
+          body: Center(
+            child: RawTextField(
+              builder: materialFrame,
+              key: key,
+              controller: controller,
+              focusNode: focusNode,
+            ),
+          ),
         ),
-      ),
-    );
+      );
 
-    liveTextInputTester.mockLiveTextInputEnabled = true;
-    await tester.pumpWidget(app);
-    focusNode.requestFocus();
-    await tester.pumpAndSettle();
+      liveTextInputTester.mockLiveTextInputEnabled = true;
+      await tester.pumpWidget(app);
+      focusNode.requestFocus();
+      await tester.pumpAndSettle();
 
-    final Finder textFinder = find.byType(EditableText);
-    await tester.longPress(textFinder);
-    await tester.pumpAndSettle();
-    expect(findLiveTextButton(), kIsWeb ? findsNothing : findsOneWidget);
+      final Finder textFinder = find.byType(EditableText);
+      await tester.longPress(textFinder);
+      await tester.pumpAndSettle();
+      expect(findLiveTextButton(), kIsWeb ? findsNothing : findsOneWidget);
 
-    liveTextInputTester.mockLiveTextInputEnabled = false;
-    await tester.longPress(textFinder);
-    await tester.pumpAndSettle();
-    expect(findLiveTextButton(), findsNothing);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+      liveTextInputTester.mockLiveTextInputEnabled = false;
+      await tester.longPress(textFinder);
+      await tester.pumpAndSettle();
+      expect(findLiveTextButton(), findsNothing);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets(
     'text field selection toolbar should hide when the user starts typing',
@@ -123,7 +130,10 @@ void main() {
             body: Center(
               child: SizedBox.square(
                 dimension: 100.0,
-                child: RawTextField(builder: materialFrame, hintText: 'Placeholder'),
+                child: RawTextField(
+                  builder: materialFrame,
+                  hintText: 'Placeholder',
+                ),
               ),
             ),
           ),
@@ -133,13 +143,20 @@ void main() {
       await tester.showKeyboard(find.byType(RawTextField));
 
       const testValue = 'A B C';
-      tester.testTextInput.updateEditingValue(const TextEditingValue(text: testValue));
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(text: testValue),
+      );
       await tester.pump();
 
       // The selectWordsInRange with SelectionChangedCause.tap seems to be needed to show the toolbar.
       // (This is true even if we provide selection parameter to the TextEditingValue above.)
-      final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
-      state.renderEditable.selectWordsInRange(from: Offset.zero, cause: SelectionChangedCause.tap);
+      final EditableTextState state = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
+      state.renderEditable.selectWordsInRange(
+        from: Offset.zero,
+        cause: SelectionChangedCause.tap,
+      );
 
       expect(state.showToolbar(), true);
 
@@ -150,7 +167,9 @@ void main() {
       expect(find.text('Paste'), findsOneWidget);
 
       const newValue = 'A B C D';
-      tester.testTextInput.updateEditingValue(const TextEditingValue(text: newValue));
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(text: newValue),
+      );
       await tester.pump();
 
       expect(state.selectionOverlay!.toolbarIsVisible, isFalse);
@@ -159,11 +178,17 @@ void main() {
     skip: isContextMenuProvidedByPlatform,
   );
 
-  testWidgets('Composing change does not hide selection handle caret', (WidgetTester tester) async {
+  testWidgets('Composing change does not hide selection handle caret', (
+    WidgetTester tester,
+  ) async {
     // Regression test for https://github.com/flutter/flutter/issues/108673
     final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(builder: materialFrame, controller: controller),
+      ),
+    );
 
     const testValue = 'I Love Flutter!';
     await tester.enterText(find.byType(RawTextField), testValue);
@@ -183,13 +208,18 @@ void main() {
     expect(fadeFinder, findsNWidgets(1));
     handle = tester.widget(fadeFinder.at(0));
     expect(handle.opacity.value, equals(1.0));
-    final RenderObject handleRenderObjectBegin = tester.renderObject(fadeFinder.at(0));
+    final RenderObject handleRenderObjectBegin = tester.renderObject(
+      fadeFinder.at(0),
+    );
 
     expect(
       controller.value,
       const TextEditingValue(
         text: 'I Love Flutter!',
-        selection: TextSelection.collapsed(offset: 15, affinity: TextAffinity.upstream),
+        selection: TextSelection.collapsed(
+          offset: 15,
+          affinity: TextAffinity.upstream,
+        ),
       ),
     );
 
@@ -203,7 +233,10 @@ void main() {
       controller.value,
       const TextEditingValue(
         text: 'I Love Flutter!',
-        selection: TextSelection.collapsed(offset: 15, affinity: TextAffinity.upstream),
+        selection: TextSelection.collapsed(
+          offset: 15,
+          affinity: TextAffinity.upstream,
+        ),
         composing: TextRange(start: 7, end: 15),
       ),
     );
@@ -216,7 +249,9 @@ void main() {
     // Simulate text composing and affinity change.
     tester.testTextInput.updateEditingValue(
       controller.value.copyWith(
-        selection: controller.value.selection.copyWith(affinity: TextAffinity.downstream),
+        selection: controller.value.selection.copyWith(
+          affinity: TextAffinity.downstream,
+        ),
         composing: const TextRange(start: 8, end: 15),
       ),
     );
@@ -226,7 +261,10 @@ void main() {
       controller.value,
       const TextEditingValue(
         text: 'I Love Flutter!',
-        selection: TextSelection.collapsed(offset: 15, affinity: TextAffinity.upstream),
+        selection: TextSelection.collapsed(
+          offset: 15,
+          affinity: TextAffinity.upstream,
+        ),
         composing: TextRange(start: 8, end: 15),
       ),
     );
@@ -236,7 +274,9 @@ void main() {
     handle = tester.widget(fadeFinder.at(0));
     expect(handle.opacity.value, equals(1.0));
 
-    final RenderObject handleRenderObjectEnd = tester.renderObject(fadeFinder.at(0));
+    final RenderObject handleRenderObjectEnd = tester.renderObject(
+      fadeFinder.at(0),
+    );
     // The RenderObject sub-tree should not be unmounted.
     expect(identical(handleRenderObjectBegin, handleRenderObjectEnd), true);
   });
@@ -244,16 +284,23 @@ void main() {
   testWidgets(
     'can use the desktop cut/copy/paste buttons on Mac',
     (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: 'blah1 blah2');
+      final TextEditingController controller = _textEditingController(
+        text: 'blah1 blah2',
+      );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
       // Initially, the menu is not shown and there is no selection.
       _expectNoCupertinoToolbar();
-      expect(controller.selection, const TextSelection(baseOffset: -1, extentOffset: -1));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: -1, extentOffset: -1),
+      );
 
       final Offset midBlah1 = textOffsetToPosition(tester, 2);
 
@@ -267,7 +314,10 @@ void main() {
       await gesture.up();
       await tester.pumpAndSettle();
 
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 5),
+      );
       expect(find.text('Cut'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
@@ -276,7 +326,10 @@ void main() {
       await tester.tap(find.text('Copy'));
       await tester.pumpAndSettle();
       expect(controller.text, 'blah1 blah2');
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 5),
+      );
       _expectNoCupertinoToolbar();
 
       // Paste it at the end.
@@ -286,7 +339,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         controller.selection,
-        const TextSelection.collapsed(offset: 11, affinity: TextAffinity.upstream),
+        const TextSelection.collapsed(
+          offset: 11,
+          affinity: TextAffinity.upstream,
+        ),
       );
       expect(find.text('Cut'), findsNothing);
       expect(find.text('Copy'), findsNothing);
@@ -304,14 +360,22 @@ void main() {
       expect(find.text('Cut'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 5),
+      );
       await tester.tap(find.text('Cut'));
       await tester.pumpAndSettle();
       expect(controller.text, ' blah2blah1');
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 0));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 0),
+      );
       _expectNoCupertinoToolbar();
     },
-    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.macOS}),
+    variant: const TargetPlatformVariant(<TargetPlatform>{
+      TargetPlatform.macOS,
+    }),
     // [intended] only applies to platforms where we supply the context menu.
     skip: isContextMenuProvidedByPlatform,
   );
@@ -319,16 +383,23 @@ void main() {
   testWidgets(
     'can use the desktop cut/copy/paste buttons on Windows and Linux',
     (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: 'blah1 blah2');
+      final TextEditingController controller = _textEditingController(
+        text: 'blah1 blah2',
+      );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
       // Initially, the menu is not shown and there is no selection.
       _expectNoCupertinoToolbar();
-      expect(controller.selection, const TextSelection(baseOffset: -1, extentOffset: -1));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: -1, extentOffset: -1),
+      );
 
       final Offset midBlah1 = textOffsetToPosition(tester, 2);
 
@@ -350,7 +421,10 @@ void main() {
 
       // Double tap to select the first word, then right click to show the menu.
       final Offset startBlah1 = textOffsetToPosition(tester, 0);
-      gesture = await tester.startGesture(startBlah1, kind: PointerDeviceKind.mouse);
+      gesture = await tester.startGesture(
+        startBlah1,
+        kind: PointerDeviceKind.mouse,
+      );
       await tester.pump();
       await gesture.up();
       await tester.pump(const Duration(milliseconds: 100));
@@ -359,7 +433,10 @@ void main() {
       await gesture.up();
       await gesture.removePointer();
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 5),
+      );
       expect(find.text('Cut'), findsNothing);
       expect(find.text('Copy'), findsNothing);
       expect(find.text('Paste'), findsNothing);
@@ -373,7 +450,10 @@ void main() {
       await gesture.up();
       await gesture.removePointer();
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 5),
+      );
       expect(find.text('Cut'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
@@ -382,7 +462,10 @@ void main() {
       await tester.tap(find.text('Copy'));
       await tester.pumpAndSettle();
       expect(controller.text, 'blah1 blah2');
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 5),
+      );
       _expectNoCupertinoToolbar();
 
       // Paste it at the end.
@@ -395,7 +478,10 @@ void main() {
       await gesture.removePointer();
       expect(
         controller.selection,
-        const TextSelection.collapsed(offset: 11, affinity: TextAffinity.upstream),
+        const TextSelection.collapsed(
+          offset: 11,
+          affinity: TextAffinity.upstream,
+        ),
       );
       gesture = await tester.startGesture(
         textOffsetToPosition(tester, controller.text.length),
@@ -408,7 +494,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         controller.selection,
-        const TextSelection.collapsed(offset: 11, affinity: TextAffinity.upstream),
+        const TextSelection.collapsed(
+          offset: 11,
+          affinity: TextAffinity.upstream,
+        ),
       );
       expect(find.text('Cut'), findsNothing);
       expect(find.text('Copy'), findsNothing);
@@ -419,7 +508,10 @@ void main() {
       expect(controller.selection, const TextSelection.collapsed(offset: 16));
 
       // Cut the first word.
-      gesture = await tester.startGesture(midBlah1, kind: PointerDeviceKind.mouse);
+      gesture = await tester.startGesture(
+        midBlah1,
+        kind: PointerDeviceKind.mouse,
+      );
       await tester.pump();
       await gesture.up();
       await tester.pump(const Duration(milliseconds: 100));
@@ -428,7 +520,10 @@ void main() {
       await gesture.up();
       await gesture.removePointer();
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 5),
+      );
       expect(find.text('Cut'), findsNothing);
       expect(find.text('Copy'), findsNothing);
       expect(find.text('Paste'), findsNothing);
@@ -442,14 +537,20 @@ void main() {
       await gesture.up();
       await gesture.removePointer();
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 5),
+      );
       expect(find.text('Cut'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Paste'), findsOneWidget);
       await tester.tap(find.text('Cut'));
       await tester.pumpAndSettle();
       expect(controller.text, ' blah2blah1');
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 0));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 0),
+      );
       _expectNoCupertinoToolbar();
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
@@ -464,21 +565,25 @@ void main() {
     'Look Up shows up on iOS only',
     (WidgetTester tester) async {
       String? lastLookUp;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (MethodCall methodCall) async {
-          if (methodCall.method == 'LookUp.invoke') {
-            expect(methodCall.arguments, isA<String>());
-            lastLookUp = methodCall.arguments as String;
-          }
-          return null;
-        },
-      );
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (
+            MethodCall methodCall,
+          ) async {
+            if (methodCall.method == 'LookUp.invoke') {
+              expect(methodCall.arguments, isA<String>());
+              lastLookUp = methodCall.arguments as String;
+            }
+            return null;
+          });
 
-      final TextEditingController controller = _textEditingController(text: 'Test ');
+      final TextEditingController controller = _textEditingController(
+        text: 'Test ',
+      );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
@@ -495,8 +600,14 @@ void main() {
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pumpAndSettle();
 
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 4));
-      expect(find.text('Look Up'), isTargetPlatformiOS ? findsOneWidget : findsNothing);
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 4),
+      );
+      expect(
+        find.text('Look Up'),
+        isTargetPlatformiOS ? findsOneWidget : findsNothing,
+      );
 
       if (isTargetPlatformiOS) {
         await tester.tap(find.text('Look Up'));
@@ -515,21 +626,25 @@ void main() {
     'Search Web shows up on iOS only',
     (WidgetTester tester) async {
       String? lastSearch;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (MethodCall methodCall) async {
-          if (methodCall.method == 'SearchWeb.invoke') {
-            expect(methodCall.arguments, isA<String>());
-            lastSearch = methodCall.arguments as String;
-          }
-          return null;
-        },
-      );
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (
+            MethodCall methodCall,
+          ) async {
+            if (methodCall.method == 'SearchWeb.invoke') {
+              expect(methodCall.arguments, isA<String>());
+              lastSearch = methodCall.arguments as String;
+            }
+            return null;
+          });
 
-      final TextEditingController controller = _textEditingController(text: 'Test ');
+      final TextEditingController controller = _textEditingController(
+        text: 'Test ',
+      );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
@@ -546,8 +661,14 @@ void main() {
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pumpAndSettle();
 
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 4));
-      expect(find.text('Search Web'), isTargetPlatformiOS ? findsOneWidget : findsNothing);
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 4),
+      );
+      expect(
+        find.text('Search Web'),
+        isTargetPlatformiOS ? findsOneWidget : findsNothing,
+      );
 
       if (isTargetPlatformiOS) {
         await tester.tap(find.text('Search Web'));
@@ -566,21 +687,25 @@ void main() {
     'Share shows up on iOS and Android',
     (WidgetTester tester) async {
       String? lastShare;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (MethodCall methodCall) async {
-          if (methodCall.method == 'Share.invoke') {
-            expect(methodCall.arguments, isA<String>());
-            lastShare = methodCall.arguments as String;
-          }
-          return null;
-        },
-      );
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (
+            MethodCall methodCall,
+          ) async {
+            if (methodCall.method == 'Share.invoke') {
+              expect(methodCall.arguments, isA<String>());
+              lastShare = methodCall.arguments as String;
+            }
+            return null;
+          });
 
-      final TextEditingController controller = _textEditingController(text: 'Test ');
+      final TextEditingController controller = _textEditingController(
+        text: 'Test ',
+      );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
@@ -597,7 +722,10 @@ void main() {
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pumpAndSettle();
 
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 4));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 4),
+      );
 
       if (isTargetPlatformiOS) {
         expect(find.text('Share'), findsOneWidget);
@@ -616,37 +744,46 @@ void main() {
     skip: isContextMenuProvidedByPlatform,
   );
 
-  testWidgets('uses DefaultSelectionStyle for selection and cursor colors if provided', (
-    WidgetTester tester,
-  ) async {
-    const Color selectionColor = TestColors.orange;
-    const Color cursorColor = TestColors.red;
+  testWidgets(
+    'uses DefaultSelectionStyle for selection and cursor colors if provided',
+    (WidgetTester tester) async {
+      const Color selectionColor = TestColors.orange;
+      const Color cursorColor = TestColors.red;
 
-    await tester.pumpWidget(
-      const TestApp(
-        home: TestMaterial(
-          child: DefaultSelectionStyle(
-            selectionColor: selectionColor,
-            cursorColor: cursorColor,
-            child: RawTextField(builder: materialFrame, autofocus: true),
+      await tester.pumpWidget(
+        const TestApp(
+          home: TestMaterial(
+            child: DefaultSelectionStyle(
+              selectionColor: selectionColor,
+              cursorColor: cursorColor,
+              child: RawTextField(builder: materialFrame, autofocus: true),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
-    final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
-    expect(state.widget.selectionColor, selectionColor);
-    expect(state.widget.cursorColor, cursorColor);
-  });
+      );
+      await tester.pump();
+      final EditableTextState state = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
+      expect(state.widget.selectionColor, selectionColor);
+      expect(state.widget.cursorColor, cursorColor);
+    },
+  );
 
-
-
-  testWidgets('sets cursorOpacityAnimates on EditableText correctly', (WidgetTester tester) async {
+  testWidgets('sets cursorOpacityAnimates on EditableText correctly', (
+    WidgetTester tester,
+  ) async {
     // True
 
     await tester.pumpWidget(
       const TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, autofocus: true, cursorOpacityAnimates: true)),
+        home: TestMaterial(
+          child: RawTextField(
+            builder: materialFrame,
+            autofocus: true,
+            cursorOpacityAnimates: true,
+          ),
+        ),
       ),
     );
     await tester.pump();
@@ -657,7 +794,13 @@ void main() {
 
     await tester.pumpWidget(
       const TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, autofocus: true, cursorOpacityAnimates: false)),
+        home: TestMaterial(
+          child: RawTextField(
+            builder: materialFrame,
+            autofocus: true,
+            cursorOpacityAnimates: false,
+          ),
+        ),
       ),
     );
     await tester.pump();
@@ -669,11 +812,14 @@ void main() {
     'Activates the text field when receives semantics focus on desktops',
     (WidgetTester tester) async {
       final semantics = SemanticsTester(tester);
-      final SemanticsOwner semanticsOwner = tester.binding.pipelineOwner.semanticsOwner!;
+      final SemanticsOwner semanticsOwner =
+          tester.binding.pipelineOwner.semanticsOwner!;
       final FocusNode focusNode = _focusNode();
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, focusNode: focusNode)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, focusNode: focusNode),
+          ),
         ),
       );
       expect(
@@ -724,11 +870,17 @@ void main() {
       );
 
       expect(focusNode.hasFocus, isFalse);
-      semanticsOwner.performAction(4, SemanticsAction.didGainAccessibilityFocus);
+      semanticsOwner.performAction(
+        4,
+        SemanticsAction.didGainAccessibilityFocus,
+      );
       await tester.pumpAndSettle();
       expect(focusNode.hasFocus, isTrue);
 
-      semanticsOwner.performAction(4, SemanticsAction.didLoseAccessibilityFocus);
+      semanticsOwner.performAction(
+        4,
+        SemanticsAction.didLoseAccessibilityFocus,
+      );
       await tester.pumpAndSettle();
       expect(focusNode.hasFocus, isFalse);
       semantics.dispose();
@@ -740,12 +892,19 @@ void main() {
     }),
   );
 
-  testWidgets('RawTextField passes onEditingComplete to EditableText', (WidgetTester tester) async {
+  testWidgets('RawTextField passes onEditingComplete to EditableText', (
+    WidgetTester tester,
+  ) async {
     void onEditingComplete() {}
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, onEditingComplete: onEditingComplete)),
+        home: TestMaterial(
+          child: RawTextField(
+            builder: materialFrame,
+            onEditingComplete: onEditingComplete,
+          ),
+        ),
       ),
     );
 
@@ -774,7 +933,8 @@ void main() {
               children: <Widget>[
                 const Text('Outside'),
                 TestMaterial(
-                  child: RawTextField(builder: materialFrame, 
+                  child: RawTextField(
+                    builder: materialFrame,
                     key: keyA,
                     groupId: 'Group A',
                     onTapOutside: (PointerDownEvent event) {
@@ -783,7 +943,8 @@ void main() {
                   ),
                 ),
                 TestMaterial(
-                  child: RawTextField(builder: materialFrame, 
+                  child: RawTextField(
+                    builder: materialFrame,
                     key: keyB,
                     groupId: 'Group B',
                     onTapOutside: (PointerDownEvent event) {
@@ -792,7 +953,8 @@ void main() {
                   ),
                 ),
                 TestMaterial(
-                  child: RawTextField(builder: materialFrame, 
+                  child: RawTextField(
+                    builder: materialFrame,
                     key: keyC,
                     groupId: 'Group C',
                     onTapOutside: (PointerDownEvent event) {
@@ -848,7 +1010,8 @@ void main() {
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, 
+        child: RawTextField(
+          builder: materialFrame,
           key: textFieldKey,
           hintText: 'Placeholder',
           onChanged: (String value) {
@@ -858,7 +1021,8 @@ void main() {
       ),
     );
 
-    RenderBox findTextFieldBox() => tester.renderObject(find.byKey(textFieldKey));
+    RenderBox findTextFieldBox() =>
+        tester.renderObject(find.byKey(textFieldKey));
 
     final RenderBox inputBox = findTextFieldBox();
     final Size emptyInputSize = inputBox.size;
@@ -886,12 +1050,17 @@ void main() {
   testWidgets('Cursor blinks', (WidgetTester tester) async {
     await tester.pumpWidget(
       overlay(
-        child: const RawTextField(builder: materialFrame, hintText: 'Placeholder'),
+        child: const RawTextField(
+          builder: materialFrame,
+          hintText: 'Placeholder',
+        ),
       ),
     );
     await tester.showKeyboard(find.byType(RawTextField));
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
 
     // Check that the cursor visibility toggles after each blink interval.
     Future<void> checkCursorToggle() async {
@@ -913,7 +1082,10 @@ void main() {
 
     // Try the test again with a nonempty EditableText.
     tester.testTextInput.updateEditingValue(
-      const TextEditingValue(text: 'X', selection: TextSelection.collapsed(offset: 1)),
+      const TextEditingValue(
+        text: 'X',
+        selection: TextSelection.collapsed(offset: 1),
+      ),
     );
     await tester.idle();
     expect(tester.state(find.byType(EditableText)), editableText);
@@ -925,9 +1097,15 @@ void main() {
   testWidgets(
     'Cursor radius is 2.0',
     (WidgetTester tester) async {
-      await tester.pumpWidget(const TestApp(home: TestMaterial(child: RawTextField(builder: materialFrame))));
+      await tester.pumpWidget(
+        const TestApp(
+          home: TestMaterial(child: RawTextField(builder: materialFrame)),
+        ),
+      );
 
-      final EditableTextState editableTextState = tester.firstState(find.byType(EditableText));
+      final EditableTextState editableTextState = tester.firstState(
+        find.byType(EditableText),
+      );
       final RenderEditable renderEditable = editableTextState.renderEditable;
 
       expect(renderEditable.cursorRadius, const Radius.circular(2.0));
@@ -939,31 +1117,47 @@ void main() {
   );
 
   testWidgets('cursor has expected defaults', (WidgetTester tester) async {
-    await tester.pumpWidget(overlay(child: const RawTextField(builder: materialFrame)));
+    await tester.pumpWidget(
+      overlay(child: const RawTextField(builder: materialFrame)),
+    );
 
-    final RawTextField textField = tester.firstWidget(find.byType(RawTextField));
+    final RawTextField textField = tester.firstWidget(
+      find.byType(RawTextField),
+    );
     expect(textField.cursorWidth, 2.0);
     expect(textField.cursorHeight, null);
     expect(textField.cursorRadius, null);
   });
 
   testWidgets('cursor has expected radius value', (WidgetTester tester) async {
-    await tester.pumpWidget(overlay(child: const RawTextField(builder: materialFrame, cursorRadius: Radius.circular(3.0))));
+    await tester.pumpWidget(
+      overlay(
+        child: const RawTextField(
+          builder: materialFrame,
+          cursorRadius: Radius.circular(3.0),
+        ),
+      ),
+    );
 
-    final RawTextField textField = tester.firstWidget(find.byType(RawTextField));
+    final RawTextField textField = tester.firstWidget(
+      find.byType(RawTextField),
+    );
     expect(textField.cursorWidth, 2.0);
     expect(textField.cursorRadius, const Radius.circular(3.0));
   });
 
-  testWidgets('clipBehavior has expected defaults', (WidgetTester tester) async {
-    await tester.pumpWidget(overlay(child: const RawTextField(builder: materialFrame)));
+  testWidgets('clipBehavior has expected defaults', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      overlay(child: const RawTextField(builder: materialFrame)),
+    );
 
-    final RawTextField textField = tester.firstWidget(find.byType(RawTextField));
+    final RawTextField textField = tester.firstWidget(
+      find.byType(RawTextField),
+    );
     expect(textField.clipBehavior, Clip.hardEdge);
   });
-
-
-
 
   testWidgets(
     'TextInputFormatter gets correct selection value',
@@ -976,10 +1170,13 @@ void main() {
       }
 
       final FocusNode focusNode = _focusNode();
-      final TextEditingController controller = _textEditingController(text: '123');
+      final TextEditingController controller = _textEditingController(
+        text: '123',
+      );
       await tester.pumpWidget(
         boilerplate(
-          child: RawTextField(builder: materialFrame, 
+          child: RawTextField(
+            builder: materialFrame,
             controller: controller,
             focusNode: focusNode,
             inputFormatters: <TextInputFormatter>[TestFormatter(callBack)],
@@ -997,24 +1194,23 @@ void main() {
         actualOldValue,
         const TextEditingValue(
           text: '123',
-          selection: TextSelection.collapsed(offset: 3, affinity: TextAffinity.upstream),
+          selection: TextSelection.collapsed(
+            offset: 3,
+            affinity: TextAffinity.upstream,
+          ),
         ),
       );
       expect(
         actualNewValue,
-        const TextEditingValue(text: '12', selection: TextSelection.collapsed(offset: 2)),
+        const TextEditingValue(
+          text: '12',
+          selection: TextSelection.collapsed(offset: 2),
+        ),
       );
     },
     // [intended] only applies to platforms where we handle key events.
     skip: areKeyEventsHandledByPlatform,
   );
-
-
-
-
-
-
-
 
   testWidgets('Overflowing a line with spaces stops the cursor at the end', (
     WidgetTester tester,
@@ -1022,16 +1218,23 @@ void main() {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
-      TestThemed(data: const TestTheme(material2: true),
+      TestThemed(
+        data: const TestTheme(material2: true),
         child: overlay(
-          child: RawTextField(builder: materialFrame, key: textFieldKey, controller: controller, maxLines: null),
+          child: RawTextField(
+            builder: materialFrame,
+            key: textFieldKey,
+            controller: controller,
+            maxLines: null,
+          ),
         ),
       ),
     );
     expect(controller.selection.baseOffset, -1);
     expect(controller.selection.extentOffset, -1);
 
-    const testValueOneLine = 'enough text to be exactly at the end of the line.';
+    const testValueOneLine =
+        'enough text to be exactly at the end of the line.';
     await tester.enterText(find.byType(RawTextField), testValueOneLine);
     await skipPastScrollingAnimation(tester);
 
@@ -1043,7 +1246,8 @@ void main() {
     await tester.tapAt(textOffsetToPosition(tester, testValueOneLine.length));
     await tester.pump();
 
-    const testValueTwoLines = 'enough text to overflow the first line and go to the second';
+    const testValueTwoLines =
+        'enough text to overflow the first line and go to the second';
     await tester.enterText(find.byType(RawTextField), testValueTwoLines);
     await skipPastScrollingAnimation(tester);
 
@@ -1083,84 +1287,104 @@ void main() {
 
     final double inputWidth = findRenderEditable(tester).size.width;
     final Offset cursorOffsetSpaces = findRenderEditable(tester)
-        .getLocalRectForCaret(const TextPosition(offset: testValueSpaces.length))
+        .getLocalRectForCaret(
+          const TextPosition(offset: testValueSpaces.length),
+        )
         .bottomRight;
 
     expect(cursorOffsetSpaces.dx, inputWidth - kCaretGap);
   });
 
-  testWidgets('Overflowing a line with spaces stops the cursor at the end (rtl direction)', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      overlay(child: const RawTextField(builder: materialFrame, textDirection: TextDirection.rtl, maxLines: null)),
-    );
-
-    const testValueOneLine = 'enough text to be exactly at the end of the line.';
-    const testValueSpaces = '$testValueOneLine          ';
-
-    // Positioning the cursor at the end of a line overflowing with spaces puts
-    // it inside the input still.
-    await tester.enterText(find.byType(RawTextField), testValueSpaces);
-    await skipPastScrollingAnimation(tester);
-    await tester.tapAt(textOffsetToPosition(tester, testValueSpaces.length));
-    await tester.pump();
-
-    final Offset cursorOffsetSpaces = findRenderEditable(tester)
-        .getLocalRectForCaret(const TextPosition(offset: testValueSpaces.length))
-        .topLeft;
-
-    expect(cursorOffsetSpaces.dx >= 0, isTrue);
-  });
-
-  testWidgets('mobile obscureText control test', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      overlay(
-        child: const RawTextField(builder: materialFrame, 
-          obscureText: true,
-          hintText: 'Placeholder',
+  testWidgets(
+    'Overflowing a line with spaces stops the cursor at the end (rtl direction)',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        overlay(
+          child: const RawTextField(
+            builder: materialFrame,
+            textDirection: TextDirection.rtl,
+            maxLines: null,
+          ),
         ),
-      ),
-    );
-    await tester.showKeyboard(find.byType(RawTextField));
+      );
 
-    const testValue = 'ABC';
-    tester.testTextInput.updateEditingValue(
-      const TextEditingValue(
-        text: testValue,
-        selection: TextSelection.collapsed(offset: testValue.length),
-      ),
-    );
+      const testValueOneLine =
+          'enough text to be exactly at the end of the line.';
+      const testValueSpaces = '$testValueOneLine          ';
 
-    await tester.pump();
+      // Positioning the cursor at the end of a line overflowing with spaces puts
+      // it inside the input still.
+      await tester.enterText(find.byType(RawTextField), testValueSpaces);
+      await skipPastScrollingAnimation(tester);
+      await tester.tapAt(textOffsetToPosition(tester, testValueSpaces.length));
+      await tester.pump();
 
-    // Enter a character into the obscured field and verify that the character
-    // is temporarily shown to the user and then changed to a bullet.
-    const newChar = 'X';
-    tester.testTextInput.updateEditingValue(
-      const TextEditingValue(
-        text: testValue + newChar,
-        selection: TextSelection.collapsed(offset: testValue.length + 1),
-      ),
-    );
+      final Offset cursorOffsetSpaces = findRenderEditable(tester)
+          .getLocalRectForCaret(
+            const TextPosition(offset: testValueSpaces.length),
+          )
+          .topLeft;
 
-    await tester.pump();
+      expect(cursorOffsetSpaces.dx >= 0, isTrue);
+    },
+  );
 
-    String editText = (findRenderEditable(tester).text! as TextSpan).text!;
-    expect(editText.substring(editText.length - 1), newChar);
+  testWidgets(
+    'mobile obscureText control test',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        overlay(
+          child: const RawTextField(
+            builder: materialFrame,
+            obscureText: true,
+            hintText: 'Placeholder',
+          ),
+        ),
+      );
+      await tester.showKeyboard(find.byType(RawTextField));
 
-    await tester.pump(const Duration(seconds: 2));
+      const testValue = 'ABC';
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: testValue,
+          selection: TextSelection.collapsed(offset: testValue.length),
+        ),
+      );
 
-    editText = (findRenderEditable(tester).text! as TextSpan).text!;
-    expect(editText.substring(editText.length - 1), '\u2022');
-  }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.android}));
+      await tester.pump();
+
+      // Enter a character into the obscured field and verify that the character
+      // is temporarily shown to the user and then changed to a bullet.
+      const newChar = 'X';
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: testValue + newChar,
+          selection: TextSelection.collapsed(offset: testValue.length + 1),
+        ),
+      );
+
+      await tester.pump();
+
+      String editText = (findRenderEditable(tester).text! as TextSpan).text!;
+      expect(editText.substring(editText.length - 1), newChar);
+
+      await tester.pump(const Duration(seconds: 2));
+
+      editText = (findRenderEditable(tester).text! as TextSpan).text!;
+      expect(editText.substring(editText.length - 1), '\u2022');
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{
+      TargetPlatform.android,
+    }),
+  );
 
   testWidgets(
     'desktop obscureText control test',
     (WidgetTester tester) async {
       await tester.pumpWidget(
         overlay(
-          child: const RawTextField(builder: materialFrame, 
+          child: const RawTextField(
+            builder: materialFrame,
             obscureText: true,
             hintText: 'Placeholder',
           ),
@@ -1190,7 +1414,8 @@ void main() {
 
       await tester.pump();
 
-      final String editText = (findRenderEditable(tester).text! as TextSpan).text!;
+      final String editText =
+          (findRenderEditable(tester).text! as TextSpan).text!;
       expect(editText.substring(editText.length - 1), '\u2022');
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
@@ -1203,7 +1428,11 @@ void main() {
   testWidgets('Caret position is updated on tap', (WidgetTester tester) async {
     final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(builder: materialFrame, controller: controller),
+      ),
+    );
     expect(controller.selection.baseOffset, -1);
     expect(controller.selection.extentOffset, -1);
 
@@ -1221,11 +1450,19 @@ void main() {
     expect(controller.selection.extentOffset, tapIndex);
   });
 
-  testWidgets('enableInteractiveSelection = false, tap', (WidgetTester tester) async {
+  testWidgets('enableInteractiveSelection = false, tap', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
-      overlay(child: RawTextField(builder: materialFrame, controller: controller, enableInteractiveSelection: false)),
+      overlay(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: controller,
+          enableInteractiveSelection: false,
+        ),
+      ),
     );
     expect(controller.selection.baseOffset, -1);
     expect(controller.selection.extentOffset, -1);
@@ -1247,7 +1484,11 @@ void main() {
   testWidgets('Can long press to select', (WidgetTester tester) async {
     final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(builder: materialFrame, controller: controller),
+      ),
+    );
 
     const testValue = 'abc def ghi';
     await tester.enterText(find.byType(RawTextField), testValue);
@@ -1273,10 +1514,16 @@ void main() {
     expect(controller.selection.baseOffset, testValue.indexOf('h'));
   });
 
-  testWidgets("Slight movements in longpress don't hide/show handles", (WidgetTester tester) async {
+  testWidgets("Slight movements in longpress don't hide/show handles", (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(builder: materialFrame, controller: controller),
+      ),
+    );
 
     const testValue = 'abc def ghi';
     await tester.enterText(find.byType(RawTextField), testValue);
@@ -1314,9 +1561,12 @@ void main() {
 
       await tester.pumpWidget(
         overlay(
-          child: RawTextField(builder: materialFrame, 
+          child: RawTextField(
+            builder: materialFrame,
             controller: controller = TextEditingController.fromValue(
-              const TextEditingValue(selection: TextSelection(baseOffset: 0, extentOffset: 0)),
+              const TextEditingValue(
+                selection: TextSelection(baseOffset: 0, extentOffset: 0),
+              ),
             ),
           ),
         ),
@@ -1332,12 +1582,16 @@ void main() {
     skip: isContextMenuProvidedByPlatform,
   );
 
-
-
-  testWidgets('Entering text hides selection handle caret', (WidgetTester tester) async {
+  testWidgets('Entering text hides selection handle caret', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(builder: materialFrame, controller: controller),
+      ),
+    );
 
     const testValue = 'abcdefghi';
     await tester.enterText(find.byType(RawTextField), testValue);
@@ -1370,12 +1624,17 @@ void main() {
     expect(handle.opacity.value, equals(0.0));
   });
 
-
-  testWidgets('selection handles are excluded from the semantics', (WidgetTester tester) async {
+  testWidgets('selection handles are excluded from the semantics', (
+    WidgetTester tester,
+  ) async {
     final semantics = SemanticsTester(tester);
     final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(builder: materialFrame, controller: controller),
+      ),
+    );
 
     const testValue = 'abcdefghi';
     await tester.enterText(find.byType(RawTextField), testValue);
@@ -1427,10 +1686,16 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('Mouse long press is just like a tap', (WidgetTester tester) async {
+  testWidgets('Mouse long press is just like a tap', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(builder: materialFrame, controller: controller),
+      ),
+    );
 
     const testValue = 'abc def ghi';
     await tester.enterText(find.byType(RawTextField), testValue);
@@ -1442,7 +1707,10 @@ void main() {
     // Long press the 'e' using a mouse device.
     final int eIndex = testValue.indexOf('e');
     final Offset ePos = textOffsetToPosition(tester, eIndex);
-    final TestGesture gesture = await tester.startGesture(ePos, kind: PointerDeviceKind.mouse);
+    final TestGesture gesture = await tester.startGesture(
+      ePos,
+      kind: PointerDeviceKind.mouse,
+    );
     await tester.pump(const Duration(seconds: 2));
     await gesture.up();
     await tester.pump();
@@ -1453,9 +1721,19 @@ void main() {
   });
 
   testWidgets('Read only text field basic', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(text: 'readonly');
+    final TextEditingController controller = _textEditingController(
+      text: 'readonly',
+    );
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller, readOnly: true)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: controller,
+          readOnly: true,
+        ),
+      ),
+    );
     // Read only text field cannot open keyboard.
     await tester.showKeyboard(find.byType(RawTextField));
     // On web, we always create a client connection to the engine.
@@ -1468,7 +1746,9 @@ void main() {
     await tester.pump();
     // On web, we always create a client connection to the engine.
     expect(tester.testTextInput.hasAnyClients, isBrowser ? isTrue : isFalse);
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     // Collapse selection should not paint.
     expect(editableText.selectionOverlay!.handlesAreVisible, isFalse);
     // Long press on the 'd' character of text 'readOnly' to show context menu.
@@ -1478,7 +1758,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Context menu should not have paste and cut.
-    expect(find.text('Copy'), isContextMenuProvidedByPlatform ? findsNothing : findsOneWidget);
+    expect(
+      find.text('Copy'),
+      isContextMenuProvidedByPlatform ? findsNothing : findsOneWidget,
+    );
     expect(find.text('Paste'), findsNothing);
     expect(find.text('Cut'), findsNothing);
   });
@@ -1486,7 +1769,13 @@ void main() {
   testWidgets(
     'does not paint toolbar when no options available',
     (WidgetTester tester) async {
-      await tester.pumpWidget(const TestApp(home: TestMaterial(child: RawTextField(builder: materialFrame, readOnly: true))));
+      await tester.pumpWidget(
+        const TestApp(
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, readOnly: true),
+          ),
+        ),
+      );
 
       await tester.tap(find.byType(RawTextField));
       await tester.pump(const Duration(milliseconds: 50));
@@ -1506,7 +1795,13 @@ void main() {
   testWidgets(
     'text field build empty toolbar when no options available',
     (WidgetTester tester) async {
-      await tester.pumpWidget(const TestApp(home: TestMaterial(child: RawTextField(builder: materialFrame, readOnly: true))));
+      await tester.pumpWidget(
+        const TestApp(
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, readOnly: true),
+          ),
+        ),
+      );
 
       await tester.tap(find.byType(RawTextField));
       await tester.pump(const Duration(milliseconds: 50));
@@ -1533,12 +1828,20 @@ void main() {
     skip: isContextMenuProvidedByPlatform, // [intended] only applies to platforms where we supply the context menu.
   );
 
-  testWidgets('Swapping controllers should update selection', (WidgetTester tester) async {
+  testWidgets('Swapping controllers should update selection', (
+    WidgetTester tester,
+  ) async {
     TextEditingController controller = _textEditingController(text: 'readonly');
     final entry = OverlayEntry(
       builder: (BuildContext context) {
         return Center(
-          child: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller, readOnly: true)),
+          child: TestMaterial(
+            child: RawTextField(
+              builder: materialFrame,
+              controller: controller,
+              readOnly: true,
+            ),
+          ),
         );
       },
     );
@@ -1553,13 +1856,16 @@ void main() {
     await tester.longPressAt(dPos);
     await tester.pumpAndSettle();
     final EditableTextState state = tester.state(find.byType(EditableText));
-    TextSelection currentOverlaySelection = state.selectionOverlay!.value.selection;
+    TextSelection currentOverlaySelection =
+        state.selectionOverlay!.value.selection;
     expect(currentOverlaySelection.baseOffset, 0);
     expect(currentOverlaySelection.extentOffset, 8);
 
     // Update selection from [0 to 8] to [1 to 7].
     controller = TextEditingController.fromValue(
-      controller.value.copyWith(selection: const TextSelection(baseOffset: 1, extentOffset: 7)),
+      controller.value.copyWith(
+        selection: const TextSelection(baseOffset: 1, extentOffset: 7),
+      ),
     );
     addTearDown(controller.dispose);
 
@@ -1581,23 +1887,40 @@ void main() {
     );
     addTearDown(controller.dispose);
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller, readOnly: true)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: controller,
+          readOnly: true,
+        ),
+      ),
+    );
 
     final RenderEditable renderEditable = findRenderEditable(tester);
     // There should be no composing.
-    expect(renderEditable.text, TextSpan(text: 'readonly', style: renderEditable.text!.style));
+    expect(
+      renderEditable.text,
+      TextSpan(text: 'readonly', style: renderEditable.text!.style),
+    );
   });
 
   testWidgets(
     'Dynamically switching between read only and not read only should hide or show collapse cursor',
     (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: 'readonly');
+      final TextEditingController controller = _textEditingController(
+        text: 'readonly',
+      );
       var readOnly = true;
       final entry = OverlayEntry(
         builder: (BuildContext context) {
           return Center(
             child: TestMaterial(
-              child: RawTextField(builder: materialFrame, controller: controller, readOnly: readOnly),
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+                readOnly: readOnly,
+              ),
             ),
           );
         },
@@ -1611,7 +1934,9 @@ void main() {
       await tester.tap(find.byType(RawTextField));
       await tester.pump();
 
-      final EditableTextState editableText = tester.state(find.byType(EditableText));
+      final EditableTextState editableText = tester.state(
+        find.byType(EditableText),
+      );
       // Collapse selection should not paint.
       expect(editableText.selectionOverlay!.handlesAreVisible, isFalse);
 
@@ -1628,75 +1953,97 @@ void main() {
     },
   );
 
-  testWidgets('Dynamically switching to read only should close input connection', (
+  testWidgets(
+    'Dynamically switching to read only should close input connection',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController(
+        text: 'readonly',
+      );
+      var readOnly = false;
+      final entry = OverlayEntry(
+        builder: (BuildContext context) {
+          return Center(
+            child: TestMaterial(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+                readOnly: readOnly,
+              ),
+            ),
+          );
+        },
+      );
+      addTearDown(
+        () => entry
+          ..remove()
+          ..dispose(),
+      );
+      await tester.pumpWidget(overlayWithEntry(entry));
+      await tester.tap(find.byType(RawTextField));
+      await tester.pump();
+      expect(tester.testTextInput.hasAnyClients, true);
+
+      readOnly = true;
+      // Mark entry to be dirty in order to trigger overlay update.
+      entry.markNeedsBuild();
+      await tester.pump();
+      // On web, we always have a client connection to the engine.
+      expect(tester.testTextInput.hasAnyClients, isBrowser ? isTrue : isFalse);
+    },
+  );
+
+  testWidgets(
+    'Dynamically switching to non read only should open input connection',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController(
+        text: 'readonly',
+      );
+      var readOnly = true;
+      final entry = OverlayEntry(
+        builder: (BuildContext context) {
+          return Center(
+            child: TestMaterial(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+                readOnly: readOnly,
+              ),
+            ),
+          );
+        },
+      );
+      addTearDown(
+        () => entry
+          ..remove()
+          ..dispose(),
+      );
+      await tester.pumpWidget(overlayWithEntry(entry));
+      await tester.tap(find.byType(RawTextField));
+      await tester.pump();
+      // On web, we always have a client connection to the engine.
+      expect(tester.testTextInput.hasAnyClients, isBrowser ? isTrue : isFalse);
+
+      readOnly = false;
+      // Mark entry to be dirty in order to trigger overlay update.
+      entry.markNeedsBuild();
+      await tester.pump();
+      expect(tester.testTextInput.hasAnyClients, true);
+    },
+  );
+
+  testWidgets('enableInteractiveSelection = false, long-press', (
     WidgetTester tester,
   ) async {
-    final TextEditingController controller = _textEditingController(text: 'readonly');
-    var readOnly = false;
-    final entry = OverlayEntry(
-      builder: (BuildContext context) {
-        return Center(
-          child: TestMaterial(
-            child: RawTextField(builder: materialFrame, controller: controller, readOnly: readOnly),
-          ),
-        );
-      },
-    );
-    addTearDown(
-      () => entry
-        ..remove()
-        ..dispose(),
-    );
-    await tester.pumpWidget(overlayWithEntry(entry));
-    await tester.tap(find.byType(RawTextField));
-    await tester.pump();
-    expect(tester.testTextInput.hasAnyClients, true);
-
-    readOnly = true;
-    // Mark entry to be dirty in order to trigger overlay update.
-    entry.markNeedsBuild();
-    await tester.pump();
-    // On web, we always have a client connection to the engine.
-    expect(tester.testTextInput.hasAnyClients, isBrowser ? isTrue : isFalse);
-  });
-
-  testWidgets('Dynamically switching to non read only should open input connection', (
-    WidgetTester tester,
-  ) async {
-    final TextEditingController controller = _textEditingController(text: 'readonly');
-    var readOnly = true;
-    final entry = OverlayEntry(
-      builder: (BuildContext context) {
-        return Center(
-          child: TestMaterial(
-            child: RawTextField(builder: materialFrame, controller: controller, readOnly: readOnly),
-          ),
-        );
-      },
-    );
-    addTearDown(
-      () => entry
-        ..remove()
-        ..dispose(),
-    );
-    await tester.pumpWidget(overlayWithEntry(entry));
-    await tester.tap(find.byType(RawTextField));
-    await tester.pump();
-    // On web, we always have a client connection to the engine.
-    expect(tester.testTextInput.hasAnyClients, isBrowser ? isTrue : isFalse);
-
-    readOnly = false;
-    // Mark entry to be dirty in order to trigger overlay update.
-    entry.markNeedsBuild();
-    await tester.pump();
-    expect(tester.testTextInput.hasAnyClients, true);
-  });
-
-  testWidgets('enableInteractiveSelection = false, long-press', (WidgetTester tester) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
-      overlay(child: RawTextField(builder: materialFrame, controller: controller, enableInteractiveSelection: false)),
+      overlay(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: controller,
+          enableInteractiveSelection: false,
+        ),
+      ),
     );
 
     const testValue = 'abc def ghi';
@@ -1715,12 +2062,16 @@ void main() {
     expect(controller.selection.baseOffset, testValue.length);
   });
 
-  testWidgets('Selection updates on tap down (Desktop platforms)', (WidgetTester tester) async {
+  testWidgets('Selection updates on tap down (Desktop platforms)', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -1731,7 +2082,10 @@ void main() {
     final Offset ePos = textOffsetToPosition(tester, 5);
     final Offset gPos = textOffsetToPosition(tester, 8);
 
-    final TestGesture gesture = await tester.startGesture(ePos, kind: PointerDeviceKind.mouse);
+    final TestGesture gesture = await tester.startGesture(
+      ePos,
+      kind: PointerDeviceKind.mouse,
+    );
     await tester.pumpAndSettle();
     expect(controller.selection.baseOffset, 5);
     expect(controller.selection.extentOffset, 5);
@@ -1750,13 +2104,17 @@ void main() {
     expect(controller.selection.extentOffset, 8);
   }, variant: TargetPlatformVariant.desktop());
 
-  testWidgets('Selection updates on tap up (Mobile platforms)', (WidgetTester tester) async {
+  testWidgets('Selection updates on tap up (Mobile platforms)', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
     final isTargetPlatformApple = defaultTargetPlatform == TargetPlatform.iOS;
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -1767,7 +2125,10 @@ void main() {
     final Offset ePos = textOffsetToPosition(tester, 5);
     final Offset gPos = textOffsetToPosition(tester, 8);
 
-    final TestGesture gesture = await tester.startGesture(ePos, kind: PointerDeviceKind.mouse);
+    final TestGesture gesture = await tester.startGesture(
+      ePos,
+      kind: PointerDeviceKind.mouse,
+    );
     await gesture.up();
     await tester.pumpAndSettle(kDoubleTapTimeout);
 
@@ -1812,7 +2173,11 @@ void main() {
             child: GestureDetector(
               onTap: () {},
               onDoubleTap: () {},
-              child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+              child: RawTextField(
+                builder: materialFrame,
+                dragStartBehavior: DragStartBehavior.down,
+                controller: controller,
+              ),
             ),
           ),
         ),
@@ -1825,7 +2190,10 @@ void main() {
       final Offset ePos = textOffsetToPosition(tester, testValue.indexOf('e'));
       final Offset gPos = textOffsetToPosition(tester, testValue.indexOf('g'));
 
-      final TestGesture gesture = await tester.startGesture(ePos, kind: PointerDeviceKind.mouse);
+      final TestGesture gesture = await tester.startGesture(
+        ePos,
+        kind: PointerDeviceKind.mouse,
+      );
       await tester.pump();
       await gesture.up();
       // This is to allow the GestureArena to decide a winner between TapGestureRecognizer,
@@ -1847,13 +2215,19 @@ void main() {
     variant: TargetPlatformVariant.desktop(),
   );
 
-  testWidgets('Can select text by dragging with a mouse', (WidgetTester tester) async {
+  testWidgets('Can select text by dragging with a mouse', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+          child: RawTextField(
+            builder: materialFrame,
+            dragStartBehavior: DragStartBehavior.down,
+            controller: controller,
+          ),
         ),
       ),
     );
@@ -1865,7 +2239,10 @@ void main() {
     final Offset ePos = textOffsetToPosition(tester, testValue.indexOf('e'));
     final Offset gPos = textOffsetToPosition(tester, testValue.indexOf('g'));
 
-    final TestGesture gesture = await tester.startGesture(ePos, kind: PointerDeviceKind.mouse);
+    final TestGesture gesture = await tester.startGesture(
+      ePos,
+      kind: PointerDeviceKind.mouse,
+    );
     await tester.pump();
     await gesture.moveTo(gPos);
     await tester.pump();
@@ -1876,54 +2253,60 @@ void main() {
     expect(controller.selection.extentOffset, testValue.indexOf('g'));
   });
 
-  testWidgets('Can move cursor when dragging, when tap is on collapsed selection (iOS)', (
-    WidgetTester tester,
-  ) async {
-    final TextEditingController controller = _textEditingController();
+  testWidgets(
+    'Can move cursor when dragging, when tap is on collapsed selection (iOS)',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: RawTextField(
+              builder: materialFrame,
+              dragStartBehavior: DragStartBehavior.down,
+              controller: controller,
+            ),
+          ),
         ),
-      ),
-    );
+      );
 
-    const testValue = 'abc def ghi';
-    await tester.enterText(find.byType(RawTextField), testValue);
-    await skipPastScrollingAnimation(tester);
+      const testValue = 'abc def ghi';
+      await tester.enterText(find.byType(RawTextField), testValue);
+      await skipPastScrollingAnimation(tester);
 
-    final Offset ePos = textOffsetToPosition(tester, testValue.indexOf('e'));
-    final Offset iPos = textOffsetToPosition(tester, testValue.indexOf('i'));
+      final Offset ePos = textOffsetToPosition(tester, testValue.indexOf('e'));
+      final Offset iPos = textOffsetToPosition(tester, testValue.indexOf('i'));
 
-    // Tap on text field to gain focus, and set selection to '|g'. On iOS
-    // the selection is set to the word edge closest to the tap position.
-    // We await for kDoubleTapTimeout after the up event, so our next down event
-    // does not register as a double tap.
-    final TestGesture gesture = await tester.startGesture(ePos);
-    await tester.pump();
-    await gesture.up();
-    await tester.pumpAndSettle(kDoubleTapTimeout);
+      // Tap on text field to gain focus, and set selection to '|g'. On iOS
+      // the selection is set to the word edge closest to the tap position.
+      // We await for kDoubleTapTimeout after the up event, so our next down event
+      // does not register as a double tap.
+      final TestGesture gesture = await tester.startGesture(ePos);
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle(kDoubleTapTimeout);
 
-    expect(controller.selection.isCollapsed, true);
-    expect(controller.selection.baseOffset, 7);
+      expect(controller.selection.isCollapsed, true);
+      expect(controller.selection.baseOffset, 7);
 
-    // If the position we tap during a drag start is on the collapsed selection, then
-    // we can move the cursor with a drag.
-    // Here we tap on '|g', where our selection was previously, and move to '|i'.
-    await gesture.down(textOffsetToPosition(tester, 7));
-    await tester.pump();
-    await gesture.moveTo(iPos);
-    await tester.pumpAndSettle();
+      // If the position we tap during a drag start is on the collapsed selection, then
+      // we can move the cursor with a drag.
+      // Here we tap on '|g', where our selection was previously, and move to '|i'.
+      await gesture.down(textOffsetToPosition(tester, 7));
+      await tester.pump();
+      await gesture.moveTo(iPos);
+      await tester.pumpAndSettle();
 
-    expect(controller.selection.isCollapsed, true);
-    expect(controller.selection.baseOffset, testValue.indexOf('i'));
+      expect(controller.selection.isCollapsed, true);
+      expect(controller.selection.baseOffset, testValue.indexOf('i'));
 
-    // End gesture and skip the magnifier hide animation, so it can release
-    // resources.
-    await gesture.up();
-    await tester.pumpAndSettle();
-  }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}));
+      // End gesture and skip the magnifier hide animation, so it can release
+      // resources.
+      await gesture.up();
+      await tester.pumpAndSettle();
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
+  );
 
   testWidgets(
     'Cursor should not move on a quick touch drag when touch does not begin on previous selection (iOS)',
@@ -1933,7 +2316,11 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+            child: RawTextField(
+              builder: materialFrame,
+              dragStartBehavior: DragStartBehavior.down,
+              controller: controller,
+            ),
           ),
         ),
       );
@@ -1977,7 +2364,8 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               dragStartBehavior: DragStartBehavior.down,
               controller: controller,
               maxLines: null,
@@ -2040,12 +2428,16 @@ void main() {
               controller: pageController,
               children: <Widget>[
                 Center(
-                  child: RawTextField(builder: materialFrame, 
+                  child: RawTextField(
+                    builder: materialFrame,
                     dragStartBehavior: DragStartBehavior.down,
                     controller: controller,
                   ),
                 ),
-                const SizedBox(height: 200.0, child: Center(child: Text('Page 2'))),
+                const SizedBox(
+                  height: 200.0,
+                  child: Center(child: Text('Page 2')),
+                ),
               ],
             ),
           ),
@@ -2139,7 +2531,8 @@ void main() {
                   onDismissed: (DismissDirection? direction) {
                     dismissed = true;
                   },
-                  child: RawTextField(builder: materialFrame, 
+                  child: RawTextField(
+                    builder: materialFrame,
                     dragStartBehavior: DragStartBehavior.down,
                     controller: controller,
                   ),
@@ -2206,7 +2599,8 @@ void main() {
       // A horizontal drag directly on the RawTextField, but not on the current
       // collapsed selection should allow for the Dismissible to be dismissed.
       await tester.dragFrom(
-        tester.getRect(find.byType(RawTextField)).centerRight - const Offset(0.1, 0.0),
+        tester.getRect(find.byType(RawTextField)).centerRight -
+            const Offset(0.1, 0.0),
         const Offset(-400.0, 0.0),
       );
       await tester.pumpAndSettle();
@@ -2227,7 +2621,8 @@ void main() {
           home: TestMaterial(
             child: ListView(
               children: <Widget>[
-                RawTextField(builder: materialFrame, 
+                RawTextField(
+                  builder: materialFrame,
                   dragStartBehavior: DragStartBehavior.down,
                   controller: controller,
                   maxLines: null,
@@ -2301,7 +2696,11 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+            child: RawTextField(
+              builder: materialFrame,
+              dragStartBehavior: DragStartBehavior.down,
+              controller: controller,
+            ),
           ),
         ),
       );
@@ -2347,7 +2746,8 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               dragStartBehavior: DragStartBehavior.down,
               controller: controller,
               maxLines: null,
@@ -2401,7 +2801,8 @@ void main() {
           home: TestMaterial(
             child: ListView(
               children: <Widget>[
-                RawTextField(builder: materialFrame, 
+                RawTextField(
+                  builder: materialFrame,
                   dragStartBehavior: DragStartBehavior.down,
                   controller: controller,
                   maxLines: null,
@@ -2465,10 +2866,14 @@ void main() {
     }),
   );
 
-  testWidgets('Continuous dragging does not cause flickering', (WidgetTester tester) async {
+  testWidgets('Continuous dragging does not cause flickering', (
+    WidgetTester tester,
+  ) async {
     var selectionChangedCount = 0;
     const testValue = 'abc def ghi';
-    final TextEditingController controller = _textEditingController(text: testValue);
+    final TextEditingController controller = _textEditingController(
+      text: testValue,
+    );
 
     controller.addListener(() {
       selectionChangedCount++;
@@ -2477,7 +2882,8 @@ void main() {
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: RawTextField(builder: materialFrame, 
+          child: RawTextField(
+            builder: materialFrame,
             dragStartBehavior: DragStartBehavior.down,
             controller: controller,
             style: const TextStyle(fontSize: 10.0),
@@ -2491,7 +2897,10 @@ void main() {
     final Offset hPos = textOffsetToPosition(tester, 9); // Index of 'h'.
 
     // Drag from 'c' to 'g'.
-    final TestGesture gesture = await tester.startGesture(cPos, kind: PointerDeviceKind.mouse);
+    final TestGesture gesture = await tester.startGesture(
+      cPos,
+      kind: PointerDeviceKind.mouse,
+    );
     await tester.pump();
     await gesture.moveTo(gPos);
     await tester.pumpAndSettle();
@@ -2517,13 +2926,19 @@ void main() {
     expect(controller.selection.extentOffset, 9);
   });
 
-  testWidgets('Dragging in opposite direction also works', (WidgetTester tester) async {
+  testWidgets('Dragging in opposite direction also works', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+          child: RawTextField(
+            builder: materialFrame,
+            dragStartBehavior: DragStartBehavior.down,
+            controller: controller,
+          ),
         ),
       ),
     );
@@ -2535,7 +2950,10 @@ void main() {
     final Offset ePos = textOffsetToPosition(tester, testValue.indexOf('e'));
     final Offset gPos = textOffsetToPosition(tester, testValue.indexOf('g'));
 
-    final TestGesture gesture = await tester.startGesture(gPos, kind: PointerDeviceKind.mouse);
+    final TestGesture gesture = await tester.startGesture(
+      gPos,
+      kind: PointerDeviceKind.mouse,
+    );
     await tester.pump();
     await gesture.moveTo(ePos);
     await tester.pump();
@@ -2546,13 +2964,19 @@ void main() {
     expect(controller.selection.extentOffset, testValue.indexOf('e'));
   });
 
-  testWidgets('Slow mouse dragging also selects text', (WidgetTester tester) async {
+  testWidgets('Slow mouse dragging also selects text', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+          child: RawTextField(
+            builder: materialFrame,
+            dragStartBehavior: DragStartBehavior.down,
+            controller: controller,
+          ),
         ),
       ),
     );
@@ -2564,7 +2988,10 @@ void main() {
     final Offset ePos = textOffsetToPosition(tester, testValue.indexOf('e'));
     final Offset gPos = textOffsetToPosition(tester, testValue.indexOf('g'));
 
-    final TestGesture gesture = await tester.startGesture(ePos, kind: PointerDeviceKind.mouse);
+    final TestGesture gesture = await tester.startGesture(
+      ePos,
+      kind: PointerDeviceKind.mouse,
+    );
     await tester.pump(const Duration(seconds: 2));
     await gesture.moveTo(gPos);
     await tester.pump();
@@ -2574,12 +3001,18 @@ void main() {
     expect(controller.selection.extentOffset, testValue.indexOf('g'));
   });
 
-  testWidgets('Can drag handles to change selection on iOS', (WidgetTester tester) async {
+  testWidgets('Can drag handles to change selection on iOS', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+        child: RawTextField(
+          builder: materialFrame,
+          dragStartBehavior: DragStartBehavior.down,
+          controller: controller,
+        ),
       ),
     );
 
@@ -2672,7 +3105,11 @@ void main() {
 
       await tester.pumpWidget(
         overlay(
-          child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+          child: RawTextField(
+            builder: materialFrame,
+            dragStartBehavior: DragStartBehavior.down,
+            controller: controller,
+          ),
         ),
       );
 
@@ -2696,7 +3133,9 @@ void main() {
 
       // On Fuchsia the desktop-style toolbar shown by the long press covers the
       // handles; hide it so the drags below reach them.
-      tester.state<EditableTextState>(find.byType(EditableText)).hideToolbar(false);
+      tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .hideToolbar(false);
       await tester.pump();
 
       final RenderEditable renderEditable = findRenderEditable(tester);
@@ -2786,7 +3225,11 @@ void main() {
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+        child: RawTextField(
+          builder: materialFrame,
+          dragStartBehavior: DragStartBehavior.down,
+          controller: controller,
+        ),
       ),
     );
 
@@ -2810,7 +3253,9 @@ void main() {
     expect(controller.selection.extentOffset, 7);
     expect(
       find.descendant(
-        of: find.byWidgetPredicate((Widget w) => '${w.runtimeType}' == '_SelectionHandleOverlay'),
+        of: find.byWidgetPredicate(
+          (Widget w) => '${w.runtimeType}' == '_SelectionHandleOverlay',
+        ),
         matching: find.byType(CustomPaint),
       ),
       findsNothing,
@@ -2827,7 +3272,8 @@ void main() {
       await tester.pumpWidget(
         overlay(
           child: Center(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               dragStartBehavior: DragStartBehavior.down,
               controller: controller,
               style: const TextStyle(fontSize: 10.0),
@@ -2857,7 +3303,10 @@ void main() {
       // Drag the end handle to 'g'.
       final Offset endHandlePos = endpoints[1].point + const Offset(1.0, 1.0);
       Offset newHandlePos = textOffsetToPosition(tester, 9); // Position of 'g'.
-      final TestGesture endHandleGesture = await tester.startGesture(endHandlePos, pointer: 7);
+      final TestGesture endHandleGesture = await tester.startGesture(
+        endHandlePos,
+        pointer: 7,
+      );
       await tester.pump();
       await endHandleGesture.moveTo(newHandlePos);
       await tester.pump();
@@ -2867,7 +3316,10 @@ void main() {
       // Attempt to drag the start handle to the start of the text.
       final Offset startHandlePos = endpoints[0].point + const Offset(1.0, 1.0);
       newHandlePos = textOffsetToPosition(tester, 0);
-      final TestGesture startHandleGesture = await tester.startGesture(startHandlePos, pointer: 8);
+      final TestGesture startHandleGesture = await tester.startGesture(
+        startHandlePos,
+        pointer: 8,
+      );
       await tester.pump();
       await startHandleGesture.moveTo(newHandlePos);
       await tester.pump();
@@ -2890,14 +3342,17 @@ void main() {
     skip: kIsWeb, // [intended] on web only one selection handle can be dragged at a time.
   );
 
-  testWidgets('Can only drag one selection handle at a time on iOS', (WidgetTester tester) async {
+  testWidgets('Can only drag one selection handle at a time on iOS', (
+    WidgetTester tester,
+  ) async {
     final controller = TextEditingController(text: 'abc def ghi');
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
       overlay(
         child: Center(
-          child: RawTextField(builder: materialFrame, 
+          child: RawTextField(
+            builder: materialFrame,
             dragStartBehavior: DragStartBehavior.down,
             controller: controller,
             style: const TextStyle(fontSize: 10.0),
@@ -2927,7 +3382,10 @@ void main() {
     // Drag the end handle to the end of the text.
     final Offset endHandlePos = endpoints[1].point;
     Offset newHandlePos = textOffsetToPosition(tester, 11); // Position of 'i'.
-    final TestGesture endHandleGesture = await tester.startGesture(endHandlePos, pointer: 7);
+    final TestGesture endHandleGesture = await tester.startGesture(
+      endHandlePos,
+      pointer: 7,
+    );
     await tester.pump();
     await endHandleGesture.moveTo(newHandlePos);
     await tester.pump();
@@ -2937,7 +3395,10 @@ void main() {
     // Attempt to drag the start handle to the start of the text.
     final Offset startHandlePos = endpoints[0].point;
     newHandlePos = textOffsetToPosition(tester, 0);
-    final TestGesture startHandleGesture = await tester.startGesture(startHandlePos, pointer: 8);
+    final TestGesture startHandleGesture = await tester.startGesture(
+      startHandlePos,
+      pointer: 8,
+    );
     await tester.pump();
     await startHandleGesture.moveTo(newHandlePos);
     await tester.pump();
@@ -2959,7 +3420,8 @@ void main() {
       await tester.pumpWidget(
         overlay(
           child: Center(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               dragStartBehavior: DragStartBehavior.down,
               controller: controller,
               style: const TextStyle(fontSize: 10.0),
@@ -2988,8 +3450,14 @@ void main() {
 
       // Drag the end handle to the end of the text.
       final Offset endHandlePos = endpoints[1].point + const Offset(1.0, 1.0);
-      Offset newHandlePos = textOffsetToPosition(tester, 11); // Position of 'i'.
-      final TestGesture endHandleGesture = await tester.startGesture(endHandlePos, pointer: 7);
+      Offset newHandlePos = textOffsetToPosition(
+        tester,
+        11,
+      ); // Position of 'i'.
+      final TestGesture endHandleGesture = await tester.startGesture(
+        endHandlePos,
+        pointer: 7,
+      );
       await tester.pump();
       await endHandleGesture.moveTo(newHandlePos);
       await tester.pump();
@@ -2999,7 +3467,10 @@ void main() {
       // Attempt to drag the start handle to the start of the text.
       final Offset startHandlePos = endpoints[0].point + const Offset(1.0, 1.0);
       newHandlePos = textOffsetToPosition(tester, 0);
-      final TestGesture startHandleGesture = await tester.startGesture(startHandlePos, pointer: 8);
+      final TestGesture startHandleGesture = await tester.startGesture(
+        startHandlePos,
+        pointer: 8,
+      );
       await tester.pump();
       await startHandleGesture.moveTo(newHandlePos);
       await tester.pump();
@@ -3024,7 +3495,8 @@ void main() {
       await tester.pumpWidget(
         overlay(
           child: Center(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               dragStartBehavior: DragStartBehavior.down,
               controller: controller,
               style: const TextStyle(fontSize: 10.0),
@@ -3053,8 +3525,14 @@ void main() {
 
       // Drag the end handle to the end of the text.
       final Offset endHandlePos = endpoints[1].point + const Offset(1.0, 1.0);
-      Offset newHandlePos = textOffsetToPosition(tester, 11); // Position of 'i'.
-      final TestGesture endHandleGesture = await tester.startGesture(endHandlePos, pointer: 7);
+      Offset newHandlePos = textOffsetToPosition(
+        tester,
+        11,
+      ); // Position of 'i'.
+      final TestGesture endHandleGesture = await tester.startGesture(
+        endHandlePos,
+        pointer: 7,
+      );
       await tester.pump();
       await endHandleGesture.moveTo(newHandlePos);
       await tester.pump();
@@ -3064,7 +3542,10 @@ void main() {
       // Attempt to drag the start handle to the start of the text.
       final Offset startHandlePos = endpoints[0].point + const Offset(1.0, 1.0);
       newHandlePos = textOffsetToPosition(tester, 0);
-      final TestGesture startHandleGesture = await tester.startGesture(startHandlePos, pointer: 8);
+      final TestGesture startHandleGesture = await tester.startGesture(
+        startHandlePos,
+        pointer: 8,
+      );
       await tester.pump();
       await startHandleGesture.moveTo(newHandlePos);
       await tester.pump();
@@ -3080,162 +3561,186 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
-  testWidgets('Can drag the left handle while the right handle remains off-screen', (
-    WidgetTester tester,
-  ) async {
-    // Text is longer than textfield width.
-    const testValue = 'aaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbb';
-    final TextEditingController controller = _textEditingController(text: testValue);
-    final scrollController = ScrollController();
-    addTearDown(scrollController.dispose);
+  testWidgets(
+    'Can drag the left handle while the right handle remains off-screen',
+    (WidgetTester tester) async {
+      // Text is longer than textfield width.
+      const testValue =
+          'aaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbb';
+      final TextEditingController controller = _textEditingController(
+        text: testValue,
+      );
+      final scrollController = ScrollController();
+      addTearDown(scrollController.dispose);
 
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: MediaQuery(
-            data: const MediaQueryData(size: Size(800.0, 600.0)),
-            child: RawTextField(builder: materialFrame, 
-              dragStartBehavior: DragStartBehavior.down,
-              controller: controller,
-              scrollController: scrollController,
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: MediaQuery(
+              data: const MediaQueryData(size: Size(800.0, 600.0)),
+              child: RawTextField(
+                builder: materialFrame,
+                dragStartBehavior: DragStartBehavior.down,
+                controller: controller,
+                scrollController: scrollController,
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    // Double tap 'b' to show handles.
-    final Offset bPos = textOffsetToPosition(tester, testValue.indexOf('b'));
-    await tester.tapAt(bPos);
-    await tester.pump(kDoubleTapTimeout ~/ 2);
-    await tester.tapAt(bPos);
-    await tester.pumpAndSettle();
+      // Double tap 'b' to show handles.
+      final Offset bPos = textOffsetToPosition(tester, testValue.indexOf('b'));
+      await tester.tapAt(bPos);
+      await tester.pump(kDoubleTapTimeout ~/ 2);
+      await tester.tapAt(bPos);
+      await tester.pumpAndSettle();
 
-    final TextSelection selection = controller.selection;
-    expect(selection.baseOffset, 28);
-    expect(selection.extentOffset, testValue.length);
+      final TextSelection selection = controller.selection;
+      expect(selection.baseOffset, 28);
+      expect(selection.extentOffset, testValue.length);
 
-    // Move to the left edge.
-    scrollController.jumpTo(0);
-    await tester.pumpAndSettle();
+      // Move to the left edge.
+      scrollController.jumpTo(0);
+      await tester.pumpAndSettle();
 
-    final RenderEditable renderEditable = findRenderEditable(tester);
-    final List<TextSelectionPoint> endpoints = globalize(
-      renderEditable.getEndpointsForSelection(selection),
-      renderEditable,
-    );
-    expect(endpoints.length, 2);
+      final RenderEditable renderEditable = findRenderEditable(tester);
+      final List<TextSelectionPoint> endpoints = globalize(
+        renderEditable.getEndpointsForSelection(selection),
+        renderEditable,
+      );
+      expect(endpoints.length, 2);
 
-    // Left handle should appear between textfield's left and right position.
-    final Offset textFieldLeftPosition = tester.getTopLeft(find.byType(RawTextField));
-    expect(endpoints[0].point.dx - textFieldLeftPosition.dx, isPositive);
-    final Offset textFieldRightPosition = tester.getTopRight(find.byType(RawTextField));
-    expect(textFieldRightPosition.dx - endpoints[0].point.dx, isPositive);
-    // Right handle should remain off-screen.
-    expect(endpoints[1].point.dx - textFieldRightPosition.dx, isPositive);
+      // Left handle should appear between textfield's left and right position.
+      final Offset textFieldLeftPosition = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
+      expect(endpoints[0].point.dx - textFieldLeftPosition.dx, isPositive);
+      final Offset textFieldRightPosition = tester.getTopRight(
+        find.byType(RawTextField),
+      );
+      expect(textFieldRightPosition.dx - endpoints[0].point.dx, isPositive);
+      // Right handle should remain off-screen.
+      expect(endpoints[1].point.dx - textFieldRightPosition.dx, isPositive);
 
-    // Drag the left handle to the right by 25 offset.
-    const toOffset = 25;
-    final double beforeScrollOffset = scrollController.offset;
-    final Offset handlePos = endpoints[0].point + const Offset(-1.0, 1.0);
-    final Offset newHandlePos = textOffsetToPosition(tester, toOffset);
-    final TestGesture gesture = await tester.startGesture(handlePos, pointer: 7);
-    await tester.pump();
-    await gesture.moveTo(newHandlePos);
-    await tester.pump();
-    await gesture.up();
-    await tester.pump();
+      // Drag the left handle to the right by 25 offset.
+      const toOffset = 25;
+      final double beforeScrollOffset = scrollController.offset;
+      final Offset handlePos = endpoints[0].point + const Offset(-1.0, 1.0);
+      final Offset newHandlePos = textOffsetToPosition(tester, toOffset);
+      final TestGesture gesture = await tester.startGesture(
+        handlePos,
+        pointer: 7,
+      );
+      await tester.pump();
+      await gesture.moveTo(newHandlePos);
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
 
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.iOS:
-      case TargetPlatform.macOS:
-        // On Apple platforms, dragging the base handle makes it the extent.
-        expect(controller.selection.baseOffset, testValue.length);
-        expect(controller.selection.extentOffset, toOffset);
-      case TargetPlatform.android:
-      case TargetPlatform.fuchsia:
-      case TargetPlatform.linux:
-      case TargetPlatform.windows:
-        expect(controller.selection.baseOffset, toOffset);
-        expect(controller.selection.extentOffset, testValue.length);
-    }
+      switch (defaultTargetPlatform) {
+        case TargetPlatform.iOS:
+        case TargetPlatform.macOS:
+          // On Apple platforms, dragging the base handle makes it the extent.
+          expect(controller.selection.baseOffset, testValue.length);
+          expect(controller.selection.extentOffset, toOffset);
+        case TargetPlatform.android:
+        case TargetPlatform.fuchsia:
+        case TargetPlatform.linux:
+        case TargetPlatform.windows:
+          expect(controller.selection.baseOffset, toOffset);
+          expect(controller.selection.extentOffset, testValue.length);
+      }
 
-    // The scroll area of text field should not move.
-    expect(scrollController.offset, beforeScrollOffset);
-  });
+      // The scroll area of text field should not move.
+      expect(scrollController.offset, beforeScrollOffset);
+    },
+  );
 
-  testWidgets('Can drag the right handle while the left handle remains off-screen', (
-    WidgetTester tester,
-  ) async {
-    // Text is longer than textfield width.
-    const testValue = 'aaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbb';
-    final TextEditingController controller = _textEditingController(text: testValue);
-    final scrollController = ScrollController();
-    addTearDown(scrollController.dispose);
+  testWidgets(
+    'Can drag the right handle while the left handle remains off-screen',
+    (WidgetTester tester) async {
+      // Text is longer than textfield width.
+      const testValue =
+          'aaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbb';
+      final TextEditingController controller = _textEditingController(
+        text: testValue,
+      );
+      final scrollController = ScrollController();
+      addTearDown(scrollController.dispose);
 
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: MediaQuery(
-            data: const MediaQueryData(size: Size(800.0, 600.0)),
-            child: RawTextField(builder: materialFrame, 
-              dragStartBehavior: DragStartBehavior.down,
-              controller: controller,
-              scrollController: scrollController,
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: MediaQuery(
+              data: const MediaQueryData(size: Size(800.0, 600.0)),
+              child: RawTextField(
+                builder: materialFrame,
+                dragStartBehavior: DragStartBehavior.down,
+                controller: controller,
+                scrollController: scrollController,
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    // Double tap 'a' to show handles.
-    final Offset aPos = textOffsetToPosition(tester, testValue.indexOf('a'));
-    await tester.tapAt(aPos);
-    await tester.pump(kDoubleTapTimeout ~/ 2);
-    await tester.tapAt(aPos);
-    await tester.pumpAndSettle();
+      // Double tap 'a' to show handles.
+      final Offset aPos = textOffsetToPosition(tester, testValue.indexOf('a'));
+      await tester.tapAt(aPos);
+      await tester.pump(kDoubleTapTimeout ~/ 2);
+      await tester.tapAt(aPos);
+      await tester.pumpAndSettle();
 
-    final TextSelection selection = controller.selection;
-    expect(selection.baseOffset, 0);
-    expect(selection.extentOffset, 27);
+      final TextSelection selection = controller.selection;
+      expect(selection.baseOffset, 0);
+      expect(selection.extentOffset, 27);
 
-    // Move to the right edge.
-    scrollController.jumpTo(800);
-    await tester.pumpAndSettle();
+      // Move to the right edge.
+      scrollController.jumpTo(800);
+      await tester.pumpAndSettle();
 
-    final RenderEditable renderEditable = findRenderEditable(tester);
-    final List<TextSelectionPoint> endpoints = globalize(
-      renderEditable.getEndpointsForSelection(selection),
-      renderEditable,
-    );
-    expect(endpoints.length, 2);
+      final RenderEditable renderEditable = findRenderEditable(tester);
+      final List<TextSelectionPoint> endpoints = globalize(
+        renderEditable.getEndpointsForSelection(selection),
+        renderEditable,
+      );
+      expect(endpoints.length, 2);
 
-    // Right handle should appear between textfield's left and right position.
-    final Offset textFieldLeftPosition = tester.getTopLeft(find.byType(RawTextField));
-    expect(endpoints[1].point.dx - textFieldLeftPosition.dx, isPositive);
-    final Offset textFieldRightPosition = tester.getTopRight(find.byType(RawTextField));
-    expect(textFieldRightPosition.dx - endpoints[1].point.dx, isPositive);
-    // Left handle should remain off-screen.
-    expect(endpoints[0].point.dx, isNegative);
+      // Right handle should appear between textfield's left and right position.
+      final Offset textFieldLeftPosition = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
+      expect(endpoints[1].point.dx - textFieldLeftPosition.dx, isPositive);
+      final Offset textFieldRightPosition = tester.getTopRight(
+        find.byType(RawTextField),
+      );
+      expect(textFieldRightPosition.dx - endpoints[1].point.dx, isPositive);
+      // Left handle should remain off-screen.
+      expect(endpoints[0].point.dx, isNegative);
 
-    // Drag the right handle to the left by 50 offset.
-    const toOffset = 50;
-    final double beforeScrollOffset = scrollController.offset;
-    final Offset handlePos = endpoints[1].point + const Offset(1.0, 1.0);
-    final Offset newHandlePos = textOffsetToPosition(tester, toOffset);
-    final TestGesture gesture = await tester.startGesture(handlePos, pointer: 7);
-    await tester.pump();
-    await gesture.moveTo(newHandlePos);
-    await tester.pump();
-    await gesture.up();
-    await tester.pump();
+      // Drag the right handle to the left by 50 offset.
+      const toOffset = 50;
+      final double beforeScrollOffset = scrollController.offset;
+      final Offset handlePos = endpoints[1].point + const Offset(1.0, 1.0);
+      final Offset newHandlePos = textOffsetToPosition(tester, toOffset);
+      final TestGesture gesture = await tester.startGesture(
+        handlePos,
+        pointer: 7,
+      );
+      await tester.pump();
+      await gesture.moveTo(newHandlePos);
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
 
-    expect(controller.selection.baseOffset, 0);
-    expect(controller.selection.extentOffset, toOffset);
+      expect(controller.selection.baseOffset, 0);
+      expect(controller.selection.extentOffset, toOffset);
 
-    // The scroll area of text field should not move.
-    expect(scrollController.offset, beforeScrollOffset);
-  });
+      // The scroll area of text field should not move.
+      expect(scrollController.offset, beforeScrollOffset);
+    },
+  );
 
   testWidgets('Drag handles trigger feedback', (WidgetTester tester) async {
     final feedback = FeedbackTester();
@@ -3243,7 +3748,11 @@ void main() {
     final TextEditingController controller = _textEditingController();
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+        child: RawTextField(
+          builder: materialFrame,
+          dragStartBehavior: DragStartBehavior.down,
+          controller: controller,
+        ),
       ),
     );
 
@@ -3291,13 +3800,19 @@ void main() {
     expect(feedback.hapticCount, 2);
   });
 
-  testWidgets('Dragging a collapsed handle should trigger feedback.', (WidgetTester tester) async {
+  testWidgets('Dragging a collapsed handle should trigger feedback.', (
+    WidgetTester tester,
+  ) async {
     final feedback = FeedbackTester();
     addTearDown(feedback.dispose);
     final TextEditingController controller = _textEditingController();
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+        child: RawTextField(
+          builder: materialFrame,
+          dragStartBehavior: DragStartBehavior.down,
+          controller: controller,
+        ),
       ),
     );
 
@@ -3332,7 +3847,10 @@ void main() {
     // Use a small offset because the endpoint is on the very corner
     // of the handle.
     final Offset handlePos = endpoints[0].point + const Offset(1.0, 1.0);
-    final Offset newHandlePos = textOffsetToPosition(tester, testValue.indexOf('g'));
+    final Offset newHandlePos = textOffsetToPosition(
+      tester,
+      testValue.indexOf('g'),
+    );
     gesture = await tester.startGesture(handlePos, pointer: 7);
     await tester.pump();
     await gesture.moveTo(newHandlePos);
@@ -3345,12 +3863,18 @@ void main() {
     expect(feedback.hapticCount, 1);
   });
 
-  testWidgets('Cannot drag one handle past the other', (WidgetTester tester) async {
+  testWidgets('Cannot drag one handle past the other', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+        child: RawTextField(
+          builder: materialFrame,
+          dragStartBehavior: DragStartBehavior.down,
+          controller: controller,
+        ),
       ),
     );
 
@@ -3383,7 +3907,10 @@ void main() {
     // We use a small offset because the endpoint is on the very corner
     // of the handle.
     final Offset handlePos = endpoints[1].point + const Offset(4.0, 0.0);
-    Offset newHandlePos = textOffsetToPosition(tester, 5); // Position before 'e'.
+    Offset newHandlePos = textOffsetToPosition(
+      tester,
+      5,
+    ); // Position before 'e'.
     gesture = await tester.startGesture(handlePos, pointer: 7);
     await tester.pump();
     await gesture.moveTo(newHandlePos);
@@ -3414,7 +3941,8 @@ void main() {
 
       await tester.pumpWidget(
         overlay(
-          child: RawTextField(builder: materialFrame, 
+          child: RawTextField(
+            builder: materialFrame,
             dragStartBehavior: DragStartBehavior.down,
             controller: controller,
             maxLines: 3,
@@ -3424,7 +3952,10 @@ void main() {
       );
 
       // Double tap to select 'over'.
-      final Offset pos = textOffsetToPosition(tester, controller.text.indexOf('v'));
+      final Offset pos = textOffsetToPosition(
+        tester,
+        controller.text.indexOf('v'),
+      );
       // The first tap.
       TestGesture gesture = await tester.startGesture(pos, pointer: 7);
       await tester.pump();
@@ -3441,7 +3972,10 @@ void main() {
       await tester.pump();
 
       final TextSelection selection = controller.selection;
-      expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 23));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 19, extentOffset: 23),
+      );
 
       final RenderEditable renderEditable = findRenderEditable(tester);
       List<TextSelectionPoint> endpoints = globalize(
@@ -3454,7 +3988,8 @@ void main() {
       // The adjustment moves the tap from the text position to the handle.
       const endHandleAdjustment = Offset(1.0, 6.0);
       Offset handlePos = endpoints[1].point + endHandleAdjustment;
-      Offset newHandlePos = textOffsetToPosition(tester, 27) + endHandleAdjustment;
+      Offset newHandlePos =
+          textOffsetToPosition(tester, 27) + endHandleAdjustment;
       await tester.pump();
       gesture = await tester.startGesture(handlePos, pointer: 7);
       await tester.pump();
@@ -3463,7 +3998,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 27));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 19, extentOffset: 27),
+      );
 
       // Drag the right handle 1 line down.
       endpoints = globalize(
@@ -3471,7 +4009,10 @@ void main() {
         renderEditable,
       );
       handlePos = endpoints[1].point + endHandleAdjustment;
-      final toNextLine = Offset(0.0, findRenderEditable(tester).preferredLineHeight + 3.0);
+      final toNextLine = Offset(
+        0.0,
+        findRenderEditable(tester).preferredLineHeight + 3.0,
+      );
       newHandlePos = handlePos + toNextLine;
       gesture = await tester.startGesture(handlePos, pointer: 7);
       await tester.pump();
@@ -3480,7 +4021,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 47));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 19, extentOffset: 47),
+      );
 
       // Drag the right handle back up 1 line.
       endpoints = globalize(
@@ -3496,7 +4040,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 27));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 19, extentOffset: 27),
+      );
 
       // Drag the left handle 4 letters to the left.
       // The adjustment moves the tap from the text position to the handle.
@@ -3514,7 +4061,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 15, extentOffset: 27));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 15, extentOffset: 27),
+      );
 
       // Drag the left handle 1 line up.
       endpoints = globalize(
@@ -3530,7 +4080,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 3, extentOffset: 27));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 3, extentOffset: 27),
+      );
 
       // Drag the left handle 1 line back down.
       endpoints = globalize(
@@ -3546,9 +4099,14 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 15, extentOffset: 27));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 15, extentOffset: 27),
+      );
     },
-    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.android}),
+    variant: const TargetPlatformVariant(<TargetPlatform>{
+      TargetPlatform.android,
+    }),
   );
 
   testWidgets(
@@ -3560,9 +4118,11 @@ void main() {
       );
 
       await tester.pumpWidget(
-        TestThemed(data: const TestTheme(material2: true),
+        TestThemed(
+          data: const TestTheme(material2: true),
           child: overlay(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               dragStartBehavior: DragStartBehavior.down,
               controller: controller,
               maxLines: 3,
@@ -3573,7 +4133,10 @@ void main() {
       );
 
       // Double tap to select 'over'.
-      final Offset pos = textOffsetToPosition(tester, controller.text.indexOf('v'));
+      final Offset pos = textOffsetToPosition(
+        tester,
+        controller.text.indexOf('v'),
+      );
       // The first tap.
       TestGesture gesture = await tester.startGesture(pos, pointer: 7);
       await tester.pump();
@@ -3590,7 +4153,10 @@ void main() {
       await tester.pump();
 
       final TextSelection selection = controller.selection;
-      expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 23));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 19, extentOffset: 23),
+      );
 
       final RenderEditable renderEditable = findRenderEditable(tester);
       List<TextSelectionPoint> endpoints = globalize(
@@ -3603,7 +4169,8 @@ void main() {
       // The adjustment moves the tap from the text position to the handle.
       const endHandleAdjustment = Offset(1.0, 6.0);
       Offset handlePos = endpoints[1].point + endHandleAdjustment;
-      Offset newHandlePos = textOffsetToPosition(tester, 27) + endHandleAdjustment;
+      Offset newHandlePos =
+          textOffsetToPosition(tester, 27) + endHandleAdjustment;
       await tester.pump();
       gesture = await tester.startGesture(handlePos, pointer: 7);
       await tester.pump();
@@ -3612,7 +4179,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 27));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 19, extentOffset: 27),
+      );
 
       // Drag the right handle 1 line down.
       endpoints = globalize(
@@ -3630,7 +4200,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 47));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 19, extentOffset: 47),
+      );
 
       // Drag the right handle back up 1 line.
       endpoints = globalize(
@@ -3646,7 +4219,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 27));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 19, extentOffset: 27),
+      );
 
       // Drag the left handle 4 letters to the left.
       // The adjustment moves the tap from the text position to the handle.
@@ -3665,7 +4241,10 @@ void main() {
       await tester.pump();
 
       // On Apple platforms, dragging the base handle makes it the extent.
-      expect(controller.selection, const TextSelection(baseOffset: 27, extentOffset: 15));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 27, extentOffset: 15),
+      );
 
       // Drag the left handle 1 line up.
       endpoints = globalize(
@@ -3683,7 +4262,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 27, extentOffset: 3));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 27, extentOffset: 3),
+      );
 
       // Drag the left handle 1 line back down.
       endpoints = globalize(
@@ -3705,7 +4287,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(controller.selection, const TextSelection(baseOffset: 27, extentOffset: 15));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 27, extentOffset: 15),
+      );
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
   );
@@ -3717,14 +4302,22 @@ void main() {
       final controller = TextEditingController.fromValue(
         const TextEditingValue(
           text: testValue,
-          selection: TextSelection(baseOffset: 4, extentOffset: 4, affinity: TextAffinity.upstream),
+          selection: TextSelection(
+            baseOffset: 4,
+            extentOffset: 4,
+            affinity: TextAffinity.upstream,
+          ),
           composing: TextRange(start: 4, end: 7),
         ),
       );
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         overlay(
-          child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+          child: RawTextField(
+            builder: materialFrame,
+            dragStartBehavior: DragStartBehavior.down,
+            controller: controller,
+          ),
         ),
       );
 
@@ -3757,7 +4350,10 @@ void main() {
       // of the handle.
       final Offset handlePos = endpoints[0].point + const Offset(1.0, 1.0);
       final Offset newHandlePos = textOffsetToPosition(tester, 7);
-      final TestGesture gesture = await tester.startGesture(handlePos, pointer: 7);
+      final TestGesture gesture = await tester.startGesture(
+        handlePos,
+        pointer: 7,
+      );
       await tester.pump();
       await gesture.moveTo(newHandlePos);
       await tester.pump();
@@ -3781,7 +4377,11 @@ void main() {
     (WidgetTester tester) async {
       final TextEditingController controller = _textEditingController();
 
-      await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller)));
+      await tester.pumpWidget(
+        overlay(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
+      );
 
       const testValue = 'abc def ghi';
       await tester.enterText(find.byType(RawTextField), testValue);
@@ -3897,7 +4497,10 @@ void main() {
           home: TestScaffold(
             body: Padding(
               padding: const EdgeInsets.all(30.0),
-              child: RawTextField(builder: materialFrame, controller: controller),
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
             ),
           ),
         ),
@@ -3919,7 +4522,10 @@ void main() {
           home: TestScaffold(
             body: Padding(
               padding: const EdgeInsets.all(150.0),
-              child: RawTextField(builder: materialFrame, controller: controller),
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
             ),
           ),
         ),
@@ -3954,7 +4560,12 @@ void main() {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     IntrinsicHeight(
-                      child: RawTextField(builder: materialFrameExpanding, controller: controller, expands: true, maxLines: null),
+                      child: RawTextField(
+                        builder: materialFrameExpanding,
+                        controller: controller,
+                        expands: true,
+                        maxLines: null,
+                      ),
                     ),
                     const SizedBox(height: 325.0),
                   ],
@@ -4015,7 +4626,12 @@ void main() {
           home: TestScaffold(
             body: Padding(
               padding: const EdgeInsets.all(30.0),
-              child: RawTextField(builder: materialFrame, controller: controller, minLines: 6, maxLines: 6),
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+                minLines: 6,
+                maxLines: 6,
+              ),
             ),
           ),
         ),
@@ -4030,8 +4646,13 @@ void main() {
       // toolbar position is below the first line.
       await showSelectionMenuAt(tester, controller, testValue.indexOf('c'));
       expect(find.text('Select all'), findsOneWidget);
-      final Offset firstLineToolbarTopLeft = tester.getTopLeft(find.text('Select all'));
-      final Offset firstLineTopLeft = textOffsetToPosition(tester, testValue.indexOf('a'));
+      final Offset firstLineToolbarTopLeft = tester.getTopLeft(
+        find.text('Select all'),
+      );
+      final Offset firstLineTopLeft = textOffsetToPosition(
+        tester,
+        testValue.indexOf('a'),
+      );
       expect(firstLineTopLeft.dy, lessThan(firstLineToolbarTopLeft.dy));
 
       // Show the selection menu on the second to last line and verify the
@@ -4039,20 +4660,39 @@ void main() {
       // line's toolbar.
       await showSelectionMenuAt(tester, controller, testValue.indexOf('o'));
       expect(find.text('Select all'), findsOneWidget);
-      final Offset penultimateLineToolbarTopLeft = tester.getTopLeft(find.text('Select all'));
-      final Offset penultimateLineTopLeft = textOffsetToPosition(tester, testValue.indexOf('p'));
-      expect(penultimateLineToolbarTopLeft.dy, lessThan(penultimateLineTopLeft.dy));
-      expect(penultimateLineToolbarTopLeft.dy, lessThan(firstLineToolbarTopLeft.dy));
+      final Offset penultimateLineToolbarTopLeft = tester.getTopLeft(
+        find.text('Select all'),
+      );
+      final Offset penultimateLineTopLeft = textOffsetToPosition(
+        tester,
+        testValue.indexOf('p'),
+      );
+      expect(
+        penultimateLineToolbarTopLeft.dy,
+        lessThan(penultimateLineTopLeft.dy),
+      );
+      expect(
+        penultimateLineToolbarTopLeft.dy,
+        lessThan(firstLineToolbarTopLeft.dy),
+      );
 
       // Show the selection menu on the last line and verify the selection
       // toolbar position is above that line and below the position of the
       // second to last line's toolbar.
       await showSelectionMenuAt(tester, controller, testValue.indexOf('r'));
       expect(find.text('Select all'), findsOneWidget);
-      final Offset lastLineToolbarTopLeft = tester.getTopLeft(find.text('Select all'));
-      final Offset lastLineTopLeft = textOffsetToPosition(tester, testValue.indexOf('p'));
+      final Offset lastLineToolbarTopLeft = tester.getTopLeft(
+        find.text('Select all'),
+      );
+      final Offset lastLineTopLeft = textOffsetToPosition(
+        tester,
+        testValue.indexOf('p'),
+      );
       expect(lastLineToolbarTopLeft.dy, lessThan(lastLineTopLeft.dy));
-      expect(lastLineToolbarTopLeft.dy, greaterThan(penultimateLineToolbarTopLeft.dy));
+      expect(
+        lastLineToolbarTopLeft.dy,
+        greaterThan(penultimateLineToolbarTopLeft.dy),
+      );
     },
     // [intended] only applies to platforms where we supply the context menu.
     skip: isContextMenuProvidedByPlatform,
@@ -4063,7 +4703,11 @@ void main() {
     (WidgetTester tester) async {
       final TextEditingController controller = _textEditingController();
 
-      await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller)));
+      await tester.pumpWidget(
+        overlay(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
+      );
 
       const testValue = 'abc def ghi';
       await tester.enterText(find.byType(RawTextField), testValue);
@@ -4087,12 +4731,14 @@ void main() {
       // Toolbar should fade in. Starting at 0% opacity.
       expect(find.text('Select all'), findsOneWidget);
       final Element target = tester.element(find.text('Select all'));
-      final FadeTransition opacity = target.findAncestorWidgetOfExactType<FadeTransition>()!;
+      final FadeTransition opacity = target
+          .findAncestorWidgetOfExactType<FadeTransition>()!;
       expect(opacity.opacity.value, equals(0.0));
 
       // Still fading in.
       await tester.pump(const Duration(milliseconds: 50));
-      final FadeTransition opacity2 = target.findAncestorWidgetOfExactType<FadeTransition>()!;
+      final FadeTransition opacity2 = target
+          .findAncestorWidgetOfExactType<FadeTransition>()!;
       expect(opacity, same(opacity2));
       expect(opacity.opacity.value, greaterThan(0.0));
       expect(opacity.opacity.value, lessThan(1.0));
@@ -4103,14 +4749,20 @@ void main() {
     skip: isContextMenuProvidedByPlatform,
   );
 
-  testWidgets('An obscured RawTextField is selectable by default', (WidgetTester tester) async {
+  testWidgets('An obscured RawTextField is selectable by default', (
+    WidgetTester tester,
+  ) async {
     // This is a regression test for
     // https://github.com/flutter/flutter/issues/32845
 
     final TextEditingController controller = _textEditingController();
     Widget buildFrame(bool obscureText) {
       return overlay(
-        child: RawTextField(builder: materialFrame, controller: controller, obscureText: obscureText),
+        child: RawTextField(
+          builder: materialFrame,
+          controller: controller,
+          obscureText: obscureText,
+        ),
       );
     }
 
@@ -4127,14 +4779,17 @@ void main() {
     expect(controller.selection.isCollapsed, false);
   });
 
-  testWidgets('An obscured RawTextField is not selectable when disabled', (WidgetTester tester) async {
+  testWidgets('An obscured RawTextField is not selectable when disabled', (
+    WidgetTester tester,
+  ) async {
     // This is a regression test for
     // https://github.com/flutter/flutter/issues/32845
 
     final TextEditingController controller = _textEditingController();
     Widget buildFrame(bool obscureText, bool enableInteractiveSelection) {
       return overlay(
-        child: RawTextField(builder: materialFrame, 
+        child: RawTextField(
+          builder: materialFrame,
           controller: controller,
           obscureText: obscureText,
           enableInteractiveSelection: enableInteractiveSelection,
@@ -4164,7 +4819,12 @@ void main() {
     final TextEditingController controller = _textEditingController();
     Widget buildFrame(bool obscureText, bool readOnly) {
       return overlay(
-        child: RawTextField(builder: materialFrame, controller: controller, obscureText: obscureText, readOnly: readOnly),
+        child: RawTextField(
+          builder: materialFrame,
+          controller: controller,
+          obscureText: obscureText,
+          readOnly: readOnly,
+        ),
       );
     }
 
@@ -4181,10 +4841,20 @@ void main() {
     expect(controller.selection.isCollapsed, true);
   });
 
-  testWidgets('An obscured RawTextField is selected as one word', (WidgetTester tester) async {
+  testWidgets('An obscured RawTextField is selected as one word', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller, obscureText: true)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: controller,
+          obscureText: true,
+        ),
+      ),
+    );
     await tester.enterText(find.byType(RawTextField), 'abcde fghi');
     await skipPastScrollingAnimation(tester);
 
@@ -4203,7 +4873,15 @@ void main() {
     (WidgetTester tester) async {
       final TextEditingController controller = _textEditingController();
 
-      await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller, obscureText: true)));
+      await tester.pumpWidget(
+        overlay(
+          child: RawTextField(
+            builder: materialFrame,
+            controller: controller,
+            obscureText: true,
+          ),
+        ),
+      );
       await tester.enterText(find.byType(RawTextField), 'abcde fghi');
       await skipPastScrollingAnimation(tester);
 
@@ -4234,8 +4912,9 @@ void main() {
     skip: isContextMenuProvidedByPlatform,
   );
 
-
-  testWidgets('RawTextField height with minLines unset', (WidgetTester tester) async {
+  testWidgets('RawTextField height with minLines unset', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(textFieldBuilder());
 
     RenderBox findInputBox() => tester.renderObject(find.byKey(textFieldKey));
@@ -4299,7 +4978,9 @@ void main() {
     expect(inputBox.size.width, fourLineInputSize.width);
   });
 
-  testWidgets('RawTextField height with minLines and maxLines', (WidgetTester tester) async {
+  testWidgets('RawTextField height with minLines and maxLines', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(textFieldBuilder());
 
     RenderBox findInputBox() => tester.renderObject(find.byKey(textFieldKey));
@@ -4350,20 +5031,21 @@ void main() {
     }, throwsAssertionError);
   });
 
-
   // Regression test for https://github.com/flutter/flutter/pull/29093
 
   // Regression test for https://github.com/flutter/flutter/pull/29093
 
-
-
-  testWidgets('Can drag handles to change selection in multiline', (WidgetTester tester) async {
+  testWidgets('Can drag handles to change selection in multiline', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
-      TestThemed(data: const TestTheme(material2: true),
+      TestThemed(
+        data: const TestTheme(material2: true),
         child: overlay(
-          child: RawTextField(builder: materialFrame, 
+          child: RawTextField(
+            builder: materialFrame,
             dragStartBehavior: DragStartBehavior.down,
             controller: controller,
             style: const TextStyle(color: TestColors.black, fontSize: 34.0),
@@ -4379,10 +5061,22 @@ void main() {
     await skipPastScrollingAnimation(tester);
 
     // Check that the text spans multiple lines.
-    final Offset firstPos = textOffsetToPosition(tester, testValue.indexOf('First'));
-    final Offset secondPos = textOffsetToPosition(tester, testValue.indexOf('Second'));
-    final Offset thirdPos = textOffsetToPosition(tester, testValue.indexOf('Third'));
-    final Offset middleStringPos = textOffsetToPosition(tester, testValue.indexOf('irst'));
+    final Offset firstPos = textOffsetToPosition(
+      tester,
+      testValue.indexOf('First'),
+    );
+    final Offset secondPos = textOffsetToPosition(
+      tester,
+      testValue.indexOf('Second'),
+    );
+    final Offset thirdPos = textOffsetToPosition(
+      tester,
+      testValue.indexOf('Third'),
+    );
+    final Offset middleStringPos = textOffsetToPosition(
+      tester,
+      testValue.indexOf('irst'),
+    );
     expect(firstPos.dx, lessThan(middleStringPos.dx));
     expect(firstPos.dx, secondPos.dx);
     expect(firstPos.dx, thirdPos.dx);
@@ -4390,7 +5084,10 @@ void main() {
     expect(secondPos.dy, lessThan(thirdPos.dy));
 
     // Long press the 'n' in 'until' to select the word.
-    final Offset untilPos = textOffsetToPosition(tester, testValue.indexOf('until') + 1);
+    final Offset untilPos = textOffsetToPosition(
+      tester,
+      testValue.indexOf('until') + 1,
+    );
     TestGesture gesture = await tester.startGesture(untilPos, pointer: 7);
     await tester.pump(const Duration(seconds: 2));
     await gesture.up();
@@ -4399,7 +5096,10 @@ void main() {
       const Duration(milliseconds: 200),
     ); // skip past the frame where the opacity is zero
 
-    expect(controller.selection, const TextSelection(baseOffset: 39, extentOffset: 44));
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 39, extentOffset: 44),
+    );
 
     final RenderEditable renderEditable = findRenderEditable(tester);
     final List<TextSelectionPoint> endpoints = globalize(
@@ -4414,7 +5114,8 @@ void main() {
     // to register a full vertical line drag.
     const downLineOffset = Offset(0.0, 3.0);
     Offset newHandlePos =
-        textOffsetToPosition(tester, testValue.indexOf('Third') + 5) + downLineOffset;
+        textOffsetToPosition(tester, testValue.indexOf('Third') + 5) +
+        downLineOffset;
     gesture = await tester.startGesture(handlePos, pointer: 7);
     await tester.pump();
     await gesture.moveTo(newHandlePos);
@@ -4422,7 +5123,10 @@ void main() {
     await gesture.up();
     await tester.pump();
 
-    expect(controller.selection, const TextSelection(baseOffset: 39, extentOffset: 50));
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 39, extentOffset: 50),
+    );
 
     // Drag the left handle to the first line, just after 'First'.
     handlePos = endpoints[0].point + const Offset(-1.0, 1.0);
@@ -4447,11 +5151,14 @@ void main() {
 
   testWidgets('Can scroll multiline input', (WidgetTester tester) async {
     final Key textFieldKey = UniqueKey();
-    final TextEditingController controller = _textEditingController(text: kMoreThanFourLines);
+    final TextEditingController controller = _textEditingController(
+      text: kMoreThanFourLines,
+    );
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, 
+        child: RawTextField(
+          builder: materialFrame,
           dragStartBehavior: DragStartBehavior.down,
           key: textFieldKey,
           controller: controller,
@@ -4465,16 +5172,28 @@ void main() {
     final RenderBox inputBox = findInputBox();
 
     // Check that the last line of text is not displayed.
-    final Offset firstPos = textOffsetToPosition(tester, kMoreThanFourLines.indexOf('First'));
-    final Offset fourthPos = textOffsetToPosition(tester, kMoreThanFourLines.indexOf('Fourth'));
+    final Offset firstPos = textOffsetToPosition(
+      tester,
+      kMoreThanFourLines.indexOf('First'),
+    );
+    final Offset fourthPos = textOffsetToPosition(
+      tester,
+      kMoreThanFourLines.indexOf('Fourth'),
+    );
     expect(firstPos.dx, fourthPos.dx);
     expect(firstPos.dy, lessThan(fourthPos.dy));
     expect(
-      inputBox.hitTest(BoxHitTestResult(), position: inputBox.globalToLocal(firstPos)),
+      inputBox.hitTest(
+        BoxHitTestResult(),
+        position: inputBox.globalToLocal(firstPos),
+      ),
       isTrue,
     );
     expect(
-      inputBox.hitTest(BoxHitTestResult(), position: inputBox.globalToLocal(fourthPos)),
+      inputBox.hitTest(
+        BoxHitTestResult(),
+        position: inputBox.globalToLocal(fourthPos),
+      ),
       isFalse,
     );
 
@@ -4491,16 +5210,28 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     // Now the first line is scrolled up, and the fourth line is visible.
-    Offset newFirstPos = textOffsetToPosition(tester, kMoreThanFourLines.indexOf('First'));
-    Offset newFourthPos = textOffsetToPosition(tester, kMoreThanFourLines.indexOf('Fourth'));
+    Offset newFirstPos = textOffsetToPosition(
+      tester,
+      kMoreThanFourLines.indexOf('First'),
+    );
+    Offset newFourthPos = textOffsetToPosition(
+      tester,
+      kMoreThanFourLines.indexOf('Fourth'),
+    );
 
     expect(newFirstPos.dy, lessThan(firstPos.dy));
     expect(
-      inputBox.hitTest(BoxHitTestResult(), position: inputBox.globalToLocal(newFirstPos)),
+      inputBox.hitTest(
+        BoxHitTestResult(),
+        position: inputBox.globalToLocal(newFirstPos),
+      ),
       isFalse,
     );
     expect(
-      inputBox.hitTest(BoxHitTestResult(), position: inputBox.globalToLocal(newFourthPos)),
+      inputBox.hitTest(
+        BoxHitTestResult(),
+        position: inputBox.globalToLocal(newFourthPos),
+      ),
       isTrue,
     );
 
@@ -4521,7 +5252,10 @@ void main() {
     expect(controller.selection.extent.offset, 82);
     // Sanity check for the word selected is the intended one.
     expect(
-      controller.text.substring(controller.selection.baseOffset, controller.selection.extentOffset),
+      controller.text.substring(
+        controller.selection.baseOffset,
+        controller.selection.extentOffset,
+      ),
       "won't",
     );
 
@@ -4547,15 +5281,27 @@ void main() {
 
     // The text should have scrolled up with the handle to keep the active
     // cursor visible, back to its original position.
-    newFirstPos = textOffsetToPosition(tester, kMoreThanFourLines.indexOf('First'));
-    newFourthPos = textOffsetToPosition(tester, kMoreThanFourLines.indexOf('Fourth'));
+    newFirstPos = textOffsetToPosition(
+      tester,
+      kMoreThanFourLines.indexOf('First'),
+    );
+    newFourthPos = textOffsetToPosition(
+      tester,
+      kMoreThanFourLines.indexOf('Fourth'),
+    );
     expect(newFirstPos.dy, firstPos.dy);
     expect(
-      inputBox.hitTest(BoxHitTestResult(), position: inputBox.globalToLocal(newFirstPos)),
+      inputBox.hitTest(
+        BoxHitTestResult(),
+        position: inputBox.globalToLocal(newFirstPos),
+      ),
       isTrue,
     );
     expect(
-      inputBox.hitTest(BoxHitTestResult(), position: inputBox.globalToLocal(newFourthPos)),
+      inputBox.hitTest(
+        BoxHitTestResult(),
+        position: inputBox.globalToLocal(newFourthPos),
+      ),
       isFalse,
     );
   });
@@ -4566,7 +5312,7 @@ void main() {
     await tester.pumpWidget(
       overlay(
         child: RawTextField(
-                    onChanged: (String value) {
+          onChanged: (String value) {
             textFieldValue = value;
           },
         ),
@@ -4593,7 +5339,8 @@ void main() {
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, 
+        child: RawTextField(
+          builder: materialFrame,
           key: textFieldKey,
           hintText: 'Placeholder',
           onChanged: (String value) {
@@ -4616,22 +5363,6 @@ void main() {
 
     await checkText('Hello World');
   });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   testWidgets('Can align to center', (WidgetTester tester) async {
     await tester.pumpWidget(
@@ -4697,8 +5428,12 @@ void main() {
   });
 
   testWidgets('Controller can update server', (WidgetTester tester) async {
-    final TextEditingController controller1 = _textEditingController(text: 'Initial Text');
-    final TextEditingController controller2 = _textEditingController(text: 'More Text');
+    final TextEditingController controller1 = _textEditingController(
+      text: 'Initial Text',
+    );
+    final TextEditingController controller2 = _textEditingController(
+      text: 'More Text',
+    );
 
     TextEditingController? currentController;
     late StateSetter setState;
@@ -4708,7 +5443,10 @@ void main() {
         child: StatefulBuilder(
           builder: (BuildContext context, StateSetter setter) {
             setState = setter;
-            return RawTextField(builder: materialFrame, controller: currentController);
+            return RawTextField(
+              builder: materialFrame,
+              controller: currentController,
+            );
           },
         ),
       ),
@@ -4747,7 +5485,10 @@ void main() {
     // Verify that updates to controller text are handled.
     controller2.text = 'Additional Text';
     await tester.idle();
-    expect(tester.testTextInput.editingState!['text'], equals('Additional Text'));
+    expect(
+      tester.testTextInput.editingState!['text'],
+      equals('Additional Text'),
+    );
 
     // Verify that updates to controller selection are handled.
     controller2.selection = const TextSelection(baseOffset: 0, extentOffset: 5);
@@ -4775,7 +5516,9 @@ void main() {
     expect(tester.testTextInput.editingState!['text'], equals('The Final Cut'));
   });
 
-  testWidgets('Cannot enter new lines onto single line RawTextField', (WidgetTester tester) async {
+  testWidgets('Cannot enter new lines onto single line RawTextField', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController textController = _textEditingController();
 
     await tester.pumpWidget(
@@ -4794,47 +5537,60 @@ void main() {
       boilerplate(
         child: RawTextField(
           controller: textController,
-                    inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.deny(RegExp(r'[a-z]'), replacementString: '#'),
-          ],
-        ),
-      ),
-    );
-
-    await tester.enterText(find.byType(RawTextField), 'a一b二c三\nd四e五f六');
-    // The default single line formatter replaces \n with empty string.
-    expect(textController.text, '#一#二#三#四#五#六');
-  });
-
-  testWidgets('Injected formatters are chained (deprecated names)', (WidgetTester tester) async {
-    final TextEditingController textController = _textEditingController();
-
-    await tester.pumpWidget(
-      boilerplate(
-        child: RawTextField(
-          controller: textController,
-                    inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.deny(RegExp(r'[a-z]'), replacementString: '#'),
-          ],
-        ),
-      ),
-    );
-
-    await tester.enterText(find.byType(RawTextField), 'a一b二c三\nd四e五f六');
-    // The default single line formatter replaces \n with empty string.
-    expect(textController.text, '#一#二#三#四#五#六');
-  });
-
-  testWidgets('Chained formatters are in sequence', (WidgetTester tester) async {
-    final TextEditingController textController = _textEditingController();
-
-    await tester.pumpWidget(
-      boilerplate(
-        child: RawTextField(
-          controller: textController,
-                    maxLines: 2,
           inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.deny(RegExp(r'[a-z]'), replacementString: '12\n'),
+            FilteringTextInputFormatter.deny(
+              RegExp(r'[a-z]'),
+              replacementString: '#',
+            ),
+          ],
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(RawTextField), 'a一b二c三\nd四e五f六');
+    // The default single line formatter replaces \n with empty string.
+    expect(textController.text, '#一#二#三#四#五#六');
+  });
+
+  testWidgets('Injected formatters are chained (deprecated names)', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController textController = _textEditingController();
+
+    await tester.pumpWidget(
+      boilerplate(
+        child: RawTextField(
+          controller: textController,
+          inputFormatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.deny(
+              RegExp(r'[a-z]'),
+              replacementString: '#',
+            ),
+          ],
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(RawTextField), 'a一b二c三\nd四e五f六');
+    // The default single line formatter replaces \n with empty string.
+    expect(textController.text, '#一#二#三#四#五#六');
+  });
+
+  testWidgets('Chained formatters are in sequence', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController textController = _textEditingController();
+
+    await tester.pumpWidget(
+      boilerplate(
+        child: RawTextField(
+          controller: textController,
+          maxLines: 2,
+          inputFormatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.deny(
+              RegExp(r'[a-z]'),
+              replacementString: '12\n',
+            ),
             FilteringTextInputFormatter.allow(RegExp(r'\n[0-9]')),
           ],
         ),
@@ -4850,16 +5606,21 @@ void main() {
     expect(textController.text, '\n1\n2\n3');
   });
 
-  testWidgets('Chained formatters are in sequence (deprecated names)', (WidgetTester tester) async {
+  testWidgets('Chained formatters are in sequence (deprecated names)', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController textController = _textEditingController();
 
     await tester.pumpWidget(
       boilerplate(
         child: RawTextField(
           controller: textController,
-                    maxLines: 2,
+          maxLines: 2,
           inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.deny(RegExp(r'[a-z]'), replacementString: '12\n'),
+            FilteringTextInputFormatter.deny(
+              RegExp(r'[a-z]'),
+              replacementString: '12\n',
+            ),
             FilteringTextInputFormatter.allow(RegExp(r'\n[0-9]')),
           ],
         ),
@@ -4884,7 +5645,9 @@ void main() {
         overlay(
           child: RawTextField(
             controller: textController,
-                        inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: <TextInputFormatter>[
+              FilteringTextInputFormatter.digitsOnly,
+            ],
           ),
         ),
       );
@@ -4928,7 +5691,9 @@ void main() {
         overlay(
           child: RawTextField(
             controller: textController,
-                        inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: <TextInputFormatter>[
+              FilteringTextInputFormatter.digitsOnly,
+            ],
           ),
         ),
       );
@@ -4975,13 +5740,19 @@ void main() {
     expect(formatters.isEmpty, isTrue);
   });
 
-  testWidgets('Text field scrolls the caret into view', (WidgetTester tester) async {
+  testWidgets('Text field scrolls the caret into view', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
-      TestThemed(data: const TestTheme(material2: true),
+      TestThemed(
+        data: const TestTheme(material2: true),
         child: overlay(
-          child: SizedBox(width: 100.0, child: RawTextField(builder: materialFrame, controller: controller)),
+          child: SizedBox(
+            width: 100.0,
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       ),
     );
@@ -4990,13 +5761,17 @@ void main() {
     await tester.enterText(find.byType(RawTextField), longText);
     await skipPastScrollingAnimation(tester);
 
-    ScrollableState scrollableState = tester.firstState(find.byType(Scrollable));
+    ScrollableState scrollableState = tester.firstState(
+      find.byType(Scrollable),
+    );
     expect(scrollableState.position.pixels, equals(0.0));
 
     // Move the caret to the end of the text and check that the text field
     // scrolls to make the caret visible.
     scrollableState = tester.firstState(find.byType(Scrollable));
-    final EditableTextState editableTextState = tester.firstState(find.byType(EditableText));
+    final EditableTextState editableTextState = tester.firstState(
+      find.byType(EditableText),
+    );
     editableTextState.userUpdateTextEditingValue(
       editableTextState.textEditingValue.copyWith(
         selection: TextSelection.collapsed(offset: longText.length),
@@ -5004,7 +5779,8 @@ void main() {
       null,
     );
 
-    await tester.pump(); // TODO(ianh): Figure out why this extra pump is needed.
+    await tester
+        .pump(); // TODO(ianh): Figure out why this extra pump is needed.
     await skipPastScrollingAnimation(tester);
 
     scrollableState = tester.firstState(find.byType(Scrollable));
@@ -5012,21 +5788,35 @@ void main() {
     expect(scrollableState.position.pixels, equals(222.0));
   });
 
-  testWidgets('Multiline text field scrolls the caret into view', (WidgetTester tester) async {
+  testWidgets('Multiline text field scrolls the caret into view', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller, maxLines: 6)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: controller,
+          maxLines: 6,
+        ),
+      ),
+    );
 
     const tallText = 'a\nb\nc\nd\ne\nf\ng'; // One line over max
     await tester.enterText(find.byType(RawTextField), tallText);
     await skipPastScrollingAnimation(tester);
 
-    ScrollableState scrollableState = tester.firstState(find.byType(Scrollable));
+    ScrollableState scrollableState = tester.firstState(
+      find.byType(Scrollable),
+    );
     expect(scrollableState.position.pixels, equals(0.0));
 
     // Move the caret to the end of the text and check that the text field
     // scrolls to make the caret visible.
-    final EditableTextState editableTextState = tester.firstState(find.byType(EditableText));
+    final EditableTextState editableTextState = tester.firstState(
+      find.byType(EditableText),
+    );
     editableTextState.userUpdateTextEditingValue(
       editableTextState.textEditingValue.copyWith(
         selection: const TextSelection.collapsed(offset: tallText.length),
@@ -5040,7 +5830,10 @@ void main() {
     // line text field).
     final double lineHeight = findRenderEditable(tester).preferredLineHeight;
     scrollableState = tester.firstState(find.byType(Scrollable));
-    expect(scrollableState.position.pixels, moreOrLessEquals(lineHeight, epsilon: 0.1));
+    expect(
+      scrollableState.position.pixels,
+      moreOrLessEquals(lineHeight, epsilon: 0.1),
+    );
   });
 
   testWidgets('haptic feedback', (WidgetTester tester) async {
@@ -5050,7 +5843,10 @@ void main() {
 
     await tester.pumpWidget(
       overlay(
-        child: SizedBox(width: 100.0, child: RawTextField(builder: materialFrame, controller: controller)),
+        child: SizedBox(
+          width: 100.0,
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -5065,7 +5861,9 @@ void main() {
     expect(feedback.hapticCount, 1);
   });
 
-  testWidgets('Text field drops selection color when losing focus', (WidgetTester tester) async {
+  testWidgets('Text field drops selection color when losing focus', (
+    WidgetTester tester,
+  ) async {
     // Regression test for https://github.com/flutter/flutter/issues/103341.
     final Key key1 = UniqueKey();
     final Key key2 = UniqueKey();
@@ -5080,7 +5878,11 @@ void main() {
           cursorColor: cursorColor,
           child: Column(
             children: <Widget>[
-              RawTextField(builder: materialFrame, key: key1, controller: controller1),
+              RawTextField(
+                builder: materialFrame,
+                key: key1,
+                controller: controller1,
+              ),
               RawTextField(builder: materialFrame, key: key2),
             ],
           ),
@@ -5121,7 +5923,9 @@ void main() {
     expect(state2.widget.selectionColor, selectionColor);
   });
 
-  testWidgets('Selection is consistent with text length', (WidgetTester tester) async {
+  testWidgets('Selection is consistent with text length', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     controller.text = 'abcde';
@@ -5155,34 +5959,62 @@ void main() {
     final TextEditingController textController = _textEditingController();
 
     await tester.pumpWidget(
-      boilerplate(child: RawTextField(builder: materialFrame, controller: textController, maxLength: 10)),
+      boilerplate(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: textController,
+          maxLength: 10,
+        ),
+      ),
     );
 
     await tester.enterText(find.byType(RawTextField), '0123456789101112');
     expect(textController.text, '0123456789');
   });
 
-  testWidgets('maxLength limits input with surrogate pairs.', (WidgetTester tester) async {
+  testWidgets('maxLength limits input with surrogate pairs.', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController textController = _textEditingController();
 
     await tester.pumpWidget(
-      boilerplate(child: RawTextField(builder: materialFrame, controller: textController, maxLength: 10)),
+      boilerplate(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: textController,
+          maxLength: 10,
+        ),
+      ),
     );
 
     const surrogatePair = '😆';
-    await tester.enterText(find.byType(RawTextField), '${surrogatePair}0123456789101112');
+    await tester.enterText(
+      find.byType(RawTextField),
+      '${surrogatePair}0123456789101112',
+    );
     expect(textController.text, '${surrogatePair}012345678');
   });
 
-  testWidgets('maxLength limits input with grapheme clusters.', (WidgetTester tester) async {
+  testWidgets('maxLength limits input with grapheme clusters.', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController textController = _textEditingController();
 
     await tester.pumpWidget(
-      boilerplate(child: RawTextField(builder: materialFrame, controller: textController, maxLength: 10)),
+      boilerplate(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: textController,
+          maxLength: 10,
+        ),
+      ),
     );
 
     const graphemeCluster = '👨‍👩‍👦';
-    await tester.enterText(find.byType(RawTextField), '${graphemeCluster}0123456789101112');
+    await tester.enterText(
+      find.byType(RawTextField),
+      '${graphemeCluster}0123456789101112',
+    );
     expect(textController.text, '${graphemeCluster}012345678');
   });
 
@@ -5194,7 +6026,13 @@ void main() {
     const testValue = '0123456789';
 
     await tester.pumpWidget(
-      boilerplate(child: RawTextField(builder: materialFrame, controller: textController, maxLength: 10)),
+      boilerplate(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: textController,
+          maxLength: 10,
+        ),
+      ),
     );
 
     // Max out the character limit in the field.
@@ -5217,13 +6055,22 @@ void main() {
       const testValue = '0123456789';
 
       await tester.pumpWidget(
-        boilerplate(child: RawTextField(builder: materialFrame, controller: textController, maxLength: 10)),
+        boilerplate(
+          child: RawTextField(
+            builder: materialFrame,
+            controller: textController,
+            maxLength: 10,
+          ),
+        ),
       );
 
       // Max out the character limit in the field.
       await tester.showKeyboard(find.byType(RawTextField));
       tester.testTextInput.updateEditingValue(
-        const TextEditingValue(text: testValue, selection: TextSelection.collapsed(offset: 10)),
+        const TextEditingValue(
+          text: testValue,
+          selection: TextSelection.collapsed(offset: 10),
+        ),
       );
       await tester.pump();
       expect(textController.text, testValue);
@@ -5263,7 +6110,8 @@ void main() {
 
       await tester.pumpWidget(
         boilerplate(
-          child: RawTextField(builder: materialFrame, 
+          child: RawTextField(
+            builder: materialFrame,
             controller: textController,
             maxLength: 10,
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
@@ -5302,45 +6150,31 @@ void main() {
     final TextEditingController textController = _textEditingController();
 
     await tester.pumpWidget(
-      boilerplate(child: RawTextField(controller: textController, maxLength: 10)),
+      boilerplate(
+        child: RawTextField(controller: textController, maxLength: 10),
+      ),
     );
 
     await tester.enterText(find.byType(RawTextField), '0123456789101112');
     expect(textController.text, '0123456789');
   });
 
-  testWidgets('maxLength still works with other formatters', (WidgetTester tester) async {
-    final TextEditingController textController = _textEditingController();
-
-    await tester.pumpWidget(
-      boilerplate(
-        child: RawTextField(builder: materialFrame, 
-          controller: textController,
-          maxLength: 10,
-          inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.deny(RegExp(r'[a-z]'), replacementString: '#'),
-          ],
-        ),
-      ),
-    );
-
-    await tester.enterText(find.byType(RawTextField), 'a一b二c三\nd四e五f六');
-    // The default single line formatter replaces \n with empty string.
-    expect(textController.text, '#一#二#三#四#五');
-  });
-
-  testWidgets('maxLength still works with other formatters (deprecated names)', (
+  testWidgets('maxLength still works with other formatters', (
     WidgetTester tester,
   ) async {
     final TextEditingController textController = _textEditingController();
 
     await tester.pumpWidget(
       boilerplate(
-        child: RawTextField(builder: materialFrame, 
+        child: RawTextField(
+          builder: materialFrame,
           controller: textController,
           maxLength: 10,
           inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.deny(RegExp(r'[a-z]'), replacementString: '#'),
+            FilteringTextInputFormatter.deny(
+              RegExp(r'[a-z]'),
+              replacementString: '#',
+            ),
           ],
         ),
       ),
@@ -5350,6 +6184,33 @@ void main() {
     // The default single line formatter replaces \n with empty string.
     expect(textController.text, '#一#二#三#四#五');
   });
+
+  testWidgets(
+    'maxLength still works with other formatters (deprecated names)',
+    (WidgetTester tester) async {
+      final TextEditingController textController = _textEditingController();
+
+      await tester.pumpWidget(
+        boilerplate(
+          child: RawTextField(
+            builder: materialFrame,
+            controller: textController,
+            maxLength: 10,
+            inputFormatters: <TextInputFormatter>[
+              FilteringTextInputFormatter.deny(
+                RegExp(r'[a-z]'),
+                replacementString: '#',
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await tester.enterText(find.byType(RawTextField), 'a一b二c三\nd四e五f六');
+      // The default single line formatter replaces \n with empty string.
+      expect(textController.text, '#一#二#三#四#五');
+    },
+  );
 
   testWidgets("maxLength isn't enforced when maxLengthEnforcement.none.", (
     WidgetTester tester,
@@ -5358,7 +6219,8 @@ void main() {
 
     await tester.pumpWidget(
       boilerplate(
-        child: RawTextField(builder: materialFrame, 
+        child: RawTextField(
+          builder: materialFrame,
           controller: textController,
           maxLength: 10,
           maxLengthEnforcement: MaxLengthEnforcement.none,
@@ -5370,38 +6232,60 @@ void main() {
     expect(textController.text, '0123456789101112');
   });
 
-
-
-
-
-  testWidgets('maxLength limits input with surrogate pairs.', (WidgetTester tester) async {
+  testWidgets('maxLength limits input with surrogate pairs.', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController textController = _textEditingController();
 
     await tester.pumpWidget(
-      boilerplate(child: RawTextField(builder: materialFrame, controller: textController, maxLength: 10)),
+      boilerplate(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: textController,
+          maxLength: 10,
+        ),
+      ),
     );
 
     const surrogatePair = '😆';
-    await tester.enterText(find.byType(RawTextField), '${surrogatePair}0123456789101112');
+    await tester.enterText(
+      find.byType(RawTextField),
+      '${surrogatePair}0123456789101112',
+    );
     expect(textController.text, '${surrogatePair}012345678');
   });
 
-  testWidgets('maxLength limits input with grapheme clusters.', (WidgetTester tester) async {
+  testWidgets('maxLength limits input with grapheme clusters.', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController textController = _textEditingController();
 
     await tester.pumpWidget(
-      boilerplate(child: RawTextField(builder: materialFrame, controller: textController, maxLength: 10)),
+      boilerplate(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: textController,
+          maxLength: 10,
+        ),
+      ),
     );
 
     const graphemeCluster = '👨‍👩‍👦';
-    await tester.enterText(find.byType(RawTextField), '${graphemeCluster}0123456789101112');
+    await tester.enterText(
+      find.byType(RawTextField),
+      '${graphemeCluster}0123456789101112',
+    );
     expect(textController.text, '${graphemeCluster}012345678');
   });
 
   testWidgets('setting maxLength shows counter', (WidgetTester tester) async {
     await tester.pumpWidget(
       const TestApp(
-        home: TestMaterial(child: Center(child: RawTextField(builder: materialFrame, maxLength: 10))),
+        home: TestMaterial(
+          child: Center(
+            child: RawTextField(builder: materialFrame, maxLength: 10),
+          ),
+        ),
       ),
     );
 
@@ -5418,7 +6302,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const TestApp(
-        home: TestMaterial(child: Center(child: RawTextField(builder: materialFrame, maxLength: 10))),
+        home: TestMaterial(
+          child: Center(
+            child: RawTextField(builder: materialFrame, maxLength: 10),
+          ),
+        ),
       ),
     );
 
@@ -5436,7 +6324,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const TestApp(
-        home: TestMaterial(child: Center(child: RawTextField(builder: materialFrame, maxLength: 10))),
+        home: TestMaterial(
+          child: Center(
+            child: RawTextField(builder: materialFrame, maxLength: 10),
+          ),
+        ),
       ),
     );
 
@@ -5449,32 +6341,43 @@ void main() {
     expect(find.text('1/10'), findsOneWidget);
   });
 
-  testWidgets('setting maxLength to RawTextField.noMaxLength shows only entered length', (
+  testWidgets(
+    'setting maxLength to RawTextField.noMaxLength shows only entered length',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const TestApp(
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                maxLength: RawTextField.noMaxLength,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('0'), findsOneWidget);
+
+      await tester.enterText(find.byType(RawTextField), '01234');
+      await tester.pump();
+
+      expect(find.text('5'), findsOneWidget);
+    },
+  );
+
+  testWidgets('RawTextField identifies as text field in semantics', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(
-      const TestApp(
-        home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, maxLength: RawTextField.noMaxLength)),
-        ),
-      ),
-    );
-
-    expect(find.text('0'), findsOneWidget);
-
-    await tester.enterText(find.byType(RawTextField), '01234');
-    await tester.pump();
-
-    expect(find.text('5'), findsOneWidget);
-  });
-
-
-  testWidgets('RawTextField identifies as text field in semantics', (WidgetTester tester) async {
     final semantics = SemanticsTester(tester);
 
     await tester.pumpWidget(
       const TestApp(
-        home: TestMaterial(child: Center(child: RawTextField(builder: materialFrame, maxLength: 10))),
+        home: TestMaterial(
+          child: Center(
+            child: RawTextField(builder: materialFrame, maxLength: 10),
+          ),
+        ),
       ),
     );
 
@@ -5495,13 +6398,18 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('Can scroll multiline input when disabled', (WidgetTester tester) async {
+  testWidgets('Can scroll multiline input when disabled', (
+    WidgetTester tester,
+  ) async {
     final Key textFieldKey = UniqueKey();
-    final TextEditingController controller = _textEditingController(text: kMoreThanFourLines);
+    final TextEditingController controller = _textEditingController(
+      text: kMoreThanFourLines,
+    );
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, 
+        child: RawTextField(
+          builder: materialFrame,
           dragStartBehavior: DragStartBehavior.down,
           key: textFieldKey,
           controller: controller,
@@ -5517,16 +6425,28 @@ void main() {
     final RenderBox inputBox = findInputBox();
 
     // Check that the last line of text is not displayed.
-    final Offset firstPos = textOffsetToPosition(tester, kMoreThanFourLines.indexOf('First'));
-    final Offset fourthPos = textOffsetToPosition(tester, kMoreThanFourLines.indexOf('Fourth'));
+    final Offset firstPos = textOffsetToPosition(
+      tester,
+      kMoreThanFourLines.indexOf('First'),
+    );
+    final Offset fourthPos = textOffsetToPosition(
+      tester,
+      kMoreThanFourLines.indexOf('Fourth'),
+    );
     expect(firstPos.dx, fourthPos.dx);
     expect(firstPos.dy, lessThan(fourthPos.dy));
     expect(
-      inputBox.hitTest(BoxHitTestResult(), position: inputBox.globalToLocal(firstPos)),
+      inputBox.hitTest(
+        BoxHitTestResult(),
+        position: inputBox.globalToLocal(firstPos),
+      ),
       isTrue,
     );
     expect(
-      inputBox.hitTest(BoxHitTestResult(), position: inputBox.globalToLocal(fourthPos)),
+      inputBox.hitTest(
+        BoxHitTestResult(),
+        position: inputBox.globalToLocal(fourthPos),
+      ),
       isFalse,
     );
 
@@ -5540,7 +6460,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Now the first line is scrolled up, and the fourth line is visible.
-    final Offset finalFirstPos = textOffsetToPosition(tester, kMoreThanFourLines.indexOf('First'));
+    final Offset finalFirstPos = textOffsetToPosition(
+      tester,
+      kMoreThanFourLines.indexOf('First'),
+    );
     final Offset finalFourthPos = textOffsetToPosition(
       tester,
       kMoreThanFourLines.indexOf('Fourth'),
@@ -5548,27 +6471,48 @@ void main() {
 
     expect(finalFirstPos.dy, lessThan(firstPos.dy));
     expect(
-      inputBox.hitTest(BoxHitTestResult(), position: inputBox.globalToLocal(finalFirstPos)),
+      inputBox.hitTest(
+        BoxHitTestResult(),
+        position: inputBox.globalToLocal(finalFirstPos),
+      ),
       isFalse,
     );
     expect(
-      inputBox.hitTest(BoxHitTestResult(), position: inputBox.globalToLocal(finalFourthPos)),
+      inputBox.hitTest(
+        BoxHitTestResult(),
+        position: inputBox.globalToLocal(finalFourthPos),
+      ),
       isTrue,
     );
   });
 
-  testWidgets('Disabled text field does not have tap action', (WidgetTester tester) async {
+  testWidgets('Disabled text field does not have tap action', (
+    WidgetTester tester,
+  ) async {
     final semantics = SemanticsTester(tester);
     await tester.pumpWidget(
       const TestApp(
-        home: TestMaterial(child: Center(child: RawTextField(builder: materialFrame, maxLength: 10, enabled: false))),
+        home: TestMaterial(
+          child: Center(
+            child: RawTextField(
+              builder: materialFrame,
+              maxLength: 10,
+              enabled: false,
+            ),
+          ),
+        ),
       ),
     );
 
     expect(
       semantics,
       isNot(
-        includesNodeWith(actions: <SemanticsAction>[SemanticsAction.tap, SemanticsAction.focus]),
+        includesNodeWith(
+          actions: <SemanticsAction>[
+            SemanticsAction.tap,
+            SemanticsAction.focus,
+          ],
+        ),
       ),
     );
     semantics.dispose();
@@ -5583,7 +6527,8 @@ void main() {
       TestApp(
         home: TestMaterial(
           child: Center(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               controller: _textEditingController(text: 'text'),
               maxLength: 10,
               enabled: false,
@@ -5593,34 +6538,50 @@ void main() {
       ),
     );
 
-    expect(semantics, includesNodeWith(actions: <SemanticsAction>[], value: 'text'));
+    expect(
+      semantics,
+      includesNodeWith(actions: <SemanticsAction>[], value: 'text'),
+    );
     semantics.dispose();
   });
 
-  testWidgets('Readonly text field does not have tap action', (WidgetTester tester) async {
+  testWidgets('Readonly text field does not have tap action', (
+    WidgetTester tester,
+  ) async {
     final semantics = SemanticsTester(tester);
 
     await tester.pumpWidget(
       const TestApp(
-        home: TestMaterial(child: Center(child: RawTextField(builder: materialFrame, maxLength: 10, readOnly: true))),
+        home: TestMaterial(
+          child: Center(
+            child: RawTextField(
+              builder: materialFrame,
+              maxLength: 10,
+              readOnly: true,
+            ),
+          ),
+        ),
       ),
     );
 
     expect(
       semantics,
       isNot(
-        includesNodeWith(actions: <SemanticsAction>[SemanticsAction.tap, SemanticsAction.focus]),
+        includesNodeWith(
+          actions: <SemanticsAction>[
+            SemanticsAction.tap,
+            SemanticsAction.focus,
+          ],
+        ),
       ),
     );
 
     semantics.dispose();
   });
 
-
-
-
-
-  testWidgets('Disabled RawTextField statesController', (WidgetTester tester) async {
+  testWidgets('Disabled RawTextField statesController', (
+    WidgetTester tester,
+  ) async {
     var count = 0;
     void valueChanged() {
       count += 1;
@@ -5632,7 +6593,13 @@ void main() {
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, statesController: controller, enabled: false)),
+          child: Center(
+            child: RawTextField(
+              builder: materialFrame,
+              statesController: controller,
+              enabled: false,
+            ),
+          ),
         ),
       ),
     );
@@ -5640,7 +6607,9 @@ void main() {
     expect(count, 1);
   });
 
-  testWidgets('Provided style correctly resolves for material states', (WidgetTester tester) async {
+  testWidgets('Provided style correctly resolves for material states', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController(
       text: 'Atwater Peel Sherbrooke Bonaventure',
     );
@@ -5652,10 +6621,13 @@ void main() {
         theme: theme,
         home: TestMaterial(
           child: Center(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               controller: controller,
               enabled: enabled,
-              style: WidgetStateTextStyle.resolveWith((Set<WidgetState> states) {
+              style: WidgetStateTextStyle.resolveWith((
+                Set<WidgetState> states,
+              ) {
                 if (states.contains(WidgetState.disabled)) {
                   return const TextStyle(color: TestColors.red);
                 }
@@ -5675,14 +6647,22 @@ void main() {
     expect(editableText.style.color, TestColors.blue);
   });
 
-  testWidgets('currentValueLength/maxValueLength are in the tree', (WidgetTester tester) async {
+  testWidgets('currentValueLength/maxValueLength are in the tree', (
+    WidgetTester tester,
+  ) async {
     final semantics = SemanticsTester(tester);
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, controller: controller, maxLength: 10)),
+          child: Center(
+            child: RawTextField(
+              builder: materialFrame,
+              controller: controller,
+              maxLength: 10,
+            ),
+          ),
         ),
       ),
     );
@@ -5732,36 +6712,47 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('Read only RawTextField identifies as read only text field in semantics', (
+  testWidgets(
+    'Read only RawTextField identifies as read only text field in semantics',
+    (WidgetTester tester) async {
+      final semantics = SemanticsTester(tester);
+
+      await tester.pumpWidget(
+        const TestApp(
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                maxLength: 10,
+                readOnly: true,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        semantics,
+        includesNodeWith(
+          inputType: ui.SemanticsInputType.text,
+          currentValueLength: 0,
+          flags: <SemanticsFlag>[
+            SemanticsFlag.isTextField,
+            SemanticsFlag.isFocusable,
+            SemanticsFlag.hasEnabledState,
+            SemanticsFlag.isEnabled,
+            SemanticsFlag.isReadOnly,
+          ],
+        ),
+      );
+
+      semantics.dispose();
+    },
+  );
+
+  testWidgets("Disabled RawTextField can't be traversed to.", (
     WidgetTester tester,
   ) async {
-    final semantics = SemanticsTester(tester);
-
-    await tester.pumpWidget(
-      const TestApp(
-        home: TestMaterial(child: Center(child: RawTextField(builder: materialFrame, maxLength: 10, readOnly: true))),
-      ),
-    );
-
-    expect(
-      semantics,
-      includesNodeWith(
-        inputType: ui.SemanticsInputType.text,
-        currentValueLength: 0,
-        flags: <SemanticsFlag>[
-          SemanticsFlag.isTextField,
-          SemanticsFlag.isFocusable,
-          SemanticsFlag.hasEnabledState,
-          SemanticsFlag.isEnabled,
-          SemanticsFlag.isReadOnly,
-        ],
-      ),
-    );
-
-    semantics.dispose();
-  });
-
-  testWidgets("Disabled RawTextField can't be traversed to.", (WidgetTester tester) async {
     final focusNode1 = FocusNode(debugLabel: 'RawTextField 1');
     addTearDown(focusNode1.dispose);
     final focusNode2 = FocusNode(debugLabel: 'RawTextField 2');
@@ -5774,8 +6765,18 @@ void main() {
             child: Center(
               child: Column(
                 children: <Widget>[
-                  RawTextField(builder: materialFrame, focusNode: focusNode1, autofocus: true, maxLength: 10),
-                  RawTextField(builder: materialFrame, focusNode: focusNode2, maxLength: 10, enabled: false),
+                  RawTextField(
+                    builder: materialFrame,
+                    focusNode: focusNode1,
+                    autofocus: true,
+                    maxLength: 10,
+                  ),
+                  RawTextField(
+                    builder: materialFrame,
+                    focusNode: focusNode2,
+                    maxLength: 10,
+                    enabled: false,
+                  ),
                 ],
               ),
             ),
@@ -5813,7 +6814,11 @@ void main() {
             home: TestMaterial(
               child: KeyboardListener(
                 focusNode: focusNode,
-                child: RawTextField(builder: materialFrame, controller: controller, maxLines: 3),
+                child: RawTextField(
+                  builder: materialFrame,
+                  controller: controller,
+                  maxLines: 3,
+                ),
               ),
             ),
           ),
@@ -5835,7 +6840,10 @@ void main() {
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
         await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, -1);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          -1,
+        );
       }, variant: KeySimulatorTransitModeVariant.all());
 
       testWidgets('Shift test 2', (WidgetTester tester) async {
@@ -5855,7 +6863,10 @@ void main() {
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
         await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
         await tester.pumpAndSettle();
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, 1);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          1,
+        );
       }, variant: KeySimulatorTransitModeVariant.all());
 
       testWidgets('Control Shift test', (WidgetTester tester) async {
@@ -5872,7 +6883,10 @@ void main() {
         await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
         await tester.pumpAndSettle();
 
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, 5);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          5,
+        );
       }, variant: KeySimulatorTransitModeVariant.all());
 
       testWidgets('Down and up test', (WidgetTester tester) async {
@@ -5890,7 +6904,10 @@ void main() {
         await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowUp);
         await tester.pumpAndSettle();
 
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, -11);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          -11,
+        );
 
         await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowUp);
         await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
@@ -5899,12 +6916,16 @@ void main() {
         await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
         await tester.pumpAndSettle();
 
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, 0);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          0,
+        );
       }, variant: KeySimulatorTransitModeVariant.all());
 
       testWidgets('Down and up test 2', (WidgetTester tester) async {
         await setupWidget(tester);
-        const testValue = 'a big house\njumped over a mouse\nOne more line yay'; // 11 \n 19
+        const testValue =
+            'a big house\njumped over a mouse\nOne more line yay'; // 11 \n 19
         await tester.enterText(find.byType(RawTextField), testValue);
 
         await tester.idle();
@@ -5923,7 +6944,10 @@ void main() {
         await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
         await tester.pumpAndSettle();
 
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, 12);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          12,
+        );
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -5931,7 +6955,10 @@ void main() {
         await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
         await tester.pumpAndSettle();
 
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, 32);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          32,
+        );
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
@@ -5939,7 +6966,10 @@ void main() {
         await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
         await tester.pumpAndSettle();
 
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, 12);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          12,
+        );
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
@@ -5947,7 +6977,10 @@ void main() {
         await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
         await tester.pumpAndSettle();
 
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, 0);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          0,
+        );
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
@@ -5955,12 +6988,27 @@ void main() {
         await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
         await tester.pumpAndSettle();
 
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, -5);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          -5,
+        );
       }, variant: KeySimulatorTransitModeVariant.all());
 
-      testWidgets('Read only keyboard selection test', (WidgetTester tester) async {
-        final TextEditingController controller = _textEditingController(text: 'readonly');
-        await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller, readOnly: true)));
+      testWidgets('Read only keyboard selection test', (
+        WidgetTester tester,
+      ) async {
+        final TextEditingController controller = _textEditingController(
+          text: 'readonly',
+        );
+        await tester.pumpWidget(
+          overlay(
+            child: RawTextField(
+              builder: materialFrame,
+              controller: controller,
+              readOnly: true,
+            ),
+          ),
+        );
 
         await tester.idle();
         await tester.tap(find.byType(RawTextField));
@@ -5968,7 +7016,10 @@ void main() {
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
         await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft);
-        expect(controller.selection.extentOffset - controller.selection.baseOffset, -1);
+        expect(
+          controller.selection.extentOffset - controller.selection.baseOffset,
+          -1,
+        );
       }, variant: KeySimulatorTransitModeVariant.all());
     },
     // [intended] only applies to platforms where we handle key events.
@@ -5980,21 +7031,26 @@ void main() {
     (WidgetTester tester) async {
       final FocusNode focusNode = _focusNode();
       final TextEditingController controller = _textEditingController();
-      final textField = RawTextField(builder: materialFrame, controller: controller, maxLines: 3);
+      final textField = RawTextField(
+        builder: materialFrame,
+        controller: controller,
+        maxLines: 3,
+      );
 
       var clipboardContent = '';
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
-        MethodCall methodCall,
-      ) async {
-        if (methodCall.method == 'Clipboard.setData') {
-          // The platform channel hands the clipboard data over untyped.
-          // ignore: avoid_dynamic_calls
-          clipboardContent = methodCall.arguments['text'] as String;
-        } else if (methodCall.method == 'Clipboard.getData') {
-          return <String, dynamic>{'text': clipboardContent};
-        }
-        return null;
-      });
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall methodCall) async {
+          if (methodCall.method == 'Clipboard.setData') {
+            // The platform channel hands the clipboard data over untyped.
+            // ignore: avoid_dynamic_calls
+            clipboardContent = methodCall.arguments['text'] as String;
+          } else if (methodCall.method == 'Clipboard.getData') {
+            return <String, dynamic>{'text': clipboardContent};
+          }
+          return null;
+        },
+      );
 
       await tester.pumpWidget(
         TestApp(
@@ -6060,17 +7116,22 @@ void main() {
     (WidgetTester tester) async {
       final FocusNode focusNode = _focusNode();
       final TextEditingController controller = _textEditingController();
-      final textField = RawTextField(builder: materialFrame, controller: controller, obscureText: true);
+      final textField = RawTextField(
+        builder: materialFrame,
+        controller: controller,
+        obscureText: true,
+      );
 
       const clipboardContent = 'I love Flutter!';
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
-        MethodCall methodCall,
-      ) async {
-        if (methodCall.method == 'Clipboard.getData') {
-          return <String, dynamic>{'text': clipboardContent};
-        }
-        return null;
-      });
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall methodCall) async {
+          if (methodCall.method == 'Clipboard.getData') {
+            return <String, dynamic>{'text': clipboardContent};
+          }
+          return null;
+        },
+      );
 
       await tester.pumpWidget(
         TestApp(
@@ -6110,20 +7171,25 @@ void main() {
     (WidgetTester tester) async {
       final FocusNode focusNode = _focusNode();
       final TextEditingController controller = _textEditingController();
-      final textField = RawTextField(builder: materialFrame, controller: controller, maxLines: 3);
+      final textField = RawTextField(
+        builder: materialFrame,
+        controller: controller,
+        maxLines: 3,
+      );
       var clipboardContent = '';
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
-        MethodCall methodCall,
-      ) async {
-        if (methodCall.method == 'Clipboard.setData') {
-          // The platform channel hands the clipboard data over untyped.
-          // ignore: avoid_dynamic_calls
-          clipboardContent = methodCall.arguments['text'] as String;
-        } else if (methodCall.method == 'Clipboard.getData') {
-          return <String, dynamic>{'text': clipboardContent};
-        }
-        return null;
-      });
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall methodCall) async {
+          if (methodCall.method == 'Clipboard.setData') {
+            // The platform channel hands the clipboard data over untyped.
+            // ignore: avoid_dynamic_calls
+            clipboardContent = methodCall.arguments['text'] as String;
+          } else if (methodCall.method == 'Clipboard.getData') {
+            return <String, dynamic>{'text': clipboardContent};
+          }
+          return null;
+        },
+      );
 
       await tester.pumpWidget(
         TestApp(
@@ -6187,7 +7253,11 @@ void main() {
     (WidgetTester tester) async {
       final FocusNode focusNode = _focusNode();
       final TextEditingController controller = _textEditingController();
-      final textField = RawTextField(builder: materialFrame, controller: controller, maxLines: 3);
+      final textField = RawTextField(
+        builder: materialFrame,
+        controller: controller,
+        maxLines: 3,
+      );
 
       await tester.pumpWidget(
         TestApp(
@@ -6234,7 +7304,11 @@ void main() {
     (WidgetTester tester) async {
       final FocusNode focusNode = _focusNode();
       final TextEditingController controller = _textEditingController();
-      final textField = RawTextField(builder: materialFrame, controller: controller, maxLines: 3);
+      final textField = RawTextField(
+        builder: materialFrame,
+        controller: controller,
+        maxLines: 3,
+      );
 
       await tester.pumpWidget(
         TestApp(
@@ -6299,8 +7373,18 @@ void main() {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  RawTextField(builder: materialFrame, key: key1, controller: c1, maxLines: 3),
-                  RawTextField(builder: materialFrame, key: key2, controller: c2, maxLines: 3),
+                  RawTextField(
+                    builder: materialFrame,
+                    key: key1,
+                    controller: c1,
+                    maxLines: 3,
+                  ),
+                  RawTextField(
+                    builder: materialFrame,
+                    key: key2,
+                    controller: c2,
+                    maxLines: 3,
+                  ),
                 ],
               ),
             ),
@@ -6335,8 +7419,18 @@ void main() {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  RawTextField(builder: materialFrame, key: key2, controller: c2, maxLines: 3),
-                  RawTextField(builder: materialFrame, key: key1, controller: c1, maxLines: 3),
+                  RawTextField(
+                    builder: materialFrame,
+                    key: key2,
+                    controller: c2,
+                    maxLines: 3,
+                  ),
+                  RawTextField(
+                    builder: materialFrame,
+                    key: key1,
+                    controller: c1,
+                    maxLines: 3,
+                  ),
                 ],
               ),
             ),
@@ -6378,8 +7472,18 @@ void main() {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  RawTextField(builder: materialFrame, key: key1, controller: c1, maxLines: 3),
-                  RawTextField(builder: materialFrame, key: key2, controller: c2, maxLines: 3),
+                  RawTextField(
+                    builder: materialFrame,
+                    key: key1,
+                    controller: c1,
+                    maxLines: 3,
+                  ),
+                  RawTextField(
+                    builder: materialFrame,
+                    key: key2,
+                    controller: c2,
+                    maxLines: 3,
+                  ),
                 ],
               ),
             ),
@@ -6432,7 +7536,15 @@ void main() {
   testWidgets('Caret works when maxLines is null', (WidgetTester tester) async {
     final TextEditingController controller = _textEditingController();
 
-    await tester.pumpWidget(overlay(child: RawTextField(builder: materialFrame, controller: controller, maxLines: null)));
+    await tester.pumpWidget(
+      overlay(
+        child: RawTextField(
+          builder: materialFrame,
+          controller: controller,
+          maxLines: null,
+        ),
+      ),
+    );
 
     const testValue = 'x';
     await tester.enterText(find.byType(RawTextField), testValue);
@@ -6451,14 +7563,17 @@ void main() {
     expect(controller.selection.baseOffset, 0);
   });
 
-  testWidgets('RawTextField baseline alignment no-strut', (WidgetTester tester) async {
+  testWidgets('RawTextField baseline alignment no-strut', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controllerA = _textEditingController(text: 'A');
     final TextEditingController controllerB = _textEditingController(text: 'B');
     final Key keyA = UniqueKey();
     final Key keyB = UniqueKey();
 
     await tester.pumpWidget(
-      TestThemed(data: const TestTheme(material2: true),
+      TestThemed(
+        data: const TestTheme(material2: true),
         child: overlay(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -6467,10 +7582,13 @@ void main() {
               Expanded(
                 child: RawTextField(
                   key: keyA,
-                                    controller: controllerA,
+                  controller: controllerA,
                   // The point size of the font must be a multiple of 4 until
                   // https://github.com/flutter/flutter/issues/122066 is resolved.
-                  style: const TextStyle(fontFamily: 'FlutterTest', fontSize: 12.0),
+                  style: const TextStyle(
+                    fontFamily: 'FlutterTest',
+                    fontSize: 12.0,
+                  ),
                   strutStyle: StrutStyle.disabled,
                 ),
               ),
@@ -6483,10 +7601,13 @@ void main() {
               Expanded(
                 child: RawTextField(
                   key: keyB,
-                                    controller: controllerB,
+                  controller: controllerB,
                   // The point size of the font must be a multiple of 4 until
                   // https://github.com/flutter/flutter/issues/122066 is resolved.
-                  style: const TextStyle(fontFamily: 'FlutterTest', fontSize: 36.0),
+                  style: const TextStyle(
+                    fontFamily: 'FlutterTest',
+                    fontSize: 36.0,
+                  ),
                   strutStyle: StrutStyle.disabled,
                 ),
               ),
@@ -6517,7 +7638,8 @@ void main() {
     final Key keyB = UniqueKey();
 
     await tester.pumpWidget(
-      TestThemed(data: const TestTheme(material2: true),
+      TestThemed(
+        data: const TestTheme(material2: true),
         child: overlay(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -6526,10 +7648,13 @@ void main() {
               Expanded(
                 child: RawTextField(
                   key: keyA,
-                                    controller: controllerA,
+                  controller: controllerA,
                   // The point size of the font must be a multiple of 4 until
                   // https://github.com/flutter/flutter/issues/122066 is resolved.
-                  style: const TextStyle(fontFamily: 'FlutterTest', fontSize: 12.0),
+                  style: const TextStyle(
+                    fontFamily: 'FlutterTest',
+                    fontSize: 12.0,
+                  ),
                 ),
               ),
               const Text(
@@ -6541,10 +7666,13 @@ void main() {
               Expanded(
                 child: RawTextField(
                   key: keyB,
-                                    controller: controllerB,
+                  controller: controllerB,
                   // The point size of the font must be a multiple of 4 until
                   // https://github.com/flutter/flutter/issues/122066 is resolved.
-                  style: const TextStyle(fontFamily: 'FlutterTest', fontSize: 36.0),
+                  style: const TextStyle(
+                    fontFamily: 'FlutterTest',
+                    fontSize: 36.0,
+                  ),
                 ),
               ),
             ],
@@ -6568,19 +7696,19 @@ void main() {
     expect(tester.getBottomLeft(find.byKey(keyB)).dy, rowBottomY);
   });
 
-
-
-
   testWidgets('RawTextField semantics only include hint when it is visible', (
     WidgetTester tester,
   ) async {
     final semantics = SemanticsTester(tester);
-    final TextEditingController controller = _textEditingController(text: 'value');
+    final TextEditingController controller = _textEditingController(
+      text: 'value',
+    );
     final Key key = UniqueKey();
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, 
+        child: RawTextField(
+          builder: materialFrame,
           key: key,
           controller: controller,
           hintText: 'hint',
@@ -6617,7 +7745,11 @@ void main() {
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, key: key, controller: controller),
+        child: RawTextField(
+          builder: materialFrame,
+          key: key,
+          controller: controller,
+        ),
       ),
     );
 
@@ -6632,7 +7764,10 @@ void main() {
                   textDirection: TextDirection.ltr,
                   inputType: ui.SemanticsInputType.text,
                   currentValueLength: 0,
-                  actions: <SemanticsAction>[SemanticsAction.tap, SemanticsAction.focus],
+                  actions: <SemanticsAction>[
+                    SemanticsAction.tap,
+                    SemanticsAction.focus,
+                  ],
                   flags: <SemanticsFlag>[
                     SemanticsFlag.isTextField,
                     SemanticsFlag.isFocusable,
@@ -6665,7 +7800,10 @@ void main() {
                   value: 'Guten Tag',
                   inputType: ui.SemanticsInputType.text,
                   currentValueLength: 9,
-                  actions: <SemanticsAction>[SemanticsAction.tap, SemanticsAction.focus],
+                  actions: <SemanticsAction>[
+                    SemanticsAction.tap,
+                    SemanticsAction.focus,
+                  ],
                   flags: <SemanticsFlag>[
                     SemanticsFlag.isTextField,
                     SemanticsFlag.isFocusable,
@@ -6819,7 +7957,9 @@ void main() {
   });
 
   // Regressing test for https://github.com/flutter/flutter/issues/99763
-  testWidgets('Update textField semantics when obscureText changes', (WidgetTester tester) async {
+  testWidgets('Update textField semantics when obscureText changes', (
+    WidgetTester tester,
+  ) async {
     final semantics = SemanticsTester(tester);
     final TextEditingController controller = _textEditingController();
     await tester.pumpWidget(_ObscureTextTestWidget(controller: controller));
@@ -6893,7 +8033,12 @@ void main() {
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, key: key, controller: controller, enableInteractiveSelection: false),
+        child: RawTextField(
+          builder: materialFrame,
+          key: key,
+          controller: controller,
+          enableInteractiveSelection: false,
+        ),
       ),
     );
 
@@ -6942,14 +8087,21 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('RawTextField semantics for selections', (WidgetTester tester) async {
+  testWidgets('RawTextField semantics for selections', (
+    WidgetTester tester,
+  ) async {
     final semantics = SemanticsTester(tester);
-    final TextEditingController controller = _textEditingController()..text = 'Hello';
+    final TextEditingController controller = _textEditingController()
+      ..text = 'Hello';
     final Key key = UniqueKey();
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, key: key, controller: controller),
+        child: RawTextField(
+          builder: materialFrame,
+          key: key,
+          controller: controller,
+        ),
       ),
     );
 
@@ -6965,7 +8117,10 @@ void main() {
                   inputType: ui.SemanticsInputType.text,
                   currentValueLength: 5,
                   textDirection: TextDirection.ltr,
-                  actions: <SemanticsAction>[SemanticsAction.tap, SemanticsAction.focus],
+                  actions: <SemanticsAction>[
+                    SemanticsAction.tap,
+                    SemanticsAction.focus,
+                  ],
                   flags: <SemanticsFlag>[
                     SemanticsFlag.isTextField,
                     SemanticsFlag.isFocusable,
@@ -7041,7 +8196,10 @@ void main() {
                   value: 'Hello',
                   inputType: ui.SemanticsInputType.text,
                   currentValueLength: 5,
-                  textSelection: const TextSelection(baseOffset: 5, extentOffset: 3),
+                  textSelection: const TextSelection(
+                    baseOffset: 5,
+                    extentOffset: 3,
+                  ),
                   textDirection: TextDirection.ltr,
                   actions: <SemanticsAction>[
                     SemanticsAction.tap,
@@ -7077,15 +8235,23 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('RawTextField change selection with semantics', (WidgetTester tester) async {
+  testWidgets('RawTextField change selection with semantics', (
+    WidgetTester tester,
+  ) async {
     final semantics = SemanticsTester(tester);
-    final SemanticsOwner semanticsOwner = tester.binding.pipelineOwner.semanticsOwner!;
-    final TextEditingController controller = _textEditingController()..text = 'Hello';
+    final SemanticsOwner semanticsOwner =
+        tester.binding.pipelineOwner.semanticsOwner!;
+    final TextEditingController controller = _textEditingController()
+      ..text = 'Hello';
     final Key key = UniqueKey();
 
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, key: key, controller: controller),
+        child: RawTextField(
+          builder: materialFrame,
+          key: key,
+          controller: controller,
+        ),
       ),
     );
 
@@ -7141,28 +8307,34 @@ void main() {
     );
 
     // move cursor back once
-    semanticsOwner.performAction(inputFieldId, SemanticsAction.setSelection, <dynamic, dynamic>{
-      'base': 4,
-      'extent': 4,
-    });
+    semanticsOwner.performAction(
+      inputFieldId,
+      SemanticsAction.setSelection,
+      <dynamic, dynamic>{'base': 4, 'extent': 4},
+    );
     await tester.pump();
     expect(controller.selection, const TextSelection.collapsed(offset: 4));
 
     // move cursor to front
-    semanticsOwner.performAction(inputFieldId, SemanticsAction.setSelection, <dynamic, dynamic>{
-      'base': 0,
-      'extent': 0,
-    });
+    semanticsOwner.performAction(
+      inputFieldId,
+      SemanticsAction.setSelection,
+      <dynamic, dynamic>{'base': 0, 'extent': 0},
+    );
     await tester.pump();
     expect(controller.selection, const TextSelection.collapsed(offset: 0));
 
     // select all
-    semanticsOwner.performAction(inputFieldId, SemanticsAction.setSelection, <dynamic, dynamic>{
-      'base': 0,
-      'extent': 5,
-    });
+    semanticsOwner.performAction(
+      inputFieldId,
+      SemanticsAction.setSelection,
+      <dynamic, dynamic>{'base': 0, 'extent': 5},
+    );
     await tester.pump();
-    expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 5),
+    );
     expect(
       semantics,
       hasSemantics(
@@ -7176,7 +8348,10 @@ void main() {
                   value: 'Hello',
                   inputType: ui.SemanticsInputType.text,
                   currentValueLength: 5,
-                  textSelection: const TextSelection(baseOffset: 0, extentOffset: 5),
+                  textSelection: const TextSelection(
+                    baseOffset: 0,
+                    extentOffset: 5,
+                  ),
                   textDirection: TextDirection.ltr,
                   actions: <SemanticsAction>[
                     SemanticsAction.tap,
@@ -7209,119 +8384,143 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('Can activate RawTextField with explicit controller via semantics ', (
+  testWidgets(
+    'Can activate RawTextField with explicit controller via semantics ',
+    (WidgetTester tester) async {
+      // Regression test for https://github.com/flutter/flutter/issues/17801
+
+      const textInTextField = 'Hello';
+
+      final semantics = SemanticsTester(tester);
+      final SemanticsOwner semanticsOwner =
+          tester.binding.pipelineOwner.semanticsOwner!;
+      final TextEditingController controller = _textEditingController()
+        ..text = textInTextField;
+      final Key key = UniqueKey();
+
+      await tester.pumpWidget(
+        overlay(
+          child: RawTextField(
+            builder: materialFrame,
+            key: key,
+            controller: controller,
+          ),
+        ),
+      );
+
+      const inputFieldId = 2;
+
+      expect(
+        semantics,
+        hasSemantics(
+          TestSemantics.root(
+            children: <TestSemantics>[
+              TestSemantics.rootChild(
+                id: 1,
+                children: <TestSemantics>[
+                  TestSemantics(
+                    id: inputFieldId,
+                    flags: <SemanticsFlag>[
+                      SemanticsFlag.isTextField,
+                      SemanticsFlag.isFocusable,
+                      SemanticsFlag.hasEnabledState,
+                      SemanticsFlag.isEnabled,
+                    ],
+                    actions: <SemanticsAction>[
+                      SemanticsAction.tap,
+                      SemanticsAction.focus,
+                    ],
+                    value: textInTextField,
+                    inputType: ui.SemanticsInputType.text,
+                    currentValueLength: 5,
+                    textDirection: TextDirection.ltr,
+                  ),
+                ],
+              ),
+            ],
+          ),
+          ignoreRect: true,
+          ignoreTransform: true,
+        ),
+      );
+
+      semanticsOwner.performAction(inputFieldId, SemanticsAction.tap);
+      await tester.pump();
+
+      expect(
+        semantics,
+        hasSemantics(
+          TestSemantics.root(
+            children: <TestSemantics>[
+              TestSemantics.rootChild(
+                id: 1,
+                children: <TestSemantics>[
+                  TestSemantics(
+                    id: inputFieldId,
+                    flags: <SemanticsFlag>[
+                      SemanticsFlag.isTextField,
+                      SemanticsFlag.isFocusable,
+                      SemanticsFlag.hasEnabledState,
+                      SemanticsFlag.isEnabled,
+                      SemanticsFlag.isFocused,
+                    ],
+                    actions: <SemanticsAction>[
+                      SemanticsAction.tap,
+                      SemanticsAction.focus,
+                      SemanticsAction.moveCursorBackwardByCharacter,
+                      SemanticsAction.moveCursorBackwardByWord,
+                      SemanticsAction.setSelection,
+                      SemanticsAction.setText,
+                      SemanticsAction.paste,
+                    ],
+                    value: textInTextField,
+                    inputType: ui.SemanticsInputType.text,
+                    currentValueLength: 5,
+                    textDirection: TextDirection.ltr,
+                    textSelection: const TextSelection(
+                      baseOffset: textInTextField.length,
+                      extentOffset: textInTextField.length,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          ignoreRect: true,
+          ignoreTransform: true,
+        ),
+      );
+
+      semantics.dispose();
+    },
+  );
+
+  testWidgets('RawTextField loses focus when disabled', (
     WidgetTester tester,
   ) async {
-    // Regression test for https://github.com/flutter/flutter/issues/17801
-
-    const textInTextField = 'Hello';
-
-    final semantics = SemanticsTester(tester);
-    final SemanticsOwner semanticsOwner = tester.binding.pipelineOwner.semanticsOwner!;
-    final TextEditingController controller = _textEditingController()..text = textInTextField;
-    final Key key = UniqueKey();
-
-    await tester.pumpWidget(
-      overlay(
-        child: RawTextField(builder: materialFrame, key: key, controller: controller),
-      ),
-    );
-
-    const inputFieldId = 2;
-
-    expect(
-      semantics,
-      hasSemantics(
-        TestSemantics.root(
-          children: <TestSemantics>[
-            TestSemantics.rootChild(
-              id: 1,
-              children: <TestSemantics>[
-                TestSemantics(
-                  id: inputFieldId,
-                  flags: <SemanticsFlag>[
-                    SemanticsFlag.isTextField,
-                    SemanticsFlag.isFocusable,
-                    SemanticsFlag.hasEnabledState,
-                    SemanticsFlag.isEnabled,
-                  ],
-                  actions: <SemanticsAction>[SemanticsAction.tap, SemanticsAction.focus],
-                  value: textInTextField,
-                  inputType: ui.SemanticsInputType.text,
-                  currentValueLength: 5,
-                  textDirection: TextDirection.ltr,
-                ),
-              ],
-            ),
-          ],
-        ),
-        ignoreRect: true,
-        ignoreTransform: true,
-      ),
-    );
-
-    semanticsOwner.performAction(inputFieldId, SemanticsAction.tap);
-    await tester.pump();
-
-    expect(
-      semantics,
-      hasSemantics(
-        TestSemantics.root(
-          children: <TestSemantics>[
-            TestSemantics.rootChild(
-              id: 1,
-              children: <TestSemantics>[
-                TestSemantics(
-                  id: inputFieldId,
-                  flags: <SemanticsFlag>[
-                    SemanticsFlag.isTextField,
-                    SemanticsFlag.isFocusable,
-                    SemanticsFlag.hasEnabledState,
-                    SemanticsFlag.isEnabled,
-                    SemanticsFlag.isFocused,
-                  ],
-                  actions: <SemanticsAction>[
-                    SemanticsAction.tap,
-                    SemanticsAction.focus,
-                    SemanticsAction.moveCursorBackwardByCharacter,
-                    SemanticsAction.moveCursorBackwardByWord,
-                    SemanticsAction.setSelection,
-                    SemanticsAction.setText,
-                    SemanticsAction.paste,
-                  ],
-                  value: textInTextField,
-                  inputType: ui.SemanticsInputType.text,
-                  currentValueLength: 5,
-                  textDirection: TextDirection.ltr,
-                  textSelection: const TextSelection(
-                    baseOffset: textInTextField.length,
-                    extentOffset: textInTextField.length,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        ignoreRect: true,
-        ignoreTransform: true,
-      ),
-    );
-
-    semantics.dispose();
-  });
-
-
-  testWidgets('RawTextField loses focus when disabled', (WidgetTester tester) async {
     final focusNode = FocusNode(debugLabel: 'RawTextField Focus Node');
     addTearDown(focusNode.dispose);
 
     await tester.pumpWidget(
-      boilerplate(child: RawTextField(builder: materialFrame, focusNode: focusNode, autofocus: true)),
+      boilerplate(
+        child: RawTextField(
+          builder: materialFrame,
+          focusNode: focusNode,
+          autofocus: true,
+        ),
+      ),
     );
     expect(focusNode.hasFocus, isTrue);
 
     await tester.pumpWidget(
-      boilerplate(child: RawTextField(builder: materialFrame, focusNode: focusNode, autofocus: true, enabled: false)),
+      boilerplate(
+        child: RawTextField(
+          builder: materialFrame,
+          focusNode: focusNode,
+          autofocus: true,
+          enabled: false,
+        ),
+      ),
     );
     expect(focusNode.hasFocus, isFalse);
 
@@ -7330,8 +8529,13 @@ void main() {
         child: Builder(
           builder: (BuildContext context) {
             return MediaQuery(
-              data: MediaQuery.of(context).copyWith(navigationMode: NavigationMode.directional),
-              child: RawTextField(builder: materialFrame, focusNode: focusNode, autofocus: true),
+              data: MediaQuery.of(context)
+                  .copyWith(navigationMode: NavigationMode.directional),
+              child: RawTextField(
+                builder: materialFrame,
+                focusNode: focusNode,
+                autofocus: true,
+              ),
             );
           },
         ),
@@ -7347,8 +8551,14 @@ void main() {
         child: Builder(
           builder: (BuildContext context) {
             return MediaQuery(
-              data: MediaQuery.of(context).copyWith(navigationMode: NavigationMode.directional),
-              child: RawTextField(builder: materialFrame, focusNode: focusNode, autofocus: true, enabled: false),
+              data: MediaQuery.of(context)
+                  .copyWith(navigationMode: NavigationMode.directional),
+              child: RawTextField(
+                builder: materialFrame,
+                focusNode: focusNode,
+                autofocus: true,
+                enabled: false,
+              ),
             );
           },
         ),
@@ -7359,11 +8569,18 @@ void main() {
     expect(focusNode.hasFocus, isTrue);
   });
 
-  testWidgets('RawTextField displays text with text direction', (WidgetTester tester) async {
+  testWidgets('RawTextField displays text with text direction', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const TestApp(
         theme: TestTheme(material2: true),
-        home: TestMaterial(child: RawTextField(builder: materialFrame, textDirection: TextDirection.rtl)),
+        home: TestMaterial(
+          child: RawTextField(
+            builder: materialFrame,
+            textDirection: TextDirection.rtl,
+          ),
+        ),
       ),
     );
 
@@ -7380,7 +8597,12 @@ void main() {
     await tester.pumpWidget(
       const TestApp(
         theme: TestTheme(material2: true),
-        home: TestMaterial(child: RawTextField(builder: materialFrame, textDirection: TextDirection.ltr)),
+        home: TestMaterial(
+          child: RawTextField(
+            builder: materialFrame,
+            textDirection: TextDirection.ltr,
+          ),
+        ),
       ),
     );
 
@@ -7395,92 +8617,108 @@ void main() {
     expect(topLeft.dx, equals(160.0));
   });
 
-
-
-
-
   // When both errorText and hintText are present, they should end up in
   // separate semantics properties: hintText in label (via Text widget merge),
   // errorText in hint (via explicit Semantics wrapper).
 
+  testWidgets(
+    'RawTextField scrolls into view but does not bounce (SingleChildScrollView)',
+    (WidgetTester tester) async {
+      // This is a regression test for https://github.com/flutter/flutter/issues/20485
 
-  testWidgets('RawTextField scrolls into view but does not bounce (SingleChildScrollView)', (
-    WidgetTester tester,
-  ) async {
-    // This is a regression test for https://github.com/flutter/flutter/issues/20485
+      final Key textField1 = UniqueKey();
+      final Key textField2 = UniqueKey();
+      final scrollController = ScrollController();
+      addTearDown(scrollController.dispose);
 
-    final Key textField1 = UniqueKey();
-    final Key textField2 = UniqueKey();
-    final scrollController = ScrollController();
-    addTearDown(scrollController.dispose);
+      double? minOffset;
+      double? maxOffset;
 
-    double? minOffset;
-    double? maxOffset;
+      scrollController.addListener(() {
+        final double offset = scrollController.offset;
+        minOffset = math.min(minOffset ?? offset, offset);
+        maxOffset = math.max(maxOffset ?? offset, offset);
+      });
 
-    scrollController.addListener(() {
-      final double offset = scrollController.offset;
-      minOffset = math.min(minOffset ?? offset, offset);
-      maxOffset = math.max(maxOffset ?? offset, offset);
-    });
-
-    Widget buildFrame(Axis scrollDirection) {
-      return TestApp(
-        home: TestScaffold(
-          body: SafeArea(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              controller: scrollController,
-              child: Column(
-                children: <Widget>[
-                  SizedBox(
-                    // visible when scrollOffset is 0.0
-                    height: 100.0,
-                    width: 100.0,
-                    child: RawTextField(builder: materialFrame, key: textField1, scrollPadding: const EdgeInsets.all(200.0)),
-                  ),
-                  const SizedBox(
-                    height: 600.0, // Same size as the frame. Initially
-                    width: 800.0, // textField2 is not visible
-                  ),
-                  SizedBox(
-                    // visible when scrollOffset is 200.0
-                    height: 100.0,
-                    width: 100.0,
-                    child: RawTextField(builder: materialFrame, key: textField2, scrollPadding: const EdgeInsets.all(200.0)),
-                  ),
-                ],
+      Widget buildFrame(Axis scrollDirection) {
+        return TestApp(
+          home: TestScaffold(
+            body: SafeArea(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                controller: scrollController,
+                child: Column(
+                  children: <Widget>[
+                    SizedBox(
+                      // visible when scrollOffset is 0.0
+                      height: 100.0,
+                      width: 100.0,
+                      child: RawTextField(
+                        builder: materialFrame,
+                        key: textField1,
+                        scrollPadding: const EdgeInsets.all(200.0),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 600.0, // Same size as the frame. Initially
+                      width: 800.0, // textField2 is not visible
+                    ),
+                    SizedBox(
+                      // visible when scrollOffset is 200.0
+                      height: 100.0,
+                      width: 100.0,
+                      child: RawTextField(
+                        builder: materialFrame,
+                        key: textField2,
+                        scrollPadding: const EdgeInsets.all(200.0),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
-    }
+        );
+      }
 
-    await tester.pumpWidget(buildFrame(Axis.vertical));
-    await tester.enterText(find.byKey(textField1), '1');
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(textField2), '2'); //scroll textField2 into view
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(textField1), '3'); //scroll textField1 back into view
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildFrame(Axis.vertical));
+      await tester.enterText(find.byKey(textField1), '1');
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(textField2),
+        '2',
+      ); //scroll textField2 into view
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(textField1),
+        '3',
+      ); //scroll textField1 back into view
+      await tester.pumpAndSettle();
 
-    expect(minOffset, 0.0);
-    expect(maxOffset, 200.0);
+      expect(minOffset, 0.0);
+      expect(maxOffset, 200.0);
 
-    minOffset = null;
-    maxOffset = null;
+      minOffset = null;
+      maxOffset = null;
 
-    await tester.pumpWidget(buildFrame(Axis.horizontal));
-    await tester.enterText(find.byKey(textField1), '1');
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(textField2), '2'); //scroll textField2 into view
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(textField1), '3'); //scroll textField1 back into view
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildFrame(Axis.horizontal));
+      await tester.enterText(find.byKey(textField1), '1');
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(textField2),
+        '2',
+      ); //scroll textField2 into view
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(textField1),
+        '3',
+      ); //scroll textField1 back into view
+      await tester.pumpAndSettle();
 
-    expect(minOffset, 0.0);
-    expect(maxOffset, 200.0);
-  });
+      expect(minOffset, 0.0);
+      expect(maxOffset, 200.0);
+    },
+  );
 
   testWidgets('RawTextField scrolls into view but does not bounce (ListView)', (
     WidgetTester tester,
@@ -7513,17 +8751,26 @@ void main() {
                   // visible when scrollOffset is 0.0
                   height: 100.0,
                   width: 100.0,
-                  child: RawTextField(builder: materialFrame, key: textField1, scrollPadding: const EdgeInsets.all(200.0)),
+                  child: RawTextField(
+                    builder: materialFrame,
+                    key: textField1,
+                    scrollPadding: const EdgeInsets.all(200.0),
+                  ),
                 ),
                 const SizedBox(
-                  height: 450.0, // 50.0 smaller than the overall frame so that both
+                  height:
+                      450.0, // 50.0 smaller than the overall frame so that both
                   width: 650.0, // textfields are always partially visible.
                 ),
                 SizedBox(
                   // visible when scrollOffset = 50.0
                   height: 100.0,
                   width: 100.0,
-                  child: RawTextField(builder: materialFrame, key: textField2, scrollPadding: const EdgeInsets.all(200.0)),
+                  child: RawTextField(
+                    builder: materialFrame,
+                    key: textField2,
+                    scrollPadding: const EdgeInsets.all(200.0),
+                  ),
                 ),
               ],
             ),
@@ -7533,11 +8780,20 @@ void main() {
     }
 
     await tester.pumpWidget(buildFrame(Axis.vertical));
-    await tester.enterText(find.byKey(textField1), '1'); // textfield1 is visible
+    await tester.enterText(
+      find.byKey(textField1),
+      '1',
+    ); // textfield1 is visible
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(textField2), '2'); //scroll textField2 into view
+    await tester.enterText(
+      find.byKey(textField2),
+      '2',
+    ); //scroll textField2 into view
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(textField1), '3'); //scroll textField1 back into view
+    await tester.enterText(
+      find.byKey(textField1),
+      '3',
+    ); //scroll textField1 back into view
     await tester.pumpAndSettle();
 
     expect(minOffset, 0.0);
@@ -7547,11 +8803,20 @@ void main() {
     maxOffset = null;
 
     await tester.pumpWidget(buildFrame(Axis.horizontal));
-    await tester.enterText(find.byKey(textField1), '1'); // textfield1 is visible
+    await tester.enterText(
+      find.byKey(textField1),
+      '1',
+    ); // textfield1 is visible
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(textField2), '2'); //scroll textField2 into view
+    await tester.enterText(
+      find.byKey(textField2),
+      '2',
+    ); //scroll textField2 into view
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(textField1), '3'); //scroll textField1 back into view
+    await tester.enterText(
+      find.byKey(textField1),
+      '3',
+    ); //scroll textField1 back into view
     await tester.pumpAndSettle();
 
     expect(minOffset, 0.0);
@@ -7562,7 +8827,8 @@ void main() {
     var tapCount = 0;
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, 
+        child: RawTextField(
+          builder: materialFrame,
           onTap: () {
             tapCount += 1;
           },
@@ -7581,11 +8847,14 @@ void main() {
     expect(tapCount, 3);
   });
 
-  testWidgets('onTap is not called, field is disabled', (WidgetTester tester) async {
+  testWidgets('onTap is not called, field is disabled', (
+    WidgetTester tester,
+  ) async {
     var tapCount = 0;
     await tester.pumpWidget(
       overlay(
-        child: RawTextField(builder: materialFrame, 
+        child: RawTextField(
+          builder: materialFrame,
           enabled: false,
           onTap: () {
             tapCount += 1;
@@ -7618,7 +8887,11 @@ void main() {
               children: <Widget>[
                 IntrinsicWidth(
                   stepWidth: stepWidth,
-                  child: RawTextField(builder: materialFrame, textAlign: textAlign, cursorWidth: cursorWidth),
+                  child: RawTextField(
+                    builder: materialFrame,
+                    textAlign: textAlign,
+                    cursorWidth: cursorWidth,
+                  ),
                 ),
               ],
             ),
@@ -7641,7 +8914,11 @@ void main() {
     // A wide cursor is counted in the width of the text and causes the
     // RawTextField to increase to twice the stepWidth.
     await tester.pumpWidget(
-      buildFrame(stepWidth: stepWidth, cursorWidth: 18.0, textAlign: TextAlign.left),
+      buildFrame(
+        stepWidth: stepWidth,
+        cursorWidth: 18.0,
+        textAlign: TextAlign.left,
+      ),
     );
     await tester.enterText(find.byType(RawTextField), text);
     await tester.pumpAndSettle();
@@ -7653,7 +8930,11 @@ void main() {
     const widthOfChar = 16.0;
     const caretGap = 1.0;
     await tester.pumpWidget(
-      buildFrame(stepWidth: stepWidth, cursorWidth: 18.0, textAlign: TextAlign.left),
+      buildFrame(
+        stepWidth: stepWidth,
+        cursorWidth: 18.0,
+        textAlign: TextAlign.left,
+      ),
     );
     await tester.enterText(find.byType(RawTextField), text);
     await tester.pumpAndSettle();
@@ -7662,7 +8943,11 @@ void main() {
       widthOfChar * text.length + 18.0 + caretGap,
     );
     await tester.pumpWidget(
-      buildFrame(stepWidth: stepWidth, cursorWidth: 18.0, textAlign: TextAlign.right),
+      buildFrame(
+        stepWidth: stepWidth,
+        cursorWidth: 18.0,
+        textAlign: TextAlign.right,
+      ),
     );
     await tester.enterText(find.byType(RawTextField), text);
     await tester.pumpAndSettle();
@@ -7672,19 +8957,22 @@ void main() {
     );
   });
 
-
-
-
   testWidgets('style enforces required fields', (WidgetTester tester) async {
     Widget buildFrame(TextStyle style) {
       return TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, style: style)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, style: style),
+        ),
       );
     }
 
     await tester.pumpWidget(
       buildFrame(
-        const TextStyle(inherit: false, fontSize: 12.0, textBaseline: TextBaseline.alphabetic),
+        const TextStyle(
+          inherit: false,
+          fontSize: 12.0,
+          textBaseline: TextBaseline.alphabetic,
+        ),
       ),
     );
     expect(tester.takeException(), isNull);
@@ -7693,36 +8981,52 @@ void main() {
     await tester.pumpWidget(buildFrame(const TextStyle(fontSize: 12.0)));
     expect(tester.takeException(), isNull);
 
-    await tester.pumpWidget(buildFrame(const TextStyle(inherit: false, fontSize: 12.0)));
+    await tester.pumpWidget(
+      buildFrame(const TextStyle(inherit: false, fontSize: 12.0)),
+    );
     expect(tester.takeException(), isNotNull);
   });
 
-  testWidgets('tap moves cursor to the edge of the word it tapped', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(
-      text: 'Atwater Peel Sherbrooke Bonaventure',
-    );
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+  testWidgets(
+    'tap moves cursor to the edge of the word it tapped',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController(
+        text: 'Atwater Peel Sherbrooke Bonaventure',
+      );
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
+          ),
         ),
-      ),
-    );
+      );
 
-    final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
-    await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
-    await tester.pump();
+      await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
+      await tester.pump();
 
-    // We moved the cursor.
-    expect(
-      controller.selection,
-      const TextSelection.collapsed(offset: 7, affinity: TextAffinity.upstream),
-    );
+      // We moved the cursor.
+      expect(
+        controller.selection,
+        const TextSelection.collapsed(
+          offset: 7,
+          affinity: TextAffinity.upstream,
+        ),
+      );
 
-    // But don't trigger the toolbar.
-    _expectNoCupertinoToolbar();
-  }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}));
+      // But don't trigger the toolbar.
+      _expectNoCupertinoToolbar();
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
+  );
 
   testWidgets(
     'tap with a mouse does not move cursor to the edge of the word',
@@ -7733,12 +9037,19 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       final TestGesture gesture = await tester.startGesture(
         textfieldStart + const Offset(50.0, 9.0),
@@ -7765,12 +9076,19 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
       await tester.pump();
@@ -7797,16 +9115,25 @@ void main() {
       );
       // On iOS/iPadOS, during a tap we select the edge of the word closest to the tap.
       // On macOS, we select the precise position of the tap.
-      final isTargetPlatformMobile = defaultTargetPlatform == TargetPlatform.iOS;
+      final isTargetPlatformMobile =
+          defaultTargetPlatform == TargetPlatform.iOS;
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset pos = textOffsetToPosition(tester, 6); // Index of 'Atwate|r'.
+      final Offset pos = textOffsetToPosition(
+        tester,
+        6,
+      ); // Index of 'Atwate|r'.
 
       await tester.tapAt(pos);
       await tester.pump(const Duration(milliseconds: 500));
@@ -7831,88 +9158,100 @@ void main() {
     }),
   );
 
-  testWidgets('Tapping on a collapsed selection toggles the toolbar', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(
-      text: 'Atwater Peel Sherbrooke Bonaventure Angrignon Peel Côte-des-Neigse Atwater Peel Sherbrooke Bonaventure Angrignon Peel Côte-des-Neiges',
-    );
-    // On iOS/iPadOS, during a tap we select the edge of the word closest to the tap.
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, controller: controller, maxLines: 2)),
+  testWidgets(
+    'Tapping on a collapsed selection toggles the toolbar',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController(
+        text: 'Atwater Peel Sherbrooke Bonaventure Angrignon Peel Côte-des-Neigse Atwater Peel Sherbrooke Bonaventure Angrignon Peel Côte-des-Neiges',
+      );
+      // On iOS/iPadOS, during a tap we select the edge of the word closest to the tap.
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+                maxLines: 2,
+              ),
+            ),
+          ),
         ),
-      ),
-    );
+      );
 
-    final double lineHeight = findRenderEditable(tester).preferredLineHeight;
-    final Offset begPos = textOffsetToPosition(tester, 0);
-    final Offset endPos =
-        textOffsetToPosition(tester, 35) +
-        const Offset(
-          200.0,
-          0.0,
-        ); // Index of 'Bonaventure|' + Offset(200.0,0), which is at the end of the first line.
-    final Offset vPos = textOffsetToPosition(tester, 29); // Index of 'Bonav|enture'.
-    final Offset wPos = textOffsetToPosition(tester, 3); // Index of 'Atw|ater'.
+      final double lineHeight = findRenderEditable(tester).preferredLineHeight;
+      final Offset begPos = textOffsetToPosition(tester, 0);
+      final Offset endPos =
+          textOffsetToPosition(tester, 35) + const Offset(200.0, 0.0); // Index of 'Bonaventure|' + Offset(200.0,0), which is at the end of the first line.
+      final Offset vPos = textOffsetToPosition(
+        tester,
+        29,
+      ); // Index of 'Bonav|enture'.
+      final Offset wPos = textOffsetToPosition(
+        tester,
+        3,
+      ); // Index of 'Atw|ater'.
 
-    // This tap just puts the cursor somewhere different than where the double
-    // tap will occur to test that the double tap moves the existing cursor first.
-    await tester.tapAt(wPos);
-    await tester.pump(const Duration(milliseconds: 500));
+      // This tap just puts the cursor somewhere different than where the double
+      // tap will occur to test that the double tap moves the existing cursor first.
+      await tester.tapAt(wPos);
+      await tester.pump(const Duration(milliseconds: 500));
 
-    await tester.tapAt(vPos);
-    await tester.pump(const Duration(milliseconds: 500));
-    // First tap moved the cursor. Here we tap the position where 'v' is located.
-    // On iOS this will select the closest word edge, in this case the cursor is placed
-    // at the end of the word 'Bonaventure|'.
-    expect(controller.selection.isCollapsed, true);
-    expect(controller.selection.baseOffset, 35);
-    _expectNoCupertinoToolbar();
+      await tester.tapAt(vPos);
+      await tester.pump(const Duration(milliseconds: 500));
+      // First tap moved the cursor. Here we tap the position where 'v' is located.
+      // On iOS this will select the closest word edge, in this case the cursor is placed
+      // at the end of the word 'Bonaventure|'.
+      expect(controller.selection.isCollapsed, true);
+      expect(controller.selection.baseOffset, 35);
+      _expectNoCupertinoToolbar();
 
-    await tester.tapAt(vPos);
-    await tester.pumpAndSettle(const Duration(milliseconds: 500));
-    // Second tap toggles the toolbar. Here we tap on 'v' again, and select the word edge. Since
-    // the selection has not changed we toggle the toolbar.
-    expect(controller.selection.isCollapsed, true);
-    expect(controller.selection.baseOffset, 35);
-    _expectCupertinoToolbarForCollapsedSelection();
+      await tester.tapAt(vPos);
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+      // Second tap toggles the toolbar. Here we tap on 'v' again, and select the word edge. Since
+      // the selection has not changed we toggle the toolbar.
+      expect(controller.selection.isCollapsed, true);
+      expect(controller.selection.baseOffset, 35);
+      _expectCupertinoToolbarForCollapsedSelection();
 
-    // Tap the 'v' position again to hide the toolbar.
-    await tester.tapAt(vPos);
-    await tester.pumpAndSettle();
-    expect(controller.selection.isCollapsed, true);
-    expect(controller.selection.baseOffset, 35);
-    _expectNoCupertinoToolbar();
+      // Tap the 'v' position again to hide the toolbar.
+      await tester.tapAt(vPos);
+      await tester.pumpAndSettle();
+      expect(controller.selection.isCollapsed, true);
+      expect(controller.selection.baseOffset, 35);
+      _expectNoCupertinoToolbar();
 
-    // Long press at the end of the first line to move the cursor to the end of the first line
-    // where the word wrap is. Since there is a word wrap here, and the direction of the text is LTR,
-    // the TextAffinity will be upstream and against the natural direction. The toolbar is also
-    // shown after a long press.
-    await tester.longPressAt(endPos);
-    await tester.pumpAndSettle(const Duration(milliseconds: 500));
-    expect(controller.selection.isCollapsed, true);
-    expect(controller.selection.baseOffset, 46);
-    expect(controller.selection.affinity, TextAffinity.upstream);
-    _expectCupertinoToolbarForCollapsedSelection();
+      // Long press at the end of the first line to move the cursor to the end of the first line
+      // where the word wrap is. Since there is a word wrap here, and the direction of the text is LTR,
+      // the TextAffinity will be upstream and against the natural direction. The toolbar is also
+      // shown after a long press.
+      await tester.longPressAt(endPos);
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+      expect(controller.selection.isCollapsed, true);
+      expect(controller.selection.baseOffset, 46);
+      expect(controller.selection.affinity, TextAffinity.upstream);
+      _expectCupertinoToolbarForCollapsedSelection();
 
-    // Tap at the same position to toggle the toolbar.
-    await tester.tapAt(endPos);
-    await tester.pumpAndSettle();
-    expect(controller.selection.isCollapsed, true);
-    expect(controller.selection.baseOffset, 46);
-    expect(controller.selection.affinity, TextAffinity.upstream);
-    _expectNoCupertinoToolbar();
+      // Tap at the same position to toggle the toolbar.
+      await tester.tapAt(endPos);
+      await tester.pumpAndSettle();
+      expect(controller.selection.isCollapsed, true);
+      expect(controller.selection.baseOffset, 46);
+      expect(controller.selection.affinity, TextAffinity.upstream);
+      _expectNoCupertinoToolbar();
 
-    // Tap at the beginning of the second line to move the cursor to the front of the first word on the
-    // second line, where the word wrap is. Since there is a word wrap here, and the direction of the text is LTR,
-    // the TextAffinity will be downstream and following the natural direction. The toolbar will be hidden after this tap.
-    await tester.tapAt(begPos + Offset(0.0, lineHeight));
-    await tester.pumpAndSettle();
-    expect(controller.selection.isCollapsed, true);
-    expect(controller.selection.baseOffset, 46);
-    expect(controller.selection.affinity, TextAffinity.downstream);
-    _expectNoCupertinoToolbar();
-  }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}));
+      // Tap at the beginning of the second line to move the cursor to the front of the first word on the
+      // second line, where the word wrap is. Since there is a word wrap here, and the direction of the text is LTR,
+      // the TextAffinity will be downstream and following the natural direction. The toolbar will be hidden after this tap.
+      await tester.tapAt(begPos + Offset(0.0, lineHeight));
+      await tester.pumpAndSettle();
+      expect(controller.selection.isCollapsed, true);
+      expect(controller.selection.baseOffset, 46);
+      expect(controller.selection.affinity, TextAffinity.downstream);
+      _expectNoCupertinoToolbar();
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
+  );
 
   testWidgets(
     'Tapping on a non-collapsed selection toggles the toolbar and retains the selection',
@@ -7924,14 +9263,26 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset vPos = textOffsetToPosition(tester, 29); // Index of 'Bonav|enture'.
-      final Offset ePos = textOffsetToPosition(tester, 35) + const Offset(7.0, 0.0); // Index of 'Bonaventure|' + Offset(7.0,0), which taps slightly to the right of the end of the text.
-      final Offset wPos = textOffsetToPosition(tester, 3); // Index of 'Atw|ater'.
+      final Offset vPos = textOffsetToPosition(
+        tester,
+        29,
+      ); // Index of 'Bonav|enture'.
+      final Offset ePos =
+          textOffsetToPosition(tester, 35) + const Offset(7.0, 0.0); // Index of 'Bonaventure|' + Offset(7.0,0), which taps slightly to the right of the end of the text.
+      final Offset wPos = textOffsetToPosition(
+        tester,
+        3,
+      ); // Index of 'Atw|ater'.
 
       // This tap just puts the cursor somewhere different than where the double
       // tap will occur to test that the double tap moves the existing cursor first.
@@ -7947,7 +9298,10 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
       // Second tap selects the word around the cursor.
-      expect(controller.selection, const TextSelection(baseOffset: 24, extentOffset: 35));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 24, extentOffset: 35),
+      );
 
       // The toolbar shows up.
       _expectCupertinoToolbarForPartialSelection();
@@ -7955,13 +9309,19 @@ void main() {
       // Tap the selected word to hide the toolbar and retain the selection.
       await tester.tapAt(vPos);
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 24, extentOffset: 35));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 24, extentOffset: 35),
+      );
       _expectNoCupertinoToolbar();
 
       // Tap the selected word to show the toolbar and retain the selection.
       await tester.tapAt(vPos);
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 24, extentOffset: 35));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 24, extentOffset: 35),
+      );
       _expectCupertinoToolbarForPartialSelection();
 
       // Tap past the selected word to move the cursor and hide the toolbar.
@@ -7974,55 +9334,80 @@ void main() {
     variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
   );
 
-  testWidgets('double tap selects word and first tap of double tap moves cursor (iOS)', (
+  testWidgets(
+    'double tap selects word and first tap of double tap moves cursor (iOS)',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController(
+        text: 'Atwater Peel Sherbrooke Bonaventure',
+      );
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final Offset pPos = textOffsetToPosition(tester, 9); // Index of 'P|eel'.
+      final Offset wPos = textOffsetToPosition(
+        tester,
+        3,
+      ); // Index of 'Atw|ater'.
+
+      // This tap just puts the cursor somewhere different than where the double
+      // tap will occur to test that the double tap moves the existing cursor first.
+      await tester.tapAt(wPos);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      await tester.tapAt(pPos);
+      await tester.pump(const Duration(milliseconds: 50));
+      // First tap moved the cursor.
+      expect(
+        controller.selection,
+        const TextSelection.collapsed(
+          offset: 12,
+          affinity: TextAffinity.upstream,
+        ),
+      );
+      await tester.tapAt(pPos);
+      await tester.pumpAndSettle();
+
+      // Second tap selects the word around the cursor.
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 8, extentOffset: 12),
+      );
+
+      // The toolbar shows up.
+      _expectCupertinoToolbarForPartialSelection();
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
+  );
+
+  testWidgets('iOS selectWordEdge works correctly', (
     WidgetTester tester,
   ) async {
     final TextEditingController controller = _textEditingController(
-      text: 'Atwater Peel Sherbrooke Bonaventure',
+      text: 'blah1 blah2',
     );
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+          child: RawTextField(builder: materialFrame, controller: controller),
         ),
       ),
     );
 
-    final Offset pPos = textOffsetToPosition(tester, 9); // Index of 'P|eel'.
-    final Offset wPos = textOffsetToPosition(tester, 3); // Index of 'Atw|ater'.
-
-    // This tap just puts the cursor somewhere different than where the double
-    // tap will occur to test that the double tap moves the existing cursor first.
-    await tester.tapAt(wPos);
-    await tester.pump(const Duration(milliseconds: 500));
-
-    await tester.tapAt(pPos);
-    await tester.pump(const Duration(milliseconds: 50));
-    // First tap moved the cursor.
+    // Initially, the menu is not shown and there is no selection.
     expect(
       controller.selection,
-      const TextSelection.collapsed(offset: 12, affinity: TextAffinity.upstream),
+      const TextSelection(baseOffset: -1, extentOffset: -1),
     );
-    await tester.tapAt(pPos);
-    await tester.pumpAndSettle();
-
-    // Second tap selects the word around the cursor.
-    expect(controller.selection, const TextSelection(baseOffset: 8, extentOffset: 12));
-
-    // The toolbar shows up.
-    _expectCupertinoToolbarForPartialSelection();
-  }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}));
-
-  testWidgets('iOS selectWordEdge works correctly', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(text: 'blah1 blah2');
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
-      ),
-    );
-
-    // Initially, the menu is not shown and there is no selection.
-    expect(controller.selection, const TextSelection(baseOffset: -1, extentOffset: -1));
     final Offset pos1 = textOffsetToPosition(tester, 1);
     TestGesture gesture = await tester.startGesture(pos1);
     await tester.pump();
@@ -8051,13 +9436,20 @@ void main() {
         TestApp(
           home: TestMaterial(
             child: Center(
-              child: RawTextField(builder: materialFrame, obscureText: true, readOnly: true, controller: controller),
+              child: RawTextField(
+                builder: materialFrame,
+                obscureText: true,
+                readOnly: true,
+                controller: controller,
+              ),
             ),
           ),
         ),
       );
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       // This tap just puts the cursor somewhere different than where the double
       // tap will occur to test that the double tap moves the existing cursor first.
@@ -8092,12 +9484,19 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       // This tap just puts the cursor somewhere different than where the double
       // tap will occur to test that the double tap moves the existing cursor first.
@@ -8112,7 +9511,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Second tap selects the word around the cursor.
-      expect(controller.selection, const TextSelection(baseOffset: 8, extentOffset: 12));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 8, extentOffset: 12),
+      );
 
       // The toolbar shows up.
       _expectMaterialToolbarForPartialSelection();
@@ -8125,19 +9527,29 @@ void main() {
     }),
   );
 
-
-
-  testWidgets('selectionControls is passed to EditableText', (WidgetTester tester) async {
+  testWidgets('selectionControls is passed to EditableText', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: TestScaffold(body: RawTextField(builder: materialFrame, selectionControls: RawTextSelectionControls.platform(TargetPlatform.android))),
+          child: TestScaffold(
+            body: RawTextField(
+              builder: materialFrame,
+              selectionControls: RawTextSelectionControls.platform(
+                TargetPlatform.android,
+              ),
+            ),
+          ),
         ),
       ),
     );
 
     final EditableText widget = tester.widget(find.byType(EditableText));
-    expect(widget.selectionControls, equals(RawTextSelectionControls.platform(TargetPlatform.android)));
+    expect(
+      widget.selectionControls,
+      equals(RawTextSelectionControls.platform(TargetPlatform.android)),
+    );
   });
 
   testWidgets('Can double click + drag with a mouse to select word by word', (
@@ -8148,7 +9560,11 @@ void main() {
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+          child: RawTextField(
+            builder: materialFrame,
+            dragStartBehavior: DragStartBehavior.down,
+            controller: controller,
+          ),
         ),
       ),
     );
@@ -8161,7 +9577,10 @@ void main() {
     final Offset hPos = textOffsetToPosition(tester, testValue.indexOf('h'));
 
     // Tap on text field to gain focus, and set selection to '|e'.
-    final TestGesture gesture = await tester.startGesture(ePos, kind: PointerDeviceKind.mouse);
+    final TestGesture gesture = await tester.startGesture(
+      ePos,
+      kind: PointerDeviceKind.mouse,
+    );
     await tester.pump();
     await gesture.up();
     await tester.pump();
@@ -8185,13 +9604,19 @@ void main() {
     expect(controller.selection.extentOffset, testValue.indexOf('i') + 1);
   });
 
-  testWidgets('Can double tap + drag to select word by word', (WidgetTester tester) async {
+  testWidgets('Can double tap + drag to select word by word', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController();
 
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+          child: RawTextField(
+            builder: materialFrame,
+            dragStartBehavior: DragStartBehavior.down,
+            controller: controller,
+          ),
         ),
       ),
     );
@@ -8252,13 +9677,15 @@ void main() {
       (WidgetTester tester) async {
         // TODO(Renzo-Olivares): Enable for iOS, currently broken because selection overlay blocks the TextSelectionGestureDetector https://github.com/flutter/flutter/issues/123415.
         final TextEditingController controller = _textEditingController();
-        final isTargetPlatformApple = defaultTargetPlatform == TargetPlatform.iOS;
+        final isTargetPlatformApple =
+            defaultTargetPlatform == TargetPlatform.iOS;
 
         await tester.pumpWidget(
           TestApp(
             theme: const TestTheme(material2: true),
             home: TestMaterial(
-              child: RawTextField(builder: materialFrame, 
+              child: RawTextField(
+                builder: materialFrame,
                 dragStartBehavior: DragStartBehavior.down,
                 controller: controller,
                 maxLines: null,
@@ -8290,7 +9717,10 @@ void main() {
         await tester.pump();
 
         expect(controller.selection.baseOffset, isTargetPlatformApple ? 4 : 6);
-        expect(controller.selection.extentOffset, isTargetPlatformApple ? 6 : 7);
+        expect(
+          controller.selection.extentOffset,
+          isTargetPlatformApple ? 6 : 7,
+        );
 
         // Here we tap on same position again, to register a triple tap. This will select
         // the paragraph at the tapped position.
@@ -8317,7 +9747,8 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               dragStartBehavior: DragStartBehavior.down,
               controller: controller,
               maxLines: null,
@@ -8331,7 +9762,8 @@ void main() {
       expect(controller.value.text, testValueB);
 
       final Offset firstLinePos =
-          tester.getTopLeft(find.byType(RawTextField)) + const Offset(50.0, 9.0);
+          tester.getTopLeft(find.byType(RawTextField)) +
+          const Offset(50.0, 9.0);
 
       // Tap on text field to gain focus, and move the selection.
       final TestGesture gesture = await tester.startGesture(firstLinePos);
@@ -8372,7 +9804,8 @@ void main() {
         await tester.pumpWidget(
           TestApp(
             home: TestMaterial(
-              child: RawTextField(builder: materialFrame, 
+              child: RawTextField(
+                builder: materialFrame,
                 dragStartBehavior: DragStartBehavior.down,
                 controller: controller,
                 maxLines: null,
@@ -8418,65 +9851,72 @@ void main() {
         expect(controller.selection.baseOffset, 38);
         expect(controller.selection.extentOffset, 57);
       },
-      variant: TargetPlatformVariant.all(excluding: <TargetPlatform>{TargetPlatform.linux}),
+      variant: TargetPlatformVariant.all(
+        excluding: <TargetPlatform>{TargetPlatform.linux},
+      ),
     );
 
-    testWidgets('Triple click at the end of text should select the previous paragraph', (
-      WidgetTester tester,
-    ) async {
-      // Regression test for https://github.com/flutter/flutter/issues/132126.
-      final TextEditingController controller = _textEditingController();
+    testWidgets(
+      'Triple click at the end of text should select the previous paragraph',
+      (WidgetTester tester) async {
+        // Regression test for https://github.com/flutter/flutter/issues/132126.
+        final TextEditingController controller = _textEditingController();
 
-      await tester.pumpWidget(
-        TestApp(
-          home: TestMaterial(
-            child: RawTextField(builder: materialFrame, 
-              dragStartBehavior: DragStartBehavior.down,
-              controller: controller,
-              maxLines: null,
+        await tester.pumpWidget(
+          TestApp(
+            home: TestMaterial(
+              child: RawTextField(
+                builder: materialFrame,
+                dragStartBehavior: DragStartBehavior.down,
+                controller: controller,
+                maxLines: null,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.enterText(find.byType(RawTextField), testValueB);
-      await skipPastScrollingAnimation(tester);
-      expect(controller.value.text, testValueB);
+        await tester.enterText(find.byType(RawTextField), testValueB);
+        await skipPastScrollingAnimation(tester);
+        expect(controller.value.text, testValueB);
 
-      final Offset endOfTextPos = textOffsetToPosition(tester, 74);
+        final Offset endOfTextPos = textOffsetToPosition(tester, 74);
 
-      // Click on text field to gain focus, and move the selection.
-      final TestGesture gesture = await tester.startGesture(
-        endOfTextPos,
-        kind: PointerDeviceKind.mouse,
-      );
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
+        // Click on text field to gain focus, and move the selection.
+        final TestGesture gesture = await tester.startGesture(
+          endOfTextPos,
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
 
-      expect(controller.selection.isCollapsed, true);
-      expect(controller.selection.baseOffset, 74);
+        expect(controller.selection.isCollapsed, true);
+        expect(controller.selection.baseOffset, 74);
 
-      // Here we click on same position again, to register a double click.
-      await gesture.down(endOfTextPos);
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
+        // Here we click on same position again, to register a double click.
+        await gesture.down(endOfTextPos);
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
 
-      expect(controller.selection.baseOffset, 74);
-      expect(controller.selection.extentOffset, 74);
+        expect(controller.selection.baseOffset, 74);
+        expect(controller.selection.extentOffset, 74);
 
-      // Here we click on same position again, to register a triple click. This will select
-      // the paragraph at the clicked position.
-      await gesture.down(endOfTextPos);
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
-      await tester.pumpAndSettle();
+        // Here we click on same position again, to register a triple click. This will select
+        // the paragraph at the clicked position.
+        await gesture.down(endOfTextPos);
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
+        await tester.pumpAndSettle();
 
-      expect(controller.selection.baseOffset, 57);
-      expect(controller.selection.extentOffset, 74);
-    }, variant: TargetPlatformVariant.all(excluding: <TargetPlatform>{TargetPlatform.linux}));
+        expect(controller.selection.baseOffset, 57);
+        expect(controller.selection.extentOffset, 74);
+      },
+      variant: TargetPlatformVariant.all(
+        excluding: <TargetPlatform>{TargetPlatform.linux},
+      ),
+    );
 
     testWidgets(
       'triple tap chains work on Non-Apple mobile platforms',
@@ -8488,12 +9928,19 @@ void main() {
           TestApp(
             theme: const TestTheme(material2: true),
             home: TestMaterial(
-              child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+              child: Center(
+                child: RawTextField(
+                  builder: materialFrame,
+                  controller: controller,
+                ),
+              ),
             ),
           ),
         );
 
-        final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+        final Offset textfieldStart = tester.getTopLeft(
+          find.byType(RawTextField),
+        );
 
         await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
         await tester.pump(const Duration(milliseconds: 50));
@@ -8501,12 +9948,18 @@ void main() {
         expect(controller.selection.baseOffset, 3);
         await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
         await tester.pump();
-        expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 7),
+        );
         _expectMaterialToolbarForPartialSelection();
 
         await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
         await tester.pumpAndSettle();
-        expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 35));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 35),
+        );
         // Triple tap selecting the same paragraph somewhere else is fine.
         await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
         await tester.pump(const Duration(milliseconds: 50));
@@ -8517,13 +9970,19 @@ void main() {
         // Second tap shows the toolbar and selects the word.
         await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
         await tester.pump();
-        expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 7),
+        );
         _expectMaterialToolbarForPartialSelection();
 
         // Third tap shows the toolbar and selects the paragraph.
         await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
         await tester.pumpAndSettle();
-        expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 35));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 35),
+        );
         _expectMaterialToolbarForFullSelection();
 
         await tester.tapAt(textfieldStart + const Offset(150.0, 9.0));
@@ -8535,13 +9994,19 @@ void main() {
         // Second tap selects the word.
         await tester.tapAt(textfieldStart + const Offset(150.0, 9.0));
         await tester.pump();
-        expect(controller.selection, const TextSelection(baseOffset: 8, extentOffset: 12));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 8, extentOffset: 12),
+        );
         _expectMaterialToolbarForPartialSelection();
 
         // Third tap selects the paragraph and shows the toolbar.
         await tester.tapAt(textfieldStart + const Offset(150.0, 9.0));
         await tester.pumpAndSettle();
-        expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 35));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 35),
+        );
         _expectMaterialToolbarForFullSelection();
       },
       variant: const TargetPlatformVariant(<TargetPlatform>{
@@ -8550,84 +10015,133 @@ void main() {
       }),
     );
 
-    testWidgets('triple tap chains work on Apple platforms', (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(
-        text: 'Atwater Peel Sherbrooke Bonaventure\nThe fox jumped over the fence.',
-      );
-      await tester.pumpWidget(
-        TestApp(
-          theme: const TestTheme(material2: true),
-          home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller, maxLines: null)),
+    testWidgets(
+      'triple tap chains work on Apple platforms',
+      (WidgetTester tester) async {
+        final TextEditingController controller = _textEditingController(
+          text: 'Atwater Peel Sherbrooke Bonaventure\nThe fox jumped over the fence.',
+        );
+        await tester.pumpWidget(
+          TestApp(
+            theme: const TestTheme(material2: true),
+            home: TestMaterial(
+              child: Center(
+                child: RawTextField(
+                  builder: materialFrame,
+                  controller: controller,
+                  maxLines: null,
+                ),
+              ),
+            ),
           ),
-        ),
-      );
+        );
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+        final Offset textfieldStart = tester.getTopLeft(
+          find.byType(RawTextField),
+        );
 
-      await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(controller.selection.isCollapsed, true);
-      expect(controller.selection.baseOffset, 7);
-      await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
-      await tester.pump();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
-      _expectCupertinoToolbarForPartialSelection();
+        await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(controller.selection.isCollapsed, true);
+        expect(controller.selection.baseOffset, 7);
+        await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
+        await tester.pump();
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 7),
+        );
+        _expectCupertinoToolbarForPartialSelection();
 
-      await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
-      await tester.pumpAndSettle(kDoubleTapTimeout);
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 36));
-      // Triple tap selecting the same paragraph somewhere else is fine.
-      await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
-      await tester.pump(const Duration(milliseconds: 50));
-      // First tap hides the toolbar and retains the selection.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 36));
-      _expectNoCupertinoToolbar();
-      // Second tap shows the toolbar and selects the word.
-      await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
-      await tester.pump();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
-      _expectCupertinoToolbarForPartialSelection();
+        await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
+        await tester.pumpAndSettle(kDoubleTapTimeout);
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 36),
+        );
+        // Triple tap selecting the same paragraph somewhere else is fine.
+        await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
+        await tester.pump(const Duration(milliseconds: 50));
+        // First tap hides the toolbar and retains the selection.
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 36),
+        );
+        _expectNoCupertinoToolbar();
+        // Second tap shows the toolbar and selects the word.
+        await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
+        await tester.pump();
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 7),
+        );
+        _expectCupertinoToolbarForPartialSelection();
 
-      // Third tap shows the toolbar and selects the paragraph.
-      await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
-      await tester.pumpAndSettle(kDoubleTapTimeout);
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 36));
-      _expectCupertinoToolbarForPartialSelection();
+        // Third tap shows the toolbar and selects the paragraph.
+        await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
+        await tester.pumpAndSettle(kDoubleTapTimeout);
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 36),
+        );
+        _expectCupertinoToolbarForPartialSelection();
 
-      await tester.tapAt(textfieldStart + const Offset(150.0, 50.0));
-      await tester.pump(const Duration(milliseconds: 50));
-      // First tap moved the cursor and hid the toolbar.
-      expect(
-        controller.selection,
-        const TextSelection.collapsed(offset: 50, affinity: TextAffinity.upstream),
-      );
-      _expectNoCupertinoToolbar();
-      // Second tap selects the word.
-      await tester.tapAt(textfieldStart + const Offset(150.0, 50.0));
-      await tester.pump();
-      expect(controller.selection, const TextSelection(baseOffset: 44, extentOffset: 50));
-      _expectCupertinoToolbarForPartialSelection();
+        await tester.tapAt(textfieldStart + const Offset(150.0, 50.0));
+        await tester.pump(const Duration(milliseconds: 50));
+        // First tap moved the cursor and hid the toolbar.
+        expect(
+          controller.selection,
+          const TextSelection.collapsed(
+            offset: 50,
+            affinity: TextAffinity.upstream,
+          ),
+        );
+        _expectNoCupertinoToolbar();
+        // Second tap selects the word.
+        await tester.tapAt(textfieldStart + const Offset(150.0, 50.0));
+        await tester.pump();
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 44, extentOffset: 50),
+        );
+        _expectCupertinoToolbarForPartialSelection();
 
-      // Third tap selects the paragraph and shows the toolbar.
-      await tester.tapAt(textfieldStart + const Offset(150.0, 50.0));
-      await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 36, extentOffset: 66));
-      _expectCupertinoToolbarForPartialSelection();
-    }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}));
+        // Third tap selects the paragraph and shows the toolbar.
+        await tester.tapAt(textfieldStart + const Offset(150.0, 50.0));
+        await tester.pumpAndSettle();
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 36, extentOffset: 66),
+        );
+        _expectCupertinoToolbarForPartialSelection();
+      },
+      variant: const TargetPlatformVariant(<TargetPlatform>{
+        TargetPlatform.iOS,
+      }),
+    );
 
     testWidgets('triple click chains work', (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: testValueA);
+      final TextEditingController controller = _textEditingController(
+        text: testValueA,
+      );
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller, maxLines: null)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+                maxLines: null,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textFieldStart = tester.getTopLeft(find.byType(RawTextField));
-      final platformSelectsByLine = defaultTargetPlatform == TargetPlatform.linux;
+      final Offset textFieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
+      final platformSelectsByLine =
+          defaultTargetPlatform == TargetPlatform.linux;
 
       // First click moves the cursor to the point of the click, not the edge of
       // the clicked word.
@@ -8647,7 +10161,10 @@ void main() {
       await tester.pump();
       await gesture.up();
       await tester.pump();
-      expect(controller.selection, const TextSelection(baseOffset: 11, extentOffset: 15));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 11, extentOffset: 15),
+      );
 
       // Triple click selects the paragraph.
       await gesture.down(textFieldStart + const Offset(210.0, 9.0));
@@ -8658,7 +10175,10 @@ void main() {
       await tester.pumpAndSettle(kDoubleTapTimeout);
       expect(
         controller.selection,
-        TextSelection(baseOffset: 0, extentOffset: platformSelectsByLine ? 19 : 20),
+        TextSelection(
+          baseOffset: 0,
+          extentOffset: platformSelectsByLine ? 19 : 20,
+        ),
       );
 
       // Triple click selecting the same paragraph somewhere else is fine.
@@ -8673,7 +10193,10 @@ void main() {
       await gesture.up();
       await tester.pump();
       // Second click selected the word.
-      expect(controller.selection, const TextSelection(baseOffset: 6, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 6, extentOffset: 7),
+      );
 
       await gesture.down(textFieldStart + const Offset(100.0, 9.0));
       await tester.pump();
@@ -8684,7 +10207,10 @@ void main() {
       // Third click selected the paragraph.
       expect(
         controller.selection,
-        TextSelection(baseOffset: 0, extentOffset: platformSelectsByLine ? 19 : 20),
+        TextSelection(
+          baseOffset: 0,
+          extentOffset: platformSelectsByLine ? 19 : 20,
+        ),
       );
 
       await gesture.down(textFieldStart + const Offset(150.0, 9.0));
@@ -8698,7 +10224,10 @@ void main() {
       await gesture.up();
       await tester.pump();
       // Second click selected the word.
-      expect(controller.selection, const TextSelection(baseOffset: 7, extentOffset: 10));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 7, extentOffset: 10),
+      );
 
       await gesture.down(textFieldStart + const Offset(150.0, 9.0));
       await tester.pump();
@@ -8707,22 +10236,38 @@ void main() {
       // Third click selects the paragraph.
       expect(
         controller.selection,
-        TextSelection(baseOffset: 0, extentOffset: platformSelectsByLine ? 19 : 20),
+        TextSelection(
+          baseOffset: 0,
+          extentOffset: platformSelectsByLine ? 19 : 20,
+        ),
       );
     }, variant: TargetPlatformVariant.desktop());
 
-    testWidgets('triple click after a click on desktop platforms', (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: testValueA);
+    testWidgets('triple click after a click on desktop platforms', (
+      WidgetTester tester,
+    ) async {
+      final TextEditingController controller = _textEditingController(
+        text: testValueA,
+      );
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller, maxLines: null)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+                maxLines: null,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textFieldStart = tester.getTopLeft(find.byType(RawTextField));
-      final platformSelectsByLine = defaultTargetPlatform == TargetPlatform.linux;
+      final Offset textFieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
+      final platformSelectsByLine =
+          defaultTargetPlatform == TargetPlatform.linux;
 
       final TestGesture gesture = await tester.startGesture(
         textFieldStart + const Offset(50.0, 9.0),
@@ -8745,7 +10290,10 @@ void main() {
       await tester.pump();
       await gesture.up();
       await tester.pump();
-      expect(controller.selection, const TextSelection(baseOffset: 7, extentOffset: 10));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 7, extentOffset: 10),
+      );
 
       // Triple click selection to select a paragraph.
       await gesture.down(textFieldStart + const Offset(150.0, 9.0));
@@ -8754,111 +10302,139 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         controller.selection,
-        TextSelection(baseOffset: 0, extentOffset: platformSelectsByLine ? 19 : 20),
+        TextSelection(
+          baseOffset: 0,
+          extentOffset: platformSelectsByLine ? 19 : 20,
+        ),
       );
     }, variant: TargetPlatformVariant.desktop());
 
-    testWidgets('Can triple tap to select all on a single-line textfield on mobile platforms', (
-      WidgetTester tester,
-    ) async {
-      final TextEditingController controller = _textEditingController(text: testValueB);
-      final isTargetPlatformApple = defaultTargetPlatform == TargetPlatform.iOS;
+    testWidgets(
+      'Can triple tap to select all on a single-line textfield on mobile platforms',
+      (WidgetTester tester) async {
+        final TextEditingController controller = _textEditingController(
+          text: testValueB,
+        );
+        final isTargetPlatformApple =
+            defaultTargetPlatform == TargetPlatform.iOS;
 
-      await tester.pumpWidget(
-        TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
-        ),
-      );
-
-      final Offset firstLinePos =
-          tester.getTopLeft(find.byType(RawTextField)) + const Offset(50.0, 9.0);
-
-      // Tap on text field to gain focus, and set selection somewhere on the first word.
-      final TestGesture gesture = await tester.startGesture(firstLinePos, pointer: 7);
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
-
-      expect(controller.selection.isCollapsed, true);
-      expect(controller.selection.baseOffset, isTargetPlatformApple ? 5 : 3);
-
-      // Here we tap on same position again, to register a double tap. This will select
-      // the word at the tapped position.
-      await gesture.down(firstLinePos);
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
-
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 5);
-
-      // Here we tap on same position again, to register a triple tap. This will select
-      // the entire text field if it is a single-line field.
-      await gesture.down(firstLinePos);
-      await tester.pump();
-      await gesture.up();
-      await tester.pumpAndSettle();
-
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 74);
-    }, variant: TargetPlatformVariant.mobile());
-
-    testWidgets('Can triple click to select all on a single-line textfield on desktop platforms', (
-      WidgetTester tester,
-    ) async {
-      final TextEditingController controller = _textEditingController(text: testValueA);
-
-      await tester.pumpWidget(
-        TestApp(
-          home: TestMaterial(
-            child: RawTextField(builder: materialFrame, dragStartBehavior: DragStartBehavior.down, controller: controller),
+        await tester.pumpWidget(
+          TestApp(
+            home: TestMaterial(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
-        ),
-      );
+        );
 
-      final Offset firstLinePos = textOffsetToPosition(tester, 5);
+        final Offset firstLinePos =
+            tester.getTopLeft(find.byType(RawTextField)) +
+            const Offset(50.0, 9.0);
 
-      // Tap on text field to gain focus, and set selection to 'i|s' on the first line.
-      final TestGesture gesture = await tester.startGesture(
-        firstLinePos,
-        pointer: 7,
-        kind: PointerDeviceKind.mouse,
-      );
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
+        // Tap on text field to gain focus, and set selection somewhere on the first word.
+        final TestGesture gesture = await tester.startGesture(
+          firstLinePos,
+          pointer: 7,
+        );
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
 
-      expect(controller.selection.isCollapsed, true);
-      expect(controller.selection.baseOffset, 5);
+        expect(controller.selection.isCollapsed, true);
+        expect(controller.selection.baseOffset, isTargetPlatformApple ? 5 : 3);
 
-      // Here we tap on same position again, to register a double tap. This will select
-      // the word at the tapped position.
-      await gesture.down(firstLinePos);
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
+        // Here we tap on same position again, to register a double tap. This will select
+        // the word at the tapped position.
+        await gesture.down(firstLinePos);
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
 
-      expect(controller.selection.baseOffset, 4);
-      expect(controller.selection.extentOffset, 6);
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 5);
 
-      // Here we tap on same position again, to register a triple tap. This will select
-      // the entire text field if it is a single-line field.
-      await gesture.down(firstLinePos);
-      await tester.pump();
-      await gesture.up();
-      await tester.pumpAndSettle();
+        // Here we tap on same position again, to register a triple tap. This will select
+        // the entire text field if it is a single-line field.
+        await gesture.down(firstLinePos);
+        await tester.pump();
+        await gesture.up();
+        await tester.pumpAndSettle();
 
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 72);
-    }, variant: TargetPlatformVariant.desktop());
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 74);
+      },
+      variant: TargetPlatformVariant.mobile(),
+    );
 
-    testWidgets('Can triple click to select a line on Linux', (WidgetTester tester) async {
+    testWidgets(
+      'Can triple click to select all on a single-line textfield on desktop platforms',
+      (WidgetTester tester) async {
+        final TextEditingController controller = _textEditingController(
+          text: testValueA,
+        );
+
+        await tester.pumpWidget(
+          TestApp(
+            home: TestMaterial(
+              child: RawTextField(
+                builder: materialFrame,
+                dragStartBehavior: DragStartBehavior.down,
+                controller: controller,
+              ),
+            ),
+          ),
+        );
+
+        final Offset firstLinePos = textOffsetToPosition(tester, 5);
+
+        // Tap on text field to gain focus, and set selection to 'i|s' on the first line.
+        final TestGesture gesture = await tester.startGesture(
+          firstLinePos,
+          pointer: 7,
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
+
+        expect(controller.selection.isCollapsed, true);
+        expect(controller.selection.baseOffset, 5);
+
+        // Here we tap on same position again, to register a double tap. This will select
+        // the word at the tapped position.
+        await gesture.down(firstLinePos);
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
+
+        expect(controller.selection.baseOffset, 4);
+        expect(controller.selection.extentOffset, 6);
+
+        // Here we tap on same position again, to register a triple tap. This will select
+        // the entire text field if it is a single-line field.
+        await gesture.down(firstLinePos);
+        await tester.pump();
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 72);
+      },
+      variant: TargetPlatformVariant.desktop(),
+    );
+
+    testWidgets('Can triple click to select a line on Linux', (
+      WidgetTester tester,
+    ) async {
       final TextEditingController controller = _textEditingController();
 
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               dragStartBehavior: DragStartBehavior.down,
               controller: controller,
               maxLines: null,
@@ -8907,60 +10483,67 @@ void main() {
       expect(controller.selection.extentOffset, 19);
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
-    testWidgets('Can triple click to select a paragraph', (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController();
+    testWidgets(
+      'Can triple click to select a paragraph',
+      (WidgetTester tester) async {
+        final TextEditingController controller = _textEditingController();
 
-      await tester.pumpWidget(
-        TestApp(
-          home: TestMaterial(
-            child: RawTextField(builder: materialFrame, 
-              dragStartBehavior: DragStartBehavior.down,
-              controller: controller,
-              maxLines: null,
+        await tester.pumpWidget(
+          TestApp(
+            home: TestMaterial(
+              child: RawTextField(
+                builder: materialFrame,
+                dragStartBehavior: DragStartBehavior.down,
+                controller: controller,
+                maxLines: null,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.enterText(find.byType(RawTextField), testValueA);
-      await skipPastScrollingAnimation(tester);
-      expect(controller.value.text, testValueA);
+        await tester.enterText(find.byType(RawTextField), testValueA);
+        await skipPastScrollingAnimation(tester);
+        expect(controller.value.text, testValueA);
 
-      final Offset firstLinePos = textOffsetToPosition(tester, 5);
+        final Offset firstLinePos = textOffsetToPosition(tester, 5);
 
-      // Tap on text field to gain focus, and set selection to 'i|s' on the first line.
-      final TestGesture gesture = await tester.startGesture(
-        firstLinePos,
-        pointer: 7,
-        kind: PointerDeviceKind.mouse,
-      );
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
+        // Tap on text field to gain focus, and set selection to 'i|s' on the first line.
+        final TestGesture gesture = await tester.startGesture(
+          firstLinePos,
+          pointer: 7,
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
 
-      expect(controller.selection.isCollapsed, true);
-      expect(controller.selection.baseOffset, 5);
+        expect(controller.selection.isCollapsed, true);
+        expect(controller.selection.baseOffset, 5);
 
-      // Here we tap on same position again, to register a double tap. This will select
-      // the word at the tapped position.
-      await gesture.down(firstLinePos);
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
+        // Here we tap on same position again, to register a double tap. This will select
+        // the word at the tapped position.
+        await gesture.down(firstLinePos);
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
 
-      expect(controller.selection.baseOffset, 4);
-      expect(controller.selection.extentOffset, 6);
+        expect(controller.selection.baseOffset, 4);
+        expect(controller.selection.extentOffset, 6);
 
-      // Here we tap on same position again, to register a triple tap. This will select
-      // the paragraph at the tapped position.
-      await gesture.down(firstLinePos);
-      await tester.pump();
-      await gesture.up();
-      await tester.pumpAndSettle();
+        // Here we tap on same position again, to register a triple tap. This will select
+        // the paragraph at the tapped position.
+        await gesture.down(firstLinePos);
+        await tester.pump();
+        await gesture.up();
+        await tester.pumpAndSettle();
 
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 20);
-    }, variant: TargetPlatformVariant.all(excluding: <TargetPlatform>{TargetPlatform.linux}));
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 20);
+      },
+      variant: TargetPlatformVariant.all(
+        excluding: <TargetPlatform>{TargetPlatform.linux},
+      ),
+    );
 
     testWidgets('Can triple click + drag to select line by line on Linux', (
       WidgetTester tester,
@@ -8971,7 +10554,8 @@ void main() {
         TestApp(
           theme: const TestTheme(material2: true),
           home: TestMaterial(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               dragStartBehavior: DragStartBehavior.down,
               controller: controller,
               maxLines: null,
@@ -9062,119 +10646,135 @@ void main() {
       expect(controller.selection.extentOffset, 19);
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
-    testWidgets('Can triple click + drag to select paragraph by paragraph', (
-      WidgetTester tester,
-    ) async {
-      final TextEditingController controller = _textEditingController();
-
-      await tester.pumpWidget(
-        TestApp(
-          theme: const TestTheme(material2: true),
-          home: TestMaterial(
-            child: RawTextField(builder: materialFrame, 
-              dragStartBehavior: DragStartBehavior.down,
-              controller: controller,
-              maxLines: null,
-            ),
-          ),
-        ),
-      );
-
-      await tester.enterText(find.byType(RawTextField), testValueA);
-      await skipPastScrollingAnimation(tester);
-      expect(controller.value.text, testValueA);
-
-      final Offset firstLinePos = textOffsetToPosition(tester, 5);
-      final double lineHeight = findRenderEditable(tester).preferredLineHeight;
-
-      // Tap on text field to gain focus, and set selection to 'i|s' on the first line.
-      final TestGesture gesture = await tester.startGesture(
-        firstLinePos,
-        pointer: 7,
-        kind: PointerDeviceKind.mouse,
-      );
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
-
-      expect(controller.selection.isCollapsed, true);
-      expect(controller.selection.baseOffset, 5);
-
-      // Here we tap on same position again, to register a double tap. This will select
-      // the word at the tapped position.
-      await gesture.down(firstLinePos);
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
-
-      expect(controller.selection.baseOffset, 4);
-      expect(controller.selection.extentOffset, 6);
-
-      // Here we tap on the same position again, to register a triple tap. This will select
-      // the paragraph at the tapped position.
-      await gesture.down(firstLinePos);
-      await tester.pumpAndSettle();
-
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 20);
-
-      // Drag, down after the triple tap, to select paragraph by paragraph.
-      // Moving down will extend the selection to the second line.
-      await gesture.moveTo(firstLinePos + Offset(0, lineHeight));
-      await tester.pumpAndSettle();
-
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 36);
-
-      // Moving down will extend the selection to the third line.
-      await gesture.moveTo(firstLinePos + Offset(0, lineHeight * 2));
-      await tester.pumpAndSettle();
-
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 55);
-
-      // Moving down will extend the selection to the last line.
-      await gesture.moveTo(firstLinePos + Offset(0, lineHeight * 4));
-      await tester.pumpAndSettle();
-
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 72);
-
-      // Moving up will extend the selection to the third line.
-      await gesture.moveTo(firstLinePos + Offset(0, lineHeight * 2));
-      await tester.pumpAndSettle();
-
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 55);
-
-      // Moving up will extend the selection to the second line.
-      await gesture.moveTo(firstLinePos + Offset(0, lineHeight));
-      await tester.pumpAndSettle();
-
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 36);
-
-      // Moving up will extend the selection to the first line.
-      await gesture.moveTo(firstLinePos);
-      await tester.pumpAndSettle();
-
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 20);
-    }, variant: TargetPlatformVariant.all(excluding: <TargetPlatform>{TargetPlatform.linux}));
-
     testWidgets(
-      'Going past triple click retains the selection on Apple platforms',
+      'Can triple click + drag to select paragraph by paragraph',
       (WidgetTester tester) async {
-        final TextEditingController controller = _textEditingController(text: testValueA);
+        final TextEditingController controller = _textEditingController();
+
         await tester.pumpWidget(
           TestApp(
+            theme: const TestTheme(material2: true),
             home: TestMaterial(
-              child: Center(child: RawTextField(builder: materialFrame, controller: controller, maxLines: null)),
+              child: RawTextField(
+                builder: materialFrame,
+                dragStartBehavior: DragStartBehavior.down,
+                controller: controller,
+                maxLines: null,
+              ),
             ),
           ),
         );
 
-        final Offset textFieldStart = tester.getTopLeft(find.byType(RawTextField));
+        await tester.enterText(find.byType(RawTextField), testValueA);
+        await skipPastScrollingAnimation(tester);
+        expect(controller.value.text, testValueA);
+
+        final Offset firstLinePos = textOffsetToPosition(tester, 5);
+        final double lineHeight = findRenderEditable(tester)
+            .preferredLineHeight;
+
+        // Tap on text field to gain focus, and set selection to 'i|s' on the first line.
+        final TestGesture gesture = await tester.startGesture(
+          firstLinePos,
+          pointer: 7,
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
+
+        expect(controller.selection.isCollapsed, true);
+        expect(controller.selection.baseOffset, 5);
+
+        // Here we tap on same position again, to register a double tap. This will select
+        // the word at the tapped position.
+        await gesture.down(firstLinePos);
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
+
+        expect(controller.selection.baseOffset, 4);
+        expect(controller.selection.extentOffset, 6);
+
+        // Here we tap on the same position again, to register a triple tap. This will select
+        // the paragraph at the tapped position.
+        await gesture.down(firstLinePos);
+        await tester.pumpAndSettle();
+
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 20);
+
+        // Drag, down after the triple tap, to select paragraph by paragraph.
+        // Moving down will extend the selection to the second line.
+        await gesture.moveTo(firstLinePos + Offset(0, lineHeight));
+        await tester.pumpAndSettle();
+
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 36);
+
+        // Moving down will extend the selection to the third line.
+        await gesture.moveTo(firstLinePos + Offset(0, lineHeight * 2));
+        await tester.pumpAndSettle();
+
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 55);
+
+        // Moving down will extend the selection to the last line.
+        await gesture.moveTo(firstLinePos + Offset(0, lineHeight * 4));
+        await tester.pumpAndSettle();
+
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 72);
+
+        // Moving up will extend the selection to the third line.
+        await gesture.moveTo(firstLinePos + Offset(0, lineHeight * 2));
+        await tester.pumpAndSettle();
+
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 55);
+
+        // Moving up will extend the selection to the second line.
+        await gesture.moveTo(firstLinePos + Offset(0, lineHeight));
+        await tester.pumpAndSettle();
+
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 36);
+
+        // Moving up will extend the selection to the first line.
+        await gesture.moveTo(firstLinePos);
+        await tester.pumpAndSettle();
+
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 20);
+      },
+      variant: TargetPlatformVariant.all(
+        excluding: <TargetPlatform>{TargetPlatform.linux},
+      ),
+    );
+
+    testWidgets(
+      'Going past triple click retains the selection on Apple platforms',
+      (WidgetTester tester) async {
+        final TextEditingController controller = _textEditingController(
+          text: testValueA,
+        );
+        await tester.pumpWidget(
+          TestApp(
+            home: TestMaterial(
+              child: Center(
+                child: RawTextField(
+                  builder: materialFrame,
+                  controller: controller,
+                  maxLines: null,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final Offset textFieldStart = tester.getTopLeft(
+          find.byType(RawTextField),
+        );
 
         // First click moves the cursor to the point of the click, not the edge of
         // the clicked word.
@@ -9194,35 +10794,50 @@ void main() {
         await tester.pump();
         await gesture.up();
         await tester.pump();
-        expect(controller.selection, const TextSelection(baseOffset: 11, extentOffset: 15));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 11, extentOffset: 15),
+        );
 
         // Triple click selects the paragraph.
         await gesture.down(textFieldStart + const Offset(210.0, 9.0));
         await tester.pump();
         await gesture.up();
         await tester.pumpAndSettle();
-        expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 20));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 20),
+        );
 
         // Clicking again retains the selection.
         await gesture.down(textFieldStart + const Offset(210.0, 9.0));
         await tester.pump();
         await gesture.up();
         await tester.pump(const Duration(milliseconds: 50));
-        expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 20));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 20),
+        );
 
         await gesture.down(textFieldStart + const Offset(210.0, 9.0));
         await tester.pump();
         await gesture.up();
         await tester.pump();
         // Clicking again retains the selection.
-        expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 20));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 20),
+        );
 
         await gesture.down(textFieldStart + const Offset(210.0, 9.0));
         await tester.pump();
         await gesture.up();
         await tester.pumpAndSettle();
         // Clicking again retains the selection.
-        expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 20));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 0, extentOffset: 20),
+        );
       },
       variant: const TargetPlatformVariant(<TargetPlatform>{
         TargetPlatform.iOS,
@@ -9233,17 +10848,28 @@ void main() {
     testWidgets(
       'Tap count resets when going past a triple tap on Android, Fuchsia, and Linux',
       (WidgetTester tester) async {
-        final TextEditingController controller = _textEditingController(text: testValueA);
+        final TextEditingController controller = _textEditingController(
+          text: testValueA,
+        );
         await tester.pumpWidget(
           TestApp(
             home: TestMaterial(
-              child: Center(child: RawTextField(builder: materialFrame, controller: controller, maxLines: null)),
+              child: Center(
+                child: RawTextField(
+                  builder: materialFrame,
+                  controller: controller,
+                  maxLines: null,
+                ),
+              ),
             ),
           ),
         );
 
-        final Offset textFieldStart = tester.getTopLeft(find.byType(RawTextField));
-        final platformSelectsByLine = defaultTargetPlatform == TargetPlatform.linux;
+        final Offset textFieldStart = tester.getTopLeft(
+          find.byType(RawTextField),
+        );
+        final platformSelectsByLine =
+            defaultTargetPlatform == TargetPlatform.linux;
 
         // First click moves the cursor to the point of the click, not the edge of
         // the clicked word.
@@ -9263,7 +10889,10 @@ void main() {
         await tester.pump();
         await gesture.up();
         await tester.pump();
-        expect(controller.selection, const TextSelection(baseOffset: 11, extentOffset: 15));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 11, extentOffset: 15),
+        );
 
         // Triple click selects the paragraph.
         await gesture.down(textFieldStart + const Offset(210.0, 9.0));
@@ -9272,7 +10901,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           controller.selection,
-          TextSelection(baseOffset: 0, extentOffset: platformSelectsByLine ? 19 : 20),
+          TextSelection(
+            baseOffset: 0,
+            extentOffset: platformSelectsByLine ? 19 : 20,
+          ),
         );
 
         // Clicking again moves the caret to the tapped position.
@@ -9288,7 +10920,10 @@ void main() {
         await gesture.up();
         await tester.pump();
         // Clicking again selects the word.
-        expect(controller.selection, const TextSelection(baseOffset: 11, extentOffset: 15));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 11, extentOffset: 15),
+        );
 
         await gesture.down(textFieldStart + const Offset(210.0, 9.0));
         await tester.pump();
@@ -9297,7 +10932,10 @@ void main() {
         // Clicking again selects the paragraph.
         expect(
           controller.selection,
-          TextSelection(baseOffset: 0, extentOffset: platformSelectsByLine ? 19 : 20),
+          TextSelection(
+            baseOffset: 0,
+            extentOffset: platformSelectsByLine ? 19 : 20,
+          ),
         );
 
         await gesture.down(textFieldStart + const Offset(210.0, 9.0));
@@ -9313,7 +10951,10 @@ void main() {
         await gesture.up();
         await tester.pump();
         // Clicking again selects the word.
-        expect(controller.selection, const TextSelection(baseOffset: 11, extentOffset: 15));
+        expect(
+          controller.selection,
+          const TextSelection(baseOffset: 11, extentOffset: 15),
+        );
 
         await gesture.down(textFieldStart + const Offset(210.0, 9.0));
         await tester.pump();
@@ -9322,7 +10963,10 @@ void main() {
         // Clicking again selects the paragraph.
         expect(
           controller.selection,
-          TextSelection(baseOffset: 0, extentOffset: platformSelectsByLine ? 19 : 20),
+          TextSelection(
+            baseOffset: 0,
+            extentOffset: platformSelectsByLine ? 19 : 20,
+          ),
         );
       },
       variant: const TargetPlatformVariant(<TargetPlatform>{
@@ -9332,17 +10976,29 @@ void main() {
       }),
     );
 
-    testWidgets('Double click and triple click alternate on Windows', (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: testValueA);
+    testWidgets('Double click and triple click alternate on Windows', (
+      WidgetTester tester,
+    ) async {
+      final TextEditingController controller = _textEditingController(
+        text: testValueA,
+      );
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller, maxLines: null)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+                maxLines: null,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textFieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textFieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       // First click moves the cursor to the point of the click, not the edge of
       // the clicked word.
@@ -9362,56 +11018,80 @@ void main() {
       await tester.pump();
       await gesture.up();
       await tester.pump();
-      expect(controller.selection, const TextSelection(baseOffset: 11, extentOffset: 15));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 11, extentOffset: 15),
+      );
 
       // Triple click selects the paragraph.
       await gesture.down(textFieldStart + const Offset(210.0, 9.0));
       await tester.pump();
       await gesture.up();
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 20));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 20),
+      );
 
       // Clicking again selects the word.
       await gesture.down(textFieldStart + const Offset(210.0, 9.0));
       await tester.pump();
       await gesture.up();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(controller.selection, const TextSelection(baseOffset: 11, extentOffset: 15));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 11, extentOffset: 15),
+      );
 
       await gesture.down(textFieldStart + const Offset(210.0, 9.0));
       await tester.pump();
       await gesture.up();
       await tester.pump();
       // Clicking again selects the paragraph.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 20));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 20),
+      );
 
       await gesture.down(textFieldStart + const Offset(210.0, 9.0));
       await tester.pump();
       await gesture.up();
       await tester.pumpAndSettle();
       // Clicking again selects the word.
-      expect(controller.selection, const TextSelection(baseOffset: 11, extentOffset: 15));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 11, extentOffset: 15),
+      );
 
       await gesture.down(textFieldStart + const Offset(210.0, 9.0));
       await tester.pump();
       await gesture.up();
       await tester.pump(const Duration(milliseconds: 50));
       // Clicking again selects the paragraph.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 20));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 20),
+      );
 
       await gesture.down(textFieldStart + const Offset(210.0, 9.0));
       await tester.pump();
       await gesture.up();
       await tester.pump();
       // Clicking again selects the word.
-      expect(controller.selection, const TextSelection(baseOffset: 11, extentOffset: 15));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 11, extentOffset: 15),
+      );
 
       await gesture.down(textFieldStart + const Offset(210.0, 9.0));
       await tester.pump();
       await gesture.up();
       await tester.pumpAndSettle();
       // Clicking again selects the paragraph.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 20));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 20),
+      );
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
   });
 
@@ -9424,7 +11104,12 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -9433,19 +11118,28 @@ void main() {
       const index = 3;
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pump(const Duration(milliseconds: 500));
-      expect(controller.selection, const TextSelection.collapsed(offset: index));
+      expect(
+        controller.selection,
+        const TextSelection.collapsed(offset: index),
+      );
 
       // Double tap on the same location.
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pump(const Duration(milliseconds: 50));
 
       // First tap doesn't change the selection
-      expect(controller.selection, const TextSelection.collapsed(offset: index));
+      expect(
+        controller.selection,
+        const TextSelection.collapsed(offset: index),
+      );
 
       // Second tap selects the word around the cursor.
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
 
       // The toolbar shows up.
       _expectMaterialToolbarForPartialSelection();
@@ -9465,7 +11159,12 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -9495,7 +11194,12 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -9521,7 +11225,12 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -9543,15 +11252,22 @@ void main() {
   testWidgets(
     'Drag selection hides the selection menu',
     (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: 'blah1 blah2');
+      final TextEditingController controller = _textEditingController(
+        text: 'blah1 blah2',
+      );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
       // Initially, the menu is not shown and there is no selection.
-      expect(controller.selection, const TextSelection(baseOffset: -1, extentOffset: -1));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: -1, extentOffset: -1),
+      );
       final Offset midBlah1 = textOffsetToPosition(tester, 2);
       final Offset midBlah2 = textOffsetToPosition(tester, 8);
 
@@ -9594,7 +11310,13 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, autofocus: true, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                autofocus: true,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -9621,12 +11343,19 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       await tester.tapAt(textfieldStart + const Offset(150.0, 9.0));
       await tester.pump(const Duration(milliseconds: 50));
@@ -9636,7 +11365,10 @@ void main() {
       // Hold the press.
       await tester.pumpAndSettle();
 
-      expect(controller.selection, const TextSelection(baseOffset: 8, extentOffset: 12));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 8, extentOffset: 12),
+      );
 
       // The toolbar shows up.
       _expectCupertinoToolbarForPartialSelection();
@@ -9645,7 +11377,10 @@ void main() {
       await tester.pump();
 
       // Still selected.
-      expect(controller.selection, const TextSelection(baseOffset: 8, extentOffset: 12));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 8, extentOffset: 12),
+      );
 
       // The toolbar is still showing.
       _expectCupertinoToolbarForPartialSelection();
@@ -9664,17 +11399,26 @@ void main() {
       );
       // On iOS/iPadOS, during a tap we select the edge of the word closest to the tap.
       // On macOS, we select the precise position of the tap.
-      final isTargetPlatformMobile = defaultTargetPlatform == TargetPlatform.iOS;
+      final isTargetPlatformMobile =
+          defaultTargetPlatform == TargetPlatform.iOS;
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
       final Offset pPos = textOffsetToPosition(tester, 9); // Index of 'P|eel'.
-      final Offset ePos = textOffsetToPosition(tester, 6); // Index of 'Atwate|r'
+      final Offset ePos = textOffsetToPosition(
+        tester,
+        6,
+      ); // Index of 'Atwate|r'
 
       await tester.tapAt(pPos);
       await tester.pump(const Duration(milliseconds: 50));
@@ -9682,7 +11426,10 @@ void main() {
       expect(
         controller.selection,
         isTargetPlatformMobile
-            ? const TextSelection.collapsed(offset: 12, affinity: TextAffinity.upstream)
+            ? const TextSelection.collapsed(
+                offset: 12,
+                affinity: TextAffinity.upstream,
+              )
             : const TextSelection.collapsed(offset: 9),
       );
       await tester.tapAt(pPos);
@@ -9716,7 +11463,13 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, autofocus: true, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                autofocus: true,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -9725,7 +11478,9 @@ void main() {
       // the RenderEditable.
       await tester.pump();
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       await tester.longPressAt(textfieldStart + const Offset(50.0, 9.0));
       await tester.pumpAndSettle();
@@ -9750,18 +11505,28 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       await tester.longPressAt(textfieldStart + const Offset(50.0, 9.0));
       await tester.pumpAndSettle();
 
       // Collapsed cursor for iOS long press.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
 
       // The toolbar shows up.
       _expectCupertinoToolbarForPartialSelection();
@@ -9781,17 +11546,27 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       await tester.longPressAt(textfieldStart + const Offset(50.0, 9.0));
       await tester.pumpAndSettle();
 
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
 
       // The toolbar shows up.
       _expectMaterialToolbarForPartialSelection();
@@ -9804,67 +11579,87 @@ void main() {
     }),
   );
 
-  testWidgets('Toolbar hides on scroll start and re-appears on scroll end on Android', (
-    WidgetTester tester,
-  ) async {
-    final TextEditingController controller = _textEditingController(
-      text: 'Atwater Peel Sherbrooke Bonaventure ' * 20,
-    );
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+  testWidgets(
+    'Toolbar hides on scroll start and re-appears on scroll end on Android',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController(
+        text: 'Atwater Peel Sherbrooke Bonaventure ' * 20,
+      );
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
+          ),
         ),
-      ),
-    );
+      );
 
-    final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
-    final RenderEditable renderEditable = state.renderEditable;
+      final EditableTextState state = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
+      final RenderEditable renderEditable = state.renderEditable;
 
-    final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
-    await tester.longPressAt(textfieldStart + const Offset(50.0, 9.0));
-    await tester.pumpAndSettle();
+      await tester.longPressAt(textfieldStart + const Offset(50.0, 9.0));
+      await tester.pumpAndSettle();
 
-    // Long press should select word at position and show toolbar.
-    expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      // Long press should select word at position and show toolbar.
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
 
-    final targetPlatformIsiOS = defaultTargetPlatform == TargetPlatform.iOS;
-    final Finder contextMenuButtonFinder = targetPlatformIsiOS
-        ? findMenuButtons()
-        : findMenuButtons();
-    // Context menu shows 5 buttons: cut, copy, paste, select all, share on Android.
-    // Context menu shows 6 buttons: cut, copy, paste, select all, lookup, share on iOS.
-    final numberOfContextMenuButtons = targetPlatformIsiOS ? 6 : 5;
+      final targetPlatformIsiOS = defaultTargetPlatform == TargetPlatform.iOS;
+      final Finder contextMenuButtonFinder = targetPlatformIsiOS
+          ? findMenuButtons()
+          : findMenuButtons();
+      // Context menu shows 5 buttons: cut, copy, paste, select all, share on Android.
+      // Context menu shows 6 buttons: cut, copy, paste, select all, lookup, share on iOS.
+      final numberOfContextMenuButtons = targetPlatformIsiOS ? 6 : 5;
 
-    expect(
-      contextMenuButtonFinder,
-      isContextMenuProvidedByPlatform ? findsNothing : findsNWidgets(numberOfContextMenuButtons),
-    );
+      expect(
+        contextMenuButtonFinder,
+        isContextMenuProvidedByPlatform
+            ? findsNothing
+            : findsNWidgets(numberOfContextMenuButtons),
+      );
 
-    // Scroll to the left, the toolbar should be hidden since we are scrolling.
-    final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(RawTextField)));
-    await tester.pump();
-    await gesture.moveTo(tester.getBottomLeft(find.byType(RawTextField)));
-    await tester.pumpAndSettle();
-    expect(contextMenuButtonFinder, findsNothing);
+      // Scroll to the left, the toolbar should be hidden since we are scrolling.
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(find.byType(RawTextField)),
+      );
+      await tester.pump();
+      await gesture.moveTo(tester.getBottomLeft(find.byType(RawTextField)));
+      await tester.pumpAndSettle();
+      expect(contextMenuButtonFinder, findsNothing);
 
-    // Scroll back to center, the toolbar should still be hidden since
-    // we are still scrolling.
-    await gesture.moveTo(tester.getCenter(find.byType(RawTextField)));
-    await tester.pumpAndSettle();
-    expect(contextMenuButtonFinder, findsNothing);
+      // Scroll back to center, the toolbar should still be hidden since
+      // we are still scrolling.
+      await gesture.moveTo(tester.getCenter(find.byType(RawTextField)));
+      await tester.pumpAndSettle();
+      expect(contextMenuButtonFinder, findsNothing);
 
-    // Release finger to end scroll, toolbar should now be visible.
-    await gesture.up();
-    await tester.pumpAndSettle();
-    expect(
-      contextMenuButtonFinder,
-      isContextMenuProvidedByPlatform ? findsNothing : findsNWidgets(numberOfContextMenuButtons),
-    );
-    expect(renderEditable.selectionStartInViewport.value, true);
-    expect(renderEditable.selectionEndInViewport.value, true);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+      // Release finger to end scroll, toolbar should now be visible.
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(
+        contextMenuButtonFinder,
+        isContextMenuProvidedByPlatform
+            ? findsNothing
+            : findsNWidgets(numberOfContextMenuButtons),
+      );
+      expect(renderEditable.selectionStartInViewport.value, true);
+      expect(renderEditable.selectionEndInViewport.value, true);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 
   testWidgets(
     'Toolbar hides on parent scrollable scroll start and re-appears on scroll end on Android and iOS',
@@ -9890,16 +11685,23 @@ void main() {
         ),
       );
 
-      final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
+      final EditableTextState state = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
       final RenderEditable renderEditable = state.renderEditable;
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       await tester.longPressAt(textfieldStart + const Offset(50.0, 9.0));
       await tester.pumpAndSettle();
 
       // Long press should select word at position and show toolbar.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
       final targetPlatformIsiOS = defaultTargetPlatform == TargetPlatform.iOS;
       final Finder contextMenuButtonFinder = targetPlatformIsiOS
           ? findMenuButtons()
@@ -9909,11 +11711,15 @@ void main() {
       final numberOfContextMenuButtons = targetPlatformIsiOS ? 6 : 5;
       expect(
         contextMenuButtonFinder,
-        isContextMenuProvidedByPlatform ? findsNothing : findsNWidgets(numberOfContextMenuButtons),
+        isContextMenuProvidedByPlatform
+            ? findsNothing
+            : findsNWidgets(numberOfContextMenuButtons),
       );
 
       // Scroll down, the toolbar should be hidden since we are scrolling.
-      final TestGesture gesture = await tester.startGesture(tester.getBottomLeft(find.byKey(key1)));
+      final TestGesture gesture = await tester.startGesture(
+        tester.getBottomLeft(find.byKey(key1)),
+      );
       await tester.pump();
       await gesture.moveTo(tester.getTopLeft(find.byKey(key1)));
       await tester.pumpAndSettle();
@@ -9924,7 +11730,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         contextMenuButtonFinder,
-        isContextMenuProvidedByPlatform ? findsNothing : findsNWidgets(numberOfContextMenuButtons),
+        isContextMenuProvidedByPlatform
+            ? findsNothing
+            : findsNWidgets(numberOfContextMenuButtons),
       );
       expect(renderEditable.selectionStartInViewport.value, true);
       expect(renderEditable.selectionEndInViewport.value, true);
@@ -9947,16 +11755,24 @@ void main() {
         TestApp(
           home: TestMaterial(
             child: Center(
-              child: RawTextField(builder: materialFrame, controller: controller, scrollController: scrollController),
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+                scrollController: scrollController,
+              ),
             ),
           ),
         ),
       );
 
-      final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
+      final EditableTextState state = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
       final RenderEditable renderEditable = state.renderEditable;
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       expect(renderEditable.selectionStartInViewport.value, false);
       expect(renderEditable.selectionEndInViewport.value, false);
@@ -9965,7 +11781,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Long press should select word at position and show toolbar.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
 
       final targetPlatformIsiOS = defaultTargetPlatform == TargetPlatform.iOS;
       final Finder contextMenuButtonFinder = targetPlatformIsiOS
@@ -9977,7 +11796,9 @@ void main() {
 
       expect(
         contextMenuButtonFinder,
-        isContextMenuProvidedByPlatform ? findsNothing : findsNWidgets(numberOfContextMenuButtons),
+        isContextMenuProvidedByPlatform
+            ? findsNothing
+            : findsNWidgets(numberOfContextMenuButtons),
       );
       expect(renderEditable.selectionStartInViewport.value, true);
       expect(renderEditable.selectionEndInViewport.value, true);
@@ -10009,12 +11830,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         contextMenuButtonFinder,
-        isContextMenuProvidedByPlatform ? findsNothing : findsNWidgets(numberOfContextMenuButtons),
+        isContextMenuProvidedByPlatform
+            ? findsNothing
+            : findsNWidgets(numberOfContextMenuButtons),
       );
       expect(renderEditable.selectionStartInViewport.value, true);
       expect(renderEditable.selectionEndInViewport.value, true);
 
-      final TestGesture gesture = await tester.startGesture(textOffsetToPosition(tester, 0));
+      final TestGesture gesture = await tester.startGesture(
+        textOffsetToPosition(tester, 0),
+      );
       await tester.pump();
       await gesture.up();
       await gesture.down(textOffsetToPosition(tester, 0));
@@ -10023,10 +11848,15 @@ void main() {
       await tester.pumpAndSettle();
 
       // Double tap should select word at position and show toolbar.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
       expect(
         contextMenuButtonFinder,
-        isContextMenuProvidedByPlatform ? findsNothing : findsNWidgets(numberOfContextMenuButtons),
+        isContextMenuProvidedByPlatform
+            ? findsNothing
+            : findsNWidgets(numberOfContextMenuButtons),
       );
       expect(renderEditable.selectionStartInViewport.value, true);
       expect(renderEditable.selectionEndInViewport.value, true);
@@ -10098,16 +11928,23 @@ void main() {
         ),
       );
 
-      final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
+      final EditableTextState state = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
       final RenderEditable renderEditable = state.renderEditable;
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       await tester.longPressAt(textfieldStart + const Offset(50.0, 9.0));
       await tester.pumpAndSettle();
 
       // Long press should select word at position and show toolbar.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
       final targetPlatformIsiOS = defaultTargetPlatform == TargetPlatform.iOS;
       final Finder contextMenuButtonFinder = targetPlatformIsiOS
           ? findMenuButtons()
@@ -10117,7 +11954,9 @@ void main() {
       final numberOfContextMenuButtons = targetPlatformIsiOS ? 6 : 5;
       expect(
         contextMenuButtonFinder,
-        isContextMenuProvidedByPlatform ? findsNothing : findsNWidgets(numberOfContextMenuButtons),
+        isContextMenuProvidedByPlatform
+            ? findsNothing
+            : findsNWidgets(numberOfContextMenuButtons),
       );
 
       // Scroll down, the RawTextField should no longer be in the viewport.
@@ -10144,7 +11983,9 @@ void main() {
       expect(find.byType(RawTextField), findsOneWidget);
       expect(
         contextMenuButtonFinder,
-        isContextMenuProvidedByPlatform ? findsNothing : findsNWidgets(numberOfContextMenuButtons),
+        isContextMenuProvidedByPlatform
+            ? findsNothing
+            : findsNWidgets(numberOfContextMenuButtons),
       );
       expect(renderEditable.selectionStartInViewport.value, true);
       expect(renderEditable.selectionEndInViewport.value, true);
@@ -10164,7 +12005,13 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, autofocus: true, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                autofocus: true,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -10172,15 +12019,21 @@ void main() {
       // This extra pump is so autofocus can propagate to renderEditable.
       await tester.pump();
 
-      final Offset ePos = textOffsetToPosition(tester, 6); // Index of 'Atwate|r'
+      final Offset ePos = textOffsetToPosition(
+        tester,
+        6,
+      ); // Index of 'Atwate|r'
 
       await tester.longPressAt(ePos);
       await tester.pumpAndSettle(const Duration(milliseconds: 50));
 
       // Tap slightly behind the previous tap to avoid tapping the context menu
       // on desktop.
-      final isTargetPlatformMobile = defaultTargetPlatform == TargetPlatform.iOS;
-      final Offset secondTapPos = isTargetPlatformMobile ? ePos : ePos + const Offset(-1.0, 0.0);
+      final isTargetPlatformMobile =
+          defaultTargetPlatform == TargetPlatform.iOS;
+      final Offset secondTapPos = isTargetPlatformMobile
+          ? ePos
+          : ePos + const Offset(-1.0, 0.0);
       await tester.tapAt(secondTapPos);
       await tester.pump();
 
@@ -10206,16 +12059,26 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final TestGesture gesture = await tester.startGesture(textOffsetToPosition(tester, 18));
+      final TestGesture gesture = await tester.startGesture(
+        textOffsetToPosition(tester, 18),
+      );
       await tester.pump(const Duration(milliseconds: 500));
 
       // Long press selects the word at the long presses position.
-      expect(controller.selection, const TextSelection(baseOffset: 13, extentOffset: 23));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 13, extentOffset: 23),
+      );
       // Cursor move doesn't trigger a toolbar initially.
       _expectNoMaterialToolbar();
 
@@ -10224,7 +12087,10 @@ void main() {
       await tester.pump();
 
       // The selection is now moved with the drag.
-      expect(controller.selection, const TextSelection(baseOffset: 13, extentOffset: 35));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 13, extentOffset: 35),
+      );
       // Still no toolbar.
       _expectNoMaterialToolbar();
 
@@ -10233,7 +12099,10 @@ void main() {
       await tester.pump();
 
       // The selection is now moved with the drag.
-      expect(controller.selection, const TextSelection(baseOffset: 23, extentOffset: 8));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 23, extentOffset: 8),
+      );
       // Still no toolbar.
       _expectNoMaterialToolbar();
 
@@ -10242,7 +12111,10 @@ void main() {
       await tester.pump();
 
       // The selection is now moved with the drag.
-      expect(controller.selection, const TextSelection(baseOffset: 23, extentOffset: 0));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 23, extentOffset: 0),
+      );
       // Still no toolbar.
       _expectNoMaterialToolbar();
 
@@ -10250,7 +12122,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // The selection isn't affected by the gesture lift.
-      expect(controller.selection, const TextSelection(baseOffset: 23, extentOffset: 0));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 23, extentOffset: 0),
+      );
       // The toolbar now shows up.
       _expectMaterialToolbarForPartialSelection();
     },
@@ -10268,7 +12143,13 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, autofocus: true, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                autofocus: true,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -10276,7 +12157,9 @@ void main() {
       // This extra pump is so autofocus can propagate to renderEditable.
       await tester.pump();
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       final TestGesture gesture = await tester.startGesture(
         textfieldStart + const Offset(50.0, 9.0),
@@ -10327,12 +12210,19 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       final TestGesture gesture = await tester.startGesture(
         textfieldStart + const Offset(50.0, 9.0),
@@ -10340,7 +12230,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       // Long press on iOS shows collapsed selection cursor.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
       // Cursor move doesn't trigger a toolbar initially.
       _expectNoCupertinoToolbar();
 
@@ -10348,7 +12241,10 @@ void main() {
       await tester.pump();
 
       // The selection position is now moved with the drag.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 12));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 12),
+      );
       // Still no toolbar.
       _expectNoCupertinoToolbar();
 
@@ -10356,7 +12252,10 @@ void main() {
       await tester.pump();
 
       // The selection position is now moved with the drag.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 23));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 23),
+      );
       // Still no toolbar.
       _expectNoCupertinoToolbar();
 
@@ -10364,7 +12263,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // The selection isn't affected by the gesture lift.
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 23));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 23),
+      );
       // The toolbar now shows up.
       _expectCupertinoToolbarForPartialSelection();
     },
@@ -10384,46 +12286,70 @@ void main() {
         TestApp(
           theme: const TestTheme(material2: true),
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
       final RenderEditable renderEditable = findRenderEditable(tester);
 
-      List<TextSelectionPoint> lastCharEndpoint = renderEditable.getEndpointsForSelection(
-        const TextSelection.collapsed(offset: 66), // Last character's position.
-      );
+      List<TextSelectionPoint> lastCharEndpoint = renderEditable
+          .getEndpointsForSelection(
+            const TextSelection.collapsed(
+              offset: 66,
+            ), // Last character's position.
+          );
 
       expect(lastCharEndpoint.length, 1);
       // Just testing the text and making sure that the last character is off
       // the right side of the screen.
       expect(lastCharEndpoint[0].point.dx, 1056);
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       final TestGesture gesture = await tester.startGesture(textfieldStart);
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(
         controller.selection,
-        const TextSelection(baseOffset: 0, extentOffset: 7, affinity: TextAffinity.upstream),
+        const TextSelection(
+          baseOffset: 0,
+          extentOffset: 7,
+          affinity: TextAffinity.upstream,
+        ),
       );
       _expectNoMaterialToolbar();
 
       await gesture.moveBy(const Offset(900, 5));
       // To the edge of the screen basically.
       await tester.pump();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 59));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 59),
+      );
       // Keep moving out.
-      await gesture.moveBy(const Offset(1, 0));
-      await tester.pump();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 66));
       await gesture.moveBy(const Offset(1, 0));
       await tester.pump();
       expect(
         controller.selection,
-        const TextSelection(baseOffset: 0, extentOffset: 66, affinity: TextAffinity.upstream),
+        const TextSelection(baseOffset: 0, extentOffset: 66),
+      );
+      await gesture.moveBy(const Offset(1, 0));
+      await tester.pump();
+      expect(
+        controller.selection,
+        const TextSelection(
+          baseOffset: 0,
+          extentOffset: 66,
+          affinity: TextAffinity.upstream,
+        ),
       ); // We're at the edge now.
       _expectNoMaterialToolbar();
 
@@ -10433,7 +12359,11 @@ void main() {
       // The selection isn't affected by the gesture lift.
       expect(
         controller.selection,
-        const TextSelection(baseOffset: 0, extentOffset: 66, affinity: TextAffinity.upstream),
+        const TextSelection(
+          baseOffset: 0,
+          extentOffset: 66,
+          affinity: TextAffinity.upstream,
+        ),
       );
       // The toolbar now shows up.
       _expectMaterialToolbarForFullSelection();
@@ -10446,12 +12376,18 @@ void main() {
       // The last character is now on screen near the right edge.
       expect(lastCharEndpoint[0].point.dx, moreOrLessEquals(798, epsilon: 1));
 
-      final List<TextSelectionPoint> firstCharEndpoint = renderEditable.getEndpointsForSelection(
-        const TextSelection.collapsed(offset: 0), // First character's position.
-      );
+      final List<TextSelectionPoint> firstCharEndpoint = renderEditable
+          .getEndpointsForSelection(
+            const TextSelection.collapsed(
+              offset: 0,
+            ), // First character's position.
+          );
       expect(firstCharEndpoint.length, 1);
       // The first character is now offscreen to the left.
-      expect(firstCharEndpoint[0].point.dx, moreOrLessEquals(-257.0, epsilon: 1));
+      expect(
+        firstCharEndpoint[0].point.dx,
+        moreOrLessEquals(-257.0, epsilon: 1),
+      );
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
       TargetPlatform.android,
@@ -10471,46 +12407,70 @@ void main() {
         TestApp(
           theme: const TestTheme(material2: true),
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
       final RenderEditable renderEditable = findRenderEditable(tester);
 
-      List<TextSelectionPoint> lastCharEndpoint = renderEditable.getEndpointsForSelection(
-        const TextSelection.collapsed(offset: 66), // Last character's position.
-      );
+      List<TextSelectionPoint> lastCharEndpoint = renderEditable
+          .getEndpointsForSelection(
+            const TextSelection.collapsed(
+              offset: 66,
+            ), // Last character's position.
+          );
 
       expect(lastCharEndpoint.length, 1);
       // Just testing the test and making sure that the last character is off
       // the right side of the screen.
       expect(lastCharEndpoint[0].point.dx, 1056);
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       final TestGesture gesture = await tester.startGesture(textfieldStart);
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(
         controller.selection,
-        const TextSelection(baseOffset: 0, extentOffset: 7, affinity: TextAffinity.upstream),
+        const TextSelection(
+          baseOffset: 0,
+          extentOffset: 7,
+          affinity: TextAffinity.upstream,
+        ),
       );
       _expectNoCupertinoToolbar();
 
       await gesture.moveBy(const Offset(900, 5));
       // To the edge of the screen basically.
       await tester.pump();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 59));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 59),
+      );
       // Keep moving out.
-      await gesture.moveBy(const Offset(1, 0));
-      await tester.pump();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 66));
       await gesture.moveBy(const Offset(1, 0));
       await tester.pump();
       expect(
         controller.selection,
-        const TextSelection(baseOffset: 0, extentOffset: 66, affinity: TextAffinity.upstream),
+        const TextSelection(baseOffset: 0, extentOffset: 66),
+      );
+      await gesture.moveBy(const Offset(1, 0));
+      await tester.pump();
+      expect(
+        controller.selection,
+        const TextSelection(
+          baseOffset: 0,
+          extentOffset: 66,
+          affinity: TextAffinity.upstream,
+        ),
       ); // We're at the edge now.
       _expectNoCupertinoToolbar();
 
@@ -10520,7 +12480,11 @@ void main() {
       // The selection isn't affected by the gesture lift.
       expect(
         controller.selection,
-        const TextSelection(baseOffset: 0, extentOffset: 66, affinity: TextAffinity.upstream),
+        const TextSelection(
+          baseOffset: 0,
+          extentOffset: 66,
+          affinity: TextAffinity.upstream,
+        ),
       );
       // The toolbar now shows up.
       _expectCupertinoToolbarForFullSelection();
@@ -10533,12 +12497,18 @@ void main() {
       // The last character is now on screen near the right edge.
       expect(lastCharEndpoint[0].point.dx, moreOrLessEquals(798, epsilon: 1));
 
-      final List<TextSelectionPoint> firstCharEndpoint = renderEditable.getEndpointsForSelection(
-        const TextSelection.collapsed(offset: 0), // First character's position.
-      );
+      final List<TextSelectionPoint> firstCharEndpoint = renderEditable
+          .getEndpointsForSelection(
+            const TextSelection.collapsed(
+              offset: 0,
+            ), // First character's position.
+          );
       expect(firstCharEndpoint.length, 1);
       // The first character is now offscreen to the left.
-      expect(firstCharEndpoint[0].point.dx, moreOrLessEquals(-257.0, epsilon: 1));
+      expect(
+        firstCharEndpoint[0].point.dx,
+        moreOrLessEquals(-257.0, epsilon: 1),
+      );
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
       TargetPlatform.iOS,
@@ -10556,7 +12526,13 @@ void main() {
         TestApp(
           theme: const TestTheme(material2: true),
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, autofocus: true, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                autofocus: true,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -10566,23 +12542,33 @@ void main() {
 
       final RenderEditable renderEditable = findRenderEditable(tester);
 
-      List<TextSelectionPoint> lastCharEndpoint = renderEditable.getEndpointsForSelection(
-        const TextSelection.collapsed(offset: 66), // Last character's position.
-      );
+      List<TextSelectionPoint> lastCharEndpoint = renderEditable
+          .getEndpointsForSelection(
+            const TextSelection.collapsed(
+              offset: 66,
+            ), // Last character's position.
+          );
 
       expect(lastCharEndpoint.length, 1);
       // Just testing the test and making sure that the last character is off
       // the right side of the screen.
       expect(lastCharEndpoint[0].point.dx, 1056);
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
-      final TestGesture gesture = await tester.startGesture(textfieldStart + const Offset(300, 5));
+      final TestGesture gesture = await tester.startGesture(
+        textfieldStart + const Offset(300, 5),
+      );
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(
         controller.selection,
-        const TextSelection.collapsed(offset: 19, affinity: TextAffinity.upstream),
+        const TextSelection.collapsed(
+          offset: 19,
+          affinity: TextAffinity.upstream,
+        ),
       );
       _expectNoCupertinoToolbar();
 
@@ -10598,7 +12584,10 @@ void main() {
       await tester.pump();
       expect(
         controller.selection,
-        const TextSelection.collapsed(offset: 66, affinity: TextAffinity.upstream),
+        const TextSelection.collapsed(
+          offset: 66,
+          affinity: TextAffinity.upstream,
+        ),
       ); // We're at the edge now.
       _expectNoCupertinoToolbar();
 
@@ -10608,7 +12597,10 @@ void main() {
       // The selection isn't affected by the gesture lift.
       expect(
         controller.selection,
-        const TextSelection.collapsed(offset: 66, affinity: TextAffinity.upstream),
+        const TextSelection.collapsed(
+          offset: 66,
+          affinity: TextAffinity.upstream,
+        ),
       );
       // The toolbar now shows up.
       _expectCupertinoToolbarForCollapsedSelection();
@@ -10621,12 +12613,18 @@ void main() {
       // The last character is now on screen near the right edge.
       expect(lastCharEndpoint[0].point.dx, moreOrLessEquals(798, epsilon: 1));
 
-      final List<TextSelectionPoint> firstCharEndpoint = renderEditable.getEndpointsForSelection(
-        const TextSelection.collapsed(offset: 0), // First character's position.
-      );
+      final List<TextSelectionPoint> firstCharEndpoint = renderEditable
+          .getEndpointsForSelection(
+            const TextSelection.collapsed(
+              offset: 0,
+            ), // First character's position.
+          );
       expect(firstCharEndpoint.length, 1);
       // The first character is now offscreen to the left.
-      expect(firstCharEndpoint[0].point.dx, moreOrLessEquals(-257.0, epsilon: 1));
+      expect(
+        firstCharEndpoint[0].point.dx,
+        moreOrLessEquals(-257.0, epsilon: 1),
+      );
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
       TargetPlatform.iOS,
@@ -10634,18 +12632,25 @@ void main() {
     }),
   );
 
-  testWidgets('mouse click and drag can edge scroll', (WidgetTester tester) async {
+  testWidgets('mouse click and drag can edge scroll', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController(
-      text: 'Atwater Peel Sherbrooke Bonaventure Angrignon Peel Côte-des-Neiges',
+      text:
+          'Atwater Peel Sherbrooke Bonaventure Angrignon Peel Côte-des-Neiges',
     );
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+          child: Center(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       ),
     );
-    final Size screenSize = MediaQuery.of(tester.element(find.byType(RawTextField))).size;
+    final Size screenSize = MediaQuery.of(
+      tester.element(find.byType(RawTextField)),
+    ).size;
     // Just testing the test and making sure that the last character is off
     // the right side of the screen.
     expect(textOffsetToPosition(tester, 66).dx, greaterThan(screenSize.width));
@@ -10659,12 +12664,18 @@ void main() {
     await gesture.moveTo(textOffsetToPosition(tester, 56));
     // To the edge of the screen basically.
     await tester.pumpAndSettle();
-    expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 56));
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 19, extentOffset: 56),
+    );
 
     // Keep moving out.
     await gesture.moveTo(textOffsetToPosition(tester, 62));
     await tester.pumpAndSettle();
-    expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 62));
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 19, extentOffset: 62),
+    );
     await gesture.moveTo(textOffsetToPosition(tester, 66));
     await tester.pumpAndSettle();
     expect(
@@ -10677,7 +12688,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // The selection isn't affected by the gesture lift.
-    expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 66));
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 19, extentOffset: 66),
+    );
 
     // The last character is now on screen near the right edge.
     expect(
@@ -10699,7 +12713,12 @@ void main() {
         TestApp(
           theme: const TestTheme(material2: true),
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -10747,7 +12766,10 @@ void main() {
       );
 
       // The first character is now offscreen to the left.
-      expect(textOffsetToPosition(tester, 0).dx, moreOrLessEquals(-257.0, epsilon: 1));
+      expect(
+        textOffsetToPosition(tester, 0).dx,
+        moreOrLessEquals(-257.0, epsilon: 1),
+      );
     },
     variant: TargetPlatformVariant.all(),
     skip: isBrowser, // [intended] Browser handles arrow keys differently.
@@ -10762,7 +12784,14 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, autofocus: true, maxLines: 2, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                autofocus: true,
+                maxLines: 2,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -10781,7 +12810,9 @@ void main() {
       );
 
       // Start long pressing on the first line.
-      final TestGesture gesture = await tester.startGesture(textOffsetToPosition(tester, 19));
+      final TestGesture gesture = await tester.startGesture(
+        textOffsetToPosition(tester, 19),
+      );
       await tester.pump(const Duration(milliseconds: 500));
       expect(controller.selection, const TextSelection.collapsed(offset: 19));
       await tester.pumpAndSettle();
@@ -10837,7 +12868,13 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, maxLines: 2, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                maxLines: 2,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -10891,14 +12928,22 @@ void main() {
     skip: isBrowser, // [intended] Browser handles arrow keys differently.
   );
 
-  testWidgets('mouse click and drag can edge scroll vertically', (WidgetTester tester) async {
+  testWidgets('mouse click and drag can edge scroll vertically', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController(
       text: 'Atwater Peel Sherbrooke Bonaventure Angrignon Peel Côte-des-Neiges Atwater Peel Sherbrooke Bonaventure Angrignon Peel Côte-des-Neiges',
     );
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, maxLines: 2, controller: controller)),
+          child: Center(
+            child: RawTextField(
+              builder: materialFrame,
+              maxLines: 2,
+              controller: controller,
+            ),
+          ),
         ),
       ),
     );
@@ -10929,7 +12974,10 @@ void main() {
     // Select down to the second line.
     await gesture.moveBy(Offset(0.0, lineHeight));
     await tester.pumpAndSettle();
-    expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 65));
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 19, extentOffset: 65),
+    );
 
     // Still hasn't scrolled.
     expect(
@@ -10940,7 +12988,10 @@ void main() {
     // Keep selecting down to the third and final line.
     await gesture.moveBy(Offset(0.0, lineHeight));
     await tester.pumpAndSettle();
-    expect(controller.selection, const TextSelection(baseOffset: 19, extentOffset: 110));
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 19, extentOffset: 110),
+    );
 
     // The last character is no longer three line heights down from the top of
     // the field, it's now only two line heights down, because it has scrolled
@@ -10966,17 +13017,26 @@ void main() {
       );
       // On iOS/iPadOS, during a tap we select the edge of the word closest to the tap.
       // On macOS, we select the precise position of the tap.
-      final isTargetPlatformMobile = defaultTargetPlatform == TargetPlatform.iOS;
+      final isTargetPlatformMobile =
+          defaultTargetPlatform == TargetPlatform.iOS;
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
       final Offset pPos = textOffsetToPosition(tester, 9); // Index of 'P|eel'
-      final Offset ePos = textOffsetToPosition(tester, 6); // Index of 'Atwate|r'
+      final Offset ePos = textOffsetToPosition(
+        tester,
+        6,
+      ); // Index of 'Atwate|r'
 
       await tester.tapAt(pPos);
       await tester.pump(const Duration(milliseconds: 50));
@@ -10984,7 +13044,10 @@ void main() {
       expect(
         controller.selection,
         isTargetPlatformMobile
-            ? const TextSelection.collapsed(offset: 12, affinity: TextAffinity.upstream)
+            ? const TextSelection.collapsed(
+                offset: 12,
+                affinity: TextAffinity.upstream,
+              )
             : const TextSelection.collapsed(offset: 9),
       );
       await tester.tapAt(pPos);
@@ -11013,12 +13076,19 @@ void main() {
       );
       // On iOS/iPadOS, during a tap we select the edge of the word closest to the tap.
       // On macOS, we select the precise position of the tap.
-      final isTargetPlatformMobile = defaultTargetPlatform == TargetPlatform.iOS;
+      final isTargetPlatformMobile =
+          defaultTargetPlatform == TargetPlatform.iOS;
       await tester.pumpWidget(
         TestApp(
           theme: const TestTheme(material2: true),
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, autofocus: true, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                autofocus: true,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -11029,8 +13099,12 @@ void main() {
       // The second tap is slightly higher to avoid tapping the context menu on
       // desktop.
       final Offset pPos =
-          textOffsetToPosition(tester, 9) + const Offset(0.0, -20.0); // Index of 'P|eel'
-      final Offset wPos = textOffsetToPosition(tester, 3); // Index of 'Atw|ater'
+          textOffsetToPosition(tester, 9) +
+          const Offset(0.0, -20.0); // Index of 'P|eel'
+      final Offset wPos = textOffsetToPosition(
+        tester,
+        3,
+      ); // Index of 'Atw|ater'
 
       await tester.longPressAt(wPos);
       await tester.pumpAndSettle(const Duration(milliseconds: 50));
@@ -11042,14 +13116,20 @@ void main() {
       expect(
         controller.selection,
         isTargetPlatformMobile
-            ? const TextSelection.collapsed(offset: 12, affinity: TextAffinity.upstream)
+            ? const TextSelection.collapsed(
+                offset: 12,
+                affinity: TextAffinity.upstream,
+              )
             : const TextSelection.collapsed(offset: 9),
       );
       await tester.tapAt(pPos);
       await tester.pumpAndSettle();
 
       // Double tap selection.
-      expect(controller.selection, const TextSelection(baseOffset: 8, extentOffset: 12));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 8, extentOffset: 12),
+      );
       _expectCupertinoToolbarForPartialSelection();
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
@@ -11058,14 +13138,18 @@ void main() {
     }),
   );
 
-  testWidgets('double click after a click on desktop platforms', (WidgetTester tester) async {
+  testWidgets('double click after a click on desktop platforms', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController(
       text: 'Atwater Peel Sherbrooke Bonaventure',
     );
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+          child: Center(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       ),
     );
@@ -11095,65 +13179,97 @@ void main() {
     await tester.pump();
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(controller.selection, const TextSelection(baseOffset: 8, extentOffset: 12));
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 8, extentOffset: 12),
+    );
     // The text selection toolbar isn't shown on Mac without a right click.
     _expectNoCupertinoToolbar();
   }, variant: TargetPlatformVariant.desktop());
 
-  testWidgets('double tap chains work', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(
-      text: 'Atwater Peel Sherbrooke Bonaventure',
-    );
-    await tester.pumpWidget(
-      TestApp(
-        theme: const TestTheme(material2: true),
-        home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+  testWidgets(
+    'double tap chains work',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController(
+        text: 'Atwater Peel Sherbrooke Bonaventure',
+      );
+      await tester.pumpWidget(
+        TestApp(
+          theme: const TestTheme(material2: true),
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
+          ),
         ),
-      ),
-    );
+      );
 
-    final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
-    await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(
-      controller.selection,
-      const TextSelection.collapsed(offset: 7, affinity: TextAffinity.upstream),
-    );
-    await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
-    await tester.pumpAndSettle();
-    expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
-    _expectCupertinoToolbarForPartialSelection();
+      await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        controller.selection,
+        const TextSelection.collapsed(
+          offset: 7,
+          affinity: TextAffinity.upstream,
+        ),
+      );
+      await tester.tapAt(textfieldStart + const Offset(50.0, 9.0));
+      await tester.pumpAndSettle();
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
+      _expectCupertinoToolbarForPartialSelection();
 
-    // Double tap selecting the same word somewhere else is fine.
-    await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
-    await tester.pump(const Duration(milliseconds: 50));
-    // First tap hides the toolbar and retains the selection.
-    expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
-    _expectNoCupertinoToolbar();
+      // Double tap selecting the same word somewhere else is fine.
+      await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
+      await tester.pump(const Duration(milliseconds: 50));
+      // First tap hides the toolbar and retains the selection.
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
+      _expectNoCupertinoToolbar();
 
-    // Second tap shows the toolbar and retains the selection.
-    await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
-    // Wait for the consecutive tap timer to timeout so the next
-    // tap is not detected as a triple tap.
-    await tester.pumpAndSettle(kDoubleTapTimeout);
-    expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
-    _expectCupertinoToolbarForPartialSelection();
+      // Second tap shows the toolbar and retains the selection.
+      await tester.tapAt(textfieldStart + const Offset(100.0, 9.0));
+      // Wait for the consecutive tap timer to timeout so the next
+      // tap is not detected as a triple tap.
+      await tester.pumpAndSettle(kDoubleTapTimeout);
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
+      _expectCupertinoToolbarForPartialSelection();
 
-    await tester.tapAt(textfieldStart + const Offset(150.0, 9.0));
-    await tester.pump(const Duration(milliseconds: 50));
-    // First tap moved the cursor and hid the toolbar.
-    expect(
-      controller.selection,
-      const TextSelection.collapsed(offset: 12, affinity: TextAffinity.upstream),
-    );
-    _expectNoCupertinoToolbar();
-    await tester.tapAt(textfieldStart + const Offset(150.0, 9.0));
-    await tester.pumpAndSettle();
-    expect(controller.selection, const TextSelection(baseOffset: 8, extentOffset: 12));
-    _expectCupertinoToolbarForPartialSelection();
-  }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}));
+      await tester.tapAt(textfieldStart + const Offset(150.0, 9.0));
+      await tester.pump(const Duration(milliseconds: 50));
+      // First tap moved the cursor and hid the toolbar.
+      expect(
+        controller.selection,
+        const TextSelection.collapsed(
+          offset: 12,
+          affinity: TextAffinity.upstream,
+        ),
+      );
+      _expectNoCupertinoToolbar();
+      await tester.tapAt(textfieldStart + const Offset(150.0, 9.0));
+      await tester.pumpAndSettle();
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 8, extentOffset: 12),
+      );
+      _expectCupertinoToolbarForPartialSelection();
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
+  );
 
   testWidgets(
     'double click chains work',
@@ -11164,12 +13280,19 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
-      final Offset textFieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textFieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       // First click moves the cursor to the point of the click, not the edge of
       // the clicked word.
@@ -11190,7 +13313,10 @@ void main() {
       // Wait for the consecutive tap timer to timeout so the next
       // tap is not detected as a triple tap.
       await tester.pumpAndSettle(kDoubleTapTimeout);
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
       _expectNoCupertinoToolbar();
 
       // Double tap selecting the same word somewhere else is fine.
@@ -11206,7 +13332,10 @@ void main() {
       // Wait for the consecutive tap timer to timeout so the next
       // tap is not detected as a triple tap.
       await tester.pumpAndSettle(kDoubleTapTimeout);
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
       _expectNoCupertinoToolbar();
 
       await gesture.down(textFieldStart + const Offset(150.0, 9.0));
@@ -11219,7 +13348,10 @@ void main() {
       await tester.pump();
       await gesture.up();
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 8, extentOffset: 12));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 8, extentOffset: 12),
+      );
       _expectNoCupertinoToolbar();
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
@@ -11229,80 +13361,97 @@ void main() {
     }),
   );
 
-  testWidgets('double tapping a space selects the previous word on iOS', (
-    WidgetTester tester,
-  ) async {
-    final TextEditingController controller = _textEditingController(text: ' blah blah  \n  blah');
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, maxLines: null, controller: controller)),
+  testWidgets(
+    'double tapping a space selects the previous word on iOS',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController(
+        text: ' blah blah  \n  blah',
+      );
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                maxLines: null,
+                controller: controller,
+              ),
+            ),
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(controller.value.selection, isNotNull);
-    expect(controller.value.selection.baseOffset, -1);
-    expect(controller.value.selection.extentOffset, -1);
+      expect(controller.value.selection, isNotNull);
+      expect(controller.value.selection.baseOffset, -1);
+      expect(controller.value.selection.extentOffset, -1);
 
-    // Put the cursor at the end of the field.
-    await tester.tapAt(textOffsetToPosition(tester, 19));
-    expect(controller.value.selection, isNotNull);
-    expect(controller.value.selection.baseOffset, 19);
-    expect(controller.value.selection.extentOffset, 19);
+      // Put the cursor at the end of the field.
+      await tester.tapAt(textOffsetToPosition(tester, 19));
+      expect(controller.value.selection, isNotNull);
+      expect(controller.value.selection.baseOffset, 19);
+      expect(controller.value.selection.extentOffset, 19);
 
-    // Double tapping does the same thing.
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tapAt(textOffsetToPosition(tester, 5));
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.tapAt(textOffsetToPosition(tester, 5));
-    await tester.pumpAndSettle();
-    expect(controller.value.selection, isNotNull);
-    expect(controller.value.selection.extentOffset, 5);
-    expect(controller.value.selection.baseOffset, 1);
+      // Double tapping does the same thing.
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tapAt(textOffsetToPosition(tester, 5));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(textOffsetToPosition(tester, 5));
+      await tester.pumpAndSettle();
+      expect(controller.value.selection, isNotNull);
+      expect(controller.value.selection.extentOffset, 5);
+      expect(controller.value.selection.baseOffset, 1);
 
-    // Put the cursor at the end of the field.
-    await tester.tapAt(textOffsetToPosition(tester, 19));
-    expect(controller.value.selection, isNotNull);
-    expect(controller.value.selection.baseOffset, 19);
-    expect(controller.value.selection.extentOffset, 19);
+      // Put the cursor at the end of the field.
+      await tester.tapAt(textOffsetToPosition(tester, 19));
+      expect(controller.value.selection, isNotNull);
+      expect(controller.value.selection.baseOffset, 19);
+      expect(controller.value.selection.extentOffset, 19);
 
-    // Double tapping does the same thing for the first space.
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tapAt(textOffsetToPosition(tester, 0));
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.tapAt(textOffsetToPosition(tester, 0));
-    await tester.pumpAndSettle();
-    expect(controller.value.selection, isNotNull);
-    expect(controller.value.selection.baseOffset, 0);
-    expect(controller.value.selection.extentOffset, 1);
+      // Double tapping does the same thing for the first space.
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tapAt(textOffsetToPosition(tester, 0));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(textOffsetToPosition(tester, 0));
+      await tester.pumpAndSettle();
+      expect(controller.value.selection, isNotNull);
+      expect(controller.value.selection.baseOffset, 0);
+      expect(controller.value.selection.extentOffset, 1);
 
-    // Put the cursor at the end of the field.
-    await tester.tapAt(textOffsetToPosition(tester, 19));
-    expect(controller.value.selection, isNotNull);
-    expect(controller.value.selection.baseOffset, 19);
-    expect(controller.value.selection.extentOffset, 19);
+      // Put the cursor at the end of the field.
+      await tester.tapAt(textOffsetToPosition(tester, 19));
+      expect(controller.value.selection, isNotNull);
+      expect(controller.value.selection.baseOffset, 19);
+      expect(controller.value.selection.extentOffset, 19);
 
-    // Double tapping the last space selects all previous contiguous spaces on
-    // both lines and the previous word.
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tapAt(textOffsetToPosition(tester, 14));
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.tapAt(textOffsetToPosition(tester, 14));
-    await tester.pumpAndSettle();
-    expect(controller.value.selection, isNotNull);
-    expect(controller.value.selection.baseOffset, 6);
-    expect(controller.value.selection.extentOffset, 14);
-  }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}));
+      // Double tapping the last space selects all previous contiguous spaces on
+      // both lines and the previous word.
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tapAt(textOffsetToPosition(tester, 14));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(textOffsetToPosition(tester, 14));
+      await tester.pumpAndSettle();
+      expect(controller.value.selection, isNotNull);
+      expect(controller.value.selection.baseOffset, 6);
+      expect(controller.value.selection.extentOffset, 14);
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
+  );
 
   testWidgets(
     'selecting a space selects the space on non-iOS platforms',
     (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: ' blah blah');
+      final TextEditingController controller = _textEditingController(
+        text: ' blah blah',
+      );
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -11330,7 +13479,9 @@ void main() {
       // Tap at the end of the text to move the selection to the end. On some
       // platforms, the context menu "Cut" button blocks this tap, so move it out
       // of the way by an Offset.
-      await tester.tapAt(textOffsetToPosition(tester, 10) + const Offset(200.0, 0.0));
+      await tester.tapAt(
+        textOffsetToPosition(tester, 10) + const Offset(200.0, 0.0),
+      );
       expect(controller.value.selection, isNotNull);
       expect(controller.value.selection.baseOffset, 10);
       expect(controller.value.selection.extentOffset, 10);
@@ -11357,11 +13508,18 @@ void main() {
   testWidgets(
     'selecting a space selects the space on Desktop platforms',
     (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: ' blah blah');
+      final TextEditingController controller = _textEditingController(
+        text: ' blah blah',
+      );
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -11436,11 +13594,15 @@ void main() {
       );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
-      final Offset offset = tester.getTopLeft(find.byType(RawTextField)) + const Offset(150.0, 9.0);
+      final Offset offset =
+          tester.getTopLeft(find.byType(RawTextField)) +
+          const Offset(150.0, 9.0);
 
       final int pointerValue = tester.nextPointer;
       final TestGesture gesture = await tester.createGesture();
@@ -11484,11 +13646,15 @@ void main() {
       );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
-      final Offset offset = tester.getTopLeft(find.byType(RawTextField)) + const Offset(150.0, 9.0);
+      final Offset offset =
+          tester.getTopLeft(find.byType(RawTextField)) +
+          const Offset(150.0, 9.0);
 
       final int pointerValue = tester.nextPointer;
       final TestGesture gesture = await tester.createGesture();
@@ -11524,56 +13690,71 @@ void main() {
     }),
   );
 
-  testWidgets('force press selects word', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(
-      text: 'Atwater Peel Sherbrooke Bonaventure',
-    );
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
-      ),
-    );
+  testWidgets(
+    'force press selects word',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController(
+        text: 'Atwater Peel Sherbrooke Bonaventure',
+      );
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
+        ),
+      );
 
-    final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
-    final int pointerValue = tester.nextPointer;
-    final Offset offset = textfieldStart + const Offset(150.0, 9.0);
-    final TestGesture gesture = await tester.createGesture();
-    await gesture.downWithCustomEvent(
-      offset,
-      PointerDownEvent(
-        pointer: pointerValue,
-        position: offset,
-        pressure: 0.0,
-        pressureMax: 6.0,
-        pressureMin: 0.0,
-      ),
-    );
+      final int pointerValue = tester.nextPointer;
+      final Offset offset = textfieldStart + const Offset(150.0, 9.0);
+      final TestGesture gesture = await tester.createGesture();
+      await gesture.downWithCustomEvent(
+        offset,
+        PointerDownEvent(
+          pointer: pointerValue,
+          position: offset,
+          pressure: 0.0,
+          pressureMax: 6.0,
+          pressureMin: 0.0,
+        ),
+      );
 
-    await gesture.updateWithCustomEvent(
-      PointerMoveEvent(
-        pointer: pointerValue,
-        position: textfieldStart + const Offset(150.0, 9.0),
-        pressure: 0.5,
-        pressureMin: 0,
-      ),
-    );
-    // We expect the force press to select a word at the given location.
-    expect(controller.selection, const TextSelection(baseOffset: 8, extentOffset: 12));
+      await gesture.updateWithCustomEvent(
+        PointerMoveEvent(
+          pointer: pointerValue,
+          position: textfieldStart + const Offset(150.0, 9.0),
+          pressure: 0.5,
+          pressureMin: 0,
+        ),
+      );
+      // We expect the force press to select a word at the given location.
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 8, extentOffset: 12),
+      );
 
-    await gesture.up();
-    await tester.pumpAndSettle();
-    _expectCupertinoToolbarForPartialSelection();
-  }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      _expectCupertinoToolbarForPartialSelection();
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
+  );
 
-  testWidgets('tap on non-force-press-supported devices work', (WidgetTester tester) async {
+  testWidgets('tap on non-force-press-supported devices work', (
+    WidgetTester tester,
+  ) async {
     final TextEditingController controller = _textEditingController(
       text: 'Atwater Peel Sherbrooke Bonaventure',
     );
     await tester.pumpWidget(Container(key: GlobalKey()));
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -11607,7 +13788,10 @@ void main() {
     // Single taps selects the edge of the word.
     expect(
       controller.selection,
-      const TextSelection.collapsed(offset: 12, affinity: TextAffinity.upstream),
+      const TextSelection.collapsed(
+        offset: 12,
+        affinity: TextAffinity.upstream,
+      ),
     );
 
     await tester.pump();
@@ -11618,7 +13802,9 @@ void main() {
     // https://github.com/flutter/flutter/issues/43445
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('default RawTextField debugFillProperties', (WidgetTester tester) async {
+  testWidgets('default RawTextField debugFillProperties', (
+    WidgetTester tester,
+  ) async {
     final builder = DiagnosticPropertiesBuilder();
 
     const RawTextField().debugFillProperties(builder);
@@ -11631,14 +13817,15 @@ void main() {
     expect(description, <String>[]);
   });
 
-
-
-
   testWidgets('strut basic multi line', (WidgetTester tester) async {
     await tester.pumpWidget(
       const TestApp(
         theme: TestTheme(material2: true),
-        home: TestMaterial(child: Center(child: RawTextField(builder: materialFrame, maxLines: 6))),
+        home: TestMaterial(
+          child: Center(
+            child: RawTextField(builder: materialFrame, maxLines: 6),
+          ),
+        ),
       ),
     );
 
@@ -11655,7 +13842,8 @@ void main() {
         theme: TestTheme(material2: true),
         home: TestMaterial(
           child: Center(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               maxLines: 6,
               strutStyle: StrutStyle(
                 // The small strut is overtaken by the larger
@@ -11682,7 +13870,13 @@ void main() {
       const TestApp(
         theme: TestTheme(material2: true),
         home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, maxLines: 6, strutStyle: StrutStyle(fontSize: 25))),
+          child: Center(
+            child: RawTextField(
+              builder: materialFrame,
+              maxLines: 6,
+              strutStyle: StrutStyle(fontSize: 25),
+            ),
+          ),
         ),
       ),
     );
@@ -11701,7 +13895,8 @@ void main() {
         theme: TestTheme(material2: true),
         home: TestMaterial(
           child: Center(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               maxLines: 3,
               strutStyle: StrutStyle(fontSize: 8, forceStrutHeight: true),
             ),
@@ -11723,7 +13918,8 @@ void main() {
         theme: TestTheme(material2: true),
         home: TestMaterial(
           child: Center(
-            child: RawTextField(builder: materialFrame, 
+            child: RawTextField(
+              builder: materialFrame,
               maxLines: 3,
               style: TextStyle(fontSize: 10),
               strutStyle: StrutStyle(fontSize: 18, forceStrutHeight: true),
@@ -11744,7 +13940,8 @@ void main() {
   testWidgets('Caret center position', (WidgetTester tester) async {
     await tester.pumpWidget(
       overlay(
-        child: const TestThemed(data: TestTheme(material2: true),
+        child: const TestThemed(
+          data: TestTheme(material2: true),
           child: SizedBox(
             width: 300.0,
             child: RawTextField(textAlign: TextAlign.center),
@@ -11779,10 +13976,13 @@ void main() {
     expect(topLeft.dx, equals(383));
   });
 
-  testWidgets('Caret indexes into trailing whitespace center align', (WidgetTester tester) async {
+  testWidgets('Caret indexes into trailing whitespace center align', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       overlay(
-        child: const TestThemed(data: TestTheme(material2: true),
+        child: const TestThemed(
+          data: TestTheme(material2: true),
           child: SizedBox(
             width: 300.0,
             child: RawTextField(textAlign: TextAlign.center),
@@ -11814,30 +14014,47 @@ void main() {
     topLeft = editable.localToGlobal(
       editable.getLocalRectForCaret(const TextPosition(offset: 3)).topLeft,
     );
-    expect(topLeft.dx, equals(415)); // Should be same as equivalent in 'Caret center position'
+    expect(
+      topLeft.dx,
+      equals(415),
+    ); // Should be same as equivalent in 'Caret center position'
 
     topLeft = editable.localToGlobal(
       editable.getLocalRectForCaret(const TextPosition(offset: 2)).topLeft,
     );
-    expect(topLeft.dx, equals(399)); // Should be same as equivalent in 'Caret center position'
+    expect(
+      topLeft.dx,
+      equals(399),
+    ); // Should be same as equivalent in 'Caret center position'
 
     topLeft = editable.localToGlobal(
       editable.getLocalRectForCaret(const TextPosition(offset: 1)).topLeft,
     );
-    expect(topLeft.dx, equals(383)); // Should be same as equivalent in 'Caret center position'
+    expect(
+      topLeft.dx,
+      equals(383),
+    ); // Should be same as equivalent in 'Caret center position'
   });
 
-  testWidgets('selection handles are rendered and not faded away', (WidgetTester tester) async {
+  testWidgets('selection handles are rendered and not faded away', (
+    WidgetTester tester,
+  ) async {
     const testText = 'lorem ipsum';
-    final TextEditingController controller = _textEditingController(text: testText);
+    final TextEditingController controller = _textEditingController(
+      text: testText,
+    );
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
-    final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
+    final EditableTextState state = tester.state<EditableTextState>(
+      find.byType(EditableText),
+    );
     final RenderEditable renderEditable = state.renderEditable;
 
     await tester.tapAt(const Offset(20, 10));
@@ -11846,7 +14063,9 @@ void main() {
 
     final List<FadeTransition> transitions = find
         .descendant(
-          of: find.byWidgetPredicate((Widget w) => '${w.runtimeType}' == '_SelectionHandleOverlay'),
+          of: find.byWidgetPredicate(
+            (Widget w) => '${w.runtimeType}' == '_SelectionHandleOverlay',
+          ),
           matching: find.byType(FadeTransition),
         )
         .evaluate()
@@ -11864,11 +14083,15 @@ void main() {
     'iOS selection handles are rendered and not faded away',
     (WidgetTester tester) async {
       const testText = 'lorem ipsum';
-      final TextEditingController controller = _textEditingController(text: testText);
+      final TextEditingController controller = _textEditingController(
+        text: testText,
+      );
 
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
@@ -11899,48 +14122,58 @@ void main() {
     }),
   );
 
-  testWidgets('iPad Scribble selection change shows selection handles', (
-    WidgetTester tester,
-  ) async {
-    const testText = 'lorem ipsum';
-    final TextEditingController controller = _textEditingController(text: testText);
-
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
-      ),
-    );
-
-    await tester.showKeyboard(find.byType(EditableText));
-    await tester.testTextInput.startScribbleInteraction();
-    tester.testTextInput.updateEditingValue(
-      const TextEditingValue(
+  testWidgets(
+    'iPad Scribble selection change shows selection handles',
+    (WidgetTester tester) async {
+      const testText = 'lorem ipsum';
+      final TextEditingController controller = _textEditingController(
         text: testText,
-        selection: TextSelection(baseOffset: 2, extentOffset: 7),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
 
-    final List<FadeTransition> transitions = find
-        .byType(FadeTransition)
-        .evaluate()
-        .map((Element e) => e.widget)
-        .cast<FadeTransition>()
-        .toList();
-    expect(transitions.length, 2);
-    final FadeTransition left = transitions[0];
-    final FadeTransition right = transitions[1];
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
+        ),
+      );
 
-    expect(left.opacity.value, equals(1.0));
-    expect(right.opacity.value, equals(1.0));
-  }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}));
+      await tester.showKeyboard(find.byType(EditableText));
+      await tester.testTextInput.startScribbleInteraction();
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: testText,
+          selection: TextSelection(baseOffset: 2, extentOffset: 7),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final List<FadeTransition> transitions = find
+          .byType(FadeTransition)
+          .evaluate()
+          .map((Element e) => e.widget)
+          .cast<FadeTransition>()
+          .toList();
+      expect(transitions.length, 2);
+      final FadeTransition left = transitions[0];
+      final FadeTransition right = transitions[1];
+
+      expect(left.opacity.value, equals(1.0));
+      expect(right.opacity.value, equals(1.0));
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
+  );
 
   testWidgets('Tap shows handles but not toolbar', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(text: 'abc def ghi');
+    final TextEditingController controller = _textEditingController(
+      text: 'abc def ghi',
+    );
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -11948,7 +14181,9 @@ void main() {
     await tester.tap(find.byType(RawTextField));
     await tester.pump();
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     expect(editableText.selectionOverlay!.handlesAreVisible, isTrue);
     expect(editableText.selectionOverlay!.toolbarIsVisible, isFalse);
   });
@@ -11960,7 +14195,9 @@ void main() {
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -11968,17 +14205,25 @@ void main() {
     await tester.tap(find.byType(RawTextField));
     await tester.pump();
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     expect(editableText.selectionOverlay!.handlesAreVisible, isFalse);
     expect(editableText.selectionOverlay!.toolbarIsVisible, isFalse);
   });
 
-  testWidgets('Long press shows handles and toolbar', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(text: 'abc def ghi');
+  testWidgets('Long press shows handles and toolbar', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = _textEditingController(
+      text: 'abc def ghi',
+    );
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -11986,7 +14231,9 @@ void main() {
     await tester.longPress(find.byType(RawTextField));
     await tester.pump();
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     expect(editableText.selectionOverlay!.handlesAreVisible, isTrue);
     expect(
       editableText.selectionOverlay!.toolbarIsVisible,
@@ -12001,7 +14248,9 @@ void main() {
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -12009,7 +14258,9 @@ void main() {
     await tester.longPress(find.byType(RawTextField));
     await tester.pump();
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     expect(editableText.selectionOverlay!.handlesAreVisible, isTrue);
     expect(
       editableText.selectionOverlay!.toolbarIsVisible,
@@ -12017,12 +14268,18 @@ void main() {
     );
   });
 
-  testWidgets('Double tap shows handles and toolbar', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(text: 'abc def ghi');
+  testWidgets('Double tap shows handles and toolbar', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = _textEditingController(
+      text: 'abc def ghi',
+    );
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -12032,7 +14289,9 @@ void main() {
     await tester.tap(find.byType(RawTextField));
     await tester.pump();
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     expect(editableText.selectionOverlay!.handlesAreVisible, isTrue);
     expect(
       editableText.selectionOverlay!.toolbarIsVisible,
@@ -12047,7 +14306,9 @@ void main() {
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -12057,7 +14318,9 @@ void main() {
     await tester.tap(find.byType(RawTextField));
     await tester.pump();
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     expect(editableText.selectionOverlay!.handlesAreVisible, isFalse);
     expect(
       editableText.selectionOverlay!.toolbarIsVisible,
@@ -12065,12 +14328,18 @@ void main() {
     );
   });
 
-  testWidgets('Mouse tap does not show handles nor toolbar', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(text: 'abc def ghi');
+  testWidgets('Mouse tap does not show handles nor toolbar', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = _textEditingController(
+      text: 'abc def ghi',
+    );
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -12085,17 +14354,25 @@ void main() {
     await gesture.up();
     await tester.pump();
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     expect(editableText.selectionOverlay!.toolbarIsVisible, isFalse);
     expect(editableText.selectionOverlay!.handlesAreVisible, isFalse);
   });
 
-  testWidgets('Mouse long press does not show handles nor toolbar', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(text: 'abc def ghi');
+  testWidgets('Mouse long press does not show handles nor toolbar', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = _textEditingController(
+      text: 'abc def ghi',
+    );
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -12110,17 +14387,25 @@ void main() {
     await gesture.up();
     await tester.pump();
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     expect(editableText.selectionOverlay!.toolbarIsVisible, isFalse);
     expect(editableText.selectionOverlay!.handlesAreVisible, isFalse);
   });
 
-  testWidgets('Mouse double tap does not show handles nor toolbar', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(text: 'abc def ghi');
+  testWidgets('Mouse double tap does not show handles nor toolbar', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = _textEditingController(
+      text: 'abc def ghi',
+    );
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -12139,7 +14424,9 @@ void main() {
     await gesture.up();
     await tester.pump();
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     expect(editableText.selectionOverlay!.toolbarIsVisible, isFalse);
     expect(editableText.selectionOverlay!.handlesAreVisible, isFalse);
   });
@@ -12147,11 +14434,15 @@ void main() {
   testWidgets('Does not show handles when updated from the web engine', (
     WidgetTester tester,
   ) async {
-    final TextEditingController controller = _textEditingController(text: 'abc def ghi');
+    final TextEditingController controller = _textEditingController(
+      text: 'abc def ghi',
+    );
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -12186,12 +14477,18 @@ void main() {
     }
   });
 
-  testWidgets('Tapping selection handles toggles the toolbar', (WidgetTester tester) async {
-    final TextEditingController controller = _textEditingController(text: 'abc def ghi');
+  testWidgets('Tapping selection handles toggles the toolbar', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = _textEditingController(
+      text: 'abc def ghi',
+    );
 
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, controller: controller),
+        ),
       ),
     );
 
@@ -12200,7 +14497,9 @@ void main() {
     await tester.tapAt(ePos, pointer: 7);
     await tester.pumpAndSettle();
 
-    final EditableTextState editableText = tester.state(find.byType(EditableText));
+    final EditableTextState editableText = tester.state(
+      find.byType(EditableText),
+    );
     expect(editableText.selectionOverlay!.toolbarIsVisible, isFalse);
     expect(editableText.selectionOverlay!.handlesAreVisible, isTrue);
 
@@ -12281,7 +14580,11 @@ void main() {
                 controller: scrollController,
                 children: <Widget>[
                   Container(height: 579), // Push field almost off screen.
-                  RawTextField(builder: materialFrame, scrollController: textFieldScrollController, showCursor: false),
+                  RawTextField(
+                    builder: materialFrame,
+                    scrollController: textFieldScrollController,
+                    showCursor: false,
+                  ),
                   Container(height: 1000),
                 ],
               ),
@@ -12346,7 +14649,11 @@ void main() {
               children: <Widget>[
                 SizedBox(
                   width: 100.0,
-                  child: RawTextField(builder: materialFrame, controller: controller1, focusNode: focusNode1),
+                  child: RawTextField(
+                    builder: materialFrame,
+                    controller: controller1,
+                    focusNode: focusNode1,
+                  ),
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -12354,21 +14661,37 @@ void main() {
                   children: <Widget>[
                     SizedBox(
                       width: 100.0,
-                      child: RawTextField(builder: materialFrame, controller: controller2, focusNode: focusNode2),
+                      child: RawTextField(
+                        builder: materialFrame,
+                        controller: controller2,
+                        focusNode: focusNode2,
+                      ),
                     ),
                     SizedBox(
                       width: 100.0,
-                      child: RawTextField(builder: materialFrame, controller: controller3, focusNode: focusNode3),
+                      child: RawTextField(
+                        builder: materialFrame,
+                        controller: controller3,
+                        focusNode: focusNode3,
+                      ),
                     ),
                     SizedBox(
                       width: 100.0,
-                      child: RawTextField(builder: materialFrame, controller: controller4, focusNode: focusNode4),
+                      child: RawTextField(
+                        builder: materialFrame,
+                        controller: controller4,
+                        focusNode: focusNode4,
+                      ),
                     ),
                   ],
                 ),
                 SizedBox(
                   width: 100.0,
-                  child: RawTextField(builder: materialFrame, controller: controller5, focusNode: focusNode5),
+                  child: RawTextField(
+                    builder: materialFrame,
+                    controller: controller5,
+                    focusNode: focusNode5,
+                  ),
                 ),
               ],
             ),
@@ -12398,7 +14721,9 @@ void main() {
     expect(focusNode3.hasPrimaryFocus, isTrue);
   });
 
-  testWidgets('Scrolling shortcuts are disabled in text fields', (WidgetTester tester) async {
+  testWidgets('Scrolling shortcuts are disabled in text fields', (
+    WidgetTester tester,
+  ) async {
     var scrollInvoked = false;
     await tester.pumpWidget(
       TestApp(
@@ -12436,7 +14761,6 @@ void main() {
     expect(scrollInvoked, isFalse);
   });
 
-
   testWidgets('The selection menu displays in an Overlay without error', (
     WidgetTester tester,
   ) async {
@@ -12466,8 +14790,12 @@ void main() {
                 child: Overlay(
                   initialEntries: <OverlayEntry>[
                     overlayEntry = OverlayEntry(
-                      builder: (BuildContext context) =>
-                          Center(child: RawTextField(builder: materialFrame, controller: controller)),
+                      builder: (BuildContext context) => Center(
+                        child: RawTextField(
+                          builder: materialFrame,
+                          controller: controller,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -12478,7 +14806,11 @@ void main() {
       ),
     );
 
-    await showSelectionMenuAt(tester, controller, controller.text.indexOf('test'));
+    await showSelectionMenuAt(
+      tester,
+      controller,
+      controller.text.indexOf('test'),
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
@@ -12492,28 +14824,36 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
 
       var calledGetData = false;
       var calledHasStrings = false;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
-        MethodCall methodCall,
-      ) async {
-        switch (methodCall.method) {
-          case 'Clipboard.getData':
-            calledGetData = true;
-          case 'Clipboard.hasStrings':
-            calledHasStrings = true;
-          default:
-            break;
-        }
-        return null;
-      });
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall methodCall) async {
+          switch (methodCall.method) {
+            case 'Clipboard.getData':
+              calledGetData = true;
+            case 'Clipboard.hasStrings':
+              calledHasStrings = true;
+            default:
+              break;
+          }
+          return null;
+        },
+      );
 
-      final Offset textfieldStart = tester.getTopLeft(find.byType(RawTextField));
+      final Offset textfieldStart = tester.getTopLeft(
+        find.byType(RawTextField),
+      );
 
       // Double tap like when showing the text selection menu on Android/iOS.
       await tester.tapAt(textfieldStart + const Offset(150.0, 9.0));
@@ -12530,8 +14870,6 @@ void main() {
     skip: kIsWeb, // [intended] web doesn't call hasStrings.
   );
 
-
-
   testWidgets(
     'Text selection menu does not change mouse cursor when hovered',
     (WidgetTester tester) async {
@@ -12543,7 +14881,10 @@ void main() {
           home: TestMaterial(
             child: MouseRegion(
               cursor: SystemMouseCursors.forbidden,
-              child: RawTextField(builder: materialFrame, controller: controller),
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
             ),
           ),
         ),
@@ -12582,7 +14923,12 @@ void main() {
     var isWide = false;
     const wideWidth = 300.0;
     const narrowWidth = 200.0;
-    const style = TextStyle(fontSize: 10, height: 1.0, letterSpacing: 0.0, wordSpacing: 0.0);
+    const style = TextStyle(
+      fontSize: 10,
+      height: 1.0,
+      letterSpacing: 0.0,
+      wordSpacing: 0.0,
+    );
     const caretWidth = 2.0;
     final TextEditingController controller = _textEditingController();
     await tester.pumpWidget(
@@ -12592,7 +14938,8 @@ void main() {
             setState = setter;
             return SizedBox(
               width: isWide ? wideWidth : narrowWidth,
-              child: RawTextField(builder: materialFrame, 
+              child: RawTextField(
+                builder: materialFrame,
                 key: textFieldKey,
                 controller: controller,
                 textDirection: TextDirection.rtl,
@@ -12607,7 +14954,9 @@ void main() {
     // The cursor is on the right of the input because it's RTL.
     RenderEditable editable = findRenderEditable(tester);
     double cursorRight = editable
-        .getLocalRectForCaret(TextPosition(offset: controller.value.text.length))
+        .getLocalRectForCaret(
+          TextPosition(offset: controller.value.text.length),
+        )
         .topRight
         .dx;
     double inputWidth = editable.size.width;
@@ -12621,7 +14970,9 @@ void main() {
     await tester.pump();
     editable = findRenderEditable(tester);
     cursorRight = editable
-        .getLocalRectForCaret(TextPosition(offset: controller.value.text.length))
+        .getLocalRectForCaret(
+          TextPosition(offset: controller.value.text.length),
+        )
         .topRight
         .dx;
     inputWidth = editable.size.width;
@@ -12636,7 +14987,9 @@ void main() {
     await tester.pump();
     editable = findRenderEditable(tester);
     cursorRight = editable
-        .getLocalRectForCaret(TextPosition(offset: controller.value.text.length))
+        .getLocalRectForCaret(
+          TextPosition(offset: controller.value.text.length),
+        )
         .topRight
         .dx;
     inputWidth = editable.size.width;
@@ -12652,17 +15005,22 @@ void main() {
       );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
-      final selectAll = defaultTargetPlatform == TargetPlatform.macOS ? 'Select all' : 'Select all';
+      final selectAll = defaultTargetPlatform == TargetPlatform.macOS
+          ? 'Select all'
+          : 'Select all';
 
       expect(find.text(selectAll), findsNothing);
       expect(find.text('Copy'), findsNothing);
 
       final TestGesture gesture = await tester.startGesture(
-        const Offset(10.0, 0.0) + textOffsetToPosition(tester, controller.text.length),
+        const Offset(10.0, 0.0) +
+            textOffsetToPosition(tester, controller.text.length),
         kind: PointerDeviceKind.mouse,
         buttons: kSecondaryMouseButton,
       );
@@ -12672,7 +15030,10 @@ void main() {
 
       expect(
         controller.value.selection,
-        TextSelection.collapsed(offset: controller.text.length, affinity: TextAffinity.upstream),
+        TextSelection.collapsed(
+          offset: controller.text.length,
+          affinity: TextAffinity.upstream,
+        ),
       );
       expect(find.text(selectAll), findsOneWidget);
 
@@ -12695,20 +15056,32 @@ void main() {
 
   // Regression test for https://github.com/flutter/flutter/issues/140607.
 
-
   testWidgets('RawTextField passes enableInlinePrediction to EditableText', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      const TestApp(home: TestScaffold(body: RawTextField(builder: materialFrame, enableInlinePrediction: true))),
+      const TestApp(
+        home: TestScaffold(
+          body: RawTextField(
+            builder: materialFrame,
+            enableInlinePrediction: true,
+          ),
+        ),
+      ),
     );
 
     final EditableText editableText = tester.widget(find.byType(EditableText));
     expect(editableText.enableInlinePrediction, true);
   });
 
-  testWidgets('RawTextField enableInlinePrediction defaults to null', (WidgetTester tester) async {
-    await tester.pumpWidget(const TestApp(home: TestScaffold(body: RawTextField(builder: materialFrame))));
+  testWidgets('RawTextField enableInlinePrediction defaults to null', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const TestApp(
+        home: TestScaffold(body: RawTextField(builder: materialFrame)),
+      ),
+    );
 
     final EditableText editableText = tester.widget(find.byType(EditableText));
     expect(editableText.enableInlinePrediction, isNull);
@@ -12717,10 +15090,17 @@ void main() {
   group('MaxLengthEnforcement', () {
     const maxLength = 5;
 
-    Future<void> setupWidget(WidgetTester tester, MaxLengthEnforcement? enforcement) async {
+    Future<void> setupWidget(
+      WidgetTester tester,
+      MaxLengthEnforcement? enforcement,
+    ) async {
       final Widget widget = TestApp(
         home: TestMaterial(
-          child: RawTextField(builder: materialFrame, maxLength: maxLength, maxLengthEnforcement: enforcement),
+          child: RawTextField(
+            builder: materialFrame,
+            maxLength: maxLength,
+            maxLengthEnforcement: enforcement,
+          ),
         ),
       );
 
@@ -12740,10 +15120,16 @@ void main() {
       expect(state.currentTextEditingValue.composing, TextRange.empty);
 
       state.updateEditingValue(
-        const TextEditingValue(text: 'abcdef', composing: TextRange(start: 3, end: 6)),
+        const TextEditingValue(
+          text: 'abcdef',
+          composing: TextRange(start: 3, end: 6),
+        ),
       );
       expect(state.currentTextEditingValue.text, 'abcdef');
-      expect(state.currentTextEditingValue.composing, const TextRange(start: 3, end: 6));
+      expect(
+        state.currentTextEditingValue.composing,
+        const TextRange(start: 3, end: 6),
+      );
 
       state.updateEditingValue(const TextEditingValue(text: 'abcdef'));
       expect(state.currentTextEditingValue.text, 'abcdef');
@@ -12762,24 +15148,42 @@ void main() {
       expect(state.currentTextEditingValue.composing, TextRange.empty);
 
       state.updateEditingValue(
-        const TextEditingValue(text: 'abcde', composing: TextRange(start: 3, end: 5)),
+        const TextEditingValue(
+          text: 'abcde',
+          composing: TextRange(start: 3, end: 5),
+        ),
       );
       expect(state.currentTextEditingValue.text, 'abcde');
-      expect(state.currentTextEditingValue.composing, const TextRange(start: 3, end: 5));
+      expect(
+        state.currentTextEditingValue.composing,
+        const TextRange(start: 3, end: 5),
+      );
 
       state.updateEditingValue(
-        const TextEditingValue(text: 'abcdef', composing: TextRange(start: 3, end: 6)),
+        const TextEditingValue(
+          text: 'abcdef',
+          composing: TextRange(start: 3, end: 6),
+        ),
       );
       expect(state.currentTextEditingValue.text, 'abcde');
-      expect(state.currentTextEditingValue.composing, const TextRange(start: 3, end: 5));
+      expect(
+        state.currentTextEditingValue.composing,
+        const TextRange(start: 3, end: 5),
+      );
 
       state.updateEditingValue(const TextEditingValue(text: 'abcdef'));
       expect(state.currentTextEditingValue.text, 'abcde');
-      expect(state.currentTextEditingValue.composing, const TextRange(start: 3, end: 5));
+      expect(
+        state.currentTextEditingValue.composing,
+        const TextRange(start: 3, end: 5),
+      );
     });
 
-    testWidgets('using truncateAfterCompositionEnds.', (WidgetTester tester) async {
-      const MaxLengthEnforcement enforcement = MaxLengthEnforcement.truncateAfterCompositionEnds;
+    testWidgets('using truncateAfterCompositionEnds.', (
+      WidgetTester tester,
+    ) async {
+      const MaxLengthEnforcement enforcement =
+          MaxLengthEnforcement.truncateAfterCompositionEnds;
 
       await setupWidget(tester, enforcement);
 
@@ -12790,23 +15194,37 @@ void main() {
       expect(state.currentTextEditingValue.composing, TextRange.empty);
 
       state.updateEditingValue(
-        const TextEditingValue(text: 'abcde', composing: TextRange(start: 3, end: 5)),
+        const TextEditingValue(
+          text: 'abcde',
+          composing: TextRange(start: 3, end: 5),
+        ),
       );
       expect(state.currentTextEditingValue.text, 'abcde');
-      expect(state.currentTextEditingValue.composing, const TextRange(start: 3, end: 5));
+      expect(
+        state.currentTextEditingValue.composing,
+        const TextRange(start: 3, end: 5),
+      );
 
       state.updateEditingValue(
-        const TextEditingValue(text: 'abcdef', composing: TextRange(start: 3, end: 6)),
+        const TextEditingValue(
+          text: 'abcdef',
+          composing: TextRange(start: 3, end: 6),
+        ),
       );
       expect(state.currentTextEditingValue.text, 'abcdef');
-      expect(state.currentTextEditingValue.composing, const TextRange(start: 3, end: 6));
+      expect(
+        state.currentTextEditingValue.composing,
+        const TextRange(start: 3, end: 6),
+      );
 
       state.updateEditingValue(const TextEditingValue(text: 'abcdef'));
       expect(state.currentTextEditingValue.text, 'abcde');
       expect(state.currentTextEditingValue.composing, TextRange.empty);
     });
 
-    testWidgets('using default behavior for different platforms.', (WidgetTester tester) async {
+    testWidgets('using default behavior for different platforms.', (
+      WidgetTester tester,
+    ) async {
       await setupWidget(tester, null);
 
       final EditableTextState state = tester.state(find.byType(EditableText));
@@ -12816,13 +15234,22 @@ void main() {
       expect(state.currentTextEditingValue.composing, TextRange.empty);
 
       state.updateEditingValue(
-        const TextEditingValue(text: '侬好啊旁友', composing: TextRange(start: 3, end: 5)),
+        const TextEditingValue(
+          text: '侬好啊旁友',
+          composing: TextRange(start: 3, end: 5),
+        ),
       );
       expect(state.currentTextEditingValue.text, '侬好啊旁友');
-      expect(state.currentTextEditingValue.composing, const TextRange(start: 3, end: 5));
+      expect(
+        state.currentTextEditingValue.composing,
+        const TextRange(start: 3, end: 5),
+      );
 
       state.updateEditingValue(
-        const TextEditingValue(text: '侬好啊旁友们', composing: TextRange(start: 3, end: 6)),
+        const TextEditingValue(
+          text: '侬好啊旁友们',
+          composing: TextRange(start: 3, end: 6),
+        ),
       );
       if (kIsWeb ||
           defaultTargetPlatform == TargetPlatform.iOS ||
@@ -12830,10 +15257,16 @@ void main() {
           defaultTargetPlatform == TargetPlatform.linux ||
           defaultTargetPlatform == TargetPlatform.fuchsia) {
         expect(state.currentTextEditingValue.text, '侬好啊旁友们');
-        expect(state.currentTextEditingValue.composing, const TextRange(start: 3, end: 6));
+        expect(
+          state.currentTextEditingValue.composing,
+          const TextRange(start: 3, end: 6),
+        );
       } else {
         expect(state.currentTextEditingValue.text, '侬好啊旁友');
-        expect(state.currentTextEditingValue.composing, const TextRange(start: 3, end: 5));
+        expect(
+          state.currentTextEditingValue.composing,
+          const TextRange(start: 3, end: 5),
+        );
       }
 
       state.updateEditingValue(const TextEditingValue(text: '侬好啊旁友'));
@@ -12842,14 +15275,15 @@ void main() {
     });
   });
 
-
-
   testWidgets('autofill info has hint text', (WidgetTester tester) async {
     await tester.pumpWidget(
       const TestApp(
         home: TestMaterial(
           child: Center(
-            child: RawTextField(builder: materialFrame, hintText: 'placeholder text'),
+            child: RawTextField(
+              builder: materialFrame,
+              hintText: 'placeholder text',
+            ),
           ),
         ),
       ),
@@ -12863,34 +15297,46 @@ void main() {
     );
   });
 
-  testWidgets('RawTextField at rest does not push any layers with alwaysNeedsAddToScene', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      const TestApp(
-        home: TestMaterial(child: Center(child: RawTextField(builder: materialFrame))),
-      ),
-    );
-
-    expect(tester.layers.any((Layer layer) => layer.debugSubtreeNeedsAddToScene!), isFalse);
-  });
-
-  testWidgets('Focused RawTextField does not push any layers with alwaysNeedsAddToScene', (
-    WidgetTester tester,
-  ) async {
-    final FocusNode focusNode = _focusNode();
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, focusNode: focusNode)),
+  testWidgets(
+    'RawTextField at rest does not push any layers with alwaysNeedsAddToScene',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const TestApp(
+          home: TestMaterial(
+            child: Center(child: RawTextField(builder: materialFrame)),
+          ),
         ),
-      ),
-    );
-    await tester.showKeyboard(find.byType(RawTextField));
+      );
 
-    expect(focusNode.hasFocus, isTrue);
-    expect(tester.layers.any((Layer layer) => layer.debugSubtreeNeedsAddToScene!), isFalse);
-  });
+      expect(
+        tester.layers.any((Layer layer) => layer.debugSubtreeNeedsAddToScene!),
+        isFalse,
+      );
+    },
+  );
+
+  testWidgets(
+    'Focused RawTextField does not push any layers with alwaysNeedsAddToScene',
+    (WidgetTester tester) async {
+      final FocusNode focusNode = _focusNode();
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(builder: materialFrame, focusNode: focusNode),
+            ),
+          ),
+        ),
+      );
+      await tester.showKeyboard(find.byType(RawTextField));
+
+      expect(focusNode.hasFocus, isTrue);
+      expect(
+        tester.layers.any((Layer layer) => layer.debugSubtreeNeedsAddToScene!),
+        isFalse,
+      );
+    },
+  );
 
   testWidgets(
     'RawTextField does not push any layers with alwaysNeedsAddToScene after toolbar is dismissed',
@@ -12899,7 +15345,9 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, focusNode: focusNode)),
+            child: Center(
+              child: RawTextField(builder: materialFrame, focusNode: focusNode),
+            ),
           ),
         ),
       );
@@ -12908,10 +15356,17 @@ void main() {
 
       // Bring up the toolbar.
       const testValue = 'A B C';
-      tester.testTextInput.updateEditingValue(const TextEditingValue(text: testValue));
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(text: testValue),
+      );
       await tester.pump();
-      final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
-      state.renderEditable.selectWordsInRange(from: Offset.zero, cause: SelectionChangedCause.tap);
+      final EditableTextState state = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
+      state.renderEditable.selectWordsInRange(
+        from: Offset.zero,
+        cause: SelectionChangedCause.tap,
+      );
       expect(state.showToolbar(), true);
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 1));
@@ -12923,13 +15378,18 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Copy'), findsNothing); // Toolbar is not visible
 
-      expect(tester.layers.any((Layer layer) => layer.debugSubtreeNeedsAddToScene!), isFalse);
+      expect(
+        tester.layers.any((Layer layer) => layer.debugSubtreeNeedsAddToScene!),
+        isFalse,
+      );
     },
     // [intended] only applies to platforms where we supply the context menu.
     skip: isContextMenuProvidedByPlatform,
   );
 
-  testWidgets('cursor blinking respects TickerMode', (WidgetTester tester) async {
+  testWidgets('cursor blinking respects TickerMode', (
+    WidgetTester tester,
+  ) async {
     final FocusNode focusNode = _focusNode();
     Widget builder({required bool tickerMode}) {
       return TestApp(
@@ -12947,7 +15407,9 @@ void main() {
     // TickerMode is on, cursor is blinking.
     await tester.pumpWidget(builder(tickerMode: true));
     await tester.showKeyboard(find.byType(RawTextField));
-    final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
+    final EditableTextState state = tester.state<EditableTextState>(
+      find.byType(EditableText),
+    );
     final RenderEditable editable = state.renderEditable;
     expect(editable.showCursor.value, isTrue);
     await tester.pump(state.cursorBlinkInterval);
@@ -13021,7 +15483,12 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -13069,7 +15536,12 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -13119,7 +15591,11 @@ void main() {
       TestApp(
         home: TestMaterial(
           child: Center(
-            child: RawTextField(builder: materialFrame, controller: controller, focusNode: focusNode),
+            child: RawTextField(
+              builder: materialFrame,
+              controller: controller,
+              focusNode: focusNode,
+            ),
           ),
         ),
       ),
@@ -13168,12 +15644,18 @@ void main() {
       final TextEditingController controller = _textEditingController(
         text: 'Atwater Peel Sherbrooke Bonaventure',
       );
-      final isTargetPlatformMobile = defaultTargetPlatform == TargetPlatform.iOS;
+      final isTargetPlatformMobile =
+          defaultTargetPlatform == TargetPlatform.iOS;
       await tester.pumpWidget(
         TestApp(
           theme: const TestTheme(material2: true),
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -13284,7 +15766,12 @@ void main() {
         TestApp(
           theme: const TestTheme(material2: true),
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -13392,12 +15879,18 @@ void main() {
       final TextEditingController controller = _textEditingController(
         text: 'Atwater Peel Sherbrooke Bonaventure',
       );
-      final isTargetPlatformMobile = defaultTargetPlatform == TargetPlatform.iOS;
+      final isTargetPlatformMobile =
+          defaultTargetPlatform == TargetPlatform.iOS;
       await tester.pumpWidget(
         TestApp(
           theme: const TestTheme(material2: true),
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -13507,7 +16000,12 @@ void main() {
         TestApp(
           theme: const TestTheme(material2: true),
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -13613,16 +16111,23 @@ void main() {
   testWidgets(
     'Right clicking menu behavior',
     (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: 'blah1 blah2');
+      final TextEditingController controller = _textEditingController(
+        text: 'blah1 blah2',
+      );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
       // Initially, the menu is not shown and there is no selection.
       _expectNoCupertinoToolbar();
-      expect(controller.selection, const TextSelection(baseOffset: -1, extentOffset: -1));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: -1, extentOffset: -1),
+      );
 
       final Offset midBlah1 = textOffsetToPosition(tester, 2);
       final Offset midBlah2 = textOffsetToPosition(tester, 8);
@@ -13640,7 +16145,10 @@ void main() {
       switch (defaultTargetPlatform) {
         case TargetPlatform.iOS:
         case TargetPlatform.macOS:
-          expect(controller.selection, const TextSelection(baseOffset: 6, extentOffset: 11));
+          expect(
+            controller.selection,
+            const TextSelection(baseOffset: 6, extentOffset: 11),
+          );
           expect(find.text('Cut'), findsOneWidget);
           expect(find.text('Copy'), findsOneWidget);
           expect(find.text('Paste'), findsOneWidget);
@@ -13649,7 +16157,10 @@ void main() {
         case TargetPlatform.fuchsia:
         case TargetPlatform.linux:
         case TargetPlatform.windows:
-          expect(controller.selection, const TextSelection.collapsed(offset: 8));
+          expect(
+            controller.selection,
+            const TextSelection.collapsed(offset: 8),
+          );
           expect(find.text('Cut'), findsNothing);
           expect(find.text('Copy'), findsNothing);
           expect(find.text('Paste'), findsOneWidget);
@@ -13665,7 +16176,10 @@ void main() {
       switch (defaultTargetPlatform) {
         case TargetPlatform.iOS:
         case TargetPlatform.macOS:
-          expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+          expect(
+            controller.selection,
+            const TextSelection(baseOffset: 0, extentOffset: 5),
+          );
           expect(find.text('Cut'), findsOneWidget);
           expect(find.text('Copy'), findsOneWidget);
           expect(find.text('Paste'), findsOneWidget);
@@ -13674,7 +16188,10 @@ void main() {
         case TargetPlatform.fuchsia:
         case TargetPlatform.linux:
         case TargetPlatform.windows:
-          expect(controller.selection, const TextSelection.collapsed(offset: 8));
+          expect(
+            controller.selection,
+            const TextSelection.collapsed(offset: 8),
+          );
           expect(find.text('Cut'), findsNothing);
           expect(find.text('Copy'), findsNothing);
           expect(find.text('Paste'), findsNothing);
@@ -13690,16 +16207,23 @@ void main() {
     'Selection handles should not show when using a mouse on non-Apple platforms',
     (WidgetTester tester) async {
       // Regression test for https://github.com/flutter/flutter/pull/168252.
-      final TextEditingController controller = _textEditingController(text: 'blah1 blah2');
+      final TextEditingController controller = _textEditingController(
+        text: 'blah1 blah2',
+      );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
       // Initially, the menu is not shown and there is no selection.
       _expectNoMaterialToolbar();
-      expect(controller.selection, const TextSelection(baseOffset: -1, extentOffset: -1));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: -1, extentOffset: -1),
+      );
 
       final Offset secondBlah = textOffsetToPosition(tester, 8);
 
@@ -13721,7 +16245,10 @@ void main() {
         case TargetPlatform.fuchsia:
         case TargetPlatform.linux:
         case TargetPlatform.windows:
-          expect(controller.selection, const TextSelection.collapsed(offset: 8));
+          expect(
+            controller.selection,
+            const TextSelection.collapsed(offset: 8),
+          );
           expect(find.text('Cut'), findsNothing);
           expect(find.text('Copy'), findsNothing);
           expect(find.text('Paste'), findsOneWidget);
@@ -13731,10 +16258,15 @@ void main() {
       // Press select all.
       await tester.tap(find.text('Select all'), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 11));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 11),
+      );
 
       // Selection handles are hidden.
-      final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
+      final EditableTextState state = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
       expect(state.selectionOverlay, isNotNull);
       expect(state.selectionOverlay!.handlesAreVisible, isFalse);
     },
@@ -13752,16 +16284,23 @@ void main() {
     'Selection handles should not show when using a mouse on Apple platforms using Flutter context menu',
     (WidgetTester tester) async {
       // Regression test for https://github.com/flutter/flutter/pull/168252.
-      final TextEditingController controller = _textEditingController(text: 'blah1 blah2');
+      final TextEditingController controller = _textEditingController(
+        text: 'blah1 blah2',
+      );
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
       // Initially, the menu is not shown and there is no selection.
       _expectNoCupertinoToolbar();
-      expect(controller.selection, const TextSelection(baseOffset: -1, extentOffset: -1));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: -1, extentOffset: -1),
+      );
 
       final Offset firstBlah = textOffsetToPosition(tester, 5);
 
@@ -13770,7 +16309,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Right click the same position to reveal the context menu.
-      await tester.tapAt(firstBlah, kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
+      await tester.tapAt(
+        firstBlah,
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryMouseButton,
+      );
       await tester.pumpAndSettle();
       expect(controller.selection, const TextSelection.collapsed(offset: 5));
       _expectCupertinoToolbarForCollapsedSelection();
@@ -13778,10 +16321,15 @@ void main() {
       // Press select all.
       await tester.tap(find.text('Select all'), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 11));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 11),
+      );
 
       // Selection handles are hidden.
-      final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
+      final EditableTextState state = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
       expect(state.selectionOverlay, isNotNull);
       expect(state.selectionOverlay!.handlesAreVisible, isFalse);
     },
@@ -13790,11 +16338,17 @@ void main() {
     skip: isContextMenuProvidedByPlatform,
   );
 
-  testWidgets('Cannot request focus when canRequestFocus is false', (WidgetTester tester) async {
+  testWidgets('Cannot request focus when canRequestFocus is false', (
+    WidgetTester tester,
+  ) async {
     final FocusNode focusNode = _focusNode();
 
     // Default test. The canRequestFocus is true by default and the text field can be focused
-    await tester.pumpWidget(boilerplate(child: RawTextField(builder: materialFrame, focusNode: focusNode)));
+    await tester.pumpWidget(
+      boilerplate(
+        child: RawTextField(builder: materialFrame, focusNode: focusNode),
+      ),
+    );
     expect(focusNode.hasFocus, isFalse);
     focusNode.requestFocus();
     await tester.pump();
@@ -13802,7 +16356,13 @@ void main() {
 
     // Set canRequestFocus to false: the text field cannot be focused when it is tapped/long pressed.
     await tester.pumpWidget(
-      boilerplate(child: RawTextField(builder: materialFrame, focusNode: focusNode, canRequestFocus: false)),
+      boilerplate(
+        child: RawTextField(
+          builder: materialFrame,
+          focusNode: focusNode,
+          canRequestFocus: false,
+        ),
+      ),
     );
 
     expect(focusNode.hasFocus, isFalse);
@@ -13822,7 +16382,9 @@ void main() {
   });
 
   group('Right click focus', () {
-    testWidgets('Can right click to focus multiple times', (WidgetTester tester) async {
+    testWidgets('Can right click to focus multiple times', (
+      WidgetTester tester,
+    ) async {
       // Regression test for https://github.com/flutter/flutter/pull/103228
       final FocusNode focusNode1 = _focusNode();
       final FocusNode focusNode2 = _focusNode();
@@ -13833,9 +16395,17 @@ void main() {
           home: TestMaterial(
             child: Column(
               children: <Widget>[
-                RawTextField(builder: materialFrame, key: key1, focusNode: focusNode1),
+                RawTextField(
+                  builder: materialFrame,
+                  key: key1,
+                  focusNode: focusNode1,
+                ),
                 const SizedBox(height: 100.0),
-                RawTextField(builder: materialFrame, key: key2, focusNode: focusNode2),
+                RawTextField(
+                  builder: materialFrame,
+                  key: key2,
+                  focusNode: focusNode2,
+                ),
               ],
             ),
           ),
@@ -13843,19 +16413,28 @@ void main() {
       );
 
       // Interact with the field to establish the input connection.
-      await tester.tapAt(tester.getCenter(find.byKey(key1)), buttons: kSecondaryButton);
+      await tester.tapAt(
+        tester.getCenter(find.byKey(key1)),
+        buttons: kSecondaryButton,
+      );
       await tester.pump();
 
       expect(focusNode1.hasFocus, isTrue);
       expect(focusNode2.hasFocus, isFalse);
 
-      await tester.tapAt(tester.getCenter(find.byKey(key2)), buttons: kSecondaryButton);
+      await tester.tapAt(
+        tester.getCenter(find.byKey(key2)),
+        buttons: kSecondaryButton,
+      );
       await tester.pump();
 
       expect(focusNode1.hasFocus, isFalse);
       expect(focusNode2.hasFocus, isTrue);
 
-      await tester.tapAt(tester.getCenter(find.byKey(key1)), buttons: kSecondaryButton);
+      await tester.tapAt(
+        tester.getCenter(find.byKey(key1)),
+        buttons: kSecondaryButton,
+      );
       await tester.pump();
 
       expect(focusNode1.hasFocus, isTrue);
@@ -13867,14 +16446,21 @@ void main() {
       (WidgetTester tester) async {
         final FocusNode focusNode1 = _focusNode();
         final FocusNode focusNode2 = _focusNode();
-        final TextEditingController controller = _textEditingController(text: 'first second');
+        final TextEditingController controller = _textEditingController(
+          text: 'first second',
+        );
         final key1 = UniqueKey();
         await tester.pumpWidget(
           TestApp(
             home: TestMaterial(
               child: Column(
                 children: <Widget>[
-                  RawTextField(builder: materialFrame, key: key1, controller: controller, focusNode: focusNode1),
+                  RawTextField(
+                    builder: materialFrame,
+                    key: key1,
+                    controller: controller,
+                    focusNode: focusNode1,
+                  ),
                   Focus(focusNode: focusNode2, child: const Text('focusable')),
                 ],
               ),
@@ -13883,14 +16469,20 @@ void main() {
         );
 
         // Interact with the field to establish the input connection.
-        await tester.tapAt(tester.getCenter(find.byKey(key1)), buttons: kSecondaryButton);
+        await tester.tapAt(
+          tester.getCenter(find.byKey(key1)),
+          buttons: kSecondaryButton,
+        );
         await tester.pump();
 
         expect(focusNode1.hasFocus, isTrue);
         expect(focusNode2.hasFocus, isFalse);
 
         // Select the second word.
-        controller.selection = const TextSelection(baseOffset: 6, extentOffset: 12);
+        controller.selection = const TextSelection(
+          baseOffset: 6,
+          extentOffset: 12,
+        );
         await tester.pump();
 
         expect(focusNode1.hasFocus, isTrue);
@@ -13908,7 +16500,10 @@ void main() {
 
         // Right click the second word in the first field, which is still selected
         // even though the selection is not visible.
-        await tester.tapAt(textOffsetToPosition(tester, 8), buttons: kSecondaryButton);
+        await tester.tapAt(
+          textOffsetToPosition(tester, 8),
+          buttons: kSecondaryButton,
+        );
         await tester.pump();
 
         expect(focusNode1.hasFocus, isTrue);
@@ -13917,7 +16512,10 @@ void main() {
         expect(controller.selection.extentOffset, 12);
 
         // Select everything.
-        controller.selection = const TextSelection(baseOffset: 0, extentOffset: 12);
+        controller.selection = const TextSelection(
+          baseOffset: 0,
+          extentOffset: 12,
+        );
         await tester.pump();
 
         expect(focusNode1.hasFocus, isTrue);
@@ -13930,7 +16528,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // Right click the first word in the first field.
-        await tester.tapAt(textOffsetToPosition(tester, 2), buttons: kSecondaryButton);
+        await tester.tapAt(
+          textOffsetToPosition(tester, 2),
+          buttons: kSecondaryButton,
+        );
         await tester.pump();
 
         expect(focusNode1.hasFocus, isTrue);
@@ -13944,30 +16545,40 @@ void main() {
       }),
     );
 
-    testWidgets('Right clicking cannot request focus if canRequestFocus is false', (
-      WidgetTester tester,
-    ) async {
-      final FocusNode focusNode = _focusNode();
-      final key = UniqueKey();
-      await tester.pumpWidget(
-        TestApp(
-          home: TestMaterial(
-            child: Column(
-              children: <Widget>[RawTextField(builder: materialFrame, key: key, focusNode: focusNode, canRequestFocus: false)],
+    testWidgets(
+      'Right clicking cannot request focus if canRequestFocus is false',
+      (WidgetTester tester) async {
+        final FocusNode focusNode = _focusNode();
+        final key = UniqueKey();
+        await tester.pumpWidget(
+          TestApp(
+            home: TestMaterial(
+              child: Column(
+                children: <Widget>[
+                  RawTextField(
+                    builder: materialFrame,
+                    key: key,
+                    focusNode: focusNode,
+                    canRequestFocus: false,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.tapAt(tester.getCenter(find.byKey(key)), buttons: kSecondaryButton);
-      await tester.pump();
+        await tester.tapAt(
+          tester.getCenter(find.byKey(key)),
+          buttons: kSecondaryButton,
+        );
+        await tester.pump();
 
-      expect(focusNode.hasFocus, isFalse);
-    });
+        expect(focusNode.hasFocus, isFalse);
+      },
+    );
   });
 
   group('context menu', () {
-
     testWidgets(
       'contextMenuBuilder is used in place of the default text selection toolbar',
       (WidgetTester tester) async {
@@ -13978,10 +16589,14 @@ void main() {
             home: TestMaterial(
               child: Column(
                 children: <Widget>[
-                  RawTextField(builder: materialFrame, 
+                  RawTextField(
+                    builder: materialFrame,
                     controller: controller,
                     contextMenuBuilder:
-                        (BuildContext context, EditableTextState editableTextState) {
+                        (
+                          BuildContext context,
+                          EditableTextState editableTextState,
+                        ) {
                           return Placeholder(key: key);
                         },
                   ),
@@ -14014,7 +16629,11 @@ void main() {
         await tester.pumpWidget(
           TestApp(
             home: TestMaterial(
-              child: RawTextField(builder: materialFrame, key: key, controller: controller),
+              child: RawTextField(
+                builder: materialFrame,
+                key: key,
+                controller: controller,
+              ),
             ),
           ),
         );
@@ -14033,7 +16652,12 @@ void main() {
         await tester.pumpWidget(
           TestApp(
             home: TestMaterial(
-              child: RawTextField(builder: materialFrame, key: key, controller: controller, contextMenuBuilder: null),
+              child: RawTextField(
+                builder: materialFrame,
+                key: key,
+                controller: controller,
+                contextMenuBuilder: null,
+              ),
             ),
           ),
         );
@@ -14044,7 +16668,12 @@ void main() {
             home: TestMaterial(
               child: Padding(
                 padding: EdgeInsets.zero,
-                child: RawTextField(builder: materialFrame, key: key, controller: controller, contextMenuBuilder: null),
+                child: RawTextField(
+                  builder: materialFrame,
+                  key: key,
+                  controller: controller,
+                  contextMenuBuilder: null,
+                ),
               ),
             ),
           ),
@@ -14070,7 +16699,10 @@ void main() {
             view: tester.view,
             child: TestApp(
               home: TestMaterial(
-                child: RawTextField(builder: materialFrame, controller: _textEditingController(text: 'one two three')),
+                child: RawTextField(
+                  builder: materialFrame,
+                  controller: _textEditingController(text: 'one two three'),
+                ),
               ),
             ),
           ),
@@ -14110,7 +16742,10 @@ void main() {
             view: tester.view,
             child: TestApp(
               home: TestMaterial(
-                child: RawTextField(builder: materialFrame, controller: _textEditingController(text: 'one two three')),
+                child: RawTextField(
+                  builder: materialFrame,
+                  controller: _textEditingController(text: 'one two three'),
+                ),
               ),
             ),
           ),
@@ -14128,9 +16763,9 @@ void main() {
         expect(find.byType(SystemContextMenu), findsOneWidget);
 
         // Simulate system hiding the menu.
-        final ByteData? messageBytes = const JSONMessageCodec().encodeMessage(<String, dynamic>{
-          'method': 'ContextMenu.onDismissSystemContextMenu',
-        });
+        final ByteData? messageBytes = const JSONMessageCodec().encodeMessage(
+          <String, dynamic>{'method': 'ContextMenu.onDismissSystemContextMenu'},
+        );
 
         await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
           'flutter/platform',
@@ -14158,9 +16793,12 @@ void main() {
   });
 
   group('magnifier builder', () {
-    testWidgets('should build custom magnifier if given', (WidgetTester tester) async {
+    testWidgets('should build custom magnifier if given', (
+      WidgetTester tester,
+    ) async {
       final Widget customMagnifier = Container(key: UniqueKey());
-      final textField = RawTextField(builder: materialFrame, 
+      final textField = RawTextField(
+        builder: materialFrame,
         magnifierConfiguration: TextMagnifierConfiguration(
           magnifierBuilder: (
             BuildContext context,
@@ -14172,7 +16810,9 @@ void main() {
 
       await tester.pumpWidget(const TestApp(home: Placeholder()));
 
-      final BuildContext context = tester.firstElement(find.byType(Placeholder));
+      final BuildContext context = tester.firstElement(
+        find.byType(Placeholder),
+      );
       final magnifierInfo = ValueNotifier<MagnifierInfo>(MagnifierInfo.empty);
       addTearDown(magnifierInfo.dispose);
 
@@ -14191,11 +16831,21 @@ void main() {
     });
 
     group('defaults', () {
-      testWidgets('should build Magnifier on Android', (WidgetTester tester) async {
-        await tester.pumpWidget(const TestApp(home: TestScaffold(body: RawTextField(builder: materialFrame))));
+      testWidgets('should build Magnifier on Android', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(
+          const TestApp(
+            home: TestScaffold(body: RawTextField(builder: materialFrame)),
+          ),
+        );
 
-        final BuildContext context = tester.firstElement(find.byType(RawTextField));
-        final EditableText editableText = tester.widget(find.byType(EditableText));
+        final BuildContext context = tester.firstElement(
+          find.byType(RawTextField),
+        );
+        final EditableText editableText = tester.widget(
+          find.byType(EditableText),
+        );
         final magnifierInfo = ValueNotifier<MagnifierInfo>(MagnifierInfo.empty);
         addTearDown(magnifierInfo.dispose);
 
@@ -14209,15 +16859,24 @@ void main() {
         );
       }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-
       testWidgets(
         'should build nothing on all platforms but iOS and Android',
         (WidgetTester tester) async {
-          await tester.pumpWidget(const TestApp(home: TestScaffold(body: RawTextField(builder: materialFrame))));
+          await tester.pumpWidget(
+            const TestApp(
+              home: TestScaffold(body: RawTextField(builder: materialFrame)),
+            ),
+          );
 
-          final BuildContext context = tester.firstElement(find.byType(RawTextField));
-          final EditableText editableText = tester.widget(find.byType(EditableText));
-          final magnifierInfo = ValueNotifier<MagnifierInfo>(MagnifierInfo.empty);
+          final BuildContext context = tester.firstElement(
+            find.byType(RawTextField),
+          );
+          final EditableText editableText = tester.widget(
+            find.byType(EditableText),
+          );
+          final magnifierInfo = ValueNotifier<MagnifierInfo>(
+            MagnifierInfo.empty,
+          );
           addTearDown(magnifierInfo.dispose);
 
           expect(
@@ -14230,7 +16889,10 @@ void main() {
           );
         },
         variant: TargetPlatformVariant.all(
-          excluding: <TargetPlatform>{TargetPlatform.iOS, TargetPlatform.android},
+          excluding: <TargetPlatform>{
+            TargetPlatform.iOS,
+            TargetPlatform.android,
+          },
         ),
       );
     });
@@ -14246,7 +16908,8 @@ void main() {
       final TextEditingController controller = _textEditingController();
       await tester.pumpWidget(
         overlay(
-          child: RawTextField(builder: materialFrame, 
+          child: RawTextField(
+            builder: materialFrame,
             dragStartBehavior: DragStartBehavior.down,
             controller: controller,
             magnifierConfiguration: TextMagnifierConfiguration(
@@ -14290,13 +16953,17 @@ void main() {
       await tester.pump();
 
       expect(find.byKey(fakeMagnifier.key!), findsOneWidget);
-      final Offset firstDragGesturePosition = magnifierInfo.value.globalGesturePosition;
+      final Offset firstDragGesturePosition =
+          magnifierInfo.value.globalGesturePosition;
 
       await gesture.moveTo(textOffsetToPosition(tester, testValue.length));
       await tester.pump();
 
       // Expect the position the magnifier gets to have moved.
-      expect(firstDragGesturePosition, isNot(magnifierInfo.value.globalGesturePosition));
+      expect(
+        firstDragGesturePosition,
+        isNot(magnifierInfo.value.globalGesturePosition),
+      );
 
       await gesture.up();
       await tester.pump();
@@ -14312,7 +16979,8 @@ void main() {
           TestApp(
             home: TestMaterial(
               child: Center(
-                child: RawTextField(builder: materialFrame, 
+                child: RawTextField(
+                  builder: materialFrame,
                   dragStartBehavior: DragStartBehavior.down,
                   controller: controller,
                   magnifierConfiguration: TextMagnifierConfiguration(
@@ -14345,7 +17013,9 @@ void main() {
 
         // Start a drag gesture to move the selection to the dragged position, showing
         // the magnifier.
-        final TestGesture gesture = await tester.startGesture(textOffsetToPosition(tester, 0));
+        final TestGesture gesture = await tester.startGesture(
+          textOffsetToPosition(tester, 0),
+        );
         await tester.pump();
 
         await gesture.moveTo(textOffsetToPosition(tester, 5));
@@ -14354,7 +17024,8 @@ void main() {
         expect(controller.selection.baseOffset, 5);
         expect(find.byKey(fakeMagnifier.key!), findsOneWidget);
 
-        Offset firstDragGesturePosition = magnifierInfo.value.globalGesturePosition;
+        Offset firstDragGesturePosition =
+            magnifierInfo.value.globalGesturePosition;
 
         await gesture.moveTo(textOffsetToPosition(tester, 10));
         await tester.pump();
@@ -14362,7 +17033,10 @@ void main() {
         expect(controller.selection.baseOffset, 10);
         expect(find.byKey(fakeMagnifier.key!), findsOneWidget);
         // Expect the position the magnifier gets to have moved.
-        expect(firstDragGesturePosition, isNot(magnifierInfo.value.globalGesturePosition));
+        expect(
+          firstDragGesturePosition,
+          isNot(magnifierInfo.value.globalGesturePosition),
+        );
 
         // The magnifier should hide when the drag ends.
         await gesture.up();
@@ -14398,7 +17072,10 @@ void main() {
         expect(controller.selection.extentOffset, 11);
         expect(find.byKey(fakeMagnifier.key!), findsOneWidget);
         // Expect the position the magnifier gets to have moved.
-        expect(firstDragGesturePosition, isNot(magnifierInfo.value.globalGesturePosition));
+        expect(
+          firstDragGesturePosition,
+          isNot(magnifierInfo.value.globalGesturePosition),
+        );
 
         // The magnifier should hide when the drag ends.
         await gesture.up();
@@ -14417,12 +17094,14 @@ void main() {
       'Can long press to show, unshow, and update magnifier',
       (WidgetTester tester) async {
         final TextEditingController controller = _textEditingController();
-        final isTargetPlatformAndroid = defaultTargetPlatform == TargetPlatform.android;
+        final isTargetPlatformAndroid =
+            defaultTargetPlatform == TargetPlatform.android;
         await tester.pumpWidget(
           TestApp(
             home: TestMaterial(
               child: Center(
-                child: RawTextField(builder: materialFrame, 
+                child: RawTextField(
+                  builder: materialFrame,
                   dragStartBehavior: DragStartBehavior.down,
                   controller: controller,
                   magnifierConfiguration: TextMagnifierConfiguration(
@@ -14448,10 +17127,15 @@ void main() {
 
         // Tap at 'e' to set the selection to position 5 on Android.
         // Tap at 'e' to set the selection to the closest word edge, which is position 4 on iOS.
-        await tester.tapAt(textOffsetToPosition(tester, testValue.indexOf('e')));
+        await tester.tapAt(
+          textOffsetToPosition(tester, testValue.indexOf('e')),
+        );
         await tester.pumpAndSettle(const Duration(milliseconds: 300));
         expect(controller.selection.isCollapsed, true);
-        expect(controller.selection.baseOffset, isTargetPlatformAndroid ? 5 : 7);
+        expect(
+          controller.selection.baseOffset,
+          isTargetPlatformAndroid ? 5 : 7,
+        );
         expect(find.byKey(fakeMagnifier.key!), findsNothing);
 
         // Long press the 'e' to select 'def' on Android and show magnifier.
@@ -14460,21 +17144,39 @@ void main() {
           textOffsetToPosition(tester, testValue.indexOf('e')),
         );
         await tester.pumpAndSettle(const Duration(milliseconds: 1000));
-        expect(controller.selection.baseOffset, isTargetPlatformAndroid ? 4 : 5);
-        expect(controller.selection.extentOffset, isTargetPlatformAndroid ? 7 : 5);
+        expect(
+          controller.selection.baseOffset,
+          isTargetPlatformAndroid ? 4 : 5,
+        );
+        expect(
+          controller.selection.extentOffset,
+          isTargetPlatformAndroid ? 7 : 5,
+        );
         expect(find.byKey(fakeMagnifier.key!), findsOneWidget);
 
-        final Offset firstLongPressGesturePosition = magnifierInfo.value.globalGesturePosition;
+        final Offset firstLongPressGesturePosition =
+            magnifierInfo.value.globalGesturePosition;
 
         // Move the gesture to 'h' on Android to update the magnifier and select 'ghi'.
         // Move the gesture to 'h' on iOS to update the magnifier and move the cursor to 'h'.
-        await gesture.moveTo(textOffsetToPosition(tester, testValue.indexOf('h')));
+        await gesture.moveTo(
+          textOffsetToPosition(tester, testValue.indexOf('h')),
+        );
         await tester.pumpAndSettle();
-        expect(controller.selection.baseOffset, isTargetPlatformAndroid ? 4 : 9);
-        expect(controller.selection.extentOffset, isTargetPlatformAndroid ? 11 : 9);
+        expect(
+          controller.selection.baseOffset,
+          isTargetPlatformAndroid ? 4 : 9,
+        );
+        expect(
+          controller.selection.extentOffset,
+          isTargetPlatformAndroid ? 11 : 9,
+        );
         expect(find.byKey(fakeMagnifier.key!), findsOneWidget);
         // Expect the position the magnifier gets to have moved.
-        expect(firstLongPressGesturePosition, isNot(magnifierInfo.value.globalGesturePosition));
+        expect(
+          firstLongPressGesturePosition,
+          isNot(magnifierInfo.value.globalGesturePosition),
+        );
 
         // End the long press to hide the magnifier.
         await gesture.up();
@@ -14487,108 +17189,119 @@ void main() {
       }),
     );
 
-    testWidgets('Can double tap and drag to show, unshow, and update magnifier', (
-      WidgetTester tester,
-    ) async {
-      final TextEditingController controller = _textEditingController();
-      MagnifierController? magnifierController;
-      await tester.pumpWidget(
-        TestApp(
-          home: TestMaterial(
-            child: Center(
-              child: RawTextField(builder: materialFrame, 
-                dragStartBehavior: DragStartBehavior.down,
-                controller: controller,
-                magnifierConfiguration: TextMagnifierConfiguration(
-                  magnifierBuilder:
-                      (
-                        BuildContext context,
-                        MagnifierController controller,
-                        ValueNotifier<MagnifierInfo> localMagnifierInfo,
-                      ) {
-                        magnifierController = controller;
-                        return RawTextField.defaultMagnifierConfiguration.magnifierBuilder(
-                          context,
-                          controller,
-                          localMagnifierInfo,
-                        );
-                      },
+    testWidgets(
+      'Can double tap and drag to show, unshow, and update magnifier',
+      (WidgetTester tester) async {
+        final TextEditingController controller = _textEditingController();
+        MagnifierController? magnifierController;
+        await tester.pumpWidget(
+          TestApp(
+            home: TestMaterial(
+              child: Center(
+                child: RawTextField(
+                  builder: materialFrame,
+                  dragStartBehavior: DragStartBehavior.down,
+                  controller: controller,
+                  magnifierConfiguration: TextMagnifierConfiguration(
+                    magnifierBuilder:
+                        (
+                          BuildContext context,
+                          MagnifierController controller,
+                          ValueNotifier<MagnifierInfo> localMagnifierInfo,
+                        ) {
+                          magnifierController = controller;
+                          return RawTextField.defaultMagnifierConfiguration
+                              .magnifierBuilder(
+                                context,
+                                controller,
+                                localMagnifierInfo,
+                              );
+                        },
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      const testValue = 'one two three four five six seven';
-      await tester.enterText(find.byType(RawTextField), testValue);
-      await skipPastScrollingAnimation(tester);
+        const testValue = 'one two three four five six seven';
+        await tester.enterText(find.byType(RawTextField), testValue);
+        await skipPastScrollingAnimation(tester);
 
-      // Tap at 'e' to set the selection to the closest word edge, which is position 3 on iOS.
-      final Offset initialPosition = textOffsetToPosition(tester, testValue.indexOf('e'));
-      await tester.tapAt(initialPosition);
-      await tester.pumpAndSettle(const Duration(milliseconds: 300));
-      expect(controller.selection.isCollapsed, true);
-      expect(controller.selection.baseOffset, 3);
-      expect(magnifierController, isNull);
+        // Tap at 'e' to set the selection to the closest word edge, which is position 3 on iOS.
+        final Offset initialPosition = textOffsetToPosition(
+          tester,
+          testValue.indexOf('e'),
+        );
+        await tester.tapAt(initialPosition);
+        await tester.pumpAndSettle(const Duration(milliseconds: 300));
+        expect(controller.selection.isCollapsed, true);
+        expect(controller.selection.baseOffset, 3);
+        expect(magnifierController, isNull);
 
-      // Double tap the 'e' to select 'one'.
-      final TestGesture gesture = await tester.startGesture(initialPosition);
-      await tester.pump();
-      await gesture.up();
-      await tester.pump();
-      await gesture.down(initialPosition);
-      await tester.pumpAndSettle();
-      expect(controller.selection.isCollapsed, false);
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 3);
-      expect(magnifierController, isNull);
+        // Double tap the 'e' to select 'one'.
+        final TestGesture gesture = await tester.startGesture(initialPosition);
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
+        await gesture.down(initialPosition);
+        await tester.pumpAndSettle();
+        expect(controller.selection.isCollapsed, false);
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 3);
+        expect(magnifierController, isNull);
 
-      // Drag immediately after the double tap to select 'one two three four' and show the magnifier.
-      await gesture.moveTo(textOffsetToPosition(tester, 16));
-      await tester.pumpAndSettle();
+        // Drag immediately after the double tap to select 'one two three four' and show the magnifier.
+        await gesture.moveTo(textOffsetToPosition(tester, 16));
+        await tester.pumpAndSettle();
 
-      expect(controller.selection.isCollapsed, false);
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 18);
-      expect(magnifierController, isNotNull);
-      expect(magnifierController!.shown, true);
+        expect(controller.selection.isCollapsed, false);
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 18);
+        expect(magnifierController, isNotNull);
+        expect(magnifierController!.shown, true);
 
-      // Dragging down at the same position should hide the cupertino magnifier when it
-      // exceeds its `hideBelowThreshold`.
-      await gesture.moveTo(textOffsetToPosition(tester, 16) + const Offset(0.0, 50.0));
-      await tester.pumpAndSettle();
-      expect(controller.selection.isCollapsed, false);
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 18);
-      expect(magnifierController, isNotNull);
-      expect(magnifierController!.shown, false);
+        // Dragging down at the same position should hide the cupertino magnifier when it
+        // exceeds its `hideBelowThreshold`.
+        await gesture.moveTo(
+          textOffsetToPosition(tester, 16) + const Offset(0.0, 50.0),
+        );
+        await tester.pumpAndSettle();
+        expect(controller.selection.isCollapsed, false);
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 18);
+        expect(magnifierController, isNotNull);
+        expect(magnifierController!.shown, false);
 
-      // Keep dragging to select 'one two three four five' while the position continues to
-      // exceed the `hideBelowThreshold` keeping the magnifier hidden.
-      await gesture.moveTo(textOffsetToPosition(tester, 20) + const Offset(0.0, 50.0));
-      await tester.pumpAndSettle();
-      expect(controller.selection.isCollapsed, false);
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 23);
-      expect(magnifierController, isNotNull);
-      expect(magnifierController!.shown, false);
+        // Keep dragging to select 'one two three four five' while the position continues to
+        // exceed the `hideBelowThreshold` keeping the magnifier hidden.
+        await gesture.moveTo(
+          textOffsetToPosition(tester, 20) + const Offset(0.0, 50.0),
+        );
+        await tester.pumpAndSettle();
+        expect(controller.selection.isCollapsed, false);
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 23);
+        expect(magnifierController, isNotNull);
+        expect(magnifierController!.shown, false);
 
-      // Remove offset that is used to exceed threshold, this should reveal the magnifier.
-      await gesture.moveTo(textOffsetToPosition(tester, 20));
-      await tester.pumpAndSettle();
-      expect(controller.selection.isCollapsed, false);
-      expect(controller.selection.baseOffset, 0);
-      expect(controller.selection.extentOffset, 23);
-      expect(magnifierController, isNotNull);
-      expect(magnifierController!.shown, true);
+        // Remove offset that is used to exceed threshold, this should reveal the magnifier.
+        await gesture.moveTo(textOffsetToPosition(tester, 20));
+        await tester.pumpAndSettle();
+        expect(controller.selection.isCollapsed, false);
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, 23);
+        expect(magnifierController, isNotNull);
+        expect(magnifierController!.shown, true);
 
-      // End the drag to hide the magnifier.
-      await gesture.up();
-      await tester.pumpAndSettle();
-      expect(magnifierController, isNotNull);
-      expect(magnifierController!.shown, false);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+        // End the drag to hide the magnifier.
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(magnifierController, isNotNull);
+        expect(magnifierController!.shown, false);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
 
     testWidgets(
       'cancelling long press hides magnifier',
@@ -14598,7 +17311,8 @@ void main() {
           TestApp(
             home: TestMaterial(
               child: Center(
-                child: RawTextField(builder: materialFrame, 
+                child: RawTextField(
+                  builder: materialFrame,
                   dragStartBehavior: DragStartBehavior.down,
                   magnifierConfiguration: TextMagnifierConfiguration(
                     magnifierBuilder:
@@ -14648,7 +17362,8 @@ void main() {
           TestApp(
             home: TestMaterial(
               child: Center(
-                child: RawTextField(builder: materialFrame, 
+                child: RawTextField(
+                  builder: materialFrame,
                   focusNode: focusNode,
                   dragStartBehavior: DragStartBehavior.down,
                   magnifierConfiguration: TextMagnifierConfiguration(
@@ -14674,9 +17389,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // The blinking cursor should NOT be shown.
-        final EditableTextState editableTextState = tester.state<EditableTextState>(
-          find.byType(EditableText),
-        );
+        final EditableTextState editableTextState = tester
+            .state<EditableTextState>(find.byType(EditableText));
         expect(focusNode.hasFocus, isFalse);
         expect(editableTextState.cursorCurrentlyVisible, isFalse);
 
@@ -14704,7 +17418,8 @@ void main() {
             home: TestScaffold(
               body: Padding(
                 padding: const EdgeInsets.all(20),
-                child: RawTextField(builder: materialFrame, 
+                child: RawTextField(
+                  builder: materialFrame,
                   magnifierConfiguration: TextMagnifierConfiguration(
                     magnifierBuilder:
                         (
@@ -14731,7 +17446,8 @@ void main() {
         expect(find.byKey(fakeMagnifier.key!), findsNothing);
 
         final TestGesture gesture = await tester.startGesture(
-          tester.getBottomLeft(find.byType(RawTextField)) - const Offset(10.0, 20.0),
+          tester.getBottomLeft(find.byType(RawTextField)) -
+              const Offset(10.0, 20.0),
         );
         await tester.pump();
         expect(find.byKey(fakeMagnifier.key!), findsNothing);
@@ -14742,18 +17458,20 @@ void main() {
       },
       // [intended] only applies to platforms where we supply the context menu.
       skip: isContextMenuProvidedByPlatform,
-      variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.android}),
+      variant: const TargetPlatformVariant(<TargetPlatform>{
+        TargetPlatform.android,
+      }),
     );
   });
 
   group('TapRegion integration', () {
-
-
     testWidgets(
       "Tapping on toolbar doesn't lose focus",
       (WidgetTester tester) async {
         final focusNode = FocusNode(debugLabel: 'Test Node');
-        final TextEditingController controller = _textEditingController(text: 'A B C');
+        final TextEditingController controller = _textEditingController(
+          text: 'A B C',
+        );
         addTearDown(focusNode.dispose);
         await tester.pumpWidget(
           TestApp(
@@ -14763,7 +17481,8 @@ void main() {
                   dimension: 100.0,
                   child: Opacity(
                     opacity: 0.5,
-                    child: RawTextField(builder: materialFrame, 
+                    child: RawTextField(
+                      builder: materialFrame,
                       controller: controller,
                       focusNode: focusNode,
                       hintText: 'Placeholder',
@@ -14776,7 +17495,9 @@ void main() {
         );
 
         // The selectWordsInRange with SelectionChangedCause.tap seems to be needed to show the toolbar.
-        final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
+        final EditableTextState state = tester.state<EditableTextState>(
+          find.byType(EditableText),
+        );
         state.renderEditable.selectWordsInRange(
           from: Offset.zero,
           cause: SelectionChangedCause.tap,
@@ -14808,10 +17529,10 @@ void main() {
       skip: isBrowser, // [intended] On the web, the toolbar isn't rendered by Flutter.
     );
 
-
     // PointerDownEvents can't be trackpad events, apparently, so we skip that one.
     for (final PointerDeviceKind pointerDeviceKind
-        in PointerDeviceKind.values.toSet()..remove(PointerDeviceKind.trackpad)) {
+        in PointerDeviceKind.values.toSet()
+          ..remove(PointerDeviceKind.trackpad)) {
       testWidgets(
         'Default RawTextField handling of onTapOutside follows platform conventions for ${pointerDeviceKind.name}',
         (WidgetTester tester) async {
@@ -14823,7 +17544,11 @@ void main() {
                 body: Column(
                   children: <Widget>[
                     const Text('Outside'),
-                    RawTextField(builder: materialFrame, autofocus: true, focusNode: focusNode),
+                    RawTextField(
+                      builder: materialFrame,
+                      autofocus: true,
+                      focusNode: focusNode,
+                    ),
                   ],
                 ),
               ),
@@ -14869,16 +17594,21 @@ void main() {
     }
   });
 
-
-
   testWidgets(
     'text selection toolbar is hidden on tap down on desktop platforms',
     (WidgetTester tester) async {
-      final TextEditingController controller = _textEditingController(text: 'blah1 blah2');
+      final TextEditingController controller = _textEditingController(
+        text: 'blah1 blah2',
+      );
       await tester.pumpWidget(
         TestApp(
           home: TestScaffold(
-            body: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+            body: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                controller: controller,
+              ),
+            ),
           ),
         ),
       );
@@ -14912,19 +17642,24 @@ void main() {
     },
     // [intended] only applies to platforms where we supply the context menu.
     skip: isContextMenuProvidedByPlatform,
-    variant: TargetPlatformVariant.all(excluding: TargetPlatformVariant.mobile().values),
+    variant: TargetPlatformVariant.all(
+      excluding: TargetPlatformVariant.mobile().values,
+    ),
   );
 
   testWidgets(
     'Text processing actions are added to the toolbar',
     (WidgetTester tester) async {
       const initialText = 'I love Flutter';
-      final TextEditingController controller = _textEditingController(text: initialText);
-      final mockProcessTextHandler = MockProcessTextHandler();
-      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.processText,
-        mockProcessTextHandler.handleMethodCall,
+      final TextEditingController controller = _textEditingController(
+        text: initialText,
       );
+      final mockProcessTextHandler = MockProcessTextHandler();
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            SystemChannels.processText,
+            mockProcessTextHandler.handleMethodCall,
+          );
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.processText,
@@ -14934,7 +17669,9 @@ void main() {
 
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
@@ -14948,13 +17685,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 7, extentOffset: 14));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 7, extentOffset: 14),
+      );
 
       // The toolbar is visible and the text processing actions are visible on Android.
-      final areTextActionsSupported = defaultTargetPlatform == TargetPlatform.android;
+      final areTextActionsSupported =
+          defaultTargetPlatform == TargetPlatform.android;
       expect(find.byType(RawTextSelectionMenu), findsOneWidget);
-      expect(find.text(fakeAction1Label), areTextActionsSupported ? findsOneWidget : findsNothing);
-      expect(find.text(fakeAction2Label), areTextActionsSupported ? findsOneWidget : findsNothing);
+      expect(
+        find.text(fakeAction1Label),
+        areTextActionsSupported ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text(fakeAction2Label),
+        areTextActionsSupported ? findsOneWidget : findsNothing,
+      );
     },
     variant: TargetPlatformVariant.all(),
     // [intended] only applies to platforms where we supply the context menu.
@@ -14965,12 +17712,15 @@ void main() {
     'Text processing actions are not added to the toolbar for obscured text',
     (WidgetTester tester) async {
       const initialText = 'I love Flutter';
-      final TextEditingController controller = _textEditingController(text: initialText);
-      final mockProcessTextHandler = MockProcessTextHandler();
-      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.processText,
-        mockProcessTextHandler.handleMethodCall,
+      final TextEditingController controller = _textEditingController(
+        text: initialText,
       );
+      final mockProcessTextHandler = MockProcessTextHandler();
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            SystemChannels.processText,
+            mockProcessTextHandler.handleMethodCall,
+          );
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.processText,
@@ -14980,7 +17730,13 @@ void main() {
 
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, obscureText: true, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(
+              builder: materialFrame,
+              obscureText: true,
+              controller: controller,
+            ),
+          ),
         ),
       );
 
@@ -14994,7 +17750,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 14));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 14),
+      );
 
       // The toolbar is visible but does not contain the text processing actions.
       expect(find.byType(RawTextSelectionMenu), findsOneWidget);
@@ -15010,12 +17769,15 @@ void main() {
     'Text processing actions are not added to the toolbar if selection is collapsed (Android only)',
     (WidgetTester tester) async {
       const initialText = 'I love Flutter';
-      final TextEditingController controller = _textEditingController(text: initialText);
-      final mockProcessTextHandler = MockProcessTextHandler();
-      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.processText,
-        mockProcessTextHandler.handleMethodCall,
+      final TextEditingController controller = _textEditingController(
+        text: initialText,
       );
+      final mockProcessTextHandler = MockProcessTextHandler();
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            SystemChannels.processText,
+            mockProcessTextHandler.handleMethodCall,
+          );
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.processText,
@@ -15025,7 +17787,9 @@ void main() {
 
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
@@ -15048,12 +17812,15 @@ void main() {
     'Invoke a text processing action that does not return a value (Android only)',
     (WidgetTester tester) async {
       const initialText = 'I love Flutter';
-      final TextEditingController controller = _textEditingController(text: initialText);
-      final mockProcessTextHandler = MockProcessTextHandler();
-      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.processText,
-        mockProcessTextHandler.handleMethodCall,
+      final TextEditingController controller = _textEditingController(
+        text: initialText,
       );
+      final mockProcessTextHandler = MockProcessTextHandler();
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            SystemChannels.processText,
+            mockProcessTextHandler.handleMethodCall,
+          );
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.processText,
@@ -15063,7 +17830,9 @@ void main() {
 
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
@@ -15077,7 +17846,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 7, extentOffset: 14));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 7, extentOffset: 14),
+      );
 
       // Run an action that does not return a processed text.
       await tester.tap(find.text(fakeAction2Label));
@@ -15101,12 +17873,15 @@ void main() {
     'Invoking a text processing action that returns a value replaces the selection (Android only)',
     (WidgetTester tester) async {
       const initialText = 'I love Flutter';
-      final TextEditingController controller = _textEditingController(text: initialText);
-      final mockProcessTextHandler = MockProcessTextHandler();
-      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.processText,
-        mockProcessTextHandler.handleMethodCall,
+      final TextEditingController controller = _textEditingController(
+        text: initialText,
       );
+      final mockProcessTextHandler = MockProcessTextHandler();
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            SystemChannels.processText,
+            mockProcessTextHandler.handleMethodCall,
+          );
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.processText,
@@ -15116,7 +17891,9 @@ void main() {
 
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       );
 
@@ -15130,7 +17907,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 7, extentOffset: 14));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 7, extentOffset: 14),
+      );
 
       // Run an action that returns a processed text.
       await tester.tap(find.text(fakeAction1Label));
@@ -15154,12 +17934,15 @@ void main() {
     'Invoking a text processing action that returns a value does not replace the selection of a readOnly text field (Android only)',
     (WidgetTester tester) async {
       const initialText = 'I love Flutter';
-      final TextEditingController controller = _textEditingController(text: initialText);
-      final mockProcessTextHandler = MockProcessTextHandler();
-      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.processText,
-        mockProcessTextHandler.handleMethodCall,
+      final TextEditingController controller = _textEditingController(
+        text: initialText,
       );
+      final mockProcessTextHandler = MockProcessTextHandler();
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            SystemChannels.processText,
+            mockProcessTextHandler.handleMethodCall,
+          );
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.processText,
@@ -15169,7 +17952,13 @@ void main() {
 
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, readOnly: true, controller: controller)),
+          home: TestMaterial(
+            child: RawTextField(
+              builder: materialFrame,
+              readOnly: true,
+              controller: controller,
+            ),
+          ),
         ),
       );
 
@@ -15183,7 +17972,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tapAt(textOffsetToPosition(tester, index));
       await tester.pumpAndSettle();
-      expect(controller.selection, const TextSelection(baseOffset: 7, extentOffset: 14));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 7, extentOffset: 14),
+      );
 
       // Run an action that returns a processed text.
       await tester.tap(find.text(fakeAction1Label));
@@ -15203,73 +17995,84 @@ void main() {
     skip: isContextMenuProvidedByPlatform,
   );
 
-
-  testWidgets('Cursor should not blink when long-pressing to show floating cursor.', (
-    WidgetTester tester,
-  ) async {
-    final TextEditingController controller = _textEditingController(text: 'abcdefghijklmnopqr');
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: Center(
-            child: RawTextField(builder: materialFrame, autofocus: true, controller: controller, cursorOpacityAnimates: false),
+  testWidgets(
+    'Cursor should not blink when long-pressing to show floating cursor.',
+    (WidgetTester tester) async {
+      final TextEditingController controller = _textEditingController(
+        text: 'abcdefghijklmnopqr',
+      );
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                autofocus: true,
+                controller: controller,
+                cursorOpacityAnimates: false,
+              ),
+            ),
           ),
         ),
-      ),
-    );
-    final EditableTextState state = tester.state(find.byType(EditableText));
-    Future<void> checkCursorBlinking({bool isBlinking = true}) async {
-      var initialShowCursor = true;
-      if (isBlinking) {
-        initialShowCursor = state.renderEditable.showCursor.value;
+      );
+      final EditableTextState state = tester.state(find.byType(EditableText));
+      Future<void> checkCursorBlinking({bool isBlinking = true}) async {
+        var initialShowCursor = true;
+        if (isBlinking) {
+          initialShowCursor = state.renderEditable.showCursor.value;
+        }
+        await tester.pump(state.cursorBlinkInterval);
+        expect(
+          state.cursorCurrentlyVisible,
+          equals(isBlinking ? !initialShowCursor : initialShowCursor),
+        );
+        await tester.pump(state.cursorBlinkInterval);
+        expect(state.cursorCurrentlyVisible, equals(initialShowCursor));
+        await tester.pump(state.cursorBlinkInterval);
+        expect(
+          state.cursorCurrentlyVisible,
+          equals(isBlinking ? !initialShowCursor : initialShowCursor),
+        );
+        await tester.pump(state.cursorBlinkInterval);
+        expect(state.cursorCurrentlyVisible, equals(initialShowCursor));
       }
-      await tester.pump(state.cursorBlinkInterval);
-      expect(
-        state.cursorCurrentlyVisible,
-        equals(isBlinking ? !initialShowCursor : initialShowCursor),
-      );
-      await tester.pump(state.cursorBlinkInterval);
-      expect(state.cursorCurrentlyVisible, equals(initialShowCursor));
-      await tester.pump(state.cursorBlinkInterval);
-      expect(
-        state.cursorCurrentlyVisible,
-        equals(isBlinking ? !initialShowCursor : initialShowCursor),
-      );
-      await tester.pump(state.cursorBlinkInterval);
-      expect(state.cursorCurrentlyVisible, equals(initialShowCursor));
-    }
 
-    // Wait for autofocus.
-    await tester.pumpAndSettle();
-    // Before long-pressing, the cursor should blink.
-    await checkCursorBlinking();
+      // Wait for autofocus.
+      await tester.pumpAndSettle();
+      // Before long-pressing, the cursor should blink.
+      await checkCursorBlinking();
 
-    final TestGesture gesture = await tester.startGesture(
-      tester.getTopLeft(find.byType(RawTextField)),
-    );
-    await tester.pump(kLongPressTimeout);
-    // When long-pressing, the cursor shouldn't blink.
-    await checkCursorBlinking(isBlinking: false);
-    await gesture.moveBy(const Offset(20, 0));
-    await tester.pump();
-    // When long-pressing and dragging to move the cursor, the cursor shouldn't blink.
-    await checkCursorBlinking(isBlinking: false);
-    await gesture.up();
-    // After finishing the long-press, the cursor should blink.
-    await checkCursorBlinking();
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+      final TestGesture gesture = await tester.startGesture(
+        tester.getTopLeft(find.byType(RawTextField)),
+      );
+      await tester.pump(kLongPressTimeout);
+      // When long-pressing, the cursor shouldn't blink.
+      await checkCursorBlinking(isBlinking: false);
+      await gesture.moveBy(const Offset(20, 0));
+      await tester.pump();
+      // When long-pressing and dragging to move the cursor, the cursor shouldn't blink.
+      await checkCursorBlinking(isBlinking: false);
+      await gesture.up();
+      // After finishing the long-press, the cursor should blink.
+      await checkCursorBlinking();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets('when enabled listens to onFocus events and gains focus', (
     WidgetTester tester,
   ) async {
     final semantics = SemanticsTester(tester);
-    final SemanticsOwner semanticsOwner = tester.binding.pipelineOwner.semanticsOwner!;
+    final SemanticsOwner semanticsOwner =
+        tester.binding.pipelineOwner.semanticsOwner!;
     final focusNode = FocusNode();
     addTearDown(focusNode.dispose);
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, focusNode: focusNode)),
+          child: Center(
+            child: RawTextField(builder: materialFrame, focusNode: focusNode),
+          ),
         ),
       ),
     );
@@ -15300,11 +18103,13 @@ void main() {
                           ],
                           actions: <SemanticsAction>[
                             SemanticsAction.tap,
-                            if (defaultTargetPlatform == TargetPlatform.windows ||
+                            if (defaultTargetPlatform ==
+                                    TargetPlatform.windows ||
                                 defaultTargetPlatform == TargetPlatform.macOS ||
                                 defaultTargetPlatform == TargetPlatform.linux)
                               SemanticsAction.didGainAccessibilityFocus,
-                            if (defaultTargetPlatform == TargetPlatform.windows ||
+                            if (defaultTargetPlatform ==
+                                    TargetPlatform.windows ||
                                 defaultTargetPlatform == TargetPlatform.macOS ||
                                 defaultTargetPlatform == TargetPlatform.linux)
                               SemanticsAction.didLoseAccessibilityFocus,
@@ -15335,13 +18140,20 @@ void main() {
     WidgetTester tester,
   ) async {
     final semantics = SemanticsTester(tester);
-    final SemanticsOwner semanticsOwner = tester.binding.pipelineOwner.semanticsOwner!;
+    final SemanticsOwner semanticsOwner =
+        tester.binding.pipelineOwner.semanticsOwner!;
     final focusNode = FocusNode();
     addTearDown(focusNode.dispose);
     await tester.pumpWidget(
       TestApp(
         home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, focusNode: focusNode, enabled: false)),
+          child: Center(
+            child: RawTextField(
+              builder: materialFrame,
+              focusNode: focusNode,
+              enabled: false,
+            ),
+          ),
         ),
       ),
     );
@@ -15372,11 +18184,13 @@ void main() {
                             SemanticsFlag.isReadOnly,
                           ],
                           actions: <SemanticsAction>[
-                            if (defaultTargetPlatform == TargetPlatform.windows ||
+                            if (defaultTargetPlatform ==
+                                    TargetPlatform.windows ||
                                 defaultTargetPlatform == TargetPlatform.macOS ||
                                 defaultTargetPlatform == TargetPlatform.linux)
                               SemanticsAction.didGainAccessibilityFocus,
-                            if (defaultTargetPlatform == TargetPlatform.windows ||
+                            if (defaultTargetPlatform ==
+                                    TargetPlatform.windows ||
                                 defaultTargetPlatform == TargetPlatform.macOS ||
                                 defaultTargetPlatform == TargetPlatform.linux)
                               SemanticsAction.didLoseAccessibilityFocus,
@@ -15402,44 +18216,56 @@ void main() {
     semantics.dispose();
   }, variant: TargetPlatformVariant.all());
 
-  testWidgets('when receives SemanticsAction.focus while already focused, shows keyboard', (
-    WidgetTester tester,
-  ) async {
-    final semantics = SemanticsTester(tester);
-    final SemanticsOwner semanticsOwner = tester.binding.pipelineOwner.semanticsOwner!;
-    final focusNode = FocusNode();
-    addTearDown(focusNode.dispose);
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: Center(child: RawTextField(builder: materialFrame, focusNode: focusNode)),
-        ),
-      ),
-    );
-    focusNode.requestFocus();
-    await tester.pumpAndSettle();
-
-    tester.testTextInput.log.clear();
-    expect(focusNode.hasFocus, isTrue);
-    semanticsOwner.performAction(4, SemanticsAction.focus);
-    await tester.pumpAndSettle();
-    expect(focusNode.hasFocus, isTrue);
-    expect(tester.testTextInput.log.single.method, 'TextInput.show');
-
-    semantics.dispose();
-  }, variant: TargetPlatformVariant.all());
-
   testWidgets(
-    'when receives SemanticsAction.focus while focused but read-only, does not show keyboard',
+    'when receives SemanticsAction.focus while already focused, shows keyboard',
     (WidgetTester tester) async {
       final semantics = SemanticsTester(tester);
-      final SemanticsOwner semanticsOwner = tester.binding.pipelineOwner.semanticsOwner!;
+      final SemanticsOwner semanticsOwner =
+          tester.binding.pipelineOwner.semanticsOwner!;
       final focusNode = FocusNode();
       addTearDown(focusNode.dispose);
       await tester.pumpWidget(
         TestApp(
           home: TestMaterial(
-            child: Center(child: RawTextField(builder: materialFrame, focusNode: focusNode, readOnly: true)),
+            child: Center(
+              child: RawTextField(builder: materialFrame, focusNode: focusNode),
+            ),
+          ),
+        ),
+      );
+      focusNode.requestFocus();
+      await tester.pumpAndSettle();
+
+      tester.testTextInput.log.clear();
+      expect(focusNode.hasFocus, isTrue);
+      semanticsOwner.performAction(4, SemanticsAction.focus);
+      await tester.pumpAndSettle();
+      expect(focusNode.hasFocus, isTrue);
+      expect(tester.testTextInput.log.single.method, 'TextInput.show');
+
+      semantics.dispose();
+    },
+    variant: TargetPlatformVariant.all(),
+  );
+
+  testWidgets(
+    'when receives SemanticsAction.focus while focused but read-only, does not show keyboard',
+    (WidgetTester tester) async {
+      final semantics = SemanticsTester(tester);
+      final SemanticsOwner semanticsOwner =
+          tester.binding.pipelineOwner.semanticsOwner!;
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: Center(
+              child: RawTextField(
+                builder: materialFrame,
+                focusNode: focusNode,
+                readOnly: true,
+              ),
+            ),
           ),
         ),
       );
@@ -15458,11 +18284,15 @@ void main() {
     variant: TargetPlatformVariant.all(),
   );
 
-  testWidgets('hintLocales is passed to EditableText', (WidgetTester tester) async {
+  testWidgets('hintLocales is passed to EditableText', (
+    WidgetTester tester,
+  ) async {
     const hintLocales = <Locale>[Locale('en'), Locale('fr')];
     await tester.pumpWidget(
       const TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, hintLocales: hintLocales)),
+        home: TestMaterial(
+          child: RawTextField(builder: materialFrame, hintLocales: hintLocales),
+        ),
       ),
     );
 
@@ -15496,7 +18326,11 @@ void main() {
               child: StatefulBuilder(
                 builder: (BuildContext context, StateSetter setter) {
                   setState = setter;
-                  return RawTextField(builder: materialFrame, readOnly: readOnly, controller: controller);
+                  return RawTextField(
+                    builder: materialFrame,
+                    readOnly: readOnly,
+                    controller: controller,
+                  );
                 },
               ),
             ),
@@ -15504,7 +18338,8 @@ void main() {
         ),
       );
 
-      final Duration waitDuration = SelectionOverlay.fadeDuration > kDoubleTapTimeout
+      final Duration waitDuration =
+          SelectionOverlay.fadeDuration > kDoubleTapTimeout
           ? SelectionOverlay.fadeDuration
           : kDoubleTapTimeout;
 
@@ -15554,7 +18389,9 @@ void main() {
     skip: kIsWeb, // [intended] on web the browser handles the context menu.
   );
 
-  testWidgets('RawTextField does not crash at zero area', (WidgetTester tester) async {
+  testWidgets('RawTextField does not crash at zero area', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = Size.zero;
     final controller = TextEditingController(text: 'X');
     addTearDown(tester.view.reset);
@@ -15562,7 +18399,9 @@ void main() {
     await tester.pumpWidget(
       TestApp(
         home: TestScaffold(
-          body: Center(child: RawTextField(builder: materialFrame, controller: controller)),
+          body: Center(
+            child: RawTextField(builder: materialFrame, controller: controller),
+          ),
         ),
       ),
     );
@@ -15580,23 +18419,33 @@ void main() {
 
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller, maxLines: null)),
+          home: TestMaterial(
+            child: RawTextField(
+              builder: materialFrame,
+              controller: controller,
+              maxLines: null,
+            ),
+          ),
         ),
       );
 
       final Finder textField = find.byType(RawTextField);
-      final EditableTextState editableTextState = tester.state<EditableTextState>(
-        find.byType(EditableText),
-      );
+      final EditableTextState editableTextState = tester
+          .state<EditableTextState>(find.byType(EditableText));
       // Long press to select the first word and show the toolbar.
       await tester.longPressAt(textOffsetToPosition(tester, 0));
       await tester.pumpAndSettle();
       expect(editableTextState.selectionOverlay?.toolbarIsVisible, true);
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 4));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 4),
+      );
 
       // Scroll down so selection is not visible, and toolbar is scheduled to be shown
       // when the selection is once again visible.
-      final TestGesture gesture = await tester.startGesture(tester.getCenter(textField));
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(textField),
+      );
       await gesture.moveBy(const Offset(0.0, -200.0));
       await tester.pump();
       await gesture.up();
@@ -15626,23 +18475,33 @@ void main() {
 
       await tester.pumpWidget(
         TestApp(
-          home: TestMaterial(child: RawTextField(builder: materialFrame, controller: controller, maxLines: null)),
+          home: TestMaterial(
+            child: RawTextField(
+              builder: materialFrame,
+              controller: controller,
+              maxLines: null,
+            ),
+          ),
         ),
       );
 
       final Finder textField = find.byType(RawTextField);
-      final EditableTextState editableTextState = tester.state<EditableTextState>(
-        find.byType(EditableText),
-      );
+      final EditableTextState editableTextState = tester
+          .state<EditableTextState>(find.byType(EditableText));
       // Long press to select the first word and show the toolbar.
       await tester.longPressAt(textOffsetToPosition(tester, 0));
       await tester.pumpAndSettle();
       expect(editableTextState.selectionOverlay?.toolbarIsVisible, true);
-      expect(controller.selection, const TextSelection(baseOffset: 0, extentOffset: 4));
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 4),
+      );
 
       // Scroll down so selection is not visible, and toolbar is scheduled to be shown
       // when the selection is once again visible.
-      final TestGesture gesture = await tester.startGesture(tester.getCenter(textField));
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(textField),
+      );
       await gesture.moveBy(const Offset(0.0, -200.0));
       await tester.pump();
       await gesture.up();
@@ -15659,7 +18518,9 @@ void main() {
     skip: kIsWeb,
   );
 
-  testWidgets('entering text does not scroll a surrounding PageView', (WidgetTester tester) async {
+  testWidgets('entering text does not scroll a surrounding PageView', (
+    WidgetTester tester,
+  ) async {
     // regression test for https://github.com/flutter/flutter/issues/19523
     final pageController = PageController(initialPage: 1);
     final controller = TextEditingController();
@@ -15679,7 +18540,10 @@ void main() {
                   Container(color: TestColors.red),
                   ColoredBox(
                     color: TestColors.green,
-                    child: RawTextField(builder: materialFrame, controller: controller),
+                    child: RawTextField(
+                      builder: materialFrame,
+                      controller: controller,
+                    ),
                   ),
                   Container(color: TestColors.red),
                 ],
@@ -15703,17 +18567,27 @@ void main() {
     expect(controller.text, 'H');
   });
 
-  testWidgets('Cursor does not show when not focused', (WidgetTester tester) async {
+  testWidgets('Cursor does not show when not focused', (
+    WidgetTester tester,
+  ) async {
     // Regression test for https://github.com/flutter/flutter/issues/106512 .
     final focusNode = FocusNode();
     addTearDown(focusNode.dispose);
     await tester.pumpWidget(
       TestApp(
-        home: TestMaterial(child: RawTextField(builder: materialFrame, focusNode: focusNode, autofocus: true)),
+        home: TestMaterial(
+          child: RawTextField(
+            builder: materialFrame,
+            focusNode: focusNode,
+            autofocus: true,
+          ),
+        ),
       ),
     );
     assert(focusNode.hasFocus);
-    final EditableTextState editableTextState = tester.firstState(find.byType(EditableText));
+    final EditableTextState editableTextState = tester.firstState(
+      find.byType(EditableText),
+    );
     final RenderEditable renderEditable = editableTextState.renderEditable;
 
     focusNode.unfocus();
@@ -15746,14 +18620,20 @@ void main() {
           builder: (BuildContext context) {
             final MediaQueryData mediaQueryData = MediaQuery.of(context);
             return MediaQuery(
-              data: mediaQueryData.copyWith(supportsShowingSystemContextMenu: false),
+              data: mediaQueryData.copyWith(
+                supportsShowingSystemContextMenu: false,
+              ),
               child: TestApp(
                 home: TestScaffold(
                   body: Center(
-                    child: RawTextField(builder: materialFrame, 
+                    child: RawTextField(
+                      builder: materialFrame,
                       controller: controller,
                       contextMenuBuilder:
-                          (BuildContext context, EditableTextState editableTextState) {
+                          (
+                            BuildContext context,
+                            EditableTextState editableTextState,
+                          ) {
                             return SystemContextMenu.editableText(
                               editableTextState: editableTextState,
                             );
@@ -15770,7 +18650,9 @@ void main() {
       expect(find.byType(SystemContextMenu), findsNothing);
 
       await tester.tap(find.byType(RawTextField));
-      final EditableTextState state = tester.state<EditableTextState>(find.byType(EditableText));
+      final EditableTextState state = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
       expect(state.showToolbar(), true);
       await tester.pump();
 
@@ -15799,7 +18681,10 @@ class _ObscureTextTestWidgetState extends State<_ObscureTextTestWidget> {
           builder: (BuildContext context) {
             return Column(
               children: <Widget>[
-                RawTextField(obscureText: _obscureText, controller: widget.controller),
+                RawTextField(
+                  obscureText: _obscureText,
+                  controller: widget.controller,
+                ),
                 TestButton(
                   onPressed: () => setState(() {
                     _obscureText = !_obscureText;
@@ -15823,12 +18708,14 @@ typedef FormatEditUpdateCallback = void Function(
 // On web, key events in text fields are handled by the browser.
 const bool areKeyEventsHandledByPlatform = isBrowser;
 
-class WidgetsLocalizationsDelegate extends LocalizationsDelegate<WidgetsLocalizations> {
+class WidgetsLocalizationsDelegate
+    extends LocalizationsDelegate<WidgetsLocalizations> {
   @override
   bool isSupported(Locale locale) => true;
 
   @override
-  Future<WidgetsLocalizations> load(Locale locale) => DefaultWidgetsLocalizations.load(locale);
+  Future<WidgetsLocalizations> load(Locale locale) =>
+      DefaultWidgetsLocalizations.load(locale);
 
   @override
   bool shouldReload(WidgetsLocalizationsDelegate old) => false;
@@ -15894,7 +18781,9 @@ Future<void> skipPastScrollingAnimation(WidgetTester tester) async {
 
 double getOpacity(WidgetTester tester, Finder finder) {
   return tester
-      .widget<FadeTransition>(find.ancestor(of: finder, matching: find.byType(FadeTransition)))
+      .widget<FadeTransition>(
+        find.ancestor(of: finder, matching: find.byType(FadeTransition)),
+      )
       .opacity
       .value;
 }
@@ -15903,7 +18792,10 @@ class TestFormatter extends TextInputFormatter {
   TestFormatter(this.onFormatEditUpdate);
   FormatEditUpdateCallback onFormatEditUpdate;
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     onFormatEditUpdate(oldValue, newValue);
     return newValue;
   }
@@ -15921,8 +18813,9 @@ TextEditingController _textEditingController({String text = ''}) {
   return result;
 }
 
-Finder findCupertinoMenu() =>
-    find.byWidgetPredicate((Widget widget) => '${widget.runtimeType}' == '_PlainMenu');
+Finder findCupertinoMenu() => find.byWidgetPredicate(
+  (Widget widget) => '${widget.runtimeType}' == '_PlainMenu',
+);
 
 // Material's toolbar checks, on ui_core's menu: the entries are
 // EditableText's for the platform, so the checks for Cupertino's toolbar
@@ -16092,4 +18985,3 @@ void _expectMaterialToolbarForFullSelection() {
       expect(find.text('Paste'), findsOneWidget);
   }
 }
-

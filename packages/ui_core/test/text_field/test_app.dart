@@ -74,13 +74,21 @@ class TestThemed extends StatelessWidget {
 /// style.
 class TestApp extends StatelessWidget {
   /// Makes the app.
-  const TestApp({super.key, required this.home, this.theme});
+  const TestApp({
+    super.key,
+    required this.home,
+    this.theme,
+    this.restorationScopeId,
+  });
 
   /// The first page.
   final Widget home;
 
-  /// The theme's platform and text style.
+  /// The theme's text style.
   final TestTheme? theme;
+
+  /// The app's restoration scope.
+  final String? restorationScopeId;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +98,7 @@ class TestApp extends StatelessWidget {
       child: WidgetsApp(
         color: const Color(0xFF6750A4),
         debugShowCheckedModeBanner: false,
+        restorationScopeId: restorationScopeId,
         pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
             PageRouteBuilder<T>(
               settings: settings,
@@ -192,6 +201,7 @@ abstract final class TestColors {
   static const Color grey = Color(0xFF9E9E9E);
   static const Color orange = Color(0xFFFF9800);
   static const Color pink = Color(0xFFE91E63);
+  static const Color purple = Color(0xFF9C27B0);
   static const Color red = Color(0xFFF44336);
   static const Color teal = Color(0xFF009688);
   static const Color transparent = Color(0x00000000);

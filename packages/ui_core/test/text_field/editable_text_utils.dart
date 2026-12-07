@@ -16,7 +16,9 @@ const bool isContextMenuProvidedByPlatform = isBrowser;
 /// Returns the [RenderEditable] at the given [index], or the first if not
 /// given.
 RenderEditable findRenderEditable(WidgetTester tester, {int index = 0}) {
-  final RenderObject root = tester.renderObject(find.byType(EditableText).at(index));
+  final RenderObject root = tester.renderObject(
+    find.byType(EditableText).at(index),
+  );
   expect(root, isNotNull);
 
   late RenderEditable renderEditable;
@@ -34,7 +36,10 @@ RenderEditable findRenderEditable(WidgetTester tester, {int index = 0}) {
 }
 
 /// Converts a list of local [TextSelectionPoint]s to global coordinates.
-List<TextSelectionPoint> globalize(Iterable<TextSelectionPoint> points, RenderBox box) {
+List<TextSelectionPoint> globalize(
+  Iterable<TextSelectionPoint> points,
+  RenderBox box,
+) {
   return points.map<TextSelectionPoint>((TextSelectionPoint point) {
     return TextSelectionPoint(box.localToGlobal(point.point), point.direction);
   }).toList();
@@ -43,9 +48,14 @@ List<TextSelectionPoint> globalize(Iterable<TextSelectionPoint> points, RenderBo
 /// Returns the global position of the character at the given [offset] in the
 /// [EditableText] found at the given [index].
 Offset textOffsetToPosition(WidgetTester tester, int offset, {int index = 0}) {
-  final RenderEditable renderEditable = findRenderEditable(tester, index: index);
+  final RenderEditable renderEditable = findRenderEditable(
+    tester,
+    index: index,
+  );
   final List<TextSelectionPoint> endpoints = globalize(
-    renderEditable.getEndpointsForSelection(TextSelection.collapsed(offset: offset)),
+    renderEditable.getEndpointsForSelection(
+      TextSelection.collapsed(offset: offset),
+    ),
     renderEditable,
   );
   expect(endpoints.length, 1);
@@ -67,7 +77,10 @@ Future<void> sendKeys(
       .substring(targetPlatformString.indexOf('.') + 1)
       .toLowerCase();
   if (shift) {
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft, platform: platform);
+    await tester.sendKeyDownEvent(
+      LogicalKeyboardKey.shiftLeft,
+      platform: platform,
+    );
   }
   if (shortcutModifier) {
     await tester.sendKeyDownEvent(
@@ -122,7 +135,10 @@ Future<void> sendKeys(
     );
   }
   if (shift) {
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft, platform: platform);
+    await tester.sendKeyUpEvent(
+      LogicalKeyboardKey.shiftLeft,
+      platform: platform,
+    );
   }
   if (shift || wordModifier || lineModifier) {
     await tester.pump();
@@ -142,7 +158,9 @@ class OverflowWidgetTextEditingController extends TextEditingController {
       style: style,
       children: <InlineSpan>[
         const TextSpan(text: 'Hi'),
-        WidgetSpan(child: Container(color: const Color(0xffff0000), height: 100.0)),
+        WidgetSpan(
+          child: Container(color: const Color(0xffff0000), height: 100.0),
+        ),
       ],
     );
   }

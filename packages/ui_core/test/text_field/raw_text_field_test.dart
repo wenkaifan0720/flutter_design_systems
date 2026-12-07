@@ -1,0 +1,480 @@
+// RawTextField's own behaviour, beside the tests ported from Material: what
+// its builder gets, its semantics inside RawInputDecorator, its words, and
+// the defaults it picks per platform (handles, menu, magnifier, spell
+// check).
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'clipboard_utils.dart';
+
+Widget _app(Widget child, {Locale? locale}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  locale: locale,
+  supportedLocales: RawWidgetsLocalizations.supportedLocales,
+  localizationsDelegates: const [
+    RawWidgetsLocalizations.delegate,
+    DefaultWidgetsLocalizations.delegate,
+  ],
+  pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+      PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, _, _) => builder(context),
+      ),
+  home: DefaultTextStyle(
+    style: const TextStyle(fontSize: 16, color: Color(0xFF000000)),
+    child: Center(child: SizedBox(width: 300, child: child)),
+  ),
+);
+
+TextEditingController _controller(String text) {
+  final controller = TextEditingController(text: text);
+  addTearDown(controller.dispose);
+  return controller;
+}
+
+void main() {
+  final clipboard = MockClipboard();
+
+  setUp(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          SystemChannels.platform,
+          clipboard.handleMethodCall,
+        );
+    await Clipboard.setData(const ClipboardData(text: 'clip'));
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null);
+  });
+
+  group('builder', () {
+    testWidgets('gets the field\'s states, lengths and texts', (tester) async {
+      late RawTextFieldDetails details;
+      Widget field({
+        String? errorText,
+        bool isError = false,
+        bool enabled = true,
+      }) => _app(
+        RawTextField(
+          hintText: 'Name',
+          maxLength: 5,
+          errorText: errorText,
+          isError: isError,
+          enabled: enabled,
+          builder: (context, field) {
+            details = field;
+            return field.editableText;
+          },
+        ),
+      );
+
+      await tester.pumpWidget(field());
+      expect(details.isEmpty, isTrue);
+      expect(details.focused, isFalse);
+      expect(details.hovered, isFalse);
+      expect(details.enabled, isTrue);
+      expect(details.isError, isFalse);
+      expect(details.hintText, 'Name');
+      expect(details.currentLength, 0);
+      expect(details.maxLength, 5);
+      expect(details.semanticCounterText, '5 characters remaining');
+
+      await tester.tap(find.byType(EditableText));
+      await tester.pump();
+      expect(details.focused, isTrue);
+      expect(details.states, contains(WidgetState.focused));
+
+      await tester.enterText(find.byType(EditableText), 'ab');
+      await tester.pump();
+      expect(details.isEmpty, isFalse);
+      expect(details.currentLength, 2);
+      expect(details.semanticCounterText, '3 characters remaining');
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(
+        location: tester.getCenter(find.byType(EditableText)),
+      );
+      await tester.pump();
+      expect(details.hovered, isTrue);
+
+      await tester.pumpWidget(field(errorText: 'Too short'));
+      expect(details.isError, isTrue);
+      expect(details.errorText, 'Too short');
+
+      await tester.pumpWidget(field(isError: true));
+      expect(details.isError, isTrue);
+      expect(details.errorText, isNull);
+
+      await tester.pumpWidget(field(enabled: false));
+      expect(details.enabled, isFalse);
+      expect(details.states, contains(WidgetState.disabled));
+    });
+
+    testWidgets('a tap on the frame focuses the field', (tester) async {
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      await tester.pumpWidget(
+        _app(
+          RawTextField(
+            focusNode: focusNode,
+            builder: (context, field) => Padding(
+              key: const Key('frame'),
+              padding: const EdgeInsets.all(20),
+              child: field.editableText,
+            ),
+          ),
+        ),
+      );
+      await tester.tapAt(
+        tester.getTopLeft(find.byKey(const Key('frame'))) + const Offset(5, 5),
+      );
+      await tester.pump();
+      expect(focusNode.hasFocus, isTrue);
+    });
+  });
+
+  group('semantics', () {
+    testWidgets('the hint is the name while the field is empty', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_app(const RawTextField(hintText: 'Search')));
+      expect(tester.getSemantics(find.byType(EditableText)).label, 'Search');
+
+      await tester.enterText(find.byType(EditableText), 'cats');
+      await tester.pump();
+      final node = tester.getSemantics(find.byType(EditableText));
+      expect(node.label, isEmpty);
+      expect(node.value, 'cats');
+      handle.dispose();
+    });
+
+    testWidgets(
+      'in RawInputDecorator: the label names it, the error is its hint',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(
+          _app(
+            RawInputDecorator(
+              labelText: 'Email',
+              errorText: 'Email is required',
+              builder: (context, parts) =>
+                  Column(children: [?parts.label, parts.control]),
+              child: const RawTextField(hintText: 'Enter your email'),
+            ),
+          ),
+        );
+        await tester.tap(find.byType(EditableText));
+        await tester.pump();
+        final node = tester.getSemantics(find.byType(EditableText));
+        // As TextField's: the label and the visible hint name it, the error is
+        // its hint, and it is invalid.
+        expect(node.label, contains('Email'));
+        expect(node.label, contains('Enter your email'));
+        expect(node.hint, 'Email is required');
+        expect(
+          node.getSemanticsData().validationResult,
+          SemanticsValidationResult.invalid,
+        );
+        expect(node.getSemanticsData().flagsCollection.isTextField, isTrue);
+        handle.dispose();
+      },
+    );
+
+    testWidgets(
+      'maxLength gives the node its lengths; obscured text is hidden',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(
+          _app(const RawTextField(maxLength: 8, obscureText: true)),
+        );
+        await tester.enterText(find.byType(EditableText), 'secret');
+        await tester.pump();
+        final data = tester
+            .getSemantics(find.byType(EditableText))
+            .getSemanticsData();
+        expect(data.maxValueLength, 8);
+        expect(data.currentValueLength, 6);
+        expect(data.flagsCollection.isObscured, isTrue);
+        expect(data.value, isNot(contains('secret')));
+        handle.dispose();
+      },
+    );
+  });
+
+  group('colours', () {
+    testWidgets(
+      'caret and selection come from DefaultSelectionStyle, the error caret from cursorErrorColor',
+      (tester) async {
+        Widget field({String? errorText}) => _app(
+          DefaultSelectionStyle(
+            cursorColor: const Color(0xFF0000FF),
+            selectionColor: const Color(0x330000FF),
+            child: RawTextField(
+              autofocus: true,
+              errorText: errorText,
+              cursorErrorColor: const Color(0xFFFF0000),
+            ),
+          ),
+        );
+        await tester.pumpWidget(field());
+        await tester.pump();
+        EditableText editable = tester.widget(find.byType(EditableText));
+        expect(editable.cursorColor, const Color(0xFF0000FF));
+        expect(editable.selectionColor, const Color(0x330000FF));
+
+        await tester.pumpWidget(field(errorText: 'No'));
+        editable = tester.widget(find.byType(EditableText));
+        expect(editable.cursorColor, const Color(0xFFFF0000));
+      },
+    );
+
+    testWidgets('with no selection style the caret takes the text colour', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const RawTextField(
+            autofocus: true,
+            style: TextStyle(color: Color(0xFF00AA00)),
+          ),
+        ),
+      );
+      await tester.pump();
+      final EditableText editable = tester.widget(find.byType(EditableText));
+      expect(editable.cursorColor, const Color(0xFF00AA00));
+      expect(
+        editable.selectionColor,
+        const Color(0xFF00AA00).withValues(alpha: 0.4),
+      );
+    });
+  });
+
+  group('platform defaults', () {
+    testWidgets('handles: a drop on Android, a bar on iOS, none on desktop', (
+      tester,
+    ) async {
+      final android = RawTextSelectionControls.platform(TargetPlatform.android);
+      final ios = RawTextSelectionControls.platform(TargetPlatform.iOS);
+      final mac = RawTextSelectionControls.platform(TargetPlatform.macOS);
+      expect(android.getHandleSize(20), const Size.square(22));
+      expect(
+        android.getHandleAnchor(TextSelectionHandleType.collapsed, 20),
+        const Offset(11, -4),
+      );
+      expect(ios.getHandleSize(20).height, greaterThan(20));
+      expect(mac.getHandleSize(20), Size.zero);
+      expect(
+        RawTextSelectionControls.platform(TargetPlatform.windows),
+        same(mac),
+      );
+      expect(
+        RawTextSelectionControls.platform(TargetPlatform.fuchsia),
+        same(android),
+      );
+    });
+
+    testWidgets('the magnifier shows on Android and iOS only', (tester) async {
+      await tester.pumpWidget(_app(const RawTextField()));
+      final context = tester.element(find.byType(EditableText));
+      final controller = MagnifierController();
+      final info = ValueNotifier<MagnifierInfo>(MagnifierInfo.empty);
+      addTearDown(info.dispose);
+      final Widget? lens = RawTextField.defaultMagnifierConfiguration
+          .magnifierBuilder(context, controller, info);
+      switch (defaultTargetPlatform) {
+        case TargetPlatform.android || TargetPlatform.iOS:
+          expect(lens, isA<RawTextMagnifier>());
+        case _:
+          expect(lens, isNull);
+      }
+      expect(
+        RawTextField
+            .defaultMagnifierConfiguration
+            .shouldDisplayHandlesInMagnifier,
+        defaultTargetPlatform == TargetPlatform.iOS,
+      );
+    }, variant: TargetPlatformVariant.all());
+
+    testWidgets(
+      'spell check: Apple styles on iOS and macOS, Material elsewhere',
+      (tester) async {
+        const asked = SpellCheckConfiguration();
+        final inferred = RawTextField.inferSpellCheckConfiguration(asked);
+        final apple =
+            defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.macOS;
+        expect(
+          inferred.misspelledTextStyle,
+          apple
+              ? RawTextField.cupertinoMisspelledTextStyle
+              : RawTextField.materialMisspelledTextStyle,
+        );
+        expect(
+          inferred.misspelledSelectionColor,
+          apple ? RawTextField.misspelledSelectionColor : null,
+        );
+        expect(inferred.spellCheckSuggestionsToolbarBuilder, isNotNull);
+        expect(
+          RawTextField.inferSpellCheckConfiguration(null),
+          const SpellCheckConfiguration.disabled(),
+        );
+      },
+      variant: TargetPlatformVariant.all(),
+    );
+
+    testWidgets('the menu stands as a bar on phones and a list on desktops', (
+      tester,
+    ) async {
+      RawTextSelectionMenuLayout? layout;
+      await tester.pumpWidget(
+        _app(
+          RawTextField(
+            controller: _controller('hello world'),
+            contextMenuBuilder: (context, editable) =>
+                RawTextSelectionMenu.editable(
+                  context,
+                  editable,
+                  builder: (context, menu) {
+                    layout = menu.layout;
+                    return RawTextSelectionMenu.defaultBuilder(context, menu);
+                  },
+                ),
+          ),
+        ),
+      );
+      final isDesktop = switch (defaultTargetPlatform) {
+        TargetPlatform.macOS ||
+        TargetPlatform.windows ||
+        TargetPlatform.linux => true,
+        _ => false,
+      };
+      final at = tester.getCenter(find.byType(EditableText));
+      if (isDesktop) {
+        final mouse = await tester.startGesture(
+          at,
+          kind: PointerDeviceKind.mouse,
+          buttons: kSecondaryMouseButton,
+        );
+        await mouse.up();
+      } else {
+        await tester.longPressAt(at);
+      }
+      await tester.pumpAndSettle();
+      expect(
+        layout,
+        isDesktop
+            ? RawTextSelectionMenuLayout.list
+            : RawTextSelectionMenuLayout.bar,
+      );
+    }, variant: TargetPlatformVariant.all());
+  });
+
+  testWidgets('the menu speaks the app\'s language', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        RawTextField(controller: _controller('Hallo Welt')),
+        locale: const Locale('de'),
+      ),
+    );
+    await tester.longPressAt(
+      tester.getTopLeft(find.byType(EditableText)) + const Offset(10, 5),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ausschneiden'), findsOneWidget);
+    expect(find.text('Einsetzen'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  group('RawTextFormField', () {
+    testWidgets('the validator\'s error reaches the builder and resets', (
+      tester,
+    ) async {
+      final formKey = GlobalKey<FormState>();
+      late RawTextFieldDetails details;
+      await tester.pumpWidget(
+        _app(
+          Form(
+            key: formKey,
+            child: RawTextFormField(
+              initialValue: 'x',
+              validator: (value) =>
+                  (value ?? '').length < 3 ? 'Too short' : null,
+              builder: (context, field) {
+                details = field;
+                return field.editableText;
+              },
+            ),
+          ),
+        ),
+      );
+      expect(details.errorText, isNull);
+      expect(formKey.currentState!.validate(), isFalse);
+      await tester.pump();
+      expect(details.errorText, 'Too short');
+      expect(details.isError, isTrue);
+
+      await tester.enterText(find.byType(EditableText), 'long enough');
+      expect(formKey.currentState!.validate(), isTrue);
+      await tester.pump();
+      expect(details.errorText, isNull);
+
+      formKey.currentState!.reset();
+      await tester.pump();
+      expect(find.text('x'), findsOneWidget);
+    });
+
+    testWidgets('forceErrorText shows without validating', (tester) async {
+      late RawTextFieldDetails details;
+      await tester.pumpWidget(
+        _app(
+          RawTextFormField(
+            forceErrorText: 'Taken',
+            builder: (context, field) {
+              details = field;
+              return field.editableText;
+            },
+          ),
+        ),
+      );
+      expect(details.errorText, 'Taken');
+    });
+  });
+
+  testWidgets('a tap outside unfocuses on desktop, not on phones', (
+    tester,
+  ) async {
+    final focusNode = FocusNode();
+    addTearDown(focusNode.dispose);
+    await tester.pumpWidget(
+      _app(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RawTextField(focusNode: focusNode, autofocus: true),
+            const SizedBox(key: Key('outside'), height: 100, width: 100),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(focusNode.hasFocus, isTrue);
+    await tester.tapAt(tester.getCenter(find.byKey(const Key('outside'))));
+    await tester.pump();
+    final isDesktop = switch (defaultTargetPlatform) {
+      TargetPlatform.macOS ||
+      TargetPlatform.windows ||
+      TargetPlatform.linux => true,
+      _ => false,
+    };
+    expect(focusNode.hasFocus, !isDesktop);
+  }, variant: TargetPlatformVariant.all());
+}
