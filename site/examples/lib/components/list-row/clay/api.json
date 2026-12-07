@@ -2,7 +2,7 @@
   "widget": "ClayListTile",
   "parameters": {
     "title": "The row's text.",
-    "subtitle": "A second line under them.",
+    "subtitle": "A second line under the title.",
     "leading": "An icon or a badge before them.",
     "trailing": "A control at the row's end (a switch, a checkbox).",
     "trailingText": "A value at the row's end.",

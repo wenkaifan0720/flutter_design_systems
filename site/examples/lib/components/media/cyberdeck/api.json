@@ -2,7 +2,7 @@
   "widget": "CyberdeckMedia",
   "parameters": {
     "semanticLabel": "Accessible description and fallback caption.",
-    "image": "Optional explicit image widget.",
+    "image": "The picture, such as an AssetImage or a NetworkImage; null shows the placeholder plate.",
     "aspectRatio": "Frame aspect ratio.",
     "fit": "Image fit inside the cut frame.",
     "style": "Overrides, over `CyberdeckThemeData.cardStyle`."

@@ -1,8 +1,8 @@
 {
   "widget": "MinimalMedia",
   "parameters": {
-    "src": "Supplies the look’s placeholder image.",
-    "width": "Unstated, the image FILLS THE CROSS AXIS — see the note in build.",
+    "src": "The placeholder picture shown while the photo loads, if it fails, or when there is none; null shows a quiet abstract one.",
+    "width": "Its width; null fills the available width.",
     "height": "Sets the height of the media frame.",
     "radius": "Sets the frame’s corner radius.",
     "shape": "Chooses the outline of the component.",

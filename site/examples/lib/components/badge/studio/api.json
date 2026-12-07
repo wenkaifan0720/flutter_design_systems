@@ -1,7 +1,7 @@
 {
   "widget": "StudioBadge",
   "parameters": {
-    "child": "What it is on.",
+    "child": "The widget the badge sits on.",
     "count": "Sets the count displayed by the badge.",
     "show": "Whether it shows.",
     "semanticLabel": "What a screen reader adds (\"3 new\")."

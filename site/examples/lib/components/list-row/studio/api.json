@@ -1,8 +1,8 @@
 {
   "widget": "StudioListTile",
   "parameters": {
-    "title": "What it is.",
-    "subtitle": "A line more.",
+    "title": "The row’s main text.",
+    "subtitle": "A second line under the title.",
     "leading": "An icon or a picture at its start.",
     "trailing": "A control at its end.",
     "trailingText": "A value at its end, in the muted colour.",

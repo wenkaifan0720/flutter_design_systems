@@ -1,7 +1,7 @@
 {
   "widget": "CivicListRow",
   "parameters": {
-    "title": "What it is.",
+    "title": "The row’s main text.",
     "subtitle": "What else to know, under the title.",
     "leading": "An icon before the label.",
     "trailing": "A status at the end.",

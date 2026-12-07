@@ -3,7 +3,7 @@
   "parameters": {
     "title": "The row's text.",
     "child": "What the lid covers.",
-    "subtitle": "A second line under them.",
+    "subtitle": "A second line under the title.",
     "open": "Whether it is open, when you hold it.",
     "onChanged": "Called with its new state.",
     "initiallyOpen": "Whether it starts open, when it holds its own.",
