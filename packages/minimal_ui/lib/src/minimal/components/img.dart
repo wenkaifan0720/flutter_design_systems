@@ -109,7 +109,8 @@ class MinimalMedia extends StatelessWidget {
   /// The placeholder a photograph stands on when it names none.
   static const _quiet = MinimalPlaceholderImage(MinimalMediaKind.abstract, 0);
 
-  /// Unstated, the image FILLS THE CROSS AXIS — see the note in [build].
+  /// Its width; null takes all the width the parent allows, in a [Stack] or
+  /// a start-aligned [Column] too, where the width is loose.
   final double? width;
 
   /// Its height; null leaves it to the parent.
