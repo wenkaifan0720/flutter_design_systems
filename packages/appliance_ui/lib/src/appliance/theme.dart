@@ -12,7 +12,6 @@ import 'package:ui_core/ui_core.dart';
 
 import 'finish.dart';
 import 'fonts.dart';
-import 'page_transitions.dart';
 import 'shared/glyphs.dart';
 import 'shared/platform_words.dart';
 
@@ -1658,9 +1657,8 @@ class ApplianceThemeData with Diagnosticable {
 ///
 /// It sets the text, the glyphs and the text selection in the look's
 /// print, declares the look's 4 px grid ([RawSpacingScope]) and its tap
-/// minimums ([ApplianceThemeData.tapTargets]), and lays a Material theme under the look (its
-/// density pinned, its text colour off, its page change Appliance's) so the
-/// Material parts it draws with never show.
+/// minimums ([ApplianceThemeData.tapTargets]). It installs no Material
+/// theme: Material widgets of an app's own under it wear Material's defaults.
 ///
 /// ```dart
 /// ApplianceTheme(data: ApplianceThemeData.dark(), child: const LarderHome())
@@ -1691,35 +1689,23 @@ class ApplianceTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    final bridge = _bridges[data] ??= _materialUnder(data);
-    // Over the app's navigator, the routes change pages by this theme:
-    // Appliance's, unless the app's own theme chose another.
-    final outer = Theme.of(context).pageTransitionsTheme;
-    final material =
-        outer == const PageTransitionsTheme() ||
-            outer == bridge.pageTransitionsTheme
-        ? bridge
-        : bridge.copyWith(pageTransitionsTheme: outer);
     Widget under = _InheritedApplianceTheme(
       theme: this,
-      child: Theme(
-        data: material,
-        child: RawSpacingScope(
-          spacing: RawSpacing.fallback,
-          child: RawTapTargetScope(
-            targets: data.tapTargets,
-            child: DefaultSelectionStyle(
-              cursorColor: colors.signal,
-              selectionColor: colors.signal.withValues(alpha: 0.3),
-              child: IconTheme(
-                data: IconThemeData(color: colors.text, size: 20),
-                child: DefaultTextStyle(
-                  style: data.textTheme.body,
-                  // Appliance's bar on a desktop, never Material's.
-                  child: ScrollConfiguration(
-                    behavior: ApplianceScrollBehavior(colors.textMuted),
-                    child: child,
-                  ),
+      child: RawSpacingScope(
+        spacing: RawSpacing.fallback,
+        child: RawTapTargetScope(
+          targets: data.tapTargets,
+          child: DefaultSelectionStyle(
+            cursorColor: colors.signal,
+            selectionColor: colors.signal.withValues(alpha: 0.3),
+            child: IconTheme(
+              data: IconThemeData(color: colors.text, size: 20),
+              child: DefaultTextStyle(
+                style: data.textTheme.body,
+                // Appliance's bar on a desktop, never Material's.
+                child: ScrollConfiguration(
+                  behavior: ApplianceScrollBehavior(colors.textMuted),
+                  child: child,
                 ),
               ),
             ),
@@ -1727,9 +1713,9 @@ class ApplianceTheme extends StatelessWidget {
         ),
       ),
     );
-    // The text field's menu asks for the words of the Material library the
-    // look is built on, and on iOS for Cupertino's: an app with none gets
-    // English, never a throw; an app that has them keeps its own.
+    // Material's and Cupertino's words, for an app's own Material and
+    // Cupertino widgets under it: an app with none gets English, never a
+    // throw; an app that has them keeps its own.
     final missing = Localizations.maybeLocaleOf(context) == null
         ? const <LocalizationsDelegate<Object?>>[]
         : <LocalizationsDelegate<Object?>>[
@@ -1757,43 +1743,6 @@ class ApplianceTheme extends StatelessWidget {
       );
     }
     return under;
-  }
-
-  static final Expando<ThemeData> _bridges = Expando('ApplianceTheme bridges');
-
-  static ThemeData _materialUnder(ApplianceThemeData data) {
-    final colors = data.colors;
-    return ThemeData(
-      brightness: colors.brightness,
-      fontFamily: data.textTheme.body.fontFamily,
-      useMaterial3: true,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: appliancePageTransitions,
-      ),
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: const Color(0x00000000),
-      splashColor: const Color(0x00000000),
-      hoverColor: const Color(0x00000000),
-      focusColor: const Color(0x00000000),
-      scaffoldBackgroundColor: colors.housingBottom,
-      canvasColor: colors.surface,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: colors.signal,
-        brightness: colors.brightness,
-        primary: colors.signal,
-        onPrimary: colors.onSignal,
-        surface: colors.surface,
-        onSurface: colors.text,
-        error: colors.danger,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: colors.signal,
-        selectionColor: colors.signal.withValues(alpha: 0.3),
-        selectionHandleColor: colors.signal,
-      ),
-    );
   }
 
   @override

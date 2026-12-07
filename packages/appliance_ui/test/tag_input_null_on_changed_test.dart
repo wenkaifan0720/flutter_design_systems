@@ -3,7 +3,7 @@
 // onChanged takes them.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart'
-    show MaterialApp, Scaffold, TextField;
+    show MaterialApp, Scaffold;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -21,7 +21,7 @@ Future<void> _show(WidgetTester tester, Widget input) async {
 }
 
 ({bool entry, bool remove, bool label}) _takes(WidgetTester tester) => (
-  entry: tester.widget<TextField>(find.byType(TextField)).enabled ?? true,
+  entry: tester.widget<RawTextField>(find.byType(RawTextField)).enabled,
   remove:
       tester
           .widget<RawButton>(

@@ -39,5 +39,6 @@ export 'appliance/popovers.dart';
 export 'appliance/select.dart';
 export 'appliance/sliders.dart';
 export 'appliance/text_field.dart';
+export 'appliance/text_selection.dart';
 export 'appliance/theme.dart';
 export 'appliance/wayfinding.dart';

@@ -53,9 +53,9 @@ class AppliancePageTransitionsBuilder extends PageTransitionsBuilder {
 
 /// Appliance's page change on every platform, with iOS's swipe back from the
 /// screen's leading edge round it there (ui_core's
-/// [SwipeBackPageTransitionsBuilder]). [ApplianceTheme] lays it in the
-/// Material theme it builds; an app on Flutter's own `MaterialApp` puts it in
-/// its `ThemeData`, which its `MaterialPageRoute` reads.
+/// [SwipeBackPageTransitionsBuilder]). Appliance's own routes play it; an app
+/// that pushes Material's `MaterialPageRoute` puts it in its `ThemeData`,
+/// which that route reads.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: appliancePageTransitions)), home: const Home())
@@ -207,8 +207,7 @@ class AppliancePage<T> extends Page<T> {
 
 /// An Appliance page pushed with `Navigator.push`, as `MaterialPageRoute` is
 /// a Material app's: an opaque page on the housing, changed by Appliance's
-/// page change (with iOS's swipe back from the leading edge on iOS) whatever
-/// the app's Material theme says. `ApplianceApp` raises its home and its
+/// page change (with iOS's swipe back from the leading edge on iOS). `ApplianceApp` raises its home and its
 /// named routes in it, and an [AppliancePage] is its page in a router's list.
 ///
 /// ```dart

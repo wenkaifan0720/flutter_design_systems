@@ -2,14 +2,15 @@
 /// well round it (a combobox, a tag input).
 library;
 
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 import 'slot.dart';
+import 'field_text.dart';
+import '../text_selection.dart';
 
 /// A bare line of words in the look's print, its caret in the signal.
 class ApplianceBareField extends StatelessWidget {
@@ -100,22 +101,25 @@ class ApplianceBareField extends StatelessWidget {
             hint,
             words.copyWith(color: c.textMuted),
           ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: TextField(
-              controller: controller,
-              focusNode: focusNode,
-              decoration: null,
-              style: words,
-              cursorColor: c.signal,
-              cursorWidth: 2,
-              enabled: enabled,
-              onChanged: onChanged,
-              onEditingComplete: onEditingComplete,
-              keyboardType: keyboardType,
-              textInputAction: textInputAction,
-              inputFormatters: inputFormatters,
+          child: RawTextField(
+            controller: controller,
+            focusNode: focusNode,
+            style: applianceFieldBaseStyle(theme).merge(words),
+            cursorColor: c.signal,
+            cursorWidth: 2,
+            enabled: enabled,
+            onChanged: onChanged,
+            onEditingComplete: onEditingComplete,
+            keyboardType: keyboardType,
+            textInputAction: textInputAction,
+            inputFormatters: inputFormatters,
+            selectionColor: c.signal.withValues(alpha: 0.3),
+            keyboardAppearance: c.brightness,
+            contextMenuBuilder: ApplianceTextSelectionMenu.editable,
+            selectionControls: ApplianceTextSelectionControls.forPlatform(
+              defaultTargetPlatform,
             ),
+            magnifierConfiguration: ApplianceTextMagnifier.configuration,
           ),
         ),
       ),

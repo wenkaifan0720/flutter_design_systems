@@ -75,7 +75,13 @@ void main() {
       await drag.moveBy(Offset(-view.width * fraction, 0));
       await _frames(tester);
       // Every slide that shows is cut by the window's rounded frame.
-      for (final slide in find.byType(ColoredBox).evaluate()) {
+      for (final slide
+          in find
+              .descendant(
+                of: find.byType(ApplianceCarousel),
+                matching: find.byType(ColoredBox),
+              )
+              .evaluate()) {
         final box = slide.renderObject! as RenderBox;
         if (!box.hasSize) continue;
         final rect = box.localToGlobal(Offset.zero) & box.size;

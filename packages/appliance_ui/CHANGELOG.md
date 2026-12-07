@@ -13,9 +13,15 @@ Plain names, plain docs, less Material. Nothing breaks: every old name still wor
   `applianceTextOf`, `applianceFieldWords` is `applianceFieldText`, `applianceWidgetsWords` is
   `applianceWidgetsLocalizationsDelegate`, `applianceFocusLight(ink:)` is `color:` and `ApplianceFace` is
   `ApplianceSurfaceDecoration`.
+- **Text fields on ui_core's `RawTextField`**, with Appliance's own selection menu (`ApplianceTextSelectionMenu`),
+  handles (`ApplianceTextSelectionControls`) and lens (`ApplianceTextMagnifier`), where 4.0.0 showed Material's and
+  Cupertino's.
+- **`ApplianceTheme` no longer installs a Material `Theme`.** Material widgets of your own under it wear Material's
+  default colours and font, and a `MaterialPageRoute` moves Material's way; give your `ThemeData` Appliance's colours
+  and `appliancePageTransitions` if you want them.
 - **Deprecated, going in 5.0:** `applianceMaterialWords` and `applianceCupertinoWords`. `ApplianceApp` and
-  `ApplianceTheme` install what Appliance's parts need; your own Material or Cupertino widgets take
-  flutter_localizations' delegates.
+  `ApplianceTheme` still install Material's and Cupertino's words; 5.0 stops, and an app with Material or Cupertino
+  widgets adds flutter_localizations' delegates itself.
 - The 0.3.0 `ApplianceTime(…).copyWith` fix completes again: `dart fix` now moves it to `RawTimeOfDay(…).replacing`.
 - The API docs use plain Flutter words: surface, decoration, text colour, border, highlighted.
 

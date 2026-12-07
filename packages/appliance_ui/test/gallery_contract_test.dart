@@ -11,6 +11,8 @@ const _builtBy = {
   'ApplianceNavigationRail': 'ApplianceScaffold',
   'ApplianceHousing': 'ApplianceScreen',
   'ApplianceFieldMessage': 'ApplianceTextField',
+  'ApplianceTextSelectionMenu': 'ApplianceTextField',
+  'ApplianceTextMagnifier': 'ApplianceTextField',
   'ApplianceMenuPlate': 'ApplianceSelect',
   'ApplianceMenuReveal': 'ApplianceSelect',
   'ApplianceMenuRow': 'ApplianceMenu',

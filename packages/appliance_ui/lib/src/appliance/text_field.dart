@@ -5,8 +5,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -17,6 +15,8 @@ import 'theme.dart';
 import 'shared/field_frame.dart';
 import 'shared/slot.dart';
 import 'shared/message_reveal.dart';
+import 'shared/field_text.dart';
+import 'text_selection.dart';
 
 /// The text over a field: printed on the panel, 14 px medium, 8 px above
 /// the well.
@@ -430,30 +430,33 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
         widget.hintText,
         words.copyWith(color: c.textMuted),
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          decoration: null,
-          style: words,
-          cursorColor: c.signal,
-          cursorWidth: 2,
-          obscureText: widget.obscureText,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          autofillHints: widget.autofillHints,
-          inputFormatters: widget.inputFormatters,
-          onChanged: widget.onChanged,
-          onSubmitted: widget.onSubmitted,
-          onEditingComplete: widget.onEditingComplete,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          maxLines: widget.maxLines,
-          minLines: widget.minLines,
+      child: RawTextField(
+        controller: _controller,
+        focusNode: _focus,
+        style: applianceFieldBaseStyle(theme).merge(words),
+        cursorColor: c.signal,
+        cursorWidth: 2,
+        obscureText: widget.obscureText,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        textCapitalization: widget.textCapitalization,
+        autofillHints: widget.autofillHints,
+        inputFormatters: widget.inputFormatters,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        onEditingComplete: widget.onEditingComplete,
+        enabled: widget.enabled,
+        readOnly: widget.readOnly,
+        autofocus: widget.autofocus,
+        maxLines: widget.maxLines,
+        minLines: widget.minLines,
+        selectionColor: c.signal.withValues(alpha: 0.3),
+        keyboardAppearance: c.brightness,
+        contextMenuBuilder: ApplianceTextSelectionMenu.editable,
+        selectionControls: ApplianceTextSelectionControls.forPlatform(
+          defaultTargetPlatform,
         ),
+        magnifierConfiguration: ApplianceTextMagnifier.configuration,
       ),
     );
     // The field's node is the entry's (its decorator's, beside a key in

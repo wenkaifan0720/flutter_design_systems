@@ -7,8 +7,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -23,6 +21,8 @@ import 'shared/slot.dart';
 import 'shared/window.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'shared/field_text.dart';
+import 'text_selection.dart';
 
 /// A small key standing inside a well's end: a search's clear key, a
 /// password's eye. Its target reaches the base round it.
@@ -621,25 +621,33 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
                           widget.hintText,
                           theme.textTheme.body.copyWith(color: c.textMuted),
                         ),
-                        child: Material(
-                          type: MaterialType.transparency,
-                          child: TextField(
-                            controller: _controller,
-                            focusNode: _focus,
-                            decoration: null,
-                            style: look.text(
+                        child: RawTextField(
+                          controller: _controller,
+                          focusNode: _focus,
+                          style: applianceFieldBaseStyle(theme).merge(
+                            look.text(
                               theme.textTheme.body.copyWith(
                                 color: widget.enabled ? c.text : c.textDisabled,
                               ),
                             ),
-                            cursorColor: c.signal,
-                            cursorWidth: 2,
-                            keyboardType: widget.keyboardType,
-                            inputFormatters: widget.inputFormatters,
-                            onChanged: widget.onChanged,
-                            onSubmitted: widget.onSubmitted,
-                            enabled: widget.enabled,
                           ),
+                          cursorColor: c.signal,
+                          cursorWidth: 2,
+                          keyboardType: widget.keyboardType,
+                          inputFormatters: widget.inputFormatters,
+                          onChanged: widget.onChanged,
+                          onSubmitted: widget.onSubmitted,
+                          enabled: widget.enabled,
+                          selectionColor: c.signal.withValues(alpha: 0.3),
+                          keyboardAppearance: c.brightness,
+                          contextMenuBuilder:
+                              ApplianceTextSelectionMenu.editable,
+                          selectionControls:
+                              ApplianceTextSelectionControls.forPlatform(
+                                defaultTargetPlatform,
+                              ),
+                          magnifierConfiguration:
+                              ApplianceTextMagnifier.configuration,
                         ),
                       ),
                     ),
