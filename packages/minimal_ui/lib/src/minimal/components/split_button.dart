@@ -132,7 +132,7 @@ class MinimalSplitButton extends StatelessWidget {
     };
     final h = t.density.height(height);
     final byLabel = {for (final a in actions) a.label: a};
-    final ground = minimalGround(context);
+    final ground = minimalBackgroundColor(context);
     final action = onPressed;
     final menu = actions;
 
@@ -150,7 +150,7 @@ class MinimalSplitButton extends StatelessWidget {
       return Container(
         height: tall,
         // The menu half is square, and a finger wide at a finger.
-        width: main ? null : math.max(tall, minimalTapFloor(context)),
+        width: main ? null : math.max(tall, minimalTapTargetHeight(context)),
         padding: main
             ? (so.paddingIn(context) ?? EdgeInsets.symmetric(horizontal: pad))
             : null,
@@ -162,9 +162,9 @@ class MinimalSplitButton extends StatelessWidget {
           t,
           cell,
           states,
-          face: so.backgroundColor ?? bg,
-          faceInk: ink,
-          ground: ground,
+          backgroundColor: so.backgroundColor ?? bg,
+          foregroundColor: ink,
+          gapColor: ground,
         ),
         child: main
             ? Row(
@@ -233,7 +233,7 @@ class MinimalSplitButton extends StatelessWidget {
           // One rim round both halves, over their fills.
           foregroundDecoration: minimalFrame(
             so.outline(t, RawCorner.small),
-            side: so.rim(edge, t.rim),
+            side: so.borderSide(edge, t.borderWidth),
           ),
           child: _Halves(
             main: Opacity(
@@ -308,7 +308,7 @@ class MinimalSplitButton extends StatelessWidget {
   // A half's height: a style's `minimumSize`, held by its `fixedSize` and
   // `maximumSize`; else the button's own [own].
   static double _height(RawStyleOf so, double own) =>
-      so.faceSize(Size(0, so.minimumSize?.height ?? own)).height;
+      so.boxSize(Size(0, so.minimumSize?.height ?? own)).height;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

@@ -78,7 +78,8 @@ class MinimalLink extends StatelessWidget {
       [style, t.components.link],
       {if (!live) WidgetState.disabled},
     );
-    final ink = so.foregroundColor ?? (live ? t.primaryInk : t.mutedForeground);
+    final ink =
+        so.foregroundColor ?? (live ? t.primaryText : t.mutedForeground);
     final layered = so.textStyle;
     final own = textStyle ?? t.body;
     final base = (layered == null ? own : own.merge(layered)).copyWith(
@@ -90,7 +91,7 @@ class MinimalLink extends StatelessWidget {
     final words = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: minimalWords(label, style: base)),
+        Flexible(child: minimalText(label, style: base)),
         if (external) ...[
           const SizedBox.square(dimension: MinimalSpacing.s2),
           // Out and onward: it points up and to the line's end, so right

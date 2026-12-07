@@ -16,41 +16,60 @@ import '../chrome_metrics.dart';
 import '../theme.dart';
 import 'controls.dart';
 
-/// [child] (a face [face] tall, or its own height when null) laid out with
-/// as much room above and below as brings it up to the tap floor at the
-/// context ([minimalTapFloor]), and, when [across] is set, as much at
-/// either side as brings a face [across] wide up to it. A tap in the room,
-/// or on the face's outermost [inset], lands [inset] inside the face's
-/// nearest edge, where its own control takes it.
+/// [child] ([childHeight] tall, or its own height when null) laid out with
+/// as much space above and below as brings it up to the minimum tap target
+/// height at the context ([minimalTapTargetHeight]), and, when [childWidth]
+/// is set, as much at either side as brings a child [childWidth] wide up to
+/// it. A tap in that space, or on the child's outermost [inset], lands
+/// [inset] inside the child's nearest edge, where its own control takes it.
 class MinimalTapBand extends SingleChildRenderObjectWidget {
   /// The band round [child].
   const MinimalTapBand({
     super.key,
-    this.face,
-    this.across,
+    double? childHeight,
+    double? childWidth,
     this.inset = 4,
     required Widget super.child,
-  });
+    @Deprecated('Use childHeight. This was deprecated in minimal_ui 4.1.0.')
+    double? face,
+    @Deprecated('Use childWidth. This was deprecated in minimal_ui 4.1.0.')
+    double? across,
+  }) : childHeight = childHeight ?? face,
+       childWidth = childWidth ?? across;
 
-  /// The face's height the room is reckoned from; null: the child's own.
-  final double? face;
+  /// The child's height the space above and below is measured from; null:
+  /// the child's own.
+  final double? childHeight;
 
-  /// The face's width the side room is reckoned from; null: no side room.
-  final double? across;
+  /// The child's width the space at either side is measured from; null: no
+  /// space at the sides.
+  final double? childWidth;
 
-  /// How far inside the face's nearest edge a tap in the room lands.
+  /// How far inside the child's nearest edge a tap in the added space lands.
   final double inset;
 
+  /// The same as [childHeight].
+  @Deprecated('Use childHeight. This was deprecated in minimal_ui 4.1.0.')
+  double? get face => childHeight;
+
+  /// The same as [childWidth].
+  @Deprecated('Use childWidth. This was deprecated in minimal_ui 4.1.0.')
+  double? get across => childWidth;
+
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderTapBand(minimalTapFloor(context), face, across, inset);
+  RenderObject createRenderObject(BuildContext context) => _RenderTapBand(
+    minimalTapTargetHeight(context),
+    childHeight,
+    childWidth,
+    inset,
+  );
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderTapBand)
-      ..floor = minimalTapFloor(context)
-      ..face = face
-      ..across = across
+      ..floor = minimalTapTargetHeight(context)
+      ..face = childHeight
+      ..across = childWidth
       ..inset = inset;
   }
 }
@@ -291,7 +310,7 @@ class _RenderTapReach extends RenderProxyBox {
 /// inside its rim as [height] where a key is shorter than the face (a 28
 /// glyph in a 40 toolbar field), so the face's air above and below the key
 /// is the key's, not the field's. The floors outside stay readable
-/// ([minimalBandFloor]).
+/// ([minimalBandTapTargetHeight]).
 Widget minimalInlineTargets(
   BuildContext context,
   Widget child, {
@@ -316,7 +335,7 @@ Widget minimalInlineTargets(
 /// tap reaches. Elsewhere [target] as it is.
 Widget minimalInlineNode(BuildContext context, Widget target) {
   if (_BandTargets.maybeOf(context) == null) return target;
-  return _BandNode(floor: minimalBandFloor(context), child: target);
+  return _BandNode(floor: minimalBandTapTargetHeight(context), child: target);
 }
 
 class _BandNode extends SingleChildRenderObjectWidget {
@@ -362,9 +381,10 @@ class _RenderBandNode extends RenderProxyBox {
 }
 
 /// The tap floor's height of the band a face stands in: under
-/// [minimalInlineTargets], the floor outside it, else [minimalTapFloor].
-double minimalBandFloor(BuildContext context) =>
-    _BandTargets.maybeOf(context)?.sizeOn().height ?? minimalTapFloor(context);
+/// [minimalInlineTargets], the floor outside it, else [minimalTapTargetHeight].
+double minimalBandTapTargetHeight(BuildContext context) =>
+    _BandTargets.maybeOf(context)?.sizeOn().height ??
+    minimalTapTargetHeight(context);
 
 class _BandTargets extends InheritedWidget {
   const _BandTargets({required this.targets, required super.child});
@@ -393,7 +413,10 @@ Widget minimalTapStrip(BuildContext context, Widget face) =>
 double minimalArrowGap(BuildContext context) => math.max(
   0,
   MinimalSpacing.s8 -
-      math.max(0, minimalTapFloor(context) - MinimalChromeMetrics.controlSm),
+      math.max(
+        0,
+        minimalTapTargetHeight(context) - MinimalChromeMetrics.controlSm,
+      ),
 );
 
 /// Where the faces of the controls under it stand in their tap targets
@@ -420,3 +443,11 @@ class MinimalTapAlignment extends InheritedWidget {
   bool updateShouldNotify(MinimalTapAlignment oldWidget) =>
       alignment != oldWidget.alignment;
 }
+
+/// The least tap height of the band a control stands in; the same as
+/// [minimalBandTapTargetHeight].
+@Deprecated(
+  'Use minimalBandTapTargetHeight. This was deprecated in minimal_ui 4.1.0.',
+)
+double minimalBandFloor(BuildContext context) =>
+    minimalBandTapTargetHeight(context);

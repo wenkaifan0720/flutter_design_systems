@@ -158,7 +158,7 @@ class MinimalAppBar extends StatelessWidget {
     // the breadcrumb is measured from the back button's face.
     final reach = math.max(
       0.0,
-      minimalTapFloor(context) -
+      minimalTapTargetHeight(context) -
           t.density.height(MinimalChromeMetrics.barControl),
     );
     final crumbGap = lead is MinimalIconButton
@@ -214,7 +214,7 @@ class MinimalAppBar extends StatelessWidget {
     final shaped =
         so.shape != null || so.borderRadius != null || so.corners != null;
     return Container(
-      constraints: so.faceBox(
+      constraints: so.boxConstraints(
         const BoxConstraints.tightFor(height: MinimalChromeMetrics.barHeight),
       ),
       padding: room,
@@ -222,7 +222,7 @@ class MinimalAppBar extends StatelessWidget {
           ? minimalFrame(
               so.outline(t, RawCorner.none),
               fill: fill,
-              side: so.side ?? so.rim(null, t.hairline),
+              side: so.side ?? so.borderSide(null, t.hairline),
               shadows: so.lift(t, null),
             )
           : BoxDecoration(

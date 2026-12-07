@@ -114,9 +114,12 @@ final _options = <_Option>[
     apply: (t) =>
         t.copyWith(density: const MinimalDensity(horizontal: 1, vertical: 2)),
   ),
-  (id: 'hairline_half', apply: (t) => t.copyWith(hairline: .5, rim: .5)),
+  (
+    id: 'hairline_half',
+    apply: (t) => t.copyWith(hairline: .5, borderWidth: .5),
+  ),
   (id: 'hairline_2', apply: (t) => t.copyWith(hairline: 2)),
-  (id: 'rim_2', apply: (t) => t.copyWith(rim: 2)),
+  (id: 'rim_2', apply: (t) => t.copyWith(borderWidth: 2)),
   (id: 'icon_stroke_2', apply: (t) => t.copyWith(iconStroke: 2)),
   for (final c in const [
     MinimalCardTreatment.flat,
@@ -203,7 +206,7 @@ final _options = <_Option>[
   (
     id: 'chosen_accent',
     apply: (t) {
-      final chosen = _chosenIn(t.colors.primaryInk);
+      final chosen = _chosenIn(t.colors.primaryText);
       return t.copyWith(
         components: t.components.copyWith(
           chip: chosen,

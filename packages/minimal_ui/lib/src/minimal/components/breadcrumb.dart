@@ -197,7 +197,7 @@ class MinimalBreadcrumb extends StatelessWidget {
         line = so.sized(
           line,
           crumbs.any((crumb) => crumb.onPressed != null)
-              ? BoxConstraints(minHeight: minimalTapFloor(context))
+              ? BoxConstraints(minHeight: minimalTapTargetHeight(context))
               : null,
         );
         return Semantics(

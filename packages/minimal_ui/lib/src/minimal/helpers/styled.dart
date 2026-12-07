@@ -26,8 +26,15 @@ Set<WidgetState> minimalStates({
 
 /// What Minimal's parts read from their layers beyond ui_core's getters.
 extension MinimalStyleReading on RawStyleOf {
-  /// The first layer's state wash in these states.
-  Color? get wash => RawStyle.first(layers, (s) => s.overlayColor, states);
+  /// The first layer's overlay colour in these states.
+  Color? get resolvedOverlayColor =>
+      RawStyle.first(layers, (s) => s.overlayColor, states);
+
+  /// The same as [resolvedOverlayColor].
+  @Deprecated(
+    'Use resolvedOverlayColor. This was deprecated in minimal_ui 4.1.0.',
+  )
+  Color? get wash => resolvedOverlayColor;
 
   /// The first layer's padding, for [context]'s direction.
   EdgeInsets? paddingIn(BuildContext context) =>
@@ -49,7 +56,7 @@ extension MinimalStyleReading on RawStyleOf {
   /// [width]; none when neither says a colour. In the error state a side or
   /// edge the layers give alike with and without the error takes [own], the
   /// part's error colour ([sideIn], [edgeIn]).
-  BorderSide rim(Color? own, double width) {
+  BorderSide borderSide(Color? own, double width) {
     final whole = sideIn(own);
     if (whole != null) return whole;
     final colour = edgeIn ?? own;
@@ -117,7 +124,7 @@ extension MinimalStyleReading on RawStyleOf {
   /// [press] without the outline: the wash and the tap target of every
   /// layer, for a part whose cells take their outline from a frame (an
   /// action sheet's rows). Null when no layer is set.
-  RawStyle? get pressWash {
+  RawStyle? get pressStyle {
     if (layers.every((l) => l == null)) return null;
     return RawStyle(
       overlayColor: WidgetStateProperty.resolveWith(
@@ -131,7 +138,7 @@ extension MinimalStyleReading on RawStyleOf {
   /// gives taking it (an infinite side keeps [own]'s), then held between
   /// `minimumSize` and `maximumSize`. A face this sizes keeps its tap
   /// target: the press round it grows to the floor whatever the face.
-  Size faceSize(Size own) {
+  Size boxSize(Size own) {
     final fixed = fixedSize;
     var w = fixed != null && fixed.width.isFinite ? fixed.width : own.width;
     var h = fixed != null && fixed.height.isFinite ? fixed.height : own.height;
@@ -150,7 +157,7 @@ extension MinimalStyleReading on RawStyleOf {
   /// over: `minimumSize` raises the least, `maximumSize` lowers the most,
   /// and each finite side of `fixedSize` holds the face to it. As given
   /// when no layer names a size.
-  BoxConstraints faceBox([BoxConstraints? own]) {
+  BoxConstraints boxConstraints([BoxConstraints? own]) {
     final least = minimumSize, most = maximumSize, fixed = fixedSize;
     final given = own ?? const BoxConstraints();
     if (least == null && most == null && fixed == null) return given;
@@ -186,7 +193,7 @@ extension MinimalStyleReading on RawStyleOf {
   /// `maximumSize` and `fixedSize` across), for a part whose height is its
   /// own band; [child] itself when no layer names a width.
   Widget sizedAcross(Widget child) {
-    final box = faceBox();
+    final box = boxConstraints();
     final widths = BoxConstraints(
       minWidth: box.minWidth,
       maxWidth: box.maxWidth,
@@ -196,10 +203,10 @@ extension MinimalStyleReading on RawStyleOf {
         : ConstrainedBox(constraints: widths, child: child);
   }
 
-  /// [child] held to [faceBox] over [own]; [child] itself when no layer
+  /// [child] held to [boxConstraints] over [own]; [child] itself when no layer
   /// names a size and [own] is unbounded.
   Widget sized(Widget child, [BoxConstraints? own]) {
-    final box = faceBox(own);
+    final box = boxConstraints(own);
     return box == const BoxConstraints()
         ? child
         : ConstrainedBox(constraints: box, child: child);
@@ -236,7 +243,7 @@ extension MinimalStyleReading on RawStyleOf {
       decoration: minimalFrame(
         frame,
         fill: backgroundColor,
-        side: rim(null, t.hairline),
+        side: borderSide(null, t.hairline),
         shadows: lift(t, null),
       ),
       child: minimalClip(frame, child: inner),
@@ -254,6 +261,22 @@ extension MinimalStyleReading on RawStyleOf {
     if (d <= 0) return null;
     return [for (final s in own ?? t.shadowSm) s.scale(d)];
   }
+
+  /// The same as [borderSide].
+  @Deprecated('Use borderSide. This was deprecated in minimal_ui 4.1.0.')
+  BorderSide rim(Color? own, double width) => borderSide(own, width);
+
+  /// The same as [pressStyle].
+  @Deprecated('Use pressStyle. This was deprecated in minimal_ui 4.1.0.')
+  RawStyle? get pressWash => pressStyle;
+
+  /// The same as [boxSize].
+  @Deprecated('Use boxSize. This was deprecated in minimal_ui 4.1.0.')
+  Size faceSize(Size own) => boxSize(own);
+
+  /// The same as [boxConstraints].
+  @Deprecated('Use boxConstraints. This was deprecated in minimal_ui 4.1.0.')
+  BoxConstraints faceBox([BoxConstraints? own]) => boxConstraints(own);
 }
 
 /// What Minimal's parts read of their corners.

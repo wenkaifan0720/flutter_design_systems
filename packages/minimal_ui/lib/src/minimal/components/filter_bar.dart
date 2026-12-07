@@ -132,7 +132,7 @@ class MinimalFilter extends StatelessWidget {
             curve: MinimalMotion.of(context).curve,
             // A small control's height at the theme's density, level with a
             // small button or icon button beside the strip.
-            constraints: so.faceBox(
+            constraints: so.boxConstraints(
               BoxConstraints(
                 minHeight: minimalGrownHeight(
                   context,
@@ -183,7 +183,7 @@ class MinimalFilter extends StatelessWidget {
                   ),
                 ],
                 minimalCapLabel(
-                  minimalWords(
+                  minimalText(
                     label,
                     style: so.text(
                       selected ? t.bodySmall.medium : t.bodySmall,
@@ -307,7 +307,7 @@ class MinimalFilterBar extends StatelessWidget {
           null => defaultPadding,
         };
     return Container(
-      constraints: so.faceBox(),
+      constraints: so.boxConstraints(),
       decoration: BoxDecoration(
         color: so.backgroundColor,
         border: divider ? Border(bottom: so.rule(t.rule)) : null,

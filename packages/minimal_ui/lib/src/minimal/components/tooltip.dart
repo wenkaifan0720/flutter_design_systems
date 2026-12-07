@@ -118,7 +118,7 @@ class MinimalTooltip extends StatelessWidget {
       // At most 280 wide, or as a style's `minimumSize`, `fixedSize` and
       // `maximumSize` hold the tip.
       child: ConstrainedBox(
-        constraints: so.faceBox(const BoxConstraints(maxWidth: 280)),
+        constraints: so.boxConstraints(const BoxConstraints(maxWidth: 280)),
         child: Container(
           padding:
               so.paddingIn(context) ??
@@ -129,7 +129,7 @@ class MinimalTooltip extends StatelessWidget {
           decoration: minimalFrame(
             so.outline(t, RawCorner.small),
             fill: so.backgroundColor ?? t.surfaceInverse,
-            side: so.rim(null, t.rim),
+            side: so.borderSide(null, t.borderWidth),
             shadows: so.lift(t, null),
           ),
           // The overlay may sit above any text style of the app's: the

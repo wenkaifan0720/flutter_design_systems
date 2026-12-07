@@ -126,7 +126,7 @@ enum MinimalMenuTrigger {
 /// [style] dresses this menu's card, `components.menu` every one: fill,
 /// edge or side and shape (else `shapes.medium`). The items keep their
 /// own register. The kit's trigger reads `shapes.small` and
-/// `t.rim`, as a button does.
+/// `t.borderWidth`, as a button does.
 ///
 /// ```dart
 /// MinimalMenu(semanticLabel: 'Habit actions', items: [MinimalMenuItem('Rename', onPressed: rename)], child: moreGlyph)
@@ -332,7 +332,7 @@ class _MinimalMenuState extends State<MinimalMenu> {
                     ? null
                     : minimalFrame(
                         t.shapes.small,
-                        side: minimalLineSide(t.border, t.rim),
+                        side: minimalLineSide(t.border, t.borderWidth),
                       ),
                 child: minimalGlyph(
                   icon!,
@@ -350,7 +350,7 @@ class _MinimalMenuState extends State<MinimalMenu> {
                 // square is; no grey well.
                 decoration: minimalFrame(
                   _pill(t),
-                  side: minimalLineSide(t.border, t.rim),
+                  side: minimalLineSide(t.border, t.borderWidth),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -365,7 +365,7 @@ class _MinimalMenuState extends State<MinimalMenu> {
                     ),
                     Flexible(
                       child: minimalCapLabel(
-                        minimalWords(
+                        minimalText(
                           text,
                           style: t.control.copyWith(
                             fontSize: MinimalControlMetrics.pillLabel,
@@ -559,9 +559,9 @@ class _MinimalContextMenuState extends State<_MinimalContextMenu> {
             curve: MinimalMotion.of(context).curve,
             foregroundDecoration: minimalRingFrame(
               t.shapes.small,
-              wash: t.foreground.withValues(alpha: _held ? 0.08 : 0),
+              overlayColor: t.foreground.withValues(alpha: _held ? 0.08 : 0),
               ring: _focus && enabled ? t.ring : null,
-              ground: minimalGround(context),
+              gapColor: minimalBackgroundColor(context),
               width: t.focusWidth,
             ),
             child: widget.child,
@@ -661,7 +661,7 @@ class _PopoverRoute<T> extends PopupRoute<T> {
                 // `fixedSize` and `maximumSize`, within the room the screen
                 // leaves.
                 return ConstrainedBox(
-                  constraints: so.faceBox(
+                  constraints: so.boxConstraints(
                     BoxConstraints.tightFor(width: width),
                   ),
                   child: Material(
@@ -670,7 +670,7 @@ class _PopoverRoute<T> extends PopupRoute<T> {
                       decoration: minimalFrame(
                         shape,
                         fill: so.backgroundColor ?? t.card,
-                        side: so.rim(t.border, t.rim),
+                        side: so.borderSide(t.border, t.borderWidth),
                         shadows: so.lift(t, t.shadowMd),
                       ),
                       child: minimalClip(
@@ -940,7 +940,7 @@ class _MenuSurfaceState extends State<_MenuSurface> {
         panel.paddingIn(context) ?? const EdgeInsets.all(MinimalSpacing.s4);
     final rowShape = MinimalShapes.inset(
       panel.outline(t, RawCorner.medium),
-      room.top + panel.rim(t.border, t.rim).strokeInset,
+      room.top + panel.borderSide(t.border, t.borderWidth).strokeInset,
     );
     // A menu that picks one announces every item's selected state; a menu
     // of plain actions announces none.
@@ -1026,7 +1026,7 @@ class _MenuAction extends StatelessWidget {
     // item's words in the full ink at medium weight, with its check, and the
     // others muted.
     final ink = item.isDestructiveAction
-        ? t.destructiveInk
+        ? t.destructiveText
         : choosing && !item.selected
         ? t.mutedForeground
         : t.foreground;
@@ -1035,7 +1035,7 @@ class _MenuAction extends StatelessWidget {
     final icon = item.icon;
     final rowHeight = math.max(
       _MenuMetrics.itemHeight,
-      minimalTapFloor(context),
+      minimalTapTargetHeight(context),
     );
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: rowHeight),
@@ -1071,7 +1071,7 @@ class _MenuAction extends StatelessWidget {
                       icon,
                       size: MinimalIconSize.i16,
                       color: item.isDestructiveAction
-                          ? t.destructiveInk
+                          ? t.destructiveText
                           : t.mutedForeground,
                     ),
                     const SizedBox.square(dimension: MinimalSpacing.s8),
@@ -1079,7 +1079,7 @@ class _MenuAction extends StatelessWidget {
                   Expanded(
                     child: switch (item.labelWidget) {
                       final Text words => minimalCapLabel(
-                        minimalWords(
+                        minimalText(
                           words,
                           style:
                               (item.selected ? t.bodySmall.medium : t.bodySmall)
@@ -1089,7 +1089,7 @@ class _MenuAction extends StatelessWidget {
                           semanticsLabel: item.label,
                         ),
                       ),
-                      final words? => minimalWords(
+                      final words? => minimalText(
                         words,
                         style:
                             (item.selected ? t.bodySmall.medium : t.bodySmall)

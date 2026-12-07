@@ -48,7 +48,7 @@ import 'pressable.dart';
 /// with [WidgetState.focused], [WidgetState.error] and
 /// [WidgetState.disabled]: fill, edge or side, shape (else `shapes.small`),
 /// padding and minimumSize. `density` moves its height and side inset;
-/// `t.rim` is its rule; focused, the accent covers it and half a pixel
+/// `t.borderWidth` is its rule; focused, the accent covers it and half a pixel
 /// more, with no ring outside the box.
 ///
 /// A caller that prints and announces the field's name and failure itself
@@ -556,7 +556,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
     final least = so.minimumSize;
     // A style's `fixedSize`, `minimumSize` and `maximumSize` hold the box.
     final height = so
-        .faceSize(
+        .boxSize(
           Size(
             0,
             least?.height ??
@@ -569,9 +569,9 @@ class _MinimalTextFieldState extends State<MinimalTextField>
         .height;
     // Several lines start where one line stands, centred in [height].
     final air = multiline
-        ? minimalLineAir(
+        ? minimalLinePadding(
             height: height,
-            rim: t.rim,
+            borderWidth: t.borderWidth,
             line: minimalLineHeight(context, valueStyle),
           )
         : 0.0;
@@ -584,8 +584,8 @@ class _MinimalTextFieldState extends State<MinimalTextField>
       ),
     );
     // The rim and the focus ring lerp to each state: focus, error, rest.
-    final box = MinimalFace(
-      constraints: so.faceBox(BoxConstraints(minHeight: height)),
+    final box = MinimalAnimatedBox(
+      constraints: so.boxConstraints(BoxConstraints(minHeight: height)),
       padding:
           so.paddingIn(context) ??
           EdgeInsetsDirectional.only(
@@ -597,7 +597,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
       decoration: minimalFrame(
         shape,
         fill: so.backgroundColor ?? (muted ? t.sunken : t.card),
-        side: so.rim(ruleColor, t.rim),
+        side: so.borderSide(ruleColor, t.borderWidth),
         shadows: so.lift(t, null),
       ),
       foregroundDecoration: minimalFocusEdge(
@@ -644,7 +644,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
             // band round the box gives it the rest.
             minimalInlineTargets(
               context,
-              height: height - 2 * t.rim,
+              height: height - 2 * t.borderWidth,
               MinimalPressable(
                 onPressed: _clear,
                 tapAlignment: AlignmentDirectional.centerEnd,
@@ -656,7 +656,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
                 child: SizedBox.square(
                   dimension: math.min(
                     MinimalChromeMetrics.controlSm,
-                    height - 2 * t.rim,
+                    height - 2 * t.borderWidth,
                   ),
                   child: MinimalGlyph(
                     RawGlyph.clear,
@@ -672,7 +672,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
             const SizedBox.square(dimension: MinimalSpacing.s4),
             minimalInlineTargets(
               context,
-              height: height - 2 * t.rim,
+              height: height - 2 * t.borderWidth,
               MinimalTapAlignment(
                 alignment: AlignmentDirectional.centerEnd,
                 child: trailing,
@@ -771,7 +771,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
                       child: DefaultTextStyle.merge(
                         style: t.caption.c(
                           parts.errorText != null
-                              ? t.destructiveInk
+                              ? t.destructiveText
                               : t.mutedForeground,
                         ),
                         child: message,

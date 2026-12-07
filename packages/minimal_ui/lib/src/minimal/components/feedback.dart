@@ -117,7 +117,7 @@ class _MinimalCircularProgressIndicatorState
     _run();
     final t = context.minimalTheme;
     final so = RawStyleOf([widget.style, t.components.spinner], const {});
-    final box = so.faceSize(Size.square(widget.size ?? 16));
+    final box = so.boxSize(Size.square(widget.size ?? 16));
     final value = widget.value;
     return Semantics(
       label: widget.semanticLabel ?? MinimalLocalizations.of(context).loading,
@@ -330,8 +330,8 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
     // hairline's, for the same reason on the dark ground.
     final fill =
         so.backgroundColor ?? (t.isLightAppearance ? t.border : t.borderStrong);
-    final rim = so.rim(null, t.hairline);
-    final face = so.faceSize(
+    final rim = so.borderSide(null, t.hairline);
+    final face = so.boxSize(
       Size(widget.width ?? double.infinity, widget.height ?? 12),
     );
     final height = widget.height ?? face.height;
@@ -446,8 +446,8 @@ class MinimalMeter extends StatelessWidget {
         : so.foregroundColor ?? t.foreground;
     final reading = valueLabel ?? '${(f * 100).round()}%';
     final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
-    final rim = so.rim(null, t.hairline);
-    final bar = so.faceSize(const Size(double.infinity, _height));
+    final rim = so.borderSide(null, t.hairline);
+    final bar = so.boxSize(const Size(double.infinity, _height));
     final duration = MinimalMotion.of(context).base;
     return Semantics(
       container: true,
@@ -463,7 +463,7 @@ class MinimalMeter extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Expanded(
-                  child: minimalWords(
+                  child: minimalText(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

@@ -336,7 +336,11 @@ class _MinimalComposerState extends State<MinimalComposer> {
       t.density.height(MinimalChromeMetrics.controlLg) - 2 * rim,
       line + 2 * MinimalSpacing.s4,
     );
-    final air = minimalLineAir(height: band + 2 * rim, rim: rim, line: line);
+    final air = minimalLinePadding(
+      height: band + 2 * rim,
+      borderWidth: rim,
+      line: line,
+    );
     Widget seat(Widget control) => SizedBox(
       height: band,
       child: Padding(
@@ -430,7 +434,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
                 constraints: BoxConstraints(
                   minHeight: chip == null
                       ? 0
-                      : math.max(band, minimalTapFloor(context)),
+                      : math.max(band, minimalTapTargetHeight(context)),
                 ),
                 child: MinimalTapReach(
                   child: Row(
@@ -551,19 +555,19 @@ class _MinimalComposerState extends State<MinimalComposer> {
                   // The messages box's room is reckoned from its last line, so
                   // a grown box keeps it too: a seat's and the draft's targets
                   // reach as far under the last line as at one line.
-                  face: assistant ? null : band + 2 * rim,
+                  childHeight: assistant ? null : band + 2 * rim,
                   // Past the rim and the toolbar's foot, onto a seat or the
                   // draft.
                   inset: MinimalSpacing.s8,
                   child: AnimatedContainer(
                     duration: MinimalMotion.of(context).fast,
-                    constraints: so.faceBox(
+                    constraints: so.boxConstraints(
                       BoxConstraints(minHeight: band + 2 * rim),
                     ),
                     decoration: minimalFrame(
                       frame,
                       fill: so.backgroundColor ?? t.card,
-                      side: so.rim(
+                      side: so.borderSide(
                         _focused && enabled ? t.ring : t.border,
                         t.hairline,
                       ),
@@ -729,7 +733,7 @@ class _Seat extends StatelessWidget {
         small ? MinimalChromeMetrics.controlSm : MinimalChromeMetrics.control,
       ),
     );
-    final size = style?.faceSize(base) ?? base;
+    final size = style?.boxSize(base) ?? base;
     // Concentric inside the messages box's small step, 4 px in; the
     // toolbar's small seat keeps its own corners 2 px in.
     final inset = MinimalShapes.inset(
@@ -747,15 +751,15 @@ class _Seat extends StatelessWidget {
       shape: seat,
       style: style?.press,
       semanticLabel: label,
-      face: face,
-      ink: face == null ? null : ink,
+      backgroundColor: face,
+      foregroundColor: face == null ? null : ink,
       child: Container(
         width: size.width,
         height: size.height,
         decoration: minimalFrame(
           seat,
           fill: face,
-          side: style?.rim(null, t.hairline) ?? BorderSide.none,
+          side: style?.borderSide(null, t.hairline) ?? BorderSide.none,
           shadows: style?.lift(t, null),
         ),
         alignment: Alignment.center,

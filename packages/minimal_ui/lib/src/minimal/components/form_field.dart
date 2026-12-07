@@ -169,7 +169,7 @@ class MinimalFormField extends StatelessWidget {
                       ),
                       child: DefaultTextStyle(
                         style: t.caption.c(
-                          wrong != null ? t.destructiveInk : t.mutedForeground,
+                          wrong != null ? t.destructiveText : t.mutedForeground,
                         ),
                         child: (wrong ?? helperText)!,
                       ),

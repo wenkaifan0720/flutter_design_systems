@@ -406,7 +406,7 @@ void main() {
         await tester.pumpAndSettle();
         final scale = _look.shapeScheme.corners;
         final held = _cutA.over(const RawCorners.all(RawCorner.small));
-        final rim = _look.rim;
+        final rim = _look.borderWidth;
         final first = scale
             .borderOf(
               RawCorners(

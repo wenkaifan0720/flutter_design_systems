@@ -22,7 +22,7 @@ import 'package:ui_core/ui_core.dart';
 /// |---|---|
 /// | `fill` | the face or plate |
 /// | `foreground` | the words and icons on it |
-/// | `edge` | the rim's colour, at the theme's `t.rim` |
+/// | `edge` | the rim's colour, at the theme's `t.borderWidth` |
 /// | `overlay` | the wash over the face while hovered or pressed |
 /// | `side` | the whole rim, colour and width; it wins over `edge` |
 /// | `shape` | the outline: any [OutlinedBorder] |

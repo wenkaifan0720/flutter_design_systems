@@ -74,7 +74,7 @@ class MinimalPaletteSwatch extends StatelessWidget {
     final t = context.minimalTheme;
     final swatches = palette.swatchesFor(brightness ?? t.brightness);
     final so = RawStyleOf([style, t.components.paletteSwatch], const {});
-    final size = this.size ?? so.faceSize(const Size.square(16)).shortestSide;
+    final size = this.size ?? so.boxSize(const Size.square(16)).shortestSide;
     final ground = swatches.length > 1 ? swatches[1] : t.background;
     final rim =
         so.side ??

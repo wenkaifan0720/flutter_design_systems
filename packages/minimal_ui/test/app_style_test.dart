@@ -210,7 +210,7 @@ Map<String, List<double>> _rects(WidgetTester tester) {
   Finder plate(Finder part) => find.descendant(
     of: part,
     matching: find.byWidgetPredicate(
-      (w) => w.runtimeType.toString() == 'MinimalFace',
+      (w) => w.runtimeType.toString() == 'MinimalAnimatedBox',
     ),
   );
 

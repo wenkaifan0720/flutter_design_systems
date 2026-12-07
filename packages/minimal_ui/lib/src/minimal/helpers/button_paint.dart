@@ -164,9 +164,25 @@ class MinimalButtonPaint {
     );
   }
 
-  /// The face for [states], its [content] drawn in the ink of the moment;
-  /// [expand] fills the width.
+  /// The button's box for [states]; the same as [box].
+  @Deprecated('Use box. This was deprecated in minimal_ui 4.1.0.')
   Widget face(
+    BuildContext context,
+    Set<WidgetState> states, {
+    required Widget Function(RawStyleOf so, Color ink) content,
+    bool expand = false,
+    Decoration? foregroundDecoration,
+  }) => box(
+    context,
+    states,
+    content: content,
+    expand: expand,
+    foregroundDecoration: foregroundDecoration,
+  );
+
+  /// The button's box for [states], its [content] drawn in the foreground
+  /// colour of the moment; [expand] fills the width.
+  Widget box(
     BuildContext context,
     Set<WidgetState> states, {
     required Widget Function(RawStyleOf so, Color ink) content,
@@ -177,11 +193,11 @@ class MinimalButtonPaint {
     final least = so.minimumSize;
     final (fill, foreground) = colors(so);
     // The face lerps to each state (Minimal's short plain fade).
-    return MinimalFace(
-      ink: foreground,
+    return MinimalAnimatedBox(
+      foregroundColor: foreground,
       // A style's `fixedSize` and `maximumSize` hold the face as
       // `minimumSize` grows it; the press round it keeps the tap floor.
-      constraints: so.faceBox(
+      constraints: so.boxConstraints(
         BoxConstraints(
           minWidth: least?.width ?? 0,
           minHeight:
@@ -202,7 +218,7 @@ class MinimalButtonPaint {
       decoration: minimalFrame(
         so.outline(t, RawCorner.small),
         fill: fill,
-        side: so.rim(border, t.rim),
+        side: so.borderSide(border, t.borderWidth),
         // Flat unless a style's `depth` or `shadows` lift it.
         shadows: so.lift(t, null),
       ),

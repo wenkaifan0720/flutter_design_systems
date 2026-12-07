@@ -91,10 +91,10 @@ class MinimalSection extends StatelessWidget {
             enabled: onAction != null,
             shape: t.shapes.mark,
             child: minimalCapLabel(
-              minimalWords(
+              minimalText(
                 label,
                 style: t.caption.medium.c(
-                  onAction == null ? t.foreground : t.primaryInk,
+                  onAction == null ? t.foreground : t.primaryText,
                 ),
               ),
             ),
@@ -112,7 +112,7 @@ class MinimalSection extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 minimalCapLabel(
-                  minimalWords(
+                  minimalText(
                     figure,
                     style: t.mono.medium.c(t.mutedForeground),
                   ),

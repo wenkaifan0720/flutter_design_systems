@@ -224,7 +224,7 @@ class MinimalStat extends StatelessWidget {
     final good = deltaGood ?? deltaUp;
     // Words and the arrow glyph take the tone's ink; the sparkline's line
     // is a mark, so it keeps the fill.
-    final deltaColor = good ? t.successInk : t.destructiveInk;
+    final deltaColor = good ? t.successText : t.destructiveText;
     final deltaMark = good ? t.success : t.destructive;
     final valueStyle = large ? t.giant : valueStyleOf(t);
     final note = detail;
@@ -233,7 +233,7 @@ class MinimalStat extends StatelessWidget {
 
     final tile = Container(
       padding: so.paddingIn(context) ?? _tilePadding,
-      constraints: so.faceBox(),
+      constraints: so.boxConstraints(),
       decoration: minimalFrame(
         face,
         fill: so.backgroundColor ?? t.card,
@@ -340,7 +340,7 @@ class MinimalStat extends StatelessWidget {
     final good = deltaGood ?? deltaUp;
     // The signed figure is words: the tone's ink. The sparkline is a mark
     // and keeps the fill.
-    final deltaColor = good ? t.successInk : t.destructiveInk;
+    final deltaColor = good ? t.successText : t.destructiveText;
     final deltaMark = good ? t.success : t.destructive;
     final so = RawStyleOf(
       [style, t.components.stat],

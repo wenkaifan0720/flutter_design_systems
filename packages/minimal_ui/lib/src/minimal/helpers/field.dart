@@ -49,7 +49,7 @@ abstract final class MinimalFieldMetrics {
 /// (`MinimalTextField`): its rim, its side inset at the theme's density, and
 /// past a leading glyph with [icon]. Where a select's open list starts its
 /// options' words, so they meet the field's value.
-double minimalFieldWordsStart(
+double minimalFieldTextStart(
   BuildContext context,
   MinimalStyle? style, {
   bool icon = false,
@@ -65,7 +65,7 @@ double minimalFieldWordsStart(
       : direction == TextDirection.ltr
       ? padding.left
       : padding.right;
-  return so.rim(t.border, t.rim).width +
+  return so.borderSide(t.border, t.borderWidth).width +
       inset +
       (icon ? MinimalIconSize.i16 + MinimalSpacing.s8 : 0);
 }
@@ -234,7 +234,7 @@ class MinimalFieldOpenScope extends InheritedWidget {
 
 /// A boxed field's value area as one screen-reader node — the text input
 /// and the name a caller puts on it — whose bounds are the band a tap lands
-/// in (the box grown to the band's tap floor, [minimalBandFloor],
+/// in (the box grown to the band's tap floor, [minimalBandTapTargetHeight],
 /// which the band round the box lays out), not the one line of text it
 /// paints: the target a screen reader outlines, and an accessibility audit
 /// measures, is the one a finger or a pointer has.
@@ -251,12 +251,12 @@ class MinimalFieldTarget extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderFieldTarget(minimalBandFloor(context), node: node);
+      _RenderFieldTarget(minimalBandTapTargetHeight(context), node: node);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
       (renderObject as _RenderFieldTarget)
-        ..floor = minimalBandFloor(context)
+        ..floor = minimalBandTapTargetHeight(context)
         ..node = node;
 }
 
@@ -329,3 +329,14 @@ class _RenderFieldTarget extends RenderProxyBox {
     return false;
   }
 }
+
+/// How far a boxed text field's text stands in from its leading edge; the
+/// same as [minimalFieldTextStart].
+@Deprecated(
+  'Use minimalFieldTextStart. This was deprecated in minimal_ui 4.1.0.',
+)
+double minimalFieldWordsStart(
+  BuildContext context,
+  MinimalStyle? style, {
+  bool icon = false,
+}) => minimalFieldTextStart(context, style, icon: icon);

@@ -93,7 +93,7 @@ void main() {
       await tester.pumpWidget(
         columnHost(
           const MinimalCard(child: Text('a')),
-          theme: light.copyWith(rim: 0),
+          theme: light.copyWith(borderWidth: 0),
         ),
       );
       expect(rim(tester)?.border, isNull);

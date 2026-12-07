@@ -97,7 +97,7 @@ class MinimalNavigationBar extends StatelessWidget {
     return RawToasterKeepClear(
       child: Container(
         height:
-            so.faceSize(const Size(0, MinimalChromeMetrics.tabHeight)).height +
+            so.boxSize(const Size(0, MinimalChromeMetrics.tabHeight)).height +
             room.vertical +
             safeBottom,
         padding: room + EdgeInsets.only(bottom: safeBottom),
@@ -212,7 +212,7 @@ class _Tab extends StatelessWidget {
       selected: active,
       shape: shape,
       // The current tab's ink fades in, the last one's out.
-      child: MinimalTabFace(item: item, selected: active, styles: styles),
+      child: MinimalTabCell(item: item, selected: active, styles: styles),
     );
   }
 }

@@ -62,7 +62,7 @@ void main() {
           .descendant(
             of: find.byType(MinimalTextField),
             matching: find.byWidgetPredicate(
-              (w) => w.runtimeType.toString() == 'MinimalFace',
+              (w) => w.runtimeType.toString() == 'MinimalAnimatedBox',
             ),
           )
           .first,
@@ -111,7 +111,7 @@ void main() {
         .descendant(
           of: find.byKey(const ValueKey('boxed')),
           matching: find.byWidgetPredicate(
-            (w) => w.runtimeType.toString() == 'MinimalFace',
+            (w) => w.runtimeType.toString() == 'MinimalAnimatedBox',
           ),
         )
         .first;

@@ -143,7 +143,7 @@ class MinimalSwipeActions extends StatelessWidget {
     final air = so.paddingIn(context)?.horizontal ?? 2 * _ActionCell.padH;
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
-    var extent = so.faceSize(const Size(actionWidth, 0)).width;
+    var extent = so.boxSize(const Size(actionWidth, 0)).width;
     for (final a in [...leading, ...trailing]) {
       final word = TextPainter(
         text: TextSpan(text: a.label, style: type),
@@ -261,9 +261,9 @@ class _ActionCell extends StatelessWidget {
         so.foregroundColor ??
         switch (action.resolvedTone) {
           MinimalTone.primary => t.foreground,
-          MinimalTone.success => t.successInk,
-          MinimalTone.warning => t.warningInk,
-          MinimalTone.destructive => t.destructiveInk,
+          MinimalTone.success => t.successText,
+          MinimalTone.warning => t.warningText,
+          MinimalTone.destructive => t.destructiveText,
           MinimalTone.neutral => t.mutedForeground,
         };
     final labelStyle = so.text(labelStyleOf(t), ink);
@@ -277,7 +277,7 @@ class _ActionCell extends StatelessWidget {
     return Container(
       foregroundDecoration: BoxDecoration(
         color:
-            so.wash ??
+            so.resolvedOverlayColor ??
             (states.down ? t.foreground.withValues(alpha: 0.08) : null),
         border: states.ring
             ? Border.fromBorderSide(
@@ -350,7 +350,7 @@ class _ActionCell extends StatelessWidget {
 /// ONE direction, endToStart: a row that dismisses both ways deletes on a
 /// mis-swipe toward the back gesture. Under the row lies the muted ground,
 /// square and full-bleed like the row itself, with the trash glyph and
-/// [label] in [MinimalThemeData.destructiveInk] at the trailing gutter, so the
+/// [label] in [MinimalThemeData.destructiveText] at the trailing gutter, so the
 /// intent is legible before the finger commits. A short swipe holds the
 /// row open on that word (a tap on it deletes; a tap on the row closes it);
 /// a swipe past 40 % of the row, let go, slides the row away and deletes.
@@ -406,7 +406,7 @@ class MinimalDismissible extends StatelessWidget {
     final styles = [style, t.components.dismissible];
     final so = RawStyleOf(styles, const {});
     final words = label ?? MinimalLocalizations.of(context).delete;
-    final type = so.text(t.control, so.foregroundColor ?? t.destructiveInk);
+    final type = so.text(t.control, so.foregroundColor ?? t.destructiveText);
     final glyph = so.iconSize ?? MinimalIconSize.i16;
     final direction = Directionality.of(context);
     final gutter =
@@ -419,7 +419,7 @@ class MinimalDismissible extends StatelessWidget {
       maxLines: 1,
     )..layout();
     final extent = so
-        .faceSize(
+        .boxSize(
           Size(
             (gutter.horizontal + glyph + MinimalSpacing.s8 + word.width)
                 .ceilToDouble(),
@@ -448,7 +448,7 @@ class MinimalDismissible extends StatelessWidget {
           return Container(
             foregroundDecoration: BoxDecoration(
               color:
-                  ds.wash ??
+                  ds.resolvedOverlayColor ??
                   (states.down ? t.foreground.withValues(alpha: 0.08) : null),
               border: states.ring
                   ? Border.fromBorderSide(
@@ -485,7 +485,7 @@ class MinimalDismissible extends StatelessWidget {
                                 MinimalIcon(
                                   LucideIcons.trash2,
                                   size: glyph,
-                                  color: ds.iconColor ?? t.destructiveInk,
+                                  color: ds.iconColor ?? t.destructiveText,
                                 ),
                                 const SizedBox.square(
                                   dimension: MinimalSpacing.s8,
@@ -495,7 +495,7 @@ class MinimalDismissible extends StatelessWidget {
                                     words,
                                     style: ds.text(
                                       t.control,
-                                      ds.foregroundColor ?? t.destructiveInk,
+                                      ds.foregroundColor ?? t.destructiveText,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,

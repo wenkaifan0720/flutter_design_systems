@@ -266,7 +266,7 @@ class MinimalBottomSheet extends StatelessWidget {
     return minimalFrame(
       shapeOf(t, floating: floating, style: style),
       fill: so.backgroundColor ?? t.card,
-      side: so.rim(t.border, t.rim),
+      side: so.borderSide(t.border, t.borderWidth),
       shadows: so.lift(t, t.shadowLg),
     );
   }
@@ -282,7 +282,7 @@ class MinimalBottomSheet extends StatelessWidget {
     decoration: card(t, floating: floating, style: style),
     child: minimalClip(
       shapeOf(t, floating: floating, style: style),
-      child: MinimalGroundFill(
+      child: MinimalBackgroundFill(
         fill:
             RawStyleOf([
               style,
@@ -492,7 +492,7 @@ class MinimalBottomSheet extends StatelessWidget {
     );
     // A style's `minimumSize`, `fixedSize` and `maximumSize` hold the
     // card; else it spans what holds it.
-    final box = so.faceBox();
+    final box = so.boxConstraints();
 
     // Bounded (a modal card under its cap), the content takes what the
     // header and footer leave and scrolls inside; composed in a scrolling

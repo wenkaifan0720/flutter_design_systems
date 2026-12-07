@@ -129,7 +129,7 @@ class MinimalStatusIcon extends StatelessWidget {
       switch (status) {
         MinimalTaskStatus.backlog => t.textTertiary,
         MinimalTaskStatus.todo => t.mutedForeground,
-        MinimalTaskStatus.active => t.warningInk,
+        MinimalTaskStatus.active => t.warningText,
         MinimalTaskStatus.done => t.success,
         MinimalTaskStatus.paused => t.mutedForeground,
         MinimalTaskStatus.cancelled => t.textTertiary,
@@ -151,7 +151,7 @@ class MinimalStatusIcon extends StatelessWidget {
       dimension: size != null
           ? MediaQuery.textScalerOf(context).scale(size!)
           : so
-                .faceSize(
+                .boxSize(
                   Size.square(
                     MediaQuery.textScalerOf(context)
                         .scale(so.iconSize ?? MinimalIconSize.i18),
@@ -406,7 +406,7 @@ class MinimalPriorityIcon extends StatelessWidget {
       dimension: size != null
           ? MediaQuery.textScalerOf(context).scale(size!)
           : so
-                .faceSize(
+                .boxSize(
                   Size.square(
                     MediaQuery.textScalerOf(context)
                         .scale(so.iconSize ?? MinimalIconSize.i16),
@@ -623,7 +623,7 @@ class MinimalStatusBadge extends StatelessWidget {
     final dotSide = so.iconSize ?? dotSize;
     return Container(
       padding: so.paddingIn(context) ?? padding,
-      constraints: so.faceBox(),
+      constraints: so.boxConstraints(),
       decoration: minimalFrame(
         so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark),
         fill: so.backgroundColor,
@@ -651,7 +651,7 @@ class MinimalStatusBadge extends StatelessWidget {
             const SizedBox.square(dimension: dotGap),
           ],
           Flexible(
-            child: minimalWords(
+            child: minimalText(
               switch (status) {
                 final status? => Text(status.labelIn(context)),
                 null => label!,

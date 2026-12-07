@@ -99,7 +99,7 @@ class MinimalNavigationRail extends StatelessWidget {
     final lead = leading;
     final trail = trailing;
     return Container(
-      constraints: so.faceBox(
+      constraints: so.boxConstraints(
         BoxConstraints.tightFor(width: cellWidth + width - cell),
       ),
       decoration: BoxDecoration(
@@ -124,7 +124,7 @@ class MinimalNavigationRail extends StatelessWidget {
               // Cut a scrolled run past the rail's room, but not a place's
               // focus ring, drawn outside its cell.
               child: ClipRect(
-                clipper: const MinimalRingRoom(),
+                clipper: const MinimalFocusRingClipper(),
                 child: SingleChildScrollView(
                   clipBehavior: Clip.none,
                   child: _walk(
@@ -204,7 +204,7 @@ class _RailCell extends StatelessWidget {
     shape: shape,
     semanticLabel: item.label ?? item.semanticLabel,
     // The current place's ink fades in, the last one's out.
-    child: MinimalRailFace(
+    child: MinimalRailCell(
       item: item,
       selected: selected,
       width: width,
@@ -310,7 +310,7 @@ class MinimalNavigationDrawer extends StatelessWidget {
             child: Semantics(
               container: true,
               header: true,
-              child: minimalWords(
+              child: minimalText(
                 title,
                 style: t.caption.medium.c(t.textTertiary),
               ),
@@ -332,7 +332,7 @@ class MinimalNavigationDrawer extends StatelessWidget {
       }
     }
     return Container(
-      constraints: so.faceBox(BoxConstraints.tightFor(width: width)),
+      constraints: so.boxConstraints(BoxConstraints.tightFor(width: width)),
       decoration: BoxDecoration(
         color: so.backgroundColor ?? t.card,
         border: rtl ? Border(left: rule) : Border(right: rule),
@@ -420,7 +420,7 @@ class _DrawerRow extends StatelessWidget {
       selected: selected,
       shape: shape,
       focusInside: true,
-      child: MinimalSidebarFace(item: item, selected: selected, styles: styles),
+      child: MinimalSidebarRow(item: item, selected: selected, styles: styles),
     ),
   );
 }

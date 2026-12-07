@@ -36,7 +36,7 @@ const double _mark = MinimalChromeMetrics.control;
 /// finger's target), and never less than the mark with 4 px of air each
 /// side, so two marks stand apart.
 double _slotOf(BuildContext context) =>
-    math.max(minimalTapFloor(context), _mark + MinimalSpacing.s8);
+    math.max(minimalTapTargetHeight(context), _mark + MinimalSpacing.s8);
 
 /// One month's width: seven slots.
 double _monthWidthOf(BuildContext context) => 7 * _slotOf(context);
@@ -106,8 +106,8 @@ class _Grid extends StatelessWidget {
         RawCorner.small,
         MinimalShapes.inset(t.shapes.small, 1),
       );
-      final mark = ds.faceSize(const Size.square(_mark));
-      final wash = ds.wash;
+      final mark = ds.boxSize(const Size.square(_mark));
+      final wash = ds.resolvedOverlayColor;
       // The band's two halves, so a range's start and end hold it on one
       // side only, mirrored right to left.
       final towardStart = banded && !d.isRangeStart;
@@ -152,7 +152,7 @@ class _Grid extends StatelessWidget {
                     : ds.backgroundColor ?? (marked ? t.primary : null),
                 side: previewEnd
                     ? minimalLineSide(t.primary, t.hairline)
-                    : ds.rim(null, t.hairline),
+                    : ds.borderSide(null, t.hairline),
                 shadows: ds.lift(t, null),
               ),
               foregroundDecoration: wash == null
@@ -160,14 +160,14 @@ class _Grid extends StatelessWidget {
                       t,
                       shape,
                       states,
-                      ground: minimalGround(context),
+                      gapColor: minimalBackgroundColor(context),
                     )
                   : minimalFrame(shape, fill: wash),
               // The figure by its capitals, on the day's middle and level
               // along the week; today a short bar under it.
               child: minimalTodayMark(
                 today: d.isToday,
-                ink: ink,
+                color: ink,
                 figure: minimalCapLabel(
                   Text(
                     d.label,
@@ -648,7 +648,7 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
           child: Container(
             // As tall as every field, grown with its words.
             height: so
-                .faceSize(
+                .boxSize(
                   Size(
                     0,
                     minimalGrownHeight(
@@ -666,7 +666,10 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
             decoration: minimalFrame(
               shape,
               fill: so.backgroundColor ?? (enabled ? t.card : t.sunken),
-              side: so.rim(anchor.isOpen ? t.ring : t.border, t.rim),
+              side: so.borderSide(
+                anchor.isOpen ? t.ring : t.border,
+                t.borderWidth,
+              ),
               shadows: so.lift(t, null),
             ),
             child: Row(

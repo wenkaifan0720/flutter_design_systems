@@ -92,7 +92,7 @@ class MinimalBarChart extends StatelessWidget {
     final t = context.minimalTheme;
     final labelStyle = t.countFigure.c(t.mutedForeground);
     final so = RawStyleOf([style, t.components.barChart], const {});
-    final height = this.height ?? so.faceSize(const Size(0, 120)).height;
+    final height = this.height ?? so.boxSize(const Size(0, 120)).height;
     final max = values.isEmpty ? 0.0 : values.reduce(math.max);
     final scale = max <= 0 ? 1.0 : max;
     final lit = highlight ?? (max > 0 ? values.indexOf(max) : -1);
@@ -272,7 +272,7 @@ class MinimalSparkline extends StatelessWidget {
     final t = context.minimalTheme;
     final so = RawStyleOf([style, t.components.sparkline], const {});
     final paint = SizedBox(
-      height: height ?? so.faceSize(const Size(0, 40)).height,
+      height: height ?? so.boxSize(const Size(0, 40)).height,
       width: double.infinity,
       child: CustomPaint(
         painter: _SparklinePainter(

@@ -127,9 +127,9 @@ class MinimalFileUpload extends StatelessWidget {
         TextSpan(
           text: link,
           style: TextStyle(
-            color: t.primaryInk,
+            color: t.primaryText,
             decoration: TextDecoration.underline,
-            decorationColor: t.primaryInk.withValues(alpha: 0.5),
+            decorationColor: t.primaryText.withValues(alpha: 0.5),
             decorationThickness: 1,
           ),
         ),
@@ -151,7 +151,7 @@ class MinimalFileUpload extends StatelessWidget {
     final shape = so.outlineOr(t, RawCorner.medium, t.shapes.medium);
     final dash = so.side;
     final lift = so.lift(t, null);
-    final box = so.faceBox();
+    final box = so.boxConstraints();
     final hint = this.hint;
     Widget face = CustomPaint(
       painter: _DashPainter(
@@ -159,7 +159,7 @@ class MinimalFileUpload extends StatelessWidget {
         color:
             dash?.color ?? so.sideColor ?? (dragOver ? t.foreground : t.input),
         fill: so.backgroundColor ?? t.card,
-        width: dash?.width ?? t.rim,
+        width: dash?.width ?? t.borderWidth,
         textDirection: Directionality.of(context),
       ),
       child: Padding(
@@ -289,7 +289,7 @@ class _FileRow extends StatelessWidget {
               MinimalIcon(
                 error == null ? LucideIcons.file : LucideIcons.fileX,
                 size: MinimalIconSize.i16,
-                color: error == null ? t.mutedForeground : t.destructiveInk,
+                color: error == null ? t.mutedForeground : t.destructiveText,
               ),
               const SizedBox.square(dimension: MinimalChromeMetrics.rowIconGap),
               Expanded(
@@ -330,7 +330,7 @@ class _FileRow extends StatelessWidget {
                 top: error == null && remove == null ? MinimalSpacing.s4 : 0,
               ),
               child: error != null
-                  ? minimalWords(error, style: t.bodySmall.c(t.destructiveInk))
+                  ? minimalText(error, style: t.bodySmall.c(t.destructiveText))
                   : MinimalLinearProgressIndicator(
                       value: progress,
                       semanticLabel: file.name,

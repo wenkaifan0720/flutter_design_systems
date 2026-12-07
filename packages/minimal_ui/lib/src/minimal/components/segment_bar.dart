@@ -108,7 +108,7 @@ class MinimalSegmentBar extends StatelessWidget {
     final noun = label;
     final duration = MinimalMotion.of(context).fast;
     final so = RawStyleOf([style, t.components.segmentBar], const {});
-    final height = so.faceSize(const Size(0, thickness)).height;
+    final height = so.boxSize(const Size(0, thickness)).height;
     final segments = Row(
       children: [
         for (var i = 0; i < (total == 0 ? 1 : total); i++) ...[
@@ -331,7 +331,7 @@ class MinimalWeekDots extends StatelessWidget {
     final count = completedDays.where((k) => k).length;
     final corner = MinimalSegmentBar.cornerOf(t);
     final so = RawStyleOf([style, t.components.weekDots], const {});
-    final side = so.faceSize(const Size.square(square));
+    final side = so.boxSize(const Size.square(square));
     return Semantics(
       label: semanticLabel ?? MinimalLocalizations.of(context).daysKept(count),
       excludeSemantics: true,

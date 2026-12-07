@@ -201,10 +201,10 @@ void main() {
           ),
         ),
       );
-      expect(colorOf(tester, 'Late'), lightTheme.warningInk);
+      expect(colorOf(tester, 'Late'), lightTheme.warningText);
       expect(colorOf(tester, 'Baking'), lightTheme.foreground);
       expect(colorOf(tester, 'Queued'), lightTheme.foreground);
-      expect(colorOf(tester, 'Done'), lightTheme.successInk);
+      expect(colorOf(tester, 'Done'), lightTheme.successText);
     });
 
     testWidgets('a group header is a header, with its count', (tester) async {

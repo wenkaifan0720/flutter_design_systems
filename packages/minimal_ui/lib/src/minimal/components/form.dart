@@ -103,7 +103,7 @@ class MinimalFormSection extends StatelessWidget {
         if (footer != null)
           Padding(
             padding: const EdgeInsets.only(top: MinimalSpacing.s8),
-            child: minimalWords(footer, style: t.caption),
+            child: minimalText(footer, style: t.caption),
           ),
       ],
     );
@@ -208,7 +208,7 @@ class MinimalFormRow extends StatelessWidget {
         ],
         Expanded(
           child: minimalCapLabel(
-            minimalWords(
+            minimalText(
               label,
               style: so.textStyle == null && so.foregroundColor == null
                   ? t.body
@@ -226,7 +226,7 @@ class MinimalFormRow extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(10) / 10 >=
             MinimalChromeMetrics.rowStackScale;
     final row = Container(
-      constraints: so.faceBox(BoxConstraints(minHeight: t.rowHeight)),
+      constraints: so.boxConstraints(BoxConstraints(minHeight: t.rowHeight)),
       padding:
           so.paddingIn(context) ??
           const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
@@ -566,7 +566,7 @@ class _MinimalInputRowState extends State<MinimalInputRow> {
         ? null
         : Semantics(
             liveRegion: true,
-            child: Text(error, style: t.caption.c(t.destructiveInk)),
+            child: Text(error, style: t.caption.c(t.destructiveText)),
           );
     // The whole row is the field's target, well past the tap floor: a tap
     // on the label or in the row's padding focuses the field. The field's
@@ -579,7 +579,9 @@ class _MinimalInputRowState extends State<MinimalInputRow> {
         cursor: widget.enabled ? SystemMouseCursors.text : MouseCursor.defer,
         // Disabled, the words dim; the rule keeps its neighbours' strength.
         child: Container(
-          constraints: so.faceBox(BoxConstraints(minHeight: t.rowHeight)),
+          constraints: so.boxConstraints(
+            BoxConstraints(minHeight: t.rowHeight),
+          ),
           padding:
               so.paddingIn(context) ??
               const EdgeInsets.symmetric(vertical: MinimalSpacing.s12),

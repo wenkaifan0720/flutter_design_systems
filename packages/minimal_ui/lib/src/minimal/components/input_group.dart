@@ -314,7 +314,7 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
         stretch: true,
         fixed: fixed,
         grow: grow,
-        growMin: minimalTapFloor(context),
+        growMin: minimalTapTargetHeight(context),
         children: cells,
       ),
     );
@@ -331,7 +331,7 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
         return Container(
           // A style's `fixedSize` and `maximumSize` hold the group as
           // `minimumSize` grows it.
-          constraints: so.faceBox(
+          constraints: so.boxConstraints(
             BoxConstraints(
               minHeight:
                   so.minimumSize?.height ??
@@ -344,13 +344,13 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
           decoration: minimalFrame(
             shape,
             fill: so.backgroundColor ?? (states.off ? t.sunken : t.card),
-            side: so.rim(
+            side: so.borderSide(
               states.wrong
                   ? t.destructive
                   : within
                   ? t.ring
                   : t.border,
-              t.rim,
+              t.borderWidth,
             ),
           ),
           foregroundDecoration: minimalFocusEdge(
@@ -361,10 +361,13 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
           ),
           child: minimalClip(
             // Right inside the side the frame draws (a style's own width).
-            MinimalShapes.inset(shape, so.rim(t.border, t.rim).width),
+            MinimalShapes.inset(
+              shape,
+              so.borderSide(t.border, t.borderWidth).width,
+            ),
             child: Padding(
               padding:
-                  EdgeInsets.all(so.rim(t.border, t.rim).width) +
+                  EdgeInsets.all(so.borderSide(t.border, t.borderWidth).width) +
                   EdgeInsets.only(
                     top: room?.top ?? 0,
                     bottom: room?.bottom ?? 0,
@@ -439,7 +442,7 @@ Widget _framed(
                     child: DefaultTextStyle.merge(
                       style: t.caption.c(
                         parts.errorText != null
-                            ? t.destructiveInk
+                            ? t.destructiveText
                             : t.mutedForeground,
                       ),
                       child: message,
@@ -769,7 +772,10 @@ class MinimalInputOtp extends StatelessWidget {
     ], minimalStates(enabled: enabled, error: errorText != null));
     final whole = frame.outline(t, RawCorner.small);
     final held = frame.heldCorners(t, RawCorner.small);
-    final edge = frame.rim(errorText != null ? t.destructive : t.border, t.rim);
+    final edge = frame.borderSide(
+      errorText != null ? t.destructive : t.border,
+      t.borderWidth,
+    );
 
     Widget slot(RawOtpSlot s) {
       final so = RawStyleOf(
@@ -790,7 +796,7 @@ class MinimalInputOtp extends StatelessWidget {
       final active = s.active && s.focused;
       // A box 36 × 40, or as a style's `minimumSize`, `fixedSize` and
       // `maximumSize` hold it.
-      final face = so.faceSize(
+      final face = so.boxSize(
         Size(
           so.minimumSize?.width ?? box.width,
           so.minimumSize?.height ?? box.height,
@@ -806,7 +812,7 @@ class MinimalInputOtp extends StatelessWidget {
         foregroundDecoration: active
             ? minimalFrame(
                 cell,
-                side: so.rim(t.ring, MinimalFieldMetrics.focusEdge),
+                side: so.borderSide(t.ring, MinimalFieldMetrics.focusEdge),
               )
             : null,
         // A figure by its capitals, on the cell's middle (a bullet, which has

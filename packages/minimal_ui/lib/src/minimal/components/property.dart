@@ -324,11 +324,11 @@ class MinimalProperty extends StatelessWidget {
     Widget row = Container(
       // A row that opens its picker stands at least the tap floor (40 at a
       // finger); a pointer keeps the compact row.
-      constraints: so.faceBox(
+      constraints: so.boxConstraints(
         BoxConstraints(
           minHeight: math.max(
             t.rowHeightCompact,
-            onPressed == null ? 0 : minimalTapFloor(context),
+            onPressed == null ? 0 : minimalTapTargetHeight(context),
           ),
         ),
       ),
@@ -557,7 +557,7 @@ class MinimalPropertyPill extends StatelessWidget {
         semanticLabel: announced,
         child: ExcludeSemantics(
           child: Container(
-            constraints: so.faceBox(
+            constraints: so.boxConstraints(
               const BoxConstraints(minHeight: MinimalChromeMetrics.controlSm),
             ),
             padding:

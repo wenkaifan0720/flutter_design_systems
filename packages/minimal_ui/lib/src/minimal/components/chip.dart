@@ -30,7 +30,7 @@ import 'pressable.dart';
 /// [style] dresses one chip, `components.chip` every one, resolved with
 /// [WidgetState.selected] when chosen: every slot. Its outline is the
 /// theme's capsule, `shapes.pill` (square under a square scale); `density`
-/// moves its height and side padding; `t.rim` is its rim.
+/// moves its height and side padding; `t.borderWidth` is its rim.
 ///
 /// ```dart
 /// MinimalChip(const Text('Open'), count: 2, selected: filter == 1, onPressed: () => setFilter(1))
@@ -120,10 +120,10 @@ class MinimalChip extends StatelessWidget {
             (selected && enabled ? t.foreground : t.mutedForeground);
         final least = so.minimumSize;
         // The face and its ink lerp to each state (Minimal's short fade).
-        return MinimalFace(
+        return MinimalAnimatedBox(
           duration: MinimalMotion.of(context).fast,
-          ink: inkTo,
-          constraints: so.faceBox(
+          foregroundColor: inkTo,
+          constraints: so.boxConstraints(
             BoxConstraints(
               minWidth: least?.width ?? 0,
               minHeight:
@@ -140,7 +140,7 @@ class MinimalChip extends StatelessWidget {
           decoration: minimalFrame(
             so.outline(t, RawCorner.full),
             fill: so.backgroundColor ?? t.card,
-            side: so.rim(selected ? chosenInk : t.border, t.rim),
+            side: so.borderSide(selected ? chosenInk : t.border, t.borderWidth),
             shadows: so.lift(t, null),
           ),
           builder: (context, lerped) {
@@ -165,7 +165,7 @@ class MinimalChip extends StatelessWidget {
                 ],
                 Flexible(
                   child: minimalCapLabel(
-                    minimalWords(
+                    minimalText(
                       label,
                       style: so.text(
                         t.control.copyWith(

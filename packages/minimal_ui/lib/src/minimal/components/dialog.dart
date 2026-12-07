@@ -158,14 +158,14 @@ class MinimalDialog extends StatelessWidget {
     // and `maximumSize`, never past the page's gutters; its height as they
     // hold it.
     final across = math.min(
-      so.faceSize(Size(width, 0)).width,
+      so.boxSize(Size(width, 0)).width,
       screen - 2 * MinimalChromeMetrics.gutter,
     );
     final box = so
-        .faceBox(BoxConstraints.tightFor(width: across))
+        .boxConstraints(BoxConstraints.tightFor(width: across))
         .copyWith(minWidth: across, maxWidth: across);
     final shape = so.outline(t, RawCorner.large);
-    final rim = so.rim(t.border, t.rim);
+    final rim = so.borderSide(t.border, t.borderWidth);
     final fill = so.backgroundColor ?? t.card;
     // What stands inside the rim: the shape drawn the rim's width in.
     final within = MinimalShapes.inset(shape, rim.width);
@@ -174,13 +174,13 @@ class MinimalDialog extends StatelessWidget {
       Directionality.of(context),
     );
     final type = so.textStyle;
-    final heading = minimalWords(
+    final heading = minimalText(
       title,
       style: type == null ? t.h3 : t.h3.merge(type),
     );
     final words = message == null
         ? null
-        : minimalWords(message, style: t.bodySmall.c(t.mutedForeground));
+        : minimalText(message, style: t.bodySmall.c(t.mutedForeground));
     // The floating action bar's band: small buttons on 10 px of air, their
     // outer edge on the question's own inset (one inner edge), on the
     // card's own ground under a rule: no second, grey ground.
@@ -198,7 +198,7 @@ class MinimalDialog extends StatelessWidget {
             ? _foot(within.borderRadius)
             : null,
       ),
-      child: MinimalGroundFill(fill: fill, child: actions),
+      child: MinimalBackgroundFill(fill: fill, child: actions),
     );
     Widget card(Widget body) => Container(
       constraints: box,
@@ -209,7 +209,7 @@ class MinimalDialog extends StatelessWidget {
         shadows: so.lift(t, elevated ? t.shadowLg : null),
       ),
       // A rounded card rounds its band; any other outline clips it.
-      child: MinimalGroundFill(
+      child: MinimalBackgroundFill(
         fill: fill,
         child: rounded ? body : minimalClip(within, child: body),
       ),
@@ -284,22 +284,22 @@ class MinimalDialog extends StatelessWidget {
             minSize: minimalRaisedTarget(context, so.tapTargetSize),
             child: Opacity(
               opacity: action.enabled ? 1 : t.disabledOpacity,
-              child: paint.face(
+              child: paint.box(
                 context,
                 states,
                 foregroundDecoration: minimalStateLayer(
                   t,
                   paint.rest.shape ?? t.shapes.small,
                   states,
-                  face: paint.rest.backgroundColor ?? paint.bg,
-                  faceInk: paint.rest.foregroundColor ?? paint.fg,
-                  ground: fill,
+                  backgroundColor: paint.rest.backgroundColor ?? paint.bg,
+                  foregroundColor: paint.rest.foregroundColor ?? paint.fg,
+                  gapColor: fill,
                 ),
                 content: (so, ink) => Align(
                   widthFactor: 1,
                   heightFactor: 1,
                   child: minimalCapLabel(
-                    minimalWords(
+                    minimalText(
                       action.labelWidget ?? Text(action.label),
                       style: so.text(paint.type, ink),
                       maxLines: 2,

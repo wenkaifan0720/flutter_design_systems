@@ -1,0 +1,142 @@
+// The names minimal_ui 4.1.0 says in plain words: ink is a text colour, ground a background, a face a box, a
+// wash an overlay, the tap floor the tap target height. plain_words.dart calls them as before `dart fix --apply`,
+// plain_words.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable
+import 'package:minimal_ui/minimal_parts.dart';
+
+void theme(MinimalThemeData theme, MinimalColors light, MinimalColors dark) {
+  final colors = theme.colors.copyWith(
+    primaryText: const Color(0xFF3E63DD),
+    successText: const Color(0xFF1E7A4C),
+    warningText: const Color(0xFFA15F00),
+    destructiveText: const Color(0xFFC62828),
+  );
+  print([
+    colors.primaryText,
+    colors.successText,
+    colors.warningText,
+    colors.destructiveText,
+  ]);
+  print([
+    theme.primaryText,
+    theme.successText,
+    theme.warningText,
+    theme.destructiveText,
+  ]);
+  final thicker = theme.copyWith(borderWidth: 2);
+  final fresh = MinimalThemeData(colors: light, borderWidth: 1.5);
+  print(thicker.borderWidth);
+  final text = theme.text.recolored(light, dark);
+}
+
+void pages(BuildContext context, MinimalPage<void> page, MinimalNavItem item) {
+  const media = MinimalBackground.media;
+  final scope = MinimalBackgroundScope(
+    background: MinimalBackground.media,
+    child: const SizedBox(),
+  );
+  final feed = MinimalPage<void>(
+    background: MinimalBackground.media,
+    child: const SizedBox(),
+  );
+  final tab = MinimalNavItem.iconOnly(
+    const SizedBox(),
+    semanticLabel: 'Watch',
+    background: MinimalBackground.media,
+  );
+  print([page.background, item.background, scope.background, MinimalBackground.of(context)]);
+  print(MinimalCard.backgroundOf(context));
+}
+
+void press(
+  BuildContext context,
+  MinimalThemeData t,
+  OutlinedBorder shape,
+  Set<WidgetState> states,
+  RawStyleOf so,
+  MinimalButtonPaint paint,
+) {
+  final pressable = MinimalPressable(
+    backgroundColor: t.primary,
+    foregroundColor: t.primaryForeground,
+    onPressed: () {},
+    child: const Text('Save'),
+  );
+  print([pressable.backgroundColor, pressable.foregroundColor]);
+  final feedback = MinimalPressFeedback(
+    states: states,
+    enabled: true,
+    pressed: false,
+    focused: false,
+    backgroundColor: t.primary,
+    foregroundColor: t.primaryForeground,
+    child: const SizedBox(),
+  );
+  print([feedback.backgroundColor, feedback.foregroundColor]);
+  final overlay = minimalPressColor(
+    t,
+    backgroundColor: t.primary,
+    foregroundColor: t.primaryForeground,
+  );
+  final layer = minimalStateLayer(
+    t,
+    shape,
+    states,
+    backgroundColor: t.primary,
+    foregroundColor: t.primaryForeground,
+    gapColor: minimalBackgroundColor(context),
+  );
+  final frame = minimalRingFrame(shape, overlayColor: overlay, gapColor: t.background);
+  final mark = minimalTodayMark(
+    figure: const Text('6'),
+    color: t.foreground,
+    today: true,
+  );
+  print([
+    so.resolvedOverlayColor,
+    so.pressStyle,
+    so.borderSide(t.border, t.borderWidth),
+    so.boxSize(Size.zero),
+    so.boxConstraints(),
+  ]);
+  final button = paint.box(
+    context,
+    states,
+    content: (so, ink) => const Text('Save'),
+  );
+}
+
+void parts(
+  BuildContext context,
+  MinimalNavItem item,
+  MinimalAnimatedBox box,
+  MinimalTapBand band,
+) {
+  final table = MinimalTableBackground(
+    child: const MinimalTableBackgroundRow(header: true),
+  );
+  print(MinimalTableBackground.of(context));
+  const clip = MinimalFocusRingClipper();
+  final filled = MinimalBackgroundFill(
+    fill: const Color(0xFFFFFFFF),
+    child: const SizedBox(),
+  );
+  final animated = MinimalAnimatedBox(
+    foregroundColor: const Color(0xFF000000),
+    builder: (context, ink) => const SizedBox(),
+  );
+  print(box.foregroundColor);
+  final tabCell = MinimalTabCell(item: item, selected: true);
+  final railCell = MinimalRailCell(item: item, selected: true, width: 80);
+  final sidebarRow = MinimalSidebarRow(item: item, selected: true);
+  final tapBand = MinimalTapBand(childHeight: 32, childWidth: 32, child: const SizedBox());
+  print([band.childHeight, band.childWidth]);
+  print([
+    minimalTapTargetHeight(context),
+    minimalBandTapTargetHeight(context),
+    minimalFieldTextStart(context, null),
+  ]);
+  final label = minimalText(const Text('Inbox'));
+  final padding = minimalLinePadding(height: 40, borderWidth: 1, line: 20);
+  final delegate = minimalWidgetsLocalizationsDelegate;
+}

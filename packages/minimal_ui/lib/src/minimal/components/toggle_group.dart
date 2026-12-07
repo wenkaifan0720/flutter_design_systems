@@ -132,7 +132,7 @@ class MinimalToggleGroup<T> extends StatelessWidget {
     // The strip's height: a style's `minimumSize`, held by its
     // `fixedSize` and `maximumSize`; else the control's own.
     final height = strip
-        .faceSize(
+        .boxSize(
           Size(
             0,
             strip.minimumSize?.height ??
@@ -151,7 +151,7 @@ class MinimalToggleGroup<T> extends StatelessWidget {
     final held = strip.heldCorners(t, RawCorner.small);
     // The width of the side the frame draws (a style's own, else the rim):
     // the cells stand right inside it, their corners that much less.
-    final rim = strip.rim(t.border, t.rim).width;
+    final rim = strip.borderSide(t.border, t.borderWidth).width;
     final byValue = {for (final item in items) item.value: item};
     final n = items.length;
     int indexOf(T value) => items.indexWhere((item) => item.value == value);
@@ -176,15 +176,15 @@ class MinimalToggleGroup<T> extends StatelessWidget {
       final glyph = item.icon;
       final words = item.label;
       // The cell's fill and ink lerp to each state (Minimal's short fade).
-      return MinimalFace(
-        ink: inkTo,
+      return MinimalAnimatedBox(
+        foregroundColor: inkTo,
         height: outlined ? height - 2 * rim : height,
         // At a finger every cell of the joined strip stands a finger wide;
         // the band round the strip gives it the floor's height.
         constraints: BoxConstraints(
           minWidth: math.max(
             outlined ? height - 2 * rim : height,
-            minimalTapFloor(context),
+            minimalTapTargetHeight(context),
           ),
         ),
         alignment: Alignment.center,
@@ -200,7 +200,7 @@ class MinimalToggleGroup<T> extends StatelessWidget {
           cell,
           states,
           inside: outlined,
-          ground: minimalGround(context),
+          gapColor: minimalBackgroundColor(context),
         ),
         builder: (context, lerped) {
           final ink = lerped ?? inkTo;
@@ -218,7 +218,7 @@ class MinimalToggleGroup<T> extends StatelessWidget {
               if (words != null)
                 Flexible(
                   child: minimalCapLabel(
-                    minimalWords(
+                    minimalText(
                       words,
                       style: so.text(
                         on
@@ -281,7 +281,9 @@ class MinimalToggleGroup<T> extends StatelessWidget {
         padding: outlined ? EdgeInsets.all(rim) : null,
         decoration: minimalFrame(
           outline,
-          side: outlined ? strip.rim(t.border, t.rim) : BorderSide.none,
+          side: outlined
+              ? strip.borderSide(t.border, t.borderWidth)
+              : BorderSide.none,
           shadows: lift,
         ),
         child: group,

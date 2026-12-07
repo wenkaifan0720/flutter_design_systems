@@ -391,7 +391,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
     final plan = _measure(context, headerType, so);
     // The check column: a finger wide at a finger, so the boxes' target
     // (the header's select-all) stands whole.
-    final check = math.max(_check, minimalTapFloor(context));
+    final check = math.max(_check, minimalTapTargetHeight(context));
     final lead = widget.selectable ? check : inset;
     // The air after the last column: the gutter, or, past a check column,
     // the air before its boxes, so the two sides match.
@@ -420,13 +420,13 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         decoration: minimalFrame(
           shape,
           fill: filled ? t.primary : t.card,
-          side: minimalLineSide(filled ? t.primary : t.input, t.rim),
+          side: minimalLineSide(filled ? t.primary : t.input, t.borderWidth),
         ),
         foregroundDecoration: minimalStateLayer(
           t,
           shape,
           states,
-          ground: minimalGround(context),
+          gapColor: minimalBackgroundColor(context),
         ),
         child: on == false
             ? null
@@ -454,11 +454,11 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
     // least the tap floor (40 at a finger); a pointer keeps the compact
     // 40 and 30.
     final rowFloor = widget.selectable || widget.onRowActivated != null
-        ? minimalTapFloor(context)
+        ? minimalTapTargetHeight(context)
         : 0.0;
     final headerFloor =
         widget.selectable || widget.columns.any((c) => c.sortable)
-        ? minimalTapFloor(context)
+        ? minimalTapTargetHeight(context)
         : 0.0;
 
     Widget tableAt(MinimalColumnPlan layout) => RawDataTable<R>(
@@ -510,7 +510,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         );
       },
       headerRowBuilder: (context, header) {
-        final grounded = MinimalTableGround.of(context);
+        final grounded = MinimalTableBackground.of(context);
         final band = Container(
           height: math.max(_header, headerFloor + t.rule.width),
           padding: EdgeInsetsDirectional.only(end: trail),
@@ -546,7 +546,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
           ),
         );
         if (!grounded) return band;
-        return MinimalTableGroundRow(
+        return MinimalTableBackgroundRow(
           header: true,
           fill: t.muted,
           bottom: rule,
@@ -580,9 +580,9 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         );
         final fill = at.backgroundColor ?? (row.selected ? t.selection : null);
         final foot = at.rule(t.rule);
-        final grounded = MinimalTableGround.of(context);
+        final grounded = MinimalTableBackground.of(context);
         Widget line = Container(
-          constraints: at.faceBox(
+          constraints: at.boxConstraints(
             BoxConstraints(minHeight: math.max(_row, rowFloor)),
           ),
           padding: EdgeInsetsDirectional.only(end: trail),
@@ -624,7 +624,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
           );
         }
         if (!grounded) return line;
-        return MinimalTableGroundRow(fill: fill, bottom: foot, child: line);
+        return MinimalTableBackgroundRow(fill: fill, bottom: foot, child: line);
       },
     );
 
@@ -686,7 +686,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
               ? table
               : SizedBox(width: width, child: table);
         }
-        return MinimalTableGround(
+        return MinimalTableBackground(
           child: MinimalEdgeFade(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,

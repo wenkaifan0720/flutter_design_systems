@@ -119,7 +119,7 @@ class MinimalHeatmap extends StatelessWidget {
               ),
       _ => full ?? levelColor(t, 2),
     };
-    final square = so.faceSize(const Size.square(cell)).shortestSide;
+    final square = so.boxSize(const Size.square(cell)).shortestSide;
     final words = so.textStyle == null && so.foregroundColor == null
         ? t.caption
         : so.text(

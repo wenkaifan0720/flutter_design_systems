@@ -163,7 +163,7 @@ class MinimalMedia extends StatelessWidget {
         (r == null
             ? so.outlineOr(t, RawCorner.small, t.shapes.small)
             : RoundedRectangleBorder(borderRadius: BorderRadius.circular(r)));
-    final box = so.faceBox();
+    final box = so.boxConstraints();
     final image = Container(
       // Under LOOSE horizontal constraints — what a Stack hands its
       // non-positioned children, and what a CrossAxisAlignment.start column

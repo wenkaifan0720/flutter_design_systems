@@ -434,7 +434,7 @@ class _SeriesChartState extends State<_SeriesChart> {
         : so.text(t.countFigure, so.foregroundColor ?? t.mutedForeground);
     final scaler = MediaQuery.textScalerOf(context);
     final (:head, :strip) = _bands(figure, scaler);
-    final height = widget.height ?? so.faceSize(const Size(0, 180)).height;
+    final height = widget.height ?? so.boxSize(const Size(0, 180)).height;
     // The box a loaded chart takes under its legend: the plot, half a
     // figure's line over it and the labels under it. Loading and empty
     // charts fill the same box, so nothing blank hangs below them.
@@ -1170,8 +1170,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final so = RawStyleOf([widget.style, t.components.pieChart], const {});
-    final size =
-        widget.size ?? so.faceSize(const Size.square(168)).shortestSide;
+    final size = widget.size ?? so.boxSize(const Size.square(168)).shortestSide;
     final gap = so.backgroundColor ?? t.card;
     final l = MinimalLocalizations.of(context);
     final format = widget.format ?? (v) => minimalChartFigure(context, v);

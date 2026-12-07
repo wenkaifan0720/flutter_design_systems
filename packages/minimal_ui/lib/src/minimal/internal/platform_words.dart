@@ -56,3 +56,20 @@ class _Words<T> extends LocalizationsDelegate<T> {
   @override
   bool shouldReload(_Words<T> old) => false;
 }
+
+/// The Material and Cupertino localizations [context] lacks, for the
+/// machinery under the look (an editable, its text menu, a route): the
+/// look's own, where the app gives none.
+List<LocalizationsDelegate<Object?>> minimalMissingPlatformWords(
+  BuildContext context,
+) => [
+  if (Localizations.of<MaterialLocalizations>(context, MaterialLocalizations) ==
+      null)
+    minimalMaterialWords,
+  if (Localizations.of<CupertinoLocalizations>(
+        context,
+        CupertinoLocalizations,
+      ) ==
+      null)
+    minimalCupertinoWords,
+];

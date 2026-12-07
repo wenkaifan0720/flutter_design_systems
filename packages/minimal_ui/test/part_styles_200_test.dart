@@ -13,7 +13,7 @@ Finder _face(Finder of) => find
     .descendant(
       of: of,
       matching: find.byWidgetPredicate(
-        (w) => w.runtimeType.toString() == 'MinimalFace',
+        (w) => w.runtimeType.toString() == 'MinimalAnimatedBox',
       ),
     )
     .first;

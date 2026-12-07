@@ -294,11 +294,11 @@ class _MinimalSliderState extends State<MinimalSlider> {
     final rest = RawStyleOf([widget.style, t.components.slider], const {});
     // The thumb: 16 px, or as a style's `minimumSize`, `fixedSize` and
     // `maximumSize` hold it; the 4 px track keeps its thickness.
-    final knob = rest.faceSize(const Size.square(_thumb)).shortestSide;
+    final knob = rest.boxSize(const Size.square(_thumb)).shortestSide;
     // The strip the track stands in: the tap floor in force, so a finger
     // or a pointer lands on it above and below the 4 px track, and tall
     // enough for the thumb and its halo.
-    final strip = math.max(minimalTapFloor(context), knob + 8);
+    final strip = math.max(minimalTapTargetHeight(context), knob + 8);
     final v = _drag ?? widget.value;
     final f = ((v - widget.min) / _span).clamp(0.0, 1.0);
     final unit = widget.unit;
@@ -372,7 +372,8 @@ class _MinimalSliderState extends State<MinimalSlider> {
                       tick: t.textTertiary,
                       thumb: so.foregroundColor ?? t.card,
                       halo: _down
-                          ? so.wash ?? t.primary.withValues(alpha: 0.16)
+                          ? so.resolvedOverlayColor ??
+                                t.primary.withValues(alpha: 0.16)
                           : null,
                       ring: _focus ? t.ring : null,
                       ringWidth: t.focusWidth,
@@ -411,7 +412,7 @@ class _MinimalSliderState extends State<MinimalSlider> {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Expanded(
-                child: minimalWords(
+                child: minimalText(
                   widget.label ?? const Text(''),
                   style: so.textStyle == null
                       ? t.body

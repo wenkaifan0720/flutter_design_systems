@@ -312,7 +312,7 @@ class _ChecklistState extends State<_Checklist> {
               trailing: Text(
                 _done[name]! ? 'Kept' : 'Open',
                 style: t.caption.c(
-                  _done[name]! ? t.successInk : t.mutedForeground,
+                  _done[name]! ? t.successText : t.mutedForeground,
                 ),
               ),
             ),
@@ -372,7 +372,7 @@ class _AgreementState extends State<_Agreement> {
           padding: const EdgeInsetsDirectional.only(start: 28),
           child: Text(
             _agreed ? 'Agreed · 28 Aug' : 'Required to join a shared habit.',
-            style: t.caption.c(_agreed ? t.mutedForeground : t.destructiveInk),
+            style: t.caption.c(_agreed ? t.mutedForeground : t.destructiveText),
           ),
         ),
       ],

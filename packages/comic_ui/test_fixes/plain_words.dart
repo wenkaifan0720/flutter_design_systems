@@ -13,7 +13,9 @@ void calls(
   ComicChoiceBox box,
   ComicBeside beside,
 ) {
-  final colors = theme.colors.copyWith(currentUserTint: const Color(0xFFFFC6DE));
+  final colors = theme.colors.copyWith(
+    currentUserTint: const Color(0xFFFFC6DE),
+  );
   print(colors.currentUserTint);
   final width = theme.rim(2);
   final side = comicRim(theme, look, colors.outline);

@@ -51,9 +51,9 @@ double minimalRailCellWidth(BuildContext context, List<MinimalNavItem> items) {
 
 /// A bar's tab: the 20 px glyph over its 10.5 px label, the ink when
 /// [selected], the quiet ink otherwise, fading between them.
-class MinimalTabFace extends StatelessWidget {
+class MinimalTabCell extends StatelessWidget {
   /// The tab face of [item].
-  const MinimalTabFace({
+  const MinimalTabCell({
     super.key,
     required this.item,
     required this.selected,
@@ -77,9 +77,9 @@ class MinimalTabFace extends StatelessWidget {
     final inkTo =
         so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
     final label = item.label;
-    return MinimalFace(
+    return MinimalAnimatedBox(
       height: MinimalChromeMetrics.tabHeight,
-      ink: inkTo,
+      foregroundColor: inkTo,
       builder: (context, lerped) {
         final ink = lerped ?? inkTo;
         return Column(
@@ -117,9 +117,9 @@ class MinimalTabFace extends StatelessWidget {
 
 /// A rail's cell: the glyph over its label in a cell [width] wide and at
 /// least 56 px tall, the label at medium weight when [selected].
-class MinimalRailFace extends StatelessWidget {
+class MinimalRailCell extends StatelessWidget {
   /// The rail face of [item].
-  const MinimalRailFace({
+  const MinimalRailCell({
     super.key,
     required this.item,
     required this.selected,
@@ -148,11 +148,11 @@ class MinimalRailFace extends StatelessWidget {
         so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
     final label = item.label;
     final caption = t.caption.copyWith(fontSize: MinimalChromeMetrics.tabLabel);
-    return MinimalFace(
+    return MinimalAnimatedBox(
       width: width,
       constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
-      ink: inkTo,
+      foregroundColor: inkTo,
       builder: (context, lerped) {
         final ink = lerped ?? inkTo;
         return ExcludeSemantics(
@@ -185,9 +185,9 @@ class MinimalRailFace extends StatelessWidget {
 
 /// A sidebar's row: a 16 px glyph and the label on one line, a control
 /// tall, the label at medium weight when [selected].
-class MinimalSidebarFace extends StatelessWidget {
+class MinimalSidebarRow extends StatelessWidget {
   /// The sidebar face of [item].
-  const MinimalSidebarFace({
+  const MinimalSidebarRow({
     super.key,
     required this.item,
     required this.selected,
@@ -211,10 +211,10 @@ class MinimalSidebarFace extends StatelessWidget {
     final inkTo =
         so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
     final label = item.label ?? item.semanticLabel ?? '';
-    return MinimalFace(
+    return MinimalAnimatedBox(
       height: t.density.height(MinimalChromeMetrics.control),
       padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s8),
-      ink: inkTo,
+      foregroundColor: inkTo,
       builder: (context, lerped) {
         final ink = lerped ?? inkTo;
         return Row(
@@ -240,4 +240,41 @@ class MinimalSidebarFace extends StatelessWidget {
       },
     );
   }
+}
+
+/// A bar's tab; the same as [MinimalTabCell].
+@Deprecated('Use MinimalTabCell. This was deprecated in minimal_ui 4.1.0.')
+class MinimalTabFace extends MinimalTabCell {
+  /// The tab cell of [item].
+  const MinimalTabFace({
+    super.key,
+    required super.item,
+    required super.selected,
+    super.styles,
+  });
+}
+
+/// A rail's cell; the same as [MinimalRailCell].
+@Deprecated('Use MinimalRailCell. This was deprecated in minimal_ui 4.1.0.')
+class MinimalRailFace extends MinimalRailCell {
+  /// The rail cell of [item].
+  const MinimalRailFace({
+    super.key,
+    required super.item,
+    required super.selected,
+    required super.width,
+    super.styles,
+  });
+}
+
+/// A sidebar's row; the same as [MinimalSidebarRow].
+@Deprecated('Use MinimalSidebarRow. This was deprecated in minimal_ui 4.1.0.')
+class MinimalSidebarFace extends MinimalSidebarRow {
+  /// The sidebar row of [item].
+  const MinimalSidebarFace({
+    super.key,
+    required super.item,
+    required super.selected,
+    super.styles,
+  });
 }

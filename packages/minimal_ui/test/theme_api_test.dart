@@ -55,7 +55,7 @@ void main() {
       expect(squared, isNot(light));
 
       expect(light.hairline, 1);
-      expect(light.rim, 1);
+      expect(light.borderWidth, 1);
       expect(light.focusWidth, 2);
     });
 

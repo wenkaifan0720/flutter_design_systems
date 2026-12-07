@@ -134,7 +134,7 @@ class MinimalButton extends StatelessWidget {
         ? RawStyleOf(paint.layers, const {WidgetState.disabled})
         : paint.rest;
     final (bg, fg) = paint.colors(rest);
-    Widget face(BuildContext context, Set<WidgetState> states) => paint.face(
+    Widget face(BuildContext context, Set<WidgetState> states) => paint.box(
       context,
       states,
       expand: expand,
@@ -161,8 +161,8 @@ class MinimalButton extends StatelessWidget {
             enabled: onPressed != null,
             style: rest.press,
             shape: rest.outline(t, RawCorner.small),
-            face: bg,
-            ink: fg,
+            backgroundColor: bg,
+            foregroundColor: fg,
             builder: face,
           );
     // Filling its column on a phone; from the compact width up an expanded
@@ -194,7 +194,7 @@ class MinimalButton extends StatelessWidget {
       Flexible(
         child: switch (child) {
           final Text words => minimalCapLabel(
-            minimalWords(
+            minimalText(
               words,
               style: so.text(type, fg),
               maxLines: 2,

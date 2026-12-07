@@ -214,7 +214,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
     final picker = RawColorPicker(
       controller: _colour,
       showAlpha: widget.showAlpha,
-      areaHeight: widget.areaHeight ?? so.faceSize(const Size(0, 160)).height,
+      areaHeight: widget.areaHeight ?? so.boxSize(const Size(0, 160)).height,
       areaBuilder: (context, area) => Container(
         decoration: switch (so.lift(t, null)) {
           final lift? => minimalFrame(frame, shadows: lift),
@@ -222,7 +222,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
         },
         foregroundDecoration: minimalFrame(
           frame,
-          side: so.rim(t.border, t.hairline),
+          side: so.borderSide(t.border, t.hairline),
         ),
         child: minimalClip(
           frame,
@@ -294,7 +294,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
       decoration: minimalFrame(
         frame,
         fill: _colour.color,
-        side: so.rim(t.borderStrong, t.hairline),
+        side: so.borderSide(t.borderStrong, t.hairline),
       ),
     );
 
@@ -352,7 +352,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
                       enabled: enabled,
                       selected: c == _colour.color,
                     ),
-                  ).pressWash,
+                  ).pressStyle,
                   selected: c == _colour.color,
                   semanticLabel: _hexOf(c),
                   child: Container(

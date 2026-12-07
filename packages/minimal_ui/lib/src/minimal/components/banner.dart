@@ -91,7 +91,7 @@ class MinimalBanner extends StatelessWidget {
     final so = RawStyleOf([style, t.components.banner], const {});
     final colours = t.tone(tone);
     final shape = so.outline(t, RawCorner.medium);
-    final rim = so.rim(t.border, t.hairline);
+    final rim = so.borderSide(t.border, t.hairline);
     final message = this.message;
     final dismiss = onDismissed;
     final titleStyle = so.text(t.body.medium, t.foreground);
@@ -129,13 +129,10 @@ class MinimalBanner extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                minimalWords(title, style: titleStyle),
+                minimalText(title, style: titleStyle),
                 if (message != null) ...[
                   const SizedBox.square(dimension: MinimalSpacing.s2),
-                  minimalWords(
-                    message,
-                    style: t.bodySmall.c(t.mutedForeground),
-                  ),
+                  minimalText(message, style: t.bodySmall.c(t.mutedForeground)),
                 ],
                 if (actions.isNotEmpty) ...[
                   const SizedBox.square(dimension: MinimalSpacing.s12),
@@ -182,7 +179,7 @@ class MinimalBanner extends StatelessWidget {
             side: rim,
             shadows: so.lift(t, null),
           ),
-          child: MinimalGroundFill(
+          child: MinimalBackgroundFill(
             fill: so.backgroundColor ?? t.card,
             child: body,
           ),

@@ -111,7 +111,7 @@ class MinimalChoiceRow<T> extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       minimalCapLabel(
-                        minimalWords(
+                        minimalText(
                           title,
                           style: (selected ? t.body.medium : t.body).c(ink),
                           maxLines: 2,
@@ -119,7 +119,7 @@ class MinimalChoiceRow<T> extends StatelessWidget {
                         ),
                       ),
                       if (subtitle != null)
-                        minimalWords(subtitle, style: t.caption, maxLines: 2),
+                        minimalText(subtitle, style: t.caption, maxLines: 2),
                     ],
                   ),
             ),

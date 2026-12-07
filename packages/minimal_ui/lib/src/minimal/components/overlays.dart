@@ -139,7 +139,7 @@ class MinimalSheet extends StatelessWidget {
           decoration: minimalFrame(
             shape,
             fill: so.backgroundColor ?? t.card,
-            side: so.rim(t.border, t.rim),
+            side: so.borderSide(t.border, t.borderWidth),
             shadows: so.lift(t, t.shadowLg),
           ),
           child: minimalClip(
@@ -274,7 +274,7 @@ Future<T?> showMinimalSheet<T>(
       width: RawStyleOf([
         style,
         t.components.sheet,
-      ], const {}).faceSize(Size(width, 0)).width,
+      ], const {}).boxSize(Size(width, 0)).width,
       barrierColor: t.overlay,
       barrierLabel: words.close,
       semanticLabel: minimalSlotText(title),

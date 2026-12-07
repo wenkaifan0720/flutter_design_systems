@@ -56,9 +56,9 @@ void main() {
         ),
       );
       // The delta is words: the tone's ink, not its fill.
-      expect(colorOf(tester, '4'), lightTheme.successInk);
-      expect(colorOf(tester, '2'), lightTheme.successInk);
-      expect(colorOf(tester, '1'), lightTheme.destructiveInk);
+      expect(colorOf(tester, '4'), lightTheme.successText);
+      expect(colorOf(tester, '2'), lightTheme.successText);
+      expect(colorOf(tester, '1'), lightTheme.destructiveText);
     });
 
     testWidgets('a tappable tile is a button and fires', (tester) async {

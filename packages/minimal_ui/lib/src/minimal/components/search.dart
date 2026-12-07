@@ -308,8 +308,8 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
     }
 
     // The rim lerps to each state: focus, rest.
-    final field = MinimalFace(
-      constraints: so.faceBox(BoxConstraints(minHeight: height)),
+    final field = MinimalAnimatedBox(
+      constraints: so.boxConstraints(BoxConstraints(minHeight: height)),
       padding:
           so.paddingIn(context) ??
           EdgeInsetsDirectional.only(
@@ -474,7 +474,7 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
 /// The air above and below a [face] tall face that brings it up to the tap
 /// floor; none at a pointer, or for a face already as tall.
 double _airRound(BuildContext context, double face) =>
-    math.max(0, (minimalTapFloor(context) - face) / 2);
+    math.max(0, (minimalTapTargetHeight(context) - face) / 2);
 
 /// The filter square's active mark: a small ink dot in its corner.
 abstract final class _SearchMetrics {
@@ -633,7 +633,7 @@ class MinimalSearchEntry extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: air),
         child: Container(
           // Grown with larger text, as the field it opens is.
-          constraints: so.faceBox(
+          constraints: so.boxConstraints(
             BoxConstraints(
               minHeight: minimalGrownHeight(
                 context,

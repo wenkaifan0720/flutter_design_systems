@@ -187,7 +187,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
     // The strip's height: a style's `minimumSize`, held by its
     // `fixedSize` and `maximumSize`; else the control's own.
     final height = strip
-        .faceSize(
+        .boxSize(
           Size(
             0,
             strip.minimumSize?.height ??
@@ -203,7 +203,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
         )
         .height;
     const pad = MinimalControlMetrics.segmentInset;
-    final band = math.max(height, minimalTapFloor(context));
+    final band = math.max(height, minimalTapTargetHeight(context));
     final air = (band - height) / 2;
     final outline = strip.outline(t, RawCorner.small);
     // The thumb sits 2 px inside the strip, its corners as much rounder
@@ -225,7 +225,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
       layers,
       minimalStates(enabled: enabled, focused: _focus, selected: true),
     );
-    final ground = minimalGround(context);
+    final ground = minimalBackgroundColor(context);
 
     final thumb = Positioned.fill(
       child: AnimatedAlign(
@@ -249,7 +249,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
               fill: chosen.backgroundColor,
               side: minimalLineSide(
                 enabled ? t.foreground : t.mutedForeground,
-                t.rim,
+                t.borderWidth,
               ),
             ),
             // The control's one focus stop shows on the choice it moves,
@@ -258,7 +258,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
                 ? minimalRingFrame(
                     inner,
                     ring: t.ring,
-                    ground: ground,
+                    gapColor: ground,
                     width: t.focusWidth,
                   )
                 : null,
@@ -282,8 +282,8 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
             so.foregroundColor ?? (strong ? t.foreground : t.mutedForeground);
         final icon = segment.icon;
         // The segment's ink lerps to each state (Minimal's short fade).
-        return MinimalFace(
-          ink: inkTo,
+        return MinimalAnimatedBox(
+          foregroundColor: inkTo,
           alignment: Alignment.center,
           padding:
               so.paddingIn(context) ??
@@ -293,7 +293,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
           builder: (context, lerped) {
             final ink = lerped ?? inkTo;
             final text = minimalCapLabel(
-              minimalWords(
+              minimalText(
                 segment.label,
                 // The chosen words at medium weight, the rest regular.
                 style: so.text(
@@ -370,7 +370,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
               // The track stands on the ground in its hairline; no well.
               decoration: minimalFrame(
                 outline,
-                side: strip.rim(t.border, t.rim),
+                side: strip.borderSide(t.border, t.borderWidth),
                 shadows: strip.lift(t, null),
               ),
               child: Padding(

@@ -98,11 +98,11 @@ class MinimalButtonGroup extends StatelessWidget {
     final so = RawStyleOf(layers, const {});
     final frame = so.outline(t, RawCorner.small);
     final held = so.heldCorners(t, RawCorner.small);
-    final rim = so.rim(t.border, t.rim);
+    final rim = so.borderSide(t.border, t.borderWidth);
     // A style's `minimumSize`, `fixedSize` and `maximumSize` hold the
     // group's height; the press of each cell keeps the tap floor.
     final height = so
-        .faceSize(Size(0, t.density.height(MinimalChromeMetrics.control)))
+        .boxSize(Size(0, t.density.height(MinimalChromeMetrics.control)))
         .height;
     final n = items.length;
     // The hairline between two cells, the frame's own rim: full height
@@ -256,7 +256,7 @@ class _Cell extends StatelessWidget {
               if (label != null)
                 Flexible(
                   child: minimalCapLabel(
-                    minimalWords(
+                    minimalText(
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

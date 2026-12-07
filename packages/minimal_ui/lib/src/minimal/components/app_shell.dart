@@ -214,18 +214,18 @@ class MinimalAppShell extends StatelessWidget {
     final selected = states.contains(WidgetState.selected);
     final enabled = !states.contains(WidgetState.disabled);
     final face = switch (details.mode) {
-      RawNavigationMode.bar || RawNavigationMode.top => MinimalTabFace(
+      RawNavigationMode.bar || RawNavigationMode.top => MinimalTabCell(
         item: item,
         selected: selected,
         styles: [t.components.navigationBar],
       ),
-      RawNavigationMode.rail => MinimalRailFace(
+      RawNavigationMode.rail => MinimalRailCell(
         item: item,
         selected: selected,
         width: minimalRailCellWidth(context, destinations),
         styles: [t.components.navigationRail],
       ),
-      RawNavigationMode.sidebar => MinimalSidebarFace(
+      RawNavigationMode.sidebar => MinimalSidebarRow(
         item: item,
         selected: selected,
         styles: [t.components.navigationDrawer],
@@ -252,10 +252,10 @@ class MinimalAppShell extends StatelessWidget {
   }) {
     final index = details.selectedIndex;
     final ground = index >= 0 && index < destinations.length
-        ? destinations[index].ground
-        : MinimalGround.surface;
-    return MinimalGroundScope(
-      ground: ground,
+        ? destinations[index].background
+        : MinimalBackground.surface;
+    return MinimalBackgroundScope(
+      background: ground,
       child: Builder(
         builder: (context) => switch (details.mode) {
           // Minimal's widths never ask for a header of places; were one
@@ -384,7 +384,7 @@ class MinimalAppShell extends StatelessWidget {
                   // Cut a scrolled run past the rail's room, but not a
                   // place's focus ring, drawn outside its cell.
                   child: ClipRect(
-                    clipper: const MinimalRingRoom(),
+                    clipper: const MinimalFocusRingClipper(),
                     child: SingleChildScrollView(
                       clipBehavior: Clip.none,
                       child: Column(

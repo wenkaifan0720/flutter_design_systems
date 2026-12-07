@@ -102,7 +102,7 @@ int minimalSeekIndex(
 /// a finger and 24 for a pointer. A row or a strip that is its own tap
 /// target stands at least this tall; a compact face stands in the same
 /// target with more room round it, so density never moves it.
-double minimalTapFloor(BuildContext context) =>
+double minimalTapTargetHeight(BuildContext context) =>
     RawTapTargets.of(context).sizeOn().height;
 
 /// A control's [height] grown by what the text scale adds to its 16 px
@@ -125,14 +125,31 @@ extension MinimalCountFigure on MinimalThemeData {
 /// A clip as large as its box and a focus ring's reach round it (its gap and
 /// its stroke): what cuts a scrolled run of controls without cutting the
 /// ring of the one at its edge.
-class MinimalRingRoom extends CustomClipper<Rect> {
+class MinimalFocusRingClipper extends CustomClipper<Rect> {
   /// The clip.
-  const MinimalRingRoom();
+  const MinimalFocusRingClipper();
 
   @override
   Rect getClip(Size size) =>
       (Offset.zero & size).inflate(2 * MinimalChromeMetrics.focusRing);
 
   @override
-  bool shouldReclip(MinimalRingRoom oldClipper) => false;
+  bool shouldReclip(MinimalFocusRingClipper oldClipper) => false;
+}
+
+/// The least a tap reaches on a control at [context]; the same as
+/// [minimalTapTargetHeight].
+@Deprecated(
+  'Use minimalTapTargetHeight. This was deprecated in minimal_ui 4.1.0.',
+)
+double minimalTapFloor(BuildContext context) => minimalTapTargetHeight(context);
+
+/// A clip as large as its box and a focus ring's reach round it; the same as
+/// [MinimalFocusRingClipper].
+@Deprecated(
+  'Use MinimalFocusRingClipper. This was deprecated in minimal_ui 4.1.0.',
+)
+class MinimalRingRoom extends MinimalFocusRingClipper {
+  /// The clip.
+  const MinimalRingRoom();
 }

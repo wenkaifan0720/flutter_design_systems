@@ -37,7 +37,7 @@ import 'pressable.dart';
 ///
 /// [style] dresses one card, `components.card` every one, resolved with
 /// [WidgetState.selected] when chosen: fill, edge or side, overlay, shape
-/// (else `shapes.medium`) and padding (under [padding]). `t.rim`
+/// (else `shapes.medium`) and padding (under [padding]). `t.borderWidth`
 /// is its rim.
 ///
 /// ```dart
@@ -110,7 +110,11 @@ class MinimalCard extends StatelessWidget {
   /// The fill of the card around [context] — what a ring or a cut-out
   /// standing in the card paints to read as the card's own ground. Null
   /// outside a card.
-  static Color? groundOf(BuildContext context) => _scope(context)?.fill;
+  static Color? backgroundOf(BuildContext context) => _scope(context)?.fill;
+
+  /// The fill of the card around [context]; the same as [backgroundOf].
+  @Deprecated('Use backgroundOf. This was deprecated in minimal_ui 4.1.0.')
+  static Color? groundOf(BuildContext context) => backgroundOf(context);
 
   static _MinimalCardScope? _scope(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_MinimalCardScope>();
@@ -179,8 +183,8 @@ class MinimalCard extends StatelessWidget {
         treatment == MinimalCardTreatment.tinted;
     final side = rimless && !chosen && so.side == null && so.sideColor == null
         ? BorderSide.none
-        : so.rim(chosen ? t.foreground : t.border, t.rim);
-    return MinimalFace(
+        : so.borderSide(chosen ? t.foreground : t.border, t.borderWidth);
+    return MinimalAnimatedBox(
       // The rim's width is kept clear inside, as a border under the content
       // would keep it.
       padding: padding + EdgeInsets.all(side.strokeInset),
@@ -204,7 +208,7 @@ class MinimalCard extends StatelessWidget {
       builder: (context, _) => _MinimalCardScope(
         padding: padding,
         fill: fill,
-        child: MinimalGroundFill(fill: fill, child: child),
+        child: MinimalBackgroundFill(fill: fill, child: child),
       ),
     );
   }

@@ -27,7 +27,7 @@ import 'pressable.dart';
 /// [style] dresses one check, `components.checkbox` every one, resolved
 /// with [WidgetState.selected] when ticked: fill, foreground (the tick),
 /// edge or side, overlay and shape (else `shapes.mark`, scaled with
-/// [size]). `t.rim` is its edge.
+/// [size]). `t.borderWidth` is its edge.
 ///
 /// ```dart
 /// MinimalCheckbox(value: done, semanticLabel: 'Meditate', onChanged: (v) => setState(() => done = v))
@@ -78,7 +78,7 @@ class MinimalCheckbox extends StatelessWidget {
     final onChanged = this.onChanged;
     final layers = <MinimalStyle?>[style, t.components.checkbox];
     final rest = RawStyleOf(layers, const {});
-    final box = rest.faceSize(Size.square(size));
+    final box = rest.boxSize(Size.square(size));
     return MinimalPressable(
       onPressed: onChanged == null
           ? null
@@ -172,7 +172,7 @@ class MinimalCheckMark extends StatelessWidget {
       label: semanticLabel,
       child: _CheckFace(
         value: value,
-        box: RawStyleOf(layers, const {}).faceSize(Size.square(size)),
+        box: RawStyleOf(layers, const {}).boxSize(Size.square(size)),
         layers: layers,
         states: {if (value) WidgetState.selected},
       ),
@@ -234,7 +234,7 @@ class _CheckFace extends StatelessWidget {
         // The edge keeps its width in both states so the square never
         // changes size as it fills. Idle, it is the control edge (3:1 on
         // every ground), never a hairline an empty box would vanish into.
-        side: so.rim(value ? t.primary : t.input, t.rim),
+        side: so.borderSide(value ? t.primary : t.input, t.borderWidth),
       ),
       child: AnimatedOpacity(
         opacity: value ? 1 : 0,

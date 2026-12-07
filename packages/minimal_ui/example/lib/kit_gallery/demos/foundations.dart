@@ -118,19 +118,19 @@ class _Swatches extends StatelessWidget {
       (('textTertiary', t.textTertiary), ('textInverse', t.textInverse)),
       (('surfaceInverse', t.surfaceInverse), ('overlay', t.overlay)),
       (('primary', t.primary), ('primaryForeground', t.primaryForeground)),
-      (('primarySubtle', t.primarySubtle), ('primaryInk', t.primaryInk)),
+      (('primarySubtle', t.primarySubtle), ('primaryText', t.primaryText)),
       (('success', t.success), ('onSuccess', t.onSuccess)),
-      (('successSubtle', t.successSubtle), ('successInk', t.successInk)),
+      (('successSubtle', t.successSubtle), ('successText', t.successText)),
       (
         ('destructive', t.destructive),
         ('destructiveForeground', t.destructiveForeground),
       ),
       (
         ('destructiveSubtle', t.destructiveSubtle),
-        ('destructiveInk', t.destructiveInk),
+        ('destructiveText', t.destructiveText),
       ),
       (('info', t.info), ('selection', t.selection)),
-      (('warningSubtle', t.warningSubtle), ('warningInk', t.warningInk)),
+      (('warningSubtle', t.warningSubtle), ('warningText', t.warningText)),
       (('warning', t.warning), null),
     ];
     // Two to a row where both names fit whole; one to a row on a phone,

@@ -99,7 +99,7 @@ class MinimalActionBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  minimalWords(
+                  minimalText(
                     summary!,
                     style: so.textStyle == null && so.foregroundColor == null
                         ? t.figure
@@ -113,7 +113,7 @@ class MinimalActionBar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (detail != null)
-                    minimalWords(
+                    minimalText(
                       detail!,
                       style: t.caption,
                       maxLines: 1,
@@ -162,7 +162,7 @@ class MinimalActionBar extends StatelessWidget {
     if (!floating) {
       final fill = so.backgroundColor;
       final lift = so.lift(t, null);
-      final rim = so.rim(null, t.hairline);
+      final rim = so.borderSide(null, t.hairline);
       final room = so.paddingIn(context);
       if (fill == null &&
           lift == null &&
@@ -179,7 +179,7 @@ class MinimalActionBar extends StatelessWidget {
           side: rim,
           shadows: lift,
         ),
-        constraints: so.faceBox(),
+        constraints: so.boxConstraints(),
         child: body,
       );
     }
@@ -196,7 +196,7 @@ class MinimalActionBar extends StatelessWidget {
         side: so.side ?? minimalLineSide(so.sideColor ?? t.border, t.hairline),
         shadows: so.lift(t, t.shadowMd),
       ),
-      constraints: so.faceBox(
+      constraints: so.boxConstraints(
         const BoxConstraints(
           minHeight:
               MinimalChromeMetrics.controlLg +

@@ -180,7 +180,7 @@ void main() {
         }
         // Hairlines, never heavier; a stroke Lucide cuts.
         expect(t.hairline, lessThanOrEqualTo(1), reason: why);
-        expect(t.rim, lessThanOrEqualTo(1), reason: why);
+        expect(t.borderWidth, lessThanOrEqualTo(1), reason: why);
         expect(t.iconStroke, inInclusiveRange(1.5, 2), reason: why);
         // Flat: nothing on the page casts a shadow; floating layers keep the
         // look's or none.

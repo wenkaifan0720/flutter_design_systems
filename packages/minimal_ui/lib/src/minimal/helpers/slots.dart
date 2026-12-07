@@ -23,8 +23,8 @@ String? minimalSlotText(Widget? slot) => switch (slot) {
 /// sits under [style] and the settings as its default text style.
 ///
 /// For example, a part draws its label slot with
-/// `minimalWords(label, style: t.body)`.
-Widget minimalWords(
+/// `minimalText(label, style: t.body)`.
+Widget minimalText(
   Widget slot, {
   TextStyle? style,
   StrutStyle? strutStyle,
@@ -134,3 +134,35 @@ Widget minimalGlyph(
     child: slot,
   ),
 };
+
+/// [slot] drawn as a part's text; the same as [minimalText].
+@Deprecated('Use minimalText. This was deprecated in minimal_ui 4.1.0.')
+Widget minimalWords(
+  Widget slot, {
+  TextStyle? style,
+  StrutStyle? strutStyle,
+  TextAlign? textAlign,
+  TextDirection? textDirection,
+  Locale? locale,
+  bool? softWrap,
+  TextOverflow? overflow,
+  TextScaler? textScaler,
+  int? maxLines,
+  String? semanticsLabel,
+  TextWidthBasis? textWidthBasis,
+  TextHeightBehavior? textHeightBehavior,
+}) => minimalText(
+  slot,
+  style: style,
+  strutStyle: strutStyle,
+  textAlign: textAlign,
+  textDirection: textDirection,
+  locale: locale,
+  softWrap: softWrap,
+  overflow: overflow,
+  textScaler: textScaler,
+  maxLines: maxLines,
+  semanticsLabel: semanticsLabel,
+  textWidthBasis: textWidthBasis,
+  textHeightBehavior: textHeightBehavior,
+);

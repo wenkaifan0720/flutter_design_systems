@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
-import '../helpers/bundled.dart' show minimalDirectionWords;
+import '../helpers/bundled.dart' show minimalWidgetsLocalizationsDelegate;
 import '../knobs.dart' show MinimalDensity;
 import '../theme.dart';
 import 'host.dart';
@@ -449,7 +449,7 @@ class _MinimalAppState extends State<MinimalApp> {
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
-    minimalDirectionWords,
+    minimalWidgetsLocalizationsDelegate,
   ];
 
   // Minimal over the app's navigator: the app's own builder under the theme,

@@ -48,7 +48,7 @@ enum MinimalIconButtonVariant {
 /// foreground, edge or side, overlay, shape (else `shapes.small`),
 /// minimumSize (the square's side) and iconSize, resolved with
 /// [WidgetState.selected] when on. `density` moves the square's side;
-/// `t.rim` is the outline's rim.
+/// `t.borderWidth` is the outline's rim.
 ///
 /// ```dart
 /// MinimalAppBar(title: 'Today', actions: [MinimalIconButton(Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: search)])
@@ -160,24 +160,24 @@ class MinimalIconButton extends StatelessWidget {
       selected: selected,
       style: rest.press,
       shape: rest.outline(t, RawCorner.small),
-      face: rest.backgroundColor ?? bg,
-      ink: rest.foregroundColor ?? fg,
+      backgroundColor: rest.backgroundColor ?? bg,
+      foregroundColor: rest.foregroundColor ?? fg,
       builder: (context, states) {
         final so = RawStyleOf(layers, states);
         // A style's `minimumSize`, `fixedSize` and `maximumSize` size the
         // square; the press round it keeps the tap floor.
-        final face = so.faceSize(Size.square(square));
+        final face = so.boxSize(Size.square(square));
         // The face lerps to each state: on, off, a style's own states.
-        return MinimalFace(
+        return MinimalAnimatedBox(
           width: face.width,
           height: face.height,
           decoration: minimalFrame(
             so.outline(t, RawCorner.small),
             fill: so.backgroundColor ?? bg ?? const Color(0x00000000),
-            side: so.rim(border, t.rim),
+            side: so.borderSide(border, t.borderWidth),
             shadows: so.lift(t, null),
           ),
-          ink: so.foregroundColor ?? fg,
+          foregroundColor: so.foregroundColor ?? fg,
           builder: (context, ink) => minimalGlyph(
             icon,
             size:

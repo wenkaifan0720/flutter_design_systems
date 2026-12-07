@@ -320,7 +320,7 @@ class MinimalTable extends StatelessWidget {
 
     // A sortable column stands at least a finger wide at a finger: its
     // header is a button.
-    final floor = minimalTapFloor(context);
+    final floor = minimalTapTargetHeight(context);
     // The room column [i]'s header can count on from the gaps beside it,
     // half of each (_grid): a gap after a column of figures keeps its whole
     // width, any other closes to the tight gap once room is short.
@@ -473,7 +473,7 @@ class MinimalTable extends StatelessWidget {
           }
           if (scrolls) {
             return SliverToBoxAdapter(
-              child: MinimalTableGround(
+              child: MinimalTableBackground(
                 child: MinimalEdgeFade(
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -500,7 +500,7 @@ class MinimalTable extends StatelessWidget {
                   extent:
                       math.max(
                         _TableMetrics.header,
-                        sorts ? minimalTapFloor(context) : 0,
+                        sorts ? minimalTapTargetHeight(context) : 0,
                       ) +
                       2 * t.hairline,
                   child: header,
@@ -547,7 +547,7 @@ class MinimalTable extends StatelessWidget {
         // A table cut by the screen fades its words at the cut, so it reads
         // as scrollable rather than clipped; its band and rules stand on the
         // ground under the fade and run to the frame's edge.
-        return MinimalTableGround(
+        return MinimalTableBackground(
           child: MinimalEdgeFade(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -696,7 +696,7 @@ class _HeaderRow extends StatelessWidget {
     final onSort = this.onSort;
     // On a sideways table's ground the ground draws the band and its rules
     // across the frame; the row keeps the rules' room.
-    final grounded = MinimalTableGround.of(context);
+    final grounded = MinimalTableBackground.of(context);
     final so = RawStyleOf(styles, const {});
     final own = so.rule(t.rule);
     final rule = grounded ? own.copyWith(color: _clear) : own;
@@ -709,7 +709,7 @@ class _HeaderRow extends StatelessWidget {
       constraints: BoxConstraints(
         minHeight: math.max(
           _TableMetrics.header,
-          onSort == null ? 0 : minimalTapFloor(context),
+          onSort == null ? 0 : minimalTapTargetHeight(context),
         ),
       ),
       decoration: BoxDecoration(
@@ -733,7 +733,7 @@ class _HeaderRow extends StatelessWidget {
       ]),
     );
     if (!grounded) return band;
-    return MinimalTableGroundRow(
+    return MinimalTableBackgroundRow(
       header: true,
       fill: t.muted,
       top: own,
@@ -816,7 +816,7 @@ class _HeaderCell extends StatelessWidget {
     // A sortable header fills the band, the tap floor tall: its wash is the
     // cell's whole height.
     final cell = SizedBox(
-      height: math.max(_TableMetrics.header, minimalTapFloor(context)),
+      height: math.max(_TableMetrics.header, minimalTapTargetHeight(context)),
       child: content,
     );
     return MinimalPressable(
@@ -882,7 +882,7 @@ class _BodyRow extends StatelessWidget {
     final t = context.minimalTheme;
     // On a sideways table's ground the ground draws the wash and the rule
     // across the frame.
-    final grounded = MinimalTableGround.of(context);
+    final grounded = MinimalTableBackground.of(context);
     final so = RawStyleOf(styles, {if (row.selected) WidgetState.selected});
     final fill = so.backgroundColor ?? (row.selected ? t.selection : null);
     final rule = so.rule(t.rule);
@@ -892,11 +892,11 @@ class _BodyRow extends StatelessWidget {
         : null;
     Widget content = Container(
       // A row that opens stands at least the tap floor (40 at a finger).
-      constraints: so.faceBox(
+      constraints: so.boxConstraints(
         BoxConstraints(
           minHeight: math.max(
             _TableMetrics.row,
-            onPressed == null ? 0 : minimalTapFloor(context),
+            onPressed == null ? 0 : minimalTapTargetHeight(context),
           ),
         ),
       ),
@@ -938,7 +938,7 @@ class _BodyRow extends StatelessWidget {
             child: content,
           );
     if (!grounded) return pressed;
-    return MinimalTableGroundRow(
+    return MinimalTableBackgroundRow(
       fill: fill,
       bottom: last ? BorderSide.none : rule,
       opacity: row.faded ? _faded : 1,
@@ -1012,7 +1012,7 @@ class _EmptyRow extends StatelessWidget {
     final t = context.minimalTheme;
     final so = RawStyleOf(styles, const {});
     return Container(
-      constraints: so.faceBox(
+      constraints: so.boxConstraints(
         const BoxConstraints(minHeight: _TableMetrics.row),
       ),
       alignment: AlignmentDirectional.centerStart,
@@ -1020,10 +1020,7 @@ class _EmptyRow extends StatelessWidget {
         left: layout.inset.left,
         right: layout.inset.right,
       ),
-      child: minimalWords(
-        label,
-        style: so.text(t.bodySmall, t.mutedForeground),
-      ),
+      child: minimalText(label, style: so.text(t.bodySmall, t.mutedForeground)),
     );
   }
 }

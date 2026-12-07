@@ -32,7 +32,7 @@ MinimalThemeData kiln(Brightness brightness) {
     neutral: const Color(0xFF7C6F64),
     brightness: brightness,
   );
-  final ink = base.colors.primaryInk;
+  final ink = base.colors.primaryText;
   final chosen = MinimalStyle(
     foregroundColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.selected) ? ink : null,
@@ -69,7 +69,7 @@ MinimalThemeData kiln(Brightness brightness) {
         extraLarge: 28,
       ),
     ),
-    rim: 1.5,
+    borderWidth: 1.5,
     iconStroke: 2,
     cardTreatment: MinimalCardTreatment.raised,
     dividers: const MinimalDividers.none(gap: 6),
@@ -111,7 +111,7 @@ void main() {
       expect(theme.shapeScheme.corners.style, RawCornerStyle.continuous);
       // Past the look's ranges, drawn as given.
       expect(MinimalThemeData.shapeRanges.contains(theme.shapeScheme), isFalse);
-      expect(theme.rim, 1.5);
+      expect(theme.borderWidth, 1.5);
       expect(theme.iconStroke, 2);
       expect(theme.cardTreatment, MinimalCardTreatment.raised);
       expect(theme.dividers.ruled, isFalse);

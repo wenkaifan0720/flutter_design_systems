@@ -215,7 +215,7 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
     // than clipping the figure.
     final rest = t.density.height(MinimalChromeMetrics.control);
     final side = so
-        .faceSize(
+        .boxSize(
           Size(
             0,
             math.max(

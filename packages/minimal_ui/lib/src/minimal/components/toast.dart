@@ -182,7 +182,7 @@ class _MinimalToasterState extends State<MinimalToaster> {
           foregroundDecoration: v.focused
               ? minimalStateLayer(t, shape, const {
                   WidgetState.focused,
-                }, ground: minimalGround(context))
+                }, gapColor: minimalBackgroundColor(context))
               : null,
           child: MinimalSnackBar(
             Text(v.toast.message),
@@ -275,7 +275,7 @@ class MinimalSnackBar extends StatelessWidget {
     final icon = this.icon;
     final actionLabel = this.actionLabel;
     final so = RawStyleOf([style, t.components.snackBar], const {});
-    final rim = so.rim(t.border, t.rim);
+    final rim = so.borderSide(t.border, t.borderWidth);
     final ink = so.foregroundColor;
     final shape = so.outline(t, RawCorner.medium);
     final padding =
@@ -312,7 +312,7 @@ class MinimalSnackBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                 vertical: MinimalChromeMetrics.toastPad,
               ),
-              child: minimalWords(
+              child: minimalText(
                 message,
                 style: so.text(t.bodySmall, ink ?? t.bodySmall.color!),
               ),
@@ -320,7 +320,7 @@ class MinimalSnackBar extends StatelessWidget {
           ),
         ),
         if (actionLabel != null)
-          MinimalGroundFill(
+          MinimalBackgroundFill(
             fill: so.backgroundColor ?? t.card,
             child: MinimalPressable(
               onPressed: onAction ?? () {},
@@ -334,8 +334,8 @@ class MinimalSnackBar extends StatelessWidget {
               tapTarget: false,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minWidth: minimalTapFloor(context),
-                  minHeight: minimalTapFloor(context),
+                  minWidth: minimalTapTargetHeight(context),
+                  minHeight: minimalTapTargetHeight(context),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -347,7 +347,7 @@ class MinimalSnackBar extends StatelessWidget {
                     child: minimalCapLabel(
                       Text(
                         actionLabel,
-                        style: t.bodySmall.medium.c(t.primaryInk),
+                        style: t.bodySmall.medium.c(t.primaryText),
                       ),
                     ),
                   ),
@@ -362,7 +362,7 @@ class MinimalSnackBar extends StatelessWidget {
     return Container(
       // A row tall, or as a style's `minimumSize`, `fixedSize` and
       // `maximumSize` hold it.
-      constraints: so.faceBox(
+      constraints: so.boxConstraints(
         BoxConstraints(minHeight: MinimalChromeMetrics.row + 2 * rim.width),
       ),
       padding: padding,

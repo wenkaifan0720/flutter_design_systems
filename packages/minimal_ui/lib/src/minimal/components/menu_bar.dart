@@ -156,7 +156,7 @@ class MinimalMenuBar extends StatelessWidget {
         strip.paddingIn(context) ??
         const EdgeInsets.all(MinimalControlMetrics.segmentInset);
     final pad = room.top;
-    final rim = strip.rim(t.border, t.rim);
+    final rim = strip.borderSide(t.border, t.borderWidth);
     // The strip's height: a style's `minimumSize`, `fixedSize` and
     // `maximumSize` hold it (the items take what the room and rim leave);
     // else an item's own, small control height.
@@ -167,7 +167,7 @@ class MinimalMenuBar extends StatelessWidget {
         strip.fixedSize != null ||
         strip.maximumSize != null;
     final itemHeight = sized
-        ? math.max(0.0, strip.faceSize(Size(0, own + frame)).height - frame)
+        ? math.max(0.0, strip.boxSize(Size(0, own + frame)).height - frame)
         : own;
     final held = strip.heldCorners(t, RawCorner.small);
     // An item stands concentric inside the strip; under a style's own
@@ -187,7 +187,7 @@ class MinimalMenuBar extends StatelessWidget {
 
     // A top item stands a finger wide at a finger; the band round the bar
     // gives it the floor's height.
-    final across = minimalTapFloor(context);
+    final across = minimalTapTargetHeight(context);
     Widget top(RawMenuEntry entry, Set<WidgetState> states) {
       final item = itemShape(entry);
       return Container(
@@ -266,7 +266,7 @@ class MinimalMenuBar extends StatelessWidget {
             // Past the window's width (large text on a phone) the menus
             // scroll along the bar rather than run off it.
             child: ClipRect(
-              clipper: const MinimalRingRoom(),
+              clipper: const MinimalFocusRingClipper(),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 clipBehavior: Clip.none,

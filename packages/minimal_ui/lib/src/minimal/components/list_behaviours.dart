@@ -89,7 +89,7 @@ class MinimalReorderableListView<T extends Object> extends StatelessWidget {
           decoration: minimalFrame(
             t.shapes.small,
             fill: t.card,
-            side: minimalLineSide(t.border, t.rim),
+            side: minimalLineSide(t.border, t.borderWidth),
             shadows: animation.value > 0 ? t.shadowMd : null,
           ),
           child: child,
@@ -195,7 +195,7 @@ class _ReorderGripState extends State<_ReorderGrip> {
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     // The grip's target: the tap floor in force, never less than its 28 px
     // face.
-    final floor = math.max(minimalTapFloor(context), 28.0);
+    final floor = math.max(minimalTapTargetHeight(context), 28.0);
     return SizedBox(
       width: floor,
       height: floor,
@@ -466,16 +466,16 @@ class _MinimalTreeViewState<T extends Object>
         final room = so.paddingIn(context);
         final indent = 16.0 * item.row.depth;
         final fill = so.backgroundColor;
-        final rim = so.rim(null, t.hairline);
+        final rim = so.borderSide(null, t.hairline);
         final lift = so.lift(t, null);
         return Container(
           // The compact 32 for a pointer, grown with the words; at a finger
           // the row stands at least the tap floor.
-          constraints: so.faceBox(
+          constraints: so.boxConstraints(
             BoxConstraints(
               minHeight: math.max(
                 minimalGrownHeight(context, _treeRow),
-                minimalTapFloor(context),
+                minimalTapTargetHeight(context),
               ),
             ),
           ),

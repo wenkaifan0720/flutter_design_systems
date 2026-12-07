@@ -4,52 +4,70 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// The ground a page stands on, which is what its chrome is drawn against:
-/// the theme's own [surface], or [media] — a full-bleed feed of video or
+/// The background a page stands on, which its chrome is drawn against: the
+/// theme's own [surface], or [media], a full-bleed feed of video or
 /// photographs.
 ///
-/// On media the chrome is dark and solid: drawn in the host's dark tokens
-/// ([MinimalTheme.darkOf]) with light ink and a light status bar, and
+/// On media the chrome is dark and solid: drawn in the host's dark colours
+/// ([MinimalTheme.darkOf]) with light text and a light status bar, and
 /// nothing in it blurs. A tab whose item is `MinimalNavItem.media` paints the
 /// shell's bar so, and its root page ends at the bar's top; a page stands
-/// on media through `MinimalPage(ground:)`.
-enum MinimalGround {
-  /// The theme's own ground: every page's default.
+/// on media through `MinimalPage(background:)`.
+enum MinimalBackground {
+  /// The theme's own background: every page's default.
   surface,
 
   /// A full-bleed media feed.
   media;
 
-  /// The ground published at [context] ([MinimalGroundScope]), [surface] when
-  /// none is.
-  static MinimalGround of(BuildContext context) =>
+  /// The background published at [context] ([MinimalBackgroundScope]),
+  /// [surface] when none is.
+  static MinimalBackground of(BuildContext context) =>
       context
-          .dependOnInheritedWidgetOfExactType<_MinimalGroundMark>()
-          ?.ground ??
+          .dependOnInheritedWidgetOfExactType<_MinimalBackgroundMark>()
+          ?.background ??
       surface;
 }
 
-/// Stands [child] on [ground]: on [MinimalGround.media], in the host's dark
-/// tokens under a light status bar; on [MinimalGround.surface], as it is. The
-/// shell mounts one around its bar, `MinimalPage(ground:)` one around a page.
-class MinimalGroundScope extends StatelessWidget {
-  /// Stands [child] on [ground].
-  const MinimalGroundScope({
-    required this.ground,
+/// The background a page stands on; the same as [MinimalBackground].
+@Deprecated('Use MinimalBackground. This was deprecated in minimal_ui 4.1.0.')
+enum MinimalGround {
+  /// The theme's own background: every page's default.
+  surface,
+
+  /// A full-bleed media feed.
+  media;
+
+  /// The background published at [context], as a [MinimalGround].
+  static MinimalGround of(BuildContext context) =>
+      MinimalGround.values[MinimalBackground.of(context).index];
+
+  /// The same value as a [MinimalBackground].
+  MinimalBackground get background => MinimalBackground.values[index];
+}
+
+/// Stands [child] on [background]: on [MinimalBackground.media], in the
+/// host's dark colours under a light status bar; on
+/// [MinimalBackground.surface], as it is. The shell mounts one around its
+/// bar, `MinimalPage(background:)` one around a page.
+class MinimalBackgroundScope extends StatelessWidget {
+  /// Stands [child] on [background].
+  const MinimalBackgroundScope({
+    required this.background,
     required this.child,
     super.key,
   });
 
-  /// The ground [child] stands on.
-  final MinimalGround ground;
+  /// The background [child] stands on.
+  final MinimalBackground background;
 
   /// What stands on it.
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => _MinimalGroundMark(
-    ground: ground,
-    child: ground == MinimalGround.surface
+  Widget build(BuildContext context) => _MinimalBackgroundMark(
+    background: background,
+    child: background == MinimalBackground.surface
         ? child
         : MinimalTheme(
             data: MinimalTheme.darkOf(context),
@@ -64,16 +82,40 @@ class MinimalGroundScope extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(EnumProperty<MinimalGround>('ground', ground));
+    properties.add(EnumProperty<MinimalBackground>('background', background));
   }
 }
 
-class _MinimalGroundMark extends InheritedWidget {
-  const _MinimalGroundMark({required this.ground, required super.child});
+/// Stands [child] on [ground]; the same as [MinimalBackgroundScope].
+@Deprecated(
+  'Use MinimalBackgroundScope. This was deprecated in minimal_ui 4.1.0.',
+)
+class MinimalGroundScope extends MinimalBackgroundScope {
+  /// Stands [child] on [ground].
+  const MinimalGroundScope({
+    required MinimalGround ground,
+    required super.child,
+    super.key,
+  }) : super(
+         background: ground == MinimalGround.media
+             ? MinimalBackground.media
+             : MinimalBackground.surface,
+       );
 
-  final MinimalGround ground;
+  /// The background [child] stands on.
+  @Deprecated('Use background. This was deprecated in minimal_ui 4.1.0.')
+  MinimalGround get ground => MinimalGround.values[background.index];
+}
+
+class _MinimalBackgroundMark extends InheritedWidget {
+  const _MinimalBackgroundMark({
+    required this.background,
+    required super.child,
+  });
+
+  final MinimalBackground background;
 
   @override
-  bool updateShouldNotify(_MinimalGroundMark oldWidget) =>
-      ground != oldWidget.ground;
+  bool updateShouldNotify(_MinimalBackgroundMark oldWidget) =>
+      background != oldWidget.background;
 }

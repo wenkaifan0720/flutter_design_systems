@@ -170,19 +170,35 @@ double minimalLineHeight(BuildContext context, TextStyle style) =>
     MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
     (style.height ?? 1);
 
-/// The air above and below a field's text inside its rims so that a first
-/// line of [line] stands where a single line does in a box [height] tall
-/// with [rim]s: half of what the line leaves, never under [least]. One line
-/// in such a box is centred by alignment; this places the first of several.
+/// The padding above and below a field's text inside its borders so that a
+/// first line [line] tall stands where a single line does in a box [height]
+/// tall with borders [borderWidth] wide: half of what the line leaves, never
+/// under [least]. One line in such a box is centred by alignment; this places
+/// the first of several.
+double minimalLinePadding({
+  required double height,
+  required double borderWidth,
+  required double line,
+  double least = 0,
+}) {
+  final padding = (height - line) / 2 - borderWidth;
+  return padding < least ? least : padding;
+}
+
+/// The padding above and below a field's text; the same as
+/// [minimalLinePadding].
+@Deprecated('Use minimalLinePadding. This was deprecated in minimal_ui 4.1.0.')
 double minimalLineAir({
   required double height,
   required double rim,
   required double line,
   double least = 0,
-}) {
-  final air = (height - line) / 2 - rim;
-  return air < least ? least : air;
-}
+}) => minimalLinePadding(
+  height: height,
+  borderWidth: rim,
+  line: line,
+  least: least,
+);
 
 /// The platform's selection handles, as `TextField` picks them for
 /// `selectionControls: null` (Material's on Android, Cupertino's on iOS, the

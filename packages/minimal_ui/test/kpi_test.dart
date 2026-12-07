@@ -35,7 +35,7 @@ void main() {
       expect(b.height, c.height);
       expect(a.width / b.width, closeTo(1.3, 0.02));
       expect(find.text('REVENUE'), findsOneWidget);
-      expect(colorOf(tester, '4'), lightTheme.warningInk);
+      expect(colorOf(tester, '4'), lightTheme.warningText);
       expect(colorOf(tester, '38'), lightTheme.foreground);
     });
 

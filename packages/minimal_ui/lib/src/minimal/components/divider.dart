@@ -78,7 +78,7 @@ class MinimalDivider extends StatelessWidget {
     final thick = line0?.width ?? t.hairline;
     final rule = ColoredBox(color: ink);
     final room = so.paddingIn(context) ?? EdgeInsets.zero;
-    final across = so.faceSize(Size.square(space ?? MinimalSpacing.s16));
+    final across = so.boxSize(Size.square(space ?? MinimalSpacing.s16));
     if (vertical) {
       return Semantics(
         // A rule says nothing to a screen reader.
@@ -141,7 +141,7 @@ class MinimalDivider extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: MinimalInsets.horizontal12,
-                    child: minimalWords(
+                    child: minimalText(
                       words,
                       textAlign: TextAlign.center,
                       style: so.text(

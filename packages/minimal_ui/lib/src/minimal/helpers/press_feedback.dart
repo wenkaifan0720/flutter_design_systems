@@ -1,5 +1,5 @@
-/// What a Minimal press draws over its face: the wash under a press, the
-/// focus ring, the dimming while it is disabled.
+/// What a Minimal press draws over its control: the overlay under a press,
+/// the focus ring, the dimming while it is disabled.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -12,7 +12,7 @@ import 'styled.dart';
 import '../theme.dart';
 
 /// [child] wearing a Minimal press's feedback for its state: dimmed while it
-/// is not [enabled], washed in its ink while [pressed], ringed while
+/// is not [enabled], overlaid in its press colour while [pressed], ringed while
 /// [focused] (unless the row it stands in paints the keyboard's place). Over
 /// its own box, or with [outset] over that box grown by the outset.
 ///
@@ -31,10 +31,15 @@ class MinimalPressFeedback extends StatelessWidget {
     this.shape,
     this.style,
     this.focusInside,
-    this.face,
-    this.ink,
+    Color? backgroundColor,
+    Color? foregroundColor,
     this.outset,
-  });
+    @Deprecated('Use backgroundColor. This was deprecated in minimal_ui 4.1.0.')
+    Color? face,
+    @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
+    Color? ink,
+  }) : backgroundColor = backgroundColor ?? face,
+       foregroundColor = foregroundColor ?? ink;
 
   /// The press's states, for the style's shape and overlay.
   final Set<WidgetState> states;
@@ -67,11 +72,19 @@ class MinimalPressFeedback extends StatelessWidget {
   /// See `MinimalPressable.focusInside`.
   final bool? focusInside;
 
-  /// See `MinimalPressable.face`.
-  final Color? face;
+  /// See `MinimalPressable.backgroundColor`.
+  final Color? backgroundColor;
 
-  /// See `MinimalPressable.ink`.
-  final Color? ink;
+  /// See `MinimalPressable.foregroundColor`.
+  final Color? foregroundColor;
+
+  /// The same as [backgroundColor].
+  @Deprecated('Use backgroundColor. This was deprecated in minimal_ui 4.1.0.')
+  Color? get face => backgroundColor;
+
+  /// The same as [foregroundColor].
+  @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
+  Color? get ink => foregroundColor;
 
   /// See `MinimalPressable.outset`.
   final EdgeInsetsGeometry? outset;
@@ -95,14 +108,14 @@ class MinimalPressFeedback extends StatelessWidget {
     // The ring, unless the row it presses paints the keyboard's place (an
     // open menu's item, on the muted fill).
     final ringed = focused && enabled && !MinimalPaintsFocus.of(context);
-    // The look's wash: the ink at 8% while pressed. Hover leaves the face
-    // as it is; an app's overlay may say otherwise.
+    // The look's overlay: the press colour at 8% while pressed. Hover leaves
+    // the control as it is; an app's overlay may say otherwise.
     final wash =
         so.overlayColor?.resolve(states) ??
-        minimalPressInk(
+        minimalPressColor(
           t,
-          face: face,
-          faceInk: ink,
+          backgroundColor: backgroundColor,
+          foregroundColor: foregroundColor,
         ).withValues(alpha: enabled && pressed ? 0.08 : 0.0);
     return AnimatedOpacity(
       opacity: enabled ? 1 : t.disabledOpacity,
@@ -124,9 +137,9 @@ class MinimalPressFeedback extends StatelessWidget {
               )
             : minimalRingFrame(
                 shape,
-                wash: wash,
+                overlayColor: wash,
                 ring: ringed ? t.ring : null,
-                ground: minimalGround(context),
+                gapColor: minimalBackgroundColor(context),
                 width: t.focusWidth,
               ),
       ),

@@ -121,10 +121,10 @@ class MinimalCarouselView extends StatelessWidget {
     final words = MinimalLocalizations.of(context);
     final so = RawStyleOf([style, t.components.carousel], const {});
     final shape = so.outlineOr(t, RawCorner.medium, t.shapes.medium);
-    final slides = height ?? so.faceSize(const Size(0, 200)).height;
+    final slides = height ?? so.boxSize(const Size(0, 200)).height;
     final ground = so.backgroundColor;
     final lift = so.lift(t, null);
-    final rim = so.rim(null, t.hairline);
+    final rim = so.borderSide(null, t.hairline);
     return RawCarousel(
       itemCount: children.length,
       initialPage: initialPage,
@@ -251,9 +251,17 @@ class MinimalCarouselView extends StatelessWidget {
     BuildContext context,
   ) {
     final states = {if (focused) WidgetState.focused};
-    final wash = RawStyleOf([style, t.components.carousel], states).wash;
+    final wash = RawStyleOf([
+      style,
+      t.components.carousel,
+    ], states).resolvedOverlayColor;
     if (wash != null) return minimalFrame(shape, fill: wash);
-    return minimalStateLayer(t, shape, states, ground: minimalGround(context));
+    return minimalStateLayer(
+      t,
+      shape,
+      states,
+      gapColor: minimalBackgroundColor(context),
+    );
   }
 
   // A rim over the slides, so a photograph and the frame share one edge.

@@ -216,7 +216,7 @@ void main() {
       await tester.tap(find.text('Edit'));
       await tester.pumpAndSettle();
       final words = _words(tester, 'Delete');
-      expect(words, _night.destructiveInk);
+      expect(words, _night.destructiveText);
     });
   });
 }

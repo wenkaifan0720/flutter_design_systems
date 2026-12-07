@@ -385,16 +385,16 @@ class _CenteredState extends StatelessWidget {
       color:
           so.iconColor ??
           (destructive
-              ? t.destructiveInk
+              ? t.destructiveText
               : success
-              ? t.successInk
+              ? t.successText
               : t.mutedForeground),
     );
     final layered = so.textStyle;
     final titleType = (layered == null ? t.h3 : t.h3.merge(layered)).copyWith(
       color: so.foregroundColor,
     );
-    final rim = so.rim(null, t.hairline);
+    final rim = so.borderSide(null, t.hairline);
     final lift = so.lift(t, null);
     final panel =
         so.backgroundColor != null || rim != BorderSide.none || lift != null;
@@ -405,14 +405,14 @@ class _CenteredState extends StatelessWidget {
         children: <Widget>[
           if (spin) _Spin(child: glyph) else glyph,
           const SizedBox.square(dimension: MinimalSpacing.s12),
-          minimalWords(title, textAlign: TextAlign.center, style: titleType),
+          minimalText(title, textAlign: TextAlign.center, style: titleType),
           if (message != null) ...<Widget>[
             const SizedBox.square(dimension: MinimalSpacing.s4),
             ConstrainedBox(
               constraints: const BoxConstraints(
                 maxWidth: MinimalChromeMetrics.stateMeasure,
               ),
-              child: minimalWords(
+              child: minimalText(
                 message!,
                 textAlign: TextAlign.center,
                 style: t.bodySmall.c(t.mutedForeground),

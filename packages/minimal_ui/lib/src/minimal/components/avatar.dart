@@ -122,7 +122,7 @@ class MinimalAvatar extends StatelessWidget {
     // A disc in a row's register (up to 40) grows with the reader's text, as
     // the name beside it does; a larger one is a portrait and keeps its size.
     // A style's `minimumSize`, `fixedSize` and `maximumSize` hold it.
-    final box = so.faceSize(
+    final box = so.boxSize(
       Size.square(
         size > _rowMax ? size : MediaQuery.textScalerOf(context).scale(size),
       ),
@@ -181,7 +181,7 @@ class MinimalAvatar extends StatelessWidget {
     final ink = so.foregroundColor ?? colors.ink;
     // A faint ring in the face's own ink, so a quiet fill still reads as a
     // disc on the page ground.
-    final ring = so.rim(colors.ink.withValues(alpha: 0.18), t.hairline);
+    final ring = so.borderSide(colors.ink.withValues(alpha: 0.18), t.hairline);
     final plate = _plate(t, so);
     return Container(
       width: box.width,
@@ -292,10 +292,10 @@ class MinimalAvatarGroup extends StatelessWidget {
     final ground =
         so.side?.color ??
         so.sideColor ??
-        MinimalCard.groundOf(context) ??
+        MinimalCard.backgroundOf(context) ??
         t.background;
     final ring = so.side?.width ?? _ring;
-    final size = this.size ?? so.faceSize(const Size.square(24)).shortestSide;
+    final size = this.size ?? so.boxSize(const Size.square(24)).shortestSide;
     final OutlinedBorder? disc = so.shaped
         ? so.outline(t, RawCorner.full)
         : null;

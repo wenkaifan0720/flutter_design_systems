@@ -1,6 +1,6 @@
 /// How a table's columns share its width. MinimalTable and MinimalDataTable
 /// lay their columns out by this one plan, and stand on one ground when they
-/// scroll sideways ([MinimalTableGround]). Not exported.
+/// scroll sideways ([MinimalTableBackground]). Not exported.
 library;
 
 import 'dart:math' as math;
@@ -233,10 +233,10 @@ Map<int, double> _share(
 /// so a band or a rule drawn in the strip would fade with the words and
 /// stop short of the frame's edge; drawn here they reach it, and only the
 /// words fade. A row on one hands its ground to it through a
-/// [MinimalTableGroundRow] and paints none itself.
-class MinimalTableGround extends StatefulWidget {
+/// [MinimalTableBackgroundRow] and paints none itself.
+class MinimalTableBackground extends StatefulWidget {
   /// [child], the faded strip, on the table's ground.
-  const MinimalTableGround({super.key, required this.child});
+  const MinimalTableBackground({super.key, required this.child});
 
   /// The strip: an edge fade round a sideways scroll view.
   final Widget child;
@@ -247,10 +247,10 @@ class MinimalTableGround extends StatefulWidget {
       context.dependOnInheritedWidgetOfExactType<_GroundScope>() != null;
 
   @override
-  State<MinimalTableGround> createState() => _MinimalTableGroundState();
+  State<MinimalTableBackground> createState() => _MinimalTableGroundState();
 }
 
-class _MinimalTableGroundState extends State<MinimalTableGround> {
+class _MinimalTableGroundState extends State<MinimalTableBackground> {
   // Rows scrolling up and down under a held header move on the ground,
   // which draws them again; a sideways scroll moves nothing it draws.
   bool _scrolled(ScrollNotification n) {
@@ -343,14 +343,14 @@ class _RenderGround extends RenderProxyBox {
   }
 }
 
-/// One row of a table on a [MinimalTableGround]: [fill] across the frame
+/// One row of a table on a [MinimalTableBackground]: [fill] across the frame
 /// (the header's band, a picked row's wash), [top] and [bottom] rules on
 /// its edges, at [opacity] (a faded row's). [header] is the band, drawn over
 /// any row scrolled up under it. Off a ground it draws nothing; the row
 /// paints its own.
-class MinimalTableGroundRow extends SingleChildRenderObjectWidget {
+class MinimalTableBackgroundRow extends SingleChildRenderObjectWidget {
   /// [child]'s ground.
-  const MinimalTableGroundRow({
+  const MinimalTableBackgroundRow({
     super.key,
     this.fill,
     this.top = BorderSide.none,
@@ -494,4 +494,36 @@ class _RenderGroundRow extends RenderProxyBox {
       );
     }
   }
+}
+
+/// What a table that scrolls sideways stands on; the same as
+/// [MinimalTableBackground].
+@Deprecated(
+  'Use MinimalTableBackground. This was deprecated in minimal_ui 4.1.0.',
+)
+class MinimalTableGround extends MinimalTableBackground {
+  /// [child], the faded strip, on the table's background.
+  const MinimalTableGround({super.key, required super.child});
+
+  /// Whether a table background stands round [context]; the same as
+  /// [MinimalTableBackground.of].
+  static bool of(BuildContext context) => MinimalTableBackground.of(context);
+}
+
+/// One row of a table on a [MinimalTableBackground]; the same as
+/// [MinimalTableBackgroundRow].
+@Deprecated(
+  'Use MinimalTableBackgroundRow. This was deprecated in minimal_ui 4.1.0.',
+)
+class MinimalTableGroundRow extends MinimalTableBackgroundRow {
+  /// [child]'s background.
+  const MinimalTableGroundRow({
+    super.key,
+    super.fill,
+    super.top,
+    super.bottom,
+    super.opacity,
+    super.header,
+    super.child,
+  });
 }

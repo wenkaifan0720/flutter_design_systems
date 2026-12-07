@@ -233,7 +233,7 @@ class MinimalCodeBlock extends StatelessWidget {
 
     final well = Container(
       width: double.infinity,
-      constraints: so.faceBox(),
+      constraints: so.boxConstraints(),
       decoration: minimalFrame(
         so.outlineOr(t, RawCorner.small, t.shapes.small),
         fill: so.backgroundColor ?? t.sunken,
@@ -297,7 +297,7 @@ class MinimalCodeBlock extends StatelessWidget {
                 PositionedDirectional(
                   top: math.max(
                     t.hairline + top + lineBox / 2,
-                    minimalTapFloor(context) / 2,
+                    minimalTapTargetHeight(context) / 2,
                   ),
                   end: t.hairline + MinimalSpacing.s4,
                   child: FractionalTranslation(
@@ -403,7 +403,7 @@ class MinimalKbd extends StatelessWidget {
       label: spokenName(keyLabel),
       child: ExcludeSemantics(
         child: Container(
-          constraints: so.faceBox(
+          constraints: so.boxConstraints(
             const BoxConstraints(
               minWidth: _CodeMetrics.kbdHeight,
               minHeight: _CodeMetrics.kbdHeight,

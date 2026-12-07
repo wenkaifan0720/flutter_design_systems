@@ -13,8 +13,9 @@ import '../helpers/tap_band.dart';
 ///
 /// Enter, Space and a tap invoke [onPressed]. A pressed control takes a
 /// light wash. Keyboard focus draws a 2 px outline using the theme’s accent.
-/// [shape] or [radius] determines both outlines. Supply [face] and [ink] for
-/// a colored surface so feedback can preserve its label contrast.
+/// [shape] or [radius] determines both outlines. Supply [backgroundColor] and
+/// [foregroundColor] for a coloured control so the press keeps its label's
+/// contrast.
 ///
 /// Use [builder] to resolve the child's appearance for each [WidgetState].
 /// Set [enabled] to false for an unavailable control: it dims, takes no
@@ -60,15 +61,21 @@ class MinimalPressable extends StatefulWidget {
     this.focusInside,
     this.focusNode,
     this.autofocus = false,
-    this.face,
-    this.ink,
+    Color? backgroundColor,
+    Color? foregroundColor,
     this.outset,
     this.tapTarget = true,
     this.tapAlignment,
+    @Deprecated('Use backgroundColor. This was deprecated in minimal_ui 4.1.0.')
+    Color? face,
+    @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
+    Color? ink,
   }) : assert(
          (child == null) != (builder == null),
          'a pressable takes a child or a builder, one of them',
-       );
+       ),
+       backgroundColor = backgroundColor ?? face,
+       foregroundColor = foregroundColor ?? ink;
 
   /// What the control shows, whatever its state.
   final Widget? child;
@@ -146,13 +153,22 @@ class MinimalPressable extends StatefulWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The fill the press wash lands on (a filled button's), and [ink] its
-  /// words' ink: the wash deepens a light or mid face and lifts a dark one
-  /// ([minimalPressInk]). Null reads the page's ground and ink.
-  final Color? face;
+  /// The control's own fill (a filled button's), which the press overlay
+  /// lands on: the overlay deepens a light or mid fill and lifts a dark one
+  /// ([minimalPressColor]). Null reads the page's background.
+  final Color? backgroundColor;
 
-  /// The ink of the [face]'s words.
-  final Color? ink;
+  /// The colour of the text on [backgroundColor]. Null reads the page's text
+  /// colour.
+  final Color? foregroundColor;
+
+  /// The same as [backgroundColor].
+  @Deprecated('Use backgroundColor. This was deprecated in minimal_ui 4.1.0.')
+  Color? get face => backgroundColor;
+
+  /// The same as [foregroundColor].
+  @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
+  Color? get ink => foregroundColor;
 
   /// Whether the control is laid out at least the tap-target floor
   /// ([RawTapTargetPadding]); false for a part whose larger control lays the
@@ -235,8 +251,12 @@ class MinimalPressable extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(ColorProperty('face', face, defaultValue: null))
-      ..add(ColorProperty('ink', ink, defaultValue: null))
+      ..add(
+        ColorProperty('backgroundColor', backgroundColor, defaultValue: null),
+      )
+      ..add(
+        ColorProperty('foregroundColor', foregroundColor, defaultValue: null),
+      )
       ..add(
         FlagProperty(
           'tapTarget',
@@ -364,8 +384,8 @@ class _MinimalPressableState extends State<MinimalPressable> {
               shape: widget.shape,
               style: widget.style,
               focusInside: widget.focusInside,
-              face: widget.face,
-              ink: widget.ink,
+              backgroundColor: widget.backgroundColor,
+              foregroundColor: widget.foregroundColor,
               outset: widget.outset,
               child: child,
             ),

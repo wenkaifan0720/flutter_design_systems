@@ -316,7 +316,7 @@ class MinimalResizable extends StatelessWidget {
                 ? t.borderStrong
                 : t.border);
         final weight = own?.width ?? (ring ? t.focusWidth : t.hairline);
-        final upright = ds.faceSize(const Size(12, 24));
+        final upright = ds.boxSize(const Size(12, 24));
         final grip = across ? upright : upright.flipped;
         final gripShape = ds.outlineOr(t, RawCorner.extraSmall, t.shapes.mark);
         // A share of the run lands the divider between pixels; it is drawn
@@ -344,7 +344,7 @@ class MinimalResizable extends StatelessWidget {
                     decoration: minimalFrame(
                       gripShape,
                       fill: ds.backgroundColor ?? t.card,
-                      side: minimalLineSide(line, t.rim),
+                      side: minimalLineSide(line, t.borderWidth),
                       shadows: ds.lift(t, null),
                     ),
                     // The grip names the divider as a control: the theme's

@@ -52,7 +52,7 @@ class MinimalIconTile extends StatelessWidget {
     final so = RawStyleOf([style, t.components.iconTile], const {});
     final colors = t.tone(tone);
     final neutral = tone == MinimalTone.neutral;
-    final size = this.size ?? so.faceSize(const Size.square(28)).shortestSide;
+    final size = this.size ?? so.boxSize(const Size.square(28)).shortestSide;
     final edge = so.sideColor;
     final glyph = size >= 40
         ? MinimalIconSize.i20

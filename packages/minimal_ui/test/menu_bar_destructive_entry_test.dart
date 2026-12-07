@@ -47,8 +47,8 @@ void main() {
       await tester.tap(find.text('Edit'));
       await tester.pumpAndSettle();
       final t = MinimalThemeData.standard(brightness);
-      expect(_ink(tester, 'Delete'), t.destructiveInk);
-      expect(_ink(tester, 'Rename'), isNot(t.destructiveInk));
+      expect(_ink(tester, 'Delete'), t.destructiveText);
+      expect(_ink(tester, 'Rename'), isNot(t.destructiveText));
     });
   }
 }

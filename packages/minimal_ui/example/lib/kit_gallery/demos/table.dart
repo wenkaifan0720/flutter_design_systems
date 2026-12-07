@@ -223,7 +223,7 @@ class _Flag extends StatelessWidget {
         Flexible(
           child: Text(
             'Urgent',
-            style: t.caption.medium.c(t.destructiveInk),
+            style: t.caption.medium.c(t.destructiveText),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

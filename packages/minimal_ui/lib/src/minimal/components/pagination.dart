@@ -253,7 +253,7 @@ class _PageCell extends StatelessWidget {
       style: so.press,
       semanticLabel: label,
       child: Container(
-        constraints: so.faceBox(
+        constraints: so.boxConstraints(
           BoxConstraints(minWidth: size, minHeight: size),
         ),
         padding:
@@ -265,7 +265,7 @@ class _PageCell extends StatelessWidget {
           side:
               so.side ??
               (current || edge != null
-                  ? minimalLineSide(edge ?? t.input, t.rim)
+                  ? minimalLineSide(edge ?? t.input, t.borderWidth)
                   : BorderSide.none),
           shadows: so.lift(t, null),
         ),
@@ -443,8 +443,8 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
     final so = RawStyleOf(styles, const {});
     final on = RawStyleOf(styles, {WidgetState.selected});
     final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
-    final rim = so.rim(null, t.hairline);
-    final dot = so.faceSize(const Size.square(MinimalPageDots._dot));
+    final rim = so.borderSide(null, t.hairline);
+    final dot = so.boxSize(const Size.square(MinimalPageDots._dot));
     const grow = MinimalPageDots._long - MinimalPageDots._dot;
     final air =
         so.paddingIn(context) ??
@@ -530,7 +530,7 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
           // Laid out at the floor round the dots, a tap in the room landing
           // on the nearest dot's side of the current one.
           child: MinimalTapBand(
-            across: count * _pitch,
+            childWidth: count * _pitch,
             child: Builder(
               builder: (context) => GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -540,7 +540,7 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
                   decoration: minimalRingFrame(
                     shape,
                     ring: _focus ? t.ring : null,
-                    ground: minimalGround(context),
+                    gapColor: minimalBackgroundColor(context),
                     width: t.focusWidth,
                   ),
                   child: dots,
@@ -624,7 +624,7 @@ class MinimalStepProgress extends StatelessWidget {
       if (i > current) WidgetState.disabled,
     };
     final so = RawStyleOf(styles, const {});
-    final mark = so.faceSize(const Size.square(_mark)).shortestSide;
+    final mark = so.boxSize(const Size.square(_mark)).shortestSide;
     final air =
         so.paddingIn(context) ??
         const EdgeInsets.symmetric(horizontal: MinimalSpacing.s4);
@@ -687,7 +687,7 @@ class MinimalStepProgress extends StatelessWidget {
         Widget name(int i) {
           final named = RawStyleOf(styles, stateOf(i));
           return ExcludeSemantics(
-            child: minimalWords(
+            child: minimalText(
               labelBuilder?.call(context, i) ?? Text(steps[i]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -822,7 +822,7 @@ class _StepMark extends StatelessWidget {
                       : current
                       ? t.foreground
                       : t.input),
-              width: current ? t.focusWidth * 0.75 : t.rim,
+              width: current ? t.focusWidth * 0.75 : t.borderWidth,
             ),
         shadows: so.lift(t, null),
       ),

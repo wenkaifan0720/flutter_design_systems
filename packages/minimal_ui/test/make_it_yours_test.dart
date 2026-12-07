@@ -99,7 +99,7 @@ void main() {
         .descendant(
           of: find.byType(MinimalButton),
           matching: find.byWidgetPredicate(
-            (w) => w.runtimeType.toString() == 'MinimalFace',
+            (w) => w.runtimeType.toString() == 'MinimalAnimatedBox',
           ),
         )
         .first;

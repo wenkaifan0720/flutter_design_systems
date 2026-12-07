@@ -68,7 +68,7 @@ class MinimalTimeline extends StatelessWidget {
         t,
         Padding(
           padding: const EdgeInsets.symmetric(vertical: _ActivityMetrics.pad),
-          child: minimalWords(
+          child: minimalText(
             emptyLabel ?? Text(MinimalLocalizations.of(context).noActivity),
             style: so.text(
               t.bodySmall,
@@ -305,10 +305,10 @@ class MinimalActivity extends StatelessWidget {
     final faced = so.backgroundColor != null || face != null || lift != null;
     // An entry that opens stands at least the tap floor (40 at a finger),
     // its lines centred in it.
-    final box = so.faceBox(
+    final box = so.boxConstraints(
       onPressed == null
           ? null
-          : BoxConstraints(minHeight: minimalTapFloor(context)),
+          : BoxConstraints(minHeight: minimalTapTargetHeight(context)),
     );
     final row = Container(
       constraints: box == const BoxConstraints() ? null : box,

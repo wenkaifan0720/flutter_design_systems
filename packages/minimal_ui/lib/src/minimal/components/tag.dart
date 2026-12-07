@@ -41,7 +41,7 @@ class MinimalToneColors {
     required this.indicator,
   });
 
-  /// Text and thin-glyph colour: the tone's ink role (`successInk`, ...),
+  /// Text and thin-glyph colour: the tone's ink role (`successText`, ...),
   /// which clears AA on the page ground and on [background].
   final Color foreground;
 
@@ -64,22 +64,22 @@ extension MinimalToneTheme on MinimalThemeData {
       indicator: mutedForeground,
     ),
     MinimalTone.primary => MinimalToneColors(
-      foreground: primaryInk,
+      foreground: primaryText,
       background: primarySubtle,
       indicator: primary,
     ),
     MinimalTone.success => MinimalToneColors(
-      foreground: successInk,
+      foreground: successText,
       background: successSubtle,
       indicator: success,
     ),
     MinimalTone.warning => MinimalToneColors(
-      foreground: warningInk,
+      foreground: warningText,
       background: warningSubtle,
       indicator: warning,
     ),
     MinimalTone.destructive => MinimalToneColors(
-      foreground: destructiveInk,
+      foreground: destructiveText,
       background: destructiveSubtle,
       indicator: destructive,
     ),
@@ -165,7 +165,7 @@ class MinimalTag extends StatelessWidget {
     // mark of colour and keeps its 6 px.
     final scale = MediaQuery.textScalerOf(context);
     return Container(
-      constraints: so.faceBox(const BoxConstraints(minHeight: height)),
+      constraints: so.boxConstraints(const BoxConstraints(minHeight: height)),
       padding:
           so.paddingIn(context) ??
           const EdgeInsets.symmetric(
@@ -205,7 +205,7 @@ class MinimalTag extends StatelessWidget {
           ],
           Flexible(
             child: minimalCapLabel(
-              minimalWords(
+              minimalText(
                 label,
                 style: so.text(t.caption.medium, ink),
                 maxLines: 1,

@@ -214,7 +214,7 @@ class MinimalListTile extends StatelessWidget {
     final start = rtl ? side.right : side.left;
     final end = rtl ? side.left : side.right;
     final titleColor = destructive
-        ? t.destructiveInk
+        ? t.destructiveText
         : muted
         ? t.mutedForeground
         : so.foregroundColor ?? t.foreground;
@@ -242,7 +242,7 @@ class MinimalListTile extends StatelessWidget {
     final Widget? metaText = meta == null
         ? null
         : minimalCapLabel(
-            minimalWords(
+            minimalText(
               meta,
               style: t.mono.c(t.mutedForeground),
               maxLines: 1,
@@ -265,7 +265,7 @@ class MinimalListTile extends StatelessWidget {
           // its capitals; over a subtitle it keeps its line.
           if (sub == null && below == null)
             minimalCapLabel(
-              minimalWords(
+              minimalText(
                 title,
                 style: titleStyle,
                 maxLines: 1,
@@ -273,7 +273,7 @@ class MinimalListTile extends StatelessWidget {
               ),
             )
           else
-            minimalWords(
+            minimalText(
               title,
               style: titleStyle,
               maxLines: 1,
@@ -281,7 +281,7 @@ class MinimalListTile extends StatelessWidget {
             ),
           if (sub != null) ...[
             const SizedBox.square(dimension: MinimalSpacing.s2),
-            minimalWords(
+            minimalText(
               sub,
               style: caption,
               maxLines: 1,
@@ -342,17 +342,17 @@ class MinimalListTile extends StatelessWidget {
             so.depth != null
         ? so.outline(t, RawCorner.none)
         : null;
-    final row = MinimalFace(
+    final row = MinimalAnimatedBox(
       decoration: face == null
           ? BoxDecoration(color: fill)
           : minimalFrame(
               face,
               fill: fill,
-              side: so.rim(null, t.rim),
+              side: so.borderSide(null, t.borderWidth),
               shadows: so.lift(t, null),
             ),
       builder: (context, _) => Container(
-        constraints: so.faceBox(
+        constraints: so.boxConstraints(
           BoxConstraints(
             // A row that presses stands at least the tap floor: a finger's
             // 40 whatever the density; the dense 36 holds for a pointer.
@@ -361,7 +361,7 @@ class MinimalListTile extends StatelessWidget {
               onTap == null
                   ? 0
                   : math.max(
-                      minimalTapFloor(context),
+                      minimalTapTargetHeight(context),
                       so.tapTargetSize?.height ?? 0,
                     ),
             ),
@@ -376,7 +376,7 @@ class MinimalListTile extends StatelessWidget {
                   glyph,
                   size: glyphSize,
                   color: destructive
-                      ? t.destructiveInk
+                      ? t.destructiveText
                       : iconColor ?? so.iconColor,
                 ),
               ),

@@ -741,7 +741,7 @@ void main() {
       await tester.tap(find.text('Undo'));
       expect(undone, 1);
       final undo = tester.widget<Text>(find.text('Undo'));
-      expect(undo.style?.color, _light.primaryInk);
+      expect(undo.style?.color, _light.primaryText);
     });
   });
 }

@@ -93,7 +93,7 @@ class MinimalBadge extends StatelessWidget {
           t.focusWidth,
         ).copyWith(strokeAlign: BorderSide.strokeAlignOutside);
     final least = so.minimumSize;
-    final dot = so.faceSize(Size(least?.width ?? _dot, least?.height ?? _dot));
+    final dot = so.boxSize(Size(least?.width ?? _dot, least?.height ?? _dot));
     final mark = n == null
         ? Container(
             width: dot.width,
@@ -103,7 +103,7 @@ class MinimalBadge extends StatelessWidget {
         : Container(
             // A style's `fixedSize` and `maximumSize` hold the capsule as
             // `minimumSize` grows it.
-            constraints: so.faceBox(
+            constraints: so.boxConstraints(
               BoxConstraints(
                 minWidth: least?.width ?? _height,
                 minHeight: least?.height ?? _height,

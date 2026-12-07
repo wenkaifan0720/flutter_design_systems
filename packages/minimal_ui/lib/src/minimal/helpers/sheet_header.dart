@@ -54,7 +54,10 @@ class MinimalSheetHeader extends StatelessWidget {
     // The band is as tall as the close's whole target: the tap floor in
     // force, never less than its square with 4 px of air each side.
     return SizedBox(
-      height: math.max(minimalTapFloor(context), square + MinimalSpacing.s8),
+      height: math.max(
+        minimalTapTargetHeight(context),
+        square + MinimalSpacing.s8,
+      ),
       child: Padding(
         padding: EdgeInsetsDirectional.only(
           start: MinimalChromeMetrics.sheetPad,
@@ -83,7 +86,7 @@ class MinimalSheetHeader extends StatelessWidget {
                       side: minimalLineSide(t.border, t.hairline),
                     ),
                     child: minimalCapLabel(
-                      minimalWords(
+                      minimalText(
                         scope,
                         style: t.bodySmall.medium.c(t.foreground),
                         maxLines: 1,
@@ -96,7 +99,7 @@ class MinimalSheetHeader extends StatelessWidget {
               ],
               Expanded(
                 child: minimalCapLabel(
-                  minimalWords(
+                  minimalText(
                     title ?? const Text(''),
                     style: scope == null
                         ? t.h3

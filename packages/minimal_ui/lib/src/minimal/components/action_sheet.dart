@@ -97,7 +97,7 @@ class MinimalActionSheet extends StatelessWidget {
     final shape = MinimalBottomSheet.shapeOf(t, floating: true, style: layered);
     // The rows stand inside the card's rim, so a row's corners are the
     // card's moved in by it: concentric.
-    final rim = so.side?.width ?? t.rim;
+    final rim = so.side?.width ?? t.borderWidth;
     final title = this.title;
     final message = this.message;
     final header = title != null || message != null;
@@ -118,13 +118,13 @@ class MinimalActionSheet extends StatelessWidget {
           child: Column(
             children: [
               if (title != null)
-                minimalWords(
+                minimalText(
                   title,
                   textAlign: TextAlign.center,
                   style: t.bodySmall.medium.c(t.foreground),
                 ),
               if (message != null)
-                minimalWords(
+                minimalText(
                   message,
                   textAlign: TextAlign.center,
                   style: t.bodySmall.c(t.mutedForeground),
@@ -221,7 +221,7 @@ class _Row extends StatelessWidget {
       {if (action.onPressed == null) WidgetState.disabled},
     );
     final ink = action.destructive
-        ? t.destructiveInk
+        ? t.destructiveText
         : (quiet ? t.mutedForeground : so.foregroundColor ?? t.foreground);
     final icon = action.icon;
     return MinimalPressable(
@@ -229,10 +229,10 @@ class _Row extends StatelessWidget {
       autofocus: autofocus,
       enabled: action.onPressed != null,
       shape: shape,
-      style: so.pressWash,
+      style: so.pressStyle,
       focusInside: true,
       child: Container(
-        constraints: so.faceBox(
+        constraints: so.boxConstraints(
           BoxConstraints(minHeight: t.density.height(48)),
         ),
         padding:
@@ -260,7 +260,7 @@ class _Row extends StatelessWidget {
             ],
             Flexible(
               child: minimalCapLabel(
-                minimalWords(action.label, style: so.text(t.body, ink)),
+                minimalText(action.label, style: so.text(t.body, ink)),
               ),
             ),
           ],

@@ -116,7 +116,7 @@ class _MinimalLinearProgressIndicatorState
     _run();
     final t = context.minimalTheme;
     final so = RawStyleOf([widget.style, t.components.progress], const {});
-    final size = so.faceSize(
+    final size = so.boxSize(
       Size(
         double.infinity,
         widget.height ?? MinimalLinearProgressIndicator.thickness,
@@ -126,7 +126,7 @@ class _MinimalLinearProgressIndicatorState
     final fill = so.foregroundColor ?? t.tone(widget.tone).indicator;
     final track = so.backgroundColor ?? t.border;
     final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
-    final ring = so.rim(null, t.hairline);
+    final ring = so.borderSide(null, t.hairline);
     Widget ringed(Widget bar) => ring == BorderSide.none
         ? bar
         : DecoratedBox(

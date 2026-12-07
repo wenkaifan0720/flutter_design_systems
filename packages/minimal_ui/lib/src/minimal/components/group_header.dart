@@ -149,7 +149,7 @@ class MinimalSectionHeader extends StatelessWidget {
           // Figures, written left to right whatever the line's direction:
           // `71 / 82` keeps its order in Arabic.
           minimalCapLabel(
-            minimalWords(
+            minimalText(
               end,
               style: t.mono.medium.c(t.mutedForeground),
               textDirection: TextDirection.ltr,
@@ -180,8 +180,8 @@ class MinimalSectionHeader extends StatelessWidget {
         // A header that folds its group stands at least the tap floor (40
         // at a finger), its words centred in it.
         child: Container(
-          constraints: so.faceBox(
-            BoxConstraints(minHeight: minimalTapFloor(context)),
+          constraints: so.boxConstraints(
+            BoxConstraints(minHeight: minimalTapTargetHeight(context)),
           ),
           alignment: AlignmentDirectional.centerStart,
           padding: !split

@@ -182,7 +182,7 @@ class _MinimalDisclosureState extends State<MinimalDisclosure> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                minimalWords(
+                minimalText(
                   widget.title,
                   style: so.text(
                     t.body.medium,
@@ -190,7 +190,7 @@ class _MinimalDisclosureState extends State<MinimalDisclosure> {
                   ),
                 ),
                 if (subtitle != null)
-                  minimalWords(
+                  minimalText(
                     subtitle,
                     style: t.bodySmall.c(t.mutedForeground),
                   ),
@@ -236,7 +236,7 @@ class _MinimalDisclosureState extends State<MinimalDisclosure> {
             },
             child: ExcludeSemantics(
               child: ConstrainedBox(
-                constraints: so.faceBox(
+                constraints: so.boxConstraints(
                   BoxConstraints(
                     minHeight: math.max(
                       t.rowHeight,

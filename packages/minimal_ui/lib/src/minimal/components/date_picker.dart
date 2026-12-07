@@ -265,7 +265,7 @@ class MinimalDatePicker extends StatefulWidget {
 /// padding; the two time columns), a time column's 32 px items.
 abstract final class _DateMetrics {
   static double dayOf(BuildContext context) =>
-      math.max(minimalTapFloor(context), dayMark + MinimalSpacing.s8);
+      math.max(minimalTapTargetHeight(context), dayMark + MinimalSpacing.s8);
   static const double dayMark = MinimalChromeMetrics.control;
   static const double popoverPad = MinimalSpacing.s8;
   static double calendarWidthOf(BuildContext context) =>
@@ -475,7 +475,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       // colour, as a text field's does.
       final wrong = MinimalFieldErrorScope.of(context);
       final face = Container(
-        constraints: so.faceBox(
+        constraints: so.boxConstraints(
           const BoxConstraints(minHeight: MinimalChromeMetrics.controlSm),
         ),
         padding: so.paddingIn(context) ?? MinimalInsets.horizontal8,
@@ -680,7 +680,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
           '${widget.labelText}, '
           '${mode == MinimalDatePickerMode.time ? MinimalLocalizations.of(context).time : MinimalLocalizations.of(context).date}';
       final face = Container(
-        constraints: so.faceBox(BoxConstraints(minHeight: height)),
+        constraints: so.boxConstraints(BoxConstraints(minHeight: height)),
         padding:
             so.paddingIn(context) ??
             t.density.padding(
@@ -689,7 +689,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
         decoration: minimalFrame(
           shape,
           fill: so.backgroundColor ?? (enabled ? t.card : t.sunken),
-          side: so.rim(wrong ? t.destructive : t.border, t.rim),
+          side: so.borderSide(wrong ? t.destructive : t.border, t.borderWidth),
           shadows: so.lift(t, null),
         ),
         child: Row(
@@ -936,14 +936,14 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                     ? minimalRingFrame(
                         cell,
                         ring: t.ring,
-                        ground: minimalGround(context),
+                        gapColor: minimalBackgroundColor(context),
                         width: t.focusWidth,
                       )
                     : null,
                 child: ExcludeSemantics(
                   child: minimalTodayMark(
                     today: isToday,
-                    ink: ink,
+                    color: ink,
                     figure: Text(
                       words.digits(n),
                       style: (selected ? t.monoValue.medium : t.monoValue).c(
@@ -1254,14 +1254,14 @@ class _TimeColumnState extends State<_TimeColumn> {
             decoration: minimalFrame(
               cell,
               side: selected
-                  ? minimalLineSide(t.foreground, t.rim)
+                  ? minimalLineSide(t.foreground, t.borderWidth)
                   : BorderSide.none,
             ),
             foregroundDecoration: selected && _focus
                 ? minimalRingFrame(
                     cell,
                     ring: t.ring,
-                    ground: minimalGround(context),
+                    gapColor: minimalBackgroundColor(context),
                     width: t.focusWidth,
                   )
                 : null,

@@ -362,7 +362,7 @@ double _fieldAir(BuildContext context) {
     context,
     t.density.height(MinimalChromeMetrics.control),
   );
-  return math.max(0, (minimalTapFloor(context) - box) / 2);
+  return math.max(0, (minimalTapTargetHeight(context) - box) / 2);
 }
 
 /// The shown palette's card: the surface on `shapes.large` with its rim and
@@ -391,7 +391,7 @@ class _Card extends StatelessWidget {
             decoration: minimalFrame(
               shape,
               fill: t.card,
-              side: minimalLineSide(t.border, t.rim),
+              side: minimalLineSide(t.border, t.borderWidth),
               shadows: t.shadowLg,
             ),
             child: minimalClip(
@@ -517,24 +517,28 @@ class _ResultRow extends StatelessWidget {
             // A style's `minimumSize`, `fixedSize` and `maximumSize` hold
             // the row (the tap floor still holds under a finger).
             constraints: so
-                .faceBox(
+                .boxConstraints(
                   BoxConstraints(
                     minHeight: minimalGrownHeight(context, t.rowHeightCompact),
                   ),
                 )
-                .enforce(BoxConstraints(minHeight: minimalTapFloor(context))),
+                .enforce(
+                  BoxConstraints(minHeight: minimalTapTargetHeight(context)),
+                ),
             padding:
                 so.paddingIn(context) ??
                 const EdgeInsets.symmetric(horizontal: _CommandMetrics.rowPad),
             decoration: minimalFrame(
               shape,
               fill: so.backgroundColor ?? (highlighted ? t.selection : null),
-              side: so.rim(null, t.rim),
+              side: so.borderSide(null, t.borderWidth),
             ),
             foregroundDecoration: pressed
                 ? minimalFrame(
                     shape,
-                    fill: so.wash ?? t.foreground.withValues(alpha: 0.06),
+                    fill:
+                        so.resolvedOverlayColor ??
+                        t.foreground.withValues(alpha: 0.06),
                   )
                 : null,
             child: Row(

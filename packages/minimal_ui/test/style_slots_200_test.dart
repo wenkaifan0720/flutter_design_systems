@@ -14,7 +14,7 @@ Finder _face(Type part) => find
     .descendant(
       of: find.byType(part),
       matching: find.byWidgetPredicate(
-        (w) => w.runtimeType.toString() == 'MinimalFace',
+        (w) => w.runtimeType.toString() == 'MinimalAnimatedBox',
       ),
     )
     .first;
@@ -35,7 +35,7 @@ BoxDecoration _decorationOf(WidgetTester tester, Finder finder) {
   final decoration = switch (widget) {
     AnimatedContainer(:final decoration) => decoration,
     Container(:final decoration) => decoration,
-    // MinimalFace, the parts' private face.
+    // MinimalAnimatedBox, the parts' private face.
     _ => (widget as dynamic).decoration as Decoration?,
   };
   return decoration! as BoxDecoration;

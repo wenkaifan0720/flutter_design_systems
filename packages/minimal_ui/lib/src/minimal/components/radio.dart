@@ -133,7 +133,7 @@ class MinimalRadio extends StatelessWidget {
     final layers = <MinimalStyle?>[style, t.components.radio];
     final duration = MinimalMotion.of(context).fast;
     final rest = RawStyleOf(layers, const {});
-    final box = rest.faceSize(Size.square(size));
+    final box = rest.boxSize(Size.square(size));
     final own = _disc(t, rest);
     Widget mark(Set<WidgetState> states) {
       final so = RawStyleOf(layers, states);
@@ -148,7 +148,7 @@ class MinimalRadio extends StatelessWidget {
         decoration: minimalFrame(
           shape,
           fill: so.backgroundColor ?? t.card,
-          side: so.rim(selected ? t.primary : t.input, t.rim),
+          side: so.borderSide(selected ? t.primary : t.input, t.borderWidth),
         ),
         child: AnimatedScale(
           // The dot arrives by size alone, no bounce.
@@ -423,7 +423,7 @@ class _OptionState<T> extends State<_Option<T>> {
     final mark = RawStyleOf([
       style,
       t.components.radio,
-    ], const {}).faceSize(const Size.square(16)).height;
+    ], const {}).boxSize(const Size.square(16)).height;
     final middle = math.max(_Option._lineMiddle, mark / 2);
     // The whole option is the control, as a radio list tile is: a tap, the
     // click cursor and the press wash anywhere on its mark or its words,
@@ -434,7 +434,7 @@ class _OptionState<T> extends State<_Option<T>> {
       constraints: BoxConstraints(
         minHeight: math.max(
           t.density.height(MinimalChromeMetrics.row - MinimalSpacing.s8),
-          minimalTapFloor(context),
+          minimalTapTargetHeight(context),
         ),
       ),
       // In a column the option spans it (the column stretches it); along a
@@ -463,7 +463,7 @@ class _OptionState<T> extends State<_Option<T>> {
                   children: [
                     // The option's words: the style's `textStyle` over the
                     // body.
-                    minimalWords(
+                    minimalText(
                       option.label,
                       style: RawStyleOf([
                         style,
@@ -471,7 +471,7 @@ class _OptionState<T> extends State<_Option<T>> {
                       ], const {}).text(t.body, t.foreground),
                     ),
                     if (description != null)
-                      minimalWords(
+                      minimalText(
                         description,
                         style: t.bodySmall.c(t.mutedForeground),
                       ),

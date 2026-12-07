@@ -184,7 +184,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
     // The options' words start on the field's value.
     final start = _rowStart(
       context,
-      minimalFieldWordsStart(context, style, icon: icon != null),
+      minimalFieldTextStart(context, style, icon: icon != null),
       listStyle,
     );
     // A loading or failed search's line, where the rows would stand.
@@ -537,7 +537,7 @@ class _MinimalMultiSelectState<T extends Object>
     // the box's rim and inset, a tag's hairline and its leading air.
     final tagBox = RawStyleOf([widget.style, t.components.textField], const {});
     final inset =
-        tagBox.rim(t.border, t.rim).width +
+        tagBox.borderSide(t.border, t.borderWidth).width +
         (tagBox.paddingIn(context) ?? _tagBoxInset)
             .resolve(Directionality.of(context))
             .top;
@@ -556,10 +556,10 @@ class _MinimalMultiSelectState<T extends Object>
     );
     // The tap floor where the field stands: inside it the field's own parts
     // read none, so its runs of tags space themselves by this one.
-    final tapFloor = minimalTapFloor(context);
+    final tapFloor = minimalTapTargetHeight(context);
     final start = _rowStart(
       context,
-      tagBox.rim(t.border, t.rim).width +
+      tagBox.borderSide(t.border, t.borderWidth).width +
           _startOf(
             tagBox.paddingIn(context) ?? _tagBoxInset,
             Directionality.of(context),
@@ -590,7 +590,7 @@ class _MinimalMultiSelectState<T extends Object>
         ),
         foregroundDecoration: minimalStateLayer(t, shape, {
           if (tag.focused) WidgetState.focused,
-        }, ground: minimalGround(context)),
+        }, gapColor: minimalBackgroundColor(context)),
         // A tap on the tag's rim lands inside, on the part under it: the
         // rim is the remove key's too, not a pixel no tap reaches.
         child: MinimalTapReach(
@@ -646,13 +646,13 @@ class _MinimalMultiSelectState<T extends Object>
           decoration: minimalFrame(
             shape,
             fill: so.backgroundColor ?? (states.off ? t.sunken : t.card),
-            side: so.rim(
+            side: so.borderSide(
               states.wrong
                   ? t.destructive
                   : within
                   ? t.ring
                   : t.border,
-              t.rim,
+              t.borderWidth,
             ),
           ),
           foregroundDecoration: minimalFocusEdge(
@@ -796,7 +796,7 @@ class _MinimalMultiSelectState<T extends Object>
                       child: DefaultTextStyle.merge(
                         style: t.caption.c(
                           parts.errorText != null
-                              ? t.destructiveInk
+                              ? t.destructiveText
                               : t.mutedForeground,
                         ),
                         child: message,

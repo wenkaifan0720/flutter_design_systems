@@ -27,7 +27,7 @@ void main() {
       return true;
     });
     expect(spans, hasLength(1));
-    expect(spans.single.style?.color, t.primaryInk);
+    expect(spans.single.style?.color, t.primaryText);
     expect(spans.single.style?.decoration, TextDecoration.underline);
     expect(
       find.descendant(

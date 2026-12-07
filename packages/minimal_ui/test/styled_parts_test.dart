@@ -357,7 +357,7 @@ void main() {
         // The chosen segment is a hairline in the ink, not a raised fill.
         BoxDecoration(
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: t.foreground, width: t.rim),
+          border: Border.all(color: t.foreground, width: t.borderWidth),
         ),
         1,
       ),

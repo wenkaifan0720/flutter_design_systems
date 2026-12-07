@@ -31,7 +31,7 @@ void main() {
       });
 
       test("$where: the accent's ink stays in its own hue", () {
-        expect(_hueApart(t.primaryInk, accent), lessThan(2.5));
+        expect(_hueApart(t.primaryText, accent), lessThan(2.5));
       });
     }
   }

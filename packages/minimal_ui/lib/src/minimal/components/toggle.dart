@@ -122,7 +122,7 @@ typedef _SwitchGeometry = ({
 /// `maximumSize` over the 32 × 18 track, its `padding` the room round the
 /// thumb (2 px by default).
 _SwitchGeometry _geometry(RawStyleOf so, TextDirection direction) {
-  final box = so.faceSize(_trackSize);
+  final box = so.boxSize(_trackSize);
   final inset = so.padding(direction) ?? const EdgeInsets.all(_inset);
   final thumb = math.max(0.0, box.height - inset.vertical);
   return (
@@ -277,11 +277,11 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     final hovered =
         states.contains(WidgetState.hovered) &&
         !states.contains(WidgetState.pressed) &&
-        now.wash == null;
+        now.resolvedOverlayColor == null;
     return minimalFrame(
       now.shape ?? track,
       fill: fill,
-      side: now.rim(null, t.rim),
+      side: now.borderSide(null, t.borderWidth),
       shadows: hovered
           ? [
               BoxShadow(
@@ -324,7 +324,7 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
           // The words by their capitals, on the track's middle.
           child: ExcludeSemantics(
             child: minimalCapLabel(
-              minimalWords(
+              minimalText(
                 label,
                 // The ink on or off: the quiet ink would read as disabled.
                 style: rest.text(

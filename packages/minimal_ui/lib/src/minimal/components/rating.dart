@@ -209,7 +209,7 @@ class _MinimalRatingState extends State<MinimalRating> {
     final ink = so.iconColor ?? so.foregroundColor ?? t.foreground;
     final rimSide = so.side;
     final edge = rimSide?.color ?? so.sideColor ?? t.input;
-    final stroke = rimSide?.width ?? t.rim;
+    final stroke = rimSide?.width ?? t.borderWidth;
     final value = widget.value.clamp(0.0, widget.max.toDouble());
     final cell = size + MinimalSpacing.s4;
     final l = MinimalLocalizations.of(context);
@@ -269,7 +269,7 @@ class _MinimalRatingState extends State<MinimalRating> {
                             FocusHighlightMode.traditional
                     ? t.ring
                     : null,
-                ground: minimalGround(context),
+                gapColor: minimalBackgroundColor(context),
                 width: t.focusWidth,
               ),
               child: stars,

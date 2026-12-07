@@ -1,28 +1,28 @@
-/// Minimal's one motion for a change of state: a part's face lerps.
+/// Minimal's one motion for a change of state: a part's box lerps.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// A part's face, which moves to each new state the way Minimal moves: a
-/// short plain fade. The face's whole style (its decoration, so its fill,
-/// rim, ring and any shadow, and the [ink] its words and glyph are drawn
-/// in) lerps from where it is to where the new state puts it, in
-/// [MinimalMotion.base] on [MinimalMotion.curve]. It is an implicit
+/// A part's box, which moves to each new state the way Minimal moves: a
+/// short plain fade. The box's whole style (its decoration, so its fill,
+/// border, focus ring and any shadow, and the [foregroundColor] its text and
+/// icon are drawn in) lerps from where it is to where the new state puts it,
+/// in [MinimalMotion.base] on [MinimalMotion.curve]. It is an implicit
 /// animation over the style, not a tween per widget, so a change that comes
-/// mid-way turns from where the face is, with no jump back; with reduced
+/// mid-way turns from where the box is, with no jump back; with reduced
 /// motion ([MinimalMotionContext.minimalStill]) it switches at once.
 ///
 /// It lays out as a [Container] with the same box fields. [builder] draws
-/// what stands on the face, in the [ink] of the moment.
-class MinimalFace extends StatelessWidget {
-  /// A face wearing [decoration], its words in [ink].
-  const MinimalFace({
+/// the content, in the [foregroundColor] of the moment.
+class MinimalAnimatedBox extends StatelessWidget {
+  /// A box wearing [decoration], its text in [foregroundColor].
+  const MinimalAnimatedBox({
     super.key,
     this.decoration,
     this.foregroundDecoration,
-    this.ink,
+    this.foregroundColor,
     this.width,
     this.height,
     this.constraints,
@@ -33,38 +33,38 @@ class MinimalFace extends StatelessWidget {
     required this.builder,
   });
 
-  /// The face: fill, rim, ring, shadow.
+  /// The box's fill, border, focus ring and shadow.
   final Decoration? decoration;
 
-  /// What lies over the face.
+  /// What is painted over the box.
   final Decoration? foregroundDecoration;
 
-  /// The ink the face's words and glyph are drawn in.
-  final Color? ink;
+  /// The colour the box's text and icon are drawn in.
+  final Color? foregroundColor;
 
-  /// The face's width.
+  /// The box's width.
   final double? width;
 
-  /// The face's height.
+  /// The box's height.
   final double? height;
 
-  /// The face's constraints.
+  /// The box's constraints.
   final BoxConstraints? constraints;
 
-  /// The air inside the face.
+  /// The padding inside the box.
   final EdgeInsetsGeometry? padding;
 
-  /// Where the content stands in the face.
+  /// Where the content stands in the box.
   final AlignmentGeometry? alignment;
 
   /// How long a change takes; null is [MinimalMotion.base].
   final Duration? duration;
 
-  /// Whether the face clips what stands on it to its outline.
+  /// Whether the box clips its content to its outline.
   final Clip clipBehavior;
 
-  /// What stands on the face, drawn in the ink of the moment.
-  final Widget Function(BuildContext context, Color? ink) builder;
+  /// The box's content, drawn in the [foregroundColor] of the moment.
+  final Widget Function(BuildContext context, Color? foregroundColor) builder;
 
   @override
   Widget build(BuildContext context) => _FaceMotion(
@@ -79,7 +79,7 @@ class MinimalFace extends StatelessWidget {
 class _FaceMotion extends ImplicitlyAnimatedWidget {
   const _FaceMotion({required this.face, required super.duration, super.curve});
 
-  final MinimalFace face;
+  final MinimalAnimatedBox face;
 
   @override
   AnimatedWidgetBaseState<_FaceMotion> createState() => _FaceMotionState();
@@ -105,7 +105,7 @@ class _FaceMotionState extends AnimatedWidgetBaseState<_FaceMotion> {
     ) as DecorationTween?;
     _ink = visitor(
       _ink,
-      face.ink,
+      face.foregroundColor,
       (value) => ColorTween(begin: value as Color),
     ) as ColorTween?;
   }
@@ -137,7 +137,35 @@ class _FaceMotionState extends AnimatedWidgetBaseState<_FaceMotion> {
           : _decoration?.evaluate(animation),
       foregroundDecoration: _visible(_foreground?.evaluate(animation)),
       clipBehavior: face.clipBehavior,
-      child: face.builder(context, _ink?.evaluate(animation) ?? face.ink),
+      child: face.builder(
+        context,
+        _ink?.evaluate(animation) ?? face.foregroundColor,
+      ),
     );
   }
+}
+
+/// A part's box that moves to each new state; the same as
+/// [MinimalAnimatedBox].
+@Deprecated('Use MinimalAnimatedBox. This was deprecated in minimal_ui 4.1.0.')
+class MinimalFace extends MinimalAnimatedBox {
+  /// A box wearing [decoration], its text in [ink].
+  const MinimalFace({
+    super.key,
+    super.decoration,
+    super.foregroundDecoration,
+    Color? ink,
+    super.width,
+    super.height,
+    super.constraints,
+    super.padding,
+    super.alignment,
+    super.duration,
+    super.clipBehavior,
+    required super.builder,
+  }) : super(foregroundColor: ink);
+
+  /// The colour the box's text and icon are drawn in.
+  @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
+  Color? get ink => foregroundColor;
 }

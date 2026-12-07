@@ -231,7 +231,7 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
             MinimalChoiceRow<T>(
               value: option.value,
               title: switch (option.labelWidget) {
-                final words? => minimalWords(
+                final words? => minimalText(
                   words,
                   semanticsLabel: option.label,
                 ),
@@ -304,7 +304,9 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
           outset: MinimalFieldMetrics.rowReach,
           child: Container(
             key: _fieldKey,
-            constraints: so.faceBox(BoxConstraints(minHeight: t.rowHeight)),
+            constraints: so.boxConstraints(
+              BoxConstraints(minHeight: t.rowHeight),
+            ),
             padding:
                 so.paddingIn(context) ??
                 const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
@@ -402,13 +404,9 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
   static Widget _words(Widget? slot, String words, TextStyle style) =>
       switch (slot) {
         final Text text => minimalCapLabel(
-          minimalWords(text, style: style, semanticsLabel: words),
+          minimalText(text, style: style, semanticsLabel: words),
         ),
-        final other? => minimalWords(
-          other,
-          style: style,
-          semanticsLabel: words,
-        ),
+        final other? => minimalText(other, style: style, semanticsLabel: words),
         null => minimalCapLabel(Text(words, style: style)),
       };
 }

@@ -136,7 +136,7 @@ void main() {
           // The accent's ink is what a link or a selection check prints;
           // info is the app-level word role, so it is held to the same bar.
           expect(
-            _contrast(t.primaryInk, t.background),
+            _contrast(t.primaryText, t.background),
             greaterThanOrEqualTo(4.5),
             reason: '$id ${brightness.name}: accentInk on the ground',
           );
@@ -151,7 +151,7 @@ void main() {
             );
           }
           expect(
-            _contrast(t.primaryInk, t.primarySubtle),
+            _contrast(t.primaryText, t.primarySubtle),
             greaterThanOrEqualTo(4.5),
             reason: '$id ${brightness.name}: accentInk on accentSubtle',
           );
@@ -263,13 +263,13 @@ void main() {
       // words, links and the focus ring take the lighter ink.
       expect(dark.primary, const Color(0xFF4669E0));
       expect(dark.primaryForeground, const Color(0xFFFFFFFF));
-      expect(dark.primaryInk, const Color(0xFF7C9BFF));
-      expect(dark.ring, dark.primaryInk);
+      expect(dark.primaryText, const Color(0xFF7C9BFF));
+      expect(dark.ring, dark.primaryText);
       // The destructive fill is the day's deep red under white words by
       // night too; danger words keep the lighter red.
       expect(dark.destructive, light.destructive);
       expect(dark.destructiveForeground, const Color(0xFFFFFFFF));
-      expect(dark.destructiveInk, const Color(0xFFF06B6B));
+      expect(dark.destructiveText, const Color(0xFFF06B6B));
       // Ember's night pink takes the dark ink, as its accent does.
       final emberDark = minimalPaletteTheme('ember', Brightness.dark);
       expect(emberDark.destructiveForeground, emberDark.textInverse);
@@ -282,7 +282,7 @@ void main() {
         minimalPaletteTheme('ember', Brightness.dark).primary,
         const Color(0xFFFF8A5C),
       );
-      expect(light.info, light.primaryInk);
+      expect(light.info, light.primaryText);
       expect(light.ring, light.primary);
     });
   });

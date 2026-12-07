@@ -38,55 +38,78 @@ extension MinimalKitStates on Set<WidgetState> {
   bool get wrong => contains(WidgetState.error);
 }
 
-/// The ink a press washes a [face] with, at 8%: of the page's ink and the
-/// face's own [faceInk], the darker on a light or mid face and the lighter
-/// on a dark one, so a press always deepens or lifts the face it lands on
-/// (the dark appearance's pale accent deepens; a black solid button lifts).
-/// No [face] reads the page's ground.
-Color minimalPressInk(MinimalThemeData t, {Color? face, Color? faceInk}) {
+/// The colour a press lays over a part at 8%: of the page's text colour and
+/// the part's own [foregroundColor], the darker on a light or mid
+/// [backgroundColor] and the lighter on a dark one, so a press always
+/// deepens or lifts the part it lands on (the dark appearance's pale accent
+/// deepens; a black solid button lifts). No [backgroundColor] reads the
+/// page's background.
+Color minimalPressColor(
+  MinimalThemeData t, {
+  Color? backgroundColor,
+  Color? foregroundColor,
+}) {
   final page = t.foreground;
-  final own = faceInk ?? page;
+  final own = foregroundColor ?? page;
   final pageDarker = page.computeLuminance() <= own.computeLuminance();
   final dark = pageDarker ? page : own;
   final light = pageDarker ? own : page;
-  return (face ?? t.background).computeLuminance() > 0.05 ? dark : light;
+  return (backgroundColor ?? t.background).computeLuminance() > 0.05
+      ? dark
+      : light;
 }
 
-/// The press wash and the keyboard ring over a part's face on [shape]: the
-/// ink at 8% while pressed ([minimalPressInk]), the focus ring while the
-/// keyboard is on it: [minimalRingFrame]'s, outside the edge past a gap of
-/// [ground] (the page's background when null), or inside the edge with
-/// [inside]. A hovering pointer changes nothing. Always a decoration, so a
-/// container that wears it never re-parents its child as the states change.
+/// The colour a press lays over a part; the same as [minimalPressColor].
+@Deprecated('Use minimalPressColor. This was deprecated in minimal_ui 4.1.0.')
+Color minimalPressInk(MinimalThemeData t, {Color? face, Color? faceInk}) =>
+    minimalPressColor(t, backgroundColor: face, foregroundColor: faceInk);
+
+/// The press overlay and the keyboard focus ring over a part on [shape]: the
+/// press colour at 8% while pressed ([minimalPressColor]), the focus ring
+/// while the keyboard is on it: [minimalRingFrame]'s, outside the edge past a
+/// gap of [gapColor] (the page's background when null), or inside the edge
+/// with [inside]. A hovering pointer changes nothing. Always a decoration, so
+/// a container that wears it never re-parents its child as the states
+/// change.
 ///
 /// The ring is the theme's [MinimalThemeData.ring] as given, at
-/// [MinimalThemeData.focusWidth] (none at 0); [face] and [faceInk] set the
-/// press wash's ink.
+/// [MinimalThemeData.focusWidth] (none at 0); [backgroundColor] and
+/// [foregroundColor] (the part's own fill and text colour) set the press
+/// colour. [overlay] replaces the press overlay.
 Decoration minimalStateLayer(
   MinimalThemeData t,
   OutlinedBorder shape,
   Set<WidgetState> states, {
   bool inside = false,
   Color? overlay,
+  Color? backgroundColor,
+  Color? foregroundColor,
+  Color? gapColor,
+  @Deprecated('Use backgroundColor. This was deprecated in minimal_ui 4.1.0.')
   Color? face,
+  @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
   Color? faceInk,
+  @Deprecated('Use gapColor. This was deprecated in minimal_ui 4.1.0.')
   Color? ground,
 }) {
+  backgroundColor ??= face;
+  foregroundColor ??= faceInk;
+  gapColor ??= ground;
   final wash =
       overlay ??
       (MinimalKitStates(states).down
-          ? minimalPressInk(
+          ? minimalPressColor(
               t,
-              face: face,
-              faceInk: faceInk,
+              backgroundColor: backgroundColor,
+              foregroundColor: foregroundColor,
             ).withValues(alpha: 0.08)
           : null);
   if (MinimalKitStates(states).ring && !inside) {
     return minimalRingFrame(
       shape,
-      wash: wash,
+      overlayColor: wash,
       ring: t.ring,
-      ground: ground ?? t.background,
+      gapColor: gapColor ?? t.background,
       width: t.focusWidth,
     );
   }
@@ -102,44 +125,52 @@ Decoration minimalStateLayer(
   );
 }
 
-/// The ground left between a part's edge and its focus ring.
+/// The gap left between a part's edge and its focus ring.
 const double _focusGap = 2;
 
-/// A part's press [wash] and keyboard [ring] on [shape], as one foreground
-/// decoration: the wash over the face; with a ring, [_focusGap] (2 px) of
-/// [ground] outside the edge, opaque, and the ring at [width] outside that,
-/// concentric with the face. The gap is what lets a ring read on a face
-/// filled in its own ink (an accent button's accent ring), and on an
-/// outlined or quiet face it is only a clean margin. With no ring the
+/// A part's press [overlayColor] and keyboard [ring] on [shape], as one
+/// foreground decoration: the overlay over the part; with a ring, 2 px of
+/// [gapColor] outside the edge, opaque, and the ring at [width] outside that,
+/// concentric with the part. The gap is what lets a ring read on a part
+/// filled in its own colour (an accent button's accent ring), and on an
+/// outlined or quiet part it is only a clean margin. With no ring the
 /// shape's own side, if it has one, paints as [minimalFrame] would. It
 /// animates between states (the ring and the gap fade in together).
 Decoration minimalRingFrame(
   OutlinedBorder shape, {
-  Color? wash,
+  Color? overlayColor,
   Color? ring,
-  Color? ground,
+  Color? gapColor,
   double width = 2,
+  @Deprecated('Use overlayColor. This was deprecated in minimal_ui 4.1.0.')
+  Color? wash,
+  @Deprecated('Use gapColor. This was deprecated in minimal_ui 4.1.0.')
+  Color? ground,
 }) => _RingFrame(
   shape: shape,
-  wash: wash,
+  wash: overlayColor ?? wash,
   ring: ring,
-  ground: ground,
+  ground: gapColor ?? ground,
   width: width,
 );
 
 /// The ground under the parts at [context]: the fill of the card, dialog,
-/// sheet, panel, toast or banner they stand in ([MinimalGroundFill]), made
+/// sheet, panel, toast or banner they stand in ([MinimalBackgroundFill]), made
 /// opaque over the ground around it; else the page's background. What a
 /// focus ring's gap paints.
-Color minimalGround(BuildContext context) =>
+Color minimalBackgroundColor(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_GroundMark>()?.fill ??
     context.minimalTheme.background;
 
 /// Publishes [fill] as the ground the parts in [child] stand on (see
-/// [minimalGround]). A translucent fill is laid over the ground around it.
-class MinimalGroundFill extends StatelessWidget {
+/// [minimalBackgroundColor]). A translucent fill is laid over the ground around it.
+class MinimalBackgroundFill extends StatelessWidget {
   /// Stands [child] on [fill].
-  const MinimalGroundFill({super.key, required this.fill, required this.child});
+  const MinimalBackgroundFill({
+    super.key,
+    required this.fill,
+    required this.child,
+  });
 
   /// The surface's fill; null publishes nothing.
   final Color? fill;
@@ -152,7 +183,9 @@ class MinimalGroundFill extends StatelessWidget {
     final own = fill;
     if (own == null || own.a == 0) return child;
     return _GroundMark(
-      fill: own.a == 1 ? own : Color.alphaBlend(own, minimalGround(context)),
+      fill: own.a == 1
+          ? own
+          : Color.alphaBlend(own, minimalBackgroundColor(context)),
       child: child,
     );
   }
@@ -344,7 +377,7 @@ class MinimalKitPanel extends StatelessWidget {
       decoration: minimalFrame(
         shape,
         fill: so.backgroundColor ?? t.card,
-        side: so.rim(t.border, t.rim),
+        side: so.borderSide(t.border, t.borderWidth),
         shadows: so.lift(t, t.shadowMd),
       ),
       child: minimalClip(
@@ -353,7 +386,7 @@ class MinimalKitPanel extends StatelessWidget {
           padding: so.paddingIn(context) ?? padding,
           child: DefaultTextStyle(
             style: so.text(t.bodySmall, t.foreground),
-            child: MinimalGroundFill(
+            child: MinimalBackgroundFill(
               fill: so.backgroundColor ?? t.card,
               child: child,
             ),
@@ -364,7 +397,7 @@ class MinimalKitPanel extends StatelessWidget {
     // [width], or a style's `minimumSize`, `fixedSize` and `maximumSize`;
     // never taller than [maxHeight], the room the screen leaves.
     final box = so
-        .faceBox(
+        .boxConstraints(
           BoxConstraints(
             minWidth: width ?? 0,
             maxWidth: width ?? double.infinity,
@@ -503,7 +536,7 @@ class MinimalKitRow extends StatelessWidget {
     final ink = MinimalKitStates(states).off
         ? t.textTertiary
         : destructive
-        ? t.destructiveInk
+        ? t.destructiveText
         : choosing && !checked
         ? t.mutedForeground
         : t.foreground;
@@ -539,7 +572,7 @@ class MinimalKitRow extends StatelessWidget {
             minimalGlyph(
               glyph,
               size: so.iconSize ?? MinimalIconSize.i16,
-              color: destructive ? t.destructiveInk : t.mutedForeground,
+              color: destructive ? t.destructiveText : t.mutedForeground,
             ),
             const SizedBox.square(dimension: MinimalSpacing.s8),
           ] else if (lead != null) ...[
@@ -547,7 +580,7 @@ class MinimalKitRow extends StatelessWidget {
             const SizedBox.square(dimension: MinimalSpacing.s8),
           ],
           Expanded(
-            child: minimalWords(
+            child: minimalText(
               label,
               style: so.text(checked ? t.bodySmall.medium : t.bodySmall, ink),
               maxLines: 1,
@@ -571,4 +604,25 @@ class MinimalKitRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The background under the parts at [context]; the same as
+/// [minimalBackgroundColor].
+@Deprecated(
+  'Use minimalBackgroundColor. This was deprecated in minimal_ui 4.1.0.',
+)
+Color minimalGround(BuildContext context) => minimalBackgroundColor(context);
+
+/// Publishes [fill] as the background of the parts in [child]; the same as
+/// [MinimalBackgroundFill].
+@Deprecated(
+  'Use MinimalBackgroundFill. This was deprecated in minimal_ui 4.1.0.',
+)
+class MinimalGroundFill extends MinimalBackgroundFill {
+  /// Stands [child] on [fill].
+  const MinimalGroundFill({
+    super.key,
+    required super.fill,
+    required super.child,
+  });
 }

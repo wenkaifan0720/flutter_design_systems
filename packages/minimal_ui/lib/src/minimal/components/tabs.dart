@@ -264,7 +264,7 @@ class _MinimalTabBarState extends State<MinimalTabBar>
         : t.shapes.mark;
     final inset = widget.padding ?? strip.paddingIn(context) ?? EdgeInsets.zero;
     final height = strip
-        .faceSize(const Size(0, MinimalChromeMetrics.row))
+        .boxSize(const Size(0, MinimalChromeMetrics.row))
         .height;
     // The most a tab's label takes: the strip's width less the tab's halo at
     // either side, set below once the strip knows its width. A longer label
@@ -294,7 +294,7 @@ class _MinimalTabBarState extends State<MinimalTabBar>
               child: IgnorePointer(
                 child: _TargetWash(
                   color: states.down
-                      ? minimalPressInk(t).withValues(alpha: 0.08)
+                      ? minimalPressColor(t).withValues(alpha: 0.08)
                       : null,
                   shape: mark,
                 ),
@@ -334,8 +334,8 @@ class _MinimalTabBarState extends State<MinimalTabBar>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (icons?[i] case final glyph?) ...[
-                      MinimalFace(
-                        ink: so.iconColor ?? inkTo,
+                      MinimalAnimatedBox(
+                        foregroundColor: so.iconColor ?? inkTo,
                         builder: (context, ink) => IconTheme.merge(
                           data: IconThemeData(
                             size: MediaQuery.textScalerOf(context)
@@ -349,10 +349,10 @@ class _MinimalTabBarState extends State<MinimalTabBar>
                     ],
                     // The label's ink lerps as the tab is chosen.
                     Flexible(
-                      child: MinimalFace(
-                        ink: inkTo,
+                      child: MinimalAnimatedBox(
+                        foregroundColor: inkTo,
                         builder: (context, ink) => minimalCapLabel(
-                          minimalWords(
+                          minimalText(
                             tabs[i],
                             style: so.text(t.bodySmall.medium, ink ?? quiet),
                             maxLines: 1,

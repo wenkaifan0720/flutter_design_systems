@@ -1286,3 +1286,701 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'cellBuilder'
+
+  - title: "Rename to 'primaryText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'primaryInk'
+        newName: 'primaryText'
+  - title: "Rename to 'primaryText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'copyWith'
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'primaryInk'
+        newName: 'primaryText'
+  - title: "Rename to 'primaryText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'primaryInk'
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'rename'
+        newName: 'primaryText'
+  - title: "Rename to 'primaryText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'primaryInk'
+      inClass: 'MinimalThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'primaryText'
+  - title: "Rename to 'successText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'successInk'
+        newName: 'successText'
+  - title: "Rename to 'successText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'copyWith'
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'successInk'
+        newName: 'successText'
+  - title: "Rename to 'successText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'successInk'
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'rename'
+        newName: 'successText'
+  - title: "Rename to 'successText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'successInk'
+      inClass: 'MinimalThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'successText'
+  - title: "Rename to 'warningText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'warningInk'
+        newName: 'warningText'
+  - title: "Rename to 'warningText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'copyWith'
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'warningInk'
+        newName: 'warningText'
+  - title: "Rename to 'warningText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'warningInk'
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'rename'
+        newName: 'warningText'
+  - title: "Rename to 'warningText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'warningInk'
+      inClass: 'MinimalThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'warningText'
+  - title: "Rename to 'destructiveText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'destructiveInk'
+        newName: 'destructiveText'
+  - title: "Rename to 'destructiveText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'copyWith'
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'destructiveInk'
+        newName: 'destructiveText'
+  - title: "Rename to 'destructiveText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'destructiveInk'
+      inClass: 'MinimalColors'
+    changes:
+      - kind: 'rename'
+        newName: 'destructiveText'
+  - title: "Rename to 'destructiveText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'destructiveInk'
+      inClass: 'MinimalThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'destructiveText'
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'borderWidth'
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'copyWith'
+      inClass: 'MinimalThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'borderWidth'
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'rim'
+      inClass: 'MinimalThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'borderWidth'
+  - title: "Rename to 'recolored'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'reinked'
+      inClass: 'MinimalTextTheme'
+    changes:
+      - kind: 'rename'
+        newName: 'recolored'
+  - title: "Rename to 'MinimalBackground'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      enum: 'MinimalGround'
+    changes:
+      - kind: 'rename'
+        newName: 'MinimalBackground'
+  - title: "Rename to 'MinimalBackgroundScope'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      class: 'MinimalGroundScope'
+    changes:
+      - kind: 'rename'
+        newName: 'MinimalBackgroundScope'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalBackgroundScope'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalPage'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'ground'
+      inClass: 'MinimalPage'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: 'iconOnly'
+      inClass: 'MinimalNavItem'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'ground'
+      inClass: 'MinimalNavItem'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'backgroundOf'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'groundOf'
+      inClass: 'MinimalCard'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundOf'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalPressable'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'backgroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalPressable'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foregroundColor'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'face'
+      inClass: 'MinimalPressable'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'ink'
+      inClass: 'MinimalPressable'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundColor'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalPressFeedback'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'backgroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalPressFeedback'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foregroundColor'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'face'
+      inClass: 'MinimalPressFeedback'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'ink'
+      inClass: 'MinimalPressFeedback'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundColor'
+  - title: "Rename to 'minimalPressColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalPressInk'
+    changes:
+      - kind: 'rename'
+        newName: 'minimalPressColor'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalPressColor'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'backgroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalPressColor'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceInk'
+        newName: 'foregroundColor'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalStateLayer'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'backgroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalStateLayer'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceInk'
+        newName: 'foregroundColor'
+  - title: "Rename to 'gapColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalStateLayer'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'gapColor'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalRingFrame'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'overlayColor'
+  - title: "Rename to 'gapColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalRingFrame'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'gapColor'
+  - title: "Rename to 'color'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalTodayMark'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+  - title: "Rename to 'MinimalTableBackgroundRow'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      class: 'MinimalTableGroundRow'
+    changes:
+      - kind: 'rename'
+        newName: 'MinimalTableBackgroundRow'
+  - title: "Rename to 'MinimalTableBackground'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      class: 'MinimalTableGround'
+    changes:
+      - kind: 'rename'
+        newName: 'MinimalTableBackground'
+  - title: "Rename to 'MinimalFocusRingClipper'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      class: 'MinimalRingRoom'
+    changes:
+      - kind: 'rename'
+        newName: 'MinimalFocusRingClipper'
+  - title: "Rename to 'MinimalBackgroundFill'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      class: 'MinimalGroundFill'
+    changes:
+      - kind: 'rename'
+        newName: 'MinimalBackgroundFill'
+  - title: "Rename to 'MinimalAnimatedBox'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      class: 'MinimalFace'
+    changes:
+      - kind: 'rename'
+        newName: 'MinimalAnimatedBox'
+  - title: "Rename to 'MinimalTabCell'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      class: 'MinimalTabFace'
+    changes:
+      - kind: 'rename'
+        newName: 'MinimalTabCell'
+  - title: "Rename to 'MinimalRailCell'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      class: 'MinimalRailFace'
+    changes:
+      - kind: 'rename'
+        newName: 'MinimalRailCell'
+  - title: "Rename to 'MinimalSidebarRow'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      class: 'MinimalSidebarFace'
+    changes:
+      - kind: 'rename'
+        newName: 'MinimalSidebarRow'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalAnimatedBox'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foregroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'ink'
+      inClass: 'MinimalFace'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundColor'
+  - title: "Rename to 'childHeight'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalTapBand'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'childHeight'
+  - title: "Rename to 'childWidth'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalTapBand'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'across'
+        newName: 'childWidth'
+  - title: "Rename to 'childHeight'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'face'
+      inClass: 'MinimalTapBand'
+    changes:
+      - kind: 'rename'
+        newName: 'childHeight'
+  - title: "Rename to 'childWidth'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'across'
+      inClass: 'MinimalTapBand'
+    changes:
+      - kind: 'rename'
+        newName: 'childWidth'
+  - title: "Rename to 'box'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'face'
+      inClass: 'MinimalButtonPaint'
+    changes:
+      - kind: 'rename'
+        newName: 'box'
+  - title: "Rename to 'minimalBackgroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalGround'
+    changes:
+      - kind: 'rename'
+        newName: 'minimalBackgroundColor'
+  - title: "Rename to 'minimalTapTargetHeight'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalTapFloor'
+    changes:
+      - kind: 'rename'
+        newName: 'minimalTapTargetHeight'
+  - title: "Rename to 'minimalBandTapTargetHeight'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalBandFloor'
+    changes:
+      - kind: 'rename'
+        newName: 'minimalBandTapTargetHeight'
+  - title: "Rename to 'minimalFieldTextStart'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalFieldWordsStart'
+    changes:
+      - kind: 'rename'
+        newName: 'minimalFieldTextStart'
+  - title: "Rename to 'minimalText'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalWords'
+    changes:
+      - kind: 'rename'
+        newName: 'minimalText'
+  - title: "Rename to 'minimalLinePadding'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalLineAir'
+    changes:
+      - kind: 'rename'
+        newName: 'minimalLinePadding'
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      function: 'minimalLinePadding'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rim'
+        newName: 'borderWidth'
+  - title: "Rename to 'minimalWidgetsLocalizationsDelegate'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      variable: 'minimalDirectionWords'
+    changes:
+      - kind: 'rename'
+        newName: 'minimalWidgetsLocalizationsDelegate'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalGroundScope'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foregroundColor'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'ground'
+      inClass: 'MinimalGroundScope'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'ground'
+      inClass: 'MinimalBackgroundScope'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'resolvedOverlayColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'wash'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'resolvedOverlayColor'
+  - title: "Rename to 'pressStyle'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'pressWash'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'pressStyle'
+  - title: "Rename to 'borderSide'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'rim'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'borderSide'
+  - title: "Rename to 'boxSize'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'faceSize'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'boxSize'
+  - title: "Rename to 'boxConstraints'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      method: 'faceBox'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'boxConstraints'
