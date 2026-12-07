@@ -13,24 +13,29 @@ import 'package:ui_core/ui_core.dart';
 
 import 'clipboard_utils.dart';
 
-Widget _app(Widget child, {Locale? locale}) => WidgetsApp(
-  color: const Color(0xFF000000),
-  locale: locale,
-  supportedLocales: RawWidgetsLocalizations.supportedLocales,
-  localizationsDelegates: const [
-    RawWidgetsLocalizations.delegate,
-    DefaultWidgetsLocalizations.delegate,
-  ],
-  pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
-      PageRouteBuilder<T>(
-        settings: settings,
-        pageBuilder: (context, _, _) => builder(context),
+Widget _app(Widget child, {Locale? locale, TextDirection? textDirection}) =>
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      locale: locale,
+      builder: textDirection == null
+          ? null
+          : (context, app) =>
+                Directionality(textDirection: textDirection, child: app!),
+      supportedLocales: RawWidgetsLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        RawWidgetsLocalizations.delegate,
+        DefaultWidgetsLocalizations.delegate,
+      ],
+      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+          PageRouteBuilder<T>(
+            settings: settings,
+            pageBuilder: (context, _, _) => builder(context),
+          ),
+      home: DefaultTextStyle(
+        style: const TextStyle(fontSize: 16, color: Color(0xFF000000)),
+        child: Center(child: SizedBox(width: 300, child: child)),
       ),
-  home: DefaultTextStyle(
-    style: const TextStyle(fontSize: 16, color: Color(0xFF000000)),
-    child: Center(child: SizedBox(width: 300, child: child)),
-  ),
-);
+    );
 
 TextEditingController _controller(String text) {
   final controller = TextEditingController(text: text);
@@ -379,12 +384,17 @@ void main() {
     }, variant: TargetPlatformVariant.all());
   });
 
-  testWidgets(
-    'the plain bar keeps one row on a narrow phone, so it fits above',
-    (tester) async {
-      tester.view.physicalSize = const Size(320, 220);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+  group('the plain bar', () {
+    const labels = [
+      'Cut',
+      'Copy',
+      'Paste',
+      'Look Up',
+      'Search Web',
+      'Share...',
+    ];
+
+    Future<Finder> open(WidgetTester tester) async {
       await tester.pumpWidget(
         _app(RawTextField(controller: _controller('hello world'))),
       );
@@ -394,24 +404,88 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tapAt(at);
       await tester.pumpAndSettle();
-      final labels = [
-        'Cut',
-        'Copy',
-        'Paste',
-        'Look Up',
-        'Search Web',
-        'Share...',
-      ];
-      final tops = {for (final l in labels) tester.getTopLeft(find.text(l)).dy};
-      expect(tops, hasLength(1));
-      expect(
-        tester.getBottomLeft(find.text('Cut')).dy,
-        lessThan(tester.getTopLeft(field).dy),
+      return field;
+    }
+
+    List<String> shown() => [
+      for (final label in labels)
+        if (find.text(label).hitTestable().evaluate().isNotEmpty) label,
+    ];
+
+    testWidgets(
+      'pages its entries on a narrow phone, a row high above the selection',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        tester.view.physicalSize = const Size(320, 220);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final field = await open(tester);
+        final next = find.semantics.byLabel('Next page');
+        final back = find.semantics.byLabel('Previous page');
+
+        final pages = <List<String>>[];
+        while (true) {
+          final page = shown();
+          expect(page, isNotEmpty);
+          pages.add(page);
+          final top = tester.getTopLeft(find.text(page.first)).dy;
+          for (final label in page) {
+            final rect = tester.getRect(find.text(label));
+            expect(rect.top, top, reason: label);
+            expect(rect.bottom, lessThan(tester.getTopLeft(field).dy));
+            expect(rect.right, lessThanOrEqualTo(320));
+          }
+          expect(back, pages.length == 1 ? findsNothing : findsOne);
+          if (next.evaluate().isEmpty) break;
+          tester.semantics.tap(next);
+          await tester.pumpAndSettle();
+        }
+        // Every entry on one page, in order, over more than one page.
+        expect(pages.length, greaterThan(1));
+        expect([for (final page in pages) ...page], labels);
+
+        tester.semantics.tap(back);
+        await tester.pumpAndSettle();
+        expect(shown(), pages[pages.length - 2]);
+        semantics.dispose();
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets('shows every entry, and no page buttons, where they fit', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+      expect(shown(), labels);
+      expect(find.semantics.byLabel('Next page'), findsNothing);
+      expect(find.semantics.byLabel('Previous page'), findsNothing);
+      semantics.dispose();
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('lays its row from the right in a right-to-left language', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          RawTextField(controller: _controller('שלום עולם')),
+          locale: const Locale('he'),
+          textDirection: TextDirection.rtl,
+        ),
       );
-      expect(find.byType(SingleChildScrollView), findsOneWidget);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+      final field = find.byType(EditableText);
+      await tester.longPressAt(
+        tester.getTopRight(field) + const Offset(-30, 5),
+      );
+      await tester.pumpAndSettle();
+      final words = RawWidgetsLocalizations.forLocale(const Locale('he'));
+      // Cut comes first, at the start of the line: the right.
+      expect(
+        tester.getCenter(find.text(words.cutButtonLabel)).dx,
+        greaterThan(tester.getCenter(find.text(words.copyButtonLabel)).dx),
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  });
 
   testWidgets(
     'the menu speaks the app\'s language',

@@ -917,14 +917,11 @@ class _PlainMenu extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(4),
-        // A bar too wide for the screen scrolls in its one row (Material's and
-        // Cupertino's page theirs behind an overflow button), so it stays a
+        // A bar too wide for the screen pages its entries, as Cupertino's does
+        // (Material's moves the rest behind a "more" button), so it stays a
         // row high and keeps its place above the selection.
         child: bar
-            ? SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(mainAxisSize: MainAxisSize.min, children: entries),
-              )
+            ? _PagedBar(entries: entries, color: text, minSize: target)
             : IntrinsicWidth(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -934,6 +931,358 @@ class _PlainMenu extends StatelessWidget {
               ),
       ),
     );
+  }
+}
+
+// A bar's entries in pages as wide as the screen allows, with a button to
+// the next page and one back, as Cupertino's toolbar pages its own.
+class _PagedBar extends StatefulWidget {
+  const _PagedBar({
+    required this.entries,
+    required this.color,
+    required this.minSize,
+  });
+
+  final List<Widget> entries;
+  final Color color;
+  final Size minSize;
+
+  @override
+  State<_PagedBar> createState() => _PagedBarState();
+}
+
+class _PagedBarState extends State<_PagedBar> {
+  int _page = 0;
+
+  // How many pages the last layout made.
+  int _pages = 1;
+
+  @override
+  void didUpdateWidget(_PagedBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Other entries (the selection changed): back to the first page.
+    if (oldWidget.entries.length != widget.entries.length) _page = 0;
+  }
+
+  void _turn(int by) =>
+      setState(() => _page = (_page + by).clamp(0, math.max(0, _pages - 1)));
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    return _PagedRow(
+      page: _page,
+      textDirection: Directionality.of(context),
+      onPages: (pages) {
+        _pages = pages;
+        _page = math.min(_page, pages - 1);
+      },
+      children: [
+        ...widget.entries,
+        _PageButton(
+          label: words.previousPageTooltip,
+          forward: false,
+          color: widget.color,
+          minSize: widget.minSize,
+          onPressed: () => _turn(-1),
+        ),
+        _PageButton(
+          label: words.nextPageTooltip,
+          forward: true,
+          color: widget.color,
+          minSize: widget.minSize,
+          onPressed: () => _turn(1),
+        ),
+      ],
+    );
+  }
+}
+
+class _PageButton extends StatelessWidget {
+  const _PageButton({
+    required this.label,
+    required this.forward,
+    required this.color,
+    required this.minSize,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool forward;
+  final Color color;
+  final Size minSize;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return RawButton(
+      onPressed: onPressed,
+      minimumSize: Size(math.min(minSize.width, 36), minSize.height),
+      mouseCursor: SystemMouseCursors.basic,
+      semanticLabel: label,
+      builder: (context, states, child) => ColoredBox(
+        color: states.contains(WidgetState.pressed)
+            ? color.withValues(alpha: 0.1)
+            : states.contains(WidgetState.hovered) ||
+                  states.contains(WidgetState.focused)
+            ? color.withValues(alpha: 0.08)
+            : const Color(0x00000000),
+        child: child,
+      ),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: CustomPaint(
+          size: const Size(8, 14),
+          painter: _ChevronPainter(
+            color: color,
+            // Forward points to the end of the line: right, or left in RTL.
+            right: forward == (Directionality.of(context) == TextDirection.ltr),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChevronPainter extends CustomPainter {
+  const _ChevronPainter({required this.color, required this.right});
+
+  final Color color;
+  final bool right;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (tip, tail) = right ? (size.width, 0.0) : (0.0, size.width);
+    canvas.drawPath(
+      Path()
+        ..moveTo(tail, 0)
+        ..lineTo(tip, size.height / 2)
+        ..lineTo(tail, size.height),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChevronPainter oldDelegate) =>
+      color != oldDelegate.color || right != oldDelegate.right;
+}
+
+// Lays out a page of entries in a row: its children are the entries, then
+// the back and next buttons. Pages fill greedily: an entry starts a new page
+// when it, and the next button after it if more follow, would overflow.
+class _PagedRow extends MultiChildRenderObjectWidget {
+  const _PagedRow({
+    required this.page,
+    required this.textDirection,
+    required this.onPages,
+    required super.children,
+  });
+
+  final int page;
+  final TextDirection textDirection;
+  final ValueChanged<int> onPages;
+
+  @override
+  _RenderPagedRow createRenderObject(BuildContext context) => _RenderPagedRow(
+    page: page,
+    textDirection: textDirection,
+    onPages: onPages,
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPagedRow renderObject) {
+    renderObject
+      ..page = page
+      ..textDirection = textDirection
+      ..onPages = onPages;
+  }
+}
+
+class _PagedRowParentData extends ContainerBoxParentData<RenderBox> {
+  bool shown = false;
+}
+
+class _RenderPagedRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _PagedRowParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _PagedRowParentData> {
+  _RenderPagedRow({
+    required this._page,
+    required this._textDirection,
+    required this.onPages,
+  });
+
+  int _page;
+  set page(int value) {
+    if (value == _page) return;
+    _page = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  ValueChanged<int> onPages;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _PagedRowParentData) {
+      child.parentData = _PagedRowParentData();
+    }
+  }
+
+  // The page's children in order (back, entries, next), the row's size, and
+  // the page count, from each child's size under [constraints].
+  ({List<RenderBox> shown, Size size, int pages}) _plan(
+    BoxConstraints constraints,
+    ChildLayouter layoutChild,
+  ) {
+    final children = getChildrenAsList();
+    if (children.length < 3) {
+      return (shown: const [], size: constraints.smallest, pages: 1);
+    }
+    final next = children.removeLast();
+    final back = children.removeLast();
+    final loose = constraints.loosen().copyWith(minHeight: 0);
+    final sizes = <RenderBox, Size>{
+      for (final child in [...children, back, next])
+        child: layoutChild(child, loose),
+    };
+    final starts = <int>[0];
+    var x = 0.0;
+    for (var i = 0; i < children.length; i++) {
+      final lead = starts.length > 1 ? sizes[back]!.width : 0.0;
+      final trail = i < children.length - 1 ? sizes[next]!.width : 0.0;
+      final width = sizes[children[i]]!.width;
+      if (i != starts.last && lead + x + width + trail > constraints.maxWidth) {
+        starts.add(i);
+        x = 0;
+      }
+      x += width;
+    }
+    final pages = starts.length;
+    final page = _page.clamp(0, pages - 1);
+    final end = page + 1 < pages ? starts[page + 1] : children.length;
+    final shown = [
+      if (page > 0) back,
+      ...children.sublist(starts[page], end),
+      if (page < pages - 1) next,
+    ];
+    var width = 0.0, height = 0.0;
+    for (final child in shown) {
+      width += sizes[child]!.width;
+      height = math.max(height, sizes[child]!.height);
+    }
+    return (
+      shown: shown,
+      size: constraints.constrain(Size(width, height)),
+      pages: pages,
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _plan(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  @override
+  void performLayout() {
+    final plan = _plan(constraints, ChildLayoutHelper.layoutChild);
+    onPages(plan.pages);
+    size = plan.size;
+    var child = firstChild;
+    while (child != null) {
+      final data = child.parentData! as _PagedRowParentData;
+      data.shown = false;
+      child = data.nextSibling;
+    }
+    var x = 0.0;
+    for (final shown in plan.shown) {
+      final data = shown.parentData! as _PagedRowParentData;
+      final width = shown.size.width;
+      data
+        ..shown = true
+        ..offset = Offset(
+          _textDirection == TextDirection.rtl ? size.width - x - width : x,
+          (size.height - shown.size.height) / 2,
+        );
+      x += width;
+    }
+  }
+
+  // Without paging: every entry in one row.
+  double _entries(double Function(RenderBox child) measure, bool sum) {
+    final children = getChildrenAsList();
+    if (children.length < 3) return 0;
+    var result = 0.0;
+    for (final child in children.sublist(0, children.length - 2)) {
+      result = sum ? result + measure(child) : math.max(result, measure(child));
+    }
+    return result;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _entries((child) => child.getMinIntrinsicWidth(height), false);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _entries((child) => child.getMaxIntrinsicWidth(height), true);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _entries((child) => child.getMinIntrinsicHeight(double.infinity), false);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _entries((child) => child.getMaxIntrinsicHeight(double.infinity), false);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    var child = firstChild;
+    while (child != null) {
+      final data = child.parentData! as _PagedRowParentData;
+      if (data.shown) context.paintChild(child, offset + data.offset);
+      child = data.nextSibling;
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    var child = lastChild;
+    while (child != null) {
+      final data = child.parentData! as _PagedRowParentData;
+      if (data.shown &&
+          result.addWithPaintOffset(
+            offset: data.offset,
+            position: position,
+            hitTest: (result, transformed) =>
+                child!.hitTest(result, position: transformed),
+          )) {
+        return true;
+      }
+      child = data.previousSibling;
+    }
+    return false;
+  }
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    var child = firstChild;
+    while (child != null) {
+      final data = child.parentData! as _PagedRowParentData;
+      if (data.shown) visitor(child);
+      child = data.nextSibling;
+    }
   }
 }
 

@@ -6,9 +6,9 @@
   `CupertinoLocalizations`' words ("Select All", "Share...", German "Teilen…"), elsewhere `MaterialLocalizations`'
   ("Select all", "Share"), in every language ui_core speaks. `RawWidgetsLocalizations.selectAllButtonLabel` and
   `shareButtonLabel` say the platform's English.
-- The default menu's bar (`RawTextSelectionMenu.defaultBuilder` on phones) keeps one row: a bar wider than the
-  screen scrolls, as Material's and Cupertino's page theirs, so it stays above the selection instead of wrapping
-  over the text below.
+- The default menu's bar (`RawTextSelectionMenu.defaultBuilder` on phones) keeps one row: entries that don't fit go
+  to further pages, with buttons to turn them ("Next page", "Previous page"), as Cupertino's toolbar pages its own, so
+  the bar stays above the selection instead of wrapping over the text below.
 
 ## 3.2.0-dev.2
 
