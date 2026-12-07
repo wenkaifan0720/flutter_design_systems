@@ -5,6 +5,7 @@ import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_ledger/stint_ledger.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   void window(WidgetTester tester, double width) {

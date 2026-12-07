@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_terminal/stint_terminal.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   void window(WidgetTester t, double width) {

@@ -4,6 +4,7 @@ import 'package:carbon_ui/carbon_parts.dart'
     show CarbonChoiceTick, carbonSeriesColor;
 import 'package:carbon_ui/carbon_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 

@@ -276,7 +276,9 @@ extension _Today on _WorkspaceState {
           expand: true,
           // A pane of light glass beside the ink act: its lit hairline
           // draws the whole capsule, so the two keys read one width.
-          style: FrostedStyle(edge: WidgetStatePropertyAll(t.glass.wellEdge)),
+          style: FrostedStyle(
+            sideColor: WidgetStatePropertyAll(t.glass.wellEdge),
+          ),
           onPressed: choices.isEmpty ? null : pick,
           child: Text(w.switchTask),
         ),

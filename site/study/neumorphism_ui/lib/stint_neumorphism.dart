@@ -11,6 +11,7 @@ import 'package:neumorphism_ui/neumorphism_parts.dart'
     show NeumorphicColumn, NeumorphicGrow;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 

@@ -1,5 +1,6 @@
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:ui_core/ui_core.dart';
 
 class SwitchDestination extends StatefulWidget {
   const SwitchDestination({super.key});

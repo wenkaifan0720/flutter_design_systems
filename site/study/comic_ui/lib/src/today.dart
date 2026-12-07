@@ -119,7 +119,7 @@ extension _Today on _WorkspaceState {
                             color: t.colors.text,
                           ),
                         ),
-                        onPressed: () => open(task),
+                        onTap: () => open(task),
                       ),
                   ],
                 ),
@@ -335,20 +335,20 @@ extension _Today on _WorkspaceState {
       if (active) ...[
         ComicButton.filled(
           key: const ValueKey('today-action-first'),
-          wide: true,
+          expand: true,
           onPressed: c.stopTimer,
           child: Text(w.stopTimer),
         ),
         ComicButton(
           key: const ValueKey('today-action-last'),
-          wide: true,
+          expand: true,
           onPressed: choices.isEmpty ? null : pick,
           child: Text(w.switchTask),
         ),
       ] else ...[
         ComicButton.filled(
           key: const ValueKey('today-action-first'),
-          wide: true,
+          expand: true,
           onPressed: choices.isEmpty ? null : pick,
           child: Text(w.startTimer),
         ),
@@ -356,7 +356,7 @@ extension _Today on _WorkspaceState {
         // the row two keys wide, as the look holds one key at its words.
         ComicButton(
           key: const ValueKey('today-action-last'),
-          wide: true,
+          expand: true,
           onPressed: addTime,
           child: Text(w.addEntry),
         ),
@@ -572,7 +572,7 @@ extension _Today on _WorkspaceState {
                                       value: minutes[i],
                                       of: whole,
                                       height: thick,
-                                      ink: days[i] == studyToday
+                                      fill: days[i] == studyToday
                                           ? ComicBarFill.leading
                                           : ComicBarFill.dots,
                                     ),

@@ -76,7 +76,7 @@ extension _TodayService on _ServiceState {
                     // A linked title is a link: the action's blue.
                     style: textLink
                         ? CivicStyle(
-                            foreground: WidgetStatePropertyAll(
+                            foregroundColor: WidgetStatePropertyAll(
                               ctx.civicTheme.action,
                             ),
                           )
@@ -604,7 +604,7 @@ extension _TodayService on _ServiceState {
       color: t.surface,
       child: CivicInset(
         style: CivicStyle(
-          edge: WidgetStatePropertyAll(active ? t.action : t.rule),
+          sideColor: WidgetStatePropertyAll(active ? t.action : t.rule),
         ),
         child: Padding(
           padding: const EdgeInsetsDirectional.only(end: 12),

@@ -1,6 +1,7 @@
 // standard is the package default. The five additional palettes use the public
 // terminal_ui theme API and supply colours for day and night.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// `standard`: Terminal's own, [TermThemeData.defaultPalette] (the paper and
 /// night screens with a cyan accent).

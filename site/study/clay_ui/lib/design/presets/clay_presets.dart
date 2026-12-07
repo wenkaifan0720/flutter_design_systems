@@ -7,6 +7,7 @@
 // Copy the one nearest your brand and change what you like; none is part of
 // the package's API.
 import 'package:clay_ui/clay_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// A preset: its name, a line on what it is, its style and its own colours.
 class ClayPreset {

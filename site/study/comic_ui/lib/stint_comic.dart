@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 

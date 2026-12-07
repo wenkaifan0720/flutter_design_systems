@@ -19,7 +19,6 @@ class _ResizeCoverState extends State<ResizeCover> {
           SizedBox(
             width: 156,
             child: RetroDesktopMedia(
-              slotId: 'route-guide',
               semanticLabel: 'Route guide cover',
               aspect: square ? 1.0 : 16 / 9,
             ),

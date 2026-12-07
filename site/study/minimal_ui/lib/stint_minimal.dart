@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:minimal_ui/minimal_host.dart' show MinimalChromeMetrics;
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 

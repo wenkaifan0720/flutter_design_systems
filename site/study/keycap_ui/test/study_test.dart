@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_keycap/stint_keycap.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   void window(WidgetTester tester, double width) {

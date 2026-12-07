@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_brutal/stint_brutal.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   void window(WidgetTester tester, double width) {

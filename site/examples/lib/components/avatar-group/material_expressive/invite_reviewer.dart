@@ -19,7 +19,9 @@ class _InviteReviewerState extends State<InviteReviewer> {
         children: [
           ExpressiveAvatarGroup(
             max: 2,
-            faces: [for (final name in names) ExpressiveFace(name)],
+            members: [
+              for (final name in names) ExpressiveAvatarGroupMember(name),
+            ],
           ),
           const SizedBox(height: 12),
           Text(names.join(', ')),

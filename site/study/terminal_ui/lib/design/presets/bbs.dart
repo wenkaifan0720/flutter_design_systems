@@ -1,6 +1,7 @@
 // BBS: a dial-up board. ASCII frames and glyphs, buttons, toggles and chips in angle brackets, a line spinner, # bars,
 // 16-point letters on 22-point lines and a steady underline cursor.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 

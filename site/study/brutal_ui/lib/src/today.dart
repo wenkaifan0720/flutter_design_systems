@@ -41,7 +41,7 @@ extension _Today on _StudioState {
                             // The screen's one colour block is the timer:
                             // the people are white faces on the rule.
                             style: BrutalStyle(
-                              fill: WidgetStatePropertyAll(
+                              backgroundColor: WidgetStatePropertyAll(
                                 theme.colors.surface,
                               ),
                             ),
@@ -216,7 +216,7 @@ extension _Today on _StudioState {
     return RawButton(
       key: ValueKey('plan-${task.id}'),
       checked: task.done,
-      button: false,
+      role: RawButtonRole.checkbox,
       semanticLabel: [name, project, if (running) w.runningTimer].join(', '),
       excludeSemantics: true,
       onPressed: () => c.changeTasks([task.id], done: !task.done),
@@ -355,7 +355,9 @@ extension _Today on _StudioState {
                 },
                 style: highlighted
                     ? BrutalStyle(
-                        fill: WidgetStatePropertyAll(theme.colors.lead),
+                        backgroundColor: WidgetStatePropertyAll(
+                          theme.colors.lead,
+                        ),
                       )
                     : null,
               );

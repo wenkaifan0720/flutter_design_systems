@@ -19,9 +19,9 @@ class _InviteReviewerState extends State<InviteReviewer> {
         children: [
           ComicAvatarGroup(
             [
-              const ComicFace('AL', name: 'Ana Lee'),
-              const ComicFace('JR', name: 'Jo Ray'),
-              if (invited) const ComicFace('KY', name: 'Kim Yu'),
+              const ComicAvatarGroupMember('AL', name: 'Ana Lee'),
+              const ComicAvatarGroupMember('JR', name: 'Jo Ray'),
+              if (invited) const ComicAvatarGroupMember('KY', name: 'Kim Yu'),
             ],
             max: 2,
             semanticLabel: 'Reviewers',

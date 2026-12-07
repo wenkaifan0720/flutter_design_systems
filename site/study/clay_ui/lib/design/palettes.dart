@@ -1,6 +1,7 @@
 // Clay is the package default. The five additional palettes use the public
 // clay_ui theme API and supply colours for day and night.
 import 'package:clay_ui/clay_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// A Clay palette for the site picker, with its [named] id, label and swatches for a picker
 /// (a `ClayRadioGroup` with `ClayPaletteSwatch`), and its colours by

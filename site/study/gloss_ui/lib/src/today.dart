@@ -121,8 +121,8 @@ extension _Today on _WorkspaceState {
                             name: w.text(p.name),
                             size: avatarSize,
                             style: GlossStyle(
-                              foreground: WidgetStatePropertyAll(
-                                theme.colors.ink,
+                              foregroundColor: WidgetStatePropertyAll(
+                                theme.colors.text,
                               ),
                             ),
                           ),
@@ -184,7 +184,7 @@ extension _Today on _WorkspaceState {
                   Text(
                     '${w.weekday(studyToday)}$_sep${w.shortDate(studyToday)}',
                     style: theme.textTheme.label.copyWith(
-                      color: theme.colors.jadeInk,
+                      color: theme.colors.jadeText,
                     ),
                   ),
                   Semantics(
@@ -268,7 +268,7 @@ extension _Today on _WorkspaceState {
   }) {
     Widget floor(GlossWell well) => GlossSurface(
       key: well.key,
-      face: GlossFace.well(
+      decoration: GlossSurfaceDecoration.well(
         theme.colors,
         radius: GlossTheme.of(context).shapeScheme.corners.medium,
       ),
@@ -326,9 +326,11 @@ extension _Today on _WorkspaceState {
     final porcelain = theme;
     return Navigator.of(context, rootNavigator: true).push<String>(
       RawModalDialogRoute<String>(
+        motion: RawMotion.spring(
+          dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+          stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+        ),
         barrierColor: porcelain.colors.scrim,
-        dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
-        stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
         builder: (dialog, route) => GlossTheme(
           data: porcelain,
           child: ScaleTransition(
@@ -391,7 +393,7 @@ extension _Today on _WorkspaceState {
                           ? LucideIcons.cornerDownRight
                           : LucideIcons.cornerDownLeft,
                       size: 16,
-                      color: colors.jadeInk,
+                      color: colors.jadeText,
                     )
                   : null,
               // The search well has keyboard focus. The active result has a
@@ -412,7 +414,7 @@ extension _Today on _WorkspaceState {
                 field,
                 Flexible(
                   child: GlossSurface(
-                    face: GlossFace.well(colors, radius: 12),
+                    decoration: GlossSurfaceDecoration.well(colors, radius: 12),
                     child: Padding(
                       padding: const EdgeInsets.all(4),
                       child: results,
@@ -446,7 +448,7 @@ extension _Today on _WorkspaceState {
               style: type.display.copyWith(
                 fontSize: 43,
                 height: 1.12,
-                color: active ? colors.jadeInk : colors.inkSecondary,
+                color: active ? colors.jadeText : colors.textSecondary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -457,7 +459,7 @@ extension _Today on _WorkspaceState {
 
     final readout = GlossSurface(
       key: const ValueKey('today-timer-well'),
-      face: GlossFace.well(
+      decoration: GlossSurfaceDecoration.well(
         colors,
         radius: GlossTheme.of(context).shapeScheme.corners.medium,
       ),
@@ -482,9 +484,9 @@ extension _Today on _WorkspaceState {
                         key: const ValueKey('today-timer-lamp'),
                         dimension: 10 * scale.clamp(1, 1.35),
                         child: AnimatedGlossSurface(
-                          face: active
-                              ? GlossFace.gel(colors)
-                              : GlossFace.well(colors),
+                          decoration: active
+                              ? GlossSurfaceDecoration.gel(colors)
+                              : GlossSurfaceDecoration.well(colors),
                         ),
                       ),
                     ),
@@ -493,7 +495,9 @@ extension _Today on _WorkspaceState {
                         active ? w.runningTimer : w.stoppedTimer,
                         key: const ValueKey('today-timer-label'),
                         style: type.label.copyWith(
-                          color: active ? colors.jadeInk : colors.inkSecondary,
+                          color: active
+                              ? colors.jadeText
+                              : colors.textSecondary,
                         ),
                       ),
                     ),
@@ -502,8 +506,8 @@ extension _Today on _WorkspaceState {
                 TweenAnimationBuilder<Color?>(
                   key: ValueKey(task?.id),
                   tween: ColorTween(
-                    begin: colors.inkSecondary,
-                    end: colors.ink,
+                    begin: colors.textSecondary,
+                    end: colors.text,
                   ),
                   duration: rawReduceMotionOf(context)
                       ? Duration.zero
@@ -587,7 +591,7 @@ extension _Today on _WorkspaceState {
     Widget stat(String key, String label, String value, String spoken) =>
         GlossSurface(
           key: ValueKey('today-stat-$key'),
-          face: GlossFace.well(colors, radius: 10),
+          decoration: GlossSurfaceDecoration.well(colors, radius: 10),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Semantics(
@@ -662,16 +666,16 @@ extension _Today on _WorkspaceState {
     return RawButton(
       key: ValueKey('plan-${task.id}'),
       checked: task.done,
-      button: false,
+      role: RawButtonRole.checkbox,
       excludeSemantics: true,
       semanticLabel: '${w.text(task.title)}, $detail',
       onPressed: () => c.changeTasks([task.id], done: !task.done),
       builder: (_, states, _) {
         final colors = theme.colors;
-        final face = GlossFace.well(colors, radius: 6).copyWith(
+        final face = GlossSurfaceDecoration.well(colors, radius: 6).copyWith(
           edge: Color.lerp(
             colors.well,
-            colors.inkSecondary,
+            colors.textSecondary,
             colors.brightness == Brightness.dark ? .64 : .52,
           ),
         );
@@ -683,13 +687,13 @@ extension _Today on _WorkspaceState {
                   textStyle: WidgetStatePropertyAll(
                     TextStyle(
                       decoration: TextDecoration.lineThrough,
-                      color: colors.inkSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                 )
               : tracking
               ? GlossStyle(
-                  foreground: WidgetStatePropertyAll(colors.jadeInk),
+                  foregroundColor: WidgetStatePropertyAll(colors.jadeText),
                   textStyle: const WidgetStatePropertyAll(
                     TextStyle(fontWeight: FontWeight.w600),
                   ),
@@ -697,7 +701,7 @@ extension _Today on _WorkspaceState {
               : null,
           leading: AnimatedGlossSurface(
             key: ValueKey('today-plan-lead-${task.id}'),
-            face: face.copyWith(
+            decoration: face.copyWith(
               travel: task.done || states.contains(WidgetState.pressed) ? 1 : 0,
               focus: glossFocusOf(
                 colors,
@@ -707,7 +711,7 @@ extension _Today on _WorkspaceState {
             child: SizedBox.square(
               dimension: 24,
               child: task.done
-                  ? Icon(LucideIcons.check, size: 17, color: colors.jadeInk)
+                  ? Icon(LucideIcons.check, size: 17, color: colors.jadeText)
                   : null,
             ),
           ),
@@ -749,7 +753,8 @@ extension _Today on _WorkspaceState {
             key: ValueKey('today-blocks-lead-$index'),
             dimension: 13,
             child: GlossSurface(
-              face: GlossFace.pearl(colors).copyWith(lift: 0, lens: .12),
+              decoration: GlossSurfaceDecoration.pearl(colors)
+                  .copyWith(lift: 0, lens: .12),
             ),
           ),
           title: Text(w.text(entry.note)),
@@ -780,7 +785,7 @@ class _JadeWeek extends StatelessWidget {
     final scale = ((maximum + 479) ~/ 480) * 480;
     return GlossSurface(
       key: const ValueKey('today-chart'),
-      face: GlossFace.well(
+      decoration: GlossSurfaceDecoration.well(
         colors,
         radius: GlossTheme.of(context).shapeScheme.corners.medium,
       ),
@@ -796,7 +801,7 @@ class _JadeWeek extends StatelessWidget {
             Text(
               words.duration(scale),
               style: theme.textTheme.caption.copyWith(
-                color: colors.inkSecondary,
+                color: colors.textSecondary,
               ),
             ),
             Expanded(
@@ -833,7 +838,7 @@ class _JadeWeek extends StatelessWidget {
                                       child: minutes == 0
                                           ? DecoratedBox(
                                               decoration: BoxDecoration(
-                                                color: colors.inkSecondary
+                                                color: colors.textSecondary
                                                     .withValues(alpha: .65),
                                                 borderRadius:
                                                     BorderRadius.circular(1),
@@ -841,7 +846,7 @@ class _JadeWeek extends StatelessWidget {
                                             )
                                           : DecoratedBox(
                                               decoration: BoxDecoration(
-                                                color: colors.jadeInk,
+                                                color: colors.jadeText,
                                                 borderRadius:
                                                     BorderRadius.circular(2),
                                               ),

@@ -15,7 +15,7 @@ class _ReadMessageState extends State<ReadMessage> {
       title: Text('Route change'),
       semanticLabel: read ? 'Route change, read' : 'Route change, unread',
       subtitle: Text(read ? 'Read' : 'Unread'),
-      onPressed: () => setState(() => read = !read),
+      onTap: () => setState(() => read = !read),
     ),
   );
 }

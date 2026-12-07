@@ -31,7 +31,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
               title: Text('Route note'),
               subtitle: Text(read ? 'Read' : 'Unread'),
               semanticLabel: read ? 'Route note, read' : 'Route note, unread',
-              onPressed: () => setState(() => read = !read),
+              onTap: () => setState(() => read = !read),
             ),
           ),
   );

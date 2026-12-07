@@ -2,6 +2,7 @@
 // controls and smaller words; corners at the top of Civic's range, hairline cards on a white page, a light header over
 // a thin rule, a shallow edge and a narrow measure.
 import 'package:civic_ui/civic_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 
@@ -41,8 +42,8 @@ CivicThemeData _style(CivicThemeData base) => base
       cardStyle: CivicStyle.from(side: BorderSide(color: base.rule)),
       // A light header: the page's colour, the words' ink, a thin rule.
       topBarStyle: CivicStyle.from(
-        fill: base.background,
-        foreground: base.textPrimary,
+        backgroundColor: base.background,
+        foregroundColor: base.textPrimary,
         side: BorderSide(color: base.rule),
       ),
       edge: const CivicEdge(depth: 2),

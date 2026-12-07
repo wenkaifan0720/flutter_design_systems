@@ -361,7 +361,7 @@ class _WorkspaceState extends State<_Workspace> {
                     value: minutes[i],
                     of: peak,
                     height: 18,
-                    ink: addDays(week, i) == studyToday
+                    fill: addDays(week, i) == studyToday
                         ? ComicBarFill.leading
                         : ComicBarFill.dots,
                   ),
@@ -429,7 +429,7 @@ class _InkRow extends StatelessWidget {
     isFirst: first,
     semanticLabel: '$title, $subtitle',
     selected: checked ?? chosen,
-    onPressed: onPressed,
+    onTap: onPressed,
   );
 }
 

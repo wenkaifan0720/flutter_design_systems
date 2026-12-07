@@ -1,5 +1,6 @@
 // Gallery styles from the package example. Each recipe uses the public theme API.
 import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// A preset: its [theme] by day or by night.
 class LacquerPreset {

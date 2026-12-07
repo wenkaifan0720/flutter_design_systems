@@ -186,9 +186,9 @@ class _WorkspaceState extends State<_Workspace> {
           final colors = theme.colors;
           final ink = selected
               ? side && colors.brightness == Brightness.dark
-                    ? colors.ink
-                    : colors.jadeInk
-              : colors.inkSecondary;
+                    ? colors.text
+                    : colors.jadeText
+              : colors.textSecondary;
           final glyph = IconTheme(
             data: IconThemeData(size: 20, color: ink),
             child: item.icon,
@@ -206,8 +206,8 @@ class _WorkspaceState extends State<_Workspace> {
             textAlign: side ? TextAlign.start : TextAlign.center,
           );
           final face = side
-              ? GlossFace.pearl(colors, radius: 12)
-              : GlossFace.well(colors, radius: 14);
+              ? GlossSurfaceDecoration.pearl(colors, radius: 12)
+              : GlossSurfaceDecoration.well(colors, radius: 14);
           final clear = colors.page.withValues(alpha: 0);
           final active =
               selected ||
@@ -216,7 +216,7 @@ class _WorkspaceState extends State<_Workspace> {
           final surface =
               (active
                       ? face
-                      : GlossFace(
+                      : GlossSurfaceDecoration(
                           top: clear,
                           middle: clear,
                           bottom: clear,
@@ -232,7 +232,7 @@ class _WorkspaceState extends State<_Workspace> {
           final tile = Padding(
             padding: const EdgeInsets.all(3),
             child: GlossSurface(
-              face: surface,
+              decoration: surface,
               child: Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: side ? 12 : 1,
@@ -334,7 +334,7 @@ class _WorkspaceState extends State<_Workspace> {
                                   )
                                 : Icon(
                                     LucideIcons.timer,
-                                    color: theme.colors.jadeInk,
+                                    color: theme.colors.jadeText,
                                   ),
                           ),
                         ),
@@ -370,7 +370,7 @@ class _WorkspaceState extends State<_Workspace> {
     final series = [
       GlossSeries(w.logged, [
         for (final m in minutes) m / 60,
-      ], color: GlossTheme.of(context).colors.jadeInk),
+      ], color: GlossTheme.of(context).colors.jadeText),
     ];
     final values = [
       for (final (i, day) in days.indexed)

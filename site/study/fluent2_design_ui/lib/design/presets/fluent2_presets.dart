@@ -47,7 +47,7 @@ RawShapeScheme _corners(
 /// reads apart from its neighbours at a glance by day and by night.
 Fluent2ComponentThemes _chosenRows(Fluent2Colors c) => Fluent2ComponentThemes(
   listItem: Fluent2Style(
-    fill: WidgetStateProperty.resolveWith(
+    backgroundColor: WidgetStateProperty.resolveWith(
       (s) => !s.contains(WidgetState.selected)
           ? null
           : s.contains(WidgetState.pressed)
@@ -56,7 +56,7 @@ Fluent2ComponentThemes _chosenRows(Fluent2Colors c) => Fluent2ComponentThemes(
           ? c.brandBackground2Hover
           : c.brandBackground2,
     ),
-    foreground: WidgetStateProperty.resolveWith(
+    foregroundColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.selected) ? c.brandForeground1 : null,
     ),
   ),

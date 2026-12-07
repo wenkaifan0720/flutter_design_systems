@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_civic/stint_civic.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   // Civic's own faces, so a page at 200% is measured in the letters a reader

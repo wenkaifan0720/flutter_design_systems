@@ -2,6 +2,7 @@
 // 32-point checks and radios, cards drawn in a hairline instead of a fill, the shallowest edge under a button, a thin
 // link line and a heavier rule beside a notice; brown ink on paper.
 import 'package:civic_ui/civic_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 
@@ -53,7 +54,7 @@ CivicThemeData _style(CivicThemeData base) => base
       radioStyle: _box,
       // A card on the page's own ground, drawn in a hairline.
       cardStyle: CivicStyle.from(
-        fill: const Color(0x00000000),
+        backgroundColor: const Color(0x00000000),
         side: BorderSide(color: base.rule),
       ),
       edge: const CivicEdge(depth: 2),

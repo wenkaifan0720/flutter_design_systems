@@ -11,6 +11,7 @@ import 'package:material_expressive_ui/material_expressive_parts.dart'
     show ExpressiveSnackBarHost;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';

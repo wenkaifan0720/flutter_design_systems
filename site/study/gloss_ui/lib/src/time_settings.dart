@@ -57,7 +57,7 @@ extension _TimeAndSettings on _WorkspaceState {
           Text(
             w.duration(c.totalMinutes(week)),
             style: theme.textTheme.display.copyWith(
-              color: theme.colors.jadeInk,
+              color: theme.colors.jadeText,
             ),
           ),
           // An empty week has nothing to chart: Gloss's axis would count

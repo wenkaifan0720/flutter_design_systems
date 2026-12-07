@@ -13,6 +13,7 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart'
         RawTapTargets;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_fluent2_design/stint_fluent2_design.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   void window(WidgetTester tester, double width) {
@@ -111,7 +112,7 @@ void main() {
         final before = tester.getRect(previous), after = tester.getRect(next);
         // Each key is at least the floor Fluent 2 declares under a finger,
         // Fluent's own 24 x 24: compact draws the keys at that floor.
-        final floor = RawTapTargets.of(tester.element(previous)).floorOn();
+        final floor = RawTapTargets.of(tester.element(previous)).sizeOn();
         expect(before.width, greaterThanOrEqualTo(floor.width));
         expect(after.size, before.size);
         expect(before.center.dy, date.center.dy);

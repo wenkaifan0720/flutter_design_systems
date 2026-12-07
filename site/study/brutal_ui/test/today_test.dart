@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_brutal/stint_brutal.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core/test/support/today_alignment.dart';
 

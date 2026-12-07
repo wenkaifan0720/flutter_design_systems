@@ -9,6 +9,7 @@ import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 

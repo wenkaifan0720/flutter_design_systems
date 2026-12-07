@@ -1,6 +1,7 @@
 // Acid is the package default. The five additional palettes use the public
 // cyberdeck_ui theme API and supply colours for day and night.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 // One palette's inks by night and by day, and its status inks where they
 // differ from the shared ones.

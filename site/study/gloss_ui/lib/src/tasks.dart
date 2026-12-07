@@ -179,7 +179,7 @@ extension _Tasks on _WorkspaceState {
     // the screen's own measure, margins and foot.
     final media = MediaQuery.of(context);
     final margin = GlossSpacing.pageMargin(media.size.width);
-    final well = GlossFace.well(
+    final well = GlossSurfaceDecoration.well(
       theme.colors,
       radius: GlossTheme.of(context).shapeScheme.corners.medium,
     );
@@ -543,7 +543,7 @@ const double _pageMeasure = 1080;
 class _WellFace extends Decoration {
   const _WellFace(this.face, {required this.highContrast});
 
-  final GlossFace face;
+  final GlossSurfaceDecoration face;
   final bool highContrast;
 
   @override
@@ -566,7 +566,7 @@ class _WellPainter extends BoxPainter {
 
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) =>
-      paintGlossFace(
+      paintGlossSurface(
         canvas,
         offset & configuration.size!,
         decoration.face,

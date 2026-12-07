@@ -623,7 +623,7 @@ extension _ConsoleToday on _ConsoleState {
                 if (running) w.runningTimer,
               ].join(', '),
               style: task.done
-                  ? TermStyle(foreground: WidgetStatePropertyAll(ink.dim))
+                  ? TermStyle(foregroundColor: WidgetStatePropertyAll(ink.dim))
                   : null,
               onChanged: (_) => toggle(),
             ),

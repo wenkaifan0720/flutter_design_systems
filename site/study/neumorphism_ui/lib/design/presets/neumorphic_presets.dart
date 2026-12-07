@@ -341,10 +341,10 @@ NeumorphicThemeData moonstoneStyle(NeumorphicColors colors) {
       form: NeumorphicForm.concave,
       intensity: 1.15,
     ),
-    buttonStyle: NeumorphicStyle(fill: ground, slots: dished),
+    buttonStyle: NeumorphicStyle(backgroundColor: ground, slots: dished),
     // buttonStyle is every button's, the act's too: the act keeps the accent, undished, its words in the accent's ink.
     filledButtonStyle: NeumorphicStyle(
-      fill: WidgetStatePropertyAll(colors.accent),
+      backgroundColor: WidgetStatePropertyAll(colors.accent),
       slots: const {
         NeumorphicReliefStyle.slot: WidgetStatePropertyAll(
           NeumorphicReliefStyle(form: NeumorphicForm.flat),
@@ -353,10 +353,10 @@ NeumorphicThemeData moonstoneStyle(NeumorphicColors colors) {
     ),
     iconButtonStyle: NeumorphicStyle(
       shape: const WidgetStatePropertyAll(NeumorphicCircleBorder()),
-      fill: ground,
+      backgroundColor: ground,
       slots: dished,
     ),
-    textFieldStyle: NeumorphicStyle(fill: ground, slots: dished),
+    textFieldStyle: NeumorphicStyle(backgroundColor: ground, slots: dished),
     checkboxStyle: const NeumorphicStyle(
       shape: WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 10)),
       fixedSize: WidgetStatePropertyAll(Size.square(30)),

@@ -278,9 +278,11 @@ extension _Today on _WorkspaceState {
     final equipment = rack;
     return Navigator.of(context, rootNavigator: true).push<String>(
       RawModalDialogRoute<String>(
+        motion: RawMotion.spring(
+          dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+          stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+        ),
         barrierColor: equipment.colors.scrim,
-        dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-        stiffness: StudioTheme.of(context).motion.overlay.stiffness,
         builder: (dialog, route) => StudioTheme(
           data: equipment,
           child: Padding(
@@ -616,7 +618,7 @@ extension _Today on _WorkspaceState {
     return RawButton(
       key: ValueKey('plan-${task.id}'),
       checked: task.done,
-      button: false,
+      role: RawButtonRole.checkbox,
       excludeSemantics: true,
       semanticLabel: [
         w.text(task.title),
@@ -651,7 +653,7 @@ extension _Today on _WorkspaceState {
                 )
               : tracking
               ? StudioStyle(
-                  foreground: WidgetStatePropertyAll(colors.litLegend),
+                  foregroundColor: WidgetStatePropertyAll(colors.litLegend),
                   textStyle: const WidgetStatePropertyAll(
                     TextStyle(fontWeight: FontWeight.w600),
                   ),

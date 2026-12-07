@@ -2,6 +2,7 @@
 // The style dresses a theme in any palette (TermThemeData.fromPalette), so a preset can wear its own colours or
 // another's.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// One of Terminal's presets.
 class TermPreset {

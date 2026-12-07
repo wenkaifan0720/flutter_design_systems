@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_gloss/stint_gloss.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   void window(WidgetTester tester, double width) {
@@ -546,7 +547,7 @@ void main() {
         final colors = GlossTheme.of(tester.element(chart)).colors;
         expect(
           tester.widget<GlossBarChart>(chart).series.single.color,
-          colors.jadeInk,
+          colors.jadeText,
           reason: '$accent, ${appearance.name}',
         );
       }

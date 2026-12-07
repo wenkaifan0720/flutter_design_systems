@@ -105,7 +105,7 @@ class _Host extends ChangeNotifier {
       // against which the tap-target overlay judges them, the touch floor
       // beside it, the look's own touch floor, and whether the app raised it.
       'input': s.targets.inputOn().name,
-      'floor': '${s.targets.floorOn().width.round()}',
+      'floor': '${s.targets.sizeOn().width.round()}',
       'touchFloor': '${s.targets.touch.width.round()}',
       'lookTouchFloor':
           '${(s.lookTargets ?? RawTapTargets.fallback).touch.width.round()}',
@@ -371,7 +371,7 @@ class _Frame extends StatelessWidget {
               _Overlay(
                 targets: host.targets,
                 reader: host.reader,
-                floor: settings.targets.floorOn().width,
+                floor: settings.targets.sizeOn().width,
               ),
           ],
         ),

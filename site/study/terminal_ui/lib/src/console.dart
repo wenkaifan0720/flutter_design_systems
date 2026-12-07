@@ -143,7 +143,7 @@ class _ConsoleState extends State<_Console> {
         (sum, p) =>
             sum +
             math.max(
-              RawTapTargets.of(ctx).floorOn().width,
+              RawTapTargets.of(ctx).sizeOn().width,
               textWidth(ctx, w.place(p), ink.textStyle) + grid.cols(3),
             ),
       );

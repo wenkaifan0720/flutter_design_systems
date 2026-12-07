@@ -9,6 +9,7 @@ import 'package:retro_desktop_ui/retro_desktop_parts.dart'
     show RetroDesktopColumn, RetroDesktopEqualRow, RetroDesktopGrow;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 

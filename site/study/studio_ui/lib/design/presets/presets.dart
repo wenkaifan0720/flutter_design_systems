@@ -31,7 +31,7 @@ StudioThemeData _chosenRows(StudioThemeData theme) {
   final wash = Color.lerp(c.displayLow, c.indicator, night ? 0.16 : 0.22)!;
   return theme.copyWith(
     listTileStyle: StudioStyle(
-      fill: WidgetStateProperty.resolveWith(
+      backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected) ? wash : null,
       ),
     ),

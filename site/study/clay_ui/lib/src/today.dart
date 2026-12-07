@@ -639,7 +639,7 @@ extension _Today on _WorkspaceState {
               ),
             )
           : tracking
-          ? ClayStyle(foreground: WidgetStatePropertyAll(colors.accentInk))
+          ? ClayStyle(foregroundColor: WidgetStatePropertyAll(colors.accentInk))
           : null,
       leading: ExcludeSemantics(
         child: ClayCheckMark(

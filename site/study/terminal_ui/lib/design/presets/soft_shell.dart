@@ -1,6 +1,7 @@
 // Soft shell: a friendly shell. Rounded frames, buttons and toggles in round brackets, a blinking bar cursor, dots for
 // the spinner and the bars, airy 26-point lines, two cells of room in a pane and two-line buttons and fields.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 

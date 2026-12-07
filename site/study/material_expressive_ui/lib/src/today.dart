@@ -687,44 +687,41 @@ extension _Today on _WorkspaceState {
         ),
       ),
     );
-    return ExpressiveHeroMoment(
+    return Column(
       key: const ValueKey('today-timer-card'),
-      label: active ? w.runningTimer : w.stoppedTimer,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        spacing: 6,
-        children: [
-          well,
-          Builder(
-            builder: (_) {
-              final start = ExpressiveFilledButton(
-                expand: true,
-                icon: Icon(ExpressiveSymbols.playArrow),
-                onPressed: pick,
-                child: Text(w.startTimer),
-              );
-              if (!active) return start;
-              final stop = ExpressiveFilledButton(
-                key: const ValueKey('today-action-first'),
-                expand: true,
-                icon: Icon(ExpressiveSymbols.stop),
-                onPressed: c.stopTimer,
-                child: Text(w.stopTimer),
-              );
-              final change = ExpressiveFilledButton.tonal(
-                key: const ValueKey('today-action-last'),
-                expand: true,
-                icon: Icon(ExpressiveSymbols.sync),
-                onPressed: pick,
-                child: Text(w.switchTask),
-              );
-              // Side by side while each key's words fit its half on one line.
-              return StintPair(first: stop, second: change, runSpacing: 4);
-            },
-          ),
-        ],
-      ),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: 6,
+      children: [
+        well,
+        Builder(
+          builder: (_) {
+            final start = ExpressiveFilledButton(
+              expand: true,
+              icon: Icon(ExpressiveSymbols.playArrow),
+              onPressed: pick,
+              child: Text(w.startTimer),
+            );
+            if (!active) return start;
+            final stop = ExpressiveFilledButton(
+              key: const ValueKey('today-action-first'),
+              expand: true,
+              icon: Icon(ExpressiveSymbols.stop),
+              onPressed: c.stopTimer,
+              child: Text(w.stopTimer),
+            );
+            final change = ExpressiveFilledButton.tonal(
+              key: const ValueKey('today-action-last'),
+              expand: true,
+              icon: Icon(ExpressiveSymbols.sync),
+              onPressed: pick,
+              child: Text(w.switchTask),
+            );
+            // Side by side while each key's words fit its half on one line.
+            return StintPair(first: stop, second: change, runSpacing: 4);
+          },
+        ),
+      ],
     );
   }
 
@@ -733,7 +730,7 @@ extension _Today on _WorkspaceState {
   /// key: 4).
   double get _keySpill => math.max(
     0,
-    (RawTapTargets.of(context).floorOn().height - _timerKeyFace) / 2,
+    (RawTapTargets.of(context).sizeOn().height - _timerKeyFace) / 2,
   );
 
   Widget _weekPanel() {

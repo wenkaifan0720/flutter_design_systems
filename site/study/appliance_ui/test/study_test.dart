@@ -13,6 +13,7 @@ import 'package:appliance_ui/appliance_ui.dart'
         applianceLoadFonts;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_appliance/stint_appliance.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   void window(WidgetTester tester, double width) {

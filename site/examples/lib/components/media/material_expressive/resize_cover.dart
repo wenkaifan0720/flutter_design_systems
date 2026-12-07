@@ -21,7 +21,6 @@ class _ResizeCoverState extends State<ResizeCover> {
             SizedBox(
               width: 156,
               child: ExpressiveMedia(
-                slotId: 'route-guide',
                 aspectRatio: aspect,
                 semanticLabel: 'Route guide cover',
               ),

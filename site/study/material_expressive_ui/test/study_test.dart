@@ -16,6 +16,7 @@ import 'package:material_expressive_ui/material_expressive_ui.dart'
         RawPalette;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_material_expressive/stint_material_expressive.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   void window(WidgetTester tester, double width) {

@@ -326,7 +326,7 @@ extension _Today on _WorkspaceState {
     final running = c.data.timer?.taskId == task.id;
     return RawButton(
       key: ValueKey('plan-${task.id}'),
-      button: false,
+      role: RawButtonRole.checkbox,
       checked: task.done,
       excludeSemantics: true,
       semanticLabel: [

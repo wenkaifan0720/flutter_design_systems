@@ -27,11 +27,11 @@ class _ChooseChannelState extends State<ChooseChannel> {
                 children: [
                   ComicListTile(
                     title: Text('Email'),
-                    onPressed: () => setState(() => channel = 'Email'),
+                    onTap: () => setState(() => channel = 'Email'),
                   ),
                   ComicListTile(
                     title: Text('Post'),
-                    onPressed: () => setState(() => channel = 'Post'),
+                    onTap: () => setState(() => channel = 'Post'),
                   ),
                 ],
               ),

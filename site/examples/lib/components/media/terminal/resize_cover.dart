@@ -24,7 +24,6 @@ class _ResizeCoverState extends State<ResizeCover> {
               return SizedBox(
                 width: width,
                 child: TermMedia(
-                  slotId: 'route-guide',
                   alt: 'Route guide cover',
                   lines: rows.clamp(1, 20),
                 ),

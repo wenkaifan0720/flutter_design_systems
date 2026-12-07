@@ -8,6 +8,7 @@
 // one nearest your product and change what you like; none is part of the
 // package's API.
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// A preset: its name, a line on what it is, its style and its own colours.
 class AppliancePreset {

@@ -1,4 +1,5 @@
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 class ChoosePriceRange extends StatefulWidget {
   const ChoosePriceRange({super.key});

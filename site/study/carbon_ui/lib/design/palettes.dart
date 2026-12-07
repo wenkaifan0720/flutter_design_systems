@@ -3,6 +3,7 @@
 // tokens from it, as CarbonColors.from does: primary and tertiary buttons,
 // links, focus and selection. The layers, borders and words stay the theme's.
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// One palette: its name, its primary key and its swatches for a picker.
 class CarbonAccent {

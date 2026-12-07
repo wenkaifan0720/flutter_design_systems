@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart' show RawListDetail;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_neumorphism/stint_neumorphism.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   testWidgets('Tasks builds the rows in view and the rest as they scroll in', (

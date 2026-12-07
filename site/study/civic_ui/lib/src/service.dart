@@ -171,7 +171,7 @@ class _ServiceState extends State<_Service> {
                 child: CivicLink(
                   onPressed: commands,
                   style: CivicStyle(
-                    foreground: WidgetStatePropertyAll(
+                    foregroundColor: WidgetStatePropertyAll(
                       CivicTopBar.onBandOf(ctx.civicTheme),
                     ),
                   ),

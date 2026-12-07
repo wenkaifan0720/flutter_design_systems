@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_sketch/stint_sketch.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'support.dart';
 

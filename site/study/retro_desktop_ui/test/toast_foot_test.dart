@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_retro_desktop/stint_retro_desktop.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   for (final ar in [false, true]) {

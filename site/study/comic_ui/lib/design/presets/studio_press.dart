@@ -44,7 +44,7 @@ ComicThemeData _style(ComicThemeData base) => base.copyWith(
   print: ComicPrint(
     plate: base.colors.primary,
     misregister: const Offset(-1, 1),
-    focusInk: base.colors.shade,
+    focusColor: base.colors.shade,
   ),
   components: base.components.copyWith(
     filledButtonStyle: const ComicStyle(

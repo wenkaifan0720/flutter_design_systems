@@ -2,6 +2,7 @@
 // allow: checks in rounded boxes, round fields, selects and buttons, a soft 2-point edge under a button. The band in
 // its own colour, lighter headings (regular weight, more line room), a dotted link line.
 import 'package:civic_ui/civic_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 
@@ -61,7 +62,10 @@ CivicThemeData _style(CivicThemeData base) => base
       // night Civic's deep band, which never outshines the page.
       topBarStyle: base.isDark
           ? null
-          : CivicStyle.from(fill: base.action, foreground: base.onAction),
+          : CivicStyle.from(
+              backgroundColor: base.action,
+              foregroundColor: base.onAction,
+            ),
       edge: const CivicEdge(depth: 2),
       underline: const CivicUnderline(
         thickness: 1.6,
