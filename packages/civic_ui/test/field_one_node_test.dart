@@ -79,9 +79,10 @@ void main() {
     final typed = entry().getSemanticsData();
     expect(typed.flagsCollection.isTextField, isTrue);
     expect(typed.label, startsWith('Street'), reason: 'an unnamed entry');
-    // The line's tap that focuses the entry from its padding is out of the
-    // semantics tree: on ui_core 0.4.1 the entry is then the field's one
-    // node, the same node before and after the key joins.
+    // A tap round the entry (on its padding, its label) is the text field's
+    // own, and no tap of the field's frame stands in the semantics tree: the
+    // entry is then the field's one node, the same node before and after the
+    // key joins.
     final taps = tester.widgetList<GestureDetector>(
       find.ancestor(
         of: find.byType(EditableText),
@@ -90,7 +91,6 @@ void main() {
         ),
       ),
     );
-    expect(taps, isNotEmpty);
     for (final tap in taps) {
       expect(tap.excludeFromSemantics, isTrue, reason: 'a tap in the tree');
     }

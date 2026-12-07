@@ -332,7 +332,7 @@ void main() {
           ),
           theme: theme,
         );
-        return tester.getSize(find.byType(LacquerEntryWell)).height;
+        return tester.getSize(find.byType(LacquerWell)).height;
       }
 
       final own = await height(_night);

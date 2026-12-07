@@ -846,9 +846,16 @@ class _TextFieldState extends State<RetroDesktopTextField> {
             errorWords ?? helperWords!,
             error: failing,
           );
+          // The error is a node of its own, announced as it shows, as under
+          // Material's TextFormField: in the field's builder, a live region
+          // that merged up would make the whole field one.
           message = failing
-              ? failureLine?.call(drawn) ??
-                    Semantics(container: true, liveRegion: true, child: drawn)
+              ? Semantics(
+                  container: true,
+                  child:
+                      failureLine?.call(drawn) ??
+                      Semantics(liveRegion: true, child: drawn),
+                )
               : ExcludeSemantics(child: drawn);
         }
         final edge = EdgeInsets.only(
