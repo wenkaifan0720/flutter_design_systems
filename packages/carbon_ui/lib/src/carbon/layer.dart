@@ -149,13 +149,15 @@ class CarbonInk {
     this.fill,
     this.edge,
     this.stroke = 1,
-    this.overlayColor,
+    Color? overlayColor,
+    @Deprecated('Use overlayColor. This was deprecated in carbon_ui 0.2.1.')
+    Color? wash,
     this.rules = const [],
     this.round = false,
     this.radii = BorderRadiusDirectional.zero,
     this.shape,
     this.shadows,
-  });
+  }) : overlayColor = overlayColor ?? wash;
 
   /// The plane's colour; null paints none.
   final Color? fill;
@@ -168,6 +170,10 @@ class CarbonInk {
 
   /// A state layer over the fill: a pointer's, a finger's, a choice's.
   final Color? overlayColor;
+
+  /// The same as [overlayColor].
+  @Deprecated('Use overlayColor. This was deprecated in carbon_ui 0.2.1.')
+  Color? get wash => overlayColor;
 
   /// Rules along the sides, drawn over the plane and its overlay, in order.
   final List<CarbonLine> rules;

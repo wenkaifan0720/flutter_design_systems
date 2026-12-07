@@ -945,6 +945,12 @@ final class Fluent2ThemeData with Diagnosticable {
   /// ```
   final bool tintedBackground;
 
+  /// The same as [tintedBackground].
+  @Deprecated(
+    'Use tintedBackground. This was deprecated in fluent2_design_ui 4.1.0.',
+  )
+  bool get tintedGround => tintedBackground;
+
   /// The type ramp every part sets its text in, by Fluent's names
   /// ([caption2] to [display] read it): Fluent's own in [typeface] unless
   /// given, so a new typeface brings its ramp along. A step that names no

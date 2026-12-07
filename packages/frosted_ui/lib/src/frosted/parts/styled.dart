@@ -752,7 +752,7 @@ class FrostedStyled extends StatelessWidget {
     properties
       ..add(IterableProperty<FrostedStyle?>('layers', layers))
       ..add(IterableProperty<WidgetState>('states', states))
-      ..add(FlagProperty('face', value: isSurface, ifTrue: 'face'));
+      ..add(FlagProperty('isSurface', value: isSurface, ifTrue: 'surface'));
   }
 }
 
