@@ -295,7 +295,7 @@ class ComicPopover extends StatelessWidget {
   /// Draws what the panel holds; `close` closes it.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
-  /// Which side of the anchor it opens on, room allowing.
+  /// Which side of the anchor it opens on, space allowing.
   final RawPopoverSide side;
 
   /// How it lines up with the anchor.
@@ -409,7 +409,7 @@ class ComicHoverCard extends StatelessWidget {
   /// What comes up.
   final Widget card;
 
-  /// Which side of [child] it comes up on, room allowing.
+  /// Which side of [child] it comes up on, space allowing.
   final RawPopoverSide side;
 
   /// How it lines up with [child].

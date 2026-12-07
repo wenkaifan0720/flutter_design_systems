@@ -565,7 +565,7 @@ class ComicLetteringStyle {
 /// Outlined lettering: the concept's stacked `text-shadow`, as one part. It lays out once and paints that one layout in every
 /// layer, so the layers can't come apart in RTL or on a wrap, and it stays vector at any scale: no blur, no filter. Its hard
 /// print falls down and toward the end, as a control's does: to the right in LTR, to the left in RTL. Lettering is set in
-/// caps. [fit] shrinks one line to the width, for a masthead. Its box is the words' box; the outline paints outside.
+/// caps. [fit] shrinks one line to the width, for a masthead. Its box is the text's box; the outline paints outside.
 ///
 /// ```dart
 /// ComicLettering('Volume one', size: 60, fill: t.colors.paper, style: ComicLetteringStyle.title)
@@ -903,7 +903,7 @@ class RenderComicLettering extends RenderBox
       ..textDirection = _dir;
   }
 
-  /// Where the words stand across a box wider than they are, as a fraction of the room left: a painter is only as
+  /// Where the text stands across a box wider than it is, as a fraction of the space left: a painter is only as
   /// wide as its longest line, so its own alignment can't place it in the box. Start is the right in RTL.
   double get _across => switch (_w.align) {
     TextAlign.left => 0,

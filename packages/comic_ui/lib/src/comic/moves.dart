@@ -189,9 +189,9 @@ class ComicNavigationDrawer extends StatelessWidget {
 }
 
 /// Tabs between views: one trough at the control corner and a field's height, with no dividers, the chosen tab a
-/// thumb (the trough's outline moved in by its rim and 2 px) that slides. On a phone every tab takes one width across
-/// the bar; from 600 up each keeps to its words and the bar stands at the start. It scrolls sideways when the tabs need
-/// more room than the row has.
+/// thumb (the trough's outline moved in by its border and 2 px) that slides. On a phone every tab takes one width across
+/// the bar; from 600 up each keeps to its text and the bar stands at the start. It scrolls sideways when the tabs need
+/// more space than the row has.
 ///
 /// ```dart
 /// ComicTabBar(tabs: ['All', 'Saved'], selectedIndex: 0, onTap: select)
@@ -211,7 +211,7 @@ class ComicTabBar extends StatefulWidget {
   /// The tabs as widgets, one for each of [tabs], drawn in their place: a [Text] is lettered as the string is; any other widget is laid out as given. The strings stay what a screen reader reads and what sizes a tab.
   final List<Widget>? tabWidgets;
 
-  /// This tab bar's style, over [ComicComponentThemes.tabBarStyle]: fill (the trough; at selected, the thumb), side or edge (its rim), shape, foreground and textStyle (the tabs' words); its size properties set the tabs' height, never under the smallest tap target.
+  /// This tab bar's style, over [ComicComponentThemes.tabBarStyle]: fill (the trough; at selected, the thumb), side or edge (its border), shape, foreground and textStyle (the tabs' words); its size properties set the tabs' height, never under the smallest tap target.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -486,7 +486,7 @@ class ComicPageDots extends StatelessWidget {
     this.onPageChanged,
   }) : assert(pageCount >= 0);
 
-  /// This page dots's style, over [ComicComponentThemes.paginationStyle]: fill (a dot; at selected, the current one), side or edge (their rims).
+  /// This page dots's style, over [ComicComponentThemes.paginationStyle]: fill (a dot; at selected, the current one), side or edge (their borders).
   ///
   /// `padding` doesn't apply: the dots stand on a fixed pitch, each in its own target.
   ///
@@ -1032,7 +1032,7 @@ class ComicNavigationRail extends StatelessWidget {
   }
 }
 
-/// One step of a [ComicBreadcrumb] trail: its words and where a press goes. The last step is the current page.
+/// One step of a [ComicBreadcrumb] trail: its text and where a press goes. The last step is the current page.
 @immutable
 class ComicCrumb {
   /// Creates a crumb.
@@ -1064,7 +1064,7 @@ class ComicBreadcrumb extends StatelessWidget {
 
   /// This breadcrumb's style, over [ComicComponentThemes.breadcrumbStyle]: foreground and textStyle (the steps; links keep the group colour).
   ///
-  /// `side` doesn't apply: a crumb is a link, with no rim.
+  /// `side` doesn't apply: a crumb is a link, with no border.
   ///
   /// Reads only `foreground`, `shape`, `borderRadius`, `corners`, `padding`,
   /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
@@ -1209,7 +1209,7 @@ class ComicPagination extends StatelessWidget {
   }) : assert(pageCount >= 1),
        assert(page >= 0 && page < pageCount);
 
-  /// This pagination's style, over [ComicComponentThemes.paginationStyle]: fill (the steps), foreground (their numbers), side or edge (their rims), shape.
+  /// This pagination's style, over [ComicComponentThemes.paginationStyle]: fill (the steps), foreground (their numbers), side or edge (their borders), shape.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,

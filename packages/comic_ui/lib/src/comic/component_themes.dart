@@ -13,14 +13,14 @@ import 'package:ui_core/ui_core.dart';
 /// | property | what it sets |
 /// |---|---|
 /// | [fill] | the part or plate |
-/// | [foreground] | the words and icons on it |
-/// | [edge] | the rim's colour, at the look's width |
+/// | [foreground] | the text and icons on it |
+/// | [edge] | the border's colour, at the look's width |
 /// | [overlay] | the tint over the part in the states it names; the look draws one only under a press, so give one for [WidgetState.hovered] to style hover |
-/// | [side] | the whole rim, colour and width; it wins over [edge] |
+/// | [side] | the whole border, colour and width; it wins over [edge] |
 /// | [shape] | the outline: Comic's panel, balloon or burst borders, or any [OutlinedBorder] |
-/// | [padding] | the room between the rim and what stands inside |
+/// | [padding] | the space between the border and what stands inside |
 /// | [minimumSize] | the least the part stands; the tap target stays the smallest target in force ([comicTargetOf]) |
-/// | [textStyle] | the words' style, merged over the look's (its colour comes from [foreground]) |
+/// | [textStyle] | the text's style, merged over the look's (its colour comes from [foreground]) |
 /// | [iconSize] | an icon's size |
 ///
 /// Each part's doc says which properties it reads. Its shape animates when a state changes it, as a Material 3 button's

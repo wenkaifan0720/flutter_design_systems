@@ -79,7 +79,7 @@ class ComicBanner extends StatelessWidget {
     this.leading,
   });
 
-  /// This banner's style, over [ComicComponentThemes.bannerStyle]: the panel (fill, side, shape, padding) and the words (foreground, textStyle).
+  /// This banner's style, over [ComicComponentThemes.bannerStyle]: the panel (fill, side, shape, padding) and the text (foreground, textStyle).
   ///
   /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `textStyle`.
@@ -94,7 +94,7 @@ class ComicBanner extends StatelessWidget {
   /// The meaning, expressed by colour and mark.
   final ComicTone tone;
 
-  /// Optional action below the words.
+  /// Optional action below the text.
   final Widget? action;
 
   /// Dismiss callback; absent hides the control.
@@ -382,7 +382,7 @@ class ComicLinearProgressIndicator extends StatefulWidget {
     this.height = 12,
   }) : assert(value == null || value >= 0 && value <= 1);
 
-  /// This linear progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the bar), fill (the track), side or edge (its rim), shape.
+  /// This linear progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the bar), fill (the track), side or edge (its border), shape.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
   /// and `corners`.
@@ -532,7 +532,7 @@ class ComicSkeleton extends StatefulWidget {
 
   /// This skeleton's style, over [ComicComponentThemes.progressStyle]: fill (the blocks), foreground (their dots), shape.
   ///
-  /// `side` doesn't apply: a placeholder is a flat block, with no rim.
+  /// `side` doesn't apply: a placeholder is a flat block, with no border.
   ///
   /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize` and `fixedSize`.
@@ -643,7 +643,7 @@ class _ComicSkeletonState extends State<ComicSkeleton>
   }
 }
 
-/// A count in a small square caption, with room for large text.
+/// A count in a small square caption, with space for large text.
 ///
 /// ```dart
 /// ComicBadge(12, semanticLabel: 'Unread issues')

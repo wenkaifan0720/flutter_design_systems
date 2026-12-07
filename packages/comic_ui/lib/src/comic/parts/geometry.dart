@@ -48,7 +48,7 @@ class ComicRand {
   double range(double a, double b) => a + (b - a) * next();
 }
 
-/// The points of a jagged star in a box [w] by [h]: every other point out on the rim, every other in at [inner].
+/// The points of a jagged star in a box [w] by [h]: every other point out on the border, every other in at [inner].
 List<Offset> comicBurstPoints(
   double w,
   double h, {

@@ -91,7 +91,7 @@ class _HandlePainter extends CustomPainter {
 }
 
 /// The menu over a selection: Cut, Copy, Paste, Select all and what else the platform offers, as a drawn caption on a
-/// phone and a card of rows by a desktop's pointer. Its words are `ComicLocalizations`'.
+/// phone and a card of rows by a desktop's pointer. Its text is `ComicLocalizations`'.
 ///
 /// ```dart
 /// TextField(contextMenuBuilder: ComicTextContextMenu.editable)
@@ -105,14 +105,14 @@ class ComicTextContextMenu extends StatelessWidget {
     required this.buttonItems,
   });
 
-  /// This text context menu's style, over [ComicComponentThemes.menuStyle]: fill (the bar and its overflow), side or edge (their rims).
+  /// This text context menu's style, over [ComicComponentThemes.menuStyle]: fill (the bar and its overflow), side or edge (their borders).
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
   /// `tapTargetSize`.
   final ComicStyle? style;
 
-  /// Where the selection is: the menu stands above it, or below when there is no room.
+  /// Where the selection is: the menu stands above it, or below when there is no space.
   final TextSelectionToolbarAnchors anchors;
 
   /// What the menu offers.
@@ -125,8 +125,8 @@ class ComicTextContextMenu extends StatelessWidget {
         buttonItems: labelled(state.context, state.contextMenuButtonItems),
       );
 
-  /// [items], each with its words read at [context], the field's own: the menu itself stands in the app's overlay,
-  /// above the words Comic's theme gives the field.
+  /// [items], each with its text read at [context], the field's own: the menu itself stands in the app's overlay,
+  /// above the text Comic's theme gives the field.
   static List<ContextMenuButtonItem> labelled(
     BuildContext context,
     List<ContextMenuButtonItem> items,
@@ -135,7 +135,7 @@ class ComicTextContextMenu extends StatelessWidget {
       item.label == null ? item.copyWith(label: labelOf(context, item)) : item,
   ];
 
-  /// The words for [item]: its own label, else the part's word for its kind: Comic's own where the app installed them
+  /// The text for [item]: its own label, else the part's word for its kind: Comic's own where the app installed them
   /// for its language (or speaks English), else Material's, which follow the app's language.
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
     if (item.label != null) return item.label!;

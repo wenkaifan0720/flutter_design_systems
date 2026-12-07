@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../component_themes.dart';
 
-/// The style of an icon button inside a field: no rim, no fill.
+/// The style of an icon button inside a field: no border, no fill.
 const ComicStyle comicInFieldIcon = ComicStyle(
   side: WidgetStatePropertyAll(BorderSide.none),
   backgroundColor: WidgetStatePropertyAll(Color(0x00000000)),

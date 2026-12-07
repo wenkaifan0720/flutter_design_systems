@@ -130,7 +130,7 @@ class ComicGroupChip extends StatelessWidget {
 
   /// This group chip's style, over [ComicComponentThemes.chipStyle]: text style and foreground (its name and mark).
   ///
-  /// `side` doesn't apply: the chip has no rim; its press and focus take its shape.
+  /// `side` doesn't apply: the chip has no border; its press and focus take its shape.
   ///
   /// Reads only `foreground`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
@@ -476,7 +476,7 @@ class ComicAppAction with Diagnosticable {
   /// Its glyph.
   final Widget icon;
 
-  /// Its words: under it in the tab bar, beside its glyph on a desktop, and its name to a screen reader.
+  /// Its text: under it in the tab bar, beside its glyph on a desktop, and its name to a screen reader.
   final String label;
 
   /// Called when it is pressed.
@@ -1408,7 +1408,7 @@ class ComicAppBar extends StatelessWidget {
     this.actions = const [],
   });
 
-  /// This app bar's style, over [ComicComponentThemes.appBarStyle]: fill (the bar), side or edge (its foot rule), foreground and textStyle (the title), padding (the room at its ends).
+  /// This app bar's style, over [ComicComponentThemes.appBarStyle]: fill (the bar), side or edge (its foot rule), foreground and textStyle (the title), padding (the space at its ends).
   ///
   /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
   ///
@@ -1657,7 +1657,7 @@ class _NoPicturePainter extends CustomPainter {
 }
 
 /// A picture, in a square contour. Until it loads, or if it never does, a screen of dots a step off the panel and an empty
-/// burst on them ([placeholder] stands in for them): at night that stays dark, so a shelf of them isn't a wall of lit blocks. It takes the
+/// burst on them ([placeholder] stands in for them): in dark mode that stays dark, so a shelf of them isn't a wall of lit blocks. It takes the
 /// width it's given and sets its height by [aspect].
 ///
 /// ```dart
@@ -1790,7 +1790,7 @@ class ComicMedia extends StatelessWidget {
   }
 }
 
-/// A picture over its words, bleeding to its panel's contour: one piece of a collection, a place, a person. Lay them out in a
+/// A picture over its text, bleeding to its panel's contour: one piece of a collection, a place, a person. Lay them out in a
 /// `ComicTier`.
 ///
 /// ```dart

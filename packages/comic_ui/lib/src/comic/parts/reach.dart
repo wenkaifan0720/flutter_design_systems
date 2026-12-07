@@ -19,11 +19,11 @@ class ComicRowMark extends InheritedWidget {
   bool updateShouldNotify(ComicRowMark oldWidget) => false;
 }
 
-/// Stands [child] [margin] outward on each side and takes no room for it: the room a press keeps round a part with no
+/// Stands [child] [margin] outward on each side and takes no space for it: the space a press keeps round a part with no
 /// surface at rest (a radio row's sides, a quiet button's start) is painted only (its tint and ring), while the part
-/// starts on its column's edge. A tap and a screen reader reach the box it takes, never the room: the area a tap
-/// reaches is the box a screen reader outlines. With [inwardWhenHeld], a parent holding it at a set width (a stretching column) keeps the room inside,
-/// so a stretched button's words stay centred in the room it is given.
+/// starts on its column's edge. A tap and a screen reader reach the box it takes, never the space: the area a tap
+/// reaches is the box a screen reader outlines. With [inwardWhenHeld], a parent holding it at a set width (a stretching column) keeps the space inside,
+/// so a stretched button's words stay centred in the space it is given.
 class ComicOutward extends SingleChildRenderObjectWidget {
   /// Creates a [ComicOutward].
   const ComicOutward({
@@ -164,7 +164,7 @@ class RenderComicOutward extends RenderShiftedBox {
 }
 
 /// Marks content cut at its clipping ancestor's edge (a panel's). Comic's focus pop reaches 3 px past a part, inside
-/// the room a part keeps from a panel's edge, so it draws whole there; this no longer changes what is drawn.
+/// the space a part keeps from a panel's edge, so it draws whole there; this no longer changes what is drawn.
 class ComicRingInClip extends InheritedWidget {
   /// Creates a [ComicRingInClip].
   const ComicRingInClip({super.key, required super.child});

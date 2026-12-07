@@ -43,7 +43,7 @@ const Set<WidgetState> _none = {};
 const Set<WidgetState> _focused = {WidgetState.focused};
 
 /// A row of menus across the head of a desktop window, each dropping a list of commands with their keys; arrow keys
-/// walk the bar and the lists. An entry's `data`, a widget (an `Icon`, an image) or an `IconData`, is drawn beside its words.
+/// walk the bar and the lists. An entry's `data`, a widget (an `Icon`, an image) or an `IconData`, is drawn beside its text.
 ///
 /// ```dart
 /// ComicMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New', shortcut: ComicKbd.labelOf(context, const SingleActivator(LogicalKeyboardKey.keyN, control: true)))])])
@@ -57,7 +57,7 @@ class ComicMenuBar extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This menu bar's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its rim), padding.
+  /// This menu bar's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its border), padding.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
@@ -321,7 +321,7 @@ class _FocusWithinState extends State<_FocusWithin> {
 
 /// A field over a list of commands that narrows as you type; arrows walk it and Enter runs one. Stands inline on a
 /// page. [showComicCommand] raises the same palette over the page, for Ctrl+K. A command's `data`, a widget (an
-/// `Icon`, an image) or an `IconData`, is drawn beside its words.
+/// `Icon`, an image) or an `IconData`, is drawn beside its text.
 ///
 /// ```dart
 /// ComicCommand(commands: [RawCommand(label: 'New issue', group: 'Issues', onPressed: create)])
@@ -341,7 +341,7 @@ class ComicCommand extends StatelessWidget {
     this.maxHeight = 320,
   });
 
-  /// This command's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its rim), padding, iconSize (the search glyph and each command's).
+  /// This command's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its border), padding, iconSize (the search glyph and each command's).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -507,7 +507,7 @@ class ComicDataTable<R> extends StatelessWidget {
     this.onActivate,
   });
 
-  /// This data table's style, over [ComicComponentThemes.tableStyle]: fill (a row; at selected, a chosen row), side or edge (the rule under the head), shape (a row's focus), foreground and textStyle (the words).
+  /// This data table's style, over [ComicComponentThemes.tableStyle]: fill (a row; at selected, a chosen row), side or edge (the rule under the head), shape (a row's focus), foreground and textStyle (the text).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -767,7 +767,7 @@ class ComicScrollArea extends StatelessWidget {
 
   /// This scroll area's style, over [ComicComponentThemes.scrollAreaStyle]: fill (the thumb; at pressed, the thumb held), shape.
   ///
-  /// `side` doesn't apply: the thumb is a solid bar, with no rim.
+  /// `side` doesn't apply: the thumb is a solid bar, with no border.
   ///
   /// Reads only `shape`, `borderRadius`, `corners` and `padding`.
   final ComicStyle? style;
@@ -871,7 +871,7 @@ class ComicScrollArea extends StatelessWidget {
   }
 }
 
-/// Two panes with a drawn rule between them that drags to share the room; arrow keys move it when it has the focus.
+/// Two panes with a drawn rule between them that drags to share the space; arrow keys move it when it has the focus.
 ///
 /// ```dart
 /// ComicResizable(first: list, second: detail, minFirst: 200, minSecond: 280)
@@ -899,7 +899,7 @@ class ComicResizable extends StatelessWidget {
 
   /// This resizable's style, over [ComicComponentThemes.dividerStyle]: side or edge (the rule between the panes), fill (the grip at rest).
   ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its panes take the room its parent gives, and the rule between them is the theme's stroke.
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its panes take the space its parent gives, and the rule between them is the theme's stroke.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
@@ -922,10 +922,10 @@ class ComicResizable extends StatelessWidget {
   /// Told the new share as the rule moves.
   final ValueChanged<double>? onChanged;
 
-  /// The least room the first pane keeps.
+  /// The least space the first pane keeps.
   final double minFirst;
 
-  /// The least room the second pane keeps.
+  /// The least space the second pane keeps.
   final double minSecond;
 
   /// What a screen reader calls the rule.
@@ -1071,7 +1071,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
     this.padding,
   });
 
-  /// This reorderable list view's style, over [ComicComponentThemes.listTileStyle]: fill (the rows' background), side or edge (the rim and the rules).
+  /// This reorderable list view's style, over [ComicComponentThemes.listTileStyle]: fill (the rows' background), side or edge (the border and the rules).
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -1098,7 +1098,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
   /// The scroll position.
   final ScrollController? controller;
 
-  /// Room around the rows.
+  /// Space around the rows.
   final EdgeInsetsGeometry? padding;
 
   @override
@@ -1227,8 +1227,8 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
 }
 
 /// A row with commands hidden behind its edge: slide it to show them, press one, or slide all the way to run the first.
-/// A destructive one is drawn in the danger tone. An action's `data`, a widget (an `Icon`, an image) or an `IconData`, is drawn over its words.
-/// In a `ComicListSection` the row slides up to the section's rim and its commands run to the rim. Keep every action
+/// A destructive one is drawn in the danger tone. An action's `data`, a widget (an `Icon`, an image) or an `IconData`, is drawn over its text.
+/// In a `ComicListSection` the row slides up to the section's border and its commands run to the border. Keep every action
 /// reachable another way.
 ///
 /// ```dart
@@ -1489,10 +1489,10 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
   }
 }
 
-/// Where a list section's rim stands from one of its rows, read as `ComicListSection` lays them out: null outside a
+/// Where a list section's border stands from one of its rows, read as `ComicListSection` lays them out: null outside a
 /// section, or beside another row's action. The section pads its rows by its panel's inset at either side and by the
 /// gap its rows' reach leaves of that inset above and below; its first row adds the group's end above itself, its last
-/// below. swipe_row_rim_test measures the panel's rim itself, so the two stay tied.
+/// below. swipe_row_rim_test measures the panel's border itself, so the two stay tied.
 ({EdgeInsets edges, bool first, bool last})? _sectionRim(
   BuildContext context,
   ComicThemeData t,
@@ -1629,7 +1629,7 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
 
   /// This tree view's style, over [ComicComponentThemes.treeStyle]: shape (a row's surface), foreground and textStyle (the rows' words).
   ///
-  /// `side` doesn't apply: a row is a flat band under a pointer or a choice, with no rim.
+  /// `side` doesn't apply: a row is a flat band under a pointer or a choice, with no border.
   ///
   /// Reads only `foreground`, `shape`, `borderRadius`, `corners` and
   /// `textStyle`.

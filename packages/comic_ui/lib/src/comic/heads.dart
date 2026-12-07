@@ -43,7 +43,7 @@ class ComicLetters extends StatelessWidget {
          'lettering shows at least one line',
        );
 
-  /// The words displayed in this composition.
+  /// The text displayed in this composition.
   final String words;
 
   /// The visual treatment supplied by the caller.
@@ -93,7 +93,7 @@ class ComicSectionHeader extends StatelessWidget {
   final Widget? note;
 
   /// The header's style over [ComicComponentThemes.sectionHeaderStyle]: its text style and foreground letter the
-  /// title, its padding is the room around the header.
+  /// title, its padding is the space around the header.
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -228,7 +228,7 @@ class ComicPanelHead extends StatelessWidget {
   final Widget? trailing;
 
   /// The head's style over [ComicComponentThemes.sectionHeaderStyle]: its text style and foreground letter the title,
-  /// its padding replaces the room below.
+  /// its padding replaces the space below.
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -350,7 +350,7 @@ class ComicStars extends StatelessWidget {
   /// The visual size in logical pixels.
   final double size;
 
-  /// It stands on a balloon, which is paper by night as well: its outline stays dark there.
+  /// It stands on a balloon, which is paper in dark mode as well: its outline stays dark there.
   final bool onPaper;
   @override
   Widget build(BuildContext context) {
@@ -609,7 +609,7 @@ class ComicTag extends StatelessWidget {
   /// Whose fill the tag takes (a status table is in the class doc); null is a plain tag on the page.
   final ComicSpeaker? tone;
 
-  /// The optional glyph beside the words.
+  /// The optional glyph beside the text.
   final Widget? icon;
 
   /// The icon after the word, for an arrow that says where a press goes.

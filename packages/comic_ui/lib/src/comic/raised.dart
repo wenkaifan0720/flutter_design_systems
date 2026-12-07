@@ -320,7 +320,7 @@ class ComicDialog extends StatelessWidget {
   final List<Widget> content;
 
   /// Actions from least to most prominent, in a row at the dialog's trailing end, the confirming one last (give it
-  /// the act button); where the row has no room, stacked each as wide as the dialog, the last on top.
+  /// the act button); where the row has no space, stacked each as wide as the dialog, the last on top.
   final List<Widget> actions;
 
   /// Appearance above this surface's component theme.
@@ -832,7 +832,7 @@ class ComicMenuItem<T> {
 ///
 /// Arrow keys, Home, End, Tab and typing move the active row. Hovering a row
 /// gives it the same tint. The row the keyboard stands on also pops inside
-/// its outline: a hard print along its bottom and end edges, its words on
+/// its outline: a hard print along its bottom and end edges, its text on
 /// the row's plain fill. Enter selects the active item. [showComicMenu]
 /// initially focuses the selected or first item when opened from the keyboard.
 ///
@@ -854,7 +854,7 @@ class ComicMenu<T> extends StatefulWidget {
        _raised = false,
        _quiet = false;
 
-  /// The menu [showComicMenu] raises: standing on its plate over the page, scrolling inside its rim.
+  /// The menu [showComicMenu] raises: standing on its plate over the page, scrolling inside its border.
   const ComicMenu._raised({
     super.key,
     this.style,
@@ -1706,7 +1706,7 @@ ComicRaised showComicTooltip(
   return handle;
 }
 
-/// Merges a tooltip's control and its words into one node, as
+/// Merges a tooltip's control and its text into one node, as
 /// [MergeSemantics] does, and drops the tooltip when it says the merged label
 /// again: "Back" heard once, not "Back, Back".
 class _SaidOnce extends SingleChildRenderObjectWidget {
@@ -1757,7 +1757,7 @@ class _RenderSaidOnce extends RenderMergeSemantics {
 ///
 /// It shows when a pointer rests on the child for [waitDuration], at once when the keyboard's focus reaches it
 /// (ui_core's [RawTooltipFocusTrigger]), and after a long press. The pointer may move onto the balloon and it stays; Escape
-/// hides it; one shows at a time. [RawTooltipPlacement] sets it below the child, or above where too little room is
+/// hides it; one shows at a time. [RawTooltipPlacement] sets it below the child, or above where too little space is
 /// left below. A screen reader hears [message] as the child's tooltip, once: where the message says the child's own
 /// label again (a Back key's "Back"), it is heard once, not "Back, Back".
 ///
@@ -2484,7 +2484,7 @@ class ComicToast extends StatelessWidget {
   /// Optional status, shown with its mark as well as colour.
   final ComicTone? tone;
 
-  /// An optional glyph before the words, when no [tone] is given.
+  /// An optional glyph before the text, when no [tone] is given.
   final Widget? icon;
 
   /// Appearance above the snack bar's component theme.
@@ -2703,7 +2703,7 @@ class _RaisedFrame extends StatelessWidget {
   final bool disabled;
   final bool plate;
 
-  /// Its content scrolls inside the rim when the room is short, so the frame itself stays whole: its bottom edge never
+  /// Its content scrolls inside the border when the space is short, so the frame itself stays whole: its bottom edge never
   /// scrolls away with the rows.
   final bool scrolls;
   @override
@@ -2768,7 +2768,7 @@ class _RaisedFrame extends StatelessWidget {
 }
 
 /// Paints a surface's plate behind it: its outline, [plate] down and to the end ([comicRaisedPlate] at a theme's depth
-/// of 1), in its rim's colour (the line by day, the lit line by night, so it reads on either background).
+/// of 1), in its border's colour (the line in light mode, the lit line in dark mode, so it reads on either background).
 class _PlatePainter extends CustomPainter {
   const _PlatePainter(this.outline, this.ink, this.direction, this.plate);
   final ShapeBorder outline;
@@ -2795,7 +2795,7 @@ class _PlatePainter extends CustomPainter {
       old.plate != plate;
 }
 
-/// A menu or popover frame with a themed fill, rim and inner [padding].
+/// A menu or popover frame with a themed fill, border and inner [padding].
 class ComicRaisedFrame extends StatelessWidget {
   /// Creates a [ComicRaisedFrame].
   const ComicRaisedFrame({
@@ -2817,7 +2817,7 @@ class ComicRaisedFrame extends StatelessWidget {
   /// What the surface holds.
   final Widget child;
 
-  /// The room inside the rim.
+  /// The space inside the border.
   final EdgeInsetsGeometry padding;
 
   /// The outline; the medium corner when null.
@@ -2866,7 +2866,7 @@ class ComicRaisedFrame extends StatelessWidget {
 }
 
 /// Where a row's words start inside a list that opens from a field : on the field's words, less
-/// the frame's rim and the 4 its rows stand in. Never under 6.
+/// the frame's border and the 4 its rows stand in. Never under 6.
 ///
 /// [style] reads only `edge` and `side`.
 double comicFieldListWords(ComicThemeData t, [ComicStyle? style]) {
@@ -2875,8 +2875,8 @@ double comicFieldListWords(ComicThemeData t, [ComicStyle? style]) {
   return math.max(6.0, comicFieldInset(t).start - inset);
 }
 
-/// The outline of a row inside a [ComicRaisedFrame]: the frame's own, inset by its rim and 4, so a lit row stays
-/// concentric with the rim.
+/// The outline of a row inside a [ComicRaisedFrame]: the frame's own, inset by its border and 4, so a lit row stays
+/// concentric with the border.
 OutlinedBorder comicMenuRowShape(ComicThemeData t) {
   final look = comicStyleOf([t.components.menuStyle], const {});
   return comicInsetShape(
@@ -2906,25 +2906,25 @@ class ComicMenuRowBox extends StatelessWidget {
     this.textStyle,
   });
 
-  /// Where the words start inside the row: 12 when null. A list that opens from a field sets them on the field's
+  /// Where the text starts inside the row: 12 when null. A list that opens from a field sets them on the field's
   /// words ([comicFieldListWords]).
   final double? start;
 
-  /// A destructive row: its words in the danger tone until lit.
+  /// A destructive row: its text in the danger tone until lit.
   final bool isDestructiveAction;
 
-  /// The lit fill's outline: [comicMenuRowShape] (concentric with a menu's rim) when null. A row standing free on a
+  /// The lit fill's outline: [comicMenuRowShape] (concentric with a menu's border) when null. A row standing free on a
   /// sheet, beside buttons, takes their control step instead.
   final OutlinedBorder? shape;
 
   /// The row's style, above the menu's component style.
   final ComicStyle? style;
 
-  /// The words' and the glyphs' colour at rest, where the row is neither chosen nor destructive: the theme's text when
+  /// The text's and the glyphs' colour at rest, where the row is neither chosen nor destructive: the theme's text when
   /// null.
   final Color? foreground;
 
-  /// Merged over the words' style (the body typeface); their colour stays [foreground]'s.
+  /// Merged over the text style (the body typeface); its colour stays [foreground]'s.
   final TextStyle? textStyle;
 
   /// The active hover, focus, press and disabled states for this row.
@@ -2945,7 +2945,7 @@ class ComicMenuRowBox extends StatelessWidget {
   /// Whether a [checked] row carries the check beside its fill. A tree's picked row is its fill alone.
   final bool mark;
 
-  /// Room before the words, for a nested row.
+  /// Space before the text, for a nested row.
   final double? lead;
 
   @override
@@ -3155,10 +3155,10 @@ class ComicCombobox<T extends Object> extends StatefulWidget {
   /// A line under it.
   final String? helperText;
 
-  /// Its starting text; the words of one of [options] start it on that option, taken.
+  /// Its starting text; the text of one of [options] start it on that option, taken.
   final String? initialValue;
 
-  /// How many matches typed words show at most. With no words typed, or the words of the option taken, the list
+  /// How many matches typed words show at most. With no words typed, or the text of the option taken, the list
   /// offers every option, scrolling.
   final int maxOptions;
 
@@ -3242,7 +3242,7 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
   String _words(T option) =>
       widget.displayStringForOption?.call(option) ?? option.toString();
 
-  /// The option last taken, while the field still holds its words: the list shows it chosen and offers every option
+  /// The option last taken, while the field still holds its text: the list shows it chosen and offers every option
   /// (ui_core's combobox does, for its value). An [ComicCombobox.initialValue] that is an option's words starts on it.
   late T? _taken = widget.options
       .where((option) => _words(option) == widget.initialValue)
@@ -3301,7 +3301,7 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
           onEditingComplete: field.submit,
         ),
       ),
-      // Its options' words start on the field's words. The kit marks the value selected; Comic prints the chosen option yellow and checked while the field holds its
+      // Its options' words start on the field's words. ui_core marks the value selected; Comic prints the chosen option yellow and checked while the field holds its
       // words, so the face takes the keys' and the pointer's states alone.
       optionBuilder: (context, option, states) => ComicMenuRowBox(
         states: states.difference(const {WidgetState.selected}),
@@ -3415,7 +3415,7 @@ Widget comicSearchFailed(
 /// would darken it (0x40, a quarter), so the page recedes while its colours between the dots stay its own. The dots
 /// swell in with the route and shrink away with it.
 ///
-/// By day the dots only darken what lies under them, so a dot that lands on a letter darker than it leaves it whole.
+/// In light mode the dots only darken what lies under them, so a dot that lands on a letter darker than it leaves it whole.
 /// Under a night [ComicTheme] the page is first dimmed under an overprint of its own background colour, as process colours
 /// overprint, and the dots only lighten what lies under them: the page behind sits darker than the panel open over it,
 /// and a dot that lands on dimmed lettering leaves it whole.
@@ -3528,7 +3528,7 @@ class _ScrimPainter extends CustomPainter {
       old.screen != screen;
 }
 
-/// A modal route whose page behind is screened in Ben-Day dots (and, at night, dimmed under them): a [ComicScreenScrim]
+/// A modal route whose page behind is screened in Ben-Day dots (and, in dark mode, dimmed under them): a [ComicScreenScrim]
 /// of [screenColor] under its barrier, which still takes the presses. Give the route no barrier colour of its own.
 ///
 /// ```dart

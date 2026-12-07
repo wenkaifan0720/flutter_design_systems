@@ -138,7 +138,7 @@ class ComicBar extends StatelessWidget {
     this.figure,
   });
 
-  /// This bar's style, over [ComicComponentThemes.chartStyle]: fill (the track), side or edge (the rim), text style and foreground (the label and count).
+  /// This bar's style, over [ComicComponentThemes.chartStyle]: fill (the track), side or edge (the border), text style and foreground (the label and count).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -162,7 +162,7 @@ class ComicBar extends StatelessWidget {
   /// The allocated height in logical pixels.
   final double height;
 
-  /// A word on it: stands just past the fill, or inside it if the track has no room.
+  /// A word on it: stands just past the fill, or inside it if the track has no space.
   final String? stamp;
   @override
   Widget build(BuildContext context) {
@@ -347,7 +347,7 @@ class ComicBarList extends StatelessWidget {
     this.labelWidth,
   }) : assert(of == null || of > 0, 'a bar list\'s total is more than nothing');
 
-  /// This bar list's style, over [ComicComponentThemes.chartStyle]: handed to each bar; text style and foreground (its words).
+  /// This bar list's style, over [ComicComponentThemes.chartStyle]: handed to each bar; text style and foreground (its text).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -530,11 +530,11 @@ class ComicTally extends StatelessWidget {
     this.yoursIcon,
   }) : assert(of >= 0, 'a tally\'s total is never below nothing');
 
-  /// This tally's style, over [ComicComponentThemes.chartStyle]: side or edge (the rule above the total), text style and foreground (its words).
+  /// This tally's style, over [ComicComponentThemes.chartStyle]: side or edge (the rule above the total), text style and foreground (its text).
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
   ///
-  /// `padding` doesn't apply: its marks fill the room they're given, with no frame to keep room in.
+  /// `padding` doesn't apply: its marks fill the space they're given, with no frame to keep space in.
   ///
   /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -901,7 +901,7 @@ class ComicFlow extends StatelessWidget {
     this.perUnit,
   });
 
-  /// This flow's style, over [ComicComponentThemes.chartStyle]: side or edge (the colour line), text style and foreground (its words).
+  /// This flow's style, over [ComicComponentThemes.chartStyle]: side or edge (the colour line), text style and foreground (its text).
   ///
   /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -1299,9 +1299,9 @@ class ComicShares extends StatelessWidget {
     this.scaleNote,
   });
 
-  /// This shares's style, over [ComicComponentThemes.chartStyle]: text style and foreground (its words).
+  /// This shares's style, over [ComicComponentThemes.chartStyle]: text style and foreground (its text).
   ///
-  /// `side`, `shape`, `borderRadius`, `corners` and `padding` don't apply: its shares are a printed strip, drawn to the room it's given, with no frame.
+  /// `side`, `shape`, `borderRadius`, `corners` and `padding` don't apply: its shares are a printed strip, drawn to the space it's given, with no frame.
   ///
   /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `textStyle`.
@@ -1313,13 +1313,13 @@ class ComicShares extends StatelessWidget {
   /// A word stamped over the bar's first part.
   final String? stamp;
 
-  /// The words under the bar's start, if it wants a scale.
+  /// The text under the bar's start, if it wants a scale.
   final String? scaleStart;
 
-  /// The words under the bar's end, if it wants a scale.
+  /// The text under the bar's end, if it wants a scale.
   final String? scaleEnd;
 
-  /// The words under the bar's middle, if it wants a scale.
+  /// The text under the bar's middle, if it wants a scale.
   final String? scaleNote;
   @override
   Widget build(BuildContext context) {
@@ -1554,7 +1554,7 @@ class ComicUnits extends StatelessWidget {
   const ComicUnits(this.columns, {super.key, this.style});
 
   /// This chart's style, over [ComicComponentThemes.chartStyle]: side or edge (the colour line), text style and
-  /// foreground (its words).
+  /// foreground (its text).
   ///
   /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -1766,7 +1766,7 @@ class ComicPieChart extends StatelessWidget {
     this.unit,
   });
 
-  /// This pie chart's style, over [ComicComponentThemes.chartStyle]: fill (the plate), side or edge (the colour line), text style and foreground (its words).
+  /// This pie chart's style, over [ComicComponentThemes.chartStyle]: fill (the plate), side or edge (the colour line), text style and foreground (its text).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -1990,7 +1990,7 @@ class ComicPieChart extends StatelessWidget {
 }
 
 /// A span of time or a run of steps, each block as wide as its amount, numbered in the lettering: a timeline. The [long] block
-/// wears the lamp. Under each amount its own number, unless you give [labels]. A block too narrow for its number with air
+/// wears the lamp. Under each amount its own number, unless you give [labels]. A block too narrow for its number with space
 /// both sides leaves it out of the bar, to the key under the bar and its scale: its swatch, its number and its amount, in order. A number is
 /// never squeezed, laid over a rule or left loose under the bar. No parts draws nothing.
 ///
@@ -2026,16 +2026,16 @@ class ComicSegments extends StatelessWidget {
   /// Labels corresponding to the displayed entries.
   final List<String>? labels;
 
-  /// The words under its start.
+  /// The text under its start.
   final String? scaleStart;
 
-  /// The words under its end.
+  /// The text under its end.
   final String? scaleEnd;
 
-  /// The words under its middle.
+  /// The text under its middle.
   final String? scaleNote;
 
-  /// The room a number keeps from the rules each side of it, in the bar.
+  /// The space a number keeps from the rules each side of it, in the bar.
   static const double air = 4;
 
   /// The rule between two blocks.
@@ -2259,7 +2259,7 @@ class ComicSegments extends StatelessWidget {
   }
 }
 
-/// One block of a [ComicSegments], with its number only when the number fits with air.
+/// One block of a [ComicSegments], with its number only when the number fits with space.
 class _Segment extends StatelessWidget {
   const _Segment({
     required this.lit,
@@ -2336,7 +2336,7 @@ class ComicProgressCells extends StatelessWidget {
     this.started = 0,
   });
 
-  /// This progress cells's style, over [ComicComponentThemes.progressStyle]: fill (the cells done), side or edge (their rims), shape.
+  /// This progress cells's style, over [ComicComponentThemes.progressStyle]: fill (the cells done), side or edge (their borders), shape.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
   /// `padding`.

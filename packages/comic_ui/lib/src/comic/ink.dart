@@ -26,10 +26,10 @@ enum ComicPenKind {
   nib,
 }
 
-/// How every rim, balloon and burst is drawn: the kind of pen and its weight.
+/// How every border, balloon and burst is drawn: the kind of pen and its weight.
 ///
 /// Comic's own is [ComicPen.technical], an even line at the shape scheme's stroke. [weight] sets the line's weight in
-/// logical pixels (null: the theme's `shapeScheme.stroke`, 2.5 unless an app sets it); every rim and rule follows it in
+/// logical pixels (null: the theme's `shapeScheme.stroke`, 2.5 unless an app sets it); every border and rule follows it in
 /// proportion. A brush, a marker and a nib draw any [OutlinedBorder] in their hand; [seed] moves a brush's swells and a
 /// marker's bleed, [angle] turns a nib.
 ///
@@ -97,7 +97,7 @@ class ComicPen with Diagnosticable {
     );
   }
 
-  /// Colours [path] in [color] at [width] (a rim's or a rule's own width), as this pen draws: every contour of it, closed
+  /// Colours [path] in [color] at [width] (a border's or a rule's own width), as this pen draws: every contour of it, closed
   /// or open. A technical pen strokes it plainly.
   void paintPath(Canvas canvas, Path path, Color color, double width) {
     if (width <= 0 || color.a == 0) return;
@@ -847,7 +847,7 @@ enum ComicFocusForm {
   ring,
 }
 
-/// [decoration] as the theme colours it: its rim in [pen]'s hand and its colour [misregister] off its line. With Comic's
+/// [decoration] as the theme colours it: its border in [pen]'s hand and its colour [misregister] off its line. With Comic's
 /// own (a technical pen, no slip) it is [decoration] itself.
 Decoration comicPenDecoration(
   Decoration decoration,

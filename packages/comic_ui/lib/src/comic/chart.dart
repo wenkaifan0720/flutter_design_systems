@@ -707,7 +707,7 @@ double _across(int i, int count, bool bars) => bars
     : i / (count - 1);
 
 /// The x labels under the plot, each at its own width and centred on its point (a line) or its group (bars), never
-/// moved off it. When they don't all fit with air between them they thin evenly: every k-th, the same k throughout,
+/// moved off it. When they don't all fit with space between them they thin evenly: every k-th, the same k throughout,
 /// the first and the last always kept (k divides the run, so the last falls on the beat).
 class _XLabels extends StatelessWidget {
   const _XLabels({
@@ -721,7 +721,7 @@ class _XLabels extends StatelessWidget {
   final int count;
   final TextStyle style;
 
-  /// The air between two labels.
+  /// The space between two labels.
   static const double air = 8;
 
   /// A label's width as it lays out in [style].

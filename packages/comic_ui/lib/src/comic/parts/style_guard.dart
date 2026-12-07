@@ -41,7 +41,7 @@ BoxConstraints comicSizeBox(RawStyleOf look, Size least) {
 double? comicFixedSide(double? side) =>
     side != null && side.isFinite ? side : null;
 
-/// [shape] with [look]'s rim on it, where it gives one.
+/// [shape] with [look]'s border on it, where it gives one.
 OutlinedBorder comicShapeWith(OutlinedBorder shape, RawStyleOf look) {
   final side = look.side;
   final edge = look.sideColor;
@@ -68,7 +68,7 @@ Widget comicSized(RawStyleOf look, Widget child) => comicAsksSize(look)
     : child;
 
 /// [child] at the width [look]'s size properties ask (the widths of its `fixedSize`, `minimumSize` and `maximumSize`), its
-/// height its own: for a part whose height is its words and its track (a slider). [child] as it is when none is given.
+/// height its own: for a part whose height is its text and its track (a slider). [child] as it is when none is given.
 Widget comicWidthSized(RawStyleOf look, Widget child) {
   if (!comicAsksSize(look)) return child;
   final widths = comicWidthsOf(look);
@@ -91,7 +91,7 @@ Size comicSizeOf(RawStyleOf look, Size own) => comicAsksSize(look)
 bool comicGivesOutline(RawStyleOf look) =>
     look.shape != null || look.borderRadius != null || look.corners != null;
 
-/// [child] with [look]'s `textStyle` over its words; [child] as it is when none is given.
+/// [child] with [look]'s `textStyle` over its text; [child] as it is when none is given.
 Widget comicTextStyled(RawStyleOf look, Widget child) =>
     switch (look.textStyle) {
       final style? => DefaultTextStyle.merge(style: style, child: child),
@@ -134,7 +134,7 @@ double comicSideOf(RawStyleOf look, double own, {required bool vertical}) {
   return (min: lo, max: math.max(lo, hi));
 }
 
-/// An app rim with its disabled fade or explicit state colour already resolved.
+/// An app border with its disabled fade or explicit state colour already resolved.
 class ComicAnsweredSide extends BorderSide {
   /// Keeps the stroke geometry from [side].
   ComicAnsweredSide(BorderSide side, Color ink)

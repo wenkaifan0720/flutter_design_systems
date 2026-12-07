@@ -1085,11 +1085,11 @@ class ComicButtonSegment<T> {
 }
 
 /// Exclusive choices in one trough at a field's height: no dividers, the chosen one a thumb (the trough's outline moved
-/// in by its rim and 4 px, concentric under every corner family) that slides to the next choice.
+/// in by its border and 4 px, concentric under every corner family) that slides to the next choice.
 ///
 /// Row or stack is decided by the labels' own widths, glyphs included, at the reader's text size, against the width
 /// the trough is given: every segment takes the widest one's width while that fits; else each takes its own label's
-/// width and shares the room left; else the room beside each label gives alike, down to 8 a side; and only when the
+/// width and shares the space left; else the space beside each label gives alike, down to 8 a side; and only when the
 /// labels don't fit side by side even then do the segments stack, one under another at the trough's full width. So a
 /// label shorter than the widest changes nothing while the widest fits, and past that it is the labels' sum that
 /// counts. A label never shrinks or cuts short.
@@ -1128,11 +1128,11 @@ class ComicSegmentedButton<T> extends StatefulWidget {
   /// Receives changes; absent means disabled.
   final ValueChanged<T>? onChanged;
 
-  /// Width per segment in an unbounded row; the track's rim and inset come
+  /// Width per segment in an unbounded row; the track's border and inset come
   /// out of it.
   final double rowSegmentWidth;
 
-  /// The room kept clear each side when the trough fills the width it is given, as Material's
+  /// The space kept clear each side when the trough fills the width it is given, as Material's
   /// `SegmentedButton.expandedInsets`. Null hugs the segments. Non-null (often [EdgeInsets.zero]) fills the width less
   /// these insets, the segments sharing it alike while the widest label fits; past that the row gives as it does
   /// hugging, and a stack takes the full width. In an unbounded row it hugs, [rowSegmentWidth] a segment.
@@ -1419,7 +1419,7 @@ class ComicFileUpload extends StatefulWidget {
     this.errorText,
   });
 
-  /// This file upload's style, over [ComicComponentThemes.fileUploadStyle]: fill (the drop zone; at hovered, a file held over it), edge (its rim), shape, padding, foreground and textStyle (its title).
+  /// This file upload's style, over [ComicComponentThemes.fileUploadStyle]: fill (the drop zone; at hovered, a file held over it), edge (its border), shape, padding, foreground and textStyle (its title).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and

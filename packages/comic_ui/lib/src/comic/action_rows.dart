@@ -41,10 +41,10 @@ class ComicButtonGroupItem {
   /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
   final Widget? labelWidget;
 
-  /// Its words, and its name for a screen reader.
+  /// Its text, and its name for a screen reader.
   final String label;
 
-  /// An optional glyph before the words.
+  /// An optional glyph before the text.
   final Widget? icon;
 
   /// Called when pressed; null disables this one.
@@ -69,7 +69,7 @@ class ComicButtonGroup extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This button group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its rim), and for each item its surface.
+  /// This button group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its border), and for each item its surface.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
@@ -207,7 +207,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This toggle group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its rim), and for each item its surface.
+  /// This toggle group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its border), and for each item its surface.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -271,7 +271,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
         isEnabled: isEnabled,
         labelOf: labelOf,
         semanticLabel: semanticLabel,
-        // The trough sizes each cell (a field's height, its words' width) and the face fills it: the kit's own least
+        // The trough sizes each cell (a field's height, its words' width) and the face fills it: ui_core's own least
         // size would centre the face loose in the cell, its chosen fill a marker behind the word.
         minimumSize: Size.zero,
         layoutBuilder: (context, items) => Align(
@@ -377,13 +377,13 @@ class ComicSplitAction {
     this.leading,
   });
 
-  /// Its words: what a screen reader and type-ahead read, and what the menu shows unless [labelWidget] is given.
+  /// Its text: what a screen reader and type-ahead read, and what the menu shows unless [labelWidget] is given.
   final String label;
 
   /// What the menu shows in place of [label]'s words; null: [label].
   final Widget? labelWidget;
 
-  /// A glyph before the words; null: none.
+  /// A glyph before the text; null: none.
   final Widget? leading;
 
   /// Called when chosen; null disables it.
@@ -601,7 +601,7 @@ class ComicKbd extends StatelessWidget {
   /// Creates a [ComicKbd] for [keys], pressed together.
   const ComicKbd(this.keys, {super.key, this.style}) : shortcut = null;
 
-  /// This part's style, over [ComicComponentThemes.tagStyle]: fill (the key), side or edge (its rim), text style and foreground (its words).
+  /// This part's style, over [ComicComponentThemes.tagStyle]: fill (the key), side or edge (its border), text style and foreground (its text).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -623,7 +623,7 @@ class ComicKbd extends StatelessWidget {
   final MenuSerializableShortcut? shortcut;
 
   /// [shortcut] as a menu row writes it ("Ctrl+N" here, "Command+N" on a Mac), for a menu entry's or a command's
-  /// `shortcut`: ui_core's `rawShortcutLabel`, in the words [ComicKbd.shortcut] uses.
+  /// `shortcut`: ui_core's `rawShortcutLabel`, in the text [ComicKbd.shortcut] uses.
   ///
   /// ```dart
   /// RawMenuEntry(label: 'New', shortcut: ComicKbd.labelOf(context, const SingleActivator(LogicalKeyboardKey.keyN, control: true)))

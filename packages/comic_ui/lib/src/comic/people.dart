@@ -250,7 +250,7 @@ class ComicPeople extends StatelessWidget {
 
   /// This people's style, over [ComicComponentThemes.avatarStyle]: text style and foreground (the count of the rest).
   ///
-  /// `padding` doesn't apply: its surfaces overlap in a row, with no room of the row's own.
+  /// `padding` doesn't apply: its surfaces overlap in a row, with no space of the row's own.
   ///
   /// Reads only `foreground` and `textStyle`.
   final ComicStyle? style;

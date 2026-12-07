@@ -159,7 +159,7 @@ class ComicListSection extends StatelessWidget {
   }
 }
 
-/// How far a group's rows stand inside its rim, as an open menu's rows do.
+/// How far a group's rows stand inside its border, as an open menu's rows do.
 const double _rowGap = 4;
 
 /// A section that opens in place. Use [expanded] for external control.

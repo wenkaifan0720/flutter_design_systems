@@ -32,7 +32,7 @@ class ComicNavItem {
   /// The destination's name in the masthead, the rail and the drawer.
   ///
   /// {@template comic.label}
-  /// The words drawn for it, which a screen reader reads as they are.
+  /// The text drawn for it, which a screen reader reads as it is.
   /// {@endtemplate}
   final String label;
 

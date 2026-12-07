@@ -5,8 +5,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// One palette's swatch: its colours as they print by day or by night, side by side in a square with the theme's small
-/// corner, ruled in [ComicColors.nightLine], the contour by day and the lit line by night, so the square keeps its edge
+/// One palette's swatch: its colours as they print in light or dark mode, side by side in a square with the theme's small
+/// corner, ruled in [ComicColors.nightLine], the contour in light mode and the lit line in dark mode, so the square keeps its edge
 /// on the newsprint and on the night page. It takes an icon's size where it stands, so it goes in a [ComicRadio]'s `leading`, a menu
 /// row's or a list tile's `leading` or a segment's `icon`; a screen reader hears the name beside it, not the swatch.
 ///

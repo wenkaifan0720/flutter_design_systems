@@ -45,7 +45,7 @@ class ComicSlider extends StatefulWidget {
        assert(value >= min && value <= max),
        assert(divisions == null || divisions > 0);
 
-  /// Per-state track and handle appearance: its size properties set the slider's length; its height stays its words' and
+  /// Per-state track and handle appearance: its size properties set the slider's length; its height stays its text's and
   /// track's.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,

@@ -16,7 +16,7 @@ import 'theme.dart';
 /// words: ui_core's [RawWidgetsLocalizations] and [ComicLocalizations] in the reader's language, and the Material and
 /// Cupertino words a text field's selection menu reads. An app needs no other app widget and no Material import.
 ///
-/// [theme] and [darkTheme] are the themes by day and by night; either left out is [palette] in that brightness
+/// [theme] and [darkTheme] are the themes in light and dark mode; either left out is [palette] in that brightness
 /// (Comic's own print run when [palette] is null). [brightness] pins one; null follows the device. [density], when
 /// given, stands over the themes built from [palette].
 ///
@@ -169,23 +169,23 @@ class ComicApp extends StatefulWidget {
   final GenerateAppTitle? onGenerateTitle;
 
   /// The app's colour in the operating system's task switcher; null, the
-  /// act's colour by day.
+  /// act's colour in light mode.
   final Color? color;
 
-  /// The theme by day; null, [palette] by day.
+  /// The theme in light mode; null, [palette] in light mode.
   final ComicThemeData? theme;
 
-  /// The theme by night; null, [palette] by night.
+  /// The theme in dark mode; null, [palette] in dark mode.
   final ComicThemeData? darkTheme;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
+  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
   /// the app's own (built with `RawNamedPalette`); null, Comic's own.
   final RawNamedPalette? palette;
 
   /// The brightness to draw in; null follows the device.
   final Brightness? brightness;
 
-  /// How tight the controls stand, by day and by night; null keeps the
+  /// How tight the controls stand, in light and dark mode; null keeps the
   /// theme's own.
   final ComicDensity? density;
 

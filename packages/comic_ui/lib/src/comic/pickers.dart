@@ -891,7 +891,7 @@ class ComicTimePicker extends StatelessWidget {
 /// The narrowest a day's column gets before the month scrolls sideways: Material's calendar's day.
 const double _narrowestDay = 40;
 
-/// The least room between a day's number and its outline, as every Comic part keeps round its content.
+/// The least space between a day's number and its outline, as every Comic part keeps round its content.
 const double _dayClearance = 4;
 
 /// A date in a field's box, under its label: the day as the reader's `formatMediumDate` writes it ("Mar 14, 2026" in
@@ -900,7 +900,7 @@ const double _dayClearance = 4;
 /// [onChanged]; a dismissed calendar changes nothing. It takes its column's width, as a text field does.
 ///
 /// With a [validator] it takes part in the `RawForm` above it, as `ComicTextField` does: the error shows under it,
-/// its rim turns to the danger tone, and a failed submit moves focus to it.
+/// its border turns to the danger tone, and a failed submit moves focus to it.
 ///
 /// ```dart
 /// ComicDateField(labelText: 'Started', value: started, onChanged: (day) => setState(() => started = day))
@@ -949,7 +949,7 @@ class ComicDateField extends StatefulWidget {
   /// Supporting text under the box; an error takes its place.
   final String? helperText;
 
-  /// What is wrong, in the danger tone under the box, its rim in the danger tone too. With a [validator], the form's
+  /// What is wrong, in the danger tone under the box, its border in the danger tone too. With a [validator], the form's
   /// error shows when this is null.
   final String? errorText;
 
@@ -1377,7 +1377,7 @@ class _DayRules extends CustomPainter {
       oldDelegate.devicePixelRatio != devicePixelRatio;
 }
 
-/// Reports [width] as its child's natural width, without asking the child (a calendar lays out its days by the room it
+/// Reports [width] as its child's natural width, without asking the child (a calendar lays out its days by the space it
 /// is given), so an [IntrinsicWidth] above sizes a dialog to its calendar. Layout and paint are the child's own.
 class _NaturalWidth extends SingleChildRenderObjectWidget {
   const _NaturalWidth({required this.width, required super.child});

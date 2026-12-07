@@ -60,7 +60,7 @@ class ComicRuled extends StatelessWidget {
 
   /// This ruled's style, over [ComicComponentThemes.dividerStyle]: side (a light rule's colour and width; a strong rule keeps the contour).
   ///
-  /// `padding` doesn't apply: a rule has no room of its own; the row it rules keeps its own.
+  /// `padding` doesn't apply: a rule has no space of its own; the row it rules keeps its own.
   ///
   /// Reads only `edge` and `side`.
   final ComicStyle? style;
@@ -543,7 +543,7 @@ class ComicTotalRow extends StatelessWidget {
 }
 
 /// The list row: a mark, a title and its meta, a figure or state beside them, an action. Any row of a list that holds more than
-/// a label and a value is this one, with or without the action. A compact action stays beside the words when their
+/// a label and a value is this one, with or without the action. A compact action stays beside the text when their
 /// measured widths leave a readable text column; long actions and enlarged text stack. Rows with both a trailing
 /// value and an action keep the action below on narrow screens.
 ///
@@ -581,18 +581,18 @@ class ComicListTile extends StatelessWidget {
   /// The primary heading.
   final Widget title;
 
-  /// False: a row that opens something can't be pressed for now, its words faded. A row with no [onTap] is a
+  /// False: a row that opens something can't be pressed for now, its text faded. A row with no [onTap] is a
   /// plain row of words, not a disabled one.
   final bool enabled;
 
   /// Overrides the spoken row name. By default it is a [leading] `Icon`'s `semanticLabel`, [title], [subtitle] and
-  /// the words of a [trailing] tag or text, as they are drawn; a mark with no label of its own is left out of it.
+  /// the text of a [trailing] tag, as it is drawn; a mark with no label of its own is left out of it.
   final String? semanticLabel;
 
   /// Whether the row is the chosen one: lit, and said as selected.
   final bool selected;
 
-  /// Whether the row's action destroys something: its words take the danger tone.
+  /// Whether the row's action destroys something: its text takes the danger tone.
   final bool isDestructiveAction;
 
   /// Secondary information printed with the entry.
@@ -603,11 +603,11 @@ class ComicListTile extends StatelessWidget {
 
   /// A `ComicPerson`, an `Icon`, a `ComicCheckbox`, a `ComicMedia(width: 56)`: its own width stays. A mark that means
   /// something (a favourite's heart) says so with its `Icon.semanticLabel`, read first in the row's name, as
-  /// Material's `ListTile` reads it; kept in its room while hidden (`Visibility.maintain`, so titles line up) it speaks
+  /// Material's `ListTile` reads it; kept in its space while hidden (`Visibility.maintain`, so titles line up) it speaks
   /// only while it shows. A mark with no label (a monogram, a picture) is left out of the name.
   final Widget? leading;
 
-  /// A figure or a `ComicTag` beside the title, or below when it needs more room: a status, read with the row's name.
+  /// A figure or a `ComicTag` beside the title, or below when it needs more space: a status, read with the row's name.
   /// A control here (a menu's button, an icon button) stands beside a row that presses, as [action] does, and keeps a
   /// screen reader's node of its own.
   final Widget? trailing;
@@ -1287,7 +1287,7 @@ class ComicTimedRow extends StatelessWidget {
     this.inset = 0,
   });
 
-  /// This timed row's style, over [ComicComponentThemes.listTileStyle]: foreground and textStyle (the words), padding.
+  /// This timed row's style, over [ComicComponentThemes.listTileStyle]: foreground and textStyle (the text), padding.
   ///
   /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -1302,7 +1302,7 @@ class ComicTimedRow extends StatelessWidget {
   /// Secondary information printed with the entry.
   final Widget? subtitle;
 
-  /// Something small under the words: a sound effect for the fun of it.
+  /// Something small under the text: a sound effect for the fun of it.
   final Widget? below;
 
   /// Content after the main words.

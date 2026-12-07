@@ -112,7 +112,7 @@ class ComicButton extends StatelessWidget {
     this.isDestructiveAction = false,
   }) : _variant = _ButtonVariant.filled;
 
-  /// Creates a text button: the words alone, with no box at rest.
+  /// Creates a text button: the text alone, with no box at rest.
   const ComicButton.text({
     super.key,
     required this.child,
@@ -138,10 +138,10 @@ class ComicButton extends StatelessWidget {
   /// Called when the button is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An optional glyph before the words.
+  /// An optional glyph before the text.
   final Widget? icon;
 
-  /// An optional widget before the words, in the icon's place; it wins over [icon].
+  /// An optional widget before the text, in the icon's place; it wins over [icon].
   final Widget? leading;
 
   /// The button's scale: its lettering and, for [ComicButtonSize.large], its height.
@@ -172,8 +172,8 @@ class ComicButton extends StatelessWidget {
   /// `tapTargetSize`.
   final ComicStyle? style;
 
-  /// A [ComicStyle] from plain values, each the same in every state: one button's own [fill], [foreground] (its words
-  /// and mark), [edge] (its rim's colour) or whole [side], [shape], [padding], [minimumSize], [textStyle] and
+  /// A [ComicStyle] from plain values, each the same in every state: one button's own [fill], [foreground] (its text
+  /// and mark), [edge] (its border's colour) or whole [side], [shape], [padding], [minimumSize], [textStyle] and
   /// [iconSize]. What is left null stays the theme's. For a value that changes with the state, build the
   /// [ComicStyle] with a `WidgetStateProperty`.
   static ComicStyle styleFrom({
@@ -492,7 +492,7 @@ class _Outlined extends StatelessWidget {
   /// {@macro comic.label}
   final Widget label;
 
-  /// The optional glyph beside the words.
+  /// The optional glyph beside the text.
   final Widget? icon;
 
   final Widget? leading;
@@ -655,7 +655,7 @@ class ComicIconButton extends StatelessWidget {
     this.targetAlignment = AlignmentDirectional.center,
   });
 
-  /// The optional glyph beside the words.
+  /// The optional glyph beside the text.
   final Widget icon;
 
   /// What a screen reader calls the button: the glyph is all it draws.
@@ -888,7 +888,7 @@ Widget _onPrint(bool live, bool down, OutlinedBorder? shape, Widget face) =>
 /// A field's caret, as wide as Flutter's own.
 const double _caretWidth = 2;
 
-/// A field on the control surface. [onPaper] uses the paper surface for a reply by day; by night every field is on the
+/// A field on the control surface. [onPaper] uses the paper surface for a reply in light mode; in dark mode every field is on the
 /// night card. Its outline remains on the same corner scale.
 /// [maxLines] above one makes a note box; [trailing] holds a send button or a unit.
 ///
@@ -982,7 +982,7 @@ class ComicTextField extends StatelessWidget {
   /// number or code in groups ("0042 1187") holds [TextDirection.ltr] in a right-to-left app, or its groups swap.
   final TextDirection? textDirection;
 
-  /// Uses the paper surface for a reply, by day.
+  /// Uses the paper surface for a reply, in light mode.
   final bool onPaper;
 
   /// Hides entered text.
@@ -1047,8 +1047,8 @@ class ComicTextField extends StatelessWidget {
   /// `textStyle` and `iconSize`.
   final ComicStyle? style;
 
-  /// Checks the text in the `RawForm` (or Flutter's `Form`) above, as `TextFormField`'s validator does: the words
-  /// it returns show under the field, its rim turns to the danger tone, and a failed submit moves focus here. Null,
+  /// Checks the text in the `RawForm` (or Flutter's `Form`) above, as `TextFormField`'s validator does: the text
+  /// it returns show under the field, its border turns to the danger tone, and a failed submit moves focus here. Null,
   /// with [onSaved] null too: the field takes no part in a form, and [errorText] is the app's to set.
   final FormFieldValidator<String>? validator;
 
@@ -2170,7 +2170,7 @@ class ComicChip extends StatelessWidget {
     );
   }
 
-  /// The cross's place, and the room from it to the chip's end: it stands as far in as down from the top of a chip
+  /// The cross's place, and the space from it to the chip's end: it stands as far in as down from the top of a chip
   /// the plain one's height, concentric with the capsule's end.
   static const double _crossBox = 24, _crossEnd = 10;
 
@@ -2416,7 +2416,7 @@ class ComicCheckbox extends StatelessWidget {
   /// Reports a new value; null disables changes.
   final ValueChanged<bool?>? onChanged;
 
-  /// What a screen reader calls the box: nothing draws it ([ComicCheckRow] draws its words beside the box).
+  /// What a screen reader calls the box: nothing draws it ([ComicCheckRow] draws its text beside the box).
   final String semanticLabel;
 
   /// Whether validation failed, announced and exposed as WidgetState.error.
@@ -2424,7 +2424,7 @@ class ComicCheckbox extends StatelessWidget {
 
   /// Per-state style, above the component theme and the look.
   ///
-  /// `padding` doesn't apply: the box is a mark, with no room inside it.
+  /// `padding` doesn't apply: the box is a mark, with no space inside it.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -2638,7 +2638,7 @@ class ComicChoiceBox extends StatelessWidget {
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
 
-  /// What a screen reader calls the box, in place of the words its [child] draws.
+  /// What a screen reader calls the box, in place of the text its [child] draws.
   final String? semanticLabel;
 
   /// Optional caller-owned focus node.
@@ -2791,7 +2791,7 @@ class ComicChoiceBox extends StatelessWidget {
   }
 }
 
-/// One choice in a [ComicChoices]: its words, an optional small line, and the value it stands for (its words if left out).
+/// One choice in a [ComicChoices]: its text, an optional small line, and the value it stands for (its text if left out).
 class ComicChoice {
   /// Creates a [ComicChoice].
   const ComicChoice(
@@ -2818,8 +2818,8 @@ class ComicChoice {
   final String? note;
 }
 
-/// One choice from a few, as tiles: a filter, a grade, a size, a kind. Give it the words: on a phone it puts as many on a row
-/// as hold their longest word, and the rest on the next rows, so no tile crushes; from 600 up each tile keeps to its words
+/// One choice from a few, as tiles: a filter, a grade, a size, a kind. Give it the text: on a phone it puts as many on a row
+/// as hold their longest word, and the rest on the next rows, so no tile crushes; from 600 up each tile keeps to its text
 /// (its name over its note), side by side. Never write this as a `Row` of `Expanded` boxes. The selected tile wears the lamp.
 ///
 /// ```dart
@@ -3362,7 +3362,7 @@ class ComicSwitch extends StatelessWidget {
   /// Reports a new value; null disables changes.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls the switch: nothing draws it ([ComicSwitchRow] draws its words beside it).
+  /// What a screen reader calls the switch: nothing draws it ([ComicSwitchRow] draws its text beside it).
   final String? semanticLabel;
 
   /// {@macro comic.focusNode}

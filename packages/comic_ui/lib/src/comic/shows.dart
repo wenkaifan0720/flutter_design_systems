@@ -386,7 +386,7 @@ class ComicAvatarGroup extends StatelessWidget {
 
   /// This avatar group's style, over [ComicComponentThemes.avatarStyle]: handed to its [ComicAvatar], which reads it over its part theme; each avatar takes its size properties and the members overlap by a quarter of that size.
   ///
-  /// `padding`, `depth` and `shadows` don't apply: its members overlap flat in a row, each a [ComicAvatar] reading this style, with no room or relief of the row's own.
+  /// `padding`, `depth` and `shadows` don't apply: its members overlap flat in a row, each a [ComicAvatar] reading this style, with no space or relief of the row's own.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -458,7 +458,7 @@ class ComicAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A measured quantity with a value, unit and ruled bar. [max] is drawn only as the bar's length: the words read the value
+/// A measured quantity with a value, unit and ruled bar. [max] is drawn only as the bar's length: the text read the value
 /// and [unit], so a goal that should be read goes in [label] ('Goal: 24 books').
 ///
 /// ```dart
@@ -547,7 +547,7 @@ class ComicMeter extends StatelessWidget {
 
 /// A row of panels that slides sideways one at a time: the next one peeks at the edge, page dots centred below say
 /// where you are, and on a wide window a step back and a step on stand at either end. Each item sits on Comic's panel,
-/// as a card does, cut to the medium corner, so pictures follow the shape theme and run to the panel's rim.
+/// as a card does, cut to the medium corner, so pictures follow the shape theme and run to the panel's border.
 ///
 /// ```dart
 /// ComicCarouselView(semanticLabel: 'This week', children: [for (final p in picks) ComicPictureCard(image: p.image, title: Text(p.title))])
@@ -573,7 +573,7 @@ class ComicCarouselView extends StatefulWidget {
        );
 
   /// This carousel view's style, over [ComicComponentThemes.cardStyle]: each item's panel, as a card's (`fill` its
-  /// background, `side` or `edge` its rim, `foreground` and `textStyle` its lettering), and its shape (each item's cut
+  /// background, `side` or `edge` its border, `foreground` and `textStyle` its lettering), and its shape (each item's cut
   /// and the focus round the view).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -688,7 +688,7 @@ class _ComicCarouselState extends State<ComicCarouselView> {
           return RawCarousel(
             focusNode: widget.focusNode,
             autofocus: widget.autofocus,
-            // The kit's page view keeps the fraction it was built with.
+            // ui_core's page view keeps the fraction it was built with.
             key: ValueKey(fraction),
             itemCount: count,
             // With a controller, the carousel starts on its page.
@@ -789,9 +789,9 @@ class _ComicCarouselState extends State<ComicCarouselView> {
     );
   }
 
-  /// One item on Comic's panel, drawn as a card's: the card's background behind it and the panel's rim over its edge, both
-  /// on the item's cut. The item runs to the rim, as a picture card's picture does, so an item that is a panel already
-  /// (a card, a picture with its contour) keeps its one rim, the carousel's lying on its own.
+  /// One item on Comic's panel, drawn as a card's: the card's background behind it and the panel's border over its edge, both
+  /// on the item's cut. The item runs to the border, as a picture card's picture does, so an item that is a panel already
+  /// (a card, a picture with its contour) keeps its one border, the carousel's lying on its own.
   Widget _slide(ComicThemeData t, ComicStyleOf look, Widget item) {
     final shape = comicShapeOr(look, t.shapes.medium, t, RawCorner.medium);
     Widget lettered = item;

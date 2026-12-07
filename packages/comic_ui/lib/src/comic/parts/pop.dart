@@ -23,7 +23,7 @@ class ComicPopInside extends InheritedWidget {
 const double comicFocusLift = 2;
 
 /// Wraps the list a person types for in a focused field (a combobox's, a multi-select's): the field's surface stands
-/// [comicFocusLift] toward the start while it has the focus, and the list starts on the part as drawn, its words on
+/// [comicFocusLift] toward the start while it has the focus, and the list starts on the part as drawn, its text on
 /// the field's. It keeps its height: the part's print stands under the part.
 Widget comicListOnLiftedField(BuildContext field, Widget list) {
   if (ComicPopInside.of(field)) return list;

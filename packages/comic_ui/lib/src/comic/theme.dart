@@ -23,7 +23,7 @@ import 'parts/platform_words.dart';
 /// The width where the phone layout becomes the 12-column desktop layout.
 const double comicDeskWidth = 1024;
 
-/// Comic's own [RawShapeScheme]: square corners, a 2.5 rim, the print as drawn (`ComicThemeData.shapeScheme`).
+/// Comic's own [RawShapeScheme]: square corners, a 2.5 border, the print as drawn (`ComicThemeData.shapeScheme`).
 const RawShapeScheme comicShapeScheme = RawShapeScheme(
   corners: RawCornerScale(
     extraSmall: 0,
@@ -202,10 +202,10 @@ class ComicMotion {
       rawReduceMotionOf(context) ? Duration.zero : d;
 }
 
-/// The keyboard's focus colour and room. A focused part pops: it lifts up and to the start off a hard print of its
+/// The keyboard's focus colour and space. A focused part pops: it lifts up and to the start off a hard print of its
 /// outline in the plate's colour, [width] down and to the end. [color] colours that print where the plate's colour would not show
-/// on the background beside the part (a light control at night), and a splitter's handle. [width] and [gap] together are
-/// the room a focused part keeps from what stands beside it.
+/// on the background beside the part (a light control in dark mode), and a splitter's handle. [width] and [gap] together are
+/// the space a focused part keeps from what stands beside it.
 @immutable
 class ComicFocusRing {
   /// Creates a [ComicFocusRing].
@@ -218,7 +218,7 @@ class ComicFocusRing {
   /// How far a focused part's print stands down and to the end of it, in logical pixels.
   final double width;
 
-  /// The room a focused part keeps from what stands beside it past its print's [width], in logical pixels.
+  /// The space a focused part keeps from what stands beside it past its print's [width], in logical pixels.
   final double gap;
 
   /// This focus with the named values changed.
@@ -251,8 +251,8 @@ class ComicFocusRing {
 /// Colours. Backgrounds first, then what stands on them.
 ///
 /// For a small part of an app's own: [background] is the page and [card] a panel's fill; [text] and [textSecondary]
-/// are words on a panel; [divider] rules rows apart; [outline] is the contour, which by night is the black edge of a
-/// lit fill; [nightLine] is a line that reads on any background, the contour by day and the lit colour by night (the edge
+/// are words on a panel; [divider] rules rows apart; [outline] is the contour, which in dark mode is the black edge of a
+/// lit fill; [nightLine] is a line that reads on any background, the contour in light mode and the lit colour in dark mode (the edge
 /// of [ComicPaletteSwatch]); [primary] fills the thing to press.
 @immutable
 class ComicColors with Diagnosticable {
@@ -325,9 +325,9 @@ class ComicColors with Diagnosticable {
   /// The colour of the Ben-Day screen over the page behind an open surface, its alpha the share of the page the dots
   /// cover, a quarter. Denser, the dots run together into a checker.
   ///
-  /// By day it's newsprint ([background]) with a little over a quarter of the words' colour ([text]) in it, and
+  /// In light mode it's newsprint ([background]) with a little over a quarter of the text's colour ([text]) in it, and
   /// [ComicScreenScrim] prints it so it only darkens: a dot that lands on a letter leaves it whole. A quiet tone, as the
-  /// night's is; dots in the words' full colour turned the page behind into noise. At night [ComicScreenScrim] first dims
+  /// night's is; dots in the text's full colour turned the page behind into noise. In dark mode [ComicScreenScrim] first dims
   /// the page under its own background ([background]), and the dots are the panels' navy ([card]) lifted a thirtieth of the
   /// way toward the lettering: a quiet screen that keeps the page behind darker than the panel open over it. Cream dots
   /// made the page behind glare brighter than the dialog, and black ones punched holes in its cream lettering.
@@ -344,7 +344,7 @@ class ComicColors with Diagnosticable {
   /// Whether these colours are for a light page or a dark one, as `ThemeData.brightness`.
   final Brightness brightness;
 
-  /// The page's background: newsprint by day, the black gutter by night.
+  /// The page's background: newsprint in light mode, the black gutter in dark mode.
   final Color background;
 
   /// A panel's fill.
@@ -353,7 +353,7 @@ class ComicColors with Diagnosticable {
   /// A quiet well inside a panel.
   final Color inset;
 
-  /// The contour. By day it reads everywhere. At night it's black, the edge of a lit fill: a control at night reads by
+  /// The contour. In light mode it reads everywhere. In dark mode it's black, the edge of a lit fill: a control in dark mode reads by
   /// its fill ([control]), not by this line.
   final Color outline;
 
@@ -411,22 +411,22 @@ class ComicColors with Diagnosticable {
   /// Balloons, corner boxes, stamps: paper at any hour.
   final Color paper;
 
-  /// The words on [paper].
+  /// The text on [paper].
   final Color onPaper;
 
   /// Quieter words on [paper].
   final Color onPaperSecondary;
 
-  /// A control's fill (paper at night, the lit thing).
+  /// A control's fill (paper in dark mode, the lit thing).
   final Color control;
 
-  /// The words waiting in an empty field.
+  /// The text waiting in an empty field.
   final Color hint;
 
   /// An empty bar's background.
   final Color track;
 
-  /// A mark not lit: a step not reached, a cell not begun. By day the well inside its contour; at night the contour is lost
+  /// A mark not lit: a step not reached, a cell not begun. In light mode the well inside its contour; in dark mode the contour is lost
   /// in the dark, so it's a lit grey that reads by itself, with [onPaper] letters.
   final Color inactive;
 
@@ -478,7 +478,7 @@ class ComicColors with Diagnosticable {
   /// The dots laid over [art4].
   final Color art4Dot;
 
-  /// A loose line that must read on a night background: the contour by day, the lit colour at night.
+  /// A loose line that must read on a night background: the contour in light mode, the lit colour in dark mode.
   final Color nightLine;
 
   /// The scene's sky colour.
@@ -851,8 +851,8 @@ class ComicColors with Diagnosticable {
 /// wood and chili, and the shadow and light on a drawn thing. No part draws with them; an app's own art does (the
 /// example's illustrations do), so its drawings print in the same run as its parts.
 ///
-/// [ComicColors.scene] holds them. A [ComicColors] that leaves them out takes them from its roles: by day the sun is
-/// [ComicColors.caption], the hills and the lake [ComicColors.shade], the snow [ComicColors.paper]; at night each is
+/// [ComicColors.scene] holds them. A [ComicColors] that leaves them out takes them from its roles: in light mode the sun is
+/// [ComicColors.caption], the hills and the lake [ComicColors.shade], the snow [ComicColors.paper]; in dark mode each is
 /// let down toward the panels' colour, as [ComicThemeData.from] gives them. Comic's own run picks its own.
 @immutable
 class ComicSceneColors with Diagnosticable {
@@ -900,7 +900,7 @@ class ComicSceneColors with Diagnosticable {
   /// The snow on the background and the roofs.
   final Color snow;
 
-  /// The falling snowflakes: clear by day, white at night.
+  /// The falling snowflakes: clear in light mode, white in dark mode.
   final Color flake;
 
   /// The smoke over a chimney or a pot.
@@ -1297,7 +1297,7 @@ class _Palette {
   final ComicColors day, night;
 }
 
-/// Comic: the concept's own. The Sunday edition by day: newsprint gutters, white panels, process blue. The night issue:
+/// Comic: the concept's own. The Sunday edition in light mode: newsprint gutters, white panels, process blue. The night issue:
 /// black gutters, colour-blue panels, and paper things (balloons, captions, controls) lit like windows.
 final _Palette _offset = _Palette(
   const _Seed(
@@ -1468,7 +1468,7 @@ class ComicTextTheme {
   /// a question said out loud. item: a row of panels' titles. button: controls.
 
   /// Shantell Sans. body 16 plain text; title row titles; meta and small quieter lines; label caps 12 (write them in caps
-  /// or use `ComicCaption`); balloon the words in a balloon; data a number under 24, which stays out of Bangers: its 7
+  /// or use `ComicCaption`); balloon the text in a balloon; data a number under 24, which stays out of Bangers: its 7
   /// reads as a 1 when small.
 
   /// The lettering typeface at any size.
@@ -1656,8 +1656,8 @@ class ComicThemeData with Diagnosticable {
   /// Builds a complete print palette from app colours, each printed as given: [primary] is the act (buttons, what is
   /// chosen). [caption] (the caption boxes) defaults to the look's
   /// process yellow and [shade] (the group: tabs, covers, links) to its process blue, or, for an act near that blue,
-  /// to whichever of the other runs' group colours stands farthest from it. By night the backgrounds are the night issue's
-  /// in [shade]'s hue (a blue group prints a colour-blue night, a teal one a deep-sea one); by day a dark [background]
+  /// to whichever of the other runs' group colours stands farthest from it. In dark mode the backgrounds are the night issue's
+  /// in [shade]'s hue (a blue group prints a colour-blue night, a teal one a deep-sea one); in light mode a dark [background]
   /// keeps its hue on light stock.
   ///
   /// ```dart
@@ -1686,7 +1686,7 @@ class ComicThemeData with Diagnosticable {
     );
   }
 
-  /// The corners, the line's weight and the print's depth. Comic's own is [comicShapeScheme]: square corners, a 2.5 rim,
+  /// The corners, the line's weight and the print's depth. Comic's own is [comicShapeScheme]: square corners, a 2.5 border,
   /// the print as drawn. Every value is drawn as given; the table is what Comic's own and its presets keep to, and why.
   /// Start from it (`comicShapeScheme.copyWith(stroke: 4)`): a bare `RawShapeScheme()` brings ui_core's rounded corners.
   ///
@@ -1697,7 +1697,7 @@ class ComicThemeData with Diagnosticable {
   /// | medium | 0 | Cards, menus, snack bars and tooltips. | 0 to 12: rounder, a panel reads as a bubble |
   /// | large | 0 | Dialogs and sheets. | 0 to 16: rounder, a panel reads as a balloon, which Comic keeps for speech |
   /// | extraLarge | 0 | A part's own corners at the extra large step. | 0 |
-  /// | stroke | 2.5 | A part's rim, with its rules and the focus print in proportion (at 4: a 4 rim, 3.2 rules, a 4.8 print). | 2 to 4 |
+  /// | stroke | 2.5 | A part's border, with its rules and the focus print in proportion (at 4: a 4 border, 3.2 rules, a 4.8 print). | 2 to 4 |
   /// | depth | 1 | The print under a control (3 at 1), a raised panel's plate (4) and a focused part's lift (2); 0 prints none. | 0.5 to 1.5 |
   ///
   /// A style's `corners` ([RawCorners]) sets each corner of one part to a step of this scale, start and end mirrored right
@@ -1729,7 +1729,7 @@ class ComicThemeData with Diagnosticable {
   /// Timing and curves, cut under Reduce Motion by ComicMotion.of.
   final ComicMotion motion;
 
-  /// The pen every rim, balloon and burst is drawn with: its kind and weight. Comic's own is [ComicPen.technical], an
+  /// The pen every border, balloon and burst is drawn with: its kind and weight. Comic's own is [ComicPen.technical], an
   /// even line at [shapeScheme]'s stroke.
   ///
   /// ```dart
@@ -1798,7 +1798,7 @@ class ComicThemeData with Diagnosticable {
   static ComicThemeData of(BuildContext context) => ComicTheme.of(context);
 
   /// Comic's own print run, the default, for an app's palette menu: its id (`offset`), its name, and its act, its
-  /// captions, its group colour and its page by day and by night (what [ComicPaletteSwatch] draws). An app's own palettes go
+  /// captions, its group colour and its page in light and dark mode (what [ComicPaletteSwatch] draws). An app's own palettes go
   /// beside it as [RawNamedPalette]s, their swatches in the same order; [ComicThemeData.fromPalette] turns any of them
   /// into a theme, and [ComicHost.palette] and [ComicApp.palette] take the stored choice.
   ///
@@ -1902,7 +1902,7 @@ class ComicThemeData with Diagnosticable {
     width: 3 * stroke / 2.5,
   );
 
-  /// The keyboard's focus colour and room, legible on page, card and control backgrounds.
+  /// The keyboard's focus colour and space, legible on page, card and control backgrounds.
   ComicFocusRing get focus => _focus;
 
   /// Whether this is a light page or a dark one: `colors.brightness`, as `ThemeData.brightness`.
@@ -1920,7 +1920,7 @@ class ComicThemeData with Diagnosticable {
       copyWith(colors: _withInks(colors, letters, letters));
 
   /// This theme with the named settings replaced, as `ThemeData.copyWith`. Every value is drawn as given: a
-  /// [shapeScheme] with round corners rounds Comic's panels, a heavier stroke colours every rim heavier, a depth of 0 prints
+  /// [shapeScheme] with round corners rounds Comic's panels, a heavier stroke colours every border heavier, a depth of 0 prints
   /// no plate. A [shapeScheme] without [shapes] makes the outlines from the scheme ([ComicShapes.of]); give [shapes] for
   /// any [OutlinedBorder] of your own.
   ///
@@ -2185,7 +2185,7 @@ class ComicTheme extends InheritedTheme {
   final ComicThemeData data;
 
   /// The theme in scope at [context]: the nearest [ComicTheme], `ComicDotsScope` or `ComicLetteringScope`, else
-  /// Comic's default ([ComicThemeData.offset] by day), as `Theme.of` gives Material's. `context.comicTheme` is the
+  /// Comic's default ([ComicThemeData.offset] in light mode), as `Theme.of` gives Material's. `context.comicTheme` is the
   /// same; [maybeOf] tells whether one is there.
   static ComicThemeData of(BuildContext context) =>
       maybeOf(context) ??
@@ -2199,7 +2199,7 @@ class ComicTheme extends InheritedTheme {
 
   /// What an overlay entry or a route carries over: the whole install but Material's words. Those come in a
   /// `Localizations`, whose box would stand between the overlay and an entry placed by a `Positioned` (a reorderable
-  /// row's lifted copy) and break it; Comic's own routes add the words where they raise ([comicMaterialWords]).
+  /// row's lifted copy) and break it; Comic's own routes add the localizations where they open ([comicMaterialWords]).
   @override
   Widget wrap(BuildContext context, Widget child) => ComicTheme._scope(
     data: data,

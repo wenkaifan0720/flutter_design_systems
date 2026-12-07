@@ -19,7 +19,7 @@ import 'theme.dart';
 import 'parts/content.dart';
 import 'knobs.dart' show ComicSpace;
 
-/// A drawn rule between parts of a page: across ([Axis.horizontal]) or down a row. With [label] the words stand in
+/// A drawn rule between parts of a page: across ([Axis.horizontal]) or down a row. With [label] the text stands in
 /// the middle of the rule, in the lettering ("or", a date).
 ///
 /// ```dart
@@ -35,7 +35,7 @@ class ComicDivider extends StatelessWidget {
     this.space = 16,
   });
 
-  /// This divider's style, over [ComicComponentThemes.dividerStyle]: side (the rule: colour and width), padding (the room around it), foreground and textStyle (its label).
+  /// This divider's style, over [ComicComponentThemes.dividerStyle]: side (the rule: colour and width), padding (the space around it), foreground and textStyle (its label).
   ///
   /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -47,7 +47,7 @@ class ComicDivider extends StatelessWidget {
   /// Words in the middle of a horizontal rule.
   final Widget? label;
 
-  /// The room on either side of the rule.
+  /// The space on either side of the rule.
   final double space;
 
   @override
@@ -279,7 +279,7 @@ class _RailInk extends CustomPainter {
 
   static const double _top = 11;
 
-  /// The rail is as wide as the current step's ring, rim and all, so its ring starts on the column's edge.
+  /// The rail is as wide as the current step's ring, border and all, so its ring starts on the column's edge.
   static const double width = 2 * (9 + 2.5 / 2);
 
   @override
@@ -518,10 +518,10 @@ class ComicStatusView extends StatelessWidget {
   /// The state's heading.
   final Widget? title;
 
-  /// Its words.
+  /// Its text.
   final Widget? message;
 
-  /// An action under the words.
+  /// An action under the text.
   final Widget? action;
 
   /// Tries again after a failure.
@@ -584,13 +584,13 @@ class ComicSheetAction<T> {
   /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
   final Widget? labelWidget;
 
-  /// Its words.
+  /// Its text.
   final String label;
 
   /// What [showComicActionSheet] returns for it.
   final T value;
 
-  /// An optional glyph before the words.
+  /// An optional glyph before the text.
   final Widget? icon;
 
   /// Destroys something: the danger tone.
@@ -713,9 +713,9 @@ class ComicActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// An action sheet's row reaching into the sheet's margin by its words' inset ([ComicMenuRowBox]'s 12) on either
-/// side, so its words start on the title's and the cancel's edge while its lit part keeps that room round them. The
-/// room is painted only ([ComicOutward]): a tap and a screen reader reach the row's box in the column.
+/// An action sheet's row reaching into the sheet's margin by its text's inset ([ComicMenuRowBox]'s 12) on either
+/// side, so its text starts on the title's and the cancel's edge while its lit part keeps that space round them. The
+/// space is painted only ([ComicOutward]): a tap and a screen reader reach the row's box in the column.
 class _SheetRowReach extends StatelessWidget {
   const _SheetRowReach({required this.child});
   final Widget child;

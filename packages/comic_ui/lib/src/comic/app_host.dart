@@ -9,14 +9,14 @@ import 'press.dart' show comicStateCurve;
 import 'raised.dart' show ComicAppToaster;
 import 'theme.dart';
 
-/// The app's host, mounted once around the navigator: Comic's theme by day and by night (the platform's, or
+/// The app's host, mounted once around the navigator: Comic's theme in light and dark mode (the platform's, or
 /// [brightness]), [palette]'s print run, the page's background, the text defaults and the app's one toaster. A new
 /// appearance or palette moves: every colour of the page lerps to it. A snack bar or a toast raised anywhere under it
 /// (`showComicSnackBar`, `showComicToast`) stands in its toaster, above the navigator: it stays in sight when the app's
 /// place changes, and stands above the shell's tab bar, a page's footer and the keyboard.
 ///
-/// Which theme: by day [light], or, when it is null, `ComicThemeData(palette: palette, density: density)`; by night
-/// [dark], or the same by night. A given [light] or [dark] is used whole: [palette] and [density] don't change it. The
+/// Which theme: in light mode [light], or, when it is null, `ComicThemeData(palette: palette, density: density)`; in dark mode
+/// [dark], or the same in dark mode. A given [light] or [dark] is used whole: [palette] and [density] don't change it. The
 /// window's width plays no part in the choice; under any of them the type and the window class follow it
 /// ([ComicThemeData.width]), as every `ComicTheme.of` sets them.
 ///
@@ -39,16 +39,16 @@ class ComicHost extends StatelessWidget {
   /// app's own; null, Comic's own (offset).
   final RawNamedPalette? palette;
 
-  /// The theme by day; null builds [palette]'s at [density].
+  /// The theme in light mode; null builds [palette]'s at [density].
   final ComicThemeData? light;
 
-  /// The theme by night; null builds [palette]'s at [density].
+  /// The theme in dark mode; null builds [palette]'s at [density].
   final ComicThemeData? dark;
 
   /// The requested light or dark appearance; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight controls stand in the themes the host builds from [palette], one of [ComicDensity.standard] (the
+  /// How tight controls stand in the themes this host builds from [palette], one of [ComicDensity.standard] (the
   /// look's own and the roomiest), [ComicDensity.comfortable] and [ComicDensity.compact]; null is standard. A given
   /// [light] or [dark] keeps its own.
   final ComicDensity? density;

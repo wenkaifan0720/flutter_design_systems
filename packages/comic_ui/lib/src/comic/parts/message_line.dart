@@ -5,9 +5,9 @@ import 'package:flutter/widgets.dart';
 
 /// An announcement's words and its actions, laid as a Material SnackBar lays its message and action.
 ///
-/// The actions stand at the end of the words' line while the words fit beside them on one line, or while the actions
-/// take no more than [actionOverflowThreshold] of the width (the words then wrap beside them). Past that the actions
-/// stand on a line of their own under the words, [runGap] below them, as wide as the words. On the words' line the
+/// The actions stand at the end of the text's line while the text fits beside them on one line, or while the actions
+/// take no more than [actionOverflowThreshold] of the width (the text then wraps beside them). Past that the actions
+/// stand on a line of their own under the text, [runGap] below them, as wide as the text. On the text's line the
 /// two stand [gap] apart, centred on each other.
 class ComicMessageLine extends MultiChildRenderObjectWidget {
   /// Lays out [message] and [actions].
@@ -21,13 +21,13 @@ class ComicMessageLine extends MultiChildRenderObjectWidget {
   }) : assert(actionOverflowThreshold >= 0 && actionOverflowThreshold <= 1),
        super(children: [message, actions]);
 
-  /// The room between the words and the actions on one line.
+  /// The space between the text and the actions on one line.
   final double gap;
 
-  /// The room between the words and the actions under them.
+  /// The space between the text and the actions under them.
   final double runGap;
 
-  /// The share of the width the actions may take and still stand on the words' line when the words wrap.
+  /// The share of the width the actions may take and still stand on the text's line when the text wraps.
   final double actionOverflowThreshold;
 
   @override

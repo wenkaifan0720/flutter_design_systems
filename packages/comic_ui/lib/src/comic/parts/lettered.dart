@@ -2,7 +2,7 @@
 import 'package:flutter/widgets.dart';
 
 /// Marks [child] as standing on a filled background whose letters a `ComicLetteringScope` chose (a lamp panel, a chosen
-/// row): a part popping there keeps that fill behind its words rather than laying its own.
+/// row): a part popping there keeps that fill behind its text rather than laying its own.
 class ComicLettered extends InheritedWidget {
   /// Creates a [ComicLettered].
   const ComicLettered({super.key, required super.child});

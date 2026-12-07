@@ -11,8 +11,8 @@ import 'theme.dart';
 
 /// A part with its own size keeps it, whatever its parent asks. A stretching Column or Row hands tight constraints, which a
 /// SizedBox can't refuse: a paint that reads its declared size and a `Center` that reads the real width come apart. Here the
-/// part stands at [alignment] in the room (the start edge unless it is centred by design: left in LTR, mirrored in RTL) and,
-/// if the room is smaller than the part, scales down whole. Give one side, or none, for a part whose other side follows its
+/// part stands at [alignment] in the space (the start edge unless it is centred by design: left in LTR, mirrored in RTL) and,
+/// if the space is smaller than the part, scales down whole. Give one side, or none, for a part whose other side follows its
 /// content.
 Widget comicOwnSize({
   double? width,
@@ -31,9 +31,9 @@ Widget comicOwnSize({
         );
 }
 
-/// A part that fills the width it is given, up to [maxWidth], and past that stands in the middle of the room. With an
+/// A part that fills the width it is given, up to [maxWidth], and past that stands in the middle of the space. With an
 /// [aspect] it keeps it whatever it is handed: a stretching Row asks for a height as well, and a bare AspectRatio gives in
-/// and distorts the art. A Row with no width to give gets [loneWidth], so the part stands small and leaves the row its words.
+/// and distorts the art. A Row with no width to give gets [loneWidth], so the part stands small and leaves the row its text.
 ///
 /// ```dart
 /// ComicFill(maxWidth: 400, child: Text('A page-width figure'))
@@ -1401,8 +1401,8 @@ double comicWidestWord(
   return widest;
 }
 
-/// An object beside its words: a portrait, a mark, a small chart or picture. The object keeps its size up to
-/// [maxObject] of the width; the words take the rest. If the words would get under [minTextWidth], they go under the
+/// An object beside its text: a portrait, a mark, a small chart or picture. The object keeps its size up to
+/// [maxObject] of the width; the text takes the rest. If the text would get under [minTextWidth], it goes under the
 /// object instead, so a column never crushes to a letter a line. Never write this as a `Row` with an `Expanded`.
 ///
 /// ```dart
@@ -1433,10 +1433,10 @@ class ComicBeside extends MultiChildRenderObjectWidget {
   @Deprecated('Use minTextWidth. This was deprecated in comic_ui 4.1.0.')
   double get minWords => minTextWidth;
 
-  /// The maximum width reserved for the object beside its words.
+  /// The maximum width reserved for the object beside its text.
   final double maxObject;
 
-  /// The object after the words, not before them.
+  /// The object after the text, not before them.
   final bool objectAtEnd;
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderComicBeside(

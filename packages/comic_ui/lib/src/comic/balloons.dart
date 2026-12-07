@@ -19,10 +19,10 @@ import 'parts/content.dart';
 import 'ink.dart' show ComicPen, ComicPenKind;
 import 'parts/corners.dart';
 
-/// A balloon's rim, which its words stand clear of before their grid inset.
+/// A balloon's border, which its text stands clear of before their grid inset.
 const double _balloonRim = 2.5;
 
-/// A sound word's plate rim at its full size, the same.
+/// A sound word's plate border at its full size, the same.
 const double _soundRim = 2.5;
 
 /// Where a balloon's tail leaves it. `bottomStart` and `bottomEnd` hang under it, `side` points back at a speaker standing at
@@ -44,7 +44,7 @@ enum ComicTail {
   none,
 }
 
-/// How far past the body a tail reaches, when a tail takes room.
+/// How far past the body a tail reaches, when a tail takes space.
 const double _tailBelow = 19, _tailSide = 19;
 
 /// The body a balloon is drawn in: what kind of speaking it is.
@@ -62,7 +62,7 @@ enum ComicBalloonForm {
   jagged,
 }
 
-/// Room inside [form]'s body that words keep clear of, past a rounded box's: an oval's and a cloud's curve, a shout's
+/// Space inside [form]'s body that words keep clear of, past a rounded box's: an oval's and a cloud's curve, a shout's
 /// points.
 EdgeInsets comicBalloonFormRoom(ComicBalloonForm form) => switch (form) {
   ComicBalloonForm.rounded => EdgeInsets.zero,
@@ -207,7 +207,7 @@ Path comicBalloonPath(
 }
 
 /// A speech balloon's outline as a shape, for a style's `shape` or any [ShapeDecoration]: [form]'s body with [tail]'s
-/// pointer, one path, drawn along [side]. The tail takes its room inside the box, as [dimensions] says, so a child
+/// pointer, one path, drawn along [side]. The tail takes its space inside the box, as [dimensions] says, so a child
 /// padded by them stands in the body.
 ///
 /// ```dart
@@ -420,8 +420,8 @@ class _BalloonPainter extends CustomPainter {
       o.pen != pen;
 }
 
-/// A speech balloon: paper at any hour, its words in caps, a by-line under them. It sizes itself to its words at any width,
-/// and the tail is part of its outline, so no words can part them. It hugs its words at its column's start; [fill] takes the
+/// A speech balloon: paper at any hour, its text in caps, a by-line under them. It sizes itself to its text at any width,
+/// and the tail is part of its outline, so no words can part them. It hugs its text at its column's start; [fill] takes the
 /// column instead. [room] counts the tail in its size (take it off where a speaker stands in the gap). [tailAt] points the
 /// tail, 0 to 1 along its edge.
 ///
@@ -456,10 +456,10 @@ class ComicBalloon extends StatelessWidget {
   /// `textStyle`.
   final ComicStyle? style;
 
-  /// The words displayed in this composition.
+  /// The text displayed in this composition.
   final Widget? words;
 
-  /// The attribution printed with the words.
+  /// The attribution printed with the text.
   final Widget? by;
 
   /// The edge and direction of the speech tail.
@@ -678,7 +678,7 @@ class _CloudPainter extends CustomPainter {
       o.rtl != rtl;
 }
 
-/// A thought: a scalloped cloud grown from its words, three bubbles trailing to a side. It keeps to its column, wrapping its
+/// A thought: a scalloped cloud grown from its text, three bubbles trailing to a side. It keeps to its column, wrapping its
 /// words to stay on the page, and stands at the column's start.
 ///
 /// ```dart
@@ -694,7 +694,7 @@ class ComicThought extends StatelessWidget {
     this.style,
   });
 
-  /// The words displayed in this composition.
+  /// The text displayed in this composition.
   final Widget words;
 
   /// The bubbles go to the end, not the start.
@@ -704,7 +704,7 @@ class ComicThought extends StatelessWidget {
   final bool trail;
 
   /// This thought's style, over [ComicComponentThemes.balloonStyle]: fill (the cloud), side or edge (its outline), text
-  /// style and foreground (its words: three dots in the lettering typeface, say).
+  /// style and foreground (its text: three dots in the lettering typeface, say).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -846,7 +846,7 @@ class ComicBurstFit {
   /// The scale applied to the fitted drawing.
   final double scale;
 
-  /// How far inside the star's edge the words keep: the outline's inner half and a hair of the fill.
+  /// How far inside the star's edge the text keeps: the outline's inner half and a hair of the fill.
   final double clear;
 
   /// Creates a [ComicBurstFit].
@@ -1043,7 +1043,7 @@ class _Ledger {
 }
 
 /// The one number a screen shouts: a jagged star with a hard back plate, a number in it, a word over and under. It fits any
-/// number, scaling its words down whole, and it can't clip. One per screen: a second under the same `ComicScaffold` comes out as
+/// number, scaling its text down whole, and it can't clip. One per screen: a second under the same `ComicScaffold` comes out as
 /// a flat `ComicStamp`, with a line in the log. For small repeatable counts use `ComicPop`, and for a status `ComicStamp`.
 ///
 /// ```dart
@@ -1068,7 +1068,7 @@ class ComicBurst extends StatefulWidget {
     this.spikiness = .28,
   });
 
-  /// This burst's style, over [ComicComponentThemes.burstStyle]: fill (the burst), foreground (its words), side or edge (its contour).
+  /// This burst's style, over [ComicComponentThemes.burstStyle]: fill (the burst), foreground (its text), side or edge (its contour).
   ///
   /// Reads only `fill`, `foreground`, `edge` and `side`.
   final ComicStyle? style;
@@ -1082,10 +1082,10 @@ class ComicBurst extends StatefulWidget {
   /// The number printed in the figure.
   final String number;
 
-  /// The words above the main figure.
+  /// The text above the main figure.
   final String? over;
 
-  /// The words below the main figure.
+  /// The text below the main figure.
   final String? under;
 
   /// A splash's size: 142 by 122 on a phone, 262 by 216 on a desktop. Otherwise 146 by 124 and 214 by 184.
@@ -1258,7 +1258,7 @@ class ComicPop extends StatelessWidget {
     this.plate = false,
   });
 
-  /// This pop's style, over [ComicComponentThemes.burstStyle]: fill (the burst), foreground (its words), side or edge (its contour).
+  /// This pop's style, over [ComicComponentThemes.burstStyle]: fill (the burst), foreground (its text), side or edge (its contour).
   ///
   /// Reads only `fill`, `foreground`, `edge` and `side`.
   final ComicStyle? style;
@@ -1375,7 +1375,7 @@ class ComicStamp extends StatelessWidget {
     this.tight = false,
   });
 
-  /// This stamp's style, over [ComicComponentThemes.burstStyle]: fill, shape, side or edge, foreground (its words).
+  /// This stamp's style, over [ComicComponentThemes.burstStyle]: fill, shape, side or edge, foreground (its text).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding` and `textStyle`.
@@ -1465,7 +1465,7 @@ class ComicStamp extends StatelessWidget {
 }
 
 /// [child] laid out as it is, standing as wide and tall as it is once turned by [angle] about its centre: a tilted
-/// stamp takes the room its corners reach, so it never pokes into the words around it.
+/// stamp takes the space its corners reach, so it never pokes into the text around it.
 class _Tilted extends SingleChildRenderObjectWidget {
   const _Tilted({required this.angle, required super.child});
 

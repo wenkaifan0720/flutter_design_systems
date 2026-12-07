@@ -4,12 +4,12 @@ A Flutter design system styled as a printed comic: hard outlines, Bangers letter
 balloons, across navigation, forms, lists, overlays and charts.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop by day: the book list in inked rows beside the open book's form, lettered in capitals on warm newsprint.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_light.webp" width="25.2%" alt="Comic on a 375 × 812 phone by day: the book list with coloured status tags in inked rows, above the tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop in light mode: the book list in inked rows beside the open book's form, lettered in capitals on warm newsprint.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_light.webp" width="25.2%" alt="Comic on a 375 × 812 phone in light mode: the book list with coloured status tags in inked rows, above the tab bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop by night: the same list and form in the night issue's dark inks.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Comic on a 375 × 812 phone by night: the book list and the tab bar in dark inks.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop in dark mode: the same list and form in the night issue's dark inks.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Comic on a 375 × 812 phone in dark mode: the book list and the tab bar in dark inks.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/) · [Try it in
@@ -98,7 +98,7 @@ Each of these is a theme value, set with `copyWith`.
 
 ## Good to know
 
-- **The app.** `ComicApp` (and `.router`) is a `WidgetsApp` with Comic installed: its theme by day and by night,
+- **The app.** `ComicApp` (and `.router`) is a `WidgetsApp` with Comic installed: its light and dark themes,
   its toaster and its page turn. An app that keeps `MaterialApp` puts
   `ComicHost` in its `builder:`. Its typefaces come with the package and need no setup; a widget test that
   draws text in them (a golden, say) calls `setUpAll(comicLoadFonts)`.

@@ -7,8 +7,8 @@ import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The words only Comic's parts say when the caller gives none; the shared ones are `RawWidgetsLocalizations`. English
-/// ships ([ComicLocalizationsEn]); in any other language the parts say English but for the words ui_core says too (a
+/// The strings only Comic's parts say when the caller gives none; the shared ones are `RawWidgetsLocalizations`. English
+/// ships ([ComicLocalizationsEn]); in any other language the parts say English but for the strings ui_core says too (a
 /// retry, a dismiss, a rating, the months and weekdays, a date or time picker's title), which come in that language. A language of your own is a
 /// subclass and a delegate that loads it.
 ///
@@ -19,7 +19,7 @@ abstract class ComicLocalizations {
   /// Const constructor, for subclasses.
   const ComicLocalizations();
 
-  /// The words in force at [context]: the installed delegate's; else English, in another language with the words
+  /// The strings in force at [context]: the installed delegate's; else English, in another language with the strings
   /// ui_core shares taken from the `RawWidgetsLocalizations` in force.
   static ComicLocalizations of(BuildContext context) {
     final installed = Localizations.of<ComicLocalizations>(
@@ -33,7 +33,7 @@ abstract class ComicLocalizations {
         : _ComicLocalizationsShared(RawWidgetsLocalizations.of(context));
   }
 
-  /// Comic's words for [locale]: English, and in another language English but for the words ui_core shares, said in
+  /// Comic's words for [locale]: English, and in another language English but for the strings ui_core shares, said in
   /// it (`RawWidgetsLocalizations.forLocale`).
   static ComicLocalizations forLocale(Locale locale) =>
       locale.languageCode == 'en'

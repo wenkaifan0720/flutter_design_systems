@@ -113,7 +113,7 @@ WidgetStateProperty<OutlinedBorder?> comicPartShapes(
 );
 
 /// A bar's decoration: Comic's own [own] (a rule along one edge) unless [look] gives an outline, then that outline
-/// filled as [own] is, its rim [look]'s side where it gives one; [look]'s `shadows` under either.
+/// filled as [own] is, its border [look]'s side where it gives one; [look]'s `shadows` under either.
 Decoration comicBarDecoration(
   RawStyleOf look,
   ComicThemeData t,

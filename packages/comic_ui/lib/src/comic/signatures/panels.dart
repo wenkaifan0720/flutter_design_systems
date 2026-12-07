@@ -448,7 +448,7 @@ class ComicEventPanel extends StatelessWidget {
   }
 }
 
-/// Words with a cell at their end, the cell taking the words' height.
+/// Words with a cell at their end, the cell taking the text's height.
 class _CellAtEnd extends StatelessWidget {
   const _CellAtEnd({
     required this.child,
@@ -478,7 +478,7 @@ class _CellAtEnd extends StatelessWidget {
 }
 
 /// A memory or a past thing: a band of colour with a drawn object and a sound effect, then a lettered line and a few words on
-/// paper. [background] is 1 to 4. Keep the words short: this is a panel of a strip. In a `ComicTier(phone: ComicTierLayout.strip)` these
+/// paper. [background] is 1 to 4. Keep the text short: this is a panel of a strip. In a `ComicTier(phone: ComicTierLayout.strip)` these
 /// make a wall; give two in a `ComicTier(slanted: true)` the page's one lean.
 ///
 /// ```dart
@@ -517,7 +517,7 @@ class ComicMarkPanel extends StatelessWidget {
   /// The optional printed sound effect.
   final String? sfx;
 
-  /// The words displayed in this composition.
+  /// The text displayed in this composition.
   final String? words;
 
   /// An optional caller-supplied graphic.
@@ -677,7 +677,7 @@ class ComicStepPanel extends StatelessWidget {
   /// The number printed in the figure.
   final String number;
 
-  /// The words displayed in this composition.
+  /// The text displayed in this composition.
   final String words;
 
   /// An optional caller-supplied graphic.
@@ -853,7 +853,7 @@ class ComicVoicePanel extends StatelessWidget {
   /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The words displayed in this composition.
+  /// The text displayed in this composition.
   final String words;
 
   /// The displayed name of this record or person.
@@ -1099,7 +1099,7 @@ class ComicSpeech extends StatelessWidget {
   /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
-  /// Stars out of five, for a review: [author], the stars and [when] then stand over the words.
+  /// Stars out of five, for a review: [author], the stars and [when] then stand over the text.
   final int? rating;
 
   /// The date or time label of the event.
@@ -1108,13 +1108,13 @@ class ComicSpeech extends StatelessWidget {
   /// The person associated with this content.
   final ComicPerson person;
 
-  /// The words displayed in this composition.
+  /// The text displayed in this composition.
   final String? text;
 
-  /// The attribution printed with the words.
+  /// The attribution printed with the text.
   final String? author;
 
-  /// The balloon takes the row, not just its words' width.
+  /// The balloon takes the row, not just its text's width.
   final bool fill;
 
   /// Content placed inside this widget.
@@ -1246,7 +1246,7 @@ class ComicReply extends StatelessWidget {
   /// {@macro comic.label}
   final String? label;
 
-  /// The optional glyph beside the words.
+  /// The optional glyph beside the text.
   final Widget? icon;
 
   /// The caller-owned editing controller.
@@ -1356,7 +1356,7 @@ class ComicReply extends StatelessWidget {
   }
 }
 
-/// A sentence with its one figure lit: "You owe Sam €19." A head or a mark at its start, the words in the lettering, a quiet line
+/// A sentence with its one figure lit: "You owe Sam €19." A head or a mark at its start, the text in the lettering, a quiet line
 /// under them. For the panel that tells someone where they stand.
 ///
 /// ```dart
@@ -1374,7 +1374,7 @@ class ComicClaim extends StatelessWidget {
     this.person,
   });
 
-  /// This claim's style, over [ComicComponentThemes.chartStyle]: text style and foreground (its words).
+  /// This claim's style, over [ComicComponentThemes.chartStyle]: text style and foreground (its text).
   ///
   /// Reads only `foreground` and `textStyle`.
   final ComicStyle? style;
@@ -1571,7 +1571,7 @@ class ComicAmountRow extends StatelessWidget {
     this.isFirst,
   });
 
-  /// This amount row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its words).
+  /// This amount row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its text).
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
   ///
@@ -1693,7 +1693,7 @@ class ComicLedgerRow extends StatelessWidget {
     this.isCurrentUser = false,
   });
 
-  /// This ledger row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its words).
+  /// This ledger row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its text).
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
   ///

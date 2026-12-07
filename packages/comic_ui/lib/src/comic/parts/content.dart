@@ -2,14 +2,14 @@
 // does so for a Text child, and lays out any other widget as given under the same text style.
 import 'package:flutter/widgets.dart';
 
-/// The words [child] spells: a Text's own, a rich Text's plain text, or null for any other widget.
+/// The text [child] spells: a Text's own, a rich Text's plain text, or null for any other widget.
 String? comicWordsOf(Widget? child) => switch (child) {
   Text(data: final data?) => data,
   Text(textSpan: final span?) => span.toPlainText(),
   _ => null,
 };
 
-/// [child] set in [style]. A Text keeps its words as the part sets them ([transform], say upper case) with the part's
+/// [child] set in [style]. A Text keeps its text as the part sets them ([transform], say upper case) with the part's
 /// line rules under the Text's own; any other widget is laid out as given under [style] and the same rules.
 Widget comicText(
   Widget child,

@@ -151,7 +151,7 @@ class ComicCover extends StatelessWidget {
   /// Words given the composition's strongest lettering.
   final String? emphasis;
 
-  /// The words attributed to this person.
+  /// The text attributed to this person.
   final String? say;
 
   /// The issue box in a corner; optional.
@@ -548,7 +548,7 @@ class ComicCover extends StatelessWidget {
   }
 }
 
-/// The words of a cover's burst.
+/// The text of a cover's burst.
 class ComicCoverBurst {
   /// Creates a [ComicCoverBurst].
   const ComicCoverBurst(this.number, {this.over, this.under});
@@ -556,10 +556,10 @@ class ComicCoverBurst {
   /// The number printed in the figure.
   final String number;
 
-  /// The words above the main figure.
+  /// The text above the main figure.
   final String? over;
 
-  /// The words below the main figure.
+  /// The text below the main figure.
   final String? under;
 }
 
@@ -620,7 +620,7 @@ class ComicSplash extends StatelessWidget {
   /// The primary printed figure.
   final Widget? figure;
 
-  /// Draws the words inside a speech balloon.
+  /// Draws the text inside a speech balloon.
   final Widget? balloon;
 
   /// The optional narration caption.
@@ -650,7 +650,7 @@ class ComicSplash extends StatelessWidget {
   /// Its short form, for a page where the job comes first: a band on a phone, a lower panel on a desktop.
   final bool compact;
 
-  /// A title's size on a desktop, if the words want less than the hero's.
+  /// A title's size on a desktop, if the text wants less than the hero's.
   final double? heroSize;
   @override
   Widget build(BuildContext context) {

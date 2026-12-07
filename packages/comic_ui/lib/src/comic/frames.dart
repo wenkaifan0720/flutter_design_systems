@@ -27,8 +27,8 @@ enum ComicSpeaker {
   /// The narrator's caption fill (`ComicColors.caption`).
   narrator,
 
-  /// A full-colour label: the contour's colour, lettered in paper, by day and by
-  /// night (a lit control by night read as plain paper).
+  /// A full-colour label: the contour's colour, lettered in paper, in light mode and by
+  /// night (a lit control in dark mode read as plain paper).
   fact,
 
   /// Yours: the act's fill (`ComicColors.primary`).
@@ -87,10 +87,10 @@ class ComicCaption extends StatelessWidget {
   /// `fixedSize`, `textStyle` and `iconSize`.
   final ComicStyle? style;
 
-  /// The words displayed in this composition.
+  /// The text displayed in this composition.
   final Widget words;
 
-  /// The optional glyph beside the words.
+  /// The optional glyph beside the text.
   final Widget? icon;
 
   /// The semantic or surface tone of this component.
@@ -261,7 +261,7 @@ class _SlantScope extends InheritedWidget {
       old.slant != slant || old.lastPanel != lastPanel;
 }
 
-/// How much room the slanted gutter takes from a panel's end and its start: (start, end). A bleeding panel's own band reads it.
+/// How much space the slanted gutter takes from a panel's end and its start: (start, end). A bleeding panel's own band reads it.
 (double, double) comicSlantInset(BuildContext context) {
   final s = context.dependOnInheritedWidgetOfExactType<_SlantScope>();
   if (s == null) return (0, 0);
@@ -859,7 +859,7 @@ class ComicPanelStack extends StatelessWidget {
   }
 }
 
-/// A box inside a panel, a step off its fill: one room of three, one figure of three.
+/// A box inside a panel, a step off its fill: one space of three, one figure of three.
 ///
 /// ```dart
 /// ComicWell(child: Text('30 min'))

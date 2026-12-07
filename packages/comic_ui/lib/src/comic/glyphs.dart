@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// The one icon set used by Comic and its kit adapters.
+/// The one icon set Comic's parts draw.
 abstract final class ComicGlyphs {
   /// The glyphs Comic's parts draw by role (ui_core's `RawGlyph`): a close key, the chevrons, a check, the tones' marks.
   /// [ComicThemeData.glyphs] starts from these; an app's roles given there are drawn in their place, and `RawGlyph.values`

@@ -71,7 +71,7 @@ class ComicRowFrame extends InheritedWidget {
   /// The outline a row's fill, tint and ring take; null outside a group.
   final OutlinedBorder? shape;
 
-  /// How far a row reaches past the group's padding, left and right; its words keep the padding.
+  /// How far a row reaches past the group's padding, left and right; its text keeps the padding.
   final EdgeInsets reach;
 
   /// The group's lit rows.

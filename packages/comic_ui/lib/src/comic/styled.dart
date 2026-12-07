@@ -178,7 +178,7 @@ class _ShapeTween extends Tween<ShapeBorder?> {
 /// An alias for [RawStyleOf].
 typedef ComicStyleOf = RawStyleOf;
 
-/// The rim a styled part draws: [RawStyleOf.side] when set, else [RawStyleOf.sideColor] (or [fallback]) at the theme's
+/// The border a styled part draws: [RawStyleOf.side] when set, else [RawStyleOf.sideColor] (or [fallback]) at the theme's
 /// regular stroke.
 ///
 /// ```dart

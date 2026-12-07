@@ -126,7 +126,7 @@ class _LerpTween<T> extends Tween<T> {
   T lerp(double t) => by(begin, end, t.clamp(0, 1)) as T;
 }
 
-/// A part's decoration, moving from one state's to the next with [ComicStateLerp]: what a part draws its fill, rim
+/// A part's decoration, moving from one state's to the next with [ComicStateLerp]: what a part draws its fill, border
 /// and print with in place of a [DecoratedBox], or, with [ComicStateDecoration.box], of a [Container] that decorates.
 ///
 /// ```dart
@@ -146,7 +146,7 @@ class ComicStateDecoration extends StatelessWidget {
        _box = false;
 
   /// Creates one that lays out as a [Container] does: [padding] round the child with the decoration's own padding
-  /// added (a rim's width), inside [constraints], [width] and [height].
+  /// added (a border's width), inside [constraints], [width] and [height].
   const ComicStateDecoration.box({
     super.key,
     required this.decoration,
@@ -166,7 +166,7 @@ class ComicStateDecoration extends StatelessWidget {
   /// Whether the decoration is painted behind the child or in front of it.
   final DecorationPosition position;
 
-  /// Room inside the decoration round the child, as a [Container]'s ([ComicStateDecoration.box]).
+  /// Space inside the decoration round the child, as a [Container]'s ([ComicStateDecoration.box]).
   final EdgeInsetsGeometry? padding;
 
   /// Constraints round the decorated box, as a [Container]'s.
@@ -897,7 +897,7 @@ class ComicPressMarks extends StatelessWidget {
 }
 
 /// A plain tint under the pointer or a press, and the keyboard's pop: under the focus the part lifts up and to the
-/// start off a hard print of its outline, down and to the end, its words on a plain fill. The tint is uniform across the
+/// start off a hard print of its outline, down and to the end, its text on a plain fill. The tint is uniform across the
 /// lettering.
 ///
 /// [ComicPressable] draws it over its whole surface. A part whose pressable part is smaller than its target (a tab bar's
@@ -927,7 +927,7 @@ class ComicHighlight extends StatelessWidget {
   /// The press's states: hovered and pressed shade it, focused pops it.
   final Set<WidgetState> states;
 
-  /// The plain fill a part with no fill of its own stands on while it pops: the part its words were written on (a
+  /// The plain fill a part with no fill of its own stands on while it pops: the part its text was written on (a
   /// split button's half on the act surface, a trough's cell on the trough). Null: the card. Where the part pops inside
   /// its row ([ComicPopInside]), the band laid inside its print.
   final Color? ringGap;
@@ -1390,7 +1390,7 @@ class _PrintPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// Softens an unavailable control's colour while keeping its words distinct on a
+/// Softens an unavailable control's colour while keeping its text distinct on a
 /// flat, lightly drawn background.
 ///
 /// ```dart

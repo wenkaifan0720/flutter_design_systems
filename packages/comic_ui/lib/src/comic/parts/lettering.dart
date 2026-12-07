@@ -26,7 +26,7 @@ const double comicCalendarScaleMost = 2;
 const double comicTimeScaleMost = 2;
 
 /// The most a chart's scale words grow with the reader's text size: 1.3 times, as Material's slider value label. They
-/// stand side by side under the bar; larger, one leaves the other too narrow for its words.
+/// stand side by side under the bar; larger, one leaves the other too narrow for its text.
 const double comicScaleWordsMost = 1.3;
 
 /// The reader's text scaler, capped so [style]'s lettering stops growing at
@@ -62,7 +62,7 @@ TextStyle comicDisplayFor(String words, TextStyle style) =>
 /// other: the farthest any of its glyphs reaches above the line, over the farthest any reaches below it, and a hair
 /// between. Null when no letter of [words] reaches past a plain capital, as in English, whose lettering keeps its tight
 /// leading. Bangers' marks stand above its capitals (an acute 1.12 times the size, a stacked Vietnamese tone 1.39), so
-/// at the lettering's 0.95 they cut into the line above. As Material gives a tall script more room, a language whose
+/// at the lettering's 0.95 they cut into the line above. As Material gives a tall script more space, a language whose
 /// marks reach higher gets more, the whole paragraph alike so its lines stay evenly spaced.
 double? comicMarkedPitch(String words) {
   var marked = false;
@@ -91,7 +91,7 @@ TextStyle comicMarkedLeading(String words, TextStyle style) {
   return style.copyWith(height: (size * pitch).ceilToDouble() / size);
 }
 
-/// The room between one line's lowest mark and the next line's highest, as a multiple of the size.
+/// The space between one line's lowest mark and the next line's highest, as a multiple of the size.
 const double _hair = .02;
 
 final Map<int, (int, int)> _letterReach = _byRune(comicMarkedLetterReach);

@@ -1,13 +1,12 @@
-/// Where Comic's typefaces come from. An app the host builds bundles Bangers and ShantellSans itself; the `comic_ui` package bundles them in the
-/// package, and its build sets [comicFontPackage] to its own name, which is the one line in which the package differs
-/// from this source.
+/// Where Comic's typefaces come from: the `comic_ui` package bundles Bangers and ShantellSans, and every Comic text
+/// style loads them from the package [comicFontPackage] names.
 library;
 
 import 'package:flutter/services.dart';
 
 /// The package that bundles Comic's typefaces, or null when the app does. Every Comic text style passes it as
 /// `TextStyle.package`.
-// ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
+// ignore: unnecessary_nullable_for_final_variable_declarations, null where an app bundles the fonts itself.
 const String? comicFontPackage = 'comic_ui';
 
 /// [family] under the name Flutter registers it by: `ShantellSans` when the app bundles it, `packages/comic_ui/ShantellSans` from the

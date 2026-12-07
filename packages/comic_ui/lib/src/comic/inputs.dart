@@ -45,8 +45,8 @@ TextStyle _inputText(ComicThemeData t) =>
     t.type.text(16, 1.3, weight: FontWeight.w600, color: _inputInk(t.colors));
 
 /// The text field's drawn frame for [states]: popped off its print while anything inside has focus, the
-/// danger tone when wrong, half strength when disabled. With [bleed] the child spans the frame's width, rim and all,
-/// and keeps its parts off the rim itself (a tag input's editor, which a suggestion list opens from).
+/// danger tone when wrong, half strength when disabled. With [bleed] the child spans the frame's width, border and all,
+/// and keeps its parts off the border itself (a tag input's editor, which a suggestion list opens from).
 Widget _fieldFrame(
   BuildContext context,
   Set<WidgetState> states,
@@ -216,7 +216,7 @@ class ComicBareEditor extends StatelessWidget {
   /// {@macro comic.autofocus}
   final bool autofocus;
 
-  /// The words' style over the look's field words, such as the text style a field's style gives.
+  /// The text's style over the look's field words, such as the text style a field's style gives.
   final TextStyle? textStyle;
 
   @override
@@ -601,7 +601,7 @@ class ComicInputGroup extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// This input group's style, over [ComicComponentThemes.textFieldStyle]: text style and foreground (its words beside the entry); its size properties size the entry's frame, not its label.
+  /// This input group's style, over [ComicComponentThemes.textFieldStyle]: text style and foreground (its text beside the entry); its size properties size the entry's frame, not its label.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -809,7 +809,7 @@ class _ComicInputGroupState extends State<ComicInputGroup>
 /// type, on the menu's raised part. Down or Up opens the suggestions (every option not yet chosen, until words are
 /// typed), and the keys wrap at their ends; Enter takes the lit suggestion (or, with [onCreate], the typed words);
 /// Backspace on an empty editor steps onto the tags, and Backspace or Delete removes one. The behaviour is the design
-/// kit's `RawTagInput`.
+/// ui_core's `RawTagInput`.
 ///
 /// ```dart
 /// ComicMultiSelect<String>(labelText: 'Genres', values: genres, options: const ['Noir', 'Western', 'Horror'], onChanged: (next) => setState(() => genres = next))
@@ -837,7 +837,7 @@ class ComicMultiSelect<T extends Object> extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// This multi select's style, over [ComicComponentThemes.textFieldStyle]: its field's fill, rim and words, as a text field reads them; textStyle sets the typed and the chosen words, iconSize each chosen value's cross; its size properties set its width, and a height is the frame's least, its chosen running onto more lines under it.
+  /// This multi select's style, over [ComicComponentThemes.textFieldStyle]: its field's fill, border and words, as a text field reads them; textStyle sets the typed and the chosen words, iconSize each chosen value's cross; its size properties set its width, and a height is the frame's least, its chosen running onto more lines under it.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
@@ -1244,7 +1244,7 @@ class ComicRangeSlider extends StatelessWidget {
          'a range slider has at least one division',
        );
 
-  /// This range slider's style, over [ComicComponentThemes.sliderStyle]: fill (the run between the thumbs), side or edge (the rims), text style (its words); its size properties set its length, its height staying its words' and track's.
+  /// This range slider's style, over [ComicComponentThemes.sliderStyle]: fill (the run between the thumbs), side or edge (the borders), text style (its text); its size properties set its length, its height staying its text's and track's.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -1523,7 +1523,7 @@ class ComicCalendar extends StatelessWidget {
 
   /// This calendar's style, over [ComicComponentThemes.datePickerStyle]: text style and foreground (the month and the weekdays).
   ///
-  /// `padding` doesn't apply: the month's grid stands edge to edge in its room, its days on the target's pitch.
+  /// `padding` doesn't apply: the month's grid stands edge to edge in its space, its days on the target's pitch.
   ///
   /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -1678,7 +1678,7 @@ class ComicCalendar extends StatelessWidget {
 }
 
 /// One day of a [ComicCalendar]: the date picker's cell. A chosen day, or a span's end, wears the caption fill and a
-/// heavy rim; a day inside the span the reader's tint; today a dot under its number. Every day reserves the heavy rim,
+/// heavy border; a day inside the span the reader's tint; today a dot under its number. Every day reserves the heavy border,
 /// so a choice never moves the rows.
 class _CalendarDay extends StatelessWidget {
   /// Creates a [_CalendarDay].
@@ -1689,7 +1689,7 @@ class _CalendarDay extends StatelessWidget {
     required this.look,
   });
 
-  /// The calendar's style: its side rims a chosen day and its shape outlines every day, as Material's dayShape.
+  /// The calendar's style: its side borders a chosen day and its shape outlines every day, as Material's dayShape.
   final RawStyleOf look;
 
   /// The day's facts.
@@ -2102,7 +2102,7 @@ class ComicWheelPicker<T> extends StatefulWidget {
     this.autofocus = false,
   }) : assert(visible > 0 && visible % 2 == 1);
 
-  /// This wheel picker's style, over [ComicComponentThemes.timePickerStyle]: fill (the wheel), side or edge (its rim), text style and foreground (the rows at rest).
+  /// This wheel picker's style, over [ComicComponentThemes.timePickerStyle]: fill (the wheel), side or edge (its border), text style and foreground (the rows at rest).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and

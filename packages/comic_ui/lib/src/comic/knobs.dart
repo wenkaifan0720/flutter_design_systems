@@ -13,7 +13,7 @@ import 'fonts.dart';
 /// How compact the controls stand, as Material's `VisualDensity`: each step of [vertical] takes 4 from a control's
 /// height and each step of [horizontal] 2 from its padding at either side, from -4 (tightest) to 4 (roomiest). The tap
 /// target does not move: the smallest target in force ([comicTargetOf]) whatever the density, so a compact part stands
-/// in the same target with room around it.
+/// in the same target with space around it.
 ///
 /// The presets run from the roomiest to the tightest: [standard] (the look's own, no step), [comfortable] (one step in)
 /// and [compact] (two steps in). An app sets one on its host (`ComicHost(density: ComicDensity.compact, ...)`) or on a
@@ -173,8 +173,8 @@ class ComicTypeface with Diagnosticable {
   }
 }
 
-/// Comic's spacing: the room between and around things, on a 4-point grid, so a page's gaps and insets agree. Parts
-/// take theirs from here; the fine steps under the grid ([hair], [fine], [nib]) set a mark against its rim. A value
+/// Comic's spacing: the space between and around things, on a 4-point grid, so a page's gaps and insets agree. Parts
+/// take theirs from here; the fine steps under the grid ([hair], [fine], [nib]) set a mark against its border. A value
 /// off the grid is an optical one, named where it is used, with its reason.
 ///
 /// ```dart
@@ -187,7 +187,7 @@ abstract final class ComicSpace {
   /// 2: a mark's breath against its neighbour.
   static const double fine = 2;
 
-  /// 3: a pen nib, the step between a rim and what it holds.
+  /// 3: a pen nib, the step between a border and what it holds.
   static const double nib = 3;
 
   /// 4: words against their glyph, a tag's inset.
