@@ -84,8 +84,11 @@ class TermTextContextMenu extends StatelessWidget {
         // A row's label takes its row's width: in the bar each entry is as
         // wide as its words, in the list every row as wide as the widest.
         child: bar
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
+            ? RawTextSelectionMenuBar(
+                previousBuilder: (context, onPressed) =>
+                    _turn(context, onPressed, forward: false),
+                nextBuilder: (context, onPressed) =>
+                    _turn(context, onPressed, forward: true),
                 children: [
                   for (final entry in entries) IntrinsicWidth(child: entry),
                 ],
@@ -97,6 +100,27 @@ class TermTextContextMenu extends StatelessWidget {
                   children: entries,
                 ),
               ),
+      ),
+    );
+  }
+
+  // A turn of the bar's page, at its start or its end: a row as the menu's,
+  // reading a chevron toward the page it shows.
+  static Widget _turn(
+    BuildContext context,
+    VoidCallback onPressed, {
+    required bool forward,
+  }) {
+    final words = RawWidgetsLocalizations.of(context);
+    final name = forward ? words.nextPageTooltip : words.previousPageTooltip;
+    return IntrinsicWidth(
+      child: RawButton(
+        onPressed: onPressed,
+        mouseCursor: SystemMouseCursors.basic,
+        semanticLabel: name,
+        excludeSemantics: true,
+        builder: (context, states, child) =>
+            TermMenuRow(label: _chevron(context, forward), states: states),
       ),
     );
   }
@@ -295,3 +319,11 @@ abstract final class TermTextMagnifier {
             },
       );
 }
+
+// A bar's page turn: the chevron toward the page it shows, the other of the
+// pair right to left.
+Widget _chevron(BuildContext context, bool forward) => Text(
+  forward == (Directionality.of(context) == TextDirection.ltr)
+      ? context.termGlyphs.chevronEnd
+      : context.termGlyphs.chevronStart,
+);

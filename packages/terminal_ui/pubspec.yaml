@@ -31,14 +31,15 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.2.0-dev.3
+  ui_core: ^3.2.0-dev.4
+  cupertino_ui: ^1.0.0
+  material_ui: ^1.9.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  material_ui: ^1.9.0
   ui_core_test: ^2.2.0
 
 flutter:

@@ -23,12 +23,15 @@ your code to the new one.
   Terminal's own copy and paste menu (`TermTextContextMenu`: a pane of lower-case words, one line on a phone, a list
   on a desktop), selection handles (`TermTextSelectionControls`: blocks on Android, square-topped bars on iOS) and
   lens (`TermTextMagnifier`), light and dark. The text, the caret and the frame are as before.
-- **No Material under Terminal.** `TermTheme` no longer puts a Material `Theme` under its parts, and `TermApp` no
-  longer installs Material's and Cupertino's localizations: the menu's words come from ui_core's
-  `RawWidgetsLocalizations`, in 30 languages. Terminal's own routes (`TermApp`, `TermPageRoute`) change screens as
-  before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData`
+- **No Material under Terminal.** `TermTheme` no longer puts a Material `Theme` under its parts: the menu's words come
+  from ui_core's `RawWidgetsLocalizations`, in 30 languages. Terminal's own routes (`TermApp`, `TermPageRoute`) change
+  screens as before; an app on `MaterialApp` whose `MaterialPageRoute`s should too gives its `ThemeData`
   `termPageTransitions`, as the docs show.
-- **ui_core alone.** terminal_ui depends on ui_core ^3.2.0 and no longer on material_ui or cupertino_ui.
+- **`TermApp` keeps Material's and Cupertino's words until 5.0.** As in 4.0.0, `TermApp` gives an app's own Material
+  or Cupertino widgets Material's and Cupertino's English words. 5.0 stops installing them: an app that uses Material
+  or Cupertino widgets adds their delegates itself.
+- **material_ui and cupertino_ui until 5.0.** terminal_ui depends on ui_core ^3.2.0, and on material_ui and
+  cupertino_ui only for the words `TermApp` gives.
 
 ## 4.0.0
 

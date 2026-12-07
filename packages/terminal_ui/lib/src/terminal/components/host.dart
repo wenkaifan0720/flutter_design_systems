@@ -11,6 +11,11 @@ import '../theme.dart';
 import 'feedback.dart';
 import 'route.dart';
 
+import 'package:material_ui/material_ui.dart'
+    show DefaultMaterialLocalizations, MaterialLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoLocalizations, DefaultCupertinoLocalizations;
+
 /// The theme [TermHost] and [TermApp] put in force: in dark mode [darkTheme] or
 /// [palette]'s, in light mode [theme] or [palette]'s.
 TermThemeData _themeOf(
@@ -157,7 +162,9 @@ class TermHost extends StatelessWidget {
 /// * the text Terminal and ui_core say ([TermLocalizations],
 ///   [RawWidgetsLocalizations], which words a text field's copy and paste
 ///   menu in 30 languages), and each language's reading direction (Arabic,
-///   Persian, Hebrew, Pashto, Sindhi and Urdu right to left).
+///   Persian, Hebrew, Pashto, Sindhi and Urdu right to left);
+/// * until 5.0, Material's and Cupertino's English words, for the app's own
+///   Material or Cupertino widgets: 5.0 leaves them to the app's delegates.
 ///
 /// An app's own [localizationsDelegates] come first and win. List the
 /// languages the app speaks in [supportedLocales]; Flutter resolves the
@@ -416,6 +423,14 @@ class _TermAppState extends State<TermApp> {
     ...?widget.localizationsDelegates,
     TermLocalizations.delegate,
     RawWidgetsLocalizations.delegate,
+    // Material's and Cupertino's English words, for the app's own Material
+    // or Cupertino widgets: given until 5.0, which leaves them to the app.
+    const _EveryLocale<MaterialLocalizations>(
+      DefaultMaterialLocalizations.load,
+    ),
+    const _EveryLocale<CupertinoLocalizations>(
+      DefaultCupertinoLocalizations.load,
+    ),
     _ReadingDirection.delegate,
   ];
 
