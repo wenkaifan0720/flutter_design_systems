@@ -1,8 +1,7 @@
-// Brutal's push on an app built on Flutter's own MaterialApp, as most apps
-// that take Brutal are (and its example, Admit). Brutal's library is on
-// material_ui, so the PageTransitionsTheme its theme lays is material_ui's:
-// Flutter's MaterialPageRoute never reads it, and on a Mac plays the
-// Cupertino slide. So the app puts brutalPageTransitions, a map of
+// Brutal's push on an app built on Flutter's own MaterialApp, for an app that
+// pushes Material's routes under Brutal. Flutter's MaterialPageRoute reads the
+// app's own ThemeData, which Brutal no longer lays (5.0), and on a Mac plays
+// the Cupertino slide; so the app puts brutalPageTransitions, a map of
 // widgets-level builders, in its own ThemeData.
 //
 // ui_core's example/test/page_transitions_test.dart, with Brutal's map in

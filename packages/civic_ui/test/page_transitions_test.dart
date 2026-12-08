@@ -1,12 +1,10 @@
-// Civic's push on an app built on Flutter's own MaterialApp, as most apps
-// that take Civic are (and this example is). Civic's library is on
-// material_ui, so a PageTransitionsTheme it installs in the Material theme
-// it builds is material_ui's: Flutter's MaterialPageRoute never reads it,
-// and on a Mac plays the Cupertino slide. Civic exposes its page change as
-// a map of widgets-level PageTransitionsBuilders instead,
-// civicPageTransitions, one map for both Materials, and the app puts it in
-// its own ThemeData. Copied from ui_core's example/test/
-// page_transitions_test.dart, with Civic's map for its stand-in.
+// Civic's push on an app built on Flutter's own MaterialApp, for an app that
+// pushes Material's routes under Civic. Flutter's MaterialPageRoute reads the
+// app's own ThemeData, which Civic no longer lays (5.0), and on a Mac plays the
+// Cupertino slide; so the app puts civicPageTransitions, a map of widgets-level
+// builders, in its own ThemeData.
+// Copied from ui_core's example/test/page_transitions_test.dart, with Civic's
+// map for its stand-in.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;

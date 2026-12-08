@@ -1,9 +1,8 @@
-// Cyberdeck's push on an app built on Flutter's own MaterialApp, as most
-// apps that take Cyberdeck are (and its example, Shelf). Cyberdeck's library
-// is on material_ui, so the PageTransitionsTheme its theme lays is
-// material_ui's: Flutter's MaterialPageRoute never reads it, and on a Mac
-// plays the Cupertino slide. So the app puts cyberdeckPageTransitions, a map
-// of widgets-level builders, in its own ThemeData.
+// Cyberdeck's push on an app built on Flutter's own MaterialApp, for an app
+// that pushes Material's routes under Cyberdeck. Flutter's MaterialPageRoute
+// reads the app's own ThemeData, which Cyberdeck no longer lays (5.0), and on a
+// Mac plays the Cupertino slide; so the app puts cyberdeckPageTransitions, a
+// map of widgets-level builders, in its own ThemeData.
 //
 // ui_core's example/test/page_transitions_test.dart, with Cyberdeck's map in
 // place of its stand-in. The push is Cyberdeck's on every platform: the page

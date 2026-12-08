@@ -1,12 +1,11 @@
 // ui_core's example/test/page_transitions_test.dart, with Comic's map in place of its stand-in.
 //
-// A look's push on an app built on Flutter's own MaterialApp, as most apps
-// that take a look are (and every look's example). A look's library is on
-// material_ui, so a PageTransitionsTheme it installs in the Material theme
-// it builds is material_ui's: Flutter's MaterialPageRoute never reads it,
-// and on a Mac plays the Cupertino slide. A look exposes its transitions as
-// a map of widgets-level PageTransitionsBuilders instead, one map for both
-// Materials, and the app puts it in its own ThemeData.
+// A look's push on an app built on Flutter's own MaterialApp, for an app that
+// pushes Material's routes under the look. Flutter's MaterialPageRoute reads
+// the app's own ThemeData, which a look no longer lays (5.0), and on a Mac
+// plays the Cupertino slide; so a look exposes its transitions as a map of
+// widgets-level PageTransitionsBuilders, one map for both Materials, and the
+// app puts it in its own ThemeData.
 //
 // Comic's push is a panel wipe: the page it pushes stands whole and in place
 // in every frame, revealed from the reading start in 160 ms, nothing sliding.

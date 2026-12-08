@@ -1,8 +1,7 @@
-// Carbon's push on an app built on Flutter's own MaterialApp, as most apps
-// that take Carbon are (and its example, Shelf). Carbon's library is on
-// material_ui, so the PageTransitionsTheme its theme lays is material_ui's:
-// Flutter's MaterialPageRoute never reads it, and on a Mac plays the
-// Cupertino slide. So the app puts carbonPageTransitions, a map of
+// Carbon's push on an app built on Flutter's own MaterialApp, for an app that
+// pushes Material's routes under Carbon. Flutter's MaterialPageRoute reads the
+// app's own ThemeData, which Carbon no longer lays (5.0), and on a Mac plays
+// the Cupertino slide; so the app puts carbonPageTransitions, a map of
 // widgets-level builders, in its own ThemeData.
 //
 // ui_core's example/test/page_transitions_test.dart, with Carbon's map in

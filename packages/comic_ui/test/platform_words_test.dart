@@ -1,6 +1,6 @@
-// The package's own Material and Cupertino words (its twin of parts/platform_words.dart): under an app that gives
-// none of material_ui's or cupertino_ui's, a field's text menu says the app's language where material_ui knows it,
-// and English where it doesn't, on Android and iOS. The ComicHost stands under home, as many apps put it: the
+// A field's text menu in the app's language: under an app that gives ui_core's widget words alone
+// (RawWidgetsLocalizations) and no Material or Cupertino words, the menu says the app's language where ui_core knows
+// it, and English where it doesn't, on Android and iOS. The ComicHost stands under home, as many apps put it: the
 // selection's handles and menu stand in the app's overlay, above it, and still find Comic's theme.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
