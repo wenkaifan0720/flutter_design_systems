@@ -6,22 +6,18 @@
 // arrow elsewhere, and its controls stand at a pointer's density.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
-Widget _app(TargetPlatform platform, Widget home) => MaterialApp(
+Widget _app(TargetPlatform platform, Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: neumorphicPages,
   debugShowCheckedModeBanner: false,
-  theme: ThemeData(
-    platform: platform,
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: neumorphicPageTransitions,
-    ),
-  ),
   builder: (context, child) => NeumorphicTheme(
     data: neumorphicPaletteTheme(
       'porcelain',
@@ -36,12 +32,12 @@ class _First extends StatelessWidget {
   const _First();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Center(
+  Widget build(BuildContext context) => plainPage(
+    Center(
       child: NeumorphicButton(
         onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const Scaffold(body: Center(child: Text('Second'))),
+          NeumorphicPageRoute<void>(
+            builder: (_) => plainPage(const Center(child: Text('Second'))),
           ),
         ),
         child: const Text('Open'),
@@ -97,10 +93,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       // 150 of 390 across: the page stands 150 in, under the finger, and is shown three fifths.
-      final page = find.ancestor(
-        of: find.text('Second'),
-        matching: find.byType(Scaffold),
-      );
+      final page = find
+          .ancestor(of: find.text('Second'), matching: find.byType(ColoredBox))
+          .first;
       expect(tester.getTopLeft(page).dx, moreOrLessEquals(150, epsilon: 1));
       expect(
         _shown(tester, 'Second').value,
@@ -191,15 +186,15 @@ void main() {
       _app(
         TargetPlatform.android,
         Builder(
-          builder: (context) => Scaffold(
-            body: Center(
+          builder: (context) => plainPage(
+            Center(
               child: NeumorphicButton(
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  NeumorphicPageRoute<void>(
                     builder: (context) {
                       page = context;
-                      return Scaffold(
-                        body: Center(
+                      return plainPage(
+                        Center(
                           child: SizedBox(
                             width: 300,
                             child: Column(
@@ -311,8 +306,8 @@ void main() {
       await tester.pumpWidget(
         _app(
           defaultTargetPlatform,
-          Scaffold(
-            body: Center(
+          plainPage(
+            Center(
               child: SizedBox(
                 width: 320,
                 child: Column(
@@ -373,8 +368,8 @@ void main() {
         await tester.pumpWidget(
           _app(
             platform,
-            Scaffold(
-              body: Center(
+            plainPage(
+              Center(
                 child: NeumorphicButton(
                   onPressed: () {},
                   child: const Text('Save'),
@@ -411,8 +406,8 @@ void main() {
       await tester.pumpWidget(
         _app(
           defaultTargetPlatform,
-          Scaffold(
-            body: Center(
+          plainPage(
+            Center(
               child: StatefulBuilder(
                 builder: (context, setState) => Column(
                   mainAxisSize: MainAxisSize.min,

@@ -140,17 +140,11 @@ class NeumorphicLiveText extends StatelessWidget {
     this.icon,
     this.large = false,
     this.led = false,
-    bool onTint = false,
-    @Deprecated('Use onTint. This was deprecated in neumorphism_ui 4.1.0.')
-    bool? lit,
-  }) : onTint = lit ?? onTint;
+    this.onTint = false,
+  });
 
   /// The text displayed by this indicator.
   final String text;
-
-  /// The same as [text].
-  @Deprecated('Use text. This was deprecated in neumorphism_ui 4.1.0.')
-  String get words => text;
 
   /// The glyph displayed with the content.
   final Widget? icon;
@@ -163,10 +157,6 @@ class NeumorphicLiveText extends StatelessWidget {
 
   /// Standing on a tint of the pigment: a deeper text colour.
   final bool onTint;
-
-  /// Standing on a wash of the pigment: a deeper ink.
-  @Deprecated('Use onTint. This was deprecated in neumorphism_ui 4.1.0.')
-  bool get lit => onTint;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.labelStyle].
   ///

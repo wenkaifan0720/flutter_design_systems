@@ -1,15 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialRouteTransitionMixin;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
-import 'package:ui_core/ui_core.dart' show RawShapeScheme;
+import 'package:ui_core/ui_core.dart'
+    show RawShapeScheme, RawWidgetsLocalizations;
 
 import 'app_host.dart';
-import 'helpers/platform_words.dart'
-    show
-        neumorphicCupertinoWords,
-        neumorphicMaterialWords,
-        neumorphicWidgetsLocalizationsDelegate;
 import 'knobs.dart' show NeumorphicDensity;
 import 'localizations.dart';
 import 'theme.dart';
@@ -20,14 +14,14 @@ import 'theme.dart';
 ///
 /// It mounts a [NeumorphicHost] (the theme in light and dark mode, the wall,
 /// the toasts) above the app's navigator or router, and with it the look's
-/// scroll bar ([NeumorphicScrollBehavior]), its body style for text that sets
-/// none, and, until 5.0, Material's and Cupertino's words for the app's own
-/// Material or Cupertino widgets, in the app's language where material_ui and
-/// cupertino_ui translate it (5.0 leaves them to the app's delegates). A page the navigator pushes for
+/// scroll bar ([NeumorphicScrollBehavior]) and its body style for text that
+/// sets none. A page the navigator pushes for
 /// [routes], [onGenerateRoute] or [Navigator.push] changes with the look's
 /// page change ([NeumorphicPageRoute]), with iOS's swipe back, and a [Hero]
 /// flies between pages. ui_core's text and Neumorphism's own come in the
-/// language in force ([RawWidgetsLocalizations], [NeumorphicLocalizations]).
+/// language in force ([RawWidgetsLocalizations], [NeumorphicLocalizations]),
+/// with Flutter's widgets words in ui_core's languages. An app with Material
+/// or Cupertino widgets of its own gives their words itself.
 ///
 /// [NeumorphicApp.router] takes a [Router]'s config (a go_router) for the
 /// navigator. An app on `MaterialApp`, `CupertinoApp` or `WidgetsApp`
@@ -454,19 +448,12 @@ class _NeumorphicAppState extends State<NeumorphicApp> {
   }
 
   // The app's words first, so its own translations win; then ui_core's and
-  // Neumorphism's for the look's parts, and Flutter's widgets words, so a
-  // right-to-left locale reads right to left.
+  // Neumorphism's for the look's parts, and Flutter's widgets words in
+  // ui_core's languages, so a right-to-left locale reads right to left.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
+    ...RawWidgetsLocalizations.delegates,
     NeumorphicLocalizations.delegate,
-    neumorphicWidgetsLocalizationsDelegate,
-    // Material's and Cupertino's words, for the app's own Material or
-    // Cupertino widgets: given until 5.0, which leaves them to the app.
-    // ignore: deprecated_member_use_from_same_package
-    neumorphicMaterialWords,
-    // ignore: deprecated_member_use_from_same_package
-    neumorphicCupertinoWords,
   ];
 
   // Neumorphism over the app's navigator: the app's own builder under the
@@ -569,8 +556,7 @@ class _NeumorphicAppState extends State<NeumorphicApp> {
 /// ```dart
 /// Navigator.of(context).push(NeumorphicPageRoute<void>(builder: (context) => const BooksPage()))
 /// ```
-class NeumorphicPageRoute<T> extends PageRoute<T>
-    with MaterialRouteTransitionMixin<T> {
+class NeumorphicPageRoute<T> extends PageRoute<T> {
   /// A route showing what [builder] builds.
   NeumorphicPageRoute({
     required this.builder,
@@ -588,11 +574,11 @@ class NeumorphicPageRoute<T> extends PageRoute<T>
   @override
   final bool maintainState;
 
-  @override
+  /// The page, without its transition.
+  @protected
   Widget buildContent(BuildContext context) => builder(context);
 
-  // The look's page change, whatever Material theme stands above: the mixin
-  // would read it from the nearest one.
+  // The look's page change, whatever theme stands above.
   static PageTransitionsBuilder _motion(BuildContext context) =>
       NeumorphicTheme.of(context)
           .pageTransitionBuilders[defaultTargetPlatform]!;
@@ -604,6 +590,26 @@ class NeumorphicPageRoute<T> extends PageRoute<T>
   @override
   Duration get reverseTransitionDuration =>
       _motion(navigator!.context).reverseTransitionDuration;
+
+  // The controller is made once: a theme that changed since gives its
+  // durations here.
+  @override
+  TickerFuture didPush() {
+    controller?.duration = transitionDuration;
+    return super.didPush();
+  }
+
+  @override
+  bool didPop(T? result) {
+    controller?.reverseDuration = reverseTransitionDuration;
+    return super.didPop(result);
+  }
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
 
   @override
   DelegatedTransitionBuilder? get delegatedTransition => _delegated;
@@ -625,6 +631,33 @@ class NeumorphicPageRoute<T> extends PageRoute<T>
     Widget child,
   ) => _motion(context)
       .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
+
+  // The page under this one plays its exit as the next comes in, unless the
+  // next is a full-screen dialog.
+  @override
+  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) {
+    final notFullscreen =
+        nextRoute is! PageRoute<T> || !nextRoute.fullscreenDialog;
+    final delegated =
+        nextRoute is ModalRoute<T> && nextRoute.delegatedTransition != null;
+    return notFullscreen && (nextRoute is NeumorphicPageRoute || delegated);
+  }
+
+  @override
+  bool canTransitionFrom(TransitionRoute<dynamic> previousRoute) =>
+      previousRoute is PageRoute && !fullscreenDialog;
+
+  // The page is a route's scope to a screen reader.
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => Semantics(
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: buildContent(context),
+  );
 
   @override
   String get debugLabel => '${super.debugLabel}(${settings.name})';

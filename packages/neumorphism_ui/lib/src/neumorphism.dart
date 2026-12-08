@@ -9,14 +9,12 @@ export 'neumorphism/chrome_items.dart';
 export 'neumorphism/host.dart';
 export 'neumorphism/app_host.dart';
 export 'neumorphism/app.dart';
-export 'neumorphism/controls.dart' hide NeumorphicTapFace, NeumorphicTapSurface;
+export 'neumorphism/controls.dart' hide NeumorphicTapSurface;
 export 'neumorphism/frames.dart'
     hide
         NeumorphicDraw,
         neumorphicForegroundOn,
         neumorphicHolder,
-        neumorphicInkOn,
-        neumorphicIsColourFace,
         neumorphicIsColourSurface,
         neumorphicPaintCast,
         neumorphicPaintFocusLift,
@@ -107,6 +105,6 @@ export 'neumorphism/component_themes.dart';
 export 'neumorphism/knobs.dart';
 export 'neumorphism/shapes.dart';
 export 'neumorphism/styled.dart'
-    hide neumorphicBorderSide, neumorphicRim, NeumorphicStatesScope;
+    hide neumorphicBorderSide, NeumorphicStatesScope;
 
 export 'neumorphism/fonts.dart';

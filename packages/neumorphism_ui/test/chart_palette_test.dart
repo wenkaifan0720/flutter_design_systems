@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -9,6 +8,7 @@ import 'package:neumorphism_ui/src/neumorphism/chart.dart' show NeumorphicChart;
 
 import 'palettes.dart';
 import 'support.dart';
+import 'support/plain_page.dart';
 
 List<double> _lab(Color color) {
   double linear(double value) => value <= .04045
@@ -84,7 +84,9 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: neumorphicPages,
           builder: (_, child) => NeumorphicTheme(data: theme, child: child!),
           home: const Center(
             child: SizedBox(

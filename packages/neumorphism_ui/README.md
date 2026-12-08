@@ -135,9 +135,9 @@ its own `style:`.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core and
-lucide_icons_flutter, and on material_ui and cupertino_ui for the page route's supertype and the word delegates
-`NeumorphicApp` and `NeumorphicTheme` give until 5.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core
+^3.3.0-dev.3 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
+as the 5.0.0 changelog shows.
 
 ## Licence and notices
 

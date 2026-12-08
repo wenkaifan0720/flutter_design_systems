@@ -2,12 +2,6 @@
 // Text and laid out as given otherwise.
 import 'package:flutter/widgets.dart';
 
-/// The same as [neumorphicStringOf].
-@Deprecated(
-  'Use neumorphicStringOf. This was deprecated in neumorphism_ui 4.1.0.',
-)
-String? neumorphicWordsOf(Widget? slot) => neumorphicStringOf(slot);
-
 /// The text a content slot holds when it is a [Text]: its data, or its span's plain text; null for any other widget.
 ///
 /// A part reads them where it needs its content as text: what a screen reader calls it, how wide a column of them
@@ -106,13 +100,6 @@ Widget neumorphicText(
 
 /// [text] as a slot's `Text`, or null when there are none: a String given to a function that shows a part.
 Widget? neumorphicTextOf(String? text) => text == null ? null : Text(text);
-
-/// The same as [neumorphicTextOr].
-@Deprecated(
-  'Use neumorphicTextOr. This was deprecated in neumorphism_ui 4.1.0.',
-)
-Widget neumorphicWordsOr(Widget slot, Widget Function(String text) builder) =>
-    neumorphicTextOr(slot, builder);
 
 /// [slot] drawn by [builder] when it is a plain `Text`, so the part's own lettering (an eyebrow, a live reading) carries
 /// it; any other widget as given.

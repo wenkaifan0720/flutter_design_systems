@@ -967,11 +967,8 @@ class NeumorphicMenu<T> extends StatefulWidget {
     this.semanticLabel,
     this.autofocus = true,
     this.style,
-    double? textStart,
-    @Deprecated('Use textStart. This was deprecated in neumorphism_ui 4.1.0.')
-    double? fieldWords,
-  }) : textStart = textStart ?? fieldWords,
-       assert((width ?? 1) > 0);
+    this.textStart,
+  }) : assert((width ?? 1) > 0);
 
   /// Surface, outline and spacing before the component theme.
   ///
@@ -983,11 +980,6 @@ class NeumorphicMenu<T> extends StatefulWidget {
   /// Where the field it opens from (a select) starts its value: its options' text starts there too, and the chosen
   /// one carries its check at its end. Null for a menu, whose check and glyphs keep a column before the text.
   final double? textStart;
-
-  /// Where the field it opens from (a select) starts its value: its options' words start there too, and the chosen
-  /// one carries its check at its end. Null for a menu, whose check and glyphs keep a column before the words.
-  @Deprecated('Use textStart. This was deprecated in neumorphism_ui 4.1.0.')
-  double? get fieldWords => textStart;
 
   /// The menu entries, in display order.
   final List<NeumorphicMenuItem<T>> items;
@@ -1591,10 +1583,7 @@ Future<T?> showNeumorphicMenu<T>(
   String? closeLabel,
   NeumorphicStyle? style,
   double? textStart,
-  @Deprecated('Use textStart. This was deprecated in neumorphism_ui 4.1.0.')
-  double? fieldWords,
 }) {
-  textStart ??= fieldWords;
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   final box = navigator.context.findRenderObject() as RenderBox;
   final local = anchor.shift(-box.localToGlobal(Offset.zero));
@@ -1802,15 +1791,6 @@ class NeumorphicTooltipSurface extends StatelessWidget {
       )
       ..add(StringProperty('message', message));
   }
-}
-
-/// The same as [NeumorphicTooltipSurface].
-@Deprecated(
-  'Use NeumorphicTooltipSurface. This was deprecated in neumorphism_ui 4.1.0.',
-)
-class NeumorphicTooltipFace extends NeumorphicTooltipSurface {
-  /// The same as [NeumorphicTooltipSurface.new].
-  const NeumorphicTooltipFace({super.key, required super.message, super.style});
 }
 
 /// Centred text as narrow as their line count allows, so a wrapped tooltip ends with no word alone ('A tooltip says

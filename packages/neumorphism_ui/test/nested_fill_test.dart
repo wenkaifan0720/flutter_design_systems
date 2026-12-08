@@ -1,10 +1,10 @@
 // A fill nested in a part's well keeps the well's curve: each corner the outer one less the inset, never below 0
 // (NeumorphicShapes.nested), under the look's corners and under an app's smaller ones.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 NeumorphicThemeData _withCap(double small) {
   final scheme = NeumorphicThemeData.defaultShapeScheme;
@@ -40,7 +40,9 @@ void main() {
     ) async {
       const shown = Color(0xFF3F51B5);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: neumorphicPages,
           home: NeumorphicTheme(
             data: _withCap(small),
             child: const SingleChildScrollView(

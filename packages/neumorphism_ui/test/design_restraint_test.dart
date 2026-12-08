@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'palettes.dart';
 import 'support.dart';
+import 'support/plain_page.dart';
 
 void _tap() {}
 
@@ -22,7 +22,9 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: neumorphicPages,
               home: NeumorphicTheme(
                 data: NeumorphicThemeData.porcelain(brightness),
                 child: NeumorphicDialog(
@@ -81,7 +83,9 @@ void main() {
         final ratios = <double>[];
         for (final strong in [false, true]) {
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: neumorphicPages,
               home: NeumorphicTheme(
                 data: base.copyWith(highContrast: strong),
                 child: Center(
@@ -169,7 +173,9 @@ void main() {
             final ratios = <double>[];
             for (final strong in [false, true, false]) {
               await tester.pumpWidget(
-                MaterialApp(
+                WidgetsApp(
+                  color: const Color(0xFF000000),
+                  pageRouteBuilder: neumorphicPages,
                   home: NeumorphicTheme(
                     data: base.copyWith(highContrast: strong),
                     child: Center(
@@ -192,7 +198,7 @@ void main() {
                                     )
                                   : const NeumorphicCircularProgressIndicator(
                                       value: 0,
-                                      color: Colors.transparent,
+                                      color: Color(0x00000000),
                                       size: 64,
                                     ),
                             ),
@@ -254,7 +260,9 @@ void main() {
         tester,
       ) async {
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: neumorphicPages,
             home: NeumorphicTheme(
               data: NeumorphicThemeData.porcelain().copyWith(density: density),
               child: Center(

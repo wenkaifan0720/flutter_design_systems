@@ -2,10 +2,11 @@
 // The key's light, thrown up from its raised face, stays under the row's
 // divider: the divider is drawn above the key as it is away from it, by day
 // and by night.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 final _shot = GlobalKey();
 
@@ -22,27 +23,26 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: _shot,
-          child: MaterialApp(
+          child: WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: neumorphicPages,
             debugShowCheckedModeBanner: false,
             builder: (context, child) =>
                 NeumorphicHost(brightness: brightness, child: child!),
-            home: Material(
-              type: MaterialType.transparency,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 40, 16, 16),
-                  child: NeumorphicListTile(
-                    title: const Text('Proof the studio map'),
-                    subtitle: const Text('Open studio · Nov 20'),
-                    note: const Text('Due Friday · Ana Souza'),
+            home: Align(
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 40, 16, 16),
+                child: NeumorphicListTile(
+                  title: const Text('Proof the studio map'),
+                  subtitle: const Text('Open studio · Nov 20'),
+                  note: const Text('Due Friday · Ana Souza'),
+                  onPressed: () {},
+                  action: NeumorphicRoundButton(
+                    const Icon(NeumorphicGlyphs.ellipsis),
+                    size: 40,
+                    semanticLabel: 'Task actions',
                     onPressed: () {},
-                    action: NeumorphicRoundButton(
-                      const Icon(NeumorphicGlyphs.ellipsis),
-                      size: 40,
-                      semanticLabel: 'Task actions',
-                      onPressed: () {},
-                    ),
                   ),
                 ),
               ),

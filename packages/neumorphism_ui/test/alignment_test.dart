@@ -1,12 +1,12 @@
 // Alignment, measured: text baselines and icon centres in rows, fields, button groups, the tab bar, the nav bar and the
 // app bar; equal heights in action rows; labels in a set on one centre line. On a phone and a desktop, in light and
 // with the square corner family (the families must not move a label).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 void _hit() {}
 
@@ -73,7 +73,9 @@ void main() {
         addTearDown(tester.view.reset);
         final base = NeumorphicThemeData.porcelain();
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: neumorphicPages,
             home: NeumorphicTheme(
               data: base.atWidth(width),
               child: MediaQuery(
@@ -487,13 +489,10 @@ void main() {
                 NeumorphicPagination(count: 12, page: 5, onChanged: (_) {}),
                 const SizedBox(height: 16),
                 NeumorphicBreadcrumb(
-                  crumbs: [
-                    const NeumorphicCrumb(label: Text('Home'), onPressed: _hit),
-                    const NeumorphicCrumb(
-                      label: Text('Rooms'),
-                      onPressed: _hit,
-                    ),
-                    const NeumorphicCrumb(label: Text('Kitchen')),
+                  crumbs: const [
+                    NeumorphicCrumb(label: Text('Home'), onPressed: _hit),
+                    NeumorphicCrumb(label: Text('Rooms'), onPressed: _hit),
+                    NeumorphicCrumb(label: Text('Kitchen')),
                   ],
                 ),
               ],

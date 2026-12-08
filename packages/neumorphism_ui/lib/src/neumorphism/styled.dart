@@ -141,17 +141,6 @@ class _ShapeTween extends Tween<ShapeBorder?> {
   ShapeBorder? lerp(double t) => ShapeBorder.lerp(begin, end, t);
 }
 
-/// The same as [neumorphicBorderSide].
-@Deprecated(
-  'Use neumorphicBorderSide. This was deprecated in neumorphism_ui 4.1.0.',
-)
-BorderSide neumorphicRim(
-  NeumorphicThemeData theme,
-  RawStyleOf look,
-  Color fallback, [
-  double own = 1,
-]) => neumorphicBorderSide(theme, look, fallback, own);
-
 /// An explicit styled edge or the high-contrast outline; otherwise none, and the relief draws the edge.
 ///
 /// ```dart

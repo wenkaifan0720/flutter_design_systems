@@ -1,9 +1,10 @@
 // A section's heading and the words after it read as two nodes, the heading
 // flagged as a header, on a page under NeumorphicHost and with the host
 // standing straight around them.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   const content = Column(
@@ -27,7 +28,9 @@ void main() {
       'header flagged as one, on a page under NeumorphicHost', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: neumorphicPages,
         builder: (_, child) =>
             NeumorphicHost(brightness: Brightness.light, child: child!),
         home: const NeumorphicScaffold(body: content),
@@ -41,8 +44,13 @@ void main() {
       'header flagged as one, held straight by NeumorphicHost', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      const MaterialApp(
-        home: NeumorphicHost(brightness: Brightness.light, child: content),
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: neumorphicPages,
+        home: const NeumorphicHost(
+          brightness: Brightness.light,
+          child: content,
+        ),
       ),
     );
     expectApart(tester);

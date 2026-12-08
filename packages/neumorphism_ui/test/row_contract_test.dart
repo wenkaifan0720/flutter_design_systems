@@ -4,7 +4,6 @@
 // - Controls sharing a row show one top and one bottom, whatever
 //   their variant, at each density, by day and by night. A face here is what the look marks as drawn
 //   (RawKeylineFace: the box its relief is cast around); a quiet button shows no face at rest.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +16,8 @@ import 'support.dart';
 
 import 'package:neumorphism_ui/src/neumorphism/helpers/cell_bank.dart'
     show NeumorphicCellSurface;
+
+import 'support/plain_page.dart';
 
 // What draws a face: the widgets the look casts its relief around (a
 // tab's face is the tab bar's own, private one).
@@ -36,7 +37,9 @@ const _densities = {
 };
 
 Widget _host(NeumorphicDensity density, Brightness brightness, Widget child) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       debugShowCheckedModeBanner: false,
       builder: (context, navigator) => NeumorphicHost(
         theme: NeumorphicThemeData.porcelain().copyWith(density: density),
@@ -47,7 +50,7 @@ Widget _host(NeumorphicDensity density, Brightness brightness, Widget child) =>
         brightness: brightness,
         child: navigator!,
       ),
-      home: Scaffold(body: child),
+      home: plainPage(child),
     );
 
 Rect _face(WidgetTester tester, Finder control) =>

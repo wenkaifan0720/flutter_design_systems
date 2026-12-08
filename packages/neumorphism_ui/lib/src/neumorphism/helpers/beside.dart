@@ -17,14 +17,10 @@ class NeumorphicBesideOrUnder extends MultiChildRenderObjectWidget {
     this.mark = 48,
     this.topFrom = double.infinity,
     this.firstLine = 0,
-    double? minTextWidth,
-    @Deprecated(
-      'Use minTextWidth. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    double? leastWords,
+    this.minTextWidth,
     this.reach = 0,
     required super.children,
-  }) : minTextWidth = minTextWidth ?? leastWords;
+  });
 
   /// The widest word the text must keep beside the figure.
   final double need;
@@ -49,14 +45,6 @@ class NeumorphicBesideOrUnder extends MultiChildRenderObjectWidget {
   /// decide, so the rows of a list whose figures fit (its statuses, a live one with its LED too) stand them alike. Null
   /// decides by [need], row by row.
   final double? minTextWidth;
-
-  /// For a list's rows: the least room the words keep beside the figure. Where they keep it beside the figure's largest
-  /// [share], every figure stands beside; narrower, a figure stands beside while it fits on one line in its share and
-  /// leaves the words this room, else under them, and a mark stands beside at every width. The title's words never
-  /// decide, so the rows of a list whose figures fit (its statuses, a live one with its LED too) stand them alike. Null
-  /// decides by [need], row by row.
-  @Deprecated('Use minTextWidth. This was deprecated in neumorphism_ui 4.1.0.')
-  double? get leastWords => minTextWidth;
 
   /// How far a figure standing on the first line of text [topFrom] tall may stand above this box, into the row's
   /// padding, as the row's mark does there: the text then keep the box's top, so their first line stands level with

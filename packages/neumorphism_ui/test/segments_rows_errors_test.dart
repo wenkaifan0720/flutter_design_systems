@@ -4,7 +4,6 @@
 // stands its mark and its figure level on the title's first line.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/src/neumorphism/helpers/error_mark.dart'
@@ -12,6 +11,7 @@ import 'package:neumorphism_ui/src/neumorphism/helpers/error_mark.dart'
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 Future<void> _pump(
   WidgetTester t,
@@ -23,18 +23,17 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),
         child: NeumorphicHost(child: app!),
       ),
-      home: Material(
-        type: MaterialType.transparency,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: child,
-        ),
+      home: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: child,
       ),
     ),
   );

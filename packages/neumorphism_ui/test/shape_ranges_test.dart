@@ -1,8 +1,9 @@
 // A theme's corners and relief are drawn as given: the look's ranges name its own design, and nothing holds a scheme or
 // a style's outline to them.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   test("a theme keeps any scheme; the ranges name the look's own", () {
@@ -45,7 +46,9 @@ void main() {
 
   testWidgets("a style's square outline is drawn square", (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: neumorphicPages,
         home: NeumorphicTheme(
           data: NeumorphicThemeData.porcelain(),
           child: Center(

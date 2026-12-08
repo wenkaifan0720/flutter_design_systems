@@ -5,7 +5,6 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -14,6 +13,7 @@ import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
 import 'palettes.dart';
 import 'support.dart';
+import 'support/plain_page.dart';
 
 void _tap() {}
 void _drop(Object? _) {}
@@ -43,7 +43,9 @@ _Stated _stated(
   pressAt: pressAt,
 );
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: neumorphicPages,
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => NeumorphicHost(
     theme: neumorphicPaletteTheme('porcelain', Brightness.light),
@@ -51,8 +53,8 @@ Widget _host(Widget child) => MaterialApp(
     brightness: Brightness.light,
     child: navigator!,
   ),
-  home: Scaffold(
-    body: Center(
+  home: plainPage(
+    Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: KeyedSubtree(
@@ -136,8 +138,8 @@ final Map<String, _Stated> _parts = {
     ({enabled = true, error}) => NeumorphicSplitButton(
       label: const Text('Start'),
       onPressed: enabled ? _tap : null,
-      actions: [
-        const NeumorphicSplitAction(label: Text('Later'), onPressed: _tap),
+      actions: const [
+        NeumorphicSplitAction(label: Text('Later'), onPressed: _tap),
       ],
     ),
   ),

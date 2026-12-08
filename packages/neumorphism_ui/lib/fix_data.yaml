@@ -2300,44 +2300,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'surfaceOutset'
-  - title: "Rename to 'surfaceAlignment'"
-    date: 2026-12-06
-    element:
-      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
-      constructor: ''
-      inClass: 'NeumorphicTapFace'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'faceAlignment'
-        newName: 'surfaceAlignment'
-  - title: "Rename to 'surfaceAlignment'"
-    date: 2026-12-06
-    element:
-      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
-      getter: 'faceAlignment'
-      inClass: 'NeumorphicTapFace'
-    changes:
-      - kind: 'rename'
-        newName: 'surfaceAlignment'
-  - title: "Rename to 'surfaceOutset'"
-    date: 2026-12-06
-    element:
-      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
-      constructor: ''
-      inClass: 'NeumorphicTapFace'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'faceOutset'
-        newName: 'surfaceOutset'
-  - title: "Rename to 'surfaceOutset'"
-    date: 2026-12-06
-    element:
-      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
-      getter: 'faceOutset'
-      inClass: 'NeumorphicTapFace'
-    changes:
-      - kind: 'rename'
-        newName: 'surfaceOutset'
   - title: "Rename to 'onTint'"
     date: 2026-12-06
     element:
@@ -2452,25 +2414,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'minTextWidth'
-  - title: "Rename to 'focused'"
-    date: 2026-12-06
-    element:
-      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
-      constructor: ''
-      inClass: 'NeumorphicLabelInk'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'lit'
-        newName: 'focused'
-  - title: "Rename to 'focused'"
-    date: 2026-12-06
-    element:
-      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
-      getter: 'lit'
-      inClass: 'NeumorphicLabelInk'
-    changes:
-      - kind: 'rename'
-        newName: 'focused'
   - title: "Rename to 'shadingOnly'"
     date: 2026-12-06
     element:
@@ -2513,7 +2456,7 @@ transforms:
     element:
       uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
       getter: 'words'
-      inClass: 'NeumorphicGroundNote'
+      inClass: 'NeumorphicReliefNote'
     changes:
       - kind: 'rename'
         newName: 'text'
@@ -2670,6 +2613,18 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'neumorphicBorderSide'
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-07
+    element:
+      uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
+      variable: 'neumorphicWidgetsLocalizationsDelegate'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['neumorphism_parts.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
+          static: true
   - title: "Rename to 'neumorphicWidgetsLocalizationsDelegate'"
     date: 2026-12-06
     element:

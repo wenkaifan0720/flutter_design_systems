@@ -8,12 +8,12 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 void _hit() {}
 
@@ -804,7 +804,9 @@ void main() {
               highContrast: _strokes[stroke],
             );
             await tester.pumpWidget(
-              MaterialApp(
+              WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: neumorphicPages,
                 key: ValueKey(stroke),
                 home: NeumorphicTheme(
                   data: theme,
@@ -942,7 +944,9 @@ void main() {
               highContrast: strokes,
             );
             await tester.pumpWidget(
-              MaterialApp(
+              WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: neumorphicPages,
                 key: ValueKey(stroke),
                 home: NeumorphicTheme(
                   data: theme,
@@ -1016,7 +1020,9 @@ void main() {
         addTearDown(tester.view.reset);
         final theme = NeumorphicThemeData.porcelain();
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: neumorphicPages,
             home: NeumorphicTheme(
               data: theme,
               child: MediaQuery(

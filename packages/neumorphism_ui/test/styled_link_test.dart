@@ -1,9 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'styled_controls_test.dart' show mount;
 import 'support.dart';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   setUpAll(loadNeumorphicFonts);
@@ -13,7 +14,7 @@ void main() {
       var presses = 0;
       final theme = NeumorphicThemeData.porcelain().copyWith(
         segmentedButtonStyle: const NeumorphicStyle(
-          foregroundColor: WidgetStatePropertyAll(Colors.red),
+          foregroundColor: WidgetStatePropertyAll(Color(0xFFF44336)),
           textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 19)),
           padding: WidgetStatePropertyAll(EdgeInsets.all(12)),
           minimumSize: WidgetStatePropertyAll(Size(100, 64)),
@@ -21,14 +22,17 @@ void main() {
       );
       final style = NeumorphicStyle(
         foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.pressed) ? Colors.blue : null,
+          (states) => states.contains(WidgetState.pressed)
+              ? const Color(0xFF2196F3)
+              : null,
         ),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? Colors.white : null,
+          (states) => states.contains(WidgetState.selected)
+              ? const Color(0xFFFFFFFF)
+              : null,
         ),
         side: const WidgetStatePropertyAll(
-          BorderSide(color: Colors.black, width: 2),
+          BorderSide(color: Color(0xFF000000), width: 2),
         ),
         shape: const WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 8)),
         minimumSize: const WidgetStatePropertyAll(Size(100, 72)),
@@ -45,7 +49,10 @@ void main() {
         theme,
       );
       for (final label in ['Room', '21']) {
-        expect(tester.widget<Text>(find.text(label)).style!.color, Colors.red);
+        expect(
+          tester.widget<Text>(find.text(label)).style!.color,
+          const Color(0xFFF44336),
+        );
         expect(tester.widget<Text>(find.text(label)).style!.fontSize, 19);
       }
       // The link's own style sizes it; the theme's segment sizes are a segment's, not a destination's
@@ -56,7 +63,10 @@ void main() {
         tester.getCenter(find.text('Room')),
       );
       await tester.pumpAndSettle();
-      expect(tester.widget<Text>(find.text('Room')).style!.color, Colors.blue);
+      expect(
+        tester.widget<Text>(find.text('Room')).style!.color,
+        const Color(0xFF2196F3),
+      );
       await gesture.up();
       await tester.pumpAndSettle();
       expect(presses, 1);
@@ -68,10 +78,10 @@ void main() {
     tester,
   ) async {
     var presses = 0;
-    const leading = Icon(Icons.star, key: ValueKey('mark'));
+    const leading = Icon(LucideIcons.star, key: ValueKey('mark'));
     final theme = NeumorphicThemeData.porcelain().copyWith(
       buttonStyle: const NeumorphicStyle(
-        foregroundColor: WidgetStatePropertyAll(Colors.red),
+        foregroundColor: WidgetStatePropertyAll(Color(0xFFF44336)),
         iconSize: WidgetStatePropertyAll(22),
       ),
       textButtonStyle: const NeumorphicStyle(
@@ -81,11 +91,13 @@ void main() {
     );
     final local = NeumorphicStyle(
       foregroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.pressed) ? Colors.blue : null,
+        (states) => states.contains(WidgetState.pressed)
+            ? const Color(0xFF2196F3)
+            : null,
       ),
-      backgroundColor: const WidgetStatePropertyAll(Colors.white),
+      backgroundColor: const WidgetStatePropertyAll(Color(0xFFFFFFFF)),
       side: const WidgetStatePropertyAll(
-        BorderSide(color: Colors.black, width: 2),
+        BorderSide(color: Color(0xFF000000), width: 2),
       ),
       shape: const WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 8)),
       minimumSize: const WidgetStatePropertyAll(Size(100, 56)),
@@ -100,7 +112,10 @@ void main() {
       ),
       theme,
     );
-    expect(tester.widget<Text>(find.text('Details')).style!.color, Colors.red);
+    expect(
+      tester.widget<Text>(find.text('Details')).style!.color,
+      const Color(0xFFF44336),
+    );
     expect(tester.widget<Text>(find.text('Details')).style!.fontSize, 19);
     expect(
       IconTheme.of(tester.element(find.byKey(const ValueKey('mark')))).size,
@@ -112,14 +127,17 @@ void main() {
     );
     final decoration =
         tester.widget<DecoratedBox>(face).decoration as ShapeDecoration;
-    expect(decoration.color, Colors.white);
+    expect(decoration.color, const Color(0xFFFFFFFF));
     expect((decoration.shape as OutlinedBorder).side.width, 2);
     expect(tester.getSize(face).height, greaterThanOrEqualTo(56));
     final press = await tester.startGesture(
       tester.getCenter(find.text('Details')),
     );
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(find.text('Details')).style!.color, Colors.blue);
+    expect(
+      tester.widget<Text>(find.text('Details')).style!.color,
+      const Color(0xFF2196F3),
+    );
     await press.up();
     await tester.pumpAndSettle();
     expect(presses, 1);
@@ -143,9 +161,9 @@ void main() {
             await mount(
               tester,
               NeumorphicLink(
-                leading: const Icon(Icons.info),
+                leading: const Icon(LucideIcons.info),
                 style: const NeumorphicStyle(
-                  backgroundColor: WidgetStatePropertyAll(Colors.white),
+                  backgroundColor: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
                   padding: WidgetStatePropertyAll(EdgeInsets.all(8)),
                 ),
                 onPressed: () {},

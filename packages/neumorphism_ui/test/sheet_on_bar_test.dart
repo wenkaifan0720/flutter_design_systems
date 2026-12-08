@@ -3,13 +3,13 @@
 // still shows. The bar stays put and keeps the inset, its places stay whole under the veil, a press on it closes the
 // sheet and keeps the place, and a drag down closes it too. With no bar the sheet stands on the screen's foot as
 // before; from a desktop's width it floats in the middle of the window as before.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 const _places = [
   NeumorphicDestination(
@@ -59,7 +59,9 @@ Future<void> _pump(
     ),
   );
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       debugShowCheckedModeBanner: false,
       builder: (context, app) => Directionality(
         textDirection: direction,

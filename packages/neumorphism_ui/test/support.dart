@@ -3,7 +3,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -12,6 +11,7 @@ import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart'
     show LeakTesting;
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 const long = 'Donaudampfschifffahrtsgesellschaftskapitänsmütze';
 const longLine =
@@ -90,7 +90,9 @@ Widget neumorphicApp(
     preset,
     dark ? Brightness.dark : Brightness.light,
   );
-  return MaterialApp(
+  return WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: neumorphicPages,
     debugShowCheckedModeBanner: false,
     builder: (context, child) => NeumorphicTheme(
       data: base.atWidth(MediaQuery.sizeOf(context).width),
@@ -100,15 +102,8 @@ Widget neumorphicApp(
         child: Directionality(textDirection: direction, child: child!),
       ),
     ),
-    // The look's wall under the page: a Scaffold would paint the app's own
-    // Material theme's.
-    // Loose and at the top left, as a Scaffold's body is laid out.
-    home: Builder(
-      builder: (context) => ColoredBox(
-        color: NeumorphicTheme.of(context).colors.background,
-        child: Align(alignment: Alignment.topLeft, child: home),
-      ),
-    ),
+    // The look's wall under the page, loose and at the top left.
+    home: plainPage(home),
   );
 }
 

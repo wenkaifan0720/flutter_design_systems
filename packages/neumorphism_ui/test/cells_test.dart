@@ -6,7 +6,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -15,6 +14,7 @@ import 'package:neumorphism_ui/src/neumorphism/helpers/cell_bank.dart'
 
 import 'palettes.dart';
 import 'support.dart';
+import 'support/plain_page.dart';
 
 /// The outlines a painter fills or clips to, in its own coordinates.
 class _Paths implements Canvas {
@@ -86,7 +86,9 @@ void main() {
             );
             var chosen = 0;
             await tester.pumpWidget(
-              MaterialApp(
+              WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: neumorphicPages,
                 key: ValueKey(stroke),
                 home: NeumorphicTheme(
                   data: theme,
@@ -238,7 +240,9 @@ void main() {
           final theme = neumorphicPaletteTheme(preset, brightness);
           final shot = GlobalKey();
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: neumorphicPages,
               home: NeumorphicTheme(
                 data: theme,
                 child: ColoredBox(

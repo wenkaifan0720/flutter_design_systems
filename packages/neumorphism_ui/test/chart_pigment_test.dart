@@ -3,7 +3,6 @@
 import 'dart:math' as math;
 import 'dart:ui' show ImageByteFormat, PictureRecorder;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -12,6 +11,7 @@ import 'package:neumorphism_ui/src/neumorphism/chart.dart'
 
 import 'palettes.dart';
 import 'support.dart';
+import 'support/plain_page.dart';
 
 double _hue(Color color) {
   double linear(double value) => value <= .04045
@@ -43,7 +43,9 @@ void main() {
         (tester) async {
           final theme = neumorphicPaletteTheme(preset, brightness);
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: neumorphicPages,
               builder: (_, child) =>
                   NeumorphicTheme(data: theme, child: child!),
               home: const Center(

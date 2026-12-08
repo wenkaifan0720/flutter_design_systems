@@ -94,20 +94,13 @@ class NeumorphicFieldLabel extends StatelessWidget {
   /// [child] in [style], in the pigment's colour while [focused].
   const NeumorphicFieldLabel({
     super.key,
-    bool? focused,
-    @Deprecated('Use focused. This was deprecated in neumorphism_ui 4.1.0.')
-    bool? lit,
+    required this.focused,
     required this.style,
     required this.child,
-  }) : assert(focused != null || lit != null, 'focused is required'),
-       focused = (focused ?? lit) as bool;
+  });
 
   /// Whether the field has the focus.
   final bool focused;
-
-  /// Whether the field has the focus.
-  @Deprecated('Use focused. This was deprecated in neumorphism_ui 4.1.0.')
-  bool get lit => focused;
 
   /// The label's style; its colour is the text colour at rest (else the one in scope).
   final TextStyle style;
@@ -134,20 +127,4 @@ class NeumorphicFieldLabel extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// The same as [NeumorphicFieldLabel].
-@Deprecated(
-  'Use NeumorphicFieldLabel. This was deprecated in neumorphism_ui 4.1.0.',
-)
-class NeumorphicLabelInk extends NeumorphicFieldLabel {
-  /// The same as [NeumorphicFieldLabel.new].
-  const NeumorphicLabelInk({
-    super.key,
-    super.focused,
-    @Deprecated('Use focused. This was deprecated in neumorphism_ui 4.1.0.')
-    super.lit,
-    required super.style,
-    required super.child,
-  });
 }

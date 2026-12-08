@@ -62,16 +62,6 @@ double neumorphicControlWidth(
   return math.min(available, own);
 }
 
-/// The same as [neumorphicWideButtonSpace].
-@Deprecated(
-  'Use neumorphicWideButtonSpace. This was deprecated in neumorphism_ui 4.1.0.',
-)
-Widget neumorphicWideRoom(
-  AlignmentGeometry alignment,
-  Widget child, {
-  double most = neumorphicWideControlMax,
-}) => neumorphicWideButtonSpace(alignment, child, most: most);
-
 /// A wide button's space: its whole column on a phone, and from a medium window up a column no wider than half again a
 /// control's most ([most], a control's unless a part needs more: a month's seven days of the medium line); in a wider one it takes
 /// that most, at [alignment]. Capped in a column a little wider than its most, it would stand at three quarters of it,
@@ -580,15 +570,6 @@ class NeumorphicCellSurface extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The same as [NeumorphicCellSurface].
-@Deprecated(
-  'Use NeumorphicCellSurface. This was deprecated in neumorphism_ui 4.1.0.',
-)
-class NeumorphicCellFace extends NeumorphicCellSurface {
-  /// The same as [NeumorphicCellSurface.new].
-  const NeumorphicCellFace({super.key, required super.child, super.chosen});
 }
 
 /// A chosen row's band: the chosen cell's well (the groove's pair inside [border], under the tint) behind [child], run

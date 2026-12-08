@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -91,7 +90,7 @@ void main() {
                           shape: value,
                           builder: (context, current) => DecoratedBox(
                             decoration: ShapeDecoration(
-                              color: Colors.blue,
+                              color: const Color(0xFF2196F3),
                               shape: current!,
                             ),
                           ),

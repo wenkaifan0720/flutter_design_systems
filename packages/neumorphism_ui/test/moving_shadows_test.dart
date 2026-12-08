@@ -2,8 +2,8 @@
 // halfway on a phone, and hovered and focused on a desk by day and by night, with no shadow, light or focus lift cut
 // near the control at any moment (ui_core's DesignShadowClipCheck, given the control's rect). A sheet and a dialog
 // are checked halfway up too.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignShadowClipCheck;
 
 // ignore_for_file: avoid_relative_lib_imports — the gallery under test is the example app, not a package dependency.

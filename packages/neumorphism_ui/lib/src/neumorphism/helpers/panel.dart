@@ -61,13 +61,6 @@ const double neumorphicMenuInset = 6;
   );
 }
 
-/// The same as [neumorphicFieldTextStart].
-@Deprecated(
-  'Use neumorphicFieldTextStart. This was deprecated in neumorphism_ui 4.1.0.',
-)
-double neumorphicFieldWords(NeumorphicThemeData t) =>
-    neumorphicFieldTextStart(t);
-
 /// Where a field (a text field's groove, a select's surface) starts its value at [t]'s density.
 double neumorphicFieldTextStart(NeumorphicThemeData t) =>
     t.density.padding(const EdgeInsets.symmetric(horizontal: 14)).left;
@@ -535,10 +528,8 @@ class NeumorphicPanelRowRaise extends CustomPainter {
     this.elevation,
     this.border, {
     this.focus = false,
-    bool shadingOnly = false,
-    @Deprecated('Use shadingOnly. This was deprecated in neumorphism_ui 4.1.0.')
-    bool? rim,
-  }) : shadingOnly = rim ?? shadingOnly;
+    this.shadingOnly = false,
+  });
 
   /// The palette.
   final NeumorphicColors colors;
@@ -554,10 +545,6 @@ class NeumorphicPanelRowRaise extends CustomPainter {
 
   /// Whether only the deeper sink's shading is painted, over a surface of the row's own.
   final bool shadingOnly;
-
-  /// Whether only the deeper sink's shading is painted, over a face of the row's own.
-  @Deprecated('Use shadingOnly. This was deprecated in neumorphism_ui 4.1.0.')
-  bool get rim => shadingOnly;
 
   @override
   void paint(Canvas canvas, Size size) {

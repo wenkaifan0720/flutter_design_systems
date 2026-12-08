@@ -3,7 +3,6 @@
 import 'dart:io';
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -12,6 +11,8 @@ import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart'
     show NeumorphicPanelRowRaise;
 
 import 'support.dart';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 typedef _Build = Widget Function(VoidCallback? hit);
 
@@ -52,7 +53,7 @@ final _parts = <String, _Build>{
   'NeumorphicTableRow': (hit) => NeumorphicTable(
     columns: const [NeumorphicTableColumn(label: Text('Name'))],
     rows: [
-      NeumorphicTableRow(['Room'], onPressed: hit),
+      NeumorphicTableRow(const ['Room'], onPressed: hit),
     ],
   ),
   'NeumorphicNavigationDrawer': (hit) => NeumorphicNavigationDrawer(
@@ -177,7 +178,7 @@ final _parts = <String, _Build>{
   'NeumorphicLink': (hit) =>
       NeumorphicLink(onPressed: hit, child: const Text('Open')),
   'NeumorphicRoundButton': (hit) => NeumorphicRoundButton(
-    const Icon(Icons.add),
+    const Icon(LucideIcons.plus),
     semanticLabel: 'Add',
     onPressed: hit,
   ),
@@ -226,14 +227,14 @@ final _parts = <String, _Build>{
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicLevelRow': (hit) => NeumorphicLevelRow(
-    icon: const Icon(Icons.light),
+    icon: const Icon(LucideIcons.lightbulb),
     title: const Text('Lamp'),
     state: const Text('Off'),
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicNavigationBar': (hit) => NeumorphicNavigationBar(
     items: const [
-      NeumorphicNavItem(label: Text('Home'), icon: Icon(Icons.home)),
+      NeumorphicNavItem(label: Text('Home'), icon: Icon(LucideIcons.house)),
     ],
     onDestinationSelected: hit == null ? null : (_) => hit(),
   ),
@@ -241,7 +242,7 @@ final _parts = <String, _Build>{
     items: [
       NeumorphicNavItem(
         label: const Text('Home'),
-        icon: const Icon(Icons.home),
+        icon: const Icon(LucideIcons.house),
         onPressed: hit,
       ),
     ],
@@ -252,7 +253,7 @@ final _parts = <String, _Build>{
   'NeumorphicButton': (hit) =>
       NeumorphicButton(onPressed: hit, child: const Text('Save')),
   'NeumorphicPictureCard': (hit) => NeumorphicPictureCard(
-    glyph: const Icon(Icons.photo),
+    glyph: const Icon(LucideIcons.image),
     title: const Text('Photo'),
     onPressed: hit,
   ),
@@ -286,7 +287,7 @@ final _parts = <String, _Build>{
   'NeumorphicPush': (hit) => NeumorphicPushGroup(
     items: [
       NeumorphicPush(
-        icon: const Icon(Icons.sunny),
+        icon: const Icon(LucideIcons.sun),
         label: 'Day',
         onPressed: hit,
       ),

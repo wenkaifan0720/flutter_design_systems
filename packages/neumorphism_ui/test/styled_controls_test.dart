@@ -1,12 +1,12 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 typedef _Build = Widget Function(NeumorphicStyle? style, VoidCallback? press);
 const _capture = ValueKey('capture');
@@ -22,7 +22,9 @@ Future<void> mount(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       home: MediaQuery(
         data: MediaQueryData(
           size: const Size(600, 800),
@@ -174,27 +176,27 @@ void main() {
         final style = NeumorphicStyle(
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.pressed)
-                ? Colors.blue
+                ? const Color(0xFF2196F3)
                 : states.contains(WidgetState.hovered)
-                ? Colors.green
-                : Colors.red,
+                ? const Color(0xFF4CAF50)
+                : const Color(0xFFF44336),
           ),
-          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          overlayColor: const WidgetStatePropertyAll(Color(0x00000000)),
         );
         await mount(
           tester,
           build(style, () => presses++),
           NeumorphicThemeData.porcelain(),
         );
-        expect(await pixel(tester), Colors.red.toARGB32());
+        expect(await pixel(tester), const Color(0xFFF44336).toARGB32());
         final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
         await mouse.addPointer(location: const Offset(1, 1));
         await mouse.moveTo(tester.getCenter(find.byType(NeumorphicTap).first));
         await tester.pumpAndSettle();
-        expect(await pixel(tester), Colors.green.toARGB32());
+        expect(await pixel(tester), const Color(0xFF4CAF50).toARGB32());
         await mouse.down(tester.getCenter(find.byType(NeumorphicTap).first));
         await tester.pumpAndSettle();
-        expect(await pixel(tester), Colors.blue.toARGB32());
+        expect(await pixel(tester), const Color(0xFF2196F3).toARGB32());
         await mouse.up();
         await tester.pumpAndSettle();
         expect(presses, 1);

@@ -1,3 +1,69 @@
+## 5.0.0
+
+Neumorphism stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its
+parts. Every name deprecated in 4.x is gone; `dart fix --apply` on 4.1 moves your code first.
+
+### Moving from 4.x
+
+Run `dart fix --apply` on neumorphism_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take
+`neumorphism_ui: ^5.0.0`.
+
+- **No material_ui or cupertino_ui.** neumorphism_ui depends on ui_core and lucide_icons_flutter alone. An app that
+  uses Material or Cupertino widgets adds `material_ui` or `cupertino_ui` to its own dependencies.
+- **`NeumorphicApp` and `NeumorphicTheme` no longer install Material's and Cupertino's words.** Neumorphism's parts
+  need none. An app that puts Material or Cupertino widgets under the look gives their words itself, in its languages:
+
+  ```dart
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  NeumorphicApp(
+    // Material's, Cupertino's and Flutter's widgets words.
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: const [Locale('en'), Locale('de')],
+    home: const NotesPage(),
+  )
+  ```
+
+  With Cupertino widgets alone, `GlobalCupertinoLocalizations.delegates` from cupertino_ui. An app on `MaterialApp`
+  or `CupertinoApp` already has them in English; it adds the same delegates for its other languages.
+- **`NeumorphicPageRoute` is no longer a `MaterialRouteTransitionMixin`.** It plays Neumorphism's page change as
+  before, is a route's scope to a screen reader as before, and plays the page under it out as Material's did; it no
+  longer has the mixin's `includeRouteSemantics`.
+- **Removed, deprecated in 4.1.0** (`dart fix --apply` on 4.1 renames each):
+  - `NeumorphicColors`: `ground`, `faceStart`, `faceEnd`, `rim`, `ink`, `inkSecondary`, `inkTertiary` and
+    `accentInk` (`background`, `surfaceStart`, `surfaceEnd`, `innerHighlight`, `text`, `textSecondary`,
+    `textTertiary` and `accentText`), with the same names on `copyWith` and `pigmentInk:` and `pigmentInkLit:` there;
+    `pigmentInk` and `pigmentInkLit` (`pigmentText` and `pigmentTextOnTint`); `ground:` on
+    `NeumorphicThemeData.from` (`background:`, now required, as 4.1 asserted one of the two).
+  - `NeumorphicScaffold.railAct` (`railAction`), `NeumorphicTap`'s `faceAlignment` and `faceOutset`
+    (`surfaceAlignment` and `surfaceOutset`), `NeumorphicMenu.fieldWords` (`textStart`), `NeumorphicBay.lit`
+    (`windowLight`), `NeumorphicRelief.ground` (`notes`), `NeumorphicGroundNote` (`NeumorphicReliefNote`, now the
+    class itself, and its `words`: `text`), `NeumorphicTooltipFace` (`NeumorphicTooltipSurface`) and
+    `neumorphicWidgetsWords` (`neumorphicWidgetsLocalizationsDelegate`, itself deprecated in 5.0.0).
+  - In `neumorphism_parts.dart`: `NeumorphicTapFace`, `NeumorphicLabelInk`, `NeumorphicCellFace`,
+    `NeumorphicDayFace` and `NeumorphicFacePlace` (`NeumorphicTapSurface`, `NeumorphicFieldLabel`,
+    `NeumorphicCellSurface`, `NeumorphicDaySurface` and `NeumorphicSurfacePlace`); `NeumorphicFieldLabel.lit`
+    (`focused`, now required); `NeumorphicLiveText`'s `lit` and `words` (`onTint` and `text`); `leastWords` on
+    `NeumorphicBesideOrUnder` and `minWords` on `NeumorphicBeside` (`minTextWidth`); `NeumorphicTrayFree.words`
+    (`label`); `NeumorphicPanelRowRaise.rim` (`shadingOnly`); `face:`, `faceDeg:` and `rim:` on the paint
+    helpers (`surface:`, `surfaceAngle:` and `innerHighlight:`); `neumorphicFormFace`, `neumorphicIsColourFace`,
+    `neumorphicInkOn`, `neumorphicRim`, `neumorphicWideRoom`, `neumorphicWordsOf`, `neumorphicWordsOr`,
+    `neumorphicStateInk`, `neumorphicFaceStyle` and `neumorphicFieldWords` (`neumorphicFormSurface`,
+    `neumorphicIsColourSurface`, `neumorphicForegroundOn`, `neumorphicBorderSide`, `neumorphicWideButtonSpace`,
+    `neumorphicStringOf`, `neumorphicTextOr`, `neumorphicStateColors`, `neumorphicSurfaceStyle` and
+    `neumorphicFieldTextStart`).
+  - `neumorphicMaterialWords` and `neumorphicCupertinoWords` (deprecated in 4.1.0 as going in 5.0; `dart fix` has no
+    replacement for them), with `neumorphicPlatformWordsUnder`, which gave them: an app's own Material or Cupertino
+    widgets take their delegates from the app, as above.
+
+### Also in 5.0.0
+
+- Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
+  ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
+- **Deprecated:** `neumorphicWidgetsLocalizationsDelegate`, which ui_core's `RawWidgetsLocalizations.widgetsDelegate`
+  now covers (`NeumorphicApp` gives it); `dart fix --apply` replaces it. It goes in 6.0.
+- Needs ui_core ^3.3.0-dev.3.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

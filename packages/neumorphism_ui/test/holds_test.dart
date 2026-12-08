@@ -77,7 +77,7 @@ void main() {
           NeumorphicTableColumn(label: Text('Price'), numeric: true),
         ],
         rows: [
-          NeumorphicTableRow(['Lamp', '24.00'], onPressed: () => calls++),
+          NeumorphicTableRow(const ['Lamp', '24.00'], onPressed: () => calls++),
           const NeumorphicTableRow([]),
         ],
       );
@@ -122,7 +122,7 @@ void main() {
       ],
       rows: [
         NeumorphicTableRow(
-          [longLine, '1,234,567.89'],
+          const [longLine, '1,234,567.89'],
           selected: true,
           onPressed: () {},
         ),

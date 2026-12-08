@@ -2,8 +2,8 @@
 // page, its label and its icon on the middle of its face as laid out and as drawn, under each density the gallery
 // offers (standard and compact; a control can be centred under one and not the other). Hearth's screens at a phone's
 // and a desk's width; the gallery's pages at the gallery's phone width, as tall as their sections.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core_test/ui_core_test.dart'
     show DesignReport, DesignLabelCheck;
 

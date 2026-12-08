@@ -88,22 +88,3 @@ class NeumorphicDaySurface extends StatelessWidget {
     );
   }
 }
-
-/// The same as [NeumorphicDaySurface].
-@Deprecated(
-  'Use NeumorphicDaySurface. This was deprecated in neumorphism_ui 4.1.0.',
-)
-class NeumorphicDayFace extends NeumorphicDaySurface {
-  /// The same as [NeumorphicDaySurface.new].
-  const NeumorphicDayFace({
-    super.key,
-    required super.shape,
-    required super.hovered,
-    required super.pressed,
-    super.chosen = false,
-    super.style,
-    super.themeStyle,
-    super.states = const {},
-    required super.child,
-  });
-}

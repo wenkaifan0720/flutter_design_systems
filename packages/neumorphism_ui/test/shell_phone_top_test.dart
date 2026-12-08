@@ -1,11 +1,11 @@
 // An app on the shell gets the documented phone top: each place's root page stands under the shell's header, with the
 // page's actions at its end and its lead in the header's place; a pushed page shows its own bar; at a desktop's width
 // the header heads the pilaster alone.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart' show loadNeumorphicFonts;
+import 'support/plain_page.dart';
 
 const _places = [
   NeumorphicDestination(
@@ -30,7 +30,9 @@ Future<GlobalKey<NavigatorState>> _pump(
   addTearDown(t.view.reset);
   final books = GlobalKey<NavigatorState>();
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => NeumorphicHost(child: page!),
       home: NeumorphicAppShell(
@@ -107,7 +109,7 @@ void main() {
   testWidgets('a pushed page shows its own bar, not the header', (t) async {
     final books = await _pump(t);
     books.currentState!.push(
-      MaterialPageRoute<void>(
+      NeumorphicPageRoute<void>(
         builder: (context) => NeumorphicScaffold(
           actions: [
             NeumorphicIconButton(
@@ -141,7 +143,9 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: neumorphicPages,
         debugShowCheckedModeBanner: false,
         builder: (context, page) => NeumorphicHost(child: page!),
         home: NeumorphicAppShell(

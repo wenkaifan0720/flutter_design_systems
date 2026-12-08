@@ -1,9 +1,10 @@
 // A count the look speaks itself takes its language's plural form: a date range's nights ("1 night", "2 nights"),
 // through NeumorphicLocalizations.nights, so a translation gives every form its language has (Polish: one, few, many).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 /// An app's Polish, as a translation would write it: only the words this test reads differ from English.
 class _Polish extends NeumorphicLocalizationsEn {
@@ -43,7 +44,9 @@ Future<String> _span(
   );
   addTearDown(stay.dispose);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       key: UniqueKey(),
       localizationsDelegates: [?words],
       builder: (context, child) =>

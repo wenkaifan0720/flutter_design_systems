@@ -1,9 +1,10 @@
 // A host set under an app's home rather than in its builder: the app's overlay, where a field's selection handles and
 // menu build, then stands above the theme. Selecting text there must not throw: a part built in the overlay takes the
 // look's default theme when none is above it (`NeumorphicTheme.of`).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   testWidgets(
@@ -12,7 +13,9 @@ void main() {
       final text = TextEditingController(text: 'Morgan Hale');
       addTearDown(text.dispose);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: neumorphicPages,
           home: NeumorphicTheme(
             data: NeumorphicThemeData.porcelain(),
             child: _Page(controller: text),

@@ -1,9 +1,10 @@
 // A page on a wide window: its column stands centred at the page's measure, and a pushed page's head and its footer's
 // acts line up with the words on it, as the page's own column does.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _places = [
   NeumorphicDestination(
@@ -26,7 +27,9 @@ Future<GlobalKey<NavigatorState>> _pump(
   addTearDown(t.view.reset);
   final key = GlobalKey<NavigatorState>();
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => Directionality(
         textDirection: direction,
@@ -78,7 +81,7 @@ void main() {
             reason: "the root's title over its words",
           );
           key.currentState!.push(
-            MaterialPageRoute<void>(
+            NeumorphicPageRoute<void>(
               builder: (context) => NeumorphicScaffold(
                 maxWidth: 760,
                 topBar: const NeumorphicAppBar(title: Text('Detail')),

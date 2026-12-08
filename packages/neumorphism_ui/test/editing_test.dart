@@ -2,10 +2,14 @@
 // phone, the card menu on a desktop, each word from NeumorphicLocalizations; none of Material's toolbars ever shows.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show
+        AdaptiveTextSelectionToolbar,
+        DesktopTextSelectionToolbar,
+        TextSelectionToolbar;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'package:ui_core/ui_core.dart';

@@ -2,9 +2,10 @@
 // TextFormField does: the field's initial value is the controller's text when it was last built, and reset() writes it
 // back. Words typed since the last build go; words the page had built with come back. reset() and then clearing the
 // controller empties the field, as the README's form snippet does after a save.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   late StateSetter rebuild;
@@ -16,10 +17,12 @@ void main() {
     final title = TextEditingController();
     addTearDown(title.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: neumorphicPages,
         builder: (context, child) => NeumorphicHost(child: child!),
-        home: Scaffold(
-          body: StatefulBuilder(
+        home: plainPage(
+          StatefulBuilder(
             builder: (context, setState) {
               rebuild = setState;
               return Form(

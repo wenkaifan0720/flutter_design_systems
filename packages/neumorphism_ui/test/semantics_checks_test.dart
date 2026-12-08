@@ -1,7 +1,7 @@
 // ui_core_test's semantics checks over every gallery page: each control keeps a node of its own and a field's label
 // is read once.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'gallery_support.dart';

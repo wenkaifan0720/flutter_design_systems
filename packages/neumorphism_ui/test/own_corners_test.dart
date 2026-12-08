@@ -5,10 +5,11 @@
 import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _shotKey = ValueKey('shot');
 
@@ -34,20 +35,19 @@ Widget _app(
   Widget part,
   TextDirection direction, {
   NeumorphicThemeData? theme,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: neumorphicPages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) => NeumorphicHost(
     theme: theme,
     brightness: Brightness.light,
     child: Directionality(textDirection: direction, child: app!),
   ),
-  home: Material(
-    type: MaterialType.transparency,
-    child: Center(
-      child: RepaintBoundary(
-        key: _shotKey,
-        child: Padding(padding: const EdgeInsets.all(32), child: part),
-      ),
+  home: Center(
+    child: RepaintBoundary(
+      key: _shotKey,
+      child: Padding(padding: const EdgeInsets.all(32), child: part),
     ),
   ),
 );

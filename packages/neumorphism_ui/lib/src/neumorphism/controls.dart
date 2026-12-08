@@ -81,16 +81,8 @@ class NeumorphicTap extends StatefulWidget {
     this.round = false,
     this.focusInset = 0,
     this.focusSize,
-    AlignmentGeometry surfaceAlignment = AlignmentDirectional.center,
-    @Deprecated(
-      'Use surfaceAlignment. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    AlignmentGeometry? faceAlignment,
-    EdgeInsetsGeometry surfaceOutset = EdgeInsets.zero,
-    @Deprecated(
-      'Use surfaceOutset. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    EdgeInsetsGeometry? faceOutset,
+    this.surfaceAlignment = AlignmentDirectional.center,
+    this.surfaceOutset = EdgeInsets.zero,
     this.focusNode,
     this.focusReach = 1,
     this.autofocus = false,
@@ -102,8 +94,7 @@ class NeumorphicTap extends StatefulWidget {
     this.showFocus = true,
     this.pressRelief = true,
     this.mouseCursor,
-  }) : surfaceOutset = faceOutset ?? surfaceOutset,
-       surfaceAlignment = faceAlignment ?? surfaceAlignment;
+  });
 
   /// The content placed inside this component.
   final Widget child;
@@ -191,23 +182,10 @@ class NeumorphicTap extends StatefulWidget {
   /// control stands its surface on a keyline (RawTapTargetPadding's alignment), so the lift, a tint and the press follow it.
   final AlignmentGeometry surfaceAlignment;
 
-  /// Where the face ([focusSize], or the target moved in by [focusInset]) stands in the target: centred unless a
-  /// control stands its face on a keyline (RawTapTargetPadding's alignment), so the lift, a wash and the press follow it.
-  @Deprecated(
-    'Use surfaceAlignment. This was deprecated in neumorphism_ui 4.1.0.',
-  )
-  AlignmentGeometry get faceAlignment => surfaceAlignment;
-
   /// How far the surface runs past the target, side by side, for a part whose surface is wider than what it lays out: a
   /// grouped list's row is a band of its card, a breath inside its edge, so its lift and its press are the row's whole
   /// outline and not its text's. The lift, the press and an app's tint follow it; the target stays the child.
   final EdgeInsetsGeometry surfaceOutset;
-
-  /// How far the face runs past the target, side by side, for a part whose face is wider than what it lays out: a
-  /// grouped list's row is a band of its card, a breath inside its rim, so its lift and its press are the row's whole
-  /// outline and not its words'. The lift, the press and an app's wash follow it; the target stays the child.
-  @Deprecated('Use surfaceOutset. This was deprecated in neumorphism_ui 4.1.0.')
-  EdgeInsetsGeometry get faceOutset => surfaceOutset;
 
   /// An optional externally owned focus node.
   final FocusNode? focusNode;
@@ -546,22 +524,13 @@ class NeumorphicTapSurface extends StatelessWidget {
     this.round = false,
     this.focusInset = 0,
     this.focusSize,
-    AlignmentGeometry surfaceAlignment = AlignmentDirectional.center,
-    @Deprecated(
-      'Use surfaceAlignment. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    AlignmentGeometry? faceAlignment,
-    EdgeInsetsGeometry surfaceOutset = EdgeInsets.zero,
-    @Deprecated(
-      'Use surfaceOutset. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    EdgeInsetsGeometry? faceOutset,
+    this.surfaceAlignment = AlignmentDirectional.center,
+    this.surfaceOutset = EdgeInsets.zero,
     this.focusReach = 1,
     this.showFocus = true,
     this.pressRelief = true,
     this.padToTarget = true,
-  }) : surfaceOutset = faceOutset ?? surfaceOutset,
-       surfaceAlignment = faceAlignment ?? surfaceAlignment;
+  });
 
   /// The control's states: pressed sinks it, keyboard focus lifts it.
   final Set<WidgetState> states;
@@ -599,18 +568,8 @@ class NeumorphicTapSurface extends StatelessWidget {
   /// See [NeumorphicTap.surfaceAlignment].
   final AlignmentGeometry surfaceAlignment;
 
-  /// See [NeumorphicTap.faceAlignment].
-  @Deprecated(
-    'Use surfaceAlignment. This was deprecated in neumorphism_ui 4.1.0.',
-  )
-  AlignmentGeometry get faceAlignment => surfaceAlignment;
-
   /// See [NeumorphicTap.surfaceOutset].
   final EdgeInsetsGeometry surfaceOutset;
-
-  /// See [NeumorphicTap.faceOutset].
-  @Deprecated('Use surfaceOutset. This was deprecated in neumorphism_ui 4.1.0.')
-  EdgeInsetsGeometry get faceOutset => surfaceOutset;
 
   /// See [NeumorphicTap.focusReach].
   final double focusReach;
@@ -813,40 +772,6 @@ class NeumorphicTapSurface extends StatelessWidget {
         ),
       );
   }
-}
-
-/// The same as [NeumorphicTapSurface].
-@Deprecated(
-  'Use NeumorphicTapSurface. This was deprecated in neumorphism_ui 4.1.0.',
-)
-class NeumorphicTapFace extends NeumorphicTapSurface {
-  /// The same as [NeumorphicTapSurface.new].
-  const NeumorphicTapFace({
-    super.key,
-    required super.states,
-    super.child,
-    super.style,
-    super.themeStyle,
-    super.shape,
-    super.radius,
-    super.round = false,
-    super.focusInset = 0,
-    super.focusSize,
-    super.surfaceAlignment = AlignmentDirectional.center,
-    @Deprecated(
-      'Use surfaceAlignment. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    super.faceAlignment,
-    super.surfaceOutset = EdgeInsets.zero,
-    @Deprecated(
-      'Use surfaceOutset. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    super.faceOutset,
-    super.focusReach = 1,
-    super.showFocus = true,
-    super.pressRelief = true,
-    super.padToTarget = true,
-  });
 }
 
 /// Keyboard focus on the surface: it rises off the wall, its shadows deeper and crisper ([neumorphicPaintFocusLift]).

@@ -120,5 +120,5 @@ void functions(BuildContext context, Canvas canvas, Path shape) {
     items: any,
     textStart: 16,
   );
-  neumorphicWidgetsLocalizationsDelegate;
+  RawWidgetsLocalizations.widgetsDelegate;
 }

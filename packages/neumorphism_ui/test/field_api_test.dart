@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -6,6 +5,7 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/helpers/field_hooks.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadNeumorphicFonts);
@@ -279,8 +279,8 @@ void main() {
   testWidgets('a combobox says when no option fits the words', (tester) async {
     await tester.pumpWidget(
       neumorphicApp(
-        const Scaffold(
-          body: Padding(
+        plainPage(
+          const Padding(
             padding: EdgeInsets.all(24),
             child: NeumorphicCombobox<String>(
               labelText: 'Room',

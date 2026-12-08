@@ -7,12 +7,12 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 void _tap() {}
 void _drop(Object? _) {}
@@ -25,16 +25,16 @@ const _densities = {
 
 const _shot = Key('shot');
 
-Widget _host(NeumorphicDensity density, Widget child) => MaterialApp(
+Widget _host(NeumorphicDensity density, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: neumorphicPages,
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => NeumorphicHost(
     theme: NeumorphicThemeData.porcelain().copyWith(density: density),
     brightness: Brightness.light,
     child: navigator!,
   ),
-  home: Scaffold(
-    body: RepaintBoundary(key: _shot, child: child),
-  ),
+  home: plainPage(RepaintBoundary(key: _shot, child: child)),
 );
 
 Future<({int w, int h, ByteData px})> _pixels(

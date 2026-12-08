@@ -3,13 +3,13 @@
 
 import 'dart:ui' show SemanticsRole;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/chrome.dart'
     show neumorphicPilasterWidth;
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 const _places = [
   NeumorphicDestination(
@@ -37,13 +37,10 @@ Future<List<GlobalKey<NavigatorState>>> _pump(
   addTearDown(t.view.reset);
   final keys = [for (final _ in _places) GlobalKey<NavigatorState>()];
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: neumorphicPageTransitions,
-        ),
-      ),
       builder: (context, page) => Directionality(
         textDirection: direction,
         child: NeumorphicHost(brightness: brightness, child: page!),

@@ -1,6 +1,5 @@
 // The touch floor and labelled targets on every live page, in every preset, by day and by night; and on
 // each of Hearth's screens, by day and by night.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -12,6 +11,7 @@ import '../example/lib/kit_gallery/live.dart';
 import 'gallery_support.dart' show loadBundledFonts, settle, touchFloorTargets;
 import 'palettes.dart';
 import 'support.dart' show loadNeumorphicFonts;
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(() async {
@@ -67,7 +67,9 @@ void main() {
             final semantics = tester.ensureSemantics();
             try {
               await tester.pumpWidget(
-                MaterialApp(
+                WidgetsApp(
+                  color: const Color(0xFF000000),
+                  pageRouteBuilder: neumorphicPages,
                   builder: (context, child) => NeumorphicTheme(
                     data: neumorphicPaletteTheme(preset, brightness),
                     child: child!,

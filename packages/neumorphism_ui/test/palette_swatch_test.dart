@@ -3,12 +3,12 @@
 // the wall and every face and well, in all six palettes by day and by night.
 // It goes in a radio's suffix and stays silent beside the words that name the
 // palette.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
@@ -17,7 +17,9 @@ double _contrast(Color a, Color b) {
 }
 
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) =>
           NeumorphicHost(brightness: brightness, child: page!),

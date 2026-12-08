@@ -3,10 +3,11 @@
 // field holds no day until one is chosen; a field that fails says so once, its mark at its end or else on the line
 // under it, the glyph and the words in the danger ink, on a bead of the material; a destructive act never takes the pigment of the page's one act; and every
 // field names itself in one label style.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _pump(
   WidgetTester t,
@@ -18,19 +19,18 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) =>
           NeumorphicHost(brightness: Brightness.light, child: page!),
-      home: Material(
-        type: MaterialType.transparency,
-        child: SingleChildScrollView(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: SizedBox(width: column, child: child),
-            ),
+      home: SingleChildScrollView(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: SizedBox(width: column, child: child),
           ),
         ),
       ),

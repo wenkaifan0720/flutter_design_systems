@@ -2,7 +2,6 @@
 // when the keyboard moved the focus, a disabled control takes nothing, and a hover reaches the face's states.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +10,8 @@ import 'package:ui_core/ui_core.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void _test(String description, WidgetTesterCallback body) =>
     testWidgets(description, body, variant: TargetPlatformVariant.all());
@@ -224,7 +225,7 @@ void main() {
       neumorphicApp(
         Center(
           child: NeumorphicRoundButton(
-            const Icon(Icons.add),
+            const Icon(LucideIcons.plus),
             semanticLabel: 'Add',
             onPressed: () => presses++,
           ),
@@ -248,7 +249,7 @@ void main() {
     var presses = 0;
     for (final part in <Widget>[
       NeumorphicRoundButton(
-        const Icon(Icons.add),
+        const Icon(LucideIcons.plus),
         semanticLabel: 'Add',
         size: 28,
         onPressed: () => presses++,
@@ -326,7 +327,7 @@ void main() {
     (
       'round button',
       (go) => NeumorphicRoundButton(
-        const Icon(Icons.add),
+        const Icon(LucideIcons.plus),
         semanticLabel: 'Add',
         onPressed: go,
       ),

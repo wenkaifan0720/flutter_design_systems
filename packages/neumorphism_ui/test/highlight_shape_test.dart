@@ -7,13 +7,13 @@ import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 void _hit() {}
 
@@ -136,9 +136,9 @@ final _parts = <String, Widget Function()>{
   'NeumorphicPagination': () =>
       NeumorphicPagination(count: 12, page: 5, onChanged: (_) {}),
   'NeumorphicBreadcrumb': () => NeumorphicBreadcrumb(
-    crumbs: [
-      const NeumorphicCrumb(label: Text('Home'), onPressed: _hit),
-      const NeumorphicCrumb(label: Text('Kitchen')),
+    crumbs: const [
+      NeumorphicCrumb(label: Text('Home'), onPressed: _hit),
+      NeumorphicCrumb(label: Text('Kitchen')),
     ],
   ),
   'NeumorphicRating': () =>
@@ -315,7 +315,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: neumorphicPages,
           home: NeumorphicTheme(
             data: theme,
             child: MediaQuery(
@@ -528,7 +530,9 @@ void main() {
         ),
       );
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: neumorphicPages,
           home: NeumorphicTheme(
             data: theme,
             child: Center(

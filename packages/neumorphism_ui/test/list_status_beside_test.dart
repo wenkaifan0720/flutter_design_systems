@@ -3,11 +3,11 @@
 // under the words.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart' show loadNeumorphicFonts;
+import 'support/plain_page.dart';
 
 const _books = [
   ('Stoner', 'John Williams', 'Reading', true),
@@ -21,7 +21,9 @@ Future<void> _pump(WidgetTester t, double width, double textScale) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => MediaQuery(
         data: MediaQuery.of(context)

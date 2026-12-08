@@ -1067,16 +1067,10 @@ class NeumorphicBeside extends MultiChildRenderObjectWidget {
     required Widget object,
     required Widget child,
     this.gap = 16,
-    double minTextWidth = 140,
-    @Deprecated(
-      'Use minTextWidth. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    double? minWords,
+    this.minTextWidth = 140,
     this.maxObject = .42,
     this.objectAtEnd = false,
-  }) : minTextWidth = minWords ?? minTextWidth,
-       assert(gap >= 0),
-       assert((minWords ?? minTextWidth) >= 0),
+  }) : assert(gap >= 0),
        assert(maxObject >= 0 && maxObject <= 1),
        super(children: [object, child]);
 
@@ -1085,10 +1079,6 @@ class NeumorphicBeside extends MultiChildRenderObjectWidget {
 
   /// The minimum width reserved for the text column.
   final double minTextWidth;
-
-  /// The minimum width reserved for the text column.
-  @Deprecated('Use minTextWidth. This was deprecated in neumorphism_ui 4.1.0.')
-  double get minWords => minTextWidth;
 
   /// The maximum fraction of width reserved for the object.
   final double maxObject;

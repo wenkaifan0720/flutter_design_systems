@@ -19,8 +19,6 @@ import 'helpers/page_motion.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
-import 'helpers/platform_words.dart';
-
 /// The meaning of a notice, distinguished by a glyph and its text.
 enum NeumorphicTone {
   /// Neutral information or guidance.
@@ -298,22 +296,14 @@ class NeumorphicColors {
         );
 
   /// A copy with the given colours replaced. The pigment's six colours go by the names [NeumorphicThemeData.from]
-  /// takes its pigment by. [pigment] is the [accent]. [onPigment] is the [onAccent]. [pigmentInk] is the [accentText].
-  /// [pigmentHi] is the lit end of the pigment's gradient. [pigmentDk] is its deep end. [pigmentInkLit] is the
+  /// takes its pigment by. [pigment] is the [accent]. [onPigment] is the [onAccent]. [pigmentText] is the [accentText].
+  /// [pigmentHi] is the lit end of the pigment's gradient. [pigmentDk] is its deep end. [pigmentTextOnTint] is the
   /// pigment's text over a tint. Replace them together, so the pigment's text keeps its contrast.
   NeumorphicColors copyWith({
     bool? dark,
     Color? background,
-    @Deprecated('Use background. This was deprecated in neumorphism_ui 4.1.0.')
-    Color? ground,
     Color? surfaceStart,
-    @Deprecated(
-      'Use surfaceStart. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    Color? faceStart,
     Color? surfaceEnd,
-    @Deprecated('Use surfaceEnd. This was deprecated in neumorphism_ui 4.1.0.')
-    Color? faceEnd,
     Color? wellStart,
     Color? wellEnd,
     Color? highlight,
@@ -322,24 +312,10 @@ class NeumorphicColors {
     Color? shadowDeep,
     Color? shadowInset,
     Color? innerHighlight,
-    @Deprecated(
-      'Use innerHighlight. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    Color? rim,
     Color? crease,
     Color? text,
-    @Deprecated('Use text. This was deprecated in neumorphism_ui 4.1.0.')
-    Color? ink,
     Color? textSecondary,
-    @Deprecated(
-      'Use textSecondary. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    Color? inkSecondary,
     Color? textTertiary,
-    @Deprecated(
-      'Use textTertiary. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    Color? inkTertiary,
     Color? quiet,
     Color? edge,
     Color? danger,
@@ -359,19 +335,13 @@ class NeumorphicColors {
     Color? pigmentHi,
     Color? pigmentDk,
     Color? pigmentText,
-    @Deprecated('Use pigmentText. This was deprecated in neumorphism_ui 4.1.0.')
-    Color? pigmentInk,
     Color? pigmentTextOnTint,
-    @Deprecated(
-      'Use pigmentTextOnTint. This was deprecated in neumorphism_ui 4.1.0.',
-    )
-    Color? pigmentInkLit,
     Color? onPigment,
   }) => NeumorphicColors._(
     dark: dark ?? this.dark,
-    background: background ?? ground ?? this.background,
-    surfaceStart: surfaceStart ?? faceStart ?? this.surfaceStart,
-    surfaceEnd: surfaceEnd ?? faceEnd ?? this.surfaceEnd,
+    background: background ?? this.background,
+    surfaceStart: surfaceStart ?? this.surfaceStart,
+    surfaceEnd: surfaceEnd ?? this.surfaceEnd,
     wellStart: wellStart ?? this.wellStart,
     wellEnd: wellEnd ?? this.wellEnd,
     highlight: highlight ?? this.highlight,
@@ -379,11 +349,11 @@ class NeumorphicColors {
     shadow: shadow ?? this.shadow,
     shadowDeep: shadowDeep ?? this.shadowDeep,
     shadowInset: shadowInset ?? this.shadowInset,
-    innerHighlight: innerHighlight ?? rim ?? this.innerHighlight,
+    innerHighlight: innerHighlight ?? this.innerHighlight,
     crease: crease ?? this.crease,
-    text: text ?? ink ?? this.text,
-    textSecondary: textSecondary ?? inkSecondary ?? this.textSecondary,
-    textTertiary: textTertiary ?? inkTertiary ?? this.textTertiary,
+    text: text ?? this.text,
+    textSecondary: textSecondary ?? this.textSecondary,
+    textTertiary: textTertiary ?? this.textTertiary,
     quiet: quiet ?? this.quiet,
     edge: edge ?? this.edge,
     danger: danger ?? this.danger,
@@ -402,8 +372,8 @@ class NeumorphicColors {
     pigment: pigment ?? _pigment,
     pigmentHi: pigmentHi ?? _pigmentHi,
     pigmentDk: pigmentDk ?? _pigmentDk,
-    pigmentInk: pigmentText ?? pigmentInk ?? _pigmentInk,
-    pigmentInkLit: pigmentTextOnTint ?? pigmentInkLit ?? _pigmentInkLit,
+    pigmentInk: pigmentText ?? _pigmentInk,
+    pigmentInkLit: pigmentTextOnTint ?? _pigmentInkLit,
     onPigment: onPigment ?? _onPigment,
     light: _light,
   );
@@ -551,42 +521,8 @@ class NeumorphicColors {
   /// Accent text on the material's unfilled surfaces.
   Color get accentText => _pigmentInk;
 
-  /// The same as [accentText].
-  @Deprecated('Use accentText. This was deprecated in neumorphism_ui 4.1.0.')
-  Color get accentInk => accentText;
-
   /// A light tint on a line chart's area.
   Color get area => textSecondary.withValues(alpha: dark ? .14 : .18);
-
-  /// The same as [background].
-  @Deprecated('Use background. This was deprecated in neumorphism_ui 4.1.0.')
-  Color get ground => background;
-
-  /// The same as [surfaceStart].
-  @Deprecated('Use surfaceStart. This was deprecated in neumorphism_ui 4.1.0.')
-  Color get faceStart => surfaceStart;
-
-  /// The same as [surfaceEnd].
-  @Deprecated('Use surfaceEnd. This was deprecated in neumorphism_ui 4.1.0.')
-  Color get faceEnd => surfaceEnd;
-
-  /// The same as [innerHighlight].
-  @Deprecated(
-    'Use innerHighlight. This was deprecated in neumorphism_ui 4.1.0.',
-  )
-  Color get rim => innerHighlight;
-
-  /// The same as [text].
-  @Deprecated('Use text. This was deprecated in neumorphism_ui 4.1.0.')
-  Color get ink => text;
-
-  /// The same as [textSecondary].
-  @Deprecated('Use textSecondary. This was deprecated in neumorphism_ui 4.1.0.')
-  Color get inkSecondary => textSecondary;
-
-  /// The same as [textTertiary].
-  @Deprecated('Use textTertiary. This was deprecated in neumorphism_ui 4.1.0.')
-  Color get inkTertiary => textTertiary;
 }
 
 /// The pigment. Hidden from the barrel on purpose: a page that wants it asks a part, so it can't spread by accident.
@@ -603,18 +539,8 @@ extension NeumorphicPigment on NeumorphicColors {
   /// Text in the pigment.
   Color get pigmentText => _pigmentInk;
 
-  /// The same as [pigmentText].
-  @Deprecated('Use pigmentText. This was deprecated in neumorphism_ui 4.1.0.')
-  Color get pigmentInk => pigmentText;
-
   /// Text in the pigment over a tint.
   Color get pigmentTextOnTint => _pigmentInkLit;
-
-  /// The same as [pigmentTextOnTint].
-  @Deprecated(
-    'Use pigmentTextOnTint. This was deprecated in neumorphism_ui 4.1.0.',
-  )
-  Color get pigmentInkLit => pigmentTextOnTint;
 
   /// Letters on a filled pigment.
   Color get onPigment => _onPigment;
@@ -1865,14 +1791,12 @@ class NeumorphicThemeData with Diagnosticable {
   /// );
   /// ```
   factory NeumorphicThemeData.from({
-    Color? background,
-    @Deprecated('Use background. This was deprecated in neumorphism_ui 4.1.0.')
-    Color? ground,
+    required Color background,
     required Color pigment,
     Brightness brightness = Brightness.light,
   }) => NeumorphicThemeData(
     id: 'custom',
-    colors: _brandSeed((background ?? ground)!, pigment, brightness).colors,
+    colors: _brandSeed(background, pigment, brightness).colors,
   );
 
   /// A copy with the given values replaced. [highContrast] and [density] set here win over the platform's.
@@ -2948,10 +2872,6 @@ class NeumorphicThemeData with Diagnosticable {
 /// `WidgetsApp`. A nested one restyles a subtree. Everything below reads [of]; what the look builds on from Flutter's
 /// widgets (a text field, a scroll bar) is dressed here and none of it shows.
 ///
-/// Until 5.0 it also gives an app's own Material or Cupertino widgets Material's and Cupertino's words (in the app's
-/// language where material_ui and cupertino_ui translate it) where the app gives none; 5.0 leaves them to the app's
-/// delegates.
-///
 /// ```dart
 /// NeumorphicTheme(data: NeumorphicThemeData.porcelain(), child: home)
 /// ```
@@ -3003,12 +2923,7 @@ class NeumorphicTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Until 5.0, Material's and Cupertino's words for the app's own Material or Cupertino widgets where the app gives
-    // none, as 4.0.0 gave them.
-    Widget under = _Dressing(
-      data: data,
-      child: neumorphicPlatformWordsUnder(context, child),
-    );
+    Widget under = _Dressing(data: data, child: child);
     // The look stands on ui_core's floors (40 square under a finger, every control laid out at it on every platform)
     // and declares them, as it declares its light, so what reads the scope reads the look's. An app's own scope above
     // stands.

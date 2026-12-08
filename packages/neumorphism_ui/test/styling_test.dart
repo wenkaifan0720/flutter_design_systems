@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/theme.dart';
@@ -51,7 +50,7 @@ void main() {
   }
   for (final border in borders) {
     test('${border.runtimeType} has a value API and scales geometry', () {
-      const side = BorderSide(color: Colors.black, width: 2);
+      const side = BorderSide(color: Color(0xFF000000), width: 2);
       expect(border.copyWith(side: border.side), border);
       expect(border.copyWith(side: border.side).hashCode, border.hashCode);
       expect(border.copyWith(side: side).side, side);
@@ -114,18 +113,23 @@ void main() {
     'style resolution falls through null states and merge keeps own slots',
     () {
       const base = NeumorphicStyle(
-        backgroundColor: WidgetStatePropertyAll(Colors.black),
-        foregroundColor: WidgetStatePropertyAll(Colors.white),
+        backgroundColor: WidgetStatePropertyAll(Color(0xFF000000)),
+        foregroundColor: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
       );
       final local = NeumorphicStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.pressed) ? Colors.red : null,
+          (states) => states.contains(WidgetState.pressed)
+              ? const Color(0xFFF44336)
+              : null,
         ),
       );
-      expect(RawStyleOf([local, base], const {}).backgroundColor, Colors.black);
+      expect(
+        RawStyleOf([local, base], const {}).backgroundColor,
+        const Color(0xFF000000),
+      );
       expect(
         RawStyleOf([local, base], const {WidgetState.pressed}).backgroundColor,
-        Colors.red,
+        const Color(0xFFF44336),
       );
       expect(local.merge(base).foregroundColor, base.foregroundColor);
       expect(NeumorphicStyle.lerp(base, local, 0), same(base));
@@ -133,7 +137,7 @@ void main() {
       final mid = NeumorphicStyle.lerp(base, local, .5)!;
       expect(
         mid.backgroundColor!.resolve({WidgetState.pressed}),
-        Color.lerp(Colors.black, Colors.red, .5),
+        Color.lerp(const Color(0xFF000000), const Color(0xFFF44336), .5),
       );
       expect(base.copyWith(), base);
       expect(base.copyWith().hashCode, base.hashCode);
@@ -143,7 +147,7 @@ void main() {
 
   test('theme copy, responsive width and lerp retain every customization', () {
     const style = NeumorphicStyle(
-      backgroundColor: WidgetStatePropertyAll(Colors.black),
+      backgroundColor: WidgetStatePropertyAll(Color(0xFF000000)),
     );
     final a = NeumorphicThemeData.porcelain().copyWith(
       density: NeumorphicDensity.compact,

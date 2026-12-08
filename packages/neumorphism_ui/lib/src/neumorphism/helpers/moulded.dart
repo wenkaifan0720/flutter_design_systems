@@ -13,13 +13,6 @@ RawStyleOf neumorphicStyleOf(
   Set<WidgetState> states,
 ) => RawStyleOf(layers, states);
 
-/// The same as [neumorphicStateColors].
-@Deprecated(
-  'Use neumorphicStateColors. This was deprecated in neumorphism_ui 4.1.0.',
-)
-RawStyleOf neumorphicStateInk(RawStyleOf look, NeumorphicColors c) =>
-    neumorphicStateColors(look, c);
-
 /// [look] with its state's own text colour kept: an app's side or edge colour that holds in every state sets the outline's
 /// width and shape, and a part in error draws them in the look's failure text colour ([NeumorphicColors.danger]), as Material's
 /// InputDecorator does with a plain border and no error border. A value the app gives the error state itself (a
@@ -75,13 +68,6 @@ BoxConstraints neumorphicSizeConstraints(
   }
   return constraints;
 }
-
-/// The same as [neumorphicSurfaceStyle].
-@Deprecated(
-  'Use neumorphicSurfaceStyle. This was deprecated in neumorphism_ui 4.1.0.',
-)
-NeumorphicStyle neumorphicFaceStyle(List<NeumorphicStyle?> layers) =>
-    neumorphicSurfaceStyle(layers);
 
 /// The surface slots of [layers], for the well or plate a part sets its content on: its fill, edge, outline, corners, space
 /// and relief, without the part's sizes, text, cursor or motion (the part keeps those for itself).

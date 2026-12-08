@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:ui' show SemanticsAction, SemanticsRole, Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -53,32 +52,33 @@ void main() {
       final theme = NeumorphicThemeData.porcelain().copyWith(
         segmentedButtonStyle: NeumorphicStyle(
           backgroundColor: WidgetStateProperty.resolveWith(
-            (states) =>
-                states.contains(WidgetState.pressed) ? Colors.blue : Colors.red,
+            (states) => states.contains(WidgetState.pressed)
+                ? const Color(0xFF2196F3)
+                : const Color(0xFFF44336),
           ),
-          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          overlayColor: const WidgetStatePropertyAll(Color(0x00000000)),
         ),
       );
       await mount(tester, entry.value(null), theme);
-      expect(await pixel(tester), Colors.red.toARGB32());
+      expect(await pixel(tester), const Color(0xFFF44336).toARGB32());
       final gesture = await tester.startGesture(
         tester.getCenter(find.text('Home')),
       );
       await tester.pumpAndSettle();
-      expect(await pixel(tester), Colors.blue.toARGB32());
+      expect(await pixel(tester), const Color(0xFF2196F3).toARGB32());
       await gesture.up();
       await tester.pumpAndSettle();
-      expect(await pixel(tester), Colors.red.toARGB32());
+      expect(await pixel(tester), const Color(0xFFF44336).toARGB32());
       await mount(
         tester,
         entry.value(
           const NeumorphicStyle(
-            backgroundColor: WidgetStatePropertyAll(Colors.green),
+            backgroundColor: WidgetStatePropertyAll(Color(0xFF4CAF50)),
           ),
         ),
         theme,
       );
-      expect(await pixel(tester), Colors.green.toARGB32());
+      expect(await pixel(tester), const Color(0xFF4CAF50).toARGB32());
     });
   }
   testWidgets(

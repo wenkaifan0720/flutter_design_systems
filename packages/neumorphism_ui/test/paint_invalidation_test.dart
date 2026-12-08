@@ -27,8 +27,8 @@ void main() {
       await mount(
         tester,
         NeumorphicStepLine(
-          readings: [...readings],
-          steps: [...steps],
+          readings: const [...readings],
+          steps: const [...steps],
           now: 12,
           xMin: xMin,
           xMax: xMax,
@@ -91,7 +91,7 @@ void main() {
               ? NeumorphicColumnBars(values: [2, value, 1])
               : NeumorphicTwoWayBars(
                   above: [2, value, 1],
-                  below: {1: 1},
+                  below: const {1: 1},
                   slots: 3,
                 ),
           NeumorphicThemeData.porcelain(),

@@ -4,10 +4,11 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 /// The look's source files.
 Iterable<File> lookLibrary() sync* {
@@ -68,18 +69,17 @@ Future<void> pumpFlat(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       debugShowCheckedModeBanner: false,
-      home: Material(
-        type: MaterialType.transparency,
-        child: NeumorphicTheme(
-          data: theme,
-          child: RepaintBoundary(
-            key: flatStage,
-            child: ColoredBox(
-              color: theme.colors.background,
-              child: Center(child: NeumorphicFlatScope(child: part)),
-            ),
+      home: NeumorphicTheme(
+        data: theme,
+        child: RepaintBoundary(
+          key: flatStage,
+          child: ColoredBox(
+            color: theme.colors.background,
+            child: Center(child: NeumorphicFlatScope(child: part)),
           ),
         ),
       ),

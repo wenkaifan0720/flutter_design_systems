@@ -32,12 +32,10 @@ class NeumorphicBay {
     this.figure,
     this.note,
     this.noteIcon,
-    double windowLight = 0,
-    @Deprecated('Use windowLight. This was deprecated in neumorphism_ui 4.1.0.')
-    double? lit,
+    this.windowLight = 0,
     this.flag,
     this.onPressed,
-  }) : windowLight = lit ?? windowLight;
+  });
 
   /// The name displayed for this item.
   final String name;
@@ -53,10 +51,6 @@ class NeumorphicBay {
 
   /// 0 to 1: how much light is in its window. Over 0 it's live: an LED at the crown, its note in the pigment.
   final double windowLight;
-
-  /// 0 to 1: how much light is in its window. Over 0 it's live: an LED at the crown, its note in the pigment.
-  @Deprecated('Use windowLight. This was deprecated in neumorphism_ui 4.1.0.')
-  double get lit => windowLight;
 
   /// A glyph on the pigment at the window's crown: this one wants you. Use it for one bay.
   final Widget? flag;
@@ -665,13 +659,11 @@ class NeumorphicRelief extends StatelessWidget {
     this.subtitle,
     this.count,
     this.courses = const [],
-    List<NeumorphicReliefNote> notes = const [],
-    @Deprecated('Use notes. This was deprecated in neumorphism_ui 4.1.0.')
-    List<NeumorphicGroundNote>? ground,
+    this.notes = const [],
     this.compact = false,
     this.onPressed,
     this.headerArt,
-  }) : notes = ground ?? notes;
+  });
 
   /// Optional decorative header. The app owns this art; the package supplies
   /// no static illustration. Words remain separate and grow with text scale.
@@ -691,10 +683,6 @@ class NeumorphicRelief extends StatelessWidget {
 
   /// The background band's text. On a phone the middle of three goes.
   final List<NeumorphicReliefNote> notes;
-
-  /// The ground band's words. On a phone the middle of three goes.
-  @Deprecated('Use notes. This was deprecated in neumorphism_ui 4.1.0.')
-  List<NeumorphicGroundNote> get ground => notes;
 
   /// Whether to use the compact arrangement.
   final bool compact;
@@ -1007,23 +995,12 @@ class NeumorphicRelief extends StatelessWidget {
 }
 
 /// A short fact on the band under a relief.
-// ignore: deprecated_member_use_from_same_package
-typedef NeumorphicReliefNote = NeumorphicGroundNote;
-
-/// The same as [NeumorphicReliefNote].
-@Deprecated(
-  'Use NeumorphicReliefNote. This was deprecated in neumorphism_ui 4.1.0.',
-)
-class NeumorphicGroundNote {
+class NeumorphicReliefNote {
   /// Creates a [NeumorphicReliefNote].
-  const NeumorphicGroundNote(this.text, {this.icon});
+  const NeumorphicReliefNote(this.text, {this.icon});
 
   /// The text displayed by this indicator.
   final String text;
-
-  /// The same as [text].
-  @Deprecated('Use text. This was deprecated in neumorphism_ui 4.1.0.')
-  String get words => text;
 
   /// The glyph displayed with the content.
   final Widget? icon;

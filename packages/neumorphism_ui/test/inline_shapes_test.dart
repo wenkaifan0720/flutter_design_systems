@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -117,8 +116,8 @@ void main() {
           style: NeumorphicStyle(
             backgroundColor: WidgetStateProperty.resolveWith(
               (states) => states.contains(WidgetState.disabled)
-                  ? Colors.red
-                  : Colors.blue,
+                  ? const Color(0xFFF44336)
+                  : const Color(0xFF2196F3),
             ),
           ),
         ),

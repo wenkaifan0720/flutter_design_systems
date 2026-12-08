@@ -1,7 +1,6 @@
 // Every live page fits: at a phone, a tablet and two desktop widths, in both directions and at twice the text, on its
 // own; and through the gallery's own navigation at a phone's and a desktop's width. Hearth, the app, is its own world:
 // gallery_app_test holds it to its sizes, and here it opens from the navigation and fits at twice the text.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -13,6 +12,7 @@ import '../example/lib/kit_gallery/hearth.dart'
 import 'gallery_support.dart' show loadBundledFonts, settle;
 import 'support.dart'
     show loadNeumorphicFonts, matrixLeakTesting, sweepUnlessTurn;
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(() async {
@@ -37,7 +37,9 @@ void main() {
               tester.view.devicePixelRatio = 1;
               addTearDown(tester.view.reset);
               await tester.pumpWidget(
-                MaterialApp(
+                WidgetsApp(
+                  color: const Color(0xFF000000),
+                  pageRouteBuilder: neumorphicPages,
                   builder: (context, child) => MediaQuery(
                     data: MediaQuery.of(context)
                         .copyWith(textScaler: TextScaler.linear(scale)),

@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/helpers/reach.dart';
@@ -203,17 +202,17 @@ void main() {
       tester,
     ) async {
       const red = NeumorphicStyle(
-        backgroundColor: WidgetStatePropertyAll(Colors.red),
+        backgroundColor: WidgetStatePropertyAll(Color(0xFFF44336)),
       );
       const blue = NeumorphicStyle(
-        backgroundColor: WidgetStatePropertyAll(Colors.blue),
+        backgroundColor: WidgetStatePropertyAll(Color(0xFF2196F3)),
       );
       final theme = setTheme(NeumorphicThemeData.porcelain(), red);
       await mount(tester, build(null), theme);
       // A cap carries the style: a surface's own, or a bank cell's face fill.
-      expect(_fills(tester, Colors.red), isTrue);
+      expect(_fills(tester, const Color(0xFFF44336)), isTrue);
       await mount(tester, build(blue), theme);
-      expect(_fills(tester, Colors.blue), isTrue);
+      expect(_fills(tester, const Color(0xFF2196F3)), isTrue);
       if (![
         'latches',
         'segments',
@@ -221,7 +220,7 @@ void main() {
         'checkbox',
         'check row',
       ].contains(name)) {
-        expect(await pixel(tester), Colors.blue.toARGB32());
+        expect(await pixel(tester), const Color(0xFF2196F3).toARGB32());
       }
     });
     for (final set in const ['look']) {

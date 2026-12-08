@@ -1,9 +1,10 @@
 // A page change in this look, on every platform: a route the app pushes fades up with a 16 px step from the reading end
 // over the look's travel, the page under it still, and a pop runs it back over the look's leave. No platform's own
 // slide or zoom: a page never flies in from the screen's edge. Reduce Motion cuts it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _second = Key('second');
 
@@ -17,14 +18,10 @@ Future<NavigatorState> _app(
   addTearDown(tester.view.reset);
   final navigator = GlobalKey<NavigatorState>();
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       navigatorKey: navigator,
-      // The app's theme lists the look's page changes, as an app on MaterialApp does.
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: neumorphicPageTransitions,
-        ),
-      ),
       // The look above the app's navigator, as NeumorphicHost puts it: the routes the app pushes are under it.
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: still),
@@ -63,7 +60,7 @@ Future<void> _onStage(WidgetTester tester) async {
   await tester.pump();
 }
 
-Route<void> _route() => MaterialPageRoute<void>(
+Route<void> _route() => NeumorphicPageRoute<void>(
   builder: (context) => const SizedBox.expand(key: _second),
 );
 
@@ -98,13 +95,10 @@ void main() {
     addTearDown(tester.view.reset);
     final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: neumorphicPages,
         navigatorKey: navigator,
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: neumorphicPageTransitions,
-          ),
-        ),
         home: NeumorphicTheme(
           data: NeumorphicThemeData.porcelain(),
           child: const Text('first'),

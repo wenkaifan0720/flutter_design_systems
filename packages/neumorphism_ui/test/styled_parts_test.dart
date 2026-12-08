@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -14,6 +13,9 @@ import 'package:neumorphism_ui/src/neumorphism/styled.dart'
     show NeumorphicStatesScope;
 
 import 'support.dart';
+import 'support/plain_page.dart';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 typedef _Part = Widget Function(NeumorphicStyle?);
 typedef _Theme = NeumorphicThemeData Function(
@@ -36,7 +38,9 @@ Future<void> _mount(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: neumorphicPages,
       home: MediaQuery(
         data: MediaQueryData(
           size: const Size(600, 800),
@@ -97,26 +101,30 @@ void main() {
     ) async {
       final style = NeumorphicStyle(
         foregroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? Colors.blue : null,
+          (states) => states.contains(WidgetState.selected)
+              ? const Color(0xFF2196F3)
+              : null,
         ),
         textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 20)),
         iconSize: const WidgetStatePropertyAll(28),
       );
       const children = <Widget>[
         Text('Inherited'),
-        Icon(Icons.star, key: ValueKey('inherited icon')),
-        Text('Explicit', style: TextStyle(color: Colors.green, fontSize: 17)),
+        Icon(LucideIcons.star, key: ValueKey('inherited icon')),
+        Text(
+          'Explicit',
+          style: TextStyle(color: Color(0xFF4CAF50), fontSize: 17),
+        ),
         Icon(
-          Icons.star,
+          LucideIcons.star,
           key: ValueKey('explicit icon'),
-          color: Colors.green,
+          color: Color(0xFF4CAF50),
           size: 19,
         ),
       ];
       final theme = NeumorphicThemeData.porcelain().copyWith(
         cardStyle: const NeumorphicStyle(
-          foregroundColor: WidgetStatePropertyAll(Colors.red),
+          foregroundColor: WidgetStatePropertyAll(Color(0xFFF44336)),
           textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14)),
         ),
       );
@@ -144,7 +152,9 @@ void main() {
           ),
           theme,
         );
-        final expected = selected ? Colors.blue : Colors.red;
+        final expected = selected
+            ? const Color(0xFF2196F3)
+            : const Color(0xFFF44336);
         TextStyle words(String text) => tester
             .renderObject<RenderParagraph>(
               find.descendant(
@@ -161,7 +171,7 @@ void main() {
           expect(words(text).color, expected);
           expect(words(text).fontSize, 20);
         }
-        expect(words('Explicit').color, Colors.green);
+        expect(words('Explicit').color, const Color(0xFF4CAF50));
         expect(words('Explicit').fontSize, 17);
         final icon = tester.element(
           find.byKey(const ValueKey('inherited icon')),
@@ -171,7 +181,7 @@ void main() {
         final explicit = tester.widget<Icon>(
           find.byKey(const ValueKey('explicit icon')),
         );
-        expect(explicit.color, Colors.green);
+        expect(explicit.color, const Color(0xFF4CAF50));
         expect(explicit.size, 19);
       }
     });
@@ -431,18 +441,27 @@ void main() {
       '$name reads theme fill and widget override in painted pixels',
       (tester) async {
         const themed = NeumorphicStyle(
-          backgroundColor: WidgetStatePropertyAll(Colors.red),
+          backgroundColor: WidgetStatePropertyAll(Color(0xFFF44336)),
         );
         const local = NeumorphicStyle(
-          backgroundColor: WidgetStatePropertyAll(Colors.blue),
+          backgroundColor: WidgetStatePropertyAll(Color(0xFF2196F3)),
         );
         final theme = setTheme(NeumorphicThemeData.porcelain(), themed);
         await _mount(tester, part(null), theme);
-        expect((await _facePixel(tester)).toARGB32(), Colors.red.toARGB32());
+        expect(
+          (await _facePixel(tester)).toARGB32(),
+          const Color(0xFFF44336).toARGB32(),
+        );
         await _mount(tester, part(local), theme);
-        expect((await _facePixel(tester)).toARGB32(), Colors.blue.toARGB32());
+        expect(
+          (await _facePixel(tester)).toARGB32(),
+          const Color(0xFF2196F3).toARGB32(),
+        );
         await _mount(tester, part(const NeumorphicStyle()), theme);
-        expect((await _facePixel(tester)).toARGB32(), Colors.red.toARGB32());
+        expect(
+          (await _facePixel(tester)).toARGB32(),
+          const Color(0xFFF44336).toARGB32(),
+        );
       },
       tags: ['goldens'],
     );

@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -44,21 +43,21 @@ void main() {
     testWidgets('$name uses field theme and local fill', (tester) async {
       final theme = NeumorphicThemeData.porcelain().copyWith(
         textFieldStyle: const NeumorphicStyle(
-          backgroundColor: WidgetStatePropertyAll(Colors.red),
+          backgroundColor: WidgetStatePropertyAll(Color(0xFFF44336)),
         ),
       );
       await mount(tester, build(null), theme);
-      expect(await pixel(tester), Colors.red.toARGB32());
+      expect(await pixel(tester), const Color(0xFFF44336).toARGB32());
       await mount(
         tester,
         build(
           const NeumorphicStyle(
-            backgroundColor: WidgetStatePropertyAll(Colors.blue),
+            backgroundColor: WidgetStatePropertyAll(Color(0xFF2196F3)),
           ),
         ),
         theme,
       );
-      expect(await pixel(tester), Colors.blue.toARGB32());
+      expect(await pixel(tester), const Color(0xFF2196F3).toARGB32());
     });
     for (final set in const ['look']) {
       for (final (densityName, density) in [
@@ -138,10 +137,10 @@ void main() {
     final style = NeumorphicStyle(
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.error)
-            ? Colors.red
+            ? const Color(0xFFF44336)
             : states.contains(WidgetState.focused)
-            ? Colors.blue
-            : Colors.green,
+            ? const Color(0xFF2196F3)
+            : const Color(0xFF4CAF50),
       ),
     );
     await mount(
@@ -149,26 +148,27 @@ void main() {
       NeumorphicTextField(style: style),
       NeumorphicThemeData.porcelain(),
     );
-    expect(await pixel(tester), Colors.green.toARGB32());
+    expect(await pixel(tester), const Color(0xFF4CAF50).toARGB32());
     await tester.tap(find.byType(EditableText));
     await tester.pumpAndSettle();
-    expect(await pixel(tester), Colors.blue.toARGB32());
+    expect(await pixel(tester), const Color(0xFF2196F3).toARGB32());
     await mount(
       tester,
       NeumorphicTextField(style: style, errorText: 'Required'),
       NeumorphicThemeData.porcelain(),
     );
-    expect(await pixel(tester), Colors.red.toARGB32());
+    expect(await pixel(tester), const Color(0xFFF44336).toARGB32());
   });
   testWidgets('select uses the same focused state as its pressable', (
     tester,
   ) async {
     final style = NeumorphicStyle(
       backgroundColor: WidgetStateProperty.resolveWith(
-        (states) =>
-            states.contains(WidgetState.pressed) ? Colors.blue : Colors.green,
+        (states) => states.contains(WidgetState.pressed)
+            ? const Color(0xFF2196F3)
+            : const Color(0xFF4CAF50),
       ),
-      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      overlayColor: const WidgetStatePropertyAll(Color(0x00000000)),
     );
     await mount(
       tester,
@@ -183,7 +183,7 @@ void main() {
       tester.getCenter(find.byType(NeumorphicTap).first),
     );
     await tester.pumpAndSettle();
-    expect(await pixel(tester), Colors.blue.toARGB32());
+    expect(await pixel(tester), const Color(0xFF2196F3).toARGB32());
     await gesture.up();
   });
 }

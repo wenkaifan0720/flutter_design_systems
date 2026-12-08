@@ -311,19 +311,6 @@ class NeumorphicSurfacePlace extends InheritedWidget {
       alignment != oldWidget.alignment;
 }
 
-/// The same as [NeumorphicSurfacePlace].
-@Deprecated(
-  'Use NeumorphicSurfacePlace. This was deprecated in neumorphism_ui 4.1.0.',
-)
-class NeumorphicFacePlace extends NeumorphicSurfacePlace {
-  /// The same as [NeumorphicSurfacePlace.new].
-  const NeumorphicFacePlace({
-    super.key,
-    required super.alignment,
-    required super.child,
-  });
-}
-
 /// Lays the controls under [child] at their surfaces: their targets stand outside them, a chip group's
 /// `RawTapTargetPadding` round each, so the group reads each surface and lets its target take the space between surfaces.
 class NeumorphicTargetOutside extends InheritedWidget {

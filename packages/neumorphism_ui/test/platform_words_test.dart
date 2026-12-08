@@ -1,18 +1,10 @@
-// The package's own Material and Cupertino words (lib/src/neumorphism/helpers/platform_words.dart). An app on Flutter's own MaterialApp and flutter_localizations gives the widgets'
-// words in its language but none of material_ui's or cupertino_ui's: the theme gives those, in the app's language
-// where material_ui and cupertino_ui translate it and in English where they don't, so a field's copy and paste menu
-// opens without a throw and reads in the app's language.
+// A field's copy and paste menu under an app that gives ui_core's widgets words: it opens without a throw and reads
+// in the app's language where ui_core translates it, in English elsewhere, with no Material or Cupertino words in
+// scope (5.0 gives none).
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-/// The widgets' words in the app's language, as flutter_localizations gives an app: the one of material_ui's
-/// delegates that is neither its Material nor its Cupertino words.
-final LocalizationsDelegate<WidgetsLocalizations> _widgetsWords =
-    GlobalMaterialLocalizations.delegates
-        .whereType<LocalizationsDelegate<WidgetsLocalizations>>()
-        .single;
 
 void main() {
   for (final (locale, direction, copy) in const [
@@ -32,10 +24,7 @@ void main() {
             // An app in a language nobody here speaks keeps it, rather than falling back to the first one listed.
             localeResolutionCallback: (wanted, _) => wanted,
             supportedLocales: RawWidgetsLocalizations.supportedLocales,
-            localizationsDelegates: [
-              RawWidgetsLocalizations.delegate,
-              _widgetsWords,
-            ],
+            localizationsDelegates: RawWidgetsLocalizations.delegates,
             builder: (context, _) => Directionality(
               textDirection: direction,
               child: NeumorphicTheme(
@@ -59,14 +48,17 @@ void main() {
         final editable = find.byType(EditableText);
         final field = tester.element(editable);
         expect(
-          MaterialLocalizations.of(field).copyButtonLabel,
-          copy,
-          reason: 'Material\'s words are in the app\'s language',
+          Localizations.of<MaterialLocalizations>(field, MaterialLocalizations),
+          isNull,
+          reason: 'no Material words in scope',
         );
         expect(
-          CupertinoLocalizations.of(field).copyButtonLabel,
-          copy,
-          reason: 'Cupertino\'s words are in the app\'s language',
+          Localizations.of<CupertinoLocalizations>(
+            field,
+            CupertinoLocalizations,
+          ),
+          isNull,
+          reason: 'no Cupertino words in scope',
         );
         final word = direction == TextDirection.rtl
             ? tester.getTopRight(editable) + const Offset(-12, 8)

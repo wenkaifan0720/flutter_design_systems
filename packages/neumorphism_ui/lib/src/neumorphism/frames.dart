@@ -144,17 +144,6 @@ Shader? _formed(
   return neumorphicFormSurface(box, c, form, base);
 }
 
-/// The same as [neumorphicFormSurface].
-@Deprecated(
-  'Use neumorphicFormSurface. This was deprecated in neumorphism_ui 4.1.0.',
-)
-Shader? neumorphicFormFace(
-  Rect box,
-  NeumorphicColors c,
-  NeumorphicForm form, [
-  Color? base,
-]) => neumorphicFormSurface(box, c, form, base);
-
 /// A surface of [box] in [form], in [base]'s own tones (the background's when null): null where the surface is the background's one
 /// tone.
 Shader? neumorphicFormSurface(
@@ -224,23 +213,12 @@ void neumorphicPaintRaised(
   Color? lightColor,
   Color? darkColor,
   Shader? surface,
-  @Deprecated('Use surface. This was deprecated in neumorphism_ui 4.1.0.')
-  Shader? face,
   Color? base,
   double surfaceAngle = 145,
-  @Deprecated('Use surfaceAngle. This was deprecated in neumorphism_ui 4.1.0.')
-  double? faceDeg,
   bool flat = false,
   bool innerHighlight = false,
-  @Deprecated(
-    'Use innerHighlight. This was deprecated in neumorphism_ui 4.1.0.',
-  )
-  bool? rim,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
-  innerHighlight = rim ?? innerHighlight;
-  surfaceAngle = faceDeg ?? surfaceAngle;
-  surface ??= face;
   final box = shape.getBounds();
   final given = elevation.shadows;
   if (!flat && given != null) {
@@ -318,17 +296,11 @@ void neumorphicPaintPressed(
   Color? darkColor,
   Color? tone,
   Shader? surface,
-  @Deprecated('Use surface. This was deprecated in neumorphism_ui 4.1.0.')
-  Shader? face,
   Color? base,
   double surfaceAngle = 145,
-  @Deprecated('Use surfaceAngle. This was deprecated in neumorphism_ui 4.1.0.')
-  double? faceDeg,
   bool flat = false,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
-  surfaceAngle = faceDeg ?? surfaceAngle;
-  surface ??= face;
   final box = shape.getBounds();
   canvas.drawPath(
     shape,
@@ -409,13 +381,6 @@ void neumorphicPaintPressed(
   );
 }
 
-/// The same as [neumorphicIsColourSurface].
-@Deprecated(
-  'Use neumorphicIsColourSurface. This was deprecated in neumorphism_ui 4.1.0.',
-)
-bool neumorphicIsColourFace(Color? fill, NeumorphicColors c) =>
-    neumorphicIsColourSurface(fill, c);
-
 /// Whether [fill] is a colour of its own (a pigment surface), not the background or a tint of it.
 bool neumorphicIsColourSurface(Color? fill, NeumorphicColors c) {
   if (fill == null || fill.a < .5) return false;
@@ -423,13 +388,6 @@ bool neumorphicIsColourSurface(Color? fill, NeumorphicColors c) {
   final d = (fill.r - g.r).abs() + (fill.g - g.g).abs() + (fill.b - g.b).abs();
   return d > .3 && HSLColor.fromColor(fill).saturation > .2;
 }
-
-/// The same as [neumorphicForegroundOn].
-@Deprecated(
-  'Use neumorphicForegroundOn. This was deprecated in neumorphism_ui 4.1.0.',
-)
-Color neumorphicInkOn(Color? fill, NeumorphicColors c) =>
-    neumorphicForegroundOn(fill, c);
 
 /// The text and glyph on an action's surface of [fill], when the part's style names no foreground: the accent's colour on the
 /// accent (and with no fill, whose surface is the accent), the wall's colour on the wall, and on any other colour whichever
@@ -453,13 +411,10 @@ void neumorphicPaintCast(
   NeumorphicColors c, {
   bool flat = false,
   Shader? surface,
-  @Deprecated('Use surface. This was deprecated in neumorphism_ui 4.1.0.')
-  Shader? face,
   Color? base,
   Color? tone,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
-  surface ??= face;
   switch (draw) {
     case NeumorphicDraw.part:
       neumorphicPaintRaised(

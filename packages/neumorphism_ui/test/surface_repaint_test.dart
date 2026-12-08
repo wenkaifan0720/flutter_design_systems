@@ -1,11 +1,11 @@
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 class _PaintProbe extends CustomPainter {
   _PaintProbe(this.color, this.onPaint);
@@ -33,7 +33,7 @@ void main() {
           tester.view.physicalSize = const Size(390, 500);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
-          final contentColor = ValueNotifier(Colors.red);
+          final contentColor = ValueNotifier(const Color(0xFFF44336));
           addTearDown(contentColor.dispose);
           final parent = GlobalKey(),
               stage = GlobalKey(),
@@ -49,7 +49,9 @@ void main() {
                 : const NeumorphicStyle(),
           );
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: neumorphicPages,
               home: NeumorphicTheme(
                 data: theme,
                 child: Center(
@@ -60,7 +62,7 @@ void main() {
                       child: CustomPaint(
                         key: parent,
                         painter: _PaintProbe(
-                          Colors.white,
+                          const Color(0xFFFFFFFF),
                           () => parentPaints++,
                         ),
                         child: NeumorphicCard(
@@ -105,7 +107,7 @@ void main() {
             reason: 'redrawing the surrounding page must retain the card layer',
           );
 
-          contentColor.value = Colors.blue;
+          contentColor.value = const Color(0xFF2196F3);
           await tester.pump();
           expect(contentPaints, greaterThan(initialContent));
           expect(parentPaints, initialParent + 3);
@@ -129,7 +131,7 @@ void main() {
               bytes.getUint8(at + 1),
               bytes.getUint8(at + 2),
             ).toARGB32(),
-            Colors.blue.toARGB32(),
+            const Color(0xFF2196F3).toARGB32(),
             reason: 'the retained layer must display new child paint',
           );
           image.dispose();

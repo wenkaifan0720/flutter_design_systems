@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'support.dart';
 
@@ -51,7 +51,7 @@ void main() {
       neumorphicApp(
         Builder(
           builder: (context) {
-            platform = Theme.of(context).platform;
+            platform = RawPlatformScope.of(context);
             return const NeumorphicTextField(labelText: 'Name');
           },
         ),

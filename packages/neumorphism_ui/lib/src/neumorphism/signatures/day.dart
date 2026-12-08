@@ -83,10 +83,6 @@ class NeumorphicTrayFree {
   /// The text identifying the free interval.
   final String label;
 
-  /// The same as [label].
-  @Deprecated('Use label. This was deprecated in neumorphism_ui 4.1.0.')
-  String get words => label;
-
   /// Stand at the foot of the gap: for one an hour's line would strike through.
   final bool isLimited;
 }

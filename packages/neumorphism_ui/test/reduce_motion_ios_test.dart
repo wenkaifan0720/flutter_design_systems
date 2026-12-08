@@ -2,9 +2,10 @@
 // 3.47 on iOS sets only dart:ui's reduceMotion, never MediaQuery's disableAnimations, so each test here sets the iOS
 // flag alone. The look's every move is timed by NeumorphicMotion.of, read through ui_core's rawReduceMotionOf; its
 // springs (the toaster's, an anchored surface's) are ui_core's, critically damped already and calmed by the same read.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _second = Key('second');
 
@@ -64,7 +65,9 @@ void main() {
         _iosReduceMotion(tester, reduce);
         final navigator = GlobalKey<NavigatorState>();
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: neumorphicPages,
             key: UniqueKey(),
             navigatorKey: navigator,
             builder: (context, child) => NeumorphicTheme(

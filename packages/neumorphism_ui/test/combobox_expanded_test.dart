@@ -1,17 +1,19 @@
 // A combobox's and a multi-select's text input say whether their list is open: expanded while it shows, collapsed
 // once Escape closes it, with tags in the field or none.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
-Widget _host(Widget home) => MaterialApp(
+Widget _host(Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: neumorphicPages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) =>
       NeumorphicHost(brightness: Brightness.light, child: app!),
-  home: Scaffold(body: home),
+  home: plainPage(home),
 );
 
 void _expectExpanded(WidgetTester tester, bool open) => expect(

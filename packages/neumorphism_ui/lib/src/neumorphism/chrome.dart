@@ -1436,14 +1436,11 @@ class NeumorphicScaffold extends StatelessWidget {
     this.scrollController,
     this.rail = const [],
     this.railFoot = const [],
-    Widget? railAction,
-    @Deprecated('Use railAction. This was deprecated in neumorphism_ui 4.1.0.')
-    Widget? railAct,
+    this.railAction,
     this.lead,
     this.actions = const [],
     this.maxWidth = neumorphicPageMaxWidth,
-  }) : railAction = railAction ?? railAct,
-       assert(maxWidth > 0);
+  }) : assert(maxWidth > 0);
 
   /// The main page content.
   final Widget body;
@@ -1471,10 +1468,6 @@ class NeumorphicScaffold extends StatelessWidget {
 
   /// A wide action above the nav, on the sidebar. If it's there, it's the page's one act on a desktop.
   final Widget? railAction;
-
-  /// A wide act above the nav, on the sidebar. If it's there, it's the page's one act on a desktop.
-  @Deprecated('Use railAction. This was deprecated in neumorphism_ui 4.1.0.')
-  Widget? get railAct => railAction;
 
   /// What stands in the brand's place at a phone root's top (under a [NeumorphicAppShell], the shell's header's place): a
   /// way back, on a page that's a root of its tab and also a child of another. A phone or a tablet only, under the
