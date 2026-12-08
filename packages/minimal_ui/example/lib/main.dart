@@ -4,7 +4,6 @@
 // validation and a date, a dialog popped with its answer, and settings with
 // Minimal's palette and one of the app's own. It depends on minimal_ui alone:
 // MinimalApp is the app. Copy it, rename it, and grow it.
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -189,13 +188,9 @@ class ShelfApp extends StatelessWidget {
       light: library.theme(Brightness.light),
       dark: library.theme(Brightness.dark),
       brightness: library.brightness,
-      // Minimal's own words and Flutter's reading direction, in the 30
-      // languages ui_core speaks. MinimalApp adds ui_core's, and Minimal
-      // gives the text menu's words itself.
-      localizationsDelegates: const [
-        MinimalLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
+      // Minimal's own words; MinimalApp adds ui_core's and Flutter's
+      // widgets words, in the 30 languages ui_core speaks.
+      localizationsDelegates: const [MinimalLocalizations.delegate],
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
       home: Shell(library: library),
     ),

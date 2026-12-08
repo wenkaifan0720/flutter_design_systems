@@ -10,9 +10,6 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  # GlobalWidgetsLocalizations, which an example names: Flutter's own words in the app's language.
-  flutter_localizations:
-    sdk: flutter
   minimal_ui:
     path: ../
   # An example imports the foundation itself too.

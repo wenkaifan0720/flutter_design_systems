@@ -3,7 +3,6 @@
 // switches the appearance, and every page takes the theme the panel sets. Each page stacks the gallery's own demos.
 // Run it with `flutter run -t lib/gallery.dart`; lib/main.dart is the example app.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -307,10 +306,8 @@ class _GalleryAppState extends State<GalleryApp> {
     kitArabic = _knobs.direction == TextDirection.rtl;
     return MinimalApp(
       title: 'Minimal',
-      // The app's language, of the 30 ui_core speaks, as an ordinary app
-      // opts in: Flutter's own words beside ui_core's, which MinimalApp
-      // adds. Minimal gives its Material and Cupertino words itself.
-      localizationsDelegates: const [GlobalWidgetsLocalizations.delegate],
+      // The app's language, of the 30 ui_core speaks: MinimalApp gives
+      // ui_core's words and Flutter's own in them.
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       light: kitTheme(Brightness.light),

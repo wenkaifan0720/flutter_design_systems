@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
-import '../helpers/bundled.dart' show minimalWidgetsLocalizationsDelegate;
 import '../knobs.dart' show MinimalDensity;
 import '../theme.dart';
 import 'host.dart';
@@ -200,9 +199,9 @@ class MinimalApp extends StatefulWidget {
   final Locale? locale;
 
   /// The app's own words and the languages it adds. ui_core's words for
-  /// Minimal's parts come after them, and then Flutter's widgets words
-  /// ([minimalWidgetsLocalizationsDelegate]). An app that puts Material or
-  /// Cupertino widgets under the look adds their delegates here.
+  /// Minimal's parts and Flutter's widgets words, in ui_core's languages
+  /// (`RawWidgetsLocalizations.delegates`), come after them. An app that puts
+  /// Material or Cupertino widgets under the look adds their delegates here.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
   /// Picks the language from the device's list, as
@@ -443,12 +442,11 @@ class _MinimalAppState extends State<MinimalApp> {
   }
 
   // The app's words first, so its own translations win; then ui_core's for
-  // Minimal's parts, and Flutter's widgets words, so a right-to-left locale
-  // reads right to left.
+  // Minimal's parts and Flutter's widgets words in ui_core's languages, so a
+  // right-to-left locale reads right to left.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    minimalWidgetsLocalizationsDelegate,
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   // Minimal over the app's navigator: the app's own builder under the theme,

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show HitTestEntry, HitTestResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -393,98 +392,32 @@ class MinimalScaffold extends StatelessWidget {
 /// What Material's Scaffold gave a Minimal page: the background under it, the
 /// page laid out above an open keyboard (which the page then reads as no
 /// inset), a tap on the status bar on iOS and macOS scrolling the page's
-/// primary scroll view to its top, and a [ScrollNotificationObserver] for
-/// what reads its scrolling.
-class _PageFrame extends StatefulWidget {
+/// primary scroll view to its top (ui_core's [RawStatusBarScrollToTop]), and
+/// a [ScrollNotificationObserver] for what reads its scrolling.
+class _PageFrame extends StatelessWidget {
   const _PageFrame({required this.color, required this.child});
 
   final Color color;
   final Widget child;
 
   @override
-  State<_PageFrame> createState() => _PageFrameState();
-}
-
-class _PageFrameState extends State<_PageFrame> with WidgetsBindingObserver {
-  // The status bar's strip, hit-tested at the screen's origin so only the
-  // page in front takes the tap, as Material's Scaffold does.
-  final GlobalKey _statusBar = GlobalKey();
-
-  bool get _onApple => switch (RawPlatformScope.of(context)) {
-    TargetPlatform.iOS || TargetPlatform.macOS => true,
-    _ => false,
-  };
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void handleStatusBarTap() {
-    super.handleStatusBarTap();
-    final controller = PrimaryScrollController.maybeOf(context);
-    if (_onApple && controller != null && controller.hasClients && _inFront()) {
-      controller.animateTo(
-        0,
-        duration: const Duration(milliseconds: 1000),
-        curve: Curves.easeOutCirc,
-      );
-    }
-  }
-
-  bool _inFront() {
-    final strip = _statusBar.currentContext?.findRenderObject();
-    if (strip == null) return false;
-    final result = HitTestResult();
-    WidgetsBinding.instance.hitTestInView(
-      result,
-      Offset.zero,
-      View.of(context).viewId,
-    );
-    return result.path.any((HitTestEntry entry) => entry.target == strip);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    Widget page = Padding(
-      padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
-      child: MediaQuery.removeViewInsets(
-        context: context,
-        removeBottom: true,
-        child: widget.child,
-      ),
-    );
-    if (_onApple) {
-      page = Stack(
-        children: [
-          Positioned.fill(child: page),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: mq.padding.top,
-            child: MetaData(
-              key: _statusBar,
-              behavior: HitTestBehavior.translucent,
-              child: const SizedBox.expand(),
-            ),
+  Widget build(BuildContext context) => ScrollNotificationObserver(
+    child: ColoredBox(
+      color: color,
+      child: RawStatusBarScrollToTop(
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
           ),
-        ],
-      );
-    }
-    return ScrollNotificationObserver(
-      child: ColoredBox(color: widget.color, child: page),
-    );
-  }
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: child,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A screen standing in a sheet card: the header, the body and the footer

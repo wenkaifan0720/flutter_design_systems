@@ -50,8 +50,11 @@ Run `dart fix --apply` on minimal_ui 4.1.1 first: it renames what 4.1.0 renamed.
 ### Also in 5.0.0
 
 - Minimal's push, a field's selection handles and lens, and the status bar's tap follow the platform an app puts in
-  force with ui_core's `RawPlatformScope`, as ui_core's own parts do; with none, the device's.
-- Needs ui_core ^3.3.0-dev.1.
+  force with ui_core's `RawPlatformScope`, as ui_core's own parts do; with none, the device's. The status bar's tap
+  is ui_core's `RawStatusBarScrollToTop`.
+- Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves)
+  come in ui_core's 30 languages, where 4.x gave them in English.
+- Needs ui_core ^3.3.0-dev.2.
 
 ## 4.1.1
 
