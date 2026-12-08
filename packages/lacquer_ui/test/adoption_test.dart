@@ -4,7 +4,6 @@
 // bar title's baseline; a screen's body starts 24 under the app bar's band;
 // a second failed save keeps the focus on the first wrong field. Each reads
 // only what the app shows, so it runs on 0.1.0 and on the head alike.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -13,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'law_support.dart';
 import 'palettes.dart';
 import 'support/host.dart';
+import 'support/plain_page.dart';
 
 /// Where [words]' first line stands its alphabetic baseline, globally: the
 /// paragraph's top and its own words' baseline, laid out again as it is.
@@ -52,7 +52,9 @@ Future<void> pumpApp(
 }) async {
   window(tester, width);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: lacquerPages,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, child) =>
@@ -192,7 +194,9 @@ void main() {
       'size', (tester) async {
     window(tester, 1440);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: lacquerPages,
         debugShowCheckedModeBanner: false,
         localizationsDelegates: const [RawWidgetsLocalizations.delegate],
         builder: (context, child) => MediaQuery(

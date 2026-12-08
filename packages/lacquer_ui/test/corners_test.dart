@@ -1,10 +1,10 @@
 // A part's own corners: each corner a style names is drawn as given, a
 // style's shape draws as given, and the scheme is never held to a band.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_parts.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 // The parts' own drawing, to read the outline a part was given.
 // ignore: implementation_imports
@@ -85,7 +85,9 @@ void main() {
 
   testWidgets("a button draws its style's corners", (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: lacquerPages,
         home: LacquerTheme(
           data: theme,
           child: Center(

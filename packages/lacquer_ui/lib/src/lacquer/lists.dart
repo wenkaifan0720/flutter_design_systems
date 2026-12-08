@@ -1028,21 +1028,9 @@ class _CardPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// The same as [lacquerMonogramBackground].
-@Deprecated(
-  'Use lacquerMonogramBackground. This was deprecated in lacquer_ui 4.1.0.',
-)
-Color lacquerMonogramFace(LacquerColors c) => lacquerMonogramBackground(c);
-
 /// A [LacquerMonogram] tile's surface at rest: lacquer in dark mode, ebony in light mode.
 Color lacquerMonogramBackground(LacquerColors c) =>
     c.brightness == Brightness.dark ? c.raised : c.ebony;
-
-/// The same as [lacquerMonogramForeground].
-@Deprecated(
-  'Use lacquerMonogramForeground. This was deprecated in lacquer_ui 4.1.0.',
-)
-Color lacquerMonogramInk(LacquerColors c) => lacquerMonogramForeground(c);
 
 /// A [LacquerMonogram] tile's letter at rest: brass that reads on its surface.
 Color lacquerMonogramForeground(LacquerColors c) =>

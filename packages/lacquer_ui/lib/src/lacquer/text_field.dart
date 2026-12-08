@@ -1202,16 +1202,14 @@ class LacquerMenuRow extends StatelessWidget {
     super.key,
     required this.label,
     this.chosen = false,
-    bool highlighted = false,
-    @Deprecated('Use highlighted. This was deprecated in lacquer_ui 4.1.0.')
-    bool? lit,
+    this.highlighted = false,
     this.hovered = false,
     this.enabled = true,
     this.leading,
     this.trailing,
     this.isDestructiveAction = false,
     this.style,
-  }) : highlighted = lit ?? highlighted;
+  });
 
   /// Its text.
   final Widget label;
@@ -1221,10 +1219,6 @@ class LacquerMenuRow extends StatelessWidget {
 
   /// Whether it is the highlighted row.
   final bool highlighted;
-
-  /// Whether it is the lit row.
-  @Deprecated('Use highlighted. This was deprecated in lacquer_ui 4.1.0.')
-  bool get lit => highlighted;
 
   /// Whether the pointer rests on it while the keys light another row: the
   /// highlighted row's faint polish without its brass lines.

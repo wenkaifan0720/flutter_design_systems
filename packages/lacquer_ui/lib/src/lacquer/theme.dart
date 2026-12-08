@@ -14,7 +14,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
 import 'ornaments.dart';
-import 'platform_words.dart';
 
 /// How a [LacquerDecoBorder] cuts each corner: Lacquer's corners are cut,
 /// never rounded (a style's `shape` gives any other outline).
@@ -74,23 +73,15 @@ class LacquerColors with Diagnosticable {
   /// Every colour given.
   const LacquerColors({
     required this.brightness,
-    Color? background,
-    @Deprecated('Use background. This was deprecated in lacquer_ui 4.1.0.')
-    Color? ground,
+    required this.background,
     required this.surface,
     required this.raised,
     required this.sunk,
     required this.line,
     required this.lineStrong,
-    Color? text,
-    @Deprecated('Use text. This was deprecated in lacquer_ui 4.1.0.')
-    Color? ink,
-    Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in lacquer_ui 4.1.0.')
-    Color? inkMuted,
-    Color? textDisabled,
-    @Deprecated('Use textDisabled. This was deprecated in lacquer_ui 4.1.0.')
-    Color? inkDisabled,
+    required this.text,
+    required this.textMuted,
+    required this.textDisabled,
     required this.disabled,
     required this.accent,
     required this.metal,
@@ -106,26 +97,11 @@ class LacquerColors with Diagnosticable {
     Color? onMetal,
     Color? lineOnLacquer,
     Color? textOutsideMonth,
-    @Deprecated(
-      'Use textOutsideMonth. This was deprecated in lacquer_ui 4.1.0.',
-    )
-    Color? inkOutside,
-  }) : assert(
-         textDisabled != null || inkDisabled != null,
-         'textDisabled is required',
-       ),
-       textDisabled = (textDisabled ?? inkDisabled) as Color,
-       assert(textMuted != null || inkMuted != null, 'textMuted is required'),
-       textMuted = (textMuted ?? inkMuted) as Color,
-       assert(text != null || ink != null, 'text is required'),
-       text = (text ?? ink) as Color,
-       assert(background != null || ground != null, 'background is required'),
-       background = (background ?? ground) as Color,
-       _eggshellOverride = eggshell,
+  }) : _eggshellOverride = eggshell,
        _ebonyOverride = ebony,
        _onMetalOverride = onMetal,
        _lineOnLacquerOverride = lineOnLacquer,
-       _textOutsideMonthOverride = textOutsideMonth ?? inkOutside;
+       _textOutsideMonthOverride = textOutsideMonth;
 
   /// Laque noire, black lacquer, in dark mode: the look's default.
   static const LacquerColors dark = LacquerColors(
@@ -198,12 +174,9 @@ class LacquerColors with Diagnosticable {
   factory LacquerColors.from({
     required Brightness brightness,
     Color? background,
-    @Deprecated('Use background. This was deprecated in lacquer_ui 4.1.0.')
-    Color? ground,
     Color? metal,
     Color? lacquer,
   }) {
-    background ??= ground;
     var c = brightness == Brightness.dark ? dark : light;
     if (background != null) c = _onGround(c, background);
     if (lacquer != null) {
@@ -276,10 +249,6 @@ class LacquerColors with Diagnosticable {
   /// The page: the lacquer itself.
   final Color background;
 
-  /// The page: the lacquer itself.
-  @Deprecated('Use background. This was deprecated in lacquer_ui 4.1.0.')
-  Color get ground => background;
-
   /// A card's, a list's and a bar's lacquer.
   final Color surface;
 
@@ -298,23 +267,11 @@ class LacquerColors with Diagnosticable {
   /// The colour of text.
   final Color text;
 
-  /// Words.
-  @Deprecated('Use text. This was deprecated in lacquer_ui 4.1.0.')
-  Color get ink => text;
-
   /// The colour of secondary text: a row's detail, a field's hint.
   final Color textMuted;
 
-  /// Second words: a row's detail, a field's hint.
-  @Deprecated('Use textMuted. This was deprecated in lacquer_ui 4.1.0.')
-  Color get inkMuted => textMuted;
-
   /// The text colour of a part that is off.
   final Color textDisabled;
-
-  /// Words of a part that is off.
-  @Deprecated('Use textDisabled. This was deprecated in lacquer_ui 4.1.0.')
-  Color get inkDisabled => textDisabled;
 
   /// The surface of a part that is off.
   final Color disabled;
@@ -373,10 +330,6 @@ class LacquerColors with Diagnosticable {
   Color get textOutsideMonth => _textOutsideMonthOverride ?? textDisabled;
   final Color? _textOutsideMonthOverride;
 
-  /// The same as [textOutsideMonth].
-  @Deprecated('Use textOutsideMonth. This was deprecated in lacquer_ui 4.1.0.')
-  Color get inkOutside => textOutsideMonth;
-
   /// The brass fill's lit top.
   Color get metalLight => Color.lerp(
     const Color(0xFFFFFFFF),
@@ -400,11 +353,6 @@ class LacquerColors with Diagnosticable {
   Color get inlayOnMetal => brightness == Brightness.dark
       ? const Color(0xFF120C08).withValues(alpha: 0.55)
       : onMetal.withValues(alpha: 0.85);
-
-  /// The polish a focused field lays in its well: a quiet state layer, faint
-  /// by design (the field's inlaid trim carries the contrast).
-  @Deprecated('Use focusOverlay. This was deprecated in lacquer_ui 4.1.0.')
-  Color get wash => focusOverlay;
 
   /// The polish a focused field lays in its well: a quiet state layer, faint
   /// by design (the field's inlaid trim carries the contrast).
@@ -500,22 +448,14 @@ class LacquerColors with Diagnosticable {
   /// A copy with the given colours.
   LacquerColors copyWith({
     Color? background,
-    @Deprecated('Use background. This was deprecated in lacquer_ui 4.1.0.')
-    Color? ground,
     Color? surface,
     Color? raised,
     Color? sunk,
     Color? line,
     Color? lineStrong,
     Color? text,
-    @Deprecated('Use text. This was deprecated in lacquer_ui 4.1.0.')
-    Color? ink,
     Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in lacquer_ui 4.1.0.')
-    Color? inkMuted,
     Color? textDisabled,
-    @Deprecated('Use textDisabled. This was deprecated in lacquer_ui 4.1.0.')
-    Color? inkDisabled,
     Color? disabled,
     Color? accent,
     Color? metal,
@@ -531,21 +471,17 @@ class LacquerColors with Diagnosticable {
     Color? onMetal,
     Color? lineOnLacquer,
     Color? textOutsideMonth,
-    @Deprecated(
-      'Use textOutsideMonth. This was deprecated in lacquer_ui 4.1.0.',
-    )
-    Color? inkOutside,
   }) => LacquerColors(
     brightness: brightness,
-    background: background ?? ground ?? this.background,
+    background: background ?? this.background,
     surface: surface ?? this.surface,
     raised: raised ?? this.raised,
     sunk: sunk ?? this.sunk,
     line: line ?? this.line,
     lineStrong: lineStrong ?? this.lineStrong,
-    text: text ?? ink ?? this.text,
-    textMuted: textMuted ?? inkMuted ?? this.textMuted,
-    textDisabled: textDisabled ?? inkDisabled ?? this.textDisabled,
+    text: text ?? this.text,
+    textMuted: textMuted ?? this.textMuted,
+    textDisabled: textDisabled ?? this.textDisabled,
     disabled: disabled ?? this.disabled,
     accent: accent ?? this.accent,
     metal: metal ?? this.metal,
@@ -560,8 +496,7 @@ class LacquerColors with Diagnosticable {
     ebony: ebony ?? _ebonyOverride,
     onMetal: onMetal ?? _onMetalOverride,
     lineOnLacquer: lineOnLacquer ?? _lineOnLacquerOverride,
-    textOutsideMonth:
-        textOutsideMonth ?? inkOutside ?? _textOutsideMonthOverride,
+    textOutsideMonth: textOutsideMonth ?? _textOutsideMonthOverride,
   );
 
   /// Between [a] and [b] at [t].
@@ -1959,8 +1894,6 @@ class LacquerThemeData with Diagnosticable {
   factory LacquerThemeData.from({
     required Brightness brightness,
     Color? background,
-    @Deprecated('Use background. This was deprecated in lacquer_ui 4.1.0.')
-    Color? ground,
     Color? metal,
     Color? lacquer,
     RawTypeface? text,
@@ -1969,7 +1902,6 @@ class LacquerThemeData with Diagnosticable {
     RawShapeScheme? shapeScheme,
     LacquerOrnament ornament = LacquerOrnament.full,
   }) {
-    background ??= ground;
     final colors = LacquerColors.from(
       brightness: brightness,
       background: background,
@@ -2590,10 +2522,6 @@ Widget lacquerGlyph(
 /// Puts a [LacquerThemeData] over [child]: the lacquer, the type, the
 /// spacing, the tap targets and the selection colours.
 ///
-/// Until 5.0 it also gives an app's own Material or Cupertino widgets
-/// Material's and Cupertino's English words where the app gives none; 5.0
-/// leaves them to the app's delegates.
-///
 /// ```dart
 /// LacquerTheme(data: LacquerThemeData.dark(), child: page)
 /// ```
@@ -2685,10 +2613,7 @@ class LacquerTheme extends StatelessWidget {
                     data.textTheme.typeface,
                     data.textTheme.displayTypeface,
                   ],
-                  // Until 5.0, Material's and Cupertino's English words for the app's
-                  // own Material or Cupertino widgets where the app gives none, as
-                  // 4.0.0 gave them.
-                  child: lacquerPlatformWordsUnder(context, child),
+                  child: child,
                 ),
               ),
             ),

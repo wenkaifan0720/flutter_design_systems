@@ -11,11 +11,6 @@ import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
 
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialLocalizations;
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
-
 /// Lacquer for [child] in the room's light: [theme] in light mode, [darkTheme]
 /// in dark mode (the platform's, a preview frame's, or [brightness] when
 /// given), each [palette]'s when not given, moving between them on a calm
@@ -124,11 +119,10 @@ class LacquerHost extends StatelessWidget {
 /// * a scroll that stretches at its end on Android, as Material's does, with
 ///   no glow, and Lacquer's bar on a desktop;
 /// * ui_core's text ([RawWidgetsLocalizations], which words a text field's
-///   copy and paste menu in 30 languages) and each language's reading
-///   direction (Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu right to
-///   left);
-/// * until 5.0, Material's and Cupertino's English words, for the app's own
-///   Material or Cupertino widgets: 5.0 leaves them to the app's delegates.
+///   copy and paste menu in 30 languages) and Flutter's widgets words in the
+///   same languages, each read in its own direction (Arabic, Persian, Hebrew,
+///   Pashto, Sindhi and Urdu right to left). An app with Material or
+///   Cupertino widgets of its own gives their words itself.
 ///
 /// An app's own [localizationsDelegates] come first and win. List the
 /// languages the app speaks in [supportedLocales]; Flutter resolves the
@@ -390,19 +384,11 @@ class _LacquerAppState extends State<LacquerApp> {
   }
 
   // The app's own first, then ui_core's (the copy and paste menu's words
-  // among them), and each language's direction.
+  // among them) and Flutter's widgets words, each language's direction
+  // among them.
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    // Material's and Cupertino's English words, for the app's own Material
-    // or Cupertino widgets: given until 5.0, which leaves them to the app.
-    const _EveryLocale<MaterialLocalizations>(
-      DefaultMaterialLocalizations.load,
-    ),
-    const _EveryLocale<CupertinoLocalizations>(
-      DefaultCupertinoLocalizations.load,
-    ),
-    _ReadingDirection.delegate,
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   Widget _host(BuildContext context, Widget? child) {
@@ -543,43 +529,4 @@ class _LacquerScrollBehavior extends ScrollBehavior {
     ),
     _ => child,
   };
-}
-
-// Loads [T] for every language: English words where Flutter's own delegate
-// speaks English alone, so a text field's menu is never without words.
-class _EveryLocale<T> extends LocalizationsDelegate<T> {
-  const _EveryLocale(this._load);
-
-  final Future<T> Function(Locale locale) _load;
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<T> load(Locale locale) => _load(locale);
-
-  @override
-  bool shouldReload(_EveryLocale<T> old) => false;
-}
-
-// Flutter's English widget words, read in the language's own direction.
-class _ReadingDirection extends DefaultWidgetsLocalizations {
-  const _ReadingDirection(this.textDirection);
-
-  @override
-  final TextDirection textDirection;
-
-  static const Set<String> _rightToLeft = {'ar', 'fa', 'he', 'ps', 'sd', 'ur'};
-
-  static Future<WidgetsLocalizations> _load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _ReadingDirection(
-          _rightToLeft.contains(locale.languageCode)
-              ? TextDirection.rtl
-              : TextDirection.ltr,
-        ),
-      );
-
-  static const LocalizationsDelegate<WidgetsLocalizations> delegate =
-      _EveryLocale<WidgetsLocalizations>(_load);
 }

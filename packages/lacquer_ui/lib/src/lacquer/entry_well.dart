@@ -22,9 +22,7 @@ class LacquerEntryText extends StatelessWidget {
     super.key,
     required this.controller,
     required this.focusNode,
-    TextStyle? style,
-    @Deprecated('Use style. This was deprecated in lacquer_ui 4.1.0.')
-    TextStyle? words,
+    required this.style,
     this.minHeight = 0,
     this.hintText,
     this.hint,
@@ -45,8 +43,7 @@ class LacquerEntryText extends StatelessWidget {
     this.maxLines = 1,
     this.minLines,
     this.textAlign = TextAlign.start,
-  }) : assert(style != null || words != null, 'style is required'),
-       style = (style ?? words) as TextStyle;
+  });
 
   /// The text.
   final TextEditingController controller;
@@ -56,10 +53,6 @@ class LacquerEntryText extends StatelessWidget {
 
   /// How the text prints.
   final TextStyle style;
-
-  /// How the words print.
-  @Deprecated('Use style. This was deprecated in lacquer_ui 4.1.0.')
-  TextStyle get words => style;
 
   /// The least height of the text's box.
   final double minHeight;

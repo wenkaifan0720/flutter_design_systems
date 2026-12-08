@@ -182,20 +182,6 @@ class LacquerCheckIndicator extends StatelessWidget {
   }
 }
 
-/// The same as [LacquerCheckIndicator].
-@Deprecated(
-  'Use LacquerCheckIndicator. This was deprecated in lacquer_ui 4.1.0.',
-)
-class LacquerCheckFace extends LacquerCheckIndicator {
-  /// The same as [LacquerCheckIndicator.new].
-  const LacquerCheckFace({
-    super.key,
-    required super.states,
-    required super.value,
-    super.style,
-  });
-}
-
 class _CheckPainter extends CustomPainter {
   const _CheckPainter({
     required this.trim,
@@ -483,20 +469,6 @@ class LacquerRadioIndicator extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The same as [LacquerRadioIndicator].
-@Deprecated(
-  'Use LacquerRadioIndicator. This was deprecated in lacquer_ui 4.1.0.',
-)
-class LacquerRadioFace extends LacquerRadioIndicator {
-  /// The same as [LacquerRadioIndicator.new].
-  const LacquerRadioFace({
-    super.key,
-    required super.states,
-    required super.chosen,
-    super.style,
-  });
 }
 
 class _RadioPainter extends CustomPainter {
@@ -910,20 +882,6 @@ class LacquerSwitchIndicator extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The same as [LacquerSwitchIndicator].
-@Deprecated(
-  'Use LacquerSwitchIndicator. This was deprecated in lacquer_ui 4.1.0.',
-)
-class LacquerSwitchFace extends LacquerSwitchIndicator {
-  /// The same as [LacquerSwitchIndicator.new].
-  const LacquerSwitchFace({
-    super.key,
-    required super.states,
-    required super.value,
-    super.style,
-  });
 }
 
 class _SwitchPainter extends CustomPainter {
@@ -1449,11 +1407,8 @@ class LacquerChip extends StatelessWidget {
   required ShapeBorder shape,
   BorderSide? side,
   bool bordered = true,
-  @Deprecated('Use bordered. This was deprecated in lacquer_ui 4.1.0.')
-  bool? rim,
   bool lacquer = false,
 }) {
-  bordered = rim ?? bordered;
   final c = theme.colors;
   final t = v.select.clamp(0.0, 1.0);
   if (off) {

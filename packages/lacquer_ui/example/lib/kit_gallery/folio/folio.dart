@@ -190,7 +190,7 @@ class FolioApp extends StatefulWidget {
   final Locale? initialLocale;
 
   /// The app's localizations delegates, before [LacquerApp]'s own (ui_core's
-  /// words in Folio's language, Flutter's in English): an app with
+  /// and Flutter's widgets words in Folio's language): an app with
   /// material_ui may pass `GlobalMaterialLocalizations.delegates`.
   final List<LocalizationsDelegate<Object?>>? localizationsDelegates;
 

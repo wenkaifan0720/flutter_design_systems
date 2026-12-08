@@ -200,50 +200,6 @@ void lacquerPaintOverlay(
   }
 }
 
-/// The same as [LacquerOverlayShape].
-@Deprecated('Use LacquerOverlayShape. This was deprecated in lacquer_ui 4.1.0.')
-enum LacquerWashShape {
-  /// The same as [LacquerOverlayShape.roundedSquare].
-  roundedSquare,
-
-  /// The same as [LacquerOverlayShape.disc].
-  disc,
-
-  /// The same as [LacquerOverlayShape.capsule].
-  capsule,
-
-  /// The same as [LacquerOverlayShape.band].
-  band,
-
-  /// The same as [LacquerOverlayShape.oval].
-  oval;
-
-  /// This shape as a [LacquerOverlayShape].
-  LacquerOverlayShape get overlayShape => LacquerOverlayShape.values[index];
-}
-
-/// The same as [lacquerPaintOverlay].
-@Deprecated('Use lacquerPaintOverlay. This was deprecated in lacquer_ui 4.1.0.')
-void lacquerPaintWash(
-  Canvas canvas,
-  Rect rect,
-  LacquerWashShape shape,
-  Color color,
-  double t, {
-  TextDirection direction = TextDirection.ltr,
-  double radius = 3,
-  double strength = 1,
-}) => lacquerPaintOverlay(
-  canvas,
-  rect,
-  shape.overlayShape,
-  color,
-  t,
-  direction: direction,
-  radius: radius,
-  strength: strength,
-);
-
 /// The slider's thumb: a turned brass knob, [r] across, held by a tick at
 /// each cardinal point inside its border, an ebony pin at its heart. [off] 1
 /// dulls it.
@@ -366,9 +322,7 @@ void lacquerPaintCheck(
   double t, {
   bool mixed = false,
   bool dark = true,
-  @Deprecated('Use dark. This was deprecated in lacquer_ui 4.1.0.') bool? night,
 }) {
-  dark = night ?? dark;
   if (t <= 0.01) return;
   final w = plate.width;
   final path = Path();

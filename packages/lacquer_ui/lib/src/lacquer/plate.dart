@@ -268,26 +268,6 @@ Widget lacquerCaps(Widget child) {
   return child;
 }
 
-/// The same as [lacquerText].
-@Deprecated('Use lacquerText. This was deprecated in lacquer_ui 4.1.0.')
-Widget lacquerWords(
-  Widget child, {
-  required TextStyle style,
-  bool caps = false,
-  int? maxLines,
-  TextOverflow? overflow,
-  TextAlign? textAlign,
-  bool? softWrap,
-}) => lacquerText(
-  child,
-  style: style,
-  caps: caps,
-  maxLines: maxLines,
-  overflow: overflow,
-  textAlign: textAlign,
-  softWrap: softWrap,
-);
-
 /// [child] set in [style]: a [Text] of a string in tracked capitals when
 /// [caps] ([lacquerCaps]); any other widget laid out as given, [style] the
 /// default for any [Text] inside it. The other values are the text's
@@ -308,10 +288,6 @@ Widget lacquerText(
   softWrap: softWrap,
   child: caps ? lacquerCaps(child) : child,
 );
-
-/// The same as [lacquerTextOf].
-@Deprecated('Use lacquerTextOf. This was deprecated in lacquer_ui 4.1.0.')
-String? lacquerWordsOf(Widget? slot) => lacquerTextOf(slot);
 
 /// The text of [slot] when it is a [Text] (of a string or a span), for a
 /// screen reader's label or a measure; null for any other widget.

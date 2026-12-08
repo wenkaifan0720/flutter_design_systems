@@ -1,7 +1,8 @@
 // A Lacquer control on its own, in a MaterialApp, by night unless asked.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
+
+import '../support/plain_page.dart';
 
 /// [child] on Lacquer's ground in the middle of a 390 by 844 phone; [settle]
 /// false for a part that moves for ever (a spinner).
@@ -18,7 +19,9 @@ Future<void> pumpLacquer(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: lacquerPages,
       debugShowCheckedModeBanner: false,
       home: LacquerHost(
         brightness: brightness,

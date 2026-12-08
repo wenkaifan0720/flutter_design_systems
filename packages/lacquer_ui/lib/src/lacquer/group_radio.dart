@@ -11,12 +11,6 @@ typedef LacquerGroupRadioBuilder = Widget Function(
   Set<WidgetState> states,
 );
 
-/// The same as [LacquerGroupRadioBuilder].
-@Deprecated(
-  'Use LacquerGroupRadioBuilder. This was deprecated in lacquer_ui 4.1.0.',
-)
-typedef LacquerGroupRadioFace = LacquerGroupRadioBuilder;
-
 /// A group of radios as Flutter's [RadioGroup] makes one: one Tab stop, at
 /// the chosen radio (or the first that can be chosen), and the arrows choose
 /// as they move. [value] is chosen; [onChanged] hears a new choice, and null

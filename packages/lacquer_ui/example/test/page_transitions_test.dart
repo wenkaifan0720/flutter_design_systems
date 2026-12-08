@@ -1,9 +1,7 @@
-// Lacquer's push on an app built on Flutter's own MaterialApp, as most apps
-// that take Lacquer are (and its example, Folio). Lacquer's library is on
-// material_ui, so the PageTransitionsTheme its theme lays is material_ui's:
-// Flutter's MaterialPageRoute never reads it, and on a Mac plays the
-// Cupertino slide. So the app puts lacquerPageTransitions, a map of
-// widgets-level builders, in its own ThemeData.
+// Lacquer's push on an app built on Flutter's own MaterialApp. Lacquer lays
+// no PageTransitionsTheme, so a MaterialPageRoute plays Material's push (on a
+// Mac the Cupertino slide) unless the app puts lacquerPageTransitions, a map
+// of widgets-level builders, in its own ThemeData.
 //
 // ui_core's example/test/page_transitions_test.dart, with Lacquer's map in
 // place of its stand-in. The push is Lacquer's on every platform: the page
