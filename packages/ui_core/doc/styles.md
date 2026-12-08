@@ -91,6 +91,7 @@ app opens each the same way in every design system, and each lerps with the them
   centres an app's font by its own capitals;
 - its motion tokens, `RawMotion`, run under the mode in force ("Motion");
 - its tap targets, density and spacing, `RawTapTargets`, `RawDensity` and `RawSpacing`;
+- the platform its parts behave as where it is not the device's (a preview's), `RawPlatformScope`, as `ThemeData.platform` is;
 - its parts' styles, a `RawStyle` per component theme;
 - its own tokens and an app's, `RawThemeExtension`s in a `RawThemeExtensions`, found by type.
 

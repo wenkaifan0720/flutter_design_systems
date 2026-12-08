@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'form_field.dart';
 import 'internal/text_field_scope.dart';
 import 'localizations.dart';
+import 'platform.dart';
 import 'text_selection.dart';
 
 /// What a [RawTextField]'s builder lays out: the text being edited, and what
@@ -332,7 +333,11 @@ typedef RawTextFieldBuilder = Widget Function(
 /// [contextMenuBuilder] and the lens in [magnifierConfiguration], each with a
 /// plain default.
 ///
-/// The platform is [defaultTargetPlatform].
+/// The platform is [RawPlatformScope.of]'s, as `TextField`'s is
+/// `ThemeData.platform`: the caret, the handles, the menu and the default
+/// [maxLengthEnforcement] follow it. The gestures and editing keys
+/// (Flutter's own), the magnifier, spell check and iOS's own menu are the
+/// device's ([defaultTargetPlatform]), as `TextField`'s are.
 ///
 /// ```dart
 /// RawTextField(
@@ -1243,7 +1248,7 @@ class _RawTextFieldState extends State<RawTextField>
   MaxLengthEnforcement get _effectiveMaxLengthEnforcement =>
       widget.maxLengthEnforcement ??
       LengthLimitingTextInputFormatter.getDefaultMaxLengthEnforcement(
-        defaultTargetPlatform,
+        RawPlatformScope.of(context),
       );
 
   bool _isHovering = false;
@@ -1443,7 +1448,7 @@ class _RawTextFieldState extends State<RawTextField>
     if (cause == SelectionChangedCause.longPress) {
       _editableText?.bringIntoView(selection.extent);
     }
-    switch (defaultTargetPlatform) {
+    switch (RawPlatformScope.of(context)) {
       case TargetPlatform.iOS:
       case TargetPlatform.fuchsia:
       case TargetPlatform.android:
@@ -1549,7 +1554,7 @@ class _RawTextFieldState extends State<RawTextField>
       'inherit false style must supply fontSize and textBaseline',
     );
 
-    final platform = defaultTargetPlatform;
+    final platform = RawPlatformScope.of(context);
     final states = _states;
     final selectionStyle = DefaultSelectionStyle.of(context);
     final providedStyle = WidgetStateProperty.resolveAs<TextStyle?>(

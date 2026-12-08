@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'platform.dart';
+
 /// What reaches a design system's controls: a finger, or a pointer (a
 /// mouse, a trackpad, a stylus that hovers).
 ///
@@ -94,7 +96,12 @@ class RawTapTargets with Diagnosticable {
 
   /// What reaches the controls on [platform] (the running one when null).
   RawInput inputOn([TargetPlatform? platform]) =>
-      input ?? RawInput.forPlatform(platform ?? defaultTargetPlatform);
+      input ??
+      RawInput.forPlatform(platform ?? _platform ?? defaultTargetPlatform);
+
+  // The platform a RawPlatformScope gave [of], for an input left to the
+  // platform; null: the device's.
+  TargetPlatform? get _platform => null;
 
   /// The least size for [input].
   Size sizeFor(RawInput input) => switch (input) {
@@ -116,7 +123,17 @@ class RawTapTargets with Diagnosticable {
 
   /// The minimum tap targets in effect at [context]: the nearest
   /// [RawTapTargetScope]'s, else [fallback].
-  static RawTapTargets of(BuildContext context) => maybeOf(context) ?? fallback;
+  ///
+  /// Where they set no [input], what reaches the controls follows the
+  /// platform [RawPlatformScope.of] gives at [context], as Material's tap
+  /// targets follow `ThemeData.platform`; a platform given to [inputOn] or
+  /// [sizeOn] still wins.
+  static RawTapTargets of(BuildContext context) {
+    final targets = maybeOf(context) ?? fallback;
+    final platform = RawPlatformScope.maybeOf(context);
+    if (platform == null || targets.input != null) return targets;
+    return _PlatformTapTargets(targets, platform);
+  }
 
   /// The nearest [RawTapTargetScope]'s minimum tap targets, or null when
   /// there is none.
@@ -153,10 +170,11 @@ class RawTapTargets with Diagnosticable {
       other is RawTapTargets &&
       other.touch == touch &&
       other.pointer == pointer &&
-      other.input == input;
+      other.input == input &&
+      other._platform == _platform;
 
   @override
-  int get hashCode => Object.hash(touch, pointer, input);
+  int get hashCode => Object.hash(touch, pointer, input, _platform);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -173,6 +191,32 @@ class RawTapTargets with Diagnosticable {
         ),
       )
       ..add(EnumProperty<RawInput>('input', input, defaultValue: null));
+  }
+}
+
+// Targets that leave the input to the platform, read under a
+// RawPlatformScope: the scope's platform stands for the device's.
+class _PlatformTapTargets extends RawTapTargets {
+  _PlatformTapTargets(RawTapTargets targets, this._platform)
+    : super(touch: targets.touch, pointer: targets.pointer);
+
+  @override
+  final TargetPlatform _platform;
+
+  @override
+  RawTapTargets copyWith({Size? touch, Size? pointer, RawInput? input}) {
+    final changed = super.copyWith(
+      touch: touch,
+      pointer: pointer,
+      input: input,
+    );
+    return input != null ? changed : _PlatformTapTargets(changed, _platform);
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(EnumProperty<TargetPlatform>('platform', _platform));
   }
 }
 

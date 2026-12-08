@@ -813,6 +813,14 @@ final Map<String, DocExample> _examples = {
     RawHaptics.of(context).selectionChanged?.call();
     return null;
   },
+  'RawPlatformScope': (context) => RawPlatformScope(
+    platform: TargetPlatform.iOS,
+    child: ScrollConfiguration(
+      behavior: ScrollConfiguration.of(context)
+          .copyWith(platform: TargetPlatform.iOS),
+      child: const Text('Preview'),
+    ),
+  ),
   'RawHapticsScope': (context) =>
       const RawHapticsScope(haptics: RawHaptics.silent(), child: Text('Quiet')),
   'RawPickerColumn': (context) => RawPickerColumn(

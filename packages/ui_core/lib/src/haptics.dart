@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'platform.dart';
+
 /// The haptics ui_core's behaviours play: one callback per moment; a null
 /// callback plays nothing.
 ///
@@ -58,9 +60,24 @@ class RawHaptics {
 
   /// The table in force at [context]: the nearest [RawHapticsScope]'s,
   /// else the platform's own (`const RawHaptics()`).
-  static RawHaptics of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<RawHapticsScope>()?.haptics ??
-      const RawHaptics();
+  ///
+  /// The default long press plays the haptic of the platform
+  /// [RawPlatformScope.of] gives at [context], as Material's
+  /// `Feedback.forLongPress` follows `ThemeData.platform`.
+  static RawHaptics of(BuildContext context) {
+    final haptics =
+        context
+            .dependOnInheritedWidgetOfExactType<RawHapticsScope>()
+            ?.haptics ??
+        const RawHaptics();
+    final platform = RawPlatformScope.maybeOf(context);
+    if (platform == null || haptics.longPress != _longPress) return haptics;
+    return RawHaptics(
+      selectionChanged: haptics.selectionChanged,
+      longPress: _longPressOn(platform),
+      thresholdCrossed: haptics.thresholdCrossed,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -77,19 +94,23 @@ class RawHaptics {
 // The platform's long-press feedback: Android's and Fuchsia's vibration (as
 // Flutter's Feedback.forLongPress), iOS's medium impact (UIKit's context
 // menus); nothing elsewhere.
-void _longPress() {
-  switch (defaultTargetPlatform) {
-    case TargetPlatform.android:
-    case TargetPlatform.fuchsia:
-      HapticFeedback.vibrate();
-    case TargetPlatform.iOS:
-      HapticFeedback.mediumImpact();
-    case TargetPlatform.linux:
-    case TargetPlatform.macOS:
-    case TargetPlatform.windows:
-      break;
-  }
-}
+void _longPress() => _longPressOn(defaultTargetPlatform)();
+
+// [platform]'s long-press feedback, one function per platform's, so a table
+// built for a scope compares equal to another for the same platform.
+VoidCallback _longPressOn(TargetPlatform platform) => switch (platform) {
+  TargetPlatform.android || TargetPlatform.fuchsia => _vibrate,
+  TargetPlatform.iOS => _mediumImpact,
+  TargetPlatform.linux ||
+  TargetPlatform.macOS ||
+  TargetPlatform.windows => _noLongPress,
+};
+
+void _vibrate() => HapticFeedback.vibrate();
+
+void _mediumImpact() => HapticFeedback.mediumImpact();
+
+void _noLongPress() {}
 
 /// Puts [haptics] in force for [child]: the table every ui_core behaviour
 /// below reads with [RawHaptics.of].

@@ -7,12 +7,12 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/gesture_focus.dart';
 import 'motion.dart';
+import 'platform.dart';
 
 /// [builders] with the entries for [platforms] (iOS, by default) wrapped in
 /// [SwipeBackPageTransitionsBuilder], so a page there pops with a swipe from
@@ -376,7 +376,7 @@ class RawPage<T> extends Page<T> {
   final Widget child;
 
   /// The design system's page transition, bare: the route adds iOS's swipe
-  /// back on iOS.
+  /// back on iOS ([RawPlatformScope.of]).
   final PageTransitionsBuilder transitionsBuilder;
 
   /// Whether the route keeps its screen's state while another covers it
@@ -397,7 +397,9 @@ class RawPage<T> extends Page<T> {
 }
 
 /// A route that plays a design system's page transition, with iOS's swipe
-/// back round it on iOS only, and a fade under Reduce Motion: [RawPage]'s,
+/// back round it on iOS only ([RawPlatformScope.of]'s platform, as
+/// `MaterialPageRoute`'s is `ThemeData.platform`), and a fade under Reduce
+/// Motion: [RawPage]'s,
 /// pushed with `Navigator.push`, as `MaterialPageRoute` is
 /// `MaterialPage`'s.
 ///
@@ -428,7 +430,7 @@ class RawPageRoute<T> extends PageRoute<T> with _RawPageTransitions<T> {
   final WidgetBuilder builder;
 
   /// The design system's page transition, bare: the route adds iOS's swipe
-  /// back on iOS.
+  /// back on iOS ([RawPlatformScope.of]).
   @override
   final PageTransitionsBuilder transitionsBuilder;
 
@@ -523,7 +525,7 @@ mixin _RawPageTransitions<T> on PageRoute<T> {
     final PageTransitionsBuilder played = rawReduceMotionOf(context)
         ? const _FadePageTransitionsBuilder()
         : bare;
-    final onIOS = defaultTargetPlatform == TargetPlatform.iOS;
+    final onIOS = RawPlatformScope.of(context) == TargetPlatform.iOS;
     return (onIOS || swipe ? SwipeBackPageTransitionsBuilder(played) : played)
         .buildTransitions<T>(
           this,

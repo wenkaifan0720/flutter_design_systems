@@ -100,6 +100,7 @@ Host the app in Flutter's `WidgetsApp` with `RawWidgetsLocalizations.delegate`, 
 | Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadio`s | `RadioGroup` |
 | Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
 | Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
+| The platform the parts behave as (a preview's, a test's) | `RawPlatformScope` | `ThemeData.platform` |
 | Overlay padding (a design system's chrome a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
 | An overlay that asks before it opens or closes (`onOpenChangeRequested`) | `RawOpenChangeRequest`, `RawOpenChangeReason` | `PopScope` |
 | Context menu | `RawContextMenu` | `ContextMenuController` |

@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import 'localizations.dart';
 import 'motion.dart' show RawMotion, RawMotionMode, RawMotionScope;
+import 'platform.dart';
 import 'pressable.dart';
 import 'tap_target.dart';
 
@@ -425,8 +426,7 @@ class RawTextSelectionMenu extends StatelessWidget {
   /// Draws the menu.
   final RawTextSelectionMenuBuilder builder;
 
-  /// How the menu stands; null: the platform's
-  /// ([defaultTargetPlatform]).
+  /// How the menu stands; null: the platform's ([RawPlatformScope.of]).
   final RawTextSelectionMenuLayout? layout;
 
   /// The menu for [editableTextState]'s selection: its entries, labelled, at
@@ -644,7 +644,7 @@ class RawTextSelectionMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (buttonItems.isEmpty) return const SizedBox.shrink();
-    final platform = defaultTargetPlatform;
+    final platform = RawPlatformScope.of(context);
     final layout =
         this.layout ??
         switch (platform) {

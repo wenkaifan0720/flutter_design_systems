@@ -207,6 +207,7 @@ const List<Type> rawTypes = [
   RawPieChartDetails,
   RawPieSlice,
   RawPieSliceDetails,
+  RawPlatformScope,
   RawPopover,
   RawPopoverAlign,
   RawPopoverFit,

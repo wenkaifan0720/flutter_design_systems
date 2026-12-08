@@ -7,13 +7,18 @@ import 'date_field.dart' show RawDateSegmentType, RawTimeOfDay;
 import 'internal/decimal.dart' as decimal;
 import 'internal/localizations_data.dart';
 import 'internal/segments.dart';
+import 'platform.dart' show RawPlatformScope;
 
 // iOS and macOS, where Material's text field takes its menu's words from
 // CupertinoLocalizations (AdaptiveTextSelectionToolbar.getButtonLabel).
-bool get _onApple => switch (defaultTargetPlatform) {
+bool _isApple(TargetPlatform platform) => switch (platform) {
   TargetPlatform.iOS || TargetPlatform.macOS => true,
   _ => false,
 };
+
+// The device's: where no RawPlatformScope chose (an app's own subclass, or
+// words read with no context).
+bool get _onApple => _isApple(defaultTargetPlatform);
 
 /// The text a design system shows or says on its own. The behaviours' text:
 /// the names a screen reader hears for a part with no text of its own (a
@@ -79,12 +84,26 @@ abstract class RawWidgetsLocalizations {
 
   /// The text for [context]'s locale: the nearest [Localizations]'
   /// [RawWidgetsLocalizations], else English.
-  static RawWidgetsLocalizations of(BuildContext context) =>
-      Localizations.of<RawWidgetsLocalizations>(
-        context,
-        RawWidgetsLocalizations,
-      ) ??
-      const DefaultRawWidgetsLocalizations();
+  ///
+  /// ui_core's own text ([DefaultRawWidgetsLocalizations] and its
+  /// translations) words the text selection menu for the platform
+  /// [RawPlatformScope.of] gives at [context], as Material's menu follows
+  /// `ThemeData.platform`: Apple's words on iOS and macOS. An app's own
+  /// subclass words it for the device's platform, unless it reads
+  /// [RawPlatformScope] itself.
+  static RawWidgetsLocalizations of(BuildContext context) {
+    final words =
+        Localizations.of<RawWidgetsLocalizations>(
+          context,
+          RawWidgetsLocalizations,
+        ) ??
+        const DefaultRawWidgetsLocalizations();
+    final platform = RawPlatformScope.maybeOf(context);
+    if (platform == null || words is! DefaultRawWidgetsLocalizations) {
+      return words;
+    }
+    return words._on(_isApple(platform));
+  }
 
   /// The text for [locale]: its language's (Traditional Chinese for `zh`
   /// written in Hant, or in Taiwan, Hong Kong or Macau), else English. An
@@ -768,7 +787,26 @@ abstract class RawWidgetsLocalizations {
 /// {@category Localization}
 class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   /// English, the text [RawWidgetsLocalizations.of] falls back to.
-  const DefaultRawWidgetsLocalizations();
+  const DefaultRawWidgetsLocalizations() : _apple = null;
+
+  // English with the menu's words for Apple's platforms or the others, as a
+  // RawPlatformScope chose.
+  const DefaultRawWidgetsLocalizations._on(bool this._apple);
+
+  // Whether the menu says Apple's words: the scope's choice, else the
+  // device's.
+  final bool? _apple;
+
+  bool get _menuApple => _apple ?? _onApple;
+
+  // This text with the menu's words for Apple's platforms ([apple]) or the
+  // others. An app's subclass is its own, kept as it is.
+  RawWidgetsLocalizations _on(bool apple) {
+    if (runtimeType != DefaultRawWidgetsLocalizations) return this;
+    return apple
+        ? const DefaultRawWidgetsLocalizations._on(true)
+        : const DefaultRawWidgetsLocalizations._on(false);
+  }
 
   /// Makes the English text: what [delegate] loads for any locale.
   static Future<RawWidgetsLocalizations> load(Locale locale) =>
@@ -953,7 +991,7 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get pasteButtonLabel => 'Paste';
 
   @override
-  String get selectAllButtonLabel => _onApple ? 'Select All' : 'Select all';
+  String get selectAllButtonLabel => _menuApple ? 'Select All' : 'Select all';
 
   @override
   String get lookUpButtonLabel => 'Look Up';
@@ -962,7 +1000,7 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get searchWebButtonLabel => 'Search Web';
 
   @override
-  String get shareButtonLabel => _onApple ? 'Share...' : 'Share';
+  String get shareButtonLabel => _menuApple ? 'Share...' : 'Share';
 
   @override
   String get scanTextButtonLabel => 'Scan text';
@@ -1434,6 +1472,13 @@ class _RawLocalizationsDelegate
 class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   const _TranslatedDesignLocalizations(this._data);
 
+  const _TranslatedDesignLocalizations._onApple(this._data, bool apple)
+    : super._on(apple);
+
+  @override
+  RawWidgetsLocalizations _on(bool apple) =>
+      _TranslatedDesignLocalizations._onApple(_data, apple);
+
   final RawLocaleData _data;
 
   String _word(String key, String english) => _data.words[key] ?? english;
@@ -1441,7 +1486,7 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   // A text selection menu's word: Cupertino's on iOS and macOS where it
   // differs from Material's.
   String _menuWord(String key, String english) =>
-      (_onApple ? _data.appleWords[key] : null) ?? _word(key, english);
+      (_menuApple ? _data.appleWords[key] : null) ?? _word(key, english);
 
   // [template] with each {name} replaced: a number in the locale's digits.
   String _fill(String template, Map<String, Object> values) =>
