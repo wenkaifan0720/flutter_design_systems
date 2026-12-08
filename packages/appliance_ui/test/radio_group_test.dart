@@ -10,10 +10,11 @@
 // button.
 import 'dart:ui' show CheckedState, SemanticsFlags, Tristate;
 
+import 'package:material_ui/material_ui.dart'
+    show Checkbox, MaterialApp, Radio, RadioGroup, Scaffold;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Checkbox, Radio;
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -26,11 +27,11 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390 * 2, 1200);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    ApplianceApp(
-      brightness: Brightness.light,
-      home: Align(
-        alignment: Alignment.topLeft,
-        child: Directionality(
+    MaterialApp(
+      builder: (context, app) =>
+          ApplianceHost(brightness: Brightness.light, child: app!),
+      home: Scaffold(
+        body: Directionality(
           textDirection: direction,
           child: Align(alignment: Alignment.topCenter, child: child),
         ),

@@ -249,7 +249,12 @@ class AppliancePageRoute<T> extends PageRoute<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => ApplianceHousing(child: builder(context));
+  ) => Semantics(
+    // A route scope for screen readers, as Material's page routes give.
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: ApplianceHousing(child: builder(context)),
+  );
 
   @override
   Widget buildTransitions(

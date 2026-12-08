@@ -56,6 +56,8 @@ still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` c
 ### Also
 
 - The example's larder runs on `ApplianceApp`, with its own words and `AppliancePageRoute`; it was a `MaterialApp`.
+- A page an `AppliancePageRoute` raises is a route scope for screen readers, as a `MaterialPageRoute`'s is; in 4.x it
+  was not.
 
 ## 4.1.1
 
