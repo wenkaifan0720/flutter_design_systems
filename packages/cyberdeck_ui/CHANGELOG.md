@@ -1,3 +1,9 @@
+## 5.0.1
+
+- A text field, a search field or an input group inside a banner, an app bar's actions or a box an app labels is a
+  node of its own for a screen reader, named by its own words, as every other control is. The box's node took it in,
+  with the box's words as its name.
+
 ## 5.0.0
 
 Cyberdeck on ui_core alone, without Material: cyberdeck_ui no longer depends on material_ui or cupertino_ui,

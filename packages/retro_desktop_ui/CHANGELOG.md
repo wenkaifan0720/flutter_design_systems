@@ -1,3 +1,10 @@
+## 5.0.1
+
+- A screen reader reaches a text field or a search field inside a window, an alert or a box an app labels as a field
+  of its own, named by its own words, as in 4.1. In 5.0 the window's node took the field in: one node that read the
+  window's title and every line in it as the field's name and covered the whole window. A window keeps what it holds
+  as nodes of their own, as a dialog's content does.
+
 ## 5.0.0
 
 Retro Desktop stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its

@@ -1,3 +1,9 @@
+## 5.0.1
+
+- A pressable list tile keeps a control at its end (a checkbox, a menu button) a node of its own, which a screen
+  reader reaches apart from the row, as Material's `ListTile` does; the row's words still name the row. A switch row is
+  still one node with its switch.
+
 ## 5.0.0
 
 Keycap stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its

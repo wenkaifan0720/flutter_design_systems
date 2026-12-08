@@ -1,3 +1,8 @@
+## 5.0.1
+
+- `ExpressiveSearchField`'s input is a node of its own for a screen reader inside a box an app labels, named by
+  its own words. The box's node took it in, with the box's words as its name.
+
 ## 5.0.0
 
 Material Expressive stands on ui_core and material_color_utilities alone: no material_ui or cupertino_ui in the

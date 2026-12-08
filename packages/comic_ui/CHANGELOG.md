@@ -1,3 +1,9 @@
+## 5.0.1
+
+- A text field or a search field inside a banner, a list section or a box an app labels is a node of its own for a
+  screen reader, named by its own words, as every other control is. The box's node took it in, with the box's words
+  as its name.
+
 ## 5.0.0
 
 Comic on ui_core alone, without Material: comic_ui no longer depends on material_ui or cupertino_ui, `ComicApp` and
