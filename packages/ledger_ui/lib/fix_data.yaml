@@ -121,7 +121,7 @@ transforms:
     element:
       uris: *uris
       constructor: ''
-      inClass: 'LedgerSheetAct'
+      inClass: 'LedgerSheetAction'
     changes:
       - kind: 'renameParameter'
         oldName: 'destructive'
@@ -131,7 +131,7 @@ transforms:
     element:
       uris: *uris
       field: 'destructive'
-      inClass: 'LedgerSheetAct'
+      inClass: 'LedgerSheetAction'
     changes:
       - kind: 'rename'
         newName: 'isDestructiveAction'
@@ -1750,7 +1750,7 @@ transforms:
     element:
       uris: ['ledger_parts.dart', 'ledger_ui.dart']
       constructor: ''
-      inClass: 'LedgerFaceStyle'
+      inClass: 'LedgerSurfaceStyle'
     changes:
       - kind: 'renameParameter'
         oldName: 'ink'
@@ -1760,7 +1760,7 @@ transforms:
     element:
       uris: ['ledger_parts.dart', 'ledger_ui.dart']
       getter: 'ink'
-      inClass: 'LedgerFaceStyle'
+      inClass: 'LedgerSurfaceStyle'
     changes:
       - kind: 'rename'
         newName: 'foregroundColor'
@@ -1769,7 +1769,7 @@ transforms:
     element:
       uris: ['ledger_parts.dart', 'ledger_ui.dart']
       constructor: ''
-      inClass: 'LedgerFaceStyle'
+      inClass: 'LedgerSurfaceStyle'
     changes:
       - kind: 'renameParameter'
         oldName: 'ground'
@@ -1779,7 +1779,7 @@ transforms:
     element:
       uris: ['ledger_parts.dart', 'ledger_ui.dart']
       getter: 'ground'
-      inClass: 'LedgerFaceStyle'
+      inClass: 'LedgerSurfaceStyle'
     changes:
       - kind: 'rename'
         newName: 'decoration'
@@ -1825,18 +1825,8 @@ transforms:
     date: 2026-12-06
     element:
       uris: ['ledger_parts.dart', 'ledger_ui.dart']
-      constructor: ''
-      inClass: 'LedgerStateFace'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'washes'
-        newName: 'showsOverlay'
-  - title: "Rename to 'showsOverlay'"
-    date: 2026-12-06
-    element:
-      uris: ['ledger_parts.dart', 'ledger_ui.dart']
       getter: 'washes'
-      inClass: 'LedgerStateFace'
+      inClass: 'LedgerStateSurface'
     changes:
       - kind: 'rename'
         newName: 'showsOverlay'

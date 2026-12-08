@@ -1785,7 +1785,7 @@ transforms:
     element:
       uris: *uris
       getter: 'ink'
-      inClass: 'MinimalFace'
+      inClass: 'MinimalAnimatedBox'
     changes:
       - kind: 'rename'
         newName: 'foregroundColor'
@@ -1924,35 +1924,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'minimalWidgetsLocalizationsDelegate'
-  - title: "Rename to 'background'"
-    date: 2026-12-06
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'MinimalGroundScope'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'ground'
-        newName: 'background'
-  - title: "Rename to 'foregroundColor'"
-    date: 2026-12-06
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'MinimalFace'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'ink'
-        newName: 'foregroundColor'
-  - title: "Rename to 'background'"
-    date: 2026-12-06
-    element:
-      uris: *uris
-      getter: 'ground'
-      inClass: 'MinimalGroundScope'
-    changes:
-      - kind: 'rename'
-        newName: 'background'
   - title: "Rename to 'background'"
     date: 2026-12-06
     element:
