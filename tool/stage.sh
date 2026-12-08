@@ -66,11 +66,18 @@ fail() {
 version_of() { sed -n 's/^version: *//p' "$1/pubspec.yaml"; }
 
 # Whether pub.dev lists version $2 of package $1: in the package's listing (/api/packages/$1), which pub get reads.
-# pub.dev serves /api/packages/$1/versions/$2 before the listing has the version.
+# pub.dev serves /api/packages/$1/versions/$2 before the listing has the version, and this request can be served an
+# older listing for minutes after pub's own fetch gets the new one. With STAGE_LISTING_WAIT=<seconds> (tool/release.sh
+# sets it after publishing what the package depends on) the listing is fetched again every 15 s for up to that long.
 on_pub_dev() {
-  local listing
-  listing="$(curl -fsS -H 'Accept: application/vnd.pub.v2+json' "$hosted/api/packages/$1" 2>/dev/null)" || return 1
-  grep -qF "\"version\":\"$2\"" <<<"$listing"
+  local listing waited=0 wait="${STAGE_LISTING_WAIT:-0}"
+  while :; do
+    listing="$(curl -fsS -H 'Accept: application/vnd.pub.v2+json' "$hosted/api/packages/$1" 2>/dev/null)" &&
+      grep -qF "\"version\":\"$2\"" <<<"$listing" && return 0
+    ((waited < wait)) || return 1
+    sleep 15
+    ((waited += 15))
+  done
 }
 
 # Whether pub resolves version $2 of package $1 from pub.dev: a throwaway resolve on a fresh listing, tried again for up

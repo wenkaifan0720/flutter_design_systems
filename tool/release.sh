@@ -11,8 +11,9 @@
 #
 # A package whose version pub.dev lists already, or whose tag exists, is skipped. Before a package is staged, pub must
 # resolve each package of this repository it depends on at the version this run published (tool/pub_resolves.sh, tried
-# every 30 seconds for up to 15 minutes): pub.dev's listing names a version minutes before pub is always served it. A
-# package's cached listing is dropped once it is published. Publishing needs `dart pub` signed in to
+# every 30 seconds for up to 15 minutes): pub.dev's listing names a version minutes before pub is always served it. The
+# stage then waits as long for its own fetch of the listing, which can lag pub's. A package's cached listing is dropped
+# once it is published. Publishing needs `dart pub` signed in to
 # an uploader of each package and `gh` signed in to this repository. With RELEASE_LOCK=<file> the run holds that lock
 # (lockf, or flock on Linux) for its whole length, so other release jobs on the machine wait for it.
 set -euo pipefail
@@ -157,7 +158,7 @@ for package in "${release[@]}"; do
   if [[ ${#needs[@]} -gt 0 ]]; then
     bash "$root/tool/pub_resolves.sh" --wait 900 "${needs[@]}" || fail "pub does not resolve what $package depends on yet"
   fi
-  bash "$root/tool/stage.sh" --out "$out" "$package"
+  STAGE_LISTING_WAIT=900 bash "$root/tool/stage.sh" --out "$out" "$package"
   version="$(sed -n 's/^version: *//p' "$root/packages/$package/pubspec.yaml")"
   echo "== publishing $package $version"
   dart pub publish --force --directory="$out/$package"
