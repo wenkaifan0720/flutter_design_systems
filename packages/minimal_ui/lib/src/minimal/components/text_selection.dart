@@ -184,7 +184,7 @@ class _PageControl extends StatelessWidget {
 /// by dragging.
 ///
 /// ```dart
-/// RawTextField(selectionControls: MinimalTextSelectionControls.forPlatform(defaultTargetPlatform))
+/// RawTextField(selectionControls: MinimalTextSelectionControls.forPlatform(RawPlatformScope.of(context)))
 /// ```
 abstract final class MinimalTextSelectionControls {
   /// The handles for a phone or a tablet.
@@ -256,7 +256,7 @@ class MinimalTextMagnifier extends StatelessWidget {
     BuildContext context,
     MagnifierController controller,
     ValueNotifier<MagnifierInfo> magnifierInfo,
-  ) => switch (defaultTargetPlatform) {
+  ) => switch (RawPlatformScope.of(context)) {
     TargetPlatform.android || TargetPlatform.iOS => MinimalTextMagnifier(
       magnifierInfo: magnifierInfo,
       controller: controller,

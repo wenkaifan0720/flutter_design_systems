@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../ground.dart';
 import 'routes.dart';
@@ -160,13 +161,18 @@ mixin _MinimalPush<T> on PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _push.buildTransitions<T>(
-    this,
-    context,
-    animation,
-    secondaryAnimation,
-    child,
-  );
+  ) =>
+      // The platform in force (RawPlatformScope): iOS's swipe back where it
+      // is iOS.
+      (minimalPageTransitions[RawPlatformScope.of(context)] ??
+              const MinimalPageTransitions())
+          .buildTransitions<T>(
+            this,
+            context,
+            animation,
+            secondaryAnimation,
+            child,
+          );
 }
 
 /// The go_router [Page] whose route is Minimal's page sheet: the modal

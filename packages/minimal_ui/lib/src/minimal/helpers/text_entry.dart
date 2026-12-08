@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -209,7 +208,7 @@ double minimalLinePadding({
 /// selection on a phone or a tablet, none on a desktop. A handle the field
 /// hides takes no tap.
 TextSelectionControls minimalSelectionControls(BuildContext context) =>
-    MinimalTextSelectionControls.forPlatform(defaultTargetPlatform);
+    MinimalTextSelectionControls.forPlatform(RawPlatformScope.of(context));
 
 /// The colour behind selected text: the primary at 24%.
 Color minimalSelectionColor(MinimalThemeData t) =>

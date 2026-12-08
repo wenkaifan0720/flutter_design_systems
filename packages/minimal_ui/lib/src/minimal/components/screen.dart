@@ -410,7 +410,7 @@ class _PageFrameState extends State<_PageFrame> with WidgetsBindingObserver {
   // page in front takes the tap, as Material's Scaffold does.
   final GlobalKey _statusBar = GlobalKey();
 
-  static bool get _onApple => switch (defaultTargetPlatform) {
+  bool get _onApple => switch (RawPlatformScope.of(context)) {
     TargetPlatform.iOS || TargetPlatform.macOS => true,
     _ => false,
   };
