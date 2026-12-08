@@ -1,52 +1,8 @@
-## 3.3.0-dev.4
+## 3.3.0
 
-A pre-release of 3.3.0. Nothing breaks.
-
-### Added
-
-- `RawTextFieldDetails.style`, the style the field draws its text in, for its frame.
-
-### Fixed
-
-- `RawTextFieldHint` draws the hint in the field's text style under the hint's own, as `TextField` merges its hint
-  style on its text style and `CupertinoTextField` its placeholder style: a hint with no size of its own is the text's
-  size.
-- `RawTextField`'s diagnostics name `keyboardAppearance` and a field the user can't select as `TextField`'s do
-  (`keyboardAppearance: Brightness.dark`, `selection disabled`).
-
-## 3.3.0-dev.3
-
-A pre-release of 3.3.0. Nothing breaks.
-
-### Added
-
-- `RawTextFieldDetails.maxLines` and `RawTextFieldDetails.expands`, the field's `maxLines` and `expands` for its
-  frame.
-
-### Fixed
-
-- `RawTextFieldHint` holds the hint to as many lines as the field shows, cut short with an ellipsis, as `TextField`'s
-  `InputDecorator` does (a hint's own `Text` still decides), and fills the height it is let be where the field
-  expands, as `InputDecorator`'s container does.
-
-## 3.3.0-dev.2
-
-A pre-release of 3.3.0: what the design systems need to leave Material. Nothing breaks.
-
-### Added
-
-- `RawWidgetsLocalizations.widgetsDelegate`: Flutter's `WidgetsLocalizations` (a reorderable list's moves, a text
-  field's menu, search results, the reading direction) in ui_core's 30 languages, `flutter_localizations`' own
-  translations, so an app on `WidgetsApp` needs no `flutter_localizations`. `RawWidgetsLocalizations.delegates` lists
-  it with `RawWidgetsLocalizations.delegate`. An app's `GlobalWidgetsLocalizations.delegate` listed first still wins.
-  `tool/ui_core_widgets_words.dart` copies the words after a Flutter upgrade.
-- `RawStatusBarScrollToTop`: on iOS and macOS a status-bar tap scrolls the screen's primary scroll view to its top, in
-  a second on `Curves.easeOutCirc`, as Material's `Scaffold` does, and only for the screen in front (its hit test at
-  the window's origin). A design system's screen puts it round its body.
-
-## 3.3.0-dev.1
-
-A pre-release of 3.3.0: what the design systems need to leave Material. Nothing breaks.
+What the design systems need to leave Material: the platform its parts follow, Flutter's widgets' words without
+flutter_localizations, a status-bar tap, and a text field frame that lays its hint as `InputDecorator` does. Nothing
+breaks.
 
 ### Added
 
@@ -58,6 +14,25 @@ A pre-release of 3.3.0: what the design systems need to leave Material. Nothing 
   macOS); `RawPageRoute`'s swipe back on iOS; `RawTapTargets.of`'s input, where the targets set none; and
   `RawHaptics.of`'s default long press. A text field's gestures and editing keys, its magnifier and spell check, iOS's
   own menu and shortcut labels stay the device's, as they do under Material.
+- `RawWidgetsLocalizations.widgetsDelegate`: Flutter's `WidgetsLocalizations` (a reorderable list's moves, a text
+  field's menu, search results, the reading direction) in ui_core's 30 languages, `flutter_localizations`' own
+  translations, so an app on `WidgetsApp` needs no `flutter_localizations`. `RawWidgetsLocalizations.delegates` lists
+  it with `RawWidgetsLocalizations.delegate`. An app's `GlobalWidgetsLocalizations.delegate` listed first still wins.
+  `tool/ui_core_widgets_words.dart` copies the words after a Flutter upgrade.
+- `RawStatusBarScrollToTop`: on iOS and macOS a status-bar tap scrolls the screen's primary scroll view to its top, in
+  a second on `Curves.easeOutCirc`, as Material's `Scaffold` does, and only for the screen in front (its hit test at
+  the window's origin). A design system's screen puts it round its body.
+- `RawTextFieldDetails.maxLines`, `RawTextFieldDetails.expands` and `RawTextFieldDetails.style`: the field's lines,
+  whether it expands, and the style it draws its text in, for its frame.
+
+### Fixed
+
+- `RawTextFieldHint` lays the hint as `TextField`'s `InputDecorator` does: in the field's text style under the hint's
+  own (as `CupertinoTextField` draws its placeholder too), so a hint with no size of its own is the text's size; on as
+  many lines as the field shows, cut short with an ellipsis (a hint's own `Text` still decides); and filling the
+  height it is let be where the field expands.
+- `RawTextField`'s diagnostics name `keyboardAppearance` and a field the user can't select as `TextField`'s do
+  (`keyboardAppearance: Brightness.dark`, `selection disabled`).
 
 ## 3.2.1
 

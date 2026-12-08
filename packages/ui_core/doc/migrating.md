@@ -6,6 +6,13 @@ name keeps working, deprecated, until the next major removes it, and `dart fix -
 its own libraries in its own fix data, as `dart fix` follows no re-export. The [release policy](release_policy.md)
 says what each kind of release may change.
 
+## Moving from 3.2 to 3.3
+
+Raise the constraint to `ui_core: ^3.3.0`. Nothing is renamed or deprecated. An app on `WidgetsApp` can give
+`localizationsDelegates: RawWidgetsLocalizations.delegates` and drop `flutter_localizations`. A frame built on
+`RawTextFieldHint` now draws a hint with no style of its own in the field's text style, on the field's lines at most:
+give the hint's `Text` a `fontSize`, `maxLines` or `overflow` to keep another.
+
 ## Moving from 3.1 to 3.2
 
 Raise the constraint to `ui_core: ^3.2.0`. Nothing is renamed or deprecated. `RawWidgetsLocalizations` has new

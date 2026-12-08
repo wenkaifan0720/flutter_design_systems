@@ -66,7 +66,7 @@ there by hand.
   ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
 - **Deprecated:** `neumorphicWidgetsLocalizationsDelegate`, which ui_core's `RawWidgetsLocalizations.widgetsDelegate`
   now covers (`NeumorphicApp` gives it); `dart fix --apply` replaces it. It goes in 6.0.
-- Needs ui_core ^3.3.0-dev.4.
+- Needs ui_core ^3.3.0.
 
 ## 4.1.1
 
