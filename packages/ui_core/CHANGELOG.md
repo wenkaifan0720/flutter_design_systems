@@ -1,3 +1,18 @@
+## 3.3.0-dev.3
+
+A pre-release of 3.3.0. Nothing breaks.
+
+### Added
+
+- `RawTextFieldDetails.maxLines` and `RawTextFieldDetails.expands`, the field's `maxLines` and `expands` for its
+  frame.
+
+### Fixed
+
+- `RawTextFieldHint` holds the hint to as many lines as the field shows, cut short with an ellipsis, as `TextField`'s
+  `InputDecorator` does (a hint's own `Text` still decides), and fills the height it is let be where the field
+  expands, as `InputDecorator`'s container does.
+
 ## 3.3.0-dev.2
 
 A pre-release of 3.3.0: what the design systems need to leave Material. Nothing breaks.

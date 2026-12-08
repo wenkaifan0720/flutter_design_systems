@@ -25,6 +25,8 @@ class RawTextFieldDetails {
     required this.isEmpty,
     required this.currentLength,
     this.maxLength,
+    this.maxLines,
+    this.expands = false,
     this.hintText,
     this.errorText,
     this.semanticCounterText,
@@ -71,6 +73,15 @@ class RawTextFieldDetails {
   /// [RawTextField.maxLength].
   final int? maxLength;
 
+  /// [RawTextField.maxLines]: the most lines the text shows, null for as
+  /// many as it holds. [RawTextFieldHint] holds the hint to as many, as
+  /// `TextField` holds its hint (`InputDecoration.hintMaxLines`).
+  final int? maxLines;
+
+  /// [RawTextField.expands]: whether the field fills the height it is given.
+  /// [RawTextFieldHint] then does, as `TextField`'s `InputDecorator` does.
+  final bool expands;
+
   /// What a screen reader hears of a counter ("7 characters remaining",
   /// [RawWidgetsLocalizations.remainingTextFieldCharacterCount]), or null
   /// with no positive [maxLength]. Give it to the counter's node, as
@@ -84,9 +95,13 @@ class RawTextFieldDetails {
 /// A [RawTextField]'s typed text with its [hint] under it, laid as
 /// `TextField`'s `InputDecorator` lays its hint: on the text's baseline, at
 /// its start, as wide as the text at most; shown while the field is empty,
-/// fading over [fadeDuration]; the box as tall as the taller of the two. The
-/// hint is left out of the semantics tree: give its words to
-/// [RawTextField.hintText], and the field says them.
+/// fading over [fadeDuration]; the box as tall as the taller of the two; the
+/// hint on as many lines as the field's text at most
+/// ([RawTextFieldDetails.maxLines]), cut short with an ellipsis, unless its
+/// own [Text] says otherwise; and as tall as it is let be where the field
+/// expands ([RawTextFieldDetails.expands]). The hint is left out of the
+/// semantics tree:
+/// give its words to [RawTextField.hintText], and the field says them.
 ///
 /// For a [RawTextFieldBuilder], in place of [RawTextFieldDetails.editableText]:
 ///
@@ -126,6 +141,7 @@ class RawTextFieldHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _HintLayout(
     textDirection: Directionality.of(context),
+    expands: field.expands,
     children: [
       field.editableText,
       ExcludeSemantics(
@@ -133,7 +149,12 @@ class RawTextFieldHint extends StatelessWidget {
           opacity: field.isEmpty ? 1 : 0,
           duration: fadeDuration,
           curve: Curves.fastOutSlowIn,
-          child: hint,
+          // InputDecorator's hint: the field's lines at most, ellipsized.
+          child: DefaultTextStyle.merge(
+            maxLines: field.maxLines,
+            overflow: field.maxLines == null ? null : TextOverflow.ellipsis,
+            child: hint,
+          ),
         ),
       ),
     ],
@@ -157,20 +178,27 @@ class RawTextFieldHint extends StatelessWidget {
 // The text (first child) and the hint (second) on one baseline; the hint is
 // painted first, under the text, as InputDecorator paints it.
 class _HintLayout extends MultiChildRenderObjectWidget {
-  const _HintLayout({required this.textDirection, required super.children});
+  const _HintLayout({
+    required this.textDirection,
+    required this.expands,
+    required super.children,
+  });
 
   final TextDirection textDirection;
+  final bool expands;
 
   @override
   _RenderHintLayout createRenderObject(BuildContext context) =>
-      _RenderHintLayout(textDirection);
+      _RenderHintLayout(textDirection, expands);
 
   @override
   void updateRenderObject(
     BuildContext context,
     _RenderHintLayout renderObject,
   ) {
-    renderObject.textDirection = textDirection;
+    renderObject
+      ..textDirection = textDirection
+      ..expands = expands;
   }
 }
 
@@ -178,12 +206,21 @@ class _RenderHintLayout extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, MultiChildLayoutParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, MultiChildLayoutParentData> {
-  _RenderHintLayout(this._textDirection);
+  _RenderHintLayout(this._textDirection, this._expands);
 
   TextDirection _textDirection;
   set textDirection(TextDirection value) {
     if (value == _textDirection) return;
     _textDirection = value;
+    markNeedsLayout();
+  }
+
+  // Whether the box fills the height it is let be, as InputDecorator's
+  // container does for a field that expands.
+  bool _expands;
+  set expands(bool value) {
+    if (value == _expands) return;
+    _expands = value;
     markNeedsLayout();
   }
 
@@ -214,11 +251,13 @@ class _RenderHintLayout extends RenderBox
     final baseline = textBaseline > hintBaseline ? textBaseline : hintBaseline;
     final textTop = baseline - textBaseline;
     final hintTop = baseline - hintBaseline;
-    final height = constraints.constrainHeight(
-      textTop + textSize.height > hintTop + hintSize.height
-          ? textTop + textSize.height
-          : hintTop + hintSize.height,
-    );
+    final height = _expands && constraints.hasBoundedHeight
+        ? constraints.maxHeight
+        : constraints.constrainHeight(
+            textTop + textSize.height > hintTop + hintSize.height
+                ? textTop + textSize.height
+                : hintTop + hintSize.height,
+          );
     final width = constraints.constrainWidth(textSize.width);
     final hintLeft = switch (_textDirection) {
       TextDirection.ltr => 0.0,
@@ -1824,6 +1863,8 @@ class _RawTextFieldState extends State<RawTextField>
               isEmpty: controller.value.text.isEmpty,
               currentLength: _currentLength,
               maxLength: widget.maxLength,
+              maxLines: widget.maxLines,
+              expands: widget.expands,
               hintText: widget.hintText,
               errorText: widget.errorText,
               semanticCounterText: _semanticCounterText,
